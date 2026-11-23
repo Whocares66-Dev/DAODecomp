@@ -1,18 +1,11 @@
-namespace std {
-template<class T>
-class vector {
-public:
-    vector(const vector& other);
-    ~vector();
-    int pad[4];
-};
-}
+#include "Messages/Observer.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
 
 class ArmyInfo;
 
 namespace ECBase {
-template<class T>
-class ECDynArray {
+template<class T> class ECDynArray {
 public:
     int pad[4];
 };
@@ -44,29 +37,6 @@ public:
 }
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    char pad0[4];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
-
 class ObservableBase {
 public:
     virtual ~ObservableBase();
@@ -84,9 +54,9 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public Messages::ObservableBase {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad0[0x58 - 0x24];
 };
@@ -95,9 +65,9 @@ public:
 class ArmyControl : public SmartData::SmartObject {
 public:
     ArmyControl(const ArmyControl& other);
-    virtual void * GetClassInfo();
-    virtual void * Clone();
-    virtual void* RegisterClass();
+    virtual Messages::ClassInfo* GetClassInfo();
+    virtual void* Clone();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ArmyControl();
     std::vector<unsigned int> armyInfos;

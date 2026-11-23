@@ -1,6 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 class GFileConstants {};
 class GFile : public GRefCountBase<GFile>, public GFileConstants {

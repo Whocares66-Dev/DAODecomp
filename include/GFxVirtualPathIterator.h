@@ -1,6 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 class GFxShapeBase { public: class __declspec(novtable) PathsIterator : public GRefCountBase<PathsIterator> {}; };
 class GFxShapeNoStyles; class GFxPathData; class GFxConstShapeNoStyles; class GFxSwfPathData;

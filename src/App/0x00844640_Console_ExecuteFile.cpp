@@ -6,6 +6,7 @@
 #include "ECBase/ECString.h"
 #undef wstring
 
+#include <sstream>
 namespace std {
 template<> class vector<wstring, allocator<wstring> > {
 public:

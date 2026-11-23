@@ -71,6 +71,7 @@
 #undef ECString
 #undef Quaternion
 #undef PhysicsCloth
+namespace SceneContainers { using ::std::pair; }
 #define std SceneContainers
 #define Core SceneCore
 #define ECDynArray SceneDynArray

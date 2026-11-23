@@ -1,6 +1,6 @@
 #pragma once
 #include <xmmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include <math.h>
 namespace Math {

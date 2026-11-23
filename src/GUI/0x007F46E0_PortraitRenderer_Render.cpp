@@ -10,6 +10,8 @@
 // Keep the reconstructed container declarations local to their respective headers.
 #include <xmmintrin.h>
 #include <new>
+#include <utility>
+namespace SceneContainers { using ::std::pair; }
 #define std SceneContainers
 #include "Graphics/ISceneInstance.h"
 #undef std

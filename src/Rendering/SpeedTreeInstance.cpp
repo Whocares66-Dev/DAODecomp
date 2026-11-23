@@ -3,9 +3,7 @@
 #define Matrix4x4f ShapeMatrix4x4f
 #include "Physics/ShapePrototype.h"
 #undef Matrix4x4f
-#define ShapePrototype SphereShapeBase
 #include "Physics/SphereShapePrototype.h"
-#undef ShapePrototype
 #define ShapePrototype CapsuleShapeBase
 #define Vec4f CapsuleVec4f
 #include "Physics/CapsuleShapePrototype.h"

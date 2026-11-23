@@ -18,13 +18,11 @@ namespace Standalone {
 }
 
 // InputModes.h models the VC8 containers rather than including the STL.
-#define pair InputModePair
 // The layout header omits the wide-literal constructor used by Enter.
 // Declare the overload after the last field, without changing the layout.
 #define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"
 #undef cap
-#undef pair
 
 class CameraRig;
 

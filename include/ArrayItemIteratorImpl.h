@@ -1,7 +1,7 @@
 #pragma once
 #include <ItemIteratorImpl.h>
 inline ItemIteratorImpl::~ItemIteratorImpl() {}
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace SmartData { class Attribute { public: int pad0[3]; int unkC; int Get(); }; }
 class CCItem { public: int unk0; SmartData::Attribute field_0x4; };
 namespace std {

@@ -1,41 +1,7 @@
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    const wchar_t* c_str() const { return capacity >= 8 ? *(wchar_t* const*)buf : buf; }
-    int pad0;
-    wchar_t buf[8];
-    unsigned int length;
-    unsigned int capacity;
-};
-}
-
-
-
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    int GetRootStruct(unsigned int* structHandle);
-    int pad[0x16];
-    int field5c;
-};
-
-class CExoGFF : public CResGFF {
-public:
-    CExoGFF(void* name, unsigned short resType);
-    virtual ~CExoGFF();
-    int tail[(0xd8 - 0x60) / 4];
-};
-
-namespace ECBase {
-namespace ECString {
-void __cdecl Format(void* dest, unsigned short* format, ...);
-}
-}
+#include "CExoGFF.h"  // verified class header (tools/adopt.py)
 
 class CCTrigger {
 public:

@@ -9,7 +9,7 @@
 #include <NxStream.h>
 #include <xmmintrin.h>
 #include <math.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+
 namespace Math { struct Sphere; struct Matrix4x4; }
 
 namespace Physics {

@@ -1,7 +1,7 @@
 #pragma once
 #include "GRefCountBase.h"
 #include <windows.h>
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 class GFxTask : public GRefCountBase<GFxTask> {
 public:

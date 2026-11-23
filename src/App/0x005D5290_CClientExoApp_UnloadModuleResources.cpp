@@ -33,13 +33,13 @@ namespace TlkStd { using namespace std; }
 #undef ECBase
 #undef std
 
+namespace ProjectileStd { using ::std::pair; }
 #define std ProjectileStd
 #define ECBase ProjectileBase
 #define Core ProjectileCore
 #define CClientExoApp ProjectileClientExoApp
 #define _invalid_parameter_noinfo projectile_invalid_parameter_noinfo
 #include "CProjectileManager.h"
-#undef _invalid_parameter_noinfo
 #undef CClientExoApp
 #undef Core
 #undef ECBase

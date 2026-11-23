@@ -1,11 +1,10 @@
+#include <xutility>
 #include <windows.h>
 #include "Multithreading/Mutex.h"
 // Isolate the legacy STL and Task declarations supplied by this header.
 #define std ThreadManagerStd
 #define Task ThreadManagerTask
-#define _invalid_parameter_noinfo ThreadManager_invalid_parameter_noinfo
 #include "Multithreading/ThreadManager.h"
-#undef _invalid_parameter_noinfo
 #undef Task
 #undef std
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)

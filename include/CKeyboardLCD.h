@@ -4,7 +4,6 @@
 #include <stddef.h>
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
-void __cdecl _invalid_parameter_noinfo();
 void* __cdecl operator new(unsigned int);
 class CEzLcd {
 public:

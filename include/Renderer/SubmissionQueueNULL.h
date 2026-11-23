@@ -1,6 +1,6 @@
 #pragma once
 
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Graphics { class RenderObject; }
 namespace PtrVector_AtOrDefault { extern Graphics::RenderObject* s_default; }
 namespace std {

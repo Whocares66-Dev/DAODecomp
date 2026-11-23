@@ -3,9 +3,9 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/ISimulatableNode.h"
 #include <xmmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 
 namespace std {
 template<class T> class allocator;
@@ -266,6 +266,7 @@ public:
     OwnerPart part;
     int pad8[3]; ObjectNodeStorage::Name name;
     int pad30[(0xec-0x30)/4]; bool unkEC,unkED;
+    void SetVariationTint(const void* tint);
     void ReleaseNodePhysicsActor(void*);
     void EnsureTransformsUpdated();
 };

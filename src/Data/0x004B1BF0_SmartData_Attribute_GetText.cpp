@@ -48,3 +48,5 @@ ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, S
     FormatUIntToWString(Get(), text);
     return text;
 }
+
+#include <sstream>

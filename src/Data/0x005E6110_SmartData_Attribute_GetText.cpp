@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #pragma strict_gs_check(off)
 
+#include <sstream>
 namespace String {
 void FromFloat(const float& value, ECBase::ECString& text)
 {

@@ -1,5 +1,5 @@
 #pragma once
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 extern void* DAT_00c31250;
 namespace std {
 

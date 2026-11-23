@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include "SmartData/ArrayMemberIteratorImpl.h"
 
 namespace SmartData {

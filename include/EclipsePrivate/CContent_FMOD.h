@@ -4,7 +4,7 @@
 #include <math.h>
 #include <string.h>
 #include <new>
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl operator_delete(void*) throw();
 struct StrTemp;

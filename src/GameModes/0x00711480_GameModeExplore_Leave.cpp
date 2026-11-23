@@ -1,3 +1,4 @@
+#include <xutility>
 #include <windows.h>
 #include "DisableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
 // Supplement the minimal header's string declaration with its literal constructor.

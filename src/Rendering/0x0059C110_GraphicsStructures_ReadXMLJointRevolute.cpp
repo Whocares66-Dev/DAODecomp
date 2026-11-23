@@ -3,6 +3,7 @@
 #define std ECStringStd
 #include "ECBase/ECString.h"
 #undef std
+#include <sstream>
 namespace std {
 using ECStringStd::vector;
 using ECStringStd::pair;

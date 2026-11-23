@@ -1,5 +1,5 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 // Retain the spline caller's unaligned four-float temporary type.
 #define Vec4 ActionVec4

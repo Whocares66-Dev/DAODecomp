@@ -4,7 +4,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 struct __declspec(align(16)) Vec3 { float x, y, z; 
@@ -39,7 +39,7 @@ struct Vector4f {
 #pragma pack(pop)
 }
 class Quaternion { public: Quaternion() {} Quaternion& operator=(const Quaternion& o) { x=o.x; y=o.y; z=o.z; w=o.w; return *this; } static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); static Quaternion FromYawPitchRoll(float,float,float); float x,y,z,w; };
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 template<class T> struct list { int pad[4]; list(int); ~list() throw(); void push_back(const T&); void _Tidy() throw(); template<class U> void ListRemoveValue(U*); };
 template<class T> class vector { public: vector(unsigned int); void _Tidy() throw(); ~vector() { _Tidy(); } void push_back(const T&); void push_back(T&); int allocator; T *first,*last,*end; __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } __forceinline T& operator[](unsigned i) { if(i>=size()) _invalid_parameter_noinfo(); return first[i]; } };

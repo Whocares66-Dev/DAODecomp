@@ -5,13 +5,11 @@
 #include "Graphics/TextureParameterMap.h"
 #undef object
 // Avoid collisions with the native map header's pair and wstring declarations.
-#define pair MaterialStatePair
 #define wstring MaterialStateWstring
 #define MaterialObjectInstance MaterialObjectInstanceParameters
 #include "Graphics/MaterialStateOverride.h"
 #undef MaterialObjectInstance
 #undef wstring
-#undef pair
 
 struct Stub { void SetDword_0x18(void* obj); };
 namespace Graphics {

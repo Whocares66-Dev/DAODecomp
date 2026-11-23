@@ -200,3 +200,5 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t* name)
     items.pop_back();
     unk18 = true;
 }
+
+#include <sstream>

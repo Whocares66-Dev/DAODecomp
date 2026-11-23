@@ -7,8 +7,8 @@ namespace Graphics {}
 __if_not_exists(Graphics::IMemoryFootprint) {
 #include "Graphics/IMemoryFootprint.h"
 }
-extern "C" void __cdecl _invalid_parameter_noinfo();
-extern "C" void _ReadWriteBarrier();
+#include <xutility>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace std {

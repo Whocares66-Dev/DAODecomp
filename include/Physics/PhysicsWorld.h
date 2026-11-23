@@ -6,7 +6,7 @@
 #endif
 #include <NxPhysics.h>
 #include <Multithreading/Mutex.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace ECBase {
 template<class T> class ECDynArray { public:
  T* first; T* last; T* end; static T s_default;

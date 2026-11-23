@@ -1,13 +1,12 @@
 #pragma once
 #include <windows.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 class wstring { public: wstring(); ~wstring(); int compare(unsigned, unsigned, const wchar_t*, unsigned) const; int pad0[5]; unsigned len, cap; };
 template<class K, class V> class map { public:
  void* _Lbound(const void* key); void* find(void* out, void* key); unsigned erase(void* key); bool insert(const void* name, const V& group); V* operator[](K* key);
  int unk0; void* head;
 };
-template<class K, class V> class pair { public: pair(const void*, const V&); ~pair(); int pad0[0xa4 / 4]; };
 }
 class InputModeGroup { public:
  InputModeGroup(); InputModeGroup(const InputModeGroup&); InputModeGroup& operator=(const InputModeGroup&); ~InputModeGroup();

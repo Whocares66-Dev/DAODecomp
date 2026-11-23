@@ -1,7 +1,7 @@
 #pragma once
 
 extern unsigned int DAT_00c355f8;
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 
 struct Core {
     template<class T>

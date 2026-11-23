@@ -1,9 +1,8 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include <wchar.h>
 #pragma intrinsic(_ReadWriteBarrier)
-extern "C" void __cdecl _invalid_parameter_noinfo();
 void __cdecl operator delete(void*);
 class CEzLcd;
 class CLCDBase { public: virtual ~CLCDBase(); virtual long Initialize(); virtual void Shutdown(); };

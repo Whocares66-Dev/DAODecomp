@@ -4,7 +4,7 @@
 #include <new>
 #include "AtmosphereConstants.h"
 #include "Math/VectorUA4f.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 struct Vector3 { float x,y,z; static void Normalized(Vector3* __restrict out, const Vector3* v); struct Zero { static unsigned s_guard; static Vector3 s_vector; }; };
 struct Vec4 { float x,y,z,w; };
 class Quaternion { public: float x,y,z,w; static Quaternion* Multiply(Quaternion*,const Quaternion*,const Quaternion*); static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); };
@@ -56,7 +56,6 @@ public:
  T& operator[](unsigned i) { if (!(i<size())) _invalid_parameter_noinfo(); return first[i]; }
 };
 template<class T> struct _Tree_iterator { int pad[2]; };
-template<class I,class B> struct pair { pair(); I first; B second; };
 template<class T> struct list {
  int unk0; void* head; unsigned size; T defaultValue;
  struct iterator { const list* container; void* node; };

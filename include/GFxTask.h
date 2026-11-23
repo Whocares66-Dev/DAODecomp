@@ -1,7 +1,7 @@
 #pragma once
 #include "GRefCountBase.h"
 #include <windows.h>
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace GMemory { void __stdcall Free(void*); }
 class GFxResource { public: void Release(); };

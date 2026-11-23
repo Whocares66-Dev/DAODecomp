@@ -113,6 +113,7 @@
 #undef vfunction1
 #undef vfunction3
 #undef vfunction4
+namespace SceneContainers { using ::std::pair; }
 #define std SceneContainers
 #define ECBase SceneBase
 #define Core SceneCore

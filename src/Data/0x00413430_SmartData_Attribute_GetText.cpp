@@ -48,3 +48,5 @@ ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData:
     String::IntToText(Get(), text);
     return text;
 }
+
+#include <sstream>

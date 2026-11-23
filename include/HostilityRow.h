@@ -1,5 +1,5 @@
 #pragma once
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 extern unsigned int DAT_00c348b4;
 namespace ECBase {
 template<class T> class ECDynArray {

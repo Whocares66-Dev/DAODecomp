@@ -1,6 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 struct Table;
 void __fastcall FUN_0090B3D0(Table** self);

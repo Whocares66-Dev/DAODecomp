@@ -35,7 +35,9 @@ void Renderer::OrthogonalCamera::SetBounds(float left, float right, float bottom
 
 // From src/Rendering/0x00A25350_Renderer_OrthogonalCamera_UnprojectScreenPoint.cpp
 // FUNCTION: 0x00A25350
-void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, float* nearPoint, float* farPoint) {
+void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, void* nearOut, void* farOut) {
+    float* nearPoint = (float*)nearOut;
+    float* farPoint = (float*)farOut;
     float fxn = (float)x;
     float f = fxn / (float)viewport->GetWidth();
     float nx = (1.0f - f) * left + right * f;

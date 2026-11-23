@@ -80,3 +80,5 @@ bool GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadIrradianceFile(void*
     }
     return false;
 }
+
+#include <sstream>

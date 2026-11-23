@@ -1,10 +1,9 @@
 #pragma once
-extern "C" int __cdecl rand();
-void _invalid_parameter_noinfo();
+#include <stdlib.h>
+#include <xutility>
 namespace std {
 struct _Tree_iterator_stub { int unk0, unk4; };
 template<class T> struct _Tree_iterator { int unk0, unk4; };
-template<class K, class V> struct pair { K first; V second; pair(); };
 template<class T> class list { public: int unk0, unk4, unk8, unkC; ~list() throw(); __declspec(noalias) void push_back(const T&); };
 template<class T> class vector;
 template<class T> struct _Vector_iterator { vector<T>* container; T* pointer; _Vector_iterator(T*, vector<T>*); };

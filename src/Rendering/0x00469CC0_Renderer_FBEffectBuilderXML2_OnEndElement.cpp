@@ -1,14 +1,15 @@
-#include <intrin.h>
-#include "Renderer/FrameBufferFilter.h"
+#include "dao_vc8_intrin.h"
+#include "Renderer/FrameBufferResource.h"
+#include <vector>
 
-// These headers declare independent STL stand-ins; use the filter's standard types
-// for their members while keeping the duplicate declarations in separate namespaces.
-namespace Renderer { namespace StageHeaderStd = ::std; namespace ResourceHeaderStd = ::std; }
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+
+// The filter and stage still carry local container declarations.
+#define std FilterContainers
+#include "Renderer/FrameBufferFilter.h"
+#undef std
 #define std StageHeaderStd
 #include "Renderer/FrameBufferStage.h"
-#undef std
-#define std ResourceHeaderStd
-#include "Renderer/FrameBufferResource.h"
 #undef std
 
 namespace std {
@@ -19,7 +20,6 @@ struct list {
 };
 }
 
-int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
 namespace Renderer {
 class FrameBufferEffect {

@@ -153,12 +153,10 @@ public:
 }
 
 // Verified nonmember dependencies of the matched class functions.
-unsigned long long __cdecl __wcstoui64(const wchar_t*, wchar_t**, int);
 bool __cdecl WideEqualNoCase(const wchar_t*, const wchar_t*, unsigned);
 unsigned int __cdecl Crc32Wide(void*, int);
 void* operator_new(unsigned int);
 void operator_delete(void*) throw();
-int __cdecl FID_conflict___vscprintf_p(const wchar_t*, va_list);
 
 namespace ECBase {
 class ECString : public std::wstring {

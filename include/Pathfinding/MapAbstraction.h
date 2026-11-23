@@ -1,7 +1,7 @@
 #pragma once
 #include <string.h>
 #include "Gff4/StructReader.h"
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 struct Word { unsigned int x; };
 struct SuperPair { short hi; short lo; };
 namespace Input { struct Binding { unsigned int index; int entrance; unsigned char place; }; }

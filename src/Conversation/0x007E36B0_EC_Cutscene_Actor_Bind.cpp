@@ -7,6 +7,7 @@
 #include "ECBase/ECString.h"
 
 // These headers describe different portions of the VC8 containers and nested owners.
+namespace SceneContainers { using std::pair; }
 #define std SceneContainers
 #include "Graphics/ISceneInstance.h"
 #undef std

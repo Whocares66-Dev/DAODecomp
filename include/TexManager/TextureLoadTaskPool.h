@@ -1,7 +1,7 @@
 #pragma once
 #pragma push_macro("Mutex")
 #undef Mutex
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 // VC8's SDK and intrin.h declare these intrinsics with different signatures.
 #pragma push_macro("_interlockedbittestandset")
 #pragma push_macro("_interlockedbittestandreset")
@@ -14,7 +14,7 @@
 #pragma pop_macro("_interlockedbittestandset")
 #include <new>
 #pragma intrinsic(_ReadWriteBarrier)
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 namespace std {
 template<class T> struct vector {

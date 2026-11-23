@@ -1,8 +1,7 @@
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "ScriptVariableKey.h"
 namespace std {
-template<class A, class B> struct pair { A first; B second; };
 template<> class vector<void*> {
 public:
  int unk0; void** first; void** last; void** capacity;

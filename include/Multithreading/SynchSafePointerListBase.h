@@ -1,6 +1,5 @@
 #pragma once
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 
 #if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)
@@ -23,7 +22,7 @@ template<class T> struct vector {
     bool empty();
     __forceinline unsigned Count() const { if (!first) return 0; return static_cast<unsigned>(last-first); }
     __forceinline unsigned Add(T value) { reinterpret_cast<vector<unsigned>*>(this)->push_back(reinterpret_cast<unsigned>(value)); return Count()-1; }
-    __forceinline T& operator[](unsigned i) { if (!(i < Count())) _invalid_parameter_noinfo(); return first[i]; }
+    __forceinline T& operator[](unsigned i);
     static T s_default;
     __declspec(noalias) void push_back(const T&);
     void _Tidy() throw();

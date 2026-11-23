@@ -1,7 +1,9 @@
+#include <xutility>
 #include "Graphics.h"
 
 // The material header uses Graphics as a namespace alongside the engine class.
 namespace MaterialDeclarations {
+namespace std { using ::std::pair; }
 #include "Graphics/MaterialStateOverride.h"
 }
 

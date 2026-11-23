@@ -1,6 +1,6 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Vector3 { namespace Zero { extern float s_vector[3]; extern unsigned int s_guard; } }
 
 

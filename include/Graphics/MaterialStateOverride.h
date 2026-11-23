@@ -1,8 +1,7 @@
 #pragma once
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 struct wstring { int pad[7]; wstring(const wchar_t*); ~wstring(); };
-template<class A, class B> struct pair { A first; B second; };
 template<class T> struct vector {
     int unk0; T* first; T* last; T* end;
     vector(int n = 0); void _Tidy() throw(); ~vector() throw();

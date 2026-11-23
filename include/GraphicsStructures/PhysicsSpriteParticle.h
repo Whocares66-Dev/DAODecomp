@@ -9,10 +9,10 @@ template<class T, class Traits, class Allocator> class basic_string;
 }
 
 
-struct Vec4f { float x,y,z,w; Vec4f() { x=0; y=0; z=0; w=1; } Vec4f(const Vec4f& o) { x=o.x; y=o.y; z=o.z; w=o.w; } };
-struct IntVec4 { int x,y,z,w; };
+#ifndef DAO_ALIGNED_VEC4_DEFINED
+#define DAO_ALIGNED_VEC4_DEFINED
 struct __declspec(align(16)) Vec4 { float x,y,z,w; };
-namespace Math { class __declspec(align(16)) Matrix4x4f { public: float m[16]; void GetTranslationDivW(float* out); }; }
+#endif
 namespace Physics {
 class RigidBodyPrototype;
 class PhysicsScene { public: void QueueObjectRelease(void*); };

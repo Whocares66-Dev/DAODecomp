@@ -2,7 +2,7 @@
 
 #include <TargetIterator.h>
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 
 namespace std {
 // VC8 <vector>: AreaObjectsIterator::pad_0000 is at +0xC, expected +0x0. Keep the matched layout.

@@ -1,13 +1,11 @@
 #include <map>
 // The state header carries lightweight standard-library declarations and an
 // unrelated client view of this class; keep those views separate from <map>.
-#define pair MaterialStatePair
 #define wstring MaterialStateString
 #define MaterialObjectInstance MaterialStateInstanceClient
 #include "Graphics/MaterialStateOverride.h"
 #undef MaterialObjectInstance
 #undef wstring
-#undef pair
 #include "Graphics/IMemoryFootprint.h"
 #include "ResourceHandle.h"
 #define ResourceHandle TextureResourceHandle

@@ -2,7 +2,6 @@
 
 
 
-void __cdecl _invalid_parameter_noinfo();
 
 struct InputModeNode {
     int pad0[4];
@@ -14,7 +13,6 @@ struct InputModeNode {
     unsigned cap;
 };
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern void* g_inputModes;
 
@@ -150,7 +148,7 @@ void* InputModes::GroupAt(void* name)
     {
         int out[2];
         int* r;
-        self = (InputModes*)(r = FUN_00890300(out, self, it, std::pair<const std::wstring, InputModeGroup>(name, InputModeGroup())))[0], it = (int*)r[1];
+        self = (InputModes*)(r = FUN_00890300(out, self, it, std::pair<const std::wstring, InputModeGroup>(*static_cast<const std::wstring*>(name), InputModeGroup())))[0], it = (int*)r[1];
     }
 found:
     if (self == 0) {

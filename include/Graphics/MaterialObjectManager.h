@@ -21,7 +21,7 @@ inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #include "Multithreading/Mutex.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma pop_macro("_interlockedbittestandreset")
 #pragma pop_macro("_interlockedbittestandset")
 #include "Multithreading/ScopedLock.h"

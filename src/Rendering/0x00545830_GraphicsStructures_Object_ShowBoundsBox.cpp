@@ -17,6 +17,8 @@ typedef ECBase::ECString BoundsNodeName;
 #define Vector3 SceneVector3
 #define Quaternion SceneQuaternion
 #define Vector4f SceneVector4f
+#include <utility>
+namespace SceneStd { using ::std::pair; }
 #define std SceneStd
 #define ECBase SceneECBase
 #define Core SceneCore

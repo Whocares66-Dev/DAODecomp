@@ -1,7 +1,7 @@
 #pragma once
 #include "Multithreading/Mutex.h"
 #include <Multithreading/ScopedLock.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 extern int DAT_00C4BF28;
 namespace ECBase {
 template<class T> class ECDynArray {

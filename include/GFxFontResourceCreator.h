@@ -1,6 +1,6 @@
 #pragma once
 
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"

@@ -25,3 +25,5 @@ void String::IntToText(int* value, void* out)
     f.operator<<((long)*value);
     ((ECBase::ECString*)out)->Assign(f.str().c_str());
 }
+
+#include <sstream>

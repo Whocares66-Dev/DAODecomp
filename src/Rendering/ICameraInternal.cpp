@@ -2,6 +2,10 @@
 
 // These published headers carry private support declarations that overlap
 // with the camera header. Keep those unused declarations local to each header.
+#define std SubmissionProgramStd
+#include <vector>
+#undef std
+
 #define std FrameBufferEffectsStd
 #define ICameraInternal FrameBufferEffectsCamera
 #define Core FrameBufferEffectsCore

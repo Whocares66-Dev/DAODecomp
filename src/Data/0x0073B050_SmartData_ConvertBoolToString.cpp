@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 
+#include <sstream>
 namespace SmartData {
 // FUNCTION: 0x0073B050
 void __cdecl ConvertBoolToString(const unsigned char* value, ECBase::ECString* outString)

@@ -1,3 +1,4 @@
+#include <xutility>
 #include <new>
 // Both headers declare their own VC8 string and vector layouts.
 #define std key_std

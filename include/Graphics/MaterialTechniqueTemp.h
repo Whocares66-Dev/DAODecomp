@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 
 #if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)

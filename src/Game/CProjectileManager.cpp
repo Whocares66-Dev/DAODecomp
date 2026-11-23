@@ -1,6 +1,9 @@
 #include "../../include/CProjectileManager.h"
 
-extern "C" int __cdecl rand();
+// The two list walks call the default pair constructor out of line.
+template<> std::pair<std::_Tree_iterator_stub, unsigned char>::pair();
+template<> std::pair<std::_Tree_iterator<unsigned int>, bool>::pair();
+
 
 __forceinline unsigned int& FixedArrayAt(FixedArray<unsigned int>* a, unsigned int idx)
 {
@@ -18,7 +21,6 @@ __forceinline unsigned int* FixedSlot(FixedArray<unsigned int>* a, unsigned int 
     return a->data + idx;
 }
 
-void _invalid_parameter_noinfo();
 
 template<class T> __forceinline std::_Vector_iterator<T>::_Vector_iterator(T* p, std::vector<T>* owner)
 {

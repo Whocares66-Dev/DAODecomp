@@ -17,6 +17,8 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include <windows.h>
 #undef GetClassInfo
 #undef RegisterClass
+#include <utility>
+namespace InputModeStorage { using ::std::pair; }
 #define std InputModeStorage
 #include "InputModes.h"
 #undef std

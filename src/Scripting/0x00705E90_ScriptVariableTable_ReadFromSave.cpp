@@ -1,3 +1,4 @@
+#include <xutility>
 #include <new>
 #define std key_std
 #include "ScriptVariableKey.h"

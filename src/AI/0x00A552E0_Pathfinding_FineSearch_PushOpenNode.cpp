@@ -1,10 +1,7 @@
 #include "Pathfinding/SearchEnvironment.h"  // verified class header (tools/adopt.py)
+#include "Pathfinding/NodeWordTable.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
 struct NodeBits { unsigned g:13; unsigned h:13; unsigned direction:4; unsigned state:2; };
-class NodeWordTable {
-public:
-    unsigned* NodeWordRef(unsigned idx);
-};
 
 
 
@@ -28,8 +25,8 @@ void FineSearch::PushOpenNode(unsigned parent, unsigned node, SearchEnvironment*
 {
     unsigned n = node;
     FineSearch* self = this;
-    unsigned* parentW = self->NodeWordRef(parent);
-    unsigned* w = self->NodeWordRef(n);
+    unsigned* parentW = &self->NodeWordRef(parent);
+    unsigned* w = &self->NodeWordRef(n);
     float h = cost->Cost(n, goal, goal);
     unsigned code = ((((n >> 16) - (parent >> 16)) * 3 - (parent & 0xffff)) + 4 + n) << 26;
     ((NodeBits*)w)->direction = code >> 26;

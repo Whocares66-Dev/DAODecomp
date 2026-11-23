@@ -1,7 +1,7 @@
 #pragma once
 #include "InclineController.h"
 #include "CRules.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <math.h>
 #include <xmmintrin.h>
 

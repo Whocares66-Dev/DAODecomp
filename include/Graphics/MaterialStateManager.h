@@ -3,7 +3,7 @@
 #include "ResourceHandle.h"
 #include "ECBase/ECString.h"
 #include <limits.h>
-extern "C" void __cdecl _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Graphics { class MaterialState; class GraphicsDriver; }
 namespace General {

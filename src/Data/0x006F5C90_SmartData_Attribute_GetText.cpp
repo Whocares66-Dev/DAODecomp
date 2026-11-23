@@ -52,3 +52,5 @@ ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup,
     FormatAttributeValue(Get(), text);
     return text;
 }
+
+#include <sstream>

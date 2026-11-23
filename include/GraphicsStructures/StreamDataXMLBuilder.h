@@ -1,7 +1,7 @@
 #pragma once
 #include <stdlib.h>
 #include <wchar.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace XMLParser3000 { class XMLNodeBuilder { public: XMLNodeBuilder(); virtual ~XMLNodeBuilder(); virtual void ReadAttributes(void*); virtual void StartChildElement(const wchar_t*,void*); virtual bool EndChildElement(void*,void*,unsigned char*); virtual void AppendText(void*,int); virtual void EndElement(const wchar_t*); int unkC; int unk10; wchar_t* unk14; }; }
 namespace GraphicsStructures { class XMLBuilder { public: XMLBuilder() { unk4=4; } __declspec(nothrow) virtual ~XMLBuilder() {} virtual void ReadAttributes(const wchar_t**)=0; virtual void Finish()=0; int unk4; }; }
 #ifdef _XSTRING_
@@ -22,9 +22,6 @@ public:
 };
 }
 
-namespace std {
-struct _Iterator_base { const void* owner; _Iterator_base() : owner(0) {} };
-}
 
 namespace std {
 // VC8 <list>: error C2371: 'std::wstring' : redefinition; different basic types. Keep the matched layout.
@@ -34,8 +31,8 @@ public:
  public:
   void* node;
   _Const_iterator() : node(0) {}
-  _Const_iterator(void* p, const void* c) : node(p) { if(!c) _invalid_parameter_noinfo(); owner=c; }
-  __forceinline bool operator==(const _Const_iterator& b) const { if(owner==0 || owner!=b.owner) _invalid_parameter_noinfo(); return node==b.node; }
+  _Const_iterator(void* p, const void* c) : node(p) { if(!c) _invalid_parameter_noinfo(); _Mycont=static_cast<const _Container_base*>(c); }
+  __forceinline bool operator==(const _Const_iterator& b) const { if(_Mycont==0 || _Mycont!=b._Mycont) _invalid_parameter_noinfo(); return node==b.node; }
   __forceinline bool operator!=(const _Const_iterator& b) const { return !(*this==b); }
  };
  template<bool Checked> class _Iterator : public _Const_iterator<Checked> {

@@ -1,20 +1,5 @@
-void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline T& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    int unk0; T* first; T* last; T* end;
-};
-}
+#include "Pathfinding/NodeWordTable.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
-class NodeWordTable {
-public:
-    unsigned& NodeWordRef(unsigned v);
-};
 class FineSearch : public NodeWordTable {
 public:
     void HeapSiftDown(unsigned index);
@@ -28,7 +13,6 @@ public:
         FineSearch& cmp = *(FineSearch*)&index;
         return cmp.HeapNodeWorse(NodeWordRef(a), NodeWordRef(b));
     }
-    int pad0[9];
     std::vector<unsigned> heap;
 };
 }

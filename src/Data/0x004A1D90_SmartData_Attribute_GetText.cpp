@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 #pragma strict_gs_check(off)
 
+#include <sstream>
 namespace SmartData {
 template<class T> class NoMemberLookup;
 template<class T> class InternalStorage;

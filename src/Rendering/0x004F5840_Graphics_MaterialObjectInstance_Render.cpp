@@ -1,3 +1,5 @@
+#include <xutility>
+namespace StateOverrideStorage { using ::std::pair; }
 #include <intrin.h>
 #define wstring ManagerMaterialName
 #include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
@@ -7,8 +9,6 @@
 // These verified headers carry independent dependency declarations.
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-#define _invalid_parameter_noinfo override_invalid_parameter_noinfo
 #define wstring OverrideWString
 #define MaterialObjectInstance OverrideMaterialObjectInstance
 #define MaterialTechnique OverrideMaterialTechnique
@@ -20,7 +20,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef MaterialTechnique
 #undef MaterialObjectInstance
 #undef wstring
-#undef _invalid_parameter_noinfo
 
 #define _WINDOWS_
 #define MaterialPass TechniqueMaterialPass

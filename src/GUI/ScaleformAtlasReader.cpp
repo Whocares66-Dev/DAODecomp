@@ -7,6 +7,7 @@
 #define vector AtlasNameVector
 #include "../../include/ScaleformAtlasReader.h"
 #undef vector
+#include <sstream>
 namespace std {
 template<> wistream& wistream::operator>>(float&);
 }

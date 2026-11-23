@@ -1,13 +1,14 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "ResourceHandle.h"
 #include "Math/Matrix4x4f.h"
 #include "Renderer/ShaderControlBooleans.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Renderer { class LightSlot; }
 extern Renderer::LightSlot* DAT_00C1EF24;
 namespace std {
-template<class T> class vector {
+template<class T> class allocator;
+template<class T, class A = allocator<T> > class vector {
 public:
     int proxy; T* first; T* last; T* end;
     vector(unsigned n = 0);

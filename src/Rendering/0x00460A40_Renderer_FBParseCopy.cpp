@@ -1,3 +1,4 @@
+#include <xutility>
 #include <windows.h>
 #undef FindResource
 extern "C" void _ReadWriteBarrier();

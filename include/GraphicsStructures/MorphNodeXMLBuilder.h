@@ -8,7 +8,7 @@
 #include <string>
 #include <hash_map>
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace ECBase {
 template<class T> struct ECDynArray : std::vector<void*> {
  ECDynArray(unsigned int n):std::vector<void*>(n) {}

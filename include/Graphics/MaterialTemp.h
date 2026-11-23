@@ -1,5 +1,5 @@
 #pragma once
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Graphics { class MaterialSemanticTemp; }
 namespace ECBase { 
 #if !defined(DAO_DECL_ECDYNARRAY) || defined(ECDynArray) || defined(std) || defined(ECBase)

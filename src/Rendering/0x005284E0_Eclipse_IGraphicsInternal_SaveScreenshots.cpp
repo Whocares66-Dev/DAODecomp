@@ -1,6 +1,8 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <xmmintrin.h>
 // The scene header supplies its own container declarations.
+#include <utility>
+namespace SceneContainers { using ::std::pair; }
 #define std SceneContainers
 #include "Graphics/ISceneInstance.h"
 #undef std

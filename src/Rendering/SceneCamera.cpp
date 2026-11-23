@@ -1,6 +1,6 @@
 #include "../../include/GraphicsStructures/SceneCamera.h"
+#include "Renderer/OrthogonalCamera.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class OrthogonalCamera { int pad[0x150 / 4]; public: OrthogonalCamera(const std::wstring&, int); void SetBounds(float,float,float,float,float,float); };
 class PerspectiveCamera { int pad[0x150 / 4]; public: PerspectiveCamera(const std::wstring&, bool, int); };
 }
 namespace Stub { void* __fastcall GetDword_0xC0(Graphics::ISceneInstance*); }
@@ -141,7 +141,7 @@ void* GraphicsStructures::SceneCamera::GetSubmissionQueue(int which)
 // FUNCTION: 0x005378E0
 Graphics::ISceneInstance* GraphicsStructures::SceneCamera::CreateGuiScene()
 {
-    this->sceneCamera = (Graphics::ICamera*)new Renderer::OrthogonalCamera(this->name + L"_GUI", 0);
+    this->sceneCamera = (Graphics::ICamera*)new Renderer::OrthogonalCamera((void*)&(this->name + L"_GUI"), 0);
     ((Renderer::OrthogonalCamera*)this->sceneCamera)->SetBounds(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 50.0f);
     this->scene = Graphics::ISceneInstance::Create(true);
     this->scene->SetCamera(this->sceneCamera, false, true);
@@ -167,7 +167,7 @@ GraphicsStructures::SceneCamera::SceneCamera(const std::wstring* n, bool applyAs
     sceneCamera = 0;
     switch (orthogonal) {
     case 1:
-        innerCamera = (GraphicsStructures::InnerCamera*)new Renderer::OrthogonalCamera(n->operator+(L"_3d"), 1);
+        innerCamera = (GraphicsStructures::InnerCamera*)new Renderer::OrthogonalCamera((void*)&(n->operator+(L"_3d")), 1);
         break;
     default:
         innerCamera = (GraphicsStructures::InnerCamera*)new Renderer::PerspectiveCamera(n->operator+(L"_3d"), applyAspectCorrection, 1);

@@ -39,3 +39,5 @@ template<> ECBase::ECString SmartData::Attribute<AbilityInstance*, SmartData::Po
     IntegerToECString(reinterpret_cast<int>(Get()), &result);
     return result;
 }
+
+#include <sstream>

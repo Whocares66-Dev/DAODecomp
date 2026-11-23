@@ -12,7 +12,7 @@
 #include <NxConvexMeshDesc.h>
 #include <NxTriangleMeshDesc.h>
 #include <cloth/NxClothMeshDesc.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 #include <iterator>
 namespace std {
 template<class T> class vector : public _Container_base {

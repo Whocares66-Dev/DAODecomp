@@ -8,7 +8,6 @@
 #include <NxActor.h>
 #include <vector>
 #include <string>
-extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Physics { class PhysicsActor; class PhysicsCloth; class ShapePrototype; }
 namespace std {
 template<> class vector<Physics::ShapePrototype*> {

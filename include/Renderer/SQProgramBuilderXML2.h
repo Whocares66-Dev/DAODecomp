@@ -2,10 +2,8 @@
 #include <wchar.h>
 #include <string.h>
 #include <stdlib.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#define _interlockedbittestandset sdk_bittestandset
-#define _interlockedbittestandreset sdk_bittestandreset
 #define DAO_WSTRING_CONCAT_OPERATIONS
 // The matched callers use the external wide-string constructor and pointer assignment.
 #define __forceinline __declspec(noinline)
@@ -16,8 +14,6 @@
 #undef storagePadding
 #undef __forceinline
 #undef DAO_WSTRING_CONCAT_OPERATIONS
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "XMLParser2/IBuilder.h"
 #include "Renderer/ISubmissionOperation.h"
 #include "Renderer/ISubmissionSwitch.h"

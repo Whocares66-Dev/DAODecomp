@@ -1,5 +1,5 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include <string.h>
 #include <stddef.h>

@@ -3,8 +3,8 @@
 #include <Multithreading/ScopedLock.h>
 #include <CameraRigBehaviour.h>
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-extern "C" void _ReadWriteBarrier();
+#include <xutility>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 extern void* DAT_00C355F8;
 extern unsigned int DAT_00c33ae4;

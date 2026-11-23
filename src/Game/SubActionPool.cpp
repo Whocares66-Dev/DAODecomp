@@ -1,11 +1,17 @@
 #include "../../include/SubActionPool.h"
+#include <xutility>
+
+template<class T>
+inline T& ECBase::ECDynArray<T>::operator[](unsigned int n) {
+    if (!(n < size())) _invalid_parameter_noinfo();
+    return first[n];
+}
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
 
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 struct Core {
     template<class T> int VectorIndexOf(T* value);

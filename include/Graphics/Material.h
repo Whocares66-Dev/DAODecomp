@@ -1,6 +1,6 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 
 #if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)

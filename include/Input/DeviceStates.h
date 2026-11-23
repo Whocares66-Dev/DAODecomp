@@ -1,7 +1,7 @@
 #pragma once
 #include "ECInput/IRawInput.h"
 #include <string.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 struct Elem16;
 struct Quad { int a,b,c,d; };
 namespace ECInput {

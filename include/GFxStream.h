@@ -1,9 +1,21 @@
 #pragma once
+// Some loader sources import their own GFxLoadProcess into global scope.
+// Keep the logging header's unused forward declaration out of that scope.
+namespace GFxStreamDetail { class GFxLoadProcess; }
+#pragma push_macro("GFxLoadProcess")
+#undef GFxLoadProcess
+#define GFxLoadProcess GFxStreamDetail::GFxLoadProcess
+#include "GFxLogBase.h"
+#pragma pop_macro("GFxLoadProcess")
 #include <windows.h>
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-class GFxLogConstants {};
-template<class T> class GFxLogBase : public GFxLogConstants { public: GFxLogBase() throw() {} virtual ~GFxLogBase() throw() {} virtual bool vf04() { return true; } };
+#pragma push_macro("GFxLogBase")
+#ifdef GFxLogBase
+// The load-process destructor has already included the canonical base in LogHeader.
+#undef GFxLogBase
+#define GFxLogBase LogHeader::GFxLogBase
+#endif
 class GFxStream : public GFxLogBase<GFxStream> {
 public:
     int unk4, unk8, unkC;
@@ -17,6 +29,7 @@ public:
     GFxStream(int*, int, int);
     GFxStream(int, int, int, int);
 };
+#pragma pop_macro("GFxLogBase")
 
 
 

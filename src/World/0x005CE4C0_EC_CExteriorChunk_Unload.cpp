@@ -1,6 +1,8 @@
+#include <xutility>
 #include <windows.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
+namespace MaterialHeaderStd { using ::std::pair; }
 #define std MaterialHeaderStd
 #include "Graphics/MaterialStateOverride.h"
 #undef std
@@ -48,7 +50,7 @@ public:
     __forceinline ~RimName() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
     __forceinline RimName(const std::wstring& lhs, const wchar_t* rhs, std::wstring*& value) {
         typedef std::wstring* (__thiscall *ConcatProc)(const std::wstring&, std::wstring*, const wchar_t*);
-        value = ((ConcatProc)&std::operator+)(lhs, reinterpret_cast<std::wstring*>(storage), rhs);
+        value = ((ConcatProc)static_cast<std::wstring (*)(const std::wstring&, const wchar_t*)>(&std::operator+))(lhs, reinterpret_cast<std::wstring*>(storage), rhs);
     }
 };
 

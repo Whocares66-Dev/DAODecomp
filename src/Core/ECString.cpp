@@ -13,7 +13,7 @@ unsigned long long ECBase::ECString::ToInt64()
     unsigned cap = layout().capacity18;
     wchar_t* end = (cap >= 8 ? *(wchar_t**)&layout().data4 : (wchar_t*)&layout().data4) + layout().unk14;
     wchar_t* s = cap >= 8 ? *(wchar_t**)&layout().data4 : (wchar_t*)&layout().data4;
-    return __wcstoui64(s, &end, 0);
+    return _wcstoui64(s, &end, 0);
 }
 
 // From src/Core/0x004C0A50_ECBase_ECString_EqualsNoCase.cpp
@@ -294,7 +294,7 @@ void __cdecl ECBase::ECString::Format(void* dest, unsigned short* format, ...)
     va_start(args, format);
     unsigned count = 0x400;
     wchar_t* out = buf;
-    int n = FID_conflict___vscprintf_p((const wchar_t*)format, args);
+    int n = _vscwprintf((const wchar_t*)format, args);
     if (n > 0x3ff) {
         count = n + 1;
         out = new wchar_t[count];

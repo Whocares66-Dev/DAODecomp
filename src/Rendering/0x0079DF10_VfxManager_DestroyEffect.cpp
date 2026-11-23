@@ -5,7 +5,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 struct unk_8byte { unsigned int a; void* b; unk_8byte(unsigned int x, void* y) { b = y; a = x; } };
 typedef unk_8byte Pair;
 
-namespace std { template<class A, class B> struct pair { A first; B second; }; }
 namespace Core {
 class VectorHolder : public std::vector<unk_8byte> {
 public:

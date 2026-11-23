@@ -1,11 +1,11 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include <wchar.h>
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace ECBase {
 template<class T> struct ECDynArray { static T s_default; void Clear(bool freeStorage); };
 }

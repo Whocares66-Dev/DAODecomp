@@ -9,6 +9,7 @@
 
 // The input modes header supplies a distinct view of the outer map.
 namespace InputModesLayout {
+namespace std { using ::std::pair; }
 #include "InputModes.h"
 }
 

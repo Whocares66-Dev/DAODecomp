@@ -1,13 +1,9 @@
 #include <vector>
+#include "Pathfinding/NodeWordTable.h"  // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Pathfinding {
-class NodeWordTable {
-public:
-    unsigned* NodeWordRef(int index);
-};
-
 class FineSearch {
 public:
     void HeapSiftDown(unsigned int index);
@@ -26,7 +22,7 @@ void Pathfinding::FineSearch::HeapPop()
 {
     unk34 = unk34 - 1;
     unk38 = unk38 + 1;
-    unsigned* w = ((NodeWordTable*)this)->NodeWordRef(heap[0]);
+    unsigned* w = &((NodeWordTable*)this)->NodeWordRef(heap[0]);
     *w = *w & 0xbfffffff;
     heap[0] = heap.back();
     heap.pop_back();

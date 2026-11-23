@@ -2,7 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 
 extern Graphics::IMemoryFootprint* DAT_00c31a98;
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Multithreading {
 class SynchSafePointerListBase {
 public:

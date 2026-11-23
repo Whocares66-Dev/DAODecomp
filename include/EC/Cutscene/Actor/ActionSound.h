@@ -1,6 +1,6 @@
 #pragma once
 namespace Gff4 { class StructReader; }
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 template<class T> class vector {
 public:

@@ -1,7 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 class Stub { public: void NoOp(); };
 namespace ECBase {
 template<class T> class ECDynArray {

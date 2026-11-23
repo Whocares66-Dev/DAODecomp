@@ -1,7 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <d3d9.h>
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace D3DDriver {
 struct D3DStateChange { int type; union { int a; int value; }; union { int b; int state; int stage; void* ptr; }; int c; };
 struct StreamSlot { union { IDirect3DVertexBuffer9* vb; void* vertexBuffer; int a; }; union { unsigned int offset; int b; }; union { unsigned int stride; int c; }; };

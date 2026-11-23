@@ -1,8 +1,8 @@
 #pragma once
 namespace Gff4 { class StructReader; }
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 class RIMTree;
 class RIMTreeManager;
 namespace ECBase { template<class T> class ECDynArray; }

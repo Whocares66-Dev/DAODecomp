@@ -9,7 +9,7 @@
 #undef RegisterClass
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 template<class T> class vector {
 public:

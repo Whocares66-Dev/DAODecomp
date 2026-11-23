@@ -1,6 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace GMemory { void __stdcall Free(void*); }
 struct Ops { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };

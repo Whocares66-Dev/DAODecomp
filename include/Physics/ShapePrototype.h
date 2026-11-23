@@ -4,12 +4,15 @@
 #include <new>
 #include <string>
 
-struct Vec4f { float x,y,z,w; Vec4f() { x=0.0f; y=0.0f; z=0.0f; w=1.0f; } Vec4f(const Vec4f& o) { x=o.x; y=o.y; z=o.z; w=o.w; } };
+struct __declspec(align(16)) Vec4f { float x,y,z,w; Vec4f() { x=0.0f; y=0.0f; z=0.0f; w=1.0f; } Vec4f(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {} Vec4f(const Vec4f& o) { x=o.x; y=o.y; z=o.z; w=o.w; } };
 struct IntVec4 { int x,y,z,w; };
-struct Vec4 { float x,y,z,w; };
+#ifndef DAO_ALIGNED_VEC4_DEFINED
+#define DAO_ALIGNED_VEC4_DEFINED
+struct __declspec(align(16)) Vec4 { float x,y,z,w; };
+#endif
 namespace Math {
 struct __declspec(align(16)) Vec4a { float x,y,z,w; };
-struct __declspec(align(16)) Matrix4x4f { Vec4a r0,r1,r2,r3; static void FromQuaternionTranslation(Matrix4x4f*, const Vec4f*, const Vec4f*); static Matrix4x4f* Multiply(Matrix4x4f*, const Matrix4x4f*, const Matrix4x4f*); };
+struct __declspec(align(16)) Matrix4x4f { Vec4a r0,r1,r2,r3; void GetTranslationDivW(float* out); static void FromQuaternionTranslation(Matrix4x4f*, const Vec4f*, const Vec4f*); static Matrix4x4f* Multiply(Matrix4x4f*, const Matrix4x4f*, const Matrix4x4f*); };
 }
 namespace Physics {
 class ShapePrototype : public Graphics::IMemoryFootprint {

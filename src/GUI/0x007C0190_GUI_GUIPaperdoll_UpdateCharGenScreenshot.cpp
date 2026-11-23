@@ -5,6 +5,8 @@
 // The scene header's small container declarations are private to that interface.
 #include <xmmintrin.h>
 #include <new>
+#include <utility>
+namespace SceneStd { using ::std::pair; }
 #define std SceneStd
 #define Multithreading SceneMultithreading
 #include "Graphics/ISceneInstance.h"

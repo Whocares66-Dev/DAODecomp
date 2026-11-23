@@ -4,7 +4,7 @@ void* operator_new(unsigned int size);
 void operator_delete(void* p);
 __forceinline void* operator new(unsigned int n, int) { return operator_new(n); }
 
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 template<class T> class vector {
 public:

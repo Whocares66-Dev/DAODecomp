@@ -12,6 +12,7 @@ namespace Graphics { class IBaseObject; }
 #define vf10() vf10(Vec*)
 #define vfD4() vfD4(Graphics::IBaseObject*)
 #define vf68() vf68(int, void*)
+namespace SceneContainers { using std::pair; }
 #define std SceneContainers
 #define Object SceneObject
 #define IRenderable SceneRenderable

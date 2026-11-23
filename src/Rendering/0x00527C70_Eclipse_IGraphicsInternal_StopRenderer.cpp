@@ -25,6 +25,8 @@
 #undef Multithreading
 #undef std
 
+#include <utility>
+namespace SceneLibrary { using ::std::pair; }
 #define std SceneLibrary
 #define Multithreading SceneThreading
 #include "Graphics/ISceneInstance.h"

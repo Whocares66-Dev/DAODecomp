@@ -1,5 +1,4 @@
 #pragma once
-extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <vector>
 namespace ECBase {
 template<class T> struct ECDynArray : public std::vector<T> {

@@ -2,14 +2,12 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include <string.h>
-extern "C" void _invalid_parameter_noinfo();
+#include <xutility>
 void operator delete(void*) throw();
 void* operator new(size_t);
 void* operator_new(unsigned int);
 class MeleeRing;
 namespace std {
-template<class A, class B> struct pair { A first; B second; };
-template<class T> __forceinline void swap(T& a,T& b) { T t=a; a=b; b=t; }
 template<class T> struct vector {
     void* _Myfirstiter; T* first; T* last; T* end;
     vector() : first(0), last(0), end(0) {}

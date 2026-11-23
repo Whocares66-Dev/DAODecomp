@@ -4,9 +4,9 @@
 #include <hash_map>
 #undef vector
 #undef wstring
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 extern int DAT_00c313c4;
 namespace std {
 template<class T> class vector { public:

@@ -1,7 +1,7 @@
 #pragma once
 namespace Gff4 { class StructReader; }
 #include <xmmintrin.h>
-extern "C" void _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 template<class T> class vector {
 public:

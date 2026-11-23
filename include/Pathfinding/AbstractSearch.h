@@ -1,16 +1,11 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace ECMemory { void operator_delete(void* p) throw(); }
 #ifndef DAO_PATHFINDING_VECTOR_DEFINED
 #define DAO_PATHFINDING_VECTOR_DEFINED
 namespace std {
-struct _Container_base {};
-struct _Iterator_base {
-    const _Container_base* owner;
-    __forceinline _Iterator_base() : owner(0) {}
-};
 template<class T>
 class vector : public _Container_base {
 public:
@@ -31,12 +26,12 @@ public:
 
     class const_iterator : public _Iterator_base {
     public:
-        __forceinline const vector* container() const { return static_cast<const vector*>(owner); }
+        __forceinline const vector* container() const { return static_cast<const vector*>(_Mycont); }
         T* ptr;
         __forceinline const_iterator() : ptr(0) {}
         __forceinline const_iterator(T* p, const vector* v) {
             if (!(v != 0 && v->first <= p && p <= v->last)) _invalid_parameter_noinfo();
-            owner=v; ptr=p;
+            _Mycont=v; ptr=p;
         }
         __forceinline bool operator==(const const_iterator& rhs) const {
             if (!(container() != 0 && container() == rhs.container())) _invalid_parameter_noinfo();

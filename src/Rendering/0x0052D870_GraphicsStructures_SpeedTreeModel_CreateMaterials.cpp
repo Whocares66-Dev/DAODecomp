@@ -1,3 +1,5 @@
+#include <xutility>
+namespace StateOverrideStorage { using ::std::pair; }
 // Candidate for 0x0052D870 GraphicsStructures::SpeedTreeModel::CreateMaterials.
 
 // The standalone headers carry different declarations of unused dependencies.
@@ -14,7 +16,6 @@
 #define MaterialTechnique OverrideMaterialTechnique
 #define MaterialSemantic OverrideMaterialSemantic
 // Match the C linkage used by the technique header below.
-extern "C" void __cdecl _invalid_parameter_noinfo();
 #define std StateOverrideStorage
 #include "Graphics/MaterialStateOverride.h"
 #undef std

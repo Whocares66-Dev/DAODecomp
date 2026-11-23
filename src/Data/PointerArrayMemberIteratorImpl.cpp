@@ -1,5 +1,7 @@
 #include "../../include/SmartData/PointerArrayMemberIteratorImpl.h"
 #include <new>
+#include "ECBase/ECDynArray.h"
+
 
 // From src/Data/0x004AB9F0_SmartData_PointerArrayMemberIteratorImpl_GetValue.cpp
 // FUNCTION: 0x004AB9F0

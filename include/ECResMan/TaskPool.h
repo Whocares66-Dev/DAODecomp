@@ -1,6 +1,6 @@
 #pragma once
-#include <intrin.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "dao_vc8_intrin.h"
+#include <xutility>
 namespace Multithreading {
 class Mutex { public: Mutex(bool recursive = false, int unused = 0); ~Mutex(); int pad[8]; };
 }

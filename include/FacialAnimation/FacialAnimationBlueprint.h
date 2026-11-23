@@ -1,13 +1,7 @@
 #pragma once
 #include "Resources.h"
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
-template<class A, class B> struct pair {
-    __forceinline pair() : first(), second() {}
-    A first;
-    B second;
-};
-struct _Iterator_base { const void* _Mycont; };
 template<class T> class list {
 public:
     struct Node { Node* next; Node* prev; T value; };
@@ -17,7 +11,7 @@ public:
         __forceinline const_iterator() : _Ptr(0) {}
         __forceinline const_iterator(Node* node, const list* owner) : _Ptr(node) {
             if (!(owner != 0)) _invalid_parameter_noinfo();
-            _Mycont = owner;
+            _Mycont = reinterpret_cast<const _Container_base*>(owner);
         }
         __forceinline const T& operator*() const {
             if (!(_Mycont != 0)) _invalid_parameter_noinfo();

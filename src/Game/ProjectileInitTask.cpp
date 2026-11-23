@@ -7,7 +7,6 @@
 
 // The published headers carry incompatible auxiliary skeletons. Keep their
 // unused dependencies distinct while adopting the two owner declarations.
-#define pair ProjectileManagerPair
 #define list ProjectileManagerList
 #define ListQueue ProjectileManagerListQueue
 #define Attribute ProjectileManagerAttribute
@@ -21,7 +20,6 @@
 #undef Attribute
 #undef ListQueue
 #undef list
-#undef pair
 
 namespace Core {
 template <class T>

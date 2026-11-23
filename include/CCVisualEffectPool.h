@@ -2,7 +2,7 @@
 #include "Multithreading/Mutex.h"
 #include <windows.h>
 #include <new>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 class CCVisualEffect {
 public:
     CCVisualEffect(int flags);

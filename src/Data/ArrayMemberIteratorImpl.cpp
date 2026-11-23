@@ -1,4 +1,6 @@
 #include "../../include/SmartData/ArrayMemberIteratorImpl.h"
+#include "ECBase/ECDynArray.h"
+
 
 // From src/Data/0x005DFF20_SmartData_ArrayMemberIteratorImpl_IsValid.cpp
 // FUNCTION: 0x005DFF20

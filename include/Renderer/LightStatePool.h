@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <new>
 #include "Multithreading/ScopedLock.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Renderer { class LightState { public: int pad[0x220/4]; LightState(); ~LightState(); }; }
 namespace ECBase { template<class T> class ECDynArray; }
 namespace std {

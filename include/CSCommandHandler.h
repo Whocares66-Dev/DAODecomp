@@ -1,12 +1,17 @@
 #pragma once
 
-class CCommandController {
-public:
-    virtual ~CCommandController() {}
-    virtual void Initialize() = 0;
-    virtual int Start(void*, void*) = 0;
-    virtual int End(void*, void*, int, int) = 0;
-};
+#include "CCommandController.h"
+inline CCommandController::~CCommandController() {}
+
+// Some includers alias the old embedded pool. Refer to the canonical pool
+// while preserving the caller's vector name for the handler helpers below.
+#pragma push_macro("CommandPool")
+#undef CommandPool
+#pragma push_macro("vector")
+#undef vector
+#define vector CommandPoolHeaderVector
+#include "CommandPool.h"
+#pragma pop_macro("vector")
 
 #include <windows.h>
 #include <C2DASource.h>
@@ -22,13 +27,6 @@ public:
 void Load(unsigned int tableId, void* firstColumns, void* secondColumns, void* thirdColumns);
 };
 
-class CommandPool {
-public:
-    CommandPool(unsigned int);
-    ~CommandPool();
-    void ReleaseAll();
-    int pad[0x11];
-};
 class Commands;
 typedef int (Commands::*CSEndHandler)(void*, void*);
 class CSCommandHandler;
@@ -84,3 +82,4 @@ public:
     std::vector<unsigned int> movingCommandTypes;  // +0x5C own, 4 files
     CombatAnimTable combatAnimTable;  // +0x6C own, 4 files [width from tsv]
 };
+#pragma pop_macro("CommandPool")

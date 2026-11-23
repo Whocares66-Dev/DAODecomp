@@ -1,24 +1,9 @@
-namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    void push_back(const T& v);
-};
-}
-
+#include "Pathfinding/NodeWordTable.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
-class NodeWordTable {
-public:
-    void WriteNodeWord(unsigned int node, unsigned int* value);
-};
-
 class FineSearch : public NodeWordTable {
 public:
     void HeapPush(unsigned int node, unsigned int* value);
     void HeapSiftUp(int index);
-    char pad0[0x24];
     std::vector<unsigned int> open;
     int counter34;
 };
@@ -33,6 +18,6 @@ void FineSearch::HeapPush(unsigned int node, unsigned int* value)
     WriteNodeWord(node, value);
     std::vector<unsigned int>* v = &open;
     v->push_back(node);
-    int n = v->first == 0 ? 0 : (int)(v->last - v->first);
+    int n = (int)v->size();
     HeapSiftUp(n - 1);
 }

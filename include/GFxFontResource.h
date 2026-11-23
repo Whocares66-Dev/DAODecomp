@@ -1,5 +1,5 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 struct GFxFontResource;
 struct Listener { virtual void v0(); virtual void Notify(GFxFontResource*); };

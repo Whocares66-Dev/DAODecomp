@@ -1,30 +1,6 @@
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
-}
-
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
 struct IAttribute;
 struct NamedMemberLookup;
@@ -51,22 +27,14 @@ public:
 class SmartObject : public Messages::MessageObserver, public AttrBase1C, public AttrBase20 {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
 
 namespace std {
-template <class T>
-class vector {
-public:
-    vector(const vector& other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
 class _Tree {
 public:
     _Tree(const _Tree& other);
@@ -84,9 +52,9 @@ struct TreeBlock {
 class FilteredGroupedItemView : public SmartData::SmartObject {
 public:
     FilteredGroupedItemView(const FilteredGroupedItemView& right);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~FilteredGroupedItemView();
 
     unsigned int unk58;

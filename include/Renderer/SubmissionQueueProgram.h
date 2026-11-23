@@ -1,7 +1,6 @@
 #pragma once
 #include <vector>
 
-void __cdecl _invalid_parameter_noinfo();
 namespace Renderer { class SubmissionGroup; }
 namespace std {
 // The address library records 0x004C3420 as std::operator+ with an LTCG

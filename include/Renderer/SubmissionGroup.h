@@ -3,9 +3,8 @@
 #include <vector>
 #undef protected
 #include <string>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-void __cdecl _invalid_parameter_noinfo();
 namespace Core { class VectorBase { public: void GetVectorRange(void***, void***); }; }
 namespace ECBase { template<class T> class ECDynArray { public: void DeleteAll(bool); }; }
 namespace Renderer { class ExclusionDirective; }

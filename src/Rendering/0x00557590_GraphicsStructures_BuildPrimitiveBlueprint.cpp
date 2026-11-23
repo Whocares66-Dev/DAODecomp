@@ -1,18 +1,14 @@
 #define DAO_TOKEN_WSTRING_OPERATIONS
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
-// Load compiler intrinsics before the Windows SDK declarations.
-#include <intrin.h>
-#define _interlockedbittestandset sdk_bittestandset
-#define _interlockedbittestandreset sdk_bittestandreset
+#include <math.h>
+#include "dao_vc8_intrin.h"
 #include "ECBase/ECString.h"
 #undef wstring
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 // MeshChunk's opaque legacy string has the same representation as wstring.
 #define wstring MeshChunkWideString
 #include "GraphicsStructures/MeshChunk.h"
 #undef wstring
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 template<> class vector<unsigned int> {
 public:
@@ -52,7 +48,6 @@ public:
 #undef SynchSafePointerListBase
 #include "GraphicsStructures/VertexElement.h"
 #include <new>
-#include <intrin.h>
 namespace Graphics { class GraphicsDriver { public:
  virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4c(); virtual void f50();
  virtual DevBuffer* CreateVertexStream(void*,int,int,int,int,int); virtual DevBuffer* CreateIndexStream(void*,int,int,int);

@@ -1,42 +1,17 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+// Declare the material setter defined at 0x004F3F40.
+#define MaterialObjectInstance() MaterialObjectInstance(); void SetParameter(void*, void*, int)
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#undef MaterialObjectInstance
+#include <string>
+
+// This translation unit calls the out-of-line VC8 string constructor and destructor.
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    int pad[3];
-    wchar_t buf[8];
-};
-}
-
-namespace Math {
-
-}
-
-namespace GraphicsStructures {
-class ObjectNodeBlueprint {
-public:
-    virtual ~ObjectNodeBlueprint();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void Instantiate() = 0;
-    virtual void GetNodeSize() = 0;
-    virtual int GetTreeSize(int arg);
-    virtual int GetFilteredTreeSize();
-    virtual void ResolveTargetNode();
-    virtual void ApplyMorph(void* morphHandle, const void* weights, char apply);
-    virtual void vf20();
-    virtual void CollectMaterialNames(void* names);
-    virtual unsigned char GetUseVariationTint();
-};
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace Graphics {
-class MaterialObjectInstance {
-public:
-    void SetParameter(void* name, void* value, int byRef);
-};
-
 class IRenderableNode {
 public:
     virtual void vf00();
@@ -50,50 +25,36 @@ public:
 };
 }
 
+namespace PtrVector_AtOrDefault { extern Graphics::IRenderableNode* s_default; }
+
 namespace GraphicsStructures {
-class ObjectNode {
-public:
-    virtual ~ObjectNode();
-    int pad0[(0x150-4)/4];
-    Graphics::MaterialObjectInstance* materialInstance;
-    int pad1[(0x174-0x154)/4];
-    ObjectNodeBlueprint* blueprint;
-    int pad178[2];
-};
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode {};
 }
 
-namespace PtrVector_AtOrDefault {
-extern Graphics::IRenderableNode* s_default;
-}
+namespace GraphicsStructures {
+struct VariationTintDispatch {
+    virtual ~VariationTintDispatch();
+    virtual void GetMemoryFootprint(int* a, int* b);
+    virtual void Instantiate() = 0;
+    virtual void GetNodeSize() = 0;
+    virtual int GetTreeSize(int arg);
+    virtual int GetFilteredTreeSize();
+    virtual void ResolveTargetNode();
+    virtual void ApplyMorph(void* morphHandle, const void* weights, char apply);
+    virtual void vf20();
+    virtual void CollectMaterialNames(void* names);
+    virtual unsigned char GetUseVariationTint();
+};
 
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-struct NodeVec {
-    void* firstIter;
-    Graphics::IRenderableNode** first;
-    Graphics::IRenderableNode** last;
-    Graphics::IRenderableNode** endp;
-    __forceinline unsigned int Size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline Graphics::IRenderableNode*& operator[](unsigned int pos) {
-        if (!(pos < Size())) _invalid_parameter_noinfo();
-        return *(first + pos);
-    }
-    __forceinline Graphics::IRenderableNode** AtOrDefault(unsigned int index) {
-        if (index < Size())
-            return &(*this)[index];
+struct RenderableNodeArray : ObjectNodeStorage::Array<Graphics::IRenderableNode*> {
+    __forceinline Graphics::IRenderableNode** AtOrDefault(unsigned i) {
+        if (i < size()) return &at(i);
         return &PtrVector_AtOrDefault::s_default;
     }
 };
 
-namespace GraphicsStructures {
-class Object {
-public:
-    void SetVariationTint(const void* tint);
-private:
-    int pad0[0x58 / 4];
-    NodeVec renderableNodes;
-    int pad1[0x264 / 4];
+struct VariationTintObject : Object {
+    char padF0[0x2cc - 0xf0];
     Math::VectorUA4f variationTint;
 };
 }
@@ -101,6 +62,8 @@ private:
 // FUNCTION: 0x00546700
 void GraphicsStructures::Object::SetVariationTint(const void* tint)
 {
+    Math::VectorUA4f& variationTint = static_cast<VariationTintObject*>(this)->variationTint;
+    RenderableNodeArray& renderableNodes = *reinterpret_cast<RenderableNodeArray*>(&pad30[(0x58 - 0x30) / 4]);
     variationTint.Math::VectorUA4f::VectorUA4f(tint);
     unsigned int count = renderableNodes.Size();
     std::wstring name(L"mml_vUserColorMultiplier");
@@ -124,10 +87,11 @@ void GraphicsStructures::Object::SetVariationTint(const void* tint)
             }
             if (mesh != 0) {
                 ObjectNodeBlueprint* blueprint = mesh->blueprint;
-                if (blueprint->GetUseVariationTint()) {
+                VariationTintDispatch* dispatch = reinterpret_cast<VariationTintDispatch*>(blueprint);
+                if (dispatch->GetUseVariationTint()) {
                     Graphics::MaterialObjectInstance* material = mesh->materialInstance;
                     if (material != 0) {
-                        material->SetParameter(&name, (void*)&variationTint, 1);
+                        material->SetParameter(&name, &variationTint, 1);
                     }
                 }
             }

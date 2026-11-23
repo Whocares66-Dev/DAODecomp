@@ -4,19 +4,15 @@
 #include <d3d9.h>
 namespace ECMemory { void __cdecl operator_delete(void*) throw(); }
 void __cdecl operator delete(void*) throw();
-void __cdecl _invalid_parameter_noinfo();
-namespace std { struct input_iterator_tag {};
-struct forward_iterator_tag : input_iterator_tag {};
-struct bidirectional_iterator_tag : forward_iterator_tag {};
-struct random_access_iterator_tag : bidirectional_iterator_tag {};
-template<class It> __forceinline random_access_iterator_tag _Iter_cat(const It&) { random_access_iterator_tag t; return t; } class string {
+#include <xutility>
+namespace std { class string {
 public:
     int unk0; union { char buf[16]; char* ptr; }; unsigned size; unsigned capacity;
     string() { capacity = 15; size = 0; buf[0] = 0; }
     ~string() { if (capacity >= 16) operator delete(*(void**)buf); capacity=15; size=0; buf[0]=0; }
     template<class It> string(It first, It last) {
         capacity=15; size=0; buf[0]=0;
-        _Construct(first, last, _Iter_cat(first));
+        _Construct(first, last, random_access_iterator_tag());
     }
     template<class It> void _Construct(It, It, forward_iterator_tag);
     string& operator=(const string& s) { return assign(s, 0, -1); }

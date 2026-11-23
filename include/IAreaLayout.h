@@ -39,7 +39,7 @@ public:
     char unk4[0x10];
     int roomId; // +0x14
 };
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Math {
 struct CollisionOutputParameter {
     virtual ~CollisionOutputParameter();

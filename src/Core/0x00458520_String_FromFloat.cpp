@@ -7,3 +7,5 @@ void __cdecl FromFloat(float* value, void* textOut)
     ss << *value;
     ((ECBase::ECString*)textOut)->Assign(ss.str().c_str());
 }
+
+#include <sstream>

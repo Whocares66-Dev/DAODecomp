@@ -36,3 +36,5 @@ ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData
     return result;
 }
 
+
+#include <sstream>

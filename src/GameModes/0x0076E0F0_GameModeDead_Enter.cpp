@@ -8,6 +8,8 @@
 #undef __forceinline
 #include "CResARE.h"  // verified class header (tools/adopt.py)
 // The input-mode header's legacy STL declarations require their own namespace.
+#include <utility>
+namespace InputModesStd { using ::std::pair; }
 #define std InputModesStd
 #include "InputModes.h"
 #undef std

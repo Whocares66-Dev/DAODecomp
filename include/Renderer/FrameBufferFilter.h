@@ -1,5 +1,5 @@
 #pragma once
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 class wstring { int pad[7]; public: wstring(); wstring(const wchar_t*); ~wstring(); wstring& operator=(const wstring&); };
 template<class T> struct vector;

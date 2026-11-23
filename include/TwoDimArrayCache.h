@@ -2,7 +2,7 @@
 #define list real_list
 #include <list>
 #undef list
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 struct MapInsertResult { int a,b,c; };
 template<class V> struct EntryKeyPair { unsigned int key; V entry; };

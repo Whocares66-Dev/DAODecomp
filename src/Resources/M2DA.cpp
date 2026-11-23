@@ -1,10 +1,11 @@
 #include "../../include/M2DA.h"
+
+template<> std::pair<std::_List_iterator<ECBase::ECString>, bool>::pair();
 #include "Gff4/StructReader.h"
 
 // VC8 passes the result string in the first, hidden stack argument.
 typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern unsigned char DAT_00adef14;
 
@@ -27,7 +28,6 @@ public:
 
 void* __cdecl operator_new(unsigned int size);
 
-void __cdecl _invalid_parameter_noinfo();
 
 // From src/Resources/0x004EBB60_M2DA_ClearCounts.cpp
 // FUNCTION: 0x004EBB60

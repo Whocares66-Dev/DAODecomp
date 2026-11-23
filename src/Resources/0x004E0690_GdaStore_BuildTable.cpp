@@ -1,5 +1,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // M2DA.h carries its own VC8 container and string layouts.
+#include <utility>
+namespace M2DAContainers { using ::std::pair; }
 #define std M2DAContainers
 #define ECString M2DAStringLayout
 #include "M2DA.h"  // verified class header (tools/adopt.py)

@@ -1,5 +1,5 @@
 #pragma once
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 void* operator new(unsigned int size);
 namespace std {
 template<class T> class vector {

@@ -1,6 +1,6 @@
 #pragma once
 
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 
 namespace ECBase {
 template<class T> struct ECDynArray {

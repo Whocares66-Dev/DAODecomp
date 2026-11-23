@@ -3,7 +3,7 @@
 #include "Graphics/IAnimatableNode.h"
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 
 namespace std {
 template<class T> class vector { public:

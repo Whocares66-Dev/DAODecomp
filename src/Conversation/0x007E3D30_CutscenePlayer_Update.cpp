@@ -1,3 +1,4 @@
+#include <xutility>
 // Full Update body: 0x007E3D30 through 0x007E45BD, including its jump table.
 #include <windows.h>
 #include <new>
@@ -6,6 +7,7 @@
 #include "AtmosphereConstants.h"
 #include "Quaternion.h"
 namespace ProjectileDeclarations {
+namespace std { using ::std::pair; }
 #include "CProjectileManager.h"
 }
 using ProjectileDeclarations::CProjectileManager;
@@ -42,7 +44,7 @@ struct MovieName {
  ~MovieName() { reinterpret_cast<wstring*>(storage)->~wstring(); }
  __forceinline MovieName(const wstring& lhs, const wchar_t* rhs, wstring*& result) {
   typedef wstring* (__thiscall *ConcatProc)(const wstring&, wstring*, const wchar_t*);
-  result=((ConcatProc)&std::operator+)(lhs,reinterpret_cast<wstring*>(storage),rhs);
+  result=((ConcatProc)static_cast<wstring (*)(const wstring&, const wchar_t*)>(&std::operator+))(lhs,reinterpret_cast<wstring*>(storage),rhs);
  }
 };
 __forceinline const wstring& ConcatValue(const MovieName&, wstring* const& result) { return *result; }

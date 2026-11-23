@@ -1,5 +1,8 @@
+#include <xutility>
 #include "CSubActionController.h"  // verified class header (tools/adopt.py)
-#include "CombatAnimPicker.h"  // verified class header (tools/adopt.py)
+#define std CombatPickerTypes
+#include "CombatAnimPicker.h"
+#undef std
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator_new(unsigned int size);
 // The unsigned specialization is opaque in SubActionPool.h. Use the

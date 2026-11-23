@@ -1,6 +1,6 @@
 #pragma once
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 namespace OC3Ent {
 namespace Face {

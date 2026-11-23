@@ -15,6 +15,8 @@
 #undef Vector4f
 #undef Vector3
 
+#include <utility>
+namespace SceneTypes { using ::std::pair; }
 #define std SceneTypes
 #define Vector3 SceneVector3
 #define Vector4f SceneVector4f

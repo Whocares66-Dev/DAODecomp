@@ -2,7 +2,7 @@
 #include <xmmintrin.h>
 #include <windows.h>
 class Vector3 { public: float x,y,z; Vector3() : x(0), y(0), z(0) {} static Vector3& Zero() { static Vector3 s_vector; return s_vector; } };
-namespace Math { struct Vector3 { float x,y,z; }; struct __declspec(align(16)) Vector4f { float x,y,z,w; __forceinline Vector4f(const ::Vector3& v) : x(v.x), y(v.y), z(v.z) {} }; }
+namespace Math { struct Vector3 { float x,y,z; }; struct __declspec(align(16)) Vector4f { float x,y,z,w; Vector4f() {} Vector4f* NormalizeW(); __forceinline Vector4f(const ::Vector3& v) : x(v.x), y(v.y), z(v.z) {} }; }
 namespace std { class wstring { int pad[7]; public: wstring(const wstring&); wstring(const wchar_t*); wstring& operator=(const wstring&); ~wstring(); wstring operator+(const wchar_t*) const; }; }
 namespace Graphics {
 class ISceneInstance;
@@ -26,7 +26,7 @@ class ICamera { public: virtual ~ICamera() {} virtual void SetPositionOrientatio
     virtual int ProjectToScreenInt(void* worldPoint, int* outX, int* outY, int arg4) = 0;
     virtual void ProjectToScreen(Math::Vector3* worldPoint, float* outX, float* outY, bool* outClipZNotNegative) = 0;
     virtual void GetFrustumCorners(Math::Vector4f* outCorners) = 0;
-    virtual void* CreateVertexStream(int a1, int a2, int a3, int a4, int a5, int a6) = 0;
+    virtual void GetFrustumPlanes(void* planesOut) = 0;
     virtual void vf58();
     virtual ISceneInstance* CreateGuiScene();
     virtual void SetScene(ISceneInstance* scene);
@@ -131,7 +131,7 @@ public:
     virtual int ProjectToScreenInt(void* worldPoint, int* outX, int* outY, int arg4);  // override slot 18, matched, 0x00537850
     virtual void ProjectToScreen(Math::Vector3* worldPoint, float* outX, float* outY, bool* outClipZNotNegative);  // override slot 19, matched, 0x00537860
     virtual void GetFrustumCorners(Math::Vector4f* outCorners);  // override slot 20, matched, 0x00537880
-    virtual void* CreateVertexStream(int a1, int a2, int a3, int a4, int a5, int a6);  // override slot 21, matched, 0x00A21F40
+    virtual void GetFrustumPlanes(void* planesOut);  // override slot 21, matched, 0x00A21F40
     virtual void vf58();  /* override slot 22, not yet matched */
     virtual Graphics::ISceneInstance* CreateGuiScene();  // override slot 23, matched, 0x005378E0
     virtual void SetScene(Graphics::ISceneInstance* scene);  // override slot 24, matched, 0x005379E0

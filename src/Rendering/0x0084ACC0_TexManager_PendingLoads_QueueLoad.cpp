@@ -1,3 +1,4 @@
+#include <xutility>
 #include <windows.h>
 #include <new>
 // The SDK and VC8 intrinsics disagree on these two unused declarations.

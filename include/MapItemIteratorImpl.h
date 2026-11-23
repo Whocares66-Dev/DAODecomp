@@ -1,5 +1,5 @@
 #pragma once
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 class CCItem;
 struct MapItemNode { char pad0[0x10]; int value; };
 struct MapItemTreeOwner { char pad0[4]; MapItemNode* head; };

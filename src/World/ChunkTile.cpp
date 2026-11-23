@@ -4,6 +4,8 @@
 #include <xmmintrin.h>
 #include <new>
 #include "ECBase/ECString.h"
+namespace SceneHeaderStd { using std::pair; }
+namespace MaterialHeaderStd { using ::std::pair; }
 #define std MaterialHeaderStd
 #include "Graphics/MaterialStateOverride.h"
 #undef std

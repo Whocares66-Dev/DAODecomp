@@ -1,33 +1,9 @@
 #include <windows.h>
+#define STDWSTRING_GS_BUFFER
+#define ITEMMOVE_EXTERNAL_LOCATION_TYPES
+#include <ItemMove.h>
 
 extern unsigned int g_inventoryFlags;
-
-// ItemMove layout from include/ItemMove.h. The shared header also defines
-// incomplete CCItem and ItemLocation classes, which cannot be extended here.
-#define STDWSTRING_GS_BUFFER
-#include <LocString.h>
-class CCItem;
-class ItemLocation;
-namespace std {
-template<class T> struct vector {
-    void* unk0; T* first; T* last; void* unkC;
-    bool empty();
-};
-}
-struct ItemLocationKey { int index, group, slot, set, field10, field14; ~ItemLocationKey() {} };
-class ItemMove {
-public:
-    unsigned char success;
-    ItemLocationKey key;
-    CCItem* item;
-    std::vector<void*> displaced;
-    unsigned char itemChanged;
-    int count;
-    LocString message;
-    ItemMove(const ItemMove&);
-    ~ItemMove();
-    void DestroyDisplacedItems();
-};
 
 
 namespace Gff4 {

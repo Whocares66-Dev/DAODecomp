@@ -15,11 +15,10 @@ namespace TlkStd { using namespace std; }
 #undef ECString
 #undef std
 
+namespace ProjectileStd { using ::std::pair; }
 #define std ProjectileStd
 #define CClientExoApp ProjectileClientExoApp
-#define _invalid_parameter_noinfo ProjectileInvalidParameter
 #include "CProjectileManager.h"
-#undef _invalid_parameter_noinfo
 #undef CClientExoApp
 #undef std
 

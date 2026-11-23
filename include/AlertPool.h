@@ -4,10 +4,10 @@
 #include "Multithreading/Mutex.h"
 #pragma pop_macro("RegisterClass")
 #pragma pop_macro("GetClassInfo")
-extern "C" void _ReadWriteBarrier(void);
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 class Alert { public: Alert(); virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(int); };
 namespace GUI { class MessageFloaty; class StatsFloaty; }
 namespace ECBase {

@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
+#include <sstream>
 namespace SmartData {
 template<class T> void ValueToString(T* value, ECBase::ECString* outString);
 }

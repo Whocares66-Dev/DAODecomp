@@ -2,7 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
 #include <string.h>
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Graphics { class MemoryFootprintTally; }
 namespace General {

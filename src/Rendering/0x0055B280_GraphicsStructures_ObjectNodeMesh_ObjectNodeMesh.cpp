@@ -1,5 +1,12 @@
 // Candidate for 0x0055B280 GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh.
 
+#include "GraphicsStructures/IObjectNodeMesh.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
+
+inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh() {}
+
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
@@ -31,28 +38,7 @@ public:
     void ReleaseLightState(void* lightState);
 };
 
-class BoundSphere {
-public:
-    virtual ~BoundSphere();
-};
-
 namespace Graphics {
-class IAnimatableNode {
-public:
-    virtual ~IAnimatableNode();
-};
-class ISimulatableNode {
-public:
-    virtual ~ISimulatableNode();
-};
-class IFaceAnimatableNode {
-public:
-    virtual ~IFaceAnimatableNode();
-};
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-};
 class IRenderableNode {
 public:
     virtual ~IRenderableNode();
@@ -61,22 +47,22 @@ public:
 }
 
 namespace GraphicsStructures {
-class IObjectNodeMesh {
-public:
-    virtual ~IObjectNodeMesh() {}
-};
-
-class ObjectNode : public Graphics::IAnimatableNode, public Graphics::ISimulatableNode, public Graphics::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
-public:
-    virtual ~ObjectNode();
-    char pad0[0x164 - 0x10];
-    BoundSphere* boundSphere164;
-    char pad1[0x180 - 0x168];
-};
-
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh {
 public:
     virtual ~ObjectNodeMesh();
+    virtual void UpdateWorldTransform(void*,void*,void*);
+    virtual bool ApplyMorph(void*,int,int);
+    virtual void BakeWorldPlacement();
+    virtual void CollectResourceFootprint(void*);
+    virtual void GetMemoryFootprint(int*,int*);
+    virtual void* LockVertexBuffer(void**,unsigned int*);
+    virtual void* LockIndexBuffer(unsigned int*,unsigned int*);
+    virtual void UnlockVertexBuffer();
+    virtual void UnlockIndexBuffer();
+    virtual void SetVertexPositions(void*);
+    virtual bool SetColor(void*);
+    virtual void ReplaceMesh();
+    virtual void RebuildRenderMesh();
     int ptr1B0;
     unsigned short word1B4;
     char pad2[0x1bc - 0x1b6];
@@ -99,9 +85,9 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         ptr1B0 = 0;
         word1B4 = 0;
     }
-    if (boundSphere164 != 0) {
-        delete boundSphere164;
-        boundSphere164 = 0;
+    if (boundSphere != 0) {
+        delete boundSphere;
+        boundSphere = 0;
     }
     void* ls = lightState1BC;
     if (ls != 0 && ((char*)ls)[0x21c] == 0) {

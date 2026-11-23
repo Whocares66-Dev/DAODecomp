@@ -1,4 +1,5 @@
 #include "CreatureProperty.h"
+#include <xutility>
 // CreatureProperty supplies the VC8 string layout used by LocString.
 #define STDWSTRING_H
 #include "../../include/CKeyboardLCD.h"

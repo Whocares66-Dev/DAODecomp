@@ -2,7 +2,7 @@
 #include <string.h>
 void __cdecl operator_delete(void*);
 __declspec(nothrow) void __cdecl operator delete(void*);
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 struct string { int pad; union { char buf[16]; char* ptr; }; unsigned size, cap; ~string() throw() { if(cap>=16) operator delete(ptr); cap=15; size=0; buf[0]=0; } const char* c_str() const { return cap>=16?ptr:buf; } };
 struct wstring { int hdr; union { wchar_t* ptr; wchar_t buf[8]; } storage; unsigned size, capacity; wstring(); wstring(const char*); ~wstring(); void operator=(const wstring&); wstring& append(const wstring&); unsigned length() const {return size;} wstring substr(unsigned,unsigned) const; const wchar_t* c_str() const {return capacity>=8?storage.ptr:storage.buf;} string FUN_004C3AE0(); int* FUN_004C3AE0(void*); };

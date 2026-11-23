@@ -2,7 +2,7 @@
 #include "GRefCountBase.h"
 #include <windows.h>
 #include <string.h>
-extern "C" void _ReadWriteBarrier();
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 struct Rect { float x1,y1,x2,y2; };
 struct Glyph { float width; short x,y; unsigned short w,h; };

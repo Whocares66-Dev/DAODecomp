@@ -6,7 +6,7 @@
 #include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 #include "Renderer/ShaderControlBooleans.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Math/VectorUA4f.h"
 namespace Renderer {

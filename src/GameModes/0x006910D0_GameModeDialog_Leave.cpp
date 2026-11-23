@@ -19,6 +19,8 @@ namespace GroupContainers { using std::wstring; }
 #define std GroupContainers
 #include "InputModeGroup.h"
 #undef std
+#include <utility>
+namespace InputContainers { using ::std::pair; }
 #define std InputContainers
 #define InputModeGroup InputModesGroupLayout
 #define NamedWStringMap InputModesMapLayout

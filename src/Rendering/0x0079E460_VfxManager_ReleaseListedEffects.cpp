@@ -1,7 +1,4 @@
 #include "CCVisualEffectPool.h"
-namespace std {
-template<class A, class B> struct pair { A first; B second; };
-}
 
 namespace ECBase {
 // This element specialization also exposes the out-of-line clear operation.

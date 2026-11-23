@@ -1,6 +1,5 @@
 #pragma once
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class AbilityGUIInfo;
 class AbilityInstance;
@@ -66,34 +65,7 @@ class Inventory;
 class ItemRepository;
 class PlotItems;
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first; // +4
-    T* last;  // +8
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& ElementAt(unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    void* At(unsigned int n) {
-        if (n < size()) return &(*this)[n];
-        return &s_default;
-    }
-    T* GetOrDefault(unsigned int n) {
-        if (first != 0) {
-            if (n < size()) return &ElementAt(n);
-        }
-        return &s_default;
-    }
-};
-}
+namespace ECBase { template<class T> class ECDynArray; }
 
 namespace SmartData {
 // RTTI proves a single nonvirtual base at offset zero. Slots are inherited

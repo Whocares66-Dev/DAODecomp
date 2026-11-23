@@ -1,6 +1,6 @@
 #pragma once
 #include <new>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 class wstring {
 public:

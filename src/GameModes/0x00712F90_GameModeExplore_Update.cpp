@@ -1,3 +1,4 @@
+#include <xutility>
 // Supply the literal-construction overload omitted by the minimal header,
 // without changing the verified string's data layout.
 #define compare _LiteralConstructorDeclarationAnchor(); wstring(const wchar_t*); int compare

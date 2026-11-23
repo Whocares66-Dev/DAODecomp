@@ -1,6 +1,6 @@
 #pragma once
 #include <LocString.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 class CCItem;
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -16,6 +16,7 @@ template<class T> struct ECDynArray {
 }
 namespace std {
 template<class T> struct vector : ECBase::ECDynArray<T> {
+    bool empty();
     vector() {}
     vector(unsigned int count);
     void push_back(const T& value);

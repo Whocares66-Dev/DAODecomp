@@ -67,6 +67,7 @@ template<> __declspec(nothrow) void ToolStd::vector<unsigned int>::_Tidy();
 #include "Physics/IPhysicsScene.h"
 #include "Container12.h"
 #include "Messages/MessageReceiver.h"
+namespace SceneStd { using ToolStd::pair; }
 #define std SceneStd
 #define ECBase SceneECBase
 #define Core SceneCore

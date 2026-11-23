@@ -1,6 +1,6 @@
 #pragma once
 namespace Gff4 { class StructReader; }
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 struct wstring { wstring(); wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); int pad[7]; };
 template<class T> class vector {
@@ -91,14 +91,6 @@ template<class T> struct _List_iterator {
 };
 }
 
-namespace std {
-// VC8 <utility>: error C2011: 'Gff4::TemplateView' : 'struct' type redefinition. Keep the matched layout.
-template<class A, class B> struct pair {
-    pair();
-    A first;
-    B second;
-};
-}
 
 namespace ECBase {
 class ECString {

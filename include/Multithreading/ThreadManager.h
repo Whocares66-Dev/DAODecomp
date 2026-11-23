@@ -3,7 +3,7 @@
 #include <Multithreading/Mutex.h>
 namespace std { class wstring { public: int pad[7]; wstring(const wchar_t*); wstring(const wstring&); ~wstring(); }; }
 #undef Yield
-void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace std {
 template<class T> class vector { public:
  void* first; void* last; void* end;

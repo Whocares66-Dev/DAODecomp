@@ -1,6 +1,21 @@
 #include "../../include/CommandPool.h"
+#include <xutility>
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+template<class T>
+inline T& ECBase::ECDynArray<T>::operator[](unsigned int n) {
+    if (!(n < size())) _invalid_parameter_noinfo();
+    return *(T*)(reinterpret_cast<int>(first) + n * 4);
+}
+
+template<class T>
+__forceinline T* ECBase::ECDynArray<T>::GetAt(unsigned int index) {
+    if (index < static_cast<unsigned int>(size())) {
+        if (!(index < static_cast<unsigned int>(size()))) _invalid_parameter_noinfo();
+        return reinterpret_cast<T*>(reinterpret_cast<unsigned int>(first) + index * sizeof(T));
+    }
+    return &s_default;
+}
+
 
 struct Core {
     template<class T> int VectorIndexOf(T* value);
@@ -25,7 +40,6 @@ extern ClientExoApp* g_clientExoApp;
 
 void* operator_new(unsigned int size);
 
-extern "C" void _invalid_parameter_noinfo();
 
 struct ListQueue {
     int unk0;

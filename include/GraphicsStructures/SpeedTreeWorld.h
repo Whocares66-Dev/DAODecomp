@@ -1,7 +1,7 @@
 #pragma once
 #include <windows.h>
 struct Vec4;
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <xutility>
 namespace Graphics {
 class IWindWorld {
 public:
