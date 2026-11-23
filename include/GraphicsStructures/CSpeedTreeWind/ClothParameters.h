@@ -1,23 +1,14 @@
-#pragma once
-
-namespace GraphicsStructures {
-namespace CSpeedTreeWind {
-struct Vector3 {
-    float x, y, z;
-    Vector3() : x(0.0f), y(0.0f), z(0.0f) {}
-    static Vector3& Zero() {
-        static Vector3 s_vector;
-        return s_vector;
-    }
-};
-
+// C++ requires this nested class to be defined in CSpeedTreeWind's body.
+// Direct inclusion first loads the containing class; its scoped include emits
+// the definition below.
+#ifndef DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
+#include "GraphicsStructures/CSpeedTreeWind.h"
+#else
 class ClothParameters {
 public:
-    Vector3 a, b, c;
-    float d;
-    float pad[2];
-    struct V { float x, y, z; } v;
+    float values[10];
+    char padB8[8];
+    ClothDirection direction;
     ClothParameters();
 };
-}
-}
+#endif
