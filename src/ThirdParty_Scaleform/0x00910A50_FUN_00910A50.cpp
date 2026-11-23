@@ -27,14 +27,10 @@ class GFxLoadProcess;
 
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
-#define GFxLogConstants LoadLogConstants
-#define GFxLogBase LoadLogBase
 #define unk310 unk310; ResourceResult FUN_0091EBA0(ResourceId, GFxFont*)
 #include "GFxLoadProcess.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#undef GFxLogConstants
-#undef GFxLogBase
 #undef unk310
 
 __forceinline unsigned short ReadU16(GFxStream* stream) {

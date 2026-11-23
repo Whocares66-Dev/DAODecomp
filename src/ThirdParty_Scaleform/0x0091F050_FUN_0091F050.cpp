@@ -7,17 +7,11 @@
 #include <intrin.h>
 
 #include "GFxLoaderTask.h"
-namespace LogHeader {
 #include "GFxLogBase.h"
-}
 
 #include "GFxLoadProcess.h"
 
-#define GFxLogBase StreamLogBase
-#define GFxLogConstants StreamLogConstants
 #include "GFxStream.h"
-#undef GFxLogConstants
-#undef GFxLogBase
 class GMemory {
 public:
     static void __stdcall Free(void*);

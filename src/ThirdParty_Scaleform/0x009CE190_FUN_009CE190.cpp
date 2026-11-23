@@ -5,13 +5,9 @@
 // Keep the loader header's independent logging declarations distinct.
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
-#define GFxLogConstants LoadLogConstants
-#define GFxLogBase LoadLogBase
 #define unk310 unk310; unsigned short FUN_009CE190()
 #include "GFxLoadProcess.h"
 #undef unk310
-#undef GFxLogBase
-#undef GFxLogConstants
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 

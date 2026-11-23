@@ -8,12 +8,8 @@
 #include <intrin.h>
 #include "GFxLineStyle.h"
 #include "GFxStream.h"
-// Isolate the loader header's independent legacy logging declarations.
 #include "GFxLoaderTask.h"
-namespace LoaderHeader {
 #include "GFxLoadProcess.h"
-}
-using LoaderHeader::GFxLoadProcess;
 
 // Operations not yet present in the partial verified interfaces.
 struct GFxStreamOperations : GFxStream {
@@ -61,7 +57,7 @@ __forceinline unsigned short ReadWord(GFxStream* s) {
 int GFx_ReadLineStyles(GFxArrayData* array, GFxLoadProcess* load, int tag) {
     GFxStream* s = GetStream(load);
     unsigned count = ReadByte(s);
-    char* log = (char*)static_cast<LoaderHeader::GFxLogBase<GFxLoadProcess>*>(load);
+    char* log = (char*)static_cast<GFxLogBase<GFxLoadProcess>*>(load);
     FUN_009105E0(log, "  GFx_ReadLineStyles: count = %d\n", count);
     if (count == 255) {
         s = GetStream(load);

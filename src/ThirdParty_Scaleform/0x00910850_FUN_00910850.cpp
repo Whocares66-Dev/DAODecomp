@@ -7,10 +7,7 @@
 #include "GImage.h"
 // The loader header has independent legacy declarations of the common bases.
 #include "GFxLoaderTask.h"
-namespace LoaderHeader {
 #include "GFxLoadProcess.h"
-}
-using LoaderHeader::GFxLoadProcess;
 #include "GFxStream.h"
 
 struct GFile;
@@ -56,13 +53,13 @@ void __stdcall GFx_DefineBitsJpeg2Loader(GFxLoadProcess* loader, int unused) {
 
     s = (GFxStream*)loader->unk310;
     if (!s) s = (GFxStream*)&loader->stream;
-    FUN_009105E0((char*)static_cast<LoaderHeader::GFxLogBase<GFxLoadProcess>*>(loader), "  GFx_DefineBitsJpeg2Loader: charid = %d pos = 0x%x\n",
+    FUN_009105E0((char*)static_cast<GFxLogBase<GFxLoadProcess>*>(loader), "  GFx_DefineBitsJpeg2Loader: charid = %d pos = 0x%x\n",
                  id, s->unk30 - s->unk2C + s->unk28);
 
     GFxJpegSupport* jpeg = ((LoaderState*)loader->loadStates.p)->jpeg;
     GImage* image = 0;
     if (!jpeg) {
-        FUN_00910580((char*)static_cast<LoaderHeader::GFxLogBase<GFxLoadProcess>*>(loader), "Error: Jpeg system is not installed - can't load jpeg image data\n");
+        FUN_00910580((char*)static_cast<GFxLogBase<GFxLoadProcess>*>(loader), "Error: Jpeg system is not installed - can't load jpeg image data\n");
     } else {
         s = (GFxStream*)loader->unk310;
         if (!s) s = (GFxStream*)&loader->stream;
