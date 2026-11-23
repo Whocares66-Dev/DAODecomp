@@ -1,26 +1,13 @@
-namespace NXU {
-class ImportMemoryWriteBuffer {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual ImportMemoryWriteBuffer* storeWord(unsigned short value);
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void write(const void* data, unsigned int size);
-};
-}
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
+#include <../../../Tools/NxuStream2/NXU_Streaming.h>
 
-// Stores a 16-bit word by passing it to the buffer's write slot (2 bytes).
+// Both NXU write-buffer vftables use this implementation in slot 8.
 // FUNCTION: 0x008D86C0
-NXU::ImportMemoryWriteBuffer* NXU::ImportMemoryWriteBuffer::storeWord(unsigned short value)
+NxStream& NXU::MemoryWriteBuffer::storeWord(NxU16 value)
 {
-    write(&value, 2);
-    return this;
+    storeBuffer(&value, sizeof(value));
+    return *this;
 }
