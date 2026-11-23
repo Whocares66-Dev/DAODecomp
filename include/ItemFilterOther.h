@@ -1,11 +1,6 @@
 #pragma once
 
-class ItemFilter {
-public:
-    virtual ~ItemFilter();
-    virtual bool Accept(void* item) = 0;
-    bool IsCraftingItem(void* item);
-};
+#include "ItemFilter.h"
 
 class ItemFilterOther : public ItemFilter {
 public:

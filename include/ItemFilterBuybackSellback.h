@@ -1,8 +1,6 @@
 #pragma once
 #include "ItemFilter.h"
 
-inline ItemFilter::~ItemFilter() {}
-
 class ItemFilterBuybackSellback : public ItemFilter {
 public:
     ItemFilterBuybackSellback();
