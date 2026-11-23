@@ -38,7 +38,7 @@ Physics::MeshShapeData* Physics::MeshShapePrototype::GetMesh()
 
 // From src/Physics/0x0081B2E0_Physics_MeshShapePrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081B2E0
-void Physics::MeshShapePrototype::GetMemoryFootprint(unsigned int* sizeOut, unsigned int* extraOut)
+void Physics::MeshShapePrototype::GetMemoryFootprint(int* sizeOut, int* extraOut)
 {
     *sizeOut = 0;
     *extraOut = 0;

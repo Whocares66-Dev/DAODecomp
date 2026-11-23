@@ -25,7 +25,7 @@ Physics::BoxShapePrototype::BoxShapePrototype(float* src)
 
 // From src/Physics/0x0052D490_Physics_BoxShapePrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0052D490
-void Physics::BoxShapePrototype::GetMemoryFootprint(unsigned int* size, unsigned int* extra)
+void Physics::BoxShapePrototype::GetMemoryFootprint(int* size, int* extra)
 {
     *size = 0xf0;
     *extra = 0;

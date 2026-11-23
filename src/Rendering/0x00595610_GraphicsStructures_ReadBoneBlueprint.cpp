@@ -1,21 +1,15 @@
+#include <string>
+namespace std {
+template<> wstring::basic_string();
+template<> wstring::~basic_string();
+template<> wstring& wstring::operator=(const wstring&);
+}
 #include <new>
 #include <intrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadBarrier)
-// The two GFF4 headers expose different parts of TemplateView.
-namespace layout {
-#include "Gff4/TemplateView.h"
-namespace std {
-struct wstring {
- int words[sizeof(::std::wstring)/sizeof(int)];
- wstring();
- ~wstring();
- wstring& operator=(const wstring&);
-};
-}
-}
-typedef layout::std::wstring NameString;
-typedef layout::Gff4::TemplateView TemplateStorage;
+typedef std::wstring NameString;
+typedef Gff4::TemplateView TemplateStorage;
 typedef NameString (Gff4::StructReader::*ReadName)(unsigned, const NameString&);
 typedef TemplateStorage (Gff4::StructReader::*ReadView)();
 namespace std {

@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 #include <string.h>
 // The standalone and delegated headers describe the same base with different slot signatures.
 namespace standalone {

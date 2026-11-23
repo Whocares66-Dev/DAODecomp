@@ -1,10 +1,7 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
-};
+
 class MaterialArtParameter : public IMemoryFootprint {
 public:
     MaterialArtParameter();
@@ -23,7 +20,7 @@ class MaterialArtFloat : public MaterialArtParameter {
 public:
     MaterialArtFloat();
     virtual ~MaterialArtFloat();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual int GetType();
     virtual void SetDefault(void* text);
     virtual void SetMin(void* text);

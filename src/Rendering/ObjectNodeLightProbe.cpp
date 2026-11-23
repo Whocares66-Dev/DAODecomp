@@ -46,14 +46,14 @@ int GraphicsStructures::ObjectNodeLightProbe::GetExportValue()
 
 // From src/Rendering/0x0053C9A0_GraphicsStructures_ObjectNodeLightProbe_GetMemoryFootprint.cpp
 // FUNCTION: 0x0053C9A0
-void GraphicsStructures::ObjectNodeLightProbe::GetMemoryFootprint(unsigned int *nodeBytes, unsigned int *otherBytes)
+void GraphicsStructures::ObjectNodeLightProbe::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
 {
-    unsigned int *puVar1 = nodeBytes;
-    unsigned int *puVar2 = otherBytes;
+    int*puVar1 = nodeBytes;
+    int*puVar2 = otherBytes;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 = *puVar1 + 0x1a0;
-    reinterpret_cast<GraphicsStructures::ObjectNode *>(reinterpret_cast<char *>(this) + 0xc)->GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
+    reinterpret_cast<GraphicsStructures::ObjectNode *>(reinterpret_cast<char *>(this))->ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
     *puVar1 = *puVar1 + (unsigned int)nodeBytes;
     *puVar2 = *puVar2 + (unsigned int)otherBytes;
 }

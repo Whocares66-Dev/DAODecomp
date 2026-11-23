@@ -2,11 +2,7 @@
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // Isolate auxiliary declarations that conflict with the existing view and string.
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef TemplateView
 #pragma intrinsic(_ReadBarrier)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };

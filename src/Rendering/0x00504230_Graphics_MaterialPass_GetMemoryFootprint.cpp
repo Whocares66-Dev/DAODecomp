@@ -1,8 +1,6 @@
 #include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
 // Isolate the standalone art header's duplicate footprint interface.
-#define IMemoryFootprint MaterialArtHeaderMemoryFootprint
 #include "Graphics/MaterialArtParameter.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -25,7 +23,7 @@ namespace Graphics {
 
 class MaterialPass : public IMemoryFootprint {
 public:
-    virtual void GetMemoryFootprint(unsigned* size, unsigned* shared);
+    virtual void GetMemoryFootprint(int* size, int* shared);
     int pad4[0x64/4];
     std::vector<MaterialArtParameter*> field68;
     std::vector<MaterialParam*> field78;
@@ -33,10 +31,10 @@ public:
 };
 }
 // FUNCTION: 0x00504230
-void Graphics::MaterialPass::GetMemoryFootprint(unsigned* size, unsigned* shared)
+void Graphics::MaterialPass::GetMemoryFootprint(int* size, int* shared)
 {
-    unsigned* total = size;
-    unsigned* common = shared;
+    int* total = size;
+    int* common = shared;
     *total = 0;
     *common = 0;
     *total += 0x114;
@@ -57,7 +55,7 @@ void Graphics::MaterialPass::GetMemoryFootprint(unsigned* size, unsigned* shared
         int i = 0;
         if (count > 0) {
             do {
-                (*field78.At(i))->GetMemoryFootprint(reinterpret_cast<unsigned*>(&size), reinterpret_cast<unsigned*>(&shared));
+                (*field78.At(i))->GetMemoryFootprint(reinterpret_cast<int*>(&size), reinterpret_cast<int*>(&shared));
                 *total += reinterpret_cast<unsigned>(size);
                 *common += reinterpret_cast<unsigned>(shared);
                 ++i;
@@ -69,7 +67,7 @@ void Graphics::MaterialPass::GetMemoryFootprint(unsigned* size, unsigned* shared
         int i = 0;
         if (count > 0) {
             do {
-                (*field88.At(i))->GetMemoryFootprint(reinterpret_cast<unsigned*>(&size), reinterpret_cast<unsigned*>(&shared));
+                (*field88.At(i))->GetMemoryFootprint(reinterpret_cast<int*>(&size), reinterpret_cast<int*>(&shared));
                 *total += reinterpret_cast<unsigned>(size);
                 *common += reinterpret_cast<unsigned>(shared);
                 ++i;

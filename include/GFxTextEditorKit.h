@@ -1,5 +1,5 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
+#include "GRefCountBase.h"
 struct ScaleformUnknown { int FUN_009884B0(); };
 struct Arg { union { int pad[4]; struct { int pad0[2]; void (__thiscall **vt)(Arg*) throw(); int padC; }; }; ScaleformUnknown* unk10; };
 struct Obj;
@@ -13,7 +13,6 @@ template<class T> struct ObjPtr {
  __forceinline T* const& operator->() const { return p; }
 };
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxTextEditorKit : public GRefCountBase<GFxTextEditorKit> {
 public:
  GFxTextEditorKit(Arg* p) throw();

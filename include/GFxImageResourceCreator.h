@@ -1,5 +1,5 @@
 #pragma once
-class GRefCountBaseImpl { public: void AddRef(); };
+#include "GRefCountBaseImpl.h"
 class GFxResource : public GRefCountBaseImpl { public: void Release(); GFxResource* FUN_00913D70(void*, int); };
 class GFxResourceData {
 public:

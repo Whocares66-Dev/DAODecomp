@@ -1,9 +1,8 @@
 #pragma once
+#include "GRefCountBase.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 namespace GMemory { void __stdcall Free(void*); }
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw(); bool SetRefCountMode(unsigned); int unk4; void* unk8; int unkC; };
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 struct Ops { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };
 struct Ref { int unk0, unk4; Ops* unk8; };
 template<class T> struct RefPtr { T* p; ~RefPtr() throw() { if (p) ((Ref*)p)->unk8->Release(p, 0); } operator T*() const { return p; } T* operator=(T* q) { return p=q; } };
@@ -26,6 +25,6 @@ GFxTextParagraphFormat* __fastcall FUN_0098B850(void*, void*, GFxTextParagraphFo
 GFxTextFormat* __fastcall FUN_0098B7D0(void*, void*, GFxTextFormat* volatile);
 class GFxStyledText : public GRefCountBase<GFxStyledText> { public:
  RefPtr<Ref> unk10; TContainer b; RefPtr<GFxTextParagraphFormat> unk20; RefPtr<GFxTextFormat> unk24; char unk28;
- void FUN_0098C2B0(); virtual ~GFxStyledText() throw(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); GFxStyledText(Ref*) throw();
+ void FUN_0098C2B0(); virtual ~GFxStyledText() throw(); virtual void vf04(int, int, int); virtual void vf08(int, int, int); virtual void vf0C(int, int); virtual void vf10(int, int, int); virtual int Start(void*, void*); virtual void vf18(); GFxStyledText(Ref*) throw();
 };
 

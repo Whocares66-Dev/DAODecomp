@@ -1,7 +1,5 @@
 // StructReader's legacy embedded view declaration is distinct from the full view.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"
-#undef TemplateView
 #include "Gff4/TemplateView.h"
 
 class Plots {

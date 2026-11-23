@@ -1,10 +1,14 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 class Conversation;
 class LocString {
 public:
     LocString();
     __forceinline LocString(Conversation* conversation, unsigned int line, const LocString& defaultValue);
-    __forceinline ~LocString() { ((std::wstring*)textStorage)->~wstring(); }
+    __forceinline ~LocString() { ((std::wstring*)textStorage)->~basic_string(); }
     int a;
     int b;
     int textStorage[sizeof(std::wstring) / sizeof(int)];

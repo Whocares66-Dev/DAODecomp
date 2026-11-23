@@ -1,18 +1,18 @@
+#include "Graphics/IAnimatableNode.h"
+#include "Physics/ISimulatableNode.h"
 // Candidate for 0x00543660 GraphicsStructures::Object::AttachEmitterTargetToObjectNode.
 
 // Keep the dependency header's string type and its separate owner-bearing layout.
 #define Object DependencyOwner
 #define Dependency OwnerDependency
-#define IMemoryFootprint OwnerMemoryFootprint
 #include "GraphicsStructures/Dependency.h"
-#undef IMemoryFootprint
 #undef Dependency
 #undef Object
 
 // The node attachment uses offset 0x2C for the follower. Its header omits
 // the out-of-line base constructor and initialization member.
 #define ObjectNode AttachmentFollower
-#define OnDetached() OnDetached(); Dependency(); void Initialize(void*, void*, const std::wstring*)
+#define OnDetached() OnDetached(); Dependency(); void Initialize(void*, void*, const GraphicsStructures::DependencyNodeName*)
 #define followerNode followerNode; __forceinline NodeAttachDependency(AttachmentFollower* follower) : followerNode(follower) {}
 #include "GraphicsStructures/NodeAttachDependency.h"
 #undef followerNode
@@ -22,7 +22,11 @@
 #define wstring NodeString
 #define Object NodeOwner
 #define IMemoryFootprint NodeMemoryFootprint
+#define IAnimatableNode LegacyAnimatableNode
+#define ISimulatableNode LegacySimulatableNode
 #include "GraphicsStructures/ObjectNode.h"
+#undef ISimulatableNode
+#undef IAnimatableNode
 #undef IMemoryFootprint
 #undef Object
 #undef wstring
@@ -30,7 +34,9 @@
 // This header carries narrower base-class declarations for the emitter target.
 #define Math EmitterMath
 #define ECBase EmitterECBase
+namespace EmitterGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
 #define Graphics EmitterGraphics
+namespace EmitterPhysics { using ::Physics::ISimulatableNode; }
 #define Physics EmitterPhysics
 #define FacialAnimation EmitterFacialAnimation
 #define ObjectNode EmitterTargetBase
@@ -71,7 +77,7 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const void* emi
                 target->DeleteAttachDependency();
                 if (targetObject != 0) {
                     NodeAttachDependency* dep = new NodeAttachDependency(reinterpret_cast<AttachmentFollower*>(target));
-                    const std::wstring* name = reinterpret_cast<const std::wstring*>(((ObjectNode*)targetNode)->GetName());
+                    const GraphicsStructures::DependencyNodeName* name = reinterpret_cast<const GraphicsStructures::DependencyNodeName*>(((ObjectNode*)targetNode)->GetName());
                     dep->Initialize(targetObject, targetNode, name);
                     target->SetFollowObject(dep);
                 }

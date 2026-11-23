@@ -1,22 +1,13 @@
 #include "GFxFileOpener.h"
 
-// The public loader header has a larger reference-count base.
-#define GRefCountBaseImpl LoaderRefCountBaseImpl
-#define GRefCountBase LoaderRefCountBase
 #include "GFxLoader.h"
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 // The opener header carries a compact log layout; keep the full log hierarchy separate.
-#define GRefCountBaseImpl LogRefCountBaseImpl
-#define GRefCountBase LogRefCountBase
 #define GFxState LogState
 #define GFxLog FullGFxLog
 #include "GFxLog.h"
 #undef GFxLog
 #undef GFxState
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 void FUN_0090C4A0(char*, const char*, const char*);
 struct GFxLoaderState { char pad[0x10]; GFxFileOpener* opener; };

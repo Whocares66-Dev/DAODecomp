@@ -6,15 +6,11 @@ class GFxLoadProcess;
 // The compacted-font header describes its base independently of GFxFont.h.
 #define GFxFont GfxFontBase
 #define GMemory GfxFontMemory
-#define GRefCountBaseImpl GFxFontDataCompactedGfxRefImpl
-#define GRefCountBase GFxFontDataCompactedGfxRefBase
 #define pad60 pad60; void FUN_00961A10(GFxLoadProcess*, const Tag&)
 #define vf38() const* vf38() const
 #include "GFxFontDataCompactedGfx.h"
 #undef vf38
 #undef pad60
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 #undef GMemory
 #undef GFxFont
 
@@ -26,24 +22,16 @@ class GFxLoadProcess;
 #define _interlockedbittestandreset _intrin_bittestandreset
 #define GFxLogConstants LoadLogConstants
 #define GFxLogBase LoadLogBase
-#define GRefCountBaseImpl GFxLoadProcessRefImpl
-#define GRefCountBase GFxLoadProcessRefBase
 #include "GFxLoadProcess.h"
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 #undef GFxLogBase
 #undef GFxLogConstants
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
 // This header supplies the complete GMemory allocation interface.
-#define GRefCountBaseImpl FontDataRefImpl
-#define GRefCountBase FontDataRefBase
 #define GFxFont FontDataBase
 #include "GFxFontData.h"
 #undef GFxFont
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 struct Tag {
     unsigned pad0[2];
@@ -115,11 +103,11 @@ void GFxFontDataCompactedGfx::FUN_00961A10(GFxLoadProcess* input, const Tag& tag
 
     typedef GFxCompactedFont<GPodVector<unsigned char> > CompactedFont;
     reinterpret_cast<CompactedFont*>(&data)->FUN_009613D0(0);
-    reinterpret_cast<float&>(pad[5]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x70);
-    reinterpret_cast<float&>(pad[3]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x68);
-    reinterpret_cast<float&>(pad[4]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x6c);
+    reinterpret_cast<float&>(pad10[2]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x70);
+    reinterpret_cast<float&>(pad10[0]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x68);
+    reinterpret_cast<float&>(pad10[1]) = *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x6c);
     FUN_00910540(stream, "read font \"%s\"\n", static_cast<const char*>(vf38()));
-    pad[6] = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x60);
+    pad10[3] = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x60);
     if (buffer)
         GMemory::Free(buffer);
 }

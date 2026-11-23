@@ -1,4 +1,8 @@
 #include "../../include/M2DA.h"
+#include "Gff4/StructReader.h"
+
+// VC8 passes the result string in the first, hidden stack argument.
+typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -135,7 +139,7 @@ bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void* outWString)
 {
     if (!unk20.empty() && rowIndex < (int)unk20.size()) {
         if (columnIndex < unk20[rowIndex].GetTemplateView().GetFieldCount()) {
-            *(std::wstring*)outWString = unk20.at(rowIndex).ReadWStringById(columnIndex + 0x2715, std::wstring());
+            *(std::wstring*)outWString = (unk20.at(rowIndex).*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(columnIndex + 0x2715, std::wstring());
             return true;
         }
     }
@@ -235,13 +239,21 @@ bool M2DA::Reset()
     return true;
 }
 
+static __forceinline Gff4::StructReader EmptyRow() {
+    Gff4::StructReader row;
+    row.image = 0;
+    row.imageSize = 0;
+    row.dataPtr = 0;
+    return row;
+}
+
 // From src/Resources/0x004EC910_M2DA_InsertRowForId.cpp
 // FUNCTION: 0x004EC910
 int M2DA::InsertRowForId(int rowId)
 {
     int count = unk20.size();
     if (count == 0) {
-        unk20.push_back(Gff4::StructReader());
+        unk20.push_back(EmptyRow());
         return 0;
     }
     int lo = -1;
@@ -262,7 +274,7 @@ int M2DA::InsertRowForId(int rowId)
             }
         } while (hi - lo > 1);
     }
-    ((GameModeController*)&unk20)->InsertRequest(Gff4::StructReader(), hi);
+    ((GameModeController*)&unk20)->InsertRequest(EmptyRow(), hi);
     return hi;
 }
 

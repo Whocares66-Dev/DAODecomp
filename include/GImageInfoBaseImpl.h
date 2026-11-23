@@ -1,6 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <windows.h>
-#include "GRefCountBaseImpl.h"
 class ImageSource;
 class GTexture {
 public:
@@ -28,7 +28,6 @@ struct ImageResource {
 };
 struct ChangeHandler { virtual void unk00(); virtual void unk04(); virtual bool unk08(ImageSource*); };
 struct ImageSource { virtual void unk00(); virtual void unk04(); virtual ImageResource* unk08(); };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GImageInfoBase : public GRefCountBase<GImageInfoBase>, public GTexture::ChangeHandler {
 public:
     virtual void vf04() = 0;

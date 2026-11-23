@@ -1,9 +1,7 @@
 #include <string.h>
 #include "GRefCountBaseImpl.h"
 // The context header carries a separate declaration of its reference-count base.
-#define GRefCountBaseImpl GlobalContextRefCountBaseImpl
 #include "GASGlobalContext.h"
-#undef GRefCountBaseImpl
 #include "GASEnvironment.h"
 // The interface header carries a minimal environment declaration of its own.
 #define GASEnvironment ObjectInterfaceEnvironment

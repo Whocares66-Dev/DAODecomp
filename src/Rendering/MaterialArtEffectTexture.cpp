@@ -1,3 +1,11 @@
+#include <string>
+
+namespace std {
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
+}
+
 #include "../../include/Graphics/MaterialArtEffectTexture.h"
 
 // From src/Rendering/0x00508C10_Graphics_MaterialArtEffectTexture_MaterialArtEffectTexture.cpp
@@ -14,7 +22,7 @@ Graphics::MaterialArtEffectTexture::~MaterialArtEffectTexture()
 
 // From src/Rendering/0x00508CF0_Graphics_MaterialArtEffectTexture_GetMemoryFootprint.cpp
 // FUNCTION: 0x00508CF0
-void Graphics::MaterialArtEffectTexture::GetMemoryFootprint(unsigned int *bytes, unsigned int *extra)
+void Graphics::MaterialArtEffectTexture::GetMemoryFootprint(int *bytes, int *extra)
 {
     *bytes = 0x6c;
 }

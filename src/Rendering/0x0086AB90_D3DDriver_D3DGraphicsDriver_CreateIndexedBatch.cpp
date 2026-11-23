@@ -62,7 +62,6 @@ namespace D3DDriver { class D3DBatchIndex; }
 
 // The declaration header embeds its older base layouts and D3D interfaces.
 #define D3DResetable VertexDeclarationResetable
-#define IMemoryFootprint VertexDeclarationMemoryFootprint
 #define D3DVERTEXELEMENT9 DeclarationVertexElement9
 #define IDirect3DDevice9 DeclarationDevice9
 #define IDirect3DVertexDeclaration9 DeclarationInterface9
@@ -70,7 +69,6 @@ namespace D3DDriver { class D3DBatchIndex; }
 #undef IDirect3DVertexDeclaration9
 #undef IDirect3DDevice9
 #undef D3DVERTEXELEMENT9
-#undef IMemoryFootprint
 #undef D3DResetable
 
 namespace D3DDriver {

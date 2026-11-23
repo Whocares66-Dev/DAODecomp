@@ -1,10 +1,7 @@
 // Candidate for 0x007CFE70 Clip::EventKey::GetString.
 
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy companion declaration bundled with StructReader.h.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 
 namespace Clip {
 class EventKey : public Gff4::StructReader {

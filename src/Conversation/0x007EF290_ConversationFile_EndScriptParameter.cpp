@@ -1,11 +1,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 // StructReader.h also defines partial views. Keep the complete view types above.
-#define TemplateView StructReaderTemplateView
-#define ImageView StructReaderImageView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef TemplateView
 class ConversationFile {
 public:
     int EndScriptParameter();
@@ -23,7 +19,7 @@ int ConversationFile::EndScriptParameter()
     Gff4::StructReader sub = root.GetStructField(field);
     if (sub.dataPtr != 0) {
         value = 0;
-        unsigned int* field2 = static_cast<unsigned int*>(reinterpret_cast<Gff4::TemplateView*>(sub.GetTemplateView(tvBuf))->FindFieldById(0x3010));
+        unsigned int* field2 = reinterpret_cast<unsigned int*>(reinterpret_cast<Gff4::TemplateView*>(sub.GetTemplateView(tvBuf))->FindFieldById(0x3010));
         return sub.ReadDword(field2, &value);
     }
     return 0;

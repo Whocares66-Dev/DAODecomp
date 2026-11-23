@@ -1,50 +1,12 @@
+#define DAO_TOKEN_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
+#include "SmartData/TokenPath.h"
+
 namespace std {
-struct wstring {
-    int al;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } bx;
-    unsigned mysize;
-    unsigned myres;
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    unsigned find(const wstring& s, unsigned pos);
-    unsigned size() const { return mysize; }
-    wstring substr(unsigned pos, unsigned len);
-    void FUN_004C1ED0(unsigned n);
-    void append(const wstring& s);
-};
-}
-
-namespace ECBase {
-struct ECString : public std::wstring {
-    ECString() {}
-    ECString(const std::wstring& other) : std::wstring(other) {}
-    ECString& operator=(const std::wstring& other) {
-        std::wstring::operator=(other);
-        return *this;
-    }
-    ECString Left(unsigned n);
-    ECString Right(unsigned n);
-};
-}
-
-namespace SmartData {
-class TokenPath {
+template<> class vector<SmartData::TokenPath, allocator<SmartData::TokenPath> > {
 public:
-    std::wstring text;
-    int unk1C[(0x8c - 0x1c) / 4];
-    TokenPath(const std::wstring& path, int separatorMode);
-};
-}
-
-namespace std {
-template<class T> struct vector {
     int pad[4];
-    void push_back(const T& value);
+    void push_back(const SmartData::TokenPath&);
 };
 }
 
@@ -81,7 +43,7 @@ std::wstring SmartData::TokenManager::ReplaceTokens(const std::wstring& text, st
         if (outTokenPaths != 0) {
             outTokenPaths->push_back(TokenPath(name, 0x2e));
         }
-        s = result;
+        s.textref() = result;
         searchPos = pos + value.size();
     }
     return s;

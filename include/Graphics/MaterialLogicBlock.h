@@ -1,23 +1,21 @@
 #pragma once
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*, int*) = 0; }; }
+#include "Graphics/IMemoryFootprint.h"
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct vector {
-    int proxy; T* first; T* last; T* end;
-    vector(int allocator);
-    unsigned size() const { return first == 0 ? 0 : last - first; }
-    T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return *(first + i); }
-    void push_back(const T& v);
-    void _Tidy() throw();
-    ~vector() { ((vector<void*>*)this)->_Tidy(); }
-};
-}
+
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<unsigned int> {
+template<class T> class ECDynArray {
 public:
-    ECDynArray(int a) : std::vector<unsigned int>(a) {}
+    int proxy;
+    unsigned* first;
+    unsigned* last;
+    unsigned* end;
+    ECDynArray(int count);
+    ~ECDynArray();
+    void push_back(const unsigned& value);
     static T s_default;
-    __forceinline T& ForDelete(unsigned i) { std::vector<void*>& v = (std::vector<void*>&)*this; if (i < v.size()) return (T&)v[i]; return s_default; }
+    __forceinline T& ForDelete(unsigned i) { if (i < Size()) return Checked(i); return s_default; }
+    unsigned size() const { return Size(); }
     unsigned Size() const { if (!first) return 0; return last - first; }
     __forceinline int Count() { int n; if (!first) (volatile int&)n = 0; else (volatile int&)n = Size(); return n; }
     __forceinline T& Checked(unsigned i) { if (!(i < Size())) _invalid_parameter_noinfo(); return (T&)first[i]; }

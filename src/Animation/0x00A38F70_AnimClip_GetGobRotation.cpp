@@ -5,18 +5,8 @@ __forceinline void* operator new(size_t, void* p) throw() { return p; }
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 // Keep each header's auxiliary declarations distinct from the verified classes.
-#define StructReader ListElementReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef StructReader
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ListReader
-#undef ImageView
-#undef TemplateView
 // Candidate for 0x00A38F70 AnimClip::GetGobRotation. Check: python tools/daocheck.py <this file>
 
 class AnimClip {
@@ -40,7 +30,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion* out)
     unsigned int i = 0;
     for (;;) {
         if (i >= (locals.list.first ? *locals.list.first : 0)) return false;
-        new (&locals.root) Gff4::ListElementReader(locals.list.GetStructElement(i));
+        new (&locals.root) Gff4::StructReader(locals.list.GetStructElement(i));
         locals.ref.offset = 0;
         field = ((Gff4::TemplateView*)locals.root.GetTemplateView(locals.tmp))->FindFieldById(4000);
         int r = wcscmp((wchar_t*)locals.root.ReadStringPtr(field, &locals.ref), L"gob_gobrotation");

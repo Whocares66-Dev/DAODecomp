@@ -1,4 +1,4 @@
-// This header carries a second definition of the reference-count base.
+#include "GRefCountBase.h"
 namespace GlobalContextHeader {
 #include "GASGlobalContext.h"
 }

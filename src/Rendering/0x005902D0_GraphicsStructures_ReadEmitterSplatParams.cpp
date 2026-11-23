@@ -1,11 +1,8 @@
+#include <intrin.h>
 #include "Gff4/TemplateView.h"
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 #define GetListPtrById(...) UnusedListDeclaration(__VA_ARGS__); __declspec(noalias) void* GetListPtrById(__VA_ARGS__)
 #include "Gff4/StructReader.h"
 #undef GetListPtrById
-#undef wstring
-#undef TemplateView
 #pragma intrinsic(_ReadBarrier)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };

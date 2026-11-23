@@ -2,17 +2,17 @@
 #define _Insert_n(a,b,c) _Insert_n(a,b,c); static T s_default
 #define wstring NodeWideString
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); bool HasPhysicsNodes(); unsigned int GetPhysicsDescriptionNames(void*)
+#define IMemoryFootprint ObjectNodeMemoryFootprint
 #include "GraphicsStructures/ObjectNode.h"
+#undef IMemoryFootprint
 #undef ReleaseNodePhysicsActor
 #undef wstring
 #undef _Insert_n
 
 #define __PLACEMENT_NEW_INLINE
-#define IMemoryFootprint ShapeMemoryFootprint
 #define Matrix4x4f ShapeMatrix4x4f
 #include "Physics/ShapePrototype.h"
 #undef Matrix4x4f
-#undef IMemoryFootprint
 
 template<> unsigned std::vector<unsigned>::size() const;
     template<class T> class iterator {

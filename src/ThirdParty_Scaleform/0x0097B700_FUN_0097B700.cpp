@@ -1,6 +1,6 @@
+#include "GRefCountBase.h"
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxLogBase.h"  // verified class header (tools/adopt.py)
-// The renderer header carries a separate reference-count base declaration.
 namespace Rendering {
 #include "GRenderer.h"  // verified class header (tools/adopt.py)
 }

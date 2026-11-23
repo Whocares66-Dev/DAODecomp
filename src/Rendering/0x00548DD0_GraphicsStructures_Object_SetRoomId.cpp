@@ -1,11 +1,9 @@
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 // Dependency.h carries local ABI declarations for these types.
 #define std DependencyStd
-#define IMemoryFootprint DependencyMemoryFootprint
 #define Object DependencyObjectInterface
 #include "GraphicsStructures/Dependency.h"
 #undef Object
-#undef IMemoryFootprint
 #undef std  // verified class header (tools/adopt.py)
 namespace Core {
 class DynArray {

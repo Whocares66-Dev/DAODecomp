@@ -1,14 +1,5 @@
 #pragma once
-#include "Gff4/TemplateView.h"
-namespace Gff4 {
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    float ReadFloat(void* field, float* defaultValue);
-    unsigned int ReadDword(void* field, unsigned int* defaultValue);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-};
-}
+namespace Gff4 { class StructReader; }
 namespace EC { namespace Cutscene {
 class CutscenePlayer {
 public:

@@ -9,7 +9,7 @@ __declspec(nothrow) __forceinline void Release(RcObj* p) { p->vt->f1(p, 0); }
 GFxLoadXMLTask::GFxLoadXMLTask(RcObj* p1, Counted** p2, Counted** p3, int w0, int w1, int w2, int w3, RcPtr p8)
 {
     ArgVal& p4 = *(ArgVal*)&w0;
-    if (p1) AddRef(p1);
+    if (p1) ::AddRef(p1);
     unk18 = p1;
     unk1C = *p2;
     InterlockedExchangeAdd(&unk1C->rc, 1);
@@ -17,7 +17,7 @@ GFxLoadXMLTask::GFxLoadXMLTask(RcObj* p1, Counted** p2, Counted** p3, int w0, in
     InterlockedExchangeAdd(&unk20->rc, 1);
     RcObj* q = p8.p;
     if (q) {
-        AddRef(q);
+        ::AddRef(q);
         q = p8.p;
     }
     unk24 = q;

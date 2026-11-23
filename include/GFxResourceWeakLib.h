@@ -1,13 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
 class GFxResource;
-class GRefCountBaseImpl {
-public:
- virtual ~GRefCountBaseImpl() throw();
- GRefCountBaseImpl();
- void SetRefCountMode(int) throw();
- void AddRef();
- char pad[12];
-};
 class GLock {
 public:
  GLock(int) throw();
@@ -24,7 +17,6 @@ struct Table;
 struct LookupTable;
 struct TableHolder { LookupTable* table; int FUN_0090B250(Key*, int); void FUN_0090B410(Key*); };
 struct ResourceData;
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxResourceLibBase : public GRefCountBase<GFxResourceLibBase> { public: virtual void FUN_0090C100(Resource*) = 0; virtual void FUN_0090BFB0(GFxResource*) = 0; virtual void FUN_0090C030(GFxResource*) = 0; };
 class GFxResourceWeakLib : public GFxResourceLibBase {
 public:

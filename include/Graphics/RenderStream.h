@@ -1,17 +1,10 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 
 namespace General {
 class Token {
 public:
     virtual ~Token() {}
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
 };
 }
 

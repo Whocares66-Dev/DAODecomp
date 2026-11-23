@@ -1,3 +1,7 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include <xmmintrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
@@ -17,7 +21,7 @@ struct ReadText {
     __forceinline ReadText(Gff4::StructReader* reader, unsigned id, const std::wstring& def) {
         reader->ReadWStringById(this, id, (void*)&def);
     }
-    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
+    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(this)->~basic_string(); }
 };
 
 namespace GraphicsStructures {

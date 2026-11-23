@@ -1,3 +1,5 @@
+#include "GRefCountBase.h"
+#include "GRefCountImpl.h"
 #include <windows.h>
 #include "ResourceHandle.h"
 // These independently reconstructed headers contain overlapping dependency classes.

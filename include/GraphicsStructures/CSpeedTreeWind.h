@@ -3,12 +3,6 @@
 #include <math.h>
 #include "Graphics/IWindInstanceContainer.h"
 #include "Resources.h"
-#include "Gff4/TemplateView.h"
-namespace Gff4 {
-
-struct StructReader { int p[4]; TemplateView* GetTemplateView(void*); __forceinline float ReadFloatId(unsigned id, float* value, void* view) { void* field=GetTemplateView(view)->FindFieldById(id); return ReadFloat(field,value); } float ReadFloat(void*,float*); unsigned char ReadByte(void*,unsigned char*); __forceinline unsigned char ReadByteId(unsigned id,unsigned char* value,void* view) { void* field=GetTemplateView(view)->FindFieldById(id); return ReadByte(field,value); } void* ReadFloatVector3(void*,const void*,const float*); void* ReadFloatVector4(void*,void*,float*); };
-struct ImageView { void* data; unsigned size; void* GetRootStructReader(void*); __forceinline bool IsValid() { return data && size>0x1c && ((unsigned*)data)[0]==0x20464647 && ((unsigned*)data)[1]==0x302e3456; } };
-}
 struct __declspec(align(16)) Vector3 { float x,y,z,w; __forceinline Vector3& operator=(const Vector3& src) { *(__m128*)this=*(__m128*)&src; return *this; } static __forceinline float* UnitX(); static Vector3* Normalized(Vector3* __restrict, const Vector3*); };
 
 namespace ECBase { template<class T> class ECDynArray { public: static T s_default; T* data; unsigned count; __forceinline T& At(unsigned i) { if(i>=count) return s_default; return data[i]; } }; }

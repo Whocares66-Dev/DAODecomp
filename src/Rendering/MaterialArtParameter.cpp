@@ -1,5 +1,7 @@
 #include "../../include/Graphics/MaterialArtParameter.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace Graphics {
 class MaterialParameterNames {
 public:

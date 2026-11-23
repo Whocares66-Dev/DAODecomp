@@ -1,26 +1,18 @@
 #include "../../include/Graphics/MaterialParamTemp.h"
 #include "Graphics/MaterialArtParameter.h"
 #define MaterialArtParameter TextureParameter
-#define IMemoryFootprint TextureFootprint
 #define wstring TextureWstring
 #include "Graphics/MaterialArtTexture.h"
 #undef wstring
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 #define MaterialArtParameter VectorParameter
-#define IMemoryFootprint VectorFootprint
 #include "Graphics/MaterialArtVector4f.h"
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 #define MaterialArtParameter FloatParameter
-#define IMemoryFootprint FloatFootprint
 #include "Graphics/MaterialArtFloat.h"
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 #define MaterialArtParameter MatrixParameter
-#define IMemoryFootprint MatrixFootprint
 #include "Graphics/MaterialArtMatrix4x4f.h"
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 #define MaterialArtParameter PassParameter
 #define MaterialBuilderTemp PassBuilder

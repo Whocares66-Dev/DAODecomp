@@ -1,8 +1,9 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy companion declaration bundled with StructReader.h.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 
 namespace std {
 template<class T>

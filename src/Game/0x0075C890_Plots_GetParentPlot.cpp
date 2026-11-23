@@ -1,3 +1,7 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include "Gff4/StructReader.h"
 
 // The fastcall return slot is passed in ECX, as required by the string ctor.
@@ -9,7 +13,7 @@ struct PlotText {
     PlotText(Plots* plots, void* buf, unsigned int plot, std::wstring& empty) {
         plots->GetPlotStruct(buf, plot)->ReadWStringById(storage, 0x32d9, &empty);
     }
-    ~PlotText() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    ~PlotText() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
 };
 // FUNCTION: 0x0075C890
 PlotText Plots::GetParentPlot(unsigned int plot) {

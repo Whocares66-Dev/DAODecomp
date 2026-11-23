@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 class NxStream {
 public:
     virtual ~NxStream();
@@ -16,22 +17,10 @@ public:
     virtual void storeBuffer() = 0;
 };
 
-
-#ifndef DAO_IMEMORYFOOTPRINT_DECLARED
-#define DAO_IMEMORYFOOTPRINT_DECLARED
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
-};
-}
-#endif
-
 namespace Physics {
 class Inner : public Graphics::IMemoryFootprint {
 public:
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) {}
+    virtual void GetMemoryFootprint(int*, int*) {}
 };
 class MemoryBuffer {
 public:
@@ -70,7 +59,7 @@ class MemoryStream : public Graphics::IMemoryFootprint {
 public:
     MemoryStream();
     virtual ~MemoryStream();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual MemoryStream* storeByte(unsigned char);
     virtual MemoryStream* storeWord(int);
     virtual void* storeDword(int);

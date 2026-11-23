@@ -1,9 +1,6 @@
-#define GRefCountBaseImpl GFxLoaderRefCountBaseImpl
-#define GRefCountBase GFxLoaderRefCountBase
+#include "GRefCountAlloc.h"
+#include <new>
 #include "../../include/GFxLoader.h"
-#undef GRefCountBase
-#undef GRefCountBaseImpl
-template<class T> class __declspec(novtable) GRefCountBase;
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 
 unsigned char FUN_0090C340(unsigned int value, unsigned int* outValue);
@@ -16,7 +13,7 @@ void* __stdcall Alloc(unsigned int);
 
 __forceinline GFxState::GFxState(int stateType) { unk10=stateType; SetRefCountMode(1); }
 
-class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GFxLoaderRefCountBaseImpl::operator new(n); } __forceinline GFxParseControl() throw() : GFxState(13) { unk14=0; } };
+class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GRefCountAlloc(n, GMemory::Alloc); } __forceinline GFxParseControl() throw() : GFxState(13) { unk14=0; } };
 
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400
@@ -46,8 +43,8 @@ int GFxLoader::CreateMovie(char* name, unsigned int flags) {
 // From src/ThirdParty_Scaleform/0x0090C7A0_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C7A0
 GFxLoader::GFxLoader(void** a, void** b, void** c) throw() {
- stateBag = new GFxResourceLib;
- impl = new GFxImageCreator(stateBag);
+ stateBag = new (GRefCountAlloc(sizeof(GFxResourceLib), GMemory::Alloc)) GFxResourceLib;
+ impl = new (GRefCountAlloc(sizeof(GFxImageCreator), GMemory::Alloc)) GFxImageCreator(stateBag);
  if (impl) {
   ((void (__thiscall ***)(void*, int, void*))this)[0][2](this, 10, *a);
   GFxParseControl* p = new GFxParseControl;

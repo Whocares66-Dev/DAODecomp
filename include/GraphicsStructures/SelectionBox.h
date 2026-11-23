@@ -1,21 +1,11 @@
 #pragma once
+#include "IGameRenderOperation.h"
+#include "Math/VectorUA4f.h"
 
 #include <windows.h>
 #include <GraphicsStructures/VertexElement.h>
-class IGameRenderOperation {
-public:
-    virtual ~IGameRenderOperation() {}
-    virtual void Execute() = 0;
-    virtual void Restore() = 0;
-};
-namespace Math {
-class VectorUA4f {
-public:
-    float x, y, z, w;
-    VectorUA4f(float x, float y, float z, float w) throw();
-    VectorUA4f(const void* src) throw();
-};
-}
+
+inline IGameRenderOperation::~IGameRenderOperation() {}
 
 namespace GraphicsStructures {
 struct SelectionBoxVertex {

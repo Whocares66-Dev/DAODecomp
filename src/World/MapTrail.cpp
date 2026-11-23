@@ -1,4 +1,8 @@
 #include "../../include/MapTrail.h"
+#include "Gff4/StructReader.h"
+
+// VC8 passes the result string in the first, hidden stack argument.
+typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
 
 MapTrailPoint::MapTrailPoint() {}
 
@@ -58,8 +62,8 @@ MapTrail::MapTrail()
 void MapTrail::LoadFromResource(Gff4::StructReader* resourceStruct)
 {
     Gff4::StructReader* reader = resourceStruct;
-    primaryPinTag = reader->ReadWStringById(0x5dcf, std::wstring());
-    secondPinTag = reader->ReadWStringById(0x5dd0, std::wstring());
+    primaryPinTag = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x5dcf, std::wstring());
+    secondPinTag = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x5dd0, std::wstring());
 
     Gff4::ListReader list = reader->ReadList(reader->GetTemplateView().FindFieldById(0x5dd1));
     for (unsigned int i = 0; i < list.size(); ++i) {

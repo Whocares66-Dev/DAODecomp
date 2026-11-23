@@ -1,8 +1,6 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // StructReader.h carries a minimal TemplateView declaration of its own.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 
 namespace Clip {
 class EventKey : public Gff4::StructReader {

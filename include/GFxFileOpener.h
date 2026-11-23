@@ -1,4 +1,5 @@
 #pragma once
+#include "GRefCountBase.h"
 namespace GMemory { void* __stdcall Alloc(unsigned int size); }
 struct GFileStat { int lo; int hi; int unk8; int unkC; int unk10; int unk14; };
 class GSysFile { char pad[20];
@@ -21,8 +22,6 @@ struct GFxFile {
     GFxFileTable* table;
 };
 struct GFxLog { char pad[0x14]; };
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() {} int refCount; };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxState : public GRefCountBase<GFxState> {};
 class GFxFileOpenerBase : public GFxState {};
 class GFxFileOpener : public GFxFileOpenerBase {

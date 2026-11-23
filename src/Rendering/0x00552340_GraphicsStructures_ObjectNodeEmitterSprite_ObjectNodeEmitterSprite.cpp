@@ -7,7 +7,6 @@
 #include <new>
 #undef __PLACEMENT_NEW_INLINE
 #define wstring ParticleMaterialString
-#define IMemoryFootprint ParticleMemoryFootprint
 #define Matrix4x4f ParticlePoseMatrix
 #define ObjectNodeEmitterBlueprint ParticleEmitterBlueprint
 #define ObjectNodeEmitter ObjectNodeEmitterParticleView
@@ -15,7 +14,6 @@
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint
 #undef Matrix4x4f
-#undef IMemoryFootprint
 #undef wstring
 
 namespace Graphics {

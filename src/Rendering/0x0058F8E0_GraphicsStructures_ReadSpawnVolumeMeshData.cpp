@@ -1,19 +1,9 @@
 #include "GraphicsStructures/SpawnVolume.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the partial sibling declarations bundled with the reader headers.
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef StructReader
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ListReader
-#undef ImageView
-#undef TemplateView
 namespace Gff4 {
+struct ListPointer { void* data; unsigned int offset; };
 unsigned short ReadUInt16At(unsigned char* base, int offset);
 
 // stand-in body (copied from its matched file) so the compiler sees the list does not escape
@@ -26,7 +16,7 @@ void* StructReader::MakeListReader(void* valueRef, void* result)
             char* base = *(char**)GetQword_0x0(local_8);
             unsigned int off = *(unsigned int*)(base + 0x18);
             char* data = base + off;
-            StructListReader* vr = (StructListReader*)valueRef;
+            ListPointer* vr = (ListPointer*)valueRef;
             vr->offset = idx;
             vr->data = (unsigned char*)data;
             return valueRef;
@@ -112,7 +102,7 @@ bool __stdcall ReadSpawnVolumeMeshData(Gff4::StructReader* reader, SpawnVolumeMe
 {
     Math::Vector4f buf;
     Math::Vector4f v4;
-    Gff4::StructListReader list;
+    Gff4::ListPointer list;
 
     unsigned int count;
     unsigned char isTris;

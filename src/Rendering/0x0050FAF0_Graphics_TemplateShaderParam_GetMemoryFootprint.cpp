@@ -3,11 +3,11 @@ namespace Graphics {
 template <class T>
 class TemplateShaderParam {
 public:
-    void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    void GetMemoryFootprint(int* own, int* children);
 };
 }
 
-__declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+__declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;
@@ -16,13 +16,13 @@ __declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(unsigned i
 
 // FUNCTION: 0x0050FAF0
 template <>
-void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(int* own, int* children)
 {
-    unsigned int* pOwn = own;
-    unsigned int* pChildren = children;
+    int* pOwn = own;
+    int* pChildren = children;
     *own = 0;
     *children = 0;
-    ((Graphics::MaterialParam*)this)->Graphics::MaterialParam::GetMemoryFootprint((unsigned int*)&own, (unsigned int*)&children);
+    ((Graphics::MaterialParam*)this)->Graphics::MaterialParam::GetMemoryFootprint((int*)&own, (int*)&children);
     *pOwn += (unsigned int)own + 0x30;
     *pChildren += (unsigned int)children;
 }

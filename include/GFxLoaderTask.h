@@ -1,18 +1,8 @@
 #pragma once
-
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned) throw();
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4;
-};
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 class GFxTask : public GRefCountBase<GFxTask> {
 public:
-    int unk8, unkC;
     volatile int unk10;
     volatile int unk14;
     __forceinline GFxTask(int value) throw() : unk10(value), unk14(0) {

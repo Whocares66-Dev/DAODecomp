@@ -1,6 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
 namespace GMemory { void __stdcall Free(void*); }
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int unk4, unk8, unkC; };
 template<class T, int N> class GPodBVector { public: int data[5]; ~GPodBVector() throw(); };
 template<class T> class GPtr { public: T* p; ~GPtr() throw() { if (p) { void (__fastcall *f)(T*, int) = (void (__fastcall *)(T*, int))(*(void*** )((char*)p + 8))[1]; f(p, 0); } } };
 template<class T> class GFxCompactedFont { public:
@@ -8,7 +8,6 @@ template<class T> class GFxCompactedFont { public:
  float FUN_0095ECE0(int); double FUN_0095ED40(unsigned, unsigned);
  ~GFxCompactedFont() throw() { if (unk2C) GMemory::Free(unk2C); }
 };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxFont : public GRefCountBase<GFxFont> { public:
  virtual ~GFxFont() throw() {}
  virtual int GetTechnique(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();

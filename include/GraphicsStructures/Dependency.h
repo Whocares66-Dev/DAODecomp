@@ -1,22 +1,17 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 
 // Existing partial-view callers rename these declarations with macros.
 #if defined(Object) || defined(vf88) || defined(std) || defined(wstring) || defined(IMemoryFootprint)
-namespace std {
-struct wstring {
+namespace GraphicsStructures {
+struct DependencyNodeName {
     int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
+    DependencyNodeName();
+    ~DependencyNodeName();
+    DependencyNodeName& operator=(const DependencyNodeName& other);
 };
 }
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-}
+
 namespace GraphicsStructures {
 class ObjectNode;
 class Object {
@@ -61,6 +56,7 @@ public:
 #include <string>
 #include "Graphics/IMemoryFootprint.h"
 namespace GraphicsStructures {
+typedef std::wstring DependencyNodeName;
 class ObjectNode;
 class Object;
 #endif
@@ -68,7 +64,7 @@ class Dependency : public Graphics::IMemoryFootprint {
 public:
     Object* target;
     ObjectNode* targetNode;
-    std::wstring targetNodeName;
+    DependencyNodeName targetNodeName;
     bool appliedThisFrame;
     Object* owner;
 
@@ -82,7 +78,7 @@ public:
     virtual void vf18();
     virtual void OnAttached(void* a);
     virtual void OnDetached(void* a);
-    void Initialize(void* target, void* node, const std::wstring* nodeName);
+    void Initialize(void* target, void* node, const DependencyNodeName* nodeName);
     void Clear();
     bool IsBoundToNode(void* node);
     void Forget();

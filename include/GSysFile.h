@@ -1,10 +1,8 @@
 #pragma once
+#include "GRefCountBase.h"
 
 #include <string.h>
 
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); GRefCountBaseImpl() throw(); bool SetRefCountMode(unsigned int) throw(); int pad04[3]; };
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 class GFileConstants {};
 class GFile : public GRefCountBase<GFile>, public GFileConstants {
 public:

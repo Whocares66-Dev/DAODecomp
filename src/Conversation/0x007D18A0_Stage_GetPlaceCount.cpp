@@ -1,17 +1,10 @@
+#include "Gff4/Field.h"
 // Candidate for 0x007D1AF0 Stage::GetPlaceCount.
 
-// Each reader header also defines partial versions of its sibling types.
-// Give those partial definitions local names and use the owning headers below.
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
-#define ImageView ListElementImageView
-#define StructReader ListElementStructReader
 #include "Gff4/ListReader.h"
-#undef StructReader
-#undef ImageView
 
-// StructReader.h declares its partial sibling types before its first class.
-// Restore the owning types for the StructReader class declaration.
 #include <intrin.h>
 #include <stddef.h>
 #include <xmmintrin.h>
@@ -30,7 +23,7 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader& reader, Gff4::
 {
     Gff4::ListReader result;
     int offset = 0;
-    if (field == 0 || (offset = *(int*)(reader.dataPtr + field->offset)) == -1) {
+    if (field == 0 || (offset = *(int*)(reader.dataPtr + field->unk08)) == -1) {
         result.first = 0;
         result.unk4 = 0;
         result.unk8 = 0;
@@ -39,7 +32,7 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader& reader, Gff4::
         result.first = (unsigned int*)((char*)reader.image + reader.image->dataBase + offset);
         result.unk4 = (unsigned int)reader.image;
         result.unk8 = reader.imageSize;
-        result.unkC = field->unk6;
+        result.unkC = (field->typeWord >> 16);
     }
     return result;
 }

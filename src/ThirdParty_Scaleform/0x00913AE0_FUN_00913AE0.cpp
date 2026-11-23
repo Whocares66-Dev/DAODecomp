@@ -3,17 +3,12 @@
 #include "GImage.h"
 #undef unk2C
 
-// Isolate the short refcount declarations in GImageInfo.h. Restore GImage
-// for the image-info constructor and fields after the short declaration.
+// Restore GImage for the image-info constructor and fields after the local GImage declaration.
 #pragma push_macro("GImage")
 #define GImage GImageRefCountView
-#define GRefCountBaseImpl GImageInfoRefCountBaseImpl
-#define GRefCountBase GImageInfoRefCountBase
 #define CreateTexture() CreateTexture(); __pragma(pop_macro("GImage"))
 #include "GImageInfo.h"
 #undef CreateTexture
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 // Creates a colored image from a character pattern and wraps it in image info.
 // FUNCTION: 0x00913AE0
 GImageInfo* FUN_00913AE0() {
@@ -33,7 +28,7 @@ GImageInfo* FUN_00913AE0() {
  }
  void* storage = GImage::operator new(sizeof(GImageInfo));
  GImageInfo* info = storage ? ::new(storage) GImageInfo(image,false) : 0;
- if(image) image->unk8->unk4(image,0);
+ if(image) image->referenceOps->release(image, 0);
  return info;
 }
 

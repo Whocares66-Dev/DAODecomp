@@ -1,7 +1,5 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 #include "GFxResource.h"
 

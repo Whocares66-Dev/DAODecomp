@@ -1,10 +1,7 @@
 // Candidate for 0x007EF190 ConversationFile::EndPlotFlag.
 
-// StructReader.h embeds a partial ImageView with no root-reader declaration.
 #include "Gff4/ImageView.h"
-#define ImageView StructReaderImageView
 #include "Gff4/StructReader.h"
-#undef ImageView
 
 class ConversationFile {
 public:

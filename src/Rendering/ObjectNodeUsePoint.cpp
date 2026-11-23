@@ -12,16 +12,16 @@ void* GraphicsStructures::ObjectNodeUsePoint::Create(void* where, void* owner, v
 
 // From src/Rendering/0x005B5CC0_GraphicsStructures_ObjectNodeUsePoint_GetMemoryFootprint.cpp
 // FUNCTION: 0x005B5CC0
-void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(unsigned int* size, unsigned int* shared)
+void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(int* size, int* shared)
 {
-    unsigned int* puVar1 = size;
-    unsigned int* puVar2 = shared;
+    int* puVar1 = size;
+    int* puVar2 = shared;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 += 0x180;
-    ObjectNode::GetMemoryFootprint((unsigned int*)&size, (unsigned int*)&shared);
-    *puVar1 += *(unsigned int*)&size;
-    *puVar2 += *(unsigned int*)&shared;
+    ObjectNode::GetMemoryFootprint((int*)&size, (int*)&shared);
+    *puVar1 += *(int*)&size;
+    *puVar2 += *(int*)&shared;
 }
 
 

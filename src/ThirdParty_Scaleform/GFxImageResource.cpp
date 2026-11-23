@@ -59,9 +59,9 @@ GFxImageResource::GFxImageResource(GImageInfoBase* source, const GFxResourceKey&
     key.handle = 0;
 
     if (source)
-        source->refOps->addRef(source);
+        source->referenceOps->addRef(source);
     if (image.pObject)
-        image.pObject->refOps->release(image.pObject, 0);
+        image.pObject->referenceOps->release(image.pObject, 0);
     image.pObject = source;
 
     if (sourceKey.iface)

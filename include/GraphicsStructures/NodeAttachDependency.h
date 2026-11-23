@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 
 namespace GraphicsStructures {
 class ObjectNode {
@@ -37,13 +38,6 @@ public:
 };
 }
 
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int* total, unsigned int* other) = 0;
-};
-}
 namespace GraphicsStructures {
 class Object;
 class Dependency : public Graphics::IMemoryFootprint {
@@ -65,7 +59,7 @@ public:
 class NodeAttachDependency : public Dependency {
 public:
     virtual ~NodeAttachDependency();
-    virtual void GetMemoryFootprint(unsigned int* total, unsigned int* other);
+    virtual void GetMemoryFootprint(int* total, int* other);
     virtual void RemoveFromFollower();
     virtual bool Update();
     ObjectNode* followerNode;

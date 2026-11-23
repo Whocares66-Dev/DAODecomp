@@ -1,6 +1,5 @@
-#include "GRefCountBaseImpl.h"
+#include "GRefCountBase.h"
 
-// These legacy headers each carry their own base declarations.
 namespace ImageDescHeader {
 #include "GFxTextImageDesc.h"
 }

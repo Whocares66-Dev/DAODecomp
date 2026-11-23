@@ -1,4 +1,5 @@
 #pragma once
+namespace Gff4 { class StructReader; }
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 struct wstring { wstring(); wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); int pad[7]; };
@@ -14,15 +15,6 @@ public:
  int _Alval; T* _Myfirst; T* _Mylast; T* _Myend;
 };
 }
-#include "Gff4/TemplateView.h"
-namespace Gff4 {
-class StructReader { public:
- StructReader() : f0(0), f1(0), f3(0) {}
- TemplateView* GetTemplateView(void*); TemplateView GetTemplateView();
- unsigned int ReadDword(void*, unsigned int*); std::wstring ReadWStringById(unsigned int, const std::wstring&);
- float ReadFloatById(unsigned int, float*); int ReadDwordById(unsigned int, unsigned int*); unsigned char ReadByteById(unsigned int, unsigned char*);
- int f0, f1, f2, f3;
-}; }
 class C2DASource {
 public:
     virtual ~C2DASource() {}

@@ -1,7 +1,5 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 namespace Gff4 {
 
 struct RawRef {

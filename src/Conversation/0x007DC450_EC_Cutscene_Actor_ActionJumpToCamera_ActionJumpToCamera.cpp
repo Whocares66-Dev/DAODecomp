@@ -6,12 +6,7 @@
 #undef _interlockedbittestandreset
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-// Isolate partial companion declarations supplied by the reader header.
-#define TemplateView StructReaderTemplateView
-#define wstring StructReaderWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef TemplateView
 // Isolate the Action header's legacy companion types.
 #define vector ActionVector
 #define TemplateView ActionTemplateView

@@ -1,14 +1,5 @@
 #pragma once
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    int unk4;
-    void* unk8;
-    int unkC;
-};
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 class GRenderer : public GRefCountBase<GRenderer> {
 public:

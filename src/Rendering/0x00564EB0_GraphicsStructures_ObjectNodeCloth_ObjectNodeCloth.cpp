@@ -8,26 +8,24 @@
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
 #define vector ClothVector
-#define IMemoryFootprint ClothMemoryFootprint
 #include "Physics/PhysicsCloth.h"
-#undef IMemoryFootprint
 #undef vector
 
 // Isolate the consolidated header's embedded dependency declarations.
 #define Vector4f ObjectNodeVector4f
 #define Matrix4x4f ObjectNodeMatrix4x4f
 #define Sphere ObjectNodeSphere
+#define PhysicsObject ObjectNodePhysicsObject
+#define IFaceAnimatableNode ObjectNodeIFaceAnimatableNode
 #define IAnimatableNode ObjectNodeIAnimatableNode
 #define IMemoryFootprint ObjectNodeIMemoryFootprint
 #define ISimulatableNode ObjectNodeISimulatableNode
-#define PhysicsObject ObjectNodePhysicsObject
-#define IFaceAnimatableNode ObjectNodeIFaceAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
-#undef IFaceAnimatableNode
-#undef PhysicsObject
 #undef ISimulatableNode
 #undef IMemoryFootprint
 #undef IAnimatableNode
+#undef IFaceAnimatableNode
+#undef PhysicsObject
 #undef Sphere
 #undef Matrix4x4f
 #undef Vector4f

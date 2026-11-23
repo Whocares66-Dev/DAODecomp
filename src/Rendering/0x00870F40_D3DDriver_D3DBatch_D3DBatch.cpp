@@ -2,9 +2,7 @@
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 // Isolate Batch's embedded base declarations from the standalone headers.
 #define Token BatchToken
-#define IMemoryFootprint BatchMemoryFootprint
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef Token
 
 namespace std {

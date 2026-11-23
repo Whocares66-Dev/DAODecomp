@@ -1,7 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
 
-class GRefCountBaseImpl { public: GRefCountBaseImpl() throw(); virtual ~GRefCountBaseImpl() throw(); int unk4, unk8; int* unkC; };
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 class GFxTextureGlyphData : public GRefCountBase<GFxTextureGlyphData> {
 public:
     virtual ~GFxTextureGlyphData();

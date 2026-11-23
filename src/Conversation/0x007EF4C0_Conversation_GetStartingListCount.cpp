@@ -1,10 +1,6 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#define TemplateView StructReaderTemplateView
-#define ImageView StructReaderImageView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef TemplateView
 
 class Conversation {
 public:

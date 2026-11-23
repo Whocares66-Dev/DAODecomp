@@ -1,17 +1,21 @@
 // These headers provide different partial declarations of the same support types.
 #define wstring DependencyWideString
-#define IMemoryFootprint DependencyMemoryFootprint
 #define Object DependencyObject
 #include "GraphicsStructures/Dependency.h"
 #undef Object
-#undef IMemoryFootprint
 #undef wstring
 
 // Add the missing member declaration without changing the emitter layout.
 #define emitterBlueprint emitterBlueprint; void UpdateParentTransform()
 // This translation unit uses the unit-W accessor on the shared vector type.
 #define Zero UnitW
+#define IMemoryFootprint ObjectNodeIMemoryFootprint
+#define ISimulatableNode ObjectNodeISimulatableNode
+#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
+#undef IAnimatableNode
+#undef ISimulatableNode
+#undef IMemoryFootprint
 #undef Zero
 #undef emitterBlueprint
 

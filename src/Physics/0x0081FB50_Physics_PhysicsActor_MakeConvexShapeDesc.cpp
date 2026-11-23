@@ -1,10 +1,8 @@
 #include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
 // Isolate the alternate base declarations supplied by the mesh header.
-#define IMemoryFootprint MeshMemoryFootprint
 #define ShapePrototype MeshShapePrototypeBase
 #include "Physics/MeshShapePrototype.h"  // verified class header (tools/adopt.py)
 #undef ShapePrototype
-#undef IMemoryFootprint
 #ifndef WIN32
 #define WIN32
 #endif
@@ -13,8 +11,9 @@
 #undef NxMat34
 #include <NxPhysics.h>
 #include "Multithreading/Mutex.h"
+struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
 namespace std {
-struct string { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; string* FUN_004C3AE0(string*); };
+
 template<class T> class vector { public: void push_back(const T&); };
 }
 namespace Physics {
@@ -32,11 +31,11 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(std::vector<NxShapeDesc*>* out, 
     PhysicsManager::Get()->Lock(1);
     NxConvexShapeDesc* desc = new NxConvexShapeDesc;
     int raw[12];
-    if (((std::string*)&proto->name8)->size > 0) {
-        desc->name = (char*)operator new(((std::string*)&proto->name8)->size + 1);
+    if (((ShapeNameBuffer*)&proto->name8)->size > 0) {
+        desc->name = (char*)operator new(((ShapeNameBuffer*)&proto->name8)->size + 1);
         if (desc->name) {
-            std::string& tmp = *(std::string*)raw;
-            std::string* s = ((std::string*)&proto->name8)->FUN_004C3AE0(&tmp);
+            ShapeNameBuffer& tmp = *(ShapeNameBuffer*)raw;
+            ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(&tmp);
             const char* src = s->cap >= 16 ? s->u.ptr : (char*)s->u.buf;
             char* dst = (char*)desc->name;
             char c; do { c = *src++; *dst++ = c; } while(c);

@@ -5,9 +5,7 @@
 #include "XML_Document_Node.h"
 #undef ECString
 #include "Gff4/TemplateView.h"
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 
 extern ECBase::ECString g_emptyString;
 

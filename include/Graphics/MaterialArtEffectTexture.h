@@ -1,22 +1,9 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int raw[7];
-
-};
-}
+#include <string>
 
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children) = 0;
-};
 
 class MaterialArtParameter : public IMemoryFootprint {
 public:
@@ -37,7 +24,7 @@ class MaterialArtTexture : public MaterialArtParameter {
 public:
     MaterialArtTexture();
     virtual ~MaterialArtTexture();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual void GetType();
     virtual void SetStage();
     virtual void SetSamplerName(void* name);
@@ -61,7 +48,7 @@ namespace Graphics {
 class MaterialArtEffectTexture : public Graphics::MaterialArtTexture {
 public:
     virtual ~MaterialArtEffectTexture();  // slot 0, 0x00508D30
-    virtual void GetMemoryFootprint(unsigned int *bytes, unsigned int *extra);  // override slot 1, matched, 0x00508CF0
+    virtual void GetMemoryFootprint(int *bytes, int *extra);  // override slot 1, matched, 0x00508CF0
     MaterialArtEffectTexture();
     virtual void GetType();
     void SetEffectSource(const void* effectName, const void* resourceName);

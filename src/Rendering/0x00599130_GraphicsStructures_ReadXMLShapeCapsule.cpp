@@ -1,8 +1,6 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 #define wstring wstring_real
 #define ECString NativeECString
 #include "ECBase/ECString.h"

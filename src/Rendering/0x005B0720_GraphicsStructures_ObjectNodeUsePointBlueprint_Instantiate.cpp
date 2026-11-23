@@ -1,11 +1,22 @@
+#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/IAnimatableNode.h"
+#include "Physics/ISimulatableNode.h"
 // ObjectNode.h omits the nonvirtual blueprint initializer.
 #define GetRestRotation() GetRestRotation(); void InitNode(void*, void*, void*, void*)
+#define IMemoryFootprint ObjectNodeIMemoryFootprint
+#define ISimulatableNode ObjectNodeISimulatableNode
+#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
+#undef IAnimatableNode
+#undef ISimulatableNode
+#undef IMemoryFootprint
 #undef GetRestRotation
 
 // The use-point header carries older declarations of the node interfaces.
 #define __PLACEMENT_NEW_INLINE
+namespace UsePointGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
 #define Graphics UsePointGraphics
+namespace UsePointPhysics { using ::Physics::ISimulatableNode; }
 #define Physics UsePointPhysics
 #define FacialAnimation UsePointFacialAnimation
 #define ObjectNode UsePointNodeBase

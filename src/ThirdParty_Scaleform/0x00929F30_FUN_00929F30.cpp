@@ -1,4 +1,4 @@
-// The context header carries its own legacy refcount declaration.
+#include "GRefCountBase.h"
 namespace ContextHeader {
 #include "GASGlobalContext.h"
 }

@@ -1,9 +1,7 @@
 #pragma once
+#include "GRefCountBase.h"
 #include "GFxLogBase.h"
-#include "GRefCountBaseImpl.h"
 
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxFileConstants {};
 
 class GFxSharedState : public GFxFileConstants {

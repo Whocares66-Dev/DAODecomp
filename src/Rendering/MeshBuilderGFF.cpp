@@ -4,15 +4,7 @@
 #include "GraphicsStructures/Mesh.h"
 #undef wstring
 #include "Gff4/ImageView.h"
-#define ImageView StructReaderImageView
-#define wstring StructReaderWString
-#define _interlockedbittestandset _reader_interlockedbittestandset
-#define _interlockedbittestandreset _reader_interlockedbittestandreset
 #include "Gff4/StructReader.h"
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
-#undef wstring
-#undef ImageView
 namespace Multithreading { template<class T> class TemporarySynchSafePointer { public: TemporarySynchSafePointer(void*); ~TemporarySynchSafePointer() { Release(); } void Release(); int unk0; int unk4; }; }
 
 namespace GraphicsStructures {

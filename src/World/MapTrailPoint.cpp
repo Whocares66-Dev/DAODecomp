@@ -1,9 +1,6 @@
 #include "../../include/MapTrailPoint.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// StructReader.h embeds a distinct, minimal TemplateView declaration.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 
 // From src/World/0x0080D410_MapTrailPoint_MapTrailPoint.cpp
 // FUNCTION: 0x0080D410

@@ -1,9 +1,10 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <new>
 #include <Graphics/IAnimatableNode.h>
 #include <Physics/ISimulatableNode.h>
 #include <FacialAnimation/IFaceAnimatableNode.h>
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0; }; }
+
 namespace GraphicsStructures {
 class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
 public:
@@ -47,14 +48,14 @@ public:
  virtual void SetFaceFXTransform(const float*, const float*, int);
  virtual void GetOrCreateVector4ArrayParameter();
  virtual int SetVector4ArrayParameter(void*, const wchar_t*, void*);
- virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+ virtual void GetMemoryFootprint(int*, int*);
  char pad10[0x16c];
 };
 class ObjectNodeUsePoint : public ObjectNode {
 public:
  ObjectNodeUsePoint(void* owner, void* blueprint) : ObjectNode(owner, blueprint) {}
  virtual void GetKind();
- virtual void GetMemoryFootprint(unsigned int* size, unsigned int* shared);
+ virtual void GetMemoryFootprint(int* size, int* shared);
  static void* Create(void* where, void* owner, void* blueprint);
 };
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <new>
 namespace GMemory { void* __stdcall Alloc(unsigned int); }
 class GFile {
@@ -23,8 +24,6 @@ public:
     GJPEGOutputImpl_jpeglib(int, int, int, int) throw();
     GJPEGOutputImpl_jpeglib(void*) throw();
 };
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl(); int refCount; };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GJPEGSystem : public GRefCountBase<GJPEGSystem> {
 public:
     virtual ~GJPEGSystem();

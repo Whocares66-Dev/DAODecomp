@@ -1,3 +1,4 @@
+#include "GRefCountImpl.h"
 #include "../../include/GImage.h"
 
 void __fastcall FUN_00419CF0(GImageBase*);
@@ -57,7 +58,7 @@ GImage* __stdcall GImage::Create(int format, unsigned width, unsigned height)
 {
     GImage* p = new GImage(format, width, height);
     if (!p->unk20 || !width || !height) {
-        p->unk8->unk4(p, 0);
+        p->referenceOps->release(p, 0);
         p = 0;
     }
     return p;

@@ -1,25 +1,15 @@
+#include "Gff4/Field.h"
 // Candidate for 0x007D1AF0 Stage::GetCameraCount.
 
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate legacy companion declarations bundled with the reader headers.
-#define ImageView StructReaderImageView
-#define TemplateView StructReaderTemplateView
-#define ListReader StructReaderListReader
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ListReader
-#undef TemplateView
-#undef ImageView
-#define StructReader ListElementStructReader
-#define ImageView ListReaderImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef StructReader
 
 __forceinline Gff4::ListReader GetList(Gff4::StructReader* reader, Gff4::Field* f) {
     Gff4::ListReader r;
     int iVar1 = 0;
-    if (f == 0 || (iVar1 = *(int*)(reader->dataPtr + f->offset)) == -1) {
+    if (f == 0 || (iVar1 = *(int*)(reader->dataPtr + f->unk08)) == -1) {
         r.first = 0;
         r.unk4 = 0;
         r.unk8 = 0;
@@ -28,7 +18,7 @@ __forceinline Gff4::ListReader GetList(Gff4::StructReader* reader, Gff4::Field* 
         r.first = (unsigned int*)((char*)reader->image + reader->image->dataBase + iVar1);
         r.unk4 = (unsigned int)reader->image;
         r.unk8 = reader->imageSize;
-        r.unkC = f->unk6;
+        r.unkC = (f->typeWord >> 16);
     }
     return r;
 }

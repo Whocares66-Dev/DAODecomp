@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 // These independently verified headers both declare the GFile hierarchy.
 namespace GFileHeader {
 #include "GFile.h"

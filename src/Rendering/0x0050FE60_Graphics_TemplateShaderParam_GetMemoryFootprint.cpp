@@ -6,7 +6,7 @@ struct Color4f { float c[4]; };
 namespace Graphics {
 
 
-__declspec(noinline) void MaterialParam::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+__declspec(noinline) void MaterialParam::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;
@@ -19,18 +19,18 @@ class TemplateShaderParam;
 template <>
 class TemplateShaderParam<Math::Color4f> : public MaterialParam {
 public:
-    void GetMemoryFootprint(unsigned int* bytes, unsigned int* other);
+    void GetMemoryFootprint(int* bytes, int* other);
 };
 }
 
 // FUNCTION: 0x0050FE60
-void Graphics::TemplateShaderParam<Math::Color4f>::GetMemoryFootprint(unsigned int* bytes, unsigned int* other)
+void Graphics::TemplateShaderParam<Math::Color4f>::GetMemoryFootprint(int* bytes, int* other)
 {
-    unsigned int* pb = bytes;
-    unsigned int* po = other;
+    int* pb = bytes;
+    int* po = other;
     *pb = 0;
     *po = 0;
-    MaterialParam::GetMemoryFootprint((unsigned int*)&bytes, (unsigned int*)&other);
+    MaterialParam::GetMemoryFootprint((int*)&bytes, (int*)&other);
     *pb = *pb + (unsigned int)bytes + 0x3c;
     *po = *po + (unsigned int)other;
 }

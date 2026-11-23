@@ -1,4 +1,5 @@
 #pragma once
+namespace Gff4 { class StructReader; }
 #include <intrin.h>
 #include <new>
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -45,7 +46,6 @@ template<class T> class ECDynArray : public std::vector<T> { public:
 }
 template<> unsigned std::vector<ECBase::ECString>::size() const;
 template<> __forceinline unsigned ECBase::ECDynArray<ECBase::ECString>::size() const { return std::vector<ECBase::ECString>::size(); }
-namespace Gff4 { class Field; class TemplateRecord; class TemplateView { public: void* image; unsigned imageSize; TemplateRecord* record; Field* fields; Field* FindFieldById(unsigned); }; class StructReader { public: void* image; unsigned imageSize, typeIndex; void* dataPtr; TemplateView GetTemplateView(); StructReader GetStructField(Field*); std::wstring ReadWStringById(unsigned, const std::wstring&); }; }
 class RIMTree { public: ECBase::ECString name; char pad1C[0x3c]; RIMTree* parent; char pad5C[0x20]; RIMTree(RIMTreeManager*); ~RIMTree(); RIMTree* FindNode(void*); bool UpdateUnload(); bool Load(); bool AreAllRimsLoaded(); ECBase::ECDynArray<ECBase::ECString>* GetAddress_0x48(); static std::wstring __cdecl MakeRimFileName(const std::wstring&); void CollectDescendants(std::vector<RIMTree*>*); void ReadFromStruct(Gff4::StructReader*, RIMTree*, const std::wstring*); };
 class RIMTreeManager : public Messages::Observable { public:
  RIMTreeManager(); virtual ~RIMTreeManager(); void Clear(); void SendRimLoaded(void*); void SendRimUnloaded(const std::wstring&); bool IsLoaded(unsigned); bool IsLoading(unsigned); RIMTree* FindNode(void*); bool Update(float); bool Unload(RIMTree*); void RequestLoad(RIMTree*); bool ReadTree(Gff4::StructReader*,const std::wstring*);

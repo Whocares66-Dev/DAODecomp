@@ -1,11 +1,10 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <windows.h>
-#include "GRefCountBaseImpl.h"
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxMovieDefImpl;
 class GFxFontManagerStates;
 struct Ref { void FUN_00924950(); };

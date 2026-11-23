@@ -1,11 +1,7 @@
 // Candidate for 0x00815950 Clip::EventKey::GetTarget.
 
 #include "Gff4/TemplateView.h"
-// StructReader.h still contains a legacy partial TemplateView declaration.
-// Isolate that declaration while using the complete verified view above.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"
-#undef TemplateView
 
 namespace Clip {
 class EventKey : public Gff4::StructReader {

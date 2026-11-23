@@ -7,7 +7,7 @@ class GFxGlyphRasterCache { public: int pad0[0xb5]; GImage* image; void FUN_009D
 void GFxGlyphRasterCache::FUN_009DCFD0(GImage* src, int x, int y, unsigned width, unsigned height) {
  if (!image || image->unk14 < width || image->unk18 < height) {
   GImage* p = new GImage(9, width+16, height+16);
-  if (image) image->unk8->unk4(image, 0);
+  if (image) image->referenceOps->release(image, 0);
   image = p;
  }
  for (unsigned i=0; i<height; ++i) {

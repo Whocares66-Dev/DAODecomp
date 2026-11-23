@@ -110,7 +110,7 @@ __forceinline LookupEntry* Find(TableHolder* h, Key* p) {
 // FUNCTION: 0x0090BD30
 GFxResourceWeakLib::GFxResourceWeakLib(int param) : GFxResourceLibBase(), lock(0) {
     unk28 = 0;
-    SetRefCountMode(1);
+    SetRefCountModeNoThrow(this, 1);
     unk10 = param;
 }
 

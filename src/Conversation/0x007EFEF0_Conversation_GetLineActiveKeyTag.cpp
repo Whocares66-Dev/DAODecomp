@@ -1,16 +1,6 @@
 #include "Gff4/TemplateView.h"
-#define StructReader ListElementReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
-#undef TemplateView
 extern unsigned short DAT_00adef14;
 
 class Conversation {

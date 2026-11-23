@@ -1,9 +1,5 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
-
-
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl { public: ~GRefCountBase() throw(); };
+#include "GRefCountBase.h"
 
 class GMatrix2D {
 public:

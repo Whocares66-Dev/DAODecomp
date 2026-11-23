@@ -1,11 +1,7 @@
 #include "../../include/GFxZlibSupport.h"
 // The two verified headers publish different reference-count base declarations.
 // Keep the support class's original bases and isolate the file header's bases.
-#define GRefCountBaseImpl GZLibFileRefCountBaseImpl
-#define GRefCountBase GZLibFileRefCountBase
 #include "GZLibFile.h"
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 namespace GMemory {
 void* __stdcall Alloc(unsigned int size);
@@ -28,8 +24,8 @@ void __fastcall FUN_00915D20(GFxStream*);
 void* GFxZlibSupport::vfunction2(int arg) {
     GZLibFile* p = (GZLibFile*)GMemory::Alloc(0x14);
     if (p) {
-        p->unk04 = 0x56471e89;
-        p->unk08 = 0x9fe1234a;
+        p->unk4 = 0x56471e89;
+        p->unk8 = 0x9fe1234a;
         return new (p) GZLibFile((FileState*)arg);
     }
     return 0;

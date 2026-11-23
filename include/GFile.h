@@ -1,12 +1,5 @@
 #pragma once
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    virtual ~GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned int) throw();
-    int unk4, unk8, unkC;
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 class GFileConstants {};
 class GFile : public GRefCountBase<GFile>, public GFileConstants {
 public:

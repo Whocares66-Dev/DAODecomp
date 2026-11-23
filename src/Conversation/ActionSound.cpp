@@ -1,4 +1,8 @@
 #include "../../include/EC/Cutscene/Actor/ActionSound.h"
+#include "Gff4/StructReader.h"
+
+// VC8 passes the result string in the first, hidden stack argument.
+typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
 
 struct SoundParamInfo { int unk0; float unk4, lo, hi; int unk10, unk14; };
 
@@ -122,7 +126,7 @@ EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader* reader, EC::Cu
 {
     unk28 = 0;
     unk48 = 0;
-    unk2C = reader->ReadWStringById(0x1626, std::wstring());
+    unk2C = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x1626, std::wstring());
     if (unk2C.length != 0) {
         std::wstring sub = unk2C.substr(0, unk2C.find(L'/'));
         this->actor->player->LoadSoundProject(sub);

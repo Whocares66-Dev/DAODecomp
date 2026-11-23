@@ -14,14 +14,14 @@ void* GraphicsStructures::ObjectNodeBone::ConstructAt(void* where, void* owner, 
 
 // From src/Rendering/0x005B5D00_GraphicsStructures_ObjectNodeBone_GetMemoryFootprint.cpp
 // FUNCTION: 0x005B5D00
-void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(unsigned int* size, unsigned int* shared)
+void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int* size, int* shared)
 {
-    unsigned int* s = size;
-    unsigned int* h = shared;
+    int* s = size;
+    int* h = shared;
     *s = 0;
     *h = 0;
     *s += 0x200;
-    ObjectNode::GetMemoryFootprint((unsigned int*)&size, (unsigned int*)&shared);
+    ObjectNode::GetMemoryFootprint((int*)&size, (int*)&shared);
     *s += (unsigned int)size;
     *h += (unsigned int)shared;
 }

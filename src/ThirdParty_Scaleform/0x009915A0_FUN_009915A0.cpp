@@ -1,12 +1,8 @@
 #include "GFxStyledText.h"
 // The document-view header has independent helper declarations.
-#define GRefCountBaseImpl DocViewRefCountBaseImpl
-#define GRefCountBase DocViewRefCountBase
 #define Ref DocViewRef
 #include "GFxTextDocView.h"
 #undef Ref
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 // Methods absent from the consolidated headers; no additional object state.
 struct StyledTextMethods : GFxStyledText {

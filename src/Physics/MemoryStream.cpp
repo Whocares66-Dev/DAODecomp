@@ -1,5 +1,7 @@
 #include "../../include/Physics/MemoryStream.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace Physics {
 class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint {
 public:
@@ -18,7 +20,7 @@ public:
     virtual void* storeDword(int value);
     virtual void storeDouble();
     virtual void storeBuffer();
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b);
+    virtual void GetMemoryFootprint(int* a, int* b);
     int unk8;
     int unkC;
     int unk10;
@@ -73,15 +75,15 @@ Physics::MemoryStream* Physics::MemoryStream::storeBuffer(int a, int b)
 
 // From src/Physics/0x00830030_Physics_MemoryStream_GetMemoryFootprint.cpp
 // FUNCTION: 0x00830030
-void Physics::MemoryStream::GetMemoryFootprint(unsigned int* bytesA, unsigned int* bytesB) {
-    unsigned int* a = bytesA;
-    unsigned int* b = bytesB;
+void Physics::MemoryStream::GetMemoryFootprint(int* bytesA, int* bytesB) {
+    int* a = bytesA;
+    int* b = bytesB;
     *a = 0;
     *b = 0;
     *a = *a + 8;
     if (buffer.p != 0) {
-        (*(MemoryBuffer* volatile*)&buffer.p)->imf.GetMemoryFootprint(reinterpret_cast<unsigned int*>(&bytesB),
-                              reinterpret_cast<unsigned int*>(&bytesA));
+        (*(MemoryBuffer* volatile*)&buffer.p)->imf.GetMemoryFootprint(reinterpret_cast<int*>(&bytesB),
+                              reinterpret_cast<int*>(&bytesA));
     }
 }
 

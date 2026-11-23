@@ -1,17 +1,12 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <intrin.h>
 #include <stddef.h>
 #include <new>
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
-
 class GFxState : public GRefCountBase<GFxState> {
 public:
-    int pad[4];
+    int unk10;
     virtual ~GFxState() throw() {}
 };
 

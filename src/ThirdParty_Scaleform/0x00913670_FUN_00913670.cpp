@@ -1,15 +1,11 @@
 #include <windows.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 // The bind-process header supplies its own declarations for these helper types.
-#define GRefCountBaseImpl BindProcessRefCountBaseImpl
-#define GRefCountBase BindProcessRefCountBase
 #define RefVtable BindProcessRefVtable
 #define Ref BindProcessRef
 #include "GFxMovieBindProcess.h"  // verified class header (tools/adopt.py)
 #undef Ref
 #undef RefVtable
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 #include "GFxLoadStates.h"  // verified class header (tools/adopt.py)
 
 extern "C" void _ReadWriteBarrier();

@@ -1,19 +1,18 @@
 #include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
 // The mesh header carries its own legacy base declarations. Isolate their
 // names while retaining the published MeshShapePrototype layout.
-#define IMemoryFootprint MeshHeaderMemoryFootprint
 #define ShapePrototype MeshHeaderShapePrototype
 #include "Physics/MeshShapePrototype.h"
 #undef ShapePrototype
-#undef IMemoryFootprint
 #ifndef WIN32
 #define WIN32
 #endif
 #pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include "Multithreading/Mutex.h"
+struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
 namespace std {
-struct string { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; string* FUN_004C3AE0(string*); };
+
 template<class T> class vector { public: void push_back(const T&); };
 }
 namespace Physics {
@@ -32,11 +31,11 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(std::vector<NxShapeDesc*>*
     PhysicsManager::Get()->Lock(1);
     NxTriangleMeshShapeDesc* desc = new NxTriangleMeshShapeDesc;
     int raw[12];
-    if (proto->name8.pad0[5] > 0) {
-        desc->name = (char*)operator new(proto->name8.pad0[5] + 1);
+    if (static_cast<int>(proto->name8.size()) > 0) {
+        desc->name = (char*)operator new(static_cast<int>(proto->name8.size()) + 1);
         if (desc->name) {
-            std::string& tmp = *(std::string*)raw;
-            std::string* s = ((std::string*)&proto->name8)->FUN_004C3AE0(&tmp);
+            ShapeNameBuffer& tmp = *(ShapeNameBuffer*)raw;
+            ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(&tmp);
             const char* src = s->cap >= 16 ? s->u.ptr : (char*)s->u.buf;
             char* dst = (char*)desc->name;
             char c; do { c = *src++; *dst++ = c; } while(c);

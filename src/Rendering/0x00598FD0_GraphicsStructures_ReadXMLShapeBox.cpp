@@ -2,10 +2,7 @@
 #include <xmmintrin.h>
 #include "Gff4/TemplateView.h"
 #include "XML_Document_Node.h"
-// Isolate the older view declaration supplied by FlatRef.h.
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 
 extern std::wstring g_emptyString;
 

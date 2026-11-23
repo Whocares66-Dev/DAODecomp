@@ -3,32 +3,26 @@
 #define Matrix4x4f ShapeMatrix4x4f
 #include "Physics/ShapePrototype.h"
 #undef Matrix4x4f
-#define IMemoryFootprint SphereMemoryFootprint
 #define ShapePrototype SphereShapeBase
 #include "Physics/SphereShapePrototype.h"
 #undef ShapePrototype
-#undef IMemoryFootprint
-#define IMemoryFootprint CapsuleMemoryFootprint
 #define ShapePrototype CapsuleShapeBase
 #define Vec4f CapsuleVec4f
 #include "Physics/CapsuleShapePrototype.h"
 #undef Vec4f
 #undef ShapePrototype
-#undef IMemoryFootprint
-#define IMemoryFootprint RigidBodyMemoryFootprint
 #define ShapePrototype RigidBodyShapeBase
 #define wstring RigidBodyWstring
+#define IMemoryFootprint RigidBodyMemoryFootprint
 #include "Physics/RigidBodyPrototype.h"
+#undef IMemoryFootprint
 #undef wstring
 #undef ShapePrototype
-#undef IMemoryFootprint
-#define IMemoryFootprint BoxMemoryFootprint
 #define ShapePrototype BoxShapeBase
 #define Vec4f BoxVec4f
 #include "Physics/BoxShapePrototype.h"
 #undef Vec4f
 #undef ShapePrototype
-#undef IMemoryFootprint
 
 class CSpeedWind {
 public:

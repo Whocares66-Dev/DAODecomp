@@ -1,17 +1,11 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <stddef.h>
 struct FileState { virtual void vf00(); virtual void vf04(); virtual bool vf08() throw(); };
 struct GFileConstantsData { int pad[19]; int value; };
 struct StreamState { char pad[0x48]; int unk48; int unk4C; StreamState* FUN_00916BE0(FileState*) throw(); void FUN_00916F80(int); int read(void*, unsigned int); };
 struct GZState; class AnimBase;
 union Offset { int value; unsigned bits; };
-class GRefCountBaseImpl {
-public:
- virtual ~GRefCountBaseImpl() throw(); virtual void vf04(); virtual bool vf08() throw();
- GRefCountBaseImpl() throw(); bool SetRefCountMode(unsigned int) throw();
- int unk04, unk08, unk0C;
-};
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 class GFileConstants {};
 class GFile : public GRefCountBase<GFile>, public GFileConstants {
 public:

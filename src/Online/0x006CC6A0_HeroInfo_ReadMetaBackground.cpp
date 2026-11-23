@@ -2,15 +2,7 @@
 #define wstring VerifiedWString
 #include "ECBase/ECString.h"
 #undef wstring
-#define _interlockedbittestandset reader_bittestandset
-#define _interlockedbittestandreset reader_bittestandreset
-#define wstring ReaderWString
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"
-#undef TemplateView
-#undef wstring
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 #include "Gff4/TemplateView.h"
 #define C2DASource CRulesC2DASource
 #include "CRules.h"

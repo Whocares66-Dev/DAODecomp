@@ -1,8 +1,5 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-// The view header carries a layout-only definition of the reference-count base.
-#define GRefCountBaseImpl GFxTextDocViewRefCountBaseImpl
 #include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
-#undef GRefCountBaseImpl
 
 class DocumentListener : public GRefCountBaseImpl {
 public:

@@ -1,17 +1,10 @@
 #pragma once
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int pad4; int pad8; int padC;
-    GRefCountBaseImpl();
-    void SetRefCountMode(int mode) throw();
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 class GFxState : public GRefCountBase<GFxState> {
 public:
     int unk10;
     virtual ~GFxState() throw() {}
-    __forceinline GFxState() : unk10(0x17) { SetRefCountMode(1); }
+    __forceinline GFxState() throw() : unk10(0x17) { SetRefCountMode(1); }
 };
 struct FUN_0090F140 {
     volatile int value;

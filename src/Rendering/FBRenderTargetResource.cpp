@@ -3,9 +3,7 @@
 #include <windows.h>
 // These headers independently define IMemoryFootprint. Scope the alternate
 // declaration to the unused Texture base; RenderTarget retains its RTTI name.
-#define IMemoryFootprint TextureMemoryFootprint
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 
 namespace Math {
 class Vector4f {

@@ -1,4 +1,5 @@
 #pragma once
+#include "GRefCountBase.h"
 
 class FUN_009173F0_owner;
 typedef FUN_009173F0_owner Ref;
@@ -22,12 +23,6 @@ public:
     void FUN_009173F0(int);
 };
 struct Input { int pad[7]; Ref* ref; };
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int pad[3];
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxTask : public GRefCountBase<GFxTask> {
 public:
     virtual ~GFxTask() throw();

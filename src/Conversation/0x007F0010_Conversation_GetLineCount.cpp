@@ -1,8 +1,5 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-// StructReader.h embeds a partial ImageView declaration with the same layout.
-#define ImageView StructReaderImageView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
 
 class Conversation {
 public:

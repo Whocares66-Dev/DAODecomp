@@ -10,9 +10,7 @@ namespace Graphics { class MemoryFootprintTally; }
 // Give the unidentified resource-footprint slot its known name and signature.
 #define _purecall(...) CollectResourceFootprint(Graphics::MemoryFootprintTally*)
 #define Token BatchHeaderToken
-#define IMemoryFootprint BatchHeaderIMemoryFootprint
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef Token
 #undef _purecall
 

@@ -6,12 +6,12 @@ struct GFxLogRefOps {
 
 __forceinline void AddRef(GFxLog* log) throw()
 {
-    reinterpret_cast<GFxLogRefOps*>(log->unk08)->AddRef(log);
+    reinterpret_cast<GFxLogRefOps*>(log->unk8)->AddRef(log);
 }
 
 __forceinline void Release(GFxLog* log) throw()
 {
-    reinterpret_cast<GFxLogRefOps*>(log->unk08)->Release(log, 0);
+    reinterpret_cast<GFxLogRefOps*>(log->unk8)->Release(log, 0);
 }
 
 struct GFxSharedState {

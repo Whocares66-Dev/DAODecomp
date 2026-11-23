@@ -1,4 +1,5 @@
 #pragma once
+#include "GRefCountBase.h"
 
 namespace GMemory {
 void* __stdcall Alloc(unsigned int size);
@@ -20,13 +21,7 @@ public:
 };
 }
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int unk04, unk08, unk0C;
-};
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 class GFxState : public GRefCountBase<GFxState> {
 public:

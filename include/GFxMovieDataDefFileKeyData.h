@@ -1,14 +1,5 @@
 #pragma once
-
-class GRefCountBaseImpl {
-public:
- GRefCountBaseImpl();
- bool SetRefCountMode(unsigned int);
- virtual ~GRefCountBaseImpl() throw() {}
- int unk4, unk8, unkC;
-};
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl { public: virtual ~GRefCountBase() throw(); };
+#include "GRefCountBase.h"
 
 struct RefOps { void (__fastcall *add)(void*); void (__fastcall *release)(void*, int); };
 

@@ -1,5 +1,5 @@
+#include "GRefCountBase.h"
 #include "GRefCountBaseImpl.h"
-// These independently recovered headers each contain their own base declarations.
 namespace StateHeader {
 #include "GFxState.h"
 }

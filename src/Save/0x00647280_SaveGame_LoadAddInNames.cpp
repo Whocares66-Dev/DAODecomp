@@ -1,3 +1,4 @@
+#include "Gff4/Field.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <intrin.h>
@@ -7,22 +8,9 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 
-// Each reader header also declares private dependency layouts.
-#define ImageView StructReaderImageLayout
-#define TemplateView StructReaderTemplateLayout
-#define ListReader StructReaderListLayout
-#define wstring StructReaderStringLayout
 #include "Gff4/StructReader.h"
-#undef wstring
-#undef ListReader
-#undef TemplateView
-#undef ImageView
 
-#define StructReader ListElementLayout
-#define ImageView ListReaderImageLayout
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
 
 typedef Gff4::StructReader (Gff4::ListReader::*ReadStruct)(unsigned);
 
@@ -117,9 +105,10 @@ bool SaveGame::LoadAddInNames(std::vector<AddInInfo>* addIns)
         struct {
             Gff4::ListReader oldList;
             union { Gff4::TemplateView tmpView; Gff4::ListReader list; };
-            Gff4::StructReader root;
+            unsigned int rootStorage[sizeof(Gff4::StructReader)/sizeof(unsigned int)];
         } readers;
     };
+    Gff4::StructReader& root = *reinterpret_cast<Gff4::StructReader*>(readers.rootStorage);
     InitImage(image, fileBuffer, fileSize);
     CopiedText_FUN_004C2510 lang0(*((Stub*)((char*)g_ClientOptions + 0x118))->GetAddress_0xC());
     lang0.FUN_004C2AB0(((String*)&lang0)->ToLowerAscii());
@@ -138,11 +127,11 @@ bool SaveGame::LoadAddInNames(std::vector<AddInInfo>* addIns)
     if (image.unk0 != 0 && image.unk4 > 0x1c
         && ((unsigned int*)image.unk0)[0] == 0x20464647
         && ((unsigned int*)image.unk0)[1] == 0x302e3456) {
-        image.GetRootStructReader(&readers.root);
-        if (readers.root.dataPtr != 0) {
-            Gff4::Field* f = (Gff4::Field*) reinterpret_cast<Gff4::TemplateView*>(readers.root.GetTemplateView(&readers.tmpView))->FindFieldById(0x3e86);
+        image.GetRootStructReader(&root);
+        if (root.dataPtr != 0) {
+            Gff4::Field* f = (Gff4::Field*) reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(&readers.tmpView))->FindFieldById(0x3e86);
             if ((FieldFlags(f) & 1) != 0) {
-                readers.root.ReadListById(&readers.list, 0x3e86);
+                root.ReadListById(&readers.list, 0x3e86);
                 if (readers.list.unk0 != 0) {
                     count = *(unsigned int*)readers.list.unk0;
                     addIns->resize(count);
@@ -158,7 +147,7 @@ bool SaveGame::LoadAddInNames(std::vector<AddInInfo>* addIns)
                     return true;
                 }
             } else {
-                readers.root.GetListReaderById(&readers.oldList, 0x3e86);
+                root.GetListReaderById(&readers.oldList, 0x3e86);
                 if (readers.oldList.unk0 != 0 && readers.oldList.unk4 != 0xffffffff) {
                     unsigned int count = *(unsigned int*)(readers.oldList.unk4 + readers.oldList.unk0);
                     addIns->resize(count);

@@ -118,7 +118,7 @@ Graphics::MaterialPixelShader::MaterialPixelShader(std::wstring* name) : Materia
 
 // From src/Rendering/0x004FD110_Graphics_MaterialPixelShader_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FD110
-void Graphics::MaterialPixelShader::GetMemoryFootprint(unsigned int* total, unsigned int* video)
+void Graphics::MaterialPixelShader::GetMemoryFootprint(int* total, int* video)
 {
     *total = 0;
     *video = 0;

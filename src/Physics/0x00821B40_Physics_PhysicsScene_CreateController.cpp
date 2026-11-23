@@ -3,11 +3,9 @@
 #include "Physics/PhysicsControllerCapsule.h"
 #undef PhysicsScene
 #define PhysicsScene BoxSceneDeclaration
-#define IMemoryFootprint BoxMemoryFootprint
 #define IPhysicsController BoxControllerBase
 #include "Physics/PhysicsControllerBox.h"
 #undef IPhysicsController
-#undef IMemoryFootprint
 #undef PhysicsScene
 #include "Physics/PhysicsControllerHitReport.h"
 #define NxUserControllerHitReport SdkUserControllerHitReport

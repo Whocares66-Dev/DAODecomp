@@ -1,5 +1,6 @@
 #pragma once
 namespace Gff4 {
+class Field;
 struct TemplateRecord { int unk0; int fieldCount; int unk8; int structSize; };
 class TemplateView {
 public:
@@ -11,6 +12,6 @@ public:
     int GetFieldCount() const;
     int GetStructSize();
     void* GetFieldByIndex(int index);
-    void* FindFieldById(unsigned int fieldId);
+    Field* FindFieldById(unsigned int fieldId);
 };
 }

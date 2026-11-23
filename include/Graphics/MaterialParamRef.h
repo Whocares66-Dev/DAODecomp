@@ -1,12 +1,5 @@
 #pragma once
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"
 
 namespace Graphics {
 class MaterialParam : public Graphics::IMemoryFootprint {
@@ -22,7 +15,7 @@ public:
     virtual void vf24();
     virtual void GetValueSize();
     virtual ~MaterialParam();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     void SetName(void* name);
     int unk4;
     int unk8;

@@ -1,6 +1,7 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <Graphics/IAnimatableNode.h>
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0; }; }
+
 #include <Physics/ISimulatableNode.h>
 #include <FacialAnimation/IFaceAnimatableNode.h>
 #include <math.h>
@@ -47,7 +48,7 @@ public:
     virtual void CopyLocalTransformFrom(const void*);
     virtual void GetSimulatableNode();
     virtual void SetOwner(void*);
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
 };
 class ILight {
 public:
@@ -80,7 +81,7 @@ public:
     virtual ~ObjectNodeAmbientLight();
     virtual void* GetExportValue(int, unsigned char*);
     virtual void Score(void*, float, int, int);
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual void vf10();
     AmbientColor color;
 };

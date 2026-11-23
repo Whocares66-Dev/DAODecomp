@@ -1,9 +1,4 @@
-// StructReader.h embeds partial declarations of the two view classes.
-#define ImageView StructReaderImageView
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"
-#undef TemplateView
-#undef ImageView
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 

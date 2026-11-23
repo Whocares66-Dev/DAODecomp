@@ -4,11 +4,11 @@ namespace Graphics {
 
 class MaterialTextureParam : public MaterialParam {
 public:
-    void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    void GetMemoryFootprint(int* own, int* children);
 };
 }
 
-__declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+__declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;
@@ -16,13 +16,13 @@ __declspec(noinline) void Graphics::MaterialParam::GetMemoryFootprint(unsigned i
 }
 
 // FUNCTION: 0x0050F870
-void Graphics::MaterialTextureParam::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+void Graphics::MaterialTextureParam::GetMemoryFootprint(int* own, int* children)
 {
-    unsigned int* o = own;
-    unsigned int* c = children;
+    int* o = own;
+    int* c = children;
     *o = 0;
     *c = 0;
-    MaterialParam::GetMemoryFootprint((unsigned int*)&own, (unsigned int*)&children);
+    MaterialParam::GetMemoryFootprint((int*)&own, (int*)&children);
     *o += (unsigned int)own + 0x48;
     *c += (unsigned int)children;
 }

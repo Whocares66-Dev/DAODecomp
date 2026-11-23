@@ -1,14 +1,5 @@
 #pragma once
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    int base[3];
-    GRefCountBaseImpl();
-};
-
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 struct GFxTextFilter : public GRefCountBase<GFxTextFilter> {
 public:

@@ -9,9 +9,7 @@
 #undef ios_base
 #undef wstring
 #include "Gff4/TemplateView.h"
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 #define ECString XMLDocumentString
 #include "XML_Document_Node.h"
 #undef ECString

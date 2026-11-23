@@ -5,7 +5,7 @@ class TemplateShaderParam : public MaterialParam {
 public:
     TemplateShaderParam(void* name, int kind);
     virtual ~TemplateShaderParam();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual void vf18();
     virtual void SetValue(const void* data, unsigned int size, void* block);
     int unk24;

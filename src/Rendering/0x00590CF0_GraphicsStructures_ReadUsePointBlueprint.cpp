@@ -1,13 +1,14 @@
+#include <string>
+namespace std {
+template<> wstring::basic_string();
+template<> wstring::~basic_string();
+template<> wstring& wstring::operator=(const wstring&);
+}
 #include <new>
 #include <intrin.h>
 #include "Graphics/IMemoryFootprint.h"
-// Supply the nonvirtual operations missing from StructReader.h's partial declarations.
-#define other other) throw(); wstring& operator=(const wstring&); wstring(
 namespace Gff4 { struct TemplateRecord; }
-#define FindFieldById(id) FindFieldById(id); int GetLabel(); int unk0, unk4; TemplateRecord* record; void* fields
 #include "Gff4/StructReader.h"
-#undef FindFieldById
-#undef other
 
 #pragma intrinsic(_ReadBarrier)
 

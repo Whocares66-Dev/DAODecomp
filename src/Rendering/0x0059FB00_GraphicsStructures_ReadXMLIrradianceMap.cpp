@@ -17,9 +17,7 @@ namespace XMLDocumentHeaderStd {
 #include "StdWString.h"
 #include "Gff4/TemplateView.h"
 // FlatRef's auxiliary view declaration overlaps the complete view header.
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 
 extern std::wstring g_emptyString;
 

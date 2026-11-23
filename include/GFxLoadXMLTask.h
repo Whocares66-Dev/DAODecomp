@@ -1,16 +1,7 @@
 #pragma once
+#include "GRefCountBase.h"
 
 #include <windows.h>
-
-class GRefCountBaseImpl {
-public:
-    int unk4;
-    int unk8;
-    int* unkC;
-    GRefCountBaseImpl() throw();
-    virtual ~GRefCountBaseImpl() throw() {}
-    bool SetRefCountMode(unsigned int mode) throw();
-};
 
 struct RcObj;
 
@@ -31,7 +22,6 @@ struct Counted {
     LONG rc;
 };
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 class GFxTask : public GRefCountBase<GFxTask> {
 public:
@@ -60,7 +50,7 @@ class GFxLoadXMLTask : public GFxTask {
 public:
     GFxLoadXMLTask(RcObj* p1, Counted** p2, Counted** p3, int w0, int w1, int w2, int w3, RcPtr p8);
     virtual void v1();
-    virtual ~GFxLoadXMLTask() throw() {}
+    virtual ~GFxLoadXMLTask() throw();
     RcObj* unk18;
     Counted* unk1C;
     Counted* unk20;

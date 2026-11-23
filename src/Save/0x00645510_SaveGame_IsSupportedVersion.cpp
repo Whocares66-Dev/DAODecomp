@@ -1,10 +1,6 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // StructReader.h carries private declarations for both view types.
-#define TemplateView ReaderTemplateView
-#define ImageView ReaderImageView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef TemplateView
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 class SaveGame {
 public:

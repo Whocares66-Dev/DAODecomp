@@ -1,14 +1,14 @@
+#include <string>
+namespace std {
+template<> wstring::basic_string(const wchar_t*);
+template<> wstring::~basic_string();
+}
 #include <intrin.h>
 #include <stddef.h>
 #include <xmmintrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy companion declarations bundled with StructReader.h.
-#define TemplateView StructReaderTemplateView
-// Supply the pointer constructor alongside the header's copy constructor.
-#define throw() throw(); wstring(const wchar_t* s)
+#include "Gff4/StringStorage.h"
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef throw
-#undef TemplateView
 
 extern unsigned short DAT_00adef14;
 
@@ -35,8 +35,8 @@ unsigned int Conversation::LineListener(unsigned int index)
     void* s = reader->ReadStringPtr(field, &defaultValue);
     unsigned int r;
     {
-        std::wstring tag((const wchar_t*)s);
-        r = ResolveObjectTag(&tag, ownerId, 0, 0, 0);
+        Gff4::StringStorage tag((const wchar_t*)s);
+        r = ResolveObjectTag(&tag.value(), ownerId, 0, 0, 0);
     }
     if (r == 0xffffffff) {
         return otherId;

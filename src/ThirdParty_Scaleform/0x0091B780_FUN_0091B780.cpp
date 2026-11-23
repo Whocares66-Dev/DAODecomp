@@ -1,3 +1,4 @@
+#include <windows.h>
 #include "GRefCountBaseImpl.h"
 namespace GMemory { void __stdcall Free(void*); }
 class GLock { public: void Lock(); void Unlock(); ~GLock() throw(); int pad[5]; };

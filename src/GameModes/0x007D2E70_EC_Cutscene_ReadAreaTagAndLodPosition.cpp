@@ -9,23 +9,8 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
-// Isolate the legacy helper declarations bundled with each reader header.
-#define StructReader ListElementReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
-#define wstring StructReaderWString
-#define Field StructReaderField
-#define TemplateView StructReaderTemplateView
-#define ImageView StructReaderImageView
-#define ListReader StructReaderListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
-#undef TemplateView
-#undef Field
-#undef wstring
 #define StructReader CurveStructReader
 #define ListReader CurveListReader
 #include "EC/Cutscene/Curve.h"

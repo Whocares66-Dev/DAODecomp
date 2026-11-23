@@ -1,4 +1,5 @@
 #pragma once
+namespace Gff4 { class StructReader; class ImageView; }
 namespace std { class wstring { public: int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); }; }
 
 
@@ -36,10 +37,7 @@ class Resource;
 class Resources { public: Resources() { reinterpret_cast<Stub*>(this)->ClearDword_0x0(); } ~Resources(); Resource* resource; static Resources Find(void*, unsigned int); Resources& operator=(const Resources&); int Size(); void* Data(); void Release(); };
 namespace Gff4 {
 struct FieldDesc { int unk0; union { unsigned short unk4; unsigned short size4; }; unsigned short unk6; union { unsigned int unk8; int offset8; }; };
-class TemplateView { public: unsigned int pad0[4]; FieldDesc* FindFieldById(unsigned int); };
-class StructReader { public: const char* image; unsigned int imageSize; int unk8; const char* dataPtr; TemplateView* GetTemplateView(void*); TemplateView GetTemplateView(); unsigned int ReadDword(void*, unsigned int*); float ReadFloat(void*, float*); unsigned char ReadByte(void*, unsigned char*); std::wstring ReadWStringById(unsigned int, const std::wstring&); void* ReadListById(void*, unsigned int); };
 class ListReader { public: union { const char* dataPtr; int* listPtr; char* listData; }; const char* image; unsigned int imageSize; union { unsigned int elemSize, flag, stride, field, itemSize; }; __forceinline int* Set(int* p, const char* i, int size, unsigned elem) { listPtr=p; image=i; imageSize=size; elemSize=elem; return p; } __forceinline unsigned int GetCount() { if (listPtr) return *listPtr; return 0; } StructReader GetStructElement(unsigned int); void GetStructElement(StructReader*, unsigned int); };
-class ImageView { public: void* GetRootStructReader(void*); StructReader GetRootStructReader(); unsigned char* data; unsigned int size; ImageView(void* p,unsigned int n) { data=(unsigned char*)p; size=n; } };
 }
 class G2DA : public C2DASource {
 public:

@@ -1,4 +1,10 @@
+#include <xstring>
+namespace std {
+template<> basic_string<char>& basic_string<char>::assign(const basic_string<char>&, size_type, size_type);
+}
 #include "../../include/Graphics/MaterialArtTexture.h"
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Graphics {
 class MaterialParameterNames {
@@ -18,8 +24,12 @@ __declspec(noinline) Graphics::MaterialArtParameter::MaterialArtParameter()
 
 
 
+static __forceinline const std::string& SamplerString(const Graphics::SamplerText& text) {
+    return reinterpret_cast<const std::string&>(text);
+}
+
 struct ECNameKey {
-    std::wstring FUN_004C3AE0();
+    Graphics::SamplerText FUN_004C3AE0();
 };
 
 // From src/Rendering/0x0050F0C0_Graphics_MaterialArtTexture_SetStage.cpp
@@ -67,7 +77,7 @@ int Graphics::MaterialArtTexture::HasSameStage(void* other)
 
 // From src/Rendering/0x0050F160_Graphics_MaterialArtTexture_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050F160
-void Graphics::MaterialArtTexture::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+void Graphics::MaterialArtTexture::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;
@@ -95,7 +105,7 @@ Graphics::MaterialArtTexture::~MaterialArtTexture()
 // FUNCTION: 0x0050F3B0
 void Graphics::MaterialArtTexture::SetSamplerName(void* name)
 {
-    this->samplerName.assign(((ECNameKey*)name)->FUN_004C3AE0(), 0, 0xffffffff);
+    reinterpret_cast<std::string&>(samplerName).assign(SamplerString(((ECNameKey*)name)->FUN_004C3AE0()), 0, 0xffffffff);
 }
 
 

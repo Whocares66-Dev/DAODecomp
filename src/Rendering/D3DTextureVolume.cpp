@@ -33,7 +33,7 @@ void D3DDriver::D3DTextureVolume::Unlock(int level)
 
 // From src/Rendering/0x008750A0_D3DDriver_D3DTextureVolume_GetMemoryFootprint.cpp
 // FUNCTION: 0x008750A0
-void D3DDriver::D3DTextureVolume::GetMemoryFootprint(unsigned int* size, int* footprint)
+void D3DDriver::D3DTextureVolume::GetMemoryFootprint(int* size, int* footprint)
 {
     *footprint = 0;
     *size = 0x54;

@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 // VC8 SDK and CRT intrinsic declarations use different signatures.
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset

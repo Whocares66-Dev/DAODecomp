@@ -11,7 +11,7 @@ struct Handler { int pad[2]; HandlerMethods* methods; };
 template<class T>
 __forceinline T* ReleaseObject(T* object) {
     if (object) {
-        if (InterlockedExchangeAdd(&object->unk4, -1) - 1)
+        if (InterlockedExchangeAdd(&object->refCount, -1) - 1)
             return 0;
     }
     return object;

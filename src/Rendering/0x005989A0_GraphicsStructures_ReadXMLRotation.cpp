@@ -1,9 +1,7 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // FlatRef.h also supplies a minimal TemplateView declaration.
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 
 class GraphicsStructures {
 public:

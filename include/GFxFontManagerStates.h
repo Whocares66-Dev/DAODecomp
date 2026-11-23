@@ -1,4 +1,5 @@
 #pragma once
+#include "GRefCountBase.h"
 
 struct GFxState;
 typedef void (__thiscall *StateCall)(GFxState*);
@@ -7,12 +8,6 @@ struct GFxState {
     StateCall* unk8;
 };
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 class GFxFileConstants {};
 class GFxSharedState : public GFxFileConstants {

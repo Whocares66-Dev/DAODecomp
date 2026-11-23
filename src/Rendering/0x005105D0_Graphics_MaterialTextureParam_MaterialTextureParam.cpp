@@ -6,7 +6,7 @@ class MaterialTextureParam : public MaterialParam {
 public:
     MaterialTextureParam(unsigned short stage, void* name, const std::string& samplerName, int usage);
     virtual ~MaterialTextureParam();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual unsigned short GetSamplerIndex();
     virtual void SetSamplerIndex(unsigned short index);
     virtual std::string GetSamplerName() const;

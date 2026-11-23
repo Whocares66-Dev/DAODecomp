@@ -1,9 +1,8 @@
 #pragma once
 #include <xmmintrin.h>
 #include <vector>
+#include "Gff4/TemplateView.h"
 namespace Gff4 {
-struct FieldInfo { unsigned int unk0; unsigned short word4, unk6; int dword8; };
-struct TemplateView { FieldInfo* FindFieldById(unsigned int); void* FindFieldById(); unsigned int GetStructSize(); };
 struct File { TemplateView* GetTemplateView(void*, unsigned int); };
 struct Buf : std::vector<unsigned char> { unsigned int Ptr() { if (!empty()) return (unsigned int)&*begin(); return 0; } };
 struct FlatFile : File { char pad0[0x2c]; Buf data; int AddString(void*); };
@@ -26,7 +25,6 @@ public:
  void SetDwordField(void*, const unsigned int*);
  void SetFloatField(void*, const float*);
  void* GetTemplateView(void*);
- TemplateView* GetTemplateView(void*, unsigned int, void*);
  void SetOffsetField(void*, unsigned int);
  void SetOffsetFieldById(int, unsigned int);
  void* Set(FlatFile*, unsigned int, unsigned int);

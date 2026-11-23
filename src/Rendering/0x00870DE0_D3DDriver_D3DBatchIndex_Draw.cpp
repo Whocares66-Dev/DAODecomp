@@ -2,9 +2,7 @@
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 // Batch.h carries minimal dependency declarations; keep them local to that header.
 #define Token BatchHeaderToken
-#define IMemoryFootprint BatchHeaderMemoryFootprint
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef Token
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 namespace Graphics {

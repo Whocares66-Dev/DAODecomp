@@ -1,3 +1,7 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
 class Core { public: template<class T> bool VectorContains(T* value); };
@@ -42,7 +46,7 @@ bool Conversation::WasLineSeenInGame(int line)
         if (party != 0) {
             void* t = reinterpret_cast<Conversation*>(&dlgData)->GetLineText(text, line_00);
             bool b = Contains(party->seenLines, *(unsigned int*)((char*)t + 4));
-            reinterpret_cast<std::wstring*>((char*)text + 8)->~wstring();
+            reinterpret_cast<std::wstring*>((char*)text + 8)->~basic_string();
             return b;
         }
     }

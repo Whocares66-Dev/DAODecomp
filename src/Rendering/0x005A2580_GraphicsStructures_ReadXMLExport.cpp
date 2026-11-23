@@ -1,9 +1,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 // FlatRef carries a separate, abbreviated template-view declaration.
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 struct BufferedString;
 class String { public: BufferedString ToLowerAscii(); };
 extern ECBase::ECString g_emptyString;

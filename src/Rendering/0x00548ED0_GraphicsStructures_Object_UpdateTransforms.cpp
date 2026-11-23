@@ -5,14 +5,14 @@
 #define Umbra ObjectNodeUmbra
 #define Object ObjectNodeOwnerHeaderView
 #define wstring ObjectNodeWString
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #define Matrix4x4f ObjectNodeMatrix4x4f
 #define Vector4f ObjectNodeVector4f
+#define IMemoryFootprint ObjectNodeMemoryFootprint
 #include "GraphicsStructures/ObjectNode.h"
+#undef IMemoryFootprint
 #undef Umbra
 #undef Vector4f
 #undef Matrix4x4f
-#undef IMemoryFootprint
 #undef wstring
 #undef Object
 #include "Math/Matrix4x4f.h"
@@ -20,9 +20,7 @@ namespace Umbra { class Object { public: void setObjectToCellMatrix(const void*)
 // This second verified header supplies the no-argument Boolean Update slot.
 #define Dependency CallableDependency
 #define ObjectNode DependencyNodeHeaderView
-#define IMemoryFootprint DependencyMemoryFootprint
 #include "GraphicsStructures/NodeAttachDependency.h"
-#undef IMemoryFootprint
 #undef ObjectNode
 #undef Dependency
 #include "Math/VectorUA4f.h"

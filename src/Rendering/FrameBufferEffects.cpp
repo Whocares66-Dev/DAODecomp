@@ -1,4 +1,6 @@
 #include "../../include/Renderer/FrameBufferEffects.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ImageView.h"
 class FilterEffect {
 public:
     int pad0; unsigned char enabled4; char pad5[0x2f];

@@ -1,16 +1,16 @@
+#include <string>
+namespace std {
+template<> wstring::basic_string(const wchar_t*);
+template<> wstring::~basic_string();
+template<> wstring& wstring::operator=(const wstring&);
+}
 // Candidate for 0x006CC130 SaveLoadProxy::ReadMetaAreaName.
 
+#include "Gff4/StringStorage.h"
 #include "Gff4/StructReader.h"
 
 // ABI adapter exposing string operations absent from the shared declaration.
-namespace std {
-template<class Character> struct basic_string : wstring {
-    basic_string(const Character* text);
-    ~basic_string();
-    basic_string& operator=(const basic_string& other);
-};
-}
-typedef std::basic_string<wchar_t> MetaString;
+typedef Gff4::StringStorage MetaString;
 
 class SaveLoadProxy {
 public:
@@ -24,7 +24,7 @@ void __stdcall SaveLoadProxy::ReadMetaAreaName(unsigned int s0, unsigned int s1,
     MetaString def(L"");
     typedef MetaString (Gff4::StructReader::*ReadStringMethod)(unsigned int, MetaString&);
     ReadStringMethod readString = reinterpret_cast<ReadStringMethod>(&Gff4::StructReader::ReadWStringById);
-    *(MetaString*)dest = (reader->*readString)(0x41a0, def);
+    *static_cast<std::wstring*>(dest) = (reader->*readString)(0x41a0, def).value();
 }
 
 

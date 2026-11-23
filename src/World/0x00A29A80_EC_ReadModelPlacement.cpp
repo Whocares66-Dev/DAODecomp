@@ -20,19 +20,9 @@
 #undef StructReader
 
 // The consolidated headers still contain private copies of their dependencies.
-#define std StructReaderStd
-#define TemplateView ReaderTemplateView
-#define ImageView ReaderImageView
-#define ListReader ReaderListView
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
-#undef TemplateView
-#undef std
 
-#define StructReader ListElement
 #include "Gff4/ListReader.h"
-#undef StructReader
 
 #define std PlacementStd
 #define stdext PlacementStdExt
@@ -128,7 +118,7 @@ void __stdcall ReadModelPlacement(Gff4::StructReader* reader, ModelPlacement* re
     if (i < count) {
         defaults.x = 0.0f; defaults.y = 0.0f; defaults.z = 0.0f; defaults.w = 1.0f; stringDefault = 0;
         do {
-            Gff4::ListElement element = list.GetStructElement(i);
+            Gff4::StructReader element = list.GetStructElement(i);
             Gff4::StructReader& elem = reinterpret_cast<Gff4::StructReader&>(element);
             fld = TEMPLATE_VIEW(elem)->FindFieldById(0xdb3);
             const wchar_t* ps = (const wchar_t*)elem.ReadStringPtr(fld, &stringDefault);

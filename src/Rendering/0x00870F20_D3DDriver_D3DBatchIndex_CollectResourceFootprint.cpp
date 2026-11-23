@@ -4,9 +4,7 @@
 // Batch.h still carries embedded declarations of these shared bases.
 // Isolate those legacy declarations from the verified standalone headers.
 #define Token BatchHeaderToken
-#define IMemoryFootprint BatchHeaderIMemoryFootprint
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef Token
 
 namespace Graphics {

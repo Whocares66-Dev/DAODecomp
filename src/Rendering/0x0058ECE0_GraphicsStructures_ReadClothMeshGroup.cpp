@@ -15,20 +15,10 @@
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
 // Each reader header supplies private views of its companion types.
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
-#define wstring ReaderWString
 #define Field ReaderField
-#define TemplateView ReaderTemplateView
-#define ListReader ReaderListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef TemplateView
 #undef Field
-#undef wstring
 
 __forceinline Math::Sphere::~Sphere() {}
 __forceinline Math::CollisionObject::~CollisionObject() {}
@@ -74,7 +64,7 @@ void* StructReader::MakeListReader(void* out, void* valueRef) {
 
 namespace Gff4 {
 unsigned ReadDwordAt(void *, unsigned);
-unsigned StructReader::ReadDword(unsigned *rawField, unsigned *fallback) {
+unsigned StructReader::ReadDword(void* rawField, unsigned *fallback) {
     Field* field = reinterpret_cast<Field*>(rawField);
     if (field) {
         unsigned view[2];
@@ -203,7 +193,7 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader,
     if (count > 0) {
         do {
             VertexElement *element = &mesh->vertexElements[i];
-            Gff4::ListStructReader elementReader = list.GetStructElement(i);
+            Gff4::StructReader elementReader = list.GetStructElement(i);
             Gff4::StructReader& item = reinterpret_cast<Gff4::StructReader&>(elementReader);
             element->stream = ReadUInt(item, 8026);
             element->unk4 = ReadUInt(item, 8027);

@@ -22,7 +22,7 @@ __forceinline void* operator new(unsigned int, void* p) {
 // Reuse aligned storage across the reader, vector, and fallback-color phases.
 struct AtmosphereReadWorkspace {
     union {
-        Gff4::StructReader reader;
+        unsigned int readerStorage[sizeof(Gff4::StructReader)/sizeof(unsigned int)];
         Vec4 defaultColor;
     };
     Vec4 a;
@@ -38,8 +38,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader* gff) {
     field = gff->GetTemplateView(&work.b)->FindFieldById(0x57e4);
     float zero;
     if (field) {
-        new (&work.reader) Gff4::StructReader(gff->GetStructField(field));
-        Gff4::StructReader& reader = work.reader;
+        new (work.readerStorage) Gff4::StructReader(gff->GetStructField(field));
+        Gff4::StructReader& reader = *reinterpret_cast<Gff4::StructReader*>(work.readerStorage);
         zero = 0.0f;
         liveAtmosphere.v[0x34/4] = (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57f8), reader.ReadFloat(field, &zero));
         zero = 0.0f;
@@ -147,8 +147,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader* gff) {
     if (field) {
         Vec4& a=work.b;
         Vec4& b=work.a;
-        new (&work.reader) Gff4::StructReader(gff->GetStructField(field));
-        Gff4::StructReader& reader=work.reader;
+        new (work.readerStorage) Gff4::StructReader(gff->GetStructField(field));
+        Gff4::StructReader& reader = *reinterpret_cast<Gff4::StructReader*>(work.readerStorage);
         zero = 0.0f;
         liveAtmosphere.v[0x54/4] = (field = reader.GetTemplateView(work.view)->FindFieldById(0x585c), reader.ReadFloat(field, &zero));
         zero = 0.0f;

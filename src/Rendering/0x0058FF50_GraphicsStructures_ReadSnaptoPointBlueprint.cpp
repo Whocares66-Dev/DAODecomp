@@ -1,19 +1,21 @@
+#include <string>
+namespace std {
+template<> wstring::basic_string();
+template<> wstring::~basic_string();
+template<> wstring& wstring::operator=(const wstring&);
+}
 #include <new>
 #include <intrin.h>
 #include "Gff4/TemplateView.h"
 #include "Graphics/IMemoryFootprint.h"
 // Isolate auxiliary declarations that differ from the existing caller types.
-#define TemplateView ReaderTemplateView
 #include <xmmintrin.h>
 // Supply operations omitted from the header's minimal string declaration.
-#define throw() throw(); wstring(); wstring& operator=(const wstring&)
 // Retain the caller's no-alias contract without changing the verified signature.
 #define GetListPtrById(...) UnusedListDeclaration(__VA_ARGS__); __declspec(noalias) void* GetListPtrById(__VA_ARGS__)
 #include "Gff4/StructReader.h"
 #undef GetListPtrById
-#undef throw
 
-#undef TemplateView
 
 
 #pragma intrinsic(_ReadBarrier)

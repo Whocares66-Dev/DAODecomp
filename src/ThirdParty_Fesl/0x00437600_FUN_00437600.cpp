@@ -1,3 +1,4 @@
+#include <string>
 #include <xmmintrin.h>
 #include <new>
 #include "Physics/SphereShapePrototype.h"

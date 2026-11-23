@@ -1,9 +1,8 @@
 #pragma once
+#include "GRefCountBase.h"
 #include "GFxLogBase.h"
-#include "GRefCountBaseImpl.h"
 #include <new>
 
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 class GFxFileConstants {}; 
 struct HashObject { int pad[4]; int value; };
 struct HashNode { int next; int key; HashObject* object; };

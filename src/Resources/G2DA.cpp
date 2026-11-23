@@ -1,4 +1,9 @@
 #include "../../include/G2DA.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ImageView.h"
+
+// VC8 passes the result string in the first, hidden stack argument.
+typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
 class ECMemory { public: static void operator_delete(void*); };
 extern unsigned int DAT_00AF046C;
 void* operator_new(unsigned int);
@@ -149,7 +154,7 @@ int G2DA::FindColumn(unsigned int columnHash)
     }
     int off;
     if (f != 0 && (off = *(int*)((char*)sr.dataPtr + *(int*)((char*)f + 8))) != -1) {
-        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
+        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), (char*)sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
     } else {
         lr.listPtr = 0;
         lr.image = 0;
@@ -185,7 +190,7 @@ int G2DA::FindRow(int rowId)
     }
     int off;
     if (f != 0 && (off = *(int*)((char*)sr.dataPtr + *(int*)((char*)f + 8))) != -1) {
-        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
+        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), (char*)sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
     } else {
         lr.listPtr = 0;
         lr.image = 0;
@@ -248,7 +253,7 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, std::wstring* out)
     unsigned int listOffset;
     unsigned int fieldOffset;
     Gff4::StructReader root = imageData->GetRootStructReader();
-    const Gff4::FieldDesc* field = root.GetTemplateView().FindFieldById(0x2713);
+    const Gff4::FieldDesc* field = reinterpret_cast<Gff4::FieldDesc*>(root.GetTemplateView().FindFieldById(0x2713));
     Gff4::ListReader list;
     const char* data = root.dataPtr;
     if (field == 0 || (fieldOffset = field->unk8,
@@ -260,15 +265,15 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, std::wstring* out)
     } else {
         unsigned int elemSize = field->unk4;
 
-        const char* base = root.image;
+        const char* base = (char*)root.image;
         unsigned int dataOffset = *reinterpret_cast<const unsigned int*>(base + 0x18);
         list.dataPtr = base + dataOffset + listOffset;
-        list.image = root.image;
+        list.image = (char*)root.image;
         list.imageSize = root.imageSize;
         list.elemSize = elemSize;
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
-    *out = row.ReadWStringById(columnIndex + 0x2715, std::wstring());
+    *out = (row.*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(columnIndex + 0x2715, std::wstring());
     return true;
 }
 
@@ -295,7 +300,7 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float* out)
     } else {
         unsigned int flag = *(unsigned short*)((char*)field + 4);
         list.dataPtr = (char*)root.image + *(int*)((char*)root.image + 0x18) + v;
-        list.image = root.image;
+        list.image = (char*)root.image;
         list.imageSize = root.imageSize;
         list.flag = flag;
     }
@@ -313,7 +318,7 @@ bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int* out)
     Gff4::StructReader root;
     int tv[4];
     ((Gff4::ImageView*)imageData)->GetRootStructReader(&root);
-    Gff4::FieldDesc* f = ((Gff4::TemplateView*)root.GetTemplateView(tv))->FindFieldById(0x2713);
+    Gff4::FieldDesc* f = reinterpret_cast<Gff4::FieldDesc*>(((Gff4::TemplateView*)root.GetTemplateView(tv))->FindFieldById(0x2713));
     Gff4::ListReader list;
     int value;
     if (f == 0 || (value = *(int*)(root.dataPtr + f->offset8)) == -1) {
@@ -332,7 +337,7 @@ bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int* out)
     Gff4::StructReader item = list.GetStructElement(rowIndex);
     unsigned int col = columnIndex + 0x2715;
     rowIndex = 0;
-    Gff4::FieldDesc* f2 = ((Gff4::TemplateView*)item.GetTemplateView(tv))->FindFieldById(col);
+    Gff4::FieldDesc* f2 = reinterpret_cast<Gff4::FieldDesc*>(((Gff4::TemplateView*)item.GetTemplateView(tv))->FindFieldById(col));
     int v = item.ReadDword(f2, (unsigned int*)&rowIndex);
     *out = v;
     return true;
@@ -387,7 +392,7 @@ bool G2DA::GetRowStruct(int rowIndex, void* out)
     int off;
     int count;
     if (f != 0 && (off = *(int*)((char*)sr.dataPtr + *(int*)((char*)f + 8))) != -1) {
-        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
+        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), (char*)sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
     } else {
         lr.listPtr = 0;
         lr.image = 0;
@@ -423,7 +428,7 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int* out)
         } else {
             unsigned int sz = *(unsigned short*)((char*)field + 4);
             list.dataPtr = (char*)(*(int*)((char*)root.image + 0x18) + (int)root.image + idx);
-            list.image = root.image;
+            list.image = (char*)root.image;
             list.imageSize = root.imageSize;
             list.itemSize = sz;
         }
@@ -444,7 +449,7 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int* out)
     } else {
         unsigned int sz3 = *(unsigned short*)((char*)field3 + 4);
         list.dataPtr = (char*)(*(int*)((char*)root.image + 0x18) + idx3 + (int)root.image);
-        list.image = root.image;
+        list.image = (char*)root.image;
         list.imageSize = root.imageSize;
         list.itemSize = sz3;
     }
@@ -494,7 +499,7 @@ bool G2DA::NumberRows(unsigned int first)
     }
     int off;
     if (f != 0 && (off = *(int*)((char*)sr.dataPtr + *(int*)((char*)f + 8))) != -1) {
-        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
+        lr.Set((int*)((char*)sr.image + off + *(int*)((char*)sr.image + 0x18)), (char*)sr.image, sr.imageSize, *(unsigned short*)((char*)f + 4));
     } else {
         lr.listPtr = 0;
         lr.image = 0;

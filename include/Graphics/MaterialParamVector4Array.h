@@ -1,12 +1,5 @@
 #pragma once
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"
 
 namespace Graphics {
 class MaterialParam : public IMemoryFootprint {

@@ -1,4 +1,6 @@
 #include "../../include/RIMTreeManager.h"
+#include "Gff4/StructReader.h"
+
 
 namespace ECResMan {
 class ResMan { public: int GetRimLoadState(void*); };
@@ -178,6 +180,16 @@ void RIMTreeManager::Clear()
     }
 }
 
+namespace {
+struct TreeName {
+    __declspec(align(4)) unsigned char storage[sizeof(std::wstring)];
+    TreeName(Gff4::StructReader& reader, unsigned int fieldId, const std::wstring& fallback) {
+        reader.ReadWStringById(storage, fieldId, const_cast<std::wstring*>(&fallback));
+    }
+    ~TreeName() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+};
+}
+
 // From src/Resources/0x00A59CB0_RIMTreeManager_ReadTree.cpp
 // FUNCTION: 0x00A59CB0
 bool RIMTreeManager::ReadTree(Gff4::StructReader* reader, const std::wstring* parentName)
@@ -188,7 +200,7 @@ bool RIMTreeManager::ReadTree(Gff4::StructReader* reader, const std::wstring* pa
         return false;
 
     if (rootTree && !parentName) {
-        std::wstring name = field.ReadWStringById(0xcdd, std::wstring());
+        TreeName name(field, 0xcdd, std::wstring());
         RIMTree* loaded = rootTree;
         ECBase::ECString* loadedName = &loaded->name;
         if (reinterpret_cast<ECBase::ECString*>(&name)->EqualsNoCase(loadedName) == true)

@@ -1,4 +1,5 @@
 #include "../../include/EC/Cutscene/Actor/ActionMakeActiveCamera.h"
+#include "Gff4/StructReader.h"
 
 void* CutscenePlayer::FindActorById(int id)
 {

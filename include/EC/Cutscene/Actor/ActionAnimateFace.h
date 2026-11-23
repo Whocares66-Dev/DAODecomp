@@ -1,8 +1,7 @@
 #pragma once
-#include "Gff4/TemplateView.h"
+namespace Gff4 { class StructReader; }
 namespace std { class wstring { public: wstring(); ~wstring(); wstring& operator=(const wstring&); int pad[7]; }; }
 class LocString { public: LocString(); unsigned char b0; int i4; std::wstring s8; unsigned char b24, b25, b26; };
-namespace Gff4 { class StructReader { public: TemplateView GetTemplateView(); LocString GetLocalisedString(unsigned int, const LocString&); unsigned char ReadByte(void*, unsigned char*); }; }
 namespace EC { namespace Cutscene {
 class FacialAnimationPlayer { public:
  virtual ~FacialAnimationPlayer(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(); virtual void Slot5();

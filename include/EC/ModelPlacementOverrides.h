@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/VectorUA4f.h"
 
 namespace std {
 template<class T> struct allocator { allocator() {} };
@@ -59,14 +60,6 @@ struct hash_map {
 };
 }
 
-namespace Math {
-struct VectorUA4f {
-    VectorUA4f() {}
-    VectorUA4f(const void* src);
-    float v[4];
-};
-}
-
 namespace EC {
 class ModelPlacementOverrides {
 public:
@@ -74,7 +67,13 @@ public:
     ModelPlacementOverrides(const ModelPlacementOverrides& other);
     stdext::hash_map<unsigned int, std::wstring> parameters;  // +0x0 own, 1 files [width from tsv]; also: stdext::hash_map<unsigned int, std::wstring> map (own, 1 files), stdext::hash_map<?,?> parameters (structs.csv, 1 files)
     std::wstring name;  // +0x28 own, 2 files
-    Math::VectorUA4f value;  // +0x44 own, 1 files [width from tsv]
+    struct VectorStorage {
+        __declspec(align(4)) unsigned char bytes[sizeof(Math::VectorUA4f)];
+        VectorStorage() {}
+        explicit VectorStorage(const void* src) {
+            reinterpret_cast<Math::VectorUA4f*>(bytes)->VectorUA4f::VectorUA4f(src);
+        }
+    } value;  // +0x44 own, 1 files [width from tsv]
 };
 }
 

@@ -1,13 +1,7 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#define StructReader ListElementReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
 
 struct Color4f {
     float x, y, z, w;
@@ -44,7 +38,7 @@ public:
     void ReadTreeInstances(Gff4::StructReader* reader);
 };
 
-unsigned int Gff4::StructReader::ReadDword(unsigned int* field, unsigned int* value)
+unsigned int Gff4::StructReader::ReadDword(void* field, unsigned int* value)
 {
     if (field != 0) {
         unsigned int buf[2];
@@ -153,7 +147,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader* reader)
             unsigned int scaleTemplate[4];
             unsigned int tintTemplate[4];
             unsigned int flagsTemplate[4];
-            Gff4::ListElementReader element = list.GetStructElement(i);
+            Gff4::StructReader element = list.GetStructElement(i);
             Gff4::StructReader& elem = reinterpret_cast<Gff4::StructReader&>(element);
             TreeInstance* p;
             if (i >= arr->count) {

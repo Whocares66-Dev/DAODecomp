@@ -1,17 +1,28 @@
+#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/IAnimatableNode.h"
+#include "Physics/ISimulatableNode.h"
 // These two declarations in ObjectNode.h describe only the data used by ObjectNode.
 #define Object ObjectStorage
 #define ObjectNodeBlueprint ObjectNodeBlueprintStorage
+#define IMemoryFootprint ObjectNodeIMemoryFootprint
+#define ISimulatableNode ObjectNodeISimulatableNode
+#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
+#undef IAnimatableNode
+#undef ISimulatableNode
+#undef IMemoryFootprint
 #undef ObjectNodeBlueprint
 #undef Object
  
 // The light headers each describe a different subset of the node hierarchy.
 namespace LightLayout {
+namespace Graphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
+namespace Physics { using ::Physics::ISimulatableNode; }
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 }
 namespace ProbeLayout {
-namespace Graphics { using LightLayout::Graphics::IAnimatableNode; }
+namespace Graphics { using ::Graphics::IAnimatableNode; using ::Graphics::IMemoryFootprint; }
 namespace Physics = LightLayout::Physics;
 namespace FacialAnimation = LightLayout::FacialAnimation;
 #include "GraphicsStructures/ObjectNodeLightProbe.h"

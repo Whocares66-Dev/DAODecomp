@@ -1,10 +1,11 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
 struct D3DGraphicsDriver;
 namespace General { class Token { public: virtual ~Token(); }; }
 namespace Graphics {
 class MemoryFootprintTally { public: void Add(IDirect3DVolumeTexture9*, int); };
-class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(unsigned int*, int*) = 0; };
+
 class TextureInternal : public General::Token, public IMemoryFootprint {
 public:
  virtual ~TextureInternal();
@@ -61,7 +62,7 @@ public:
  virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void* GetCurrentScene();
  virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally*); virtual bool HasDeviceTexture();
  virtual void Lock(int, void*, void*, unsigned); virtual void Unlock(int);
- virtual void GetMemoryFootprint(unsigned int*, int*);
+ virtual void GetMemoryFootprint(int*, int*);
  virtual void GetTechnique(); virtual void vf04() {} virtual void vf00() {}
  virtual void ReleaseForReset(int) {} virtual void OnDeviceReset(int*) {} virtual void OnDeviceLost(int);
  int width, height, depth; IDirect3DVolumeTexture9* d3dTexture; int format, bytesPerPixel;

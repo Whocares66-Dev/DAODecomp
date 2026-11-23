@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 struct IDirect3DDevice9;
 struct D3DGraphicsDriver;
 namespace Graphics {
@@ -9,14 +10,6 @@ namespace General {
 class Token {
 public:
     virtual ~Token();
-};
-}
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
 };
 }
 

@@ -1,10 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() {}
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxState : public GRefCountBase<GFxState> {};
 class GFxImageLoader : public GFxState {
 public:

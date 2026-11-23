@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 namespace General {
 class Token {
 public:
@@ -6,11 +7,7 @@ public:
 };
 }
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+
 class __declspec(dllexport) RenderTarget : public General::Token, public IMemoryFootprint {
 public:
     virtual ~RenderTarget();

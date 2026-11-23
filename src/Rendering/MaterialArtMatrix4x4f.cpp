@@ -1,5 +1,7 @@
 #include "../../include/Graphics/MaterialArtMatrix4x4f.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 __declspec(noinline) Graphics::MaterialArtParameter::MaterialArtParameter()
 {
     unk4 = false;
@@ -43,7 +45,7 @@ public:
 
 // From src/Rendering/0x0050F230_Graphics_MaterialArtMatrix4x4f_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050F230
-void Graphics::MaterialArtMatrix4x4f::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+void Graphics::MaterialArtMatrix4x4f::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;

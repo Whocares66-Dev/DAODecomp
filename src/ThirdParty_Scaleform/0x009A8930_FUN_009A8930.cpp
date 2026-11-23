@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 namespace ContextHeader {
 #include "GASGlobalContext.h"
 }
@@ -23,7 +24,6 @@ struct RefCountOps {
     void (__thiscall *add)(GRefCountBaseImpl*);
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:

@@ -2,11 +2,9 @@
 #include "Graphics/MaterialArtParameter.h"  // verified class header (tools/adopt.py)
 // Isolate the standalone header's duplicate dependency declarations.
 #define wstring EffectTextureHeaderWstring
-#define IMemoryFootprint EffectTextureHeaderMemoryFootprint
 #define MaterialArtParameter EffectTextureHeaderArtParameter
 #include "Graphics/MaterialArtEffectTexture.h"  // verified class header (tools/adopt.py)
 #undef MaterialArtParameter
-#undef IMemoryFootprint
 #undef wstring
 #define wstring PassHeaderWstring
 #define MaterialBuilderTemp PassHeaderBuilderTemp

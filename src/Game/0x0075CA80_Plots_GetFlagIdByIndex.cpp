@@ -1,18 +1,8 @@
-#define TemplateView LayoutTemplateView
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 // Keep the ancillary reader views separate: these verified headers describe
 // different views of the same GFF storage.
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
-#define ImageView StructImageView
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
 
 inline void* __cdecl operator new(unsigned int, void* p) { return p; }
 
@@ -39,7 +29,7 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
         unsigned int count = *(volatile unsigned int*)cp;
         if (count > index)
         {
-            new (&local30) Gff4::ListStructReader(((Gff4::ListReader*)local20)->GetStructElement(index));
+            new (&local30) Gff4::StructReader(((Gff4::ListReader*)local20)->GetStructElement(index));
             if (local30.dataPtr != 0)
             {
                 plot = 0;

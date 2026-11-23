@@ -1,11 +1,5 @@
 #pragma once
-
-namespace Graphics {
-class MemoryFootprintTally {
-public:
-    void Add(void* obj, unsigned int bytes);
-};
-}
+#include "Graphics/MemoryFootprintTally.h"
 
 namespace Graphics {
 struct ShaderTokenVtable {
@@ -21,6 +15,14 @@ namespace Graphics {
 class ShaderHolder {
 public:
     ShaderTokenVtable* vftablePtr;
+};
+
+struct ShaderHolderPointer {
+    ShaderHolder* pointer;
+    operator ShaderHolder*() const { return pointer; }
+    operator unsigned int() const { return reinterpret_cast<unsigned int>(pointer); }
+    ShaderHolder* operator->() const { return pointer; }
+    bool operator!=(int value) const { return pointer != reinterpret_cast<ShaderHolder*>(value); }
 };
 }
 
@@ -41,7 +43,7 @@ public:
     bool unk10;  // +0x10 own, 1 files
     char pad_0011[0x3];  // +0x11 unproven
     void* unk14;  // +0x14 own, 1 files; also: int unk14 (own, 1 files)
-    ShaderHolder* unk18;  // +0x18 own, 1 files; also: int unk18 (own, 1 files)
+    ShaderHolderPointer unk18;  // +0x18 own, 1 files; also: int unk18 (own, 1 files)
     char pad_001C[0xC];  // +0x1C unproven
     D3DDriver::ShaderConstantTable constants;  // +0x28 own, 1 files [width from tsv]
 };

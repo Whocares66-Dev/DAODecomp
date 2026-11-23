@@ -1,7 +1,4 @@
-// The global-context header also owns a legacy refcount declaration.
-#define GRefCountBaseImpl GASGlobalContextRefCountBaseImpl
 #include "GASGlobalContext.h"
-#undef GRefCountBaseImpl
 #include "GASObjectInterface.h"
 #include "GRefCountBaseImpl.h"
 class GASObject;

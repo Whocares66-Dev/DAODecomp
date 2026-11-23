@@ -164,20 +164,12 @@ class Stub { public: int GetDword_0xC0(); };
 class Resources { public: int Size(); void* Data(); };
 namespace Gff4 {
 struct Field { unsigned unk0; unsigned short type, unk6; unsigned offset; };
-class TemplateView { public: Field* FindFieldById(unsigned fieldId); };
-class StructReader {
-public:
-    void* image; unsigned imageSize; unsigned pad8; char* dataPtr;
-    TemplateView* GetTemplateView(void* out);
-    void GetStructField(void* out, void* field);
-};
 class ListReader {
 public:
     char* dataPtr; void* image; unsigned imageSize; unsigned elemSize;
     void GetStructElement(void* out, unsigned index);
     __forceinline void Set(char* ptr, void* img, unsigned sz, unsigned ty) { dataPtr=ptr; image=img; imageSize=sz; elemSize=ty; }
 };
-class ImageView { public: void* data; unsigned size; void GetRootStructReader(void* out); };
 }
 namespace General { class SafePointer { public: void* Assign(void* target); }; }
 namespace Multithreading {

@@ -1,9 +1,6 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy TemplateView declaration supplied by FlatRef.h.
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 
 extern std::wstring g_emptyString;
 

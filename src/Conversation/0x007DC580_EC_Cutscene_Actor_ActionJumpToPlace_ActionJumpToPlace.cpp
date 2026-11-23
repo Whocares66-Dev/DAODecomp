@@ -21,11 +21,7 @@
 #undef StructReader
 #undef TemplateView
 #undef vector
-#define TemplateView StructReaderTemplateView
-#define wstring StructReaderWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef TemplateView
 extern int DAT_00adef14;
 
 class EC::Cutscene::Actor::ActionJumpToPlace : public EC::Cutscene::Actor::Action {

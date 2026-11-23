@@ -1,14 +1,5 @@
 #pragma once
 
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    unsigned int ReadDword(void* field, unsigned int* out);
-};
-}
-
 namespace EC {
 namespace Cutscene {
 namespace Actor {

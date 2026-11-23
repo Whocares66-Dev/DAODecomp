@@ -1,17 +1,5 @@
 #pragma once
-
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    void AddRef();
-    bool SetRefCountMode(unsigned int);
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4;
-    int unk8;
-    int unkC;
-};
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 class GFxResourceData {
 public:

@@ -1,4 +1,10 @@
 #include "../../include/Gff4/StructReader.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+typedef std::wstring WideString;
 
 namespace Gff4 {
 __declspec(noinline) void* ReadStringPtrAt(void* base, int offset) { return base; }
@@ -88,7 +94,7 @@ unsigned int* Gff4::StructReader::GetFieldTypeWord(unsigned int* out, Field* fie
     unsigned int v = f->typeWord;
     unsigned int lo = v & 0xffff;
     if (lo == 0xffff) {
-        v = *(unsigned int*)(dataPtr + f->offset);
+        v = *(unsigned int*)(dataPtr + f->unk08);
     }
     _ReadWriteBarrier();
     *o = v;
@@ -99,12 +105,12 @@ unsigned int* Gff4::StructReader::GetFieldTypeWord(unsigned int* out, Field* fie
 // FUNCTION: 0x004D52E0
 unsigned int Gff4::StructReader::GetFieldRawDword(Field* field)
 {
-    unsigned int idx = field->type;
+    unsigned int idx = static_cast<unsigned short>(field->typeWord);
     _ReadWriteBarrier();
     if (idx == 0xffff) {
-        return *(unsigned int*)(dataPtr + field->offset + 4);
+        return *(unsigned int*)(dataPtr + field->unk08 + 4);
     }
-    return *(unsigned int*)(dataPtr + field->offset);
+    return *(unsigned int*)(dataPtr + field->unk08);
 }
 
 // From src/Resources/0x004D5310_Gff4_StructReader_GetStructField.cpp
@@ -120,8 +126,8 @@ Gff4::StructReader Gff4::StructReader::GetStructField(Field* field)
     }
     res.image = image;
     res.imageSize = imageSize;
-    res.typeIndex = field->type;
-    res.dataPtr = dataPtr + field->offset;
+    res.typeIndex = static_cast<unsigned short>(field->typeWord);
+    res.dataPtr = dataPtr + field->unk08;
     if (res.dataPtr > (char*)res.image + res.imageSize || res.dataPtr <= (char*)res.image) {
         res.image = 0;
         res.imageSize = 0;
@@ -149,26 +155,28 @@ bool Gff4::StructReader::HasField(unsigned int fieldId) {
 
 // From src/Resources/0x004E4300_Gff4_StructReader_ReadDword.cpp
 // FUNCTION: 0x004E4300
-unsigned int Gff4::StructReader::ReadDword(unsigned int* field, unsigned int* value)
+unsigned int Gff4::StructReader::ReadDword(void* field, unsigned int* value)
 {
     if (field != 0) {
         unsigned int buf[2];
         StructReader* s = this;
         unsigned int* q = s->GetQword_0x0(buf);
         int b = *(int*)(*(int*)q + 0x18) + *(int*)q;
-        return Gff4::ReadDwordAt((void*)b, field[2] + (unsigned int)dataPtr - b);
+        return Gff4::ReadDwordAt((void*)b, static_cast<unsigned int*>(field)[2] + (unsigned int)dataPtr - b);
     }
     return *value;
 }
 
 // From src/Resources/0x004E4430_Gff4_StructReader_ReadDwordById.cpp
 // FUNCTION: 0x004E4430
-void Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned int* value) {
+unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned int* value) {
     int buf[4];
     Field* field = GetTemplateView(buf)->FindFieldById(fieldId);
-    ReadDword((unsigned int*)field, value);
+    return ReadDword(field, value);
 }
 
+// The executable calls the VC8 string copy constructor out of line.
+#pragma inline_depth(0)
 // From src/Resources/0x004EBF00_Gff4_StructReader_ReadWString.cpp
 // FUNCTION: 0x004EBF00
 void* Gff4::StructReader::ReadWString(void* out, void* field, void* defaultText)
@@ -184,9 +192,11 @@ void* Gff4::StructReader::ReadWString(void* out, void* field, void* defaultText)
         return out;
     }
     std::wstring* dst = (std::wstring*)out;
-    dst->std::wstring::wstring(*(std::wstring*)defaultText);
+    dst->WideString::basic_string(*static_cast<const std::wstring*>(defaultText));
     return out;
 }
+
+#pragma inline_depth()
 
 // From src/Resources/0x004EBF70_Gff4_StructReader_ReadFloat.cpp
 // FUNCTION: 0x004EBF70
@@ -362,7 +372,7 @@ void* Gff4::StructReader::GetListPtrById(void* __restrict out, unsigned int id)
         char* p = *(char**)((char*)f + 8);
         int idx = *(int*)(p + (int)dataPtr);
         if (idx != -1) {
-            ImageView* h = image;
+            ImageHeader* h = image;
             char* sum = (char*)h + h->dataBase;
             sum += idx;
             unsigned int* o = (unsigned int*)out;
@@ -428,6 +438,8 @@ void* Gff4::StructReader::ReadVector4ById(void* out, unsigned int fieldId, void*
     return out;
 }
 
+// The executable calls the VC8 string copy constructor out of line.
+#pragma inline_depth(0)
 // From src/Resources/0x0075C030_Gff4_StructReader_ReadLocalisedString.cpp
 // FUNCTION: 0x0075C030
 void* Gff4::StructReader::ReadLocalisedString(void* out, const void* descriptor, const void* defaultValue)
@@ -446,12 +458,14 @@ void* Gff4::StructReader::ReadLocalisedString(void* out, const void* descriptor,
     const unsigned char* d = (const unsigned char*)defaultValue;
     o[0] = d[0];
     *(int*)(o + 4) = *(const int*)(d + 4);
-    ((std::wstring*)(o + 8))->std::wstring::wstring(*(const std::wstring*)(d + 8));
+    reinterpret_cast<WideString*>(o + 8)->WideString::basic_string(*reinterpret_cast<const std::wstring*>(d + 8));
     o[0x24] = d[0x24];
     o[0x25] = d[0x25];
     o[0x26] = d[0x26];
     return out;
 }
+
+#pragma inline_depth()
 
 // From src/Resources/0x0075C160_Gff4_StructReader_GetLocalisedString.cpp
 // FUNCTION: 0x0075C160
@@ -501,7 +515,8 @@ void* Gff4::StructReader::MakeListReader(void* valueRef, void* result)
             char* base = *(char**)GetQword_0x0(local_8);
             unsigned int off = *(unsigned int*)(base + 0x18);
             char* data = base + off;
-            ListReader* vr = (ListReader*)valueRef;
+            struct ListPointer { char* data; unsigned int offset; };
+            ListPointer* vr = static_cast<ListPointer*>(valueRef);
             vr->offset = idx;
             vr->data = data;
             return valueRef;

@@ -17,8 +17,6 @@ namespace LogHeader {
 
 // The process header embeds an older copy of the task hierarchy. Use the
 // consolidated loader base (and its out-of-line destructor) for the process.
-#define GRefCountBaseImpl ProcessRefCountBaseImpl
-#define GRefCountBase ProcessRefCountBase
 #define GFxTask ProcessTask
 #pragma push_macro("GFxLoaderTask")
 #define GFxLoaderTask ProcessLoaderTask
@@ -28,8 +26,6 @@ namespace LogHeader {
 #include "GFxLoadProcess.h"
 #undef padLoader
 #undef GFxTask
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 #define GFxLogBase StreamLogBase
 #define GFxLogConstants StreamLogConstants

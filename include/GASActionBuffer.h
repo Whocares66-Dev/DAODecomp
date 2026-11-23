@@ -1,15 +1,6 @@
 #pragma once
-
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    virtual ~GRefCountBaseImpl() throw();
-    int unk04;
-    void (__thiscall **unk08)(GRefCountBaseImpl*);
-    int unk0C;
-};
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
+#include "GRefCountImpl.h"
 
 class GASActionBufferData : public GRefCountBaseImpl {};
 

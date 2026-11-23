@@ -1,4 +1,5 @@
 #pragma once
+#include "GRefCountBase.h"
 
 #include <windows.h>
 
@@ -6,13 +7,6 @@ struct GFxString16;
 struct Ref;
 struct Data;
 
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl() throw();
-    virtual ~GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned int mode) throw();
-    int unk4, unk8, unkC;
-};
 
 struct GFxRCObj;
 
@@ -33,7 +27,6 @@ struct GFxString16 {
     int a, b, c;
 };
 
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 
 class GFxTask : public GRefCountBase<GFxTask> {
 public:

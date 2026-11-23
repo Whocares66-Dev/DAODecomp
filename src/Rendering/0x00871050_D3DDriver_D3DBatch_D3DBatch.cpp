@@ -6,9 +6,7 @@
 // Batch.h supplies its own base layouts. In particular its Token is only
 // a vptr, unlike the standalone General::Token which contains TokenInner.
 #define Token BatchTokenBase
-#define IMemoryFootprint BatchMemoryFootprintBase
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef Token
 
 namespace std {

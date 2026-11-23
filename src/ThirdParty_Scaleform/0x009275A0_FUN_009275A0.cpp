@@ -1,12 +1,8 @@
 #include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
 // The document-view header declares separate implementation helper types.
-#define GRefCountBaseImpl DocViewRefCountBaseImpl
-#define GRefCountBase DocViewRefCountBase
 #define Obj DocViewObj
 #include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
 #undef Obj
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 struct GFxTextDocViewOperations : GFxTextDocView {
     unsigned FUN_00991030(const wchar_t* text, unsigned start, unsigned end, unsigned length);

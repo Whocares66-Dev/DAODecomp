@@ -1,17 +1,6 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate companion declarations supplied by the reader headers.
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef StructReader
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ListReader
-#undef ImageView
-#undef TemplateView
 
 class Conversation {
 public:
@@ -32,7 +21,7 @@ int Conversation::GetLineActiveValueTag(unsigned int line, unsigned int index)
     Gff4::StructReader* reader = GetLine(local40, line);
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local30))->FindFieldById(0x30d4);
     reader->ReadList(list, field);
-    Gff4::StructReader* elem = (Gff4::StructReader*)&(const Gff4::ListStructReader&)((Gff4::ListReader*)list)->GetStructElement(index);
+    Gff4::StructReader* elem = (Gff4::StructReader*)&(const Gff4::StructReader&)((Gff4::ListReader*)list)->GetStructElement(index);
     void* field2 = ((Gff4::TemplateView*)elem->GetTemplateView(local10))->FindFieldById(0x2f47);
     return elem->ReadDword((unsigned int*)field2, &value);
 }

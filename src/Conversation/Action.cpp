@@ -1,4 +1,5 @@
 #include "../../include/EC/Cutscene/Actor/Action.h"
+#include "Gff4/StructReader.h"
 
 void* operator_new(unsigned int size);
 

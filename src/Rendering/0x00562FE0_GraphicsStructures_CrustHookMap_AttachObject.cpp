@@ -6,16 +6,14 @@
 // Keep the dependency header's string type and its separate owner-bearing layout.
 #define Object DependencyOwner
 #define Dependency OwnerDependency
-#define IMemoryFootprint OwnerMemoryFootprint
 #include "GraphicsStructures/Dependency.h"
-#undef IMemoryFootprint
 #undef Dependency
 #undef Object
 
 // The node attachment uses offset 0x2C for the follower. Its header omits
 // the out-of-line base constructor and initialization member.
 #define ObjectNode AttachmentFollower
-#define OnDetached() OnDetached(); Dependency(); void Initialize(void*, void*, const std::wstring*)
+#define OnDetached() OnDetached(); Dependency(); void Initialize(void*, void*, const GraphicsStructures::DependencyNodeName*)
 #define followerNode followerNode; __forceinline NodeAttachDependency(AttachmentFollower* follower) : followerNode(follower) {}
 #include "GraphicsStructures/NodeAttachDependency.h"
 #undef followerNode
@@ -23,9 +21,7 @@
 #undef ObjectNode
 
 #define ObjectNode AttachmentNodeBase
-#define IMemoryFootprint NodeMemoryFootprint
 #include "GraphicsStructures/ObjectNodeCrust.h"
-#undef IMemoryFootprint
 #undef ObjectNode
 namespace GraphicsStructures { class CrustHookMap; }
 namespace Graphics {
@@ -139,7 +135,7 @@ bool GraphicsStructures::CrustHookMap::AttachObject(Object* childObject)
                 ObjectNodeCrust* local = nodes->at(j);
                 ObjectNodeCrust* target = otherNodes->at(j);
                 Dependency* dep = new NodeAttachDependency(reinterpret_cast<AttachmentFollower*>(local));
-                dep->Initialize(childObject, target, (const std::wstring*)target->GetName());
+                dep->Initialize(childObject, target, (const GraphicsStructures::DependencyNodeName*)target->GetName());
                 local->SetAttachDependency(dep);
             }
         }

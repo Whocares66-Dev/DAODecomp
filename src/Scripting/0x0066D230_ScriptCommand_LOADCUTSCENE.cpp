@@ -6,11 +6,7 @@
 #undef _interlockedbittestandset
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 // StructReader carries older declarations of these shared types.
-#define wstring ReaderWString
-#define ImageView ReaderImageView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef wstring
 #include "ScriptArray.h"  // verified class header (tools/adopt.py)
 // Supply the missing method declaration without changing the player's layout.
 #define unk94 unk94; bool BindObjectIdToActorByTag(std::wstring* tag, int objectId, bool putBack)
@@ -84,7 +80,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     {
         int size = res.Size();
         Gff4::StructReader* reader = (Gff4::StructReader*)buf;
-        reader->image = (Gff4::ReaderImageView*)res.Data();
+        reader->image = (Gff4::ImageHeader*)res.Data();
         reader->imageSize = size;
         if ((unsigned char)reader->HasGff4Header()) {
             if (*((char*)EclipseGame::Get() + 0x208) != 0) {

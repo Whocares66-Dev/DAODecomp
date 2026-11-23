@@ -10,18 +10,8 @@
 #define wstring ECStringWString
 #include "ECBase/ECString.h"
 #undef wstring
-#define wstring StructReaderWString
-#define ImageView StructReaderImageView
-#define ListReader StructReaderListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
-#undef wstring
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
 #define ECString ResourceECString
 #include "Resources.h"
 #undef ECString
@@ -86,7 +76,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF* gff, void* ref)
                 unsigned int n = lr.first ? *lr.first : 0;
                 walkPatches.Resize(n);
                 for (unsigned int i = 0; i < n; ++i) {
-                    Gff4::ListStructReader raw = lr.GetStructElement(i);
+                    Gff4::StructReader raw = lr.GetStructElement(i);
                     Gff4::StructReader& el = (Gff4::StructReader&)raw;
                     walkPatches[i] = (unsigned int)new Pathfinding::AreaGridEntry(el, false, StringChars(filename));
                 }

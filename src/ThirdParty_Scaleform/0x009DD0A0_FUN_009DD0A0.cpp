@@ -3,9 +3,7 @@ extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 
 // GImage.h carries a compact base declaration with its padding in GRefCountBase.
-#define GRefCountBaseImpl GImageRefCountBaseImpl
 #include "GImage.h"
-#undef GRefCountBaseImpl
 
 __forceinline unsigned char* Scanline(const GImageBase& image, unsigned row) {
     return static_cast<unsigned char*>(image.unk20) + image.unk1C * row;

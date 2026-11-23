@@ -1,9 +1,12 @@
+#include <xstring>
+namespace std { template<> basic_string<char>::~basic_string(); }
 #ifndef WIN32
 #define WIN32
 #endif
 #include <NxPhysics.h>
 #include "Physics/ShapePrototype.h"
-namespace std { struct string { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ~string(); string* FUN_004C3AE0(string*); }; template<class T> class vector { public: void push_back(const T&); }; }
+struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap;  ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
+namespace std {  template<class T> class vector { public: void push_back(const T&); }; }
 struct Vec3 { float x,y,z; };
 namespace Physics {
 NxVec3 ToNxVec3(const Vec3&);
@@ -15,16 +18,16 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(std::vector<NxShapeDesc*>* out, Sha
     Vec3& dims = *(Vec3*)((char*)proto + 0xe0);
     if (!(dims.x <= 0.0f) && !(dims.y <= 0.0f) && !(dims.z <= 0.0f)) {
         NxBoxShapeDesc* p = new NxBoxShapeDesc;
-        if (((std::string*)&proto->name8)->size > 0) {
-            p->name = (char*)operator new(((std::string*)&proto->name8)->size + 1);
+        if (((ShapeNameBuffer*)&proto->name8)->size > 0) {
+            p->name = (char*)operator new(((ShapeNameBuffer*)&proto->name8)->size + 1);
             if (p->name) {
                 int storage[7];
-                std::string* tmp = (std::string*)storage;
-                std::string* s = ((std::string*)&proto->name8)->FUN_004C3AE0(tmp);
+                ShapeNameBuffer* tmp = (ShapeNameBuffer*)storage;
+                ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(tmp);
                 const char* src; if (s->cap >= 16) src = s->u.ptr; else src = (char*)s->u.buf;
                 char* dst = (char*)p->name;
                 char c; do { c = *src++; *dst++ = c; } while(c);
-                tmp->~string();
+                reinterpret_cast<std::string*>(tmp)->~basic_string();
             }
         }
         p->shapeFlags |= unk20 ? 7u : 0u;

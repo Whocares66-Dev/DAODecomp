@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <string>
 
 namespace Graphics {
@@ -59,11 +60,7 @@ public:
     virtual void vf8(); virtual bool IsValid(); virtual void vf10();
     virtual void ApplyParameters(void* visitor);
 };
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
-};
+
 class MaterialShader : public IMemoryFootprint {
 public:
     MaterialShader(std::wstring*, int);
@@ -98,7 +95,7 @@ namespace Graphics {
 class MaterialPixelShader : public Graphics::MaterialShader, public Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader> {
 public:
     virtual ~MaterialPixelShader();  // slot 0, 0x004FD000
-    virtual void GetMemoryFootprint(unsigned int* total, unsigned int* video);  // override slot 1, matched, 0x004FD110
+    virtual void GetMemoryFootprint(int* total, int* video);  // override slot 1, matched, 0x004FD110
     virtual bool Bind();  // override slot 2, matched, 0x004FCC80
     virtual bool IsValid();  // override slot 3, matched, 0x004FCCA0
     virtual bool Create(Resources resource);  // new slot 5, matched, 0x004FCBE0

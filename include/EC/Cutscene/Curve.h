@@ -1,36 +1,9 @@
 #pragma once
+namespace Gff4 { class StructReader; }
 
 #include "Gff4/Field.h"
-#include "Gff4/TemplateView.h"
 
-// The shared reader headers redefine one another and TemplateView. These
-// declarations reconcile the reader APIs used by the matched Curve functions.
 namespace Gff4 {
-class StructReader {
-public:
-    unsigned int unk0, unk4, unk8, unkC;
-    TemplateView* GetTemplateView(void* out);
-    float ReadFloat(void* field, float* defaultValue);
-    unsigned char ReadByte(void* field, unsigned char* defaultValue);
-    void* ReadList(void* out, void* field);
-    float ReadFloatById(unsigned int fieldId, float* defaultValue);
-    void* ReadStructById(void* out, unsigned int id);
-    StructReader GetStructField(Field* field);
-    __forceinline unsigned char ByteById(unsigned id, unsigned char& value) {
-        TemplateView view;
-        void* field = GetTemplateView(&view)->FindFieldById(id);
-        return ReadByte(field, &value);
-    }
-    __forceinline float FloatById(unsigned id, float value) {
-        TemplateView view;
-        void* field = GetTemplateView(&view)->FindFieldById(id);
-        return ReadFloat(field, &value);
-    }
-    __forceinline StructReader StructById(unsigned id) {
-        TemplateView view;
-        return GetStructField((Field*)GetTemplateView(&view)->FindFieldById(id));
-    }
-};
 class ListReader {
 public:
     int* elements;

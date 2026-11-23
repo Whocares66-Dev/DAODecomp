@@ -1,11 +1,7 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-// The physics headers each supply their own footprint interface.
-#define Graphics ClothPrototypeGraphics
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #include "Physics/ClothMeshPrototype.h"  // verified class header (tools/adopt.py)
-#undef Graphics
-#define Graphics MemoryStreamGraphics
 #include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
-#undef Graphics
 #include <string>
 #include <new>
 

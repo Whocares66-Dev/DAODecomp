@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 namespace Multithreading {
 class Mutex {
 public:
@@ -23,11 +24,7 @@ public:
 };
 }
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int*, int*);
-};
+
 class NativeTexture;
 class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMemoryFootprint {
 public:

@@ -1,13 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw() {}
-    char pad[12];
-    GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned) throw();
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 struct RefObject;
 class GFxMovieDefBindStates : public GRefCountBase<GFxMovieDefBindStates> {
 public:

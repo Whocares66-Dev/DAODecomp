@@ -1,14 +1,5 @@
 #pragma once
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int baseData[3];
-    GRefCountBaseImpl();
-    void SetRefCountMode(int mode) throw();
-};
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 namespace GMemory { void __stdcall Free(void* ptr); }
 

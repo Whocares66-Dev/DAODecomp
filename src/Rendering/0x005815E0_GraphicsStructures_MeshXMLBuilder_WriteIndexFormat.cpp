@@ -2,9 +2,7 @@
 
 // FlatRef.h carries an older TemplateView declaration. Keep it separate from
 // the verified TemplateView used below; only the void* view overload is used.
-#define TemplateView FlatRefHeaderTemplateView
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Stub {
 struct Obj { char pad[0x34]; unsigned int dw34; };

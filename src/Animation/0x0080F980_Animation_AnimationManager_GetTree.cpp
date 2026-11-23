@@ -30,11 +30,7 @@ namespace Animation { typedef ::Resources TreeResources; }
 #undef SynchSafePointerListBase
 #undef vector
 
-#define wstring ReaderWString
-#define ImageView ReaderImageView
 #include "Gff4/StructReader.h"
-#undef ImageView
-#undef wstring
 
 // FindTree returns the owning, two-word handle by value.
 namespace Multithreading {

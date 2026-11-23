@@ -1,4 +1,5 @@
 #pragma once
+namespace Gff4 { class StructReader; }
 #include <xmmintrin.h>
 extern "C" void _invalid_parameter_noinfo();
 namespace std {
@@ -24,13 +25,6 @@ public:
 }
 namespace std { template<class T> __forceinline T& vector<T>::operator[](unsigned int i) { if (i < size()) { if (!(i < size())) _invalid_parameter_noinfo(); return _Myfirst[i]; } return ECBase::ECDynArray<T>::s_default; } }
 namespace Gff4 {
-class TemplateView { public: void* FindFieldById(unsigned int); };
-class StructReader { public:
-    TemplateView* GetTemplateView(void* out);
-    void* ReadList(void* out, void* field);
-    float ReadFloat(void* field, float* value);
-    unsigned char ReadByte(void* field, unsigned char* value);
-};
 class ListReader { public:
     unsigned int* count; int pad[3];
     void* GetStructElement(void* out, unsigned int index);

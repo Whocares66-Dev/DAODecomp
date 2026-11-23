@@ -1,4 +1,5 @@
 #include "../../include/Gff4/FlatRef.h"
+#include "Gff4/Field.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -129,9 +130,9 @@ void Gff4::FlatRef::SetVector4Field(FieldRef* fieldRef, const float* value) {
 // FUNCTION: 0x0057F9B0
 void* Gff4::FlatRef::GetFieldRefById(void* out, unsigned int key) {
     int local[4];
-    FieldInfo* field = ((TemplateView*)GetTemplateView(local))->FindFieldById(key);
+    Field* field = static_cast<TemplateView*>(GetTemplateView(local))->FindFieldById(key);
     if (field != 0) {
-        ((FlatRef*)out)->Set(file, field->word4, field->dword8 + field8);
+        ((FlatRef*)out)->Set(file, static_cast<unsigned short>(field->typeWord), field->unk08 + field8);
         return out;
     }
     ((FlatRef*)out)->Set(file, 0, 0);
@@ -142,9 +143,8 @@ void* Gff4::FlatRef::GetFieldRefById(void* out, unsigned int key) {
 // FUNCTION: 0x00597A20
 void Gff4::FlatRef::SetStructRefFieldById(unsigned int fieldId, void* structRef) {
     FlatRefLocal local;
-    TemplateView* view = GetTemplateView(&local, fieldId, structRef);
-    void* field = view->FindFieldById();
-    SetStructRefField(field);
+    SetStructRefField(reinterpret_cast<FieldRef*>(static_cast<TemplateView*>(GetTemplateView(&local))->FindFieldById(fieldId)),
+                      static_cast<FlatRef*>(structRef));
 }
 
 // From src/Resources/0x00597A60_Gff4_FlatRef_SetDword4Field.cpp

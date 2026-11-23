@@ -1,6 +1,7 @@
 #pragma once
+#include "ResourceHandle.h"
 
-class ResourceHandle { public: ResourceHandle& operator=(const ResourceHandle&); int unk0; };
+
 namespace Multithreading {
 template <class T> class SynchSafePointer : public ResourceHandle {
 public:
@@ -16,7 +17,6 @@ public:
     MeshBuilderGFF(void* owner);
     bool Load(const void*);
     Multithreading::SynchSafePointer<int> MeshBuilderGFF_data;
-    int unk8;
     void* unk0C;
 };
 }

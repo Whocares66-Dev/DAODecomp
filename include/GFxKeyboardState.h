@@ -1,9 +1,7 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
+#include "GRefCountBase.h"
 
 #include <windows.h>
-
-
 
 #pragma pack(push, 1)
 struct GFxKeyboardStateData {
@@ -419,7 +417,6 @@ struct GFxKeyboardStateData {
 };
 #pragma pack(pop)
 
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 class GFxKeyboardState : public GRefCountBase<GFxKeyboardState> {
 public:
     virtual ~GFxKeyboardState();  // slot 0, 0x009B4190

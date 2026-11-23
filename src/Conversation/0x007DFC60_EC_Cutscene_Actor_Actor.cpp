@@ -13,13 +13,7 @@
 #include "Quaternion.h"
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
-#define Field ReaderField
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 #include "Gff4/StructReader.h"
-#undef wstring
-#undef TemplateView
-#undef Field
 // Each nested-class header publishes a different partial view of its owner.
 #define Actor ClipRecordTypes
 #include "EC/Cutscene/Actor/ClipRecord.h"
@@ -54,7 +48,8 @@ class Actor { public:
 // FUNCTION: 0x007DFC60
 EC::Cutscene::Actor::Actor(Gff4::StructReader* r,CutscenePlayer* p) : actorId(-1),room(-1),cameraTarget(-1),cameraTargetActor(0),baseOrientation(0,0,0,1),orientation(0,0,0,1),originOri(0,0,0,1),finalOri(0,0,0,1),clipTravelOrientation(0,0,0,1),player(p),model(0),member168(Multithreading::SynchSafePointer<int>(0)),playAnimationCount(0),bound(false),modelNotOwned(false),boundPlaceableId(-1),mappedCreatureId(-1),assembledEntity(0),appearanceType(0xffff),treeName(player->blendtreeName),poseTimeIn(0.0),transitionLength(0.0),posePlaying(false),transitionPlaying(false),previousPosePlaying(false),followerRuleApplied(false),followerEntryFound(false),bindRecord(0),crustActorIds(0),crustApplied(false),modelScale(1.0),lightSubsetCell(-2),actions(0),clipRecords(0),blendList(0),extendedList(0)
 {
- struct ReaderLocals { union { float qdef[4]; int view2[4]; int list[3]; }; union { float def[3]; Gff4::GenericRef ref; }; union { int view[4]; __declspec(align(16)) float out[4]; Gff4::StructReader action; }; } locals;
+ struct ReaderLocals { union { float qdef[4]; int view2[4]; int list[3]; }; union { float def[3]; Gff4::GenericRef ref; }; union { int view[4]; __declspec(align(16)) float out[4]; }; } locals;
+ Gff4::StructReader& action = *reinterpret_cast<Gff4::StructReader*>(locals.view);
  { union { const wchar_t* s; unsigned d; float f; unsigned i; }; unsigned char b; s=L""; void* field;
   field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(2);((ECBase::ECString*)&name)->Assign((const wchar_t*)r->ReadStringPtr(field,&s));
  d=-1; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x1451); actorId=r->ReadDword((unsigned*)field,&d);
@@ -82,7 +77,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader* r,CutscenePlayer* p) : actorId(-1
  f=1; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x146a); modelScale=r->ReadFloat(field,&f);
 
  r->GetListPtrById(locals.list,0x1456); lookAt=0; hasHeadtrackingAction=false; headtrackingCacheValid=false; realignWanted=false; realignSkipsToleranceTest=false; realigned=false; realignForced=false; movedThisStep=false; unk164=0.0f;
- i=0; unsigned char* __restrict entry=(unsigned char*)(locals.list[0]+4); for(;i < (locals.list[0] ? *(unsigned*)locals.list[0] : 0);++i,entry+=8) { unsigned offset=*(volatile unsigned*)(entry+4); locals.ref.block=(Gff4::Block*)locals.list[1]; locals.ref.offset=locals.list[2]; locals.ref.unk8=offset; locals.ref.unkC=*(unsigned short*)entry; locals.ref.GetStructReader((unsigned*)&locals.action); if(locals.action.dataPtr) AddAction(&locals.action); }
+ i=0; unsigned char* __restrict entry=(unsigned char*)(locals.list[0]+4); for(;i < (locals.list[0] ? *(unsigned*)locals.list[0] : 0);++i,entry+=8) { unsigned offset=*(volatile unsigned*)(entry+4); locals.ref.block=(Gff4::Block*)locals.list[1]; locals.ref.offset=locals.list[2]; locals.ref.unk8=offset; locals.ref.unkC=*(unsigned short*)entry; locals.ref.GetStructReader((unsigned*)&action); if(action.dataPtr) AddAction(&action); }
 }
 
 

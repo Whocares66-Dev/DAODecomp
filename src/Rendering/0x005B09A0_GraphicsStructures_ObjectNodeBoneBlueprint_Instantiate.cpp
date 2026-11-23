@@ -1,12 +1,23 @@
+#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/IAnimatableNode.h"
+#include "Physics/ISimulatableNode.h"
 // ObjectNode.h contains partial layouts for its owner and blueprint.
 #define Object ObjectNodeOwnerLayout
 #define ObjectNodeBlueprint ObjectNodeBlueprintLayout
+#define IMemoryFootprint ObjectNodeIMemoryFootprint
+#define ISimulatableNode ObjectNodeISimulatableNode
+#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
+#undef IAnimatableNode
+#undef ISimulatableNode
+#undef IMemoryFootprint
 #undef ObjectNodeBlueprint
 #undef Object
 
 // Isolate the bone header's private versions of the base classes.
+namespace BoneGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
 #define Graphics BoneGraphics
+namespace BonePhysics { using ::Physics::ISimulatableNode; }
 #define Physics BonePhysics
 #define FacialAnimation BoneFacialAnimation
 #define Math BoneMath

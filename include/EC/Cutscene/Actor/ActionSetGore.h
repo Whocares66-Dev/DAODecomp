@@ -1,14 +1,5 @@
 #pragma once
 #include <windows.h>
-#include "Gff4/TemplateView.h"
-
-namespace Gff4 {
-class StructReader {
-public:
-    void* GetTemplateView(void* out);
-    float ReadFloat(void* field, float* defaultValue);
-};
-}
 
 namespace EC { namespace Cutscene { namespace Actor {
 class Actor {

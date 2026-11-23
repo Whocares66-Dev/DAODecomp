@@ -14,23 +14,23 @@
 #define Vector4f NodeVector4f
 #define Matrix4x4f NodeMatrix4x4f
 #define Sphere NodeSphere
-#define IAnimatableNode NodeAnimatable
-#define IMemoryFootprint NodeFootprint
-#define ISimulatableNode NodeSimulatable
 #define IFaceAnimatableNode NodeFaceAnimatable
 #define PhysicsObject NodePhysicsObject
 #define Token NodeToken
 #define Batch NodeBatch
 #define Core NodeCore
+#define IAnimatableNode NodeAnimatable
+#define IMemoryFootprint NodeFootprint
+#define ISimulatableNode NodeSimulatable
 #include "GraphicsStructures/ObjectNode.h"
+#undef ISimulatableNode
+#undef IMemoryFootprint
+#undef IAnimatableNode
 #undef Core
 #undef Batch
 #undef Token
 #undef PhysicsObject
 #undef IFaceAnimatableNode
-#undef ISimulatableNode
-#undef IMemoryFootprint
-#undef IAnimatableNode
 #undef Sphere
 #undef Matrix4x4f
 #undef Vector4f
@@ -53,9 +53,7 @@
 #include "Math/Matrix4x4f.h"
 #undef Vector4f
 #define Token BatchToken
-#define IMemoryFootprint BatchFootprint
 #include "Graphics/Batch.h"
-#undef IMemoryFootprint
 #undef Token
 #ifndef WIN32
 #define WIN32
@@ -65,7 +63,6 @@
 #include <NxPhysics.h>
 #include <NxStream.h>
 #define std ClothContainers
-#define IMemoryFootprint ClothFootprint
 #define PhysicsScene ClothScene
 #define PhysicsObject ClothPhysicsObject
 #define ShapeRef ClothShapeRef
@@ -73,17 +70,16 @@
 #undef ShapeRef
 #undef PhysicsObject
 #undef PhysicsScene
-#undef IMemoryFootprint
 #undef std
-#define IMemoryFootprint PhysicsObjectFootprint
 #define PhysicsCloth ObjectPhysicsCloth
 #define Quaternion PhysicsObjectQuaternion
 #define ECString PhysicsObjectString
+#define IMemoryFootprint PhysicsObjectFootprint
 #include "Physics/PhysicsObject.h"
+#undef IMemoryFootprint
 #undef ECString
 #undef Quaternion
 #undef PhysicsCloth
-#undef IMemoryFootprint
 #define std SceneContainers
 #define Core SceneCore
 #define ECDynArray SceneDynArray

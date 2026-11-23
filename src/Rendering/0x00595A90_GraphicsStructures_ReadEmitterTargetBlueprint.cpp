@@ -2,14 +2,10 @@
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // Isolate the reader header's auxiliary declarations from this caller's types.
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 // Retain the caller's noalias contract on the verified declaration.
 #define GetListPtrById(...) UnannotatedGetListPtrById(__VA_ARGS__); __declspec(noalias) void* GetListPtrById(__VA_ARGS__)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #undef GetListPtrById
-#undef wstring
-#undef TemplateView
 #pragma intrinsic(_ReadBarrier)
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };

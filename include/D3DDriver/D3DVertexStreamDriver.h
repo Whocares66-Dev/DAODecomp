@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
 #include <string.h>
 namespace General { class Token { public: virtual ~Token() {} }; }
@@ -7,19 +8,16 @@ class MemoryFootprintTally {
 public:
     void Add(IDirect3DVertexBuffer9*, unsigned int);
 };
-class IMemoryFootprint {
-public:
+
+class RenderStream : public General::Token, public IMemoryFootprint { public:
     struct Triple {
         int a, b, c;
         bool flag;
         Triple() { flag = true; c = 0; b = 0; a = 0; }
     };
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
     int unk4;
     Triple t;
-};
-class RenderStream : public General::Token, public IMemoryFootprint { public: virtual ~RenderStream(); };
+    virtual ~RenderStream(); };
 __forceinline RenderStream::~RenderStream() {}
 class __declspec(novtable) RenderStream;
 class VertexRenderStream : public RenderStream { public: virtual ~VertexRenderStream() = 0; };
@@ -67,7 +65,7 @@ public:
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally*);
     virtual void vf18();
     virtual void vf1C();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int);
     bool BindStream(D3DStateCache*, unsigned int, int, int, unsigned int, bool);

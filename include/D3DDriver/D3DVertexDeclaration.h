@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 
 namespace D3DDriver {
 class D3DStateCache {
@@ -107,14 +108,7 @@ struct IDirect3DVertexDeclaration9 {
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
 };
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    IMemoryFootprint() {}
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
-};
-}
+
 namespace D3DDriver {
 class D3DResetable {
 public:
@@ -137,7 +131,7 @@ public:
     virtual void OnDeviceLost(int);
     virtual void CreateDeviceDeclaration(int*, IDirect3DDevice9*);
     virtual void Bind(D3DStateCache*);
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     IDirect3DVertexDeclaration9* d3dDeclaration;
     void* elements;
 };

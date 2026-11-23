@@ -9,9 +9,7 @@
 #define TypeWord FlatRefTypeWord
 #define File FlatRefFileBase
 #define FlatFile FlatRefFlatFileBase
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 #undef TypeWord
 #undef File
 #undef FlatFile

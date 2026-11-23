@@ -1,8 +1,9 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 namespace Multithreading { class Mutex; }
 namespace General { class Token { public: virtual ~Token() {} }; }
 namespace Graphics {
-class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*, int*) = 0; };
+
 class TextureSource { public: virtual void* GetTexture(); int unk4; };
 class Embedded { public: virtual void* Get(int); int unk4; };
 }

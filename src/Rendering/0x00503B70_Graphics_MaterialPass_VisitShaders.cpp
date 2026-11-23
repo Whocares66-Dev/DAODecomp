@@ -1,7 +1,6 @@
 #include "Graphics/MaterialVertexShader.h"  // verified class header (tools/adopt.py)
 // The verified shader headers contain independent definitions of their support types.
 #define Resources PixelShaderResources
-#define IMemoryFootprint PixelShaderMemoryFootprint
 #define MaterialShader PixelShaderMaterialShader
 #define SynchSafePointerListBase PixelShaderSynchSafePointerListBase
 #define SynchSafePointerList PixelShaderSynchSafePointerList
@@ -9,7 +8,6 @@
 #undef SynchSafePointerList
 #undef SynchSafePointerListBase
 #undef MaterialShader
-#undef IMemoryFootprint
 #undef Resources
 struct Stub {
     unsigned int value;

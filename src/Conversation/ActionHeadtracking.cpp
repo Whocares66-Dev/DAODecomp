@@ -1,4 +1,5 @@
 #include "../../include/EC/Cutscene/Actor/ActionHeadtracking.h"
+#include "Gff4/StructReader.h"
 
 namespace EC {
 namespace Cutscene {

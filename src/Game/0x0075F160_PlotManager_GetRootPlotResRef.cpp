@@ -14,11 +14,7 @@
 #undef ECString
 inline Resources::~Resources() { Release(); }
 #include "Gff4/TemplateView.h"
-#define wstring StructReaderWString
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"
-#undef TemplateView
-#undef wstring
 
 void __cdecl _invalid_parameter_noinfo();
 namespace ECBase { template<class T> class ECDynArray { public: T* first; T* last; static T s_default; unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); } T& vec_at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; } T& operator[](unsigned i) { if (i < size()) return vec_at(i); return s_default; } }; }

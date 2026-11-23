@@ -1,7 +1,5 @@
 #pragma once
-
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl(); int unk4, unk8, unkC; GRefCountBaseImpl(); };
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 struct GMatrix2D { int fields[6]; void SetIdentity() throw(); };
 

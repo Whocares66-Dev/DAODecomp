@@ -42,9 +42,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #define Mutex TextureMutex
 #define SynchSafePointerListBase TextureListBase
 #define SynchSafePointerList TextureList
-#define IMemoryFootprint TextureMemoryFootprint
 #include "Graphics/Texture.h"
-#undef IMemoryFootprint
 #undef SynchSafePointerList
 #undef SynchSafePointerListBase
 #undef Mutex

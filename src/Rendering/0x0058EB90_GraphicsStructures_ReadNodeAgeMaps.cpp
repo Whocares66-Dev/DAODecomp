@@ -3,9 +3,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // StructReader.h carries a minimal TemplateView declaration; keep it distinct
 // from the complete TemplateView header used by this translation unit.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 #pragma intrinsic(_ReadBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -85,11 +83,9 @@ bool GraphicsStructures::ReadNodeAgeMaps(Gff4::StructReader* reader, void* unuse
     stack->push_back(value);
 
     value = 0;
-    union {
-        Gff4::TemplateView nodeView;
-        Gff4::StructReader elementReader;
-    };
-    unsigned int* field = static_cast<unsigned int*>(reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(&nodeView))->FindFieldById(0x1797));
+    Gff4::TemplateView nodeView;
+    Gff4::StructReader& elementReader = *reinterpret_cast<Gff4::StructReader*>(&nodeView);
+    unsigned int* field = reinterpret_cast<unsigned int*>(reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(&nodeView))->FindFieldById(0x1797));
     unsigned int keyCount = reader->ReadDword(field, &value);
     ages->resize(keyCount);
 

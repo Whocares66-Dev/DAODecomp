@@ -1,12 +1,8 @@
 #include "GFxTextEditorKit.h"
 // The independently verified headers use different private helper layouts.
-#define GRefCountBaseImpl DocViewRefCountBaseImpl
-#define GRefCountBase DocViewRefCountBase
 #define Obj DocViewObj
 #include "GFxTextDocView.h"
 #undef Obj
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 // Operations used by this caller that are absent from the verified view header.
 struct TextDocViewOperations : GFxTextDocView {

@@ -8,11 +8,7 @@
 #undef _interlockedbittestandset
 #include "Gff4/ImageView.h"
 #include "GUI/IPaperdollLister.h"
-#define wstring ReaderWString
-#define ImageView ReaderImageView
 #include "Gff4/StructReader.h"
-#undef ImageView
-#undef wstring
 #define wstring NativeWString
 #include "ECBase/ECString.h"
 #undef wstring

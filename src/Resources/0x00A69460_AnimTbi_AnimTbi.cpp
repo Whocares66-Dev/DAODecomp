@@ -7,20 +7,8 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"
 // Isolate the legacy companion declarations in the verified headers.
-#define wstring StructReaderWString
-#define ImageView StructReaderImageView
-#define TemplateView StructReaderTemplateView
-#define ListReader StructReaderListReader
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ListReader
-#undef TemplateView
-#undef ImageView
-#undef wstring
-#define StructReader ListElementStructReader
-#define ImageView ListReaderImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef StructReader
 struct TreeNode { TreeNode* left; TreeNode* parent; TreeNode* right; int unkC, unk10, unk14; unsigned char color, isNil; };
 namespace std {
 template<class A, class B> struct pair { A first; B second; };

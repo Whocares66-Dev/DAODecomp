@@ -1,12 +1,6 @@
 #include "../../include/GFxLoadVarsTask.h"
 
-// These headers describe different generations of the reference-count base.
-// Keep the task's compact base layout, and isolate the loader's larger base.
-#define GRefCountBaseImpl LoaderRefCountBaseImpl
-#define GRefCountBase LoaderRefCountBase
 #include "GFxLoader.h"
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 extern "C" void _ReadWriteBarrier();
 

@@ -1,12 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
 
-class GRefCountBaseImpl {
-public:
-    int unk4, unk8;
-    int* unkC;
-    virtual ~GRefCountBaseImpl() throw();
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GASStringBuiltinManager {};
 
 struct Obj290;

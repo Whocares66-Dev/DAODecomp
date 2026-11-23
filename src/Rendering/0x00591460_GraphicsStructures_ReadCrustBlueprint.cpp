@@ -18,12 +18,7 @@ struct wstring {
 
 #include "Graphics/IMemoryFootprint.h"
 #include "Gff4/TemplateView.h"
-// StructReader.h has partial declarations for the view and string.
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 #include "Gff4/StructReader.h"
-#undef wstring
-#undef TemplateView
 #include <intrin.h>
 #pragma intrinsic(_WriteBarrier, _ReadBarrier)
 

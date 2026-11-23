@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 // The verified renderer header does not expose the legacy Cxform type.
 namespace Rendering {
 #include "GRenderer.h"

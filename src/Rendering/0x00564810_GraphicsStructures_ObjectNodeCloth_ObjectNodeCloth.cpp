@@ -5,28 +5,26 @@
 #include "Math/Sphere.h"
 
 // PhysicsCloth carries its own unsigned footprint interface and actor vector.
-#define IMemoryFootprint ClothMemoryFootprint
 #define vector ClothActorVector
 #include "Physics/PhysicsCloth.h"
 #undef vector
-#undef IMemoryFootprint
 
 // ObjectNode embeds earlier declarations of its base interfaces and math types.
-#define ISimulatableNode ObjectNodeSimulatable
 #define IFaceAnimatableNode ObjectNodeFaceAnimatable
-#define IAnimatableNode ObjectNodeAnimatable
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #define PhysicsObject ObjectNodePhysicsObject
 #define Vector4f ObjectNodeVector4f
 #define Sphere ObjectNodeSphere
+#define ISimulatableNode ObjectNodeSimulatable
+#define IAnimatableNode ObjectNodeAnimatable
+#define IMemoryFootprint ObjectNodeMemoryFootprint
 #include "GraphicsStructures/ObjectNode.h"
+#undef IMemoryFootprint
+#undef IAnimatableNode
+#undef ISimulatableNode
 #undef Sphere
 #undef Vector4f
 #undef PhysicsObject
-#undef IMemoryFootprint
-#undef IAnimatableNode
 #undef IFaceAnimatableNode
-#undef ISimulatableNode
 
 inline Math::Sphere::~Sphere() {}
 

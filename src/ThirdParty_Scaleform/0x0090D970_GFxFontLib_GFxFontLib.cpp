@@ -1,16 +1,8 @@
-#define GRefCountBaseImpl GFxFontLibRefCountBaseImpl
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-#undef GRefCountBaseImpl
-// GFxState.h carries its own reference-count base declaration.
-class __declspec(novtable) GRefCountBaseImpl;
-template<class T> class __declspec(novtable) GRefCountBase;
 #include "GFxState.h"  // verified class header (tools/adopt.py)
-#undef GRefCountBaseImpl
 
 
-__forceinline GRefCountBaseImpl::~GRefCountBaseImpl() throw() {}
-__forceinline GFxState::~GFxState() throw() {}
-__forceinline GFxState::GFxState(int stateType) : unk10(stateType) { SetRefCountMode(1); }
+__forceinline GFxState::GFxState(int stateType) throw() : unk10(stateType) { SetRefCountMode(1); }
 
 namespace GMemory { void* __stdcall Alloc(unsigned int) throw(); }
 struct FontData {

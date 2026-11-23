@@ -2,11 +2,7 @@
 // The bind-process header has its own declarations for these implementation types.
 #define Ref BindProcessRef
 #define RefVtable BindProcessRefVtable
-#define GRefCountBaseImpl BindProcessRefCountBaseImpl
-#define GRefCountBase BindProcessRefCountBase
 #include "GFxMovieBindProcess.h"
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 #undef RefVtable
 #undef Ref
 struct GFxResource;

@@ -1,13 +1,8 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
 struct Vec4;
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
-}
+
 namespace Physics {
 class ShapePrototype : public Graphics::IMemoryFootprint {
 public:

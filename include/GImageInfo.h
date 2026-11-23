@@ -1,19 +1,11 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <windows.h>
 
 class GRenderer;
 struct Handler;
 
-class GRefCountBaseImpl {
-public:
-    GRefCountBaseImpl();
-    virtual ~GRefCountBaseImpl() throw();
-    union { LONG unk4; volatile LONG refCount; };
-    int unk8;
-    int unkC;
-};
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 class GImage : public GRefCountBase<GImage> {
 public:

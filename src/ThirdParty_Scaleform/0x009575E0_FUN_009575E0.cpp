@@ -55,7 +55,7 @@ void ScaleformObject::FUN_009575E0(GFxStream* s,int tag,unsigned version) {
    if(clip) FUN_00910540(s,"  ClipDepth = %d\n",unk54);
   }
   if(more&1) { struct { FilterData f0,f1,f2,f3; } filters; unsigned n=FUN_009D6AF0(s,&filters.f0); if(n) {
-   if(!unk58) { void* p=FUN_00416D80(0x24); GFxTextFilter* replacement=p?new(p) GFxTextFilter:0; if(unk58) ((void (__fastcall *)(GFxTextFilter*,int))((void**)unk58->base[1])[1])(unk58,0); unk58=replacement; }
+   if(!unk58) { void* p=FUN_00416D80(0x24); GFxTextFilter* replacement=p?new(p) GFxTextFilter:0; if(unk58) ((void (__fastcall *)(GFxTextFilter*,int))((void**)unk58->unk8)[1])(unk58,0); unk58=replacement; }
    for(unsigned i=0;i<n;i++) { FilterData& f=(&filters.f0)[i]; if((f.type&15)==1) { unk58->unk10=f.a; unk58->unk11=f.b; unk58->unk12=f.c; } else if((f.type&15)==0 || (f.type&15)==2) { unk58->unk13=f.type&0xf0; unk58->unk14=f.a; unk58->unk15=f.b; unk58->unk16=f.c; unk58->unk17=(unsigned char)(f.z>>24); unk58->unk18=f.x; unk58->unk1A=f.y; unk58->unk1C=0; unk58->unk1E=0; unk58->unk20=f.z; ((void (__thiscall *)(GFxTextFilter*))FUN_0092A5D0)(unk58); } }
   } }
   if(more&2) { unsigned char blend=StreamByte(s); if(verbose) FUN_00910540(s,"  blend mode = %d\n",blend); if(blend<1 || blend>14) blend=1; unk44=blend; }

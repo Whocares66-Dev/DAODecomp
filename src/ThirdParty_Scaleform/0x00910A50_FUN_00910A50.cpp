@@ -8,36 +8,24 @@ class GFxLoadProcess;
 #define GFxFont GfxFontBase
 #define GMemory GfxMemory
 #define pad60 pad60; GFxFontDataCompactedGfx() throw(); void FUN_00961A10(GFxLoadProcess*, const Tag&)
-#define GRefCountBaseImpl GFxFontDataCompactedGfxRefImpl
-#define GRefCountBase GFxFontDataCompactedGfxRefBase
 #include "GFxFontDataCompactedGfx.h"
 #undef GFxFont
 #undef GMemory
 #undef pad60
-#undef GRefCountBaseImpl
-#undef GRefCountBase
 
 #define GFxFont SwfFontBase
 #define GMemory SwfMemory
 #define unk20 unk20; GFxFontDataCompactedSwf() throw(); void FUN_009629C0(GFxLoadProcess*, const Tag&)
-#define GRefCountBaseImpl GFxFontDataCompactedSwfRefImpl
-#define GRefCountBase GFxFontDataCompactedSwfRefBase
 #include "GFxFontDataCompactedSwf.h"
 #undef GFxFont
 #undef GMemory
 #undef unk20
-#undef GRefCountBaseImpl
-#undef GRefCountBase
 
 #define GFxFont FontDataBase
 #define fontData fontData; void FUN_00963DA0(GFxLoadProcess*, const Tag&)
-#define GRefCountBaseImpl GFxFontDataRefImpl
-#define GRefCountBase GFxFontDataRefBase
 #include "GFxFontData.h"
 #undef GFxFont
 #undef fontData
-#undef GRefCountBaseImpl
-#undef GRefCountBase
 
 #define unk3C unk3C; bool FUN_00915C40(int)
 #include "GFxStream.h"
@@ -48,16 +36,12 @@ class GFxLoadProcess;
 #define GFxLogConstants LoadLogConstants
 #define GFxLogBase LoadLogBase
 #define unk310 unk310; ResourceResult FUN_0091EBA0(ResourceId, GFxFont*)
-#define GRefCountBaseImpl GFxLoadProcessRefImpl
-#define GRefCountBase GFxLoadProcessRefBase
 #include "GFxLoadProcess.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #undef GFxLogConstants
 #undef GFxLogBase
 #undef unk310
-#undef GRefCountBaseImpl
-#undef GRefCountBase
 
 __forceinline unsigned short ReadU16(GFxStream* stream) {
  reinterpret_cast<unsigned char*>(&stream->unk14)[1] = 0;

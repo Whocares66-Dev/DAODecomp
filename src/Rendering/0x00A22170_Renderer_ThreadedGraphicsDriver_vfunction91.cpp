@@ -3,14 +3,12 @@
 // Texture2D.h carries a separate legacy base declaration. Isolate its
 // duplicate types so both published headers can be used in this translation unit.
 #define Token Texture2DHeaderToken
-#define IMemoryFootprint Texture2DHeaderMemoryFootprint
 #define TextureInternal Texture2DHeaderTextureInternal
 // The address library names this operation GetDynamicData.
 #define LockSystemCopy GetDynamicData
 #include "Graphics/Texture2D.h"
 #undef LockSystemCopy
 #undef TextureInternal
-#undef IMemoryFootprint
 #undef Token
 #include "Graphics/TextureInternal.h"
 

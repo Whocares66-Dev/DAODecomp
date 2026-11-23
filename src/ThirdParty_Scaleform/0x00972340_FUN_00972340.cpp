@@ -1,5 +1,5 @@
+#include "GRefCountBase.h"
 #include "GRefCountBaseImpl.h"
-// This legacy header also owns a smaller ref-count declaration.
 namespace GlobalContextHeader {
 #include "GASGlobalContext.h"
 }

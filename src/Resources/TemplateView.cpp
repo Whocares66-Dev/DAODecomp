@@ -50,7 +50,7 @@ void* Gff4::TemplateView::GetFieldByIndex(int index)
 
 // From src/Resources/0x004D5230_Gff4_TemplateView_FindFieldById.cpp
 // FUNCTION: 0x004D5230
-void* Gff4::TemplateView::FindFieldById(unsigned int fieldId)
+Gff4::Field* Gff4::TemplateView::FindFieldById(unsigned int fieldId)
 {
     int lo = (record != 0 && fields != 0) ? -1 : 0;
     if (lo == 0) return 0;
@@ -63,7 +63,7 @@ void* Gff4::TemplateView::FindFieldById(unsigned int fieldId)
             (p > (unsigned int*)((char*)unk0 + unk4) || p <= (unsigned int*)unk0))
             break;
         if (fieldId == *p)
-            return p;
+            return reinterpret_cast<Field*>(p);
         if (fieldId < *p)
             hi = mid - 1;
         else

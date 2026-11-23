@@ -1,4 +1,32 @@
+#include <string>
+namespace std {
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
+}
 #include "../../include/GraphicsStructures/PhysicsSpriteParticle.h"
+
+#include "Graphics/IMemoryFootprint.h"
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+namespace Physics {
+class ShapePrototype : public Graphics::IMemoryFootprint {
+public:
+    ShapePrototype();
+    ShapePrototype(int kind, const Vec4f& a, const Vec4f& b);
+    virtual ShapePrototype* Clone();
+    virtual ~ShapePrototype();
+    virtual void GetMemoryFootprint(int*, int*);
+    void SetPose(const IntVec4&, const Vec4&);
+    void GetLocalPose(Math::Matrix4x4f* __restrict);
+    void CopyCommonFieldsTo(void*);
+    int unk4; std::wstring name8; int pad1[3]; Vec4f v30, v40, v50, v60;
+    union { bool b70; volatile unsigned char flag; }; bool b71; std::wstring name74;
+    Math::Matrix4x4f m90; int unkD0, unkD4; float unkD8; bool unkDC;
+};
+class SphereShapePrototype : public ShapePrototype { public: SphereShapePrototype(float); float radius; int unkE4[3]; };
+class __declspec(align(16)) RigidBodyPrototype : public Graphics::IMemoryFootprint {
+public: RigidBodyPrototype(); virtual ~RigidBodyPrototype(); virtual void GetMemoryFootprint(int*, int*); void AddShape(ShapePrototype*); char pad4[0x50-4]; int unk50; char pad54[0x80-0x54];
+};
+}
+
 namespace Stub { class Stub { public: void SetDword_0x14(void*); }; }
 class Vector3 { public: float x,y,z; void* CopyXYZ(void*); static void Normalized(Vector3* __restrict, const Vector3*); };
 class __declspec(align(16)) Quaternion { public: float x,y,z,w; Quaternion* FromAxisAngle(const float*, float); static Vec4* RotateVector(Vec4*, const Quaternion*, const Vec4*); };

@@ -6,7 +6,6 @@
 // These headers carry independent declarations for their incidental dependencies.
 #define __PLACEMENT_NEW_INLINE
 #define wstring PhysicsParticleWstring
-#define IMemoryFootprint PhysicsParticleMemoryFootprint
 #define Matrix4x4f PhysicsParticleMatrix4x4f
 #define ObjectNodeEmitterBlueprint PhysicsParticleEmitterBlueprint
 #define ObjectNodeEmitter PhysicsParticleEmitter
@@ -14,7 +13,6 @@
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint
 #undef Matrix4x4f
-#undef IMemoryFootprint
 #undef wstring
 
 namespace GraphicsStructures {

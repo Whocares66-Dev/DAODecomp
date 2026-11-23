@@ -1,15 +1,6 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <string.h>
-#ifndef DAO_IMEMORYFOOTPRINT_DECLARED
-#define DAO_IMEMORYFOOTPRINT_DECLARED
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
-};
-}
-#endif
 
 namespace Physics {
 struct Vec4;
@@ -28,7 +19,7 @@ public:
 class ShapePrototype : public Graphics::IMemoryFootprint {
 public:
     virtual ~ShapePrototype();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual ShapePrototype* Clone();
     ShapePrototype(int kind, const Vec4& a, const Vec4& b);
     void CopyCommonFieldsTo(void* dest);
@@ -38,7 +29,7 @@ class MeshShapePrototype : public ShapePrototype {
 public:
     MeshShapePrototype();
     virtual ~MeshShapePrototype();
-    virtual void GetMemoryFootprint(unsigned int* sizeOut, unsigned int* extraOut);
+    virtual void GetMemoryFootprint(int* sizeOut, int* extraOut);
     virtual MeshShapePrototype* Clone();
     void SetMesh(void* mesh);
     MeshShapeData* GetMesh();

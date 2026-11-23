@@ -16,7 +16,7 @@ public:
     TemplateShaderParamRef(void* name);
     static void* Create(const void* name);
     virtual ~TemplateShaderParamRef();
-    void GetMemoryFootprint(unsigned int* bytes, unsigned int* other);
+    void GetMemoryFootprint(int* bytes, int* other);
     unsigned int unk30;
 };
 
@@ -26,7 +26,7 @@ public:
     TemplateShaderParamRef(void* name) : TemplateShaderParam<float>(name, 0) { unk30 = 0; }
     static void* Create(const void* name);
     virtual ~TemplateShaderParamRef();
-    void GetMemoryFootprint(unsigned int* bytes, unsigned int* other);
+    void GetMemoryFootprint(int* bytes, int* other);
     unsigned int unk30;
 };
 }

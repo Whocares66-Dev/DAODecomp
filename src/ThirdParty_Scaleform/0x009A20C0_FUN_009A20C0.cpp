@@ -5,11 +5,6 @@ __forceinline void* operator new(unsigned,void* p,int) throw() { return p; }
 
 struct GFxTextFormat;
 struct GFxTextParagraphFormat;
-struct Ref;
-struct RefOps {
-    void (__thiscall *AddRef)(Ref*);
-    void (__fastcall *Release)(Ref*,int);
-};
 
 
 struct RefObj {
@@ -51,12 +46,12 @@ struct RefProvider {
     virtual void vf40();
     virtual void vf44();
     virtual void vf48();
-    virtual Ref* vf4C() throw();
+    virtual GRefCountBaseImpl* vf4C() throw();
 };
 
 // Additional operations on the verified environment; no additional storage.
 struct EnvironmentOps : GASEnvironment {
-    Ref* FUN_00930D10() throw();
+    GRefCountBaseImpl* FUN_00930D10() throw();
 };
 
 struct GASCallState {
@@ -74,8 +69,8 @@ struct GASCallState {
 struct GString { int* p; };
 struct GFxTextFormat : GRefCountBaseImpl {
     GString unk10,unk14;
-    Ref* unk18;
-    Ref* unk1C;
+    GRefCountBaseImpl* unk18;
+    GRefCountBaseImpl* unk1C;
     unsigned unk20;
     unsigned short unk24,unk26;
     unsigned char unk28,unk29;
@@ -127,14 +122,14 @@ struct TextDocOps : GFxTextDocView {
     float FUN_00996660();
 };
 struct DocumentText : TextDocOps {
-    DocumentText(Ref*,Ref*,Ref*) throw();
+    DocumentText(GRefCountBaseImpl*,GRefCountBaseImpl*,GRefCountBaseImpl*) throw();
 };
 
 namespace MemoryAllocation { void* __stdcall Alloc(unsigned); }
 bool __fastcall FUN_00982E20(void*,void*,int);
 
 GASValue* __fastcall FUN_00983430(GASCallState*,void*,unsigned);
-Ref* __fastcall FUN_00956180(Ref*) throw();
+GRefCountBaseImpl* __fastcall FUN_00956180(GRefCountBaseImpl*) throw();
 float FUN_00915B20(float); float FUN_00920110(float); double FUN_00920130(double); double FUN_00920140(double);
 void __fastcall FUN_00924950(FontRef*);
 // Computes text field dimensions and font ascent and descent for the supplied text format.
@@ -160,10 +155,10 @@ void FUN_009A20C0(GASCallState* state) {
     }
 
     source.format = state->unk8 ? state->unk8 - 16 : 0;
-    Ref* ref = (Ref*)state->env->unk74;
+    GRefCountBaseImpl* ref = (GRefCountBaseImpl*)state->env->unk74;
     if (!ref)
         return;
-    ((RefOps*)ref->vtable)->AddRef(ref);
+    ref->referenceOps->addRef(ref);
 
     GASObject* object;
     GASObject* objmem = (GASObject*)MemoryAllocation::Alloc(0x30);
@@ -291,12 +286,12 @@ void FUN_009A20C0(GASCallState* state) {
         FUN_00924950(font);
     pf.GFxTextParagraphFormat::~GFxTextParagraphFormat();
     tf.GFxTextFormat::~GFxTextFormat();
-    ((RefOps*)((Ref*)doc)->vtable)->Release((Ref*)doc, 0);
+    doc->referenceOps->release(doc, 0);
     RefObj* saved = numeric.text;
     --saved->refs;
     if (*(&saved->refs) == 0)
         saved->FUN_009802B0();
     if (object)
-        ((RefOps*)((Ref*)object)->vtable)->Release((Ref*)object, 0);
-    ((RefOps*)ref->vtable)->Release(ref, 0);
+        object->referenceOps->release(object, 0);
+    ref->referenceOps->release(ref, 0);
 }

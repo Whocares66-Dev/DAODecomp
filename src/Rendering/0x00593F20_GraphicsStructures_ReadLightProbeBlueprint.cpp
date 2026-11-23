@@ -1,11 +1,6 @@
 #include <new>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate auxiliary declarations from the independently verified reader header.
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef TemplateView
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };

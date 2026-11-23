@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 namespace std {
 struct wstring {
     int pad[5];
@@ -7,11 +8,8 @@ struct wstring {
 };
 }
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int* a, int* b) = 0;
-};
+inline IMemoryFootprint::~IMemoryFootprint() {}
+
 class MaterialShader : public Graphics::IMemoryFootprint {
 public:
     std::wstring name;

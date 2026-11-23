@@ -1,5 +1,7 @@
 #include "../../include/D3DDriver/D3DVertexStreamDriver.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 
 namespace ECMemory {
 void Free(void* p);
@@ -92,7 +94,7 @@ void __stdcall D3DDriver::D3DVertexStreamDriver::ResetFrequency(D3DStateCache* c
 
 // From src/Rendering/0x008701E0_D3DDriver_D3DVertexStreamDriver_GetMemoryFootprint.cpp
 // FUNCTION: 0x008701E0
-void D3DDriver::D3DVertexStreamDriver::GetMemoryFootprint(unsigned int* objectBytes, unsigned int* bufferBytes)
+void D3DDriver::D3DVertexStreamDriver::GetMemoryFootprint(int* objectBytes, int* bufferBytes)
 {
     *objectBytes = 0;
     *bufferBytes = 0;

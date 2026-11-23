@@ -1,8 +1,6 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
+#include "GRefCountBase.h"
 
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 struct GASValue { int data[3]; void FUN_00980E00(int value, int flag) throw(); };
 
 struct GASValueProperty : public GRefCountBase<GASValueProperty> {

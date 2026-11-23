@@ -1,15 +1,14 @@
+#include <string>
+namespace std {
+template<> wstring::basic_string();
+template<> wstring::~basic_string();
+}
 #include <intrin.h>
 #include <stddef.h>
 #include <xmmintrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 
-// Isolate the StructReader header's legacy companion declaration.
-// Add the default string constructor used by this action without changing storage.
-#define TemplateView StructReaderTemplateView
-#define throw() throw(); wstring()
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef throw
-#undef TemplateView
 
 // Keep the adopted reader and view as the authoritative declarations.
 #define TemplateView ActionTemplateView

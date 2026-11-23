@@ -26,7 +26,7 @@ GImage* GFxJpegSupport::FUN_0090CC40(unsigned arg) {
    unsigned count = image->unk14;
    unsigned char* buf = (unsigned char*)GMemory::Alloc(count * 3);
    for (unsigned y = 0; y < reader->Height(); ++y) {
-    if (!reader->Read(buf)) { image->unk8->unk4(image, 0); image = 0; break; }
+    if (!reader->Read(buf)) { image->referenceOps->release(image, 0); image = 0; break; }
     unsigned char* dst = (unsigned char*)image->unk20 + image->unk1C * y;
     unsigned char* src = buf;
     for (unsigned x=0; x<count; ++x) { dst[x*4] = src[x*3]; dst[x*4+1] = src[x*3+1]; dst[x*4+2] = src[x*3+2]; dst[x*4+3] = 255; }

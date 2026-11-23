@@ -1,9 +1,5 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
-
-
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl { public: virtual ~GRefCountBase() throw(); };
+#include "GRefCountBase.h"
 
 class Stub { public: int value; void SetDword_0x0(unsigned int) throw(); };
 

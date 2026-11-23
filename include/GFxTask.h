@@ -1,23 +1,16 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <windows.h>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-class GRefCountBaseImpl {
-public:
- GRefCountBaseImpl() throw();
- virtual ~GRefCountBaseImpl() throw();
- bool SetRefCountMode(unsigned int);
- int unk4;
-};
 namespace GMemory { void __stdcall Free(void*); }
 class GFxResource { public: void Release(); };
 struct Ref { int unk0, unk4; union { LONG count; volatile LONG unk8; }; };
 struct Callback { void (__fastcall *unk0)(void*, int); void (__fastcall *unk4)(void*, int); };
 struct Object { int unk0, unk4; Callback* unk8; };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxTask : public GRefCountBase<GFxTask> {
 public:
- int unk8, unkC; volatile int unk10; int unk14;
+ volatile int unk10; int unk14;
  __forceinline GFxTask() throw() { unk10 = 0x20001; _ReadWriteBarrier(); unk14 = 0; SetRefCountMode(1); }
  virtual ~GFxTask() throw() {}
  virtual void vf04() = 0;

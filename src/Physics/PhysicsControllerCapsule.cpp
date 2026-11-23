@@ -40,7 +40,7 @@ class IActorHandle;
 
 // From src/Physics/0x00837CC0_Physics_PhysicsControllerCapsule_GetMemoryFootprint.cpp
 // FUNCTION: 0x00837CC0
-void Physics::PhysicsControllerCapsule::GetMemoryFootprint(unsigned int* size, unsigned int* extra)
+void Physics::PhysicsControllerCapsule::GetMemoryFootprint(int* size, int* extra)
 {
     *size = 0;
     *extra = 0;

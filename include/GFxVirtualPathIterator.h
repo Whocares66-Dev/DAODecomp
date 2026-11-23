@@ -1,8 +1,7 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
+#include "GRefCountBase.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 class GFxShapeBase { public: class __declspec(novtable) PathsIterator : public GRefCountBase<PathsIterator> {}; };
 class GFxShapeNoStyles; class GFxPathData; class GFxConstShapeNoStyles; class GFxSwfPathData;
 struct PathSource; struct Input; struct InputRecord;

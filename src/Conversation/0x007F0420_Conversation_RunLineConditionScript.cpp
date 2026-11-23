@@ -2,11 +2,7 @@
 #include "StdWString.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // Isolate the reader header's partial companion declarations.
-#define TemplateView StructReaderTemplateView
-#define wstring StructReaderWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef TemplateView
 
 class CVirtualMachine {
 public:

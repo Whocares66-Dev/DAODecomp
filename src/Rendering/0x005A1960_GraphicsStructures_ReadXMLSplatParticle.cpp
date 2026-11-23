@@ -1,9 +1,7 @@
 #include "ECBase/ECString.h"
 #include "Gff4/TemplateView.h"
 // FlatRef's dependency declaration has a separate, incomplete layout.
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 #include "XMLParser3000/XMLNodeBuilder.h"
 // Keep the XML header's legacy string declarations separate from the STL.
 namespace XMLStandard { using std::vector; using std::pair; }

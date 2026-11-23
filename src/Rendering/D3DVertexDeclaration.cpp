@@ -1,5 +1,7 @@
 #include "../../include/D3DDriver/D3DVertexDeclaration.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 void* operator_new(unsigned int size);
 
 namespace D3DDriver {
@@ -61,7 +63,7 @@ void D3DDriver::D3DVertexDeclaration::OnDeviceReset(IDirect3DDevice9* device)
 
 // From src/Rendering/0x00879EF0_D3DDriver_D3DVertexDeclaration_GetMemoryFootprint.cpp
 // FUNCTION: 0x00879EF0
-void D3DDriver::D3DVertexDeclaration::GetMemoryFootprint(unsigned int* bytes, unsigned int* other)
+void D3DDriver::D3DVertexDeclaration::GetMemoryFootprint(int* bytes, int* other)
 {
     *bytes = 0;
     *other = 0;

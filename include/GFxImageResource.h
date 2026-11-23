@@ -1,17 +1,6 @@
 #pragma once
-class GRefCountBaseImpl;
-struct GRefCountImpl {
-    void (__thiscall* addRef)(GRefCountBaseImpl*);
-    void (__fastcall* release)(GRefCountBaseImpl*, int);
-};
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int refCount;
-    GRefCountImpl* refOps;
-    void* unkC;
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
+#include "GRefCountImpl.h"
 class GImageInfoBase : public GRefCountBase<GImageInfoBase> {};
 template<class T> struct GPtr {
     T* pObject;

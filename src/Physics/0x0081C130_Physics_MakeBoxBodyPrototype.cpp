@@ -3,19 +3,17 @@
 #include "Physics/ShapePrototype.h"
 
 #define ShapePrototype BoxShapeBase
-#define IMemoryFootprint BoxMemoryFootprint
 #define Vec4f BoxVec4f
 #include "Physics/BoxShapePrototype.h"
 #undef Vec4f
-#undef IMemoryFootprint
 #undef ShapePrototype
 
 #define ShapePrototype RigidBodyShapeBase
-#define IMemoryFootprint RigidBodyMemoryFootprint
 #define wstring RigidBodyWideString
+#define IMemoryFootprint RigidBodyMemoryFootprint
 #include "Physics/RigidBodyPrototype.h"
-#undef wstring
 #undef IMemoryFootprint
+#undef wstring
 #undef ShapePrototype
 
 namespace Eclipse {

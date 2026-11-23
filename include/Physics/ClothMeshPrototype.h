@@ -1,17 +1,10 @@
 #pragma once
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"
 
 namespace Physics {
 class ClothMeshPrototype : public Graphics::IMemoryFootprint {
 public:
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* extra);
+    virtual void GetMemoryFootprint(int* size, int* extra);
 private:
     char pad04[0x34];
 };

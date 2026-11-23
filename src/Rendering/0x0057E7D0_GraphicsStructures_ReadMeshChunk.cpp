@@ -17,7 +17,7 @@ struct TemplateView {
 };
 
 struct StructReader {
-    ImageView* image;
+    ImageHeader* image;
     unsigned imageSize, typeIndex;
     char* dataPtr;
     unsigned* GetQword_0x0(unsigned*);
@@ -29,7 +29,7 @@ struct StructReader {
 };
 struct ListReader {
     char* data;
-    ImageView* image;
+    ImageHeader* image;
     unsigned size, type;
     StructReader GetStructElement(unsigned);
 };

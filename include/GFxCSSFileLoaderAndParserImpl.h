@@ -1,9 +1,8 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
+#include "GRefCountBase.h"
 #include "GASObjectInterface.h"
 
 struct Loader; struct Context; struct GASStyleSheetObject;
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxASCSSFileLoader : public GRefCountBase<GFxASCSSFileLoader> {
 public:
     virtual ~GFxASCSSFileLoader() throw() {}

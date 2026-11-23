@@ -1,11 +1,8 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
+
 class MaterialArtParameter : public IMemoryFootprint {
 public:
     MaterialArtParameter();
@@ -25,7 +22,7 @@ class MaterialArtMatrix4x4f : public MaterialArtParameter {
 public:
     MaterialArtMatrix4x4f();
     virtual ~MaterialArtMatrix4x4f();
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual int GetType();
     virtual void SetDefault(void* text);
     virtual bool Validate();

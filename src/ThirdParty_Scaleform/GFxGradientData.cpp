@@ -13,7 +13,7 @@ void GFxGradientData::Destroy() {
 GFxGradientData::GFxGradientData(unsigned char a, unsigned int b, unsigned char c)
     : GRefCountBase<GFxGradientData>()
 {
-    SetRefCountMode(1);
+    SetRefCountModeNoThrow(this, 1);
     field_11 = a;
     field_14 = 0;
     field_12 = 0;

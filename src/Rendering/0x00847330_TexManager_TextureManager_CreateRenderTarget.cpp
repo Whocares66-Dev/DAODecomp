@@ -5,9 +5,7 @@
 #include "Graphics/Texture2D.h"  // verified class header (tools/adopt.py)
 // Isolate helper declarations repeated by the standalone Texture header.
 #define Mutex TextureHeaderMutex
-#define IMemoryFootprint TextureHeaderMemoryFootprint
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef Mutex
 namespace Graphics { class Texture2D; }
 namespace SmartData { class Attribute { public: Graphics::Texture2D* Get(); }; }

@@ -1,4 +1,5 @@
 #pragma once
+#include "Physics/ISimulatableNode.h"
 #include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 
@@ -8,18 +9,7 @@ struct Vector3f { float x, y, z; };
 }
 class NxActor;
 class CInstance;
-namespace Physics {
-class __declspec(novtable) ISimulatableNode {
-public:
-    virtual ~ISimulatableNode();
-    virtual void GetWorldMatrix(void* outMatrix) = 0;
-    virtual void GetPhysicsActor() = 0;
-    virtual void GetOwnerSimulatable() = 0;
-    virtual void ClearPhysicsActor() = 0;
-    virtual void MarkPhysicsMoved() = 0;
-    virtual void Update() = 0;
-};
-}
+
 class CInstancePhysicsNode : public Physics::ISimulatableNode {
 public:
     CInstancePhysicsNode(CInstance* owner, const Math::Vector3f& p, const void* q);

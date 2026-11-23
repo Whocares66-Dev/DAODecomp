@@ -1,4 +1,5 @@
 #pragma once
+namespace Gff4 { class StructReader; }
 
 namespace std {
 struct wstring {
@@ -14,21 +15,6 @@ public:
 };
 
 namespace Gff4 {
-class TemplateView {
-public:
-    int pad0[4];
-    void* GetFieldByIndex(int index);
-};
-class StructReader {
-public:
-    void* image;
-    unsigned int imageSize;
-    unsigned int typeIndex;
-    void* dataPtr;
-    TemplateView GetTemplateView();
-    int ReadDword(void* field, unsigned int* value);
-    double ReadDouble(void* field, double* default_);
-};
 class ListReader {
 public:
     unsigned int GetCount();

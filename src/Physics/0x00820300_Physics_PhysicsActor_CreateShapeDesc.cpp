@@ -4,11 +4,7 @@
 #define WIN32
 class NxShapeDesc;
 #include <map>
-#define wstring ShapeNameStorage
-#define IMemoryFootprint ShapeMemoryFootprint
 #include "Physics/ShapePrototype.h"
-#undef wstring
-#undef IMemoryFootprint
 namespace Physics { typedef ShapePrototype FullShapePrototype; }
 #define ShapePrototype ObjectShapePrototype
 #define SetGlobalOrientation(q) SetGlobalOrientation(q); \

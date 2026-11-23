@@ -6,12 +6,7 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-// Isolate the older auxiliary declarations embedded in StructReader.h.
-#define wstring StructReaderWString
-#define ImageView StructReaderImageView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef wstring
 
 inline Resources::~Resources() { Release(); }
 

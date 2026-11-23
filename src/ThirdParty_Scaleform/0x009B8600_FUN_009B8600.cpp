@@ -1,4 +1,4 @@
-// This header carries its own declaration of GRefCountBaseImpl.
+#include "GRefCountBase.h"
 namespace GlobalContextTypes {
 #include "GASGlobalContext.h"
 }

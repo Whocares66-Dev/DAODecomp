@@ -1,8 +1,7 @@
+#include "Gff4/StructReader.h"
 // Supply the declaration from Gff4/StructReader.h alongside the partial reader
 // declaration in Action.h. Both headers define StructReader.
-#define ReadList(out, field) ReadList(out, field); unsigned int ReadDword(unsigned int*, unsigned int*)
 #include "EC/Cutscene/Actor/Action.h"
-#undef ReadList
 
 extern float* DAT_00c38e88;
 void __cdecl CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType, bool correlated, float roughness, float rampIn, float rampOut, float** table, unsigned int* count);

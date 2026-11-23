@@ -1,4 +1,7 @@
 #pragma once
+#ifdef DAO_TOKEN_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
+#else
 namespace std {
 struct wstring {
     int pad[7];
@@ -11,6 +14,7 @@ struct wstring {
     }
 };
 }
+#endif
 namespace SmartData {
 class TokenPath {
 public:

@@ -1,7 +1,5 @@
 // Keep the context header's embedded base separate from the complete base declaration.
-#define GRefCountBaseImpl GASGlobalContextRefCountBaseImpl
 #include "GASGlobalContext.h"
-#undef GRefCountBaseImpl
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 namespace GMemory {

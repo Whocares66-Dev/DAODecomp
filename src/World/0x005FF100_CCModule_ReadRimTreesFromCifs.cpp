@@ -23,11 +23,7 @@
 #undef vector
 #undef ECString
 #undef wstring
-#define wstring ReaderWString
-#define ImageView ReaderImageView
 #include "Gff4/StructReader.h"
-#undef ImageView
-#undef wstring
 
 class ModuleResourceManager : public RIMTreeManager {
 public:

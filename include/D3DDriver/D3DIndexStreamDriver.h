@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
 #include <string.h>
 extern "C" void _ReadWriteBarrier();
@@ -18,12 +19,7 @@ struct IMemoryFootprintData {
     bool flag; char pad0[3];
     unsigned int length, format;
 };
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
 
-};
 class RenderStream : public General::Token, public IMemoryFootprint {
 public:
     IMemoryFootprintData data;
@@ -78,7 +74,7 @@ public:
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally*);
     virtual void vf18();
     virtual void vf20();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual void OnDeviceReset(IDirect3DDevice9*);
     virtual void OnDeviceLost(int);
     bool locked; char pad1[3];

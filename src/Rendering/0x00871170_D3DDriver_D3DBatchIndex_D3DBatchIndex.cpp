@@ -5,9 +5,7 @@ namespace Graphics { class MemoryFootprintTally; }
 // Batch's recovered header embeds smaller, independent base declarations.
 #define _purecall(...) CollectResourceFootprint(Graphics::MemoryFootprintTally* tally)
 #define Token BatchToken
-#define IMemoryFootprint BatchMemoryFootprint
 #include "Graphics/Batch.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef Token
 #undef _purecall
 

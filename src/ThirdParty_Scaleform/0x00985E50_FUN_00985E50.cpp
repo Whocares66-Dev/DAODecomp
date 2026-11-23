@@ -6,7 +6,7 @@
 // Replaces the referenced object, retaining the new one and releasing the old one.
 // FUNCTION: 0x00985E50
 void GFxStyledText::FUN_00985E50(GFxTextParagraphFormat* value) {
-    if (value) static_cast<Ops*>(value->unk8)->AddRef(value);
-    if (unk20.p) static_cast<Ops*>(unk20.p->unk8)->Release(unk20.p, 0);
+    if (value) reinterpret_cast<Ops*>(value->unk8)->AddRef(value);
+    if (unk20.p) reinterpret_cast<Ops*>(unk20.p->unk8)->Release(unk20.p, 0);
     unk20.p = value;
 }

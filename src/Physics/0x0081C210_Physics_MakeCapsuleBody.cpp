@@ -10,11 +10,9 @@
 #undef wstring
 
 #define Vec4f CapsulePosition
-#define IMemoryFootprint CapsuleMemoryFootprint
 #define ShapePrototype CapsuleShapeBase
 #include "Physics/CapsuleShapePrototype.h"
 #undef ShapePrototype
-#undef IMemoryFootprint
 #undef Vec4f
 
 void* operator_new(unsigned int size);

@@ -1,10 +1,5 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy companion declarations bundled with StructReader.h.
-#define TemplateView StructReaderTemplateView
-#define wstring StructReaderWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef TemplateView
 namespace std {
 class wstring {
 public:

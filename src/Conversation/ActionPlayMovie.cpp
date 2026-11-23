@@ -1,4 +1,5 @@
 #include "../../include/EC/Cutscene/Actor/ActionPlayMovie.h"
+#include "Gff4/StructReader.h"
 // Keep the consolidated header's legacy wstring layout; give the VC8 typedef a distinct name.
 #define wstring ECStringWString
 #include "ECBase/ECString.h"

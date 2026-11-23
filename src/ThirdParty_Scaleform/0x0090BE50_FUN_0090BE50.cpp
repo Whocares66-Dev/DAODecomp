@@ -9,11 +9,7 @@
 
 // Keep the full library declaration distinct from the slot header's outer class.
 #define GFxResourceLib FullResourceLib
-#define GRefCountBase FullResourceRefCountBase
-#define GRefCountBaseImpl FullResourceRefCountBaseImpl
 #include "GFxResourceLib.h"
-#undef GRefCountBaseImpl
-#undef GRefCountBase
 #undef GFxResourceLib
 #include "GFxResourceLib/ResourceSlot.h"
 

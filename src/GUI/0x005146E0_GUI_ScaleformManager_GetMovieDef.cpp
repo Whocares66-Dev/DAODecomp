@@ -1,6 +1,4 @@
-#define SetRefCountMode(...) SetRefCountMode(__VA_ARGS__); void AddRef()
 #include "GFxLoader.h"  // verified class header (tools/adopt.py)
-#undef SetRefCountMode
 #include <xstring>
 // Complete the game-specific overloads omitted from the wide-string specialization.
 #define replace(...) append(const wchar_t*); bool FUN_004C0E80(const wchar_t*); std::string FUN_004C3AE0(); basic_string& replace(__VA_ARGS__)

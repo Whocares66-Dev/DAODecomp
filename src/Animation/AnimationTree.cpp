@@ -1,19 +1,7 @@
 #include "../../include/Animation/AnimationTree.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef StructReader
-#undef ImageView
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
-#define std StructReaderStd
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef std
-#undef TemplateView
-#undef ImageView
-#undef ListReader
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

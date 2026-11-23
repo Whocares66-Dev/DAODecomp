@@ -1,3 +1,4 @@
+#include "GRefCountAlloc.h"
 #include "../../include/GFxLoadQueueEntryMT_LoadXML.h"
 
 struct Sink;
@@ -56,7 +57,7 @@ bool GFxLoadQueueEntryMT_LoadXML::Run()
 // FUNCTION: 0x00953D60
 GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(LoadRequest* entry, GFxMovieRoot* movie) throw()
     : GFxLoadQueueEntryMT(entry, movie) {
-    GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GFxLoadStates::operator new(sizeof(GFxLoadStates)));
+    GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GRefCountAlloc(sizeof(GFxLoadStates), GMemory::Alloc));
     if (loadStates) {
         GRefCountBaseImpl* loader = root->unk28->unk14;
         loadStates = new (loadStates) GFxLoadStates(loader, root->vf00(), 0);
@@ -67,12 +68,12 @@ GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(LoadRequest* entry, GFx
     RefData path;
     root->FUN_0094E4C0(&path);
 
-    GFxLoadXMLTask* memory = static_cast<GFxLoadXMLTask*>(GFxLoadXMLTask::operator new(sizeof(GFxLoadXMLTask)));
+    GFxLoadXMLTask* memory = static_cast<GFxLoadXMLTask*>(GRefCountAlloc(sizeof(GFxLoadXMLTask), GMemory::Alloc));
     GFxLoadXMLTask* loadTask = memory ? ConstructXMLTask(memory, entry, states, path) : 0;
     task.Attach(loadTask);
     TaskState* manager = root->GetTaskManager();
     manager->Submit(task.p);
-    manager->Release();
+    manager->referenceOps->release(manager, 0);
 }
 
 // From src/ThirdParty_Scaleform/0x00953EB0_FUN_00953EB0.cpp

@@ -1,9 +1,10 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <xmmintrin.h>
 #include <Graphics/IAnimatableNode.h>
 #include <Physics/ISimulatableNode.h>
 #include <FacialAnimation/IFaceAnimatableNode.h>
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0; }; }
+
 namespace GraphicsStructures {
 class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
 public:
@@ -41,7 +42,7 @@ class ObjectNodeLightProbe : public ObjectNodeLight {
 public:
     ObjectNodeLightProbe(void*, void*); virtual ~ObjectNodeLightProbe();
     virtual int GetExportValue(); virtual void Score(float*, int, int, int);
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*); virtual void vf10();
+    virtual void GetMemoryFootprint(int*, int*); virtual void vf10();
     void* GetEnvMapHandle(); float* GetIrradianceRed(); float* GetIrradianceGreen(); float* GetIrradianceBlue();
 };
 }

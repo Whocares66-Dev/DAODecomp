@@ -1,3 +1,4 @@
+#include "GRefCountImpl.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
 // These independently consolidated headers have private helper types with shared names.

@@ -1,11 +1,10 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <windows.h>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 __declspec(nothrow) int** __fastcall FUN_0090F280(int**);
 namespace GMemory { void __stdcall Free(void*); }
-class GRefCountBaseImpl { public: __declspec(nothrow) GRefCountBaseImpl() throw(); __declspec(nothrow) bool SetRefCountMode(unsigned int); virtual ~GRefCountBaseImpl() throw(); int unk4, unk8, unkC; };
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 class GEvent { public: __declspec(nothrow) GEvent(bool, bool) throw(); ~GEvent() throw(); };
 class GLock { public: char pad[0x14]; void Lock(); void Unlock(); };
 class GFxResource { public: void Release(); };

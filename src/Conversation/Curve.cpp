@@ -1,4 +1,22 @@
 #include "../../include/EC/Cutscene/Curve.h"
+#include "Gff4/StructReader.h"
+
+namespace Gff4 {
+static __forceinline unsigned char ByteById(StructReader& reader, unsigned id, unsigned char& value) {
+    TemplateView view;
+    void* field = reader.GetTemplateView(&view)->FindFieldById(id);
+    return reader.ReadByte(field, &value);
+}
+static __forceinline float FloatById(StructReader& reader, unsigned id, float value) {
+    TemplateView view;
+    void* field = reader.GetTemplateView(&view)->FindFieldById(id);
+    return reader.ReadFloat(field, &value);
+}
+static __forceinline StructReader StructById(StructReader& reader, unsigned id) {
+    TemplateView view;
+    return reader.GetStructField((Field*)reader.GetTemplateView(&view)->FindFieldById(id));
+}
+}
 
 namespace Bezier {
 float __cdecl ValueAt(void* points, float t);
@@ -193,18 +211,18 @@ afterStore:
         {
             int kindBuffer[4];
             unsigned char kindDefault = 0;
-            unsigned char k = transitions.GetStructElement(kindBuffer, index)->ByteById(0x1504, kindDefault);
+            unsigned char k = Gff4::ByteById(*transitions.GetStructElement(kindBuffer, index), 0x1504, kindDefault);
             switch (k) {
             case 0: {
-                Gff4::StructReader a = transitions.GetStructElement(index).StructById(0x1505);
-                Gff4::StructReader b = transitions.GetStructElement(index).StructById(0x1506);
+                Gff4::StructReader a = Gff4::StructById(transitions.GetStructElement(index), 0x1505);
+                Gff4::StructReader b = Gff4::StructById(transitions.GetStructElement(index), 0x1506);
                 Pts pts;
                 pts.a = GetVertexTime(index);
                 pts.b = GetVertexValue(index);
-                pts.c = a.FloatById(0x14fa, 0.0f);
-                pts.d = a.FloatById(0x14fb, 0.0f);
-                pts.e = b.FloatById(0x14fa, 0.0f);
-                pts.f = b.FloatById(0x14fb, 0.0f);
+                pts.c = Gff4::FloatById(a, 0x14fa, 0.0f);
+                pts.d = Gff4::FloatById(a, 0x14fb, 0.0f);
+                pts.e = Gff4::FloatById(b, 0x14fa, 0.0f);
+                pts.f = Gff4::FloatById(b, 0x14fb, 0.0f);
                 pts.g = GetVertexTime(next);
                 pts.h = GetVertexValue(next);
                 return Bezier::DerivativeAt(&pts.a, t) / seg;

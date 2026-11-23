@@ -1,16 +1,7 @@
 #pragma once
+#include "GRefCountBase.h"
 
 #include <windows.h>
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int unk04, unk08, unk0C;
-    GRefCountBaseImpl() throw();
-    bool SetRefCountMode(unsigned int mode);
-};
-
-template<class T> class __declspec(novtable) GRefCountBase : public GRefCountBaseImpl {};
 
 class GFxState : public GRefCountBase<GFxState> {
 public:

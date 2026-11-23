@@ -1,9 +1,7 @@
 #include <string.h>
 #include "GRefCountBaseImpl.h"
 // This header also declares its own base; isolate that declaration.
-#define GRefCountBaseImpl TextImageRefCountBaseImpl
 #include "GFxTextImageDesc.h"
-#undef GRefCountBaseImpl
 struct RefCountDispatch { void (__fastcall *f0)(GFxTextImageDesc*, int); void (__fastcall *f1)(GFxTextImageDesc*, int); };
 struct Entry { int pad0[10]; GFxTextImageDesc* object; int unk2C; };
 // Stand-in for the unnamed image-substitution array; no class name is proposed.

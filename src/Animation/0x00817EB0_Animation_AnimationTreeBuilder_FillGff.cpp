@@ -12,7 +12,6 @@ typedef TemplateView FileTemplateView;
 
 // FlatRef.h's legacy view declaration and explicit output buffers predate the
 // verified TemplateView. Supply the equivalent return-by-value overloads.
-#define TemplateView FlatRefHeaderView
 #define GetTemplateView(...) GetTemplateView(__VA_ARGS__); \
     __if_not_exists(File::AllocStructArray) { \
         unsigned int AllocStructArray(unsigned int, int, const void*); \
@@ -28,7 +27,6 @@ typedef TemplateView FileTemplateView;
 #undef SetDwordField
 #undef AddString
 #undef GetTemplateView
-#undef TemplateView
 
 // The verified template header omits the inline vector cleanup and type-word constructors.
 #define end end; void _Tidy() throw(); ~vector() { _Tidy(); }

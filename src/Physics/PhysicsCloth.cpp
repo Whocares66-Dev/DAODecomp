@@ -1,11 +1,20 @@
+#include <vector>
 namespace Physics { class __declspec(novtable) IPhysicsCloth; }
+
+namespace std {
+template<> vector<unsigned>::size_type vector<unsigned>::size() const;
+}
 #define NxStream PhysXSDKStream
 #include "../../include/Physics/PhysicsCloth.h"
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #undef NxStream
 
-#define IMemoryFootprint StreamMemoryFootprint
+namespace Physics {
+class PhysicsObject { public: virtual ~PhysicsObject(); PhysicsScene* scene; std::vector<unsigned int> actors; ShapeRef FindShapeByName(void*); };
+}
+
 #include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 // Supply the static member declaration from 0x008377B0_Math_Vector4f_Copy.cpp
 // alongside the explicit Vector4f constructor in the shared header.
 #define explicit static Vector4f* Copy(Vector4f* dst, const Vector4f* src); explicit
@@ -167,9 +176,20 @@ __forceinline Elem& GetElement(ElemVec* ev, unsigned i) {
     return *(Elem*)&DAT_00C39AAC;
 }
 
+struct ActorRange {
+    int proxy;
+    unsigned* first;
+    unsigned* last;
+    unsigned& operator[](unsigned i) {
+        unsigned n = first == 0 ? 0 : (unsigned)(last - first);
+        if (!(i < n)) _invalid_parameter_noinfo();
+        return first[i];
+    }
+};
 __forceinline Physics::PhysicsActor*& GetActor(std::vector<unsigned>* vec, unsigned i) {
-    unsigned n = vec->first == 0 ? 0 : (unsigned)(vec->last - vec->first);
-    if (i < n) return (Physics::PhysicsActor*&)(*vec)[i];
+    ActorRange* range = reinterpret_cast<ActorRange*>(vec);
+    unsigned n = range->first == 0 ? 0 : (unsigned)(range->last - range->first);
+    if (i < n) return reinterpret_cast<Physics::PhysicsActor*&>((*range)[i]);
     return ECBase::ECDynArray<Physics::PhysicsActor*>::s_default;
 }
 
@@ -256,7 +276,7 @@ void Physics::PhysicsCloth::ClearStatic()
 
 // From src/Physics/0x00830340_Physics_PhysicsCloth_GetMemoryFootprint.cpp
 // FUNCTION: 0x00830340
-void Physics::PhysicsCloth::GetMemoryFootprint(unsigned int* size, unsigned int* other)
+void Physics::PhysicsCloth::GetMemoryFootprint(int* size, int* other)
 {
     *size = 0;
     *other = 0;

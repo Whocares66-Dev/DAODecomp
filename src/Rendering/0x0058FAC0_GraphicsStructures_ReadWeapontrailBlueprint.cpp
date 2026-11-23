@@ -1,12 +1,7 @@
 #include <new>
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the incomplete auxiliary types in the reader header.
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef TemplateView
 #include "ArrivalPoint.h" // Complete string operations and the same 0x1c-byte layout.
 #pragma intrinsic(_ReadBarrier)
 namespace std {

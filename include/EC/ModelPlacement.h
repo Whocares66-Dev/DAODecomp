@@ -1,15 +1,14 @@
 #pragma once
+namespace Gff4 { class StructReader; }
 #include <windows.h>
 #include <xmmintrin.h>
 #include "Math/VectorUA4f.h"
-#include "Gff4/TemplateView.h"
 namespace std {
 class wstring { public: wstring(); wstring(const wchar_t*); wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); private: wchar_t buf[8]; int pad[3]; };
 template<class T> class vector { public: void push_back(const T&); private: int pad[4]; };
 }
 namespace stdext { template<class K,class V> class hash_map { public: void* _Copy(void*); }; }
 namespace Gff4 {
-class StructReader { public: TemplateView* GetTemplateView(void*); unsigned int ReadDword(void*,unsigned int*); const wchar_t* ReadStringPtr(void*,unsigned int*); void* ReadList(void*,void*); void* ReadFloatVector4(void*,void*,void*); private: int pad[4]; };
 class ListReader { public: StructReader GetStructElement(unsigned int); unsigned int* dataPtr; int pad[3]; };
 }
 namespace ECBase { class ECString { public: void Assign(const wchar_t*); private: wchar_t buf[8]; int pad[3]; }; }

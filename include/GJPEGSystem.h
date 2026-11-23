@@ -1,9 +1,5 @@
 #pragma once
-#include "GRefCountBaseImpl.h"
-
-
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
+#include "GRefCountBase.h"
 
 class GJPEGSystem : public GRefCountBase<GJPEGSystem> {
 public:

@@ -1,8 +1,7 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int unk04, unk08, unk0C; };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFileConstants {};
 class GFile : public GRefCountBase<GFile>, public GFileConstants {
 public:

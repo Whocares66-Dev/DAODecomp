@@ -3,15 +3,7 @@
 #define wstring ResourcesWString
 #include "Resources.h"
 #undef wstring
-#define _interlockedbittestandset intrin_interlockedbittestandset
-#define _interlockedbittestandreset intrin_interlockedbittestandreset
-#define wstring GffReaderWString
-#define TemplateView ReaderTemplateView
 #include "Gff4/StructReader.h"
-#undef TemplateView
-#undef wstring
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "Gff4/TemplateView.h"
 #define STDWSTRING_GS_BUFFER
 #include <LocString.h>

@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <string>
 
 namespace Graphics {
@@ -70,11 +71,7 @@ public:
 };
 }
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int*, int*) = 0;
-};
+
 class MaterialShader : public IMemoryFootprint {
 public:
     MaterialShader(std::wstring*, int);

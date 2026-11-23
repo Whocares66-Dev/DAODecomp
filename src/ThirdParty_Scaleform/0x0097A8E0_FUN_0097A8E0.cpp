@@ -1,11 +1,5 @@
 #include "GFxTextureGlyph.h"
-// Both legacy headers publish their base declarations. Keep the data header's
-// private base declarations distinct without changing the glyph data layout.
-#define GRefCountBaseImpl GFxTextureGlyphDataRefCountBaseImpl
-#define GRefCountBase GFxTextureGlyphDataRefCountBase
 #include "GFxTextureGlyphData.h"
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 void* __stdcall FUN_00419220(unsigned);
 struct RefOps { void (__fastcall *AddRef)(GFxTextureGlyphData*); void (__fastcall *Release)(GFxTextureGlyphData*, int); };
 __forceinline void* operator new(unsigned, void* p) throw() { return p; }

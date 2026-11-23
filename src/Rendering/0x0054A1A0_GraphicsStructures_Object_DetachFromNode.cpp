@@ -1,13 +1,17 @@
 // These headers each carry a partial declaration of the owning Object.
 #define Object NodeOwner
+#define IMemoryFootprint ObjectNodeIMemoryFootprint
+#define ISimulatableNode ObjectNodeISimulatableNode
+#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
+#undef IAnimatableNode
+#undef ISimulatableNode
+#undef IMemoryFootprint
 #undef Object
 
 #define Object DependencyOwner
 #define wstring DependencyWideString
-#define IMemoryFootprint DependencyMemoryFootprint
 #include "GraphicsStructures/Dependency.h"
-#undef IMemoryFootprint
 #undef wstring
 #undef Object
 #include "Graphics/IAnimatable.h"

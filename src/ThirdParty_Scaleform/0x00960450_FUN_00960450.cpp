@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>

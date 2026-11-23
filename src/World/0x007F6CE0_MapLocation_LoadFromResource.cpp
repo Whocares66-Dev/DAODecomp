@@ -8,11 +8,7 @@
 #include <intrin.h>
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
-#define wstring ReaderWString
-#define TemplateView ReaderTemplateView
 #include "Gff4/StructReader.h"
-#undef TemplateView
-#undef wstring
 #include "Gff4/TemplateView.h"
 #include "StdWString.h"
 

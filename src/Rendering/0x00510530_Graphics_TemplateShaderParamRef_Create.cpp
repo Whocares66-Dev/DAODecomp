@@ -28,7 +28,7 @@ public:
         unk50 = 0;
     }
     virtual ~TemplateShaderParamRef() {}
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     static void* Create(const void* name);
     int pad48[2];
     int unk50;

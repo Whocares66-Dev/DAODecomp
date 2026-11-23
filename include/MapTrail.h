@@ -1,4 +1,5 @@
 #pragma once
+namespace Gff4 { class StructReader; }
 namespace ECBase {
 template<class T> struct ECDynArray {
     int unk0; T* first; T* last; int unk1;
@@ -20,16 +21,6 @@ template<class T> struct vector : ECBase::ECDynArray<T> {
 }
 namespace Gff4 {
 struct ListReader;
-struct TemplateView {
-    void* unk0; unsigned unk4; void* unk8; unsigned unkC;
-    void* FindFieldById(unsigned int fieldId);
-};
-struct StructReader {
-    void* unk0; unsigned unk4; unsigned unk8; void* dataPtr;
-    TemplateView GetTemplateView();
-    ListReader ReadList(void* field);
-    std::wstring ReadWStringById(unsigned int fieldId, const std::wstring& defaultText);
-};
 struct ListReader {
     unsigned int* countPtr; void* unk4; unsigned unk8; unsigned unkC;
     unsigned size() const { return countPtr ? *countPtr : 0; }

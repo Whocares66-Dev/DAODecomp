@@ -1,4 +1,17 @@
+#include <vector>
 #include "../../include/Graphics/MaterialLogicBlock.h"
+
+namespace std {
+template<> vector<unsigned>::vector(size_type);
+template<> void vector<unsigned>::_Tidy() throw();
+template<> void vector<unsigned>::push_back(const unsigned&);
+}
+template<class T> __forceinline ECBase::ECDynArray<T>::ECDynArray(int n) { reinterpret_cast<std::vector<unsigned>*>(this)->std::vector<unsigned>::vector(n); }
+template<class T> __forceinline ECBase::ECDynArray<T>::~ECDynArray() { reinterpret_cast<std::vector<unsigned>*>(this)->~vector(); }
+template<class T> __forceinline void ECBase::ECDynArray<T>::push_back(const unsigned& value) { reinterpret_cast<std::vector<unsigned>*>(this)->push_back(value); }
+
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 extern int g_graphicsDetailLevel;
 

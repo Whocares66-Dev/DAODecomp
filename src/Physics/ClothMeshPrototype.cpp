@@ -2,7 +2,7 @@
 
 // From src/Physics/0x00597B00_Physics_ClothMeshPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x00597B00
-void Physics::ClothMeshPrototype::GetMemoryFootprint(unsigned int* size, unsigned int* extra)
+void Physics::ClothMeshPrototype::GetMemoryFootprint(int* size, int* extra)
 {
     *size = 0;
     *extra = 0;

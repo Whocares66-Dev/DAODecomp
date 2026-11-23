@@ -1,4 +1,5 @@
 #pragma once
+#include "Physics/IPhysicsTriggerReport.h"
 #include <windows.h>
 
 struct TriggerObj {
@@ -19,15 +20,8 @@ public:
     int f6b0;
 };
 
-namespace Physics {
-class IPhysicsTriggerReport {
-public:
-    virtual ~IPhysicsTriggerReport() {}
-    virtual void OnTrigger(TriggerObj*, unsigned char, TriggerObj*, unsigned char, unsigned char) = 0;
-};
-}
-
 class CPhysicsTriggerReport : public Physics::IPhysicsTriggerReport {
 public:
-    virtual void OnTrigger(TriggerObj* a, unsigned char flags, TriggerObj* b, unsigned char c, unsigned char d);
+    virtual void OnTrigger() {}
+    void OnTrigger(TriggerObj* a, unsigned char flags, TriggerObj* b, unsigned char c, unsigned char d);
 };

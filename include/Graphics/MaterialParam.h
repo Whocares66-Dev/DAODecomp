@@ -1,20 +1,13 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 
 #include <string>
-
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int* a, unsigned int* b) = 0;
-};
-}
 
 namespace Graphics {
 class MaterialParam : public Graphics::IMemoryFootprint {
 public:
     virtual ~MaterialParam();  // slot 0, 0x008386E0
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);  // override slot 1, matched, 0x0050F850
+    virtual void GetMemoryFootprint(int* own, int* children);  // override slot 1, matched, 0x0050F850
     virtual unsigned short GetSamplerIndex();  /* new slot 2, not yet matched, named after Graphics::MaterialTextureParam::GetSamplerIndex */
     virtual void SetSamplerIndex(unsigned short index);  /* new slot 3, not yet matched, named after Graphics::MaterialTextureParam::SetSamplerIndex */
     virtual std::string GetSamplerName() const;  // new slot 4, matched, 0x005107F0

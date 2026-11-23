@@ -2,21 +2,9 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
-#define StructReader ListElementReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef StructReader
-#undef ImageView
-#define Field ReaderField
-#define TemplateView ReaderTemplateView
-#define ImageView ReaderImageView
-#define ListReader ReaderList
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-#undef Field
-#undef TemplateView
-#undef ImageView
-#undef ListReader
 
 class TlkFile {
 public:

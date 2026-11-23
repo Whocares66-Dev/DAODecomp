@@ -1,5 +1,8 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include <Gff4/StructReader.h>
-// StructReader supplies the std::wstring layout used by LocString.
 #define STDWSTRING_H
 #include <LocString.h>
 class Plots;

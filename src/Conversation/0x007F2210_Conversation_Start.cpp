@@ -1,11 +1,10 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy companion declarations bundled with StructReader.h.
-#define TemplateView StructReaderTemplateView
-#define ImageView StructReaderImageView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef TemplateView
 class Conversation {
 public:
     char pad0[0x20];
@@ -47,7 +46,7 @@ bool Conversation::Start()
                 do {
                     int* r = (int*)reinterpret_cast<Conversation*>(image)->GetLineText(b.text, i);
                     bool eq = r[1] == startStrref;
-                    ((std::wstring*)(b.text + 2))->~wstring();
+                    ((std::wstring*)(b.text + 2))->~basic_string();
                     if (eq) {
                         startLine = i;
                         break;

@@ -1,3 +1,5 @@
+#include <xstring>
+namespace std { template<> basic_string<char>::~basic_string(); }
 #include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
@@ -6,8 +8,9 @@
 #include <NxPhysics.h>
 #include <string.h>
 void* operator_new(unsigned int);
+struct ShapeNameBuffer { int unk0; char* ptr; int unk8[3]; int size; unsigned cap;  ShapeNameBuffer* FUN_004C3AE0(void*); };
 namespace std {
-struct string { int unk0; char* ptr; int unk8[3]; int size; unsigned cap; ~string(); string* FUN_004C3AE0(void*); };
+
 template<class T> struct vector { void push_back(const T&); };
 }
 
@@ -29,12 +32,12 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
         if (desc->name) {
 
 
-            std::string* s = ((std::string*)&proto->name8)->FUN_004C3AE0(raw);
+            ShapeNameBuffer* s = ((ShapeNameBuffer*)&proto->name8)->FUN_004C3AE0(raw);
             const char* src;
             if (s->cap >= 16) src = s->ptr; else src = (char*)&s->ptr;
             char* dst = (char*)desc->name;
             while (true) { char c = *src; *dst = c; ++src; ++dst; if (!c) break; }
-            ((std::string*)raw)->~string();
+            reinterpret_cast<std::string*>(raw)->~basic_string();
         }
     }
     desc->radius = *(float*)((char*)proto + 0xe0);

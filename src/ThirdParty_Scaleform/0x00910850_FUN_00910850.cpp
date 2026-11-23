@@ -72,5 +72,5 @@ void __stdcall GFx_DefineBitsJpeg2Loader(GFxLoadProcess* loader, int unused) {
     }
 
     ((GFxLoadProcessOperations*)loader)->FUN_0091ED20(id, image);
-    if (image) image->unk8->unk4(image, 0);
+    if (image) image->referenceOps->release(image, 0);
 }

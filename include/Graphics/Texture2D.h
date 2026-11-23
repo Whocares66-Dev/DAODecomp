@@ -1,8 +1,9 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <string.h>
 namespace General { class Token { public: virtual ~Token(); }; }
 namespace Graphics {
-class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(int*, int*) = 0; };
+
 class LockedRect { public: LockedRect(); int pitch; void* bits; };
 class Texture2D;
 class TextureInternal : public General::Token, public IMemoryFootprint {

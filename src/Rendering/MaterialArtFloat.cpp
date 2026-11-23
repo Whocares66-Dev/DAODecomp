@@ -38,7 +38,7 @@ float Graphics::MaterialArtFloat::GetMax()
 
 // From src/Rendering/0x0050F1F0_Graphics_MaterialArtFloat_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050F1F0
-void Graphics::MaterialArtFloat::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+void Graphics::MaterialArtFloat::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;

@@ -2,28 +2,20 @@
 #include "Graphics/MaterialArtParameter.h"
 // These standalone headers carry independent copies of their base declarations.
 #define MaterialArtParameter TextureParameter
-#define IMemoryFootprint TextureFootprint
 #define wstring TextureWstring
 #include "Graphics/MaterialArtTexture.h"
 #undef wstring
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 #define MaterialArtParameter VectorParameter
-#define IMemoryFootprint VectorFootprint
 #define vector ArtVector
 #include "Graphics/MaterialArtVector4f.h"
 #undef vector
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 #define MaterialArtParameter FloatParameter
-#define IMemoryFootprint FloatFootprint
 #include "Graphics/MaterialArtFloat.h"
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 #define MaterialArtParameter MatrixParameter
-#define IMemoryFootprint MatrixFootprint
 #include "Graphics/MaterialArtMatrix4x4f.h"
-#undef IMemoryFootprint
 #undef MaterialArtParameter
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Math/VectorUA4f.h"

@@ -1,7 +1,7 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <windows.h>
 #include <string.h>
-#include <GRefCountBaseImpl.h>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 struct Rect { float x1,y1,x2,y2; };
@@ -22,7 +22,6 @@ struct HashIndex { HTable* table; unsigned FUN_00960E10(const unsigned short*,un
 struct DAOHashTable { int unk0; unsigned mask; };
 class DAOHashOwner { public: DAOHashTable* table; int Lookup(const unsigned char*); void Destroy(); };
 extern float DAT_00B4CC88;
-template<class T> class GRefCountBase : public GRefCountBaseImpl { public: __forceinline GRefCountBase() {} };
 class GFxFont : public GRefCountBase<GFxFont> {
 public:
  __forceinline GFxFont(unsigned flags=0) : unk10(0),unk14(0),unk18(0),unk1C(flags) { SetRefCountMode(1); }

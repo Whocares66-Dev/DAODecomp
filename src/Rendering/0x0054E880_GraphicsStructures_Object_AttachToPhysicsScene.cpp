@@ -2,9 +2,7 @@
 // Dependency.h supplies independent partial declarations for these names.
 #define Object DependencyObjectHeaderView
 #define wstring DependencyWideString
-#define IMemoryFootprint DependencyMemoryFootprint
 #include "GraphicsStructures/Dependency.h"
-#undef IMemoryFootprint
 #undef wstring
 #undef Object
 extern "C" void __cdecl _invalid_parameter_noinfo();

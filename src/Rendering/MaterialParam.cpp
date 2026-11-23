@@ -27,7 +27,7 @@ void* Graphics::MaterialParam::GetName()
 
 // From src/Rendering/0x0050F850_Graphics_MaterialParam_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050F850
-void Graphics::MaterialParam::GetMemoryFootprint(unsigned int* own, unsigned int* children)
+void Graphics::MaterialParam::GetMemoryFootprint(int* own, int* children)
 {
     *own = 0;
     *children = 0;

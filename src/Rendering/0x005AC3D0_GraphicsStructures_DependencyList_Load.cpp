@@ -1,3 +1,4 @@
+#include "Gff4/Field.h"
 #include <intrin.h>
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -8,20 +9,8 @@
 #include "Gff4/TemplateView.h"
 
 // These headers also publish older, incompatible views of neighboring types.
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
-#define wstring ReaderWString
-#define TemplateView ReaderTemplateView
-#define ImageView ReaderImageView
-#define ListReader ReaderListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
-#undef TemplateView
-#undef wstring
 
 inline Resources::~Resources() { Release(); }
 
@@ -47,11 +36,11 @@ struct ListScratch : Gff4::ListReader {
 
 static __forceinline ListScratch ReadList(Gff4::StructReader& reader, Gff4::Field* field) {
     if (field) {
-        int offset = field->offset;
+        int offset = field->unk08;
         char* ptr = reader.dataPtr;
         int off = *(int*)(ptr + offset);
         if (off != -1) {
-            unsigned int elem = field->type;
+            unsigned int elem = static_cast<unsigned short>(field->typeWord);
             char* data = (char*)reader.image + *(int*)((char*)reader.image + 0x18) + off;
             return ListScratch(reader.image, reader.imageSize, elem, data);
         }
@@ -103,7 +92,7 @@ bool GraphicsStructures::DependencyList::Load(const void* name)
         if (count > 0) {
             const wchar_t* defaultKey = 0;
             do {
-                Gff4::ListStructReader elemStorage = list.GetStructElement(i);
+                Gff4::StructReader elemStorage = list.GetStructElement(i);
                 Gff4::StructReader& elem = (Gff4::StructReader&)elemStorage;
                 Gff4::Field* f2 = (Gff4::Field*)(elem.*reinterpret_cast<TemplateViewByValue>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x61a9);
                 const wchar_t* key = (const wchar_t*)elem.ReadStringPtr(f2, &defaultKey);

@@ -1,14 +1,10 @@
 #include <new>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // Isolate auxiliary stand-ins that conflict with the separately verified types.
-#define wstring ReaderWString
-#define TemplateView ReaderTemplateView
 // Preserve the original call purity attribute on the header declaration.
 #define GetListPtrById(out, id) UnusedListDeclaration(out, id); __declspec(noalias) void* GetListPtrById(out, id)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #undef GetListPtrById
-#undef TemplateView
-#undef wstring
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };

@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 #include "GFxResource.h"
 #include <new>
 // The placement header declares its own GRenderer to expose Cxform.

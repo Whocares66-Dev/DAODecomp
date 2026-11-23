@@ -1,4 +1,14 @@
+#include <string>
+
+namespace std {
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
+}
+
 #include "../../include/Physics/ShapePrototype.h"
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 struct Vec4Def {
     float x;
@@ -146,7 +156,7 @@ Physics::ShapePrototype* Physics::ShapePrototype::Clone()
 
 // From src/Physics/0x008323E0_Physics_ShapePrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x008323E0
-void Physics::ShapePrototype::GetMemoryFootprint(unsigned int* size, unsigned int* other)
+void Physics::ShapePrototype::GetMemoryFootprint(int* size, int* other)
 {
     *size = 0xe0;
     *other = 0;

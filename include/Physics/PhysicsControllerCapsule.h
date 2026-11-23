@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 #include <Multithreading/Mutex.h>
 namespace Stub { class Dword4 { public: void SetDword_0x4(void*); void* GetDword_0x4(); }; }
 struct SetMaskArgs {
@@ -111,8 +112,6 @@ public:
 };
 }
 
-
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint(); virtual void GetMemoryFootprint(unsigned int*, unsigned int*); }; }
 namespace Physics {
 class IPhysicsController : public Graphics::IMemoryFootprint {};
 class IPhysicsControllerCapsule : public IPhysicsController {};
@@ -155,7 +154,7 @@ namespace Physics {
 class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule {
 public:
     virtual ~PhysicsControllerCapsule();  // slot 0, 0x008386E0
-    virtual void GetMemoryFootprint(unsigned int* size, unsigned int* extra);  // override slot 1, matched, 0x00837CC0
+    virtual void GetMemoryFootprint(int* size, int* extra);  // override slot 1, matched, 0x00837CC0
     virtual void vf08();  /* new slot 2, not yet matched */
     virtual void QueueRelease();  // new slot 3, matched, 0x00837CE0
     virtual void Move(float* p, unsigned int a2, float a3, unsigned char* a4, float a5, unsigned int* a6);  // new slot 4, matched, 0x00838240

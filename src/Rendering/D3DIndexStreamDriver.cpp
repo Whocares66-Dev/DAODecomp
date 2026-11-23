@@ -1,5 +1,7 @@
 #include "../../include/D3DDriver/D3DIndexStreamDriver.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 
 
 void* operator_new(unsigned int size);
@@ -99,7 +101,7 @@ void D3DDriver::D3DIndexStreamDriver::Unlock()
 
 // From src/Rendering/0x00870210_D3DDriver_D3DIndexStreamDriver_GetMemoryFootprint.cpp
 // FUNCTION: 0x00870210
-void D3DDriver::D3DIndexStreamDriver::GetMemoryFootprint(unsigned int* size, unsigned int* extra)
+void D3DDriver::D3DIndexStreamDriver::GetMemoryFootprint(int* size, int* extra)
 {
     *size = 0;
     *extra = 0;

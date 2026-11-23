@@ -4,19 +4,9 @@
 #include "Gff4/TemplateView.h"
 
 // Give each header's partial auxiliary declarations their own names.
-#define TemplateView FieldLookup
-#define ListReader ListField
-#define wstring ReaderString
 #include "Gff4/StructReader.h"
-#undef wstring
-#undef ListReader
-#undef TemplateView
 
-#define StructReader ListStruct
-#define ImageView ListImage
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
 
 #define wstring KeyString
 #define vector KeyVector
@@ -85,7 +75,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
             if (count > 0) {
                 unsigned char def = 0;
                 do {
-                    Gff4::ListStruct element = list.GetStructElement(i);
+                    Gff4::StructReader element = list.GetStructElement(i);
                     Gff4::StructReader& e = reinterpret_cast<Gff4::StructReader&>(element);
                     name = (e.*reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById))(17001, std::wstring());
                     Gff4::TemplateView tv2;

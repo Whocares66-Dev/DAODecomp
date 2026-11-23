@@ -8,9 +8,7 @@ using ECStringStd::vector;
 using ECStringStd::pair;
 }
 #include "Gff4/TemplateView.h"
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 #define ECString XMLNodeString
 #include "XML_Document_Node.h"
 #undef ECString

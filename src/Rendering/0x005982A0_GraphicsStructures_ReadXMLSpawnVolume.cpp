@@ -4,9 +4,7 @@
 #undef std
 namespace std { using ECStringStd::vector; using ECStringStd::pair; }
 #include "Gff4/TemplateView.h"
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 // XML_Document_Node carries an older ECString declaration of the same size.
 #define ECString XMLHeaderECString
 // Preserve the auxiliary string's 28-byte layout and expose its character buffer

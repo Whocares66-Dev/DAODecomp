@@ -1,4 +1,6 @@
 #pragma once
+#include "GRefCountBase.h"
+#include "GRefCountImpl.h"
 #include <windows.h>
 #include <new>
 
@@ -9,37 +11,8 @@ public:
 };
 
 struct Holder; struct Data; struct Req;
-class GRefCountBaseImpl;
-struct RefCountOps {
-    void (__fastcall *addRef)(GRefCountBaseImpl*);
-    void (__fastcall *release)(GRefCountBaseImpl*, int);
-};
 
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    unsigned unk4;
-    union {
-        unsigned unk8;
-        RefCountOps* ops;
-    };
-    int unkC;
 
-    __forceinline void AddRef() { ops->addRef(this); }
-    __forceinline void Release() { ops->release(this, 0); }
-
-    __forceinline void* operator new(size_t size) throw() {
-        GRefCountBaseImpl* memory = static_cast<GRefCountBaseImpl*>(GMemory::Alloc(size));
-        if (memory) {
-            memory->unk4 = 0x56471e89;
-            memory->unk8 = 0x9fe1234a;
-        }
-        return memory;
-    }
-    __forceinline void* operator new(size_t, void* memory) throw() { return memory; }
-};
-
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 template<class T> struct Ptr {
     T* p;
@@ -48,7 +21,7 @@ template<class T> struct Ptr {
     __declspec(nothrow) __forceinline operator T*() const throw() { return p; }
     __forceinline void Attach(T* next) {
         if (p)
-            p->Release();
+            p->referenceOps->release(p, 0);
         p = next;
     }
 };
@@ -85,7 +58,7 @@ struct ObjectRef {
     __forceinline ObjectRef(const ObjectRef& other) throw() {
         GRefCountBaseImpl* value = other.p;
         if (value)
-            value->AddRef();
+            value->referenceOps->addRef(value);
         p = other.p;
     }
 };

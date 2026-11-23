@@ -113,7 +113,7 @@ public:
 
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject {
 public:
-    bool AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const std::wstring* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation);
+    bool AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const GraphicsStructures::DependencyNodeName* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation);
     void EnsureTransformsUpdated();
 private:
     // this points at Object+8 (the IBaseObject subobject)
@@ -139,7 +139,7 @@ static __forceinline bool DependencySupportsOffset(GraphicsStructures::Dependenc
 }
 
 // FUNCTION: 0x0054D860
-bool GraphicsStructures::Object::AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const std::wstring* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation)
+bool GraphicsStructures::Object::AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const GraphicsStructures::DependencyNodeName* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation)
 {
     // The verified header leaves the predicate slots void and gives the hooks
     // an unused argument; this call site uses their original no-argument ABI.

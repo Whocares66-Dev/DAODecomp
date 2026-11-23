@@ -1,7 +1,7 @@
 #pragma once
 #include "MessageReceiver.h"
 #include "Observer.h"
-#include "ClassInfo.h"
+#include "Messages/ClassInfo.h"
 
 namespace Messages {
 class MessageObserver : public MessageReceiver, public Observer {

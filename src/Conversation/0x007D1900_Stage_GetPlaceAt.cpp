@@ -2,29 +2,19 @@
 
 #include "Gff4/TemplateView.h"
 #include "Gff4/ImageView.h"
-#define StructReader ListElementReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
-#undef TemplateView
 
 class Stage {
 public:
     void* data;
     unsigned size;
 
-    Gff4::ListElementReader GetPlaceAt(unsigned int index);
+    Gff4::StructReader GetPlaceAt(unsigned int index);
 };
 
 // FUNCTION: 0x007D1900
-Gff4::ListElementReader Stage::GetPlaceAt(unsigned int index)
+Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
 {
     Gff4::StructReader local20;
     int local10[4];

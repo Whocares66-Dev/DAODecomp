@@ -1,13 +1,23 @@
 #pragma once
 
 namespace Gff4 {
+struct ImageHeader {
+    unsigned int words[6];
+    int dataBase;
+};
+class StructReader;
 class ImageView {
 public:
     void* GetRootStructReader(void* out);
     void* GetTemplateView(void* out, unsigned int index);
-    unsigned int unk0;  // +0x0 own, 2 files; also: unsigned char* data (used, 3 files), void* data (used, 1 files), const void*[1] data (used, 1 files)
-    unsigned int unk4;  // +0x4 own, 2 files; also: unsigned int size (used, 11 files), unsigned size (used, 2 files), int size (used, 1 files)
-    char pad_0008[0x10];  // +0x8 unproven
-    int dataBase;  // +0x18 used, 2 files; also: ? dataBase (used, 33 files)
+    StructReader GetRootStructReader();
+    ImageView() {}
+    ImageView(void* image, unsigned int length) : data(image), size(length) {}
+    __forceinline bool IsValid() const {
+        const unsigned int* words = static_cast<const unsigned int*>(data);
+        return words && size > 0x1c && words[0] == 0x20464647 && words[1] == 0x302e3456;
+    }
+    union { void* data; unsigned int unk0; };
+    union { unsigned int size; unsigned int unk4; };
 };
 }

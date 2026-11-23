@@ -1,17 +1,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // Isolate the companion declarations bundled with the verified headers.
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
-#undef ImageView
-#undef StructReader
-#define TemplateView StructTemplateView
-#define ImageView StructImageView
-#define ListReader StructListReader
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef ListReader
-#undef ImageView
-#undef TemplateView
 
 inline double ReadDoubleAt(Gff4::StructReader* reader, int index, double def)
 {

@@ -1,3 +1,7 @@
+#include <string>
+namespace std {
+template<> wstring::~basic_string();
+}
 #include "Gff4/StructReader.h"
 // StructReader.h supplies the 0x1c-byte std::wstring declaration.
 #define STDWSTRING_H

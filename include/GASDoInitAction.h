@@ -1,12 +1,7 @@
 #pragma once
+#include "GRefCountBaseImpl.h"
 
 #include <new>
-
-class GRefCountBaseImpl {
-public:
- virtual ~GRefCountBaseImpl() throw();
- unsigned unk4, unk8, unkC;
-};
 
 struct ActionData { int unk0, unk4, unk8, unkC; char* unk10; unsigned unk14; };
 

@@ -1,7 +1,9 @@
 #pragma once
+#include "Graphics/RenderFX.h"
+
+inline Graphics::RenderFX::~RenderFX() {}
 
 #include <windows.h>
-namespace Graphics { class RenderFX { public: virtual ~RenderFX() {} }; }
 
 struct IDirect3DDevice9;
 

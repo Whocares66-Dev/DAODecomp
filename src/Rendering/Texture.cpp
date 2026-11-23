@@ -1,5 +1,7 @@
 #include "../../include/Graphics/Texture.h"
 
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 namespace Graphics {
 class NativeTexture {
 public:
@@ -23,7 +25,8 @@ public:
     virtual bool slot17();
     virtual void vslot18();
     virtual void Unk19(int);
-    IMemoryFootprint fp;
+    struct FootprintSubobject : IMemoryFootprint { virtual void GetMemoryFootprint(int*, int*); };
+    FootprintSubobject footprint;
 };
 }
 
@@ -101,7 +104,7 @@ void Graphics::Texture::GetMemoryFootprint(int* first, int* second)
     *first = 0x6c;
     if (nativeTexture != 0) {
         int b, a;
-        nativeTexture->fp.GetMemoryFootprint(&a, &b);
+        nativeTexture->footprint.GetMemoryFootprint(&a, &b);
         *first += a;
         *second += b;
     }

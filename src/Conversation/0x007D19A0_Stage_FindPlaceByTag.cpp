@@ -2,18 +2,8 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 // Isolate legacy companion declarations in the adopted headers.
-#define TemplateView StructReaderTemplateView
-#define ImageView StructReaderImageView
-#define ListReader StructReaderListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef ImageView
-#undef TemplateView
-#define StructReader ListReaderStructReader
-#define ImageView ListReaderImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
 
 extern int DAT_00ADEF14;
 

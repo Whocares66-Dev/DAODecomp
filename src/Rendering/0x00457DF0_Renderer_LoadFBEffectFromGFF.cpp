@@ -14,18 +14,8 @@
 #define struct struct __declspec(align(16))
 #include "Gff4/ValueRef.h"
 #undef struct
-#define wstring ReaderWString
-#define TemplateView ReaderTemplateView
-#define ListReader ReaderListReader
 #include "Gff4/StructReader.h"
-#undef ListReader
-#undef TemplateView
-#undef wstring
-#define StructReader ListStructReader
-#define ImageView ListImageView
 #include "Gff4/ListReader.h"
-#undef ImageView
-#undef StructReader
 
 namespace Renderer { class FrameBufferEffect; }
 namespace std {
@@ -127,7 +117,7 @@ Renderer::FrameBufferEffect* __cdecl Renderer::LoadFBEffectFromGFF(Gff4::StructR
                     local108 = 0;
                     do {
                         Gff4::StructReader local_104;
-                        new ((char*)&local_104) Gff4::ListStructReader(local_e0.GetStructElement(local124));
+                        new ((char*)&local_104) Gff4::StructReader(local_e0.GetStructElement(local124));
                         field = ((Gff4::TemplateView*)local_104.GetTemplateView(&local_88))->FindFieldById(0x1593);
                         wchar_t* s = (wchar_t*)local_104.ReadStringPtr(field, &local108);
                         local78.text().Assign(s);
@@ -137,7 +127,7 @@ Renderer::FrameBufferEffect* __cdecl Renderer::LoadFBEffectFromGFF(Gff4::StructR
                             unsigned int* tw = local_104.GetFieldTypeWord(&local_e4, (Gff4::Field*)field);
                             local_e8 = *tw;
                             unsigned int raw = local_104.GetFieldRawDword((Gff4::Field*)field);
-                            Gff4::ImageView* image = local_104.image;
+                            Gff4::ImageHeader* image = local_104.image;
                             unsigned int imageSize = local_104.imageSize;
                             local_f4[2] = raw;
                             int kind = r->kind;

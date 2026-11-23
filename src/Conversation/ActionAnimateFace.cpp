@@ -2,6 +2,7 @@
 // Give the verified header's basic_string typedef a distinct local spelling.
 #define wstring VerifiedWString
 #include "ECBase/ECString.h"
+#include "Gff4/StructReader.h"
 #undef wstring
 #include "../../include/EC/Cutscene/Actor/ActionAnimateFace.h"
 

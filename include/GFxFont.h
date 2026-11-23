@@ -1,10 +1,5 @@
 #pragma once
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl() throw();
-    int unk4, unk8, unkC;
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl { public: GRefCountBase(); };
+#include "GRefCountBase.h"
 class GFxFont : public GRefCountBase<GFxFont> {
 public:
     GFxFont();

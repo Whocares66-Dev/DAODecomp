@@ -1,8 +1,5 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy companion declaration bundled with StructReader.h.
-#define TemplateView StructReaderTemplateView
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#undef TemplateView
 
 extern unsigned int DAT_00adef14;
 

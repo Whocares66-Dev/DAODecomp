@@ -4,11 +4,7 @@
 // StructReader supplies abbreviated auxiliary types. Use the full shared
 // declarations for the template view and string values returned here.
 #include "StdWString.h"
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
 #include "Gff4/StructReader.h"
-#undef wstring
-#undef TemplateView
 
 namespace std {
 template<class T>

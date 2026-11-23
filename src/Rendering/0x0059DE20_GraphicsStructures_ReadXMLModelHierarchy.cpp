@@ -9,9 +9,7 @@
 #define wstring wstring_real
 #include "ECBase/ECString.h"
 #undef wstring
-#define TemplateView FlatRefTemplateView
 #include "Gff4/FlatRef.h"
-#undef TemplateView
 #include "Gff4/TemplateView.h"
 #include "std/_Tree/const_iterator.h"
 

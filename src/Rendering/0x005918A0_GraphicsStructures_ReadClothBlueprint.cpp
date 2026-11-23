@@ -3,15 +3,9 @@
 #include "Gff4/TemplateView.h"
 
 #include "Physics/MemoryStream.h"
-// Isolate auxiliary declarations from the independently verified reader header.
-#define TemplateView ReaderTemplateView
-#define wstring ReaderWString
-// Retain the caller's noalias contract without changing the shared header.
 #define GetListPtrById(...) GetListPtrByIdDeclaration(); __declspec(noalias) void* GetListPtrById(__VA_ARGS__)
 #include "Gff4/StructReader.h"
 #undef GetListPtrById
-#undef wstring
-#undef TemplateView
 #include "StdWString.h"
 
 #pragma intrinsic(_ReadBarrier)
@@ -65,7 +59,7 @@ public:
     struct ObjectNodeBlueprint : Graphics::IMemoryFootprint {
         ObjectNodeBlueprint();
         virtual ~ObjectNodeBlueprint();
-        virtual void GetMemoryFootprint(unsigned*, unsigned*);
+        virtual void GetMemoryFootprint(int*, int*);
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*) = 0;
         virtual unsigned GetNodeSize() = 0;
         char pad4[0xbc];
@@ -78,7 +72,7 @@ public:
     struct ObjectNodeSnaptoPointBlueprint : ObjectNodeBlueprint {
         ObjectNodeSnaptoPointBlueprint() {}
         virtual ~ObjectNodeSnaptoPointBlueprint();
-        virtual void GetMemoryFootprint(unsigned*, unsigned*);
+        virtual void GetMemoryFootprint(int*, int*);
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*);
         virtual unsigned GetNodeSize();
     };
@@ -99,7 +93,7 @@ public:
     struct ObjectNodeClothBlueprint : ObjectNodeBlueprint {
         ObjectNodeClothBlueprint();
         virtual ~ObjectNodeClothBlueprint();
-        virtual void GetMemoryFootprint(unsigned*, unsigned*);
+        virtual void GetMemoryFootprint(int*, int*);
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*);
         virtual unsigned GetNodeSize();
         

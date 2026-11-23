@@ -1,5 +1,5 @@
 #pragma once
-#include "Gff4/TemplateView.h"
+namespace Gff4 { class StructReader; }
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -44,13 +44,6 @@ public:
  char pad0[0xc]; float clock; char pad1[0x84]; int state; char pad2[0x80]; unsigned char unk118; char pad3[0x9b]; unsigned char skipped;
  bool LoadSoundProject(const std::wstring&);
 };
-namespace Gff4 {
-class StructReader {
-public:
- TemplateView* GetTemplateView(void*); unsigned char ReadByte(void*, unsigned char*); float ReadFloat(void*, float*);
- std::wstring ReadWStringById(unsigned int, const std::wstring&);
-};
-}
 namespace EC { namespace Cutscene {
 class Curve { public: int pad0; struct Data { int* p; __forceinline bool valid() { return p && *p > 0; } } data; };
 class Actor {

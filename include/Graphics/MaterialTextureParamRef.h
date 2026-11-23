@@ -1,14 +1,11 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*) = 0;
-};
+
 class MaterialParam : public IMemoryFootprint {
 public:
     virtual ~MaterialParam();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual unsigned short GetSamplerIndex();
     virtual void SetSamplerIndex(unsigned short);
     virtual void* GetSamplerName(void*);
@@ -24,7 +21,7 @@ class MaterialTextureParam : public MaterialParam {
 public:
     MaterialTextureParam(unsigned short stage, void* name, void* samplerName, int usage);
     virtual ~MaterialTextureParam();
-    virtual void GetMemoryFootprint(unsigned int*, unsigned int*);
+    virtual void GetMemoryFootprint(int*, int*);
     virtual unsigned short GetSamplerIndex();
     virtual void SetSamplerIndex(unsigned short);
     virtual void* GetSamplerName(void*);
@@ -38,7 +35,7 @@ class MaterialTextureParamRef : public MaterialTextureParam {
 public:
     MaterialTextureParamRef(unsigned short stage, void* name, void* samplerName)
         : MaterialTextureParam(stage, name, samplerName, 0) { unk48 = 0; }
-    virtual void GetMemoryFootprint(unsigned int* own, unsigned int* children);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual void vf18();
     virtual void vf1C();
     static void* Create(void* name, void* samplerName, unsigned short stage);

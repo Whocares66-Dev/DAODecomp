@@ -23,7 +23,6 @@ namespace MeshChunkHeaderStd { using std::vector; }
 #undef std
 
 // Complete the partial file API without replacing the verified FlatRef.
-#define TemplateView PartialTemplateView
 #define FlatRef PartialFlatRef
 #define GetTemplateView(...) GetTemplateView(__VA_ARGS__); __if_not_exists(File::AddDwordArray) { int AddDwordArray(unsigned int, unsigned int, void*); }
 #define AddString(arg) AddString(arg); void* GetRootRef(void*)
@@ -31,7 +30,6 @@ namespace MeshChunkHeaderStd { using std::vector; }
 #undef AddString
 #undef GetTemplateView
 #undef FlatRef
-#undef TemplateView
 extern int g_meshChunkTemplate;
 
 namespace Multithreading {

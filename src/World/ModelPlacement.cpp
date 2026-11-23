@@ -1,4 +1,5 @@
 #include "../../include/EC/ModelPlacement.h"
+#include "Gff4/StructReader.h"
 #define unkC4 unkB0.pad[5]
 #define unk10 unk0.unk10
 #define unk14 unk0.unk14
@@ -75,10 +76,10 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader* reader) {
     unkE8 = reader->ReadDword(f1, &count);
     count = 0;
     void* f2 = reader->GetTemplateView(tv)->FindFieldById(0xbf7);
-    ((ECBase::ECString*)&unkB0)->Assign(reader->ReadStringPtr(f2, &count));
+    ((ECBase::ECString*)&unkB0)->Assign(static_cast<const wchar_t*>(reader->ReadStringPtr(f2, &count)));
     count = 0;
     void* f3 = reader->GetTemplateView(tv)->FindFieldById(0xcf8);
-    unk110.Assign(reader->ReadStringPtr(f3, &count));
+    unk110.Assign(static_cast<const wchar_t*>(reader->ReadStringPtr(f3, &count)));
     unkF4.Assign(L"");
     unkF0 = 0;
     unkCC.Assign(L"");
@@ -104,11 +105,11 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader* reader) {
             struct { Gff4::TemplateView a,c; } views;
             Gff4::TemplateView viewb;
             void* fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
-            std::wstring nameA(elem.ReadStringPtr(fieldA, &defaults.name));
+            std::wstring nameA(static_cast<const wchar_t*>(elem.ReadStringPtr(fieldA, &defaults.name)));
             elem.ReadFloatVector4(tv, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
             Math::VectorUA4f v0(tv);
             void* fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
-            __declspec(align(4)) std::wstring nameB(elem.ReadStringPtr(fieldB, &defaults.path));
+            __declspec(align(4)) std::wstring nameB(static_cast<const wchar_t*>(elem.ReadStringPtr(fieldB, &defaults.path)));
             __declspec(align(8)) LightmapAtlas atlas(nameA, &v0, nameB);
             atlases.push_back(atlas);
         } while (++i < count);

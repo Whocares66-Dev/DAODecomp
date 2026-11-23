@@ -20,7 +20,7 @@ bool GraphicsStructures::NodeAttachDependency::Update()
 
 // From src/Rendering/0x00568D10_GraphicsStructures_NodeAttachDependency_GetMemoryFootprint.cpp
 // FUNCTION: 0x00568D10
-void GraphicsStructures::NodeAttachDependency::GetMemoryFootprint(unsigned int* total, unsigned int* other)
+void GraphicsStructures::NodeAttachDependency::GetMemoryFootprint(int* total, int* other)
 {
     *total = 0;
     *other = 0;

@@ -9,6 +9,9 @@
 #define pad0 pad0[0x24]; void SetClothParameter(NxCloth*, float, int); typedef char ScenePadding
 #include "Physics/PhysicsCloth.h"  // verified class header (tools/adopt.py)
 #undef pad0
+namespace Physics {
+class PhysicsObject { public: virtual ~PhysicsObject(); PhysicsScene* scene; };
+}
 namespace GraphicsStructures {
 
 class ObjectNodeCloth {

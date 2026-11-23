@@ -1,23 +1,17 @@
 #pragma once
+#include "GRefCountBase.h"
 #include <new>
 #include "GFxResource.h"
 
 struct Log;
 struct JPEG;
 struct PNG;
-class GRefCountBaseImpl {
-public:
- virtual ~GRefCountBaseImpl() throw();
- void AddRef() throw();
- int unk4;
-};
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxTask : public GRefCountBase<GFxTask> {
 public:
  virtual ~GFxTask() throw();
  virtual void FUN_00914440() = 0;
  virtual void vf08(void*) {}
- int unk8, unkC, unk10, unk14;
+ int unk10, unk14;
 };
 
 class GMemory {

@@ -1,12 +1,8 @@
 #include "GFxTextEditorKit.h"
 // The two verified headers use the same helper names for distinct layouts.
-#define GRefCountBaseImpl DocViewRefCountBaseImpl
-#define GRefCountBase DocViewRefCountBase
 #define Obj DocViewObj
 #include "GFxTextDocView.h"
 #undef Obj
-#undef GRefCountBase
-#undef GRefCountBaseImpl
 
 struct GFxEditTextCharacterDef {
     char pad0[0x50];

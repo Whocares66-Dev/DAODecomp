@@ -1,13 +1,12 @@
 #pragma once
+#include "EC/Cutscene/Curve.h"
+#include "Quaternion.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 
-__declspec(align(16)) struct Vector3 { float x, y, z, w; };
-typedef Vector3 Vec4;
-struct Quaternion {
-    float x, y, z, w;
-    static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
-};
+
+
+
 void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class T> class vector {
@@ -34,19 +33,18 @@ public:
 };
 }
 namespace EC { namespace Cutscene {
-class Curve { public: float SlopeAt(float t); };
+
+// Preserve the caller's Vec4 interface to the three-component rotation.
+struct SplineRotation {
+    static __forceinline Vec4* RotateVector(Vec4* out, const ::Quaternion* q, const Vec4* v) {
+        return reinterpret_cast<Vec4*>(::Quaternion::RotateVector(
+            reinterpret_cast<Vector3*>(out), q, reinterpret_cast<const Vector3*>(v)));
+    }
+};
+
 class Actor {
 public:
-    class Action;
-    class ActionMoveSpline;
-    int pad0[0x70 / 4];
-    Vec4 travelSlope;
-    int pad1[(0xe0 - 0x80) / 4];
-    Vec4 originPos;
-    Quaternion originOri;
-    void SetStagePlace(const Vec4* localPosition, int flag);
-};
-class Actor::Action {
+class Action {
 public:
     Action(void* reader, void* actor);
     virtual ~Action();
@@ -67,9 +65,18 @@ public:
     bool firstFrame;
     ECBase::ECDynArray<Curve*> curves;
 };
-class Actor::ActionMoveSpline : public Actor::Action {
+class ActionMoveSpline : public Action {
 public:
+    typedef SplineRotation Quaternion;
     ActionMoveSpline(void* gffStruct, void* actor);
     virtual void Update(float dt, float tLocal);
 };
+    int pad0[0x70 / 4];
+    Vec4 travelSlope;
+    int pad1[(0xe0 - 0x80) / 4];
+    Vec4 originPos;
+    Quaternion originOri;
+    void SetStagePlace(const Vec4* localPosition, int flag);
+};
+
 } }

@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
 #include <windows.h>
@@ -7,7 +8,6 @@
 #include "ResourceHandle.h"
 #include <GFxFontResourceCreator.h>
 
-// Isolate the loader header's version of GRefCountBaseImpl.
 namespace LoaderHeader {
 #include "GFxLoadProcess.h"
 }

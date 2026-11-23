@@ -1,3 +1,4 @@
+#include "GRefCountBase.h"
 // Keep the context header's embedded reference-count declaration scoped separately.
 namespace ContextDeclarations {
 #include "GASGlobalContext.h"
