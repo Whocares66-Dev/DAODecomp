@@ -50,7 +50,6 @@ namespace GameModePregame {
 std::wstring __cdecl MakeCreditsFileName(const std::wstring& name);
 }
 
-inline GameModeData::GameModeData() {}
 class __declspec(novtable) PregameDataInit : public GameModePregameData {
 public:
     PregameDataInit(int showCredits) {
