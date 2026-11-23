@@ -9,9 +9,7 @@ extern "C" void _ReadWriteBarrier();
 // Give opaque four-byte words their original wide-buffer classification for /GS.
 struct __declspec(align(4)) FilterStorageWord { wchar_t chars[2]; };
 #define int FilterStorageWord
-#define ECString FrameBufferFilterString
 #include "Renderer/FrameBufferFilter.h"
-#undef ECString
 #undef int
 #include "Renderer/FrameBufferInstruction.h"
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
@@ -20,14 +18,6 @@ struct __declspec(align(4)) FilterStorageWord { wchar_t chars[2]; };
 #define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
 #include "Renderer/FBICopyTargetToTarget.h"
 #undef FBICopyTargetToTarget
-// Retain the filter's out-of-line string ABI while isolating VC8's definitions.
-#define wstring ECStringWideString
-#define vector ECStringVector
-#define _Vector_iterator ECStringVectorIterator
-#include "ECBase/ECString.h"
-#undef _Vector_iterator
-#undef vector
-#undef wstring
 #include "Renderer/FBBackbufferResource.h"
 void* __cdecl operator_new(unsigned int);
 namespace Graphics { class Driver { public: virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3(); virtual void slot4(); virtual void slot5(); virtual void GetDisplaySettings(void*); }; Driver* __cdecl GetCurrentDriver(); }
@@ -37,7 +27,7 @@ namespace Renderer {
 
 }
 namespace Renderer {
-class FrameBufferEffect { public: FrameBufferResource* FindResource(std::wstring*); };
+class FrameBufferEffect { public: FrameBufferResource* FindResource(ECBase::ECString*); };
 void* __cdecl GetPreallocatedResource(int);
 __forceinline FrameBufferResource* ResolveTarget(FrameBufferResource* r) {
     switch (r->kind) {
@@ -54,14 +44,14 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter* filter, FrameBufferEffect*
 {
     FrameBufferFilter* f = (FrameBufferFilter*)filter;
     FrameBufferEffect* e = (FrameBufferEffect*)effect;
-    std::wstring source(wcstok(0,L" \t"));
+    ECBase::ECString source(wcstok(0,L" \t"));
     int mode = 5;
     wchar_t* token = wcstok(0,L" \t");
     while (_wcsicmp(token,L"to") == 0) {
         token = wcstok(0,L" \t");
         if (!token) return false;
     }
-    std::wstring dest(token);
+    ECBase::ECString dest(token);
     int state = 0;
     token = wcstok(0,L" \t");
     while (token && state != 2) {
@@ -75,7 +65,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter* filter, FrameBufferEffect*
         token = wcstok(0,L" \t");
     }
     register FrameBufferInstruction* instruction;
-    if (((ECBase::ECString*)&source)->EqualsNoCase(L"backbuffer")) {
+    if (source.EqualsNoCase(L"backbuffer")) {
         FrameBufferResource* dst = e->FindResource(&dest);
         if (!dst) return false;
         if (dst->kind != 0 && dst->kind != 1) return false;
