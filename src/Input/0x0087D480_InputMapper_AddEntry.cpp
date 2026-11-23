@@ -1,4 +1,8 @@
 #include "InputWord.h"  // verified class header (tools/adopt.py)
+// Isolate the shared key namespace from the legacy mapper class declaration.
+#define InputMapper InputMapperDeclarations
+#include "InputMapper/KeyWord.h"
+#undef InputMapper
 namespace std {
 template<class T> struct list {
     list(unsigned int n);
@@ -17,7 +21,7 @@ template<class K, class V> struct map {
 class InputMapper {
 public:
     struct Entry;
-    struct KeyWord;
+    typedef InputMapperDeclarations::KeyWord KeyWord;
     InputMapper();
     static void BuildKeyNames();
     static InputMapper* Get();
@@ -28,12 +32,6 @@ public:
     std::map<KeyWord, std::list<Entry*> > byKeyWithoutModifiers;
     unsigned char remapping;
     unsigned char unk5C;
-};
-
-struct InputMapper::KeyWord {
-    KeyWord(const unsigned int* first, const unsigned int* second);
-    unsigned int word;
-    unsigned int state;
 };
 
 struct InputMapper::Entry {

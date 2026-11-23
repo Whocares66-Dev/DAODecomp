@@ -54,8 +54,8 @@ public:
 // FUNCTION: 0x00413840
 void ECInput::RawInputWin32::SetPendingEvent(unsigned int a, unsigned int b, unsigned int c, unsigned int d)
 {
-    pendingEvent.key.unk0 = a;
-    pendingEvent.key.unk4 = b;
+    pendingEvent.key.word = a;
+    pendingEvent.key.state = b;
     pendingEvent.timestamp = c;
     pendingEvent.sequence = d;
     pendingEventSet = true;
