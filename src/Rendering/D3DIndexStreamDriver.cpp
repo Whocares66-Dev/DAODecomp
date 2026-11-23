@@ -29,11 +29,11 @@ D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9* buf
     shadowCopy = dst;
     if (initial != 0) {
         memcpy(dst, initial, size);
-        data.flag = false;
+        t.flag = false;
     } else {
         memset(dst, 0, size);
     }
-    data.fp4 = 10;
+    unk4 = 10;
     shadow40 = 0;
     shadow44 = 0;
     shadow48 = 0;
@@ -75,7 +75,7 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9* target)
 void* D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int size, unsigned int flags)
 {
     locked = true;
-    data.flag = true;
+    t.flag = true;
     IDirect3DIndexBuffer9* buffer = indexBuffer;
     unsigned int a = (flags & 1) * 2;
     a = (a | (flags & 0xc)) * 16;
@@ -106,14 +106,14 @@ void D3DDriver::D3DIndexStreamDriver::GetMemoryFootprint(int* size, int* extra)
     *size = 0;
     *extra = 0;
     *size += 0x4c;
-    *size = *size + data.length;
-    *extra += data.length;
+    *size = *size + length;
+    *extra += length;
 }
 
 // From src/Rendering/0x00870830_D3DDriver_D3DIndexStreamDriver_CollectResourceFootprint.cpp
 // FUNCTION: 0x00870830
 void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally* tally)
 {
-    tally->Add(indexBuffer, data.length);
+    tally->Add(indexBuffer, length);
 }
 

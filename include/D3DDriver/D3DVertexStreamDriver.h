@@ -1,7 +1,6 @@
 #pragma once
 #include "D3DDriver/D3DResetable.h"
-#include "General/Token.h"
-#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/RenderStream.h"
 #include <d3d9.h>
 #include <string.h>
 
@@ -11,17 +10,6 @@ public:
     void Add(IDirect3DVertexBuffer9*, unsigned int);
 };
 
-class RenderStream : public General::Token, public IMemoryFootprint { public:
-    struct Triple {
-        int a, b, c;
-        bool flag;
-        Triple() { flag = true; c = 0; b = 0; a = 0; }
-    };
-    int unk4;
-    Triple t;
-    virtual ~RenderStream(); };
-__forceinline RenderStream::~RenderStream() {}
-class __declspec(novtable) RenderStream;
 class VertexRenderStream : public RenderStream { public: virtual ~VertexRenderStream() = 0; };
 
 inline VertexRenderStream::~VertexRenderStream() {}

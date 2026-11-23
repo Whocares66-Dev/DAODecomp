@@ -1,3 +1,4 @@
+#define GRAPHICS_RENDERSTREAM_OUT_OF_LINE
 #include "../../include/Graphics/RenderStream.h"
 
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}

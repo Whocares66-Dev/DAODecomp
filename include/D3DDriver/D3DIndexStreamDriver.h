@@ -1,7 +1,6 @@
 #pragma once
 #include "D3DDriver/D3DResetable.h"
-#include "General/Token.h"
-#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/RenderStream.h"
 #include <d3d9.h>
 #include <string.h>
 #include "dao_vc8_intrin.h"
@@ -10,23 +9,6 @@ namespace Graphics { class MemoryFootprintTally; }
 
 namespace Graphics {
 class MemoryFootprintTally { public: void Add(IDirect3DIndexBuffer9*, unsigned int); };
-struct IMemoryFootprintData {
-    IMemoryFootprintData() { flag = true; fp10 = 0; fpC = 0; fp8 = 0; }
-    int fp4, fp8, fpC, fp10;
-    bool flag; char pad0[3];
-    unsigned int length, format;
-};
-
-class RenderStream : public General::Token, public IMemoryFootprint {
-public:
-    IMemoryFootprintData data;
-    virtual ~RenderStream();
-
-};
-
-__forceinline RenderStream::~RenderStream() {}
-class __declspec(novtable) RenderStream;
-
 class IndexRenderStream : public RenderStream {
 public:
     virtual void vf4();
@@ -48,7 +30,8 @@ class D3DIndexStream : public Graphics::IndexRenderStream {
 public:
 
     virtual ~D3DIndexStream() = 0;
-    D3DIndexStream(unsigned int len, unsigned int fmt) { data.length = len; data.format = fmt; }
+    D3DIndexStream(unsigned int len, unsigned int fmt) { length = len; format = fmt; }
+    unsigned int length, format;
 };
 
 inline D3DIndexStream::~D3DIndexStream() {}
