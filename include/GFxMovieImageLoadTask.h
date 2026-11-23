@@ -2,6 +2,7 @@
 #include "GFxLoaderTask.h"
 #include <new>
 #include "GFxResource.h"
+#include "GFxImageCreator.h"
 
 struct Log;
 struct JPEG;
@@ -43,11 +44,6 @@ struct ImageRequest {
     JPEG* jpeg;
     PNG* png;
     bool flag;
-};
-
-struct GFxImageCreator {
-    virtual void f0();
-    virtual Image* load(ImageRequest*);
 };
 
 struct GFxMovieDataDef { struct LoadTaskData {

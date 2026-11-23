@@ -1,10 +1,9 @@
 #define DAO_GFX_STATE_INLINE_CONSTRUCTOR
-#include "GFxState.h"
+#include "GFxImageCreator.h"
 #include "GFxLogBase.h"
 #include <new>
 #include "GRefCountBaseImpl.h"
-struct GMemory { static void* __stdcall Alloc(unsigned);
-    };
+namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct Ops { void (__thiscall *add)(void*);
     void (__fastcall *release)(void*,int);
     };
@@ -32,9 +31,6 @@ class GFxSharedStateImpl : public GRefCountBaseImpl, public GFxSharedState, publ
 class GFxLog : public GFxState, public GFxLogBase<GFxLog> { public:
     __forceinline GFxLog() throw():GFxState(4) {} virtual ~GFxLog() throw();
     };
-class GFxImageCreator : public GFxState { public:
-    char flag;
-    __forceinline GFxImageCreator() throw():GFxState(12),flag(0) {} };
 class GFxFontCacheManager : public GFxState { public:
     GFxFontCacheManager(char) throw();
     char pad[60];
