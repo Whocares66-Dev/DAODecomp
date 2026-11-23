@@ -63,12 +63,10 @@ public:
     int pad[0x2C / 4];
 };
 
-class RootMotion {
-public:
-    RootMotion();
-    ~RootMotion();
-    char pad[0x70];
-};
+// Keep the constructor's scalar-copy Vector3 separate from the root-motion helpers.
+#define Vector3 RootMotionVector3
+#include "RootMotion.h"
+#undef Vector3
 
 namespace Multithreading {
 

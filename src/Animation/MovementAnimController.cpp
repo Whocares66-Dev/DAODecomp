@@ -304,7 +304,7 @@ void MovementAnimController::ClearTransition()
     if (data.transitionClip != 0) {
         TransitionState* t = data.animBase->transition;
         if (t != 0 && t->id == data.transitionClip) {
-            data.animBase->root.Reset();
+            data.animBase->GetRootMotion()->Reset();
         }
         data.animBase->SetWeightById(data.transitionClip, 0.0f, data.blend, 0);
         data.transitionClip = 0;
@@ -588,7 +588,7 @@ void MovementAnimController::EnterStop()
             }
         }
         PlayTransition(clip, 1.0f);
-        data.animBase->root.translationScale = rate;
+        data.animBase->GetRootMotion()->translationScale = rate;
         data.nextStopClip = 0;
         return;
     }
