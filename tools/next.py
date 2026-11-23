@@ -103,9 +103,34 @@ def compiler_made():
     return out
 
 
+_LIBRARY = None
+
+
+def library_code():
+    """Addresses of Microsoft's code: the VC8 standard library (named std:: or in the ThirdParty:STL bucket; unnamed
+    ones are FUN_... there) and the C runtime (ThirdParty:CRT). The compiler produces the templates from the real
+    headers where the engine uses them, the rest is linked from the runtime: never decompiled (the user, 2026-11-22)."""
+    global _LIBRARY
+    if _LIBRARY is None:
+        subs = daodb.subsystems()
+        _LIBRARY = {addr for addr, t in daodb.table().items() if t['kind'] == 'function' and (
+            (t['name'] or '').startswith('std::') or
+            (subs.get(t['id']) or ('',))[0] in ('ThirdParty:STL', 'ThirdParty:CRT'))}
+        # every function removed as library code, including copies the address library files under another library
+        # (e.g. 0x00898FC0, std::vector's _Xlen in the Logitech LCD library): docs/std-functions-removed.tsv
+        removed = daodb.REPO / 'docs' / 'std-functions-removed.tsv'
+        if removed.exists():
+            for line in removed.read_text(encoding='utf-8').splitlines()[1:]:
+                head = line.split('	', 1)[0].strip()
+                if head.lower().startswith('0x'):
+                    _LIBRARY.add(int(head, 16))
+    return _LIBRARY
+
+
 def candidates(lo, hi, subsystem=None, *, only=None):
     done, held, fails = matched(), claimed(), gave_up()
     covered = library_covered() | compiler_made()
+    library = library_code()
     included = queue_included()
     subs = daodb.subsystems()
     for addr, t in daodb.table().items():
@@ -130,9 +155,10 @@ def candidates(lo, hi, subsystem=None, *, only=None):
             continue
         if t['name'].endswith('::except_block'):  # a piece of its owner function (addr-lib-agent, 2026-11-20)
             continue
-        if t['name'].startswith('std::'):
-            # the VC8 standard library: the compiler produces it from the real headers where the engine uses it, or
-            # it is linked from the runtime; never written by hand (the user, 2026-11-22)
+        if addr in library:
+            # the VC8 standard library and C runtime: the compiler produces the templates from the real headers where
+            # the engine uses them; the rest is linked from Microsoft's runtime. Never written by hand (the user,
+            # 2026-11-22). By the address library's subsystem too: unnamed STL functions are FUN_... there.
             continue
         if addr in covered:
             continue
