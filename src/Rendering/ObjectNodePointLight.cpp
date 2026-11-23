@@ -96,7 +96,7 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 {
     GraphicsStructures::ExportValue *ev = this->object154->FindExportValueByTarget(&this->radius);
     if (ev != 0) {
-        *ev->value = radius;
+        *ev->target = radius;
         return;
     }
     this->radius = radius;

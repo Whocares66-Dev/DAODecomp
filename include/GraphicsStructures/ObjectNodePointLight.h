@@ -1,4 +1,5 @@
 #pragma once
+#include "GraphicsStructures/ExportValue.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Physics/ISimulatableNode.h"
@@ -9,7 +10,6 @@
 namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; }; float FastSqrtNoRefine(float); float ReciprocalNR(float); }
 namespace { struct PositionRef { const Math::Vector4f& point; __forceinline PositionRef(const Math::Vector4f& v):point(v) {} __forceinline PositionRef(const PositionRef& v):point(v.point) {} }; }
 namespace GraphicsStructures {
-class ExportValue { public: char pad0[0x10]; float* value; };
 class Object { public: ExportValue* FindExportValueByTarget(float*); };
 class ObjectNodePointLightBlueprint { public: char pad[0x15c]; bool isStatic; };
 struct ColorVec { float g,r,b,w; };
