@@ -1,10 +1,5 @@
 #include "NXU/TiXmlString.h"
-// The attribute-set header carries its own string layout and omits Next.
-#define TiXmlString TiXmlAttributeString
-#define next next; TiXmlAttribute* Next()
 #include "NXU/TiXmlAttributeSet.h"
-#undef next
-#undef TiXmlString
 namespace NXU {
 class TiXmlNode {
 public:
