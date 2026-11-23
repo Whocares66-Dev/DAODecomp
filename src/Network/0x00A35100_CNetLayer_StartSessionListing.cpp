@@ -1,18 +1,13 @@
+#include <winsock2.h>
+#include <stdio.h>
 // Candidate for 0x00A35100 CNetLayer::StartSessionListing
 
-#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+// Keep the legacy internal string declarations separate from the VC8 strings.
+#define std NetLayerInternalStrings
+#include "CNetLayerInternal.h"
+#undef std
 
-// These headers carry independent, equally sized ABI string declarations.
-#define wstring SessionInfoWString
-#include "CNetLayerSessionInfo.h"  // verified class header (tools/adopt.py)
-#undef wstring
-
-// Isolate the entry header's auxiliary declarations from the shared types.
-#define wstring SessionListWString
-#define CNetLayerSessionInfo SessionListEntrySessionInfo
-#include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
-#undef CNetLayerSessionInfo
-#undef wstring
+#include "CNetLayerSessionListEntry.h"
 
 void* operator_new(unsigned int size);
 void operator_delete(void* p);

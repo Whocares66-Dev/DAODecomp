@@ -1,11 +1,7 @@
 #include <string.h>
 #include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 #include "INetLayer.h"  // verified class header (tools/adopt.py)
-// The headers carry independent ABI string stand-ins. Keep the session-info
-// declaration local to that header; its strings are not operated on here.
-#define wstring SessionInfoWString
-#include "CNetLayerSessionInfo.h"  // verified class header (tools/adopt.py)
-#undef wstring
+#include "CNetLayerSessionInfo.h"
 
 namespace std {
 

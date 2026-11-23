@@ -1,6 +1,5 @@
-#define wstring VC8WideString
+#include "VC8WideStringStorage.h"
 #include <vector>
-#undef wstring
 template<> void std::vector<void*>::_Tidy() throw();
 // Candidate for 0x006F7070 Journal::~Journal.
 
@@ -153,9 +152,9 @@ Journal::~Journal()
     ((ECBase::ECDynArray<void*>*)plotGroups.GetAddress_0xC())->DestroyAll(0);
     ((ECBase::ECDynArray<unsigned int>*)plotGivers.GetAddress_0xC())->Clear(0);
     {
-        std::wstring token(L"Journal");
+        VC8WideStringStorage token(L"Journal");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int hash = tm->index.Hash(&token);
+        unsigned int hash = tm->index.Hash(&token.get());
         tm->ClearObject(hash);
     }
     ((ECBase::ECDynArray<void*>*)conversations.GetAddress_0xC())->DestroyAll(0);

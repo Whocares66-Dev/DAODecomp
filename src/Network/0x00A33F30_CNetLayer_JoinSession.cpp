@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include <windows.h>
 #include "CNetLayerSessionInfo.h"  // verified class header (tools/adopt.py)
 

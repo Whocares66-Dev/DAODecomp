@@ -1,8 +1,10 @@
-// Isolate the session header's ABI string declaration from the internal header's variant.
-#define wstring SessionListWString
+#include <winsock2.h>
+#include <stdio.h>
 #include "CNetLayerSessionListEntry.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
+// Keep the legacy internal string declarations separate from the VC8 strings.
+#define std NetLayerInternalStrings
+#include "CNetLayerInternal.h"
+#undef std
 
 struct CNetLayerData {
     int pad0[2];

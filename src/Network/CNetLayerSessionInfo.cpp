@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include "../../include/CNetLayerSessionInfo.h"
 
 // From src/Network/0x00A32B50_CNetLayerSessionInfo_CNetLayerSessionInfo.cpp
