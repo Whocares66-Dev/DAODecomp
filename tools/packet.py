@@ -480,7 +480,8 @@ def _candidate(address, name, cls):
                 '// header, declare the element type, instantiate, and keep the name after the address below.\n\n'
                 '// FUNCTION: 0x%08X %s\n' % (address, name, address, name.replace('<?>', '<T>')))
     return ('// Candidate for 0x%08X %s. Check: python tools/job_daocheck.py <this file>\n'
-            '// Put the declarations it needs above (classes, callees, globals), then the function.\n\n'
+            '// #include the class headers (include/); never declare a class here (AGENTS.md: Headers, never stand-ins).\n'
+            '// Callee and global declarations it needs go above, then the function.\n\n'
             '// FUNCTION: 0x%08X\n' % (address, name, address))
 
 
