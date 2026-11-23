@@ -4,13 +4,7 @@
 #include <wchar.h>
 #include <stdarg.h>
 #include <xstring>
-// The original cleanup calls the out-of-line destructor and tracks each unwind state.
-#pragma push_macro("throw")
-#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
-// Declare the character overload omitted by the wide string specialization.
-#pragma push_macro("replace")
-#define replace(...) replace(__VA_ARGS__); unsigned find(wchar_t, unsigned) const __pragma(pop_macro("replace"))
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 // CRules embeds an abbreviated C2DASource declaration.
 #define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
@@ -20,48 +14,50 @@ extern "C" void _ReadWriteBarrier();
 
 extern CRules* g_rules;
 
-std::wstring ExpandDesignerTag(const std::wstring& tag);
+ECBase::ECString ExpandDesignerTag(const ECBase::ECString& tag);
+
+// Keep the character-search call out of line while inlining the public accessors below.
+#pragma inline_depth(0)
+__forceinline unsigned FindTagEnd(const ECBase::ECString* s, unsigned i) { return s->find(L'>', i); }
 
 #pragma strict_gs_check(on)
-#pragma inline_depth(0)
+#pragma inline_depth(8)
 // FUNCTION: 0x0051F110
-void ReplaceDesignerTags(std::wstring* param_1)
+void ReplaceDesignerTags(ECBase::ECString* param_1)
 {
-    std::wstring* s = param_1;
+    ECBase::ECString* s = param_1;
     GdaStore* store = g_rules->gdaStore;
     C2DASource* table = reinterpret_cast<C2DASource*>(store->FindTable(0x8f));
     if (table != 0) {
-        std::wstring a;
-        std::wstring b;
+        ECBase::ECString a;
+        ECBase::ECString b;
         // The game returns a signed row count from slot 0x14.
         typedef int (__thiscall *RowCount)(C2DASource*);
         int count = (*reinterpret_cast<RowCount**>(table))[0x14 / sizeof(RowCount)](table);
         for (int i = 0; i < count; ++i) {
             table->GetStringByIndices(i, 1, &a);
             table->GetStringByIndices(i, 2, &b);
-            ((ECBase::ECString*)s)->ReplaceAll((ECBase::ECString*)&a, (ECBase::ECString*)&b);
+            s->ReplaceAll(&a, &b);
         }
     }
     unsigned i = 0;
-    if (i < s->_Mysize) {
+    if (i < s->size()) {
         do {
-            wchar_t* ch;
-            if (i <= s->_Mysize) {
-                wchar_t* data = s->_Myres >= 8 ? s->heap : s->buffer;
-                ch = &data[i];
+            const wchar_t* ch;
+            if (i <= s->size()) {
+                ch = &(*s)[i];
             } else {
                 _ReadWriteBarrier();
-                unsigned end = s->_Mysize;
-                wchar_t* data = s->_Myres >= 8 ? s->heap : s->buffer;
-                ch = &data[end];
+                unsigned end = s->size();
+                ch = &(*s)[end];
             }
             if (*ch == L'<') {
-                unsigned j = s->find(0x3e, i);
+                unsigned j = FindTagEnd(s, i);
                 if (j == (unsigned)-1) break;
-                std::wstring tag = s->substr((int)i, (int)(j - i + 1));
-                s->replace(i, tag._Mysize, ExpandDesignerTag(tag));
+                ECBase::ECString tag = s->CheckedSubstring(i, j - i + 1);
+                s->replace(i, tag.size(), ExpandDesignerTag(tag));
             }
             ++i;
-        } while (i < s->_Mysize);
+        } while (i < s->size());
     }
 }
