@@ -1,5 +1,8 @@
 #include "../../include/CSAreaList.h"
 #include <string.h>
+
+// Keep the engine string vector destructor as an out-of-line call.
+template<> std::vector<ECBase::ECString>::~vector();
 class String : public std::wstring { public: std::wstring ToUpperAscii(); };
 class FilterString : public ECBase::ECString { public: std::wstring FUN_004C3BC0(); };
 namespace SmartData { class Attribute { public: int Get(); }; }
@@ -78,7 +81,7 @@ class SaveGame {
 public:
     static unsigned s_areaTemplate;
     Gff4::Handle GetRootStruct();
-    Gff4::Handle GetAreaStruct(const std::HeaderWideString&, bool);
+    Gff4::Handle GetAreaStruct(const ECBase::ECString&, bool);
     void GetAreaStruct(Gff4::BlockRef*, std::wstring*, char);
 };
 class CCModule { public: std::wstring ForScript_GetName(); };
@@ -393,7 +396,6 @@ int CSAreaList::LoadAreas()
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
 #pragma strict_gs_check(push, off)
 #pragma inline_depth(255)
-__forceinline ECBase::ECString::~ECString() {}
 // FUNCTION: 0x006FB3A0
 void CSAreaList::PrepareSaveStructs()
 {
@@ -405,15 +407,15 @@ void CSAreaList::PrepareSaveStructs()
     Handle root = saveGame->GetRootStruct();
     Handle genericList = root.GetGenericListField(0x3e81);
     Handle structList = root.GetStructListField(0x3e81);
-    std::vector<std::HeaderWideString> saved(0);
-    std::vector<std::HeaderWideString> added(0);
+    std::vector<ECString> saved(0);
+    std::vector<ECString> added(0);
     for (unsigned i = 0, offset = 0; i < entries.size(); ++i, offset += sizeof(Entry)) {
         Entry* entry = i < entries.size()
             ? reinterpret_cast<Entry*>(reinterpret_cast<char*>(entries._Myfirst) + offset)
             : &ECBase::ECDynArray<Entry>::s_default;
         CCArea* area = g_clientExoApp->GetAreaById(entry->id);
         if (area) {
-            std::HeaderWideString name(area->GetResRef().ToCString());
+            ECString name(area->GetResRef().ToCString());
             SaveGame* currentSave = g_clientExoApp->saveGame;
             if (currentSave->GetAreaStruct(name, false).block)
                 saved.push_back(name);
@@ -425,7 +427,7 @@ void CSAreaList::PrepareSaveStructs()
     unsigned savedCount = saved.size();
     unsigned addedCount = added.size();
     for (unsigned i = 0; i < savedCount; ++i) {
-        ECString name(i < saved.size() ? saved[i] : ECBase::ECDynArray<ECString>::s_default.textref());
+        ECString name(i < saved.size() ? saved[i] : ECBase::ECDynArray<ECString>::s_default);
         if (genericList.block) {
             unsigned j = 0;
             if (j < genericList.GetListCount()) {
@@ -476,7 +478,7 @@ void CSAreaList::PrepareSaveStructs()
             } else if (structList.block) {
                 record = structList.GetStructListElement(start + i);
             }
-            std::HeaderWideString name(area->GetResRef().ToCString());
+            ECString name(area->GetResRef().ToCString());
             record.SetWideString(1, name.c_str());
         }
     }
@@ -613,3 +615,6 @@ int CSAreaList::ReadAreas(void*)
     buildCursor = 0;
     return 1;
 }
+
+// Restore inlining for STL template code emitted after ReadAreas.
+#pragma inline_depth(255)
