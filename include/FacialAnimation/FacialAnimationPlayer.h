@@ -1,0 +1,116 @@
+#pragma once
+#include <vector>
+#include <string>
+#include "Graphics/IMemoryFootprint.h"
+#include "Math/VectorUA4f.h"
+
+namespace OC3Ent { namespace Face { class FxActorInstance; } }
+class SoundEventInstance;
+namespace FacialAnimation {
+class FacialAnimationBlueprint;
+class IFaceAnimatable;
+class FacialAnimationPlayer : public Graphics::IMemoryFootprint {
+public:
+    class PoseEntry {
+    public:
+        int unk00;
+        float unk04;
+        float unk08;
+        float unk0C;
+        float unk10;
+        float unk14;
+        float unk18;
+        float unk1C;
+        float unk20;
+        float unk24;
+        float unk28;
+        float unk2C;
+        float unk30;
+        float unk34;
+        float unk38;
+        float unk3C;
+        float unk40;
+        float unk44;
+        float unk48;
+        float unk4C;
+        float unk50;
+        int unk54;
+        PoseEntry() {
+            unk04 = 0.0f;
+            unk08 = 0.0f;
+            unk0C = 0.0f;
+            unk10 = 1.0f;
+            unk38 = 1.0f;
+            unk2C = 0.0f;
+            unk30 = 0.0f;
+            unk34 = 0.0f;
+        }
+        PoseEntry(const PoseEntry& other) { *this = other; }
+        PoseEntry& operator=(const PoseEntry& other) {
+            unk00 = other.unk00;
+            unk04 = other.unk04;
+            unk08 = other.unk08;
+            unk0C = other.unk0C;
+            unk10 = other.unk10;
+            unk14 = other.unk14;
+            unk18 = other.unk18;
+            unk1C = other.unk1C;
+            unk20 = other.unk20;
+            unk24 = other.unk24;
+            unk28 = other.unk28;
+            unk2C = other.unk2C;
+            unk30 = other.unk30;
+            unk34 = other.unk34;
+            unk38 = other.unk38;
+            unk3C = other.unk3C;
+            unk40 = other.unk40;
+            unk44 = other.unk44;
+            unk48 = other.unk48;
+            unk4C = other.unk4C;
+            unk50 = other.unk50;
+            unk54 = other.unk54;
+            return *this;
+        }
+        ~PoseEntry() {}
+    };
+    class PoseVector : public std::vector<PoseEntry> {
+    public:
+        PoseVector(unsigned int count);
+        void Resize(unsigned int count);
+        void Clear(bool release);
+    };
+    static FacialAnimationPlayer* Create(FacialAnimationBlueprint* blueprint);
+    FacialAnimationPlayer();
+    virtual ~FacialAnimationPlayer();
+    virtual void GetMemoryFootprint(int*, int*);
+    virtual bool SetAnimatable(void*, bool);
+    virtual bool BindBone(void*, void*, int);
+    virtual bool SetPoseStore(void*);
+    virtual bool UnbindBones();
+    virtual bool PlayAnimation(std::string*, std::string*, SoundEventInstance*, int, bool);
+    virtual bool StopAnimation(bool fade, bool stopSound);
+    virtual bool CancelFadeOut();
+    virtual bool IsPlaying();
+    virtual float GetAnimDuration();
+    virtual bool SeekAnimation(void*, void*, double, int);
+    virtual int* GetString_BC();
+    OC3Ent::Face::FxActorInstance* actorInstance;
+    FacialAnimationBlueprint* blueprint;
+    IFaceAnimatable* animatable;
+    SoundEventInstance* soundInstance;
+    PoseVector poses;
+    void* poseStore;
+    Math::VectorUA4f v28, v38, v48, v58;
+    double fadeOutStartTime;
+    double currentTime;
+    int unk78;
+    bool looping;
+    bool fadingOut;
+    char pad7E[2];
+    int field80;
+    std::string animationGroupName;
+    std::string animationName;
+    std::string unkBC;
+    std::string poseStoreKey;
+};
+}
