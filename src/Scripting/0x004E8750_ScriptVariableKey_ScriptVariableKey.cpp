@@ -2,9 +2,6 @@
 #include <vector>
 #include "Math/VectorUA4f.h"
 
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
-
 // Keep the key string facade separate from the full ECString operations used below.
 #define std key_std
 #define ECBase key_strings
@@ -20,13 +17,7 @@ template<> void std::vector<NameEntry*>::push_back(NameEntry* const&);
 extern unsigned char DAT_00C2C108;
 
 __forceinline unsigned StringCRC(ECBase::ECString* str, int n) {
-    if (str->layout().capacity18 >= 8) {
-        // Keep the CRC argument setup within the selected storage branch.
-        _ReadWriteBarrier();
-        str = (ECBase::ECString*)str->layout().data4;
-        return Crc32Wide(str, n);
-    }
-    return Crc32Wide(&str->layout().data4, n);
+    return Crc32Wide(const_cast<wchar_t*>(str->c_str()), n);
 }
 
 // The executable uses a void initializer with the key in ECX.
