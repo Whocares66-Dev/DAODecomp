@@ -1,4 +1,3 @@
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "CExoGFF.h"  // verified class header (tools/adopt.py)
@@ -131,7 +130,15 @@ public:
     virtual int LoadTemplate(ResRef* resref, bool flag, void* tag);
 
     char pad0[0x1cc - 4];
-    std::wstring unk1CC;
+    ECBase::ECString unk1CC;
+};
+
+// Keep the conversion temporary and its member address distinct: VC8 then
+// preserves both string stack slots and the address calculation for assignment.
+struct TemplateText {
+    ECBase::ECString value;
+    __forceinline TemplateText(const char* text) : value(text) {}
+    __forceinline operator const ECBase::ECString&() const { return value; }
 };
 
 // FUNCTION: 0x0074BFB0
@@ -142,7 +149,7 @@ int CCPlaceable::LoadTemplate(ResRef* resref, bool flag, void* tag)
     {
         delete gff;
         {
-            std::wstring s;
+            ECBase::ECString s;
             ((ResRef*)resref)->ToString(&s);
         }
         return 0;
@@ -150,7 +157,7 @@ int CCPlaceable::LoadTemplate(ResRef* resref, bool flag, void* tag)
     unsigned int root;
     gff->GetRootStruct(&root);
     const char* text = ((ResRef*)resref)->ToCString();
-    unk1CC = text;
+    unk1CC = TemplateText(text);
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
     if (tag != 0 && ((TagRec*)tag)->field14 != 0)
