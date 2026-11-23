@@ -3127,3 +3127,737 @@ address	name	former_file
 0x00406D50	std::runtime_error::runtime_error	src/ThirdParty_STL/runtime_error.cpp
 0x00406DC0	std::runtime_error::~runtime_error	src/ThirdParty_STL/runtime_error.cpp
 0x00407550	std::runtime_error::runtime_error	src/ThirdParty_STL/runtime_error.cpp
+0x00898FC0	std::vector<T>::_Xlen (throws length_error "vector<T> too long"; unnamed in the address library, ThirdParty:LogitechLCD copy)	src/ThirdParty_LogitechLCD/0x00898FC0_FUN_00898FC0.cpp
+0x00401B90	wmemset	src/ThirdParty_CRT/0x00401B90_wmemset.cpp
+0x0051AF70	memcmp	src/ThirdParty_CRT/0x0051AF70_memcmp.cpp
+0x008E10C8	_initp_misc_invarg	src/ThirdParty_CRT/0x008E10C8_initp_misc_invarg.cpp
+0x008E19CD	_wtof	src/ThirdParty_CRT/0x008E19CD_wtof.cpp
+0x008E1A5A	free	src/ThirdParty_CRT/0x008E1A5A_free.cpp
+0x008E1AB0	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E1AB0_FUN_008E1AB0.cpp
+0x008E1B1E	isleadbyte	src/ThirdParty_CRT/0x008E1B1E_isleadbyte.cpp
+0x008E1B3D	isdigit	src/ThirdParty_CRT/0x008E1B3D_isdigit.cpp
+0x008E1B5C	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E1B5C_FUN_008E1B5C.cpp
+0x008E1DE5	_wgetcwd	src/ThirdParty_CRT/0x008E1DE5_wgetcwd.cpp
+0x008E1E25	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E1E25_FUN_008E1E25.cpp
+0x008E1EA9	sprintf_s	src/ThirdParty_CRT/0x008E1EA9_sprintf_s.cpp
+0x008E2159	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E2159_FUN_008E2159.cpp
+0x008E2182	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E2182_FUN_008E2182.cpp
+0x008E23EE	fread_s	src/ThirdParty_CRT/0x008E23EE_fread_s.cpp
+0x008E247A	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E247A_FUN_008E247A.cpp
+0x008E2484	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E2484_FUN_008E2484.cpp
+0x008E2964	fwrite	src/ThirdParty_CRT/0x008E2964_fwrite.cpp
+0x008E29DC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E29DC_FUN_008E29DC.cpp
+0x008E2B86	fclose	src/ThirdParty_CRT/0x008E2B86_fclose.cpp
+0x008E2CBC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E2CBC_FUN_008E2CBC.cpp
+0x008E2CC6	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E2CC6_FUN_008E2CC6.cpp
+0x008E2CD9	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E2CD9_FUN_008E2CD9.cpp
+0x008E2E03	check_managed_app	src/ThirdParty_CRT/0x008E2E03_check_managed_app.cpp
+0x008E3024	entry	src/ThirdParty_CRT/0x008E3024_entry.cpp
+0x008E35D4	_callthreadstartex	src/ThirdParty_CRT/0x008E35D4_callthreadstartex.cpp
+0x008E3992	ftell	src/ThirdParty_CRT/0x008E3992_ftell.cpp
+0x008E39F6	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E39F6_FUN_008E39F6.cpp
+0x008E3AA4	flsall	src/ThirdParty_CRT/0x008E3AA4_flsall.cpp
+0x008E3B75	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E3B75_FUN_008E3B75.cpp
+0x008E3B7E	fflush	src/ThirdParty_CRT/0x008E3B7E_fflush.cpp
+0x008E3BC7	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E3BC7_FUN_008E3BC7.cpp
+0x008E3BD1	_flushall	src/ThirdParty_CRT/0x008E3BD1_flushall.cpp
+0x008E3C61	fseek	src/ThirdParty_CRT/0x008E3C61_fseek.cpp
+0x008E3CDC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E3CDC_FUN_008E3CDC.cpp
+0x008E3D5E	_fullpath_helper	src/ThirdParty_CRT/0x008E3D5E_fullpath_helper.cpp
+0x008E410B	rewind	src/ThirdParty_CRT/0x008E410B_rewind.cpp
+0x008E41C6	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E41C6_FUN_008E41C6.cpp
+0x008E45EB	_localtime64	src/ThirdParty_CRT/0x008E45EB_localtime64.cpp
+0x008E4696	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E4696_FUN_008E4696.cpp
+0x008E4732	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E4732_FUN_008E4732.cpp
+0x008E475B	V6_HeapAlloc	src/ThirdParty_CRT/0x008E475B_V6_HeapAlloc.cpp
+0x008E47A1	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E47A1_FUN_008E47A1.cpp
+0x008E4B56	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E4B56_FUN_008E4B56.cpp
+0x008E4E2D	_mktime64	src/ThirdParty_CRT/0x008E4E2D_mktime64.cpp
+0x008E4E3A	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E4E3A_FUN_008E4E3A.cpp
+0x008E4EC3	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E4EC3_FUN_008E4EC3.cpp
+0x008E51B8	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E51B8_FUN_008E51B8.cpp
+0x008E53AC	atol	src/ThirdParty_CRT/0x008E53AC_atol.cpp
+0x008E5CAC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E5CAC_FUN_008E5CAC.cpp
+0x008E5CD5	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E5CD5_FUN_008E5CD5.cpp
+0x008E5E6E	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E5E6E_FUN_008E5E6E.cpp
+0x008E66E9	mbstowcs_s	src/ThirdParty_CRT/0x008E66E9_mbstowcs_s.cpp
+0x008E6707	__ehvec_ctor	src/ThirdParty_CRT/0x008E6707_ehvec_ctor.cpp
+0x008E687B	_wcsicmp	src/ThirdParty_CRT/0x008E687B_wcsicmp.cpp
+0x008E6A81	srand	src/ThirdParty_CRT/0x008E6A81_srand.cpp
+0x008E6AB0	_calloc_impl	src/ThirdParty_CRT/0x008E6AB0_calloc_impl.cpp
+0x008E6BAC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E6BAC_FUN_008E6BAC.cpp
+0x008E6C0D	realloc	src/ThirdParty_CRT/0x008E6C0D_realloc.cpp
+0x008E6D51	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E6D51_FUN_008E6D51.cpp
+0x008E6EA1	div	src/ThirdParty_CRT/0x008E6EA1_div.cpp
+0x008E6FF5	_wfsopen	src/ThirdParty_CRT/0x008E6FF5_wfsopen.cpp
+0x008E70B1	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E70B1_FUN_008E70B1.cpp
+0x008E70BB	fopen	src/ThirdParty_CRT/0x008E70BB_fopen.cpp
+0x008E723C	fprintf	src/ThirdParty_CRT/0x008E723C_fprintf.cpp
+0x008E7381	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E7381_FUN_008E7381.cpp
+0x008E75E0	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E75E0_FUN_008E75E0.cpp
+0x008E7695	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E7695_FUN_008E7695.cpp
+0x008E76AC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E76AC_FUN_008E76AC.cpp
+0x008E7701	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E7701_FUN_008E7701.cpp
+0x008E78E7	_vswprintf_c_l	src/ThirdParty_CRT/0x008E78E7_vswprintf_c_l.cpp
+0x008E7996	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E7996_FUN_008E7996.cpp
+0x008E7E82	wcstombs_s	src/ThirdParty_CRT/0x008E7E82_wcstombs_s.cpp
+0x008E7EA0	_wctime64	src/ThirdParty_CRT/0x008E7EA0_wctime64.cpp
+0x008E80E4	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E80E4_FUN_008E80E4.cpp
+0x008E835F	wcstol	src/ThirdParty_CRT/0x008E835F_wcstol.cpp
+0x008E8388	wcstoul	src/ThirdParty_CRT/0x008E8388_wcstoul.cpp
+0x008E84B5	wcstod	src/ThirdParty_CRT/0x008E84B5_wcstod.cpp
+0x008E8778	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E8778_FUN_008E8778.cpp
+0x008E888A	_wcsnicmp	src/ThirdParty_CRT/0x008E888A_wcsnicmp.cpp
+0x008E9073	fgetwc	src/ThirdParty_CRT/0x008E9073_fgetwc.cpp
+0x008E90DC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E90DC_FUN_008E90DC.cpp
+0x008E92C4	fputwc	src/ThirdParty_CRT/0x008E92C4_fputwc.cpp
+0x008E9332	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E9332_FUN_008E9332.cpp
+0x008E94E7	ungetwc	src/ThirdParty_CRT/0x008E94E7_ungetwc.cpp
+0x008E9554	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E9554_FUN_008E9554.cpp
+0x008E955E	setvbuf	src/ThirdParty_CRT/0x008E955E_setvbuf.cpp
+0x008E9652	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E9652_FUN_008E9652.cpp
+0x008E977A	ungetc	src/ThirdParty_CRT/0x008E977A_ungetc.cpp
+0x008E97E2	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E97E2_FUN_008E97E2.cpp
+0x008E97EC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E97EC_FUN_008E97EC.cpp
+0x008E99D0	wprintf	src/ThirdParty_CRT/0x008E99D0_wprintf.cpp
+0x008E9A6C	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008E9A6C_FUN_008E9A6C.cpp
+0x008EA0CF	__ehvec_copy_ctor	src/ThirdParty_CRT/0x008EA0CF_ehvec_copy_ctor.cpp
+0x008EAB00	_stricmp	src/ThirdParty_CRT/0x008EAB00_stricmp.cpp
+0x008EB081	__init_ctype	src/ThirdParty_CRT/0x008EB081_init_ctype.cpp
+0x008EB941	_free_locale	src/ThirdParty_CRT/0x008EB941_free_locale.cpp
+0x008EB9CE	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EB9CE_FUN_008EB9CE.cpp
+0x008EC5D3	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EC5D3_FUN_008EC5D3.cpp
+0x008EC5DF	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EC5DF_FUN_008EC5DF.cpp
+0x008ECDFB	__FrameUnwindToState	src/ThirdParty_CRT/0x008ECDFB_FrameUnwindToState.cpp
+0x008ECF21	__DestructExceptionObject	src/ThirdParty_CRT/0x008ECF21_DestructExceptionObject.cpp
+0x008ECF75	__AdjustPointer	src/ThirdParty_CRT/0x008ECF75_AdjustPointer.cpp
+0x008ED20B	__BuildCatchObjectHelper	src/ThirdParty_CRT/0x008ED20B_BuildCatchObjectHelper.cpp
+0x008ED38A	__BuildCatchObject	src/ThirdParty_CRT/0x008ED38A_BuildCatchObject.cpp
+0x008EDAE6	strtod	src/ThirdParty_CRT/0x008EDAE6_strtod.cpp
+0x008EDB58	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EDB58_FUN_008EDB58.cpp
+0x008EDB61	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EDB61_FUN_008EDB61.cpp
+0x008EDBA2	_get_osplatform	src/ThirdParty_CRT/0x008EDBA2_get_osplatform.cpp
+0x008EDBD9	_get_winmajor	src/ThirdParty_CRT/0x008EDBD9_get_winmajor.cpp
+0x008EDDAB	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EDDAB_FUN_008EDDAB.cpp
+0x008EDDBA	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EDDBA_FUN_008EDDBA.cpp
+0x008EDE15	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EDE15_FUN_008EDE15.cpp
+0x008EDE7C	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EDE7C_FUN_008EDE7C.cpp
+0x008EDF7D	_crt_debugger_hook	src/ThirdParty_CRT/0x008EDF7D_crt_debugger_hook.cpp
+0x008EE05F	_encoded_null	src/ThirdParty_CRT/0x008EE05F_encoded_null.cpp
+0x008EE0D6	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EE0D6_FUN_008EE0D6.cpp
+0x008EE182	_initptd	src/ThirdParty_CRT/0x008EE182_initptd.cpp
+0x008EE238	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EE238_FUN_008EE238.cpp
+0x008EE2D0	_freefls	src/ThirdParty_CRT/0x008EE2D0_freefls.cpp
+0x008EE3DC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EE3DC_FUN_008EE3DC.cpp
+0x008EE3E8	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EE3E8_FUN_008EE3E8.cpp
+0x008EE5DE	terminate	src/ThirdParty_CRT/0x008EE5DE_terminate.cpp
+0x008EE62A	_inconsistency	src/ThirdParty_CRT/0x008EE62A_inconsistency.cpp
+0x008EE7D0	_msize	src/ThirdParty_CRT/0x008EE7D0_msize.cpp
+0x008EE86A	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EE86A_FUN_008EE86A.cpp
+0x008EEA14	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EEA14_FUN_008EEA14.cpp
+0x008EEA48	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EEA48_FUN_008EEA48.cpp
+0x008EEA56	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EEA56_FUN_008EEA56.cpp
+0x008EEC9F	_cftoe	src/ThirdParty_CRT/0x008EEC9F_cftoe.cpp
+0x008EF35A	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EF35A_FUN_008EF35A.cpp
+0x008EF39A	_setdefaultprecision	src/ThirdParty_CRT/0x008EF39A_setdefaultprecision.cpp
+0x008EF75B	_initp_misc_purevirt	src/ThirdParty_CRT/0x008EF75B_initp_misc_purevirt.cpp
+0x008EF973	__updatetmbcinfo	src/ThirdParty_CRT/0x008EF973_updatetmbcinfo.cpp
+0x008EFA0E	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EFA0E_FUN_008EFA0E.cpp
+0x008EFDCB	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008EFDCB_FUN_008EFDCB.cpp
+0x008F08A2	_mtinitlocks	src/ThirdParty_CRT/0x008F08A2_mtinitlocks.cpp
+0x008F0955	_mtinitlocknum	src/ThirdParty_CRT/0x008F0955_mtinitlocknum.cpp
+0x008F0A0F	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F0A0F_FUN_008F0A0F.cpp
+0x008F177A	_getcwd	src/ThirdParty_CRT/0x008F177A_getcwd.cpp
+0x008F17BA	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F17BA_FUN_008F17BA.cpp
+0x008F2B86	_read	src/ThirdParty_CRT/0x008F2B86_read.cpp
+0x008F2C79	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F2C79_FUN_008F2C79.cpp
+0x008F35DD	_write	src/ThirdParty_CRT/0x008F35DD_write.cpp
+0x008F36AF	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F36AF_FUN_008F36AF.cpp
+0x008F3750	_close	src/ThirdParty_CRT/0x008F3750_close.cpp
+0x008F3813	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F3813_FUN_008F3813.cpp
+0x008F3AE9	_getstream	src/ThirdParty_CRT/0x008F3AE9_getstream.cpp
+0x008F3C16	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F3C16_FUN_008F3C16.cpp
+0x008F3D73	comexecmd	src/ThirdParty_CRT/0x008F3D73_comexecmd.cpp
+0x008F4040	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F4040_FUN_008F4040.cpp
+0x008F466B	_ioinit	src/ThirdParty_CRT/0x008F466B_ioinit.cpp
+0x008F48BF	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F48BF_FUN_008F48BF.cpp
+0x008F48E3	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F48E3_FUN_008F48E3.cpp
+0x008F5078	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F5078_FUN_008F5078.cpp
+0x008F5260	_IsNonwritableInCurrentImage	src/ThirdParty_CRT/0x008F5260_IsNonwritableInCurrentImage.cpp
+0x008F538D	_lseek	src/ThirdParty_CRT/0x008F538D_lseek.cpp
+0x008F545F	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F545F_FUN_008F545F.cpp
+0x008F5469	_commit	src/ThirdParty_CRT/0x008F5469_commit.cpp
+0x008F5540	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F5540_FUN_008F5540.cpp
+0x008F5A18	_mbctolower	src/ThirdParty_CRT/0x008F5A18_mbctolower.cpp
+0x008F5AF0	_mbspbrk	src/ThirdParty_CRT/0x008F5AF0_mbspbrk.cpp
+0x008F5B03	_tzset_nolock	src/ThirdParty_CRT/0x008F5B03_tzset_nolock.cpp
+0x008F5DB2	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F5DB2_FUN_008F5DB2.cpp
+0x008F6217	__tzset	src/ThirdParty_CRT/0x008F6217_tzset.cpp
+0x008F625D	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F625D_FUN_008F625D.cpp
+0x008F629E	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F629E_FUN_008F629E.cpp
+0x008F62A7	_get_daylight	src/ThirdParty_CRT/0x008F62A7_get_daylight.cpp
+0x008F62DB	_get_dstbias	src/ThirdParty_CRT/0x008F62DB_get_dstbias.cpp
+0x008F630F	_get_timezone	src/ThirdParty_CRT/0x008F630F_get_timezone.cpp
+0x008F71FB	_initp_heap_handler	src/ThirdParty_CRT/0x008F71FB_initp_heap_handler.cpp
+0x008F798C	__libm_error_support	src/ThirdParty_CRT/0x008F798C_libm_error_support.cpp
+0x008F87FD	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008F87FD_FUN_008F87FD.cpp
+0x008F9568	_un_inc	src/ThirdParty_CRT/0x008F9568_un_inc.cpp
+0x008FC47A	__get_sigabrt	src/ThirdParty_CRT/0x008FC47A_get_sigabrt.cpp
+0x008FC637	_wchartodigit	src/ThirdParty_CRT/0x008FC637_wchartodigit.cpp
+0x008FEF17	mbtowc	src/ThirdParty_CRT/0x008FEF17_mbtowc.cpp
+0x008FF1FD	wctomb_s	src/ThirdParty_CRT/0x008FF1FD_wctomb_s.cpp
+0x008FF536	_ftelli64	src/ThirdParty_CRT/0x008FF536_ftelli64.cpp
+0x008FF576	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008FF576_FUN_008FF576.cpp
+0x008FF619	_fseeki64	src/ThirdParty_CRT/0x008FF619_fseeki64.cpp
+0x008FF65E	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x008FF65E_FUN_008FF65E.cpp
+0x008FFA76	_raise_exc	src/ThirdParty_CRT/0x008FFA76_raise_exc.cpp
+0x009030CF	_ValidateRead	src/ThirdParty_CRT/0x009030CF_ValidateRead.cpp
+0x009030DC	_initp_misc_rand_s	src/ThirdParty_CRT/0x009030DC_initp_misc_rand_s.cpp
+0x009030E6	_initp_misc_initcrit	src/ThirdParty_CRT/0x009030E6_initp_misc_initcrit.cpp
+0x0090332D	_atodbl_l	src/ThirdParty_CRT/0x0090332D_atodbl_l.cpp
+0x009033D3	_atoflt_l	src/ThirdParty_CRT/0x009033D3_atoflt_l.cpp
+0x0090377F	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x0090377F_FUN_0090377F.cpp
+0x009037F2	__crtMessageBoxA	src/ThirdParty_CRT/0x009037F2_crtMessageBoxA.cpp
+0x00903B30	__crtGetLocaleInfoW	src/ThirdParty_CRT/0x00903B30_crtGetLocaleInfoW.cpp
+0x00903CA8	__crtGetLocaleInfoA	src/ThirdParty_CRT/0x00903CA8_crtGetLocaleInfoA.cpp
+0x00903CE3	_ld12tod	src/ThirdParty_CRT/0x00903CE3_ld12tod.cpp
+0x00904225	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x00904225_FUN_00904225.cpp
+0x009049E3	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x009049E3_FUN_009049E3.cpp
+0x00904A73	_lseeki64	src/ThirdParty_CRT/0x00904A73_lseeki64.cpp
+0x00904B82	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x00904B82_FUN_00904B82.cpp
+0x00904D59	__lock_fhandle	src/ThirdParty_CRT/0x00904D59_lock_fhandle.cpp
+0x00904DF0	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x00904DF0_FUN_00904DF0.cpp
+0x00904E1B	_alloc_osfhnd	src/ThirdParty_CRT/0x00904E1B_alloc_osfhnd.cpp
+0x00904EEE	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x00904EEE_FUN_00904EEE.cpp
+0x00904FAC	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x00904FAC_FUN_00904FAC.cpp
+0x00904FB5	_fcloseall	src/ThirdParty_CRT/0x00904FB5_fcloseall.cpp
+0x0090504B	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x0090504B_FUN_0090504B.cpp
+0x0090593B	_sopen_s	src/ThirdParty_CRT/0x0090593B_sopen_s.cpp
+0x00905B73	_mbsicmp	src/ThirdParty_CRT/0x00905B73_mbsicmp.cpp
+0x00905CEF	_mbsnbcmp	src/ThirdParty_CRT/0x00905CEF_mbsnbcmp.cpp
+0x009062EA	_access_s	src/ThirdParty_CRT/0x009062EA_access_s.cpp
+0x0090642B	_mbschr	src/ThirdParty_CRT/0x0090642B_mbschr.cpp
+0x009064FE	_mbsrchr	src/ThirdParty_CRT/0x009064FE_mbsrchr.cpp
+0x009066F2	getenv	src/ThirdParty_CRT/0x009066F2_getenv.cpp
+0x0090676C	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x0090676C_FUN_0090676C.cpp
+0x00906775	_dupenv_s	src/ThirdParty_CRT/0x00906775_dupenv_s.cpp
+0x00906852	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x00906852_FUN_00906852.cpp
+0x00907095	_wsopen_s	src/ThirdParty_CRT/0x00907095_wsopen_s.cpp
+0x009071A3	_strnicmp	src/ThirdParty_CRT/0x009071A3_strnicmp.cpp
+0x009081B2	_get_fmode	src/ThirdParty_CRT/0x009081B2_get_fmode.cpp
+0x009083AF	_mbsnicmp	src/ThirdParty_CRT/0x009083AF_mbsnicmp.cpp
+0x009084B2	_mbsnbicoll	src/ThirdParty_CRT/0x009084B2_mbsnbicoll.cpp
+0x00A6E437	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/0x00A6E437_FUN_00A6E437.cpp
+0x008E102D	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/__non_rtti_object.cpp
+0x008E1045	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/__non_rtti_object.cpp
+0x008E105D	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/bad_typeid.cpp
+0x008E0FB3	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/exception.cpp
+0x008E0DCB	(unnamed, ThirdParty:CRT)	src/ThirdParty_CRT/type_info.cpp
+0x00403820	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00403820_FUN_00403820.cpp
+0x00403850	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00403850_FUN_00403850.cpp
+0x004038C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004038C0_FUN_004038C0.cpp
+0x00403920	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00403920_FUN_00403920.cpp
+0x00405120	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00405120_FUN_00405120.cpp
+0x004051D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004051D0_FUN_004051D0.cpp
+0x00405280	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00405280_FUN_00405280.cpp
+0x004052E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004052E0_FUN_004052E0.cpp
+0x00405350	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00405350_FUN_00405350.cpp
+0x004054C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004054C0_FUN_004054C0.cpp
+0x004055A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004055A0_FUN_004055A0.cpp
+0x00406150	stdext::_Unchecked_move_backward<std::wstring*,std::wstring*>	src/ThirdParty_STL/0x00406150_stdext__Unchecked_move_backward.cpp
+0x00406270	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00406270_FUN_00406270.cpp
+0x00406C80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00406C80_FUN_00406C80.cpp
+0x004076C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004076C0_FUN_004076C0.cpp
+0x004076E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004076E0_FUN_004076E0.cpp
+0x00407700	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407700_FUN_00407700.cpp
+0x00407740	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407740_FUN_00407740.cpp
+0x00407780	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407780_FUN_00407780.cpp
+0x004077A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004077A0_FUN_004077A0.cpp
+0x004077E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004077E0_FUN_004077E0.cpp
+0x00407800	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407800_FUN_00407800.cpp
+0x00407840	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407840_FUN_00407840.cpp
+0x00407890	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407890_FUN_00407890.cpp
+0x004078C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004078C0_FUN_004078C0.cpp
+0x00407940	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407940_FUN_00407940.cpp
+0x00407990	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00407990_FUN_00407990.cpp
+0x004079C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004079C0_FUN_004079C0.cpp
+0x00408490	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408490_FUN_00408490.cpp
+0x004084C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004084C0_FUN_004084C0.cpp
+0x00408580	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408580_FUN_00408580.cpp
+0x004086B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004086B0_FUN_004086B0.cpp
+0x00408840	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408840_FUN_00408840.cpp
+0x004088C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004088C0_FUN_004088C0.cpp
+0x00408940	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408940_FUN_00408940.cpp
+0x00408A10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408A10_FUN_00408A10.cpp
+0x00408AE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408AE0_FUN_00408AE0.cpp
+0x00408B00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408B00_FUN_00408B00.cpp
+0x00408CD0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408CD0_FUN_00408CD0.cpp
+0x00408F80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408F80_FUN_00408F80.cpp
+0x00408FE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00408FE0_FUN_00408FE0.cpp
+0x004090A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004090A0_FUN_004090A0.cpp
+0x00409350	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00409350_FUN_00409350.cpp
+0x00409890	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00409890_FUN_00409890.cpp
+0x004098E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004098E0_FUN_004098E0.cpp
+0x00409930	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00409930_FUN_00409930.cpp
+0x0040ADE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0040ADE0_FUN_0040ADE0.cpp
+0x0040B150	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0040B150_FUN_0040B150.cpp
+0x0040D6E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0040D6E0_FUN_0040D6E0.cpp
+0x0040D830	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0040D830_FUN_0040D830.cpp
+0x00411280	MapWithDescriptor::MapWithDescriptor	src/ThirdParty_STL/0x00411280_MapWithDescriptor_MapWithDescriptor.cpp
+0x00411340	MapWithDescriptor::~MapWithDescriptor	src/ThirdParty_STL/0x00411340_MapWithDescriptor_MapWithDescriptor.cpp
+0x004113D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004113D0_FUN_004113D0.cpp
+0x00411470	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00411470_FUN_00411470.cpp
+0x00411510	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00411510_FUN_00411510.cpp
+0x004115B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004115B0_FUN_004115B0.cpp
+0x00411AB0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00411AB0_FUN_00411AB0.cpp
+0x00411D60	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00411D60_FUN_00411D60.cpp
+0x00411F10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00411F10_FUN_00411F10.cpp
+0x004120C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004120C0_FUN_004120C0.cpp
+0x00412250	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00412250_FUN_00412250.cpp
+0x004123E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004123E0_FUN_004123E0.cpp
+0x00412560	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00412560_FUN_00412560.cpp
+0x00412BF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00412BF0_FUN_00412BF0.cpp
+0x0047CAE0	stdext::_Unchecked_move_backward<OnlineRec24*,OnlineRec24*>	src/ThirdParty_STL/0x0047CAE0_std_copy_backward.cpp
+0x0047CBB0	stdext::_Unchecked_move_backward<OnlineRec84*,OnlineRec84*>	src/ThirdParty_STL/0x0047CBB0_stdext__Unchecked_move_backward.cpp
+0x0047CBE0	stdext::_Unchecked_move_backward<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>	src/ThirdParty_STL/0x0047CBE0_stdext__Unchecked_move_backward.cpp
+0x004814A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004814A0_FUN_004814A0.cpp
+0x00483920	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00483920_FUN_00483920.cpp
+0x00483980	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00483980_FUN_00483980.cpp
+0x004839E0	stdext::hash_map<?,?>::~hash_map	src/ThirdParty_STL/0x004839E0_stdext_hash_map_hash_map.cpp
+0x00484C80	stdext::hash_map<std::wstring,std::wstring>::hash_map	src/ThirdParty_STL/0x00484C80_stdext_hash_map_hash_map.cpp
+0x00484D00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00484D00_FUN_00484D00.cpp
+0x004852B0	stdext::hash_map<?,GUI::SharedMapEntry>::hash_map	src/ThirdParty_STL/0x004852B0_stdext_hash_map_hash_map.cpp
+0x004857A0	stdext::hash_map<?,?>::insert	src/ThirdParty_STL/0x004857A0_stdext_hash_map_insert.cpp
+0x004889D0	stdext::hash_map<std::wstring,std::wstring>::operator[]	src/ThirdParty_STL/0x004889D0_stdext_hash_map_operator.cpp
+0x00488AC0	stdext::hash_map<unsigned int,Messages::MessageFactoryEntry>::operator[]	src/ThirdParty_STL/0x00488AC0_stdext_hash_map_operator.cpp
+0x004893B0	ParseBoolFromWString	src/ThirdParty_STL/0x004893B0_ParseBoolFromWString.cpp
+0x00489460	FormatBoolToWString	src/ThirdParty_STL/0x00489460_FormatBoolToWString.cpp
+0x00489D40	stdext::_Unchecked_move_backward<Online::DatedRecord*,Online::DatedRecord*>	src/ThirdParty_STL/0x00489D40_stdext__Unchecked_move_backward.cpp
+0x00492200	stdext::_Unchecked_move_backward<OnlineRec68*,OnlineRec68*>	src/ThirdParty_STL/0x00492200_stdext__Unchecked_move_backward.cpp
+0x00492230	stdext::_Unchecked_move_backward<OnlineRec48*,OnlineRec48*>	src/ThirdParty_STL/0x00492230_stdext__Unchecked_move_backward.cpp
+0x00492C40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00492C40_FUN_00492C40.cpp
+0x00492F70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00492F70_FUN_00492F70.cpp
+0x0049A8F0	stdext::_Unchecked_move_backward<Offer*,Offer*>	src/ThirdParty_STL/0x0049A8F0_std_copy_backward.cpp
+0x0049A920	stdext::_Unchecked_move_backward<OfferTag*,OfferTag*>	src/ThirdParty_STL/0x0049A920_std_copy_backward.cpp
+0x0049CFE0	AddInItemPriorityLess::operator()	src/ThirdParty_STL/0x0049CFE0_AddInItemPriorityLess_operator.cpp
+0x0049FDF0	stdext::_Unchecked_move_backward<AddInItem*,AddInItem*>	src/ThirdParty_STL/0x0049FDF0_stdext__Unchecked_move_backward.cpp
+0x004BD970	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004BD970_FUN_004BD970.cpp
+0x004BDA40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004BDA40_FUN_004BDA40.cpp
+0x004BDCF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004BDCF0_FUN_004BDCF0.cpp
+0x004BDD80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004BDD80_FUN_004BDD80.cpp
+0x004BDE40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004BDE40_FUN_004BDE40.cpp
+0x004C03C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C03C0_FUN_004C03C0.cpp
+0x004C08D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C08D0_FUN_004C08D0.cpp
+0x004C0930	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C0930_FUN_004C0930.cpp
+0x004C0E80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C0E80_FUN_004C0E80.cpp
+0x004C0F10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C0F10_FUN_004C0F10.cpp
+0x004C1240	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C1240_FUN_004C1240.cpp
+0x004C1A30	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C1A30_FUN_004C1A30.cpp
+0x004C1ED0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C1ED0_FUN_004C1ED0.cpp
+0x004C2060	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C2060_FUN_004C2060.cpp
+0x004C2270	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C2270_FUN_004C2270.cpp
+0x004C2320	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C2320_FUN_004C2320.cpp
+0x004C35F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C35F0_FUN_004C35F0.cpp
+0x004C3700	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C3700_FUN_004C3700.cpp
+0x004C3AE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C3AE0_FUN_004C3AE0.cpp
+0x004C3BC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C3BC0_FUN_004C3BC0.cpp
+0x004C3FC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C3FC0_FUN_004C3FC0.cpp
+0x004C45A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C45A0_FUN_004C45A0.cpp
+0x004C4830	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C4830_FUN_004C4830.cpp
+0x004C4BC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C4BC0_FUN_004C4BC0.cpp
+0x004C4BE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C4BE0_FUN_004C4BE0.cpp
+0x004C53C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C53C0_FUN_004C53C0.cpp
+0x004C5BF0	stdext::hash_map<std::wstring,?>::find_pair	src/ThirdParty_STL/0x004C5BF0_stdext_hash_map_find_pair.cpp
+0x004C6410	stdext::hash_map<std::wstring,?>::erase	src/ThirdParty_STL/0x004C6410_stdext_hash_map_erase.cpp
+0x004C6840	stdext::hash_map<?,?>::~hash_map	src/ThirdParty_STL/0x004C6840_stdext_hash_map_hash_map.cpp
+0x004C6A50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C6A50_FUN_004C6A50.cpp
+0x004C7000	stdext::hash_map<std::wstring,?>::hash_map	src/ThirdParty_STL/0x004C7000_stdext_hash_map_hash_map.cpp
+0x004C7080	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C7080_FUN_004C7080.cpp
+0x004C7630	stdext::hash_map<std::wstring,void*>::operator[]	src/ThirdParty_STL/0x004C7630_stdext_hash_map_operator.cpp
+0x004C7700	stdext::hash_map<std::wstring,?>::operator[]	src/ThirdParty_STL/0x004C7700_stdext_hash_map_operator.cpp
+0x004C9420	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C9420_FUN_004C9420.cpp
+0x004CCF00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CCF00_FUN_004CCF00.cpp
+0x004CD100	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CD100_FUN_004CD100.cpp
+0x004CD370	stdext::hash_map<std::wstring *,?>::erase	src/ThirdParty_STL/0x004CD370_stdext_hash_map_erase.cpp
+0x004CD4A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CD4A0_FUN_004CD4A0.cpp
+0x004CD4F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CD4F0_FUN_004CD4F0.cpp
+0x004CD5E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CD5E0_FUN_004CD5E0.cpp
+0x004CD650	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CD650_FUN_004CD650.cpp
+0x004CD780	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CD780_FUN_004CD780.cpp
+0x004CDB50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004CDB50_FUN_004CDB50.cpp
+0x004CE3F0	stdext::hash_map<std::wstring *,?>::operator[]	src/ThirdParty_STL/0x004CE3F0_stdext_hash_map_operator.cpp
+0x004CE480	stdext::hash_map<std::wstring *,?>::erase(first,last)	src/ThirdParty_STL/0x004CE480_stdext_hash_map_erase_first_last.cpp
+0x004CE540	stdext::hash_map<std::wstring *,?>::erase(key)	src/ThirdParty_STL/0x004CE540_stdext_hash_map_erase_key.cpp
+0x004CEEA0	stdext::hash_map<std::wstring *,?>::iterator::operator*	src/ThirdParty_STL/0x004CEEA0_stdext_hash_map_iterator_operator.cpp
+0x004D2160	stdext::hash_map<?,?>::lower_bound	src/ThirdParty_STL/0x004D2160_stdext_hash_map_lower_bound.cpp
+0x004D2660	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D2660_FUN_004D2660.cpp
+0x004D2710	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D2710_FUN_004D2710.cpp
+0x004D2870	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D2870_FUN_004D2870.cpp
+0x004D29D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D29D0_FUN_004D29D0.cpp
+0x004D5070	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5070_FUN_004D5070.cpp
+0x004D50E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D50E0_FUN_004D50E0.cpp
+0x004D5150	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5150_FUN_004D5150.cpp
+0x004D5190	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5190_FUN_004D5190.cpp
+0x004D5CA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5CA0_FUN_004D5CA0.cpp
+0x004D5FD0	stdext::hash_map<unsigned int,?>::insert	src/ThirdParty_STL/0x004D5FD0_stdext_hash_map_insert.cpp
+0x004D6450	stdext::hash_map<?,?>::clear	src/ThirdParty_STL/0x004D6450_stdext_hash_map_clear.cpp
+0x004D8440	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8440_FUN_004D8440.cpp
+0x004D8500	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8500_FUN_004D8500.cpp
+0x004D85C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D85C0_FUN_004D85C0.cpp
+0x004D8640	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8640_FUN_004D8640.cpp
+0x004D86C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D86C0_FUN_004D86C0.cpp
+0x004D8970	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8970_FUN_004D8970.cpp
+0x004D8C70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8C70_FUN_004D8C70.cpp
+0x004D8EF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8EF0_FUN_004D8EF0.cpp
+0x004D9170	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D9170_FUN_004D9170.cpp
+0x004DB5C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB5C0_FUN_004DB5C0.cpp
+0x004DB700	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB700_FUN_004DB700.cpp
+0x004DB7B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB7B0_FUN_004DB7B0.cpp
+0x004DB9D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB9D0_FUN_004DB9D0.cpp
+0x004DBA20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBA20_FUN_004DBA20.cpp
+0x004DBAB0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBAB0_FUN_004DBAB0.cpp
+0x004DBD70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBD70_FUN_004DBD70.cpp
+0x004DBE50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBE50_FUN_004DBE50.cpp
+0x004DBEA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBEA0_FUN_004DBEA0.cpp
+0x004DBEF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBEF0_FUN_004DBEF0.cpp
+0x004DBF40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBF40_FUN_004DBF40.cpp
+0x004DC000	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DC000_FUN_004DC000.cpp
+0x004DC040	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DC040_FUN_004DC040.cpp
+0x004DC0B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DC0B0_FUN_004DC0B0.cpp
+0x004DC210	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DC210_FUN_004DC210.cpp
+0x004DC680	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DC680_FUN_004DC680.cpp
+0x004DF6C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DF6C0_FUN_004DF6C0.cpp
+0x004DF700	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DF700_FUN_004DF700.cpp
+0x004DF740	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DF740_FUN_004DF740.cpp
+0x004DF760	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DF760_FUN_004DF760.cpp
+0x004E0050	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E0050_FUN_004E0050.cpp
+0x004E04D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E04D0_FUN_004E04D0.cpp
+0x004E07B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E07B0_FUN_004E07B0.cpp
+0x004E1280	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1280_FUN_004E1280.cpp
+0x004E1290	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1290_FUN_004E1290.cpp
+0x004E12B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E12B0_FUN_004E12B0.cpp
+0x004E1320	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1320_FUN_004E1320.cpp
+0x004E13E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E13E0_FUN_004E13E0.cpp
+0x004E1460	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1460_FUN_004E1460.cpp
+0x004E1490	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1490_FUN_004E1490.cpp
+0x004E1530	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1530_FUN_004E1530.cpp
+0x004E15D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E15D0_FUN_004E15D0.cpp
+0x004E15F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E15F0_FUN_004E15F0.cpp
+0x004E1650	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1650_FUN_004E1650.cpp
+0x004E1690	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1690_FUN_004E1690.cpp
+0x004E16B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E16B0_FUN_004E16B0.cpp
+0x004E1700	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1700_FUN_004E1700.cpp
+0x004E1770	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1770_FUN_004E1770.cpp
+0x004E18D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E18D0_FUN_004E18D0.cpp
+0x004E19A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E19A0_FUN_004E19A0.cpp
+0x004E1B50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1B50_FUN_004E1B50.cpp
+0x004E1BF0	ReadIniString	src/ThirdParty_STL/0x004E1BF0_ReadIniString.cpp
+0x004E1CD0	WriteIniString	src/ThirdParty_STL/0x004E1CD0_WriteIniString.cpp
+0x004E1FC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1FC0_FUN_004E1FC0.cpp
+0x004E1FE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E1FE0_FUN_004E1FE0.cpp
+0x004E2010	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E2010_FUN_004E2010.cpp
+0x004E2030	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E2030_FUN_004E2030.cpp
+0x004E2070	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E2070_FUN_004E2070.cpp
+0x004E20A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E20A0_FUN_004E20A0.cpp
+0x004E20F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E20F0_FUN_004E20F0.cpp
+0x004E2120	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E2120_FUN_004E2120.cpp
+0x004E21B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E21B0_FUN_004E21B0.cpp
+0x004E2230	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E2230_FUN_004E2230.cpp
+0x004E2360	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E2360_FUN_004E2360.cpp
+0x004E2420	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E2420_FUN_004E2420.cpp
+0x004E46B0	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x004E46B0_std_copy.cpp
+0x004E7760	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E7760_FUN_004E7760.cpp
+0x004E8060	NameEntryPool::Grow	src/ThirdParty_STL/0x004E8060_NameEntryPool_Grow.cpp
+0x004E8110	NameEntryPool::Allocate	src/ThirdParty_STL/0x004E8110_NameEntryPool_Allocate.cpp
+0x004E8350	NameEntryPool::NameEntryPool	src/ThirdParty_STL/0x004E8350_NameEntryPool_NameEntryPool.cpp
+0x004E83E0	NameEntryPool::AllocateEntry	src/ThirdParty_STL/0x004E83E0_NameEntryPool_AllocateEntry.cpp
+0x004E8930	stdext::_Unchecked_move_backward<Elem14*,Elem14*>	src/ThirdParty_STL/0x004E8930_stdext__Unchecked_move_backward.cpp
+0x004E9300	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E9300_FUN_004E9300.cpp
+0x004E9440	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E9440_FUN_004E9440.cpp
+0x004E9480	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004E9480_FUN_004E9480.cpp
+0x004FAA30	stdext::_Unchecked_move_backward<Graphics::MaterialStateEntry*,Graphics::MaterialStateEntry*>	src/ThirdParty_STL/0x004FAA30_std__Copy_backward_opt.cpp
+0x004FB280	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004FB280_FUN_004FB280.cpp
+0x004FB420	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004FB420_FUN_004FB420.cpp
+0x004FDAD0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004FDAD0_FUN_004FDAD0.cpp
+0x004FFF30	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004FFF30_FUN_004FFF30.cpp
+0x00500520	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00500520_FUN_00500520.cpp
+0x005066E0	stdext::hash_map<std::wstring,?>::count	src/ThirdParty_STL/0x005066E0_stdext_hash_map_count.cpp
+0x00506730	stdext::hash_map<unsigned int,std::wstring>::find	src/ThirdParty_STL/0x00506730_stdext_hash_map_find.cpp
+0x00506970	stdext::hash_map<unsigned int,std::wstring>::~hash_map	src/ThirdParty_STL/0x00506970_stdext_hash_map_hash_map.cpp
+0x00506A60	stdext::_Hash<?>::_Hash	src/ThirdParty_STL/0x00506A60_stdext__Hash__Hash.cpp
+0x00506AE0	stdext::hash_map<unsigned int,std::wstring>::operator[]	src/ThirdParty_STL/0x00506AE0_stdext_hash_map_operator.cpp
+0x0050E410	stdext::_Unchecked_move_backward<std::wstring*,std::wstring*>	src/ThirdParty_STL/0x0050E410_stdext__Unchecked_move_backward.cpp
+0x00512D50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00512D50_FUN_00512D50.cpp
+0x00518E40	stdext::hash_map<std::wstring,?>::equal_range	src/ThirdParty_STL/0x00518E40_stdext_hash_map_equal_range.cpp
+0x00519760	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00519760_FUN_00519760.cpp
+0x005198D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005198D0_FUN_005198D0.cpp
+0x00519DC0	stdext::_Hash<...>::clear	src/ThirdParty_STL/0x00519DC0_stdext__Hash_clear.cpp
+0x00519E00	stdext::_Hash<...>::erase(const_iterator, const_iterator)	src/ThirdParty_STL/0x00519E00_stdext__Hash_erase_const_iterator_const_iterator.cpp
+0x00519FD0	stdext::hash_map<...>::erase(const key&)	src/ThirdParty_STL/0x00519FD0_stdext_hash_map_erase_constkey.cpp
+0x00523690	stdext::hash_map<std::wstring,GUI::AtlasEntry>::hash_map	src/ThirdParty_STL/0x00523690_stdext_hash_map_hash_map.cpp
+0x00526830	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00526830_FUN_00526830.cpp
+0x005290E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005290E0_FUN_005290E0.cpp
+0x005293B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005293B0_FUN_005293B0.cpp
+0x005293D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005293D0_FUN_005293D0.cpp
+0x0052B200	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0052B200_FUN_0052B200.cpp
+0x0052B300	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0052B300_FUN_0052B300.cpp
+0x0052B3D0	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x0052B3D0_std__Copy_backward.cpp
+0x005485B0	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x005485B0_std__Copy_backward.cpp
+0x0054B380	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0054B380_FUN_0054B380.cpp
+0x0054B420	stdext::hash_map<?,?>::hash_map	src/ThirdParty_STL/0x0054B420_stdext_hash_map_hash_map.cpp
+0x0054C260	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0054C260_FUN_0054C260.cpp
+0x00561310	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x00561310_stdext__Unchecked_move_backward.cpp
+0x005667E0	stdext::_Unchecked_move_backward<GraphicsStructures::ModelExport*,GraphicsStructures::ModelExport*>	src/ThirdParty_STL/0x005667E0_std__Copy_backward.cpp
+0x005671E0	Core::ListQueue<?>::PopFront	src/ThirdParty_STL/0x005671E0_Core_ListQueue_PopFront.cpp
+0x00569FE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00569FE0_FUN_00569FE0.cpp
+0x0056A140	stdext::hash_map<?>::~hash_map	src/ThirdParty_STL/0x0056A140_stdext_hash_map_hash_map.cpp
+0x0056A3F0	stdext::hash_map<?>::hash_map	src/ThirdParty_STL/0x0056A3F0_stdext_hash_map_hash_map.cpp
+0x0056A470	Core::IndexedList<std::pair<unsigned int,std::wstring>>::CopyFrom	src/ThirdParty_STL/0x0056A470_Core_IndexedList_CopyFrom.cpp
+0x0056A6D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0056A6D0_FUN_0056A6D0.cpp
+0x0056ACE0	Core::IndexedList<std::pair<unsigned int,std::wstring>>::IndexedList	src/ThirdParty_STL/0x0056ACE0_Core_IndexedList_IndexedList.cpp
+0x0056AF20	stdext::hash_map<std::wstring,GraphicsStructures::Morph::NodeInfo>::operator[]	src/ThirdParty_STL/0x0056AF20_stdext_hash_map_operator.cpp
+0x0056C4D0	stdext::hash_map<std::wstring,std::vector<Math::Vector4f>>::hash_map	src/ThirdParty_STL/0x0056C4D0_stdext_hash_map_hash_map.cpp
+0x0056CB20	stdext::hash_map<std::wstring,std::vector<Math::Vector4f>>::~hash_map	src/ThirdParty_STL/0x0056CB20_stdext_hash_map_hash_map.cpp
+0x0056DFF0	stdext::hash_map<std::wstring,std::pair<Multithreading::SynchSafePointer<?>,StringMap<?>>>::hash_map	src/ThirdParty_STL/0x0056DFF0_stdext_hash_map_hash_map.cpp
+0x0056E070	stdext::hash_map<std::wstring,std::vector<Math::Vector4f>>::operator=	src/ThirdParty_STL/0x0056E070_stdext_hash_map_operator.cpp
+0x0056E240	stdext::hash_map<std::wstring,std::pair<Multithreading::SynchSafePointer<?>,StringMap<?>>>::~hash_map	src/ThirdParty_STL/0x0056E240_stdext_hash_map_hash_map.cpp
+0x0056E280	stdext::hash_map<std::wstring,std::vector<Math::Vector4f>>::hash_map(const hash_map&)	src/ThirdParty_STL/0x0056E280_stdext_hash_map_hash_map_consthash_map.cpp
+0x0056E2F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0056E2F0_FUN_0056E2F0.cpp
+0x0056F450	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0056F450_FUN_0056F450.cpp
+0x00570080	stdext::hash_map<std::wstring,StringMap<std::vector<Math::Vector4f>>>::hash_map	src/ThirdParty_STL/0x00570080_stdext_hash_map_hash_map.cpp
+0x00570380	stdext::_Hash<?>::~_Hash	src/ThirdParty_STL/0x00570380_stdext__Hash__Hash.cpp
+0x005704F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005704F0_FUN_005704F0.cpp
+0x00570AA0	stdext::hash_map<std::wstring,?>::insert	src/ThirdParty_STL/0x00570AA0_stdext_hash_map_insert.cpp
+0x00573D20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573D20_FUN_00573D20.cpp
+0x00573DD0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573DD0_FUN_00573DD0.cpp
+0x00573E20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573E20_FUN_00573E20.cpp
+0x00573E60	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573E60_FUN_00573E60.cpp
+0x00573F50	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x00573F50_stdext__Unchecked_move_backward.cpp
+0x00573F80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573F80_FUN_00573F80.cpp
+0x00573FF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573FF0_FUN_00573FF0.cpp
+0x00574090	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00574090_FUN_00574090.cpp
+0x005740D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005740D0_FUN_005740D0.cpp
+0x005744F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005744F0_FUN_005744F0.cpp
+0x00574520	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00574520_FUN_00574520.cpp
+0x005752F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005752F0_FUN_005752F0.cpp
+0x005753D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005753D0_FUN_005753D0.cpp
+0x00575710	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575710_FUN_00575710.cpp
+0x005758B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005758B0_FUN_005758B0.cpp
+0x00575970	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575970_FUN_00575970.cpp
+0x00575A80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575A80_FUN_00575A80.cpp
+0x00575B40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575B40_FUN_00575B40.cpp
+0x00575BF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575BF0_FUN_00575BF0.cpp
+0x00575F30	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575F30_FUN_00575F30.cpp
+0x005760C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005760C0_FUN_005760C0.cpp
+0x00576250	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00576250_FUN_00576250.cpp
+0x00577140	stdext::_Hash<?>::~_Hash	src/ThirdParty_STL/0x00577140_stdext__Hash__Hash.cpp
+0x00577ED0	stdext::_Hash<?>::_Hash	src/ThirdParty_STL/0x00577ED0_stdext__Hash__Hash.cpp
+0x0058CDF0	stdext::_Unchecked_move_backward<GraphicsStructures::TriangleIndices16*,GraphicsStructures::TriangleIndices16*>	src/ThirdParty_STL/0x0058CDF0_std__Copy_backward.cpp
+0x0058CE90	stdext::_Unchecked_move_backward<GraphicsStructures::ClothAttachment*,GraphicsStructures::ClothAttachment*>	src/ThirdParty_STL/0x0058CE90_std__Copy_backward.cpp
+0x005AB940	stdext::hash_map<const wchar_t *,?>::lower_bound	src/ThirdParty_STL/0x005AB940_stdext_hash_map_lower_bound.cpp
+0x005ABAF0	stdext::hash_map<const wchar_t *,?>::find	src/ThirdParty_STL/0x005ABAF0_stdext_hash_map_find.cpp
+0x005ABE00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005ABE00_FUN_005ABE00.cpp
+0x005AC340	stdext::hash_map<const wchar_t *,?>::operator[]	src/ThirdParty_STL/0x005AC340_stdext_hash_map_operator.cpp
+0x005B5110	stdext::_Unchecked_move_backward<std::pair<std::wstring,std::wstring>*,std::pair<std::wstring,std::wstring>*>	src/ThirdParty_STL/0x005B5110_stdext__Unchecked_move_backward.cpp
+0x005B55B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005B55B0_FUN_005B55B0.cpp
+0x005B7A10	Map<int,?>::TryFind	src/ThirdParty_STL/0x005B7A10_Map_TryFind.cpp
+0x005B8130	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005B8130_FUN_005B8130.cpp
+0x005B8160	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005B8160_FUN_005B8160.cpp
+0x005B82A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005B82A0_FUN_005B82A0.cpp
+0x005B8710	WStringMap<void*>::WStringMap	src/ThirdParty_STL/0x005B8710_WStringMap_WStringMap.cpp
+0x005B8790	WStringMap<void*>::~WStringMap	src/ThirdParty_STL/0x005B8790_WStringMap_WStringMap.cpp
+0x005C6480	stdext::_Unchecked_move_backward<SmartData::TokenPath*,SmartData::TokenPath*>	src/ThirdParty_STL/0x005C6480_stdext__Unchecked_move_backward.cpp
+0x005C67A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005C67A0_FUN_005C67A0.cpp
+0x005C92F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005C92F0_FUN_005C92F0.cpp
+0x005C95C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005C95C0_FUN_005C95C0.cpp
+0x005CAA60	stdext::hash_map<unsigned int,?>::count	src/ThirdParty_STL/0x005CAA60_stdext_hash_map_count.cpp
+0x005CAC10	stdext::hash_map<?,?>::~hash_map	src/ThirdParty_STL/0x005CAC10_stdext_hash_map_hash_map.cpp
+0x005CAC50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005CAC50_FUN_005CAC50.cpp
+0x005CAD50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005CAD50_FUN_005CAD50.cpp
+0x005CADD0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005CADD0_FUN_005CADD0.cpp
+0x005CAE50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005CAE50_FUN_005CAE50.cpp
+0x005CD320	stdext::hash_map<std::wstring,?>::lower_bound	src/ThirdParty_STL/0x005CD320_stdext_hash_map_lower_bound.cpp
+0x005CD750	stdext::hash_map<unsigned int,std::wstring>::_Copy	src/ThirdParty_STL/0x005CD750_stdext_hash_map__Copy.cpp
+0x005CDC80	stdext::hash_map<unsigned int,std::wstring>::hash_map(const stdext::hash_map<unsigned int,std::wstring>&)	src/ThirdParty_STL/0x005CDC80_stdext_hash_map_hash_map_conststdext_hash_map.cpp
+0x005CDCF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005CDCF0_FUN_005CDCF0.cpp
+0x005CE7C0	stdext::hash_map<std::wstring,?>::operator[]	src/ThirdParty_STL/0x005CE7C0_stdext_hash_map_operator.cpp
+0x005DFAC0	stdext::_Unchecked_move_backward<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*,SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*>	src/ThirdParty_STL/0x005DFAC0_std_copy_backward.cpp
+0x005E0290	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005E0290_FUN_005E0290.cpp
+0x005E0AF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005E0AF0_FUN_005E0AF0.cpp
+0x005E5880	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005E5880_FUN_005E5880.cpp
+0x005F1470	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x005F1470_stdext__Unchecked_move_backward.cpp
+0x005F7280	stdext::_Unchecked_move_backward<AddInRecord*,AddInRecord*>	src/ThirdParty_STL/0x005F7280_stdext__Unchecked_move_backward.cpp
+0x005F72B0	stdext::_Unchecked_move_backward<AddInXmlEntry*,AddInXmlEntry*>	src/ThirdParty_STL/0x005F72B0_stdext__Unchecked_move_backward.cpp
+0x005FF820	stdext::_Unchecked_move_backward<CCModule::TagIndexEntry*,CCModule::TagIndexEntry*>	src/ThirdParty_STL/0x005FF820_stdext__Unchecked_move_backward.cpp
+0x00600E40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00600E40_FUN_00600E40.cpp
+0x00600F00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00600F00_FUN_00600F00.cpp
+0x006010C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006010C0_FUN_006010C0.cpp
+0x006036C0	stdext::_Unchecked_move_backward<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x006036C0_stdext__Unchecked_move_backward.cpp
+0x00610070	stdext::_Hash<GUI::SharedMapHashTraits>::_Hash	src/ThirdParty_STL/0x00610070_stdext__Hash__Hash.cpp
+0x00610180	stdext::hash_map<?,?>::insert	src/ThirdParty_STL/0x00610180_stdext_hash_map_insert.cpp
+0x0062BC20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0062BC20_FUN_0062BC20.cpp
+0x0062BCA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0062BCA0_FUN_0062BCA0.cpp
+0x00631890	stdext::hash_map<unsigned int,FollowerInfo>::count	src/ThirdParty_STL/0x00631890_stdext_hash_map_count.cpp
+0x00634EA0	stdext::hash_map<unsigned int,FollowerInfo>::hash_map	src/ThirdParty_STL/0x00634EA0_stdext_hash_map_hash_map.cpp
+0x00636350	stdext::hash_map<unsigned int,FollowerInfo>::insert	src/ThirdParty_STL/0x00636350_stdext_hash_map_insert.cpp
+0x0063A1D0	stdext::hash_map<unsigned int,?>::erase(key)	src/ThirdParty_STL/0x0063A1D0_stdext_hash_map_erase_key.cpp
+0x0067E570	stdext::_Unchecked_move_backward<CCArea::StageEntry*,CCArea::StageEntry*>	src/ThirdParty_STL/0x0067E570_stdext__Unchecked_move_backward.cpp
+0x00681440	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00681440_FUN_00681440.cpp
+0x00681710	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00681710_FUN_00681710.cpp
+0x00681750	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00681750_FUN_00681750.cpp
+0x00687FC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00687FC0_FUN_00687FC0.cpp
+0x0068A1F0	stdext::hash_map<unk_key,?>::_Copy	src/ThirdParty_STL/0x0068A1F0_stdext_hash_map__Copy.cpp
+0x0068A540	stdext::hash_map<unk_key,?>::hash_map	src/ThirdParty_STL/0x0068A540_stdext_hash_map_hash_map.cpp
+0x00690730	stdext::_Hash::_Hash(const stdext::_Hash&)	src/ThirdParty_STL/0x00690730_stdext__Hash__Hash_conststdext__Hash.cpp
+0x006AD6F0	stdext::_Unchecked_move_backward<TintBlock*,TintBlock*>	src/ThirdParty_STL/0x006AD6F0_stdext__Unchecked_move_backward.cpp
+0x006AFF70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006AFF70_FUN_006AFF70.cpp
+0x006B0330	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006B0330_FUN_006B0330.cpp
+0x006B0A40	stdext::hash_map<std::wstring,Resources>::~hash_map	src/ThirdParty_STL/0x006B0A40_stdext_hash_map_hash_map.cpp
+0x006B0FB0	stdext::hash_map<std::wstring,Resources>::hash_map	src/ThirdParty_STL/0x006B0FB0_stdext_hash_map_hash_map.cpp
+0x006B36D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006B36D0_FUN_006B36D0.cpp
+0x006CD620	stdext::_Unchecked_move_backward<SaveLoadProxy::SaveEntry*,SaveLoadProxy::SaveEntry*>	src/ThirdParty_STL/0x006CD620_stdext__Unchecked_move_backward.cpp
+0x006CDBB0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006CDBB0_FUN_006CDBB0.cpp
+0x006CE260	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006CE260_FUN_006CE260.cpp
+0x006F0000	stdext::_Unchecked_move_backward<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*,SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*>	src/ThirdParty_STL/0x006F0000_std_copy_backward.cpp
+0x006FAB80	stdext::_Unchecked_move_backward<CSAreaList::Entry*,CSAreaList::Entry*>	src/ThirdParty_STL/0x006FAB80_stdext__Unchecked_move_backward.cpp
+0x006FE370	stdext::hash_map<unsigned int,?>::lower_bound	src/ThirdParty_STL/0x006FE370_stdext_hash_map_lower_bound.cpp
+0x006FEAB0	stdext::hash_map<unsigned int,?>::_Copy	src/ThirdParty_STL/0x006FEAB0_stdext_hash_map__Copy.cpp
+0x00702E60	stdext::_Unchecked_move_backward<ScriptVariable*,ScriptVariable*>	src/ThirdParty_STL/0x00702E60_stdext__Unchecked_move_backward.cpp
+0x007065D0	KeyedEntryList::GetFirstAndLast	src/ThirdParty_STL/0x007065D0_KeyedEntryList_GetFirstAndLast.cpp
+0x00706750	KeyedEntryList::RemoveValue	src/ThirdParty_STL/0x00706750_KeyedEntryList_RemoveValue.cpp
+0x00738AD0	stdext::_Unchecked_move_backward<GUICharGen::SliderEntry *,GUICharGen::SliderEntry *>	src/ThirdParty_STL/0x00738AD0_stdext__Unchecked_move_backward.cpp
+0x00749CD0	stdext::_Hash::clear	src/ThirdParty_STL/0x00749CD0_stdext__Hash_clear.cpp
+0x00749F20	stdext::_Hash<?>::_Hash	src/ThirdParty_STL/0x00749F20_stdext__Hash__Hash.cpp
+0x0075CD70	stdext::hash_map<std::wstring,?>::~hash_map	src/ThirdParty_STL/0x0075CD70_stdext_hash_map_hash_map.cpp
+0x0075D0D0	stdext::hash_map<std::wstring,PlotManager::PlotEntry>::hash_map	src/ThirdParty_STL/0x0075D0D0_stdext_hash_map_hash_map.cpp
+0x0075D150	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0075D150_FUN_0075D150.cpp
+0x00767C80	stdext::_Unchecked_move_backward<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *>	src/ThirdParty_STL/0x00767C80_stdext__Unchecked_move_backward.cpp
+0x00798830	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00798830_FUN_00798830.cpp
+0x007A7EC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007A7EC0_FUN_007A7EC0.cpp
+0x007B4530	stdext::_Unchecked_move_backward<GUI::HeadPreset::MaterialVector *,GUI::HeadPreset::MaterialVector *>	src/ThirdParty_STL/0x007B4530_stdext__Unchecked_move_backward.cpp
+0x007B4560	stdext::_Unchecked_move_backward<GUI::HeadPreset::Texture *,GUI::HeadPreset::Texture *>	src/ThirdParty_STL/0x007B4560_stdext__Unchecked_move_backward.cpp
+0x007BBC70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007BBC70_FUN_007BBC70.cpp
+0x007BD540	stdext::_Unchecked_move_backward<GUI::HeadPreset::ModelWeight*,GUI::HeadPreset::ModelWeight*>	src/ThirdParty_STL/0x007BD540_stdext__Unchecked_move_backward.cpp
+0x007C82E0	stdext::_Unchecked_move_backward<MapTrail*,MapTrail*>	src/ThirdParty_STL/0x007C82E0_std_copy_backward.cpp
+0x007D12C0	stdext::_Unchecked_move_backward<Elem24*,Elem24*>	src/ThirdParty_STL/0x007D12C0_stdext__Unchecked_move_backward.cpp
+0x007D12F0	stdext::_Unchecked_move_backward<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*>	src/ThirdParty_STL/0x007D12F0_std_copy_backward.cpp
+0x007D1320	stdext::_Unchecked_move_backward<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*>	src/ThirdParty_STL/0x007D1320_stdext__Unchecked_move_backward.cpp
+0x007D4C40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007D4C40_FUN_007D4C40.cpp
+0x007D51A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007D51A0_FUN_007D51A0.cpp
+0x007D5280	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007D5280_FUN_007D5280.cpp
+0x007D56B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007D56B0_FUN_007D56B0.cpp
+0x007D5910	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007D5910_FUN_007D5910.cpp
+0x007D9C40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007D9C40_FUN_007D9C40.cpp
+0x007DD490	stdext::_Unchecked_move_backward<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*>	src/ThirdParty_STL/0x007DD490_stdext__Unchecked_move_backward.cpp
+0x007DE4E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007DE4E0_FUN_007DE4E0.cpp
+0x007F6CB0	stdext::_Unchecked_move_backward<MapLocationConnection *,MapLocationConnection *>	src/ThirdParty_STL/0x007F6CB0_stdext__Unchecked_move_backward.cpp
+0x007F75D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007F75D0_FUN_007F75D0.cpp
+0x007F99A0	stdext::_Unchecked_move_backward<FilteredGroupedItemView::Entry*,FilteredGroupedItemView::Entry*>	src/ThirdParty_STL/0x007F99A0_stdext__Unchecked_move_backward.cpp
+0x0080D630	stdext::_Unchecked_move_backward<MapTrailPoint*,MapTrailPoint*>	src/ThirdParty_STL/0x0080D630_std__Copy_backward.cpp
+0x0080D790	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0080D790_FUN_0080D790.cpp
+0x0080EA00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0080EA00_FUN_0080EA00.cpp
+0x0080F090	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0080F090_FUN_0080F090.cpp
+0x008121E0	stdext::_Unchecked_move_backward<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry *>	src/ThirdParty_STL/0x008121E0_std__Copy_backward.cpp
+0x00812940	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00812940_FUN_00812940.cpp
+0x00812E90	stdext::hash_map<const wchar_t *,?>::operator[]	src/ThirdParty_STL/0x00812E90_stdext_hash_map_operator.cpp
+0x00816EA0	stdext::_Unchecked_move_backward<Animation::AnimationTreeBuilder::Node *,Animation::AnimationTreeBuilder::Node *>	src/ThirdParty_STL/0x00816EA0_stdext__Unchecked_move_backward.cpp
+0x008173E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008173E0_FUN_008173E0.cpp
+0x00822C00	stdext::hash_map<unsigned int,?>::equal_range	src/ThirdParty_STL/0x00822C00_stdext_hash_map_equal_range.cpp
+0x00822DC0	stdext::_Unchecked_move_backward<NxSweepQueryHit*,NxSweepQueryHit*>	src/ThirdParty_STL/0x00822DC0_stdext__Unchecked_move_backward.cpp
+0x00822DF0	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x00822DF0_std__Copy_backward.cpp
+0x00824B30	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00824B30_FUN_00824B30.cpp
+0x0082BC80	stdext::hash_map<unsigned int,?>::operator[]	src/ThirdParty_STL/0x0082BC80_stdext_hash_map_operator.cpp
+0x0082BD10	stdext::hash_map<?,?>::clear	src/ThirdParty_STL/0x0082BD10_stdext_hash_map_clear.cpp
+0x0082CBB0	stdext::hash_map<?,?>::erase	src/ThirdParty_STL/0x0082CBB0_stdext_hash_map_erase.cpp
+0x00842A10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00842A10_FUN_00842A10.cpp
+0x00842C90	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00842C90_FUN_00842C90.cpp
+0x00845A50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00845A50_FUN_00845A50.cpp
+0x00847B10	stdext::unchecked_copy<Elem24 *,Elem24 *>	src/ThirdParty_STL/0x00847B10_stdext_unchecked_copy.cpp
+0x00848960	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00848960_FUN_00848960.cpp
+0x008489C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008489C0_FUN_008489C0.cpp
+0x00848CD0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00848CD0_FUN_00848CD0.cpp
+0x00849290	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00849290_FUN_00849290.cpp
+0x00849380	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00849380_FUN_00849380.cpp
+0x008493C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008493C0_FUN_008493C0.cpp
+0x00849EA0	stdext::_Hash<stdext::_Hmap_traits<std::wstring,void *>>::_Hash	src/ThirdParty_STL/0x00849EA0_stdext__Hash__Hash.cpp
+0x00849F20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00849F20_FUN_00849F20.cpp
+0x0084A670	stdext::hash_map<std::wstring,void *>::operator[]	src/ThirdParty_STL/0x0084A670_stdext_hash_map_operator.cpp
+0x0084CF30	stdext::_Hash<...>::erase(const_iterator)	src/ThirdParty_STL/0x0084CF30_stdext__Hash_erase_const_iterator.cpp
+0x0084D460	stdext::hash_map<std::wstring,void *>::insert	src/ThirdParty_STL/0x0084D460_stdext_hash_map_insert.cpp
+0x0084F070	stdext::_Unchecked_move_backward<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>	src/ThirdParty_STL/0x0084F070_std_copy_backward.cpp
+0x0084F1A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0084F1A0_FUN_0084F1A0.cpp
+0x0086C280	stdext::_Unchecked_move_backward<unsigned int *,unsigned int *>	src/ThirdParty_STL/0x0086C280_stdext__Unchecked_move_backward.cpp
+0x00870510	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00870510_FUN_00870510.cpp
+0x00870710	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00870710_FUN_00870710.cpp
+0x00871850	stdext::_Unchecked_move_backward<D3DDriver::ShaderMember*,D3DDriver::ShaderMember*>	src/ThirdParty_STL/0x00871850_stdext__Unchecked_move_backward.cpp
+0x00871EA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00871EA0_FUN_00871EA0.cpp
+0x00871EC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00871EC0_FUN_00871EC0.cpp
+0x00871F10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00871F10_FUN_00871F10.cpp
+0x00871FA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00871FA0_FUN_00871FA0.cpp
+0x008726E0	stdext::_Unchecked_move_backward<D3DDriver::ShaderConstant*,D3DDriver::ShaderConstant*>	src/ThirdParty_STL/0x008726E0_stdext__Unchecked_move_backward.cpp
+0x008728F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008728F0_FUN_008728F0.cpp
+0x00873240	stdext::_Unchecked_move_backward<D3DDriver::ShaderParameter*,D3DDriver::ShaderParameter*>	src/ThirdParty_STL/0x00873240_stdext__Unchecked_move_backward.cpp
+0x00873500	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00873500_FUN_00873500.cpp
+0x00875CA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00875CA0_FUN_00875CA0.cpp
+0x00875D90	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00875D90_FUN_00875D90.cpp
+0x00875E60	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00875E60_FUN_00875E60.cpp
+0x008779C0	stdext::hash_map<int,IDirect3DQuery9*>::equal_range	src/ThirdParty_STL/0x008779C0_stdext_hash_map_equal_range.cpp
+0x00877B00	stdext::_Unchecked_move_backward<D3DDriver::D3DUmbraRenderer::DebugLine*,D3DDriver::D3DUmbraRenderer::DebugLine*>	src/ThirdParty_STL/0x00877B00_stdext__Unchecked_move_backward.cpp
+0x00878950	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00878950_FUN_00878950.cpp
+0x00878DD0	stdext::hash_map<unsigned int,?>::operator[]	src/ThirdParty_STL/0x00878DD0_stdext_hash_map_operator.cpp
+0x00878E60	stdext::hash_map<int,IDirect3DQuery9*>::erase	src/ThirdParty_STL/0x00878E60_stdext_hash_map_erase.cpp
+0x00878F20	stdext::hash_map<unsigned int,?>::erase	src/ThirdParty_STL/0x00878F20_stdext_hash_map_erase.cpp
+0x0087BB00	stdext::_Unchecked_move_backward<InputMapper::Entry*,InputMapper::Entry*>	src/ThirdParty_STL/0x0087BB00_stdext__Unchecked_move_backward.cpp
+0x0087BD40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087BD40_FUN_0087BD40.cpp
+0x0087C2C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087C2C0_FUN_0087C2C0.cpp
+0x0087C530	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087C530_FUN_0087C530.cpp
+0x0087CB00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087CB00_FUN_0087CB00.cpp
+0x0087CBD0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087CBD0_FUN_0087CBD0.cpp
+0x0087CE80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087CE80_FUN_0087CE80.cpp
+0x0087CEC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087CEC0_FUN_0087CEC0.cpp
+0x0087D090	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087D090_FUN_0087D090.cpp
+0x0087EA20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0087EA20_FUN_0087EA20.cpp
+0x00881BA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00881BA0_FUN_00881BA0.cpp
+0x0088FF40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0088FF40_FUN_0088FF40.cpp
+0x00891200	stdext::hash_map<int,Input::BindingList>::lower_bound	src/ThirdParty_STL/0x00891200_stdext_hash_map_lower_bound.cpp
+0x008919E0	stdext::hash_map<int,Input::BindingList>::hash_map	src/ThirdParty_STL/0x008919E0_stdext_hash_map_hash_map.cpp
+0x00891A60	stdext::hash_map<int,Input::BindingList>::~hash_map	src/ThirdParty_STL/0x00891A60_stdext_hash_map_hash_map.cpp
+0x00891CB0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00891CB0_FUN_00891CB0.cpp
+0x00892130	stdext::hash_map<int,Input::BindingList>::operator[]	src/ThirdParty_STL/0x00892130_stdext_hash_map_operator.cpp
+0x008DFF89	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008DFF89_FUN_008DFF89.cpp
+0x008E03C5	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008E03C5_FUN_008E03C5.cpp
+0x008E03FB	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008E03FB_FUN_008E03FB.cpp
+0x008E0D5A	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008E0D5A_FUN_008E0D5A.cpp
+0x008E0D65	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x008E0D65_FUN_008E0D65.cpp
+0x008E0D70	_Mtxlock	src/ThirdParty_STL/0x008E0D70_Mtxlock.cpp
+0x008E0D7B	_Mtxunlock	src/ThirdParty_STL/0x008E0D7B_Mtxunlock.cpp
+0x008E0D86	_Atexit	src/ThirdParty_STL/0x008E0D86_Atexit.cpp
+0x00A28B50	stdext::hash_map<std::wstring,?>::lower_bound	src/ThirdParty_STL/0x00A28B50_stdext_hash_map_lower_bound.cpp
+0x00A299B0	stdext::hash_map<std::wstring,Math::Vector4f>::operator[]	src/ThirdParty_STL/0x00A299B0_stdext_hash_map_operator.cpp
+0x00A2B6A0	stdext::hash_map<unsigned int,unsigned int>::hash_map	src/ThirdParty_STL/0x00A2B6A0_stdext_hash_map_hash_map.cpp
+0x00A47750	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x00A47750_std_copy_backward.cpp
+0x00A47AE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A47AE0_FUN_00A47AE0.cpp
+0x00A486B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A486B0_FUN_00A486B0.cpp
+0x00A52620	stdext::hash_map<unsigned int,?>::hash_map	src/ThirdParty_STL/0x00A52620_stdext_hash_map_hash_map.cpp
+0x00A526A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A526A0_FUN_00A526A0.cpp
+0x00A52B20	stdext::hash_map<unsigned int,Pathfinding::AStarSearch::Node>::operator[]	src/ThirdParty_STL/0x00A52B20_stdext_hash_map_operator.cpp
+0x00A53970	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A53970_FUN_00A53970.cpp
+0x00A539A0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A539A0_FUN_00A539A0.cpp
+0x00A539E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A539E0_FUN_00A539E0.cpp
+0x00A53A10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A53A10_FUN_00A53A10.cpp
+0x00A53AC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A53AC0_FUN_00A53AC0.cpp
+0x00A53BA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A53BA0_FUN_00A53BA0.cpp
+0x00A53C90	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A53C90_FUN_00A53C90.cpp
+0x00A5F570	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A5F570_FUN_00A5F570.cpp
+0x00A67CF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A67CF0_FUN_00A67CF0.cpp
+0x00A69330	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A69330_FUN_00A69330.cpp
+0x00A69420	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A69420_FUN_00A69420.cpp
+0x00A696B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A696B0_FUN_00A696B0.cpp
+0x00A69820	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A69820_FUN_00A69820.cpp
+0x00A6C340	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A6C340_FUN_00A6C340.cpp
+0x00A6C6C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A6C6C0_FUN_00A6C6C0.cpp
+0x00A2DFD0	ScriptArrayRef::ScriptArrayRef	src/ThirdParty_STL/ScriptArrayRef.cpp
+0x004E7EF0	ScriptVariableNames::RegisterEntry	src/ThirdParty_STL/ScriptVariableNames.cpp
+0x004E9520	ScriptVariableNames::ScriptVariableNames	src/ThirdParty_STL/ScriptVariableNames.cpp
+0x004E95B0	ScriptVariableNames::~ScriptVariableNames	src/ThirdParty_STL/ScriptVariableNames.cpp
+0x008ECD2E	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/bad_exception.cpp
