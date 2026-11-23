@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 

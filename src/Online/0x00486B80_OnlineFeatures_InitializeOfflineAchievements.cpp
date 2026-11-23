@@ -3,6 +3,7 @@
 #undef C2DASource
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
 template<class I, class D, class P> void _Sort(I,I,D,P);
@@ -24,7 +25,7 @@ public:
  OfflineString() {}
  OfflineString(const char*);
  ~OfflineString();
- OfflineString& FUN_004C2AB0(const std::wstring&);
+ OfflineString& FUN_004C2AB0(const ECBase::ECString&);
  OfflineNarrowString FUN_004C3AE0();
 };
 class LocalString : public OfflineString { public: char gs[0]; LocalString() {} LocalString(const char* s):OfflineString(s) {} ~LocalString(); };
@@ -36,7 +37,7 @@ public:
  ~OfflineTemporaryString();
  const ECBase::ECString& value() const { return *(const ECBase::ECString*)storage; }
 };
-class LocString { public: LocString(unsigned); std::wstring& GetText(); char storage[0x28]; ~LocString() { ((OfflineString*)(storage+8))->~OfflineString(); } };
+class LocString { public: LocString(unsigned); ECBase::ECString& GetText(); char storage[0x28]; ~LocString() { ((OfflineString*)(storage+8))->~OfflineString(); } };
 extern CRules* g_rules;
 class Stub { public: static bool ReturnFalse(); };
 class EngineServices { public: static int Get(); static void* GetLog(); };

@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 // The consolidated layout headers carry compact versions of their STL dependencies.
 #define std AddInItemStd
 #define ECBase AddInItemECBase

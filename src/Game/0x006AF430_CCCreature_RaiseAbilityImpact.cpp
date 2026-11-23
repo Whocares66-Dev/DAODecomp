@@ -10,12 +10,10 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 #include <memory>
 #include <vector>
 // Supply the out-of-line assignment omitted from the wide string specialization.
-#define size_type size_type; basic_string& operator=(const basic_string&); typedef unsigned local_size_type
 // This caller uses the out-of-line wide string constructor.
 #define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
 #undef __forceinline
-#undef size_type
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 namespace Math { struct Vector4f { float v[4]; }; }

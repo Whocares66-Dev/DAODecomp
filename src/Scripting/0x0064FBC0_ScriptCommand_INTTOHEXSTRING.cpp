@@ -4,7 +4,7 @@
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;

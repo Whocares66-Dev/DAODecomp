@@ -3,7 +3,7 @@ struct StringRef { const ECBase::ECString* ptr; };
 extern ECBase::ECString* __fastcall FUN_004C2AB0(ECBase::ECString* dest, StringRef source);
 class String : public ECBase::ECString {
 public:
-    String(const std::wstring& s) : ECBase::ECString(*(const ECBase::ECString*)&s) {}
+    String(const ECBase::ECString& s) : ECBase::ECString(*(const ECBase::ECString*)&s) {}
     ~String();
     String ToUpperAscii();
     String& operator=(const String& s) {
@@ -29,7 +29,7 @@ class OnlineFeatures { public: static const char* GetLocaleLanguageCode(); };
 // FUNCTION: 0x004791B0
 const char* OnlineFeatures::GetLocaleLanguageCode()
 {
-    String s(*(std::wstring*)g_ClientOptions->locale.GetAddress_0xC());
+    String s(*(ECBase::ECString*)g_ClientOptions->locale.GetAddress_0xC());
     s = s.ToUpperAscii();
     if (s == LocaleString("EN-US").value()) return g_localeCodes[0];
     if (s == LocaleString("FR-FR").value()) return g_localeCodes[8];

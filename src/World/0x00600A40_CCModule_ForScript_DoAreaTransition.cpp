@@ -67,11 +67,11 @@ extern CClientExoApp* g_clientExoApp;
 class CCModule {
 public:
     struct AreaRow {
-        std::map<std::wstring, void*> areas;
+        std::map<ECBase::ECString, void*> areas;
     };
 
     char pad0[0x2D0];
-    std::map<std::wstring, void*> areaMap;
+    std::map<ECBase::ECString, void*> areaMap;
     std::vector<AreaRow> addInAreaMaps;
 
     bool ForScript_DoAreaTransition(ArrivalPoint* arrival);

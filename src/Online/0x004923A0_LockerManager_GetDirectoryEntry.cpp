@@ -1,8 +1,6 @@
 #include <string.h>
 // These legacy overloads are external functions absent from the consolidated header.
 #include <xstring>
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string(const char*) __pragma(pop_macro("size_type"))
 #define AssignInt(a, b) AssignInt(a, b); std::string FUN_004C3AE0()
 #include "ECBase/ECString.h"
 #undef AssignInt

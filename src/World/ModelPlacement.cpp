@@ -1,6 +1,7 @@
 #define DAO_CONTENT_WSTRING_OPERATIONS
 #define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
+#include <vector>
 #undef DAO_WSTRING_CONCAT_OPERATIONS
 #undef DAO_CONTENT_WSTRING_OPERATIONS
 #include "../../include/EC/ModelPlacement.h"

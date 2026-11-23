@@ -1,5 +1,6 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace ECBase { class ECString; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

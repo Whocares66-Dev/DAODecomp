@@ -4,7 +4,7 @@ class ScriptOwner;
 
 class ScriptDebugger {
 public:
-    int ReadString(int* pos, std::wstring* out);
+    int ReadString(int* pos, ECBase::ECString* out);
 private:
     ScriptOwner* owner;
     int unk04;
@@ -12,7 +12,7 @@ private:
 };
 
 // FUNCTION: 0x00A3D2C0
-int ScriptDebugger::ReadString(int* pos, std::wstring* out)
+int ScriptDebugger::ReadString(int* pos, ECBase::ECString* out)
 {
     int result = 0;
     if (buf08[*pos] == 's') {
@@ -21,7 +21,7 @@ int ScriptDebugger::ReadString(int* pos, std::wstring* out)
         length = (length << 8) + (buf08[*pos + 3] & 0xff);
         length = (length << 8) + (buf08[*pos + 4] & 0xff);
         *pos += 5;
-        std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+        ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
         (out->*copy)(ECBase::ECString(buf08 + *pos, length));
         *pos += length;
         result = 1;

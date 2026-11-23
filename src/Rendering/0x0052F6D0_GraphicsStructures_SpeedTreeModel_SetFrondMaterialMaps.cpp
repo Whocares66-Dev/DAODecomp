@@ -3,9 +3,7 @@
 #define __forceinline __declspec(noinline)
 #define throw(x)
 #include <xstring>
-#pragma push_macro("size_type")
 // Add the game string overloads absent from the verified specialization.
-#define size_type size_type; basic_string(const char*); basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef __forceinline
 #undef throw

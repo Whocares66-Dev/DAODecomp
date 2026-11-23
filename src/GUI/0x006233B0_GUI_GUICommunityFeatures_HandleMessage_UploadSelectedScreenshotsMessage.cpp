@@ -1,6 +1,7 @@
 // Keep ECString's VC8 string alias distinct from the request header's ABI declaration.
 #define wstring NativeWString
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #undef wstring
 #include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();

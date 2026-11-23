@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"

@@ -1,6 +1,5 @@
 #pragma once
 
-#define DAO_GFF_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
 
 struct ResRefBuffer { char data[65]; };

@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
@@ -23,17 +24,11 @@ public:
 int CCModule::SetNamedSlot(ECBase::ECString* a, int b)
 {
     ECBase::ECString s = a->Left(0x40);
-    const wchar_t* tag = s.heap;
-    if (s._Myres < 8) {
-        tag = (const wchar_t*)&s.heap;
-    }
+    const wchar_t* tag = s.c_str();
     unsigned int index = FindTagIndex(tag);
     TagIndexEntry e;
     e.value = b;
-    const wchar_t* p = s.heap;
-    if (s._Myres < 8) {
-        p = (const wchar_t*)&s.heap;
-    }
+    const wchar_t* p = s.c_str();
     wchar_t* d = e.name;
     wchar_t c;
     do {

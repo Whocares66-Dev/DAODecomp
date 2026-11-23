@@ -1,3 +1,4 @@
+#include <vector>
 #include "../../include/Graphics/MaterialStateManager.h"
 
 #include <utility>

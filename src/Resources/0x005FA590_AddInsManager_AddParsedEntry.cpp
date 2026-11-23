@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 // Isolate the legacy dependency declarations supplied by the record header.
 #define ECString RecordECString
 #define wstring RecordWideString

@@ -7,6 +7,7 @@
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 #define wstring HeaderWideString
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #undef wstring
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset

@@ -4,6 +4,7 @@
 #include "LocString.h"
 #define wstring VCWString
 #include "ECBase/ECString.h"
+#include <vector>
 #undef wstring
 
 // Isolate the independent verified header's legacy container and string declarations.

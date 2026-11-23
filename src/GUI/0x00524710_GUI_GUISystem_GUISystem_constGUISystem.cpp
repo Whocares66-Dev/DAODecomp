@@ -4,11 +4,7 @@
 #include <xstring>
 
 // The original caller maintains an unwind state across the string destructor.
-#define throw(...)
-#pragma optimize("", off)
 #include "ECBase/ECString.h"
-#pragma optimize("", on)
-#undef throw
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -35,7 +31,7 @@ template<class T, class A, class B, class C> class Attribute {
 public: __declspec(nothrow) Attribute(const T& value); ~Attribute(); int pad[4];
 };
 template<> class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
-public: Attribute(const std::wstring& value); ~Attribute(); int pad[10];
+public: Attribute(const ECBase::ECString& value); ~Attribute(); int pad[10];
 };
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
 public: virtual void* FindMember(unsigned int); virtual ~Attribute();
@@ -88,7 +84,7 @@ namespace GUI {
         SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> fieldE0;              // +0xe0
         int rectLeft, rectTop, rectRight, rectBottom;                             // +0xf0..
         int field100;                                                             // +0x100
-        std::wstring field104;                                                    // +0x104
+        ECBase::ECString field104;                                                    // +0x104
         ScaleformManager* scaleformManager;                                       // +0x120
         SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field124;              // +0x124
     };
@@ -97,7 +93,7 @@ namespace GUI {
 // FUNCTION: 0x00524710
 GUI::GUISystem::GUISystem(const GUISystem& other)
     : IGUISystem(), scenes(), cachedSceneIds(0), guiVisible(true), field80(0),
-      field84(std::wstring()), fieldAC(0), fieldBC(0), fieldCC(false), fieldDC(0),
+      field84(ECBase::ECString()), fieldAC(0), fieldBC(0), fieldCC(false), fieldDC(0),
       fieldE0(false), rectLeft(0), rectTop(0), rectRight(0), rectBottom(0),
       field104(), scaleformManager(0), field124(false)
 {

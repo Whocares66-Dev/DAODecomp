@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 
 namespace std {
 template <> vector<vector<wstring> >& vector<vector<wstring> >::operator=(const vector<vector<wstring> >&);

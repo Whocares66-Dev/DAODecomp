@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <sstream>
 
 // FUNCTION: 0x00458520
 void __cdecl FromFloat(float* value, void* textOut)

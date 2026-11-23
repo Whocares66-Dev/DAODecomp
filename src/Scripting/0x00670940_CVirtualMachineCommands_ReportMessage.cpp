@@ -1,7 +1,5 @@
 // The legacy narrow-string constructor is absent from the verified header.
 #include <xstring>
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string(const char*) __pragma(pop_macro("size_type"))
 #include "ECBase/ECString.h"
 
 struct ReportString {

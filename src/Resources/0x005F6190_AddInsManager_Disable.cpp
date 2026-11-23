@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 template<> std::basic_string<unsigned short>& std::basic_string<unsigned short>::append(const unsigned short*);
 
 class String : public ECBase::ECString {
@@ -86,7 +87,7 @@ extern CClientExoApp* g_clientExoApp;
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned category, unsigned event, const std::wstring& detail, int flags);
+    void SendOnlineTelemetry(unsigned category, unsigned event, const ECBase::ECString& detail, int flags);
 };
 
 class EclipseGame {

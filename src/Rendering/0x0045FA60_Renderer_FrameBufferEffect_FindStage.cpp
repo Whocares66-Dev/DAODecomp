@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 // Bind stage members to the standard types already provided by ECString.h.
 namespace Renderer { namespace StageHeaderStd = ::std; }
 #define std StageHeaderStd

@@ -1,6 +1,7 @@
 // Candidate for 0x004A5F10 OfferManager::HasOffer.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 struct Offer {
     ECBase::ECString name;
     char pad1C[0x158];

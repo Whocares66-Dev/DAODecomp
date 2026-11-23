@@ -1,5 +1,6 @@
 #define DAO_TOKEN_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
+#include <vector>
 #include "SmartData/TokenPath.h"
 
 namespace std {

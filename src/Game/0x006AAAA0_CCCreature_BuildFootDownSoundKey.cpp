@@ -1,13 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
 // Candidate for 0x006AAAA0 CCCreature::BuildFootDownSoundKey.
 
-#pragma optimize("", off)
-#define __forceinline __declspec(noinline) inline
-#define throw(...)
 #include "ECBase/ECString.h"
-#undef throw
-#undef __forceinline
-#pragma optimize("", on)
 class Creature;
 class Audio {
 public:
@@ -50,7 +44,7 @@ bool CCCreature::BuildFootDownSoundKey(void* event, void* key)
     unk958 = (unsigned char)st;
     int found = 0;
     wchar_t* text = *(wchar_t**)((char*)event + 0x1c);
-    std::wstring s(text);
+    ECBase::ECString s(text);
     if (((ECBase::ECString*)&s)->Find(L"|Scuff", 0) != -1)
         found = 1;
     int* k = (int*)key;

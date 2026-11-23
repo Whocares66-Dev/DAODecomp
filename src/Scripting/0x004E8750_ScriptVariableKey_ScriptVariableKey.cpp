@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 #include "Math/VectorUA4f.h"
 
 extern "C" void _ReadWriteBarrier();

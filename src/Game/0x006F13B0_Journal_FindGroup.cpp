@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 
 class PlotGroup;
 

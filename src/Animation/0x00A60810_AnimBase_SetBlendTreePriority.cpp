@@ -4,6 +4,7 @@
 #pragma push_macro("__forceinline")
 #define __forceinline __declspec(noinline) inline
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #pragma pop_macro("__forceinline")
 
 #pragma optimize("", on)

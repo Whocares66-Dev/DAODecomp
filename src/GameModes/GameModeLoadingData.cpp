@@ -1,6 +1,4 @@
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
-#undef DAO_WSTRING_CONCAT_OPERATIONS
 #include "../../include/GameModeLoadingData.h"
 
 // From src/GameModes/0x006C5110_GameModeLoadingData_InitDefaults.cpp
@@ -8,12 +6,12 @@
 void GameModeLoadingData::InitDefaults()
 {
     flag8 = false;
-    reinterpret_cast<ECBase::ECString&>(moduleName).Assign(L"");
-    reinterpret_cast<ECBase::ECString&>(arrivalPoint.areaTag).Assign(L"");
+    moduleName.Assign(L"");
+    arrivalPoint.areaTag.Assign(L"");
     saveSlot = 0;
     saveKind = 0;
-    reinterpret_cast<ECBase::ECString&>(copyToPath).Assign(L"");
-    reinterpret_cast<ECBase::ECString&>(saveName).Assign(L"");
+    copyToPath.Assign(L"");
+    saveName.Assign(L"");
 }
 
 // From src/GameModes/0x006C5510_GameModeLoadingData_GameModeLoadingData_load.cpp
@@ -23,7 +21,7 @@ GameModeLoadingData::GameModeLoadingData(int kind, unsigned char flag, void* nam
     InitDefaults();
     kind4 = kind;
     flag8 = flag;
-    moduleName = *(std::wstring*)name;
+    moduleName = *(ECBase::ECString*)name;
 }
 
 // From src/GameModes/0x006C5640_GameModeLoadingData_GameModeLoadingData_transition.cpp
@@ -44,8 +42,8 @@ GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, void* name, voi
     kind4 = kind;
     saveSlot = a;
     saveKind = b;
-    copyToPath = *(std::wstring*)name;
-    saveName = *(std::wstring*)desc;
+    copyToPath = *(ECBase::ECString*)name;
+    saveName = *(ECBase::ECString*)desc;
 }
 
 // Preserve the original destructor's omitted derived vftable store.  The

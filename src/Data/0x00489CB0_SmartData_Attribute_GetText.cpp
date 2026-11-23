@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <sstream>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
 void __cdecl FormatBoolToWString(const bool& value, ECBase::ECString& out)

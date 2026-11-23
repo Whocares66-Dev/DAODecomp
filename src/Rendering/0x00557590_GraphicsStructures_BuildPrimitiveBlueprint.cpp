@@ -3,6 +3,7 @@
 #include <math.h>
 #include "dao_vc8_intrin.h"
 #include "ECBase/ECString.h"
+#include <vector>
 #undef wstring
 #include "GraphicsStructures/MeshChunk.h"
 #include <xutility>

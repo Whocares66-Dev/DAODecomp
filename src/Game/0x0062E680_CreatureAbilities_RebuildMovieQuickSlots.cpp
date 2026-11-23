@@ -1,6 +1,7 @@
 // Rebuilds movie quickslot instance pointers from the active quickbar when dirty.
 
 #include "ECBase/ECString.h"
+#include <vector>
 // QuickslotEntry's historical string declaration has the same 0x1c-byte
 // layout, but is not the standard library's basic_string typedef.
 #define std QuickslotHeaderStd

@@ -69,9 +69,8 @@ bool GUI::GUISystem::Initialize(void* arg)
     scaleformManager = sm;
     sm->Initialize(arg);
     SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    void* data = s_name.layout().data4;
-    if (s_name.layout().capacity18 < 8) data = (void*)&s_name.layout().data4;
-    unsigned int hash = Crc32Wide(data, s_name.layout().unk14);
+    void* data = const_cast<wchar_t*>(s_name.c_str());
+    unsigned int hash = Crc32Wide(data, s_name.size());
     tm->SetObject(hash, this);
     tm->registry.Register(&s_name, hash);
     return GUIManager::Get()->Initialize();

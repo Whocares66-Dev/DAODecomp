@@ -38,7 +38,7 @@ class OnlineFeatures {
 public:
     unsigned char UnlockAchievementByIndex(unsigned int index);
     unsigned char SendOnlineRecords(void* data, int count);
-    void SendOnlineTelemetry(unsigned int, unsigned int, std::wstring*, int);
+    void SendOnlineTelemetry(unsigned int, unsigned int, ECBase::ECString*, int);
 private:
     char pad0[0x6EF0];
     ECBase::ECDynArray<Achievement> achievements;
@@ -82,7 +82,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
         if (arr->At(index)->unk10C != 0) {
             return 1;
         }
-        if (arr->At(index)->name._Mysize != 0) {
+        if (arr->At(index)->name.size() != 0) {
             arr->At(index)->unk10C = 1;
             arr->At(index)->unk10F = 1;
             _ReadWriteBarrier();
@@ -93,7 +93,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             unsigned char sent = SendOnlineRecords(&frame.record, 1);
             if (sent != 0) {
                 TelemetryText text;
-                std::wstring& w = *(std::wstring*)text.storage;
+                ECBase::ECString& w = *(ECBase::ECString*)text.storage;
                 ECBase::ECString::Format(&w, (unsigned short*)L"%d", achievements.At(index)->unk3C);
                 SendOnlineTelemetry(0x47414d45, 0x41434849, &w, 0);
             }

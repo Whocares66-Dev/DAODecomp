@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#define DAO_WSTRING_CONCAT_OPERATIONS
 // The matched callers use the external wide-string constructor and pointer assignment.
 #define __forceinline __declspec(noinline)
 #define storagePadding storagePadding; basic_string& operator=(const wchar_t*)
@@ -13,7 +12,6 @@
 #undef protected
 #undef storagePadding
 #undef __forceinline
-#undef DAO_WSTRING_CONCAT_OPERATIONS
 #include "XMLParser2/IBuilder.h"
 #include "Renderer/ISubmissionOperation.h"
 #include "Renderer/ISubmissionSwitch.h"

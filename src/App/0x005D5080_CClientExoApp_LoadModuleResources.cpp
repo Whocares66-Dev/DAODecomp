@@ -3,6 +3,7 @@
 #include "StdWString.h"
 #define wstring VCWString
 #include "ECBase/ECString.h"
+#include <vector>
 #undef wstring
 
 // Keep the independent verified headers' legacy STL declarations separate.

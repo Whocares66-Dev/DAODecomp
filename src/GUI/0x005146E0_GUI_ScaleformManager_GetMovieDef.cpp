@@ -1,9 +1,7 @@
 #include "GFxLoader.h"  // verified class header (tools/adopt.py)
 #include <xstring>
 // Complete the game-specific overloads omitted from the wide-string specialization.
-#define replace(...) append(const wchar_t*); bool FUN_004C0E80(const wchar_t*); std::string FUN_004C3AE0(); basic_string& replace(__VA_ARGS__)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef replace
 void __cdecl _invalid_parameter_noinfo();
 #include "GFxResource.h"
 #include "Messages/MessageReceiver.h"

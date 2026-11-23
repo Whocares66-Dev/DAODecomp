@@ -6,11 +6,7 @@
 #include <stdarg.h>
 #include <xstring>
 // Keep the original out-of-line string lifetime calls.
-#pragma push_macro("throw")
-#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
-#define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
-#undef __forceinline
 #undef RegisterClass
 #undef GetClassInfo
 #include "Messages/MessageObserver.h"
@@ -62,7 +58,7 @@ public:
 template<class L, class S, class N>
 class Attribute<ECBase::ECString, L, S, N> {
 public:
-    Attribute(const std::wstring&);
+    Attribute(const ECBase::ECString&);
     ~Attribute();
     int pad[10];
 };
@@ -106,7 +102,7 @@ public:
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
-    GUIScene(const std::wstring&, const std::wstring&, int, unsigned, unsigned);
+    GUIScene(const ECBase::ECString&, const ECBase::ECString&, int, unsigned, unsigned);
     virtual void* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
@@ -121,24 +117,24 @@ public:
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk168, unk178, unk188, unk198, unk1A8, unk1B8;
 };
 }
-__forceinline unsigned NameHash(const std::wstring& name) {
- const wchar_t* data = name.heap; if (name._Myres < 8) data = name.buffer;
- return Crc32Wide((void*)data, name._Mysize);
+__forceinline unsigned NameHash(const ECBase::ECString& name) {
+ const wchar_t* data = name.c_str();
+ return Crc32Wide((void*)data, name.size());
 }
-__forceinline void RegisterObject(SmartData::SmartObject* object, const std::wstring& name) {
+__forceinline void RegisterObject(SmartData::SmartObject* object, const ECBase::ECString& name) {
  SmartData::TokenManager* manager = SmartData::TokenManager::Get();
  unsigned hash = NameHash(name);
  manager->SetObject(hash, object);
  manager->unk4.SetMemberName((void*)&name, hash);
 }
-__forceinline void RegisterMember(SmartData::IAttribute* attributes, void* member, const std::wstring& name) {
+__forceinline void RegisterMember(SmartData::IAttribute* attributes, void* member, const ECBase::ECString& name) {
  unsigned hash = NameHash(name);
  attributes->AddMember(hash, member);
  attributes->SetMemberName((void*)&name, hash);
 }
 // FUNCTION: 0x00725410
 GUI::GUITooltips::GUITooltips() : GUIScene(L"Tooltips", L"Tooltips", 8, 0, 0),
- unkC0(std::wstring()), unkE8(std::wstring()), unk110(std::wstring()),
+ unkC0(ECBase::ECString()), unkE8(ECBase::ECString()), unk110(ECBase::ECString()),
  unk138(0), unk148(0), unk158(0), unk168(0.0f), unk178(0.0f), unk188(0.0f), unk198(0.0f), unk1A8(0.0f), unk1B8(0.0f) {
  RegisterObject(this, L"GUITooltips");
  RegisterMember(this, &unkC0, L"TooltipText");

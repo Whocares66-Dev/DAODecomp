@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob0 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include <vector>
 
 namespace GUI {
 namespace HeadPreset {

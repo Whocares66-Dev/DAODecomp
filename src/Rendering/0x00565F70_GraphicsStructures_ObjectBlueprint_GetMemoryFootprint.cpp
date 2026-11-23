@@ -62,14 +62,14 @@ void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int* total, int* ot
     *bytes = 0;
     *other = 0;
     *bytes += Multithreading::GetVectorByteSize_0x8(this) + 0x160;
-    *bytes += name8._Mysize * sizeof(wchar_t);
+    *bytes += name8.size() * sizeof(wchar_t);
     for (unsigned i = 0; ; ++i) {
         ECBase::ECString* first = meshNames.first;
         unsigned n = first ? meshNames.last - first : 0;
         if (i >= n) break;
         *bytes += meshNames[i].size() * sizeof(wchar_t);
     }
-    *bytes += faceFxActorName._Mysize * sizeof(wchar_t);
+    *bytes += faceFxActorName.size() * sizeof(wchar_t);
     int rootBytes, rootOther;
     rootNodeBlueprint->GetMemoryFootprint(&rootBytes, &rootOther);
     *bytes += rootBytes;

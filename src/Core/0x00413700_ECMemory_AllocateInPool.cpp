@@ -1,4 +1,5 @@
 #include "ECMemory/PoolScope.h"
+#include "ECMemory/StringAllocator.h"
 
 namespace ECMemory {
 
@@ -13,12 +14,10 @@ public:
     ScopedPool(int id) { poolId = id; PushPoolId(id); }
 };
 
-void* __cdecl AllocateInPool(unsigned int size, int poolId, void* file, int line);
-
 }
 
 // FUNCTION: 0x00413700
-void* __cdecl ECMemory::AllocateInPool(unsigned int size, int poolId, void* file, int line)
+void* __cdecl ECMemory::AllocateInPool(unsigned int size, int poolId, const wchar_t* file, int line)
 {
     ECMemory::ScopedPool scope(poolId);
     return ECMemory::Allocate(size, -1);

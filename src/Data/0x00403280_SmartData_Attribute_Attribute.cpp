@@ -13,8 +13,8 @@ public:
 };
 class Storage {
 public:
-    Storage(void* v) : value(*(std::wstring*)v) {}
-    std::wstring value;
+    Storage(void* v) : value(*(ECBase::ECString*)v) {}
+    ECBase::ECString value;
 };
 template<class T, class L, class S, class N>
 class Attribute : public IAttribute, public Storage, public ObserverNotification {

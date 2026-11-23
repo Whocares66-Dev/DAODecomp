@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace GraphicsStructures {
 class SpeedTreeModel { public: int pad0[0x1c8/4]; ECBase::ECString name; };
 class SpeedTreeLibrary {

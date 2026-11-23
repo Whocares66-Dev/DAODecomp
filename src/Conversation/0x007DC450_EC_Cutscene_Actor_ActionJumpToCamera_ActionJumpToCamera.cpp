@@ -22,7 +22,7 @@ public:
     ActionJumpToCamera(void* reader, void* actor);
     virtual ~ActionJumpToCamera();
     virtual void Update(float dt, float tLocal);
-    std::wstring name;
+    ECBase::ECString name;
     unsigned char f44;
     bool f45;
     unsigned char f46;

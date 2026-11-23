@@ -1,5 +1,6 @@
 #include "SetOfferSeenMessage.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #pragma strict_gs_check(on)
 
 struct OfferNameTraits : std::char_traits<wchar_t> {};
@@ -125,7 +126,7 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage& 
             }
             cm->sub.vf24();
         }
-        if (offerMgr != 0 && ((const ECBase::ECString*)&name)->layout().unk14 != 0) {
+        if (offerMgr != 0 && ((const ECBase::ECString*)&name)->size() != 0) {
             ECBase::ECDynArray<ECBase::AddInItem>* arr2 = offerMgr->ReturnThis();
             if (arr2 != 0) {
                 unsigned int n = arr2->GetCount();

@@ -1,13 +1,11 @@
 #include <windows.h>
 #include <xstring>
 // Complete the game-specific overloads used by this function.
-#define replace(...) replace(__VA_ARGS__); unsigned rfind(const wchar_t*); std::string FUN_004C3AE0()
 #pragma optimize("", off)
 #define throw(...)
 #include "ECBase/ECString.h"
 #undef throw
 #pragma optimize("", on)
-#undef replace
 
 extern "C" __declspec(dllimport) void* __stdcall BinkOpen(const char* name, unsigned flags);
 

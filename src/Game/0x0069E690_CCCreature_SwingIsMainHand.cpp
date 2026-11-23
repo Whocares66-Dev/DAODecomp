@@ -1,17 +1,11 @@
-#pragma optimize("", off)
-#define __forceinline __declspec(noinline) inline
 // Candidate for 0x0069E690 CCCreature::SwingIsMainHand.
 
-#define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef throw
-#undef __forceinline
-#pragma optimize("", on)
 
 // Retain stack protection for the original string local.
-struct SwingEventText : std::wstring {
+struct SwingEventText : ECBase::ECString {
     wchar_t protection[0];
-    __forceinline SwingEventText(const wchar_t* text) : std::wstring(text) {}
+    __forceinline SwingEventText(const wchar_t* text) : ECBase::ECString(text) {}
     __forceinline ~SwingEventText() {}
 };
 

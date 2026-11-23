@@ -4,8 +4,6 @@
 #define throw(...)
 #include <xstring>
 // Declare the out-of-line copy assignment used by the game.
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
 #pragma optimize("", on)

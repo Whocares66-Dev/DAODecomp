@@ -1,5 +1,6 @@
 #include "CGameObject.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace ECBase {
 template<class T> class ECDynArray {
 public:

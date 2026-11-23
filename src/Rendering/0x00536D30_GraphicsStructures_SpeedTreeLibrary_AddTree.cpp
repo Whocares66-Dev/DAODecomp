@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace std {
 template<> class vector<unsigned int, allocator<unsigned int> > {
 public:

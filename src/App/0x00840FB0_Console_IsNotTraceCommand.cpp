@@ -5,10 +5,10 @@
 #undef throw
 #pragma strict_gs_check(on)
 
-__forceinline unsigned TraceSize(const std::wstring& s) { return s._Mysize; }
+__forceinline unsigned TraceSize(const std::wstring& s) { return s.size(); }
 __forceinline const wchar_t& TraceChar(const std::wstring& s, unsigned i) {
-    if (!(i <= s._Mysize)) _invalid_parameter_noinfo();
-    return (s._Myres >= 8 ? s.heap : s.buffer)[i];
+    if (!(i <= s.size())) _invalid_parameter_noinfo();
+    return (s.c_str())[i];
 }
 namespace Console {
 class Console {

@@ -4,6 +4,7 @@
 #undef ECString
 #define wstring NativeWString
 #include "ECBase/ECString.h"
+#include <vector>
 #undef wstring
 
 #include <sstream>

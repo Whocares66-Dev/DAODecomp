@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 #include "Graphics/IMemoryFootprint.h"
 #include "ResourceHandle.h"
 extern "C" void _ReadWriteBarrier();

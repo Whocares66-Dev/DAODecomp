@@ -3,6 +3,7 @@
 #include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
 #undef std
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace std {
 template<> vector<void*>::vector(size_type);
 template<> void vector<void*>::_Tidy();

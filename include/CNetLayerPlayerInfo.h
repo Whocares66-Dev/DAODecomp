@@ -9,9 +9,7 @@
 #define DAO_PLAYERINFO_WIDE_ALIAS
 #endif
 #pragma push_macro("SendMessage")
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
-#undef DAO_WSTRING_CONCAT_OPERATIONS
 #pragma pop_macro("SendMessage")
 #ifndef DAO_PLAYERINFO_WIDE_ALIAS
 #pragma pop_macro("string")

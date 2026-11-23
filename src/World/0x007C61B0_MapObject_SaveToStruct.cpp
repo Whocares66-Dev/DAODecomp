@@ -1,5 +1,6 @@
 #include "CGameObject.h"
 #include "ECBase/ECString.h"
+#include <vector>
 
 namespace Gff4 {
 struct BlockRef {

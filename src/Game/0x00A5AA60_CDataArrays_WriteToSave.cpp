@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
     template<class T> struct vector<T, allocator<T> > {
@@ -58,7 +59,7 @@ class CResGFF {
     int WriteFieldINT(void*,int,const char*);
     int WriteFieldDWORD(void*,unsigned,const char*);
     int WriteFieldFLOAT(void*,float,const char*);
-    int WriteFieldCExoString(void*,const std::wstring&,const char*);
+    int WriteFieldCExoString(void*,const ECBase::ECString&,const char*);
 };
 class CDataArrays {
     public: virtual ~CDataArrays();
@@ -147,7 +148,7 @@ void CDataArrays::WriteToSave(CResGFF* res, unsigned parent, Gff4::BlockRef* blo
             else n=0;
             temporary.strings.ResizeList(n);
             for(unsigned i=0;i<n;++i) {
-                std::wstring* v = &pg->At(i);
+                ECBase::ECString* v = &pg->At(i);
                 temporary.strings.SetListElementString(i,v);
             }
         }
@@ -217,7 +218,7 @@ void CDataArrays::WriteToSave(CResGFF* res, unsigned parent, Gff4::BlockRef* blo
                 res->AddList(list,&temporary.field,"StringList");
                 for(unsigned i=0;i<p->size();++i) {
                     res->AddListElement(&element,list,0x3434);
-                    std::wstring* v = &p->At(i);
+                    ECBase::ECString* v = &p->At(i);
                     res->WriteFieldCExoString(&element,*v,"Value");
                 }
             }

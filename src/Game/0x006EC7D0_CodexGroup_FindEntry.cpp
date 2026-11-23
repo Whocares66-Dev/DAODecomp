@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 // Keep the shared, out-of-line vector size instantiation.
 namespace std {
 template<> vector<unsigned int>::size_type vector<unsigned int>::size() const;

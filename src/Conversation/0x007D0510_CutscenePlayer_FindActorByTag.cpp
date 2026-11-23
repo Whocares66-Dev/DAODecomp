@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {

@@ -9,9 +9,7 @@
 #undef _interlockedbittestandreset
 // Supply the narrow constructor overload and tag filter used by this caller.
 #include <xstring>
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string(const char*) __pragma(pop_macro("size_type"))
-#define AssignInt(a, b) AssignInt(a, b); ECString FUN_004C3BC0(); ECString(const char* text) : std::wstring(text) {}
+#define AssignInt(a, b) AssignInt(a, b); ECString FUN_004C3BC0()
 #include "ECBase/ECString.h"
 #undef AssignInt
 // Isolate the effects header's one-parameter vector from the VC8 STL.

@@ -10,8 +10,6 @@
 #define __forceinline __declspec(noinline)
 // Supply the specialization's missing copy-assignment declaration at its typedef.
 // Restore the token immediately so subsequent standard headers are unaffected.
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
 #include "ECBase/ECString.h"
 #undef throw
 #undef __forceinline

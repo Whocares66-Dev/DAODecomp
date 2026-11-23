@@ -8,6 +8,7 @@
 #undef ECBase
 #undef std
 #include "ECBase/ECString.h"
+#include <vector>
 // Candidate for 0x004AAD80 ContentManager::CopyAddInItemToDownloadingContent.
 
 namespace ECBase {

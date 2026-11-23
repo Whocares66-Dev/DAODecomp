@@ -1,6 +1,7 @@
 // Candidate for 0x007E30B0 CutscenePlayer::BindObjectToActor.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 // BindRecord.h carries private definitions of its dependencies.
 namespace BindRecordLayout {

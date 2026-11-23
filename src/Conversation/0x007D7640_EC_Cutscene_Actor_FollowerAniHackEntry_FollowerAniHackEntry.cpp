@@ -19,7 +19,7 @@ namespace Actor {
 class FollowerAniHackEntry {
 public:
     FollowerAniHackEntry(const FollowerAniHackEntry& src);
-    std::wstring name;                             // +0x00 (0x1C)
+    ECBase::ECString name;                             // +0x00 (0x1C)
     ECBase::ECDynArray<ECBase::ECString> list0;    // +0x1C
     ECBase::ECDynArray<ECBase::ECString> list1;    // +0x2C
 };

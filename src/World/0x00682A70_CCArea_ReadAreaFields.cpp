@@ -1,6 +1,7 @@
 #include "Quaternion.h"
 #include "ResRef.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 
 // The game's external string entry points retain their call boundaries.
 // Storage follows the verified ECString layout.

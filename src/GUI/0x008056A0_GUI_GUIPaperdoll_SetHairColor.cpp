@@ -59,14 +59,14 @@ public:
 // FUNCTION: 0x008056A0
 void GUI::GUIPaperdoll::SetHairColor(float value)
 {
-    typedef std::wstring& (std::wstring::*Assign)(const std::wstring&);
-    Assign assign = &std::wstring::operator=;
+    typedef ECBase::ECString& (ECBase::ECString::*Assign)(const ECBase::ECString&);
+    Assign assign = &ECBase::ECString::operator=;
     unk2A4 = value;
     unsigned index = static_cast<unsigned>(value);
 
     char* __restrict palette = reinterpret_cast<char*>(CharGenMorphConfig::Get());
     palette += offsetof(CharGenMorphConfig, hair);
-    (static_cast<std::wstring&>(field_0x1E4->strings[3]).*assign)(static_cast<const std::wstring&>((*reinterpret_cast<ColorArray*>(palette))[index]));
-    (static_cast<std::wstring&>(field_0x1E4->strings[11]).*assign)(static_cast<const std::wstring&>(CharGenMorphConfig::Get()->beard[index]));
+    (static_cast<ECBase::ECString&>(field_0x1E4->strings[3]).*assign)(static_cast<const ECBase::ECString&>((*reinterpret_cast<ColorArray*>(palette))[index]));
+    (static_cast<ECBase::ECString&>(field_0x1E4->strings[11]).*assign)(static_cast<const ECBase::ECString&>(CharGenMorphConfig::Get()->beard[index]));
     QueueMorphUpdate();
 }

@@ -2,8 +2,6 @@
 #include <windows.h>
 #include <xstring>
 // Retain the original out-of-line narrow construction, assignment and cleanup.
-#pragma push_macro("size_type")
-#define size_type size_type; __declspec(noinline) basic_string(const char*); basic_string(const char*, int); __declspec(noinline) basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
 #pragma inline_depth(0)
 #pragma optimize("", off)
 #pragma push_macro("throw")

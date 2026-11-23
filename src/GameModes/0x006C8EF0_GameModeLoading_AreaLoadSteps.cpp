@@ -4,6 +4,7 @@
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 #include "Resources.h"
 #include "GameModeCutsceneData.h"  // verified class header (tools/adopt.py)
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)

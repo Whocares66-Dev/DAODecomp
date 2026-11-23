@@ -1,6 +1,7 @@
 // Applies changed client settings to live game objects, rendering, audio and online services.
 // The function continues past the 877-byte Ghidra extent: its complete body is 8547 bytes.
 #include "ECBase/ECString.h"
+#include <vector>
 #define _HASH_MAP_
 #include "SmartData/IAttribute.h"
 namespace ECBase {

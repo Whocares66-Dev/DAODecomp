@@ -8,7 +8,7 @@ public:
 };
 
 struct EventText {
-    std::wstring value;
+    ECBase::ECString value;
     ~EventText();
 };
 

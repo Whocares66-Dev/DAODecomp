@@ -8,8 +8,6 @@
 #include <xstring>
 // Supply the narrow constructor and copy assignment omitted by this header.
 // Restore each macro at its single declaration site.
-#pragma push_macro("size_type")
-#define size_type size_type; __declspec(noinline) basic_string(const char*); __declspec(noinline) basic_string& operator=(const basic_string&); typedef unsigned ExtraSizeType __pragma(pop_macro("size_type"))
 // The original destructor call may unwind; retain its EH states and temporary lifetimes.
 #pragma push_macro("throw")
 #define throw(...) __pragma(pop_macro("throw"))

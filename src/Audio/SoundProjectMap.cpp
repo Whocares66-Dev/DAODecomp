@@ -1,17 +1,6 @@
 #include "../../include/SoundProjectMap.h"
 
-// SoundProjectMap.h reserves std::wstring as the map key's class tag.
-// Give the standard typedef a separate spelling while loading ECString.
-#define wstring SoundProjectWideString
 #include "ECBase/ECString.h"
-#undef wstring
-
-namespace std {
-class wstring : public basic_string<wchar_t> {
-public:
-    wstring& operator=(const basic_string<wchar_t>&);
-};
-}
 
 class SoundProject;
 
@@ -44,7 +33,7 @@ public:
     virtual bool vf04();
     virtual void vf08();
     virtual bool vf0C(bool precache);
-    std::wstring name;
+    ECBase::ECString name;
     int unk20;
 };
 

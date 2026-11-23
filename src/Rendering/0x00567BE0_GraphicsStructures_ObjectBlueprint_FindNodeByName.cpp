@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include <vector>
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:

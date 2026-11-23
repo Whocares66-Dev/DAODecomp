@@ -3,15 +3,12 @@
 #include <windows.h>
 #include <stdarg.h>
 #include <xstring>
-#pragma push_macro("throw")
 // Preserve the original out-of-line string destructor and its exception behavior.
-#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
 #include "ECBase/ECString.h"
-#undef throw
 
 class StringAssignment {
 public:
-    std::wstring& FUN_004C2AB0(const std::wstring& other);
+    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString& other);
 };
 struct Stub {
     void* GetAddress_0xC();
@@ -57,7 +54,7 @@ public:
 template <>
 void SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::SetFromText(void* text)
 {
-    std::wstring local(*(std::wstring*)((Stub*)this)->GetAddress_0xC());
-    ((StringAssignment&)local).FUN_004C2AB0(*(std::wstring*)text);
+    ECBase::ECString local(*(ECBase::ECString*)((Stub*)this)->GetAddress_0xC());
+    ((StringAssignment&)local).FUN_004C2AB0(*(ECBase::ECString*)text);
     this->vf54(&local);
 }

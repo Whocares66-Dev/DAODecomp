@@ -1,10 +1,6 @@
 #include <windows.h>
 #include <xstring>
 
-// Declare the out-of-line copy assignment missing from the string specialization.
-// Restore the macro immediately after its typedef; the header retains its layout.
-#pragma push_macro("size_type")
-#define size_type size_type; basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
 #include "ECBase/ECString.h"
 
 class Core {
@@ -50,12 +46,12 @@ void GUI::GUIPaperdoll::SetBeard(float value)
         if (diff / 28 != 0) {
             hr = GetHeroRaceGenderIndex();
             cfg = (char*)CharGenMorphConfig::Get();
-            ((Core*)field_0x1E4)->VectorAtOrEmpty<std::wstring>(3)->operator=(
-                *((Core*)(cfg + (hr + 0x13) * 0x10))->VectorAtOrEmpty<std::wstring>(idx));
+            ((Core*)field_0x1E4)->VectorAtOrEmpty<ECBase::ECString>(3)->operator=(
+                *((Core*)(cfg + (hr + 0x13) * 0x10))->VectorAtOrEmpty<ECBase::ECString>(idx));
             QueueMorphUpdate();
             return;
         }
     }
-    ((ECBase::ECString*)((Core*)field_0x1E4)->VectorAtOrEmpty<std::wstring>(3))->Assign(L"");
+    ((ECBase::ECString*)((Core*)field_0x1E4)->VectorAtOrEmpty<ECBase::ECString>(3))->Assign(L"");
     QueueMorphUpdate();
 }

@@ -16,13 +16,13 @@ __forceinline unsigned char CommandOptionEqual(ECString* key, const wchar_t* tex
 
 // Out-of-line game string operations not yet declared in ECString.h.
 struct StringOperations {
-    std::wstring& FUN_004C2AB0(const std::wstring&);
+    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
     ECString* FUN_004C36C0(const wchar_t*);
     ECString* FUN_004C2480(const wchar_t*);
     ECString* FUN_004C4140(const char*);
     ECString FUN_004C3360(const ECString&) const;
 };
-inline void Assign(std::wstring* to, const std::wstring& from) { reinterpret_cast<StringOperations*>(to)->FUN_004C2AB0(from); }
+inline void Assign(ECBase::ECString* to, const ECBase::ECString& from) { reinterpret_cast<StringOperations*>(to)->FUN_004C2AB0(from); }
 inline ECString Concat(const ECString* left, const ECString& right) { return reinterpret_cast<const StringOperations*>(left)->FUN_004C3360(right); }
 
 // Own the temporary initialized by either of the game's literal constructors.
@@ -69,7 +69,7 @@ public:
 }
 struct GraphicsScreenshotVTable {
     void* slots[37];
-    void (__thiscall* SetScreenshotSequence)(Graphics* self, std::wstring* path);
+    void (__thiscall* SetScreenshotSequence)(Graphics* self, ECBase::ECString* path);
 };
 class CClientExoApp { public: char pad0[0x204]; int unk204; };
 extern CClientExoApp* g_clientExoApp;
@@ -81,11 +81,11 @@ namespace SpeedTree { extern float s_lodNearDistanceSq, s_lodFarDistanceSq; }
 class EclipseGame {
 public:
     char pad0[0xd4];
-    std::wstring strD4;
-    std::wstring strF0;
+    ECBase::ECString strD4;
+    ECBase::ECString strF0;
     char pad1[0x144 - 0x10c];
-    std::wstring str144;
-    std::wstring str160;
+    ECBase::ECString str144;
+    ECBase::ECString str160;
     char pad2[0x199 - 0x17c];
     unsigned char f199;
     char pad3[0x19c - 0x19a];
@@ -110,15 +110,15 @@ public:
     char pad10[0x270 - 0x25a];
     unsigned char f270;
     OnlineFeatures* GetOnlineFeatures();
-    void ProcessCommandLineOption(ECString* key, std::wstring* value, bool applyDirs);
+    void ProcessCommandLineOption(ECString* key, ECBase::ECString* value, bool applyDirs);
 };
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x00404B10
-void EclipseGame::ProcessCommandLineOption(ECString* key, std::wstring* value, bool applyDirs)
+void EclipseGame::ProcessCommandLineOption(ECString* key, ECBase::ECString* value, bool applyDirs)
 {
     if (CommandOptionEqual(key, L"cwd") == 1) {
-        if (applyDirs) SetCurrentDirectoryW(value->_Myres >= 8 ? value->heap : value->buffer);
+        if (applyDirs) SetCurrentDirectoryW(value->c_str());
     } else if (CommandOptionEqual(key, L"writedir") == 1) {
         if (applyDirs) Assign(&strD4, *value);
     } else if (CommandOptionEqual(key, L"autologin") == 1) {

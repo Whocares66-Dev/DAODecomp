@@ -2,7 +2,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Member-call entry points used by this routine but absent from the string header.
 struct VoiceNameOps {
-    std::wstring& FUN_004C2AB0(const std::wstring& rhs);
+    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString& rhs);
     ECBase::ECString FUN_004C3420(const wchar_t*) const;
     ECBase::ECString& FUN_004C2840(unsigned long, const wchar_t*) throw();
 };
@@ -41,20 +41,20 @@ public:
 class SoundManager {
 public:
     static SoundManager* Get();
-    bool EventExists(const std::wstring& name);
+    bool EventExists(const ECBase::ECString& name);
 };
 
 extern CClientExoApp* g_clientExoApp;
 
 class Conversation {
 public:
-    static void BuildVoiceOverName(int lineStrref, const std::wstring& bankName,
-                                  std::wstring* outEventPath, std::wstring* outLineName);
+    static void BuildVoiceOverName(int lineStrref, const ECBase::ECString& bankName,
+                                  ECBase::ECString* outEventPath, ECBase::ECString* outLineName);
 };
 
 // FUNCTION: 0x007F2B70
-void Conversation::BuildVoiceOverName(int lineStrref, const std::wstring& bankName,
-                                      std::wstring* outEventPath, std::wstring* outLineName)
+void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString& bankName,
+                                      ECBase::ECString* outEventPath, ECBase::ECString* outLineName)
 {
     ECBase::ECString base;
     ECBase::ECString::Format(&base, (unsigned short*)L"%ls/VO/%ld", bankName.c_str(), lineStrref);

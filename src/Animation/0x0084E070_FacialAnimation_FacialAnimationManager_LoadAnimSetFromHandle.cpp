@@ -4,7 +4,7 @@
 
 class String {
 public:
-    void ToLowerAscii(std::wstring* out);
+    void ToLowerAscii(ECBase::ECString* out);
 };
 
 namespace stdext {
@@ -41,7 +41,7 @@ public:
     unsigned char flag4;
     unsigned char flag5;
     char pad6[2];
-    stdext::hash_map<std::wstring, OC3Ent::Face::FxAnimSet*> unk8;
+    stdext::hash_map<ECBase::ECString, OC3Ent::Face::FxAnimSet*> unk8;
     char pad60[0xa8 - 0x60];
     int mutexA8;
 
@@ -75,14 +75,14 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromHandle(
     lock.Lock(-1);
     LocalAnimSetName normalized;
     ECBase::ECString& lower = normalized.get();
-    if (name->EndsWith(&s_fxeExtension, s_fxeExtension._Mysize)) {
-        int length = name->_Mysize - s_fxeExtension._Mysize;
+    if (name->EndsWith(&s_fxeExtension, s_fxeExtension.size())) {
+        int length = name->size() - s_fxeExtension.size();
         ((String*)&name->Left(length))->ToLowerAscii(&lower);
     } else {
         ((String*)name)->ToLowerAscii(&lower);
     }
 
-    stdext::hash_map<std::wstring, OC3Ent::Face::FxAnimSet*>* map = &unk8;
+    stdext::hash_map<ECBase::ECString, OC3Ent::Face::FxAnimSet*>* map = &unk8;
     if (!map->_List.empty()) {
         if (map->find(lower) != map->end())
             return true;

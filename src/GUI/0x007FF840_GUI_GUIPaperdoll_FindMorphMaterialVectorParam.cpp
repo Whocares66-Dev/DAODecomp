@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 template<class T>
 __forceinline T* GetVectorElement(std::vector<T>& values, unsigned i, T* dflt)
 {

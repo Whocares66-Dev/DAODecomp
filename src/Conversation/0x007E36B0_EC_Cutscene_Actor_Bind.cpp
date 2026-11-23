@@ -5,6 +5,7 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "ECBase/ECString.h"
+#include <vector>
 
 // These headers describe different portions of the VC8 containers and nested owners.
 namespace SceneContainers { using std::pair; }

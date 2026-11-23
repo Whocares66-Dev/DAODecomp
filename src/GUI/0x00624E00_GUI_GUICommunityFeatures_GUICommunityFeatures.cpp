@@ -1,5 +1,6 @@
 #define throw(spec)
 #include "ECBase/ECString.h"
+#include <vector>
 #undef throw
 namespace std {
 template<> __declspec(noinline) void vector<unsigned int>::_Tidy() throw();

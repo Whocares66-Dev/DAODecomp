@@ -2,6 +2,7 @@
 #define _interlockedbittestandset windows_bittestandset
 #define _interlockedbittestandreset windows_bittestandreset
 #include "ECBase/ECString.h"
+#include <vector>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 // Preserve the caller's out-of-line string lifetime routines.

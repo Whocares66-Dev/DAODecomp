@@ -1,6 +1,6 @@
 #include "ECBase/ECString.h"
 #include "../../include/AnimModelLod.h"
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 namespace ECMemory { unsigned int GetCurrentPoolId(); }
 namespace Stub { int ReturnMaxInt(); }
 void _invalid_parameter_noinfo();
@@ -79,7 +79,7 @@ AnimModelLod::~AnimModelLod()
 #pragma inline_depth(255)
 // From src/Animation/0x00A6DA00_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6DA00
-AnimModelLod::AnimModelLod(const std::wstring& name, int a, int b, int c, int d)
+AnimModelLod::AnimModelLod(const ECBase::ECString& name, int a, int b, int c, int d)
 	: std::vector<void*>(1), unk14(1, 1)
 {
 	flags = 0;
@@ -112,7 +112,7 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString>* models, Multith
         Add(new Entry(models->At(i)));
     }
 	if (morph.pad0[0] == 0) {
-		unk10 = new GraphicsStructures::ConstructMergeObjectTask(&unk14, models, (std::wstring*)p8,
+		unk10 = new GraphicsStructures::ConstructMergeObjectTask(&unk14, models, (ECBase::ECString*)p8,
 			Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), p5, p6, p7);
 	} else {
 		unk10 = new GraphicsStructures::ConstructMorphMergeObjectTask(&unk14, models, morph, (unsigned char)p4, (void*)p8,

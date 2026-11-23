@@ -1,6 +1,7 @@
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ECBase/ECString.h"
+#include <vector>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include "EffectsHolder.h"
@@ -74,7 +75,7 @@ public:
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int group, unsigned int event, std::wstring* value, int flags);
+    void SendOnlineTelemetry(unsigned int group, unsigned int event, ECBase::ECString* value, int flags);
 };
 
 class EclipseGame {

@@ -7,27 +7,22 @@
 #undef std
 #undef ECBase
 #undef ECString
-namespace ECBase { class ECString; }
+#include "ECBase/ECString.h"
 namespace PlotDestinationTypes {
-    using std::wstring;
     using ECBase::ECString;
 }
 #pragma pop_macro("ECString")
 #pragma pop_macro("ECBase")
 #pragma pop_macro("std")
 #else
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
-#define DAO_WSTRING_CONCAT_OPERATIONS
+#include <vector>
 #include "ECBase/ECString.h"
-#undef DAO_WSTRING_CONCAT_OPERATIONS
-#undef DAO_EXTERNAL_WSTRING_OPERATIONS
 #endif
 #include <windows.h>
 #include <new>
 
 namespace std {
 #ifdef std
-using PlotDestinationTypes::wstring;
 template<class T> struct vector
 #else
 template<> class vector<ECBase::ECString, allocator<ECBase::ECString> >
@@ -116,12 +111,6 @@ template<class K, class V> struct map {
 
 class PlotDestinationMap {
 public:
-    void* FUN_006F5EA0(void* out, void* p);
-    bool Insert(void* tag, void* plots);
-    PlotDestinationMap(std::vector<std::wstring> v0);
-    ~PlotDestinationMap();
-    PlotDestinationMap(const PlotDestinationMap& source);
-
 #ifdef std
 #pragma push_macro("ECString")
 #undef ECString
@@ -130,7 +119,13 @@ public:
 #else
     typedef ECBase::ECString Key;
 #endif
+    void* FUN_006F5EA0(void* out, void* p);
+    bool Insert(void* tag, void* plots);
+    PlotDestinationMap(std::vector<Key> v0);
+    ~PlotDestinationMap();
+    PlotDestinationMap(const PlotDestinationMap& source);
+
     std::map<Key, ECBase::ECDynArray<Key> > map;
-    std::wstring defaultKey;  // +0x0C
+    Key defaultKey;  // +0x0C
     ECBase::ECDynArray<Key> defaultValue;  // +0x28
 };

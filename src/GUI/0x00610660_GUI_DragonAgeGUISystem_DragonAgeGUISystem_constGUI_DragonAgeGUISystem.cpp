@@ -4,9 +4,8 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include <xstring>
 
 // Keep the string destructor out of line with the original unwind behavior.
-#define throw(...)
-#pragma optimize("", off)
 #include "ECBase/ECString.h"
+#include <vector>
 #pragma optimize("", on)
 #undef throw
 #undef GetClassInfo
@@ -52,7 +51,7 @@ public:
 };
 template <class L, class S, class N> class Attribute<ECBase::ECString, L, S, N> {
 public:
-    Attribute(const std::wstring& v);
+    Attribute(const ECBase::ECString& v);
     VObj* Get();
     ~Attribute();
     int pad[4];
@@ -134,8 +133,8 @@ public:
     bool mainInterfaceOn;
     bool popupPending;
     bool dialogBoxUp;
-    std::wstring str1fc;
-    std::wstring str218;
+    ECBase::ECString str1fc;
+    ECBase::ECString str218;
     int pad234;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr238;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr248;
@@ -146,7 +145,7 @@ public:
 
 // FUNCTION: 0x00610660
 GUI::DragonAgeGUISystem::DragonAgeGUISystem(const DragonAgeGUISystem& other)
-    : GUISystem(), attr138(0), attr148(false), attr15c(0u), attr16c(std::wstring()),
+    : GUISystem(), attr138(0), attr148(false), attr15c(0u), attr16c(ECBase::ECString()),
       attr194(false), attr1a4(0), attr1b4(std::vector<void*>(0)),
       fullScreenRing(0u), fullScreens(0u),
       str1fc(), str218(), attr238(false), attr248(0u), attr258(0), attr268(false)

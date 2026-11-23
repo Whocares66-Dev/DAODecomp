@@ -28,7 +28,7 @@ public:
     virtual void vf40();  virtual void vf44();  virtual void vf48();  virtual void vf4C();
     virtual void vf50();  virtual void vf54();  virtual void vf58();  virtual void vf5C();
     virtual void vf60();  virtual void vf64();  virtual void vf68();  virtual void vf6C();
-    virtual Graphics::IRenderableNode* FindNode(const std::wstring* name);
+    virtual Graphics::IRenderableNode* FindNode(const ECBase::ECString* name);
 };
 
 struct Holder {
@@ -45,7 +45,7 @@ class CAppearance {
 public:
     char pad0[0x5D];
     unsigned char decapitated;
-    bool HeadPartName(std::wstring* out, unsigned char part);
+    bool HeadPartName(ECBase::ECString* out, unsigned char part);
     static void __cdecl UpdateHeadPartVisibility(void* appearance, void* model);
 };
 

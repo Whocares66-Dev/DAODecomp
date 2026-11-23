@@ -7,12 +7,7 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 #include <sstream>
 #include <memory>
 #include <vector>
-// Expose the two additional standard string overloads used by this caller.
-#define find find(wchar_t, unsigned) const; unsigned find
-#define replace operator=(const basic_string&); basic_string& replace
 #include "ECBase/ECString.h"
-#undef replace
-#undef find
 extern wchar_t DAT_00ADEE0C[];
 class EclipseGame { public: void ProcessCommandLineOption(ECBase::ECString*, std::wstring*, bool); void ProcessCommandLine(ECBase::ECString*, bool); };
 __forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p) {

@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
+#include <vector>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 

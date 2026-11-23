@@ -1,6 +1,7 @@
 // Candidate for 0x007C63C0 MapObject::RegisterObjects.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class GameObject;

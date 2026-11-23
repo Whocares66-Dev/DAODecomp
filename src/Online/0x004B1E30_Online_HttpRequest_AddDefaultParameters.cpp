@@ -1,7 +1,5 @@
 #include <windows.h>
 #include <xstring>
-#pragma push_macro("size_type")
-#define size_type size_type; __declspec(noinline) basic_string& operator=(const basic_string&) __pragma(pop_macro("size_type"))
 #pragma inline_depth(0)
 #pragma optimize("", off)
 #pragma auto_inline(off)

@@ -1,4 +1,5 @@
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#include <vector>
+
 #include "Graphics/MaterialStateManager.h"
 
 extern unsigned char g_depthPassColorWrite;

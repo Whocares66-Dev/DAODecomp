@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 
 class AbilityInstance;
 class Ability;

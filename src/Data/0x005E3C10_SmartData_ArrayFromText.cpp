@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include <vector>
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
