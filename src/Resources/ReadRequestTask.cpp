@@ -1,4 +1,7 @@
+#include "Multithreading/ThreadManager.h"
+#define std RequestStrings
 #include "../../include/ECResMan/ReadRequestTask.h"
+#undef std
 
 // ReadRequestTask already supplies this unit's string type; FileAccess's string overloads are unused.
 #define std FileAccessLibrary
@@ -25,14 +28,6 @@ void __cdecl PopPoolId(unsigned int id) throw();
 
 namespace ECMemory {
 class PoolGuard { public: unsigned int id; PoolGuard(const unsigned int& n):id(n) { PushPoolId(id); } ~PoolGuard() throw() { PopPoolId(id); } };
-}
-
-namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool QueueTask(Task* waiter, Task* task);
-};
 }
 
 namespace ECResMan {
@@ -96,7 +91,7 @@ void ECResMan::ReadRequestTask::Init(void* file, int a1, int a2, int a3, unsigne
 void ECResMan::ReadRequestTask::InitWithPath(void* path, int a1, int a2, int a3, unsigned int a4, unsigned int a5)
 {
     unk18 = 0;
-    ((std::wstring*)&pad1C)->operator=(path);
+    ((RequestStrings::wstring*)&pad1C)->operator=(path);
     unk38 = a3;
     unk3C = a4;
     unk40 = a5;

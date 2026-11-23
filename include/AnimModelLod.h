@@ -1,12 +1,12 @@
 #pragma once
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Event.h"
 #include <vector>
 #include <string>
 
 class AnimModel;
 namespace Multithreading {
 class Task { public: virtual ~Task(); char pad0[0x14]; union { Task* inner; AnimModel* unk18; }; };
-class Event { public: Event(unsigned char, unsigned char); ~Event(); bool Reset(); bool Wait(unsigned int); void* handle; };
-class ThreadManager { public: static ThreadManager* Get(); bool QueueTask(Task*, Task*); bool RemoveTask(Task*); };
 template<class T> class SynchSafePointer { public: void CopyFrom(const SynchSafePointer&); SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } ~SynchSafePointer() { Release(); } void Release(); int pad0[2]; };
 }
 namespace ECBase {

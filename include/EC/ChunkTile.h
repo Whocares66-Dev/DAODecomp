@@ -17,7 +17,7 @@ public:
     __forceinline unsigned* At(unsigned i) const { if (i < InlineSize()) return &Checked(i); return (unsigned*)&PtrVector_AtOrDefault::s_default; }
 };
 }
-namespace Multithreading { class Event { public: Event(unsigned char, unsigned char); ~Event(); bool Wait(unsigned int); char pad[16]; }; }
+#include "Multithreading/Event.h"
 namespace Math { class SineFade { public: void Advance(float); }; }
 namespace EC {
 class CExteriorChunk { public: void ReleaseDetailRef(int); void AddDetailRef(int); bool LoadDetailRim(int, bool); };
@@ -87,6 +87,7 @@ public:
     float distSq; bool unk2E8; char pad2E9[3];
     union { GraphicsStructures::ConstructLightmapForExistingModelTask* task; Job* unk2EC; };
     Multithreading::Event waitEvent;
+    char pad2F4[0xc];
     void SetBounds(const void*, float);
     static void __cdecl ReplaceModelResource(void*, void*);
     void RemoveOtherDetailModels(void*);

@@ -13,15 +13,7 @@ namespace MaterialHeaderStd { using ::std::pair; }
 #define std SceneHeaderStd
 #include "Graphics/ISceneInstance.h"
 #undef std
-#define std ThreadHeaderStd
-#define ECDynArray ThreadHeaderDynArray
-#define Event ThreadHeaderEvent
-#define Task ThreadHeaderTask
 #include "Multithreading/ThreadManager.h"
-#undef Task
-#undef Event
-#undef ECDynArray
-#undef std
 #undef far
 
 namespace GraphicsStructures {
@@ -336,7 +328,7 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(&waitEvent, records[d].pad1, oldModel, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
         if (!((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->IsShuttingDown())
-            ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadHeaderTask*)task, 0);
+            ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)task, 0);
         return;
     } else {
         unk288->AddDetailRef(unk2BC);
@@ -352,7 +344,7 @@ void ChunkTile::SetDetail(int d, void* layout, bool block) {
     if (((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->IsShuttingDown()) {
         return;
     }
-    ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadHeaderTask*)task, 0);
+    ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)task, 0);
 }
 
 }

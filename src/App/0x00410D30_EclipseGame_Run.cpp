@@ -1,8 +1,8 @@
 #include "Eclipse/InitializeTask.h"
-// These legacy headers each carry their own version of the task base.
-#define Task ThreadManagerTask
+#define DAO_GFF_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
+#undef DAO_GFF_WSTRING_OPERATIONS
 #include "Multithreading/ThreadManager.h"
-#undef Task
 // Retain the canonical Task already supplied by InitializeTask.h.  The
 // shutdown header predates shared base-header guards, so guard its base class
 // with MSVC's declaration-existence extension while importing ShutdownTask.
@@ -90,12 +90,12 @@ int EclipseGame::Run(void* commandLine)
     Multithreading::ThreadManager* tm = (Multithreading::ThreadManager*)Multithreading::ThreadManager::Get();
     unsigned char mode = field1F4;
     tm->Initialize(reinterpret_cast<bool&>(mode));
-    Multithreading::ThreadManagerTask* t1 = (Multithreading::ThreadManagerTask*)new Eclipse::InitializeTask();
+    Multithreading::Task* t1 = (Multithreading::Task*)new Eclipse::InitializeTask();
     tm->QueueTask(t1, 0);
     tm->StartAndWait();
     tm->DrainWorkerQueues();
     tm->ResetEvent();
-    Multithreading::ThreadManagerTask* t2 = (Multithreading::ThreadManagerTask*)new Eclipse::ShutdownTask();
+    Multithreading::Task* t2 = (Multithreading::Task*)new Eclipse::ShutdownTask();
     tm->QueueTask(t2, 0);
     tm->WaitEvent();
     tm->StopWorkerThreads();

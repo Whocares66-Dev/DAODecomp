@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #undef Yield
+#include "Multithreading/ThreadManager.h"
 #include <string.h>
 namespace Renderer {
 class GraphicsCommandRing {
@@ -198,11 +199,6 @@ public:
 };
 }
 namespace Multithreading {
-class ThreadManager {
-public:
-    static ThreadManager* Get();
-    bool IsShuttingDown();
-};
 void Yield();
 class Task {
 public:

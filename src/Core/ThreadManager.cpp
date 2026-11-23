@@ -1,22 +1,46 @@
 #include "../../include/Multithreading/ThreadManager.h"
-// The derived header carries an older snapshot of its dependency layouts.
-// Keep those declarations distinct from the consolidated manager declarations.
-#define Thread DAThreadManagerThread
-#define ECDynArray DAThreadManagerArray
-#define ThreadManager DAThreadManagerBase
+#include "Multithreading/Task.h"
 #include "Eclipse/DAThreadManager.h"
-#undef ThreadManager
-#undef ECDynArray
-#undef Thread
-extern void* g_threadManager;
+#include "Multithreading/Thread.h"
+#include "Multithreading/TaskQueue.h"
+#undef Yield
+
+// These VC8 instantiations are called out of line by the executable.
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::vector<Multithreading::Thread*>::vector(unsigned int);
+template<> __declspec(noalias) void std::vector<Multithreading::Thread*>::push_back(Multithreading::Thread* const&);
+
+template<> std::vector<Multithreading::TaskQueue*>::vector(unsigned int);
+template<> __declspec(noalias) void std::vector<Multithreading::TaskQueue*>::push_back(Multithreading::TaskQueue* const&);
+
+inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : std::vector<TaskQueue*>(count) {}
+Multithreading::TaskQueueVector::~TaskQueueVector() {}
+
+namespace ECBase {
+template<class T> class ECDynArray {
+public:
+    T* Back();
+    void DeleteAllVirtual(unsigned char);
+    static T s_default;
+};
+}
+namespace Multithreading {
+void Yield();
+}
+template<> void std::deque<Multithreading::Task*>::push_back(Multithreading::Task* const&);
+template<> Multithreading::PriorityQueues::mapped_type& Multithreading::PriorityQueues::operator[](const unsigned int&);
+
+extern Multithreading::ThreadManager* g_threadManager;
 extern "C" char* __cdecl _strdup(const char*);
 struct ThreadNameInfo { unsigned int dwType; char* szName; unsigned int dwThreadID; unsigned int dwFlags; };
-namespace Multithreading { class TaskQueue { public: TaskQueue(); char pad0[0x30]; }; }
-void* operator_new(unsigned int);
 void* __cdecl memset(void*,int,unsigned int);
-extern void* DAT_00C2B594;
-class Unnamed_004BDE40 { public: char pad[0x30]; Unnamed_004BDE40(); };
-__forceinline void* operator new(unsigned int,void* p) { return p; }
+extern Multithreading::TaskQueue* DAT_00C2B594;
+
+inline Multithreading::TaskQueue*& Multithreading::TaskQueueVector::FirstOrDefault() {
+    if (size() > 0) return (*this)[0];
+    return DAT_00C2B594;
+}
 namespace Multithreading {
 template<class T> class ThreadArrayView {
 public:
@@ -61,20 +85,20 @@ public:
 class QueueArrayView {
 public:
     int alval;
-    QueueSlot** first;
-    QueueSlot** last;
-    QueueSlot** endp;
+    TaskQueue** first;
+    TaskQueue** last;
+    TaskQueue** endp;
 
     class iterator {
     public:
         QueueArrayView* cont;
-        QueueSlot** ptr;
-        iterator(QueueSlot** p, QueueArrayView* v) {
+        TaskQueue** ptr;
+        iterator(TaskQueue** p, QueueArrayView* v) {
             if (!(v == 0 || (v->first <= p && p <= v->last))) _invalid_parameter_noinfo();
             cont = v;
             ptr = p;
         }
-        QueueSlot*& operator*() const {
+        TaskQueue*& operator*() const {
             if (cont == 0) _invalid_parameter_noinfo();
             if (!(ptr < cont->last)) _invalid_parameter_noinfo();
             return *ptr;
@@ -95,11 +119,11 @@ public:
     bool empty() const { return size() == 0; }
     iterator begin() { return iterator(first, this); }
     iterator end() { return iterator(last, this); }
-    QueueSlot*& front() { return *begin(); }
-    QueueSlot*& back() { return *(end() - 1); }
+    TaskQueue*& front() { return *begin(); }
+    TaskQueue*& back() { return *(end() - 1); }
 
-    QueueSlot** Begin() { return !empty() ? &front() : 0; }
-    QueueSlot** End() { return !empty() ? &back() + 1 : 0; }
+    TaskQueue** Begin() { return !empty() ? &front() : 0; }
+    TaskQueue** End() { return !empty() ? &back() + 1 : 0; }
 };
 template<class T> class DrainArrayView {
 public:
@@ -133,7 +157,6 @@ public:
 
 };
 }
-class VectorView { public: int unk0; void** first; void** last; void** end; __forceinline int size() { if (!first) return 0; return last-first; } };
 class Stub { public: unsigned char flag; unsigned int GetDword_0x4_OfArg(const void*); };
 // From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
 // FUNCTION: 0x004010C0
@@ -172,9 +195,9 @@ void __stdcall Multithreading::ThreadManager::SetThreadName(unsigned int threadI
 
 // From src/Core/0x004BBE00_Multithreading_ThreadManager_Get.cpp
 // FUNCTION: 0x004BBE00
-int Multithreading::ThreadManager::Get()
+Multithreading::ThreadManager* Multithreading::ThreadManager::Get()
 {
-    return (int)g_threadManager;
+    return g_threadManager;
 }
 
 // From src/Core/0x004BBE10_Multithreading_ThreadManager_Destroy.cpp
@@ -182,7 +205,7 @@ int Multithreading::ThreadManager::Get()
 void __cdecl Multithreading::ThreadManager::Destroy(void)
 {
     if (g_threadManager != 0) {
-        delete (Multithreading::ThreadManager*)g_threadManager;
+        delete g_threadManager;
         g_threadManager = 0;
     }
 }
@@ -196,26 +219,32 @@ bool Multithreading::ThreadManager::IsShuttingDown() {
 // From src/Core/0x004BC2F0_Multithreading_ThreadManager_StartAndWait.cpp
 // FUNCTION: 0x004BC2F0
 void Multithreading::ThreadManager::StartAndWait() {
-    for (Thread** cur = ((ThreadArrayView<Thread*>*)&ThreadManager_data)->Begin(); cur != ((ThreadArrayView<Thread*>*)&ThreadManager_data)->End(); ++cur) {
+    for (Thread** cur = ((ThreadArrayView<Thread*>*)&threads)->Begin(); cur != ((ThreadArrayView<Thread*>*)&threads)->End(); ++cur) {
         (*cur)->Resume();
     }
-    event.unk5 = true;
+    started = true;
     event.Wait(0xffffffff);
 }
 
 // From src/Core/0x004BC3A0_Multithreading_ThreadManager_RequestShutdown.cpp
 // FUNCTION: 0x004BC3A0
-void Multithreading::ThreadManager::RequestShutdown() { event.Set(); Thread** cur=((ThreadArrayView<Thread*>*)&list)->Begin(); while (cur != ((ThreadArrayView<Thread*>*)&list)->End()) { ((Semaphore*)((char*)*cur+0x20))->Release(1); ++cur; } }
+void Multithreading::ThreadManager::RequestShutdown() {
+    event.Set();
+    ThreadArrayView<TaskQueue*>* queues = (ThreadArrayView<TaskQueue*>*)&workerQueues;
+    for (TaskQueue** cur = queues->Begin(); cur != queues->End(); ++cur) {
+        (*cur)->sem.Release(1);
+    }
+}
 
 // From src/Core/0x004BC6A0_Multithreading_ThreadManager_ClearAllQueues.cpp
 // FUNCTION: 0x004BC6A0
 bool Multithreading::ThreadManager::ClearAllQueues()
 {
-    for (QueueSlot** it = ((QueueArrayView*)&taskQueues)->Begin(); it != ((QueueArrayView*)&taskQueues)->End(); ++it) {
-        QueueSlot* s = *it;
+    for (TaskQueue** it = ((QueueArrayView*)&taskQueues)->Begin(); it != ((QueueArrayView*)&taskQueues)->End(); ++it) {
+        TaskQueue* s = *it;
         s->mutex.Lock(-1);
-        while (!s->map.IsEmpty()) {
-            s->map.PopFront();
+        while (!s->queues.IsEmpty()) {
+            s->queues.PopFront();
         }
         s->mutex.Unlock();
     }
@@ -225,12 +254,12 @@ bool Multithreading::ThreadManager::ClearAllQueues()
 // From src/Core/0x004BD4B0_Multithreading_ThreadManager_RemoveTask.cpp
 // FUNCTION: 0x004BD4B0
 bool Multithreading::ThreadManager::RemoveTask(Task* task) {
-    QueueSlot* m = ((QueueSlot**)&taskQueues.pad0[4])[task->priority];
+    TaskQueue* m = queueByKind[task->priority];
     if (m == 0) {
         return false;
     }
     m->mutex.Lock(-1);
-    bool removed = m->map.Remove(task);
+    bool removed = m->queues.Remove(task);
     if (removed) {
         m->sem.Wait(0);
     }
@@ -241,69 +270,46 @@ bool Multithreading::ThreadManager::RemoveTask(Task* task) {
 // From src/Core/0x004BE090_Multithreading_ThreadManager_ThreadManager.cpp
 // FUNCTION: 0x004BE090
 Multithreading::ThreadManager::ThreadManager()
-    : ThreadManager_data(0), taskQueues(0), list(0), event(0, 1) {
-    Multithreading::TaskQueueVector* tq = &taskQueues;
-    event.flag64 = 0;
-    event.flag65 = 0;
-    Multithreading::TaskQueue* local14;
-    local14 = new Multithreading::TaskQueue();
-    tq->push_back(local14);
-    void** dst = (void**)&taskQueues.pad0[4];
-    memset(dst, 0, 0x2c);
-    void** puVar2 = (void**)tq->last;
-    int count = 0;
-    if (puVar2 == 0 || (count = ((int)tq->end - (int)puVar2) >> 2) == 0) {
-        puVar2 = (void**)&DAT_00C2B594;
-    } else {
-        if (!((unsigned int)count > 0)) _invalid_parameter_noinfo();
-        puVar2 = (void**)tq->last;
-    }
-    *dst = *puVar2;
+    : threads(0), taskQueues(0), workerQueues(0), event(0, 1) {
+    shuttingDown = false;
+    started = false;
+    TaskQueue* queue = new TaskQueue();
+    taskQueues.push_back(queue);
+    memset(queueByKind, 0, sizeof(queueByKind));
+    queueByKind[0] = taskQueues.FirstOrDefault();
 }
 
 // From src/Core/0x004BE1A0_Multithreading_ThreadManager_CreateThread.cpp
 // FUNCTION: 0x004BE1A0
-void* Multithreading::ThreadManager::CreateThread(const char* name, int pooled, int kind, int unknown)
+void* Multithreading::ThreadManager::CreateThread(const wchar_t* name, int pooled, int kind, bool unknown)
 {
-    bool zero = ((VectorView*)&ThreadManager_data)->size() == 0;
-    name = (const char*)new Multithreading::Thread(
-        ((VectorView*)&ThreadManager_data)->size(),
-        (const wchar_t*)name, zero, unknown, true);
-    ThreadManager_data.push_back((void* const&)name);
+    bool firstThread = threads.empty();
+    Thread* thread = new Thread(threads.size(), name, firstThread, unknown, true);
+    threads.push_back(thread);
     if (!pooled) {
-        name = (const char*)new Unnamed_004BDE40();
-        (*(ECBase::ECDynArray<void*>*)&taskQueues).push_back((void* const&)name);
-        void** value = (*(ECBase::ECDynArray<void*>*)&taskQueues).Back();
-        list.push_back(*value);
-        void** puVar5 = (void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).Back();
-        ((unsigned int*)&taskQueues.pad0[4])[kind] = (unsigned int)*puVar5;
+        TaskQueue* queue = new TaskQueue();
+        taskQueues.push_back(queue);
+        ECBase::ECDynArray<TaskQueue*>* queues = (ECBase::ECDynArray<TaskQueue*>*)&taskQueues;
+        workerQueues.push_back(*queues->Back());
+        queueByKind[kind] = *queues->Back();
         return (void*)kind;
     }
-    void** puVar5 = (void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).last;
-    if (puVar5 == 0 || ((void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).std::vector<void*>::end - puVar5) == 0) {
-        puVar5 = &DAT_00C2B594;
-    } else {
-        if ((unsigned)((void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).std::vector<void*>::end - puVar5) <= 0) _invalid_parameter_noinfo();
-        puVar5 = (void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).last;
-    }
-    list.push_back(*puVar5);
-    puVar5 = (void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).last;
-    if (puVar5 == 0 || ((void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).std::vector<void*>::end - puVar5) == 0) {
-        puVar5 = &DAT_00C2B594;
-    } else {
-        if ((unsigned)((void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).std::vector<void*>::end - puVar5) <= 0) _invalid_parameter_noinfo();
-        puVar5 = (void**)(*(ECBase::ECDynArray<void*>*)&taskQueues).last;
-    }
-    ((unsigned int*)&taskQueues.pad0[4])[kind] = (unsigned int)*puVar5;
-    return puVar5;
+    workerQueues.push_back(taskQueues.FirstOrDefault());
+    TaskQueue*& queue = taskQueues.FirstOrDefault();
+    queueByKind[kind] = queue;
+    return &queue;
 }
 
+// The executable calls the three vector destructors out of line.
+#pragma inline_depth(0)
 // From src/Core/0x004BE560_Multithreading_ThreadManager_ThreadManager.cpp
 // FUNCTION: 0x004BE560
 Multithreading::ThreadManager::~ThreadManager() {
-    ((ECBase::ECDynArray<Thread*>*)&ThreadManager_data)->DeleteAllVirtual(0);
+    ((ECBase::ECDynArray<Thread*>*)&threads)->DeleteAllVirtual(0);
     taskQueues.DeleteAll(false);
 }
+
+#pragma inline_depth()
 
 // From src/Core/0x004BE610_Multithreading_ThreadManager_QueueTask.cpp
 // FUNCTION: 0x004BE610
@@ -314,19 +320,19 @@ bool Multithreading::ThreadManager::QueueTask(Task* waiter, Task* task)
     }
     Task* arg = waiter;
     arg->unk8 = task;
-    QueueSlot* slot = ((QueueSlot**)&taskQueues.pad0[4])[arg->index];
+    TaskQueue* slot = queueByKind[arg->index];
     if (slot == 0) {
-        arg->f1();
+        arg->RunInline();
         return true;
     }
     slot->mutex.Lock(-1);
     Stub s;
     s.flag = 0;
     unsigned int key = s.GetDword_0x4_OfArg(arg);
-    std::deque<Task*>* q = (*(std::map<unsigned int, std::deque<Task*>, std::greater<unsigned int> >*)&slot->queues)[key];
+    std::deque<Task*>* q = &slot->queues[key];
     q->push_back(waiter);
     slot->mutex.Unlock();
-    int count = arg->GetCount();
+    int count = arg->GetStageCount();
     slot->sem.Release(count);
     return true;
 }
@@ -334,11 +340,11 @@ bool Multithreading::ThreadManager::QueueTask(Task* waiter, Task* task)
 // From src/Core/0x004BE6A0_Multithreading_ThreadManager_DrainWorkerQueues.cpp
 // FUNCTION: 0x004BE6A0
 bool Multithreading::ThreadManager::DrainWorkerQueues() {
- QueueSlot* saved = ((QueueSlot**)&taskQueues.pad0[4])[1];
- for (unsigned i=0;i<11;++i) if (i != 1) ((QueueSlot**)&taskQueues.pad0[4])[i]=0;
- unsigned count=((DrainArrayView<QueueSlot*>*)&taskQueues)->size();
+ TaskQueue* saved = queueByKind[1];
+ for (unsigned i=0;i<11;++i) if (i != 1) queueByKind[i]=0;
+ unsigned count=((DrainArrayView<TaskQueue*>*)&taskQueues)->size();
  for (unsigned i=0;i<count;++i) {
-  QueueSlot* slot=(*(DrainArrayView<QueueSlot*>*)&taskQueues)[i];
+  TaskQueue* slot=(*(DrainArrayView<TaskQueue*>*)&taskQueues)[i];
   if (slot != saved && slot) {
    slot->mutex.Lock(-1);
    while (!slot->queues.IsEmpty()) {
@@ -349,10 +355,10 @@ bool Multithreading::ThreadManager::DrainWorkerQueues() {
    slot->mutex.Unlock();
   }
  }
- for (Thread** it=((DrainArrayView<Thread*>*)&ThreadManager_data)->begin(); it != ((DrainArrayView<Thread*>*)&ThreadManager_data)->end(); ++it) {
-  if ((!event.unk4 && !(*it)->unk52) || event.unk4) (*it)->WaitForExit();
+ for (Thread** it=((DrainArrayView<Thread*>*)&threads)->begin(); it != ((DrainArrayView<Thread*>*)&threads)->end(); ++it) {
+  if ((!shuttingDown && !(*it)->unk52) || shuttingDown) (*it)->WaitForExit();
  }
- while (!event.unk4) { Thread* thread = (*(DrainArrayView<Thread*>*)&ThreadManager_data)[0]; if (thread->unk52 && thread->unk54) break; Yield(); }
+ while (!shuttingDown) { Thread* thread = (*(DrainArrayView<Thread*>*)&threads)[0]; if (thread->unk52 && thread->unk54) break; Yield(); }
  return true;
 }
 
@@ -360,11 +366,11 @@ bool Multithreading::ThreadManager::DrainWorkerQueues() {
 // FUNCTION: 0x004BE860
 bool Multithreading::ThreadManager::StopWorkerThreads() {
     bool result = true;
-    event.unk4 = true;
+    shuttingDown = true;
     if (!DrainWorkerQueues() || !ClearAllQueues()) {
         result = false;
     }
-    ((ECBase::ECDynArray<Thread*>*)&ThreadManager_data)->DeleteAllVirtual(0);
+    ((ECBase::ECDynArray<Thread*>*)&threads)->DeleteAllVirtual(0);
     return result;
 }
 

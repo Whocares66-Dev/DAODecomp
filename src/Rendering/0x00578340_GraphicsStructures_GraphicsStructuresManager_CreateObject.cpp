@@ -1,12 +1,7 @@
+#include "Multithreading/ThreadManager.h"
+#define std ObjectParamsTypes
 #include "GraphicsStructures/ConstructObjectTask.h"  // verified class header (tools/adopt.py)
-// Isolate the independent STL and task declarations in the queue header.
-#define wstring ThreadManagerWString
-#define vector ThreadManagerVector
-#define Task ThreadManagerTask
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef Task
-#undef vector
-#undef wstring
+#undef std
 extern unsigned int g_graphicsThreadId;
 
 namespace ECMemory {
@@ -41,7 +36,7 @@ void* GraphicsStructures::GraphicsStructuresManager::CreateObject(void* objectPa
         static ConstructObjectTask s_task;
         s_doneEvent.Reset();
         s_task.Reset(&s_doneEvent, objectParams, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
-        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)&s_task, 0);
+        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return (void*)s_task.unk18;
     }

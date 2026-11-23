@@ -1,38 +1,8 @@
 #pragma once
 
 #include <windows.h>
+#include <string>
 #include <Multithreading/Mutex.h>
-
-namespace std {
-class string;
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& o);
-    ~wstring();
-wstring(const wchar_t* s);
-string FUN_004C3AE0();
-};
-}
-
-namespace std {
-class string {
-public:
-    int unk0;
-    char* ptr;
-    int pad[3];
-    unsigned size;
-    unsigned cap;
-    const char* c_str() const { return cap >= 16 ? ptr : (const char*)&ptr; }
-    ~string() { _Tidy(); }
-    void _Tidy() {
-        if (cap >= 16) operator delete(ptr);
-        cap = 15;
-        size = 0;
-        *(char*)&ptr = 0;
-    }
-};
-}
 
 namespace Multithreading {
 class Thread {

@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include "AddressTranslationTask.h"
 #include "Multithreading/Mutex.h"
-namespace Multithreading { class ThreadManager { public: static ThreadManager* Get(); bool QueueTask(Task*, Task*); }; }
-namespace std { class wstring { public: int pad[7]; wstring(); wstring(const char*); ~wstring(); wstring& operator=(const wstring&); string FUN_004C3AE0() const; }; }
+namespace Multithreading { class ThreadManager; }
+namespace NetworkStrings { class wstring { public: int pad[7]; wstring(); wstring(const char*); ~wstring(); wstring& operator=(const wstring&); string FUN_004C3AE0() const; }; }
 class CNetLayerBufferPool { public: char pad[0x438]; CNetLayerBufferPool(); ~CNetLayerBufferPool(); int Lock(); int Unlock(); unsigned short GetFirstUsedId(int); void* GetData(unsigned short, void**, unsigned int*, unsigned int*, unsigned short*, int); unsigned short AllocateId(int); int SetData(unsigned short, const void*, unsigned int, unsigned int, bool, int); unsigned int ChangeRefCount(unsigned short, int, int); };
 struct Record { unsigned int v[4]; };
 
@@ -48,7 +48,7 @@ public:
     void* GetEndpointAddressString(unsigned int endpointId);
     void* GetLocalHostAddressString();
     void* GetLocalAddressString(int kind, unsigned int index);
-    void BeginResolveHost(const std::wstring& host);
+    void BeginResolveHost(const NetworkStrings::wstring& host);
     int ConnectTcpSocket(unsigned int index, void* host, int port);
     void SetResolvedHost(void* hostent);
     int winsockStarted;  // +0x0 own, 4 files [type?]; also: ? winsockStarted (own, 3 files), int winsockStarted (structs.csv, 1 files)

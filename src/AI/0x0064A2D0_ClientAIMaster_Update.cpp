@@ -99,7 +99,7 @@ void ClientAIMaster::Update()
         UpdateObjectsPaused();
         return;
     }
-    std::pair<std::_Tree_iterator_stub, unsigned char>* cursor;
+    std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char>* cursor;
     int day;
     unsigned int ms;
     g_clientExoApp->worldTimer->WorldTime(&day, &ms);
@@ -128,7 +128,7 @@ void ClientAIMaster::Update()
         }
     } while (IsFrontEventDue(day, ms) == 1);
     walking = 1;
-    cursor = (std::pair<std::_Tree_iterator_stub, unsigned char>*)walkCursor;
+    cursor = (std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char>*)walkCursor;
     unsigned int first = *objectIds.ListFrontOrDefault(cursor);
     unsigned int id;
     CCObject* obj = g_clientExoApp->GetObjectById(first);

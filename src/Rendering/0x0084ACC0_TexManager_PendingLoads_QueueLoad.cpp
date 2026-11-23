@@ -1,3 +1,5 @@
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Task.h"
 #include <xutility>
 #include <windows.h>
 #include <new>
@@ -18,14 +20,11 @@
 class String;
 // Supply operations used here but omitted from the resource header's string sketch.
 #define capacity capacity; wstring& operator=(const String&); unsigned find(wchar_t, unsigned) const
+#define std ResourceStrings
 #include "Resources.h"
+#undef std
 #undef capacity
 extern "C" void __cdecl _invalid_parameter_noinfo();
-#define std ThreadStd
-#define ECBase ThreadECBase
-#include "Multithreading/ThreadManager.h"
-#undef ECBase
-#undef std
 #define std PoolStd
 #define ECBase PoolECBase
 #define Mutex PoolMutex
@@ -49,7 +48,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef Mutex
 #include "ResourceHandle.h"
 
-class String { public: std::wstring ToLowerAscii(); };
+class String { public: ResourceStrings::wstring ToLowerAscii(); };
 namespace QueueABI {
 // Owning handles add lifetime operations to the header's handle payload.
 template<class T> class SynchSafePointer : public ::ResourceHandle {
@@ -69,11 +68,9 @@ class Texture : public Graphics::Texture {
 public: void SetNativeTexture(Graphics::NativeTexture* value);
 };
 }
-// The queue task contains eight bytes of task bookkeeping beyond Task's header.
 class QueuedTextureLoad : public Multithreading::Task {
 public:
-    int bookkeeping[2];
-    std::wstring name;
+    ResourceStrings::wstring name;
     QueueABI::ResourceHandle handle;
     int flag;
     int unk40;
@@ -89,7 +86,7 @@ public:
     V& operator[](const K& key);
 };
 }
-class StringMap : public stdext::hash_map<std::wstring, void*> {};
+class StringMap : public stdext::hash_map<ResourceStrings::wstring, void*> {};
 
 namespace TexManager {
 class TextureManager {
@@ -113,7 +110,7 @@ public:
 QueueABI::ResourceHandle TexManager::PendingLoads::QueueLoad(String* name, int flag, const Resources& resource)
 {
     Graphics::Texture* tex = 0;
-    std::wstring lowered = name->ToLowerAscii();
+    ResourceStrings::wstring lowered = name->ToLowerAscii();
     tex = new Graphics::Texture();
     if (tex == 0) {
         return QueueABI::ResourceHandle(0);

@@ -14,9 +14,7 @@
 #undef Mutex
 #undef std
 
-#define std ThreadManagerLibrary
 #include "Multithreading/ThreadManager.h"
-#undef std
 namespace ECResMan {
 class ErfSource : public ResourceSource {
 public:

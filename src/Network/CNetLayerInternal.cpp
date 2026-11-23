@@ -1,11 +1,6 @@
 #include <winsock2.h>
-// The network header retains ABI-only std::string/wstring declarations.
-// Give the library typedefs distinct names while loading the verified class.
-#define string LibraryString
-#define wstring LibraryWString
 #include "ECBase/ECString.h"
-#undef wstring
-#undef string
+#include "Multithreading/ThreadManager.h"
 #include "../../include/CNetLayerInternal.h"
 
 struct EndpointRecord {
@@ -62,7 +57,7 @@ struct SockAddrIn {
     char zero[8];
 };
 
-extern std::wstring g_emptyString;
+extern NetworkStrings::wstring g_emptyString;
 
 extern unsigned char DAT_00B58DF0;
 
@@ -74,11 +69,11 @@ extern unsigned char DAT_00B58DF1;
 
 __declspec(nothrow) void operator_delete(void* p);
 
-inline std::string::~string() {
+inline NetworkStrings::string::~string() {
     if (*(unsigned*)&cap18 >= 0x10) operator_delete(*(void**)buf);
 }
 
-__forceinline const char* Data(const std::string& value) {
+__forceinline const char* Data(const NetworkStrings::string& value) {
     return *(const unsigned*)&value.cap18 >= 0x10 ? *(const char**)value.buf : (const char*)value.buf;
 }
 
@@ -791,7 +786,7 @@ void* CNetLayerInternal::GetEndpointAddressString(unsigned int endpointId)
 {
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != DAT_00B58DF0 &&
         endpointKinds[endpointId] == DAT_00B58DF1) {
-        static std::wstring s_text(inet_ntoa(*(struct in_addr*)((char*)endpointRecords + endpointId * 0x10 + 4)));
+        static NetworkStrings::wstring s_text(inet_ntoa(*(struct in_addr*)((char*)endpointRecords + endpointId * 0x10 + 4)));
         return &s_text;
     }
     return &g_emptyString;
@@ -801,7 +796,7 @@ void* CNetLayerInternal::GetEndpointAddressString(unsigned int endpointId)
 // FUNCTION: 0x00A44020
 void* CNetLayerInternal::GetLocalHostAddressString()
 {
-    static std::wstring s_text;
+    static NetworkStrings::wstring s_text;
     ((ECBase::ECString*)&s_text)->Assign(L"");
     int started = 0;
     char buf[256];
@@ -817,7 +812,7 @@ void* CNetLayerInternal::GetLocalHostAddressString()
         hostent* h = gethostbyname(buf);
         if (h != 0) {
             char* text = inet_ntoa(*(struct in_addr*)h->h_addr_list[0]);
-            std::wstring tmp(text);
+            NetworkStrings::wstring tmp(text);
             s_text = tmp;
         }
     }
@@ -836,7 +831,7 @@ void* CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
         unsigned char b1 = ((unsigned char*)&localAddresses[index*4])[1];
         unsigned char b2 = ((unsigned char*)&localAddresses[index*4])[2];
         unsigned char b3 = ((unsigned char*)&localAddresses[index*4])[3];
-        static std::wstring s_text;
+        static NetworkStrings::wstring s_text;
         ECBase::ECString::Format(&s_text, (unsigned short*)L"%d.%d.%d.%d", b0, b1, b2, b3);
     }
     return &g_emptyString;
@@ -844,14 +839,14 @@ void* CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
 
 // From src/Network/0x00A44270_CNetLayerInternal_BeginResolveHost.cpp
 // FUNCTION: 0x00A44270
-void CNetLayerInternal::BeginResolveHost(const std::wstring& host)
+void CNetLayerInternal::BeginResolveHost(const NetworkStrings::wstring& host)
 {
     resolveMutex.Lock(-1);
     resolvedRecord = Record();
     resolving = 1;
     resolveFinished = 0;
     resolveSucceeded = 0;
-    std::string tmp = host.FUN_004C3AE0();
+    NetworkStrings::string tmp = host.FUN_004C3AE0();
     if (*Data(tmp) < 'A') goto lower;
     if (*Data(tmp) <= 'Z') goto task;
 lower:

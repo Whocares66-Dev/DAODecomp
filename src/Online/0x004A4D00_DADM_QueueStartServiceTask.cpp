@@ -3,12 +3,6 @@
 #include "StartDADMServiceTask.h"
 #undef StartService
 
-// Keep the service header's Task in the queue signatures. The manager header
-// carries a separate partial declaration of the same base.
-#pragma push_macro("Task")
-#define Task ThreadManagerHeaderTask
-#pragma push_macro("TaskPriorityMap")
-#define TaskPriorityMap TaskPriorityMap; __pragma(pop_macro("Task")) __pragma(pop_macro("TaskPriorityMap")) class TaskPriorityMap
 #include "Multithreading/ThreadManager.h"
 
 inline StartDADMServiceTask::StartDADMServiceTask(DADM* service)

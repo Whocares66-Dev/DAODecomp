@@ -1,12 +1,7 @@
 #include <xutility>
 #include <windows.h>
 #include "Multithreading/Mutex.h"
-// Isolate the legacy STL and Task declarations supplied by this header.
-#define std ThreadManagerStd
-#define Task ThreadManagerTask
 #include "Multithreading/ThreadManager.h"
-#undef Task
-#undef std
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 #include "ECResMan/DeleteSourceTask.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
@@ -67,7 +62,7 @@ bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource* source) {
                 UnindexSourceByType(source);
                 Multithreading::Task* task = new DeleteSourceTask(source);
                 if (task != 0) {
-                    ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadManagerTask*)task, 0);
+                    ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)task, 0);
                 }
             }
         }

@@ -2,14 +2,7 @@
 
 #include <windows.h>
 #include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
-// Isolate the headers' private support declarations, as in ChunkTile.cpp.
-#define std ThreadHeaderStd
-#define ECDynArray ThreadHeaderDynArray
-#define Task ThreadHeaderTask
-#include "Multithreading/ThreadManager.h"  // verified class header (tools/adopt.py)
-#undef Task
-#undef ECDynArray
-#undef std
+#include "Multithreading/ThreadManager.h"
 #define std ConstructHeaderStd
 #include "GraphicsStructures/ConstructObjectTask.h"  // verified class header (tools/adopt.py)
 #undef std
@@ -30,7 +23,7 @@ public:
 };
 }
 
-namespace std {
+namespace RoomContainers {
 template<class T> class vector {
 public:
     int unk0;
@@ -42,10 +35,10 @@ public:
 };
 }
 
-__forceinline void QueueAndAppend(std::vector<void*>* vec, GraphicsStructures::ConstructObjectTask* task)
+__forceinline void QueueAndAppend(RoomContainers::vector<void*>* vec, GraphicsStructures::ConstructObjectTask* task)
 {
             void* value = task;
-            ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::ThreadHeaderTask*)task, 0);
+            ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task*)task, 0);
             if ((vec->first == 0 ? 0 : (unsigned int)(vec->last - vec->first)) < (vec->first == 0 ? 0 : (unsigned int)(vec->end - vec->first))) {
                 void** end = vec->last;
                 *end = task;
@@ -104,7 +97,7 @@ public:
     int requestedState;        // +0x268
     int pad1[(0x2E0 - 0x26C) / 4];
     int unk2E0;                // +0x2E0
-    std::vector<void*> pendingVec;  // +0x2E4
+    RoomContainers::vector<void*> pendingVec;  // +0x2E4
     int pad2[(0x368 - 0x2F4) / 4];
     unsigned char objectsPending;   // +0x368
 };
@@ -117,7 +110,7 @@ void CRoom::QueueObjectTasks()
     EC::ModelPlacementArray* placements = (EC::ModelPlacementArray*)GetModelPlacements();
     void* data = placements->Data();
     unsigned int n = placements->count;
-    std::vector<void*>* vec = &pendingVec;
+    RoomContainers::vector<void*>* vec = &pendingVec;
     ((ECBase::ECDynArray<unsigned char>*)vec)->ReserveIfAboveSize(n);
     Stub::NoOp(10);
     unsigned int i = 0;

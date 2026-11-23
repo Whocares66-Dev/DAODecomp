@@ -1,8 +1,7 @@
-#include "../../include/Animation/AnimSceneManagerDefault.h"
-// The manager header carries a different vector layout; keep the scene header's layout.
-#define vector ThreadManagerVector
 #include "Multithreading/ThreadManager.h"
-#undef vector
+#define std SceneContainers
+#include "../../include/Animation/AnimSceneManagerDefault.h"
+#undef std
 
 
 namespace Core {
