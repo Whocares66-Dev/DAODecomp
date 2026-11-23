@@ -1,0 +1,35 @@
+#pragma once
+
+#include "AnimBase.h"
+
+class AnimBaseWield : public AnimBase {
+public:
+    AnimBaseWield();
+    bool LoadWeapon(void* name, int slot, void* a, void* b, void* c);
+    bool ApplyWeaponTint(void* tint, int slot);
+    virtual void RemoveWeaponsFromScene();
+    virtual ~AnimBaseWield();
+    virtual void AddToScene(void* scene);
+    virtual void RemoveFromScene();
+    virtual void Unload();
+    virtual void SetOpacity(float alpha, bool flag);
+    virtual void SetTintColor(Vector3* color, bool skipCompare);
+    virtual void SetColorAlpha(float a);
+    virtual void SetColor(void* colour);
+    virtual unsigned int GetModelStateBits();
+    virtual bool SetFlaggedMeshValue(int v);
+    virtual void ForwardModel37(unsigned int arg);
+    virtual void UpdateModelLoads();
+    virtual char LodLevelFromBand(int level, int band);
+    virtual void ReleaseModelLod(int lod);
+    virtual void SetModelFlags(unsigned int bits);
+    virtual void ClearModelFlags(unsigned int bits);
+    virtual bool SetWeaponTrailsEnabled(bool enabled);
+    virtual void SetModelVisibleFlag();
+    virtual void RequestModelLod(int lod, bool keep, bool async);
+    class AnimModelLods* weaponLods[2]; // +0x230
+    int weaponAttachIndex[2];          // +0x238
+};
+
+// Factory 0x00A61770 allocates 0x240; the constructor fills +0x230..+0x23F.
+typedef char AnimBaseWield_size_must_be_0x240[sizeof(AnimBaseWield) == 0x240 ? 1 : -1];
