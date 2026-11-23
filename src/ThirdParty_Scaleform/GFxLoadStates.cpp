@@ -5,7 +5,7 @@ int** __fastcall FUN_0090F280(int**);
 struct RefOps { void (__thiscall *add)(GRefCountBaseImpl*); void (__fastcall *release)(GRefCountBaseImpl*, int); };
 #define RELEASE(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::unk8)->release((p),0)
 #define ADD(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::unk8)->add(p)
-#define GET(field,id) { GRefCountBaseImpl* p=bag->vfunction3(id); ADD(p); RELEASE(field); field=p; RELEASE(p); }
+#define GET(field,id) { GRefCountBaseImpl* p=bag->FUN_0090C2E0(id); ADD(p); RELEASE(field); field=p; RELEASE(p); }
 // From src/ThirdParty_Scaleform/0x0091F160_FUN_0091F160.cpp
 // FUNCTION: 0x0091F160
 GFxLoadStates::GFxLoadStates() throw()
@@ -54,7 +54,7 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl* loader, GFxSharedState* bag, GFxMovi
  arr.capacity=0;
  SetRefCountMode(1);
  ADD(loader); RELEASE(unk3C.p); unk3C.p=loader;
- GRefCountBaseImpl* p=loader->unk20; ADD(p); RELEASE(unk38.p); unk38.p=p;
+ GRefCountBaseImpl* p=loader->unk20.p; ADD(p); RELEASE(unk38.p); unk38.p=p;
  if(!bag) bag=loader;
  GFxMovieDefBindStates* b;
  if(bind)
