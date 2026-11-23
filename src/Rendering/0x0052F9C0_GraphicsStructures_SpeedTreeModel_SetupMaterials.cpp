@@ -1,37 +1,26 @@
 // Integer and character backing storage preserve VC8 /GS local placement.
-// Every string is constructed and destroyed through the verified std::wstring.
+// Every wrapper owns an engine pool string.
 #include <windows.h>
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-// Retain the original out-of-line string calls.
-#pragma optimize("", off)
-#define __forceinline __declspec(noinline)
-#include <xstring>
-// Supply the narrow constructor and copy assignment omitted by this header.
-// Restore each macro at its single declaration site.
-// The original destructor call may unwind; retain its EH states and temporary lifetimes.
-#pragma push_macro("throw")
-#define throw(...) __pragma(pop_macro("throw"))
+#include "Math/VectorUA4f.h"
 #include "ECBase/ECString.h"
-#undef basic_string  // verified class header (tools/adopt.py)
-#undef __forceinline
-#pragma optimize("", on)
 // These wrappers own real strings without changing their verified class layout.
 struct MaterialString {
     int storage[7];
-    __forceinline MaterialString(const wchar_t* s) { ((std::wstring*)storage)->std::basic_string<wchar_t>::basic_string(s); }
-    __forceinline ~MaterialString() { ((std::wstring*)storage)->~basic_string(); }
+    __forceinline MaterialString(const wchar_t* s) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(s); }
+    __forceinline MaterialString(const char* s) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(s); }
+    __forceinline ~MaterialString() { ((ECBase::ECString*)storage)->~ECString(); }
 };
 struct MaterialStringTemporary {
     wchar_t storage[14];
-    __forceinline MaterialStringTemporary(const wchar_t* s) { ((std::wstring*)storage)->std::basic_string<wchar_t>::basic_string(s); }
-    __forceinline ~MaterialStringTemporary() { ((std::wstring*)storage)->~basic_string(); }
+    __forceinline MaterialStringTemporary(const wchar_t* s) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(s); }
+    __forceinline ~MaterialStringTemporary() { ((ECBase::ECString*)storage)->~ECString(); }
 };
 struct MaterialPath {
     wchar_t storage[14];
-    __forceinline MaterialPath() { ((std::wstring*)storage)->std::basic_string<wchar_t>::basic_string(); }
-    __forceinline ~MaterialPath() { ((std::wstring*)storage)->~basic_string(); }
+    __forceinline MaterialPath() { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(); }
+    __forceinline ~MaterialPath() { ((ECBase::ECString*)storage)->~ECString(); }
 };
-namespace String { void __cdecl StripPathAndExtension(std::wstring*);
+namespace String { void __cdecl StripPathAndExtension(ECBase::ECString*);
     }
 namespace Math { 
     }
@@ -81,10 +70,10 @@ bool SpeedTreeModel::SetupMaterials()
     GetMapBank(&map);
     SetBranchMaterialMaps(&map);
     if (map.shadow) { MaterialPath path;
-    { std::wstring temp(map.shadow);
-    *(std::wstring*)&path = temp;
-    } String::StripPathAndExtension((std::wstring*)&path);
-    if (!((std::wstring*)&path)->_Mysize) ((ECBase::ECString*)&path)->Assign(L"SPT_Default_Shadow");
+    { MaterialString temp(map.shadow);
+    *(ECBase::ECString*)&path = *(ECBase::ECString*)&temp;
+    } String::StripPathAndExtension((ECBase::ECString*)&path);
+    if (!((ECBase::ECString*)&path)->size()) ((ECBase::ECString*)&path)->Assign(L"SPT_Default_Shadow");
     { MaterialString name(L"smpSelfShadowMap");
     branchMaterial->SetTextureParameter(&name,&path);
     } { MaterialString name(L"smpSelfShadowMap");
