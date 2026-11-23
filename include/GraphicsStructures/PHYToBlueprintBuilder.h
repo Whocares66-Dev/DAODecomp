@@ -152,7 +152,7 @@ public:
     virtual void SetD6LinearMotion(int a, int b, int c);
     virtual void SetD6SwingMotion(int a, int b);
     virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion);
-    virtual /*?*/ void SetD6LinearLimit(/* signature not read: see the disassembly */);
+    virtual void SetD6LinearLimit(float* desc);
     virtual void SetD6SwingLimits(float* a, float* b);
     virtual void SetD6TwistLimits(float* a, float* b);
     virtual void SetD6DriveOrientation(const float* orientation);
@@ -165,7 +165,7 @@ public:
     virtual void SetD6Flags(int value);
     virtual void SetDistanceLimits(float a, float b);
     virtual void SetDistanceFlags(unsigned int flags);
-    virtual /*?*/ void SetDistanceSpring(/* signature not read: see the disassembly */);
+    virtual void SetDistanceSpring(float* desc);
     virtual void SetPulleyPoints(const __m128* a, const __m128* b);
     virtual void SetPulleyDistance(float distance);
     virtual void SetPulleyStiffness(float v);
@@ -174,16 +174,16 @@ public:
     virtual void SetPulleyFlags(unsigned int flags);
     virtual void SetRevoluteLimits(float* a, float* b);
     virtual void SetRevoluteProjection(int mode, float a, float b);
-    virtual /*?*/ void SetRevoluteSpring(/* signature not read: see the disassembly */);
+    virtual void SetRevoluteSpring(float* desc);
     virtual void SetRevoluteMotor(float velocityTarget, float maxForce, bool freeSpin);
     virtual void SetRevoluteFlags(int flags);
     virtual void SetSphericalSwingAxis(void* axis);
     virtual void SetSphericalProjectionMode(float value, int mode);
     virtual void SetSphericalTwistLimits(float* a, float* b);
-    virtual /*?*/ void SetSphericalSwingLimit(/* signature not read: see the disassembly */);
-    virtual /*?*/ void SetSphericalTwistSpring(/* signature not read: see the disassembly */);
-    virtual /*?*/ void SetSphericalSwingSpring(/* signature not read: see the disassembly */);
-    virtual /*?*/ void SetSphericalJointSpring(/* signature not read: see the disassembly */);
+    virtual void SetSphericalSwingLimit(float* desc);
+    virtual void SetSphericalTwistSpring(float* desc);
+    virtual void SetSphericalSwingSpring(float* desc);
+    virtual void SetSphericalJointSpring(float* desc);
     virtual void SetSphericalFlags(int flags);
 };
 class PHYToBlueprintBuilder : public PHYBuilder {
@@ -233,7 +233,7 @@ public:
     virtual void SetD6LinearMotion(int a, int b, int c);  // override slot 42, matched, 0x005AEED0
     virtual void SetD6SwingMotion(int a, int b);  // override slot 43, matched, 0x005AEF00
     virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion);  // override slot 44, matched, 0x005AEF30
-    virtual /*?*/ void SetD6LinearLimit(/* signature not read: see the disassembly */);  /* override slot 45, not yet matched */
+    virtual void SetD6LinearLimit(float* desc);  // override slot 45
     virtual void SetD6SwingLimits(float* a, float* b);  // override slot 46, matched, 0x005AFEB0
     virtual void SetD6TwistLimits(float* a, float* b);  // override slot 47, matched, 0x005AFEF0
     virtual void SetD6DriveOrientation(const float* orientation);  // override slot 48, matched, 0x005AFD40
@@ -246,7 +246,7 @@ public:
     virtual void SetD6Flags(int value);  // override slot 55, matched, 0x005AF020
     virtual void SetDistanceLimits(float a, float b);  // override slot 56, matched, 0x005AF040
     virtual void SetDistanceFlags(unsigned int flags);
-    virtual /*?*/ void SetDistanceSpring(/* signature not read: see the disassembly */);  /* override slot 58, not yet matched */
+    virtual void SetDistanceSpring(float* desc);  // override slot 58
     virtual void SetPulleyPoints(const __m128* a, const __m128* b);  // override slot 59, matched, 0x005AFDE0
     virtual void SetPulleyDistance(float distance);  // override slot 60, matched, 0x005AF070
     virtual void SetPulleyStiffness(float v);  // override slot 61, matched, 0x005AF090
@@ -255,16 +255,16 @@ public:
     virtual void SetPulleyFlags(unsigned int flags);  // override slot 64, matched, 0x005AF100
     virtual void SetRevoluteLimits(float* a, float* b);  // override slot 65, matched, 0x005AFF50
     virtual void SetRevoluteProjection(int mode, float a, float b);  // override slot 66, matched, 0x005AF120
-    virtual /*?*/ void SetRevoluteSpring(/* signature not read: see the disassembly */);  /* override slot 67, not yet matched */
+    virtual void SetRevoluteSpring(float* desc);  // override slot 67
     virtual void SetRevoluteMotor(float velocityTarget, float maxForce, bool freeSpin);  // override slot 68, matched, 0x005AF150
     virtual void SetRevoluteFlags(int flags);  // override slot 69, matched, 0x005AF180
     virtual void SetSphericalSwingAxis(void* axis);  // override slot 70, matched, 0x005AFE20
     virtual void SetSphericalProjectionMode(float value, int mode);  // override slot 71, matched, 0x005AF1A0
     virtual void SetSphericalTwistLimits(float* a, float* b);  // override slot 72, matched, 0x005AFFB0
-    virtual /*?*/ void SetSphericalSwingLimit(/* signature not read: see the disassembly */);  /* override slot 73, not yet matched */
-    virtual /*?*/ void SetSphericalTwistSpring(/* signature not read: see the disassembly */);  /* override slot 74, not yet matched */
-    virtual /*?*/ void SetSphericalSwingSpring(/* signature not read: see the disassembly */);  /* override slot 75, not yet matched */
-    virtual /*?*/ void SetSphericalJointSpring(/* signature not read: see the disassembly */);  /* override slot 76, not yet matched */
+    virtual void SetSphericalSwingLimit(float* desc);  // override slot 73
+    virtual void SetSphericalTwistSpring(float* desc);  // override slot 74
+    virtual void SetSphericalSwingSpring(float* desc);  // override slot 75
+    virtual void SetSphericalJointSpring(float* desc);  // override slot 76
     virtual void SetSphericalFlags(int flags);  // override slot 77, matched, 0x005AF1D0
 
     PHYToBlueprintBuilder();
