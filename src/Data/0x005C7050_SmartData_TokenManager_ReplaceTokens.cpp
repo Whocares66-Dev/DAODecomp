@@ -1,15 +1,20 @@
-#define DAO_TOKEN_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
 #include <vector>
-#include "SmartData/TokenPath.h"
 
-namespace std {
-template<> class vector<SmartData::TokenPath, allocator<SmartData::TokenPath> > {
+// Keep these library operations out of line, as in the engine.
+template<> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
+template<> ECBase::PoolString& ECBase::PoolString::append(const ECBase::PoolString&);
+
+// Local declaration keeps the pool string type without changing the shared legacy header.
+namespace SmartData {
+class TokenPath {
 public:
-    int pad[4];
-    void push_back(const SmartData::TokenPath&);
+    ECBase::ECString text;
+    int unk1C[28];
+    TokenPath(const ECBase::ECString& path, int separatorMode);
 };
 }
+template<> void std::vector<SmartData::TokenPath>::push_back(const SmartData::TokenPath&);
 
 namespace SmartData {
 class TokenManager {
@@ -17,13 +22,13 @@ public:
     char pad0[4];
     static ECBase::ECString s_openBracket;
     static ECBase::ECString s_closeBracket;
-    std::wstring GetTokenText(const TokenPath& tokenPath);
-    std::wstring ReplaceTokens(const std::wstring& text, std::vector<TokenPath>* outTokenPaths);
+    ECBase::ECString GetTokenText(const TokenPath& tokenPath);
+    ECBase::ECString ReplaceTokens(const ECBase::ECString& text, std::vector<TokenPath>* outTokenPaths);
 };
 }
 
 // FUNCTION: 0x005C7050
-std::wstring SmartData::TokenManager::ReplaceTokens(const std::wstring& text, std::vector<TokenPath>* outTokenPaths)
+ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString& text, std::vector<TokenPath>* outTokenPaths)
 {
     ECBase::ECString s(text);
     unsigned searchPos = 0;
@@ -34,17 +39,17 @@ std::wstring SmartData::TokenManager::ReplaceTokens(const std::wstring& text, st
         if (close == 0xffffffff)
             return s;
         unsigned after = close + s_closeBracket.size();
-        std::wstring name = s.substr(start, close - start);
-        std::wstring value = GetTokenText(TokenPath(name, 0x2e));
-        std::wstring result;
-        result.FUN_004C1ED0(s.size());
+        ECBase::ECString name = s.CheckedSubstring(start, close - start);
+        ECBase::ECString value = GetTokenText(TokenPath(name, 0x2e));
+        ECBase::ECString result;
+        result.reserve(s.size());
         result.append(s.Left(pos));
         result.append(value);
         result.append(s.Right(s.size() - after));
         if (outTokenPaths != 0) {
             outTokenPaths->push_back(TokenPath(name, 0x2e));
         }
-        s.textref() = result;
+        s = result;
         searchPos = pos + value.size();
     }
     return s;
