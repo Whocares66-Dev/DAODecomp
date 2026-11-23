@@ -1,39 +1,33 @@
-// best attempt, score 4 (0 = match), GPT-6.1 Sol (Codex): Score 4: 546 bytes, ZERO differing code bytes and no EH/cleanup differences; only a thunk-reference checker problem remains. An __forceinline helper taking the region wstring by VALUE fixed the reversed local string slots without the this spill caused by a const-reference temporary (run 17); final readable guards/for loop, typed pointer subtraction, typed Split and const vector size preserve all bytes. Checks 1-16 tried derived ECString, const/ref/value lifetime, alignment and inline helpers: named/reference forms stayed at 20 bytes, direct temporary added spill/frame4, by-value inline parameter solved it. Checks 18-40 validated cleaner types, scopes, helper forms and call expressions. TOOL: call relocation +0x42 targets 0x00402CA0, a linker-generated jmp to EclipseGame::Get at 0x00401F30; calls at +0x35 and +0x4F target 0x00401F30 directly. Both addresses are named EclipseGame::Get by the library, but Checker.target_of rejects one truthful symbol used for both addresses. inspect_get.py confirms 0x402CA0 is jmp 0x401F30, and library ID 101 explicitly describes the linker thunk. No fictitious overload or alias used. Canonicalize equivalent jump-thunk references in the checker; candidate then has no remaining differences.
-#include <xstring>
 #include <vector>
-#define replace(a,b,c) replace(a,b,c); basic_string& operator=(const basic_string&)
-#define push_back(a) push_back(a); vector(unsigned); ~vector()
-#pragma push_macro("throw")
-#define throw(...) ; void unusedDestructorBody() __pragma(pop_macro("throw"))
-#pragma auto_inline(off)
-#define __forceinline __declspec(noinline)
-#include "ECBase/ECString.h"
-#undef __forceinline
-#pragma auto_inline(on)
-#undef replace
-#undef push_back
+#include <ECMemory/StringAllocator.h>
+#include <string>
+// These VC8 operations are called out of line in the executable.
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >&);
+#include <ECBase/ECString.h>
 namespace ECBase {
 class Offer;
 template<class T>
 class ECDynArray : public std::vector<T> {
 public:
     __forceinline ECDynArray(unsigned n) : std::vector<T>(n) {}
+    using std::vector<T>::_Myfirst;
+    using std::vector<T>::_Mylast;
     T* At(unsigned int index);
     void Clear(bool release);
 };
 class Offer {
 public:
-    std::wstring unk0;
-    std::wstring unk1C;
+    ECBase::ECString unk0;
+    ECBase::ECString unk1C;
     ECString unk38;
     char pad54[0x11f];
     unsigned char unk173;
 };
 }
 
-namespace std {
-template<> vector<ECBase::Offer>::size_type vector<ECBase::Offer>::size() const;
-}
+template<> std::vector<ECBase::Offer>::size_type std::vector<ECBase::Offer>::size() const;
+template<> std::vector<ECBase::ECString>::vector(unsigned);
+template<> std::vector<ECBase::ECString>::~vector();
 
 class Core {
 public:
@@ -61,7 +55,7 @@ class DADM {
 public:
     void AddRequestsForStoreOffers();
     bool IsOfferAvailable(ECBase::Offer* offer);
-    bool AddOfferRequest(const std::wstring* s1, std::wstring* s2, std::wstring* s3, std::wstring* s4, bool flag);
+    bool AddOfferRequest(const ECBase::ECString* s1, ECBase::ECString* s2, ECBase::ECString* s3, ECBase::ECString* s4, bool flag);
     char pad0[0x15b];
     unsigned char unk15b;
     unsigned char unk15c;
@@ -69,11 +63,11 @@ public:
 
 // Character storage retains the original string locals' /GS treatment.
 struct StoreString {
-    char storage[sizeof(std::wstring)];
-    __forceinline StoreString(const wchar_t* s) { ((std::wstring*)storage)->basic_string::basic_string(s); }
-    __forceinline StoreString(const std::wstring& s) { ((std::wstring*)storage)->basic_string::basic_string(s); }
-    __forceinline ~StoreString() { ((std::wstring*)storage)->~basic_string(); }
-    __forceinline std::wstring& text() { return *(std::wstring*)storage; }
+    char storage[sizeof(ECBase::ECString)];
+    __forceinline StoreString(const wchar_t* s) { ((ECBase::ECString*)storage)->ECString::ECString(s); }
+    __forceinline StoreString(const ECBase::ECString& s) { ((ECBase::ECString*)storage)->ECString::ECString(static_cast<const ECBase::PoolString&>(s)); }
+    __forceinline ~StoreString() { ((ECBase::ECString*)storage)->~ECString(); }
+    __forceinline ECBase::ECString& text() { return *(ECBase::ECString*)storage; }
 };
 
 // A by-value inline parameter gives the region string its own temporary lifetime.
@@ -82,8 +76,6 @@ static __forceinline void QueueStoreOffer(DADM* manager, StoreString region, ECB
     manager->AddOfferRequest(&region.text(), &offers->At(index)->unk0, &offers->At(index)->unk1C, &name.text(), flag);
 }
 
-// The executable calls both EclipseGame::Get and its linker-generated jump thunk.
-// daocheck currently treats these as conflicting addresses for the same source symbol.
 // Parses store-offer names and queues an available offer request for each entry.
 // FUNCTION: 0x004A8C30
 void DADM::AddRequestsForStoreOffers()
@@ -105,15 +97,15 @@ void DADM::AddRequestsForStoreOffers()
             flag = false;
 
         if (IsOfferAvailable(offers->At(index))) {
-            ECBase::ECDynArray<std::wstring> parts(0);
+            ECBase::ECDynArray<ECBase::ECString> parts(0);
             offers->At(index)->unk38.Split((void*)L"##", &parts);
-            if (((std::wstring**)parts.pad)[1]) {
-                int count = ((std::wstring**)parts.pad)[2] - ((std::wstring**)parts.pad)[1];
+            if (parts._Myfirst) {
+                int count = parts._Mylast - parts._Myfirst;
                 if ((unsigned int)count >= 1) {
-                    StoreString name(*((Core*)&parts)->VectorAtOrEmpty<std::wstring>(count - 1));
+                    StoreString name(*((Core*)&parts)->VectorAtOrEmpty<ECBase::ECString>(count - 1));
                     parts.Clear(false);
-                    ((ECBase::ECString*)&name.text())->Split((void*)L"?", &parts);
-                    name.text() = *((Core*)&parts)->VectorAtOrEmpty<std::wstring>(0);
+                    name.text().Split((void*)L"?", &parts);
+                    name.text() = *((Core*)&parts)->VectorAtOrEmpty<ECBase::ECString>(0);
                     QueueStoreOffer(this, L"dragonage_na", offers, index, name, flag);
                 }
             }
