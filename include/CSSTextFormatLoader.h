@@ -2,7 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include "GASObjectInterface.h"
+#include "GASObjectInterface/MemberVisitor.h"
 
 struct RefObj { char* text; int pad[2]; int refs; int pad2; unsigned len; void FUN_009802B0(); };
 

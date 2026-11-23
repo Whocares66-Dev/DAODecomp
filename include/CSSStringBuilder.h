@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string.h>
-#include "GASObjectInterface.h"
+#include "GASObjectInterface/MemberVisitor.h"
 
 class RefObj { public: char* text; int unk4, unk8, refs; void FUN_009802B0(); };
 
