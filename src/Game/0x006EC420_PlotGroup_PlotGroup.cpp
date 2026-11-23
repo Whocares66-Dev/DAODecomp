@@ -1,5 +1,3 @@
-#define DAO_GFF_WSTRING_OPERATIONS
-
 // Candidate for 0x006EC420 PlotGroup::PlotGroup.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
@@ -95,6 +93,19 @@ public:
     SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> priority;
 };
 
+// Keep the real string in aligned storage: a direct ECString local makes VC8
+// add a second /GS cookie and copy parameters, unlike the original function.
+// Construction, access and destruction all use the real ECString API.
+class PlotMemberName {
+    unsigned int storage[sizeof(ECBase::ECString) / sizeof(unsigned int)];
+    PlotMemberName(const PlotMemberName&);
+    PlotMemberName& operator=(const PlotMemberName&);
+public:
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline PlotMemberName(const wchar_t* text) { get().ECBase::ECString::ECString(text); }
+    __forceinline ~PlotMemberName() { get().~ECString(); }
+};
+
 // FUNCTION: 0x006EC420
 PlotGroup::PlotGroup(void* resRefIn, void* nameIn)
     : resRef(*(const ECBase::ECString*)resRefIn),
@@ -104,33 +115,39 @@ PlotGroup::PlotGroup(void* resRefIn, void* nameIn)
       priority((resRefIn = (void*)0xffff, *(unsigned short*)&resRefIn))
 {
     {
-        std::wstring s(L"ResRef");
+        PlotMemberName temporary(L"ResRef");
+        ECBase::ECString& s = temporary.get();
         unsigned int& key = *(unsigned int*)&resRefIn;
-        key = Crc32Wide(s._Myptr(), s.size());
+        // Crc32Wide has a legacy void* declaration; it only reads the text.
+        key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &resRef);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
-        std::wstring s(L"Name");
-        unsigned int key = Crc32Wide(s._Myptr(), s.size());
+        PlotMemberName temporary(L"Name");
+        ECBase::ECString& s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &name);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
-        std::wstring s(L"ExpandedInCurrentQuests");
-        unsigned int key = Crc32Wide(s._Myptr(), s.size());
+        PlotMemberName temporary(L"ExpandedInCurrentQuests");
+        ECBase::ECString& s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &expandedInCurrentQuests);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
-        std::wstring s(L"ExpandedInCompletedQuests");
-        unsigned int key = Crc32Wide(s._Myptr(), s.size());
+        PlotMemberName temporary(L"ExpandedInCompletedQuests");
+        ECBase::ECString& s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &expandedInCompletedQuests);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
     {
-        std::wstring s(L"Priority");
-        unsigned int key = Crc32Wide(s._Myptr(), s.size());
+        PlotMemberName temporary(L"Priority");
+        ECBase::ECString& s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->AddMember(key, &priority);
         static_cast<SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*>(this)->SetMemberName(&s, key);
     }
