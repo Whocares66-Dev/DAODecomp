@@ -1,6 +1,7 @@
 #pragma once
 
 #include "G2DA.h"
+#include "../Graphics/IFont.h"
 
 class DataObj { public: virtual void Slot0(); virtual void Slot1(); virtual void Slot2(unsigned int); };
 class FontGlyphBatch : public G2DA { public: void LockVertexBuffer(); void UnlockVertexBuffer(); DataObj* GetDword_0x28(); };
@@ -9,13 +10,6 @@ class MaterialObjectRef {
 public:
     virtual void Slot0(int flags); virtual void Slot1(); virtual void Slot2(void*, void*, int);
     bool SelectSemantic(void*); bool IsValid() const;
-};
-class IFont {
-public:
-    virtual ~IFont() {}
-    virtual void DrawText(void*, int, int, unsigned int) = 0;
-    virtual void LockVertexBuffer() = 0;
-    virtual void Flush(void*) = 0;
 };
 }
 namespace GraphicsStructures {
