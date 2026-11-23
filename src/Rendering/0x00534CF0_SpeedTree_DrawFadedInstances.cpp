@@ -5,9 +5,12 @@
 #undef Vector4f
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 // The instance header carries only a billboard-facing model declaration.
+// Graphics.h already declares Graphics::IAnimatable as a nested class.
+#define DAO_GRAPHICS_HAS_NESTED_IANIMATABLE
 #define SpeedTreeModel BillboardSpeedTreeModel
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 #undef SpeedTreeModel
+#undef DAO_GRAPHICS_HAS_NESTED_IANIMATABLE
 // Candidate for 0x00534CF0 SpeedTree::DrawFadedInstances.
 
 struct Vec3 {

@@ -6,10 +6,8 @@
 namespace BindRecordLayout {
 #include "CutscenePlayer/BindRecord.h"  // verified class header (tools/adopt.py)
 }
-// This call site consumes the pointer returned by the GetAnimatable slot.
-#define GetAnimatable() *GetAnimatable()
+#include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
-#undef GetAnimatable
 
 namespace SmartData {
     class Attribute {
@@ -19,7 +17,7 @@ namespace SmartData {
 }
 
 namespace GraphicsStructures {
-    class Object {
+    class Object : public Graphics::IAnimatable {
         public:
         void AppendEntryNames(void* outNames);
     };

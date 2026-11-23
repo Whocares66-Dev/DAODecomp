@@ -1,4 +1,5 @@
 #pragma once
+#include "Physics/ISimulatable.h"
 #include "Physics/ISimulatableNode.h"
 #include <xmmintrin.h>
 #include <dao_x87.h>
@@ -7,7 +8,6 @@
 namespace Math { struct Vector3f { float x,y,z; }; struct Vector4f; struct __declspec(align(16)) Matrix4x4f { float m[16]; static void __cdecl FromQuaternionTranslation(Matrix4x4f*,void*,Vector4f*); }; }
 class CInstance; class CInstancePhysicsNode : public Physics::ISimulatableNode { public: virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable(); virtual void ClearPhysicsActor(); CInstancePhysicsNode(CInstance*,const Math::Vector3f&,const void*); char pad[0x5c]; };
 class __declspec(align(16)) Quaternion { public: static Quaternion* FromYawPitchRoll(Quaternion*,float,float,float); static float Yaw(void*); float x,y,z,w; };
-namespace Physics { class ISimulatable { public: virtual ~ISimulatable() {} virtual void GetAnimatable()=0; virtual void SetSimulatableUserData()=0; virtual void GetSimulatableUserData()=0; virtual bool AttachToPhysicsScene(void*)=0; virtual bool DetachFromPhysicsScene(void*)=0; virtual void* FindSimulatableNodeByName(void*)=0; virtual void vf1C()=0; virtual void vf20()=0; virtual void AddGroupsMaskBits()=0; virtual unsigned int GetColumnCount()=0; virtual void SetGroupsMask()=0; virtual void GetPhysicsDescriptionNames()=0; }; }
 namespace Math { struct __declspec(align(16)) Vector4f { union { __m128 v; struct { float x,y,z,w; }; }; Vector4f() {} Vector4f(__m128 m):v(m) {} Vector4f(float a,float b,float c) : x(a),y(b),z(c) {} Vector4f(float a,float b,float c,float d):x(a),y(b),z(c),w(d) {} __forceinline Vector4f& operator=(const Vector4f& o) { if(this != &o) { unsigned* d=(unsigned*)this; const unsigned* s=(const unsigned*)&o; d[0]=s[0]; d[1]=s[1]; d[2]=s[2]; d[3]=s[3]; } return *this; } }; }
 struct Position : Math::Vector4f { __forceinline Position() { x=0; y=0; z=0; } };
 struct Tint : Math::Vector4f { __forceinline Tint() { x=0; y=0; z=0; w=1; } using Math::Vector4f::operator=; };
@@ -22,18 +22,18 @@ namespace GraphicsStructures {
 class SpeedTreeInstance : public Physics::ISimulatable {
 public:
     virtual ~SpeedTreeInstance();  // slot 0, 0x005313A0
-    virtual void GetAnimatable();
-    virtual void SetSimulatableUserData();  /* override slot 2, not yet matched, named after GraphicsStructures::Object::SetSimulatableUserData */
-    virtual void GetSimulatableUserData();  /* override slot 3, not yet matched, named after GraphicsStructures::Object::GetSimulatableUserData */
+    virtual Graphics::IAnimatable* GetAnimatable();
+    virtual void SetSimulatableUserData(void* value);  /* override slot 2, not yet matched, named after GraphicsStructures::Object::SetSimulatableUserData */
+    virtual void* GetSimulatableUserData();  /* override slot 3, not yet matched, named after GraphicsStructures::Object::GetSimulatableUserData */
     virtual bool AttachToPhysicsScene(void* scene);  // override slot 4, matched, 0x00531E90
     virtual bool DetachFromPhysicsScene(void* scene);  // override slot 5, matched, 0x0052E350
-    virtual void* FindSimulatableNodeByName(void* unused);  // override slot 6, matched, 0x0052E150
-    virtual void vf1C();  /* override slot 7, not yet matched */
-    virtual void vf20();  /* override slot 8, not yet matched */
-    virtual void AddGroupsMaskBits();  /* override slot 9, not yet matched, named after GraphicsStructures::Object::AddGroupsMaskBits */
+    virtual Physics::ISimulatableNode* FindSimulatableNodeByName(const ECBase::ECString* name);  // override slot 6, matched, 0x0052E150
+    virtual void vf1C(unsigned int value);  /* override slot 7, not yet matched */
+    virtual unsigned int vf20();  /* override slot 8, not yet matched */
+    virtual void AddGroupsMaskBits(unsigned int bits);  /* override slot 9, not yet matched, named after GraphicsStructures::Object::AddGroupsMaskBits */
     virtual unsigned int GetColumnCount();  /* override slot 10, not yet matched, named after G2DA::GetColumnCount */
-    virtual void SetGroupsMask();  /* override slot 11, not yet matched, named after GraphicsStructures::Object::SetGroupsMask */
-    virtual void GetPhysicsDescriptionNames();  /* override slot 12, not yet matched, named after GraphicsStructures::Object::GetPhysicsDescriptionNames */
+    virtual void SetGroupsMask(unsigned int mask);  /* override slot 11, not yet matched, named after GraphicsStructures::Object::SetGroupsMask */
+    virtual unsigned int GetPhysicsDescriptionNames(void* outNames);  /* override slot 12, not yet matched, named after GraphicsStructures::Object::GetPhysicsDescriptionNames */
     void SetLod(float lod);
     void WriteBillboardLod(void* vertices);
     void GetKindLod(int kind, int* level, float* alpha, int slot);
