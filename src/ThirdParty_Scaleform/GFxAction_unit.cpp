@@ -381,13 +381,16 @@ void GAS_Math_##funcname(const GASFnCall& fnArg) \
     fnArg.Result->SetNumber((GASNumber)funcname(argVar)); \
 }
 
+// FUNCTION: 0x0092FFD0
 MATH_WRAP_FUNC1(fabs);
 MATH_WRAP_FUNC1(acos);
 MATH_WRAP_FUNC1(asin);
 MATH_WRAP_FUNC1(atan);
+// FUNCTION: 0x00930100
 MATH_WRAP_FUNC1(ceil);
 MATH_WRAP_FUNC1(cos);
 MATH_WRAP_FUNC1(exp);
+// FUNCTION: 0x009301F0
 MATH_WRAP_FUNC1(floor);
 MATH_WRAP_FUNC1(log);
 MATH_WRAP_FUNC1(sin);
@@ -402,9 +405,13 @@ void GAS_Math_##funcname(const GASFnCall& fnArg) \
     fnArg.Result->SetNumber((GASNumber)expr); \
 }
 
+// FUNCTION: 0x00930380
 MATH_WRAP_FUNC2_EXP(atan2, (atan2(arg0Var, arg1Var)));
+// FUNCTION: 0x009303F0
 MATH_WRAP_FUNC2_EXP(max, (arg0Var > arg1Var ? arg0Var : arg1Var));
+// FUNCTION: 0x00930460
 MATH_WRAP_FUNC2_EXP(min, (arg0Var < arg1Var ? arg0Var : arg1Var));
+// FUNCTION: 0x009304D0
 MATH_WRAP_FUNC2_EXP(pow, (pow(arg0Var, arg1Var)));
 
 void GAS_Math_random(const GASFnCall& fnArg)
@@ -1956,6 +1963,7 @@ GASObjectInterface* GASWithStackEntry::GetObjectInterface() const
     (GASObjectInterface*) static_cast<GFxASCharacter*>(pObjectOrChar.GetPtr());
 }
 
+// FUNCTION: 0x00936A50
 void GASActionBufferData::Read(GFxStream* inArg)
 {
     FileName = inArg->GetFileName();
@@ -5715,6 +5723,7 @@ void GFxDisasm::LogDisasm(const unsigned char* InstructionData)
 
 #else
 
+// FUNCTION: 0x009310B0
 void GFxDisasm::LogDisasm(const unsigned char* instructionDataArg)
 {
     enum ArgFormatType {
