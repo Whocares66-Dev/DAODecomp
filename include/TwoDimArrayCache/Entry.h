@@ -1,11 +1,14 @@
 #pragma once
+#include "../TwoDimArrayCache.h"
 
-namespace TwoDimArrayCache {
-class Entry {
+class TwoDimArrayCache::Entry {
 public:
-    virtual ~Entry();
-    virtual void _purecall() = 0;
-    unsigned int key;
-    unsigned int referenceCount;
+    Entry() { Reset(); }
+    virtual ~Entry() {}
+    virtual void Load() = 0;
+    union { unsigned int key; int pad4; };
+    union { unsigned int referenceCount; unsigned int refCount; };
+    void Reset();
+    __forceinline unsigned int GetReferenceCount() const { return referenceCount; }
+    void Destroy(int flags) { delete this; }
 };
-}

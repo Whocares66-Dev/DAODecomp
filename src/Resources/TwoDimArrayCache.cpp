@@ -1,3 +1,6 @@
+#define list real_list
+#include <list>
+#undef list
 #include "../../include/TwoDimArrayCache.h"
 
 void TwoDimArrayCache::Entry::Reset() { key = 0; referenceCount = 0; }

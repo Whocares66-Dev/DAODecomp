@@ -3,13 +3,11 @@
 
 #include <windows.h>
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-// The cache header carries an older base with the same object layout.
-#define TwoDimArrayCache VisualEffectCacheBase
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 // Isolate the entry header's namespace declarations from the cache classes
 // and the standard library already included by TwoDimArrayCache.h.
+#include "TwoDimArrayCache/Entry.h"
 namespace VisualEffectEntryDeclarations {
 #include "VisualEffectCache/VisualEffectEntry.h"  // verified class header (tools/adopt.py)
 }

@@ -1,7 +1,4 @@
 #pragma once
-#define list real_list
-#include <list>
-#undef list
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 struct MapInsertResult { int a,b,c; };
@@ -18,13 +15,7 @@ namespace Core { template<class T> class ListQueue : public std::list<T> { publi
 }; }
 class TwoDimArrayCache {
 public:
- class Entry { public:
-  virtual ~Entry(); virtual void Load();
-  union { unsigned int key; int pad4; };
-  union { unsigned int referenceCount; unsigned int refCount; };
-  void Reset(); __forceinline unsigned int GetReferenceCount() const { return referenceCount; }
-  void Destroy(int flags) { delete this; }
- };
+ class Entry;
  virtual Entry* CreateEntry() = 0;
  virtual ~TwoDimArrayCache();
  void* GetEntry(volatile unsigned int key); void* AddReference(unsigned int key); void ReleaseReference(unsigned int key); void DeleteEntries();
@@ -33,4 +24,5 @@ public:
  std::map<unsigned int, Entry*> entryMap;
  void* field2C; unsigned int field30, field34;
 };
+#include "TwoDimArrayCache/Entry.h"
 typedef TwoDimArrayCache::Entry TwoDimArrayCache_Entry;

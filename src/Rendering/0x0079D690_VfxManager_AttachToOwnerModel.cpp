@@ -1,9 +1,7 @@
 // Candidate for 0x0079D690 VfxManager::AttachToOwnerModel
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-#define TwoDimArrayCache VisualEffectCacheBase
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 class Virt {
 public:
     virtual void* v00(); virtual void* v04(); virtual void* v08(); virtual void* v0C();

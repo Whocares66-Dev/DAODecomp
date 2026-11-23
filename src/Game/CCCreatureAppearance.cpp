@@ -1,13 +1,12 @@
+#include <xstring>
 #include "../../include/CCCreatureAppearance.h"
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 
-// This header carries an older cache base with the same object layout.
-#define TwoDimArrayCache AppearanceCacheBase
 #include "AppearanceCache.h"  // verified class header (tools/adopt.py)
-#undef TwoDimArrayCache
 
 // Keep the entry header's namespace-based dependencies separate from the
 // class-based cache declarations and the standard library already included.
+#include "TwoDimArrayCache/Entry.h"
 namespace AppearanceEntryDeclarations {
 #include "AppearanceCache/AppearanceEntry.h"  // verified class header (tools/adopt.py)
 }
