@@ -6,7 +6,7 @@ namespace Renderer {
 bool __cdecl BindTargetToFilter(void* filter, void* target, wchar_t* param)
 {
     if (filter && target && ((char*)target)[0x28] && param && *(int*)((char*)target + 4) == 0) {
-        std::wstring s(param);
+        ECBase::ECString s(param);
         FrameBufferFilter* f = (FrameBufferFilter*)filter;
         if (f->GetTextureParameter(&s) != 0) {
         } else {
