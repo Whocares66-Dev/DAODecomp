@@ -2,10 +2,10 @@
 #include <new>
 #include <windows.h>
 #include <xstring>
-// This specialization also has an out-of-line copy assignment operator.
-#pragma push_macro("insert")
-#define insert(...) operator=(const basic_string&); basic_string& insert(__VA_ARGS__) __pragma(pop_macro("insert"))
 #include "ECBase/ECString.h"
+
+// The executable calls the standard-allocator copy assignment out of line.
+template<> std::wstring& std::wstring::operator=(const std::wstring&);
 #define _interlockedbittestandset _vc8_interlockedbittestandset
 #define _interlockedbittestandreset _vc8_interlockedbittestandreset
 #include <intrin.h>
