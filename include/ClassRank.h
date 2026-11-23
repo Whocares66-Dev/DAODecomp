@@ -1,0 +1,12 @@
+#pragma once
+// ClassRank: RTTI base SmartData::SmartObject (+0); vftables 0x00B0FB28 (5 slots), _at_8, _at_1c, _at_20.
+// The two attributes read by CCCreature::ForScript_GetClassRank (0x006B15B6, 0x006B15E0).
+#include "SmartData/SmartObject.h"
+
+class ClassRank : public SmartData::SmartObject {
+public:
+    SmartData::Attribute<int> unk58;  // +0x58 compared with the class asked for
+    SmartData::Attribute<int> unk68;  // +0x68 returned: the rank
+};
+
+typedef char ClassRank_unk58_at_0x58[sizeof(SmartData::SmartObject) == 0x58 ? 1 : -1];
