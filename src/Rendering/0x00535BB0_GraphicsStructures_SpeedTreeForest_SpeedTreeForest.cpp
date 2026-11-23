@@ -1,8 +1,11 @@
 #include <xmmintrin.h>
+#include "Renderer/LightState.h"  // verified class header (tools/adopt.py)
 #define Vector4f SphereVector4f
 #include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 #undef Vector4f
+#define Vector4f AABBVector4f
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
 // Isolate the culler header's legacy collision facades.
 #define CollisionObject CullerCollisionObject
 #define AABB CullerAABB
@@ -15,17 +18,6 @@
 #undef Vector4f
 
 namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int n);
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    int _Mypad;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-
 class wstring {
 public:
     wstring();
@@ -95,23 +87,13 @@ __forceinline Graphics::IRenderableNode::IRenderableNode() : items((data.ClearDw
 // Preserve the originally inlined AABB initialization.
 __forceinline Math::CollisionObject::~CollisionObject() {}
 __forceinline Math::AABB::AABB()
-    : min(Vector4f::ZeroXYZ), max(Vector4f::ZeroXYZ), center(Vector4f::ZeroXYZ) {}
+    : min(AABBVector4f::ZeroXYZ), max(AABBVector4f::ZeroXYZ), center(AABBVector4f::ZeroXYZ) {}
 
 static __forceinline void SetMin(Math::AABB& box, float v) {
     box.min.x = v; box.min.y = v; box.min.z = v; box.UpdateCenter();
 }
 static __forceinline void SetMax(Math::AABB& box, float v) {
     box.max.x = v; box.max.y = v; box.max.z = v; box.UpdateCenter();
-}
-
-namespace Renderer {
-class LightState {
-public:
-    LightState();
-    ~LightState();
-    int pad[0x210 / 4];
-};
-
 }
 
 __declspec(align(16)) struct Vec4f {
@@ -152,7 +134,7 @@ public:
     int pad104[(0x110 - 0x104) / 4];
     Math::Sphere bounds;                        // +0x110
     Renderer::LightState lightState;            // +0x140
-    ZeroInt stamp350;                      // +0x350
+    ZeroInt stamp350;                            // +0x350
     int pad354[(0x360 - 0x354) / 4];
     Math::AABB cameraBounds;                    // +0x360
     Math::AABB cameraBounds2;                   // +0x4A0

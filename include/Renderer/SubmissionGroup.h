@@ -1,4 +1,14 @@
 #pragma once
+// Keep the verified class's partial vector declaration separate from <vector>.
+// Callers may rename their old local SubmissionClass declaration while including us.
+#pragma push_macro("SubmissionClass")
+#pragma push_macro("vector")
+#undef SubmissionClass
+#undef vector
+#define vector SubmissionClassVector
+#include "Renderer/SubmissionClass.h"
+#pragma pop_macro("vector")
+#pragma pop_macro("SubmissionClass")
 #define protected public
 #include <vector>
 #undef protected
@@ -18,7 +28,7 @@ namespace std {
 }
 namespace Renderer {
 class SubmissionStage { public: int pad0[0x1f]; SubmissionStage(); ~SubmissionStage(); bool RemoveNode(void*); void ClearQueue(); void Submit(void*); };
-class SubmissionClass { public: bool HasIncludes(); };
+
 class ExclusionDirective { public: virtual void f00(int); virtual void f04(); virtual bool unk8(); virtual void f0C(ExclusionDirective*); virtual int GetId(); };
 class SubmissionGroup : public Core::VectorBase {
 public:

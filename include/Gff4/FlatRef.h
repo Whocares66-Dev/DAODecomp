@@ -1,4 +1,7 @@
 #pragma once
+#pragma push_macro("TypeWord")
+#undef TypeWord
+#include "Gff4/TypeWord.h"
 #include <xmmintrin.h>
 #include <vector>
 #include "Gff4/TemplateView.h"
@@ -13,7 +16,7 @@ struct FieldRef {
  bool IsStructRef() const { return ((flags >> 29) & 1) != 0; }
  static bool Bit30(unsigned int w) { return ((w >> 30) & 1) != 0; }
 };
-struct TypeWord { unsigned int v; TypeWord(unsigned int x) { v=x; } TypeWord(const TypeWord& o) { v=o.v; } };
+
 class FlatRef {
 public:
  FlatFile* file;
@@ -47,3 +50,4 @@ public:
  void SetStructRefField(FieldRef*, FlatRef*);
 };
 }
+#pragma pop_macro("TypeWord")

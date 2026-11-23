@@ -3,6 +3,9 @@
 #include "Math/Sphere.h"
 #define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
+#define vector LightStateVector
+#include "Renderer/LightState.h"
+#undef vector
 #undef Vector4f
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
@@ -84,17 +87,6 @@ namespace FacialAnimation {
 
 }
 
-namespace Renderer {
-
-class LightState {
-public:
-    ~LightState();
-    LightState();
-    int pad0[0x220 / 4];
-};
-
-}
-
 namespace GraphicsStructures {
 
 class ClothWind {
@@ -107,6 +99,13 @@ public:
 
 
 
+struct ClothLightState {
+    unsigned storage[sizeof(Renderer::LightStateOwner) / sizeof(unsigned)];
+    Renderer::LightState& value() { return *reinterpret_cast<Renderer::LightState*>(storage); }
+    __forceinline ClothLightState() { value().LightState_Complete(); }
+    __forceinline ~ClothLightState() { value().~LightState(); }
+};
+
 class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::IRenderableNode {
 public:
     ObjectNodeCloth(void* owner, void* blueprint);
@@ -118,7 +117,7 @@ public:
     static float s_updateDistanceSq;
 private:
     int padBeforeLight;
-    Renderer::LightState lightState;
+    ClothLightState lightState;
     bool unk3d0;
     char pad5[3];
     Physics::PhysicsCloth* physicsCloth;

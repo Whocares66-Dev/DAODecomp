@@ -1,21 +1,26 @@
 #pragma once
-namespace Gff4 { class StructReader; }
+// Some includers temporarily rename the Gff4 reader types around this header.
+#pragma push_macro("ListReader")
+#pragma push_macro("StructReader")
+#undef ListReader
+#undef StructReader
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
 
 #include "Gff4/Field.h"
 
-namespace Gff4 {
-class ListReader {
-public:
-    int* elements;
-    unsigned int unk4, unk8, unkC;
-    ListReader() : elements(0), unk4(0), unk8(0), unkC(0) {}
-    StructReader GetStructElement(unsigned int index);
-    StructReader* GetStructElement(void* out, unsigned int index);
-};
-}
-
 namespace EC {
 namespace Cutscene {
+class CurveListReader : public Gff4::ListReader {
+public:
+    CurveListReader() { elements = 0; unk4 = 0; unk8 = 0; unkC = 0; }
+    using Gff4::ListReader::operator=;
+    using Gff4::ListReader::GetStructElement;
+    __forceinline Gff4::StructReader* GetStructElement(void* out, unsigned int index) {
+        typedef Gff4::StructReader* (Gff4::ListReader::*OutputMethod)(void*, unsigned int);
+        return (this->*reinterpret_cast<OutputMethod>(&Gff4::ListReader::GetStructElement))(out, index);
+    }
+};
 class Curve {
 public:
     int GetVertexCount();
@@ -26,10 +31,13 @@ public:
     float SlopeAt(float t);
 private:
     float baseValue;                 // 0x00
-    Gff4::ListReader vertices;        // 0x04
-    Gff4::ListReader transitions;     // 0x14
+    CurveListReader vertices;        // 0x04
+    CurveListReader transitions;     // 0x14
     unsigned char unk24;             // 0x24
     float unk28;                     // 0x28; sizeof(Curve) == 0x2C
 };
 }
 }
+
+#pragma pop_macro("StructReader")
+#pragma pop_macro("ListReader")

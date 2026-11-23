@@ -1,14 +1,10 @@
 #include <xmmintrin.h>
+#include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
+#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/ObjectNodeLightProbe.h"  // verified class header (tools/adopt.py)
-// Keep the scene header's independent vector declaration separate from Matrix4x4f.h.
-#define Vector4f SceneVector4f
-#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef Vector4f
-
-namespace Math {
-
-}
+#include "GraphicsStructures/ObjectNodeLightProbe.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
 namespace SpeedTree {
 void __cdecl SetShaderMatrices(void* matrixA, void* matrixB, void* matrixC);
@@ -21,23 +17,6 @@ __declspec(align(16)) struct Vec4f {
 struct Mat {
     Vec4f r0, r1, r2, r3;
 };
-
-namespace Renderer {
-class LightManagerDefault {
-public:
-    void ChooseForPoint(float* pos, float radius, void* out, int count);
-    char pad0[0xd0];
-    unsigned int lightsStamp;
-};
-
-class LightGroup {
-public:
-    void* SlotAt(unsigned int index);
-    int unk0;
-    int begin;
-    int end;
-};
-}
 
 class Stub {
 public:
@@ -72,7 +51,7 @@ public:
     int pad1[(0x140 - 0x134) / 4];
     int lightBuf[8];
     Renderer::LightGroup lightGroup;
-    int pad2[(0x350 - 0x16c) / 4];
+    int pad2[(0x350 - 0x170) / 4];
     unsigned int stamp350;
 };
 }

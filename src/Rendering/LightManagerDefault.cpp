@@ -2,6 +2,19 @@
 #include "../../include/Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 
+// Isolate the older vector declaration used by this verified dependency.
+#define vector LightReferenceVector
+#include "Renderer/ObjectNodeLightReference.h"
+#undef vector
+#define vf08() GetPosition(float* out)
+#define vector ObjectNodeVector
+#include "GraphicsStructures/ObjectNodeLight.h"
+#undef vector
+#undef vf08
+namespace GraphicsStructures {
+class ObjectNodePointLight : public ObjectNodeLight { public: bool IsStatic() const; };
+}
+
 extern int g_graphicsDetailLevel;
 
 namespace Renderer {

@@ -1,20 +1,17 @@
 #pragma once
+#include "ECFileAccess/FileAccess.h"
+#pragma push_macro("DAO_ADOPT_AREA_LOAD_TYPES")
+#ifndef DAO_ADOPT_AREA_LOAD_TYPES
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#endif
+#pragma push_macro("resource")
+#define resource ptr
+#include "Resources.h"
+#pragma pop_macro("resource")
+#pragma pop_macro("DAO_ADOPT_AREA_LOAD_TYPES")
 
-struct Stub {
-    void* ClearDword_0x0();
-};
 
-class Resources {
-public:
-    Resources() { ((Stub*)this)->ClearDword_0x0(); }
-    ~Resources() throw() { Release(); }
-    static Resources Find(void* name, int type);
-    Resources& operator=(const Resources& other);
-    void Release() throw();
-    void* Data();
-    int Size();
-    void* ptr;
-};
+
 
 namespace XMLParser2 {
 class SimpleXMLBuilderHelper {

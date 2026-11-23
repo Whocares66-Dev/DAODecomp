@@ -1,11 +1,9 @@
 #pragma once
+#include "ItemFilter.h"
 
-class ItemFilter {
-public:
-    virtual ~ItemFilter();
-    virtual bool Accept(void* item) = 0;
-    bool IsCraftingItem(void* item);
-};
+// Keep the empty base constructor available to callers that construct this filter.
+// This also preserves the base vftable and RTTI emitted by those callers.
+inline ItemFilter::ItemFilter() {}
 
 class ItemFilterOther : public ItemFilter {
 public:

@@ -6,23 +6,13 @@
 #include "Math/VectorUA4f.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
-// Isolate the older vector declaration used by this verified dependency.
-#define vector LightReferenceVector
-#include "Renderer/ObjectNodeLightReference.h"
-#undef vector
-#define vf08() GetPosition(float* out)
-#define vector ObjectNodeVector
-#include "GraphicsStructures/ObjectNodeLight.h"
-#undef vector
-#undef vf08
-namespace GraphicsStructures {
-class ObjectNodePointLight : public ObjectNodeLight { public: bool IsStatic() const; };
-}
+namespace GraphicsStructures { class ObjectNodePointLight; }
+namespace Renderer { class ObjectNodeLightReference; }
 namespace General {
 template<class T> class SafePointer { public: T* target; int unk4; T* Get(); };
 }
 namespace Renderer {
-class LightGroup { public: int data[4]; };
+class LightGroup { public: void* SlotAt(unsigned int index); union { int data[4]; struct { int unk0, begin, end, capacity; }; }; };
 class LightState {
 public:
  int pad0[4]; LightGroup staticGroup,probeGroup,ambientGroup;
@@ -33,7 +23,7 @@ public:
 class LightList {
 public:
  union { int unk0[2]; struct { int score,count; }; };
- std::ObjectNodeVector<General::SafePointer<ObjectNodeLightReference> > references;
+ std::vector<General::SafePointer<ObjectNodeLightReference> > references;
  LightList(); ~LightList();
  static bool ScoreGreater(const void*,const void*);
  void SetLimits(int,bool (*)(const void*,const void*));

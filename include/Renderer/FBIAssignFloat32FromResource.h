@@ -1,43 +1,42 @@
 #pragma once
 
-namespace Renderer {
-class FBFloat32Resource {
-public:
-    int pad0[10];
-    bool dirty;
-    float value;
-    int pad30[4];
-    int pad40;
-    float rampCurrent;
-    int pad48[3];
-    bool rampActive;
-    float GetValue();
-};
+// Callers may rename their former stand-ins before including this header.
+// Use the canonical declarations even when those headers were included first.
+#ifdef FrameBufferInstruction
+#define FB_ASSIGN_FLOAT_EXECUTE _purecall
+#else
+#define FB_ASSIGN_FLOAT_EXECUTE Execute
+#endif
+#pragma push_macro("FBFloat32Resource")
+#pragma push_macro("FrameBufferInstruction")
+#undef FBFloat32Resource
+#undef FrameBufferInstruction
+#include "Renderer/FBFloat32Resource.h"
+#define _purecall Execute
+// Preserve the base initialization used by the assignment instruction.
+#define unk8 unk8; FrameBufferInstruction() : enabled(0), unk8(1) {}
+#include "Renderer/FrameBufferInstruction.h"
+#undef unk8
+#undef _purecall
 
+namespace Renderer {
 float FBFloat32Resource::GetValue() {
-    if (rampActive) return rampCurrent;
+    if (ramp.active) return ramp.current;
     return value;
 }
 
-class FrameBufferInstruction {
-public:
-    unsigned char field4;
-    int field8;
-    FrameBufferInstruction() : field4(0), field8(1) {}
-    virtual ~FrameBufferInstruction();
-    virtual void Execute() = 0;
-    virtual void Refresh();
-};
-
 class FBIAssignFloat32FromResource : public FrameBufferInstruction {
 public:
+    unsigned char EnabledFlag() const { return enabled; }
+    void SetEnabledFlag(unsigned char value) { enabled = value; }
+    __declspec(property(get=EnabledFlag, put=SetEnabledFlag)) unsigned char field4;
     float* field0C;
     FBFloat32Resource* field10;
     FBIAssignFloat32FromResource(void* resource, void* filter, const wchar_t* param);
-    virtual void Execute();
+    virtual void FB_ASSIGN_FLOAT_EXECUTE();
 };
 }
 
-
-
-
+#pragma pop_macro("FrameBufferInstruction")
+#pragma pop_macro("FBFloat32Resource")
+#undef FB_ASSIGN_FLOAT_EXECUTE

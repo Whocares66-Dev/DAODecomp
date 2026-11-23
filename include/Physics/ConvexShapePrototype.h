@@ -1,15 +1,10 @@
 #pragma once
+#include "Physics/ShapePrototype.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
 
 namespace Physics {
-class ShapePrototype : public Graphics::IMemoryFootprint {
-public:
-    virtual ShapePrototype* Clone();
-    virtual ~ShapePrototype();
-    virtual void GetMemoryFootprint(int* size, int* other);
-    void CopyCommonFieldsTo(void* dest);
-};
+
 class ShapeSubobject {
 public:
     virtual void Slot0();
@@ -28,7 +23,7 @@ public:
     virtual ~ConvexShapePrototype();
     virtual void GetMemoryFootprint(int* sizeOut, int* extraOut);
     virtual ConvexShapePrototype* Clone();
-    char pad0[0xdc];
+
     int field_0xE0;
     int field_0xE4;
     int field_0xE8;

@@ -68,8 +68,6 @@ public:
     float sunShare, unk204;
     int unk208;
     int pad20c;
-    int lightsStamp, layoutStamp, frameStamp;
-    bool useOwnerBounds;
     static float s_fadeRate;
     static void* s_defaultIrradiancePtr;
     LightState();
@@ -84,5 +82,11 @@ public:
     void ProvideLightProbeIrradiance(void* node, void** outData, unsigned* outSize, void* ambient);
     void SetShaderControlBooleans(ShaderControlBooleans*, bool);
     void* LightState_Complete();
+};
+// The complete owner adds scheduling state after the reusable light state.
+class LightStateOwner : public LightState {
+public:
+    int lightsStamp, layoutStamp, frameStamp;
+    bool useOwnerBounds;
 };
 }

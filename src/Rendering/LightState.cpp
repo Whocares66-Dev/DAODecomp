@@ -137,17 +137,17 @@ public:
     Renderer::LightState* owner;
     __forceinline OwnerGuard(Renderer::LightState* p) : owner(p) {
         p->LightState::LightState();
-        p->lightsStamp = 0;
-        p->layoutStamp = 0;
-        p->frameStamp = 0;
-        p->useOwnerBounds = false;
+        static_cast<Renderer::LightStateOwner*>(p)->lightsStamp = 0;
+        static_cast<Renderer::LightStateOwner*>(p)->layoutStamp = 0;
+        static_cast<Renderer::LightStateOwner*>(p)->frameStamp = 0;
+        static_cast<Renderer::LightStateOwner*>(p)->useOwnerBounds = false;
     }
     __forceinline ~OwnerGuard() { owner = 0; }
 };
 
 #include <stddef.h>
 namespace {
-typedef Renderer::LightState StdLayoutClass0;
+typedef Renderer::LightStateOwner StdLayoutClass0;
 typedef char StdOffset0_dynamicGroup[offsetof(StdLayoutClass0, dynamicGroup) == 0x0 ? 1 : -1];
 typedef char StdOffset0_staticGroup[offsetof(StdLayoutClass0, staticGroup) == 0x10 ? 1 : -1];
 typedef char StdOffset0_probeGroup[offsetof(StdLayoutClass0, probeGroup) == 0x20 ? 1 : -1];

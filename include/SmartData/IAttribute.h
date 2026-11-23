@@ -13,8 +13,8 @@ class IAttribute {
 public:
     virtual void* FindMember(unsigned int token) = 0;
     virtual ~IAttribute();
-// GUIStore's attribute tables inherit the out-of-line IAttribute implementations.
-#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS)
+// These attribute tables inherit the out-of-line IAttribute implementations.
+#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) || defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
     virtual int HasMember(unsigned int id);
 #else
     virtual int HasMember(unsigned int id) = 0;
@@ -22,7 +22,7 @@ public:
     virtual void AddMember(unsigned int key, void* value) = 0;
     virtual void RemoveMember(unsigned int key) = 0;
     virtual unsigned char SetMemberName(void* name, unsigned int key) = 0;
-#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS)
+#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) || defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
     virtual unsigned int GetMemberId(void* name);
 #else
     virtual unsigned int GetMemberId(void* name) = 0;
