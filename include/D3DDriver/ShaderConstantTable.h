@@ -1,0 +1,15 @@
+#pragma once
+#include <string>
+#include "ECBase/ECDynArray.h"
+#include "D3DDriver/ShaderParameter.h"
+
+namespace D3DDriver {
+// A shader's constant table: its parameters (0x4C bytes each) at +0
+// (FindParameterByName 0x0087A0A0 reads first/last at +4/+8).
+class ShaderConstantTable {
+public:
+    ShaderParameter* FindParameterByName(const std::string& name);  // 0x0087A0A0
+
+    ECBase::ECDynArray<ShaderParameter> parameters;  // +0x00
+};
+}
