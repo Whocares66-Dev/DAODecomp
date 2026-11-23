@@ -4413,6 +4413,7 @@ void GFxTextClipboard::SetText(const GFxString& strArg)
     OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
 }
 
+// FUNCTION: 0x00920010
 void GFxTextClipboard::SetText(const wchar_t* textArg, UPInt lenArg)
 {
     ReleaseStyledText();
