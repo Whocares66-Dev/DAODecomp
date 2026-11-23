@@ -5,24 +5,21 @@ extern "C" void __cdecl _ReadWriteBarrier();
 
 
 
-namespace std {
-template<> wstring operator+<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >(const wstring&, const wchar_t*);
-}
 
 // The executable's concatenation uses an LTCG result-buffer convention.
-void DestroyString(std::wstring*);
-typedef void (__thiscall *DestroyStringProc)(std::wstring*);
-typedef std::wstring& (__thiscall *AssignStringProc)(std::wstring*, const std::wstring&);
+void DestroyString(ECBase::PoolString*);
+typedef void (__thiscall *DestroyStringProc)(ECBase::PoolString*);
+typedef ECBase::PoolString& (__thiscall *AssignStringProc)(ECBase::PoolString*, const ECBase::PoolString&);
 struct ConcatTemporary {
-    char storage[sizeof(std::wstring)];
-    __forceinline ConcatTemporary(const std::wstring& lhs, const wchar_t* rhs, std::wstring*& result) {
-        typedef std::wstring (__cdecl *StandardConcat)(const std::wstring&, const wchar_t*);
-        typedef std::wstring* (__thiscall *ConcatProc)(const std::wstring&, void*, const wchar_t*);
+    char storage[sizeof(ECBase::PoolString)];
+    __forceinline ConcatTemporary(const ECBase::PoolString& lhs, const wchar_t* rhs, ECBase::PoolString*& result) {
+        typedef ECBase::PoolString (__cdecl *StandardConcat)(const ECBase::PoolString&, const wchar_t*);
+        typedef ECBase::PoolString* (__thiscall *ConcatProc)(const ECBase::PoolString&, void*, const wchar_t*);
         result = ((ConcatProc)(StandardConcat)&std::operator+)(lhs, storage, rhs);
     }
-    __forceinline ~ConcatTemporary() { ((DestroyStringProc)&DestroyString)((std::wstring*)storage); }
+    __forceinline ~ConcatTemporary() { ((DestroyStringProc)&DestroyString)((ECBase::PoolString*)storage); }
 };
-__forceinline const std::wstring& ConcatValue(const ConcatTemporary&, std::wstring* const& result) {
+__forceinline const ECBase::PoolString& ConcatValue(const ConcatTemporary&, ECBase::PoolString* const& result) {
     return *result;
 }
 
@@ -219,12 +216,12 @@ void GameModeExplore::GetObjectCursorName(GameObject* volatile obj, ECBase::ECSt
     if (str->operator==(L"standard")) {
         obj = (GameObject*)0x49;
         if (Input::Get()->IsDown((int*)&obj)) {
-            std::wstring* result;
+            ECBase::PoolString* result;
             union {
-                std::wstring& (std::wstring::*member)(const std::wstring&);
+                ECBase::PoolString& (ECBase::PoolString::*member)(const ECBase::PoolString&);
                 AssignStringProc proc;
             } assignment;
-            assignment.member = &std::wstring::operator=;
+            assignment.member = &ECBase::PoolString::operator=;
             assignment.proc(str, ConcatValue(ConcatTemporary(*str, L"_pressed", result), result));
         }
     }
