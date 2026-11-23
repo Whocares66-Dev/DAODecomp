@@ -30,7 +30,8 @@ __forceinline ReadResult Read(GStream* s) {
 
 // From src/ThirdParty_Scaleform/0x00938050_FUN_00938050.cpp
 // FUNCTION: 0x00938050
-void GASDoInitAction::FUN_00938050(ASContext* ctx) {
+void GASDoInitAction::NoOp_4(void* p) {
+    ASContext* ctx = (ASContext*)p;
  if (unk4 && unk4->unk14 >= 1 && *unk4->unk10) {
    GASActionBuffer* p = (GASActionBuffer*)GMemory::Alloc(0x28);
    if (p) { p->unk4 = 0x56471e89; p->unk8 = 0x9fe1234a; ActionData* d = unk4; char* t = ctx->GetTarget(); p = ::new((void*)p) GASActionBuffer((int*)(t + 0x78), d); } else p = 0;

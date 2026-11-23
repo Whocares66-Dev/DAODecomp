@@ -1,24 +1,13 @@
 #pragma once
 #include "GFxResource.h"
 #include <new>
-class GASExecuteTag {
-public:
-    virtual ~GASExecuteTag() {}
-    virtual void FUN_00918700(int*);
-    virtual void FUN_009100C0(void*, int);
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vfunction9(unsigned*);
-};
+#include "GASExecuteTag.h"
 struct GFxLoadProcess;
 
 class GFxInitImportActions : public GASExecuteTag {
 public:
-    virtual void FUN_00918700(int*);
-    virtual void vf1C();
+    virtual void NoOp_4(void*);
+    virtual bool vf1C();
     unsigned index;
     GFxInitImportActions() throw() : index(0) {}
     void FUN_00917F50(int*, int, int);

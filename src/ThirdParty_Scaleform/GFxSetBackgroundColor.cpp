@@ -62,7 +62,8 @@ void __stdcall GFxSetBackgroundColor::FUN_00911A00(BackgroundState* state, int u
 
 // From src/ThirdParty_Scaleform/0x0094EF30_FUN_0094EF30.cpp
 // FUNCTION: 0x0094EF30
-void GFxSetBackgroundColor::FUN_0094EF30(int *arg) {
+void GFxSetBackgroundColor::NoOp_4(void* p) {
+    int* arg = (int*)p;
     int flag = ((volatile int *)arg)[0x6a]; if (!flag) {
         GFxMovieRoot *p = ((GFxMovieRoot *(__thiscall *)(int *))(*(int **)arg)[16])(arg);
         if (!*(char *)((char *)p + 0xae8)) {
