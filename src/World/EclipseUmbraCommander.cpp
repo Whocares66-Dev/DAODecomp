@@ -54,7 +54,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd) {
  case 0xa1: {
   if(flag) { g_pUmbraRenderer->EndBatch(); flag=0; }
   Graphics::GraphicsDriver* driver=(Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
-  if(g_depthPassColorWrite) { FrameBufferResource* resource=(FrameBufferResource*)GetPreallocatedResource(1); driver->CopyBackBufferToSurface(resource->target54,0); }
+  if(g_depthPassColorWrite) { FBRenderTargetResource* resource=(FBRenderTargetResource*)GetPreallocatedResource(1); driver->CopyBackBufferToSurface(resource->target54,0); }
   driver->SetRenderState(0x20,0xf);
   if(g_rendererSceneEnabled && !g_umbraDrawDisabled) {
    clearFlags=1;

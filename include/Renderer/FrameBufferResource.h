@@ -1,24 +1,24 @@
 #pragma once
-#include "VC8StringOperations.h"
+#include "Renderer/ClearColor.h"
+#include <xstring>
+
 namespace Renderer {
-struct ClearColor { int r, g, b, a; };
 class FrameBufferResource {
 public:
-    FrameBufferResource(const std::wstring& name, int kind);
-    virtual void SetAttribute(int a) = 0;
-    virtual void IsValid(int a) = 0;
-    virtual void OnEvent(int a);
-    virtual ~FrameBufferResource();
-    virtual void BlendFrom(int a);
+    FrameBufferResource(const std::basic_string<wchar_t>& name, int kind);
+    virtual void SetAttribute(const wchar_t* name, const wchar_t* value) = 0;
+    virtual bool Create() = 0;
+    virtual void OnEvent(int event) {}
+    virtual ~FrameBufferResource() {}
+    virtual void BlendFrom(FrameBufferResource* other, float duration) {}
     ClearColor GetClearColor() const;
     bool IsValid();
+
     int kind;
     int exposeMode;
-    std::wstring name;
-    union { bool dirty; bool unk28; };
+    std::basic_string<wchar_t> name;
+    bool dirty;
     bool exposed;
     bool animatable;
-    char pad2B[0x35];
-    ClearColor clearColor;
 };
 }

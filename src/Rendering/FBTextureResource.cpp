@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include "../../include/Renderer/FBTextureResource.h"
 
 namespace TexManager {
@@ -25,10 +26,9 @@ FBTextureResource::~FBTextureResource() {
 // FUNCTION: 0x00461E10
 bool Renderer::FBTextureResource::Create()
 {
-    int t = this->texHandle;
-    if (t != 0) {
-        this->handle = TexManager::TextureManager::Get()->Load(this->unk34, 1, 0);
-        if (this->handle.ptr != 0) {
+    if (text.size() != 0) {
+        sp = TexManager::TextureManager::Get()->Load(&text, 1, 0);
+        if (sp.ptr != 0) {
             this->dirty = 1;
             return true;
         }

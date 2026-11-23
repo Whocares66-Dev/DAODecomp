@@ -1,21 +1,7 @@
 #pragma once
+#include "Renderer/FrameBufferResource.h"
 #include <math.h>
 namespace Renderer {
-class FrameBufferResource {
-public:
-    FrameBufferResource(void* name, int kind);
-    virtual void SetAttribute(wchar_t*, wchar_t*) = 0;
-    virtual bool IsValid() = 0;
-    virtual void OnEvent(int);
-    virtual ~FrameBufferResource();
-    virtual void BlendFrom(void*, float);
-    int kind;
-    int exposeMode;
-    int nameStorage[7];
-    bool dirty;
-    bool exposed;
-    bool animatable;
-};
 struct FloatRamp {
     int pad38[2];
     float duration;
@@ -31,11 +17,11 @@ struct FloatRamp {
 };
 class FBFloat32Resource : public FrameBufferResource {
 public:
-    FBFloat32Resource(void* name);
-    virtual void SetAttribute(wchar_t* name, wchar_t* value);
-    virtual bool IsValid();
+    FBFloat32Resource(const std::basic_string<wchar_t>& name);
+    virtual void SetAttribute(const wchar_t* name, const wchar_t* value);
+    virtual bool Create() { return dirty; }
     virtual void OnEvent(int event);
-    virtual void BlendFrom(void* other, float duration);
+    virtual void BlendFrom(FrameBufferResource* other, float duration);
     void SetValue(float v);
     float GetValue();
     float value;

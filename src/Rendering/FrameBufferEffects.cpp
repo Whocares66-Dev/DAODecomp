@@ -1,3 +1,6 @@
+#define wstring NativeWideString
+#include "Renderer/FrameBufferResource.h"
+#undef wstring
 #include "../../include/Renderer/FrameBufferEffects.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
@@ -167,8 +170,8 @@ Renderer::FrameBufferEffect* Renderer::FrameBufferEffects::Find(ECBase::ECString
 // FUNCTION: 0x00456D20
 void Renderer::FrameBufferEffects::ClearTargets()
 {
-    Renderer::FrameBufferResource** begin;
-    Renderer::FrameBufferResource** end;
+    FBRenderTargetResource** begin;
+    FBRenderTargetResource** end;
     g_autoClearResources.GetVectorRange(&begin, &end);
     Graphics::Driver* drv = (Graphics::Driver*)Graphics::GetCurrentDriver();
     Renderer::ClearColor c;
@@ -177,11 +180,11 @@ void Renderer::FrameBufferEffects::ClearTargets()
     c.b = 0.0f;
     c.a = 0.0f;
     drv->vfF0(&c.r, &c.g, &c.b, &c.a);
-    for (Renderer::FrameBufferResource** it = begin; it < end; ++it) {
-        Renderer::FrameBufferResource* res = *it;
+    for (FBRenderTargetResource** it = begin; it < end; ++it) {
+        FBRenderTargetResource* res = *it;
         Graphics::RenderTarget* target = res->target54;
         drv->vf10C(target, 0, 1, 1);
-        Renderer::ClearColor cc = res->GetClearColor();
+        Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource*>(res)->GetClearColor();
         drv->vf30(cc.r, cc.g, cc.b, cc.a);
         drv->vf2C((void*)res->unk70);
         target->flags14 &= ~0x100u;

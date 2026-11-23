@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 // Candidate for 0x0068FA70 GameModeDialog::InitDepthOfField. Check: python tools/daocheck.py <this file>
 
 #include <windows.h>
@@ -6,14 +7,6 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-
 template<class T> class vector {
 public:
     int unk0;

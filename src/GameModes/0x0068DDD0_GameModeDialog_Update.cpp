@@ -1,3 +1,6 @@
+#define wstring LibraryWideString
+#include <xstring>
+#undef wstring
 #include <xmmintrin.h>
 #include "Renderer/FBFloat32Resource.h"
 #include <LocString.h>

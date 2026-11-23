@@ -1,16 +1,8 @@
 #include "Renderer/FrameBufferResource.h"
-// These headers contain independent resource and string views. Keep the
-// auxiliary views distinct from the general resource declaration.
 #define wstring EffectsWstring
-#define ClearColor EffectsClearColor
-#define FrameBufferResource EffectsFrameBufferResource
 #include "Renderer/FrameBufferEffects.h"
-#undef FrameBufferResource
-#undef ClearColor
 #undef wstring
-#define FrameBufferResource FloatFrameBufferResource
 #include "Renderer/FBFloat32Resource.h"
-#undef FrameBufferResource
 
 class ScreenFade {
 public:

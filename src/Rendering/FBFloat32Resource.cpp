@@ -1,3 +1,4 @@
+#include "VC8StringOperations.h"
 #include "../../include/Renderer/FBFloat32Resource.h"
 
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
@@ -10,9 +11,9 @@ namespace Renderer { extern float g_effectDeltaTime; }
 
 // From src/Rendering/0x0045DDE0_Renderer_FBFloat32Resource_SetAttribute.cpp
 // FUNCTION: 0x0045DDE0
-void Renderer::FBFloat32Resource::SetAttribute(wchar_t* name, wchar_t* value)
+void Renderer::FBFloat32Resource::SetAttribute(const wchar_t* name, const wchar_t* value)
 {
-    wchar_t* nm = name;
+    const wchar_t* nm = name;
     if (_wcsicmp(nm, L"value") == 0) {
         float v = (float)__wtof(value);
         this->value = v;
@@ -77,10 +78,10 @@ float Renderer::FBFloat32Resource::GetValue()
 
 // From src/Rendering/0x0045EDC0_Renderer_FBFloat32Resource_BlendFrom.cpp
 // FUNCTION: 0x0045EDC0
-void Renderer::FBFloat32Resource::BlendFrom(void* other, float duration)
+void Renderer::FBFloat32Resource::BlendFrom(FrameBufferResource* other, float duration)
 {
-    if (other != 0 && ((int*)other)[1] == 3) {
-        float from = ((FBFloat32Resource*)other)->GetValue();
+    if (other != 0 && other->kind == 3) {
+        float from = static_cast<FBFloat32Resource*>(other)->GetValue();
         float d = value - from;
         if (fabs(d) > 0.000001f)
             ramp.Begin(&from, &value, duration);
@@ -89,7 +90,7 @@ void Renderer::FBFloat32Resource::BlendFrom(void* other, float duration)
 
 // From src/Rendering/0x0045F180_Renderer_FBFloat32Resource_FBFloat32Resource.cpp
 // FUNCTION: 0x0045F180
-Renderer::FBFloat32Resource::FBFloat32Resource(void* name)
+Renderer::FBFloat32Resource::FBFloat32Resource(const std::wstring& name)
     : FrameBufferResource(name, 3), value(0.0f), rangeMin(0.0f), rangeMax(0.0f)
 {
     dirty = false;
