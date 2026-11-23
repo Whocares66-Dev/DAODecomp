@@ -7,6 +7,14 @@
 #pragma optimize("", on)
 #undef __forceinline
 
+// Keep ECString lifetime and EH cleanup without classifying its inline buffer
+// as a local /GS buffer. All string operations use the real ECString API.
+struct LocalString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline LocalString(const wchar_t* s) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(s); }
+    __forceinline ~LocalString() { ((ECBase::ECString*)storage)->~ECString(); }
+};
+
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -46,20 +54,20 @@ public:
     void SetEyeShadowColor(float);
 };
 }
-#pragma inline_depth(0)
+#pragma inline_depth(1) // Inline empty() while keeping string construction out of line.
 // FUNCTION: 0x00804D40
 void GUI::GUIPaperdoll::SetEyeShadowColor(float value) {
     unk218 = value;
     CharGenMorphConfig* cfg = CharGenMorphConfig::Get();
     unsigned idx = (unsigned)unk218;
-    (static_cast<std::wstring&>(field_0x1E4->colors[4]).*(&std::wstring::operator=))(static_cast<const std::wstring&>(cfg->colors[idx]));
-    if (field_0x1E4->colors[4]._Mysize) {
-        std::wstring mml(L"mml_vTintMaskColours");
-        std::wstring face(L"FaceM1");
+    field_0x1E4->colors[4] = cfg->colors[idx];
+    if (!field_0x1E4->colors[4].empty()) {
+        LocalString mml(L"mml_vTintMaskColours");
+        LocalString face(L"FaceM1");
         SetMorphMaterialFloat(&face, &mml, 1, unk21C);
     } else {
-        std::wstring mml(L"mml_vTintMaskColours");
-        std::wstring face(L"FaceM1");
+        LocalString mml(L"mml_vTintMaskColours");
+        LocalString face(L"FaceM1");
         SetMorphMaterialFloat(&face, &mml, 1, 0.0f);
     }
     QueueMorphUpdate();
