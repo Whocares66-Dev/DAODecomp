@@ -1,5 +1,6 @@
 #pragma once
 #include <windows.h>
+#include "IRawInput.h"
 #include "InputWord.h"
 #include "Input/StateAnswer.h"
 #include "InputMapper/KeyWord.h"
@@ -82,13 +83,6 @@ struct Event {
     unsigned int timestamp, sequence;
     Event();
     Event(unsigned int* word, unsigned int* state, unsigned int timestamp, unsigned int sequence);
-};
-class IRawInput {
-public:
-    virtual ~IRawInput() {}
-    virtual void Poll(void* sink) = 0;
-    virtual void GetInputState(unsigned int* word, void* out) = 0;
-    virtual bool Acquire() { return true; }
 };
 class IDirectInputDevice8 {
 public:
