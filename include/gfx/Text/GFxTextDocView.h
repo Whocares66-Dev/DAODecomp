@@ -1,7 +1,7 @@
 #ifndef INC_TEXT_GFXTEXTDOCVIEW_H
 #define INC_TEXT_GFXTEXTDOCVIEW_H
 
-#include "GRange.h"
+#include "../GRange.h"
 #include "GFxStyledText.h"
 
 class GFxTextEditorKit;

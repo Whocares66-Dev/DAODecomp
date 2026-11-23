@@ -2,7 +2,7 @@
 #define INC_GFXTEXTFORMAT_H
 
 #include "GFxAction.h"
-#include "GFxStyledText.h"
+#include "Text/GFxStyledText.h"
 #include "GFxObjectProto.h"
 
 class GASTextFormatObject;

@@ -6,8 +6,8 @@
 #include "GFxObject.h"
 
 #include "GFxAction.h"
-#include "GFxStyledText.h"
-#include "GFxTextEditorKit.h"
+#include "Text/GFxStyledText.h"
+#include "Text/GFxTextEditorKit.h"
 #include "GFxObjectProto.h"
 
 struct GFxEditTextCharacterDef : public GFxCharacterDef

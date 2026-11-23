@@ -1,9 +1,9 @@
 #ifndef INC_TEXT_GFXTEXTHIGHLIGHT_H
 #define INC_TEXT_GFXTEXTHIGHLIGHT_H
 
-#include "GTLTypes.h"
-#include "GRange.h"
-#include "GColor.h"
+#include "../GTLTypes.h"
+#include "../GRange.h"
+#include "../GColor.h"
 
 class GFxTextHighlighter;
 class GFxTextLineBuffer;

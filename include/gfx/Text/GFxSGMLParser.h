@@ -1,7 +1,7 @@
 #ifndef INC_GFXSGMLPARSER_H
 #define INC_GFXSGMLPARSER_H
 
-#include "GStd.h"
+#include "../GStd.h"
 
 enum GFxSGMLParserState
 {

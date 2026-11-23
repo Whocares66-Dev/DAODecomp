@@ -3,9 +3,9 @@
 
 #define GFC_NO_CSS_SUPPORT
 
-#include "GUTF8Util.h"
-#include "GTLTypes.h"
-#include "GRange.h"
+#include "../GUTF8Util.h"
+#include "../GTLTypes.h"
+#include "../GRange.h"
 #include "GFxTextLineBuffer.h"
 
 #define MAX_FONT_NAME_LEN 50
