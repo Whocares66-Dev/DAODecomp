@@ -26,6 +26,8 @@ public:
     int* unk3C;
     virtual ~GFxStream() throw();
     void FUN_00915BA0(int, int, int) throw();
+    unsigned ReadUInt(unsigned bitCount);       // 0x00915F70: the next bitCount bits, most significant first
+    int ReadSInt(unsigned bitCount);            // 0x00916080: the same, sign-extended from bit bitCount - 1
     GFxStream(int*, int, int);
     GFxStream(int, int, int, int);
 };
