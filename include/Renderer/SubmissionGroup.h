@@ -3,6 +3,7 @@
 #include <vector>
 #undef protected
 #include <string>
+#include "SubmissionClass.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Core { class VectorBase { public: void GetVectorRange(void***, void***); }; }
@@ -18,7 +19,6 @@ namespace std {
 }
 namespace Renderer {
 class SubmissionStage { public: int pad0[0x1f]; SubmissionStage(); ~SubmissionStage(); bool RemoveNode(void*); void ClearQueue(); void Submit(void*); };
-class SubmissionClass { public: bool HasIncludes(); };
 class ExclusionDirective { public: virtual void f00(int); virtual void f04(); virtual bool unk8(); virtual void f0C(ExclusionDirective*); virtual int GetId(); };
 class SubmissionGroup : public Core::VectorBase {
 public:
