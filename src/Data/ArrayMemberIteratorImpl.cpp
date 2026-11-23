@@ -7,8 +7,7 @@
 template<> int SmartData::ArrayMemberIteratorImpl<SmartData::StringArray>::IsValid()
 {
     if (index >= 0) {
-        int first = (int)container->first;
-        int count = (first == 0) ? 0 : ((int)container->last - first) / 0x28;
+        int count = (int)container->size();
         if (index < count)
             return 1;
     }
@@ -52,8 +51,7 @@ template<> void* SmartData::ArrayMemberIteratorImpl<Arr>::GetValue() { return (v
 template<> int SmartData::ArrayMemberIteratorImpl<SmartData::IntArray>::IsValid()
 {
     if (index >= 0) {
-        int first = (int)container->first;
-        int count = (first == 0) ? 0 : ((int)container->last - first) >> 4;
+        int count = (int)container->size();
         if (index < count)
             return 1;
     }
@@ -65,8 +63,7 @@ template<> int SmartData::ArrayMemberIteratorImpl<SmartData::IntArray>::IsValid(
 template<> int SmartData::ArrayMemberIteratorImpl<SmartData::TlkArray>::IsValid()
 {
     if (index >= 0) {
-        int first = (int)container->first;
-        int count = (first == 0) ? 0 : ((int)container->last - first) / 0x34;
+        int count = (int)container->size();
         if (index < count)
             return 1;
     }

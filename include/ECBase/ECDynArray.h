@@ -1,41 +1,66 @@
 #pragma once
-#include <xutility>
+#include <algorithm>
+#include <vector>
 
 namespace ECBase {
-template<class T> class ECDynArray {
+template<class T> class ECDynArray : public std::vector<T> {
 public:
-    int unk0;
-    T* first; // +4
-    T* last;  // +8
-    T* end;   // +0x0C
+    ECDynArray(unsigned int count = 0);
+    ECDynArray(const ECDynArray& other);
+    ECDynArray(const T* items, unsigned int count);
+    void ReserveIfAboveSize(unsigned int n);
+    void FUN_005198D0(bool releaseMemory);
+    ~ECDynArray();
     static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& ElementAt(unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    const T& operator[](unsigned int i) const {
-        if (i < size()) {
-            if (!(i < size())) {
-                _invalid_parameter_noinfo();
-            }
-            return *(first + i);
-        }
+    __forceinline T& ElementAt(unsigned int n) { return std::vector<T>::operator[](n); }
+    __forceinline T& operator[](unsigned int n) { return std::vector<T>::operator[](n); }
+    __forceinline const T& operator[](unsigned int n) const {
+        if (n < size()) return std::vector<T>::operator[](n);
         return s_default;
     }
-    void* At(unsigned int n) {
-        if (n < size()) return &(*this)[n];
+    __forceinline void* At(unsigned int n) {
+        if (n < size()) return &std::vector<T>::operator[](n);
         return &s_default;
     }
-    T* GetOrDefault(unsigned int n) {
-        if (first != 0) {
-            if (n < size()) return &ElementAt(n);
-        }
+    __forceinline T* GetOrDefault(unsigned int n) {
+        if (this->_Myfirst != 0 && n < this->size()) return &ElementAt(n);  // the null test is in the exe (0x0060FDA0)
         return &s_default;
     }
+    __forceinline const T* GetData() const {
+        if (!this->empty()) return &*this->begin();
+        return 0;
+    }
+    T& Back();
+    bool Contains(const T& value);
+    void DeleteAll(bool deleteElements);
+    void Remove(const T& value);
+    void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end
+    // engine methods the exe has out of line (from the generated header's exe evidence)
+    unsigned int GetSize();
+    unsigned int GetCount();
+    void* GetAt(unsigned int index);
+    void Clear();
+    void Clear(bool release);
+    void Resize(unsigned int count);
+    void RemoveAt(unsigned int index);
+    int IndexOf(void* item);
+    static void __cdecl Reset(void* vec);
 };
+
+template<class T> ECDynArray<T>::~ECDynArray() {}
+
+template<class T> T& ECDynArray<T>::Back()
+{
+    return this->size() ? this->back() : s_default;
+}
+
+template<class T> bool ECDynArray<T>::Contains(const T& value)
+{
+    return std::find(this->begin(), this->end(), value) != this->end();
+}
+
+template<class T> void ECDynArray<T>::Remove(const T& value)
+{
+    this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
 }
