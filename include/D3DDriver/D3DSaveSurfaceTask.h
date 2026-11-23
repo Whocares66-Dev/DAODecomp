@@ -5,12 +5,7 @@
 
 namespace ECFileAccess {
 class ImageTextInfo { public: ~ImageTextInfo(); };
-class FileAccess {
-public:
-    virtual ~FileAccess();
-    void* handle;
-    int pad[16];
-};
+class FileAccess;
 }
 namespace Multithreading {
 class QueueOwner;
