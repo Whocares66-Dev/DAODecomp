@@ -123,34 +123,7 @@ public:
     bool FindRowAndColumn(unsigned int rowId, unsigned int columnHash, int* rowIndex, int* columnIndex);
 };
 
-class G2DA : public C2DASource { public:
- G2DA(const std::wstring&); virtual ~G2DA();
-    virtual bool IsLoaded();
-    virtual bool Load();
-    virtual bool Reset();
-    virtual unsigned int GetColumnCount();
-    virtual int vf14();
-    virtual int FindColumn(unsigned int columnHash);
-    virtual int FindRow(int rowId);
-    virtual bool GetStringByRowId(int rowId, unsigned int columnHash, void* out);
-    virtual bool GetFloatByRowId(int rowId, unsigned int columnHash, float* out);
-    virtual bool GetIntByRowId(int rowId, unsigned int columnHash, int* out);
-    virtual bool GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char* out);
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex, void* out);
-    virtual bool GetFloatByIndices(int rowIndex, int columnIndex, float* out);
-    virtual bool GetIntByIndices(int rowIndex, int columnIndex, int* out);
-    virtual bool GetBoolByIndices(int rowIndex, int columnIndex, unsigned char* out);
-    virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out);
-    virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void* out);
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash, int* out);
-    virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char* out);
-    virtual bool GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash, void* out);
-    virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int* out);
-
- __forceinline int GetRowCount() { return vf14(); }
- bool GetRowStruct(int, Gff4::StructReader*); bool NumberRows(unsigned int);
- char pad4[0x30];
-};
+class G2DA;
 class M2DA : public C2DASource {
 public:
     virtual ~M2DA();  // slot 0, 0x004ECC70
@@ -183,17 +156,7 @@ public:
     bool MergePart(G2DA* g2da);
     bool AddPart(void* g2da, bool reserveRows);
     bool AddPartFromResource(void* resource, bool reserveRows);
-    __forceinline bool AddOwnedPart(G2DA* part, bool reserveRows) {
-        G2DA* owned = part;
-        if (owned) {
-            if (AddPart(owned, reserveRows)) {
-                unk30.push_back(part);
-                return true;
-            }
-            delete owned;
-        }
-        return false;
-    }
+    bool AddOwnedPart(G2DA* part, bool reserveRows);
     bool AddPartFromResource(ECBase::ECString* resource, bool reserveRows);
     int AddMatchingParts(ECBase::ECList<ECBase::ECString>* resourceList, bool reserveRows);
     std::wstring unk4;  // +0x4 own, 6 files; also: ECBase::ECString unk4 (own, 2 files), ? unk4 (own, 1 files)

@@ -2,6 +2,14 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
 
+class Stub { public: void* ClearDword_0x0(); };
+inline Resources::Resources() { reinterpret_cast<Stub*>(this)->ClearDword_0x0(); }
+
+namespace Gff4 {
+struct FieldDesc { int unk0; union { unsigned short unk4; unsigned short size4; }; unsigned short unk6; union { unsigned int unk8; int offset8; }; };
+class ListReader { public: union { const char* dataPtr; int* listPtr; char* listData; }; const char* image; unsigned int imageSize; union { unsigned int elemSize, flag, stride, field, itemSize; }; __forceinline int* Set(int* p, const char* i, int size, unsigned elem) { listPtr=p; image=i; imageSize=size; elemSize=elem; return p; } __forceinline unsigned int GetCount() { if (listPtr) return *listPtr; return 0; } StructReader GetStructElement(unsigned int); void GetStructElement(StructReader*, unsigned int); };
+}
+
 // VC8 passes the result string in the first, hidden stack argument.
 typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
 class ECMemory { public: static void operator_delete(void*); };
@@ -79,7 +87,7 @@ bool G2DA::IsLoaded()
 
 // From src/Resources/0x004ECF70_G2DA_GetColumnCount.cpp
 // FUNCTION: 0x004ECF70
-int G2DA::GetColumnCount()
+unsigned int G2DA::GetColumnCount()
 {
     return unk2C;
 }
