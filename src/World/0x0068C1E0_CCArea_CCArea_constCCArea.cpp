@@ -35,17 +35,15 @@
 #undef HasMember
 #define Stub EffectsStub
 #define vector EffectsVector
+#define vf08 GetEffectList
+#include "EffectList.h"
 #include "EffectsHolder.h"
+#undef vf08
 #undef vector
 #undef Stub
 
 #define Stub ServerEffectsStub
 #define vector ServerEffectsVector
-#define CGameEffect ServerGameEffect
-#define EffectList ServerEffectList
-#define EffectMatcher ServerEffectMatcher
-#define EffectMatcherVector ServerEffectMatcherVector
-#define EffectsHolder ServerEffectsHolder
 #define AddEffect(arg) AddEffect(arg); \
     __forceinline SEffectsHolder(const SEffectsHolder& source) { \
         notify = source.notify; immediate = source.immediate; }
@@ -53,11 +51,6 @@
 #include "SEffectsHolder.h"
 #undef vf08
 #undef AddEffect
-#undef EffectsHolder
-#undef EffectMatcherVector
-#undef EffectMatcher
-#undef EffectList
-#undef CGameEffect
 #undef vector
 #undef Stub
 
@@ -140,7 +133,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  virtual int vf08();
  virtual void* AsEffectsHolder();
  virtual void GetDebugString(void* text);
- virtual ServerEffectList* GetEffectList();
+ virtual EffectList* GetEffectList();
  virtual int CreateVisualForEffect(void* effect);
  virtual int CreateVisual(int, int, int, int, int);
  virtual void RemoveVfx(int handle, int immediate);

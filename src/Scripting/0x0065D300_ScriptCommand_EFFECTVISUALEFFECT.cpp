@@ -1,7 +1,5 @@
 // Supplement the static helper declaration without changing the verified layout.
-#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
 #include "SEffectsHolder.h"
-#undef SetCreator
 
 class CVirtualMachine {
 public:

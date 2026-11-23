@@ -1,9 +1,7 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 // Local declaration supplement until the shared CGameEffect declaration includes
 // the static object-ID helper (0x0079F410). SetCreator itself is unchanged.
-#define SetCreator(arg) SetCreator(arg); static void __cdecl SetCreatorFromObjectId(CGameEffect*, int)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#undef SetCreator
 
 namespace SmartData {
 class Attribute {

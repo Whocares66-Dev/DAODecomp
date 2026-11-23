@@ -1,15 +1,20 @@
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // Supplement the missing static predicate without changing the header layout.
 #define AbilityIs() AbilityIs(); static bool __stdcall CreatorIs(void*, int)
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 #undef AbilityIs
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+template<class T> class ECDynArray : public EffectVectorStorage<T> {
 public:
     static T s_default;
-    __forceinline unsigned count() const { return this->first == 0 ? 0 : (unsigned)(this->last-this->first); }
-    __forceinline T* Data() const { return this->first; }
+    __forceinline unsigned count() const { return this->_Myfirst == 0 ? 0 : (unsigned)(this->_Mylast-this->_Myfirst); }
+    __forceinline T* Data() const { return this->_Myfirst; }
     T& CheckedAt(unsigned i) {
         if (!(i < count())) _invalid_parameter_noinfo();
         return ((T*)Data())[i];
@@ -60,10 +65,10 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
         return -639;
     CCObject* obj = g_clientExoApp->GetObjectById(creator);
     if (obj != 0) {
-        std::vector<unsigned int>* areaVec = 0;
+        EffectVectorStorage<unsigned int>* areaVec = 0;
         unsigned area;
         area = g_clientExoApp->GetAreaById(obj->areaId);
-        if (area) areaVec = (std::vector<unsigned int>*)(area + 0x690);
+        if (area) areaVec = (EffectVectorStorage<unsigned int>*)(area + 0x690);
         unsigned i = 0;
         if (areaVec->size() > i) {
             do {

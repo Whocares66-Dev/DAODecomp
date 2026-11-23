@@ -43,7 +43,6 @@ public:
 };
 class CScriptEvent : public CDataArrays {
 public:
-    char pad0[0x20];
     int type20;
     void* ptr24;
     void* ptr28;

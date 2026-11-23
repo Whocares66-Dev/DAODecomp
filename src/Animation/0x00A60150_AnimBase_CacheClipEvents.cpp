@@ -50,7 +50,7 @@ bool __stdcall AnimBase::CacheClipEvents(ClipEventMap* cache, const ECBase::ECSt
         if (entry == 0)
             entry = new ClipEventsEntry(clip, id);
         if (entry != 0) {
-            if (*reinterpret_cast<Resource**>(entry->resource.storage) != 0) {
+            if (entry->resource.resource != 0) {
                 std::pair<const int, ClipEventsEntry*> item = {id, entry};
                 ok = cache->insert(item).second;
             } else {

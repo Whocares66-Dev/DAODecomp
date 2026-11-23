@@ -1,3 +1,9 @@
+#include "EffectVectorStorage.h"
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::wstring& std::basic_string<wchar_t>::operator=(const std::wstring&);
 // Candidate for 0x006B19B0 CCCreature::ReapplyGoreThreshold.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -6,12 +12,7 @@ class MaterialObjectInstance;
 }
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 
 }
 
@@ -121,6 +122,17 @@ public:
     bool ReapplyGoreThreshold(float value);
 };
 
+// VC8 used integer-aligned temporary storage for this literal.
+class WideLiteralTemporary {
+    int storage[sizeof(std::wstring)/sizeof(int)];
+public:
+    __forceinline explicit WideLiteralTemporary(const wchar_t* const& text) {
+        reinterpret_cast<std::wstring*>(storage)->std::basic_string<wchar_t>::basic_string(text);
+    }
+    __forceinline ~WideLiteralTemporary() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
+    std::wstring* operator&() { return reinterpret_cast<std::wstring*>(storage); }
+};
+
 // FUNCTION: 0x006B19B0
 bool CCCreature::ReapplyGoreThreshold(float value)
 {
@@ -151,24 +163,24 @@ bool CCCreature::ReapplyGoreThreshold(float value)
                 WeaponObj* weapon = anim->GetWeapon(weaponIndex);
                 if (weapon != 0)
                 {
-                    std::vector<void*> vec(0);
+                    EffectVectorStorage<void*> vec(0);
                     weapon->FillVector(1, &vec);
                     int count;
-                    if (vec.first == 0) count = 0;
-                    else count = (int)(vec.last - vec.first);
+                    if (vec._Myfirst == 0) count = 0;
+                    else count = (int)(vec._Mylast - vec._Myfirst);
                     for (unsigned int i = 0; (int)i < count; ++i)
                     {
                         void** p;
-                        if (vec.first == 0 || i >= (unsigned int)(vec.last - vec.first))
+                        if (vec._Myfirst == 0 || i >= (unsigned int)(vec._Mylast - vec._Myfirst))
                             p = &PtrVector_AtOrDefault::s_default;
                         else
-                            p = &vec.first[i];
+                            p = &vec._Myfirst[i];
                         MaterialHolder* h = (MaterialHolder*)*p;
                         Graphics::MaterialObjectInstance* mat = h->GetMaterial();
                         if (mat != 0)
                         {
                             value = appearance->ForScript_GetCreatureGoreLevel();
-                            std::wstring name(L"mml_fGoreThreshold");
+                            WideLiteralTemporary name(L"mml_fGoreThreshold");
                             mat->SetFloatParameter(&name, &value, false);
                         }
                     }

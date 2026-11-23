@@ -1,5 +1,6 @@
 // Candidate for 0x007F2FF0 GameModes::ClearType2EffectVisualsInArea. Check: python tools/daocheck.py <this file>
 
+#include "EffectMatcherVector.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 // The verified vector primary template does not expose this specialization's size method.
 namespace std {

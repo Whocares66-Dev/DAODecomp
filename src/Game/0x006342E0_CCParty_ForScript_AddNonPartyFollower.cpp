@@ -1,3 +1,4 @@
+#include <vector>
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<> class vector<unsigned int> {

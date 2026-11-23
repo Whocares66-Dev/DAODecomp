@@ -1,5 +1,14 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::wstring& std::basic_string<wchar_t>::operator=(const std::wstring&);
 #include "CRules.h"
+#include <vector>
 #include "EffectsHolder.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // Isolate the header's unrelated partial support declarations from EffectsHolder.
 #define Template CreaturePropertyTemplate
 #define vector CreaturePropertyVector
@@ -14,14 +23,7 @@ extern "C" void _ReadWriteBarrier();
 // Candidate for 0x0071CE90 CCCreatureStats::CanUseAbility.
 
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad[3];
-    wchar_t buf[8];
-};
+
 }
 
 

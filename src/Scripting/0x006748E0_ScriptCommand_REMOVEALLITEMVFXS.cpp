@@ -1,3 +1,4 @@
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CClientItem { public: char pad[0x70]; EffectsHolder effects; };
 class CClientExoApp { public: void* GetItemById(unsigned int); };

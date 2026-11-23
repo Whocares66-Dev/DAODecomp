@@ -16,10 +16,8 @@ namespace std { template<> basic_string<wchar_t>::~basic_string(); }
 // Isolate the alternate views while keeping the base classes used below.
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-namespace EffectDetails {
-namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
-}
 
 #include "Messages/Observable.h"
 

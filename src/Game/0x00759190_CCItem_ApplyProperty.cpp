@@ -9,9 +9,7 @@
 #define _interlockedbittestandreset effects_interlockedbittestandreset
 // Complete the minimal header's operation declarations without changing its layout.
 #define SetInteger SetFloat(int, float); void SetInteger
-#define SetCreator(id) SetCreator(id); static void SetCreatorFromObjectId(CGameEffect*, int)
 #include "SEffectsHolder.h"
-#undef SetCreator
 #undef SetInteger
 #undef CGameEffect_STATIC_UNUSED
 #undef _interlockedbittestandreset

@@ -59,6 +59,7 @@ struct __declspec(align(16)) Vector4f {
 struct __declspec(align(16)) Matrix4x4f {
     union { struct { float m00,m01,m02,m03,m10,m11,m12,m13,m20,m21,m22,m23,m30,m31,m32,m33; }; float m[16]; __m128 row[4]; };
     __forceinline Matrix4x4f& operator=(const Matrix4x4f& s) { row[0]=s.row[0]; row[1]=s.row[1]; row[2]=s.row[2]; row[3]=s.row[3]; return *this; }
+    void* InverseScaled(void*, void*);
     void ToQuaternion(float*,float);
     void GetTranslationDivW(float*);
     static const Matrix4x4f& GetIdentity();

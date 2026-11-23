@@ -161,7 +161,7 @@ public:
 };
 }
 class Stub { public: int GetDword_0xC0(); };
-class Resources { public: int Size(); void* Data(); };
+class Resources;
 namespace Gff4 {
 struct Field { unsigned unk0; unsigned short type, unk6; unsigned offset; };
 class ListReader {

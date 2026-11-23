@@ -1,3 +1,4 @@
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 // Predicate absent from the consolidated header.

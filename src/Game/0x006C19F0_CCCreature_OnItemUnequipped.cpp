@@ -37,7 +37,6 @@ public:
 
 class CScriptEvent : public CDataArrays {
 public:
-    int pad0[8];
     int type;
     unsigned int creator;
     int pad28[(0x50 - 0x28) / 4];

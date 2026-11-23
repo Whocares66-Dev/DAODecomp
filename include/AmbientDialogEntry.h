@@ -1,19 +1,7 @@
 #pragma once
+#include "Resources.h"
 
 class Conversation;
-
-class Resource {
-public:
-    int UpdateLoadState();
-};
-
-class Resources {
-public:
-    Resource* resource;
-    Resources();
-    ~Resources();
-    int State();
-};
 
 class AmbientDialogEntry {
 public:

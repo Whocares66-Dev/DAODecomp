@@ -17,13 +17,7 @@ template <class T> struct ECDynArray : std::vector<T> {
     ~ECDynArray();
 };
 }
-class Resources {
-public:
-    void* resource;
-    ~Resources();
-    void Release();
-    static Resources FindNoWait(void* name, unsigned int mode);
-};
+class Resources;
 class ScriptCache {
 public:
     ECBase::ECDynArray<unsigned int> preloaded;

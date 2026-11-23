@@ -1,20 +1,26 @@
+#include "EffectVectorStorage.h"
+class CCVisualEffect;
+template<> std::vector<CCVisualEffect*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<CCVisualEffect*>::_Tidy();
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
 class CCVisualEffect;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+template<class T> class ECDynArray : public EffectVectorStorage<T> {
 public:
-    ECDynArray(unsigned n) : std::vector<T>(n) {}
+    ECDynArray(unsigned n) : EffectVectorStorage<T>(n) {}
     __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(((int)last - (int)first) >> 2);
+        return _Myfirst == 0 ? 0 : (unsigned)(((int)_Mylast - (int)_Myfirst) >> 2);
     }
     __forceinline T& CheckedElement(unsigned i) {
         if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
+        return _Myfirst[i];
     }
     __forceinline T& operator[](unsigned i) {
-        if (first && i < size())
+        if (_Myfirst && i < size())
             return CheckedElement(i);
         return s_default;
     }
@@ -96,7 +102,7 @@ template<class T> __forceinline StackReference<T> MakeStackReference(const T& va
     return key;
 }
 namespace Core {
-template<class T> bool __fastcall VectorContains(const std::vector<T>& values, StackReference<T> key);
+template<class T> bool __fastcall VectorContains(const EffectVectorStorage<T>& values, StackReference<T> key);
 }
 
 // Preserve the local initialization and scoped buffer cleanup using the header layout.
@@ -111,20 +117,20 @@ struct ScopedVisualEffectParams : VisualEffectParams {
 class VfxManager {
 public:
     static VfxManager* Get();
-    void CollectEffectsOfObject(int objectId, std::vector<CCVisualEffect*>* outVector);
+    void CollectEffectsOfObject(int objectId, EffectVectorStorage<CCVisualEffect*>* outVector);
     int Place(void* a, int id, int b, int c, int d, int e);
-    void DuplicateAttachedEffects(GraphicsStructures::Object* fromObject, GraphicsStructures::Object* toObject, int param, std::vector<unsigned int>* idFilter);
+    void DuplicateAttachedEffects(GraphicsStructures::Object* fromObject, GraphicsStructures::Object* toObject, int param, EffectVectorStorage<unsigned int>* idFilter);
 };
 
 // FUNCTION: 0x0079EF50
-void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object* fromObject, GraphicsStructures::Object* toObject, int param, std::vector<unsigned int>* idFilter)
+void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object* fromObject, GraphicsStructures::Object* toObject, int param, EffectVectorStorage<unsigned int>* idFilter)
 {
     ECBase::ECDynArray<CCVisualEffect*> list(0);
     CollectEffectsOfObject(fromObject->objectInterface.vf3C(), &list);
     int savedParam = param;
     unsigned int idx = 0;
     for (;;) {
-        unsigned int count = list.first ? (unsigned int)(((char*)list.last - (char*)list.first) >> 2) : 0;
+        unsigned int count = list._Myfirst ? (unsigned int)(((char*)list._Mylast - (char*)list._Myfirst) >> 2) : 0;
         if (idx >= count) {
             return;
         }

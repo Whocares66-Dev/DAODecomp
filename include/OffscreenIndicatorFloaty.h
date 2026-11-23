@@ -1,34 +1,7 @@
 #pragma once
+#include "Floaty.h"
 class FloatyTarget;
-class Floaty {
-public:
-    Floaty();
-    virtual ~Floaty();
-    virtual void Init(bool announce, void* obj, unsigned int id);
-    virtual bool IsKind(int kind) = 0;
-    virtual void HasStyle();
-    virtual void Update(float dt);
-    virtual void SetMessage();
-    virtual void SetIcon();
-    virtual void OnSignalDamage(void* creature);
-    void QueueCreate(int symbolId);
-    void Show();
-    void Hide();
-    char pad04[0xC];
-    FloatyTarget* unk10;
-    unsigned int unk14;
-    bool unk18;
-    union { float unk1C; float countdown1C; };
-    bool unk20;
-    bool unk21;
-    bool unk22;
-    int unk24;
-    int pad28[6];
-    int unk40;
-    int unk44;
-    int unk48;
-    int pad4C;
-};
+
 class Stub { public: char GetByte_0xC(); };
 class CCObject;
 class FloatyTarget {
@@ -52,6 +25,11 @@ public:
     virtual bool IsKind(int kind);
     virtual void Update(float dt);
     virtual void OnSignalDamage(void* creature);
+    int pad4C;
     int unk50;
     int unk54;
 };
+
+// Compatibility names used by the consolidated owner source.
+#define countdown1C unk1C
+#define unk10 (reinterpret_cast<FloatyTarget*&>(Floaty::unk10))

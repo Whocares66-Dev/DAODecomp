@@ -1,3 +1,4 @@
+#include "EffectVectorStorage.h"
 // Candidate for 0x006B9050 CCCreature::HasParalyzeEffect.
 
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -17,12 +18,12 @@ public:
 // FUNCTION: 0x006B9050
 bool CCCreature::HasParalyzeEffect()
 {
-    std::vector<void*> effectList(0);
+    EffectVectorStorage<void*> effectList(0);
     effects.CollectMatchingEffects(&effectList, 8, -1, 0, -1, 0);
     int count;
-    if (effectList.first == 0)
+    if (effectList._Myfirst == 0)
         count = 0;
     else
-        count = ((char*)effectList.last - (char*)effectList.first) >> 2;
+        count = ((char*)effectList._Mylast - (char*)effectList._Myfirst) >> 2;
     return (unsigned int)count >= 1;
 }

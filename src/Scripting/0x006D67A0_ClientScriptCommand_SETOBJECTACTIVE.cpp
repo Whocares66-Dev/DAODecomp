@@ -12,37 +12,15 @@
 #define CDataArrays CommandDataArrays
 #include "Command.h"
 #undef CDataArrays
-#define CDataArrays HolderDataArrays
-#define CGameEffect HolderGameEffect
-#define EffectsHolder SEffectsHolderBase
-#define vector SEffectsVector
 #include "SEffectsHolder.h"
-#undef vector
-#undef EffectsHolder
-#undef CGameEffect
-#undef CDataArrays
-#define CGameEffect EffectsGameEffect
-#define Stub EffectsStub
-#define EffectList EffectsList
-#define EffectMatcher EffectsMatcher
-#define EffectMatcherVector EffectsMatcherVector
-#define vector EffectsVector
-#define Template EffectsTemplate
 #include "EffectsHolder.h"
-#undef Template
-#undef vector
-#undef EffectMatcherVector
-#undef EffectMatcher
-#undef EffectList
-#undef Stub
-#undef CGameEffect
 #define Command PoolCommand
 #define vector PoolVector
 #include "CommandPool.h"
 #undef vector
 #undef Command
-class CDataArrays { public: int pad[8]; CDataArrays(); void SetInteger(int,int); };
-class CGameEffect : public CDataArrays { public: int unk20[2]; int durationType; int duration; int pad30[19]; CGameEffect(int); static void __cdecl SetCreatorFromObjectId(CGameEffect*,int); };
+
+
 class CCommand;
 class ClientAIMaster { public: int pad[27]; CommandPool* commandHandler; };
 class Animation { public: virtual void vslot00(); int BlendLength(int,float); };

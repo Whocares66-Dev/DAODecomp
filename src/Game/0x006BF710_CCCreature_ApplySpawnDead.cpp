@@ -1,12 +1,10 @@
 // Candidate for 0x006BF710 CCCreature::ApplySpawnDead.
 
+#include "EffectMatcherVector.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 // These legacy verified headers have overlapping support declarations.
 #include "Gff4/TypeWord.h"
-namespace EffectQueries {
-namespace Gff4 { using ::Gff4::TypeWord; }
 #include "EffectsHolder.h"
-}
 
 class CreatureEffects : public SEffectsHolder {
 public:
@@ -24,7 +22,7 @@ public:
 }
 void* operator_new(unsigned int size);
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
+
 
 class ScriptVariableTable {
 public:
@@ -149,7 +147,7 @@ bool CCCreature::ApplySpawnDead()
             SetCurrentHealth(0, 1);
             break;
         case 2:
-            if (!reinterpret_cast<EffectQueries::EffectsHolder*>(&effects)->HasSimulateDeath(true))
+            if (!reinterpret_cast<EffectsHolder*>(&effects)->HasSimulateDeath(true))
             {
                 eff = new CGameEffect(0x415);
                 unsigned int id = effects.Get();

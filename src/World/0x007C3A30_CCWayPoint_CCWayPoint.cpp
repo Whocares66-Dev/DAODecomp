@@ -16,10 +16,8 @@
 // Keep the overlapping declarations in the individual headers in separate scopes.
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-namespace HolderHeader {
-namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
-}
 // Slot 0x3c has the CCObject spelling in the waypoint vtable.
 #define CreateVisualForEffect StartEffectVfx
 #define Stub ServerEffectStub

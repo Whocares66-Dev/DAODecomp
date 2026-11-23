@@ -1,6 +1,9 @@
 #include "../../include/Renderer/FrameBufferEffects.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#include "Resources.h"
+#undef DAO_ADOPT_AREA_LOAD_TYPES
 class FilterEffect {
 public:
     int pad0; unsigned char enabled4; char pad5[0x2f];

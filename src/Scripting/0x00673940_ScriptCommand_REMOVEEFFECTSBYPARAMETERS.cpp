@@ -1,5 +1,6 @@
 // Add the missing static predicate declaration without changing the header layout.
 #define DurationTypeIs(effect, arg) DurationTypeIs(effect, arg); static bool __stdcall CreatorIs(effect, arg)
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 #undef DurationTypeIs
 

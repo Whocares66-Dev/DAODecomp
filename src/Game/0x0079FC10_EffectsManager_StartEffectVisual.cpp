@@ -6,14 +6,11 @@
 #define GetAnimationPriority() GetAnimationPriority(); void GetVisualParams(void* effect, VisualEffectParams* params, int* out)
 #define GetDword_0x0() GetDword_0x0(); void FreeBuffer_0xC()
 #include "EffectsHolder.h"
+#include "CGameEffect.h"
 #undef GetDword_0x0
 #undef GetAnimationPriority
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    void SetInteger(unsigned int index, int value);
-};
+struct Stub { void FreeBuffer_0xC(); };
 
 struct ScopedVisualEffectParams : VisualEffectParams {
     ScopedVisualEffectParams() { scale = 1.0f; f0 = 0; owner = -1; tint = 0; }
@@ -26,7 +23,6 @@ struct EffectVisualState {
     int f48;
     int pad1[2];
     CDataArrays data54;
-    int pad2[(0x74 - 0x58) / 4];
     int f74;
 };
 

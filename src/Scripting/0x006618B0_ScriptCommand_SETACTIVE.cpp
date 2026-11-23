@@ -9,30 +9,8 @@
 #define CDataArrays CommandDataArrays
 #include "Command.h"
 #undef CDataArrays
-#define Template EffectsTemplate
-#define CGameEffect HolderGameEffect
-#define vector EffectsVector
 #include "EffectsHolder.h"
-#undef vector
-#undef CGameEffect
-#undef Template
-#define CDataArrays SEffectDataArrays
-#define CGameEffect SEffectGameEffect
-#define Stub SEffectStub
-#define EffectList SEffectList
-#define vector SEffectVector
-#define EffectMatcher SEffectMatcher
-#define EffectMatcherVector SEffectMatcherVector
-#define EffectsHolder SEffectBase
 #include "SEffectsHolder.h"
-#undef EffectsHolder
-#undef EffectMatcherVector
-#undef EffectMatcher
-#undef vector
-#undef EffectList
-#undef Stub
-#undef CGameEffect
-#undef CDataArrays
 #define Command PoolCommand
 #define vector PoolVector
 #include "CommandPool.h"
@@ -49,22 +27,9 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class CDataArrays {
-public:
-    CDataArrays();
-    int pad[8];
-    void SetInteger(int index, int value);
-};
 
-class CGameEffect : public CDataArrays {
-public:
-    CGameEffect(int kind);
-    int padEffect[2];
-    int durationType;
-    int duration;
-    int pad2[(0x7c - 0x30) / 4];
-    static void SetCreatorFromObjectId(CGameEffect* effect, int creatorId);
-};
+
+
 
 class Animation {
 public:

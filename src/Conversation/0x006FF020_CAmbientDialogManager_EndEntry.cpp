@@ -1,6 +1,3 @@
-#include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
-#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -9,6 +6,16 @@ public:
     int pad0[7];
 };
 }
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef DAO_ADOPT_AREA_LOAD_TYPES
+#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
+
 
 class AmbientDialogEntry;
 namespace stdext {

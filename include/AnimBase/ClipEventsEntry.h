@@ -1,18 +1,7 @@
 #pragma once
 namespace Gff4 { class StructReader; }
 
-namespace std {
-struct wstring {
-    char storage[0x1c];
-    ~wstring();
-};
-}
-
-class Resources {
-public:
-    char storage[4];
-    ~Resources();
-};
+#include "Resources.h"
 
 namespace Gff4 {
 class ListReader {

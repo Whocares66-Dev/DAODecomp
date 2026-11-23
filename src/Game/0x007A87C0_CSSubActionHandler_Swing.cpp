@@ -9,14 +9,19 @@
 #undef GetFlag
 // The shared vector view needs the nonvirtual insertion entry used here.
 #define empty empty(); void push_back(const int&); bool unusedEmpty
+#include <vector>
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 #undef empty
 // These headers carry separate, incomplete views of shared support types.
 #define BlockRef CommandBlockRef
 #define CDataArrays CommandDataArrays
 #define vector CommandVector
 #define Template CommandTemplate
-#include "Command.h"  // verified class header (tools/adopt.py)
+#define wstring CommandWString
+#include "Command.h"
+#undef wstring  // verified class header (tools/adopt.py)
 #undef Template
 #undef vector
 #undef CDataArrays

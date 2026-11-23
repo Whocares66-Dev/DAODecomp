@@ -1,3 +1,9 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::wstring& std::basic_string<wchar_t>::operator=(const std::wstring&);
+#include <vector>
 #include "PlayerSteering.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std { template<> class vector<unsigned int> { public: int unk0; unsigned int* first; unsigned int* last; unsigned int* end; unsigned int size(); void push_back(const unsigned int&); }; }
@@ -11,7 +17,7 @@ template<class T> struct ECDynArray : std::vector<T> {
 };
 
 }
-namespace std { class wstring { public: int data[7]; wstring(const wchar_t*); ~wstring(); }; }
+namespace std {  }
 namespace SmartData { template<class T> struct Attribute { int data[4]; int Get(); }; }
 
 class CCCreature { public: char pad0[0x764]; PlayerSteering* playerSteering; char pad1[0xba8-0x768]; ECBase::ECDynArray<unsigned int> triggerSet; void SetLookAtOffset(float,float); void RefreshInputEffectGroups(); };
@@ -150,6 +156,17 @@ class CCParty { public:
  void FillSelectedCreatures(SmartData::Attribute<ECBase::ECDynArray<CCCreature*> >*, ECBase::ECDynArray<unsigned int>&, unsigned char);
  unsigned char SetSelection(unsigned int, unsigned char, int);
 };
+// VC8 used integer-aligned temporary storage for this literal.
+class WideLiteralTemporary {
+    int storage[sizeof(std::wstring)/sizeof(int)];
+public:
+    __forceinline explicit WideLiteralTemporary(const wchar_t* const& text) {
+        reinterpret_cast<std::wstring*>(storage)->std::basic_string<wchar_t>::basic_string(text);
+    }
+    __forceinline ~WideLiteralTemporary() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
+    std::wstring* operator&() { return reinterpret_cast<std::wstring*>(storage); }
+};
+
 // FUNCTION: 0x006368F0
 unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int arg) {
  unsigned char result = 0;
@@ -183,7 +200,7 @@ unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int ar
  }
  FillSelectedCreatures(&selectedCreatures, selectedIds, 0);
  if (partyFollow) partyFollow->ResetCatchUp(this);
- if (result == 1 && click == 1) { std::wstring column(L"Click"); GUI::GUIManager::Get()->PlayGUISound(0x2b, &column); }
+ if (result == 1 && click == 1) { WideLiteralTemporary column(L"Click"); GUI::GUIManager::Get()->PlayGUISound(0x2b, &column); }
  return result;
 }
 

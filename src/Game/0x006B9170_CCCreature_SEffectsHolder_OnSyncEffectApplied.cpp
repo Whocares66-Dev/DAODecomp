@@ -5,7 +5,7 @@ namespace std { class wstring; }
 #define unk7B0 unk7B0; bool GetSyncTreeName(std::wstring&); void ApplyAnimationTree(int, const std::wstring&, bool); void SetControllerInteractionCount(unsigned char)
 #include "SyncAlign.h"
 #undef unk7B0
-#define SetInteger(a,b) SetInteger(a,b); int GetInteger(unsigned int); void SetFlag(unsigned int, int)
+#define SetInteger(a,b) SetInteger(a,b); void SetFlag(unsigned int, int)
 #define SetCreator(a) SetCreator(a); bool IsHolderCreator(CGameEffect*); int GetAnimationId(); int SyncPartner(CGameEffect*)
 #include "SEffectsHolder.h"
 #undef SetCreator

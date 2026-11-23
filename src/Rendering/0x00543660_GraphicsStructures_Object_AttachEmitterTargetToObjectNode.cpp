@@ -25,33 +25,13 @@
 #define IAnimatableNode LegacyAnimatableNode
 #define ISimulatableNode LegacySimulatableNode
 #include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/ObjectNodeEmitterTarget.h"
 #undef ISimulatableNode
 #undef IAnimatableNode
 #undef IMemoryFootprint
 #undef Object
 #undef wstring
 
-// This header carries narrower base-class declarations for the emitter target.
-#define Math EmitterMath
-#define ECBase EmitterECBase
-namespace EmitterGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
-#define Graphics EmitterGraphics
-namespace EmitterPhysics { using ::Physics::ISimulatableNode; }
-#define Physics EmitterPhysics
-#define FacialAnimation EmitterFacialAnimation
-#define ObjectNode EmitterTargetBase
-namespace GraphicsStructures { typedef Dependency DependencyForFollow; }
-#define Dependency EmitterDependency
-#define SetFollowObject(parameter) SetFollowObject(GraphicsStructures::DependencyForFollow*)
-#include "GraphicsStructures/ObjectNodeEmitterTarget.h"
-#undef SetFollowObject
-#undef Dependency
-#undef ObjectNode
-#undef FacialAnimation
-#undef Physics
-#undef Graphics
-#undef ECBase
-#undef Math
 
 void* operator new(unsigned int size);
 void operator delete(void* p);

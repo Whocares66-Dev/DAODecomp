@@ -1,14 +1,9 @@
-#define wstring ObserverSDKWString
-#include <vector>
-#undef wstring
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x00A55910 GUI::GUIScene::Close.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-struct ECString {
-    int pad[1];
-};
-}
 
 namespace SmartData {
 struct NoMemberLookup {};
@@ -36,29 +31,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-
-}
-
 namespace SmartData {
 class AttributeHashBase {
 public:
@@ -73,21 +45,11 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public AttributeHashBase, public AttributeHashInner {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
-};
-}
-
-namespace std {
-struct wstring {
-    int pad0[5];
-    unsigned int size;
-    int pad1;
-    wstring(const wchar_t* s);
-    ~wstring();
 };
 }
 
@@ -97,11 +59,11 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
-    virtual void OnNotified(void* attribute);
+    virtual void OnNotify(void* attribute);
     std::wstring name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int layer;
@@ -125,7 +87,7 @@ extern ClientExoApp* g_clientExoApp;
 // FUNCTION: 0x00A55910
 void GUI::GUIScene::Close()
 {
-    if (name.size != 0) {
+    if (name.size() != 0) {
         if ((behaviourMask & 1) != 0) {
             void** gvt = *(void***)g_graphics;
             ((void (__thiscall*)(void*, int))gvt[0x98 / 4])(g_graphics, 1);

@@ -1,13 +1,6 @@
 #pragma once
-namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder() {}
-    virtual void StartElement(const wchar_t* name, const wchar_t** attrs) = 0;
-    virtual void EndElement(const wchar_t* name) = 0;
-    virtual void CharacterData(const wchar_t* text, int count) = 0;
-};
-}
+#include "XMLParser2/IBuilder.h"
+inline XMLParser2::IBuilder::~IBuilder() {}
 namespace std {
 class wstring {
 public:
@@ -30,8 +23,14 @@ namespace GraphicsStructures {
 class FontBuilderXML2 : public XMLParser2::IBuilder {
 public:
     virtual ~FontBuilderXML2();
-    virtual void StartElement(const wchar_t* name, const wchar_t** attrs);
-    virtual void EndElement(const wchar_t* name);
+    virtual void StartElement(unsigned short* name, unsigned short** attrs) {
+        StartElement(reinterpret_cast<const wchar_t*>(name), (const wchar_t**)attrs);
+    }
+    void StartElement(const wchar_t* name, const wchar_t** attrs);
+    virtual void EndElement(unsigned short* name) {
+        EndElement(reinterpret_cast<const wchar_t*>(name));
+    }
+    void EndElement(const wchar_t* name);
     virtual void CharacterData(const wchar_t* text, int count);
     virtual void ReadAttributes(const wchar_t** attrs);
     virtual void* TakeResult();

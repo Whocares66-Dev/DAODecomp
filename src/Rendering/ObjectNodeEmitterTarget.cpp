@@ -1,10 +1,21 @@
 #include "../../include/GraphicsStructures/ObjectNodeEmitterTarget.h"
+namespace GraphicsStructures {
+class Dependency {
+public:
+    virtual ~Dependency();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void Update();
+};
+}
+#ifndef __PLACEMENT_NEW_INLINE
+#define __PLACEMENT_NEW_INLINE
+inline void operator delete(void*, void*) throw() {}
+#endif
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
-__forceinline void operator delete(void*, void*) {}
 
 struct Guard {
     ~Guard() {}

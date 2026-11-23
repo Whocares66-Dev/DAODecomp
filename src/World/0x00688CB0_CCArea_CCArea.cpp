@@ -27,10 +27,14 @@
 #include "SmartData/IAttribute.h"
 #undef Stub
 #define Stub EffectStub
+template<> ToolStd::vector<unsigned int>::vector(size_type);
+template<> ToolStd::vector<unsigned int>::vector(const ToolStd::vector<unsigned int>&);
+template<> __declspec(nothrow) void ToolStd::vector<unsigned int>::_Tidy();
 // Supply the omitted default count and nontrivial copy declaration for the legacy vector ABI.
 #define AREA_DEFAULT
 #define intAREA_DEFAULT int = 0); vector(const vector&
 #define vector(arg) vector(arg##AREA_DEFAULT)
+#include "EffectList.h"
 #include "EffectsHolder.h"
 #undef vector
 #undef intAREA_DEFAULT
@@ -55,7 +59,9 @@
 #undef Multithreading
 #undef ICameraInternal
 #undef Crc32Wide
+#define std ToolStd
 #include "Messages/MessageObserver.h"
+#undef std
 #include "ObjectTimer.h"
 #include "Messages/Observer.h"
 #include "Physics/IPhysicsScene.h"
@@ -71,20 +77,10 @@
 #undef Core
 #undef Multithreading
 #define std SEffectStd
-#define EffectsHolder SEffectsBase
-#define CGameEffect SGameEffect
 #define Stub SEffectStub
-#define EffectList SEffectList
-#define EffectMatcher SEffectMatcher
-#define EffectMatcherVector SEffectMatcherVector
 #include "SEffectsHolder.h"
 #undef std
-#undef EffectsHolder
-#undef CGameEffect
 #undef Stub
-#undef EffectList
-#undef EffectMatcher
-#undef EffectMatcherVector
 #include "Messages/Observable.h"
 namespace AreaSupport {
 class ObjectTimer : public ::ObjectTimer { public: ObjectTimer(); };
@@ -140,11 +136,14 @@ struct unk_20byte { int unk0[5]; }; struct unk_8byte { int unk0[2]; };
 class LocString { public: LocString(); unsigned char unk0; int unk4; std::wstring text; unsigned char unk24, unk25, unk26; };
 #pragma pack(push,4)
 template<class K,class V> class Map : public std::_Tree<K> { public: int unkC, unk10; Map() : unk10(0) {} };
-template<> class Map<unsigned __int64,std::vector<unsigned int> > { public: int unk0[9]; Map(std::vector<unsigned int>); ~Map(); };
+template<> class Map<unsigned __int64,ToolStd::vector<unsigned int> > { public: int unk0[9]; Map(ToolStd::vector<unsigned int>); ~Map(); };
 #pragma pack(pop)
-class ScriptVariableTable { public: ScriptVariableTable(); std::vector<unk_20byte> values[13]; int unkD0; };
+class ScriptVariableTable { public: ScriptVariableTable(); ToolStd::vector<unk_20byte> values[13]; int unkD0; };
 class ExploredAreaMap; class ObjectTimer; class CScriptEvent; class KDCreatureNode; class CPhysicsTriggerReport; class EffectList; class EventListenerEntry;
 namespace Graphics { class ISceneInstance; } namespace EC { class ChunkManager; } namespace Renderer { class FrameBufferEffects; }
+template<> ToolStd::vector<KDCreatureNode*>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<KDCreatureNode*>::_Tidy();
+template<> ToolStd::vector<KDCreatureNode*>::vector();
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject { public:
  virtual unsigned Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer(); virtual int CreateVisualForEffect(void*); virtual int CreateVisual(int,int,int,int,int);
  CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers();
@@ -156,7 +155,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  void* unk19C;
  std::wstring unk1A0;
  AreaSupport::Container12 unk1BC;
- std::vector<unsigned int> triggerAndAreaOfEffectIds;
+ ToolStd::vector<unsigned int> triggerAndAreaOfEffectIds;
  StringMap<void*> creaturePool;
  Map<int,void*> teamMaps;
  unsigned char unk22C;
@@ -164,22 +163,22 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  int loadingFromSave;
  unsigned short loadScreenId;
  int importanceFilter;
- std::vector<unsigned int*> waitingPlaceables;
- std::vector<unsigned int*> waitingCreatures;
+ ToolStd::vector<unsigned int*> waitingPlaceables;
+ ToolStd::vector<unsigned int*> waitingCreatures;
  ScriptVariableTable variableTable;
  unsigned char isCurrent;
- std::vector<unsigned int> trapIds;
- std::vector<unsigned int> reverbTriggerIds;
- std::vector<unsigned int> volumeTriggerIds;
- std::vector<unsigned int> soundsRegionsAtListener;
- std::vector<unsigned int>* reverbTriggersNow;
- std::vector<unsigned int>* reverbTriggersBefore;
+ ToolStd::vector<unsigned int> trapIds;
+ ToolStd::vector<unsigned int> reverbTriggerIds;
+ ToolStd::vector<unsigned int> volumeTriggerIds;
+ ToolStd::vector<unsigned int> soundsRegionsAtListener;
+ ToolStd::vector<unsigned int>* reverbTriggersNow;
+ ToolStd::vector<unsigned int>* reverbTriggersBefore;
  int unk380;
  int unk384;
  int unk388;
  std::wstring eventScriptName;
  struct { std::set<void*> tree; } disabledEvents;
- std::vector<EventListenerEntry*> eventListeners;
+ ToolStd::vector<EventListenerEntry*> eventListeners;
  CScriptEvent* currentEvent;
  CScriptEvent* redirectedEvent;
  int unk3CC;
@@ -196,13 +195,13 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  int unk3F8;
  unsigned char updateActive;
  ObjectTimer* objectTimer;
- std::vector<unsigned int> soundObjectIds;
- std::vector<std::wstring> reverbPresets;
+ ToolStd::vector<unsigned int> soundObjectIds;
+ ToolStd::vector<std::wstring> reverbPresets;
  std::wstring reverbPreset;
  std::wstring musicPreset;
  unsigned char sceneActive;
- std::vector<unsigned int> roomsViewed;
- std::vector<unsigned int> visitedRoomIds;
+ ToolStd::vector<unsigned int> roomsViewed;
+ ToolStd::vector<unsigned int> visitedRoomIds;
  SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> resRefAttribute;
  SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> nameAttribute;
  SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> minimapAttribute;
@@ -220,10 +219,10 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  float mapPixelsY;
  Resources resources;
  void* creatureTree;
- std::vector<KDCreatureNode*> treeLeavesByY;
- std::vector<KDCreatureNode*> treeLeavesByX;
- std::vector<unk_8byte> queryResult;
- std::vector<KDCreatureNode*> nodePools[2];
+ ToolStd::vector<KDCreatureNode*> treeLeavesByY;
+ ToolStd::vector<KDCreatureNode*> treeLeavesByX;
+ ToolStd::vector<unk_8byte> queryResult;
+ ToolStd::vector<KDCreatureNode*> nodePools[2];
  int unk5D8;
  int unk5DC;
  int unk5E0;
@@ -232,28 +231,28 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  int unk5EC;
  int unk5F0;
  Renderer::FrameBufferEffects* frameEffects;
- std::vector<void*> ownedObjects;
+ ToolStd::vector<void*> ownedObjects;
  unsigned char roomsSeenDirty;
- std::vector<int> lastPartyRooms;
- std::vector<int> partyRooms;
+ ToolStd::vector<int> lastPartyRooms;
+ ToolStd::vector<int> partyRooms;
  Graphics::ISceneInstance* scene;
  CPhysicsTriggerReport* physicsTriggerReport;
- Map<unsigned __int64,std::vector<unsigned int> > doorRoomMap;
+ Map<unsigned __int64,ToolStd::vector<unsigned int> > doorRoomMap;
  EC::ChunkManager* chunkManager;
  EffectList* effectList;
  unsigned int flags;
  unsigned int unk664;
  unsigned int unk668;
  unsigned int noRest;
- std::vector<unsigned int> staticObjectIds;
- std::vector<unsigned int> mobileObjectIds;
- std::vector<unsigned int> objectIds;
- std::vector<StageEntry> stages;
+ ToolStd::vector<unsigned int> staticObjectIds;
+ ToolStd::vector<unsigned int> mobileObjectIds;
+ ToolStd::vector<unsigned int> objectIds;
+ ToolStd::vector<StageEntry> stages;
  int objectCursor;
  int areaId;
  ECBase::ECString colorCurveName;
  unsigned char unk6D4;
- std::vector<PooledVfx> pooledVfx;
+ ToolStd::vector<PooledVfx> pooledVfx;
 };
 void* __cdecl operator new(unsigned);
 void __cdecl operator delete(void*);
@@ -272,9 +271,25 @@ template<class T> __forceinline void RegisterAreaAttribute(CCArea* area,const wc
  typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AM;
  AM* map=area; map->AddMember(key,attr); map->SetMemberName(&name,key);
 }
+template<> ToolStd::vector<unsigned int*>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<unsigned int*>::_Tidy();
+template<> ToolStd::vector<EventListenerEntry*>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<EventListenerEntry*>::_Tidy();
+template<> ToolStd::vector<std::wstring>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<std::wstring>::_Tidy();
+template<> ToolStd::vector<unk_8byte>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<unk_8byte>::_Tidy();
+template<> ToolStd::vector<void*>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<void*>::_Tidy();
+template<> ToolStd::vector<int>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<int>::_Tidy();
+template<> ToolStd::vector<CCArea::StageEntry>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<CCArea::StageEntry>::_Tidy();
+template<> ToolStd::vector<CCArea::PooledVfx>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<CCArea::PooledVfx>::_Tidy();
 // FUNCTION: 0x00688CB0
 CCArea::CCArea(ResRef resref,int unused,unsigned id)
-: CGameObject(4,id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(), reverbStack(0), creaturePool(0), resRefAttribute(std::wstring()), nameAttribute(std::wstring()), minimapAttribute(std::wstring()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f), minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), field56c(0), doorRoomMap(std::vector<unsigned int>(0))
+: CGameObject(4,id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(), reverbStack(0), creaturePool(0), resRefAttribute(std::wstring()), nameAttribute(std::wstring()), minimapAttribute(std::wstring()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f), minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), field56c(0), triggerAndAreaOfEffectIds(0), waitingPlaceables(0), waitingCreatures(0), trapIds(0), reverbTriggerIds(0), volumeTriggerIds(0), soundsRegionsAtListener(0), eventListeners(0), soundObjectIds(0), reverbPresets(0), roomsViewed(0), visitedRoomIds(0), treeLeavesByY(0), treeLeavesByX(0), queryResult(0), ownedObjects(0), lastPartyRooms(0), partyRooms(0), staticObjectIds(0), mobileObjectIds(0), objectIds(0), stages(0), pooledVfx(0), doorRoomMap(ToolStd::vector<unsigned int>(0))
 {
  unk19C=operator new(12);
  flags=0; unk668=0; unk664=0; unk22C=0; unk380=0; updateActive=1; isCurrent=0; unk384=0; unk388=0; unk3E8=0;
@@ -312,8 +327,8 @@ CCArea::CCArea(ResRef resref,int unused,unsigned id)
  flags=0; unk668=0; unk664=0; noRest=0;
  effectList=new AreaSupport::EffectList;
  ResetCreatureTreePools();
- reverbTriggersNow=new std::vector<unsigned int>(0);
- reverbTriggersBefore=new std::vector<unsigned int>(0);
+ reverbTriggersNow=new ToolStd::vector<unsigned int>(0);
+ reverbTriggersBefore=new ToolStd::vector<unsigned int>(0);
  unk6D4=0;
  colorCurveName.Assign(L"");
  { std::wstring messageName(L"OnMinimapScaleChangedMessage"); MessageFactoryRegistry::Get()->RegisterMessageFactory<OnMinimapScaleChangedMessage>(messageName); }

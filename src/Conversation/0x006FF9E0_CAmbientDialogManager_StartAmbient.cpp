@@ -1,4 +1,11 @@
+#include <string>
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "AmbientDialogEntry.h"  // verified class header (tools/adopt.py)
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef DAO_ADOPT_AREA_LOAD_TYPES
 namespace stdext {
 template<class K, class V>
 struct hash_map {

@@ -1,3 +1,4 @@
+#include "EffectVectorStorage.h"
 // Candidate for 0x006B90E0 CCCreature::HasPoisonEffect.
 
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -17,12 +18,12 @@ public:
 // FUNCTION: 0x006B90E0
 bool CCCreature::HasPoisonEffect()
 {
-    std::vector<void*> list(0);
+    EffectVectorStorage<void*> list(0);
     effects.CollectMatchingEffects(&list, 0x401, -1, 0, -1, 0);
     unsigned int n;
-    if (list.first == 0)
+    if (list._Myfirst == 0)
         n = 0;
     else
-        n = (int)((char*)list.last - (char*)list.first) >> 2;
+        n = (int)((char*)list._Mylast - (char*)list._Myfirst) >> 2;
     return n >= 1;
 }

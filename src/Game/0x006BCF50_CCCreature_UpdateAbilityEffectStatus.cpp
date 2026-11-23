@@ -1,5 +1,12 @@
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+class CGameEffect;
+template<> std::vector<CGameEffect*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<CGameEffect*>::_Tidy();
 // Candidate for 0x006BCF50 CCCreature::UpdateAbilityEffectStatus. Check: python tools/daocheck.py <this file>
 
+#include "CGameEffect.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class EffectGUIInfo {
 public:
@@ -15,15 +22,17 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
+    using std::vector<T>::_Myfirst;
+    using std::vector<T>::_Mylast;
     __forceinline ECDynArray(unsigned int count) : std::vector<T>(count) {}
     void ReserveIfAboveSize(unsigned int n);
     void push_back(const T& value);
-    __forceinline unsigned int size() const { if (!first) return 0; return (unsigned int)(last-first); }
+    __forceinline unsigned int size() const { if (!_Myfirst) return 0; return (unsigned int)(_Mylast-_Myfirst); }
     static T s_default;
     __forceinline T& operator[](unsigned int i) {
         if (i < size()) {
             if (!(i < size())) _invalid_parameter_noinfo();
-            return first[i];
+            return _Myfirst[i];
         }
         return s_default;
     }
@@ -56,7 +65,7 @@ void CCCreature::UpdateAbilityEffectStatus()
     ECBase::ECDynArray<CGameEffect*> abilityEffects(0);
     effects.GetAbilityEffects(&abilityEffects);
     ECBase::ECDynArray<unsigned int> seen(0);
-    ((ECBase::ECDynArray<unsigned int>*)&seen)->ReserveIfAboveSize(abilityEffects.first == 0 ? 0 : (unsigned int)(abilityEffects.last - abilityEffects.first));
+    ((ECBase::ECDynArray<unsigned int>*)&seen)->ReserveIfAboveSize(abilityEffects._Myfirst == 0 ? 0 : (unsigned int)(abilityEffects._Mylast - abilityEffects._Myfirst));
     unsigned int i = 0;
 loop:
     {

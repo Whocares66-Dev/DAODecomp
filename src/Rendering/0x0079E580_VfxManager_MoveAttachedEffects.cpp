@@ -1,17 +1,21 @@
+#include "EffectVectorStorage.h"
+class CCVisualEffect;
+template<> std::vector<CCVisualEffect*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<CCVisualEffect*>::_Tidy();
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCVisualEffect;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
+template<class T> class ECDynArray : public EffectVectorStorage<T> {
 public:
-    ECDynArray(unsigned n) : std::vector<T>(n) {}
+    ECDynArray(unsigned n) : EffectVectorStorage<T>(n) {}
     __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(((int)last - (int)first) >> 2);
+        return _Myfirst == 0 ? 0 : (unsigned)(((int)_Mylast - (int)_Myfirst) >> 2);
     }
     __forceinline T& operator[](unsigned i) {
-        if (first && i < size()) {
+        if (_Myfirst && i < size()) {
             if (!(i < size())) _invalid_parameter_noinfo();
-            return first[i];
+            return _Myfirst[i];
         }
         return s_default;
     }
@@ -114,7 +118,7 @@ public:
 
 class VfxManager {
 public:
-    void CollectEffectsOfObject(int objectId, std::vector<CCVisualEffect*>* outVector);
+    void CollectEffectsOfObject(int objectId, EffectVectorStorage<CCVisualEffect*>* outVector);
     void MoveAttachedEffects(GraphicsStructures::Object* fromObject, GraphicsStructures::Object* toObject);
 };
 

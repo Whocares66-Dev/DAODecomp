@@ -1,3 +1,7 @@
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 #define std script_array_std
 #include "ScriptArray.h"
 #undef std
@@ -97,7 +101,7 @@ int ScriptCommand::GETEFFECTS(int effectType, int argc)
             return -638;
     }
     if (vec != 0) {
-        vec->_Tidy();
+        static_cast<EffectVectorStorage<void*>*>(vec)->_Tidy();
         operator_delete(vec);
     }
     return 0;

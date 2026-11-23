@@ -1,4 +1,7 @@
 #include "../../include/ScriptCache.h"
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#include "Resources.h"
+#undef DAO_ADOPT_AREA_LOAD_TYPES
 
 namespace ECBase {
 namespace ECString {

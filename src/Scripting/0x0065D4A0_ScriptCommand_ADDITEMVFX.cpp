@@ -1,9 +1,8 @@
 // Supplement nonvirtual declarations absent from the verified header.
-#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
 #define WriteToSave(arg) WriteToSave(arg); void AddEffect(CGameEffect* effect)
+#include "EffectList.h"
 #include "SEffectsHolder.h"
 #undef WriteToSave
-#undef SetCreator
 
 class CVirtualMachine {
 public:

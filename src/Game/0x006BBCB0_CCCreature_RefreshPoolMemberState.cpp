@@ -1,5 +1,8 @@
+#include "EffectVectorStorage.h"
 // Candidate for 0x006BBCB0 CCCreature::RefreshPoolMemberState.
 
+#include "EffectMatcherVector.h"
+#include "EffectList.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCParty {
 public:
@@ -118,12 +121,12 @@ void CCCreature::RefreshPoolMemberState()
             m.arg = 0x3f1;
             m.flag = 0;
             matchers.PushBack(&m);
-            std::vector<void*> outVec(0);
+            EffectVectorStorage<void*> outVec(0);
             if (effects.vf08() != 0)
             {
                 effects.vf08()->CollectEffectsMatchingPattern(&outVec, &matchers);
             }
-            if ((outVec.first == 0 ? 0 : (unsigned)(((int)outVec.last - (int)outVec.first) >> 2)) == 1)
+            if ((outVec._Myfirst == 0 ? 0 : (unsigned)(((int)outVec._Mylast - (int)outVec._Myfirst) >> 2)) == 1)
             {
                 unsigned int id = idAttr.Get();
                 void** slot = ((ECBase::ECDynArray<void*>*)&outVec)->At(0);

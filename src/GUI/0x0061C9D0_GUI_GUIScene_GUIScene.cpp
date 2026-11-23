@@ -1,6 +1,9 @@
-#define wstring ObserverSDKWString
-#include <vector>
-#undef wstring
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#undef GetClassInfo
+#undef RegisterClass
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x0061C9D0 GUI::GUIScene::GUIScene (copy constructor).
 
@@ -8,13 +11,9 @@
 namespace ECBase {
 template<class T> struct ECHashParams {};
  template<class K, class V, class P> struct ECHashMap {};
-struct ECString {
-    int pad[1];
-};
 }
 
 namespace SmartData {
-struct IAttribute {};
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
@@ -41,29 +40,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-
-}
-
 namespace SmartData {
 template<> class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> { public: virtual void* FindMember(); };
 
@@ -76,21 +52,10 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
-};
-}
-
-namespace std {
-struct wstring {
-    int pad0[5];
-    unsigned int size;
-    int pad1;
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
 };
 }
 
@@ -101,9 +66,9 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;

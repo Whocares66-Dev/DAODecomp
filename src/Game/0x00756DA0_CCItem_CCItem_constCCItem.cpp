@@ -21,6 +21,12 @@ template<class T,class L=NoMemberLookup,class S=InternalStorage,class O=Observer
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
 #undef wstring
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> std::vector<unsigned char>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned char>::_Tidy();
+
 #define Stub EffectListStub
 #define std GameABI
 // Slot 15 is called CreateVisualForEffect in the area hierarchy, but the
@@ -34,6 +40,7 @@ template<class T,class L=NoMemberLookup,class S=InternalStorage,class O=Observer
 extern unsigned char DAT_00B593FD;
 class LocString { public: LocString(); int pad[2]; GameABI::wstring text; int unk24; };
 class TlkString : public LocString {};
+template<> __declspec(nothrow) void std::vector<SmartData::Attribute<unsigned int> >::_Tidy();
 namespace ECBase { template<class T> class ECDynArray; template<class K,class V,class P> class ECHashMap {}; template<class T> class ECHashParams {}; }
 namespace SmartData {
 template<> Attribute<unsigned int>::Attribute(const unsigned int&) throw();
@@ -49,12 +56,12 @@ template<> class Attribute<ECBase::ECString> { public: Attribute(const GameABI::
 }
 struct ObjectIDArrayMemberLookup {};
 namespace ECBase {
-template<class T> class ECDynArray : public GameABI::vector<T> { public: ECDynArray(unsigned int n):GameABI::vector<T>(n) {} };
-template<> class ECDynArray<SmartData::Attribute<int> > { public: ECDynArray(unsigned int); int pad[4]; ~ECDynArray() { ((GameABI::vector<SmartData::Attribute<unsigned int> >*)this)->_Tidy(); } };
+template<class T> class ECDynArray : public EffectVectorStorage<T> { public: ECDynArray(unsigned int n):EffectVectorStorage<T>(n) {} };
+template<> class ECDynArray<SmartData::Attribute<int> > { public: ECDynArray(unsigned int); int pad[4]; ~ECDynArray() { ((EffectVectorStorage<SmartData::Attribute<unsigned int> >*)this)->_Tidy(); } };
 }
 namespace SmartData {
 template<class T,class L,class S,class O> class Attribute<ECBase::ECDynArray<T>,L,S,O> { public: Attribute(const ECBase::ECDynArray<T>&); ~Attribute() throw(); int pad[7]; };
-template<> class Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> { public: Attribute(const GameABI::vector<unsigned int>&); ~Attribute() throw(); int pad[7]; };
+template<> class Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> { public: Attribute(const std::vector<unsigned int>&); ~Attribute() throw(); int pad[7]; };
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup> { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
 }
 class CCObject : public CGameObject, public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup>, public SmartData::ObserverNotification, public SEffectsHolder {
@@ -97,14 +104,14 @@ SmartData::Attribute<bool> infiniteStock;
 SmartData::Attribute<unsigned int> abilityId;
 SmartData::Attribute<int> recipeId;
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >,SmartData::IndexedMemberLookup> properties, propertyPowers;
-GameABI::vector<unsigned char> propertyEffectIds, propertyVfxIds;
+std::vector<unsigned char> propertyEffectIds, propertyVfxIds;
 int currentVfxPropertyId; unsigned int currentVfxPower; int baseItemType; int showMaterial;
 bool dataTreeRegistered;
-GameABI::vector<unsigned int> reservations;
+std::vector<unsigned int> reservations;
 };
 // FUNCTION: 0x00756DA0
 CCItem::CCItem(const CCItem& other) : CCObject(DAT_00B593FD,-1), CItem(other),
-runeSlots(GameABI::vector<unsigned int>(0)), runeSlotMask(0u), location(0),
+runeSlots(std::vector<unsigned int>(0)), runeSlotMask(0u), location(0),
 baseItemId(0), materialType(0), materialProgression(0),
 description(LocString()), sizeX(0), sizeY(0), icon(GameABI::wstring()),
 equippableSlots(0u), cost(0), storeFlag(0u),

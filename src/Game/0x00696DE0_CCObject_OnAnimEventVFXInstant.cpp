@@ -1,9 +1,7 @@
 // Supplement the header's missing static helper declaration, as defined in
 // src/Game/0x0079F410_CGameEffect_SetCreatorFromObjectId.cpp.
 // This adds no data or virtual slots to the verified class layout.
-#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#undef SetCreator
 
 namespace std {
 class wstring {
@@ -163,7 +161,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(void* eventRecord)
             if (effect != 0) {
                 effect->durationType = 1;
                 effect->SetInteger(0, value);
-                *(int*)effect->pad1 = 0;
+                effect->duration = 0;
                 int creatorId = ((SmartData::Attribute*)((char*)this + 4))->Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 ((SEffectsHolder*)((char*)this + 0x70))->AddEffect(effect);

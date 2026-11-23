@@ -1,6 +1,7 @@
 #include "RootMotion.h"
 
 #include "SEffectsHolder.h"
+struct CameraMovementState { bool flag; float value; bool IsFloatAt0x4_NotNegative(); };
 
 class AnimBase { public: int pad0[0x80/4]; RootMotion rootMotion;  };
 
@@ -306,7 +307,7 @@ void CCCreature::UpdateMovement(float dt) {
 
     if (IsControlled() && mc->GetPathPointCount()>0 && !mc->driven) {
 
-     Stub* camera=(Stub*)g_clientExoApp->GetCamera();
+     CameraMovementState* camera=(CameraMovementState*)g_clientExoApp->GetCamera();
 
      if (camera && !camera->flag && !camera->IsFloatAt0x4_NotNegative()) camera->value=0.5f;
 
@@ -334,7 +335,7 @@ void CCCreature::UpdateMovement(float dt) {
 
     }
 
-   } else if (IsControlled()) { Stub* camera=(Stub*)g_clientExoApp->GetCamera(); if (camera) { camera->flag=false; camera->value=-1.0f; } }
+   } else if (IsControlled()) { CameraMovementState* camera=(CameraMovementState*)g_clientExoApp->GetCamera(); if (camera) { camera->flag=false; camera->value=-1.0f; } }
 
   }
 

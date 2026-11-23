@@ -1,5 +1,6 @@
 // Candidate for 0x006BC290 CCCreature::RemoveItemStealthEffect.
 
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 class CCCreature {
 public:

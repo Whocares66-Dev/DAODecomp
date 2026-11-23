@@ -1,40 +1,7 @@
 #pragma once
-#include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
-class CDataArrays { public: int GetFlag(unsigned int); void SetInteger(int, int); };
-class CGameEffect : public CDataArrays { public:
- CGameEffect(int); void SetCreator(int);
- char pad0[0x28 - sizeof(CDataArrays)]; int durationType; char pad1[0x1c]; int invalid; char pad2[8]; CDataArrays arrays; char pad3[0x7c - 0x55];
-};
-class Stub { public: bool flag; float value; bool IsFloatAt0x4_NotNegative(); CGameEffect* GetDword_0x0(); };
-class EffectList : public Stub { public: void WriteToSave(void*); void ReadFromSave(void*,void*,void*); void CollectEffectsMatchingPattern(void*,void*); };
-namespace std { template<class T> class vector { public:
- vector() {}
- vector(unsigned int); void _Tidy() throw(); ~vector() throw() { _Tidy(); }
- int unk00; T* first; T* last; T* end;
-}; }
-class EffectMatcher { public:
- typedef bool (__stdcall *Fn)(CGameEffect*, int);
- static bool __stdcall IdIs(CGameEffect*, int);
- static bool __stdcall DurationTypeIs(CGameEffect*, int);
- static int TypeIs(void*, int);
- static void InvalidWordIs();
- void* fn; int arg; bool flag;
- EffectMatcher() {}
- EffectMatcher(void* f, int t, unsigned char b): fn(f), arg(t), flag(b) {}
- EffectMatcher(int id): fn((void*)&IdIs), arg(id), flag(false) {}
-};
-struct EffectMatcherDesc { void* fn; int durationType; unsigned char flag; };
-class EffectMatcherVector : public std::vector<void*> { public:
- EffectMatcherVector(unsigned int); EffectMatcherVector(EffectMatcher::Fn,int,bool);
- void PushBack(const EffectMatcher&); void PushBack(EffectMatcherDesc*);
-};
-class EffectsHolder { public:
- virtual ~EffectsHolder(); virtual EffectList* vf04(); virtual EffectList* vf08(); virtual unsigned int GetDefaultEffectFlags();
- unsigned int GetEffectsFlags();
- void RemoveMatchingEffects(EffectMatcherVector*, bool);
- unsigned char notify; unsigned char immediate;
-};
+#include "EffectsHolder.h"
+#include "CGameEffect.h"
+
 class SEffectsHolder : public EffectsHolder {
 public:
     virtual void UpdateEffects();  // new slot 4, matched, 0x007A1800

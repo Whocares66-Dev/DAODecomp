@@ -1,4 +1,28 @@
 #include "../../include/EffectsHolder.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
+#include "EffectList.h"
+#include "CGameEffect.h"
+#include "EffectMatcherVector.h"
+template<> std::vector<unsigned>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
+
+template<> std::vector<void*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
+#include "Gff4/TypeWord.h"
+namespace Gff4 { class Template { public: void AddField(unsigned int, TypeWord); }; }
+
+template<> bool std::vector<void*>::empty() const;
+template<> std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
+
+class EffectIndices : public std::vector<unsigned> {
+public:
+    __forceinline unsigned& operator[](unsigned i) {
+        unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
+        if (i < count) _ReadWriteBarrier(); else _ReadWriteBarrier();
+        return _Myfirst[i];
+    }
+};
 
 class MatcherPattern : public EffectMatcherVector {
 public:
@@ -90,7 +114,7 @@ EffectsHolder::~EffectsHolder() {}
 bool EffectsHolder::TryStartEffectAnimation(EffectsHolder* holder, CGameEffect* effect)
 {
     bool result = false;
-    Stub* s = holder->vf04();
+    EffectList* s = holder->vf04();
     if (s) {
         CGameEffect* top = s->GetDword_0x0();
         if (!top || top->GetAnimationPriority() <= effect->GetAnimationPriority()) {
@@ -106,7 +130,7 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder* holder, CGameEffect* 
 unsigned int EffectsHolder::GetTopEffectAnimation()
 {
     unsigned int r = 0;
-    Stub* p = vf04();
+    EffectList* p = vf04();
     if (p != 0) {
         CGameEffect* q = p->GetDword_0x0();
         if (q != 0) {
@@ -229,7 +253,7 @@ void EffectsHolder::CollectMatchingEffects(void* outEffects, int type, int creat
     EffectList* list = this->vf08();
     if (list != 0) {
         list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
-        std::vector<unsigned int>* v = (std::vector<unsigned int>*)outEffects;
+        EffectIndices* v = static_cast<EffectIndices*>(outEffects);
         unsigned int i = 0;
         if (v->size() > 0) {
             do {

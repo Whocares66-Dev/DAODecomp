@@ -1,9 +1,7 @@
 // Candidate for 0x006A6690 CCCreature::ApplyGhostVfxToItem.
 
 // Declare the static helper defined in 0x0079F410 without changing the header's layout.
-#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
 #include "SEffectsHolder.h"
-#undef SetCreator
 
 namespace SmartData {
 class Attribute {

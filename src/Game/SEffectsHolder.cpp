@@ -1,4 +1,12 @@
 #include "../../include/SEffectsHolder.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
+#include "EffectList.h"
+#include "CGameEffect.h"
+#include "EffectMatcherVector.h"
+
+template<> std::vector<void*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 class CCArea { public: void RunAreaEventScript(void*); };
 class EffectsManager { public:
  __declspec(noinline) static EffectsManager* Get();
@@ -112,7 +120,7 @@ SEffectsHolder::SEffectsHolder()
 // FUNCTION: 0x0079F4A0
 bool SEffectsHolder::HasTopDeathEffect(bool requireFlag3)
 {
-    CGameEffect* e = ((Stub*)vf04())->GetDword_0x0();
+    CGameEffect* e = vf04()->GetDword_0x0();
     bool result = false;
     if (e != 0) {
         result = (e->durationType == 6 && e->invalid == 0);
@@ -133,13 +141,7 @@ bool SEffectsHolder::HasEffectOfType(int type)
     if (this->vf08() != 0) {
         ((EffectList*)this->vf08())->CollectEffectsMatchingPattern(&pattern, &matchers);
     }
-    unsigned int n;
-    if (pattern.first == 0) {
-        n = 0;
-    } else {
-        n = ((char*)pattern.last - (char*)pattern.first) >> 2;
-    }
-    return n > 0;
+    return pattern.size() > 0;
 }
 
 // From src/Game/0x0079FD00_SEffectsHolder_StartHeldVisualEffect.cpp

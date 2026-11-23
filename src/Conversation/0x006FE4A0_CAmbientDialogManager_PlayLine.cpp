@@ -116,7 +116,13 @@ public:
     bool IsCapturingMovie();
 };
 
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "AmbientDialogEntry.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef DAO_ADOPT_AREA_LOAD_TYPES
 
 // the game object returned by CClientExoApp::GetGameObjectById: its vtable as far as PlayLine calls it
 class CCObject : public CGameObject {

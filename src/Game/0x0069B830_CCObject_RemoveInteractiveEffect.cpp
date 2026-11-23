@@ -1,3 +1,4 @@
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 
 class CCObject {

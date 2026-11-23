@@ -1,0 +1,26 @@
+#pragma once
+#include "EffectVectorStorage.h"
+
+class CGameEffect;
+class EffectMatcher { public:
+ typedef bool (__stdcall *Predicate)(CGameEffect*, int);
+ typedef bool (*Fn)(void*);
+ static bool __stdcall DurationTypeIs(CGameEffect*, int);
+ static bool __stdcall IdIs(CGameEffect*, int);
+ static bool IsSync(void*); static int TypeIs(void*, int); static void EngineFlagIs(); static void InvalidWordIs(); static void AbilityIs();
+ static bool __stdcall VfxIs(CGameEffect*, int);
+ void* fn; int arg; bool flag;
+ EffectMatcher() {}
+ EffectMatcher(void* f, int t, unsigned char b) : fn(f), arg(t), flag(b) {}
+ EffectMatcher(int id) : fn((void*)&IdIs), arg(id), flag(false) {} 
+ EffectMatcher(Predicate test, int type, bool inverted) : fn((void*)test), arg(type), flag(inverted) {}
+};
+struct EffectMatchRule { void* fn; int value; bool flag; };
+struct EffectMatcherDesc { void* fn; int durationType; unsigned char flag; };
+class EffectMatcherVector : public std::vector<void*> { public:
+ using std::vector<void*>::_Tidy;
+ EffectMatcherVector(unsigned int); EffectMatcherVector(EffectMatcher::Fn, int, bool);
+ EffectMatcherVector(EffectMatcher::Predicate, int, bool);
+ void PushBack(EffectMatcherDesc*);
+ void PushBack(EffectMatcher*); void PushBack(const EffectMatcher&); void PushBack(EffectMatchRule*);
+};

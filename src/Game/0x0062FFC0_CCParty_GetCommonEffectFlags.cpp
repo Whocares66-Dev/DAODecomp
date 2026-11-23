@@ -1,3 +1,7 @@
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 #include <intrin.h>
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
@@ -17,7 +21,7 @@ public:
 
 class PartyStorage {
 public:
-    std::vector<unsigned int>* GetAddress_0xC();
+    EffectVectorStorage<unsigned int>* GetAddress_0xC();
 };
 
 class CCParty {
@@ -30,20 +34,20 @@ public:
 // FUNCTION: 0x0062FFC0
 unsigned int CCParty::GetCommonEffectFlags()
 {
-    std::vector<unsigned int>* v = stub.GetAddress_0xC();
+    EffectVectorStorage<unsigned int>* v = stub.GetAddress_0xC();
     unsigned int result = 0xffffffff;
     for (unsigned int i = 0; i < v->size(); ++i) {
-        unsigned int* first = v->first;
-        unsigned int n = first == 0 ? 0 : (unsigned int)(v->last - first);
+        unsigned int* _Myfirst = v->_Myfirst;
+        unsigned int n = _Myfirst == 0 ? 0 : (unsigned int)(v->_Mylast - _Myfirst);
         unsigned int* p;
         if (i < n)
-            { _ReadWriteBarrier(); p = first + i; }
+            { _ReadWriteBarrier(); p = _Myfirst + i; }
         else
             p = (unsigned int*)&ECBase::ECDynArray<CCCreature*>::s_default;
         if (*p != 0) {
             unsigned int* q;
-            if (first != 0 && i < (unsigned int)(v->last - first))
-                { _ReadWriteBarrier(); q = v->first; _ReadWriteBarrier(); q += i; }
+            if (_Myfirst != 0 && i < (unsigned int)(v->_Mylast - _Myfirst))
+                { _ReadWriteBarrier(); q = v->_Myfirst; _ReadWriteBarrier(); q += i; }
             else
                 q = (unsigned int*)&ECBase::ECDynArray<CCCreature*>::s_default;
             result &= ((CCCreature*)*q)->effects.GetEffectsFlags();

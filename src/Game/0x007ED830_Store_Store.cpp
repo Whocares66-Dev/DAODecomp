@@ -9,9 +9,7 @@
 #include "ItemPossessor.h"
 // The shared header uses an older name for the virtual at offset 0x3c.
 #define CreateVisualForEffect StartEffectVfx
-#define std EffectContainers
 #include "SEffectsHolder.h"
-#undef std
 #undef CreateVisualForEffect
 #undef GetClassInfo
 #undef RegisterClass
@@ -20,6 +18,8 @@
 #undef wstring
 #include "Messages/Observable.h"
 
+template<> std::vector<unsigned>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
 extern unsigned char DAT_00b59403;
 
 namespace std {
@@ -172,7 +172,7 @@ public:
     SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> inventory;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> markUp, markDown;
     int money, maxBuyPrice;
-    EffectContainers::vector<unsigned int> willNotBuy, willOnlyBuy;
+    std::vector<unsigned int> willNotBuy, willOnlyBuy;
 };
 
 // FUNCTION: 0x007ED830

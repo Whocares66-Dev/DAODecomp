@@ -1,5 +1,9 @@
 // Candidate for 0x006B2F70 CCCreature::RefreshTriggerMembership.
 
+#include <vector>
+template<> std::vector<void*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
+
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template<class T> class ECDynArray {

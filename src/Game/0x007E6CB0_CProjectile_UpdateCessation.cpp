@@ -11,13 +11,9 @@
 #include <string>
 #include <intrin.h>
 #include "Gff4/TypeWord.h"
-namespace EffectDeclarations {
-namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
-}
-namespace ServerEffectDeclarations {
 #include "SEffectsHolder.h"
-}
 namespace ProjectileEntryDeclarations {
 #include "ProjectileCache/ProjectileEntry.h"
 }
@@ -25,7 +21,7 @@ namespace ProjectileEntryDeclarations {
 #include "ProjectileCache.h"
 #undef TwoDimArrayCache
 #include "TwoDimArrayCache.h"
-typedef ServerEffectDeclarations::SEffectsHolder SEffectsHolder;
+
 
 struct AnimBase {
     virtual ~AnimBase();

@@ -1,3 +1,6 @@
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 // Candidate for 0x007EBB40 Store::~Store.
 
 // The VC8 SDK and compiler disagree on these unused intrinsic prototypes.
@@ -99,8 +102,8 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> markDown;
     int money;
     int maxBuyPrice;
-    EffectsStd::vector<unsigned int> willNotBuy;
-    EffectsStd::vector<unsigned int> willOnlyBuy;
+    EffectVectorStorage<unsigned int> willNotBuy;
+    EffectVectorStorage<unsigned int> willOnlyBuy;
 };
 
 // FUNCTION: 0x007EBB40

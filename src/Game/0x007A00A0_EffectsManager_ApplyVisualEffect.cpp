@@ -1,8 +1,6 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 // These verified headers currently describe overlapping supporting types.
-namespace EffectVisualDeclarations {
-#include "EffectsHolder.h"  // verified class header (tools/adopt.py)
-}
+#include "EffectsHolder.h"
 
 // Operations not yet declared by the SEffectsHolder header's CDataArrays.
 namespace EffectVisualDeclarations {
@@ -32,7 +30,7 @@ int EffectsManager::ApplyVisualEffect(void* holder, void* effect)
                 ((SEffectsHolder*)holder)->HasTopDeathEffect(false)) {
                 return 0;
             }
-            if (EffectVisualDeclarations::EffectsHolder::ShouldStartEffectVisual(effect, holder) != 0) {
+            if (EffectsHolder::ShouldStartEffectVisual(effect, holder) != 0) {
                 int v = ((EffectVisualDataArrays*)effect)->GetInteger(0);
                 ((CDataArrays*)(e + 0x54))->SetInteger(2, v);
                 int id = ((SEffectsHolder*)holder)->CreateVisualForEffect(effect);

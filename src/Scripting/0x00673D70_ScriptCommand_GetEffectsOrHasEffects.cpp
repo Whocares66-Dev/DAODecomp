@@ -1,3 +1,7 @@
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // Keep the SDK intrinsic declarations separate from the compiler declarations.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -106,7 +110,7 @@ int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)
             return -638;
     }
     if (vec != 0) {
-        vec->_Tidy();
+        static_cast<EffectVectorStorage<void*>*>(vec)->_Tidy();
         operator_delete(vec);
     }
     return 0;

@@ -1,6 +1,6 @@
 #pragma once
 #include "MessageReceiver.h"
-#include "Observer.h"
+#include "Messages/Observer.h"
 #include "Messages/ClassInfo.h"
 
 namespace Messages {
@@ -16,3 +16,4 @@ public:
     virtual void OnNotify(void* message);
 };
 }
+

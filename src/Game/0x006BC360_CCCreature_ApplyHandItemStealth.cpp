@@ -2,9 +2,7 @@
 
 #include <new>
 // Supplement the static helper defined in 0x0079F410 without changing layout.
-#define SetCreator(id) SetCreator(id); static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#undef SetCreator
 
 namespace SmartData {
 class Attribute {

@@ -1,3 +1,4 @@
+#include <vector>
 #include "SEffectsHolder.h"
 #include "CGameObject.h"
 

@@ -1,9 +1,9 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#include "CastRecord.h"  // verified class header (tools/adopt.py)
-// Supplement the predicate declarations until EffectsHolder.h exposes VfxIs.
-#define AbilityIs() AbilityIs(); static bool __stdcall VfxIs(CGameEffect*, int)
+#define wstring CastRecordString
+#include "CastRecord.h"
+#undef wstring  // verified class header (tools/adopt.py)
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
-#undef AbilityIs
 class CCCreature;
 class CCObject;
 class CastRecord;

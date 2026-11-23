@@ -8,6 +8,7 @@ public:
 };
 }
 
+#include <vector>
 #include "EffectsHolder.h"
 #include "ObjectTimer.h"
 

@@ -1,13 +1,25 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::wstring& std::basic_string<wchar_t>::operator=(const std::wstring&);
 #include <string.h>
+#include <vector>
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "AmbientDialogEntry.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef DAO_ADOPT_AREA_LOAD_TYPES
 void __cdecl _invalid_parameter_noinfo();
 void operator delete(void*) throw();
 namespace std {
-class wstring { public: ~wstring(); int pad[7]; };
+
 template<class T> class list { public:
  struct Node { Node* next; Node* prev; unsigned first; T second; };
  int unk; Node* head; unsigned count;
@@ -15,7 +27,7 @@ template<class T> class list { public:
 };
 }
 namespace std {
-template<> __forceinline vector<list<AmbientDialogEntry*>::Node*>::~vector() throw() { if(first) operator delete(first); first=0;last=0;end=0; }
+template<> __forceinline vector<list<AmbientDialogEntry*>::Node*>::~vector() throw() { if(_Myfirst) operator delete(_Myfirst); _Myfirst=0;_Mylast=0;_Myend=0; }
 }
 namespace stdext {
 struct HashEmpty { HashEmpty(){} }; struct HashAlloc { HashAlloc(){} };

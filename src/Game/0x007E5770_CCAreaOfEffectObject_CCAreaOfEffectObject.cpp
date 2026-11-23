@@ -1,4 +1,5 @@
 #include "Messages/Private/ObserverArray.h"
+#include "EffectVectorStorage.h"
 #include "CGameObject.h"
 #include "Messages/MessageObserver.h"
 // These legacy headers each carry private container and effect declarations.
@@ -7,24 +8,16 @@
 // Isolate the header's legacy helpers from MessageObserver's real STL types.
 #include "Messages/Observable.h"
 #define std SEffectsContainers
-#define EffectsHolder SEffectsBase
 #define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
 #undef CreateVisualForEffect
-#undef EffectsHolder
 #undef std
 #define std EffectsContainers
-#define CGameEffect HolderGameEffect
 #define Stub HolderStub
-#define EffectList HolderEffectList
 #define EffectMatcher HolderEffectMatcher
-#define EffectMatcherVector HolderEffectMatcherVector
 #include "EffectsHolder.h"
-#undef EffectMatcherVector
 #undef EffectMatcher
-#undef EffectList
 #undef Stub
-#undef CGameEffect
 #undef std
 
 template<> void std::vector<void*>::_Tidy() throw();
@@ -118,7 +111,7 @@ public:
     char pad0[0x4c8 - 0x440];
     Math::Vector4f* corners;
     char pad1[0x4e0 - 0x4cc];
-    SEffectsContainers::vector<void*> stampedGridCells;
+    EffectVectorStorage<void*> stampedGridCells;
     virtual ~CCAreaOfEffectObject();
     virtual void SaveToStruct(void*);
     void FreeStateBuffers();

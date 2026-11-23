@@ -4,11 +4,9 @@
 #undef GetClassInfo
 #undef RegisterClass
 #define wstring LibraryWstring
-#define vector LibraryVector
 #include "ECBase/ECString.h"
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
-#undef vector
 #undef wstring
 #include "CItem.h"
 #define _interlockedbittestandset _intrin_interlockedbittestandset
@@ -22,7 +20,12 @@
 #include "SEffectsHolder.h"
 #undef CreateVisualForEffect
 #undef Stub
-#define EffectVector vector
+#include "EffectVectorStorage.h"
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> std::vector<unsigned char>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned char>::_Tidy();
+
 #define ItemWstring wstring
 namespace SmartData {
 struct NoMemberLookup {}; struct InternalStorage {}; struct IndexedMemberLookup {}; struct NamedMemberLookup {};
@@ -37,6 +40,7 @@ template<> Attribute<unsigned int>::~Attribute() throw();
 extern unsigned char DAT_00B593FD;
 class LocString { public: LocString(); int pad[2]; std::ItemWstring text; int unk24; };
 class TlkString : public LocString {};
+template<> __declspec(nothrow) void std::vector<SmartData::Attribute<unsigned int> >::_Tidy();
 namespace ECBase { template<class T> class ECDynArray; template<class K,class V,class P> class ECHashMap {}; template<class T> class ECHashParams {}; }
 namespace SmartData {
 template<> class Attribute<int> { public: Attribute(const int&) throw(); ~Attribute() throw(); int pad[4]; };
@@ -46,13 +50,13 @@ template<> class Attribute<ECBase::ECString> { public: Attribute(const std::Item
 }
 struct ObjectIDArrayMemberLookup {};
 namespace ECBase {
-template<class T> class ECDynArray : public std::EffectVector<T> { public: ECDynArray(unsigned int n):std::EffectVector<T>(n) {} };
-template<> class ECDynArray<unsigned int> { public: ECDynArray(unsigned int); ~ECDynArray() { ((std::EffectVector<void*>*)this)->_Tidy(); } int pad[4]; };
-template<> class ECDynArray<SmartData::Attribute<int> > { public: ECDynArray(unsigned int); int pad[4]; ~ECDynArray() { ((std::EffectVector<SmartData::Attribute<unsigned int> >*)this)->_Tidy(); } };
+template<class T> class ECDynArray : public EffectVectorStorage<T> { public: ECDynArray(unsigned int n):EffectVectorStorage<T>(n) {} };
+template<> class ECDynArray<unsigned int> { public: ECDynArray(unsigned int); ~ECDynArray() { ((EffectVectorStorage<void*>*)this)->_Tidy(); } int pad[4]; };
+template<> class ECDynArray<SmartData::Attribute<int> > { public: ECDynArray(unsigned int); int pad[4]; ~ECDynArray() { ((EffectVectorStorage<SmartData::Attribute<unsigned int> >*)this)->_Tidy(); } };
 }
 namespace SmartData {
 template<class T,class L,class S,class O> class Attribute<ECBase::ECDynArray<T>,L,S,O> { public: Attribute(const ECBase::ECDynArray<T>&); ~Attribute() throw(); int pad[7]; };
-template<> class Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> { public: Attribute(const std::EffectVector<unsigned int>&); ~Attribute() throw(); int pad[7]; };
+template<> class Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup> { public: Attribute(const std::vector<unsigned int>&); ~Attribute() throw(); int pad[7]; };
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup> { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
 class SmartObject : public Messages::MessageObserver {
 public:
@@ -107,14 +111,14 @@ SmartData::Attribute<bool> infiniteStock;
 SmartData::Attribute<unsigned int> abilityId;
 SmartData::Attribute<int> recipeId;
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >,SmartData::IndexedMemberLookup> properties, propertyPowers;
-std::EffectVector<unsigned char> propertyEffectIds, propertyVfxIds;
+std::vector<unsigned char> propertyEffectIds, propertyVfxIds;
 int currentVfxPropertyId; unsigned int currentVfxPower; int baseItemType; int showMaterial;
 bool dataTreeRegistered;
-std::EffectVector<unsigned int> reservations;
+std::vector<unsigned int> reservations;
 };
 // FUNCTION: 0x00756A40
 CCItem::CCItem(int id, int baseItem) : CCObject(DAT_00B593FD,id), CItem(),
-runeSlots(std::EffectVector<unsigned int>(0)), runeSlotMask((unsigned int&)(id=0)), location(0),
+runeSlots(std::vector<unsigned int>(0)), runeSlotMask((unsigned int&)(id=0)), location(0),
 baseItemId((int&)(id=0)),
 materialType((int&)(id=0)),
 materialProgression((int&)(id=0)),

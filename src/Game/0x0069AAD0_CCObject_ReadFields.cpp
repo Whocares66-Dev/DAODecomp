@@ -11,6 +11,7 @@ template<> set<int>::iterator set<int>::_Mybase::insert(set<int>::iterator, cons
 #include "Quaternion.h"
 #include "ResRef.h"
 #include <new>
+#include <vector>
 #include "SEffectsHolder.h"
 #include "CGameObject.h"
 #include "LocString.h"

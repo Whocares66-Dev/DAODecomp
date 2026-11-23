@@ -1,4 +1,9 @@
+#include "EffectVectorStorage.h"
+class CGameEffect;
+template<> std::vector<CGameEffect*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<CGameEffect*>::_Tidy();
 #include <intrin.h>
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 // Candidate for 0x006BF8A0 CCCreature::GetKillerDeathAnimation. Check: python tools/daocheck.py <this file>
@@ -6,9 +11,9 @@
 class CCCreature;
 
 struct ScopedEffects {
-    int storage[sizeof(std::vector<CGameEffect*>) / sizeof(int)];
-    std::vector<CGameEffect*>* get() { return (std::vector<CGameEffect*>*)storage; }
-    ScopedEffects(unsigned int n) { get()->vector<CGameEffect*>::vector(n); }
+    int storage[sizeof(EffectVectorStorage<CGameEffect*>) / sizeof(int)];
+    EffectVectorStorage<CGameEffect*>* get() { return (EffectVectorStorage<CGameEffect*>*)storage; }
+    ScopedEffects(unsigned int n) { get()->EffectVectorStorage<CGameEffect*>::EffectVectorStorage(n); }
     ~ScopedEffects() { get()->_Tidy(); }
 };
 
@@ -78,17 +83,17 @@ int CCCreature::GetKillerDeathAnimation()
 {
     int result = 0;
     ScopedEffects storage(0);
-    std::vector<CGameEffect*>& list = *storage.get();
+    EffectVectorStorage<CGameEffect*>& list = *storage.get();
     {
         ScopedMatchers matchers((void*)&EffectMatcher::TypeIs, 7, false);
         effects.CollectEffects(&list, matchers.get(), true);
     }
-    if (list.first != 0)
+    if (list._Myfirst != 0)
     {
-        int n = (int)(list.last - list.first);
+        int n = (int)(list._Mylast - list._Myfirst);
         if (n != 0)
         {
-            CGameEffect** p = ((unsigned int)n > 0) ? list.first : &ECBase::ECDynArray<CGameEffect*>::s_default;
+            CGameEffect** p = ((unsigned int)n > 0) ? list._Myfirst : &ECBase::ECDynArray<CGameEffect*>::s_default;
             unsigned id = ((unsigned int*)*p)[0x40 / 4];
             CClientExoApp* app = g_clientExoApp;
             CCCreature* creature = app->GetCreatureById(id);

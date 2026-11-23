@@ -3,23 +3,18 @@
 #include <LocString.h>
 #include <math.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-// Reuse the verified vector storage, adding the unsigned specialization's
-// observed size entry point without redefining the primary template.
-namespace std {
-    template<> class vector<unsigned> : public vector<void*> {
-    public:
-        unsigned size() const;
-        __forceinline unsigned InlineSize() const {
-            return first == 0 ? 0 : static_cast<unsigned>(last-first);
-        }
-    };
-}
+#define wstring LibraryWideString
+#include <vector>
+#undef wstring
+template<> std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
 // The library records the template method as Core::VectorAt<?>.
 // Retain the evidenced ECDynArray owner and use the recorded method name.
 namespace ECBase {
     template<class T> class ECDynArray : public std::vector<T> {
     public:
+        __forceinline unsigned InlineSize() const { return this->_Myfirst ? unsigned(this->_Mylast - this->_Myfirst) : 0; }
         void* VectorAt(unsigned);
     };
 }

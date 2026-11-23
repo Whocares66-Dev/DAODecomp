@@ -12,20 +12,7 @@
 #undef IMemoryFootprint
 #undef GetRestRotation
 
-// The use-point header carries older declarations of the node interfaces.
-#define __PLACEMENT_NEW_INLINE
-namespace UsePointGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
-#define Graphics UsePointGraphics
-namespace UsePointPhysics { using ::Physics::ISimulatableNode; }
-#define Physics UsePointPhysics
-#define FacialAnimation UsePointFacialAnimation
-#define ObjectNode UsePointNodeBase
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
-#undef ObjectNode
-#undef FacialAnimation
-#undef Physics
-#undef Graphics
-#undef __PLACEMENT_NEW_INLINE
 
 namespace GraphicsStructures {
 template<class T>

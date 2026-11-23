@@ -6,10 +6,7 @@
 #define CDataArrays EffectDataArrays
 #include "SEffectsHolder.h"
 #undef CDataArrays
-// The verified clip-event header supplies its own VC8 wstring layout.
-#define wstring VC8WString
 #include "Pathfinding/World.h"
-#undef wstring
 namespace Math {
     struct Vector4f {
         union {
@@ -44,7 +41,13 @@ public:
     ClipEventsEntry* FindNodeByAnimationId(unsigned);
 };
 #define DAO_ANIMBASE_CLASS_DECLARED
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "AnimBase/ClipEventsEntry.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+#undef DAO_ADOPT_AREA_LOAD_TYPES
 #undef DAO_ANIMBASE_CLASS_DECLARED
 
 class CCObject;

@@ -1,4 +1,5 @@
 #include "CGameObject.h"
+#include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace EffectPredicates {
 class EffectMatcher { public: static bool __stdcall IdIs(CGameEffect*, int); };

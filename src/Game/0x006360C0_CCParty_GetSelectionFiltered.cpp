@@ -1,5 +1,8 @@
 #include <intrin.h>
+#include <vector>
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
+template<> std::vector<unsigned>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
 
 class CCCreature { public: char pad[0x70]; EffectsHolder effects; };
 namespace ECBase { template<class T> class ECDynArray { public: int pad; T* first; T* last; static T s_default; __forceinline T& operator[](unsigned i) { T* p = first; unsigned count = p ? (unsigned)(last-p) : 0; if (i < count) { _ReadWriteBarrier(); return p[i]; } return s_default; } }; }

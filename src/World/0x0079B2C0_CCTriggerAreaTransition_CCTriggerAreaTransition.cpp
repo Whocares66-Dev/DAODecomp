@@ -13,10 +13,9 @@
 #include <intrin.h>
 #include "Gff4/TypeWord.h"
 
-namespace EffectsHolderDeclarations {
-namespace Gff4 { using ::Gff4::TypeWord; }
+#include "EffectMatcherVector.h"
+#include "EffectList.h"
 #include "EffectsHolder.h"
-}
 
 #include "Messages/Observer.h"
 
