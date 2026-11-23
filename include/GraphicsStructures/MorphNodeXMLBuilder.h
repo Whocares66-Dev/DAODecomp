@@ -3,6 +3,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include "GraphicsStructures/XMLBuilder.h"
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 #include "GraphicsStructures/VertexElement.h"
 #include <vector>
 #include <string>
@@ -26,7 +27,6 @@ class StreamDataXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBui
  StreamDataXMLBuilder(void*); virtual ~StreamDataXMLBuilder(); virtual void ReadAttributes(const wchar_t**); virtual void Finish(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual bool vf18(); virtual void vf1C(); virtual int vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual int vf30(); virtual void vf34(); virtual int vf38(); virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50(); virtual void* TakeVertexData(); virtual void* vf58(); virtual void vf5C(); virtual void vf60(); virtual int vf64(); char pad[0x41]; bool unk59; char tail[8]; static void ClearFullPrecisionPositions(); static void SetFullPrecisionPositions(bool);
 };
 class TransformBuilder : public XMLParser3000::XMLNodeBuilder { public: char pad[0x90]; TransformBuilder(bool,bool); void ApplyToMatrix(float*,float*,float*,const float*); };
-class MaterialObjectInstancePropertiesBuilder : public XMLParser3000::XMLNodeBuilder { public: char pad[0x100]; MaterialObjectInstancePropertiesBuilder(void*); };
 struct Vec4 { float x,y,z,w; };
 namespace Morph { class NodeInfo : public Graphics::IMemoryFootprint { public:
  NodeInfo() { unk4=0.0f; unk8=0.0f; unkC=0.0f; unk10=0; elements=0; unk18=0; unk1C=true; unk20=0; }
