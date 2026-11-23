@@ -4,10 +4,17 @@
 // Own members are declared at their structs.csv offsets as matched functions need them; the rest is padding.
 #include "CCObject.h"
 #include "ItemPossessor.h"
+#include "ECBase/ECDynArray.h"
+
+class ClassRank;
 
 class CCCreature : public CCObject, public ItemPossessor {
 public:
-    char pad_0444[0xD20 - 0x444];  // +0x444 own members (structs.csv), not yet declared
+    int ForScript_GetClassRank(int classId);
+
+    char pad_0444[0x544 - 0x444];
+    SmartData::Attribute<ECBase::ECDynArray<ClassRank*>, SmartData::IndexedMemberLookup> classRanks;  // +0x544
+    char pad_0560[0xD20 - 0x560];  // own members (structs.csv), not yet declared
 };
 
 typedef char CCCreature_ItemPossessor_at_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];
