@@ -89,6 +89,7 @@ size_t GFxGradientData::GetHashCode() const
     return hashCodeVar;
 }
 
+// FUNCTION: 0x009CECB0
 bool GFxGradientData::operator == (const GFxGradientData& otherArg) const
 {
     if ((RecordCount != otherArg.RecordCount) ||
@@ -234,7 +235,6 @@ class GFocalRadialGradient
         updateValues();
     }
 
-// FUNCTION: 0x009CF0F0
     void Init(Float rArg, Float fxArg, Float fyArg)
     {
         Radius = rArg;
@@ -324,6 +324,7 @@ class GFxGradientRamp
         UInt16((aVar << 8) | aVar));
     }
 
+// FUNCTION: 0x009CE450
     static UByte applyGamma(UInt16 vArg, Float gammaArg)
     {
         return (UByte)floor(pow(vArg / 65535.0f, gammaArg) * 255.0f + 0.5f);
@@ -354,6 +355,7 @@ class GFxGradientRamp
     GColor Ramp[RampSize];
 };
 
+// FUNCTION: 0x009CF0F0
 void GFxGradientRamp::Init(const GFxGradientRecord* colorStopsArg,
 unsigned numColorsArg,
 Float gammaArg)
@@ -963,6 +965,7 @@ void GFxFillStyle::SetLerp(const GFxFillStyle& aArg, const GFxFillStyle& bArg, F
     ImageMatrix.SetLerp(aArg.ImageMatrix, bArg.ImageMatrix, tArg);
 }
 
+// FUNCTION: 0x009CEDB0
 GFxFillStyle& GFxFillStyle::operator = (const GFxFillStyle& srcArg)
 {
 
