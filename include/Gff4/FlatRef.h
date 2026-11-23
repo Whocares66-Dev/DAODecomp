@@ -7,9 +7,20 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
 namespace Gff4 {
-struct File { TemplateView* GetTemplateView(void*, unsigned int); };
+struct FlatListRef;
+struct File {
+ unsigned int AllocStructArray(unsigned int, int, const void*);
+ TemplateView* GetTemplateView(void*, unsigned int);
+ TemplateView GetTemplateView(unsigned int);
+};
 struct Buf : std::vector<unsigned char> { unsigned int Ptr() { if (!empty()) return (unsigned int)&*begin(); return 0; } };
-struct FlatFile : File { char pad0[0x2c]; Buf data; int AddString(void*); };
+struct FlatFile : File {
+ char pad0[0x2c];
+ Buf data;
+ int AppendUIntArray(unsigned int, unsigned int*);
+ int AddString(void*);
+ FlatListRef* GetOffsetFirstRefAt(FlatListRef*, unsigned int);
+};
 struct FieldRef {
  unsigned int unk0;
  union { unsigned int flags; struct { unsigned short index, unk6; }; };
@@ -20,6 +31,7 @@ struct FieldRef {
 
 class FlatRef {
 public:
+ FlatRef() {}
  FlatFile* file;
  union { int offset; unsigned int index; };
  union { unsigned int field8; unsigned char* field8ptr; };
@@ -27,8 +39,10 @@ public:
  void SetVector4Field(void*, const float*);
  void SetVector4Field(FieldRef*, const float*);
  void SetDwordField(void*, const unsigned int*);
+ void SetDwordField(void*, const unsigned int&);
  void SetFloatField(void*, const float*);
- void* GetTemplateView(void*);
+ TemplateView* GetTemplateView(void*);
+ TemplateView GetTemplateView();
  void SetOffsetField(void*, unsigned int);
  void SetOffsetFieldById(int, unsigned int);
  void* Set(FlatFile*, unsigned int, unsigned int);
@@ -37,6 +51,7 @@ public:
  void SetStringElement(unsigned int, void*);
  void SetStringField(unsigned int, void*);
  void SetByteField(void*, const unsigned char*);
+ __forceinline void SetByteFieldById(unsigned int id, const unsigned char& value) { SetByteField((GetTemplateView)().FindFieldById(id), &value); }
  void* GetFieldRefById(void*, unsigned int);
  void* GetFieldRefById(FieldRef*, unsigned int);
  void SetStructRefField(void*);
