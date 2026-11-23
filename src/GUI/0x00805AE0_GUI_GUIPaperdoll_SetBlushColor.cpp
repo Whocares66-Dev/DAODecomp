@@ -31,6 +31,24 @@ public:
 };
 }
 
+// Own a real ECString in naturally aligned storage. Integer storage preserves
+// the original EH-only cookie instead of adding a second /GS buffer cookie.
+class LocalECString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    LocalECString(const LocalECString&);
+    LocalECString& operator=(const LocalECString&);
+public:
+    __forceinline LocalECString(const wchar_t* text) {
+        reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(text);
+    }
+    __forceinline ECBase::ECString* get() {
+        return reinterpret_cast<ECBase::ECString*>(storage);
+    }
+    __forceinline ~LocalECString() {
+        reinterpret_cast<ECBase::ECString*>(storage)->~ECString();
+    }
+};
+
 namespace GUI {
 class CharGenMorphConfig {
 public:
@@ -58,23 +76,22 @@ public:
 };
 }
 
-#pragma inline_depth(0)
+// Inline the string length accessor while retaining the original array checks.
+#pragma inline_depth(1)
 // FUNCTION: 0x00805AE0
 void GUI::GUIPaperdoll::SetBlushColor(float value) {
     unk2B0 = value;
     CharGenMorphConfig* cfg = CharGenMorphConfig::Get();
     unsigned idx = (unsigned)unk2B0;
-    typedef std::wstring& (std::wstring::*CopyString)(const std::wstring&);
-    CopyString copy = &std::wstring::operator=;
-    (static_cast<std::wstring&>(field_0x1E4->colors[5]).*copy)(cfg->colors[idx]);
-    if (field_0x1E4->colors[5]._Mysize) {
-        std::wstring mml(L"mml_vTintMaskColours");
-        std::wstring face(L"FaceM1");
-        SetMorphMaterialFloat(&face, &mml, 2, unk2B4);
+    field_0x1E4->colors[5] = cfg->colors[idx];
+    if (field_0x1E4->colors[5].size()) {
+        LocalECString mml(L"mml_vTintMaskColours");
+        LocalECString face(L"FaceM1");
+        SetMorphMaterialFloat(face.get(), mml.get(), 2, unk2B4);
     } else {
-        std::wstring mml(L"mml_vTintMaskColours");
-        std::wstring face(L"FaceM1");
-        SetMorphMaterialFloat(&face, &mml, 2, 0.0f);
+        LocalECString mml(L"mml_vTintMaskColours");
+        LocalECString face(L"FaceM1");
+        SetMorphMaterialFloat(face.get(), mml.get(), 2, 0.0f);
     }
     QueueMorphUpdate();
 }
