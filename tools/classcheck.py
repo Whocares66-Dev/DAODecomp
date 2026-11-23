@@ -565,7 +565,30 @@ def verify(source, cls=None, classes=None, *, pe=None, caller_refs=None):
                         report["functions"].update(status="fail", reason="generated annotation ownership failed")
     report["verified"] = (report["compile"]["status"] == report["functions"]["status"] == "pass" and
                           all(report[k]["status"] in ("pass", "unverified") for k in ("vftables", "rtti", "size")))
+    report.update(byte_similarity(report, source))
     return report
+
+
+def byte_similarity(report, source):
+    """How much of the class's machine code is the game's, byte for byte: bytes_total is the original size of every
+    annotated function in the source, bytes_differing what does not match (all of it when the class does not
+    compile), similarity = 100 * (total - differing) / total. The one progress measure (the user, 2026-11-23)."""
+    import re
+    results = {int(str(r["address"]), 16): r for r in report["functions"].get("results") or []
+               if str(r.get("address", "")).lower().startswith("0x")}
+    text = Path(source).read_text(encoding="utf-8", errors="replace")
+    annotated = [int(a, 16) for a in re.findall(r"//\s*FUNCTION:\s*(0x[0-9A-Fa-f]+)", text)]
+    total = differing = 0
+    for a in dict.fromkeys(annotated):
+        r = results.get(a)
+        size = (r or {}).get("original_size") or daodb.extent(a) or 0
+        total += size
+        if report["compile"]["status"] == "fail" or not r:
+            differing += size
+        elif not r.get("match"):
+            differing += min(size, r.get("byte_diffs") or size)
+    return {"bytes_total": total, "bytes_differing": differing,
+            "similarity": round(100.0 * (total - differing) / total, 2) if total else 0.0}
 
 
 def main():
