@@ -1,9 +1,7 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
 // CRules.h declares a shorter version of the same virtual interface.
-namespace FullTableInterface {
-#include <C2DASource.h>
-}
+#include "C2DASource.h"
 
 namespace std {
 class wstring {
@@ -97,7 +95,7 @@ void GuiFSCommand::GetM2DAValue(GuiMovie* movie, const char* text)
     C2DASource* src = store->FindTable(parsedTable);
     if (src != 0) {
         int cellType = -1;
-        reinterpret_cast<FullTableInterface::C2DASource*>(src)->GetCellTypeByRowId(rowId, col, &cellType);
+        reinterpret_cast<C2DASource*>(src)->GetCellTypeByRowId(rowId, col, &cellType);
         if (cellType == 1) {
             int value = 0;
             src->GetIntByRowId(rowId, col, &value);

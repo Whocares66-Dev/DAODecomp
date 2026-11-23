@@ -1,9 +1,7 @@
 // Candidate for 0x007F3740 PortraitRenderer::ReadPortraitRow.
 
 // Isolate the older embedded table declaration in the rules header.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 #include "C2DASource.h"
 #include "ECBase/ECString.h"
 #include <new>

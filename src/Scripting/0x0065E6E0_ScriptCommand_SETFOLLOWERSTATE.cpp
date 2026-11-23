@@ -6,9 +6,7 @@
 #pragma auto_inline(on)
 #pragma inline_depth(0)
 // CRules carries an older, shorter C2DASource declaration.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 class CVirtualMachine { public: int StackPopObject(unsigned*); int StackPopInteger(int*); }; extern CVirtualMachine* g_pVirtualMachine;
 class CCParty { public: int IsInPartyPool(unsigned); void SetFollowerState(unsigned,int); };
 class CCPlayer { public: int pad[22]; CCParty* party; };

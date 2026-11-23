@@ -3,9 +3,7 @@
 #define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
 #include "CRules.h"
 #undef LoadEnvironmentTables
-namespace table_interface {
 #include "C2DASource.h"
-}
 #define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
 
@@ -47,8 +45,8 @@ int ScriptCommand::GETM2DAROWS(int, int argc)
     }
     if (table != 0) {
         // Slot 0x14 returns the row count in the game ABI.
-        typedef int (__thiscall *RowCount)(table_interface::C2DASource*);
-        table_interface::C2DASource* source = reinterpret_cast<table_interface::C2DASource*>(table);
+        typedef int (__thiscall *RowCount)(C2DASource*);
+        C2DASource* source = reinterpret_cast<C2DASource*>(table);
         value = (*reinterpret_cast<RowCount**>(source))[5](source);
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)

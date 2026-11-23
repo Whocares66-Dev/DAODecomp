@@ -2,9 +2,7 @@
 
 // CRules.h embeds a partial C2DASource declaration. Use the full
 // interface for virtual calls while preserving GdaStore's declaration.
-namespace table_interface {
 #include "C2DASource.h"
-}
 
 namespace std {
 class ios_base {
@@ -120,8 +118,8 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie* movie, const char* text)
     unsigned col = HashLower(((String*)&key)->ToLowerAscii());
     std::wstring result;
     GdaStore* store = g_rules->gdaStore;
-    table_interface::C2DASource* table =
-        reinterpret_cast<table_interface::C2DASource*>(store->FindTable(inputTable));
+    C2DASource* table =
+        reinterpret_cast<C2DASource*>(store->FindTable(inputTable));
     if (table != 0) {
         const int rowId = inputRow;
         int type = -1;

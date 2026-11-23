@@ -1,8 +1,6 @@
 #include <intrin.h>
 // CRules carries an older, shorter declaration of the table interface.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 #include "C2DASource.h"
 // This translation unit uses the default-construction overload of the engine
 // string; the shared header currently declares only its narrow-string overload.

@@ -3,9 +3,7 @@
 #include "C2DASource.h"
 #include "ECBase/ECString.h"
 // CRules embeds an older, shorter table declaration.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 #pragma inline_depth(0)
 #pragma strict_gs_check(on)
 

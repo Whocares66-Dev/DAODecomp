@@ -4,9 +4,7 @@
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h still embeds an older, partial C2DASource declaration.
 // Isolate that declaration while using the complete verified interface above.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 namespace std {
 class ios_base {
 public:

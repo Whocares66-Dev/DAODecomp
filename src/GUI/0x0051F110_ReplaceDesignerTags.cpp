@@ -6,9 +6,7 @@
 #include <xstring>
 #include "ECBase/ECString.h"
 // CRules embeds an abbreviated C2DASource declaration.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
