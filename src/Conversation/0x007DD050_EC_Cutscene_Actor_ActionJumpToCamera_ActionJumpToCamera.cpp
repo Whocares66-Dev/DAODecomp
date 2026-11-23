@@ -1,14 +1,6 @@
-// Match the nested declaration used by the companion constructor.
-#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionJumpToCamera
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
-#undef SnapToWalkmesh
 
-namespace std {
-class wstring {
-public:
-    ~wstring();
-};
-}
+template<> std::wstring::~basic_string();
 
 namespace EC {
 namespace Cutscene {
@@ -17,6 +9,7 @@ public:
     ~ActionJumpToCamera();
     virtual void Update(float dt, float tLocal);
     std::wstring name;
+    char pad44[0x80 - 0x44];
 };
 }
 }

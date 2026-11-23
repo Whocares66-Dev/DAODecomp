@@ -74,7 +74,7 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Reset()
 // From src/Conversation/0x007DCE50_EC_Cutscene_Actor_ActionDrawWeapon_ActionDrawWeapon.cpp
 // FUNCTION: 0x007DCE50
 EC::Cutscene::Actor::ActionDrawWeapon::ActionDrawWeapon(void* gffStruct, void* actor)
-    : Action(gffStruct, actor)
+    : Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
     struct View { int v[4]; } view;
     Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;

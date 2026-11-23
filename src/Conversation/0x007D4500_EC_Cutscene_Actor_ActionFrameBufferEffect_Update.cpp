@@ -23,22 +23,9 @@ public:
 
 extern Core g_screenFrameBufferEffects;
 
-namespace EC { namespace Cutscene { class Actor; } }
-class CutscenePlayer {
-public:
-    char pad0[0x1d8];
-    EC::Cutscene::Actor* cameraActor;
-};
+#include "EC/Cutscene/Actor/Action.h"
 
-namespace EC {
-namespace Cutscene {
-class Actor {
-public:
-    char pad0[0x24];
-    unsigned char master;
-    char pad1[0x150 - 0x25];
-    CutscenePlayer* player;
-
+namespace EC { namespace Cutscene {
 struct KeyEl {
     Renderer::FBFloat32Resource* res;
     float def;
@@ -51,28 +38,7 @@ struct ParamEl {
     signed char curves[4];
 };
 
-class Action {
-public:
-    virtual ~Action();
-    virtual void Update(float dt, float tLocal);
-    virtual void Reset();
-    virtual void Stop();
-    virtual void SetPaused(bool paused);
-    virtual void CollectDependencies(void* actorList);
-    virtual void vf18();
-    virtual int WantsSubsteps();
-    virtual void OnBind();
-    float start;
-    float stop;
-    unsigned char type;
-    unsigned char category;
-    char pad0[2];
-    Actor* actor;
-    char pad1[0x28 - 0x14];
-    float EvalCurve(int curveIndex, float tLocal);
-};
-
-class ActionFrameBufferEffect : public Action {
+class Actor::ActionFrameBufferEffect : public Actor::Action {
 public:
     virtual ~ActionFrameBufferEffect();
     virtual void Update(float dt, float tLocal);
@@ -132,10 +98,7 @@ public:
         return &s_emptyParameter;
     }
 };
-
-};
-}
-}
+} }
 
 // FUNCTION: 0x007D4500
 void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal)
@@ -147,7 +110,7 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
         addedToScreenList = 1;
     }
     Actor* ac = actor;
-    effect->SetEnabled(ac->master != 0 || ac->player->cameraActor == actor);
+    effect->SetEnabled(ac->master != 0 || ac->player->activeCamera == actor);
 
     unsigned i = 0;
     int off = 0;

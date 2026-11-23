@@ -27,7 +27,7 @@ void Actor::ActionChangeVisibility::Reset()
 // From src/Conversation/0x007DBA50_EC_Cutscene_Actor_ActionChangeVisibility_ActionChangeVisibility.cpp
 // FUNCTION: 0x007DBA50
 EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
     Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;
     int buf[4];

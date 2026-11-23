@@ -6,9 +6,7 @@
 #undef _interlockedbittestandreset
 // ECString uses the VC8 library while ClipRecord exposes the out-of-line string constructors.
 #define wstring VC8WString
-#define vector VC8Vector
 #include "ECBase/ECString.h"
-#undef vector
 #undef wstring
 #include "Quaternion.h"
 #include "Gff4/Field.h"
@@ -17,15 +15,6 @@
 // Each nested-class header publishes a different partial view of its owner.
 #define Actor ClipRecordTypes
 #include "EC/Cutscene/Actor/ClipRecord.h"
-#undef Actor
-#define Actor ActionOwner
-#define Gff4 ActionGff4
-#define Quaternion ActionQuaternion
-#define Vec4 ActionVec4
-#include "EC/Cutscene/Actor/Action.h"
-#undef Vec4
-#undef Quaternion
-#undef Gff4
 #undef Actor
 namespace Math {
 struct PositionVector : Vector4f {
@@ -41,10 +30,19 @@ class BindRecord;
 class CutscenePlayer { public: int pad[0x15c/4]; std::wstring blendtreeName; };
 class ActorMember168 { public: int p[0x4c/4]; ActorMember168(Multithreading::SynchSafePointer<int>); ~ActorMember168(); };
 class Actor { public:
- typedef ActionOwner::Action Action; typedef ClipRecordTypes::ClipRecord ClipRecord; class BlendGadRecord {};
+ class Action; typedef ClipRecordTypes::ClipRecord ClipRecord; class BlendGadRecord {};
  Actor(Gff4::StructReader*,CutscenePlayer*); void AddAction(Gff4::StructReader*);
  std::wstring name; int actorId,room; bool master; char pad25[3]; std::wstring modelResRef,mappingTag; bool mappingRequired; char pad61[15]; Math::PositionVector travelSlope; int cameraTarget; Actor* cameraTargetActor; int pad88[2]; Math::PositionVector basePosition; Quaternion baseOrientation; Math::PositionVector position; Quaternion orientation; Math::PositionVector stepStartPosition; Math::PositionVector originPos; Quaternion originOri; Math::PositionVector finalPos; Quaternion finalOri; int pad120[4]; Math::PositionVector clipTravelPosition; Quaternion clipTravelOrientation; CutscenePlayer* player; Graphics::IBaseObject* model; LookAt* lookAt; bool hasHeadtrackingAction,headtrackingCacheValid,realignWanted,realignSkipsToleranceTest,realigned,realignForced,movedThisStep; char pad163; float unk164; ActorMember168 member168; int playAnimationCount; bool bound,modelNotOwned; char pad1ba[2]; int boundPlaceableId,mappedCreatureId; std::wstring creatureResRef; AnimBase* assembledEntity; int pad1e4[3]; CAppearance appearance; unsigned short appearanceType; char pad3e2[14]; SoundEmitter soundEmitter; bool usesPose,poseHumanoid; char pad452[2]; int pose,previousPose; std::wstring treeName,poseClip,previousPoseClip,transitionClip; float poseTimeIn,transitionLength,poseSpeed,transitionDelay; bool posePlaying,transitionPlaying,previousPosePlaying,followerRuleApplied,followerEntryFound; char pad4e1[3]; float animationWeightSum; int lod,ambientAnimPattern; unsigned char inventoryMask; char pad4f1[3]; BindRecord* bindRecord; std::vector<unsigned> crustActorIds; int crustTarget; bool crustApplied; char pad50d[3]; float modelScale; int lightSubsetCell; std::vector<Action*> actions; std::vector<ClipRecord> clipRecords; std::vector<BlendGadRecord> blendList,extendedList;
 }; }}
+template<> std::vector<unsigned>::vector(std::vector<unsigned>::size_type);
+template<> void std::vector<unsigned>::_Tidy() throw();
+template<> std::vector<EC::Cutscene::Actor::Action*>::vector(std::vector<EC::Cutscene::Actor::Action*>::size_type);
+template<> void std::vector<EC::Cutscene::Actor::Action*>::_Tidy() throw();
+template<> std::vector<EC::Cutscene::Actor::ClipRecord>::vector(std::vector<EC::Cutscene::Actor::ClipRecord>::size_type);
+template<> void std::vector<EC::Cutscene::Actor::ClipRecord>::_Tidy() throw();
+template<> std::vector<EC::Cutscene::Actor::BlendGadRecord>::vector(std::vector<EC::Cutscene::Actor::BlendGadRecord>::size_type);
+template<> void std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Tidy() throw();
+
 // FUNCTION: 0x007DFC60
 EC::Cutscene::Actor::Actor(Gff4::StructReader* r,CutscenePlayer* p) : actorId(-1),room(-1),cameraTarget(-1),cameraTargetActor(0),baseOrientation(0,0,0,1),orientation(0,0,0,1),originOri(0,0,0,1),finalOri(0,0,0,1),clipTravelOrientation(0,0,0,1),player(p),model(0),member168(Multithreading::SynchSafePointer<int>(0)),playAnimationCount(0),bound(false),modelNotOwned(false),boundPlaceableId(-1),mappedCreatureId(-1),assembledEntity(0),appearanceType(0xffff),treeName(player->blendtreeName),poseTimeIn(0.0),transitionLength(0.0),posePlaying(false),transitionPlaying(false),previousPosePlaying(false),followerRuleApplied(false),followerEntryFound(false),bindRecord(0),crustActorIds(0),crustApplied(false),modelScale(1.0),lightSubsetCell(-2),actions(0),clipRecords(0),blendList(0),extendedList(0)
 {

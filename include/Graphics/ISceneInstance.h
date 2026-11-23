@@ -34,6 +34,7 @@ public:
  void GetVectorRange(T**,T**); static T s_default;
  T& At(unsigned i) { if(i<this->size()) return (*this)[i]; return s_default; }
  void DeleteAll(bool);
+ void DeleteAllVirtual(unsigned char freeStorage);
 };
 template<class T> class ECList:public std::list<T> {
 public:

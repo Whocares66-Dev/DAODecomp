@@ -10,6 +10,6 @@ void EC::Cutscene::Actor::ActionLightIntensity::Update(float dt, float tLocal)
 // From src/Conversation/0x007DACE0_EC_Cutscene_Actor_ActionLightIntensity_ActionLightIntensity.cpp
 // FUNCTION: 0x007DACE0
 EC::Cutscene::Actor::ActionLightIntensity::ActionLightIntensity(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
 }

@@ -39,7 +39,7 @@ void EC::Cutscene::Actor::ActionAutoAdjustHeight::Update(float dt, float tLocal)
 // From src/Conversation/0x007DD0D0_EC_Cutscene_Actor_ActionAutoAdjustHeight_ActionAutoAdjustHeight.cpp
 // FUNCTION: 0x007DD0D0
 EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(void* gffStruct, void* actor)
-    : Action(gffStruct, actor)
+    : Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
     if (g_clientExoApp != 0) {
         CCParty* p = g_clientExoApp->GetParty();
@@ -59,4 +59,3 @@ EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(void* gffStr
         }
     }
 }
-

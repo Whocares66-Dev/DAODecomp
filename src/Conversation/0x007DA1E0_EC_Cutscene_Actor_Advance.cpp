@@ -4,8 +4,6 @@ namespace EC { namespace Cutscene { class Actor; } }
 // Supplement the partial declarations with the out-of-line methods used here.
 #define SnapToWalkmesh(arg) SnapToWalkmesh(arg); void Advance(float, float, bool); \
     void UpdateBetweenCategories(int, int, float); Graphics::IBaseObject* GetModelHandle()
-#define stageOrientation stageOrientation; EC::Cutscene::Actor* FindActorById(int)
-#define resize(arg) resize(arg); void push_back(const T&)
 
 // Action.h carries private math declarations for its stage transform.
 #define Vec4 CutsceneStageVector
@@ -13,8 +11,6 @@ namespace EC { namespace Cutscene { class Actor; } }
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
 #undef Quaternion
 #undef Vec4
-#undef resize
-#undef stageOrientation
 #undef SnapToWalkmesh
 
 #define Cross(out, a, b) Cross(out, a, b); static void* UnitW()
@@ -197,5 +193,3 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
         ++idx;
     }
 }
-
-

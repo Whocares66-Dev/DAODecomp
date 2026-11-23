@@ -1,15 +1,6 @@
 #include "../../include/EC/Cutscene/Actor/ActionHeadtracking.h"
 #include "Gff4/StructReader.h"
 
-namespace EC {
-namespace Cutscene {
-class ActorState {
-public:
-    char pad0[0x150];
-    CutscenePlayer* player;
-};
-}
-}
 
 namespace EC {
 namespace Cutscene {
@@ -37,7 +28,7 @@ union Slot {
 // FUNCTION: 0x007CD310
 int EC::Cutscene::Actor::ActionHeadtracking::WantsSubsteps()
 {
-    EC::Cutscene::CutscenePlayer* pCVar1 = actor->player;
+    CutscenePlayer* pCVar1 = actor->player;
     if (pCVar1->field_0x118 != 0) {
         if (pCVar1->field_0x11e == 0) {
             return false;
@@ -61,7 +52,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     if (lookAt == 0) {
         return;
     }
-    EC::Cutscene::Actor* other = (EC::Cutscene::Actor*)actor->player->FindActorById(field_0x28);
+    Actor* other = actor->player->FindActorById(field_0x28);
     if (other == actor) {
         other = 0;
     }
@@ -99,7 +90,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     slot.f = 1.0f / actor->player->fps;
     buf.d = tLocal;
     while (slot.f + field_0x34 <= buf.d) {
-        EC::Cutscene::CutscenePlayer* p = actor->player;
+        CutscenePlayer* p = actor->player;
         if (p->field_0x118 != 0 && p->field_0x11e == 0) {
             slot.f = tLocal - field_0x34;
         }
@@ -112,7 +103,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
 // From src/Conversation/0x007DA820_EC_Cutscene_Actor_ActionHeadtracking_ActionHeadtracking.cpp
 // FUNCTION: 0x007DA820
 EC::Cutscene::Actor::ActionHeadtracking::ActionHeadtracking(Gff4::StructReader* reader, void* actor)
-    : EC::Cutscene::Actor::Action(reader, actor)
+    : EC::Cutscene::Actor::Action(reader, static_cast<Actor*>(actor))
 {
     int buf[4];
     union { float f; unsigned int u; unsigned char c; } slot;

@@ -1,9 +1,9 @@
-#include "../../include/EC/Cutscene/Actor/ActionPlayMovie.h"
-#include "Gff4/StructReader.h"
-// Keep the consolidated header's legacy wstring layout; give the VC8 typedef a distinct name.
-#define wstring ECStringWString
+#define DAO_WSTRING_CONCAT_OPERATIONS
+#define DAO_GFF_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
-#undef wstring
+#undef DAO_GFF_WSTRING_OPERATIONS
+#undef DAO_WSTRING_CONCAT_OPERATIONS
+#include "EC/Cutscene/Actor/ActionPlayMovie.h"
 
 class SoundManager {
 public:
@@ -83,7 +83,6 @@ public:
 
 extern GraphicsDevice* g_graphics;
 
-
 namespace ECResMan {
 struct ResMan {
     bool ResolveFilePath(void* inOutName);
@@ -108,7 +107,6 @@ typedef char StdOffset0_unk44[offsetof(StdLayoutClass0, unk44) == 0x44 ? 1 : -1]
 }
 
 // From src/Conversation/0x007CE740_EC_Cutscene_Actor_ActionPlayMovie_Update.cpp
-#define pad2 path.pad
 // FUNCTION: 0x007CE740
 void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
 {
@@ -116,7 +114,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
         if (unk44 == 0) {
             if (tLocal < 0.001 && tLocal - dt <= 0.0) {
                 MovieSubsystem* m = g_graphics->GetMovieSubsystem();
-                m->vf4(pad2, false);
+                m->vf4(&path, false);
                 {
                     std::wstring s(L"audio_categories/ducking/OnMovie");
                     SoundManager::Get()->PlayOneShot(s, 0, false, 0);
@@ -166,7 +164,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Reset()
 // From src/Conversation/0x007DCF20_EC_Cutscene_Actor_ActionPlayMovie_ActionPlayMovie.cpp
 // FUNCTION: 0x007DCF20
 EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void* reader, void* actorArg)
-    : Action(reader, actorArg)
+    : Action(static_cast<Gff4::StructReader*>(reader), static_cast<Actor*>(actorArg))
 {
     actorArg = (void*)&DAT_00adef14;
     { WStrBuf local;
@@ -174,10 +172,10 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void* reader, void* actorA
     void* str = ((Gff4::StructReader*)reader)->ReadStringPtr(field, &actorArg);
     ((ECBase::ECString*)&path)->Assign((const wchar_t*)str);
     }
-    if (path.find(0x2e, 0) < 0) {
+    if (static_cast<int>(path.find(0x2e, 0)) < 0) {
         path = path + L".bik";
     }
-    if (path.find(0x3a, 0) < 0) {
+    if (static_cast<int>(path.find(0x3a, 0)) < 0) {
         ECResMan::Manager()->ResolveFilePath(&path);
     }
     if (actor->player->state != 5) {

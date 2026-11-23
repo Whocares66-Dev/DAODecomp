@@ -3,12 +3,7 @@
 #include "WStringArray.h"  // verified class header (tools/adopt.py)
 #undef Resize
 
-// Supply the declarations not yet exposed by the shared Action header.
-#define SnapToWalkmesh(position) SnapToWalkmesh(position); class ActionPlayAnimation; void RemoveAnimation(std::wstring* treeName, std::wstring* clipName)
-#define stageOrientation stageOrientation; int padC0[(0x15c - 0xc0) / 4]; std::wstring blendtreeName
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
-#undef stageOrientation
-#undef SnapToWalkmesh
 
 namespace Core {
 struct PointerArray {
@@ -37,4 +32,3 @@ EC::Cutscene::Actor::ActionPlayAnimation::~ActionPlayAnimation()
     a->RemoveAnimation(&a->player->blendtreeName, &name28);
 
 }
-

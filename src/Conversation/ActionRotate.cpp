@@ -15,6 +15,6 @@ void EC::Cutscene::Actor::ActionRotate::Update(float dt, float tLocal)
 // From src/Conversation/0x007DA970_EC_Cutscene_Actor_ActionRotate_ActionRotate.cpp
 // FUNCTION: 0x007DA970
 EC::Cutscene::Actor::ActionRotate::ActionRotate(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
 }

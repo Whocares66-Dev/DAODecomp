@@ -7,18 +7,12 @@
 #include <xmmintrin.h>
 #include "Math/VectorUA4f.h"
 #include "Gff4/TemplateView.h"
-// Preserve the game's out-of-line wide-string operations alongside the
-// VC8 basic_string specialization inherited by ECString.
-#define wstring VC8WideString
+#define DAO_TOKEN_WSTRING_OPERATIONS
+#define DAO_CONTENT_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"
+#undef DAO_TOKEN_WSTRING_OPERATIONS
+#undef DAO_CONTENT_WSTRING_OPERATIONS
 #include <hash_map>
-#undef wstring
-#define StructReader SoundStructReader
-#define vector SoundVector
-#include "EC/Cutscene/Actor/ActionSound.h"
-#undef vector
-#undef StructReader
-
 // The consolidated headers still contain private copies of their dependencies.
 #include "Gff4/StructReader.h"
 
@@ -70,7 +64,7 @@ void __stdcall ReadModelPlacement(Gff4::StructReader* reader, ModelPlacement* re
     Math::Vector4f* q = (Math::Vector4f*)rd->ReadFloatVector4ById(&Math::Vector4f(), 5, &defaults.x);
     *(Math::Vector4f*)&rec->unk0.unk10 = *q;
 
-    rec->unk13d = (reinterpret_cast<const ECBase::ECString&>(rec->unkB0).size() > 4 && ((ECBase::ECString*)&(*(std::wstring*)&rec->unkB0).substr(0, 4))->EqualsNoCase(L"prp_")) ? 1 : 0;
+    rec->unk13d = (reinterpret_cast<const ECBase::ECString&>(rec->unkB0).size() > 4 && ((ECBase::ECString*)&(*(const std::wstring*)&rec->unkB0).substr(0u, 4u))->EqualsNoCase(L"prp_")) ? 1 : 0;
 
     rec->unk0.unk20 = 1.0f;
     fld = TEMPLATE_VIEW(*rd)->FindFieldById(0xbf3);

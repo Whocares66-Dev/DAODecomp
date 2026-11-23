@@ -1,35 +1,33 @@
-#include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace Gff4 {  class StructReader { public: TemplateView* GetTemplateView(void*); unsigned char ReadByte(void*, unsigned char*); }; }
-namespace EC { namespace Cutscene { class Actor { public:
-class Action {};
-class ActionSound : public Action { public: char pad[0x4c]; ActionSound(Gff4::StructReader*, Actor*); };
-class ActionMakeActiveCamera : public Action { public: char pad[0x2c]; ActionMakeActiveCamera(Gff4::StructReader*, Actor*); };
-class ActionMoveSpline : public Action { public: char pad[0x28]; ActionMoveSpline(Gff4::StructReader*, Actor*); };
-class ActionRotate : public Action { public: char pad[0x28]; ActionRotate(Gff4::StructReader*, Actor*); };
-class ActionShake : public Action { public: char pad[0x54]; ActionShake(Gff4::StructReader*, Actor*); };
-class ActionHeadtracking : public Action { public: char pad[0x38]; ActionHeadtracking(Gff4::StructReader*, Actor*); };
-class ActionCameraFOV : public Action { public: char pad[0x28]; ActionCameraFOV(Gff4::StructReader*, Actor*); };
-class ActionLightRadius : public Action { public: char pad[0x28]; ActionLightRadius(Gff4::StructReader*, Actor*); };
-class ActionLightIntensity : public Action { public: char pad[0x28]; ActionLightIntensity(Gff4::StructReader*, Actor*); };
-class ActionLightColor : public Action { public: char pad[0x28]; ActionLightColor(Gff4::StructReader*, Actor*); };
-class ActionPlayAnimation : public Action { public: char pad[0xd0]; ActionPlayAnimation(Gff4::StructReader*, Actor*); };
-class ActionLinkToActor : public Action { public: char pad[0x50]; ActionLinkToActor(Gff4::StructReader*, Actor*); };
-class ActionChangeVisibility : public Action { public: char pad[0x2c]; ActionChangeVisibility(Gff4::StructReader*, Actor*); };
-class ActionFrameBufferEffect : public Action { public: char pad[0x54]; ActionFrameBufferEffect(Gff4::StructReader*, Actor*); };
-class ActionSpeakLine : public Action { public: char pad[0x98]; ActionSpeakLine(Gff4::StructReader*, Actor*); };
-class ActionJumpToCamera : public Action { public: char pad[0x80]; ActionJumpToCamera(Gff4::StructReader*, Actor*); };
-class ActionJumpToPlace : public Action { public: char pad[0x90]; ActionJumpToPlace(Gff4::StructReader*, Actor*); };
-class ActionTogglePhysics : public Action { public: char pad[0x2c]; ActionTogglePhysics(Gff4::StructReader*, Actor*); };
-class ActionSnapToWalkmesh : public Action { public: char pad[0x28]; ActionSnapToWalkmesh(Gff4::StructReader*, Actor*); };
-class ActionOrientationFollowsCurve : public Action { public: char pad[0x28]; ActionOrientationFollowsCurve(Gff4::StructReader*, Actor*); };
-class ActionDrawWeapon : public Action { public: char pad[0x2c]; ActionDrawWeapon(Gff4::StructReader*, Actor*); };
-class ActionPlayMovie : public Action { public: char pad[0x48]; ActionPlayMovie(Gff4::StructReader*, Actor*); };
-class ActionAutoAdjustHeight : public Action { public: char pad[0x40]; ActionAutoAdjustHeight(Gff4::StructReader*, Actor*); };
-class ActionAnimateFace : public Action { public: char pad[0x90]; ActionAnimateFace(Gff4::StructReader*, Actor*); };
-class ActionSetGore : public Action { public: char pad[0x2c]; ActionSetGore(Gff4::StructReader*, Actor*); };
-class ActionSetFog : public Action { public: char pad[0x50]; ActionSetFog(Gff4::StructReader*, Actor*); };
-class ActionSkipMarker : public Action { public: char pad[0x28]; ActionSkipMarker(Gff4::StructReader*, Actor*); };
-Action* CreateAction(Gff4::StructReader*); }; }}
+#include "EC/Cutscene/Actor/ActionAutoAdjustHeight.h"
+#include "EC/Cutscene/Actor/ActionCameraFOV.h"
+#include "EC/Cutscene/Actor/ActionChangeVisibility.h"
+#include "EC/Cutscene/Actor/ActionHeadtracking.h"
+#include "EC/Cutscene/Actor/ActionLightColor.h"
+#include "EC/Cutscene/Actor/ActionLightRadius.h"
+#include "EC/Cutscene/Actor/ActionMakeActiveCamera.h"
+#include "EC/Cutscene/Actor/ActionOrientationFollowsCurve.h"
+#include "EC/Cutscene/Actor/ActionPlayMovie.h"
+#include "EC/Cutscene/Actor/ActionRotate.h"
+#include "EC/Cutscene/Actor/ActionSetFog.h"
+#include "EC/Cutscene/Actor/ActionSkipMarker.h"
+#include "EC/Cutscene/Actor/ActionSnapToWalkmesh.h"
+#include "EC/Cutscene/Actor/ActionSound.h"
+#include "EC/Cutscene/Actor/ActionTogglePhysics.h"
+
+namespace EC { namespace Cutscene {
+class Actor::ActionMoveSpline : public Actor::Action { public: ActionMoveSpline(Gff4::StructReader*, Actor*); };
+class Actor::ActionShake : public Actor::Action { public: char pad[0x54 - sizeof(Actor::Action)]; ActionShake(Gff4::StructReader*, Actor*); };
+class Actor::ActionLightIntensity : public Actor::Action { public: ActionLightIntensity(Gff4::StructReader*, Actor*); };
+class Actor::ActionPlayAnimation : public Actor::Action { public: char pad[0xd0 - sizeof(Actor::Action)]; ActionPlayAnimation(Gff4::StructReader*, Actor*); };
+class Actor::ActionLinkToActor : public Actor::Action { public: char pad[0x50 - sizeof(Actor::Action)]; ActionLinkToActor(Gff4::StructReader*, Actor*); };
+class Actor::ActionFrameBufferEffect : public Actor::Action { public: char pad[0x54 - sizeof(Actor::Action)]; ActionFrameBufferEffect(Gff4::StructReader*, Actor*); };
+class Actor::ActionSpeakLine : public Actor::Action { public: char pad[0x98 - sizeof(Actor::Action)]; ActionSpeakLine(Gff4::StructReader*, Actor*); };
+class Actor::ActionJumpToCamera : public Actor::Action { public: char pad[0x80 - sizeof(Actor::Action)]; ActionJumpToCamera(Gff4::StructReader*, Actor*); };
+class Actor::ActionJumpToPlace : public Actor::Action { public: char pad[0x90 - sizeof(Actor::Action)]; ActionJumpToPlace(Gff4::StructReader*, Actor*); };
+class Actor::ActionDrawWeapon : public Actor::Action { public: char pad[0x2c - sizeof(Actor::Action)]; ActionDrawWeapon(Gff4::StructReader*, Actor*); };
+class Actor::ActionAnimateFace : public Actor::Action { public: char pad[0x90 - sizeof(Actor::Action)]; ActionAnimateFace(Gff4::StructReader*, Actor*); };
+class Actor::ActionSetGore : public Actor::Action { public: char pad[0x2c - sizeof(Actor::Action)]; ActionSetGore(Gff4::StructReader*, Actor*); };
+} }
 // FUNCTION: 0x007DDAA0
 EC::Cutscene::Actor::Action* EC::Cutscene::Actor::CreateAction(Gff4::StructReader* reader) {
  int view[4]; unsigned char def = 0; Action* action = 0;
@@ -66,4 +64,3 @@ EC::Cutscene::Actor::Action* EC::Cutscene::Actor::CreateAction(Gff4::StructReade
  }
  return action;
 }
-

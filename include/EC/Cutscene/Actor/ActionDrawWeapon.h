@@ -1,7 +1,6 @@
 #pragma once
 #include "CRules.h"
 
-
 class CAppearance {
 public:
     unsigned short GetSlotBaseItem(unsigned char slot);
@@ -11,11 +10,7 @@ public:
     unsigned short appearanceType;
 };
 
-// Supply the draw-weapon declarations alongside Actor's other nested action.
-#define ActionSpeakLine ActionSpeakLine; class ActionDrawWeapon; \
-    void* GetEntity(); CAppearance* GetAppearanceRecord()
 #include "EC/Cutscene/Actor/Action.h"
-#undef ActionSpeakLine
 
 namespace EC { namespace Cutscene {
 class Actor::ActionDrawWeapon : public Actor::Action {
@@ -28,7 +23,3 @@ public:
     bool unk29;
 };
 } }
-
-// The recovered constructor passes both base arguments as void pointers.
-#define Action(reader, actor) Action(static_cast<Gff4::StructReader*>(reader), \
-                                    static_cast<EC::Cutscene::Actor*>(actor))

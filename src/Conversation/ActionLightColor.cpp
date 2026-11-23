@@ -17,6 +17,6 @@ void EC::Cutscene::Actor::ActionLightColor::Update(float dt, float tLocal)
 // From src/Conversation/0x007DAD00_EC_Cutscene_Actor_ActionLightColor_ActionLightColor.cpp
 // FUNCTION: 0x007DAD00
 EC::Cutscene::Actor::ActionLightColor::ActionLightColor(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
 }

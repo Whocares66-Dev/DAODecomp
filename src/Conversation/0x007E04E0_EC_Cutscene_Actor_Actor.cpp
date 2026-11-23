@@ -9,9 +9,6 @@ namespace AnimationDeclarations {
 }
 using AnimationDeclarations::AnimBase;
 using AnimationDeclarations::AnimWeightRequests;
-namespace ActionDeclarations {
-#include "EC/Cutscene/Actor/Action.h"
-}
 namespace ClipDeclarations {
 #include "EC/Cutscene/Actor/ClipRecord.h"
 }
@@ -33,12 +30,6 @@ public:
 };
 } }
 template<> std::vector<std::wstring>::~vector();
-namespace ECBase {
-template<> class ECDynArray<ActionDeclarations::EC::Cutscene::Actor::Action*> : public std::vector<ActionDeclarations::EC::Cutscene::Actor::Action*> {
-public:
-    void DeleteAllVirtual(unsigned char freeStorage);
-};
-}
 
 class SoundEmitter {
 public:
@@ -186,7 +177,7 @@ namespace EC {
 namespace Cutscene {
 class Actor {
 public:
-    typedef ActionDeclarations::EC::Cutscene::Actor::Action Action;
+    class Action;
     typedef ClipDeclarations::EC::Cutscene::Actor::ClipRecord ClipRecord;
     ~Actor();
     __forceinline int GetActorId() const { return actorId; }

@@ -60,6 +60,7 @@ public:
     basic_string(const char*);
     basic_string& operator=(const basic_string&);
     basic_string operator+(const wchar_t*) const;
+    size_type find(wchar_t, size_type) const;
 #elif defined(DAO_EXTERNAL_WSTRING_OPERATIONS)
     explicit basic_string(const char*);
 #endif

@@ -1,13 +1,26 @@
 #include "../../include/EC/Cutscene/Actor/Action.h"
 #include "Gff4/StructReader.h"
 
+namespace Gff4 {
+class ListReader {
+public:
+    unsigned int* count;
+    int pad[3];
+    void* GetStructElement(void* out, unsigned int index);
+    unsigned int GetCount() { return count ? *count : 0; }
+    ~ListReader() {}
+};
+}
+
+template<> void CurveVector::resize(size_type);
+
 void* operator_new(unsigned int size);
 
 // From src/Conversation/0x007D30B0_EC_Cutscene_Actor_Action_EvalCurve.cpp
 // FUNCTION: 0x007D30B0
 float EC::Cutscene::Actor::Action::EvalCurve(int curveIndex, float tLocal)
 {
-    Curve*& c = curves[curveIndex];
+    Curve*& c = CurveAt(curveIndex);
     float time = start + tLocal;
     return c->ValueAt(time);
 }
@@ -30,32 +43,16 @@ void EC::Cutscene::Actor::Action::LoadCurves(void* gffStruct)
     reader->ReadList(&list, ((Gff4::TemplateView*)reader->GetTemplateView(&view))->FindFieldById(0x14b7));
     curves.resize(list.GetCount());
     for (unsigned int i = 0; i < list.GetCount(); ++i) {
-        curves[i] = new Curve(list.GetStructElement(&elemBuf, i));
+        CurveAt(i) = new Curve(list.GetStructElement(&elemBuf, i));
     }
 }
 
 // From src/Conversation/0x007DA530_EC_Cutscene_Actor_Action_Action.cpp
-// FUNCTION: 0x007DA530
-EC::Cutscene::Actor::Action::Action(Gff4::StructReader* reader, EC::Cutscene::Actor* actor)
-    : start(0.0f), stop(0.0f), type(0xff), curves(0)
+// FUNCTION: 0x007DA530 EC::Cutscene::Actor::Action::Action
+// Emit the out-of-line constructor in the standalone class object.
+void ConstructCutsceneAction(void* storage, Gff4::StructReader* reader, EC::Cutscene::Actor* actor)
 {
-    Gff4::StructReader* const sr = *(Gff4::StructReader* volatile*)&reader;
-    unsigned char b1 = 0;
-    int buf[4];
-    void* f = sr->GetTemplateView(buf)->FindFieldById(0x14b4);
-    type = sr->ReadByte(f, &b1);
-    *(float*)&reader = 0.0f;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b5);
-    start = sr->ReadFloat(f, (float*)&reader);
-    *(float*)&reader = 0.0f;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b6);
-    stop = sr->ReadFloat(f, (float*)&reader);
-    *(unsigned char*)&reader = 0xff;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b8);
-    category = sr->ReadByte(f, (unsigned char*)&reader);
-    firstFrame = true;
-    LoadCurves(sr);
-    this->actor = actor;
+    new (storage) EC::Cutscene::Actor::Action(reader, actor);
 }
 
 // From src/Conversation/0x007DC890_EC_Cutscene_Actor_Action_GetGroundDelta.cpp
@@ -76,4 +73,3 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(void* placePosition)
     }
     return 0.0f;
 }
-

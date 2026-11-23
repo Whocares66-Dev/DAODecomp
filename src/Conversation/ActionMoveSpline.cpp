@@ -26,9 +26,9 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     *(__m128*)&in = s;
     this->actor->SetStagePlace(&in, 1);
 
-    Curve* const& p2 = curves[2];
-    Curve* const& p1 = curves[1];
-    Curve* const& p0 = curves[0];
+    Curve* const& p2 = CurveAt(2);
+    Curve* const& p1 = CurveAt(1);
+    Curve* const& p0 = CurveAt(0);
 
     float t0 = (float)(TimeValue(tLocal) + start);
     rot.x = p0->SlopeAt(t0);
@@ -42,7 +42,6 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
 // From src/Conversation/0x007DA950_EC_Cutscene_Actor_ActionMoveSpline_ActionMoveSpline.cpp
 // FUNCTION: 0x007DA950
 EC::Cutscene::Actor::ActionMoveSpline::ActionMoveSpline(void* gffStruct, void* actor)
-    : EC::Cutscene::Actor::Action(gffStruct, actor)
+    : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader*>(gffStruct), static_cast<Actor*>(actor))
 {
 }
-

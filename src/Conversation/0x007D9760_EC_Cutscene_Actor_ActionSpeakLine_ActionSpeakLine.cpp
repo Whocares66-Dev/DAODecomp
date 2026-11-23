@@ -1,7 +1,9 @@
 #define LOCSTRING_GETTEXT_VOID
-#include <LocString.h>
 
 #include "EC/Cutscene/Actor/Action.h"
+#define STDWSTRING_H
+template<> std::wstring::~basic_string();
+#include "LocString.h"
 
 namespace ECBase {
 struct ECString;
@@ -127,5 +129,3 @@ EC::Cutscene::Actor::ActionSpeakLine::~ActionSpeakLine()
     unk61 = 0;
     unk60 = 0;
 }
-
-

@@ -4,33 +4,20 @@
 // VC8 passes the result string in the first, hidden stack argument.
 typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
 
+#include <string>
+namespace std {
+template<> wstring::basic_string();
+template<> wstring::~basic_string();
+template<> wstring& wstring::operator=(const wstring&);
+template<> wstring::size_type wstring::find(wchar_t, wstring::size_type) const;
+template<> wstring wstring::substr(wstring::size_type, wstring::size_type) const;
+}
+
 struct SoundParamInfo { int unk0; float unk4, lo, hi; int unk10, unk14; };
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 void operator delete(void* p);
-
-EC::Cutscene::Actor::Action::Action(Gff4::StructReader* reader, Actor* actor)
-    : start(0.0f), stop(0.0f), type(0xff)
-{
-    Gff4::StructReader* const sr = *(Gff4::StructReader* volatile*)&reader;
-    unsigned char b1 = 0;
-    int buf[4];
-    void* f = sr->GetTemplateView(buf)->FindFieldById(0x14b4);
-    type = sr->ReadByte(f, &b1);
-    *(float*)&reader = 0.0f;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b5);
-    start = sr->ReadFloat(f, (float*)&reader);
-    *(float*)&reader = 0.0f;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b6);
-    stop = sr->ReadFloat(f, (float*)&reader);
-    *(unsigned char*)&reader = 0xff;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b8);
-    category = sr->ReadByte(f, (unsigned char*)&reader);
-    firstFrame = true;
-    LoadCurves(sr);
-    this->actor = actor;
-}
 
 #include <stddef.h>
 namespace {
@@ -70,7 +57,7 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
     unsigned idx = 0;
     while (true) {
         if (idx >= curves.size()) break;
-        if (curves[idx]->data.valid() && unk28) {
+        if (CurveAt(idx)->vertices.HasKeys() && unk28) {
             SoundParamInfo info;
             float v = EvalCurve(idx, (volatile float&)tLocal);
             if (unk28->GetParameterInfoByIndex(idx, &info)) {
@@ -89,7 +76,7 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
     if (unk28 && !unk28->IsPlaying(1) && !unk48) {
         CutscenePlayer* player = actor->player;
         if (player->state == 5) {
-            if (player->clock < stop && !player->unk118) {
+            if (player->clock < stop && !player->field_0x118) {
                 float d = player->clock - start;
                 unk48 = unk28->Start(0, true);
                 float zero = 0.0f;
@@ -107,7 +94,7 @@ EC::Cutscene::Actor::ActionSound::~ActionSound()
 {
     if (unk28 != 0) {
         void* local = unk28;
-        Emitter* em = &actor->soundEmitter;
+        Emitter* em = reinterpret_cast<SoundEmitter*>(actor->soundEmitterStorage);
         em->instances.VectorRemoveValue(local);
         if (actor->player->skipped == 0) {
             unk28->PinProject(true);
@@ -127,7 +114,7 @@ EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader* reader, EC::Cu
     unk28 = 0;
     unk48 = 0;
     unk2C = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x1626, std::wstring());
-    if (unk2C.length != 0) {
+    if (unk2C.size() != 0) {
         std::wstring sub = unk2C.substr(0, unk2C.find(L'/'));
         this->actor->player->LoadSoundProject(sub);
         unk28 = new SoundEventInstance();
@@ -136,7 +123,7 @@ EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader* reader, EC::Cu
             unk28 = 0;
         }
         if (unk28 != 0) {
-            this->actor->soundEmitter.AttachInstance(unk28);
+            reinterpret_cast<SoundEmitter*>(this->actor->soundEmitterStorage)->AttachInstance(unk28);
         }
     }
 }
