@@ -2,18 +2,11 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace Multithreading {
-
-}
-
-namespace std {
 struct TreeIter {
     void* a;
     void* b;
 };
-template<> pair<TreeIter, bool>::pair();
-
-}
+template<> std::pair<TreeIter, bool>::pair();
 
 namespace ECBase {
 class ECList {
@@ -36,7 +29,7 @@ public:
     virtual void vfC();
     virtual void vf10();
     virtual bool Visit(void* a, void* b, void* c, bool d);
-    std::wstring name;
+    ECBase::ECString name;
     int pad[(0x68 - 0x20) / 4];
     unsigned char flag68;
 };
@@ -46,7 +39,7 @@ class ResMan {
 public:
     bool Lock(char tryOnly);
     bool Unlock();
-    bool ListNames(void* a0, std::wstring* name, void* a2, void* a3, std::wstring* filter);
+    bool ListNames(void* a0, ECBase::ECString* name, void* a2, void* a3, ECBase::ECString* filter);
 private:
     int pad0;
     ECBase::ECList list;
@@ -56,16 +49,16 @@ private:
 }
 
 // FUNCTION: 0x004C56B0
-bool ECResMan::ResMan::ListNames(void* a0, std::wstring* name, void* a2, void* a3, std::wstring* filter) {
+bool ECResMan::ResMan::ListNames(void* a0, ECBase::ECString* name, void* a2, void* a3, ECBase::ECString* filter) {
     bool bVar8 = name->size() != 0;
     bool cVar4 = true;
     bool iVar1 = filter->size() != 0;
-    std::pair<std::TreeIter, bool> p;
+    std::pair<TreeIter, bool> p;
     if (Lock(0) == cVar4) {
         Resource* node = *(Resource**)((Stub*)&list)->ListFrontOrDefault(&p);
         while (p.second && cVar4 == true) {
             if (node->flag68 == 0) {
-                if (!bVar8 || ((ECBase::ECString*)&node->name)->operator==(*(ECBase::ECString*)name)) {
+                if (!bVar8 || node->name.operator==(*name)) {
                     if (!iVar1 || (int)node->name.find(*filter, 0) < 0) {
                         cVar4 = node->Visit(a0, a2, a3, bVar8);
                     }
