@@ -34,3 +34,28 @@ licence is roughly US$0.65 an hour; 32 cores about $2.65, or about $1.80 as a sp
 before relying on these.
 
 Scaling up: `c2d-highcpu-32` (the script's default). Chosen 2026-11-21 over `n2-highcpu-32` (32 GB, about $0.40 an hour less): the faster cores are worth the difference on compile-bound work, and 64 GB is more than enough.
+
+## Builder and header deduplication agents
+
+Run these commands from the coordinator repository. Use a fresh slug for each dispatch.
+
+```powershell
+pwsh -NoProfile -File tools/cloud/vm.ps1 -Do start
+python tools/cloud/remote_agent.py start gfx-headers scratch/gfx-brief.md --model gpt-6.2-astra --effort high
+python tools/cloud/remote_agent.py status
+python tools/cloud/remote_agent.py status gfx-headers
+python tools/cloud/remote_agent.py fetch gfx-headers
+python tools/cloud/remote_agent.py apply gfx-headers
+```
+
+The VM clones its mirror into a private baseline, applies the batch update for local master, the working-tree overlay and packet inputs, and hashes the resulting files. The detached Codex process works in `C:\dao\agents\<slug>` with workspace-write and a temporary directory inside that copy. It uses the provisioned compiler, executable, facts and batch supervisor's Codex login. The coordinator manages the VM lifetime.
+
+Write paths relative to the repository root. In a remote brief, “install under the filing lock” means **leave the final files in the private copy and stop**. The coordinator owns installation into the live repository. Source and header edits can be returned by default. To authorize a builder to return tool edits, include this line on its own in the brief:
+
+```text
+Remote-Agent-Allow: tools
+```
+
+After Codex exits, the VM compares its worktree with the dispatch snapshot. It checks changed headers, class owners, changed translation units and transitive dependents using the baseline checker. Status includes the VM CPU percentage, completed command count, last agent message and exit state. Fetch after the run finishes. Reports, JSONL, stderr, the patch archive and any verification receipt land in `build/out/remote-agents/<slug>/`. Failed checks are available for inspection. A deletion in the patch scope or an unauthorized tool edit prevents filing.
+
+Apply works offline. Under the filing lock it compares every destination with its dispatch hash, including the expected absence of newly added files. A conflict lists the affected paths so a fresh run can use the current base. A valid VM fingerprint covering the live verification plan and compiler inputs is recorded as `vm-reused`. Missing or stale evidence triggers the local class and dependent checks. Tool changes receive a local review path, including syntax checks on Python files. Keep tool-specific behavioral tests in the builder brief. The patch and `applied.json` are committed together in the class filing NTFS transaction. Repeating apply returns the existing filing record.

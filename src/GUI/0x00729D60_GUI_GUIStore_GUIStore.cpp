@@ -1,29 +1,26 @@
-#define wstring ObserverSDKWString
-#include <vector>
-#undef wstring
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#define DAO_GFF_WSTRING_OPERATIONS
+#define DAO_ADOPT_STORE_TYPES
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "PartyBackpackChangedMessage.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef GetClassInfo
+#undef RegisterClass
+#include "StoreChangedMessage.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
-// IAttribute/MessageObserver header adoption conflicts are documented in
-// header-issue.txt; retain the packet declarations that reproduce this table.
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
-struct ECString;
+
 }
 
 struct FilteredGroupedItemView;
 
 namespace SmartData {
 struct NamedMemberLookup {};
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned);
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned);
-    virtual void AddMember(unsigned, void*);
-    virtual void RemoveMember(unsigned);
-    virtual unsigned char SetMemberName(void*, unsigned);
-};
 struct NoMemberLookup {};
 struct IndexedPointerMemberLookup {};
 struct InternalStorage {};
@@ -36,6 +33,23 @@ public:
     __declspec(noinline) Attribute(const unsigned int& v) { value = v; unk08 = 0; }
     virtual void* FindMember(unsigned);
     __forceinline virtual ~Attribute() {}
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual int GetMemberCount();
+    virtual void* CreateMemberIterator();
+    virtual void vf48();
+    virtual void* GetOwner();
+    virtual void RefreshData();
 };
 
 template<>
@@ -55,25 +69,6 @@ public:
 
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
 
 namespace SmartData {
 template<>
@@ -84,6 +79,16 @@ public:
     virtual void AddMember(unsigned, void*);
     virtual void RemoveMember(unsigned);
     virtual unsigned char SetMemberName(void*, unsigned);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> AttributeHashBase;
 
@@ -95,29 +100,13 @@ public:
 
 class SmartObject : public Messages::MessageObserver, public AttributeHashBase, public AttributeHashInner {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
 
-namespace std {
-struct wstring {
-    int unk0;
-    union { wchar_t buf[8]; wchar_t* ptr; };
-    int size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-namespace ECBase {
-struct ECString : std::wstring {
-    __forceinline ECString(const wchar_t* s) : std::wstring(s) {}
-    __forceinline ~ECString() {}
-};
-}
 
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
@@ -126,9 +115,9 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -146,9 +135,9 @@ public:
 class GUIStore : public GUIScene {
 public:
     GUIStore();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIStore();
     virtual void OnShow();
@@ -160,31 +149,6 @@ public:
 };
 }
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    virtual void GetType();
-    virtual void Clone();
-    virtual void InitType();
-    virtual void vf3();
-    virtual ~Message();
-};
-}
-class PartyBackpackChangedMessage : public Messages::Message {
-public:
-    virtual void GetType();
-    virtual void Clone();
-    virtual void InitType();
-    PartyBackpackChangedMessage() {}
-};
-class StoreChangedMessage : public Messages::Message {
-public:
-    virtual void GetType();
-    virtual void Clone();
-    virtual void InitType();
-    StoreChangedMessage() {}
-};
 namespace SmartData {
 class TokenManager {
 public:
@@ -194,11 +158,10 @@ public:
     AttributeHashBase inner;
 };
 }
-unsigned Crc32Wide(void*, int);
 
 __forceinline void RegisterStoreMember(SmartData::AttributeHashBase* object, ECBase::ECString const& name, void* member)
 {
-    unsigned hash = Crc32Wide((void*)(name.capacity >= 8 ? name.ptr : name.buf), name.size);
+    unsigned hash = Crc32Wide((void*)name.c_str(), name.size());
     object->AddMember(hash, member);
     object->SetMemberName((void*)&name, hash);
 }
@@ -213,7 +176,7 @@ GUI::GUIStore::GUIStore()
     {
         ECBase::ECString name(L"GUIStore");
         SmartData::TokenManager* manager = SmartData::TokenManager::Get();
-        unsigned hash = Crc32Wide(name.capacity >= 8 ? name.ptr : name.buf, name.size);
+        unsigned hash = Crc32Wide((void*)name.c_str(), name.size());
         manager->SetObject(hash, this);
         manager->inner.SetMemberName(&name, hash);
     }

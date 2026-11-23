@@ -1,15 +1,23 @@
 #pragma once
+#ifdef wstring
+// The caller has already included CNetLayerInternal's legacy narrow string.
+#pragma push_macro("string")
+#define string PlayerInfoString
+#else
+// Reserve the class name used by the legacy CNetLayer forward declaration.
+#define wstring PlayerInfoWideString
+#define DAO_PLAYERINFO_WIDE_ALIAS
+#endif
+#pragma push_macro("SendMessage")
+#define DAO_WSTRING_CONCAT_OPERATIONS
+#include "ECBase/ECString.h"
+#undef DAO_WSTRING_CONCAT_OPERATIONS
+#pragma pop_macro("SendMessage")
+#ifndef DAO_PLAYERINFO_WIDE_ALIAS
+#pragma pop_macro("string")
+#endif
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-wstring();
-};
-}
-
-namespace ECBase { class ECString : public std::wstring { public: void Assign(const void* s); }; }
+__forceinline ECBase::ECString::~ECString() {}
 
 class CNetLayerPlayerInfo {
 public:
@@ -42,3 +50,12 @@ public:
     char pad_00FE[0x2];  // +0xFE to the end, unproven
 };
 
+
+#ifdef DAO_PLAYERINFO_WIDE_ALIAS
+#undef wstring
+#undef DAO_PLAYERINFO_WIDE_ALIAS
+namespace std { class wstring : public PlayerInfoWideString {}; }
+#endif
+
+// Legacy callers pass the address of the shared empty wide string as void data.
+#define Assign(value) Assign(reinterpret_cast<const wchar_t*>(value))

@@ -4,6 +4,14 @@
 #include <d3d9.h>
 #include <vector>
 #include <hash_map>
+// The state cache declares its own VC8 vector and iterator layouts.
+#define vector D3DStateCacheVector
+#define _Vector_const_iterator D3DStateCacheConstIterator
+#define _Vector_iterator D3DStateCacheIterator
+#include "D3DDriver/D3DStateCache.h"
+#undef _Vector_iterator
+#undef _Vector_const_iterator
+#undef vector
 #include "Renderer/IUmbraRenderer.h"
 #include "Math/VectorUA4f.h"
 
@@ -32,9 +40,7 @@ struct QueryHead {
 };
 
 namespace D3DDriver {
-struct D3DStateCache {
-    void SetVertexDeclaration(void* declaration, bool force);
-};
+
 struct D3DDeviceStateCache : D3DStateCache {
     void DrawIndexedPrimitiveUP(unsigned int primitiveType, unsigned int minVertexIndex,
         unsigned int numVertices, unsigned int primitiveCount, void* indexData,

@@ -1,10 +1,15 @@
 #pragma once
+#include "GameModeData.h"
 
-class GameModeData {
+// Preserve the legacy request call names while using the verified data vtable.
+class GameModeRequestDataAccess : public GameModeData {
 public:
-    virtual void Slot0();
-    virtual void Slot1(int flags);
+    __forceinline void Slot0() { FreeContents(); }
+    __forceinline void Slot1(int flags) { delete static_cast<GameModeData*>(this); }
 };
+
+// Request sources also use the legacy calls through local GameModeData pointers.
+#define GameModeData GameModeRequestDataAccess
 
 class GameModeRequest {
 public:

@@ -3,27 +3,52 @@
 #include <Multithreading/ScopedLock.h>
 #include <new>
 extern "C" void __cdecl _invalid_parameter_noinfo();
-struct Command {
-    unsigned short sequence;
-    char pad[18];
-    Command();
-    void FreeData();
-    __declspec(noinline) void SetSequence(unsigned short s);
-};
+
 namespace std {
-template<class T> struct vector {
+template<class T> struct vector;
+template<> struct vector<void*> {
     int pad0;
-    T* first;
-    T* last;
-    T* end;
+    void** first;
+    void** last;
+    void** end;
     vector(unsigned int count);
     unsigned int size();
-    void push_back(const T& value);
+    void push_back(void* const& value);
+    void resize(unsigned int size);
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+};
+template<> struct vector<unsigned int> {
+    int pad0;
+    unsigned int* first;
+    unsigned int* last;
+    unsigned int* end;
+    vector(unsigned int count);
+    unsigned int size();
+    void push_back(const unsigned int& value);
     void resize(unsigned int size);
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
 }
+#if defined(Command) || defined(vector)
+// Legacy includers isolate their layout declarations with these aliases.
+// Leave the complete Command declaration to their own include of Command.h.
+#if defined(Command) && defined(SetSequence)
+#pragma pop_macro("Command")
+#endif
+class Command;
+#else
+#pragma push_macro("small")
+#undef small
+// Some pool users supply their own data-array and 2DA interfaces.
+#define CDataArrays CommandHeaderDataArrays
+#define C2DASource CommandHeader2DASource
+#include "Command.h"
+#undef C2DASource
+#undef CDataArrays
+#pragma pop_macro("small")
+#endif
 namespace ECBase {
 template<class T> struct ECDynArray : std::vector<void*> {
     ECDynArray(unsigned int count) : std::vector<void*>(count) {}

@@ -1,31 +1,40 @@
 #pragma once
 
-class CVirtualMachineStack;
-
+#if defined(Resources) && !defined(CVirtualMachineStack)
+// LoadScript also uses the full resource and string interfaces directly.
+#pragma push_macro("Resources")
+#pragma push_macro("wstring")
+#undef Resources
+#undef wstring
+#define ECString ResourceHeaderECString
+#include "Resources.h"
+#undef ECString
+#define DAO_VM_RESTORE_RESOURCE_NAMES
+#else
 namespace std {
 class wstring {
 public:
     wstring();
     ~wstring();
-    int pad[7];  // 0x1C bytes
-
+    int pad[7];
 };
 }
+
+// Keep the VM string layout and the handle field spelling used by Clear().
+#pragma push_macro("DAO_ADOPT_AREA_LOAD_TYPES")
+#ifndef DAO_ADOPT_AREA_LOAD_TYPES
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#endif
+#pragma push_macro("resource")
+#define resource unk0
+#include "Resources.h"
+#pragma pop_macro("resource")
+#pragma pop_macro("DAO_ADOPT_AREA_LOAD_TYPES")
+#endif
 
 class CVirtualMachineStack {
 public:
     void Clear();
-};
-
-class Resources {
-public:
-    int unk0;
-    void* Data();
-    int Size();
-    Resources& operator=(const Resources& other);
-    void Release();
-    Resources();
-    ~Resources();
 };
 
 class CVirtualMachineScript {
@@ -47,4 +56,8 @@ public:
     Resources resourceHandle;  // +0x23C own, 3 files; also: Resources resourceHandle (own, 1 files)
 };
 
-
+#ifdef DAO_VM_RESTORE_RESOURCE_NAMES
+#pragma pop_macro("wstring")
+#pragma pop_macro("Resources")
+#undef DAO_VM_RESTORE_RESOURCE_NAMES
+#endif

@@ -1,4 +1,7 @@
 #pragma once
+#pragma push_macro("ResourceHandle")
+#undef ResourceHandle
+#include "ResourceHandle.h"
 #include <map>
 
 namespace Multithreading {
@@ -10,11 +13,18 @@ public:
     int pad[2];
 };
 }
-struct ResourceHandle {
+
+struct TextureParameterMapResourceHandle {
     Multithreading::SynchSafePointer<int> ptr;
-    ResourceHandle() : ptr(0) {}
+    TextureParameterMapResourceHandle() : ptr(0) {}
     void operator=(ResourceHandle* other);
 };
+#pragma pop_macro("ResourceHandle")
+#ifdef ResourceHandle
+// Older includers give the map's owning handle a translation-unit-local name.
+typedef TextureParameterMapResourceHandle ResourceHandle;
+#endif
+
 void __cdecl operator_delete(void* p);
 struct TreeNode {
     TreeNode* left;
@@ -34,6 +44,6 @@ public:
     TextureParameterMap(Multithreading::SynchSafePointer<int> handle_object);
     ~TextureParameterMap();
     unsigned int defaultKey;
-    ResourceHandle defaultValue;
+    TextureParameterMapResourceHandle defaultValue;
 };
 }

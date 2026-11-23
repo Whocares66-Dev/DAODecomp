@@ -202,7 +202,7 @@ public:
     int ReplaceFirst(ECString* from, ECString* to, int start);
     void ReplaceAll(ECString* from, ECString* to);
     static void __cdecl Format(void* dest, unsigned short* format, ...);
-#if defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_TOKEN_WSTRING_OPERATIONS)
+#if defined(DAO_ADOPT_AREA_LOAD_TYPES) || defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_ADOPT_STORE_TYPES)
     __forceinline ~ECString() {}
 #ifdef DAO_ADOPT_AREA_LOAD_TYPES
     __forceinline explicit ECString(const char* text) : std::wstring(text) {}
@@ -211,6 +211,9 @@ public:
     ~ECString();
 #endif
     ECString Left(unsigned n);
+#ifdef DAO_ADOPT_STORE_TYPES
+    __forceinline explicit ECString(const wchar_t* text) : std::wstring(text) {}
+#endif
     ECString() {}
     __forceinline explicit ECString(const std::wstring& text) : std::wstring(text) {}
     ECString Right(unsigned n);

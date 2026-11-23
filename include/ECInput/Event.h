@@ -1,13 +1,8 @@
 #pragma once
-
-namespace InputMapper {
-class KeyWord {
-public:
-    int unk0;
-    int unk4;
-    KeyWord(const unsigned int* first, const unsigned int* second);
-};
-}
+// Some includers temporarily rename InputMapper around this header.
+#pragma push_macro("InputMapper")
+#undef InputMapper
+#include "InputMapper/KeyWord.h"
 
 namespace ECInput {
 class Event {
@@ -18,3 +13,4 @@ public:
     Event(unsigned int* word, unsigned int* state, unsigned int timestamp, unsigned int sequence);
 };
 }
+#pragma pop_macro("InputMapper")
