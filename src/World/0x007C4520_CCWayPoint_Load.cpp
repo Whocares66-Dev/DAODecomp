@@ -1,16 +1,13 @@
-#define STDWSTRING_GS_BUFFER
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#define STDWSTRING_H
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
 #include <CGameObject.h>
 #include <CRules.h>
 
-namespace ECBase {
-struct ECString : std::wstring {
-    static void __cdecl Format(void* dest, unsigned short* format, ...);
-    wchar_t* c_str() { if (cap >= 8) return *(wchar_t**)buf; return buf; }
-};
-}
 extern char g_emptyString;
 class CResGFF {
 public:
@@ -118,7 +115,7 @@ int CCWayPoint::Load(CResGFF* gff3, unsigned int* structId, Gff4::BlockRef* save
     g_clientExoApp->GetModule()->SetNamedSlot(tag, id);
     UpdateMapNoteList();
     std::wstring str;
-    wchar_t* p = tag->c_str();
+    const wchar_t* p = tag->c_str();
     ECBase::ECString::Format(&str, (unsigned short*)L"(%u)%ls", at->Get(), p);
     // Slot 0x70 accepts a text argument (the shared base header omits it).
     struct VTable { void* slots[28]; void (__thiscall* vf70)(CGameObject*, const wchar_t*); };

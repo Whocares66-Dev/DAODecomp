@@ -1,23 +1,16 @@
 #pragma once
 
-namespace std {
-template <class T>
-struct vector {
-    vector(unsigned int n);
-    int pad[4];
-};
-}
-
-namespace General {
-template <class T>
-class SafePointerList {
-public:
-    SafePointerList() : list(0) { pad14 = 0; }
-    virtual ~SafePointerList();
-    std::vector<unsigned int> list;
-    int pad14;
-};
-}
+// LightManagerDefault and ISceneInstance supply their own versions of these
+// helper templates. SafePointerList's declaration uses neither one.
+#pragma push_macro("SafePointer")
+#pragma push_macro("ECDynArray")
+#undef SafePointer
+#undef ECDynArray
+#define SafePointer LightReferenceSafePointer
+#define ECDynArray LightReferenceDynArray
+#include "General/SafePointerList.h"
+#pragma pop_macro("ECDynArray")
+#pragma pop_macro("SafePointer")
 
 namespace Renderer {
 class ObjectNodeLightReference : public General::SafePointerList<Renderer::ObjectNodeLightReference> {

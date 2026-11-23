@@ -1,6 +1,7 @@
 #include "CGameObject.h"
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "CResARE.h"  // verified class header (tools/adopt.py)
 
 // best attempt, score 33 (0 = match), GPT-6.1 Terra (Codex): Score 33, first difference +0x4f; offsets +0x4c-0x113, +0x185, +0x1c8 and +0x1f9 differ. Correct 627-byte size and frame, calls and branches. Shared count with GFF3 element and temporary with default, returned 1, moved index initialization and reordered zero stores; declaration and initialization permutations did not fix stack allocation. Compiler puts allocation temporary at esp+0x34 instead of +0x1c, shifting both BlockRefs by four bytes; default also occupies the temporary BlockRef slot. Suspect local lifetime or source scope shapes needed to reuse the allocation slot.
 namespace Gff4 {
@@ -43,15 +44,6 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int* def
     return *defaultValue;
 }
 
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    int GetList(void* outList, unsigned int* structHandle, const char* label);
-    unsigned int GetListCount(void* list);
-    int GetListElement(unsigned int* outStruct, void* list, unsigned int index);
-    unsigned int GetStructType(unsigned int* structHandle);
-};
-
 class CCArea;
 
 class CCAreaOfEffectObject {
@@ -79,7 +71,6 @@ public:
     char pad0[0x4f0 - 4];
 };
 
-class CResARE : public CResGFF {};
 class CCArea : public CGameObject, public CResARE {
 public:
     int ReadAreaEffectList(void* areStruct, Gff4::BlockRef* saveStructPtr);
@@ -126,7 +117,7 @@ int CCArea::ReadAreaEffectList(void* areStruct, Gff4::BlockRef* saveStructPtr)
     unsigned int idx;
     if (CResGFF::GetList(listBuf, (unsigned int*)areStruct, "AreaEffectList") != 0) {
         for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1) {
-                if (CResGFF::GetListElement(&elem, listBuf, idx) != 0 &&
+                if (CResGFF::GetListElement(&elem, reinterpret_cast<unsigned int*>(listBuf), idx) != 0 &&
                     CResGFF::GetStructType((unsigned int*)&elem) == 0xd) {
                     CCAreaOfEffectObject* p = new CCAreaOfEffectObject(0xffffffff);
                     if (p != 0) {

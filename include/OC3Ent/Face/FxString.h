@@ -16,6 +16,18 @@ template<class T> struct FxArrayBase {
         length = 0;
     }
     __forceinline FxArrayBase(unsigned int n) { T* p; if (!n) p = 0; else p = static_cast<T*>(FxAlloc(n * sizeof(T))); data = p; size = n; length = 0; }
+    __forceinline FxArrayBase(unsigned int n, bool terminated) {
+        T* p;
+        if (!n) p = 0;
+        else {
+            if (terminated) ++n;
+            if (!n) p = 0;
+            else p = static_cast<T*>(FxAlloc(n * sizeof(T)));
+        }
+        data = p;
+        size = n;
+        length = 0;
+    }
     __forceinline ~FxArrayBase() { FxFree(data, size); data = 0; length = 0; size = 0; }
     __forceinline void Swap(FxArrayBase& other) { FxSwap(data, other.data); FxSwap(size, other.size); FxSwap(length, other.length); }
 };
@@ -38,6 +50,16 @@ public:
         return buf.data;
     }
     FxString(unsigned int reserve);
+    __forceinline FxString(const FxString& other)
+        : buf(other.buf.length, true) {
+        buf.length = Copy(buf.data, other.buf.data, other.buf.length, other);
+        if (buf.length)
+            buf.data[buf.length] = 0;
+    }
+    static __forceinline unsigned Copy(char* dst, const char* src, unsigned n, const FxString& other) {
+        memcpy(dst, src, n);
+        return other.buf.length;
+    }
     FxString(const char* __restrict str, unsigned int len);
     FxString* Substring(FxString* out, unsigned int pos, unsigned int count);
     FxWString* ToWide(FxWString* out);

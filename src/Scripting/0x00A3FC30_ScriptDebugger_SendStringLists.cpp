@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 
 namespace ECMemory { void operator_delete(void* p); }
 namespace std {
@@ -21,6 +22,12 @@ namespace std {
         char pad0[0x14];
         unsigned int size;
         char pad1[4];
+        __forceinline wstring(CVirtualMachineCmdImplementer* commands, int type) {
+            commands->GetGameDefinedStructureName(this, type);
+        }
+        __forceinline wstring(CVirtualMachineCmdImplementer* commands, int type, wstring*& result) {
+            result = static_cast<wstring*>(commands->GetGameDefinedStructureDisplayName(this, type));
+        }
         wstring();
         wstring(const wchar_t* s);
         ~wstring();
@@ -30,34 +37,6 @@ namespace std {
 }
 
 __forceinline void PutByte(void* const& buffer, const unsigned char& value, unsigned offset) { ((unsigned char*)buffer)[offset] = value; }
-
-class CVirtualMachineCmdImplementer {
-public:
-    virtual void slot00();
-    virtual void slot01();
-    virtual void slot02();
-    virtual void slot03();
-    virtual void slot04();
-    virtual void slot05();
-    virtual void slot06();
-    virtual void slot07();
-    virtual void slot08();
-    virtual void slot09();
-    virtual void slot0A();
-    virtual void slot0B();
-    virtual void slot0C();
-    virtual void slot0D();
-    virtual void slot0E();
-    virtual void slot0F();
-    virtual void slot10();
-    virtual std::wstring GetGameDefinedStructureName(int i);
-    virtual std::wstring GetGameDefinedStructureDisplayName(int i);
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual int SendToDebugger(void* buf, int len);
-};
 
 class CVirtualMachine {
 public:
@@ -83,7 +62,7 @@ void ScriptDebugger::SendStringLists()
     for (int i = 0; i < 10; ++i) {
         CVirtualMachine* listOwner = owner;
         CVirtualMachineCmdImplementer* commands = listOwner->implementer;
-        std::wstring list = commands->GetGameDefinedStructureName(i);
+        std::wstring list(commands, i);
         int count = (int)list.size;
         if (count > 0) {
             ((unsigned char*)buf10)[0] = 'G';
@@ -105,7 +84,11 @@ void ScriptDebugger::SendStringLists()
     for (int i = 0; i < 8; ++i) {
         CVirtualMachine* listOwner = owner;
         CVirtualMachineCmdImplementer* commands = listOwner->implementer;
-        name = commands->GetGameDefinedStructureDisplayName(i);
+        {
+            std::wstring* result;
+            std::wstring displayName(commands, i, result);
+            name = *result;
+        }
         int count = (int)name.size;
         ((unsigned char*)buf10)[0] = 'G';
         if (i == 0) { ((unsigned char*)buf10)[1] = '2'; ((unsigned char*)buf10)[2] = 'T'; }

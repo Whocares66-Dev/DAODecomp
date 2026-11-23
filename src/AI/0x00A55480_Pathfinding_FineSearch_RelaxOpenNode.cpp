@@ -1,3 +1,4 @@
+#include "Pathfinding/NodeWordTable.h"  // verified class header (tools/adopt.py)
 class RelaxEnv {
 public:
     virtual void v0();
@@ -12,11 +13,6 @@ struct NodeRef {
 };
 
 namespace Pathfinding {
-class NodeWordTable {
-public:
-    unsigned* NodeWordRef(unsigned idx);
-};
-
 class FineSearch : public NodeWordTable {
 public:
     FineSearch();
@@ -32,9 +28,9 @@ using namespace Pathfinding;
 void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, RelaxEnv* env, unsigned p4)
 {
     NodeRef a;
-    a.w = NodeWordRef(p1);
+    a.w = &NodeWordRef(p1);
     NodeRef b;
-    b.w = NodeWordRef(p2);
+    b.w = &NodeWordRef(p2);
     float half = a.G();
     float fVar1 = half + env->v2(p1, p2, p4);
     float bhalf = b.G();

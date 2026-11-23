@@ -2,7 +2,18 @@
 #include "GRefCountBase.h"
 #include <new>
 
-struct Value { unsigned char type; char pad[15]; void FUN_00983360(); ~Value() throw() { if (type >= 5) FUN_00983360(); } };
+struct Interface;
+struct Value {
+ unsigned char type, unk1; unsigned short unk2; int unk4,unk8,unkC;
+
+ void FUN_00983360() throw();
+ void FUN_00984280(Interface*) throw();
+ void FUN_00984200(Interface*) throw();
+ void FUN_00983EA0(Interface*) throw();
+ Value* FUN_00982B90(Interface*) throw();
+ void FUN_00983480(const Value*) throw();
+ __forceinline void Clear() throw() { if(type>=5) FUN_00983360(); }
+};
 struct Entry { int pad[4]; void FUN_0099E960(); };
 struct Object { int pad[2]; void **vtable; };
 struct Container { int unk0; Object *p; int unk8; void FUN_00924F90(); };

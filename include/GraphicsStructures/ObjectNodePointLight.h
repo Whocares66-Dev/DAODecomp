@@ -4,13 +4,14 @@
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 
+namespace Math { struct Vector4f; }
 #include <math.h>
 #include <xmmintrin.h>
-namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; }; float FastSqrtNoRefine(float); float ReciprocalNR(float); }
+namespace Math { float FastSqrtNoRefine(float); float ReciprocalNR(float); }
 namespace { struct PositionRef { const Math::Vector4f& point; __forceinline PositionRef(const Math::Vector4f& v):point(v) {} __forceinline PositionRef(const PositionRef& v):point(v.point) {} }; }
 namespace GraphicsStructures {
+class Object;
 class ExportValue { public: char pad0[0x10]; float* value; };
-class Object { public: ExportValue* FindExportValueByTarget(float*); };
 class ObjectNodePointLightBlueprint { public: char pad[0x15c]; bool isStatic; };
 struct ColorVec { float g,r,b,w; };
 struct Color4 { float v[4]; Color4() { v[0]=0.0f; v[1]=0.0f; v[2]=0.0f; v[3]=0.0f; } };
@@ -69,7 +70,7 @@ public:
  virtual void Score(PositionRef, float, int, int); virtual void RefreshBrightness();
  virtual void GetKind(); virtual void* GetExportValue(int, unsigned char*); virtual void SetRoom();
  virtual void GetMemoryFootprint(int*,int*); virtual void MarkPriority(); virtual void GetPosition(float*); virtual void* GetName(); virtual void vf10(); virtual void Get();
- void Color(ColorVec*); bool PassesRoomTest(int);
+ void Color(float*); bool PassesRoomTest(int);
  float score; void* room; int affectDomain; int mmhId; bool priority; bool canBeOccluded; char useVariationTint; unsigned char version;
 };
 class ObjectNodePointLight : public ObjectNodeLight {

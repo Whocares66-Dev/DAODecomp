@@ -4,8 +4,8 @@ struct Array { GASLocalFrame** data; unsigned size; void FUN_00951840(unsigned);
 struct RefOps { void (__fastcall *add)(GASLocalFrame*); void (__fastcall *release)(GASLocalFrame*, int); };
 // FUNCTION: 0x00938F40
 GASLocalFrame::~GASLocalFrame() throw() {
- ((Value*)b)->~Value();
- ((Value*)a)->~Value();
+ ((Value*)b)->Clear();
+ ((Value*)a)->Clear();
  entry.FUN_0099E960();
  Object *q = container.p;
  if (q) ((void (__fastcall *)(Object *, int))q->vtable[1])(q, 0);

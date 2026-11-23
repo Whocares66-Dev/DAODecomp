@@ -1,13 +1,12 @@
 #pragma once
 
-#include "VC8StringOperations.h"
+// The legacy includer pushed Math for the inline vector declaration.
+#if defined(Math) && defined(v)
+#pragma pop_macro("Math")
+#endif
 
-namespace Math {
-struct VectorUA4f {
-    VectorUA4f(const VectorUA4f& src);
-    float v[4];
-};
-}
+#include "Math/VectorUA4f.h"
+#include "VC8StringOperations.h"
 
 class Rec4C {
 public:

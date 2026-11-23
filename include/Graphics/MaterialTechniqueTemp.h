@@ -25,6 +25,29 @@ template<class T> struct vector {
 #endif
 
 }
+#pragma push_macro("MaterialBuilderTemp")
+#undef MaterialBuilderTemp
+#pragma push_macro("std")
+#pragma push_macro("ECBase")
+#pragma push_macro("DAO_DECL_WSTRING")
+#if defined(std) || defined(ECBase)
+// The base only needs a string reference. Keep it in the original namespace
+// when the includer gives the technique's helper types private namespaces.
+#undef std
+#undef ECBase
+namespace std { class wstring; }
+#ifndef DAO_DECL_WSTRING
+#define DAO_DECL_WSTRING
+#endif
+#endif
+#ifndef DAO_DECL_MATERIALBUILDERTEMP
+#include "Graphics/MaterialBuilderTemp.h"
+inline Graphics::MaterialBuilderTemp::~MaterialBuilderTemp() {}
+#endif
+#pragma pop_macro("DAO_DECL_WSTRING")
+#pragma pop_macro("ECBase")
+#pragma pop_macro("std")
+
 namespace ECBase {
 
 #if !defined(DAO_DECL_ECDYNARRAY) || defined(ECDynArray) || defined(std) || defined(ECBase)
@@ -45,22 +68,6 @@ template<class T> struct ECDynArray : std::vector<unsigned int> {
 namespace Graphics {
 class MaterialPassTemp;
 class MaterialTechnique;
-
-#if !defined(DAO_DECL_MATERIALBUILDERTEMP) || defined(MaterialBuilderTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialBuilderTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALBUILDERTEMP
-#endif
-class MaterialBuilderTemp {
-public:
-    MaterialBuilderTemp(unsigned int kind);
-    virtual ~MaterialBuilderTemp() {}
-    virtual void Build();
-    virtual void ReadAttributes(const wchar_t** attributes);
-    virtual unsigned GetKind();
-    unsigned int kind;
-};
-#endif
-
 
 #if !defined(DAO_DECL_MATERIALTECHNIQUETEMP) || defined(MaterialTechniqueTemp) || defined(std) || defined(ECBase)
 #if !defined(MaterialTechniqueTemp) && !defined(std) && !defined(ECBase)
@@ -83,3 +90,4 @@ public:
 #endif
 
 }
+#pragma pop_macro("MaterialBuilderTemp")

@@ -1,4 +1,5 @@
 #include "../../include/GraphicsStructures/ObjectNodePointLight.h"
+#include "Graphics/ISceneInstance.h"
 
 namespace GraphicsStructures { struct Quad { unsigned int c[4]; }; }
 
@@ -86,7 +87,7 @@ void GraphicsStructures::ObjectNodePointLight::RefreshBrightness()
     c.g = 0.0f;
     c.r = 0.0f;
     c.b = 0.0f;
-    reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(this)->Color(&c);
+    reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(this)->Color(&c.g);
     brightness = (float)((fabs(c.b) + (fabs(c.g) + fabs(c.r))) / 3.0);
 }
 

@@ -257,9 +257,11 @@ class IRenderable { public: virtual void UpdateTransforms(int); virtual void* vf
 }
 #include "Physics/ISimulatable.h"
 namespace GraphicsStructures {
+class ExportValue;
 class Object:public Graphics::IAnimatable,public Graphics::IRenderable,public Graphics::IBaseObject,public Physics::ISimulatable {
 public:
  __forceinline unsigned ReadFlags() { __assume(this!=0); return static_cast<Graphics::IBaseObject*>(this)->GetFlags(); }
+ ExportValue* FindExportValueByTarget(float*);
  void InvalidateDependencies();
 };
 }

@@ -1,31 +1,37 @@
 #pragma once
+#include "Renderer/IAffinityDirective.h"
+
+#ifdef ADNodeShadowCasterAffinity
+// CreateAffinityDirective renames the base here and includes it again later.
+#pragma push_macro("ADNodeShadowCasterAffinity")
+#pragma push_macro("IAffinityDirective")
+#undef ADNodeShadowCasterAffinity
+#undef IAffinityDirective
+#define IAffinityDirective IAffinityDirective_ADNodeShadowCasterAffinity
+#include "Renderer/ADNodeShadowCasterAffinity.h"
+#pragma pop_macro("IAffinityDirective")
+namespace Renderer {
+class IAffinityDirective_ADNodeInvisibleShadowCasterAffinity : public IAffinityDirective_ADAttributeAffinity {
+public:
+    virtual ~IAffinityDirective_ADNodeInvisibleShadowCasterAffinity();
+};
+typedef ADNodeShadowCasterAffinity ADInvisibleShadowCasterBase;
+}
+#pragma pop_macro("ADNodeShadowCasterAffinity")
+#else
+#include "Renderer/ADNodeShadowCasterAffinity.h"
+#endif
 
 namespace Renderer {
-class IAffinityDirective {
-public:
-    virtual ~IAffinityDirective();
-    virtual bool Matches(void* node) const = 0;
-    virtual void vf08() = 0;
-    virtual void Merge();
-    virtual void GetKind();
-};
-
-class ADNodeShadowCasterAffinity : public IAffinityDirective {
-public:
-    ADNodeShadowCasterAffinity(int partition);
-    virtual bool Matches(void* node) const;
-    virtual void vf08();
-    virtual void Merge();
-    virtual void GetKind();
-    unsigned unk4;
-};
-
 class ADNodeInvisibleShadowCasterAffinity : public ADNodeShadowCasterAffinity {
 public:
     ADNodeInvisibleShadowCasterAffinity(int partition);
-    virtual bool Matches(void* node) const;
+    virtual bool Matches(void* node) {
+        return static_cast<const ADNodeInvisibleShadowCasterAffinity*>(this)->Matches(node);
+    }
+    bool Matches(void* node) const;
     virtual void vf08();
-    virtual void Merge();
-    virtual void GetKind();
+    virtual void Merge(void* other);
+    virtual int GetKind();
 };
 }

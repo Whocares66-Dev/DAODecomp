@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "CResARE.h"  // verified class header (tools/adopt.py)
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <intrin.h>
@@ -22,16 +23,6 @@
 namespace Gff4 { class BlockRef; }
 
 void* operator new(unsigned int size);
-
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    int GetStruct(void* outStruct, void* structHandle, const char* label);
-    int GetList(void* outList, void* structHandle, const char* label);
-    unsigned int GetListCount(void* list);
-    int GetListElement(void* outStruct, void* list, unsigned int index);
-    int ReadFieldINT(void* structHandle, const char* label, int* success, int defaultValue);
-};
 
 class ScriptVariableTable {
 public:
@@ -120,8 +111,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CResARE : public CResGFF { char pad4[0xB4 - sizeof(CResGFF)]; };
-
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder {
 public:
     char padD4[0x180 - 0xD4];
@@ -148,7 +137,7 @@ public:
 void CCArea::ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save)
 {
     unsigned int elem;
-    int saveStruct;
+    unsigned int saveStruct;
     struct { unsigned int handle; char label[16]; } list;
 
     ScriptVariableTable* vt = &variableTable;
@@ -165,7 +154,7 @@ void CCArea::ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save)
     int success;
     for (int index = 0; index < (int)CResGFF::GetListCount(&list); ++index) {
         std::set<int>* tree = &disabledEvents;
-        CResGFF::GetListElement(&elem, &list, index);
+        CResGFF::GetListElement(&elem, &list.handle, index);
         int eventId = CResGFF::ReadFieldINT(&elem, "EventId", &success, 0);
         std::set<int>::iterator hint = tree->end();
         --hint;
@@ -175,7 +164,7 @@ void CCArea::ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save)
     CResGFF::GetList(&list, &saveStruct, "EventListeners");
     for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx) {
         std::vector<EventListener*>* listeners = &eventListeners;
-        CResGFF::GetListElement(&elem, &list, idx);
+        CResGFF::GetListElement(&elem, &list.handle, idx);
         EventListener* listener = new EventListener();
         listener->ReadFromGff3(this, &elem);
         listeners->push_back(listener);

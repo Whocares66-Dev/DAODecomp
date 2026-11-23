@@ -1,10 +1,23 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#pragma push_macro("ShapePrototype")
+#undef ShapePrototype
+#pragma push_macro("wstring")
+#undef wstring
+#ifdef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
+#include "Physics/MeshShapePrototype.h"
+#elif defined(vector)
+// Container-remapped users only store pointers to shapes.
+namespace Physics { class ShapePrototype; }
+#else
+#include "Physics/ShapePrototype.h"
+#endif
 #include <xutility>
 namespace Vector3 { namespace Zero { extern float s_vector[3]; extern unsigned int s_guard; } }
 
 
 namespace std {
+#if defined(DAO_INCLUDE_MESH_SHAPE_PROTOTYPE) || defined(vector)
 class wstring {
 public:
     int pad[7];
@@ -14,6 +27,11 @@ public:
     ~wstring();
     wstring& operator=(const wstring&);
 };
+#else
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
+#endif
 template<class T> struct vector {
     int unk0; T* first; T* last; T* end;
     static T s_default;
@@ -34,13 +52,7 @@ template<class T> struct ECDynArray : public std::vector<T> {
     __forceinline T& operator[](unsigned i) { if (i < this->size()) return this->at(i); return s_default; }
 };
 }
-#ifdef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
-#include "Physics/MeshShapePrototype.h"
-#endif
 namespace Physics {
-#ifndef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
-class ShapePrototype : public Graphics::IMemoryFootprint { public: virtual ShapePrototype* Clone(); };
-#endif
 class JointPrototype : public Graphics::IMemoryFootprint {};
 class LinkedObjectPrototype { public: virtual ~LinkedObjectPrototype(); Graphics::IMemoryFootprint* Footprint() { return reinterpret_cast<Graphics::IMemoryFootprint*>(this + 1); } };
 struct ZeroCopy {
@@ -82,3 +94,5 @@ public:
     RigidBodyPrototype* ScalarDelete(unsigned char);
 };
 }
+#pragma pop_macro("wstring")
+#pragma pop_macro("ShapePrototype")

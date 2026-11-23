@@ -5,6 +5,8 @@
 class CResGFF {
 public:
     virtual ~CResGFF() {}
+    int GetStruct(void* outStruct, void* structHandle, const char* label);
+    int ReadFieldINT(void* structHandle, const char* label, int* success, int defaultValue);
     int pad[0x15];
     CResGFF(unsigned short resType, const std::wstring& fileType, void* name);
     int GetList(void* outList, unsigned int* structHandle, char* label);
@@ -19,3 +21,4 @@ public:
     virtual ~CResARE() {}
     int pad[0x17];
 };
+

@@ -5,7 +5,9 @@
 #pragma push_macro("replace")
 #define replace(...) replace(__VA_ARGS__); unsigned rfind(wchar_t); basic_string& operator=(const basic_string&)
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
+#ifndef DAO_AREA_USE_STL_VECTOR
 #define vector HeaderVector
+#endif
 #include "ECBase/ECString.h"
 #undef vector
 #undef wstring
@@ -45,6 +47,7 @@ class CResRef;
 namespace ECBase { template<class T> class ECDynArray; }
 namespace std {
 
+#ifndef DAO_AREA_USE_STL_VECTOR
 template<class T> class vector {
 public:
     int unk0;
@@ -77,6 +80,7 @@ public:
     unsigned int Count() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
     unsigned int& operator[](unsigned int i);
 };
+#endif
 template<> class vector<wstring> {
 public:
     int unk0; wstring* first; wstring* last; wstring* end;
@@ -85,6 +89,7 @@ public:
     __forceinline wstring& operator[](unsigned i) { if(i>=size()) _invalid_parameter_noinfo(); return first[i]; }
     void push_back(const wstring&);
 };
+#ifndef DAO_AREA_USE_STL_VECTOR
 template<> class vector<HeaderWideString> {
 public:
     int unk0; HeaderWideString* first; HeaderWideString* last; HeaderWideString* end;
@@ -93,6 +98,7 @@ public:
     __forceinline HeaderWideString& operator[](unsigned i) { if(i>=size()) _invalid_parameter_noinfo(); return first[i]; }
     void push_back(const HeaderWideString&);
 };
+#endif
 }
 class CCArea;
 #pragma pack(push, 1)
@@ -122,12 +128,14 @@ public:
     __forceinline T* AtInline(unsigned i) { return &(*this)[i]; }
 };
 }
+#ifndef DAO_AREA_USE_STL_VECTOR
 namespace std {
 __forceinline unsigned int& vector<unsigned int>::operator[](unsigned int i) {
     if (i < Count()) return Checked(i);
     return ECBase::ECDynArray<unsigned int>::s_default;
 }
 }
+#endif
 class CSAreaList : public CResLST {
 public:
     CSAreaList(CResRef name);
