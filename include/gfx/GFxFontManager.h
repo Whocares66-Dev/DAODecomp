@@ -1,0 +1,191 @@
+#ifndef INC_GFXFONTMANAGER_H
+#define INC_GFXFONTMANAGER_H
+
+#include "GUTF8Util.h"
+#include "GTLTypes.h"
+#include "GFxFontResource.h"
+#include "GFxStringHash.h"
+
+class GFxFontManager;
+class GFxMovieDefImpl;
+
+class GFxFontHandle : public GNewOverrideBase
+{
+    friend class GFxFontManager;
+
+    SInt RefCount;
+
+    GFxFontManager* pFontManager;
+
+    UInt OverridenFontFlags;
+
+    GFxString FontName;
+
+    public:
+
+    GPtr<GFxFontResource> pFont;
+
+    GPtr<GFxMovieDef> pSourceMovieDef;
+
+    Float FontScaleFactor;
+
+    GFxFontHandle(GFxFontManager *managerArg, GFxFontResource *fontArg,
+    const char* fontNameArg = 0, UInt overridenFontFlagsArg = 0,
+    GFxMovieDef* defImplArg = 0)
+    : RefCount(1), pFontManager(managerArg), OverridenFontFlags(overridenFontFlagsArg),
+    pFont(fontArg), pSourceMovieDef(defImplArg), FontScaleFactor(1.f)
+    {
+
+        if (fontNameArg && (GFxString::CompareNoCase(fontArg->GetName(), fontNameArg) != 0))
+        FontName = fontNameArg;
+    }
+    GFxFontHandle(const GFxFontHandle& fArg) : RefCount(1), pFontManager(fArg.pFontManager),
+    OverridenFontFlags(fArg.OverridenFontFlags), FontName(fArg.FontName), pFont(fArg.pFont),
+    pSourceMovieDef(fArg.pSourceMovieDef), FontScaleFactor(fArg.FontScaleFactor)
+    {
+    }
+    inline ~GFxFontHandle();
+
+    GFxFontResource* GetFont() const { return pFont; }
+    const char* GetFontName() const
+    {
+        return FontName.IsEmpty() ? GetFont()->GetName() : FontName.ToCStr();
+    }
+    UInt GetFontFlags() const
+    {
+        return GetFont()->GetFontFlags() | OverridenFontFlags;
+    }
+    bool IsFauxBold() const { return (OverridenFontFlags & GFxFont::FF_Bold) != 0; }
+    bool IsFauxItalic() const { return (OverridenFontFlags & GFxFont::FF_Italic) != 0; }
+    bool IsFauxBoldItalic() const { return (OverridenFontFlags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic; }
+    UInt GetFauxFontStyle() const { return (OverridenFontFlags & GFxFont::FF_Style_Mask); }
+    UInt GetFontStyle() const
+    {
+        return ((GetFont()->GetFontFlags() | GetFauxFontStyle()) & GFxFont::FF_Style_Mask);
+    }
+
+    void AddRef() { RefCount++; }
+    void Release() { if (--RefCount == 0) delete this; }
+
+    bool operator==(const GFxFontHandle& fArg) const
+    {
+        return pFontManager == fArg.pFontManager && pFont == fArg.pFont &&
+        OverridenFontFlags == fArg.OverridenFontFlags && FontName == fArg.FontName &&
+        FontScaleFactor == fArg.FontScaleFactor && pSourceMovieDef == fArg.pSourceMovieDef;
+    }
+};
+
+class GFxFontManager : public GRefCountBase<GFxFontManager>
+{
+    friend class GFxFontHandle;
+
+    protected:
+
+    struct FontKey
+    {
+        const char* pFontName;
+        UInt FontStyle;
+
+        FontKey() : FontStyle(0) {}
+        FontKey(const char* fontNameArg, UInt styleArg)
+        : pFontName(fontNameArg), FontStyle(styleArg) { }
+
+        static size_t CalcHashCode(const char* nameArg, size_t namelenArg, UInt fontFlagsArg)
+        {
+            size_t hashVar = GFxString::BernsteinHashFunctionCIS(nameArg, namelenArg);
+            return (hashVar ^ (fontFlagsArg & GFxFont::FF_Style_Mask));
+        }
+    };
+
+    struct NodePtr
+    {
+        GFxFontHandle* pNode;
+
+        NodePtr() { }
+        NodePtr(GFxFontHandle* nodeArg) : pNode(nodeArg) { }
+        NodePtr(const NodePtr& otherArg) : pNode(otherArg.pNode) { }
+
+        bool operator == (const NodePtr& otherArg) const
+        {
+            if (pNode == otherArg.pNode)
+            return 1;
+
+            enum { FontFlagsMask = GFxFont::FF_CreateFont_Mask | GFxFont::FF_DeviceFont | GFxFont::FF_BoldItalic};
+            UInt ourFlagsVar = pNode->GetFontFlags() & FontFlagsMask;
+            UInt otherFlagsVar = otherArg.pNode->GetFontFlags() & FontFlagsMask;
+            return ((ourFlagsVar == otherFlagsVar) &&
+            !GFxString::CompareNoCase(pNode->GetFontName(), otherArg.pNode->GetFontName()));
+        }
+
+        bool operator == (const FontKey &keyArg) const
+        {
+            return (GFxFont::MatchFontFlags_Static(pNode->GetFontFlags(), keyArg.FontStyle) &&
+            !GFxString::CompareNoCase(pNode->GetFontName(), keyArg.pFontName));
+        }
+    };
+
+    struct NodePtrHashOp
+    {
+
+        size_t operator() (const NodePtr& otherArg) const
+        {
+            GFxFontHandle* nodeVar = otherArg.pNode;
+            const char* fontNameVar = nodeVar->GetFontName();
+            return (size_t) FontKey::CalcHashCode(fontNameVar, gfc_strlen(fontNameVar),
+            nodeVar->pFont->GetFontFlags() | nodeVar->GetFontStyle());
+        }
+        size_t operator() (const GFxFontHandle* nodeArg) const
+        {
+            GASSERT(nodeArg != 0);
+            const char* fontNameVar = nodeArg->GetFontName();
+            return (size_t) FontKey::CalcHashCode(fontNameVar, gfc_strlen(fontNameVar),
+            nodeArg->pFont->GetFontFlags() | nodeArg->GetFontStyle());
+        }
+        size_t operator() (const FontKey& dataArg) const
+        {
+            return (size_t) FontKey::CalcHashCode(dataArg.pFontName, gfc_strlen(dataArg.pFontName), dataArg.FontStyle);
+        }
+    };
+
+    typedef GTL::ghash_set<NodePtr, NodePtrHashOp> FontSet;
+
+    FontSet CreatedFonts;
+
+    GFxMovieDefImpl * pDefImpl;
+
+    GFxSharedState* pSharedState;
+
+    GPtr<GFxFontHandle> pEmptyFont;
+
+    GFxFontMap::MapEntry FontMapEntry;
+
+    void RemoveFontHandle(GFxFontHandle *phandle);
+
+    GFxFontHandle* FindOrCreateHandle
+    (const char* pfontName, UInt matchFontFlags, GFxFontResource** ppfoundFont);
+    public:
+    GFxFontManager(GFxMovieDefImpl *pdefImpl,
+    GFxSharedState* psharedState);
+    ~GFxFontManager();
+
+    GFxFontHandle* CreateFontHandle(const char* pfontName, UInt matchFontFlags);
+
+    GFxFontHandle* CreateFontHandle(const char* fontNameArg, bool boldArg, bool italicArg, bool deviceArg = 0)
+    {
+        UInt matchFontFlagsVar = ((boldArg) ? GFxFont::FF_Bold : 0) |
+        ((italicArg) ? GFxFont::FF_Italic : 0) |
+        ((deviceArg) ? GFxFont::FF_DeviceFont : 0);
+        return CreateFontHandle(fontNameArg, matchFontFlagsVar);
+    }
+
+    GFxFontHandle* CreateAnyFontHandle(const char* pfontName);
+};
+
+inline GFxFontHandle::~GFxFontHandle()
+{
+
+    if (pFontManager)
+    pFontManager->RemoveFontHandle(this);
+}
+
+#endif

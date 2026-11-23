@@ -1,0 +1,46 @@
+#ifndef INC_GFXTEXTFORMAT_H
+#define INC_GFXTEXTFORMAT_H
+
+#include "GFxAction.h"
+#include "Text/GFxStyledText.h"
+#include "GFxObjectProto.h"
+
+class GASTextFormatObject;
+class GASTextFormatProto;
+class GASTextFormatCtorFunction;
+
+class GASTextFormatObject : public GASObject
+{
+    public:
+    GFxTextFormat TextFormat;
+    GFxTextParagraphFormat ParagraphFormat;
+
+    GASTextFormatObject(GASStringContext* scArg = 0) { GUNUSED(scArg); }
+    GASTextFormatObject(GASEnvironment* penv);
+
+    ObjectType GetObjectType() const { return Object_TextFormat; }
+
+    virtual bool SetMember(GASEnvironment *penv, const GASString& name,
+    const GASValue& val, const GASPropFlags& flags = GASPropFlags());
+
+    void SetTextFormat(GASStringContext* psc, const GFxTextFormat& textFmt);
+    void SetParagraphFormat(GASStringContext* psc, const GFxTextParagraphFormat& paraFmt);
+};
+
+class GASTextFormatProto : public GASPrototype<GASTextFormatObject>
+{
+    public:
+    GASTextFormatProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
+
+    static void GetTextExtent(const GASFnCall& fn);
+};
+
+class GASTextFormatCtorFunction : public GASFunctionObject
+{
+    public:
+    GASTextFormatCtorFunction(GASStringContext *psc);
+
+    static void GlobalCtor(const GASFnCall& fn);
+};
+
+#endif
