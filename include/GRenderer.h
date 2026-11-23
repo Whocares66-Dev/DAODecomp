@@ -7,15 +7,6 @@ class Color;
 
 class GRenderer : public GRefCountBase<GRenderer> {
 public:
-    // How a vertex buffer's entries are laid out (coordinates, optionally a color and a texture factor).
-    enum VertexFormat {
-        Vertex_None = 0,
-        Vertex_XY16i = 1,
-        Vertex_XY32f = 2,
-        Vertex_XY16iC32 = 3,
-        Vertex_XY16iCF32 = 4,
-        Vertex_XYUVUV32fCF32 = 5
-    };
     class Cxform {
     public:
         float data[8];
