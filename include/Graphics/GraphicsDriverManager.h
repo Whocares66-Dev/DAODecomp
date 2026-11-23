@@ -1,4 +1,9 @@
 #pragma once
+#include "IExternalDeviceCaps.h"
+
+// Keep the interface cleanup visible when destroying the embedded caps.
+inline IExternalDeviceCaps::~IExternalDeviceCaps() {}
+
 namespace std {
 template <class T> struct vector {
     int unk0, unk4, unk8, unkC;
@@ -6,20 +11,13 @@ template <class T> struct vector {
     ~vector() { _Tidy(); }
 };
 }
-class IExternalDeviceCaps {
-public:
-    virtual ~IExternalDeviceCaps() {}
-    virtual void vf4() = 0;
-    virtual void vf8() = 0;
-    virtual void vfC() = 0;
-};
 namespace Graphics {
 class ExternalDeviceCaps : public IExternalDeviceCaps {
 public:
     virtual ~ExternalDeviceCaps() {}
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
+    virtual int GetTechnique();
+    virtual void vf08();
+    virtual int* GetValuePointer();
     std::vector<void*> vecA;
     std::vector<void*> vecB;
     int unk24;
