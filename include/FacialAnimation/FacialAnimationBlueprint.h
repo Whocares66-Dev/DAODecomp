@@ -1,5 +1,6 @@
 #pragma once
 #include "Resources.h"
+#include "OC3Ent/Face/FxString.h"
 #include <xutility>
 namespace std {
 template<class T> class list {
@@ -70,23 +71,6 @@ public:
 #include "Graphics/IMemoryFootprint.h"
 
 namespace OC3Ent { namespace Face {
-void FxFree(void*, unsigned);
-class FxWString {
-public:
-    wchar_t* data;
-    int unk4;
-    ~FxWString();
-    __forceinline const wchar_t* GetData() const { return data; }
-};
-// These value-return signatures and temporary sizes are proven by 0x0084D4F0.
-class FxString {
-public:
-    void* data;
-    unsigned len, size;
-    ~FxString() { FxFree(data, len); data = 0; size = 0; len = 0; }
-    FxString Substring(unsigned pos, unsigned count);
-    FxWString ToWide();
-};
 class FxName { public: FxString& GetAsString(); };
 class FxAnimSet;
 class FxActor {
@@ -191,5 +175,3 @@ public:
     StringMap<int> boneIndices;
 };
 }
-
-

@@ -1,5 +1,6 @@
 #pragma once
 #include <string.h>
+struct FxTicker;
 namespace OC3Ent { namespace Face {
 void* __cdecl FxAlloc(unsigned int);
 void __cdecl FxFree(void*, unsigned int);
@@ -19,7 +20,14 @@ template<class T> struct FxArrayBase {
     __forceinline ~FxArrayBase() { FxFree(data, size); data = 0; length = 0; size = 0; }
     __forceinline void Swap(FxArrayBase& other) { FxSwap(data, other.data); FxSwap(size, other.size); FxSwap(length, other.length); }
 };
-class FxWString { public: FxWString(const char* ansi); };
+class FxWString {
+public:
+    wchar_t* data;
+    int unk4;
+    FxWString(const char* ansi);
+    ~FxWString();
+    __forceinline const wchar_t* GetData() const { return data; }
+};
 class FxString {
 public:
     FxArrayBase<char> buf;
@@ -37,10 +45,20 @@ public:
         buf.data[buf.length] = 0;
         return buf.data;
     }
+    __forceinline FxString(const FxString& other)
+        : buf(other.buf.length == 0 ? 0 : other.buf.length + 1) {
+        unsigned length = other.buf.length;
+        const char* source = other.buf.data;
+        memcpy(buf.data, source, length);
+        buf.length = other.buf.length;
+        if (buf.length) buf.data[buf.length] = 0;
+    }
+    __forceinline const char* GetData() { return c_str(); }
+    FxTicker* FUN_00A08E60(FxTicker*);
     FxString(unsigned int reserve);
     FxString(const char* __restrict str, unsigned int len);
-    FxString* Substring(FxString* out, unsigned int pos, unsigned int count);
-    FxWString* ToWide(FxWString* out);
+    // Value returns and temporary layouts are proven by 0x0084D4F0.
+    FxString Substring(unsigned int pos, unsigned int count);
+    FxWString ToWide();
 };
 } }
-
