@@ -3,8 +3,6 @@ namespace ECMemory {
 void operator_delete(void*) throw();
 }
 
-
-
 namespace Pathfinding {
 struct Entry;
 struct EdgeRef {
@@ -26,19 +24,22 @@ public:
 }
 
 namespace std {
-template<> __declspec(noinline) unsigned vector<Pathfinding::EdgeRef>::size() {
-    return first == 0 ? 0 : (unsigned)(last - first);
+template<> void vector<Pathfinding::EdgeRef>::push_back(const Pathfinding::EdgeRef&);
+template<> void vector<int>::resize(unsigned int, int);
 }
-template<> vector<int>::~vector() {
-    if (first) ECMemory::operator_delete(first);
-    first = 0; last = 0; end = 0;
+template __declspec(noinline) unsigned int std::vector<Pathfinding::EdgeRef>::size() const;
+namespace Pathfinding {
+template<class T> __forceinline unsigned int ArraySize(const std::vector<T>& v) {
+    return Storage(v).first == 0 ? 0 : (unsigned int)(Storage(v).last - Storage(v).first);
 }
-template<> vector<Pathfinding::EdgeRef>::~vector() {
-    if (first) ECMemory::operator_delete(first);
-    first = 0; last = 0; end = 0;
+template<class T> __forceinline T& ArrayAt(std::vector<T>& v, unsigned int i) {
+    if (!(i < ArraySize(v))) _invalid_parameter_noinfo();
+    return Storage(v).first[i];
+}
+template<class T> __forceinline void ArrayPop(std::vector<T>& v) {
+    if (ArraySize(v) != 0) --Storage(v).last;
 }
 }
-
 using namespace Pathfinding;
 
 __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block) {
@@ -57,37 +58,37 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction* abstraction, EntryVe
     std::vector<EdgeRef> component;
     for (unsigned i = 0; i < entrances->size(); ++i) {
         EdgeRef seed;
-        seed.block = (*entrances)[i].block;
-        seed.entrance = (*entrances)[i].entrance;
+        seed.block = ArrayAt(*entrances, i).block;
+        seed.entrance = ArrayAt(*entrances, i).entrance;
         pending.push_back(seed);
 
-        while (!pending.empty()) {
+        while (!(ArraySize(pending) == 0)) {
             int parent = ParentEntrance(table, bytes, pending.back().block, pending.back().entrance);
             unsigned block = ParentBlock(pending.back().block);
             if (parent != 255) {
-                pending.pop_back();
+                ArrayPop(pending);
                 continue;
             }
 
-            if ((int)block >= (counts.first == 0 ? 0 : counts.last - counts.first))
+            if ((int)block >= (Storage(counts).first == 0 ? 0 : Storage(counts).last - Storage(counts).first))
                 counts.resize(block + 1, 0);
             ++counts[block];
             component.push_back(pending.back());
-            pending.pop_back();
+            ArrayPop(pending);
 
-            while (!component.empty()) {
+            while (!(ArraySize(component) == 0)) {
                 std::vector<EdgeRef> neighbours;
                 SetParentEntrance(*table, bytes, component.back().block, component.back().entrance,
                                   block, counts[block] - 1);
                 abstraction->Neighbours(component.back().block, component.back().entrance, (std::vector<unsigned int>*)&neighbours);
-                component.pop_back();
+                ArrayPop(component);
                 for (unsigned j = 0; j < neighbours.size(); ++j) {
-                    if (ParentEntrance(table, bytes, neighbours[j].block, neighbours[j].entrance) != 255)
+                    if (ParentEntrance(table, bytes, ArrayAt(neighbours, j).block, ArrayAt(neighbours, j).entrance) != 255)
                         continue;
-                    if ((unsigned)ParentBlock(neighbours[j].block) == block)
-                        component.push_back(neighbours[j]);
+                    if ((unsigned)ParentBlock(ArrayAt(neighbours, j).block) == block)
+                        component.push_back(ArrayAt(neighbours, j));
                     else
-                        pending.push_back(neighbours[j]);
+                        pending.push_back(ArrayAt(neighbours, j));
                 }
             }
         }

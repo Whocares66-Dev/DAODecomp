@@ -1,4 +1,23 @@
 #include "../../include/Pathfinding/MapAbstractionSearchEnvironment.h"
+namespace std {
+template<> unsigned int vector<unsigned int>::size() const;
+template<> void vector<unsigned int>::resize(unsigned int, unsigned int);
+}
+namespace Pathfinding {
+// Preserve the checked inline operations while size() remains an external call.
+struct RouteVectorAccess : std::vector<unsigned int> {
+    bool Empty() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst) == 0; }
+    unsigned int& At(unsigned int i) {
+        if (!(i < (unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst))) _invalid_parameter_noinfo();
+        return _Myfirst[i];
+    }
+    void Push(const unsigned int& val) {
+        if ((unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < capacity())
+            _Mylast = _Ufill(_Mylast, 1, val);
+        else insert(end(), val);
+    }
+};
+}
 
 // From src/AI/0x00A457E0_Pathfinding_MapAbstractionSearchEnvironment_Cost.cpp
 // FUNCTION: 0x00A457E0
@@ -90,16 +109,16 @@ void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int no
     MapAbstraction* abstraction = this->abstraction;
     abstraction->Neighbours(node >> 16, node & 0xffff, &cand);
     for (unsigned int i = 0; i < cand.size(); ++i) {
-        if (!routeMask.empty() && !this->abstraction->IsRoot()) {
+        if (!((RouteVectorAccess&)routeMask).Empty() && !this->abstraction->IsRoot()) {
             int pe = this->abstraction->ParentEntrance(cand[i].first, cand[i].second);
             int pb = this->abstraction->ParentBlock(cand[i].first);
-            if (routeMask[pb] & (1u << pe)) {
+            if (((RouteVectorAccess&)routeMask).At(pb) & (1u << pe)) {
                 node = (cand[i].first << 16) | cand[i].second;
-                out->push_back(node);
+                ((RouteVectorAccess*)out)->Push(node);
             }
         } else {
             node = (cand[i].first << 16) | cand[i].second;
-            out->push_back(node);
+            ((RouteVectorAccess*)out)->Push(node);
         }
     }
 }
@@ -115,9 +134,9 @@ void Pathfinding::MapAbstractionSearchEnvironment::SetRouteMask(std::vector<unsi
     unsigned int i = 0;
     if (route->size() > 0) {
         do {
-            unsigned short node = (unsigned short)((*route)[i] >> 16);
-            unsigned int* p = &(*mask)[node];
-            unsigned int bit = 1u << (unsigned char)(*route)[i];
+            unsigned short node = (unsigned short)(((RouteVectorAccess*)route)->At(i) >> 16);
+            unsigned int* p = &((RouteVectorAccess*)mask)->At(node);
+            unsigned int bit = 1u << (unsigned char)((RouteVectorAccess*)route)->At(i);
             i = i + 1;
             *p = *p | bit;
         } while (i < route->size());
