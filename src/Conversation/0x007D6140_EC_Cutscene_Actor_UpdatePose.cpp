@@ -1,23 +1,21 @@
 // Keep AnimationTree's compact vector separate from the string header's STL vector.
 #define vector vcvector
-#define wstring VerifiedWString
 #include "ECBase/ECString.h"
 #undef vector
-#undef wstring
 // Avoid the VC8 compiler/SDK disagreement on unused intrinsic declarations.
 #define _interlockedbittestandset animation_bittestandset
 #define _interlockedbittestandreset animation_bittestandreset
 #include "Animation/AnimationTree.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-// Preserve the original out-of-line string lifetime calls using the verified layout.
-namespace std {
-class wstring : public VerifiedWString {
+// Integer storage preserves the original stack frame while constructing a real ECString.
+class ClipString {
+ int storage[7];
 public:
- wstring(const wchar_t*);
- ~wstring();
+ ClipString(const wchar_t* s) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(s); }
+ ~ClipString() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
+ ECBase::ECString* get() { return (ECBase::ECString*)storage; }
 };
-}
 namespace Animation { class ModelAnimationTree { public: int FindEntryIndex(const void*); }; }
 namespace Multithreading { template<class T> class SynchSafePointer { public: T* target; int unk4; ~SynchSafePointer(){ Release(); } void Release(); T* Get(); }; }
 class LookAt { public: void ResetToNeutral(); void ClearEyeOffsetRotation(); };
@@ -26,10 +24,10 @@ class AnimBase { public:
  void SetRootWeightById(int,float,float);
 };
 class CutscenePlayer { public: char pad[0x140]; std::wstring blendtree; std::wstring blendtreeName; };
-namespace Animation { class AnimationManager { public: static AnimationManager* Get(); virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual Multithreading::SynchSafePointer<AnimationTree> GetTree(std::wstring*); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual float GetAnimationLength(std::wstring*); }; }
+namespace Animation { class AnimationManager { public: static AnimationManager* Get(); virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual Multithreading::SynchSafePointer<AnimationTree> GetTree(std::wstring*); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual float GetAnimationLength(ECBase::ECString*); }; }
 namespace EC { namespace Cutscene { class Actor { public:
- void UpdatePose(float); void RemoveAnimationsNotCovering(float); void RemoveAnimation(std::wstring*,std::VerifiedWString*); void PlayOrUpdateAnimation(bool*,void*,void*,float,float); void ResetModel(); AnimBase* GetEntity(); LookAt* GetLookAt(); void* FindConversationParticipant();
- char pad0[0x150]; CutscenePlayer* player; char pad154[0xa]; bool realignWanted,realignSkipsToleranceTest; char pad160; bool realignForced; char pad162[0x450-0x162]; bool usesPose,poseHumanoid; char pad452[2]; int pose,previousPose; std::wstring treeName,poseClip,previousPoseClip; ECBase::ECString transitionClip; float poseTimeIn,transitionLength,poseSpeed,transitionDelay; bool posePlaying,transitionPlaying,previousPosePlaying,followerRuleApplied,followerEntryFound; char pad4e1[3]; float animationWeightSum;
+ void UpdatePose(float); void RemoveAnimationsNotCovering(float); void RemoveAnimation(std::wstring*,ECBase::ECString*); void PlayOrUpdateAnimation(bool*,void*,void*,float,float); void ResetModel(); AnimBase* GetEntity(); LookAt* GetLookAt(); void* FindConversationParticipant();
+ char pad0[0x150]; CutscenePlayer* player; char pad154[0xa]; bool realignWanted,realignSkipsToleranceTest; char pad160; bool realignForced; char pad162[0x450-0x162]; bool usesPose,poseHumanoid; char pad452[2]; int pose,previousPose; std::wstring treeName,poseClip; ECBase::ECString previousPoseClip,transitionClip; float poseTimeIn,transitionLength,poseSpeed,transitionDelay; bool posePlaying,transitionPlaying,previousPosePlaying,followerRuleApplied,followerEntryFound; char pad4e1[3]; float animationWeightSum;
 }; } }
 __forceinline float MinWeight(float a,float b) { return a < b ? a : b; }
 __forceinline float MaxWeight(float a,float b) { return a > b ? a : b; }
@@ -43,8 +41,8 @@ void EC::Cutscene::Actor::UpdatePose(float t) {
   if (tree.target) {
    int index = ((Animation::ModelAnimationTree*)tree.Get())->FindEntryIndex(transitionClip.c_str());
    if (index != -1) {
-    std::wstring clip((const wchar_t*)tree.Get()->GetNodeClipName(index));
-    transitionLength = Animation::AnimationManager::Get()->GetAnimationLength(&clip);
+    ClipString clip((const wchar_t*)tree.Get()->GetNodeClipName(index));
+    transitionLength = Animation::AnimationManager::Get()->GetAnimationLength(clip.get());
    }
   }
   if (transitionLength == 0.0f) transitionClip.Assign(L"");
