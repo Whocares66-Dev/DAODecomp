@@ -230,6 +230,7 @@ const GFxLineStyle* GFxShapeCharacterDef::GetLineStyles(UInt* stylesNumArg) cons
     return NULL;
 }
 
+// FUNCTION: 0x00944590
 void GFxShapeCharacterDef::GetFillAndLineStyles
 (const GFxFillStyle** pfillStylesArg, UInt* fillStylesNumArg,
 const GFxLineStyle** plineStylesArg, UInt* lineStylesNumArg) const
@@ -240,6 +241,7 @@ const GFxLineStyle** plineStylesArg, UInt* lineStylesNumArg) const
     *lineStylesNumArg = 0;
 }
 
+// FUNCTION: 0x009445C0
 void GFxShapeCharacterDef::GetFillAndLineStyles(GFxDisplayParams* paramsArg) const
 {
     paramsArg->pFillStyles = NULL;
@@ -2618,6 +2620,7 @@ UInt GFxSwfPathData::GetMemorySize(const UByte* pathsArg)
     return memSizePtrVar;
 }
 
+// FUNCTION: 0x00945A70
 void GFxSwfPathData::GetShapeAndPathCounts(const UByte* pathsArg, UInt* shapesCntArg, UInt* pathsCntArg)
 {
     UInt offsetVar = 0;
@@ -2840,6 +2843,7 @@ void GFxShapeWithStylesDef::PreTessellate(Float masterScaleArg, const GFxRenderC
     PreTessellateImpl<GFxPathData>(masterScaleArg, configArg, MaxStrokeExtent);
 }
 
+// FUNCTION: 0x00946AB0
 GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator& athIterArg)
 {
 
@@ -2908,6 +2912,7 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator& athI
     GASSERT(EdgesCount < (1UL<<31));
 }
 
+// FUNCTION: 0x00945AF0
 void GFxPathData::EdgesIterator::GetEdge(Edge* edgeArg, bool doLines2CurveConvArg)
 {
     if (EdgeIndex < EdgesCount)
@@ -2988,6 +2993,7 @@ void GFxPathData::EdgesIterator::GetEdge(Edge* edgeArg, bool doLines2CurveConvAr
     }
 }
 
+// FUNCTION: 0x00945CE0
 void GFxPathData::EdgesIterator::GetPlainEdge(PlainEdge* edgeArg)
 {
     if (EdgeIndex < EdgesCount)
@@ -3049,6 +3055,7 @@ Sfactor((defArg->GetFlags() & GFxShapeCharacterDef::Flags_Sfactor20) ? 1.0f/20.0
 {
 }
 
+// FUNCTION: 0x0094A320
 void GFxPathData::PathsIterator::AddForTessellation(GCompoundShape *csArg)
 {
     EdgesIterator itVar = GetEdgesIterator();
@@ -3130,6 +3137,7 @@ void GFxPathData::PathsIterator::CheckPage()
     }
 }
 
+// FUNCTION: 0x00946CF0
 void GFxPathData::PathsIterator::SkipComplex()
 {
     UInt32 edgesCountVar, curEdgesInfoVar = 0;
