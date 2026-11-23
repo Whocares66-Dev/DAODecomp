@@ -27,7 +27,7 @@ void GDebugAllocator::FUN_0041B2D0() {
 }
 
 // FUNCTION: 0x0041B480
-void GDebugAllocator::Free(int a, int b, int c, int d, int e)
+void GDebugAllocator::Free(void* a, int b, int c, int d, int e)
 {
     if (a) {
         char* blk = (char*)a - 8;
@@ -63,18 +63,19 @@ void GDebugAllocator::vfunction8() {
 }
 
 // FUNCTION: 0x0041B620
-int* GDebugAllocator::vfunction3(int* p, int a, int b, int c, int d)
+void* GDebugAllocator::Alloc(unsigned int size, int a, int b, int c, int d)
 {
     if (!DAT_00C1D99C)
         DAT_00C1D99C = FUN_004191C0();
-    int* record = DAT_00C1D99C->v1((int)(p + 3));
+    int* record = DAT_00C1D99C->v1(size + 12);
     if (!record)
         return 0;
-    return FUN_0041B560(record, (int)p, a, b, c, d);
+    return FUN_0041B560(record, size, a, b, c, d);
 }
 
 // FUNCTION: 0x0041B670
-int* GDebugAllocator::vfunction4(int* p, int size, int a, int b, int c, int d) {
+void* GDebugAllocator::Realloc(void* ptr, unsigned int size, int a, int b, int c, int d) {
+    int* p = (int*)ptr;
     if (!DAT_00C1D99C) DAT_00C1D99C = FUN_004191C0();
     if (!p) { int* result = DAT_00C1D99C->v1(size + 12); return FUN_0041B560(result, size, a, b, c, d); }
     if (!size) {
@@ -94,7 +95,7 @@ int* GDebugAllocator::vfunction4(int* p, int size, int a, int b, int c, int d) {
 
 
 // FUNCTION: 0x0041B750
-int* GDebugAllocator::FUN_0041B750(int a0, int a1, int a2, int a3, int a4, int a5, int a6)
+void* GDebugAllocator::AllocAligned(unsigned int a0, unsigned int a1, unsigned int a2, int a3, int a4, int a5, int a6)
 {
     if (DAT_00C1D99C == 0)
         DAT_00C1D99C = FUN_004191C0();
