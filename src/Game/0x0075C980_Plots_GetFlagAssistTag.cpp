@@ -14,7 +14,7 @@ typedef char CheckStringSize[(sizeof(std::native_wstring) == sizeof(std::wstring
 struct FlagAssistTag {
     __declspec(align(4)) char storage[sizeof(std::wstring)];
     FlagAssistTag(class Plots* plots, unsigned int plot, int flag, unsigned int index, Gff4::StructReader& buf, std::native_wstring& defaultValue);
-    ~FlagAssistTag() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    ~FlagAssistTag() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
 private:
     FlagAssistTag(const FlagAssistTag&);
     friend class Plots;

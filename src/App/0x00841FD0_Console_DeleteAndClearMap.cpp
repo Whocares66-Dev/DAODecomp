@@ -1,12 +1,5 @@
 #include "std/_Tree/const_iterator.h"
-namespace Console {
-class ConsoleFunc {
-public:
-    virtual void vfunction0();
-    virtual void vfunction1();
-    virtual ~ConsoleFunc();
-};
-}
+#include "Console/ConsoleFunc.h"  // verified class header (tools/adopt.py)
 typedef std::map<std::wstring, Console::ConsoleFunc*> ConsoleFuncMap;
 typedef ConsoleFuncMap::_Mybase Tree;
 template<> void Tree::_Erase(_Nodeptr);

@@ -1,5 +1,7 @@
 // Observer.h provides the reconstructed one-parameter std::vector used by
 // the stage. MessageObserver.h uses the allocator-aware library template.
+#include "CResARE.h"  // verified class header (tools/adopt.py)
+#define wstring LibraryWString
 #define vector LibraryVector
 #include "SmartData/IAttribute.h"
 #include <vector>
@@ -7,6 +9,7 @@
 #define MessageReceiver ObserverReceiver
 #include "Messages/MessageObserver.h"
 #undef MessageReceiver
+#undef wstring
 #undef vector
 
 #define Observer LegacyObserver
@@ -45,13 +48,6 @@ public:
     RIMTreeManager* moduleResourceManager;
 };
 extern CClientExoApp* g_clientExoApp;
-
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    char pad0[0xb0];
-};
-class CResARE : public CResGFF {};
 
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver {

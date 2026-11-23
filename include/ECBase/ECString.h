@@ -206,6 +206,7 @@ public:
     ECString() {}
     __forceinline explicit ECString(const std::wstring& text) : std::wstring(text) {}
     ECString Right(unsigned n);
+    int FUN_004C10F0(const wchar_t*, unsigned);
     int FUN_004C10C0(void* chars, int n);
     int FUN_004C1120(void* chars, int n);
     std::wstring Trim(void* chars);

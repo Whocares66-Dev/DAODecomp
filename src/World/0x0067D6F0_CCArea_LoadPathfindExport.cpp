@@ -44,7 +44,7 @@ public:
         unsigned int b = field_0x4.Get();
         int sBuf[4];
         typedef unsigned int* (__thiscall Gff4::StructReader::*ReadStruct)(int*, Gff4::Field*);
-        unsigned int* s = (reader.*reinterpret_cast<ReadStruct>(&Gff4::StructReader::GetStructField))(sBuf, (Gff4::Field*)field);
+        unsigned int* s = (reader.*reinterpret_cast<ReadStruct>(static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field*)>(&Gff4::StructReader::GetStructField)))(sBuf, (Gff4::Field*)field);
         return world->AddAreaGrid(b, a, *(Pathfinding::AreaGridBounds*)s, nameId);
     }
     unsigned char LoadPathfindExport(Resources* resource);

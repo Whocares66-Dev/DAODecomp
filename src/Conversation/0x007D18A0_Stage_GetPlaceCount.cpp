@@ -39,7 +39,7 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader& reader, Gff4::
         result.first = (unsigned int*)((char*)reader.image + reader.image->dataBase + offset);
         result.unk4 = (unsigned int)reader.image;
         result.unk8 = reader.imageSize;
-        result.unkC = field->unk6;
+        result.unkC = (field->typeWord >> 16);
     }
     return result;
 }

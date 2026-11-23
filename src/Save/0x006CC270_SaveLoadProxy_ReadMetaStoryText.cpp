@@ -19,7 +19,7 @@ struct StoryText {
     __forceinline StoryText(Gff4::StructReader* reader, const std::wstring& fallback, std::native_wstring*& result) {
         result = (std::native_wstring*)reader->ReadWStringById(storage, 0x407f, (void*)&fallback);
     }
-    __forceinline ~StoryText() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    __forceinline ~StoryText() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
     __forceinline const std::native_wstring& value() const {
         return *reinterpret_cast<const std::native_wstring*>(storage);
     }

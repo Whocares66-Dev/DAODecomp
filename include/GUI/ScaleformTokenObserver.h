@@ -5,10 +5,12 @@
 namespace std {
 class wstring {
 public:
-    int unk0[7];
+    char unk0[0x1c];
     wstring();
+    wstring(const wchar_t* s);
     wstring(const wstring& other);
     ~wstring();
+    wstring* append(const void* arg);
     wstring& operator=(const wstring& other);
 };
 }
@@ -36,6 +38,8 @@ public:
     unsigned int nextObserverId;
     void QueueTokenValue(unsigned int id, void* value);
     bool HasTokenObserver(std::wstring* label);
+    bool HasTokenObserverWithID(unsigned int id);
+    unsigned int AddTokenObserverWithID(unsigned int id, std::wstring* tokenPath, float delay);
     unsigned int AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra);
 };
 

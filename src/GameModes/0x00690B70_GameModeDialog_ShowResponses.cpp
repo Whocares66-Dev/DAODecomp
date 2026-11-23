@@ -56,7 +56,7 @@ public:
     unsigned int imageSize;
     int idx;
     unsigned int field;
-    __forceinline GenericRef(ImageView* img, unsigned sz, int offset, unsigned type) { image = img; imageSize = sz; idx = offset; field = type; }
+    __forceinline GenericRef(ImageHeader* img, unsigned sz, int offset, unsigned type) { image = img; imageSize = sz; idx = offset; field = type; }
     StructReader* GetStructReader(StructReader* out);
 };
 }
@@ -149,7 +149,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int>* replies, unsigned 
             void* fld = root.GetTemplateView(tvBuf)->FindFieldById(0x2ee2);
             int ofs;
             int listPtr;
-            Gff4::ImageView* gImage;
+            Gff4::ImageHeader* gImage;
             unsigned int gSize;
             if (fld == 0 || (ofs = *(int*)((char*)root.dataPtr + *(int*)((char*)fld + 8))) == -1) {
                 listPtr = 0;

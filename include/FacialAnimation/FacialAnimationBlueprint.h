@@ -24,6 +24,12 @@ public:
             if (!(_Ptr != ((list*)_Mycont)->head)) _invalid_parameter_noinfo();
             return _Ptr->value;
         }
+        __forceinline const_iterator& operator++() {
+            if (_Mycont == 0) _invalid_parameter_noinfo();
+            if (_Ptr == ((const list*)_Mycont)->head) _invalid_parameter_noinfo();
+            _Ptr = _Ptr->next;
+            return *this;
+        }
         __forceinline const T* operator->() const {
             return &(**this);
         }
@@ -61,6 +67,7 @@ public:
             return node != other.node;
         }
     };
+    __forceinline const_iterator const_begin() { return const_iterator(head->next, this); }
     __forceinline const_iterator const_end() { return const_iterator(head, this); }
     __forceinline iterator begin() { return iterator(this, head->next); }
     __forceinline iterator end() { return iterator(this, head); }
@@ -106,6 +113,7 @@ public:
 struct BoneBuckets {
     int unk0, unk4, unk8, unkC;
     void FUN_00519860(int, void*);
+    template<class Position> void _Assign_n(unsigned, const Position&);
 };
 namespace stdext {
 template<class T> class _Hash {
@@ -117,7 +125,18 @@ public:
     BoneBuckets buckets;
     int unk20, unk24;
     iterator erase(iterator where);
+    __forceinline iterator begin() { return nodes.const_begin(); }
     __forceinline iterator end() { return nodes.const_end(); }
+    struct _List_position {
+        iterator pos;
+        __forceinline _List_position(iterator it) : pos(it._Ptr, (const List*)it._Mycont) {}
+    };
+    __forceinline void clear() {
+        nodes.clear();
+        buckets._Assign_n<_List_position>(9, end());
+        unk20 = 1;
+        unk24 = 1;
+    }
     __forceinline bool empty() const { return nodes.empty(); }
 };
 template<class K, class V> class hash_map : public _Hash<std::pair<const K, V> > {

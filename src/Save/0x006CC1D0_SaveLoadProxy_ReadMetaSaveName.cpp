@@ -13,7 +13,7 @@ struct ReadText {
     __forceinline ReadText(Gff4::StructReader* reader, std::wstring& fallback, std::wstring*& result) {
         result = (std::wstring*)reader->ReadWStringById(storage, 0x41a8, &fallback);
     }
-    __forceinline ~ReadText() { ((std::wstring*)storage)->~wstring(); }
+    __forceinline ~ReadText() { ((std::wstring*)storage)->~basic_string(); }
 };
 class SaveLoadProxy {
 public:

@@ -1,5 +1,7 @@
 #pragma once
 
+// Legacy callers may isolate this declaration by remapping std before inclusion.
+#if !defined(_XSTRING_) || defined(std)
 namespace std {
 class wstring {
     int storage[7];
@@ -9,6 +11,8 @@ public:
     wstring& operator=(const wchar_t* s);
 };
 }
+
+#endif
 
 namespace Console {
 class ConsoleFunc {

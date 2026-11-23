@@ -16,7 +16,7 @@ struct ReadText {
     __forceinline ReadText(Gff4::StructReader* reader, const std::native_wstring& fallback, std::native_wstring*& result) {
         result = (std::native_wstring*)reader->ReadWStringById(storage, 0xbd3, (void*)&fallback);
     }
-    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
 };
 namespace EC {
 class ChunkManager {

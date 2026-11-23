@@ -3,26 +3,12 @@
 #include <windows.h>
 #include <string.h>
 #include <new>
+#define DAO_WSTRING_CONCAT_OPERATIONS
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 class String;
-
-namespace std {
-class wstring {
-public:
-    int pad0;
-    union { wchar_t* ptr; wchar_t buf[8]; } storage;
-    int size;
-    unsigned int capacity;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    wstring substr(unsigned pos, unsigned count) const;
-    String FUN_004C3AE0() const;
-    const wchar_t* c_str() const { return capacity >= 8 ? storage.ptr : storage.buf; }
-};
-}
 
 class String {
 public:
@@ -30,6 +16,7 @@ public:
     union { char* ptr; char buf[16]; } storage;
     int size;
     unsigned int capacity;
+    String FUN_004C3AE0() const;
     std::wstring ToLowerAscii() const;
     const char* data() const { return capacity >= 0x10 ? storage.ptr : storage.buf; }
     ~String() {
@@ -44,16 +31,6 @@ __forceinline String* AsString(const std::wstring& s) { return (String*)&s; }
 
 extern std::wstring g_allLinesListName;
 extern const wchar_t* g_voiceCategoryNames[4];
-
-namespace ECBase {
-class ECString {
-public:
-    int FUN_004C10F0(const wchar_t* s, unsigned n);
-    std::wstring Left(unsigned n) const;
-    int Find(const wchar_t* s, unsigned pos) const;
-    static void Format(void* dest, unsigned short* format, ...);
-};
-}
 
 class SoundContent {
 public:
@@ -90,7 +67,7 @@ bool SoundManager::EventExists(void* name)
     if (slash >= zero) {
         int next = slash + 1;
         folder = AsString(((ECBase::ECString*)name)->Left(next))->ToLowerAscii();
-        sub = ((std::wstring*)name)->substr(next, 0xffffffff);
+        sub = ((const std::wstring*)name)->substr((unsigned)next, 0xffffffff);
     }
     if (((ECBase::ECString*)&folder)->Find(L"/vo/", 0) > 0) {
         std::wstring cat;
@@ -100,7 +77,7 @@ bool SoundManager::EventExists(void* name)
             ECBase::ECString::Format(&cat, (unsigned short*)L"%s%s", folder.c_str(), *cur);
             if (inst.content->LoadEvent(&cat, 0, true)) {
                 if (inst.GetProperty((int)&g_allLinesListName, &pb)) {
-                    String d = sub.FUN_004C3AE0();
+                    String d = AsString(sub)->FUN_004C3AE0();
                     const char* dp = d.storage.ptr;
                     if (d.capacity < 0x10) dp = d.storage.buf;
                     unsigned char buf[16];

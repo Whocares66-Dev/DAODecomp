@@ -1,6 +1,7 @@
 // best attempt, score 435 (0 = match), Claude Haiku (subscription): Best score 435 of 0 (431 of 806 bytes differ), first difference at +0x47: the original keeps the 0.0 stored to weight on the x87 stack (fst dword [esp+0x3c]) and reuses it for the delta > 0 compare; ours pops it (fstp) and the fadeOutStartTime compare keeps its own zero (fcom, not fcomp). Frame (sub esp, 0xa8 and local offsets 0x3b/0x3c/0x40/0x44/0x4c/0x68), animatable/actor tests, ApplyPose and Tick argument shapes, the FxName/PlayAnim order and the c_str layout (write myres >= 16 ? bx[0] : &bx[0] to get jb/mov/jmp) all line up. Tried for the fst: 0.0 < fo (fld fo first, worse), !(fo <= 0.0) (436), !(0.0 >= fo) (691), 0 < fo (691), weight = 0.0 double literal (436). Second open block, GetPlaybackPositionMs conversion at +0x15b..+0x18e: the original reads lo first and stores it back, masks hi in place, fild, sets hi to the sign and lo to 0, fild, then fchs + faddp then fmul 0.0010000000474974513; ours folds the negation into fsubp, and reordering the lo/hi loads made it 436. Not tried: the x87 zero reuse in the rest of the function, the FxName/PlayAnim EH state stores (unchecked, the shift hides them). Names and types for the checker: DAT_00b2b56c for Update::s_stopFadeSeconds (float 2.0, named by address); std::string (narrow: FxName takes const char*, the dtor is std::string::~string at 0x4013F0, FUN_004C3AE0 returns the string by value through a hidden pointer and returns it in eax); the packet's std::wstring for animationName and animationGroupName looks wrong (0x1C bytes, narrow data). No name complaints from the checker.
 // Candidate for 0x00850FB0 FacialAnimation::FacialAnimationPlayer::Update. Check: python tools/daocheck.py <this file>
 
+#include "FacialAnimation/IFaceAnimatable.h"  // verified class header (tools/adopt.py)
 class SoundEventInstance {
 public:
     unsigned char GetPlaybackPositionMs(unsigned long long* position);
@@ -49,15 +50,6 @@ public:
 }
 
 namespace FacialAnimation {
-class IFaceAnimatable {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual bool BindPlayer(void* player);
-    virtual bool Slot4();
-};
-
 class FacialAnimationPlayer {
 public:
     char pad0[4];
@@ -97,7 +89,10 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, bool flag)
         }
     }
     if (fadingOut) {
-        if (animatable->Slot4()) {
+        // MarkDirtyIfShown returns a bool through slot 4.
+        typedef bool (__thiscall *MarkDirtyIfShownFunction)(IFaceAnimatable*);
+        if (reinterpret_cast<MarkDirtyIfShownFunction>(
+                (*reinterpret_cast<void***>(animatable))[4])(animatable)) {
             ApplyPose(0.0, weight, true, false);
         }
         fadingOut = false;

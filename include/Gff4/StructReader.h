@@ -44,11 +44,28 @@ public:
     unsigned int imageSize;
     unsigned int typeIndex;
     char* dataPtr;
+
+    StructReader() {}
+    StructReader(int base, int size, int type, int data)
+        : image((ImageHeader*)base), imageSize(size), typeIndex(type), dataPtr((char*)data) {}
+    StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data) {
+        imageSize = size;
+        typeIndex = type;
+        image = (ImageHeader*)base;
+        dataPtr = (char*)data;
+        if (data > base + size || data <= base) {
+            image = 0;
+            imageSize = 0;
+            dataPtr = 0;
+        }
+    }
+
     unsigned int* GetQword_0x0(unsigned int* out);
     TemplateView* GetTemplateView(void* out);
     unsigned int* GetFieldTypeWord(unsigned int* out, Field* field);
     unsigned int GetFieldRawDword(Field* field);
     StructReader GetStructField(Field* field);
+    void GetStructField(void* out, void* field);
     void* GetValueRefById(void* out, unsigned int fieldId);
     void* ReadStringPtr(void* field, void* defaultValue);
     void* ReadStringById(unsigned int id, void* defaultString);

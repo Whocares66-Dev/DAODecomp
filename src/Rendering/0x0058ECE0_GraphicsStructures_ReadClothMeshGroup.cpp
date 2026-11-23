@@ -74,7 +74,7 @@ void* StructReader::MakeListReader(void* out, void* valueRef) {
 
 namespace Gff4 {
 unsigned ReadDwordAt(void *, unsigned);
-unsigned StructReader::ReadDword(unsigned *rawField, unsigned *fallback) {
+unsigned StructReader::ReadDword(void* rawField, unsigned *fallback) {
     Field* field = reinterpret_cast<Field*>(rawField);
     if (field) {
         unsigned view[2];

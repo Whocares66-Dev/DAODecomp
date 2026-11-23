@@ -112,7 +112,7 @@ bool __stdcall ReadSpawnVolumeMeshData(Gff4::StructReader* reader, SpawnVolumeMe
 {
     Math::Vector4f buf;
     Math::Vector4f v4;
-    Gff4::StructListReader list;
+    Gff4::ListPointer list;
 
     unsigned int count;
     unsigned char isTris;

@@ -12,6 +12,8 @@ public:
     T* first;
     T* last;
     T* end;
+    vector(unsigned n, const T& value);
+    vector(unsigned n, const T& value, int) { this->vector::vector(n, value); }
     vector() : first(0), last(0), end(0) {}
     vector(const vector& other) : first(0), last(0), end(0) { if (other.first) copy(other); }
     void copy(const vector&);
@@ -70,6 +72,17 @@ public:
     };
 
     iterator end_it() { return iterator(last, this); }
+    iterator insert(iterator where, const T& value);
+    unsigned capacity() const { return first ? end - first : 0; }
+    void append(const T& value) {
+        if (size() < capacity()) {
+            T* p = last;
+            *p = value;
+            last = p + 1;
+        } else {
+            insert(end_it(), value);
+        }
+    }
     T& back() { return *(end_it() - 1); }
     unsigned int size() { return first == 0 ? 0 : (unsigned int)(last-first); }
     bool empty() const { return size() == 0; }
@@ -99,6 +112,7 @@ struct Block { unsigned short offset; unsigned char entranceCount; unsigned char
 struct FloodBits { int bitCount; std::vector<unsigned int> words; FloodBits() : bitCount(0) {} };
 class MapAbstraction {
 public:
+    ~MapAbstraction() throw();
     int HasSecondLevel();
     void Free();
     int BlockOfCell(int column, int row);
