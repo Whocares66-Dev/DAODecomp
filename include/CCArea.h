@@ -25,6 +25,7 @@
 #include "ECBase/ECDynArray.h"
 
 class IKDNode;
+class CCObject;
 
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject {
 public:
@@ -47,6 +48,7 @@ public:
     virtual void RegisterMessageHandlers();                               // 0x0067F9E0
 
     void RemoveFromCreatureTree(void* creature);                          // 0x0067D0F0
+    void RestoreStateOnObjects();                                         // 0x0067C0D0
 
     char pad12C[0x584 - 0x12C];
     IKDNode* creatureTree;                                                // +0x584 the creature k-d tree's root
