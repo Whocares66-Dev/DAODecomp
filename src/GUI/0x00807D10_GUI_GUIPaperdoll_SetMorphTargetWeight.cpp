@@ -63,7 +63,7 @@ const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.0010000000474974513f;
 // FUNCTION: 0x00807D10
 void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString& name, float weight, bool add)
 {
-    if (name.layout().unk14) {
+    if (!name.empty()) {
         int index = FindMorphTarget(name);
         if (index < 0) {
             HeadPreset::ModelWeight mw;
