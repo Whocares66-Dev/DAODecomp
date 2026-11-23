@@ -1,14 +1,31 @@
 #pragma strict_gs_check(on)
 #include <xstring>
-// Additional executable-specific wide-string operations.
-#pragma push_macro("throw")
-#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
 #include "ECBase/ECString.h"
-#undef throw
 #undef Yield
+
+// Keep the pool-string copy constructor out of line, as at the call site.
+__declspec(noinline) ECBase::ECString::ECString(const ECString& other) : PoolString(other) {}
+// These are uninitialized object storage, not a string representation. The
+// element types preserve VC8 /GS placement of persistent and temporary buffers.
+struct __declspec(align(4)) PersistentRimStorage { wchar_t bytes[sizeof(ECBase::ECString) / sizeof(wchar_t)]; };
+struct TemporaryRimStorage { int words[sizeof(ECBase::ECString) / sizeof(int)]; };
+// Concatenation uses the pool allocator, but LTCG passes its left operand in
+// ecx and its result buffer explicitly on the stack. Own that constructed
+// ECString here so its ordinary destructor also runs on exception paths.
+template<class Storage> class RimName {
+ Storage storage;
+public:
+ __forceinline ~RimName() { value().~ECString(); }
+ __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(&storage); }
+ __forceinline RimName(const ECBase::ECString& lhs, const wchar_t* rhs, ECBase::ECString*& result) {
+  typedef ECBase::PoolString (*StandardConcat)(const ECBase::PoolString&, const wchar_t*);
+  typedef ECBase::ECString* (__thiscall *ExecutableConcat)(const ECBase::ECString&, ECBase::ECString*, const wchar_t*);
+  result = ((ExecutableConcat)static_cast<StandardConcat>(&std::operator+))(lhs, &value(), rhs);
+ }
+};
 namespace ECResMan {
-class ResMan { public: bool IsRimRegistered(void*); int GetRimLoadState(void*); void LoadRim(void*,bool,int,int,int,int,int); };
-ResMan* Manager(); void GpuRimName(void*);
+class ResMan { public: bool IsRimRegistered(const ECBase::ECString*); int GetRimLoadState(const ECBase::ECString*); void LoadRim(const ECBase::ECString*,bool,int,int,int,int,int); };
+ResMan* Manager(); void GpuRimName(ECBase::ECString*);
 }
 namespace Multithreading { void Yield(); }
 namespace EC { class CExteriorChunk { public:
@@ -20,16 +37,18 @@ __declspec(noinline) bool EC::CExteriorChunk::ReturnTrue_4(int) { return true; }
 bool EC::CExteriorChunk::LoadDetailRim(int detail, bool block)
 {
  ECBase::ECString& name = names[detail];
- std::wstring rim = name + L".rim";
+ ECBase::ECString* result;
+ RimName<PersistentRimStorage> rimStorage(name, L".rim", result);
+ ECBase::ECString& rim = rimStorage.value();
  ECResMan::ResMan* mgr = ECResMan::Manager();
- std::wstring gpu = rim;
+ ECBase::ECString gpu = rim;
  ECResMan::GpuRimName(&gpu);
  bool gpuRegistered = mgr->IsRimRegistered(&gpu);
  if (!mgr->IsRimRegistered(&rim)) {
-  if (gpu._Mysize && gpuRegistered) {
-   unsigned length = names[detail]._Mysize;
-   if (length < 4 || name.Right(4).FUN_004C0E80(L".gpu")) name.append(L".gpu");
-   rim = name + L".rim";
+  if (gpu.size() && gpuRegistered) {
+   unsigned length = names[detail].size();
+   if (length < 4 || (unsigned char)name.Right(4).FUN_004C0E80(L".gpu")) name.append(L".gpu");
+   { RimName<TemporaryRimStorage> updated(name, L".rim", result); rim = *result; }
   } else return true;
  }
  int state = mgr->GetRimLoadState(&rim);
