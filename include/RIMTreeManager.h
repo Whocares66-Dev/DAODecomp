@@ -1,4 +1,5 @@
 #pragma once
+#include "RimLoadedMessage.h"
 namespace Gff4 { class StructReader; }
 #include "dao_vc8_intrin.h"
 #include <new>
@@ -24,11 +25,7 @@ namespace Core { struct Vector { template<class T> void VectorRemoveValue(T*); t
 namespace Messages {
 class IObservable { public: virtual ~IObservable() {} virtual void AddObserver(void*)=0; virtual void RemoveObserver(void*)=0; virtual void NotifyObservers(void*)=0; };
 class Observable : public IObservable { public: Observable() { observers=0; } virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); int observers; };
-struct ClassInfo { void* name; ClassInfo* parent; };
-class Message { public: Message(); virtual void* GetType(); virtual void* Clone(); virtual void* InitType(); virtual void vf0C(); virtual ~Message(); virtual void Read_UInt(void*); static ClassInfo s_classInfo; };
-class GameMessage : public Message { public: static ClassInfo s_classInfo; };
 }
-class RimLoadedMessage : public Messages::GameMessage { public: RimLoadedMessage(const std::wstring&); virtual ~RimLoadedMessage(); char data[0x1c]; };
 class RimUnloadedMessage : public Messages::GameMessage { public: RimUnloadedMessage(const std::wstring&); virtual ~RimUnloadedMessage(); std::wstring name; };
 namespace ECBase {
 class ECString : public std::wstring { public: bool EqualsNoCase(ECString*); };

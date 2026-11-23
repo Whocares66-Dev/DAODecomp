@@ -21,6 +21,8 @@ namespace TlkStd { using namespace std; }
 #undef ECBase
 #undef std
 
+// Reuse the message base brought in by CTlkTable's canonical RimLoadedMessage.
+namespace RimMessages { typedef TlkMessages::GameMessage GameMessage; }
 #define std RimStd
 #define ECBase RimBase
 #define Messages RimMessages

@@ -1,4 +1,25 @@
 #include "../../include/RimLoadedMessage.h"
+#include "VC8StringOperations.h"
+#include <new>
+
+__forceinline RimLoadedMessage::NameStorage::NameStorage() {
+    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string();
+}
+__forceinline RimLoadedMessage::NameStorage::NameStorage(const NameStorage& other) {
+    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(
+        *reinterpret_cast<const VC8WideString*>(other.storage));
+}
+__forceinline RimLoadedMessage::NameStorage::NameStorage(const VC8WideString& name) {
+    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(name);
+}
+__forceinline RimLoadedMessage::NameStorage::~NameStorage() {
+    reinterpret_cast<VC8WideString*>(storage)->~basic_string();
+}
+
+__forceinline RimLoadedMessage::NameStorage& RimLoadedMessage::NameStorage::operator=(const NameStorage& other) {
+    *reinterpret_cast<VC8WideString*>(storage) = *reinterpret_cast<const VC8WideString*>(other.storage);
+    return *this;
+}
 
 void* operator_new(unsigned int size);
 
@@ -77,7 +98,7 @@ void * RimLoadedMessage::GetName()
 
 // From src/Messaging/0x00A58330_RimLoadedMessage_RimLoadedMessage_FromName.cpp
 // FUNCTION: 0x00A58330
-RimLoadedMessage::RimLoadedMessage(const std::wstring& name)
+RimLoadedMessage::RimLoadedMessage(const VC8WideString& name)
     : Messages::GameMessage(), unk4(name)
 {
 }
