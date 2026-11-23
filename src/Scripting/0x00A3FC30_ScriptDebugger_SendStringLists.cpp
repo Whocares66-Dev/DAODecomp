@@ -31,33 +31,7 @@ namespace std {
 
 __forceinline void PutByte(void* const& buffer, const unsigned char& value, unsigned offset) { ((unsigned char*)buffer)[offset] = value; }
 
-class CVirtualMachineCmdImplementer {
-public:
-    virtual void slot00();
-    virtual void slot01();
-    virtual void slot02();
-    virtual void slot03();
-    virtual void slot04();
-    virtual void slot05();
-    virtual void slot06();
-    virtual void slot07();
-    virtual void slot08();
-    virtual void slot09();
-    virtual void slot0A();
-    virtual void slot0B();
-    virtual void slot0C();
-    virtual void slot0D();
-    virtual void slot0E();
-    virtual void slot0F();
-    virtual void slot10();
-    virtual std::wstring GetGameDefinedStructureName(int i);
-    virtual std::wstring GetGameDefinedStructureDisplayName(int i);
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual int SendToDebugger(void* buf, int len);
-};
+#include "CVirtualMachineCmdImplementer.h"
 
 class CVirtualMachine {
 public:
