@@ -1,11 +1,10 @@
-// The legacy narrow-string constructor is absent from the verified header.
-#include <xstring>
+// Integer storage preserves the original temporary's stack protection layout.
 #include "ECBase/ECString.h"
 
 struct ReportString {
     int storage[sizeof(ECBase::ECString) / sizeof(int)];
     __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
-    __forceinline ReportString(const char* text) { value().textref().basic_string::basic_string(text); }
+    __forceinline ReportString(const char* text) { value().ECString::ECString(text); }
     __forceinline ~ReportString() { value().~ECString(); }
 };
 class AIMaster {
