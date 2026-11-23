@@ -9,6 +9,7 @@
 #include "GFxLineStyle.h"
 #include "GFxStream.h"
 // Isolate the loader header's independent legacy logging declarations.
+#include "GFxLoaderTask.h"
 namespace LoaderHeader {
 #include "GFxLoadProcess.h"
 }

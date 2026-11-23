@@ -59,7 +59,7 @@ __forceinline ChildData* GetData(Child* ch, bool& result) {
  return ch->data.present ? &ch->data : 0;
 }
 
-__forceinline int Enabled(GFxLoadProcess* input) { LoadState* state = reinterpret_cast<LoadState*>(input->padLoader); LoadData* data = state->data; return data->flag; }
+__forceinline int Enabled(GFxLoadProcess* input) { LoadState* state = reinterpret_cast<LoadState*>(input->loadStates.p); LoadData* data = state->data; return data->flag; }
 void FUN_009105E0(char*, int, int);
 inline void* operator new(unsigned, void* p) { return p; }
 template<class T> __forceinline T* AllocFont(unsigned size) {

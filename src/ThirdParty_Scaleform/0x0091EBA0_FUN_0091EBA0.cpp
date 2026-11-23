@@ -8,6 +8,7 @@
 #include "ResourceHandle.h"
 #include <GFxFontResourceCreator.h>
 
+#include "GFxLoaderTask.h"
 namespace LoaderHeader {
 #include "GFxLoadProcess.h"
 }

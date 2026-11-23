@@ -63,7 +63,7 @@ __forceinline GFxMovieDefImpl* CheckImport(GFxMovieBindProcess* process,
     GFxMovieDefImpl* movie, GFxLoadStates* states, unsigned flags, Node* stack)
 {
     if (process && ((flags & 1) || !reinterpret_cast<Object*>(states)->FUN_0091DDF0(reinterpret_cast<int>(process))))
-        process->FUN_0091D2B0();
+        process->vfunction2_for_GFxLoaderTask();
 
     Node* entry = stack;
     while (entry) {
