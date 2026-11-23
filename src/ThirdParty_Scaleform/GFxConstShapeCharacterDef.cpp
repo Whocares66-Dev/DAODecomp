@@ -30,7 +30,7 @@ void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader* loader, Tag* tag)
   rc->GFxRenderConfig::GFxRenderConfig((void*)flags,-1,-1);
   float value = config->value;
   shape->vfunction11(value,rc);
-  if (rc->renderer) ((GRendererRefOps*)rc->renderer->referenceOps)->release(rc->renderer,0);
+  if (rc->renderer) ((GRendererRefOps*)rc->renderer->referenceOps)->Release(rc->renderer,0);
   rc->GFxState::~GFxState();
  }
  FUN_009105E0(log,"  bound rect:");

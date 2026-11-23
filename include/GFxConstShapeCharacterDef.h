@@ -5,19 +5,7 @@
 #include <stddef.h>
 #include <new>
 
-#include "GRenderer.h"
-
-struct GRendererRefOps { void* add; void (__fastcall *release)(GRenderer*, int); };
-
-class GFxRenderConfig : public GFxState {
-public:
-    GRenderer* renderer;
-    int pad[5];
-    GFxRenderConfig(void*, int, int) throw();
-    ~GFxRenderConfig() throw() {
-        if (renderer) ((GRendererRefOps*)renderer->referenceOps)->release(renderer, 0);
-    }
-};
+#include "GFxRenderConfig.h"
 
 #include "GFxResource.h"
 
