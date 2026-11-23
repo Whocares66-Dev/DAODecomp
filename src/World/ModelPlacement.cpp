@@ -1,10 +1,16 @@
-#define DAO_CONTENT_WSTRING_OPERATIONS
-#define DAO_WSTRING_CONCAT_OPERATIONS
+#include "ECMemory/StringAllocator.h"
+#include <string>
+// Preserve the executable's out-of-line pool-string operations.
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string();
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >&);
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::~basic_string();
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >& std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::operator=(const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >&);
 #include "ECBase/ECString.h"
 #include <vector>
-#undef DAO_WSTRING_CONCAT_OPERATIONS
-#undef DAO_CONTENT_WSTRING_OPERATIONS
+// Select the engine allocator in this unit without changing shared declarations.
+#define wstring basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >
 #include "../../include/EC/ModelPlacement.h"
+#undef wstring
 #include "Gff4/StructReader.h"
 template<> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas&);
 #define unkC4 unkB0.pad[5]
@@ -56,7 +62,7 @@ void* EC::ModelPlacement::operator=(void* other) {
     unk24 = o->unk24;
     unk40 = o->unk40;
     if (&overrides != &o->overrides) {
-        ((stdext::hash_map<unsigned int, std::wstring>*)&overrides)->_Copy(&o->overrides);
+        ((stdext::hash_map<unsigned int, ECBase::PoolString>*)&overrides)->_Copy(&o->overrides);
     }
     unkB0.operator=(&o->unkB0);
     unk13c = o->unk13c;
@@ -112,11 +118,11 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader* reader) {
             struct { Gff4::TemplateView a,c; } views;
             Gff4::TemplateView viewb;
             void* fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
-            std::wstring nameA(static_cast<const wchar_t*>(elem.ReadStringPtr(fieldA, &defaults.name)));
+            ECBase::ECString nameA(static_cast<const wchar_t*>(elem.ReadStringPtr(fieldA, &defaults.name)));
             elem.ReadFloatVector4(tv, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
             Math::VectorUA4f v0(tv);
             void* fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
-            __declspec(align(4)) std::wstring nameB(static_cast<const wchar_t*>(elem.ReadStringPtr(fieldB, &defaults.path)));
+            __declspec(align(4)) ECBase::ECString nameB(static_cast<const wchar_t*>(elem.ReadStringPtr(fieldB, &defaults.path)));
             __declspec(align(8)) LightmapAtlas atlas(nameA, &v0, nameB);
             atlases.push_back(atlas);
         } while (++i < count);
