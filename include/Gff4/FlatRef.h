@@ -2,6 +2,7 @@
 #include <xmmintrin.h>
 #include <vector>
 #include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
 namespace Gff4 {
 struct File { TemplateView* GetTemplateView(void*, unsigned int); };
 struct Buf : std::vector<unsigned char> { unsigned int Ptr() { if (!empty()) return (unsigned int)&*begin(); return 0; } };
@@ -13,7 +14,6 @@ struct FieldRef {
  bool IsStructRef() const { return ((flags >> 29) & 1) != 0; }
  static bool Bit30(unsigned int w) { return ((w >> 30) & 1) != 0; }
 };
-struct TypeWord { unsigned int v; TypeWord(unsigned int x) { v=x; } TypeWord(const TypeWord& o) { v=o.v; } };
 class FlatRef {
 public:
  FlatFile* file;
