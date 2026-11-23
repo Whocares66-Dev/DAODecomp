@@ -34,6 +34,20 @@ before relying on these.
 
 Scaling up: `c2d-highcpu-32` (the script's default). Chosen 2026-11-21 over `n2-highcpu-32` (32 GB, about $0.40 an hour less): the faster cores are worth the difference on compile-bound work, and 64 GB is more than enough.
 
+## Batches
+
+Run these commands from the coordinator repository.
+
+```powershell
+python tools/cloud/batch.py send --n 200
+python tools/cloud/batch.py status
+python tools/cloud/batch.py collect
+```
+
+`send` reserves work and publishes the update, queue context and manifest. On the VM, `batch_host.py serve` activates each delivery and starts a driver for each unfinished wave with work. If a driver exits early, the next pass starts it again. `status` reads the VM on demand and lists each wave, its job count and its remaining jobs. `collect` requests an export at the saved cursors and files results locally. Use `batch.py run` for recurring transfers.
+
+The `vm-agent` session manages VM health, logins, disk and workload and messages the coordinator when it needs action.
+
 ## Builder and header deduplication agents
 
 Run these commands from the coordinator repository. Use a fresh slug for each dispatch.
@@ -47,7 +61,7 @@ python tools/cloud/remote_agent.py fetch gfx-headers
 python tools/cloud/remote_agent.py apply gfx-headers
 ```
 
-The VM clones its mirror into a private baseline, applies the batch update for local master, the working-tree overlay and packet inputs, and hashes the resulting files. The detached Codex process works in `C:\dao\agents\<slug>` with workspace-write and a temporary directory inside that copy. The Windows Server worker uses Codex's unelevated restricted-token sandbox, which works without administrator setup. It uses the provisioned compiler, executable, facts and batch supervisor's Codex login. The coordinator manages the VM lifetime. [Windows sandbox implementations](https://learn.chatgpt.com/docs/windows/windows-sandbox)
+The VM clones its mirror into a private baseline, applies the batch update for local master, the working-tree overlay and packet inputs, and hashes the resulting files. The detached Codex process works in `C:\dao\agents\<slug>` with workspace-write and a temporary directory inside that copy. The Windows Server worker uses Codex's unelevated restricted-token sandbox, which works without administrator setup. It uses the provisioned compiler, executable, facts and batch supervisor's Codex login. The VM agent manages VM operations. [Windows sandbox implementations](https://learn.chatgpt.com/docs/windows/windows-sandbox)
 
 Write paths relative to the repository root. In a remote brief, “install under the filing lock” means **leave the final files in the private copy and stop**. The coordinator owns installation into the live repository. Source and header edits can be returned by default. To authorize a builder to return tool edits, include the following line on its own in the brief.
 

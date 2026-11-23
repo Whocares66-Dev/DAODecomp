@@ -1,4 +1,5 @@
 #pragma once
+#include "Graphics/VertexStreamMask.h"
 #include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
 #include <xutility>
@@ -28,7 +29,7 @@ public:
     using std::vector<void*>::_Mylast;
     void** data() { return empty() ? 0 : &front(); }
 };
-class VertexStreamMask { public: int unk0, unk4, unk8; void Merge(const VertexStreamMask&); };
+
 class MaterialPass : public IMemoryFootprint { public:
  virtual bool Load(); virtual void Apply(); virtual bool Validate(); virtual void Rebind(); virtual void ApplyParameter(); virtual bool vf1C();
  VertexStreamMask* GetVertexStreamMask(); void VisitShaders(void*);

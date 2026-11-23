@@ -9,6 +9,7 @@ class AttachDependency;
 class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
 public:
     ObjectNode(void*, void*);
+    void AddChild(ObjectNode*);
     virtual ~ObjectNode();
     virtual int* GetModelSpaceMatrix();
     virtual void GetWorldTranslation(float*);
@@ -53,7 +54,7 @@ public:
     virtual void GetMemoryFootprint(int*, int*);
     char pad0[0x180 - 0x10];
 };
-class ObjectNodeCrust : public ObjectNode {
+class __declspec(align(16)) ObjectNodeCrust : public ObjectNode {
 public:
     ObjectNodeCrust(void*, void*);
     virtual ~ObjectNodeCrust();
@@ -63,6 +64,7 @@ public:
     virtual void DeleteAttachDependency();
     virtual void GetKind() const;
     virtual void GetMemoryFootprint(int*, int*);
+    static void* Create(void*, void*, void*);
     static void* CreateObjectNodeCrust(void*, void*, void*);
     int GetHookID();
     void SetAttachDependency(void*);

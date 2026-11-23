@@ -1,11 +1,5 @@
 #pragma once
-#include "GRefCountBase.h"
-
-class GFxState : public GRefCountBase<GFxState> {
-public:
-    virtual ~GFxState() throw();
-    int unk10;
-};
+#include "GFxState.h"
 
 class GFxFSCommandHandler : public GFxState {
 public:

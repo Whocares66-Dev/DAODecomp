@@ -33,6 +33,7 @@ public:
     static Vector4f* __cdecl SubHomogeneous(Vector4f* out, const Vector4f* a, const Vector4f* b);
     static float __cdecl Dot4(const Vector4f* a, const Vector4f* b);
     static Vector4f* __cdecl NormalizedXYZ(Vector4f* out, const Vector4f* v);
+    __if_not_exists(UnitW) { static void* UnitW(); }
 };
 }
 
@@ -50,6 +51,7 @@ public:
     Vector3* GetZAxis(Vector3* out);
     static Quaternion* __cdecl FromDirectionZUp(Quaternion* out, const Math::Vector4f* dir);
     Quaternion() {}
+    Quaternion(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
     Quaternion(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
     static Quaternion FromTo(const Vector3* from, const Vector3* to);
     static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);

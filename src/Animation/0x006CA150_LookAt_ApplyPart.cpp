@@ -1,27 +1,13 @@
 // Candidate for 0x006CA150 LookAt::ApplyPart.
 #include <math.h>
 
-struct Quaternion {
-    float x, y, z, w;
-    Quaternion() {}
-    Quaternion(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
-    Quaternion& operator=(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
-    ~Quaternion() {}
-    Quaternion* Conjugate(Quaternion* __restrict out);
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
-};
+#include "Quaternion.h"
 
 struct PartLookAtController {
     char pad0[0x24];
     Quaternion rotation;
     void Update(float dt, Quaternion q, bool forceApply);
 };
-
-namespace Math {
-struct Vector4f {
-    static void* UnitW();
-};
-}
 
 struct LookAt {
     static void __stdcall ApplyPart(PartLookAtController* p, unsigned char flag, float dt, float* q, bool force);
@@ -30,9 +16,10 @@ struct LookAt {
 // FUNCTION: 0x006CA150
 void __stdcall LookAt::ApplyPart(PartLookAtController* p, unsigned char flag, float dt, float* q, bool force)
 {
+    struct RotationTemp : Quaternion { ~RotationTemp() {} };
     if (flag != 0) {
         p->Update(dt, *(Quaternion*)q, force);
-        Quaternion c;
+        RotationTemp c;
         *(Quaternion*)q = Quaternion::Multiply(*(Quaternion*)q, *p->rotation.Conjugate(&c));
     } else {
         float a = p->rotation.w;
@@ -40,7 +27,7 @@ void __stdcall LookAt::ApplyPart(PartLookAtController* p, unsigned char flag, fl
             return;
         }
         p->Update(dt, *(Quaternion*)Math::Vector4f::UnitW(), force);
-        Quaternion c;
+        RotationTemp c;
         *(Quaternion*)q = Quaternion::Multiply(*(Quaternion*)q, *p->rotation.Conjugate(&c));
     }
 }

@@ -1,33 +1,22 @@
 #pragma once
 #include <windows.h>
 
-namespace EC { namespace Cutscene { namespace Actor {
-class Actor {
-public:
-    void* GetMappedCreature();
-    void* GetEntity();
-};
-class Action {
-public:
-    Action(void* reader, void* actor);
-    virtual ~Action();
-    virtual void Update(float dt, float tLocal);
-    virtual void Reset();
-    virtual void Stop();
-    virtual void SetPaused();
-    virtual void CollectDependencies(void* actorList);
-    virtual void vf18();
-    virtual void WantsSubsteps();
-    virtual void OnBind();
-    char pad4[0xc];
-    Actor* actor;
-    char pad14[0x14];
-};
-class ActionSetGore : public Action {
+// Declare this action and its actor helpers beside the existing nested action.
+#define ActionSpeakLine ActionSpeakLine; class ActionSetGore; \
+    void* GetMappedCreature(); void* GetEntity()
+#include "EC/Cutscene/Actor/Action.h"
+#undef ActionSpeakLine
+
+namespace EC { namespace Cutscene {
+class Actor::ActionSetGore : public Actor::Action {
 public:
     ActionSetGore(void* gffStruct, void* actor);
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     float unk28;
 };
-} } }
+} }
+
+// The recovered constructor passes both base arguments as void pointers.
+#define Action(reader, actor) Action(static_cast<Gff4::StructReader*>(reader), \
+                                    static_cast<EC::Cutscene::Actor*>(actor))

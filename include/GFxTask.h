@@ -1,10 +1,17 @@
 #pragma once
+#include "GFxResource.h"
 #include "GRefCountBase.h"
 #include <windows.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
+// The verified load-vars header carries its own smaller GFxTask declaration.
+// Keep that declaration scoped separately from this consolidated owner.
+namespace LoadVarsHeader {
+#include "GFxLoadVarsTask.h"
+}
+using LoadVarsHeader::GFxLoadVarsTask;
 namespace GMemory { void __stdcall Free(void*); }
-class GFxResource { public: void Release(); };
+
 struct Ref { int unk0, unk4; union { LONG count; volatile LONG unk8; }; };
 struct Callback { void (__fastcall *unk0)(void*, int); void (__fastcall *unk4)(void*, int); };
 struct Object { int unk0, unk4; Callback* unk8; };
@@ -24,10 +31,5 @@ struct Owner;
 struct OwnerVTable { void (__fastcall *unk0)(Owner*, int); void (__fastcall *release)(Owner*, int); };
 struct Owner { int unk0, unk4; OwnerVTable* unk8; };
 __forceinline LONG Dec(Ref* r) { return InterlockedExchangeAdd(&r->count, -1) - 1; }
-class GFxLoadVarsTask : public GFxTask {
-public:
- Owner* unk18; Ref* unk1C; Ref* unk20; Ref* unk24; int unk28, unk2C; bool unk30;
- virtual ~GFxLoadVarsTask() throw();
- void FUN_0094DFB0();
-};
+
 

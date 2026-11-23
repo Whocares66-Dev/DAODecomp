@@ -1,19 +1,32 @@
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+
+#include <string>
+
+// This standard-library operation is out of line in the game.
 namespace std {
-template<class T>
-class vector {
+template<> void vector<void*>::_Tidy() throw();
+}
+
+namespace ECBase {
+template<class T> class ECDynArray {
 public:
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
+    void DestroyAll(char freeStorage);
     int pad[4];
 };
-
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
 }
+
+// VC8's SDK string contains a character buffer that changes /GS instrumentation.
+// Use opaque storage for this local while calling the game's string operations.
+class ArmyControlName {
+public:
+    void FUN_004C2480(const wchar_t* text);
+    void FUN_004C0DB0();
+    __forceinline ArmyControlName(const wchar_t* text) { FUN_004C2480(text); }
+    __forceinline ~ArmyControlName() { FUN_004C0DB0(); }
+    int storage[sizeof(std::wstring) / sizeof(int)];
+};
 
 struct unk_ptr {};
 
@@ -25,15 +38,6 @@ public:
     virtual void v3();
     virtual ~ArmyInfo();
 };
-
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-    int pad[4];
-};
-}
 
 namespace ECBase {
 template<class K> struct ECHashParams {};
@@ -93,29 +97,6 @@ public:
 namespace ScriptBackend_ns {}
 
 namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    char pad0[4];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
-
 class ObservableBase {
 public:
     virtual ~ObservableBase();
@@ -127,9 +108,9 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 
 class SmartObject : public Messages::MessageObserver, public AttributesBase, public Messages::ObservableBase {
 public:
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     char pad0[0x58 - 0x24];
 };
@@ -137,9 +118,9 @@ public:
 
 class ArmyControl : public SmartData::SmartObject {
 public:
-    virtual void * GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void * Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ArmyControl();
     void ForScript_SetPlotActionSet(int v);
@@ -155,9 +136,9 @@ public:
 ArmyControl::~ArmyControl()
 {
     {
-        std::wstring name(L"ArmyControl");
+        ArmyControlName name(L"ArmyControl");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        tm->ClearObject(tm->names.Hash(&name));
+        tm->ClearObject(tm->names.Hash(reinterpret_cast<std::wstring*>(&name)));
     }
     ForScript_SetPlotActionSet(0);
     ((ECBase::ECDynArray<unk_ptr>*)&armyInfos)->DestroyAll(0);

@@ -1,58 +1,72 @@
 #pragma once
-
 #include <hash_map>
-#include <string>
-#include <utility>
-#include <vector>
-#include "Multithreading/Mutex.h"
-
-// Stand-in for the separately compiled wide-string operations used by these
-// functions. Keep the VC8 string layout and the two inline accessors.
+#pragma push_macro("EndsWith")
+#undef EndsWith
+#pragma push_macro("ECString")
+#ifdef ECString
+// Some includers give the resource string its own VC8 specialization.
+#undef ECString
 namespace std {
-template<>
-class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
 public:
     basic_string();
     basic_string(const wchar_t*);
     basic_string(const basic_string&);
     ~basic_string();
     int FUN_004C10F0(const wchar_t*, unsigned);
-    basic_string substr(unsigned, unsigned) const;
-    bool operator<(void*);
-
     unsigned size() const { return length; }
-    const wchar_t* c_str() const {
-        return capacity >= 8 ? storage.pointer : storage.buffer;
-    }
-
+    const wchar_t* c_str() const { return capacity >= 8 ? storage.pointer : storage.buffer; }
 private:
-    int allocator;
-    union {
-        wchar_t buffer[8];
-        wchar_t* pointer;
-    } storage;
+    int allocatorStorage;
+    union { wchar_t buffer[8]; wchar_t* pointer; } storage;
     unsigned length;
     unsigned capacity;
 };
+}
+#else
+#define DAO_WSTRING_CONCAT_OPERATIONS
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#pragma push_macro("substr")
+#undef substr
+// ResourceSource calls two out-of-line members of the VC8 wide string.
+// Extend the declaration at the same point used by SQProgramBuilderXML2.h.
+#define storagePadding storagePadding; \
+    basic_string& operator=(const wchar_t*); \
+    int FUN_004C10F0(const wchar_t*, unsigned) const; \
+    bool operator<(const basic_string*) const; \
+    __forceinline basic_string substr(int offset, unsigned count) { \
+        return static_cast<const basic_string&>(*this).substr(unsigned(offset), count); \
+    }
+#include "ECBase/ECString.h"
+#undef storagePadding
+#pragma pop_macro("substr")
+#undef DAO_EXTERNAL_WSTRING_OPERATIONS
+#undef DAO_WSTRING_CONCAT_OPERATIONS
+#endif
 
-template<> vector<wstring>::vector(size_type);
-template<> vector<wstring>::~vector();
+#include <string>
+#include <utility>
+#include <vector>
+#include "Multithreading/Mutex.h"
+
+namespace std {
 template<> void list<wstring>::push_back(const wstring&);
 }
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool EndsWith(const ECString&, unsigned);
-    void Insert(const wchar_t*, unsigned);
-};
-
 template<class Key> struct ECHashParams {};
 }
 
 class String : public ECBase::ECString {
 public:
     std::wstring* ToLowerAscii(std::wstring*);
+};
+
+class ResourceName : public ECBase::ECString {
+public:
+    __forceinline bool EndsWith(const ECBase::ECString& suffix, unsigned count) {
+        return ECBase::ECString::EndsWith((void*)&suffix, count);
+    }
 };
 
 class Resource {
@@ -67,7 +81,7 @@ public:
         return true;
     }
 
-    ECBase::ECString name;                       // +0x00
+    ResourceName name;                       // +0x00
     char pad1C[0x38 - 0x1c];
     unsigned short referenceCount;               // +0x38
     unsigned char unk3A;
@@ -197,3 +211,5 @@ public:
     Multithreading::Mutex mutex;                // +0x6C
 };
 }
+#pragma pop_macro("ECString")
+#pragma pop_macro("EndsWith")

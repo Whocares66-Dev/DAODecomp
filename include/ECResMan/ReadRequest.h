@@ -1,12 +1,11 @@
 #pragma once
 
-namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int spinCount);
-    int pad[8];
-};
-}
+// Older callers rename the former local declarations while including this file.
+#pragma push_macro("Mutex")
+#pragma push_macro("Multithreading")
+#undef Mutex
+#undef Multithreading
+#include "Multithreading/Mutex.h"
 
 namespace ECResMan {
 class ReadRequest {
@@ -17,4 +16,7 @@ public:
     Multithreading::Mutex mutex;  // +0x8 own, 4 files [width from tsv]
 };
 }
+
+#pragma pop_macro("Multithreading")
+#pragma pop_macro("Mutex")
 

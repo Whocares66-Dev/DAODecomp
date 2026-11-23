@@ -1,17 +1,19 @@
 #include <xmmintrin.h>
 #include <intrin.h>
 #include "CSubActionController.h"
+// Extend the incomplete data-array declaration only in this translation unit.
+#define GetFlag(indexDecl) GetFlag(indexDecl); \
+    virtual bool Equals(const void*); \
+    virtual bool NotEquals(unsigned); \
+    unsigned GetObject(unsigned index); \
+    int GetInteger(unsigned index); \
+    void SetInteger(int index, int value); \
+    int unk4[7]
+#include "SubAction.h"  // verified class header (tools/adopt.py)
+#undef GetFlag
+#include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 #pragma intrinsic(_ReadWriteBarrier)
-
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    int pad0[3];
-    T value;
-    T Get();
-};
-}
 
 class __declspec(align(16)) Vector3 {
 public:
@@ -20,16 +22,7 @@ public:
     static float Dot3(const float* left, const float* right);
 };
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    virtual bool Equals(const void*);
-    virtual bool NotEquals(unsigned);
-    unsigned GetObject(unsigned index);
-    int GetInteger(unsigned index);
-    void SetInteger(int index, int value);
-    int unk4[7];
-};
+
 
 class CScriptEvent : public CDataArrays {
 public:
@@ -44,22 +37,7 @@ class CCCreature;
 class CCObject;
 class CCPlaceable;
 
-class CGameObject {
-public:
-    virtual ~CGameObject();
-    virtual void SetId(int id);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCCreature* AsCreature();
-    virtual void vf14();
-    virtual CCObject* AsObject();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual CCPlaceable* AsPlaceable();
 
-    SmartData::Attribute<unsigned> objectId;
-    unsigned char objectType;
-};
 
 class CCObject : public CGameObject {
 public:
@@ -72,25 +50,6 @@ public:
 
 class CCPlaceable : public CCObject {
 public:
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
     virtual void vf74();
     virtual void vf78();
     virtual void vf7C();
@@ -164,11 +123,7 @@ public:
     static bool LineOfSight(CCObject* actor, CCObject* target, unsigned targetId, int flags);
 };
 
-class SubAction {
-public:
-    int pad0[7];
-    CDataArrays* data;
-};
+
 
 class CSSubActionHandler : public CSubActionController {
 public:
@@ -183,16 +138,16 @@ int CSSubActionHandler::UseObject(SubAction* subAction, CCObject* owner)
     CDataArrays* data = subAction->data;
     unsigned id = data->GetObject(0);
     CGameObject* obj = g_clientExoApp->GetGameObjectById(id);
-    if (!obj || !obj->AsObject() || !actor)
+    if (!obj || !reinterpret_cast<CCObject*>(obj->vf18()) || !actor)
         return -3;
 
-    CCObject* target = obj->AsObject();
-    CCPlaceable* placeable = target->AsPlaceable();
-    if (obj->AsObject()->ForScript_IsDead() == 1 &&
+    CCObject* target = reinterpret_cast<CCObject*>(obj->vf18());
+    CCPlaceable* placeable = reinterpret_cast<CCPlaceable*>(target->vf24());
+    if (reinterpret_cast<CCObject*>(obj->vf18())->ForScript_IsDead() == 1 &&
         (!placeable || placeable->IsInventoryEmpty()))
         return -3;
 
-    unsigned targetId = target->objectId.Get();
+    unsigned targetId = target->CGameObject_data.Get();
     if (!Combat::LineOfSight(actor, target, targetId, 0))
         return -1;
 
@@ -214,11 +169,11 @@ int CSSubActionHandler::UseObject(SubAction* subAction, CCObject* owner)
 
         if (actor->objectType == 6 && placeable->trapFlag == 1) {
             if (placeable->IsEventEnabled(0x10) == 1) {
-                CCCreature* creator = actor->AsCreature();
+                CCCreature* creator = reinterpret_cast<CCCreature*>(actor->vf10());
                 event = new CScriptEvent;
                 event->type = 0x10;
-                event->creator = creator->objectId.Get();
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creator->objectId.Get(), id, 10, event);
+                event->creator = creator->CGameObject_data.Get();
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creator->CGameObject_data.Get(), id, 10, event);
             }
             return 1;
         }
@@ -232,9 +187,9 @@ int CSSubActionHandler::UseObject(SubAction* subAction, CCObject* owner)
             int side = Vector3::Dot3(placeable->facing, &direction.x) >= 0.0f;
             event = new CScriptEvent;
             event->type = 0x0E;
-            event->creator = actor->objectId.Get();
+            event->creator = actor->CGameObject_data.Get();
             event->SetInteger(0, side);
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, actor->objectId.Get(), id, 10, event);
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, actor->CGameObject_data.Get(), id, 10, event);
         }
     }
     return 1;

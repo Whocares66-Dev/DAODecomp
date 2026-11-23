@@ -1,4 +1,25 @@
 #pragma once
+// The technique header's private array view and folded-call helper differ
+// from the owning block's helpers below. Keep those declarations separate.
+#pragma push_macro("ECDynArray")
+#pragma push_macro("Stub")
+#pragma push_macro("ValidatePasses")
+#pragma push_macro("wstring")
+#undef ECDynArray
+#undef Stub
+#undef ValidatePasses
+#ifdef DAO_DECL_WSTRING
+// MaterialLogicTemp already declared its compact std::wstring.
+#undef wstring
+#define wstring MaterialTechniqueString
+#endif
+#define ECDynArray MaterialTechniqueArrayView
+#define Stub MaterialTechniqueStub
+#include "Graphics/MaterialTechnique.h"
+#pragma pop_macro("wstring")
+#pragma pop_macro("ValidatePasses")
+#pragma pop_macro("Stub")
+#pragma pop_macro("ECDynArray")
 #include "Graphics/IMemoryFootprint.h"
 
 #include <xutility>
@@ -24,13 +45,7 @@ public:
 }
 class Stub { public: unsigned char GetByte_0x20(); };
 namespace Graphics {
-class MaterialTechnique : public IMemoryFootprint {
-public:
-    virtual ~MaterialTechnique();
-    virtual void GetMemoryFootprint(int*, int*);
-    bool ValidatePasses();
-    void VisitShaders(void*);
-};
+
 class MaterialLogicBlock : public IMemoryFootprint {
 public:
     virtual ~MaterialLogicBlock();

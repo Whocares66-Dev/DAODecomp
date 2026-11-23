@@ -1,20 +1,46 @@
 #pragma once
 
-
-namespace std {
-
-#if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)
-#if !defined(vector) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_VECTOR
-#endif
-template<class T> class vector {
-public:
-    bool empty();
-    int pad[4];
-};
-#endif
-
+// Some includers have already imported the base under a local name.
+#if defined(vector) && (defined(SynchSafePointerList) || defined(SafePointer))
+namespace Multithreading { typedef HolderListBase SynchSafePointerListBase; }
+#elif defined(SynchSafePointerListBase) && (defined(vector) || defined(Core))
+#pragma push_macro("SynchSafePointerListBase")
+#undef SynchSafePointerListBase
+namespace Multithreading { typedef SynchSafePointerListBase PointerListImportedBase; }
+#pragma pop_macro("SynchSafePointerListBase")
+namespace Multithreading { typedef PointerListImportedBase SynchSafePointerListBase; }
+#elif defined(std) && defined(SynchSafePointer) && !defined(SynchSafePointerListBase)
+namespace Multithreading {
+    typedef PointerListBaseLayout::SynchSafePointerListBase SynchSafePointerListBase;
 }
+#endif
+
+#ifndef DAO_DECL_MUTEX
+#include "Multithreading/Mutex.h"
+#define DAO_DECL_MUTEX
+#endif
+
+// The list uses only the vector and base declarations from this header.
+#pragma push_macro("DAO_DECL_ECDYNARRAY")
+#define DAO_DECL_ECDYNARRAY
+#pragma push_macro("vector")
+#pragma push_macro("throw")
+#if defined(vector) && !defined(_VECTOR_) && !defined(_XSTRING_) && !defined(SynchSafePointerListBase) && !defined(SafePointer)
+// These includers also use the owning vector under its standard name.
+#undef vector
+#ifndef mutex
+// ObjectBlueprint's vector cleanup participates in destructor unwinding.
+#define throw()
+#endif
+#endif
+#pragma push_macro("mutex")
+#undef mutex
+#include "Multithreading/SynchSafePointerListBase.h"
+#pragma pop_macro("mutex")
+#pragma pop_macro("throw")
+#pragma pop_macro("vector")
+#pragma pop_macro("DAO_DECL_ECDYNARRAY")
+
 namespace General {
 
 #if !defined(DAO_DECL_SAFEPOINTER) || defined(SafePointer) || defined(std) || defined(ECBase)
@@ -43,25 +69,6 @@ class MaterialObject; class Material; class Texture;
 }
 namespace GraphicsStructures { class Mesh; class ObjectBlueprint; class Morph; }
 namespace Multithreading {
-// The verified base header conflicts with ScopedLock's Mutex dependency and
-// lacks vector::empty; retain its proven field offsets here.
-
-#if !defined(DAO_DECL_SYNCHSAFEPOINTERLISTBASE) || defined(SynchSafePointerListBase) || defined(std) || defined(ECBase)
-#if !defined(SynchSafePointerListBase) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_SYNCHSAFEPOINTERLISTBASE
-#endif
-class SynchSafePointerListBase {
-public:
-    SynchSafePointerListBase();
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced() const;
-    std::vector<void*> list; // +0x04, 16 bytes
-    unsigned int strongCount; // +0x14
-    int mutex[4]; // +0x18
-};
-#endif
-
-
 #if !defined(DAO_DECL_SYNCHSAFEPOINTER) || defined(SynchSafePointer) || defined(std) || defined(ECBase)
 #if !defined(SynchSafePointer) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_SYNCHSAFEPOINTER

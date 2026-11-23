@@ -28,6 +28,20 @@ public:
 };
 #endif
 }
+class CResRef;
+// CResLST.h supplies the layout. ReadAreas also uses these nonvirtual GFF readers.
+#pragma push_macro("unkB0")
+#define unkB0 unkB0; \
+    int GetRootStruct(unsigned*); \
+    int GetList(void*, unsigned*, char*); \
+    unsigned GetListCount(void*); \
+    int GetListElement(unsigned*, void*, unsigned); \
+    unsigned ReadFieldDWORD(void*, char*, int*, unsigned); \
+    ResRef ReadFieldCResRef(void*, char*, int*, const CResRef&)
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#include "CResLST.h"
+#undef DAO_ADOPT_AREA_LOAD_TYPES
+#pragma pop_macro("unkB0")
 namespace ECBase { template<class T> class ECDynArray; }
 namespace std {
 
@@ -85,6 +99,7 @@ class CCArea;
 class CResRef {
 public:
     char data[65];
+    __forceinline operator ResRef*() { return reinterpret_cast<ResRef*>(this); }
     // Resource references use the implicit bytewise copy constructor.
     __forceinline CResRef(const char* s) { FromCString(s); }
     CResRef CopyLowered(const ResRef&);
@@ -92,25 +107,6 @@ public:
     CResRef SetFromWString(const std::wstring&);
 };
 #pragma pack(pop)
-class CResGFF {
-public:
-    virtual ~CResGFF();
-    int unk4[0x58/4];
-    void* unk5C;
-    int unk60, unk64;
-    ResRef name;
-    char padA9[0xb];
-    int GetRootStruct(unsigned*);
-    int GetList(void*, unsigned*, char*);
-    unsigned GetListCount(void*);
-    int GetListElement(unsigned*, void*, unsigned);
-    unsigned ReadFieldDWORD(void*, char*, int*, unsigned);
-    ResRef ReadFieldCResRef(void*, char*, int*, const CResRef&);
-};
-class CResLST : public CResGFF {
-public:
-    CResLST(const CResRef&);
-};
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public:
@@ -136,6 +132,8 @@ class CSAreaList : public CResLST {
 public:
     CSAreaList(CResRef name);
     virtual ~CSAreaList(); // vtable slot 0
+    __forceinline void* GetLoadedData() const { return reinterpret_cast<void*>(CResGFF::unk5C); }
+    __declspec(property(get=GetLoadedData)) void* unk5C;
     struct Entry {
         unsigned id;
         ResRef ref;
@@ -158,7 +156,7 @@ public:
     void PrepareSaveStructs();
     int CollectPRCScripts();
     int ReadAreas(void*);
-    __forceinline ResRef GetResRef() const { return name; }
+    __forceinline ResRef GetResRef() const { return ref68; }
     std::vector<Entry> entries; // B4
     int updateCursor; // C4
     int buildCursor; // C8

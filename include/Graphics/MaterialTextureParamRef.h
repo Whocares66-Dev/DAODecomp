@@ -1,22 +1,9 @@
 #pragma once
+#include "Graphics/MaterialParam.h"
 #include "Graphics/IMemoryFootprint.h"
 namespace Graphics {
 
-class MaterialParam : public IMemoryFootprint {
-public:
-    virtual ~MaterialParam();
-    virtual void GetMemoryFootprint(int*, int*);
-    virtual unsigned short GetSamplerIndex();
-    virtual void SetSamplerIndex(unsigned short);
-    virtual void* GetSamplerName(void*);
-    virtual bool Apply(void*, void*, void*, void*) = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C();
-    virtual void SetValue(void*, unsigned int, void*) = 0;
-    virtual void vf24();
-    virtual void GetValueSize();
-    char pad0[0x20];
-};
+
 class MaterialTextureParam : public MaterialParam {
 public:
     MaterialTextureParam(unsigned short stage, void* name, void* samplerName, int usage);
@@ -24,11 +11,11 @@ public:
     virtual void GetMemoryFootprint(int*, int*);
     virtual unsigned short GetSamplerIndex();
     virtual void SetSamplerIndex(unsigned short);
-    virtual void* GetSamplerName(void*);
+    virtual std::string GetSamplerName() const;
     virtual bool Apply(void*, void*, void*, void*);
     virtual void vf18();
     virtual void vf1C();
-    virtual void SetValue(void*, unsigned int, void*);
+    virtual void SetValue(const void*, unsigned int, void*);
     char pad24[0x24];
 };
 class MaterialTextureParamRef : public MaterialTextureParam {

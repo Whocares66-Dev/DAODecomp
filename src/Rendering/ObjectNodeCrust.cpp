@@ -131,7 +131,7 @@ void GraphicsStructures::ObjectNodeCrust::GetMemoryFootprint(int* a, int* b)
 
 // From src/Rendering/0x005B3020_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 // FUNCTION: 0x005B3020
-void* __cdecl GraphicsStructures::ObjectNodeCrust::CreateObjectNodeCrust(void* memory, void* a, void* b)
+void* __cdecl GraphicsStructures::ObjectNodeCrust::Create(void* memory, void* a, void* b)
 {
     return new (memory) GraphicsStructures::ObjectNodeCrust(a, b);
 }
