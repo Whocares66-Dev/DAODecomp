@@ -33,7 +33,7 @@ public:
     virtual void RefreshData();
 };
 inline InternalStorage::InternalStorage(const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>& src) {
-    ((std::wstring*)((char*)this + 4))->basic_string<wchar_t>::basic_string(*(const std::wstring*)src.value);
+    ((ECBase::ECString*)((char*)this + 4))->ECString::ECString(*(const ECBase::ECString*)src.value);
     *(int*)this = 0;
 }
 }
