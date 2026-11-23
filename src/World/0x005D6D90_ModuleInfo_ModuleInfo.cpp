@@ -83,6 +83,21 @@ public:
 
 
 
+// Word-aligned backing storage preserves the original EH-only /GS frame;
+// a direct string local adds a separate buffer cookie. Construct and destroy
+// the real ECString, and access its contents only through the public API.
+class FieldNameString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    __forceinline FieldNameString(const wchar_t* text) {
+        get().ECBase::ECString::ECString(text);
+    }
+    __forceinline ~FieldNameString() { get().ECBase::ECString::~ECString(); }
+    __forceinline ECBase::ECString& get() {
+        return *reinterpret_cast<ECBase::ECString*>(storage);
+    }
+};
+
 // FUNCTION: 0x005D6D90
 ModuleInfo::ModuleInfo(void* name, void* displayName, void* description)
     : attr58(name), attr80(displayName), attrA8(description)
@@ -90,20 +105,23 @@ ModuleInfo::ModuleInfo(void* name, void* displayName, void* description)
     SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* map = this;
 
     {
-        std::wstring s(L"Name");
-        unsigned int key = Crc32Wide(s._Myres >= 8 ? s.heap : (void*)s.buffer, s._Mysize);
+        FieldNameString fieldName(L"Name");
+        ECBase::ECString& s = fieldName.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         map->AddMember(key, &attr58);
         map->SetMemberName(&s, key);
     }
     {
-        std::wstring s(L"DisplayName");
-        unsigned int key = Crc32Wide(s._Myres >= 8 ? s.heap : (void*)s.buffer, s._Mysize);
+        FieldNameString fieldName(L"DisplayName");
+        ECBase::ECString& s = fieldName.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         map->AddMember(key, &attr80);
         map->SetMemberName(&s, key);
     }
     {
-        std::wstring s(L"Description");
-        unsigned int key = Crc32Wide(s._Myres >= 8 ? s.heap : (void*)s.buffer, s._Mysize);
+        FieldNameString fieldName(L"Description");
+        ECBase::ECString& s = fieldName.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(s.c_str()), s.size());
         map->AddMember(key, &attrA8);
         map->SetMemberName(&s, key);
     }
