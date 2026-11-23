@@ -3597,6 +3597,7 @@ bool GASMovieClipObject::SetMember(GASEnvironment* envArg, const GASString& name
     return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
 }
 
+// FUNCTION: 0x00965BF0
 bool GASMovieClipObject::DeleteMember(GASStringContext *scArg, const GASString& nameArg)
 {
     TrackMemberButtonHandler(scArg, nameArg, 1);
