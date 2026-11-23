@@ -1,37 +1,62 @@
+#include "GFxState.h"
 #include "Messages/MessageReceiver.h"
 #include <stddef.h>
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-class GRefCountBaseImpl { public: virtual ~GRefCountBaseImpl() throw(); int unk4,unk8,unkC; static void* operator new(size_t n) { void* p=GMemory::Alloc(n); if(p) { ((unsigned*)p)[1]=0x56471e89; ((unsigned*)p)[2]=0x9fe1234a; } return p; } void operator delete(void*); };
-template<class T> class GRefCountBase: public GRefCountBaseImpl {};
+
 template<class T> class GPtr;
 class GFxFileOpener; class GFxZlibSupport; class GFxJpegSupport;
 class GFxLoader { public: int pad[3]; GFxLoader(const GPtr<GFxFileOpener>&,const GPtr<GFxZlibSupport>&,const GPtr<GFxJpegSupport>&); ~GFxLoader(); };
 namespace std { class wstring { public: int proxy; union { int buf[4]; wchar_t* ptr; } bx; unsigned size,res; wstring(); wstring(const wchar_t*); ~wstring(); const wchar_t* c_str() const { const wchar_t* p=bx.ptr; if(res<8) p=(const wchar_t*)bx.buf; return p; } }; template<class T> class vector { public: int pad[4]; vector(unsigned); ~vector(); }; }
 namespace GUI { class ScaleformAtlas { public: int pad[26]; ScaleformAtlas(); ~ScaleformAtlas(); }; }
-// GFxState.h conflicts with GFxLoader.h's GRefCountBaseImpl declaration.
 // GuiMovieViewCache.h conflicts with ScaleformAtlas.h's std::wstring declaration.
-class GFxState : public GRefCountBase<GFxState> {
-public:
-    int unk10;
-    virtual ~GFxState() throw();
-    GFxState(int);
-};
+
 class GFxJpegSupport : public GFxState {
 public:
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            ((unsigned*)p)[1] = 0x56471e89;
+            ((unsigned*)p)[2] = 0x9fe1234a;
+        }
+        return p;
+    }
+    void operator delete(void*);
+
     virtual void vf04(); virtual void vf08(); virtual void vf0C();
     virtual void vf10(); virtual void vf14();
     GFxJpegSupport();
 };
-class GFxZlibSupport : public GFxState {
+class __declspec(novtable) GFxZlibSupportBase : public GFxState { public: GFxZlibSupportBase() : GFxState(0x1d) {} };
+class GFxZlibSupport : public GFxZlibSupportBase {
 public:
-    virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    GFxZlibSupport() : GFxState(0x1d) {}
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            ((unsigned*)p)[1] = 0x56471e89;
+            ((unsigned*)p)[2] = 0x9fe1234a;
+        }
+        return p;
+    }
+    void operator delete(void*);
+
+    virtual void* vfunction2(int); virtual void FUN_0090CDE0(struct GFxStream*, unsigned char*, unsigned);
+    GFxZlibSupport() {}
 };
 extern int DAT_00C3FAE8;
 class __declspec(novtable) GFxFileOpenerBase : public GFxState { public: GFxFileOpenerBase() : GFxState(10) { DAT_00C3FAE8=0; } };
 class GFxFileOpener : public GFxFileOpenerBase {
 public:
-    virtual void vf04(); virtual void vf08();
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            ((unsigned*)p)[1] = 0x56471e89;
+            ((unsigned*)p)[2] = 0x9fe1234a;
+        }
+        return p;
+    }
+    void operator delete(void*);
+
+    virtual void* vfunction2(const char*); virtual __int64 vfunction3(const char*); virtual struct GFxFile* OpenFileChecked(const char*, struct GFxLog*);
     GFxFileOpener() {}
 };
 

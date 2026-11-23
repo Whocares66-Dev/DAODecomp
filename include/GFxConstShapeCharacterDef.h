@@ -1,14 +1,9 @@
 #pragma once
-#include "GRefCountBase.h"
+#define DAO_GFX_STATE_INLINE_DESTRUCTOR
+#include "GFxState.h"
 #include "dao_vc8_intrin.h"
 #include <stddef.h>
 #include <new>
-
-class GFxState : public GRefCountBase<GFxState> {
-public:
-    int unk10;
-    virtual ~GFxState() throw() {}
-};
 
 class GRenderer {
 public:
@@ -101,7 +96,6 @@ namespace GMemory {
 void* __stdcall Alloc(unsigned);
 }
 
-
 struct ResourceKey { unsigned value; ResourceKey(unsigned v):value(v) {} ResourceKey(const ResourceKey& k):value(k.value) {} };
 
 class ResourceTableOwner { public: void FUN_0091BB70(ResourceKey,GFxResource*); };
@@ -127,8 +121,5 @@ struct Input {
     virtual void f12(); virtual void f13(); virtual void f14(); virtual void* f15();
 };
 
-
 extern float DAT_00AE752C;
-
-
 

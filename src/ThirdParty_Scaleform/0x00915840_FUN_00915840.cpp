@@ -1,3 +1,5 @@
+#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
+#include "GFxState.h"
 #include <new>
 #include "GRefCountBaseImpl.h"
 struct GMemory { static void* __stdcall Alloc(unsigned);
@@ -8,7 +10,6 @@ struct Ops { void (__thiscall *add)(void*);
 typedef GRefCountBaseImpl Ref;
 __forceinline void release(Ref* p) { if(p) ((Ops**)p)[2]->release(p,0);
     }
-class GFxState;
 class GFxSharedState { public:
     virtual void* GetState();
     virtual ~GFxSharedState() throw() {} virtual void FUN_0090C2C0(unsigned,GFxState*);
@@ -29,10 +30,7 @@ class GFxSharedStateImpl : public GRefCountBaseImpl, public GFxSharedState, publ
     virtual ~GFxSharedStateImpl() throw();
     char pad[28];
     };
-class GFxState : public GRefCountBaseImpl { public:
-    int type;
-    __forceinline GFxState(int n) throw():type(n) { SetRefCountMode(1);
-    } };
+
 class GFxLog : public GFxState, public GFxLogBase<GFxLog> { public:
     __forceinline GFxLog() throw():GFxState(4) {} virtual ~GFxLog() throw();
     };

@@ -1,4 +1,5 @@
 #pragma once
+#include "GFxState.h"
 
 #include <windows.h>
 #include <new>
@@ -25,8 +26,6 @@ struct RenderInfo { int pad[5]; GRenderer* renderer; int pad18[3]; unsigned flag
 namespace GUI {
 struct ImageCreateInfo { int type, mode, unk8; union { ImageData* data; GImage* image; }; FileOpener* opener; RenderInfo* render; Log* log; JPEG* jpeg; PNG* png; bool flag; };
 }
-
-class GFxState : public GRefCountBase<GFxState> { public: int unk10; virtual ~GFxState() throw(); };
 
 class GFxImageCreator : public GFxState {
 public:

@@ -1,12 +1,44 @@
+#include "GFxState.h"
 #include <stddef.h>
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 extern int DAT_00C3FAE8;
-class GFxState { public: GFxState(int); virtual ~GFxState(); void* operator new(size_t n) { void* p=GMemory::Alloc(n); if(p) { ((unsigned*)p)[1]=0x56471e89; ((unsigned*)p)[2]=0x9fe1234a; } return p; } void operator delete(void*); int pad[4]; };
-class GFxJpegSupport : public GFxState { public: GFxJpegSupport(); };
-class GFxZlibSupport : public GFxState { public: GFxZlibSupport():GFxState(0x1d) {} virtual ~GFxZlibSupport() {} };
+
+class GFxJpegSupport : public GFxState { public:
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            ((unsigned*)p)[1] = 0x56471e89;
+            ((unsigned*)p)[2] = 0x9fe1234a;
+        }
+        return p;
+    }
+    void operator delete(void*);
+ GFxJpegSupport(); };
+class __declspec(novtable) GFxZlibSupportBase : public GFxState { public: GFxZlibSupportBase() : GFxState(0x1d) {} };
+class GFxZlibSupport : public GFxZlibSupportBase { public:
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            ((unsigned*)p)[1] = 0x56471e89;
+            ((unsigned*)p)[2] = 0x9fe1234a;
+        }
+        return p;
+    }
+    void operator delete(void*);
+ virtual void* vfunction2(int); virtual void FUN_0090CDE0(struct GFxStream*, unsigned char*, unsigned); GFxZlibSupport() {} virtual ~GFxZlibSupport() {} };
 class __declspec(novtable) GFxFileOpenerBase : public GFxState { public: GFxFileOpenerBase():GFxState(10) { DAT_00C3FAE8=0; } };
-class GFxFileOpener : public GFxFileOpenerBase { public: GFxFileOpener() {} virtual ~GFxFileOpener() {} };
-class GRefCountBase { public: virtual void f(); virtual void Release(); };
+class GFxFileOpener : public GFxFileOpenerBase { public:
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            ((unsigned*)p)[1] = 0x56471e89;
+            ((unsigned*)p)[2] = 0x9fe1234a;
+        }
+        return p;
+    }
+    void operator delete(void*);
+ virtual void* vfunction2(const char*); virtual __int64 vfunction3(const char*); virtual struct GFxFile* OpenFileChecked(const char*, struct GFxLog*); GFxFileOpener() {} virtual ~GFxFileOpener() {} };
+
 template<class T> class GPtr { public: T* p; GPtr(T* q):p(q) {} GPtr(const GPtr& q):p(q.p) {} ~GPtr() { if(p) (*(void (__fastcall***)(void*,int))((char*)p+8))[1](p,0); } };
 namespace Messages { class MessageReceiver { public: MessageReceiver(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int x; }; }
 namespace std { class wstring { public: wstring(); ~wstring(); int pad[7]; }; template<class T> class vector { public: vector(unsigned); ~vector(); int pad[4]; }; template<class T> class set { public: set(void*); ~set(); int pad[4]; }; }
