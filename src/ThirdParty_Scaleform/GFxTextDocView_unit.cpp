@@ -411,7 +411,6 @@ const GFxTextStyleManager* styleMgrArg)
     OnDocumentChanged(ViewNotify_SignificantTextChange | ViewNotify_ScrollingParamsChange);
 }
 
-// FUNCTION: 0x00990F30
 void GFxTextDocView::AppendText(const wchar_t* wStrArg, UPInt strLenArg)
 {
     const GFxTextFormat* txtfmtVar;
@@ -424,6 +423,7 @@ void GFxTextDocView::AppendText(const wchar_t* wStrArg, UPInt strLenArg)
     OnDocumentChanged(ViewNotify_TextChange | ViewNotify_ScrollingParamsChange);
 }
 
+// FUNCTION: 0x00990F30
 void GFxTextDocView::AppendText(const char* utf8StrArg, UPInt utf8LenArg)
 {
     const GFxTextFormat* txtfmtVar;
@@ -445,6 +445,7 @@ void GFxTextDocView::AppendHtml(const wchar_t* wStrArg, UPInt strLenArg, bool co
     OnDocumentChanged(ViewNotify_TextChange | ViewNotify_ScrollingParamsChange);
 }
 
+// FUNCTION: 0x00990FD0
 void GFxTextDocView::AppendHtml(const char* utf8StrArg, UPInt utf8LenArg, bool condenseWhiteArg)
 {
     if (utf8LenArg == GFC_MAX_UPINT)
@@ -459,6 +460,7 @@ UPInt GFxTextDocView::InsertText(const wchar_t* strArg, UPInt startPosArg, UPInt
     return pDocument->InsertString(strArg, startPosArg, strLenArg);
 }
 
+// FUNCTION: 0x00991030
 UPInt GFxTextDocView::ReplaceText(const wchar_t* strArg, UPInt startPosArg, UPInt endPosArg, UPInt strLenArg)
 {
     RemoveText(startPosArg, endPosArg);
