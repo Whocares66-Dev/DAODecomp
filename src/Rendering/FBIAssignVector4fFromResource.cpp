@@ -10,7 +10,7 @@ Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(void* res
     : FrameBufferInstruction(4)
 {
     if (filter != 0 && resource != 0 && param != 0) {
-        std::wstring name(param);
+        ECBase::ECString name(param);
         this->srcBase = (char*)resource;
         Renderer::FrameBufferFilter* f = (Renderer::FrameBufferFilter*)filter;
         this->dest = (Math::VectorUA4f*)f->GetVector4Parameter(&name);
