@@ -1,25 +1,19 @@
-#define DAO_GFF_WSTRING_OPERATIONS
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
 #include "Gff4/StructReader.h"
-#undef DAO_GFF_WSTRING_OPERATIONS
-#undef DAO_WSTRING_CONCAT_OPERATIONS
 #include "../../include/EC/Cutscene/Actor/ActionAnimateFace.h"
 
 namespace FacialAnimation { class FacialAnimationManager { public: virtual ~FacialAnimationManager(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(); virtual void Slot5(); virtual void Slot6(); virtual void Slot7(); virtual bool LoadAnimSet(void*); virtual void Slot9(void*); static FacialAnimationManager* Get(); }; }
 
-// Numeric formatting and concatenation are game-specific string entry points.
-// They operate on the same 0x1c-byte storage as the verified ECString.
+// The numeric formatting entry point constructs an ECString in the supplied storage.
 struct FaceStringOperations {
     ECBase::ECString& FUN_004C2840(unsigned long value, const wchar_t* format);
-    std::wstring FUN_004C3420(const wchar_t* rhs);
 };
 struct FaceFormattedString {
     unsigned long storage[sizeof(ECBase::ECString) / sizeof(unsigned long)];
     FaceFormattedString(unsigned long value, ECBase::ECString*& result) {
         result = &((FaceStringOperations*)storage)->FUN_004C2840(value, 0);
     }
-    ~FaceFormattedString() { ((std::wstring*)storage)->~basic_string(); }
+    ~FaceFormattedString() { ((ECBase::ECString*)storage)->~ECString(); }
 };
 
 #include <stddef.h>
@@ -123,7 +117,7 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader* gf
 
     Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;
     loc68 = reader->GetLocalisedString(0x16, LocString());
-    { ECBase::ECString* formatted; FaceFormattedString text(loc68.i4, formatted); wsB = ((FaceStringOperations*)formatted)->FUN_004C3420(L"_m"); }
+    { ECBase::ECString* formatted; FaceFormattedString text(loc68.i4, formatted); wsB = *formatted + L"_m"; }
     field_0x60 = 0;
     field_0x64 = 0;
     int view;
@@ -135,7 +129,7 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader* gf
         field_0x64 = b;
     }
     wsA = wsB;
-    if (((int*)this)[0x3c / 4] != 0 && ((int*)this)[0x58 / 4] != 0) {
+    if (wsA.size() != 0 && wsB.size() != 0) {
         FacialAnimation::FacialAnimationManager* m = FacialAnimation::FacialAnimationManager::Get();
         m->LoadAnimSet(&wsA);
     }
