@@ -57,5 +57,5 @@ void Renderer::ThreadedGraphicsDriver::SetSamplerState(unsigned int sampler, uns
     r = commandRing;
     *(unsigned int*)r->writeCursor = value;
     r->writeCursor = (char*)r->writeCursor + 4;
-    InterlockedIncrement(reinterpret_cast<LONG*>(&commandRing->pendingCommands));
+    InterlockedIncrement(reinterpret_cast<volatile LONG*>(&commandRing->pendingCommands));
 }
