@@ -61,6 +61,33 @@ def gave_up():
     return out
 
 
+SET_ASIDE = ('LTCG', 'name problem', 'compiler-generated', 'tool problem')
+
+
+def set_aside():
+    """Addresses no agent can fix by decompiling, by their triage reason (build/triage): LTCG (matches only in the
+    whole-program build), a name problem (the bytes match; a rename for the address library), compiler-generated
+    (no source of its own), a tool problem (the checker first); and anything dropped. The user, 2026-11-22: never
+    send these to agents."""
+    out = set()
+    triage = daodb.REPO / 'build' / 'triage'
+    for p in list(triage.glob('0x*.json')) + list((triage / 'dropped').glob('0x*.json')):
+        try:
+            a = int(p.stem, 16)
+        except ValueError:
+            continue
+        if p.parent.name == 'dropped':
+            out.add(a)
+            continue
+        try:
+            reason = str(json.loads(p.read_text(encoding='utf-8')).get('reason', ''))
+        except (OSError, ValueError):
+            continue
+        if any(reason.startswith(k) or k + ':' in reason or k == 'LTCG' and 'LTCG' in reason for k in SET_ASIDE):
+            out.add(a)
+    return out
+
+
 def queue_included():
     """Third-party functions the coordinator queued for agents (build/queue-include.txt, one address a line): a
     library addr-lib-agent marked ready, whose code no source or library build reproduces."""
@@ -129,7 +156,7 @@ def library_code():
 
 def candidates(lo, hi, subsystem=None, *, only=None):
     done, held, fails = matched(), claimed(), gave_up()
-    covered = library_covered() | compiler_made()
+    covered = library_covered() | compiler_made() | set_aside()
     library = library_code()
     included = queue_included()
     subs = daodb.subsystems()
