@@ -1,5 +1,6 @@
 #pragma once
 #include "RimUnloadedMessage.h"
+#include "Messages/IObservable.h"
 namespace Gff4 { class StructReader; }
 #include "dao_vc8_intrin.h"
 #include <new>
@@ -25,7 +26,6 @@ template<class T> struct vector {
 #endif
 namespace Core { struct Vector { template<class T> void VectorRemoveValue(T*); template<class T> void VectorRemoveValue(T); template<class T> int VectorIndexOf(T*); }; }
 namespace Messages {
-class IObservable { public: virtual ~IObservable() {} virtual void AddObserver(void*)=0; virtual void RemoveObserver(void*)=0; virtual void NotifyObservers(void*)=0; };
 class Observable : public IObservable { public: Observable() { observers=0; } virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); int observers; };
 }
 #ifndef DAO_LIST_SWAP_TYPES
