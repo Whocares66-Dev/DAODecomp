@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include "Renderer/SubmissionQueue.h"
 
 namespace Renderer { class SubmissionGroup; }
 namespace std {
@@ -37,15 +38,9 @@ public:
     bool HasIncludes(); SubmissionStage* AddClass(); void Render(void*);
 };
 class SQObject { public: int pad[3]; unsigned version; std::vector<void*> classes; void GetClasses(unsigned*, void***); };
-class SubmissionQueue {
-public:
-    SubmissionQueue(int); virtual ~SubmissionQueue();
-    virtual void AddAll(void*); virtual void Submit(void*)=0;
-    virtual void Remove(void*)=0; virtual void Render(void*)=0; virtual void Clear()=0;
-    int kind;
-};
 class SubmissionQueueProgram : public SubmissionQueue {
 public:
+    virtual void AddAll(void* items) { AddAllItems(items); }
     std::vector<unsigned> groupsA; // +0x08
     std::wstring name; // +0x18
     unsigned unk34, flags38; int unk3C;

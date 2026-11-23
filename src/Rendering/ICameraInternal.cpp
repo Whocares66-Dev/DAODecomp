@@ -19,9 +19,7 @@
 #undef std
 
 #define std SubmissionProgramStd
-#define SubmissionQueue SubmissionProgramQueue
 #include "Renderer/SubmissionQueueProgram.h"
-#undef SubmissionQueue
 #undef std
 
 namespace D3DDriver {

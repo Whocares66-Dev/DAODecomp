@@ -116,6 +116,27 @@ void Renderer::SubmissionQueueNULL::Remove(void* objects)
     }
 }
 
+// VC8 pointer-vector layout used by the project's checked fallback helper.
+// Keep this helper after Remove: VC8's earlier-function optimization affects its bytes.
+struct RenderObjectRange {
+    int pad0;
+    Graphics::RenderObject** first;
+    Graphics::RenderObject** last;
+};
+
+static __forceinline Graphics::RenderObject*& RenderObjectAtOrDefault(
+    std::vector<Graphics::RenderObject*>& items, unsigned index)
+{
+    RenderObjectRange* range = reinterpret_cast<RenderObjectRange*>(&items);
+    unsigned count = range->first == 0 ? 0u : (unsigned)(range->last - range->first);
+    if (index < count) {
+        unsigned checkedCount = range->first == 0 ? 0u : (unsigned)(range->last - range->first);
+        if (!(index < checkedCount)) _invalid_parameter_noinfo();
+        return range->first[index];
+    }
+    return PtrVector_AtOrDefault::s_default;
+}
+
 #include <xmmintrin.h>
 static __forceinline void CopyBlock64(char* d, const char* s)
 {
@@ -134,7 +155,7 @@ void Renderer::SubmissionQueueNULL::Render(void* drawContext)
     for (unsigned int i = 0;
          i < items.size();
          ) {
-        Graphics::RenderObject* item = items.AtOrDefault(i);
+        Graphics::RenderObject* item = RenderObjectAtOrDefault(items, i);
         Graphics::MaterialObjectInstance* obj = item->GetMaterialObjectInstance();
         if (obj != 0) {
             *(Graphics::RenderObject**)((char*)drawContext + 0xe8) = item;
@@ -183,9 +204,9 @@ Renderer::SubmissionQueueNULL::SubmissionQueueNULL()
 // From src/Rendering/0x00469850_Renderer_SubmissionQueueNULL_Submit.cpp
 #define pending (*reinterpret_cast<std::vector<unsigned int>*>(&items))
 // FUNCTION: 0x00469850
-void Renderer::SubmissionQueueNULL::Submit(unsigned int obj)
+void Renderer::SubmissionQueueNULL::Submit(void* obj)
 {
-    pending.push_back(obj);
+    pending.push_back(reinterpret_cast<const unsigned&>(obj));
 }
 
 // From src/Rendering/0x00469860_Renderer_SubmissionQueueNULL_Clear.cpp
