@@ -17,14 +17,7 @@
 #define std FrameBufferStageStd
 #include "Renderer/FrameBufferStage.h"
 #undef std
-namespace std {
-template<class T> struct list {
-    int pad[4];
-    list(int n = 0);
-    ~list();
-    void push_back(const T& value);
-};
-}
+#include <list>
 
 extern ECBase::ECString g_emptyString;
 
@@ -55,6 +48,7 @@ public:
     int field8;
     int stateValue;
     std::list<int> items;
+    int unk1C; // Preserve the following renderer members at their original offsets.
     void* outVec;
     int counter;
     FrameBufferEffect* effect;
@@ -148,11 +142,12 @@ buildStage: {
 
 buildFilter:
     std::wstring name(attrs[1]);
-    std::wstring material(g_emptyString);
+    // Copy the pool-backed base directly, retaining the original basic_string call.
+    ECBase::PoolString material(g_emptyString);
     if (attrs[2] != 0) {
         for (int i = 2; i < 5; i += 2) {
             if (_wcsicmp(attrs[i], L"material") == 0) {
-                reinterpret_cast<ECBase::ECString&>(material).Assign(attrs[i + 1]);
+                material.assign(attrs[i + 1]);
                 break;
             }
         }
