@@ -1,9 +1,11 @@
-#define DAO_TOKEN_WSTRING_OPERATIONS
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
 #include <math.h>
 #include "dao_vc8_intrin.h"
 #include "ECBase/ECString.h"
 #include <vector>
+// Preserve the executable's out-of-line standard-allocator string operations.
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_string();
+template<> std::wstring& std::wstring::operator=(const std::wstring&);
 #undef wstring
 #include "GraphicsStructures/MeshChunk.h"
 #include <xutility>
