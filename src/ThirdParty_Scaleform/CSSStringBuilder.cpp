@@ -2,7 +2,7 @@
 
 // From src/ThirdParty_Scaleform/0x009AD3E0_FUN_009AD3E0.cpp
 // FUNCTION: 0x009AD3E0
-void CSSStringBuilder::FUN_009AD3E0(TextRef* name, GASValue* value, int unused) {
+void CSSStringBuilder::Visit(TextRef* name, GASValue* value, int unused) {
  TextRef* original = name;
  const char* s = name->obj->text;
  
