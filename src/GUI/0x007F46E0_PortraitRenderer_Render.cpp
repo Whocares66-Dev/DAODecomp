@@ -58,7 +58,7 @@ public:
     virtual void vf34(); virtual void vf38(); virtual void vf3C();
     virtual void vf40(); virtual void vf44(); virtual void vf48();
     virtual void vf4C(); virtual void vf50();
-    virtual void Set(const std::wstring& value);
+    virtual void Set(const ECBase::ECString& value);
     ECBase::ECString* Get();
 };
 }
@@ -165,7 +165,7 @@ public:
     CCCreature* sourceCreature;
     char setUp;
     int cameraRow;
-    std::wstring textureName;
+    ECBase::ECString textureName;
 
     void Setup();
     void RefreshClone(CAppearance* appearance);
@@ -204,7 +204,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     }
 
     Setup();
-    if (*sourceCreature->portrait.Get() != (ECBase::ECString*)&textureName) {
+    if (*sourceCreature->portrait.Get() != &textureName) {
         sourceCreature->portrait.Set(textureName);
         sourceCreature->portrait.NotifyObservers();
     }
