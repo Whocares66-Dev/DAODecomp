@@ -8,6 +8,8 @@ struct Input { int pad[7]; Ref* ref; };
 struct OwnerData { char pad[0x14]; int value; };
 struct Owner { char pad[0x18]; OwnerData* data; };
 class GFxStreamExt { public: char pad[0x284]; GFxStreamExt() throw(); };
+class GFxImportStream;
+struct Block;
 class GFxLoadTask;
 class GFxLoadChild;
 class GFxLoadProcess : public GFxLoaderTask, public GFxLogBase<GFxLoadProcess> {
@@ -21,5 +23,7 @@ public:
  GFxLoadProcess(Input*, Owner*, int) throw(); virtual ~GFxLoadProcess() throw();
  virtual void vfunction2_for_GFxLoaderTask();
  virtual void vf08(char p);
+ GFxImportStream* GetStream();
+ void FUN_0091ECC0(Block*);
 };
 

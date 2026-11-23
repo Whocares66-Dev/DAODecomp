@@ -2,7 +2,7 @@
 #include "GFxResource.h"
 #include <new>
 #include "GASExecuteTag.h"
-struct GFxLoadProcess;
+#include "GFxLoadProcess.h"
 
 class GFxInitImportActions : public GASExecuteTag {
 public:
@@ -88,7 +88,7 @@ struct Block {
     Block* next;
 };
 
-class GFxStream {
+class GFxImportStream {
 public:
     int pad0[5];
     char unk14, unk15;
@@ -130,23 +130,11 @@ template<class T> struct GArrayDataBase {
     }
 };
 
-struct GFxLoadProcess {
-    char pad0[0x1c];
-    char log[12];
-    GFxMovieDataDef::LoadTaskData* allocator;
-    int unk2c;
-    GFxStream stream;
-    char padAfterStream[0x304 - 0x30 - sizeof(GFxStream)];
-    GArrayDataBase<GFxInitImportActions*> actions;
-    GFxStream* alternate;
-
-    __forceinline GFxStream* GetStream()
-    {
-        return alternate ? alternate : &stream;
-    }
-
-    void FUN_0091ECC0(Block*);
-};
+inline GFxImportStream* GFxLoadProcess::GetStream()
+{
+    return unk310 ? reinterpret_cast<GFxImportStream*>(unk310)
+                  : reinterpret_cast<GFxImportStream*>(&stream);
+}
 
 Block* __fastcall FUN_00912F70(GFxLoadProcess*);
 void FUN_009105E0(char*, const char*, ...);
