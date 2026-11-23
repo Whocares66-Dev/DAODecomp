@@ -1,17 +1,16 @@
 #pragma once
+#include "Renderer/IAffinityDirective.h"
 
 namespace Renderer {
-class IAffinityDirective {
+#ifdef IAffinityDirective
+// CreateAffinityDirective includes the canonical base under the attribute
+// affinity name and supplies a destructor for each legacy base name.
+class IAffinityDirective_ADMultiPassAffinity : public IAffinityDirective_ADAttributeAffinity {
 public:
-    virtual ~IAffinityDirective();
-    virtual bool Matches(void* node) = 0;
-    virtual void vf08() = 0;
-    virtual void Merge(void* other);
-    virtual int GetKind();
+    virtual ~IAffinityDirective_ADMultiPassAffinity();
 };
-}
+#endif
 
-namespace Renderer {
 class ADMultiPassAffinity : public Renderer::IAffinityDirective {
 public:
     ADMultiPassAffinity();

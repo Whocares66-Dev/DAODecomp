@@ -7,10 +7,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICharGenBase
 #undef GUICharGen
-// Avoid the legacy sender class's collision with the message namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 namespace GUI {
 class GUIScene {

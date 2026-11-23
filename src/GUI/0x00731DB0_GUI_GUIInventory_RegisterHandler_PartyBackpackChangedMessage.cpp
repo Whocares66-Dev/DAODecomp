@@ -2,14 +2,7 @@
 #include "Messages/Private/MessageHandler.h"
 #include "PartyBackpackChangedMessage.h"
 
-// The registry declares its own vector model and legacy Messages facade.
-#define vector RegistryVector
-#define Messages RegistryMessages
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
-#undef vector
 
 namespace SmartData {
 class StubAttr {

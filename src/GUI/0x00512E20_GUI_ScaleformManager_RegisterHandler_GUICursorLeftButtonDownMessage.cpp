@@ -1,9 +1,6 @@
 // Candidate for 0x00512E20 GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDownMessage.
 
-// The registry also declares a legacy global send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "GUICursorLeftButtonDownMessage.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"

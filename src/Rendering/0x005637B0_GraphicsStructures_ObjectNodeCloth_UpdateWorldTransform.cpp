@@ -1,3 +1,4 @@
+#include <new>
 // These reconstructed headers carry distinct private dependency layouts.
 // Scope those layouts to their originating header in this translation unit.
 #include <xmmintrin.h>
@@ -7,7 +8,6 @@
 #include <intrin.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#define std NodeContainers
 #define ECBase NodeECBase
 #define Quaternion NodeQuaternion
 #define Vector3 NodeVector3
@@ -37,8 +37,7 @@
 #undef Vector3
 #undef Quaternion
 #undef ECBase
-#undef std
-#define __PLACEMENT_NEW_INLINE
+
 #include "ECBase/ECString.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "General/Token.h"

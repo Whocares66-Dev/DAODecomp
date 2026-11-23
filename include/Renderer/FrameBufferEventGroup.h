@@ -1,11 +1,12 @@
 #pragma once
-
-namespace Renderer {
-class FrameBufferFilter {
-public:
-    void Execute();
-};
-}
+// The filter header supplies its own reconstructed support types.
+#define std FrameBufferFilterStd
+#define ECBase FrameBufferFilterECBase
+#define Graphics FrameBufferFilterGraphics
+#include "Renderer/FrameBufferFilter.h"
+#undef Graphics
+#undef ECBase
+#undef std
 
 namespace Renderer {
 class FrameBufferEventGroup {

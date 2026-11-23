@@ -1,9 +1,6 @@
 // Candidate for 0x006AD5F0 CCCreature::RegisterHandler_SwitchWeaponSetMessage.
 #include "SwitchWeaponSetMessage.h"
-// The registry's legacy sender declaration conflicts with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The receiver catalog supplies overloads, not the creature's class layout.
 #define CCCreature CCCreatureCallbacks

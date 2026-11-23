@@ -1,11 +1,7 @@
 // Observer and MessageRegistry publish incompatible vector facades.
 #include "GUI/ShowContainerGUIMessage.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

@@ -1,9 +1,6 @@
 // Candidate for 0x00713520 GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage.
 
-// The registry's legacy Send facade is unrelated to the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
 void* operator_new(unsigned int size);
 

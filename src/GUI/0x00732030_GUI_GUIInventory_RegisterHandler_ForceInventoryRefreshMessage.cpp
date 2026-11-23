@@ -1,7 +1,5 @@
-#define Messages RegistryMessageSender
-#include "MessageRegistry.h"
-#undef Messages
 #include "GUI/ForceInventoryRefreshMessage.h"
+#include "MessageRegistry.h"
 // The template header lists receiver overloads without the scene layout.
 #define GUIInventory GUIInventoryHandlerDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"

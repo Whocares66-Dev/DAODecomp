@@ -1,7 +1,4 @@
-// The registry header also declares a global sender facade named Messages.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "DisplayFloatyMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 

@@ -1,9 +1,6 @@
 // Candidate for 0x0070E180 GameModeExplore::RegisterHandler_ToggleHoldPartyMessage.
 
-// The registry's legacy send facade is a class, not the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Expose the otherwise omitted GameMessage local-static guard.  This adds
 // only a nested type/static declaration; the verified instance layout is unchanged.
 #define DAOH_CI_0 s_classInfo

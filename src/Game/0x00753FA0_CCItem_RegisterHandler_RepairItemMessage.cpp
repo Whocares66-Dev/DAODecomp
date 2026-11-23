@@ -1,8 +1,5 @@
 // Candidate for 0x00753FA0 CCItem::RegisterHandler_RepairItemMessage.
-// The registry's legacy Send facade predates the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "RepairItemMessage.h"
 // This unit needs the complete multiple-inheritance receiver declaration below.

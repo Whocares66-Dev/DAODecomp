@@ -1,7 +1,5 @@
 #include "ScreenshotInfoChangedMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #define GUICommunityFeatures GUICommunityFeaturesCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures

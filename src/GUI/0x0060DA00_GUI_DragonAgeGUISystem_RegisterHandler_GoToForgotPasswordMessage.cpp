@@ -1,10 +1,7 @@
 // Candidate for 0x0060DA00 GUI::DragonAgeGUISystem::RegisterHandler_GoToForgotPasswordMessage.
 #include "GUI/GoToForgotPasswordMessage.h"
 #include "Messages/Private/MessageHandler.h"
-// Isolate the registry's legacy global sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // The shared receiver declarations supply callbacks, not registration members.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

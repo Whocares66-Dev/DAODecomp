@@ -1,7 +1,5 @@
 #include "Messages/MessageReceiver.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "SetCameraPresetMessage.h"
 #define GUIPaperdoll GUIPaperdollCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

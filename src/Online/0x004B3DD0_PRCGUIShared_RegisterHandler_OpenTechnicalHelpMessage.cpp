@@ -1,7 +1,5 @@
 #include "OpenTechnicalHelpMessage.h"
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 
 // Add the registration declarations at the receiver's first handler overload.

@@ -4,11 +4,7 @@
 
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
 
-#define std RegistryStd
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
-#undef std
 
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 

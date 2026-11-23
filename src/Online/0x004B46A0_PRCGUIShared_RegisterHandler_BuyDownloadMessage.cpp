@@ -1,13 +1,6 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
-// Keep the registry's legacy STL and sender declarations distinct.
-#define allocator RegistryAllocator
-#define vector RegistryVector
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef vector
-#undef allocator
 #define wstring MessageWideString
 #include "BuyDownloadMessage.h"
 #undef wstring

@@ -7,10 +7,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef DragonAgeGUISystem
 #undef GUISystem
-// The registry header also declares a legacy global send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 class IGUISystem {
 public:

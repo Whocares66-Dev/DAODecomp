@@ -1,3 +1,4 @@
+#include <new>
 // Candidate for 0x00545830 GraphicsStructures::Object::ShowBoundsBox.
 
 #include "Math/VectorUA4f.h"
@@ -6,7 +7,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
 
-#define __PLACEMENT_NEW_INLINE
 #include <new>
 namespace GraphicsStructures { class Object; }
 typedef GraphicsStructures::Object BoundsBoxOwner;

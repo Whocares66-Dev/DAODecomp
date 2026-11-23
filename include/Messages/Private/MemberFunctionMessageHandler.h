@@ -1,5 +1,68 @@
 #pragma once
+#pragma push_macro("HandleMessage")
+#undef HandleMessage
+// Registry clients provide their own vector and allocator. Import the VC8
+// iterator machinery before CTlkTable declares its separate vector layout.
+#ifndef __PLACEMENT_NEW_INLINE
+void* __cdecl operator new(unsigned int, void*);
+#define __PLACEMENT_NEW_INLINE
+#define CTLKTABLE_RESTORE_PLACEMENT_NEW
+#endif
+#ifndef _XMEMORY_
+#define allocator VCAllocator
+#define CTLKTABLE_PRIVATE_ALLOCATOR
+#endif
+#define wstring VCWString
+#define vector VCVector
+#include <vector>
+#undef vector
+#undef wstring
+#undef allocator
+#ifdef CTLKTABLE_RESTORE_PLACEMENT_NEW
+#undef __PLACEMENT_NEW_INLINE
+#undef CTLKTABLE_RESTORE_PLACEMENT_NEW
+#endif
+#pragma push_macro("WIN32_LEAN_AND_MEAN")
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#pragma pop_macro("WIN32_LEAN_AND_MEAN")
+namespace CTlkTableContainers {
+    using namespace std;
+    // Observer clients sometimes import the VC8 library under a local name.
+    __if_exists(ObserverStd::_Container_base) {
+        using ObserverStd::_Vector_iterator;
+        using ObserverStd::_Container_base;
+        using ObserverStd::allocator;
+    }
+    __if_exists(ObserverContainers::_Container_base) {
+        using ObserverContainers::_Vector_iterator;
+        using ObserverContainers::_Container_base;
+        using ObserverContainers::allocator;
+    }
+}
+#define std CTlkTableContainers
+#ifdef CTLKTABLE_PRIVATE_ALLOCATOR
+#define allocator VCAllocator
+#undef CTLKTABLE_PRIVATE_ALLOCATOR
+#endif
+// CTlkTable supplies its own legacy message hierarchy and registry facade.
+#pragma push_macro("GameMessage")
+#pragma push_macro("Message")
+#undef GameMessage
+#undef Message
+#define Messages CTlkTableMessages
+#define MessageRegistry CTlkTableLegacyRegistry
+#include <CTlkTable.h>
+#undef MessageRegistry
+#undef Messages
+#pragma pop_macro("Message")
+#pragma pop_macro("GameMessage")
+#undef allocator
+#undef std
 
+#pragma pop_macro("HandleMessage")
 #include <Messages/Private/MessageHandler.h>
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -352,11 +415,7 @@ public:
     bool HandleMessage(const ::RestoreDefaultsMessage& message);
     bool HandleMessage(const ::SetClientOptionMessage& message);
 };
-class CTlkTable {
-public:
-    bool HandleMessage(const ::RimLoadedMessage& message);
-    bool HandleMessage(const ::RimUnloadedMessage& message);
-};
+
 class ConversationData {
 public:
     bool HandleMessage(const ::SelectResponseMessage& message);

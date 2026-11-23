@@ -1,7 +1,4 @@
-// The registry header also declares a legacy sender named Messages.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "DisableKeyRemappingMessage.h"
 

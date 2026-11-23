@@ -1,9 +1,6 @@
 // Candidate for 0x006AA1B0 CCCreature::RegisterHandler_UnequipItemMessage.
 
-// The registry's legacy send facade is a class, not the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // Expose the type-initialization guards without changing object layout.
 #define s_classInfo s_classInfo; struct GetType { static unsigned int s_guard; }

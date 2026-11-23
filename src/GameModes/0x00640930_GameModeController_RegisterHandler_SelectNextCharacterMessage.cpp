@@ -1,8 +1,5 @@
 #include "SelectNextCharacterMessage.h"
-// The registry header also declares an unrelated legacy Messages facade.
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"
-#undef Messages
 // This header supplies the handler receiver interface, not the mode layout.
 #define GameModeController GameModeControllerMessageReceiver
 #include "Messages/Private/MemberFunctionMessageHandler.h"

@@ -8,11 +8,7 @@
 #define ClassInfo MessageClassInfo
 #include "ContainerChangedMessage.h"
 #undef ClassInfo
-#define std RegistryStd
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #include "Messages/Private/MessageHandler.h"
 #define GUIInventory HandlerGUIInventory
 #include "Messages/Private/MemberFunctionMessageHandler.h"

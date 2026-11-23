@@ -1,8 +1,5 @@
 // Candidate for GUI::GUIDebugOptions::RegisterHandler_TestMessage.
-// Isolate the registry's legacy sender class from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "TestMessage.h"
 // The catalog supplies receiver overloads, not this receiver's layout.
 #define GUIDebugOptions GUIDebugOptionsReceiverDeclarations

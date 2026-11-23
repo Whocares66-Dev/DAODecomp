@@ -1,8 +1,5 @@
 #include "SelectHeroMessage.h"  // verified class header (tools/adopt.py)
-// Isolate the registry's legacy sender class from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The template header supplies receiver overloads; retain this receiver's layout.
 #define SaveLoadProxy SaveLoadProxyReceiverDeclarations

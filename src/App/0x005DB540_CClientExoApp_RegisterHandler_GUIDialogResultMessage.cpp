@@ -3,9 +3,7 @@
 // The legacy registry header names its send facade Messages, which is also
 // the namespace used by the message handler headers.
 #include "GUIDialogResultMessage.h"
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 

@@ -1,13 +1,14 @@
+#include <vector>
 // Supply the missing Object member declaration without changing the shared layout.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); unsigned GetSnapToPointCount()
 #include "GraphicsStructures/ObjectNode.h"
 #undef ReleaseNodePhysicsActor
-namespace std {
-template<class T> class _Vector_const_iterator {
+namespace CheckedRange {
+template<class T> class ConstIterator {
 public:
-    const vector<T>* _Mycont;
+    const ObjectNodeStorage::Array<T>* _Mycont;
     T* _Myptr;
-    _Vector_const_iterator(T* p, const vector<T>* v) {
+    ConstIterator(T* p, const ObjectNodeStorage::Array<T>* v) {
         if (!(v != 0 && v->first <= p && p <= v->last)) _invalid_parameter_noinfo();
         _Mycont = v;
         _Myptr = p;
@@ -17,27 +18,27 @@ public:
         if (!(_Myptr < _Mycont->last)) _invalid_parameter_noinfo();
         return *_Myptr;
     }
-    _Vector_const_iterator& operator+=(int n) {
+    ConstIterator& operator+=(int n) {
         if (!(_Mycont != 0)) _invalid_parameter_noinfo();
         if (!(_Myptr+n <= _Mycont->last && _Myptr+n >= _Mycont->first)) _invalid_parameter_noinfo();
         _Myptr += n;
         return *this;
     }
 };
-template<class T> class _Vector_iterator : public _Vector_const_iterator<T> {
+template<class T> class Iterator : public ConstIterator<T> {
 public:
-    _Vector_iterator(T* p, const vector<T>* v) : _Vector_const_iterator<T>(p,v) {}
-    T& operator*() const { return **(_Vector_const_iterator<T>*)this; }
-    _Vector_iterator& operator+=(int n) { (*(_Vector_const_iterator<T>*)this) += n; return *this; }
-    _Vector_iterator& operator-=(int n) { return *this += -n; }
-    _Vector_iterator operator-(int n) const { _Vector_iterator tmp=*this; return tmp -= n; }
+    Iterator(T* p, const ObjectNodeStorage::Array<T>* v) : ConstIterator<T>(p,v) {}
+    T& operator*() const { return **(ConstIterator<T>*)this; }
+    Iterator& operator+=(int n) { (*(ConstIterator<T>*)this) += n; return *this; }
+    Iterator& operator-=(int n) { return *this += -n; }
+    Iterator operator-(int n) const { Iterator tmp=*this; return tmp -= n; }
 };
 }
-template<class T> __forceinline T* CheckedBegin(std::vector<T>& v) {
-    return v.size()!=0 ? &*std::_Vector_iterator<T>(v.first,&v) : 0;
+template<class T> __forceinline T* CheckedBegin(ObjectNodeStorage::Array<T>& v) {
+    return v.size()!=0 ? &*CheckedRange::Iterator<T>(v.first,&v) : 0;
 }
-template<class T> __forceinline T* CheckedEnd(std::vector<T>& v) {
-    return v.size()!=0 ? &*(std::_Vector_iterator<T>(v.last,&v)-1)+1 : 0;
+template<class T> __forceinline T* CheckedEnd(ObjectNodeStorage::Array<T>& v) {
+    return v.size()!=0 ? &*(CheckedRange::Iterator<T>(v.last,&v)-1)+1 : 0;
 }
 namespace GraphicsStructures {
 // Fields in the region described by Object::pad30.

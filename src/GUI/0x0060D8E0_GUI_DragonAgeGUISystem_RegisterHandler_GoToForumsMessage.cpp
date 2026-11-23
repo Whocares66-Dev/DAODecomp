@@ -1,10 +1,7 @@
 // Candidate for 0x0060D8E0 GUI::DragonAgeGUISystem::RegisterHandler_GoToForumsMessage.
 #include "GUI/GoToForumsMessage.h"
 #include "Messages/Private/MessageHandler.h"
-// Isolate the registry's legacy global sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // The shared receiver declarations supply callbacks, not registration members.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

@@ -1,7 +1,4 @@
-// Disambiguate the legacy send facade from the Messages namespace.
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"
-#undef Messages
 #include "MarkCodexAsReadMessage.h"
 #define Journal JournalReceiverDeclaration
 #include "Messages/Private/MemberFunctionMessageHandler.h"

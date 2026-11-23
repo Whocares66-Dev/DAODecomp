@@ -1,14 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "EquipmentChangedMessage.h"
-// Isolate the registry's unrelated legacy sender and vector declarations.
-#define Messages RegistryMessageSender
-#define vector RegistryVector
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef vector
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The specialization catalog supplies callback signatures, not the receiver layout.
 #define GUIPaperdoll GUIPaperdollCallbacks

@@ -1,11 +1,6 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "UploadScreenshotsMessage.h"  // verified class header (tools/adopt.py)
-// Isolate the registry's legacy send facade and independent containers.
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 // The template header supplies a separate receiver overload inventory.
 #define GUIScreenshots GUIScreenshotsCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

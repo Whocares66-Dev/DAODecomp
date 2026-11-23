@@ -8,14 +8,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-// The registry has legacy sender and vector declarations.
-#define Messages RegistryMessages
-#define vector RegistryVector
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef vector
-#undef Messages
 void* __cdecl operator new(unsigned int size);
 
 namespace Messages {

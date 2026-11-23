@@ -1,10 +1,7 @@
 // Candidate for 0x006AA1B0 CCCreature::RegisterHandler_AcquireAllItemsMessage.
 
 #include "AcquireAllItemsMessage.h"  // verified class header (tools/adopt.py)
-// The registry header declares an unrelated legacy sender with the namespace name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 struct ClassInfo {
     int unk0;

@@ -1,3 +1,4 @@
+#include <vector>
 #include <intrin.h>
 // The node header exposes only the owner and blueprint members used by nodes.
 #define Object NodeOwnerView
@@ -27,7 +28,8 @@ namespace Animation {
 template<class T> class RandomWaveController {
 public:
     char pad0[0x30];
-    __forceinline static void* operator new(unsigned, void* addr) { return addr; }
+    // RawStorage releases the allocation if construction throws.
+    static void operator delete(void* p) { ::operator delete(p); }
     RandomWaveController(float* a, float* b, float c, float d, float e);
 };
 }
@@ -54,8 +56,8 @@ namespace GraphicsStructures {
 class Object : public NodeOwnerView {
 public:
     void AddLightNode(void* lightInterface);
-    std::vector<unsigned int>& Controllers() {
-        return *reinterpret_cast<std::vector<unsigned int>*>(reinterpret_cast<char*>(this) + 0x1ac);
+    ObjectNodeStorage::Array<unsigned int>& Controllers() {
+        return *reinterpret_cast<ObjectNodeStorage::Array<unsigned int>*>(reinterpret_cast<char*>(this) + 0x1ac);
     }
 };
 

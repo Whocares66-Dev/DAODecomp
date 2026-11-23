@@ -1,9 +1,7 @@
 // Candidate for 0x00712030 GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage.
 
-// The registry's send facade is not the Messages type namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
+#include "Messages/Private/MessageHandler.h"
 // Supply the omitted GameMessage function-static guard declaration. Only
 // static declarations are added; the verified instance layout is unchanged.
 #define DAOH_INFO_0 s_classInfo
@@ -31,29 +29,25 @@ public:
 #define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #include <GameModeExplore.h>
 
-class BoundMessageHandler : public MessageHandler {
-public:
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
+struct HandlerBinding {
+    bool (Messages::Private::Target::*function)(void*);
+    int adjust;
 };
 
 extern int DAT_00B164D0;
 
 // FUNCTION: 0x00712030
 void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage() {
-    MessageHandler* h;
+    Messages::Private::MessageHandler* h;
     void* mem = operator_new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage;
-        BoundMessageHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        BoundMessageHandler* p = (BoundMessageHandler*)mem;
-        *(int**)p = &DAT_00B164D0;
-        p->target = v;
+        HandlerBinding binding;
+        binding.function = reinterpret_cast<bool (Messages::Private::Target::*)(void*)>(pm);
+        binding.adjust = 0;
+        Messages::Private::MessageHandler* p = static_cast<Messages::Private::MessageHandler*>(mem);
+        *reinterpret_cast<int**>(p) = &DAT_00B164D0;
+        *reinterpret_cast<HandlerBinding*>(&p->handlerFn) = binding;
         h = p;
     } else {
         h = 0;

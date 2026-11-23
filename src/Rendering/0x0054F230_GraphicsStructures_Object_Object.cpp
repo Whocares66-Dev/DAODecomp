@@ -1,8 +1,9 @@
+#include <vector>
+#include <new>
 // Candidate for 0x0054F230 GraphicsStructures::Object::~Object. Check: python tools/daocheck.py <this file>
 
 #include <xmmintrin.h>
 #include <intrin.h>
-#define std NodeContainers
 #define ECBase NodeBase
 #define Core NodeCore
 #define Math NodeMath
@@ -20,10 +21,7 @@
 #undef Math
 #undef Core
 #undef ECBase
-#undef std
 
-// ObjectNode.h supplies the inline placement new used by the runtime headers.
-#define __PLACEMENT_NEW_INLINE
 #define IMemoryFootprint PhysicsMemoryFootprint
 #include "Physics/PhysicsObject.h"
 #undef IMemoryFootprint

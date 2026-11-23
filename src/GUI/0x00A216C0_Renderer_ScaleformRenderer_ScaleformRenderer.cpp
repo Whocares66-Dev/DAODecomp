@@ -1,5 +1,9 @@
-// best attempt, score 4 (0 = match), Claude Opus (subscription): NAME: 0x00419020 ??1GRefCountBaseImpl@@UAE@XZ cannot be right because it is the undemangled MSVC symbol of exactly `public: virtual __thiscall GRefCountBaseImpl::~GRefCountBaseImpl(void)`, which is what this file declares (base dtor called after the GRenderer vftable store); the library should store the demangled name GRefCountBaseImpl::~GRefCountBaseImpl. Bytes are identical (0 differ, score 4 from this one name only). What made the bytes match: GFx shape `GLock::Locker guard(&lock)` with an inline ctor `pLock = plock; pLock->Lock();`, and `while (textures.pNext != &textures) ((GTextureD3D9Impl*)textures.pNext)->RemoveFromRenderer();` with textures a GRendererNode {pPrev,pNext} at 0x400 and GTextureD3D9Impl : GTextureBase(8 bytes), GRendererNode (this removed the loop alignment pad and fixed the ebp/edi swap). ShaderRecord (0x1c) and the 0x20-stride record at 0x108 both hold a Multithreading::SynchSafePointer at +0 with an inline ~SynchSafePointer() { Release(); }; their implicit dtors fold to 0xA216B0. The 0x20 record's class name (ShaderRecord32 here) is a stand-in, not known.
 // Candidate for 0x00A216C0 Renderer::ScaleformRenderer::~ScaleformRenderer.
+
+#include "GRefCountBaseImpl.h"
+#include "GRenderer.h"
+
+inline GRenderer::~GRenderer() {}
 
 namespace Multithreading {
 template<class T> class SynchSafePointer {
@@ -11,18 +15,6 @@ public:
 };
 template<class T> inline SynchSafePointer<T>::~SynchSafePointer() { Release(); }
 }
-
-class GRefCountBaseImpl {
-public:
-    virtual ~GRefCountBaseImpl();
-    int refCount;
-};
-
-class GRenderer : public GRefCountBaseImpl {
-public:
-    virtual ~GRenderer() {}
-    int pad0[2];
-};
 
 class GLock {
 public:
@@ -86,6 +78,33 @@ public:
         int pad[6];
     };
     virtual ~ScaleformRenderer();
+    virtual void GetRenderCaps();
+    virtual void CreateTexture();
+    virtual void BeginFrame();
+    virtual void BeginDisplay(unsigned int, void*, float, float, float, float);
+    virtual void EndDisplay();
+    virtual void SetMatrix(const float*);
+    virtual void SetUserMatrix(const float*);
+    virtual void SetCxform(const float*);
+    virtual void PushBlendMode(int);
+    virtual void PopBlendMode();
+    virtual void SetVertexData();
+    virtual void SetIndexData();
+    virtual void ReleaseCachedData();
+    virtual void DrawIndexedTriList(int, int, int, int, int);
+    virtual void DrawLineStrip(int, int);
+    virtual void LineStyleDisable();
+    virtual void LineStyleColor(unsigned int);
+    virtual void FillStyleDisable();
+    virtual void FillStyleColor(unsigned int);
+    virtual void FillStyleBitmap(const void*);
+    virtual void FillStyleGouraud(int, void*, void*, void*);
+    virtual void DrawBitmaps();
+    virtual void BeginSubmitMask();
+    virtual void EndSubmitMask();
+    virtual void DisableMask();
+    virtual void GetRenderStats();
+    virtual void vf78();
 
     __forceinline void ReleaseTextures()
     {

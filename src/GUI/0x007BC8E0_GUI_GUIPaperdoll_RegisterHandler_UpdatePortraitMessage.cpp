@@ -1,8 +1,6 @@
 #include "Messages/MessageReceiver.h"
 #include "UpdatePortraitMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #define GUIPaperdoll GUIPaperdollCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPaperdoll

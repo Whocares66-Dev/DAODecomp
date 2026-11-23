@@ -1,3 +1,4 @@
+#include <vector>
 #include "GraphicsStructures/ParticleVertexPool.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
@@ -65,6 +66,10 @@ private:
 extern GraphicsStructures::ParticleVertexPool* g_particleStandardVertexPool;
 extern GraphicsStructures::ParticleVertexPool* g_particleTangentVertexPool;
 
+template<> std::vector<Vector4ArrayElement>::vector(size_type);
+template<> void std::vector<Vector4ArrayElement>::push_back(const Vector4ArrayElement&);
+template<> __declspec(nothrow) void std::vector<Vector4ArrayElement>::_Tidy();
+
 // FUNCTION: 0x00553E50
 bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch(void* vertexDeclaration)
 {
@@ -86,8 +91,8 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     elem.offset = 0;
     elem.unused = 0;
     elem.stride = stride;
-    std::vector<Math::Vector4f> batch(0);
-    batch.push_back(reinterpret_cast<const Math::Vector4f&>(elem));
+    Vector4Array batch(0);
+    batch.push_back(reinterpret_cast<const Vector4ArrayElement&>(elem));
     D3DDriver::D3DDevice* device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
     unk16c = device->CreateDrawBuffer(ib, &batch, 0x600, 0, 0, 0, 0, vertexDeclaration, 0x400, 0, 1);
     return true;

@@ -1,7 +1,4 @@
-// The registry header uses Messages as the name of its sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "ClearNewlyAcquiredFlagMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

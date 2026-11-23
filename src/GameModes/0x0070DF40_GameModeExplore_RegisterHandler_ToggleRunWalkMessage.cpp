@@ -1,8 +1,5 @@
 #include "ToggleRunWalkMessage.h"
-// The legacy registry exposes a class named Messages, not the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // This translation unit retains the registration receiver's multiple-base layout.
 #define GameMode HeaderGameMode
 #define GameModeExplore HeaderGameModeExplore

@@ -4,10 +4,7 @@
 #define GUILogin GUILoginCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
-// The registry's unrelated sender facade conflicts with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 namespace GUI {
 class GUIScene {

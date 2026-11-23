@@ -1,5 +1,5 @@
-#define __PLACEMENT_NEW_INLINE
-void* operator new(unsigned, void*) throw();
+#include <vector>
+#include <new>
 #include <windows.h>
 #include <xstring>
 // This specialization also has an out-of-line copy assignment operator.
@@ -28,15 +28,11 @@ void* operator new(unsigned, void*) throw();
 #undef Core
 #undef std
 
-#define std NodeStorage
 #define ECString NodeStringLayout
 #define Object NodeOwnerLayout
-#define __PLACEMENT_NEW_INLINE
 #include "GraphicsStructures/ObjectNode.h"
-
 #undef Object
 #undef ECString
-#undef std
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -61,11 +57,11 @@ public:
  virtual void f4(); virtual void f5(); virtual void f6();
  virtual void ApplyMorph(General::SafePointer*,void*,bool);
 };
-template<class T> __forceinline T* Begin(NodeStorage::vector<T>& storage) {
+template<class T> __forceinline T* Begin(ObjectNodeStorage::Array<T>& storage) {
  std::vector<T>& v = reinterpret_cast<std::vector<T>&>(storage);
  if (!v.empty()) return &v.front(); return 0;
 }
-template<class T> __forceinline T* End(NodeStorage::vector<T>& storage) {
+template<class T> __forceinline T* End(ObjectNodeStorage::Array<T>& storage) {
  std::vector<T>& v = reinterpret_cast<std::vector<T>&>(storage);
  if (!v.empty()) return &v.back()+1; return 0;
 }

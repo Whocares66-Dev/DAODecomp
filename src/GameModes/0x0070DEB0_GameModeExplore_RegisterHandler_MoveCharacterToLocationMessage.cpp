@@ -5,10 +5,7 @@
 #define GameMessage() struct GetType { static int s_guard; }; GameMessage()
 #include "MoveCharacterToLocationMessage.h"
 #undef GameMessage
-// The registry's unrelated legacy Send facade conflicts with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 void* operator_new(unsigned int size);
 
 class GameMode {

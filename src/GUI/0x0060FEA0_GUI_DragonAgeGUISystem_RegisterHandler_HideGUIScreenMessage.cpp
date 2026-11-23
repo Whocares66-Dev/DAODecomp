@@ -1,8 +1,6 @@
 // Candidate for 0x0060FEA0 GUI::DragonAgeGUISystem::RegisterHandler_HideGUIScreenMessage.
 #include "HideGUIScreenMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The receiver declarations in this header contain only callback overloads.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

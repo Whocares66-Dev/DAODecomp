@@ -1,9 +1,7 @@
 // Candidate for 0x0070E2A0 GameModeExplore::RegisterHandler_ShowPartyPickerMessage.
 
-// The registry's legacy send facade is unrelated to namespace Messages.
-#define Messages RegistryMessages
+#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The template header also supplies minimal receiver declarations; keep these
 // separate from the receiver declarations carrying registration metadata below.
@@ -17,10 +15,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+using Messages::ClassInfo;
 
 namespace Messages {
 struct Message {

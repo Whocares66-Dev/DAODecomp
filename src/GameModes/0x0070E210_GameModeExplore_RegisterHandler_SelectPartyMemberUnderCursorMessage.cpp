@@ -1,9 +1,6 @@
 // Candidate for 0x0070E210 GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage.
 
-// The registry's legacy Send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Supply the missing function-local guard declaration in GameMessage.
 // This adds only a nested type and static data, leaving the header layout intact.
 #define GUARD_DECL_0 s_classInfo

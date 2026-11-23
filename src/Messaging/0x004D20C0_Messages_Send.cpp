@@ -1,9 +1,9 @@
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+#include "MessageRegistry.h"
+
 // FUNCTION: 0x004D20C0
-bool Messages::Send(void* param_1, void* param_2)
+bool Messages::Send(Message* message, MessageReceiver* receiver)
 {
-    if (param_2 != 0) {
-        return MessageRegistry::Get()->Dispatch(static_cast<Message*>(param_2), static_cast<Message*>(param_1));
-    }
+    if (receiver != 0)
+        return MessageRegistry::Get()->Dispatch(receiver, message);
     return false;
 }

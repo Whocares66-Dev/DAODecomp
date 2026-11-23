@@ -1,9 +1,6 @@
 // Candidate for 0x00718C10 GameModeGUI::RegisterHandler_GiftItemMessage.
 #include "GiftItemMessage.h"
-// The registry has an unrelated legacy sender facade named Messages.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 
 // Extend the receiver overload declarations with this registration entry point.

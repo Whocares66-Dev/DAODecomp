@@ -43,7 +43,7 @@ GJPEGInputImpl_jpeglib* GJPEGSystem_jpeglib::FUN_0090AD40(GFile* file) {
 GJPEGOutputImpl_jpeglib* GJPEGSystem_jpeglib::FUN_0090B040(GFile* file, int width, int height, int quality) {
     if (file && file->vf0C()) {
         void* p = GMemory::Alloc(0x1f8);
-        if (p) return new (p) GJPEGOutputImpl_jpeglib((int)file, width, height, quality);
+        if (p) return ::new (p) GJPEGOutputImpl_jpeglib((int)file, width, height, quality);
     }
     return 0;
 }

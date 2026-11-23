@@ -1,8 +1,6 @@
 #include "GUI/IPaperdollLister.h"
 #include "CharGenSelectSpecializationMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Receiver declarations in the shared template header contain callback overloads only.
 #define GUICharGen GUICharGenCallbacks
 #define GUICharGenBase GUICharGenBaseCallbacks

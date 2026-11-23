@@ -1,10 +1,6 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 #include "GUI/StartDraggingMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

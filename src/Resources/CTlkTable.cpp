@@ -1,4 +1,5 @@
 #include "../../include/CTlkTable.h"
+#include "MessageRegistry.h"
 void __cdecl operator_delete(void*); void* operator_new(unsigned);
 __forceinline static int VecSize(std::vector<CTlkTable::TlkEntry>* v) { CTlkTable::TlkEntry* first=(CTlkTable::TlkEntry* volatile&)v->first; return first==0?0:((char*)(CTlkTable::TlkEntry* volatile&)v->last-(char*)first)/12; }
 namespace ECResMan { class ResMan { public: bool HasResource(const std::wstring&); }; ResMan* __cdecl Manager(); }
@@ -111,8 +112,8 @@ void CTlkTable::RegisterHandler_RimUnloadedMessage()
         }
         CTlkTable::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
     }
-    Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
-    reg->Register(&CTlkTable::s_classInfo, &RimUnloadedMessage::s_classInfo, h);
+    ::MessageRegistry* reg = (::MessageRegistry*)this;
+    reg->Register((unsigned int*)&CTlkTable::s_classInfo, (unsigned int*)&RimUnloadedMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Resources/0x004E56E0_CTlkTable_InsertVectorElementAt.cpp
@@ -256,7 +257,7 @@ void CTlkTable::RegisterHandler_RimLoadedMessage()
         }
         s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register(&s_classInfo, &RimLoadedMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&RimLoadedMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Resources/0x004E5EF0_CTlkTable_CTlkTable_constCTlkTable.cpp

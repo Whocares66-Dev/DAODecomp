@@ -1,10 +1,7 @@
 // Candidate for 0x00640830 GameModeController::RegisterHandler_SaveGameMessage.
 
 #include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
-// The registry header's legacy Send facade shares a name with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 class GameModeController {

@@ -3,11 +3,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #undef GUIStore
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef std
-#undef Messages
 #include "SetItemListFilterMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 

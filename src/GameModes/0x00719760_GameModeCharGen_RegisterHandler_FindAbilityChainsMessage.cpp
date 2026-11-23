@@ -1,9 +1,7 @@
 // Candidate for 0x00719760 GameModeCharGen::RegisterHandler_FindAbilityChainsMessage.
 
 #include "FindAbilityChainsMessage.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 

@@ -1,3 +1,5 @@
+#include <vector>
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 class Filter;
 // Supply the omitted nonvirtual member without changing Object's layout.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); bool CollectNodes(::Filter*,std::vector<unsigned int>*)
@@ -21,9 +23,9 @@ class Filter { public: virtual void vf0(); virtual bool Match(GraphicsStructures
 namespace GraphicsStructures {
 struct MemoryFootprint {
  struct iterator {
-  std::vector<ObjectNode*>* owner;
+  ObjectNodeStorage::Array<ObjectNode*>* owner;
   ObjectNode** ptr;
-  iterator(ObjectNode** p, std::vector<ObjectNode*>* c) : owner(c), ptr(p) {}
+  iterator(ObjectNode** p, ObjectNodeStorage::Array<ObjectNode*>* c) : owner(c), ptr(p) {}
   ObjectNode*& operator*() const {
    if (ptr>=owner->last) _invalid_parameter_noinfo();
    return *ptr;
@@ -36,21 +38,21 @@ struct MemoryFootprint {
   iterator& operator-=(int off) { return *this += -off; }
   iterator operator-(int off) const { iterator tmp=*this; return tmp-=off; }
  };
- static __forceinline iterator checkedBegin(std::vector<ObjectNode*>* c) {
+ static __forceinline iterator checkedBegin(ObjectNodeStorage::Array<ObjectNode*>* c) {
   ObjectNode** p=c->first;
   if (p>c->last) _invalid_parameter_noinfo();
   return iterator(p,c);
  }
- static __forceinline iterator checkedEnd(std::vector<ObjectNode*>* c) {
+ static __forceinline iterator checkedEnd(ObjectNodeStorage::Array<ObjectNode*>* c) {
   ObjectNode** p=c->last;
   if (c->first>p) _invalid_parameter_noinfo();
   return iterator(p,c);
  }
- static __forceinline ObjectNode** begin(std::vector<ObjectNode*>* c) {
+ static __forceinline ObjectNode** begin(ObjectNodeStorage::Array<ObjectNode*>* c) {
   if (c->size()>0) return &*checkedBegin(c);
   return 0;
  }
- static __forceinline ObjectNode** end(std::vector<ObjectNode*>* c) {
+ static __forceinline ObjectNode** end(ObjectNodeStorage::Array<ObjectNode*>* c) {
   if (c->size()>0) return &*(checkedEnd(c)-1)+1;
   return 0;
  }
@@ -65,7 +67,7 @@ bool GraphicsStructures::Object::CollectNodes(Filter* filter,std::vector<unsigne
  ObjectNode* node=current;
  while(current) {
   if(filter->Match(current)) outNodes->push_back((const unsigned int&)node);
-  std::vector<ObjectNode*>* fp=&current->children;
+  ObjectNodeStorage::Array<ObjectNode*>* fp=&current->children;
   ObjectNode** value=MemoryFootprint::begin(fp);
   while(value!=MemoryFootprint::end(fp)) { queue.push_back((const unsigned int&)*value); ++value; }
   current=(ObjectNode*)queue.PopFront(); node=current;

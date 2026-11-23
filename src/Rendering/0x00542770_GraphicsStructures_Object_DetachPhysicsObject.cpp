@@ -1,5 +1,4 @@
 // Isolate the ObjectNode header's supporting stand-ins from the Physics SDK types.
-#define std ObjectNodeStd
 #define ECBase ObjectNodeECBase
 #define Quaternion ObjectNodeQuaternion
 #define IMemoryFootprint ObjectNodeMemoryFootprint
@@ -13,10 +12,8 @@
 #undef IMemoryFootprint
 #undef Quaternion
 #undef ECBase
-#undef std
 
-// ObjectNode.h already supplies scalar placement new.
-#define __PLACEMENT_NEW_INLINE
+
 namespace Physics { class PhysicsOwner; }
 // Supply the owner argument for the header's unresolved virtual slot.
 #define vf08() vf08(Physics::PhysicsOwner* owner)

@@ -1,9 +1,7 @@
 // Candidate for 0x00611C60 Messages::RegisterText<GUI::ShowJournalGUIMessage>. Check: python tools/daocheck.py <this file>
 
 #include "GUI/ShowJournalGUIMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "StdWString.h"
 
 unsigned int Crc32Wide(void* data, int length);

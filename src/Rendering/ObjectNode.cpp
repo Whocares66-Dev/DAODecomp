@@ -1,4 +1,13 @@
+#include <vector>
+#include <string>
 #include "../../include/GraphicsStructures/ObjectNode.h"
+template<> std::wstring& std::wstring::operator=(const std::wstring&);
+template<> std::vector<GraphicsStructures::ObjectNode*>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode*>::_Tidy();
+template<> __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructures::ObjectNode* const&);
+template<> std::vector<Vector4ArrayElement>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<Vector4ArrayElement>::_Tidy();
+template<> void std::vector<Vector4ArrayElement>::push_back(const Vector4ArrayElement&);
 class OwnerSub {
 public:
     virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
@@ -611,7 +620,7 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
     }
 
     self->baked = 1;
-    self->owner->name = g_emptyString;
+    self->owner->name.value() = g_emptyString;
 }
 
 // FUNCTION: 0x0055E8E0
@@ -817,7 +826,7 @@ Vector4Array* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(c
 
     if (!materialInstance->GetVector4ArrayParameter(name)) {
         Vector4Array values(0);
-        values.push_back(Math::Vector4f::Zero());
+        values.push_back(reinterpret_cast<const Vector4ArrayElement&>(Math::Vector4f::Zero()));
         materialInstance->SetVector4ArrayParameter(name, values, false);
     }
     return materialInstance->GetVector4ArrayParameter(name);
@@ -825,12 +834,12 @@ Vector4Array* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(c
 
 
 
-template<> __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructures::ObjectNode* const& v) { if (last != capacity) *last++ = v; else { GraphicsStructures::ObjectNode* copy = v; _Insert_n(last,1,copy); } }
+template<> __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructures::ObjectNode* const& v) { if (_Mylast != _Myend) *_Mylast++ = v; else { GraphicsStructures::ObjectNode* copy = v; _Insert_n(end(),1,copy); } }
 
 // FUNCTION: 0x0055F140
 void GraphicsStructures::ObjectNode::CollectAttachmentEmitters(std::vector<ObjectNode*>* outNodes)
 {
-    for (unsigned i=0; i<children.Size(); ++i) {
+    for (unsigned i=0; i<children.size(); ++i) {
         ObjectNode* node = children[i];
         int kind = node->GetKind();
         if ((kind == 6 || kind == 7 || kind == 0x13 || kind == 0x14) &&

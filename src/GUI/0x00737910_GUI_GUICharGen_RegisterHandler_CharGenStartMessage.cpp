@@ -6,10 +6,7 @@
 #undef GUICharGenBase
 #undef GUICharGen
 #include "Messages/Private/MessageHandler.h"
-// The legacy registry dispatch facade is a class, unlike namespace Messages.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 namespace Messages {
 struct ClassNode { int id; ClassNode* parent; };

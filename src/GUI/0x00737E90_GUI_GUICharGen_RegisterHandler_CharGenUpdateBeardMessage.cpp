@@ -7,9 +7,7 @@
 #undef GUICharGenBase
 #undef GUICharGen
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 void* operator_new(unsigned int size);
 

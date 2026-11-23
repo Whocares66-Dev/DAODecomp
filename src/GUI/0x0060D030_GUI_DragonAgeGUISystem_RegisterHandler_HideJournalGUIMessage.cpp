@@ -12,11 +12,7 @@ void* operator_new(unsigned int size);
 #define ClassInfo MessageClassInfo
 #include "GUI/HideJournalGUIMessage.h"
 #undef ClassInfo
-#define std RegistryStd
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 namespace SmartData {
 class SmartObject : public Messages::MessageObserver {};

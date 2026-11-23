@@ -1,17 +1,23 @@
 #pragma once
-
 #include <windows.h>
 
+// CreateAffinityDirective gives each base a separate name and defines its
+// destructor. Its later ADAttributeAffinity include uses the same verified header.
+#ifdef IAffinityDirective
+#pragma push_macro("IAffinityDirective")
+#undef IAffinityDirective
+#define IAffinityDirective IAffinityDirective_ADAttributeAffinity
+#include "Renderer/IAffinityDirective.h"
+#pragma pop_macro("IAffinityDirective")
 namespace Renderer {
-class IAffinityDirective {
+class IAffinityDirective_ADSemanticNameAffinity : public IAffinityDirective_ADAttributeAffinity {
 public:
-    virtual ~IAffinityDirective();
-    virtual bool Matches(void* node) = 0;
-    virtual void vf08() = 0;
-    virtual void Merge();
-    virtual int GetKind();
+    virtual ~IAffinityDirective_ADSemanticNameAffinity();
 };
 }
+#else
+#include "Renderer/IAffinityDirective.h"
+#endif
 
 namespace Renderer {
 class ADSemanticNameAffinity : public Renderer::IAffinityDirective {

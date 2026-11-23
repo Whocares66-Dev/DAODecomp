@@ -1,9 +1,4 @@
-// Keep the registry's legacy facade and vector independent of Observer's declarations.
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "GUI/ShowDialogBoxMessage.h"

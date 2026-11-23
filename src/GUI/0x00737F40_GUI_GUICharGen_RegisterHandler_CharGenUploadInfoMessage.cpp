@@ -1,8 +1,5 @@
 #include "GUI/IPaperdollLister.h"
-// The registry header also supplies the legacy send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "CharGenUploadInfoMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // Retain the receiver layout used by this registration function.

@@ -1,10 +1,7 @@
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 #include "CharGenSaveInfoMessage.h"
 #include "Messages/Private/MessageHandler.h"
-// The registry header's global sender facade conflicts with the namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Keep the receiver's inheritance while importing the callback-only declarations.
 #define GUICharGen GUICharGenCallbacks
 #define GUICharGenBase GUICharGenBaseCallbacks

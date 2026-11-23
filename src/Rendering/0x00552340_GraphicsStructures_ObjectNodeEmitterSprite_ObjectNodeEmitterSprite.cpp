@@ -3,9 +3,7 @@
 #include "GraphicsStructures/ObjectNode.h"
 #undef ObjectNodeEmitter
 
-#define __PLACEMENT_NEW_INLINE
 #include <new>
-#undef __PLACEMENT_NEW_INLINE
 #define wstring ParticleMaterialString
 #define Matrix4x4f ParticlePoseMatrix
 #define ObjectNodeEmitterBlueprint ParticleEmitterBlueprint

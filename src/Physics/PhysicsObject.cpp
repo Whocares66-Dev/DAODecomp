@@ -1,4 +1,5 @@
 #include "../../include/Physics/PhysicsObject.h"
+#include "../../include/Physics/PhysicsCloth.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl isdigit(int);
 void* operator_new(unsigned);
@@ -327,11 +328,11 @@ void Physics::PhysicsObject::AddGroupsMaskBits(unsigned int bits)
 // FUNCTION: 0x008398A0
 void Physics::PhysicsObject::SetGroupsMask(unsigned int mask)
 {
-    Physics::PhysicsCloth** begin;
-    Physics::PhysicsCloth** end;
+    Physics::PhysicsActor** begin;
+    Physics::PhysicsActor** end;
     reinterpret_cast<Core::VectorRangeBase*>(&actors)->GetVectorRange((void**)&begin, (void**)&end);
-    Physics::PhysicsCloth** it = begin;
-    Physics::PhysicsCloth** last = end;
+    Physics::PhysicsActor** it = begin;
+    Physics::PhysicsActor** last = end;
     for (; it != last; ++it)
         (*it)->SetGroupsMask(mask);
 }

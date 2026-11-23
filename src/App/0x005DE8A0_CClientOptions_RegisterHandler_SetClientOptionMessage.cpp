@@ -1,7 +1,5 @@
 // Candidate for CClientOptions::RegisterHandler_SetClientOptionMessage.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "SetClientOptionMessage.h"
 // This header's minimal receiver declarations name template specializations.
 // Retain the receiver declaration and member names owned by this source.

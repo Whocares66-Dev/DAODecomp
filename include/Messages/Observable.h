@@ -1,5 +1,5 @@
 #pragma once
-#include "IObservable.h"
+#include "Messages/IObservable.h"
 
 namespace Core { struct Vector; }
 
@@ -13,3 +13,4 @@ public:
     Core::Vector* observers;
 };
 }
+

@@ -1,8 +1,5 @@
 #include "ToggleRunWalkMessage.h"
-// The registry header also declares a legacy sender class named Messages.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // Use the executable's name for the receiver overload instantiated here.
 #define HandleMessage HandleMessage_ToggleRunWalkMessage

@@ -2,8 +2,7 @@
 #include <xmmintrin.h>
 #include <intrin.h>
 
-// ObjectNode.h supplies its own placement new and legacy support types.
-#define std NodeContainers
+// The node header and scene header have different support types.
 #define ECBase NodeECBase
 #define Core NodeCore
 #define PhysicsObject NodePhysicsObject
@@ -19,9 +18,7 @@
 #undef PhysicsObject
 #undef Core
 #undef ECBase
-#undef std
 
-#define __PLACEMENT_NEW_INLINE
 #include "Physics/PhysicsObject.h"
 namespace Math {
 struct Vector4f {

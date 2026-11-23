@@ -1,3 +1,4 @@
+#include <vector>
 // Candidate for 0x0054BBC0 GraphicsStructures::Object::GetUsePointCount.
 // Supply the missing nonvirtual member declaration while retaining Object's layout.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); unsigned GetUsePointCount()
@@ -9,16 +10,16 @@ struct UsePointFields {
     int pad30[(0x50 - 0x30) / 4];
     ObjectNode* rootNode;
     int pad54[(0xc8 - 0x54) / 4];
-    std::vector<unsigned> usePointNodes;
+    ObjectNodeStorage::Array<unsigned> usePointNodes;
     char padD8[2];
     bool usePointsBuilt;
 };
 
 struct ChildIterator {
-    std::vector<ObjectNode*>* owner;
+    ObjectNodeStorage::Array<ObjectNode*>* owner;
     ObjectNode** position;
 
-    ChildIterator(ObjectNode** p, std::vector<ObjectNode*>* v)
+    ChildIterator(ObjectNode** p, ObjectNodeStorage::Array<ObjectNode*>* v)
     {
         if (!v || v->first > p || p > v->last)
             _invalid_parameter_noinfo();
@@ -52,13 +53,13 @@ struct ChildIterator {
     }
 };
 
-static __forceinline ObjectNode** ChildrenBegin(std::vector<ObjectNode*>& children)
+static __forceinline ObjectNode** ChildrenBegin(ObjectNodeStorage::Array<ObjectNode*>& children)
 {
     if (children.size()) return &*ChildIterator(children.first, &children);
     return 0;
 }
 
-static __forceinline ObjectNode** ChildrenEnd(std::vector<ObjectNode*>& children)
+static __forceinline ObjectNode** ChildrenEnd(ObjectNodeStorage::Array<ObjectNode*>& children)
 {
     return children.size() ? &*(ChildIterator(children.last, &children) - 1) + 1 : 0;
 }

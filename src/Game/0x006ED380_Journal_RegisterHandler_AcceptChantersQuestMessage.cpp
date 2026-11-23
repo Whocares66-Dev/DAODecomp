@@ -1,12 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "AcceptChantersQuestMessage.h"
-// Isolate the registry's legacy sender and vector declarations.
-#define Messages RegistryMessageSender
-#define std RegistryStd
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

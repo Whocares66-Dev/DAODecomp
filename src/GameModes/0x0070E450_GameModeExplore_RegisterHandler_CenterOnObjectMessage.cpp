@@ -1,10 +1,7 @@
 // Candidate for 0x0070E450 GameModeExplore::RegisterHandler_CenterOnObjectMessage.
 
 #include "CenterOnObjectMessage.h"  // verified class header (tools/adopt.py)
-// The registry's legacy sender class shares a name with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

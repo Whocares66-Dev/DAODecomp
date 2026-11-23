@@ -1,7 +1,4 @@
-// The registry's legacy send facade is separate from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Import the callback declarations separately from the scene's full layout.
 #define GUIBookback GUIBookbackCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

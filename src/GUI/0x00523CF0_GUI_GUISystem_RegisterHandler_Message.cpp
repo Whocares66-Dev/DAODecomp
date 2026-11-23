@@ -1,7 +1,4 @@
-// The registry carries a legacy global send facade alongside the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // Preserve the receiver layout while importing the template and its overload list.
 #define GUISystem GUISystemHandlerDeclarations

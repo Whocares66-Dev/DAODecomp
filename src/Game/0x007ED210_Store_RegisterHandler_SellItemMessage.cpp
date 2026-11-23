@@ -1,9 +1,6 @@
 // Candidate for 0x007ED210 Store::RegisterHandler_SellItemMessage.
 #include "SellItemMessage.h"
-// Isolate the old Send facade from the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 void* __cdecl operator_new(unsigned int size);

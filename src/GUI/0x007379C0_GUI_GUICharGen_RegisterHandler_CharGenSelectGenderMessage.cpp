@@ -1,10 +1,7 @@
 // Candidate for 0x007379C0 GUI::GUICharGen::RegisterHandler_CharGenSelectGenderMessage
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
 #include "CharGenSelectGenderMessage.h"  // verified class header (tools/adopt.py)
-// The registry has a legacy sender facade with the namespace's name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 // Keep the local receiver layout and registration declarations.
 #define GUICharGen GUICharGenReceiverDeclarations
 #define GUICharGenBase GUICharGenBaseReceiverDeclarations

@@ -1,13 +1,6 @@
 #include "Messages/Observer.h"
 #include "SelectPreviousCharacterMessage.h"
-// Isolate the registry's legacy names from the observer vector and message namespace.
-#define Messages RegistryMessages
-#define vector RegistryVector
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef vector
-#undef Messages
 // The handler header supplies overload sets but not the registration members.
 #define GameMode GameModeOverloads
 #define GameModeExplore GameModeExploreOverloads

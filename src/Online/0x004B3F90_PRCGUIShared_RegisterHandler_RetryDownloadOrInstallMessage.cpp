@@ -5,12 +5,7 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 
-// Keep the registry's local STL declarations and Messages facade private.
-#define std RegistryContainers
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 namespace SmartData {
 class AttrA { public: virtual void* GetOwner(); virtual ~AttrA(); };

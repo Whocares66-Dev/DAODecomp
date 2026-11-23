@@ -40,7 +40,7 @@ GRefCountBaseImpl::GRefCountBaseImpl(GRefCountImpl* a, GRefCountImpl* b)
 
 // From src/ThirdParty_Scaleform/0x00419020_GRefCountBaseImpl_GRefCountBaseImpl.cpp
 // FUNCTION: 0x00419020
-GRefCountBaseImpl::~GRefCountBaseImpl() throw()
+GRefCountBaseImpl::~GRefCountBaseImpl()
 {
     int* ref = unkC;
     if (ref != 0) {

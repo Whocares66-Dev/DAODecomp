@@ -1,17 +1,20 @@
-#include "../../include/MessageRegistry.h"
+#include "../../include/MessageRegistryRows.h"
+
+#include "Messages/MessageReceiver.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/PostedMessage.h"
+#include "PartyBackpackChangedMessage.h"  // Shared declaration of Messages::Message.
 
 extern MessageRegistry* g_messageRegistry;
-inline SlotRow* GetRegistryRow(MessageRegistry* registry, unsigned int index) { if (index < registry->rows.size()) return (SlotRow*)&registry->rows[index]; return (SlotRow*)&MessageRegistry::s_defaultRow; }
-inline unsigned int& GetSlot(SlotRow* row, unsigned int index) { if (index < row->size()) return (*row)[index]; return *(unsigned int*)&MessageRegistry::s_defaultSlot; }
 
 // From src/Messaging/0x004D7F40_MessageRegistry_GetRow.cpp
 
 // FUNCTION: 0x004D7F40
-MessageRow& MessageRegistry::GetRow(unsigned int index)
+MessageRegistry::SlotVectorBase& MessageRegistry::GetRow(unsigned int index)
 {
 
-    if (index < rows.size())
-        return rows[index];
+    if (index < rows().size())
+        return rows()[index];
     return s_defaultRow;
 }
 
@@ -38,20 +41,20 @@ void MessageRegistry::AssignClassId(int* classId)
 // From src/Messaging/0x004D8230_MessageRegistry_HasHandler.cpp
 
 // FUNCTION: 0x004D8230
-bool MessageRegistry::HasHandler(int* a, int* b)
+bool MessageRegistry::HasHandler(Messages::ClassInfo* a, Messages::ClassInfo* b)
 {
 
-    if (*a >= 0 && *b >= 0) {
+    if (a->id >= 0 && b->id >= 0) {
 
-        if ((unsigned int)*a < rows.size()) {
+        if ((unsigned int)a->id < rows().size()) {
 
-            Row* row = (Row*)&GetRow(*a);
+            RegistrySlots* row = &static_cast<RegistrySlots&>(GetRow(a->id));
 
-            if (row->slots._Myfirst != 0) {
+            if (Row::first(*row) != 0) {
 
-                if ((unsigned int)*b < row->slots.size()) {
+                if ((unsigned int)b->id < row->size()) {
 
-                    unsigned int* slot = ((Row*)&GetRow(*a))->GetSlot(*b);
+                    RegistryHandler** slot = Row::GetSlot(static_cast<RegistrySlots&>(GetRow(a->id)), b->id);
                     if (*slot != 0)
                         return true;
                 }
@@ -63,47 +66,47 @@ bool MessageRegistry::HasHandler(int* a, int* b)
 
 // From src/Messaging/0x004D82A0_MessageRegistry_Find.cpp
 // FUNCTION: 0x004D82A0
-MessageHandler* MessageRegistry::Find(int* a, int* b)
+RegistryHandler* MessageRegistry::Find(Messages::ClassInfo* a, Messages::ClassInfo* b)
 {
-    int* p;
+    Messages::ClassInfo* p;
     do {
         if (b == 0) {
             return 0;
         }
-        for (p = a; p != 0; p = (int*)p[1]) {
+        for (p = a; p != 0; p = static_cast<Messages::ClassInfo*>(p->parent)) {
             if (HasHandler(p, b)) {
-                MessageRow* begin = rows._Myfirst;
-                unsigned int idx = (unsigned int)p[0];
-                MessageRow* row;
-                if (begin == 0 || idx >= rows.size()) {
+                RegistrySlots* begin = rows().first();
+                unsigned int idx = (unsigned int)p->id;
+                RegistrySlots* row;
+                if (begin == 0 || idx >= rows().size()) {
                     row = &s_defaultRow;
                 } else {
                     row = begin + idx;
                 }
-                unsigned int bi = (unsigned int)b[0];
-                MessageHandler** q;
-                if (bi < row->slots.size()) {
-                    q = &row->slots[bi];
+                unsigned int bi = (unsigned int)b->id;
+                RegistryHandler** q;
+                if (bi < row->size()) {
+                    q = &(*row)[bi];
                 } else {
                     q = &s_defaultSlot;
                 }
                 return *q;
             }
         }
-        b = (int*)b[1];
+        b = static_cast<Messages::ClassInfo*>(b->parent);
     } while (true);
 }
 
 // From src/Messaging/0x004D8330_MessageRegistry_Dispatch.cpp
 // FUNCTION: 0x004D8330
-bool MessageRegistry::Dispatch(Message* a, Message* b)
+bool MessageRegistry::Dispatch(Messages::MessageReceiver* receiver, Messages::Message* message)
 {
-    void* ka = a->GetKey();
-    void* kb = b->GetKey();
-    if (a->flag) {
-        MessageHandler* h = Find((int*)ka, (int*)kb);
+    Messages::ClassInfo* receiverType = receiver->GetClassInfo();
+    Messages::ClassInfo* messageType = static_cast<Messages::ClassInfo*>(message->GetType());
+    if (receiver->unk4) {
+        RegistryHandler* h = Find(receiverType, messageType);
         if (h != 0)
-            return h->Handle(a, b);
+            return h->Handle(receiver, message);
     }
     return false;
 }
@@ -122,18 +125,18 @@ void MessageRegistry::DeliverPosted()
             _invalid_parameter_noinfo();
         if (!(cap > idx))
             idx -= cap;
-        PostedEntry* e = blocks[idx] + bit;
-        Message* target = e->target;
+        Messages::PostedMessage* e = blocks[idx] + bit;
+        Messages::Message* target = static_cast<Messages::Message*>(e->unk4);
         if (target != 0) {
-            void* handler = e->handler;
+            Messages::MessageReceiver* handler = reinterpret_cast<Messages::MessageReceiver*>(e->unk0);
             if (handler != 0)
                 Messages::Send(target, handler);
         }
         if (count == 0)
             break;
 
-        PostedEntry* e2 = blocks[head >> 1] + (head & 1);
-        Message* t2 = e2->target;
+        Messages::PostedMessage* e2 = blocks[head >> 1] + (head & 1);
+        Messages::Message* t2 = static_cast<Messages::Message*>(e2->unk4);
         if (t2 != 0)
             delete t2;
 
@@ -151,16 +154,16 @@ void MessageRegistry::DeliverPosted()
 void MessageRegistry::Register(unsigned int* classId, unsigned int* slot, unsigned int value)
 {
     if (*classId == (unsigned int)-1) {
-        rows.push_back(std::vector<void*>(0));
-        *classId = rows.size() - 1;
+        rows().push_back(RegistrySlots(0));
+        *classId = rows().size() - 1;
     }
     AssignClassId((int*)slot);
-    SlotRow* row = GetRegistryRow(this, *classId);
-    if (row->_Myfirst == 0 || !((unsigned int)*slot < row->size())) {
+    RegistrySlots* row = &rows().rowOrDefault(*classId);
+    if (Row::first(*row) == 0 || !((unsigned int)*slot < row->size())) {
         row->resize(*slot + 1);
     }
-    if (GetSlot(row, *slot) == 0) {
-        GetSlot(row, *slot) = value;
+    if (Row::slotOrDefault(*row, *slot) == 0) {
+        Row::slotOrDefault(*row, *slot) = reinterpret_cast<RegistryHandler*>(value);
     }
 }
 

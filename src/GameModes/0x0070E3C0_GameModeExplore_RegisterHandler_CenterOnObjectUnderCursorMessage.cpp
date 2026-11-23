@@ -1,10 +1,7 @@
 // Candidate for 0x0070E3C0 GameModeExplore::RegisterHandler_CenterOnObjectUnderCursorMessage.
 
 #include "CenterOnObjectUnderCursorMessage.h"  // verified class header (tools/adopt.py)
-// The registry's legacy send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

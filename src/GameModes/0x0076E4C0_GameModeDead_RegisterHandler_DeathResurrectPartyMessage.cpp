@@ -1,7 +1,4 @@
-// The legacy registry's Messages utility predates the Messages namespace.
-#define Messages LegacyMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Receiver-only declarations in this template header are kept separate from
 // the registration metadata declarations below.
 #define GameMode GameModeReceiver

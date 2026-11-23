@@ -4,10 +4,7 @@
 #define GUILogin GUILoginReceiverDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
-// The registry header also declares the unrelated legacy Messages facade.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 
 void* operator_new(unsigned int size);
 

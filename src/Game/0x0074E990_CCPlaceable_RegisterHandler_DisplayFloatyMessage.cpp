@@ -1,9 +1,6 @@
 #include <windows.h>
 #include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
-// The legacy registry's Messages facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // This header declares a minimal receiver; retain the local complete layout.
 #define CCPlaceable CCPlaceableMessageReceiver
 #include "Messages/Private/MemberFunctionMessageHandler.h"

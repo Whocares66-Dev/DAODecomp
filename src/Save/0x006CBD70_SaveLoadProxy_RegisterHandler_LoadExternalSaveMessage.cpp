@@ -1,10 +1,7 @@
 // Candidate for 0x006CBD70 SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage.
 
 #include "LoadExternalSaveMessage.h"  // verified class header (tools/adopt.py)
-// Isolate the legacy send facade from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 // Retain this receiver's layout and registration declarations.
 #define SaveLoadProxy SaveLoadProxyReceiverDeclarations

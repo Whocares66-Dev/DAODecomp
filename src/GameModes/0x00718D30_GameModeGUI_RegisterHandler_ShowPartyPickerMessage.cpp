@@ -2,9 +2,7 @@
 
 // The registry exposes a legacy sender class with the same name as the namespace.
 #include "ShowPartyPickerMessage.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 

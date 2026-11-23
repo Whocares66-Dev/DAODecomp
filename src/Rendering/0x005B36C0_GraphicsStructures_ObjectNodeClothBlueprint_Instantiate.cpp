@@ -1,3 +1,4 @@
+#include <xstring>
 #include <intrin.h>
 #include "CreaturePropertyAttribute.h"
 // Include the two nonvirtual entry points needed by this TU alongside the
@@ -85,9 +86,9 @@ public:
     __forceinline ECBase::ECDynArray<ObjectNodeBlueprint*>& Children() {
         return *reinterpret_cast<ECBase::ECDynArray<ObjectNodeBlueprint*>*>(&pad30[(0xf8 - 0x30) / 4]);
     }
-    std::wstring w130;
-    std::wstring w14C;
-    std::wstring w168;
+    ObjectNodeStorage::WideString w130;
+    ObjectNodeStorage::WideString w14C;
+    ObjectNodeStorage::WideString w168;
     char b184;
     char pad185[3];
     ClothDescription* clothDesc;

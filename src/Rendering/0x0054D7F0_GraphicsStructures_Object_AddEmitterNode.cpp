@@ -1,3 +1,4 @@
+#include <vector>
 // The shared Object declaration omits this nonvirtual member.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); void AddEmitterNode(ObjectNode* volatile node)
 #include "GraphicsStructures/ObjectNode.h"
@@ -18,8 +19,8 @@ void GraphicsStructures::Object::AddEmitterNode(ObjectNode* volatile node)
         n->GetKind() != 0x13 && n->GetKind() != 0x14)
         return;
 
-    std::vector<unsigned int>* emitters =
-        reinterpret_cast<std::vector<unsigned int>*>(&pad30[(0xA0 - 0x30) / 4]);
+    ObjectNodeStorage::Array<unsigned int>* emitters =
+        reinterpret_cast<ObjectNodeStorage::Array<unsigned int>*>(&pad30[(0xA0 - 0x30) / 4]);
     if (reinterpret_cast<Core::Core*>(emitters)->VectorIndexOf( (unsigned int*)&node) == -1)
         emitters->push_back((unsigned int&)node);
 }

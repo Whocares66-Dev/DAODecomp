@@ -1,7 +1,4 @@
-// Avoid the registry header's unused facade colliding with namespace Messages.
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"
-#undef Messages
 
 // Complete the partial declarations locally without changing their layout.
 #define s_classInfo s_classInfo; __if_exists(GameMessage) { __if_not_exists(GetName) { struct GetType { static unsigned int s_guard; }; } }

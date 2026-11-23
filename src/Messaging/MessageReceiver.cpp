@@ -1,8 +1,5 @@
 #include "../../include/Messages/MessageReceiver.h"
-// The registry header uses a class for the Messages::Send declaration.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 // The posted-message removal routine is defined in 0x004D8970_FUN_004D8970.cpp.
 struct Object {

@@ -1,8 +1,6 @@
 // Candidate for 0x0060CC70 GUI::DragonAgeGUISystem::RegisterHandler_HideFullScreenGUIMessage.
 #include "HideFullScreenGUIMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The receiver declarations in this header contain only callback overloads.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

@@ -3,10 +3,7 @@
 #include "Messages/Private/MessageHandler.h"
 #include "DeleteScreenshotsMessage.h"
 
-// Keep the registry's global facade distinct from the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 
 namespace GUI {
 class GUIScene {

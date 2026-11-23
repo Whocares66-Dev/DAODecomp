@@ -1,7 +1,5 @@
 #include "RefreshHeroesMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The callback catalog supplies only the receiver overloads.
 #define SaveLoadProxy SaveLoadProxyCallbacks

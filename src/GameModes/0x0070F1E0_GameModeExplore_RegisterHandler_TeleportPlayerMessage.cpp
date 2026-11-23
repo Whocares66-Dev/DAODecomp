@@ -15,10 +15,7 @@
 #undef DAOH_TYPEINFO_0
 #undef DAOH_JOIN
 #undef DAOH_JOIN_I
-// The registry's send facade is unrelated to the Messages namespace.
-#define Messages MessageSendFacade
 #include "MessageRegistry.h"
-#undef Messages
 
 void* operator_new(unsigned int size);
 

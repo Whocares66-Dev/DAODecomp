@@ -9,10 +9,6 @@ public:
     virtual void Update();
 };
 }
-#ifndef __PLACEMENT_NEW_INLINE
-#define __PLACEMENT_NEW_INLINE
-inline void operator delete(void*, void*) throw() {}
-#endif
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

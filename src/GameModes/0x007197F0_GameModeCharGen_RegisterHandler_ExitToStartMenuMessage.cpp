@@ -2,12 +2,7 @@
 
 #include <string.h>
 #include "Messages/Observer.h"
-// The registry retains separate legacy container and sender declarations.
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"
 #include "ExitToStartMenuMessage.h"

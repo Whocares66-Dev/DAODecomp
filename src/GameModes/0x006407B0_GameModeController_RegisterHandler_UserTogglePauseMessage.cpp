@@ -1,10 +1,7 @@
 // Candidate for 0x006407B0 GameModeController::RegisterHandler_UserTogglePauseMessage.
 
 #include "UserTogglePauseMessage.h"
-// The registry header's unrelated send facade conflicts with namespace Messages.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 
 namespace Messages {
 class MessageReceiverStub {

@@ -1,9 +1,6 @@
 // Candidate for 0x006AD670 CCCreature::RegisterHandler_SwitchWeaponSetNowMessage.
 #include "SwitchWeaponSetNowMessage.h"
-// Avoid the registry header's unrelated legacy sender name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Registration {

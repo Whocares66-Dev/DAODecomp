@@ -1,10 +1,7 @@
 // Candidate for 0x0070F150 GameModeExplore::RegisterHandler_SelectPreviousCreatureTargetMessage.
 
 #include "SelectPreviousCreatureTargetMessage.h"  // verified class header (tools/adopt.py)
-// The registry's legacy Send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

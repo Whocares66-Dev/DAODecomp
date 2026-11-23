@@ -1,9 +1,6 @@
 // Candidate for 0x007B79D0 GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAttributeMessage.
 
-// Isolate the legacy sender class from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"
 #include "CharGenAssignAttributeMessage.h"

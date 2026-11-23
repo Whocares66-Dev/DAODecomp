@@ -1,8 +1,6 @@
 #include "HideCraftingGUIMessage.h"
 #include "Messages/Private/MessageHandler.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 // The shared receiver declarations expose the callback overloads.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

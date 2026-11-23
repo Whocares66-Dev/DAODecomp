@@ -1,3 +1,5 @@
+#include <vector>
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"
@@ -73,7 +75,7 @@ private:
     int restMesh;
     bool tearable;
     char pad1[3];
-    std::vector<void*> uvRanges;
+    ObjectNodeStorage::Array<void*> uvRanges;
     int pad2[(0x450 - 0x3f0) / 4];
     Math::Sphere sphere;
     char spherePadding[0x20];

@@ -1,9 +1,6 @@
 // Candidate for 0x00718A60 GameModeGUI::RegisterHandler_AreaTransitionMessage.
 
-// The registry header's legacy Send facade shares the message namespace's name.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "AreaTransitionMessage.h"
 // Keep the header's receiver-only declaration separate from the complete receiver below.
 #define GameMode GameModeReceiver

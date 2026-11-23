@@ -1,8 +1,5 @@
 #include "HideAllFloatiesMessage.h"  // verified class header (tools/adopt.py)
-// The registry's send facade and the message namespace share a legacy name.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 struct ClassInfoRecord {
     int classId;
     ClassInfoRecord* parent;

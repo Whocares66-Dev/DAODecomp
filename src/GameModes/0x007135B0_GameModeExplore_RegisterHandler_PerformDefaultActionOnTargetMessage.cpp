@@ -1,8 +1,5 @@
 #include "PerformDefaultActionOnTargetMessage.h"
-// The registry header has a legacy global Messages facade.
-#define Messages LegacyMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Receiver-only declarations in the template header are not the complete mode layouts.
 #define GameModeExplore HandlerGameModeExplore
 #define GameMode HandlerGameMode

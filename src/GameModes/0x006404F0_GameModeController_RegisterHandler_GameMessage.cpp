@@ -1,9 +1,9 @@
 // Candidate for 0x006404F0 GameModeController::RegisterHandler_GameMessage.
 
 // The registry header's legacy Messages facade is not the message namespace.
-namespace RegistryDeclarations {
+
+#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
-}
 #include "Messages/Private/MessageHandler.h"
 // Keep the header's overload-only receiver description distinct from the
 // controller declaration needed by this registration implementation.
@@ -13,10 +13,7 @@ namespace RegistryDeclarations {
 
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+using Messages::ClassInfo;
 
 namespace Messages {
 struct Message {
@@ -68,5 +65,5 @@ void GameModeController::RegisterHandler_GameMessage() {
         Messages::GameMessage::GetType::s_guard |= 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&Messages::GameMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&Messages::GameMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,7 +1,5 @@
 #include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include "CharGenSelectBackgroundMessage.h"  // verified class header (tools/adopt.py)
 // The shared handler header supplies callback declarations, not receiver layouts.
 #define GUICharGen GUICharGenCallbacks

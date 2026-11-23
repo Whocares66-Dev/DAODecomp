@@ -1,7 +1,4 @@
-// The registry's legacy Send facade predates the Messages namespace.
-#define Messages LegacyMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "UsePlotActionMessage.h"
 // The template header carries a minimal receiver declaration; this unit needs

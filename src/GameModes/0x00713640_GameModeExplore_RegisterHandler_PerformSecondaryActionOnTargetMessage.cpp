@@ -1,9 +1,6 @@
 // Candidate for 0x00713640 GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetMessage.
 
-// The registry header's legacy send facade conflicts with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Supply the omitted GameMessage local-static guard without changing any layout.
 // s_classInfo occurs in Message, GameMessage, then the concrete message.
 #define DAOH_GUARD_0 s_classInfo

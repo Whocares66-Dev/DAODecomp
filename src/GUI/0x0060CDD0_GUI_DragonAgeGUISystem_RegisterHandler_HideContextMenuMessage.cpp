@@ -1,7 +1,4 @@
-// The registry header declares a legacy sender with the messaging namespace's name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "HideContextMenuMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // The shared receiver declarations contain only the callback overloads.

@@ -1,7 +1,4 @@
-// The registry includes a legacy global send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/MessageReceiver.h"
 #include "CharGenAssignAbilityMessage.h"
 #include "Messages/Private/MessageHandler.h"

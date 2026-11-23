@@ -3,12 +3,7 @@
 #define ClassInfo ObserverClassInfo
 #include "Messages/MessageObserver.h"
 #undef ClassInfo
-// Keep the registry's legacy STL and send facade separate.
-#define std RegistryStd
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 // The handler header supplies callback lists, not receiver layouts.
 #define GUISystem GUISystemCallbacks
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

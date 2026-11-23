@@ -1,6 +1,4 @@
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "RefreshTacticsDataMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

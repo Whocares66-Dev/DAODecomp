@@ -1,10 +1,7 @@
 // Candidate for 0x005E6200 CClientOptions::RegisterHandler_RestoreDefaultsMessage.
 
 #include "RestoreDefaultsMessage.h"
-// The registry header also declares a legacy, unrelated Send facade.
-#define Messages RegistrySendFacade
 #include "MessageRegistry.h"
-#undef Messages
 
 // The template header supplies only the receiver overload set. Extend it
 // with the registration API and the executable's name for this overload.

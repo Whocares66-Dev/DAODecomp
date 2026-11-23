@@ -1,8 +1,4 @@
 #include "../../include/GraphicsStructures/ObjectNodeUsePoint.h"
-#ifndef __PLACEMENT_NEW_INLINE
-#define __PLACEMENT_NEW_INLINE
-inline void operator delete(void*, void*) throw() {}
-#endif
 
 // From src/Rendering/0x005B05D0_GraphicsStructures_ObjectNodeUsePoint_ObjectNodeUsePoint.cpp
 // FUNCTION: 0x005B05D0

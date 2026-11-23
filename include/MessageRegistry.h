@@ -1,62 +1,51 @@
 #pragma once
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
+
+// VC8 containers are complete in the registry implementation.
 namespace std {
-template<class T> struct allocator {};
-template<class T, class A = allocator<T> > class vector {
-public:
-    A _Alval;
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void resize(unsigned int n);
-    void push_back(const vector<void*>& tmp);
-    unsigned int size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
-    T& operator[](unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return *(_Myfirst + i); }
-};
+template<class T> class allocator;
+template<class T, class A> class _Vector_val;
 }
-class MessageHandler;
-struct MessageRow { std::vector<MessageHandler*> slots; };
-typedef std::vector<unsigned int> SlotRow;
-class Message {
-public:
-    virtual void* GetKey();
-    virtual Message* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message() {}
-    bool flag;
-};
-class MessageHandler {
-public:
-    virtual void Slot0();
-    virtual bool Handle(Message* a, Message* b);
-};
-class Messages { public: static bool Send(void* a, void* b); };
-struct PostedEntry { void* handler; Message* target; };
+
+namespace Messages {
+struct ClassInfo;
+class Message;
+class MessageReceiver;
+struct PostedMessage;
+namespace Private { class MessageHandler; }
+bool Send(Message* message, MessageReceiver* receiver);
+}
+
 class MessageRegistry {
+    typedef Messages::Private::MessageHandler RegistryHandler;
+    typedef std::_Vector_val<RegistryHandler*, std::allocator<RegistryHandler*> > SlotVectorBase;
 public:
-    std::vector<MessageRow> rows;
+    class Row;
+private:
+    class Rows;
+    // The registry owns a VC8 vector here. Keep its implementation header
+    // private so clients of Register need only the messaging declarations.
+    __declspec(align(4)) unsigned char rowStorage[16];
+    Rows& rows();
+    MessageRegistry(const MessageRegistry&);
+    MessageRegistry& operator=(const MessageRegistry&);
+public:
     int nextClassId;
     char pad14[4];
-    PostedEntry** blocks;
+    Messages::PostedMessage** blocks;
     unsigned int cap, head, count;
-    class Row { public: std::vector<unsigned int> slots; unsigned int* GetSlot(unsigned int index); };
-    static MessageRow s_defaultRow;
-    static MessageHandler* s_defaultSlot;
+
+    static Row s_defaultRow;
+    static RegistryHandler* s_defaultSlot;
     MessageRegistry();
+    ~MessageRegistry();
     static MessageRegistry* Get();
     void AssignClassId(int* classId);
 
-    // Preserve calls and prevent VC8 from sharing register-clobber information.
-    inline __declspec(noinline) MessageRow& GetRow(unsigned int index);
-
-    bool HasHandler(int* a, int* b);
-    MessageHandler* Find(int* a, int* b);
-    bool Dispatch(Message* a, Message* b);
+    // Preserve the out-of-line call in HasHandler.
+    inline __declspec(noinline) SlotVectorBase& GetRow(unsigned int index);
+    bool HasHandler(Messages::ClassInfo* a, Messages::ClassInfo* b);
+    RegistryHandler* Find(Messages::ClassInfo* a, Messages::ClassInfo* b);
+    bool Dispatch(Messages::MessageReceiver* receiver, Messages::Message* message);
     void DeliverPosted();
     void Register(unsigned int* classId, unsigned int* slot, unsigned int value);
 };
-

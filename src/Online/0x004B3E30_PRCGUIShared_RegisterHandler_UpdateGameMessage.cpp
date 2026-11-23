@@ -3,13 +3,7 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
-#define Messages RegistryMessageSender
-#define vector RegistryVector
-#define allocator RegistryAllocator
 #include "MessageRegistry.h"
-#undef allocator
-#undef vector
-#undef Messages
 #include "UpdateGameMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #define PRCGUIShared PRCGUISharedHandlerInterface

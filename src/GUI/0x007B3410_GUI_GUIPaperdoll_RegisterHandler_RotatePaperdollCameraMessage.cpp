@@ -2,11 +2,7 @@
 #include <string.h>
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #define GetType() GetType(); struct GetType { static int s_guard; }
 #include "RotatePaperdollCameraMessage.h"
 #undef GetType

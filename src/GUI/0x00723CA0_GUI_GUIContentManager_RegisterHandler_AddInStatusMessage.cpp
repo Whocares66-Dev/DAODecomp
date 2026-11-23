@@ -11,9 +11,8 @@
 
 // This legacy registry header provides its own standard-library and Messages
 // declarations. Keep that API in a separate scope to avoid name collisions.
-namespace RegistryAPI {
+
 #include "MessageRegistry.h"
-}
 
 namespace GUI {
 class GUIScene {
@@ -61,7 +60,7 @@ void GUI::GUIContentManager::RegisterHandler_AddInStatusMessage()
         GUI::GUIContentManager::s_classInfo.parent =
             (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
     }
-    RegistryAPI::MessageRegistry* self = (RegistryAPI::MessageRegistry*)this;
+    ::MessageRegistry* self = (::MessageRegistry*)this;
     self->Register((unsigned int*)&GUI::GUIContentManager::s_classInfo,
         (unsigned int*)&AddInStatusMessage::s_classInfo, (unsigned int)h);
 }

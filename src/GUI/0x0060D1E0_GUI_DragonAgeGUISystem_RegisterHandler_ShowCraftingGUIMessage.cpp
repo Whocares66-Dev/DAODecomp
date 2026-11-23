@@ -1,10 +1,6 @@
 // The observer and registry headers describe different legacy vector interfaces.
 #include "Messages/Observer.h"
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 #include "ShowCraftingGUIMessage.h"
 // The handler header supplies callback interfaces rather than receiver layouts.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

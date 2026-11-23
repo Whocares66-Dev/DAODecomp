@@ -5,10 +5,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUISystem
 #undef DragonAgeGUISystem
-// The registry header's legacy send facade conflicts with namespace Messages.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}

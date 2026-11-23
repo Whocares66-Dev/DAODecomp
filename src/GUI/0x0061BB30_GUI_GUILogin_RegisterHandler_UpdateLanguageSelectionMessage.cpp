@@ -1,7 +1,4 @@
-// The registry also declares the legacy global send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "UpdateLanguageSelectionMessage.h"
 // Retain the receiver layout alongside the template's overload declarations.
 #define GUILogin GUILoginHandlerDeclarations

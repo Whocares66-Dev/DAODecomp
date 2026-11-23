@@ -1,7 +1,4 @@
-// Isolate the legacy sender declaration, as in MessageReceiver.cpp.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "SetBehaviourMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // The shared template header only supplies receiver overload declarations.

@@ -1,7 +1,4 @@
-// The registry's legacy send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Declare the executable's lazy type guards alongside the header's type data.
 #define s_classInfo s_classInfo; struct GetType { static int s_guard; }
 #include "PrevPageMessage.h"

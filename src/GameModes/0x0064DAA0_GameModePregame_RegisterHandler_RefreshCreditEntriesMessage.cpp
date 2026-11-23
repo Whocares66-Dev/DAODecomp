@@ -1,8 +1,7 @@
 // Candidate for 0x0064DAA0 GameModePregame::RegisterHandler_RefreshCreditEntriesMessage.
 #include <vector>
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 #include "RefreshCreditEntriesMessage.h"
 namespace ObserverDeclarations {
 #include "Messages/MessageObserver.h"
@@ -65,7 +64,7 @@ void GameModePregame::RegisterHandler_RefreshCreditEntriesMessage()
         GameModePregame::GetClassInfo::s_guard |= 1;
         GameModePregame::s_classInfo.parent = GameMode::StaticClassInfo();
     }
-    RegistryDeclarations::MessageRegistry* reg = (RegistryDeclarations::MessageRegistry*)this;
+    ::MessageRegistry* reg = (::MessageRegistry*)this;
     reg->Register((unsigned int*)&GameModePregame::s_classInfo, (unsigned int*)&RefreshCreditEntriesMessage::s_classInfo, (unsigned int)h);
 }
 }

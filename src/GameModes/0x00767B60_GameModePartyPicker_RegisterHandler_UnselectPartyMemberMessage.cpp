@@ -1,10 +1,7 @@
 // Candidate for 0x00767B60 GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage.
 
 #include "UnselectPartyMemberMessage.h"  // verified class header (tools/adopt.py)
-// Avoid the legacy sender facade colliding with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

@@ -1,9 +1,6 @@
 // Candidate for 0x0061B8B0 GUI::GUILogin::RegisterHandler_DoLogoutMessage.
 
-// The registry's legacy sender is distinct from the messaging namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "DoLogoutMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // The shared header provides callback declarations without the receiver layout.

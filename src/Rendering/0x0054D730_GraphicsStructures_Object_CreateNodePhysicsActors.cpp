@@ -1,7 +1,6 @@
 // ObjectNode.h supplies private substitutes for types also defined by the physics header.
 #include <xmmintrin.h>
 #include <intrin.h>
-#define std ObjectNodeStd
 #define ECBase ObjectNodeECBase
 #define Core ObjectNodeCore
 #define Quaternion ObjectNodeQuaternion
@@ -15,10 +14,7 @@
 #undef Quaternion
 #undef Core
 #undef ECBase
-#undef std
 
-// ObjectNode.h has already provided the scalar placement new overload.
-#define __PLACEMENT_NEW_INLINE
 // This caller supplies the state argument to the partially recovered slot 0x38.
 #define vf38() vf38(int state)
 #include "Physics/PhysicsObject.h"

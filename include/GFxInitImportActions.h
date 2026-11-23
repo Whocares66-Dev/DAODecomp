@@ -1,6 +1,6 @@
 #pragma once
 #include "GFxResource.h"
-#include <stddef.h>
+#include <new>
 class GASExecuteTag {
 public:
     virtual ~GASExecuteTag() {}
@@ -19,8 +19,6 @@ class GFxInitImportActions : public GASExecuteTag {
 public:
     virtual void FUN_00918700(int*);
     virtual void vf1C();
-    static __forceinline void* operator new(size_t, void* mem) throw() { return mem; }
-    static __forceinline void operator delete(void*, void*) throw() {}
     unsigned index;
     GFxInitImportActions() throw() : index(0) {}
     void FUN_00917F50(int*, int, int);

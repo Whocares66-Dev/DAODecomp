@@ -5,10 +5,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICharGenBase
 #undef GUILevelUp
-// The registry declares a legacy global send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}

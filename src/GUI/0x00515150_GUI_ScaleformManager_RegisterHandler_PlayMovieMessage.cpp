@@ -1,7 +1,5 @@
 #include "Messages/MessageReceiver.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "PlayMovieMessage.h"
 // The shared header describes only the receiver's callback overloads.

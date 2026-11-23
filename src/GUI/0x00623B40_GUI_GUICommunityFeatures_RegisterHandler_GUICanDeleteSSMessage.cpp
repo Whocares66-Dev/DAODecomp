@@ -1,9 +1,6 @@
 // Candidate for 0x00623B40 GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage.
 
-// The registry retains a legacy global sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // Import the callback declarations without replacing this receiver's layout.
 #define GUICommunityFeatures GUICommunityFeaturesHandlerDeclarations

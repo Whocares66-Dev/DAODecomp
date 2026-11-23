@@ -1,8 +1,6 @@
 // Candidate for 0x0061B830 GUI::GUIPurchaseConfirm::RegisterHandler_ConfirmPurchaseMessage.
 
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #define GUIPurchaseConfirm GUIPurchaseConfirmCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPurchaseConfirm

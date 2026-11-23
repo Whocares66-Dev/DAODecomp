@@ -3,9 +3,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #undef GUIInventory
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 namespace Messages {

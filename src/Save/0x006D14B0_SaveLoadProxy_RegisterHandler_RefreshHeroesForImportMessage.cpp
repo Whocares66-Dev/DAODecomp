@@ -1,8 +1,5 @@
 #include "RefreshHeroesForImportMessage.h"
-// The registry sender facade predates the message namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // Preserve the proxy layout while using the shared callback declarations.
 #define SaveLoadProxy SaveLoadProxyCallbacks

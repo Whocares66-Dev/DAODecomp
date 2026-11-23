@@ -1,10 +1,7 @@
 // Candidate for 0x0070E600 GameModeExplore::RegisterHandler_ActivateAnalogTargetModeMessage.
 
 #include "ActivateAnalogTargetModeMessage.h"  // verified class header (tools/adopt.py)
-// The registry's legacy send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

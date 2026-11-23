@@ -1,7 +1,6 @@
 #include "RawInputMessage.h"  // verified class header (tools/adopt.py)
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-}
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 
 namespace Eclipse {
@@ -47,5 +46,5 @@ void Eclipse::Registration::GroupedInputMappings::RegisterHandler_RawInputMessag
         }
         RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
 }

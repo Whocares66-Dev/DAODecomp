@@ -2,9 +2,8 @@
 
 // Isolate the registry header's legacy Messages facade from the Messages namespace.
 #include "ShutDownToStartMenuMessage.h"  // verified class header (tools/adopt.py)
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -53,6 +52,6 @@ void GameModeController::RegisterHandler_ShutDownToStartMenuMessage() {
         }
         ShutDownToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&ShutDownToStartMenuMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&ShutDownToStartMenuMessage::s_classInfo, (unsigned int)h);
 }
 }

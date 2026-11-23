@@ -1,9 +1,6 @@
 // Candidate for 0x0061C090 GUI::GUILogin::RegisterHandler_DoCreateAccountMessage.
 
-// Isolate the legacy sender declaration, as in MessageReceiver.cpp.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "DoCreateAccountMessage.h"
 // Preserve the receiver layout and registration declarations in this translation unit.
 #define GUILogin GUILoginReceiverDeclarations

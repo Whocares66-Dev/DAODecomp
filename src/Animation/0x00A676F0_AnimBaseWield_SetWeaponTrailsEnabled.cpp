@@ -1,3 +1,4 @@
+#include <vector>
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
@@ -52,9 +53,9 @@ struct ObjectNodeWeapontrail : public ObjectNode, public Graphics::IRenderableNo
 };
 }
 
-class RenderableNodeList : public std::vector<Graphics::IRenderableNode*> {
+class RenderableNodeList : public ObjectNodeStorage::Array<Graphics::IRenderableNode*> {
 public:
-    RenderableNodeList(unsigned n) : std::vector<Graphics::IRenderableNode*>(n) {}
+    RenderableNodeList(unsigned n) : ObjectNodeStorage::Array<Graphics::IRenderableNode*>(n) {}
     void resize(unsigned);
 };
 

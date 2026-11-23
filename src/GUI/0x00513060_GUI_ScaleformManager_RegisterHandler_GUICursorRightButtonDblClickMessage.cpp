@@ -3,9 +3,7 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages  // verified class header (tools/adopt.py)
 #include "GUICursorRightButtonDblClickMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 

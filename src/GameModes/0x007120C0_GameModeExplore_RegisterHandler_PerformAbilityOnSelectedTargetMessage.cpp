@@ -1,7 +1,4 @@
-// The registry's legacy Send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Expose the out-of-line GetType local-static guard without changing
 // the virtual declaration or adding any object storage.
 #define GetType GetType(); struct GetType { static int s_guard; }; typedef void* GetTypeSignature

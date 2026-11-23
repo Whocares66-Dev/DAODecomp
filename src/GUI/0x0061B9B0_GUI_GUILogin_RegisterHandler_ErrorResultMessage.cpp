@@ -1,9 +1,6 @@
 // Candidate for 0x0061B830 GUI::GUILogin::RegisterHandler_ErrorResultMessage.
 
-// The registry's legacy send facade shares the message namespace's name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "ErrorResultMessage.h"
 // Retain the receiver bases and registration metadata beside the overload list.
 #define GUILogin GUILoginHandlerDeclarations

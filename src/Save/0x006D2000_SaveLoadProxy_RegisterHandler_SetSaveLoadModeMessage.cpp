@@ -1,8 +1,6 @@
 // Candidate for 0x006D2000 SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage.
 
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "SetSaveLoadModeMessage.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"
 // The callback catalog supplies overloads, not this receiver's layout.

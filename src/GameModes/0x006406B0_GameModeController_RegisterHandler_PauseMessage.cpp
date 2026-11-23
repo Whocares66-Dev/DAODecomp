@@ -1,9 +1,6 @@
 // Candidate for 0x006406B0 GameModeController::RegisterHandler_PauseMessage.
 
-// The registry header's unrelated Send facade collides with the message namespace.
-#define Messages MessageSendFacade
 #include "MessageRegistry.h"
-#undef Messages
 #include "PauseMessage.h"
 
 namespace Messages {

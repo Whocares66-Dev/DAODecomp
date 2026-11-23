@@ -2,10 +2,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CharGenSelectAppearanceAndSoundSetMessage.h"
 #include "Messages/Private/MessageHandler.h"
-// This header's legacy dispatch facade shares the message namespace's name.
-#define Messages RegistryMessageDispatch
 #include "MessageRegistry.h"
-#undef Messages
 #undef GetClassInfo
 
 namespace GUI {

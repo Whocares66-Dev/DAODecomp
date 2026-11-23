@@ -1,7 +1,5 @@
 // Candidate for 0x00721460 GUI::GUIScreenshots::RegisterHandler_SelectNoneAllScreenshotsMessage.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "SelectNoneAllScreenshotsMessage.h"
 // This overload list does not include the receiver's registration or layout.

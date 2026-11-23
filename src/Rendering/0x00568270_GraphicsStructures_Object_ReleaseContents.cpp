@@ -1,5 +1,4 @@
 // Isolate ObjectNode's legacy dependencies from the complete Physics declarations.
-#define std ObjectNodeStd
 #define ECBase ObjectNodeECBase
 #define Quaternion ObjectNodeQuaternion
 #define IMemoryFootprint ObjectNodeMemoryFootprint
@@ -13,9 +12,7 @@
 #undef IMemoryFootprint
 #undef Quaternion
 #undef ECBase
-#undef std
-// ObjectNode.h supplies the scalar placement-new definition.
-#define __PLACEMENT_NEW_INLINE
+
 #include "Physics/PhysicsObject.h"
 namespace ECMemory {
 void operator_delete(void* p);

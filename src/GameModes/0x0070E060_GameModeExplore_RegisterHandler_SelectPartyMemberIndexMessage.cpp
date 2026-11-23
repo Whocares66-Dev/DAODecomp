@@ -5,10 +5,7 @@
 #undef s_classInfo
 struct Messages::GameMessage::GetType { static unsigned int s_guard; };
 
-// Isolate the unused legacy facade, not the registry or its Register ABI.
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"
-#undef Messages
 
 // Use the full receiver layout below, rather than the overload-only view.
 #define GameModeExplore GameModeExploreHandlerOverloads

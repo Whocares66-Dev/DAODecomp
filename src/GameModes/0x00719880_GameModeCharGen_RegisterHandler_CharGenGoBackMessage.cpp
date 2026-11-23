@@ -1,9 +1,7 @@
 // Candidate for 0x00719760 GameModeCharGen::RegisterHandler_CharGenGoBackMessage.
 
-// The registry header uses a legacy class name for the messaging facade.
-#define Messages RegistryMessagesFacade
+#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 // Keep the header's receiver overload catalog distinct from the local receivers.
 #define GameMode HeaderGameMode
 #define GameModeCharGen HeaderGameModeCharGen
@@ -13,10 +11,7 @@
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+using Messages::ClassInfo;
 
 namespace Messages {
 struct Message {

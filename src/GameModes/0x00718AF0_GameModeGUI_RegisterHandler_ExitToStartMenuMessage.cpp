@@ -1,10 +1,7 @@
 // Candidate for 0x00718AF0 GameModeGUI::RegisterHandler_ExitToStartMenuMessage.
 
 #include "ExitToStartMenuMessage.h"  // verified class header (tools/adopt.py)
-// The legacy send facade shares its name with the message namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

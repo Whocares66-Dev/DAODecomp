@@ -5,11 +5,7 @@
 #include "SetFullScreenGUIMessage.h"
 #undef ClassInfo
 #undef wstring
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

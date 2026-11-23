@@ -1,9 +1,8 @@
 // Candidate for 0x006DC160 GameModeMovie::RegisterHandler_SkipMovieMessage.
 
 // The legacy registry header has a class named Messages, not the message namespace.
-namespace RegistryABI {
+
 #include "MessageRegistry.h"
-}
 #include "SkipMovieMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // Retain the executable's specialization spelling in this translation unit.
@@ -62,6 +61,6 @@ void GameModeMovie::RegisterHandler_SkipMovieMessage() {
         GameModeMovie::GetClassInfo::s_guard |= 1;
         GameModeMovie::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((RegistryABI::MessageRegistry*)this)->Register((unsigned int*)&GameModeMovie::s_classInfo, (unsigned int*)&SkipMovieMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)&GameModeMovie::s_classInfo, (unsigned int*)&SkipMovieMessage::s_classInfo, (unsigned int)h);
 }
 }

@@ -1,12 +1,7 @@
 #include "Messages/Observer.h"  // verified class header
 #include "Messages/Private/MessageHandler.h"
 #include "GUI/ShowJournalGUIMessage.h"
-// Isolate the registry's legacy global facade and vector declarations.
-#define Messages RegistryMessageSender
-#define std RegistryStd
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 // The shared template lists receiver overloads without their layouts.
 #define DragonAgeGUISystem DragonAgeGUISystemHandlerDeclarations
 #define GUISystem GUISystemHandlerDeclarations

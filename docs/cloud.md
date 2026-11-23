@@ -1,8 +1,7 @@
 # A cloud worker VM (GCP)
 
-A Windows VM can take a share of the work off the main machine. It is a **worker**, not a second coordinator: the
-queue, claims, triage and `build/` stay on the main machine, and nothing the VM produces is filed until the main
-machine's own `daocheck` has checked it.
+A Windows VM can take a share of the work off the main machine. The coordinator owns the queue, claims, triage
+and filing decisions. It validates returned work against the live repository before installation.
 
 ## Pieces
 
@@ -48,9 +47,9 @@ python tools/cloud/remote_agent.py fetch gfx-headers
 python tools/cloud/remote_agent.py apply gfx-headers
 ```
 
-The VM clones its mirror into a private baseline, applies the batch update for local master, the working-tree overlay and packet inputs, and hashes the resulting files. The detached Codex process works in `C:\dao\agents\<slug>` with workspace-write and a temporary directory inside that copy. It uses the provisioned compiler, executable, facts and batch supervisor's Codex login. The coordinator manages the VM lifetime.
+The VM clones its mirror into a private baseline, applies the batch update for local master, the working-tree overlay and packet inputs, and hashes the resulting files. The detached Codex process works in `C:\dao\agents\<slug>` with workspace-write and a temporary directory inside that copy. The Windows Server worker uses Codex's unelevated restricted-token sandbox, which works without administrator setup. It uses the provisioned compiler, executable, facts and batch supervisor's Codex login. The coordinator manages the VM lifetime. [Windows sandbox implementations](https://learn.chatgpt.com/docs/windows/windows-sandbox)
 
-Write paths relative to the repository root. In a remote brief, “install under the filing lock” means **leave the final files in the private copy and stop**. The coordinator owns installation into the live repository. Source and header edits can be returned by default. To authorize a builder to return tool edits, include this line on its own in the brief:
+Write paths relative to the repository root. In a remote brief, “install under the filing lock” means **leave the final files in the private copy and stop**. The coordinator owns installation into the live repository. Source and header edits can be returned by default. To authorize a builder to return tool edits, include the following line on its own in the brief.
 
 ```text
 Remote-Agent-Allow: tools

@@ -2,9 +2,7 @@
 
 // The registry header uses this legacy name for its send facade.
 #include "FindAbilityChainsMessage.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 // The receiver declarations in this header contain only HandleMessage overloads.
 #define GameMode GameModeMessageOverloads
 #define GameModeGUI GameModeGUIMessageOverloads

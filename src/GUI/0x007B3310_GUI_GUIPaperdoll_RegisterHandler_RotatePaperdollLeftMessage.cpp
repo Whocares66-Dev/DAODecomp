@@ -6,12 +6,7 @@
 #define GUIPaperdoll GUIPaperdollCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPaperdoll
-// These independent registry declarations conflict with the observer containers.
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 struct ClassNode {
     int unk0;

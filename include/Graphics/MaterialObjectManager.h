@@ -1,10 +1,33 @@
 #pragma once
+// Callers that include MaterialManager first already have its shared base and lock.
+#pragma push_macro("IMemoryFootprint")
+#pragma push_macro("Mutex")
+#pragma push_macro("ScopedLock")
+#pragma push_macro("Multithreading")
+#if defined(IMemoryFootprint) && (defined(Mutex) || defined(Multithreading))
+#undef IMemoryFootprint
+#undef Multithreading
+#endif
+#undef Mutex
+#undef ScopedLock
+#include "Graphics/IMemoryFootprint.h"
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+#pragma push_macro("_interlockedbittestandset")
+#pragma push_macro("_interlockedbittestandreset")
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "Multithreading/Mutex.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <intrin.h>
-namespace Graphics { class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*, int*) = 0; }; }
-namespace Multithreading {
-class Mutex { public: Mutex(bool, int); ~Mutex(); bool Lock(int); bool Unlock(); char criticalSection[24]; unsigned lockCount; unsigned char recursive; char pad[3]; };
-class ScopedLock { public: ScopedLock(void*, bool); ~ScopedLock(); bool Lock(int); bool Unlock(); char unk0; Mutex* mutex; };
-}
+#pragma pop_macro("_interlockedbittestandreset")
+#pragma pop_macro("_interlockedbittestandset")
+#include "Multithreading/ScopedLock.h"
+#include "SafePointerNameMap.h"
+namespace Graphics { typedef Multithreading::Mutex MaterialObjectManagerLock; }
+#pragma pop_macro("Multithreading")
 namespace std {
 class wstring { public: unsigned unk0; wchar_t buffer[8]; union { unsigned size; unsigned length; }; unsigned capacity; wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); wstring substr(unsigned, unsigned) const; wstring operator+(const wchar_t*) const; };
 }
@@ -33,7 +56,7 @@ template<class K, class V> class _Tree { public:
 template<class K, class V=void> class _Tree_const_iterator { public: _Tree<K,V>* container; typename _Tree<K,V>::Node* node; void _Inc(); };
 template<> class _Tree_const_iterator<int,void> { public: _Tree<int,RefHandle>* volatile _Mytree; _Tree<int,RefHandle>::Node* _Ptr; void _Inc(); };
 }
-class SafePointerNameMap { public: void* FindOrDefault(void*); };
+
 struct PlainWString { int unk00[5]; unsigned length; unsigned capacity; };
 namespace Graphics {
 class MaterialObjectManager : public IMemoryFootprint { public:
@@ -43,5 +66,8 @@ class MaterialObjectManager : public IMemoryFootprint { public:
  void Clear(); MaterialObjectManager(); static MaterialObjectManager* Get(); void Register(void*);
  Multithreading::SynchSafePointer<int> Load(void*); Multithreading::SynchSafePointer<int> GetObject(void*); void* CreateInstance(void*);
  std::_Tree<int,RefHandle> IMemoryFootprint_data;
- PlainWString unk10; RefHandle unk2C; int unk30; Multithreading::Mutex mutex;
+ PlainWString unk10; RefHandle unk2C; int unk30; MaterialObjectManagerLock mutex;
 }; }
+#pragma pop_macro("Mutex")
+#pragma pop_macro("ScopedLock")
+#pragma pop_macro("IMemoryFootprint")

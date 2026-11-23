@@ -1,7 +1,4 @@
-// The legacy registry facade predates the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // The message header supplies the layout but omits GameMessage's guard.
 // Keep the layout and the executable's static metadata names separate.
 #define GameMessage GameMessageLayout

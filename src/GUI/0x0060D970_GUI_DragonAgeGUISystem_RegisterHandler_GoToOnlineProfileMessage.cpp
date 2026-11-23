@@ -6,14 +6,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #undef GUISystem
 #undef DragonAgeGUISystem
-// Isolate the registry's legacy sender and incompatible vector declaration.
-#define Messages RegistryMessageSender
-#define vector RegistryVector
-#define std RegistryContainers
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef std
-#undef vector
-#undef Messages
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace GUI { class DragonAgeGUISystem; }

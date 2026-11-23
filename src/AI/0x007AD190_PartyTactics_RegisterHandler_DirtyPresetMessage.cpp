@@ -1,7 +1,4 @@
-// The registry's sender declaration predates the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "DirtyPresetMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

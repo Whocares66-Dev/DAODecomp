@@ -2,10 +2,7 @@
 #include <string.h>
 #include "SavePresetMessage.h"
 
-// The registry header also declares an unrelated global Messages facade.
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"
-#undef Messages
 
 // Supplement the receiver overload list with the registration members and the named handler entry point.
 #define HandleMessage(arg) HandleMessage(arg); __if_exists(PartyTactics) { __if_not_exists(PartyTactics::StaticClassInfo) { static void* StaticClassInfo(); void RegisterHandler_SavePresetMessage(); bool HandleMessage_SavePresetMessage(const ::SavePresetMessage&); } }

@@ -2,9 +2,8 @@
 
 #include "LoadGameMessage.h"  // verified class header (tools/adopt.py)
 // The legacy registry header also declares a global class named Messages.
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 #include "Messages/Private/MessageHandler.h"
 // The specialization catalogue contains a receiver-only declaration; this
 // translation unit retains the complete receiver declaration below.
@@ -51,5 +50,5 @@ void GameModeController::RegisterHandler_LoadGameMessage() {
         }
         LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&LoadGameMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&LoadGameMessage::s_classInfo, (unsigned int)h);
 }

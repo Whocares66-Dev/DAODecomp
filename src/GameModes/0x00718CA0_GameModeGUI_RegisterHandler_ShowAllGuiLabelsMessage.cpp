@@ -1,8 +1,5 @@
 #include "ShowAllGuiLabelsMessage.h"
-// The legacy registry sender shares its name with the message namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
 

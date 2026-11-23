@@ -1,9 +1,6 @@
 // Candidate for 0x00611600 GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage.
 
-// Isolate the registry's legacy send facade from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "PushGUIScreenMessage.h"
 // The template header lists callbacks without the receiver's layout.

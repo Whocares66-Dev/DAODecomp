@@ -1,10 +1,5 @@
 #include "Messages/Observer.h"
-// The registry has an independent container declaration and global send facade.
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #include "FadeCompleteMessage.h"
 // Import the callback-only receiver separately from its full local layout.
 #define GUIFadeToBlackLoading GUIFadeToBlackLoadingCallbacks

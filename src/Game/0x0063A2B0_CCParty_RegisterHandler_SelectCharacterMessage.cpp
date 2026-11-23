@@ -1,6 +1,4 @@
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "SelectCharacterMessage.h"
 // The callback catalog does not describe CCParty's multiple-inheritance layout.
 #define CCParty CCPartyCallbacks

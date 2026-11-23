@@ -5,10 +5,7 @@
 #define GUI HandlerReceivers
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUI
-// The registry's legacy facade shares a name with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 
 struct ClassNode { int id; void* parent; };
 // Type-registration metadata is separate from the message object layout.

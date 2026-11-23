@@ -5,10 +5,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICharGenBase
 #include "CharGenEndMessage.h"
-// The registry's legacy sender facade conflicts with the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 
 void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}

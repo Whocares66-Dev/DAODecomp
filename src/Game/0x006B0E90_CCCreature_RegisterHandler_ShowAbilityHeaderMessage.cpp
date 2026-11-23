@@ -3,10 +3,7 @@
 #define CCCreature CCCreatureCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef CCCreature
-// The registry header independently declares the Messages::Send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 void* operator_new(unsigned int size);
 

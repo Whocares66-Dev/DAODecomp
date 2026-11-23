@@ -1,7 +1,4 @@
-// The registry header uses Messages for its global sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "SelectPreviousCharacterMessage.h"
 #define CCParty CCPartyHandlerInterface
 #include "Messages/Private/MemberFunctionMessageHandler.h"

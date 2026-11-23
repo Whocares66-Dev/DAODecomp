@@ -1,7 +1,4 @@
-// The registry's legacy Messages facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // The metadata header declares CameraZoomInMessage's guard but omits the
 // nested guard type on GameMessage. Forward-declare it alongside the metadata;
 // a nested type declaration adds no data or virtual slots to the classes.

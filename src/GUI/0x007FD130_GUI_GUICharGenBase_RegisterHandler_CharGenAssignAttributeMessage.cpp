@@ -1,9 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "CharGenAssignAttributeMessage.h"
 
 void* __cdecl operator_new(unsigned int size);

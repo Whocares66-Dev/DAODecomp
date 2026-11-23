@@ -62,7 +62,7 @@ private:
 }
 
 template<class T>
-__forceinline T* NodeData(const std::vector<T>* nodes)
+__forceinline T* NodeData(const ObjectNodeStorage::Array<T>* nodes)
 {
     T* p = nodes->first;
     if (nodes->size() != 0) {

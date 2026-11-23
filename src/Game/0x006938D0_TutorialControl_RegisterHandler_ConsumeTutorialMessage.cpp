@@ -1,7 +1,4 @@
-// The registry header uses Messages as the name of its legacy sender class.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "ConsumeTutorialMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

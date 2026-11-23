@@ -2,11 +2,7 @@
 #include <vector>
 #undef wstring
 #include "Messages/Observer.h"
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #include "ShowItemExamineMessage.h"
 #define GUIItemExamine GUIItemExamineCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

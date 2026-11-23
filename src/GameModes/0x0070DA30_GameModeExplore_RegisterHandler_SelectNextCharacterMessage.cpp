@@ -6,9 +6,8 @@
 #include "SelectNextCharacterMessage.h"
 #undef s_classInfo
 // The registry header carries its own legacy STL and Messages facade.
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 #define GameModeExplore HandlerGameModeExplore
 #define GameMode HandlerGameMode
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -64,5 +63,5 @@ void GameModeExplore::RegisterHandler_SelectNextCharacterMessage()
         GameModeExplore::GetClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo[1] = (int)GameMode::StaticClassInfo();
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)GameModeExplore::s_classInfo, (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)GameModeExplore::s_classInfo, (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
 }

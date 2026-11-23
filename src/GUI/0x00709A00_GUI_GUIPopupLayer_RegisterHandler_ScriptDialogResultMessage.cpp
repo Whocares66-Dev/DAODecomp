@@ -1,7 +1,5 @@
 // Candidate for 0x0061B830 GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "ScriptDialogResultMessage.h"
 // The shared declaration contains callback overloads without receiver layouts.
 #define GUIPopupLayer GUIPopupLayerCallbacks

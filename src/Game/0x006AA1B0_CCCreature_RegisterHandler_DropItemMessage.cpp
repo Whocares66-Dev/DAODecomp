@@ -1,10 +1,7 @@
 // Candidate for 0x006AA1B0 CCCreature::RegisterHandler_DropItemMessage.
 
 #include "DropItemMessage.h"  // verified class header (tools/adopt.py)
-// The registry header uses Messages for its legacy sender class.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 class CCObjectBase {
 public:

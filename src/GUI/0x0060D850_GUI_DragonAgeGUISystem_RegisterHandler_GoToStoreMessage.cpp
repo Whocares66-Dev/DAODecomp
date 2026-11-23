@@ -1,9 +1,4 @@
-// The registry's legacy sender is distinct from the Messages namespace.
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 #include "Messages/MessageReceiver.h"
 // Observer's minimal vector declaration is independent of the registry vector.
 #include "Messages/Observer.h"

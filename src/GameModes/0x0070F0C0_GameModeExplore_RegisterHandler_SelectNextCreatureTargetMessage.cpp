@@ -1,9 +1,6 @@
 // Candidate for 0x0070F0C0 GameModeExplore::RegisterHandler_SelectNextCreatureTargetMessage.
 
-// The registry header's legacy sender class is not the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "SelectNextCreatureTargetMessage.h"
 
 void* operator_new(unsigned int size);

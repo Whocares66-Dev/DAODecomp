@@ -1,3 +1,4 @@
+#include <vector>
 #include "Math/Matrix4x4f.h"
 // Isolate legacy dependency declarations supplied by the node header.
 #define Math NodeHeaderMath
@@ -42,9 +43,9 @@ public:
 template<class T> class CheckedChildren {
 public:
     struct Iter {
-        const std::vector<T>* c;
+        const ObjectNodeStorage::Array<T>* c;
         T* ptr;
-        __forceinline Iter(T* p, const std::vector<T>* owner) {
+        __forceinline Iter(T* p, const ObjectNodeStorage::Array<T>* owner) {
             if (!(owner && owner->first <= p && p <= owner->last)) _invalid_parameter_noinfo();
             c = owner; ptr = p;
         }
@@ -61,7 +62,7 @@ public:
             return *ptr;
         }
     };
-    __forceinline static T* begin(std::vector<T>& owner) {
+    __forceinline static T* begin(ObjectNodeStorage::Array<T>& owner) {
         T* f = owner.first;
         if (f && owner.size()) {
             Iter it(f, &owner);
@@ -69,7 +70,7 @@ public:
         }
         return 0;
     }
-    __forceinline static T* end(std::vector<T>& owner) {
+    __forceinline static T* end(ObjectNodeStorage::Array<T>& owner) {
         T* f = owner.first;
         if (f) {
             T* l = owner.last;
@@ -116,7 +117,7 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
     while (node != 0) {
         const ResourceHandle* s = (const ResourceHandle*)morphPointer;
         result = result & node->ApplyMorph((void*)s->Get(), unused, 0);
-        std::vector<ObjectNode*>& children = node->children;
+        ObjectNodeStorage::Array<ObjectNode*>& children = node->children;
         for (ObjectNode** cur = CheckedChildren<ObjectNode*>::begin(children); cur != CheckedChildren<ObjectNode*>::end(children); ++cur) {
             pending.push_back(cur);
         }

@@ -4,7 +4,7 @@ class GRefCountBaseImpl {
 public:
     __declspec(nothrow) GRefCountBaseImpl();
     GRefCountBaseImpl(GRefCountImpl* a, GRefCountImpl* b);
-    virtual ~GRefCountBaseImpl() throw();
+    virtual ~GRefCountBaseImpl();
     bool SetRefCountMode(unsigned int mode);
     void AddRef();
     union { int unk4; volatile long refCount; };

@@ -1,9 +1,7 @@
 #define GUILogin GUILoginHandlerDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "DoCancelLoginMessage.h"
 
 namespace GUI {

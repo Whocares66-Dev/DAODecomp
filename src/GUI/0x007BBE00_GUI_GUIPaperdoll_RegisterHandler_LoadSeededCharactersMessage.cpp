@@ -1,9 +1,6 @@
 #include "Messages/MessageReceiver.h"
 #include "LoadSeededCharactersMessage.h"
-// The registry's legacy sender is distinct from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Keep the catalog's minimal receiver distinct from the consolidated class.
 #define GUIPaperdoll GUIPaperdollHandlerInterface
 #include "Messages/Private/MemberFunctionMessageHandler.h"

@@ -1,10 +1,7 @@
 #pragma once
 #include "GraphicsStructures/ObjectNode.h"
 
-#ifndef __PLACEMENT_NEW_INLINE
-#define __PLACEMENT_NEW_INLINE
-inline void operator delete(void*, void*) throw() {}
-#endif
+#include <new>
 
 namespace GraphicsStructures {
 class ObjectNodeSnaptoPoint : public ObjectNode {

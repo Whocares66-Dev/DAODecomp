@@ -1,9 +1,6 @@
 #include <new>
 
-// Keep the registry's global facade distinct from the message namespace.
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"
-#undef Messages
 
 // Metadata declarations omitted from the message header; these add no object fields.
 #define Read_UInt(arg) Read_UInt(arg); struct ClassInfo { int unk0; void* parent; }; static ClassInfo s_classInfo; class GetType { public: static int s_guard; }

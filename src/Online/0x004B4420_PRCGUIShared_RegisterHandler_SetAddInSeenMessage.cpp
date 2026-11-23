@@ -4,11 +4,7 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #include "Messages/Private/MessageHandler.h"
 
 namespace SmartData {

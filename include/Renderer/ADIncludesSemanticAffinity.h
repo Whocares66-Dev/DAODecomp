@@ -1,15 +1,23 @@
 #pragma once
 
+// CreateAffinityDirective gives each base a distinct name and defines its
+// destructor. Keep the canonical header available under ADAttributeAffinity's
+// expected name when both headers are included by that factory.
+#ifdef IAffinityDirective
+#pragma push_macro("IAffinityDirective")
+#undef IAffinityDirective
+#define IAffinityDirective IAffinityDirective_ADAttributeAffinity
+#include "Renderer/IAffinityDirective.h"
+#pragma pop_macro("IAffinityDirective")
 namespace Renderer {
-class IAffinityDirective {
+class IAffinityDirective_ADIncludesSemanticAffinity : public IAffinityDirective_ADAttributeAffinity {
 public:
-    virtual ~IAffinityDirective();
-    virtual bool Matches(void* node) = 0;
-    virtual void vf08() = 0;
-    virtual void Merge(void* other);
-    virtual int GetKind();
+    virtual ~IAffinityDirective_ADIncludesSemanticAffinity();
 };
 }
+#else
+#include "Renderer/IAffinityDirective.h"
+#endif
 
 namespace Renderer {
 class ADIncludesSemanticAffinity : public Renderer::IAffinityDirective {

@@ -1,7 +1,4 @@
-// The registry's legacy send facade is unrelated to namespace Messages.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Forward-declare the per-type initialization state alongside its class info.
 // This header defines the state for CharGenStartMessage but not its base.
 #define s_classInfo s_classInfo; struct GetType

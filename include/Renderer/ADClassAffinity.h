@@ -1,15 +1,19 @@
 #pragma once
+#ifdef IAffinityDirective
+// CreateAffinityDirective includes both affinity headers under private base names.
+#pragma push_macro("IAffinityDirective")
+#undef IAffinityDirective
+#include "Renderer/IAffinityDirective.h"
+namespace Renderer {
+typedef IAffinityDirective IAffinityDirective_ADAttributeAffinity;
+#pragma pop_macro("IAffinityDirective")
+typedef IAffinityDirective_ADAttributeAffinity IAffinityDirective;
+}
+#else
+#include "Renderer/IAffinityDirective.h"
+#endif
 
 namespace Renderer {
-class IAffinityDirective {
-public:
-    virtual ~IAffinityDirective() {}
-    virtual bool Matches(void* node) = 0;
-    virtual void vf08() = 0;
-    virtual void Merge(void* other);
-    virtual int GetKind();
-};
-
 class ADClassAffinity : public IAffinityDirective {
 public:
     virtual bool Matches(void* node);

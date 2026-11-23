@@ -4,11 +4,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "GUI/GoToGuiWithFollowerMessage.h"
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 // Import the callback declarations while retaining this receiver's layout.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

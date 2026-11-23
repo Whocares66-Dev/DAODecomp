@@ -1,10 +1,9 @@
 // Candidate for 0x0068F1F0 GameModeDialog::RegisterHandler_SkipDialogMessage.
 
 // The registry header's legacy Messages class conflicts with the message namespace.
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
-using RegistryDeclarations::MessageRegistry;
+using ::MessageRegistry;
 #include "SkipDialogMessage.h"
 
 namespace Messages {

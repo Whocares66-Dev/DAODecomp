@@ -1,7 +1,4 @@
-// The registry's legacy send facade is not the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // This TU retains the receiver's registration declarations.
 #define GameModeExplore HeaderGameModeExplore
 #define GameMode HeaderGameMode

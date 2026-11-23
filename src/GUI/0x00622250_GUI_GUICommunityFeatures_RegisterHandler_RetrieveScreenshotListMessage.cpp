@@ -4,14 +4,7 @@
 #undef GUICommunityFeatures
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "RetrieveScreenshotListMessage.h"  // verified class header (tools/adopt.py)
-// Isolate the registry header's legacy sender and vector declarations.
-#define Messages RegistryMessageSender
-#define vector RegistryVector
-#define std RegistryContainers
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef std
-#undef vector
-#undef Messages
 void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

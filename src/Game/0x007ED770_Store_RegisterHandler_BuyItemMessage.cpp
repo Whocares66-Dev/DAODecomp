@@ -1,7 +1,6 @@
 // Isolate the legacy registry's class named Messages from the message namespace.
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 #include "BuyItemMessage.h"
 #include "Messages/Private/MessageHandler.h"
 
@@ -48,5 +47,5 @@ void Store::RegisterHandler_BuyItemMessage()
         BuyItemMessage::GetType::s_guard |= 1;
         BuyItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)Store::StaticClassInfo(), (unsigned int*)&BuyItemMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)Store::StaticClassInfo(), (unsigned int*)&BuyItemMessage::s_classInfo, (unsigned int)h);
 }

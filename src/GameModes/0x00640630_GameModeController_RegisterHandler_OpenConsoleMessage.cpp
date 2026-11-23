@@ -1,9 +1,6 @@
 // Candidate for 0x00640630 GameModeController::RegisterHandler_OpenConsoleMessage.
 
-// The registry's legacy Send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Supply the omitted GameMessage lazy-type guard at its declaration. The
 // other two class-info declarations remain unchanged.
 #define CLASSINFO_0 s_classInfo

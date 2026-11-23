@@ -1,9 +1,6 @@
 // Candidate for 0x0070E720 GameModeExplore::RegisterHandler_DisableObjectGlowMessage.
 
-// The registry header's legacy Send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "DisableObjectGlowMessage.h"
 
 void* operator_new(unsigned int size);

@@ -4,7 +4,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 #undef ObjectNodeEmitter
 // These headers carry independent declarations for their incidental dependencies.
-#define __PLACEMENT_NEW_INLINE
 #define wstring PhysicsParticleWstring
 #define Matrix4x4f PhysicsParticleMatrix4x4f
 #define ObjectNodeEmitterBlueprint PhysicsParticleEmitterBlueprint

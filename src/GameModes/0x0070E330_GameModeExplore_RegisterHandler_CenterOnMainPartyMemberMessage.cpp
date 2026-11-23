@@ -1,10 +1,7 @@
 // Candidate for 0x0070E330 GameModeExplore::RegisterHandler_CenterOnMainPartyMemberMessage.
 
 #include "CenterOnMainPartyMemberMessage.h"  // verified class header (tools/adopt.py)
-// The registry's unrelated Messages facade conflicts with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

@@ -1,7 +1,5 @@
 #include "DeleteSaveGameMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // Add this translation unit's declarations to the header's receiver catalog.
 #pragma push_macro("HandleMessage")

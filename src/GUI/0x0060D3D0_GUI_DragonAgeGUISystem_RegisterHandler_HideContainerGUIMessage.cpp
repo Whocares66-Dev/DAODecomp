@@ -7,9 +7,7 @@
 #undef GUISystem
 
 
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 
 class IGUISystem {

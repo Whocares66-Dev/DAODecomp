@@ -1,8 +1,6 @@
 // Candidate for 0x006D1AC0 SaveLoadProxy::RegisterHandler_ResumeGameMessage.
 
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Declare the executable's nested initialization guard without adding object fields.
 #define s_classInfo s_classInfo; struct GetType
 #include "ResumeGameMessage.h"

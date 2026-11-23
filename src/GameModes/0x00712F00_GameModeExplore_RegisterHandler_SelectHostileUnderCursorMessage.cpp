@@ -1,7 +1,6 @@
 // The legacy registry also declares a class named Messages; isolate that facade.
-namespace RegistryABI {
+
 #include "MessageRegistry.h"
-}
 #include "SelectHostileUnderCursorMessage.h"
 // The specialization catalog's receiver stubs are not the full mode declarations.
 #define GameModeExplore CatalogGameModeExplore
@@ -57,5 +56,5 @@ void GameModeExplore::RegisterHandler_SelectHostileUnderCursorMessage()
         GameModeExplore::GetClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo.parent = GameMode::StaticClassInfo();
     }
-    ((RegistryABI::MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectHostileUnderCursorMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectHostileUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

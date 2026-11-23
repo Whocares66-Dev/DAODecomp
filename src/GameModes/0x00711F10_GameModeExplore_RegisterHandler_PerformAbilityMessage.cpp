@@ -1,9 +1,6 @@
 // Candidate for 0x00711F10 GameModeExplore::RegisterHandler_PerformAbilityMessage.
 
-// The registry's legacy Send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Expose the named initialization guards without changing object layout or
 // the virtual declarations in the verified header.
 #define s_classInfo s_classInfo; struct GetType { static int s_guard; }

@@ -1,7 +1,4 @@
-// The registry's legacy Send facade is distinct from the Messages namespace.
-#define Messages RegistryMessages
 #include <MessageRegistry.h>
-#undef Messages
 // Supply the omitted guard declaration at GameMessage's first constructor.
 // This adds only a nested type/static declaration, not object storage.
 #pragma push_macro("GameMessage")

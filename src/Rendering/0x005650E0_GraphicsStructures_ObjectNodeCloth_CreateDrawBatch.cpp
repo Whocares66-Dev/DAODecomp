@@ -1,3 +1,4 @@
+#include <vector>
 // Candidate for 0x005650E0 GraphicsStructures::ObjectNodeCloth::CreateDrawBatch.
 
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
@@ -72,6 +73,10 @@ private:
 
 }
 
+template<> std::vector<Vector4ArrayElement>::vector(size_type);
+template<> void std::vector<Vector4ArrayElement>::push_back(const Vector4ArrayElement&);
+template<> __declspec(nothrow) void std::vector<Vector4ArrayElement>::_Tidy();
+
 // FUNCTION: 0x005650E0
 bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(MeshBuffers* meshData)
 {
@@ -83,8 +88,8 @@ bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(MeshBuffers* meshData)
         elem.offset = 0;
         elem.unused = 0;
         elem.stride = meshData->unk8;
-        std::vector<Math::Vector4f> batch(0);
-        batch.push_back(reinterpret_cast<const Math::Vector4f&>(elem));
+        Vector4Array batch(0);
+        batch.push_back(reinterpret_cast<const Vector4ArrayElement&>(elem));
         D3DDriver::D3DDevice* device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
         unk16c = device->CreateDrawBuffer(indexBuffer, &batch, 0, 0, 0, 0, 0,
                                           vertexDeclaration, meshData->unk10, 0, 1);

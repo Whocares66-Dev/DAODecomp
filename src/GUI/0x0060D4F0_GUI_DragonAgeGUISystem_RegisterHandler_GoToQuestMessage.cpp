@@ -4,14 +4,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "GUI/GoToQuestMessage.h"
-// Adapt the legacy sender and vector declarations to coexist with Observer.
-#define Messages RegistryMessageSender
-#define vector RegistryVector
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef vector
-#undef Messages
 // The catalog supplies callback interfaces rather than complete GUI systems.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

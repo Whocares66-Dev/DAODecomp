@@ -1,9 +1,7 @@
 // Candidate for 0x0061BC30 GUI::GUILogin::RegisterHandler_HandleOptionChangesMessage.
 
 #include "HandleOptionChangesMessage.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #define GUILogin GUILoginCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #undef GUILogin

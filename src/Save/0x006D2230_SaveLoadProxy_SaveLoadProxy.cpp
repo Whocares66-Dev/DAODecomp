@@ -1,5 +1,31 @@
 
 // best attempt, score 1136 (0 = match), haiku, from a run that did not finish (no-result: rate limited: claude usage limit: You've hit your weekly limit Â· resets Nov 24, 4pm (America/Los_Angeles))
+namespace std {
+template<class T> struct char_traits;
+template<class T> class allocator;
+template<class T, class Traits, class Alloc> class basic_string;
+template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
+public:
+    typedef unsigned int size_type;
+    basic_string();
+    basic_string(const wchar_t*);
+    ~basic_string();
+    const wchar_t* c_str() const { return capacity >= 8 ? ptr : (const wchar_t*)&ptr; }
+    size_type size() const { return length; }
+    int unk0;
+    wchar_t* ptr;
+    int unk8[3];
+    unsigned int length;
+    unsigned int capacity;
+};
+}
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#define DAO_ADOPT_STORE_TYPES
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+template<> std::vector<void*>::vector(unsigned int);
+template<> void std::vector<void*>::_Tidy() throw();
 namespace ECBase {
 template <class T> class ECDynArray {
 public:
@@ -21,32 +47,6 @@ extern ECBase::ECString g_emptyString;
 struct HeroInfo;
 struct SaveFileInfo;
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
-
-namespace std {
-template <class T> class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk0;
-    wchar_t* ptr;
-    int unk8[3];
-    unsigned int size;
-    unsigned int capacity;
-};
-}
-
 unsigned int Crc32Wide(void* data, int length);
 
 namespace SmartData {
@@ -55,13 +55,6 @@ class NoMemberLookup {};
 class IndexedPointerMemberLookup {};
 class InternalStorage {};
 
-
-class IAttribute {
-public:
-    virtual void FindMember();
-    virtual ~IAttribute();
-    virtual void HasMember(unsigned int key);
-};
 
 class ObserverNotification {
 public:
@@ -73,6 +66,21 @@ template <class T, class L, class S, class N> class Attribute : public IAttribut
 public:
     Attribute(const T& value) throw();
     ~Attribute();
+    virtual void* FindMember(unsigned int token);
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     int pad0[1];
 };
 
@@ -80,11 +88,21 @@ template <class K, class V, class P>
 class Attribute<ECBase::ECHashMap<K, V, P>, NamedMemberLookup, InternalStorage, ObserverNotification>
     : public IAttribute, public ObserverNotification {
 public:
-    virtual void FindMember();
+    virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
     virtual void AddMember(unsigned int key, void* value);
     virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
+    virtual void* CreateMemberIterator();
     int pad0[12];
 };
 
@@ -94,6 +112,21 @@ public:
     Attribute(const std::wstring& value);
     Attribute(const ECBase::ECString& value);
     ~Attribute();
+    virtual void* FindMember(unsigned int token);
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     int pad0[1];
 };
 
@@ -102,39 +135,25 @@ class Attribute<ECBase::ECDynArray<T>, L, S, N> : public IAttribute, public Obse
 public:
     Attribute(const std::vector<void*>& value);
     ~Attribute();
+    virtual void* FindMember(unsigned int token);
+    virtual int HasMember(unsigned int id);
+    virtual void AddMember(unsigned int key, void* value);
+    virtual void RemoveMember(unsigned int key);
+    virtual unsigned char SetMemberName(void* name, unsigned int key);
+    virtual unsigned int GetMemberId(void* name);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void NotifyObservers();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual int* GetTypeTag();
+    virtual bool SetFromAttribute(void* other);
     int pad0[1];
 };
 
 class SmartObject;
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone() = 0;
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad4;
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message) = 0;
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
-};
 }
 
 namespace SmartData {
@@ -143,9 +162,9 @@ class SmartObject : public Messages::MessageObserver,
                                      NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
     virtual void* GetOwner();
 };
@@ -154,10 +173,10 @@ public:
 class SaveLoadProxy : public SmartData::SmartObject {
 public:
     SaveLoadProxy();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     void RegisterMessageHandlers();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SaveLoadProxy();
     static int* StaticClassInfo();
     unsigned char savingAllowed;
@@ -208,55 +227,55 @@ SaveLoadProxy::SaveLoadProxy()
                          SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* self = this;
     {
         std::wstring name(L"OpenSlot");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &nextManualSlot);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"SavingEnabled");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &savingEnabled);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"Mode");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &mode);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"CurrentHero");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &strBC);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"CurrentHeroDir");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &strE4);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"SaveFileList");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &list134);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"HeroList");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &list150);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"ImportItemIssues");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &flag170);
         self->SetMemberName(&name, key);
     }
     {
         std::wstring name(L"SaveName");
-        unsigned int key = Crc32Wide(name.capacity >= 8 ? name.ptr : (wchar_t*)&name.ptr, name.size);
+        unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
         self->AddMember(key, &str10C);
         self->SetMemberName(&name, key);
     }

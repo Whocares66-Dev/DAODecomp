@@ -5,10 +5,7 @@
 #define GUICharGenBase GUICharGenBaseCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICharGenBase
-// The registry's global send facade conflicts with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 void* __cdecl operator_new(unsigned int size);
 namespace GUI {

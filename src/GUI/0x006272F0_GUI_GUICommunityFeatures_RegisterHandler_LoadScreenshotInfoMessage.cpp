@@ -9,9 +9,8 @@
 #define ClassInfo MessageClassRecord
 #include "LoadScreenshotInfoMessage.h"
 #undef ClassInfo
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 
 void* __cdecl operator_new(unsigned int size);
 __forceinline Messages::Private::MessageHandler::MessageHandler() {}
@@ -70,7 +69,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_LoadScreenshotInfoMessage()
         LoadScreenshotInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     GUICommunityFeatures::GetClassInfo();
-    ((RegistryDeclarations::MessageRegistry*)this)->Register(
+    ((::MessageRegistry*)this)->Register(
         reinterpret_cast<unsigned int*>(&s_classInfo),
         reinterpret_cast<unsigned int*>(&LoadScreenshotInfoMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));

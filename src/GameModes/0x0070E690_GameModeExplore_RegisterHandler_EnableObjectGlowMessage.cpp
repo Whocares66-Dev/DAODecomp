@@ -1,9 +1,6 @@
 // Candidate for 0x0070E690 GameModeExplore::RegisterHandler_EnableObjectGlowMessage.
 
-// The registry's legacy Send facade is a class, not the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Supply the omitted function-local-static guard declaration on GameMessage.
 // The three class-info declarations belong to Message, GameMessage and
 // EnableObjectGlowMessage respectively. This adds no object storage or vslots.

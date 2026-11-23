@@ -1,14 +1,10 @@
 // Candidate for 0x00766680 GameModePartyPicker::RegisterHandler_PanCameraRightMessage.
 
-namespace RegistryDeclarations {
+#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
-}
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+using Messages::ClassInfo;
 
 namespace Messages {
 struct Message {
@@ -75,5 +71,5 @@ void GameModePartyPicker::RegisterHandler_PanCameraRightMessage() {
         GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&PanCameraRightMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&PanCameraRightMessage::s_classInfo, (unsigned int)h);
 }

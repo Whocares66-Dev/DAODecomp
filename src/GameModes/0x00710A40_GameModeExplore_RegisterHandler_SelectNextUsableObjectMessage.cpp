@@ -1,9 +1,6 @@
 // Candidate for 0x00710A40 GameModeExplore::RegisterHandler_SelectNextUsableObjectMessage.
 
-// The registry's legacy Send facade is unrelated to the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "SelectNextUsableObjectMessage.h"
 void* operator_new(unsigned int size);
 

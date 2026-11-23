@@ -1,8 +1,7 @@
 #include <new>
 // The legacy registry also declares a class named Messages.
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 // Keep the header's receiver overload set as a base: this translation unit
 // also needs the executable's specialization-specific registration names.
 #define Store StoreMessageReceiver
@@ -42,6 +41,6 @@ void Store::RegisterHandler_CloseStoreMessage()
         CloseStoreMessage::GetType::s_guard |= 1;
         CloseStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    RegistryDeclarations::MessageRegistry* reg = (RegistryDeclarations::MessageRegistry*)this;
+    ::MessageRegistry* reg = (::MessageRegistry*)this;
     reg->Register((unsigned int*)Store::StaticClassInfo(), (unsigned int*)&CloseStoreMessage::s_classInfo, (unsigned int)h);
 }

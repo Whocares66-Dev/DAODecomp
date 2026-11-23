@@ -1,10 +1,9 @@
 // Candidate for 0x00713490 GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage.
 
 // The registry's legacy Messages utility is distinct from the message namespace.
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
-using RegistryDeclarations::MessageRegistry;
+using ::MessageRegistry;
 // Supply the function-local type guard omitted from the base message header.
 // Only the second class-info declaration belongs to GameMessage. Static
 // declarations do not change the verified object layouts.

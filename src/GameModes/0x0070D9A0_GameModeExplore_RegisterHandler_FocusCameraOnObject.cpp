@@ -1,9 +1,6 @@
 // Candidate for 0x0070D9A0 GameModeExplore::RegisterHandler_FocusCameraOnObject.
 
-// The registry header's unrelated send facade conflicts with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "FocusCameraOnObject.h"
 void* operator_new(unsigned int size);
 

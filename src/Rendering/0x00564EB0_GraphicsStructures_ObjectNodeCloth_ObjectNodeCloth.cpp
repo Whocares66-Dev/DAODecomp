@@ -1,3 +1,4 @@
+#include <vector>
 #include <xmmintrin.h>
 #include "Math/Sphere.h"
 #define Vector4f MatrixVector4f
@@ -30,9 +31,11 @@
 #undef Matrix4x4f
 #undef Vector4f
 
-__forceinline void operator delete(void*, void*) throw() {}
 namespace std { template<> vector<unsigned int>::vector(unsigned int count); }
 struct Elem8 { int a,b; };
+template<> std::vector<Elem8>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template<> __declspec(nothrow) void std::vector<Elem8>::_Tidy();
 __forceinline Math::Matrix4x4f& Math::Matrix4x4f::operator=(const Math::Matrix4x4f& src) {
     ((__m128*)this)[0]=((const __m128*)&src)[0];
     ((__m128*)this)[1]=((const __m128*)&src)[1];

@@ -1,9 +1,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "GUI/GoToItemMessage.h"
-// The registry header also declares the legacy global sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Import callback declarations while retaining the registration receiver layout.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

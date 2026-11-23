@@ -112,6 +112,7 @@ struct VectorStub { void VectorRemoveValue(void* const&); };
 }
 namespace Physics {
 class PhysicsObject;
+#define DAO_PHYSICS_OBJECT_SCENE_DECLARED
 class PhysicsScene {
 public:
  virtual void vf00();
@@ -145,7 +146,8 @@ public:
  virtual void vf70();
  virtual void vf74();
  virtual bool vf78();
- char pad4[0x20]; NxScene* nxScene;
+ char pad4[0x20]; union { void* sceneObject; NxScene* nxScene; };
+ void SetClothParameter(NxCloth*, float, int);
  void QueueObjectRelease(void*);
  void QueueObjectRelease(PhysicsActor*);
  void QueueClothRelease(PhysicsCloth*);
@@ -163,8 +165,7 @@ public:
  virtual void vf1C(); virtual unsigned vf20();
 };
 class PhysicsFound { public: virtual void vf0(); virtual void vf1(); virtual void* vf2(); };
-class PhysicsShape;
-struct ShapeRef { PhysicsShape* ptr; ShapeRef():ptr(0) {} PhysicsShape* Get() const { return ptr; } };
+struct ShapeRef;
 class ShapePrototype { public: int unk0; int kind; };
 class RigidBodyPrototype {
 public:
@@ -198,7 +199,7 @@ public:
  virtual void vf54();
  virtual void AddGroupsMaskBits(unsigned,bool);
  virtual void vf5C();
- virtual void vf60();
+ virtual void SetGroupsMask(unsigned);
  virtual int GetGroupsMask();
  virtual void vf68();
  virtual void vf6C();
@@ -215,37 +216,6 @@ public:
  void SetGlobalPosition(float*); void SetGlobalOrientation(Quaternion*);
 };
 class ClothDesc { public: char pad0[0x68]; int meshRef; };
-class PhysicsCloth {
-public:
- virtual void vf00();
- virtual void vf04();
- virtual void vf08();
- virtual void vf0C();
- virtual void vf10();
- virtual void vf14();
- virtual void vf18();
- virtual void vf1C();
- virtual void vf20();
- virtual void vf24();
- virtual void vf28();
- virtual void vf2C();
- virtual void vf30();
- virtual void vf34();
- virtual void vf38();
- virtual void vf3C();
- virtual void vf40();
- virtual void vf44();
- virtual void vf48();
- virtual void vf4C();
- virtual void vf50();
- virtual void vf54();
- virtual void vf58();
- virtual void vf5C();
- virtual void SetGroupsMask(unsigned);
- int pad4[8];
- PhysicsCloth(void*,void*,PhysicsObject*,void*);
- bool Create(int); void AttachToShapes();
-};
 typedef std::vector<PhysicsActor*> PhysicsActorVec;
 }
 namespace Physics {

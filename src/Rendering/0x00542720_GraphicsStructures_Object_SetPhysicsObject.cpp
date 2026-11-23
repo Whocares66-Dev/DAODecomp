@@ -1,6 +1,5 @@
 // Isolate the ObjectNode header's legacy dependency declarations from the
 // complete Physics declarations below. ObjectNode itself retains its real name.
-#define std ObjectNodeStd
 #define ECBase ObjectNodeECBase
 #define Quaternion ObjectNodeQuaternion
 #define IMemoryFootprint ObjectNodeMemoryFootprint
@@ -14,9 +13,7 @@
 #undef IMemoryFootprint
 #undef Quaternion
 #undef ECBase
-#undef std
-// ObjectNode.h already supplies the scalar placement-new definition.
-#define __PLACEMENT_NEW_INLINE
+
 // Slot 0x08 is still unspecified in this header; the call supplies its owner.
 #define vf08() vf08(void* owner)
 #include "Physics/PhysicsObject.h"

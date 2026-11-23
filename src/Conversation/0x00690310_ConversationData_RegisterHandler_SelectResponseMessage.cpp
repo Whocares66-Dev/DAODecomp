@@ -4,10 +4,7 @@
 #undef ConversationData
 #include "SelectResponseMessage.h"
 
-// The registry's legacy sender class shares the messaging namespace's name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 extern unsigned int DAT_00C1D264;
 

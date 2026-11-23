@@ -1,8 +1,6 @@
 #include <string.h>
 #include "GUI/IPaperdollLister.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "CharGenSelectRaceMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // The shared handler header declares only callback overloads for these receivers.

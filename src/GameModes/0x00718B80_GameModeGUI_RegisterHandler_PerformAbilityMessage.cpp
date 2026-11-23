@@ -1,9 +1,6 @@
 // Candidate for 0x00718B80 GameModeGUI::RegisterHandler_PerformAbilityMessage.
 
-// Isolate the registry header's legacy sender class from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include "PerformAbilityMessage.h"  // verified class header (tools/adopt.py)
 void* operator_new(unsigned int size);
 

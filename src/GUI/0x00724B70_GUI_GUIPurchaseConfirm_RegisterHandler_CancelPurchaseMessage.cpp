@@ -1,7 +1,5 @@
 // Candidate for 0x0061B830 GUI::GUIPurchaseConfirm::RegisterHandler_CancelPurchaseMessage.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "CancelPurchaseMessage.h"
 // The shared receiver declaration contains only callback overloads.
 #define GUIPurchaseConfirm GUIPurchaseConfirmCallbacks

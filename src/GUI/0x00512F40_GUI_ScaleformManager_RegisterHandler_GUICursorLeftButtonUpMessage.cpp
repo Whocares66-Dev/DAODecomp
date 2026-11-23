@@ -8,9 +8,7 @@ void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-#define Messages MessageRegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 
 // This entry point supplements the minimal receiver declaration in the shared header.
 namespace Registration {

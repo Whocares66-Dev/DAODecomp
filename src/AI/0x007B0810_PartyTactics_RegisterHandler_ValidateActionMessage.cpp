@@ -1,12 +1,7 @@
 // Candidate for 0x007B0810 PartyTactics::RegisterHandler_ValidateActionMessage.
 
 #include "ValidateActionMessage.h"
-// The registry header carries its own legacy vector and dispatch facade.
-#define std RegistryContainers
-#define Messages RegistryDispatch
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 // The observer header carries a separate two-word class-info declaration.
 #define ClassInfo ObserverClassInfo

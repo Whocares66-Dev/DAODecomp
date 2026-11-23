@@ -1,10 +1,7 @@
 // Candidate for 0x007109B0 GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage.
 
 #include "SelectPreviousHostileTargetMessage.h"  // verified class header (tools/adopt.py)
-// The registry's legacy send facade shares a name with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

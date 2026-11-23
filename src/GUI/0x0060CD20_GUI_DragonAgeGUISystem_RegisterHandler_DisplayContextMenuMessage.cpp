@@ -3,12 +3,7 @@
 #include "DisplayContextMenuMessage.h"
 #undef ClassInfo
 #include "Messages/MessageObserver.h"
-// The registry's legacy containers and send facade are independent views.
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 #include "Messages/Private/MessageHandler.h"
 // Retain the receiver inheritance needed here alongside the overload catalogue.
 #define GUISystem GUISystemHandlerDeclarations

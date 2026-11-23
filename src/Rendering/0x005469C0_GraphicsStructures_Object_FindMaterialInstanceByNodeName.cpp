@@ -2,7 +2,6 @@ namespace ECBase { class ECString; }
 namespace GraphicsStructures { typedef ECBase::ECString NodeLookupName; }
 
 // ObjectNode.h supplies local string and container declarations.
-#define std ObjectNodeStd
 #define ECString ObjectNodeString
 // The extended Object interface places the lookup in virtual slot 63.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); \
@@ -16,10 +15,8 @@ namespace GraphicsStructures { typedef ECBase::ECString NodeLookupName; }
 #include "GraphicsStructures/ObjectNode.h"
 #undef ReleaseNodePhysicsActor
 #undef ECString
-#undef std
 
-// Use the placement new already defined above and isolate the SDK intrinsics.
-#define __PLACEMENT_NEW_INLINE
+// Keep the SDK intrinsic declarations separate.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ECBase/ECString.h"

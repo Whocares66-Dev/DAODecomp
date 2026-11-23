@@ -1,6 +1,12 @@
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ECBase/ECString.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "EffectsHolder.h"
+#include "SEffectsHolder.h"
+#include "EffectList.h"
 
-class CGameEffect;
 struct EffectMatcher;
 namespace std {
 template<> vector<CGameEffect*>::vector(size_type count);
@@ -77,38 +83,6 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class EffectList {
-public:
-    void CollectEffectsMatchingPattern(std::vector<CGameEffect*>& out, const EffectMatcherVector& pattern);
-};
-
-class EffectsHolder {
-public:
-    virtual ~EffectsHolder();
-    virtual EffectList* vf04();
-    virtual EffectList* GetEffects();
-    virtual unsigned int GetDefaultEffectFlags();
-    unsigned char notify;
-    unsigned char immediate;
-};
-
-class SEffectsHolder : public EffectsHolder {
-public:
-    virtual void UpdateEffects();
-    virtual void ApplyAllEffects(unsigned char);
-    virtual void RemoveAllEffects();
-    virtual void QueueEffectAnimation(CGameEffect*);
-    virtual unsigned int Get() = 0;
-    virtual unsigned char GetObjectType() = 0;
-    virtual void RunEventScript(CScriptEvent*) = 0;
-};
-
-class CGameEffect {
-public:
-    int pad[0x11];
-    int abilityId;
-};
-
 class EffectsManager {
 public:
     void** applyHandlers;
@@ -126,10 +100,11 @@ void EffectsManager::RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg
     SEffectsHolder* holder = holderArg.value;
     if (effect != 0) {
         if (holder->notify) {
-            if (effect->abilityId > 500000 && effect->abilityId < 500100) {
+            const int& abilityId = *reinterpret_cast<const int*>(effect->pad30 + 0x14);
+            if (abilityId > 500000 && abilityId < 500100) {
                 unsigned int hero = g_clientExoApp->GetParty()->GetHero();
                 if (holder->Get() == hero) {
-                    EffectList* list = holder->GetEffects();
+                    EffectList* list = holder->vf08();
                     if (list != 0) {
                         EffectMatcher entry;
                         EffectMatcherVector filter(EffectMatcher::AbilityIsInjury, 0, false);
@@ -138,7 +113,7 @@ void EffectsManager::RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg
                         entry.inverted = false;
                         filter.PushBack(entry);
                         std::vector<CGameEffect*> out(0);
-                        list->CollectEffectsMatchingPattern(out, filter);
+                        list->CollectEffectsMatchingPattern(&out, &filter);
                         if (out.size() > 5) {
                             LocalString message;
                             ECBase::ECString& s = message.get();
@@ -152,7 +127,7 @@ void EffectsManager::RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg
             CScriptEvent* ev = new CScriptEvent();
             ev->type = 0x21;
             ev->SetEffect(0, effect);
-            holder->RunEventScript(ev);
+            holder->RunEventScript(reinterpret_cast<int>(ev));
         }
         manager->StartEffectVisual(holder, effect, 0);
     }

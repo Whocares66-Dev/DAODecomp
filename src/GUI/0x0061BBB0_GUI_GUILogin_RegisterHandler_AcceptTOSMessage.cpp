@@ -1,9 +1,6 @@
 // Candidate for 0x0061BBB0 GUI::GUILogin::RegisterHandler_AcceptTOSMessage.
 #include "AcceptTOSMessage.h"
-// Isolate the registry's legacy global sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // The shared receiver declarations provide callbacks without registration layout.
 #define GUILogin GUILoginCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

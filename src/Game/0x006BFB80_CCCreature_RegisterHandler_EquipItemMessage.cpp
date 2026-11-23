@@ -1,8 +1,5 @@
 #include "ItemPossessor.h"
-// The registry's legacy sender class conflicts with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "EquipItemMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 

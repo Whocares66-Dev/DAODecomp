@@ -1,9 +1,7 @@
 // Candidate for 0x0064D0F0 GameModePregame::RegisterHandler_ShowCreditsMessage.
 
-// The legacy registry's Messages facade is unrelated to the message namespace.
-#define Messages RegistryMessages
+#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
-#undef Messages
 // The handler header also carries minimal receiver declarations.
 #define GameMode HandlerGameMode
 #define GameModePregame HandlerGameModePregame
@@ -16,10 +14,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 
 void* operator_new(unsigned int size);
 
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
+using Messages::ClassInfo;
 
 namespace Messages {
 struct Message {

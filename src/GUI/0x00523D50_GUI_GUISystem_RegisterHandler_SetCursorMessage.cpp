@@ -1,7 +1,5 @@
 #include "Messages/Private/MessageHandler.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GUI/SetCursorMessage.h"
 

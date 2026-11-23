@@ -1,7 +1,5 @@
 #include <string.h>
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "RetrieveAchievementInfoMessage.h"
 #include "Messages/Private/MessageHandler.h"
 // Retain the registration receiver's layout alongside the shared overload declarations.

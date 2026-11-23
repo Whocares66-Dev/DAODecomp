@@ -1,7 +1,4 @@
-// The registry's legacy Send facade shares its name with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "PerformUseObjectMessage.h"
 
 void* operator_new(unsigned int size);

@@ -4,7 +4,6 @@
 namespace ObjectNodeGraphics { using Graphics::IMemoryFootprint; using Graphics::IAnimatableNode; }
 // ObjectNode.h also supplies private dependency layouts. Keep those names
 // local to its declarations when the canonical headers are present.
-#define std ObjectNodeContainers
 #define ECBase ObjectNodeECBase
 #define Graphics ObjectNodeGraphics
 #define Physics ObjectNodePhysics
@@ -30,11 +29,7 @@ namespace ObjectNodeGraphics { using Graphics::IMemoryFootprint; using Graphics:
 #undef Physics
 #undef Graphics
 #undef ECBase
-#undef std
 
-// ObjectNode.h supplies the scalar placement new used by the VC8 STL.
-#define __PLACEMENT_NEW_INLINE
-inline void operator delete(void*, void*) throw() {}
 #define NOMINMAX
 #define _interlockedbittestandset _sdk_interlockedbittestandset
 #define _interlockedbittestandreset _sdk_interlockedbittestandreset

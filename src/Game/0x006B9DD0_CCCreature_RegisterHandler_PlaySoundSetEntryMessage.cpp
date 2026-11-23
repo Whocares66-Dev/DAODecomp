@@ -1,9 +1,6 @@
 // Candidate for 0x006B9DD0 CCCreature::RegisterHandler_PlaySoundSetEntryMessage.
 #include "PlaySoundSetEntryMessage.h"
-// The registry's legacy sender facade is unrelated to the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Registration {

@@ -1,9 +1,6 @@
 // Candidate for 0x00640730 GameModeController::RegisterHandler_UnpauseMessage.
 
-// The registry's legacy Send facade shares its name with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "UnpauseMessage.h"
 
 namespace Messages {

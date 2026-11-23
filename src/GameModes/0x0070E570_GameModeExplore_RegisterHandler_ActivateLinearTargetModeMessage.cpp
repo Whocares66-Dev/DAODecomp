@@ -1,9 +1,6 @@
 // Candidate for 0x0070E570 GameModeExplore::RegisterHandler_ActivateLinearTargetModeMessage.
 
-// The registry header's legacy Send facade shares a name with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 // Forward-declare the nested type metadata alongside each class-info record.
 // The header defines the derived GetType record but omits the base guard.
 #define s_classInfo s_classInfo; struct GetType

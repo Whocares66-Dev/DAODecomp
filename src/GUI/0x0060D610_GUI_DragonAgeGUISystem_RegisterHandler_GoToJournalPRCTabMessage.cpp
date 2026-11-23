@@ -3,10 +3,7 @@
 
 #include "Messages/Private/MessageHandler.h"
 #include "GUI/GoToJournalPRCTabMessage.h"
-// Isolate the legacy sender class from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // The shared header supplies callback declarations, not registration members.
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

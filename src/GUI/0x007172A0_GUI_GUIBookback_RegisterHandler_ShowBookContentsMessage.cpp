@@ -3,11 +3,7 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 // Isolate incompatible auxiliary declarations from the observer header.
-#define std MessageRegistryStd
-#define Messages MessageRegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
-#undef std
 #include "ShowBookContentsMessage.h"  // verified class header (tools/adopt.py)
 
 struct ClassInfoRec {

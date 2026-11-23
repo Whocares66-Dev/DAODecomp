@@ -1,8 +1,7 @@
 #include "RawInputMessage.h"  // verified class header (tools/adopt.py)
 // The registry's legacy Messages facade is distinct from the message namespace.
-namespace RegistryABI {
+
 #include "MessageRegistry.h"
-}
 // The template header's receiver catalog is only an overload declaration,
 // not the controller's complete ABI layout used by this translation unit.
 #define GameModeController GameModeControllerHandlerCatalog
@@ -48,5 +47,5 @@ void GameModeController::RegisterHandler_RawInputMessage() {
         }
         RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((RegistryABI::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
+    ((::MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&RawInputMessage::s_classInfo, (unsigned int)h);
 }

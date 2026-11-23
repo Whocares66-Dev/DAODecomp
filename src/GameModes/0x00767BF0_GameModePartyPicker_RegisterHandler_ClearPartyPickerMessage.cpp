@@ -1,8 +1,5 @@
 #include "ClearPartyPickerMessage.h"  // verified class header (tools/adopt.py)
-// The registry's legacy Messages facade conflicts with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

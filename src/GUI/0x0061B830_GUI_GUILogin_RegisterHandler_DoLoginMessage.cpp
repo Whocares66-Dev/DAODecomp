@@ -1,9 +1,6 @@
 // Candidate for 0x0061B830 GUI::GUILogin::RegisterHandler_DoLoginMessage.
 
-// The registry's legacy sender conflicts with the messaging namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "DoLoginMessage.h"
 // The shared receiver declaration contains callback overloads only.
 #define GUILogin GUILoginCallbacks

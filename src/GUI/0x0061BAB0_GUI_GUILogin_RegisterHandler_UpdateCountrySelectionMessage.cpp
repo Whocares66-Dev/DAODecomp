@@ -1,7 +1,4 @@
-// The registry header's legacy sender is separate from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "UpdateCountrySelectionMessage.h"
 #define GUILogin GUILoginCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

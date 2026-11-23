@@ -1,10 +1,7 @@
 // Candidate for 0x00767AD0 GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage.
 
 #include "SubmitPartyChangesMessage.h"  // verified class header (tools/adopt.py)
-// The registry declares a legacy send facade with the namespace name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

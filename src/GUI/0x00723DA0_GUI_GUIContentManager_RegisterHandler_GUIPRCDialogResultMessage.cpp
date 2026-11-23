@@ -5,9 +5,7 @@
 #undef std
 #include "GUIPRCDialogResultMessage.h"
 #include "Messages/Private/MessageHandler.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // Keep the header's receiver overload declarations as an empty interface base.
 #define GUIContentManager GUIContentManagerReceiver
 #include "Messages/Private/MemberFunctionMessageHandler.h"

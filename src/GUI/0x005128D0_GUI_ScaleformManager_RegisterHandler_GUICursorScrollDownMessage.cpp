@@ -1,9 +1,6 @@
 // Candidate for 0x005128D0 GUI::ScaleformManager::RegisterHandler_GUICursorScrollDownMessage.
 
-// The registry also declares a legacy global send facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "GUICursorScrollDownMessage.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"

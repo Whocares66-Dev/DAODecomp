@@ -1,10 +1,7 @@
 #include "StoreChangedMessage.h"
 #include "Messages/Private/MessageHandler.h"
 
-// The registry also declares a legacy Send facade with the namespace's name.
-#define Messages LegacyMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 namespace GUI {
 class GUIScene {

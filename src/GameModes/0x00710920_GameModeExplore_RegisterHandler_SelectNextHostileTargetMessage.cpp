@@ -1,9 +1,6 @@
 // Candidate for 0x00710920 GameModeExplore::RegisterHandler_SelectNextHostileTargetMessage.
 
-// The registry's legacy send facade is distinct from the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "SelectNextHostileTargetMessage.h"
 void* operator_new(unsigned int size);
 

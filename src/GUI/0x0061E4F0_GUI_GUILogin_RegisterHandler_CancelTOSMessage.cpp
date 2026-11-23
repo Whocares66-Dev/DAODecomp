@@ -1,8 +1,5 @@
 #include "CancelTOSMessage.h"
-// Isolate the registry's legacy global sender facade.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 // The shared header supplies callback declarations without receiver layout.
 #define GUILogin GUILoginCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

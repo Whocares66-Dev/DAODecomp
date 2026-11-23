@@ -7,11 +7,7 @@
 namespace StandaloneObserver {
 #include "Messages/Observer.h"
 }
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 #include "Messages/Private/MessageHandler.h"
 #define GUISystem GUISystemCallbacks

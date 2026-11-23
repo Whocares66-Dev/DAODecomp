@@ -10,12 +10,7 @@
 #undef vector
 #undef Observer
 
-// Isolate the registry's local container declarations and send facade.
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 #include "Messages/Private/MessageHandler.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

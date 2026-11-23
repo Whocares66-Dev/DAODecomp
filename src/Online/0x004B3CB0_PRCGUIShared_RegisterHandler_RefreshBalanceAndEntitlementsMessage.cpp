@@ -2,10 +2,7 @@
 
 #include "RefreshBalanceAndEntitlementsMessage.h"  // verified class header (tools/adopt.py)
 
-// The legacy registry header also declares an unrelated Messages facade.
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 
 // Supplement the shared receiver declarations with this registration entry point.
 #define HandleMessage(arg) HandleMessage(arg); __if_exists(PRCGUIShared) { __if_not_exists(PRCGUIShared::StaticClassInfo) { static void* StaticClassInfo(); void RegisterHandler_RefreshBalanceAndEntitlementsMessage(); bool HandleMessage_RefreshBalanceAndEntitlementsMessage(const ::RefreshBalanceAndEntitlementsMessage&); } }

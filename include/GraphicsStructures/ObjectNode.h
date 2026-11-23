@@ -1,21 +1,40 @@
 #pragma once
 #include <xmmintrin.h>
 #include <intrin.h>
+#include <new>
 extern "C" void __cdecl _invalid_parameter_noinfo();
-inline void* operator new(unsigned int, void* p) throw() { return p; }
 
+namespace std {
+template<class T> class allocator;
+template<class T> struct char_traits;
+template<class T, class Traits, class Allocator> class basic_string;
+template<class T, class Allocator> class vector;
+}
 namespace GraphicsStructures { class ObjectNode; }
 namespace ECBase { template<class T> class ECDynArray; }
-namespace std {
-class wstring { public: int pad[7]; wstring& operator=(const wstring&); };
-template<class T> class vector {
+
+namespace ObjectNodeStorage {
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WideString;
+struct Name {
+    unsigned storage[7];
+    WideString& value() { return *reinterpret_cast<WideString*>(this); }
+};
+// VC8 checked vectors occupy four words. The node traversal code reads their
+// iterator proxy and storage pointers directly and uses its own fallback on a miss.
+template<class T> class Array {
+    typedef std::vector<T, std::allocator<T> > Native;
+    Native& native() { return *reinterpret_cast<Native*>(storage); }
 public:
-    int unk0; T* first; T* last; T* capacity;
-    explicit vector(unsigned);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void push_back(const T&);
-    void _Insert_n(T*,unsigned,const T&);
+    union {
+        struct { int unk0; T* first; T* last; T* capacity; };
+        void* storage[4];
+    };
+    explicit Array(unsigned n) {
+        typedef char SameSize[sizeof(Native) == sizeof(storage) ? 1 : -1];
+        ::new (storage) Native(n);
+    }
+    ~Array() { native().~Native(); }
+    __forceinline void push_back(const T& item) { native().push_back(item); }
     __forceinline unsigned Size() const { return size(); }
     __forceinline int Count() const { return size(); }
     __forceinline T& operator[](unsigned i) { if(i<size()) return at(i); return ECBase::ECDynArray<T>::s_default; }
@@ -26,10 +45,10 @@ public:
 }
 namespace ECBase {
 class ECString { public: int pad0[5]; unsigned unk14; bool EqualsNoCase(ECString*); };
-template<class T> class ECDynArray : public std::vector<T> {
+template<class T> class ECDynArray : public ObjectNodeStorage::Array<T> {
 public:
     static T s_default;
-    ECDynArray(unsigned n) : std::vector<T>(n) {}
+    ECDynArray(unsigned n) : ObjectNodeStorage::Array<T>(n) {}
     void Clear(bool);
     __forceinline unsigned Size() const { return size(); }
     __forceinline int Count() const { return size(); }
@@ -51,7 +70,7 @@ namespace Math {
 struct __declspec(align(16)) Vector4f {
     float x,y,z,w;
     Vector4f() {}
-    Vector4f(bool);
+    Vector4f(bool) throw();
     __forceinline Vector4f(float a,float b,float c) : x(a),y(b),z(c) {}
     __forceinline Vector4f(float a,float b,float c,float d) : x(a),y(b),z(c),w(d) {}
     static const Vector4f& Zero();
@@ -76,7 +95,9 @@ public:
 };
 }
 class Quaternion { public: float x,y,z,w; static Quaternion Multiply(const Quaternion&,const Quaternion&); };
-typedef std::vector<Math::Vector4f> Vector4Array;
+// VC8 takes vector elements by value in resize(). Use the four stored components here.
+struct Vector4ArrayElement { float x, y, z, w; };
+typedef std::vector<Vector4ArrayElement, std::allocator<Vector4ArrayElement> > Vector4Array;
 namespace Graphics {
 class IAnimatableNode {
 public:
@@ -102,8 +123,8 @@ public:
     int pad4[(0xec-4)/4]; bool unkEC,unkED;
     void SetVector4ArrayParameter(void*,void*,bool);
     void* GetVector4ArrayParameter(void*);
-    Vector4Array* GetVector4ArrayParameter(const std::wstring&);
-    void SetVector4ArrayParameter(const std::wstring&,const Vector4Array&,bool);
+    Vector4Array* GetVector4ArrayParameter(const ObjectNodeStorage::WideString&);
+    void SetVector4ArrayParameter(const ObjectNodeStorage::WideString&,const Vector4Array&,bool);
 };
 }
 namespace General { class Token { public: virtual ~Token(); }; }
@@ -192,7 +213,7 @@ class IFaceAnimatableNode {
 public:
     virtual ~IFaceAnimatableNode() {}
     virtual void SetFaceFXTransform(const float*,const float*,int)=0;
-    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const std::wstring&)=0;
+    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const ObjectNodeStorage::WideString&)=0;
     virtual void* SetVector4ArrayParameter(void*,void*)=0;
 };
 }
@@ -264,7 +285,7 @@ public:
     virtual void vf55();
     virtual float GetScale();
     OwnerPart part;
-    int pad8[3]; std::wstring name;
+    int pad8[3]; ObjectNodeStorage::Name name;
     int pad30[(0xec-0x30)/4]; bool unkEC,unkED;
     void ReleaseNodePhysicsActor(void*);
     void EnsureTransformsUpdated();
@@ -321,7 +342,7 @@ public:
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float*,const float*,int);
-    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const std::wstring&);
+    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const ObjectNodeStorage::WideString&);
     virtual void* SetVector4ArrayParameter(void*,void*);
     virtual void GetMemoryFootprint(int*,int*);
     void ReleaseDrawBatch();
@@ -334,9 +355,9 @@ public:
     ObjectNode* FindNodeByName(const ECBase::ECString*);
     void* FindSimulatableNodeByName(const ECBase::ECString*);
     void AddChild(ObjectNode*);
-    void CollectAttachmentEmitters(std::vector<ObjectNode*>*);
+    void CollectAttachmentEmitters(std::vector<ObjectNode*, std::allocator<ObjectNode*> >*);
 
-    std::vector<ObjectNode*> children; // +0x10
+    ObjectNodeStorage::Array<ObjectNode*> children; // +0x10
     Math::Matrix4x4f unk20; // +0x20
     Math::Matrix4x4f worldMatrix; // +0x60
     Math::Matrix4x4f modelSpaceMatrix; // +0xA0
@@ -363,7 +384,3 @@ public:
 struct ObjectNodeEmitterBlueprint { int pad0[0x130/4]; unsigned char flags130; };
 class ObjectNodeEmitter : public ObjectNode { public: int pad180[(0x310-0x180)/4]; ObjectNodeEmitterBlueprint* emitterBlueprint; };
 }
-
-
-
-template<> __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructures::ObjectNode* const& v);

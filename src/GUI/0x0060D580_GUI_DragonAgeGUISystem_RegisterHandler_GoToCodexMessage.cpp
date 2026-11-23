@@ -12,11 +12,7 @@
 #undef DragonAgeGUISystem
 #undef GUISystem
 
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 class IGUISystem : public Messages::MessageReceiver, public Messages::Observer {
 public:

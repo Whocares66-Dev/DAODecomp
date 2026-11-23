@@ -4,10 +4,7 @@
 #include "Messages/Observer.h"
 #undef std
 #include "SelectPreviousCharacterMessage.h"
-// Registry exposes a legacy global Messages facade.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #define GameModeController GameModeControllerHandlerDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GameModeController

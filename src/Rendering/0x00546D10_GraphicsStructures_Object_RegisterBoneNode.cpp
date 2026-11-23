@@ -1,20 +1,16 @@
 // ObjectNode.h carries partial declarations for its dependencies. Scope those
 // names to the node header so Object and ECString retain their full interfaces.
-#define std ObjectNodeStd
 #define ECString ObjectNodeStringLayout
 #define Object ObjectNodeOwnerLayout
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
 #undef ECString
-#undef std
 
-#define __PLACEMENT_NEW_INLINE
 #define _interlockedbittestandset _winnt_interlockedbittestandset
 #define _interlockedbittestandreset _winnt_interlockedbittestandreset
 #include "ECBase/ECString.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
-#undef __PLACEMENT_NEW_INLINE
 namespace Core {
 template<class T> struct VectorAtOrDefault {
     static T s_default;

@@ -3,12 +3,7 @@
 #include "Messages/Private/MessageHandler.h"
 #include "GUI/UpdateFloatyLayerStageSizeMessage.h"
 
-// The registry describes a different VC8 vector and a global send facade.
-#define std RegistryStd
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

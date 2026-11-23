@@ -5,10 +5,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures
 
-// The registry header also declares the legacy message sender.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}

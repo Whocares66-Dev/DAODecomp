@@ -1,9 +1,6 @@
 // Candidate for 0x0061E470 GUI::GUILogin::RegisterHandler_ViewTOSMessage.
 
-// The registry's legacy sender shares its name with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "ViewTOSMessage.h"
 // The registration entry point extends the shared receiver's callback declarations.
 #define GUILogin GUILoginCallbacks

@@ -1,10 +1,8 @@
 #pragma once
 
-class ItemFilter {
-public:
-    virtual ~ItemFilter();
-    virtual bool Accept(void* item) = 0;
-};
+#include "ItemFilter.h"
+
+inline ItemFilter::ItemFilter() {}
 
 class ItemFilterAccessories : public ItemFilter {
 public:

@@ -1,7 +1,4 @@
-// The registry's global sender facade is unrelated to the message namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 
 // Supplement the base-message header with its type-initialization guard.
 #define GameMessage() GameMessage() {} struct GetType { static unsigned int s_guard; }; void HeaderSupplement()

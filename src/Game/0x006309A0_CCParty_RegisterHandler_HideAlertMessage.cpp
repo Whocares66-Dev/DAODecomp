@@ -4,9 +4,8 @@
 #define CCParty CCPartyHandlers
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef CCParty
-namespace RegistryDeclarations {
+
 #include "MessageRegistry.h"
-}
 
 void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
@@ -54,6 +53,6 @@ void CCParty::RegisterHandler_HideAlertMessage()
         HideAlertMessage::GetType::s_guard |= 1;
         HideAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((RegistryDeclarations::MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+    ((::MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&HideAlertMessage::s_classInfo, (unsigned int)h);
 }

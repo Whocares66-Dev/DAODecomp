@@ -1,8 +1,6 @@
 // Candidate for 0x00479AD0 OnlineFeatures::RegisterHandler_ReConnectMessage.
 #include "ReConnectMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 

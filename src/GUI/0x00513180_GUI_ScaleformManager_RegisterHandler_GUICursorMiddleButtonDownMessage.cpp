@@ -1,10 +1,7 @@
 // Candidate for 0x00513180 GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage
 
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-// The registry header also carries an unrelated Messages facade.
-#define Messages MessageRegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 struct ClassNode {
     int unk0;
     ClassNode* parent;

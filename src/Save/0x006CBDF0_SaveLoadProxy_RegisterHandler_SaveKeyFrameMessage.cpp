@@ -9,10 +9,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #undef HandleMessage
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-// The legacy registry header also declares a separate static Send facade.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include <string.h>
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

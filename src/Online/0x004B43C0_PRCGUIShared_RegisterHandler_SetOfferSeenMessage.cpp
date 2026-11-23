@@ -1,8 +1,5 @@
 #include "SetOfferSeenMessage.h"  // verified class header (tools/adopt.py)
-// The registry's legacy sender declaration conflicts with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The catalog contains a minimal receiver interface, rather than its full layout.
 #define PRCGUIShared PRCGUISharedHandlerInterface

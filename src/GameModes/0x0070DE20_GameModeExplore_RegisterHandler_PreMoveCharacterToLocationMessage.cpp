@@ -1,14 +1,7 @@
 // Candidate for 0x0070DE20 GameModeExplore::RegisterHandler_PreMoveCharacterToLocationMessage.
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-// This legacy registry header has a separate vector and Messages facade.
-#define vector RegistryVector
-#define allocator RegistryAllocator
-#define Messages RegistryMessagesFacade
 #include "MessageRegistry.h"
-#undef Messages
-#undef allocator
-#undef vector
 #include "PreMoveCharacterToLocationMessage.h"
 // The receiver declarations in the template catalogue are not full layouts.
 #define GameMode GameModeHandlerDeclarations

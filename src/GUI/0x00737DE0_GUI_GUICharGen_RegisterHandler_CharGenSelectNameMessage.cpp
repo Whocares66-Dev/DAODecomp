@@ -1,9 +1,6 @@
 #include "GUI/IPaperdollLister.h"
 #include "CharGenSelectNameMessage.h"
-// The registry's legacy send facade shares its name with the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The receiver lists supply callback declarations. Registration also uses the GUI layout.
 #define GUICharGen GUICharGenCallbacks

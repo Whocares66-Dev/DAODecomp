@@ -2,11 +2,7 @@
 #include "ToggleMainInterfaceMessage.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks

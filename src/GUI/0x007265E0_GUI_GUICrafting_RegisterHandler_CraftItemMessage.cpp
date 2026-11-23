@@ -4,11 +4,7 @@
 #define GUICrafting GUICraftingCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICrafting
-#define Messages RegistryMessageSender
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef Messages
 
 void* operator_new(unsigned int size);
 

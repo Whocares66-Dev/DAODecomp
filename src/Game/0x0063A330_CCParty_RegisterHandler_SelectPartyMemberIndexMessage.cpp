@@ -1,8 +1,5 @@
 #include "SelectPartyMemberIndexMessage.h"
-// The registry header uses this name for its legacy sender class.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 #define CCParty CCPartyCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

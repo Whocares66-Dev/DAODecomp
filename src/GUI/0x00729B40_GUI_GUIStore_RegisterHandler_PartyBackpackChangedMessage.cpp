@@ -1,8 +1,6 @@
 // Candidate for 0x00729B40 GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage.
 
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "PartyBackpackChangedMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #define GUIStore GUIStoreCallbacks

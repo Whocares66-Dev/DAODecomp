@@ -57,7 +57,6 @@ class Observer { public: virtual void OnNotify(void*)=0; virtual void OnNotifier
 class MessageObserver : public MessageReceiver, public Observer { public: MessageObserver(); MessageObserver(const MessageObserver&); virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); static ClassNode s_classInfo; struct GetClassInfo { static int s_guard; }; };
 class Message { public: static ClassNode s_classInfo; };
 class GameMessage { public: static ClassNode s_classInfo; struct GetType { static int s_guard; }; };
-class MessageRegistry { public: void Register(void*,void*,void*); };
 namespace Private {
 class MessageHandler { public: virtual ~MessageHandler() {} virtual bool Handle(void*,void*) = 0; };
 template<class C,class M,bool (C::*F)(const M&)> class MemberFunctionMessageHandler : public MessageHandler { public: virtual bool Handle(void*,void*); void (C::*fn)(void*); MemberFunctionMessageHandler(void (C::*f)(void*)):fn(f){} };
@@ -65,7 +64,6 @@ template<class C,class M,bool (C::*F)(const M&)> class MemberFunctionMessageHand
 }
 class RimLoadedMessage { public: static Messages::ClassNode s_classInfo; struct GetType { static int s_guard; }; };
 class RimUnloadedMessage { public: static Messages::ClassNode s_classInfo; struct GetType { static int s_guard; }; };
-class MessageRegistry { public: static MessageRegistry* Get(); void Register(void*,void*,void*); };
 class CTlkTable : public Messages::MessageObserver {
 public:
  struct TlkEntry { TlkFile* file; Resources res; union { bool female; unsigned char flag; }; };

@@ -1,9 +1,6 @@
 #include "CommitOptionsMessage.h"
 
-// The registry header also declares an unrelated global Messages facade.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 
 // Supply the registration declarations and the executable's name for this overload.
 #pragma push_macro("HandleMessage")

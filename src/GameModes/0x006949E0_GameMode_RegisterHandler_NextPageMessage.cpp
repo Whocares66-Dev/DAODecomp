@@ -3,10 +3,7 @@
 #include "NextPageMessage.h"
 #undef s_classInfo
 
-// The registry's legacy Send facade conflicts with the Messages namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 
 // Add only the missing nonvirtual GameMode declarations. Activate the extra

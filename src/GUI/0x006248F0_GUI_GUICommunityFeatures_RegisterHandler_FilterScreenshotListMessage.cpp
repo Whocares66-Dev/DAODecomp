@@ -6,12 +6,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures
 #include "Messages/Private/MessageHandler.h"
-// Keep the registry's legacy container and send facade separate.
-#define std RegistryStd
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 namespace GUI {
 class GUIScene {

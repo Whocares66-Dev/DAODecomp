@@ -1,8 +1,5 @@
 #include "TakeScreenshotMessage.h"  // verified class header (tools/adopt.py)
-// The registry header's unrelated Send facade conflicts with the message namespace.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 extern int DAT_00B06618;

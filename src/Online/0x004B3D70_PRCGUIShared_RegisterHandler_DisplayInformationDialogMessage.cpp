@@ -9,12 +9,7 @@ namespace LegacyReceiver {
 #include "Messages/MessageReceiver.h"
 }
 
-// Keep the registry's local vector implementation and sender facade distinct.
-#define std RegistryContainers
-#define Messages RegistrySender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

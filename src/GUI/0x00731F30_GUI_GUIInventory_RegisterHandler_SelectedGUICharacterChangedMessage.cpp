@@ -1,8 +1,6 @@
 #include <string.h>
 #include "SelectedGUICharacterChangedMessage.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 
 namespace GUI {

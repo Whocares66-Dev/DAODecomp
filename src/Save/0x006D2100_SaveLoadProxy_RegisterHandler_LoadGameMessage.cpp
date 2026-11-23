@@ -4,12 +4,7 @@
 #include "LoadGameMessage.h"
 #include "Messages/Private/MessageHandler.h"
 
-// Isolate the registry header's legacy container and dispatch names.
-#define std RegistryContainers
-#define Messages RegistryDispatch
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 
 // Complete the receiver declaration with its bases and registration members.
 #define SaveLoadProxy SaveLoadProxy : public Messages::MessageReceiver, public Messages::Observer

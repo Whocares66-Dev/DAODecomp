@@ -1,96 +1,81 @@
+#include <windows.h>
+#include <xstring>
+#undef RegisterClass
+// The game calls the wide-string constructors out of line in this translation unit.
+#define DAO_CONTENT_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"
+
+#define DAO_ADOPT_STORE_TYPES
+#include "SmartData/IAttribute.h"
 namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    __forceinline ~vector() throw() { ((vector<void*>*)this)->_Tidy(); }
-    int pad0[4];
-};
-class wstring {
-public:
-    wstring(); wstring(const wchar_t*); ~wstring();
-    int unk0;
-    union { wchar_t buf[8]; wchar_t* ptr; };
-    unsigned len, cap;
-    __forceinline const wchar_t* c_str() const { if (cap >= 8) return ptr; return buf; }
-};
+template<> vector<unsigned int>::vector(size_type);
+template<> void vector<unsigned int>::_Tidy();
 }
+#include "Messages/MessageObserver.h"
+
+#include "Messages/Observable.h"
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
 public: __forceinline ECDynArray(unsigned n) : std::vector<T>(n) {}
 };
 template<class T> class ECHashParams {};
 template<class K,class V,class P> class ECHashMap {};
-class ECString : public std::wstring {
-public:
-    __forceinline ECString() : std::wstring() {}
-    __forceinline ECString(const wchar_t* s) : std::wstring(s) {}
-};
-}
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass();
-    virtual void RegisterMessageHandlers(); virtual ~MessageReceiver();
-    int unk4;
-};
-class Observer {
-public:
-    virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer();
-    int observed[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public: virtual void OnNotify(void*);
-};
-class Observable {
-public:
-    virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*);
-    int observers;
-};
 }
 class PRCInstalledContent; class PRCDownloadingContent; class PRCOffer;
 namespace SmartData {
 class NoMemberLookup {}; class NamedMemberLookup {}; template<class T> class IndexedPointerMemberLookup {};
 class InternalStorage {}; class ObserverNotification {};
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned); virtual ~IAttribute(); virtual int HasMember(unsigned);
-    virtual void AddMember(unsigned,void*); virtual void RemoveMember(unsigned);
-    virtual unsigned char SetMemberName(void*,unsigned);
-    virtual unsigned GetMemberId(void*); virtual void* GetMemberName(unsigned);
-    virtual void vf20(); virtual void NotifyObservers(); virtual void SetFromText(void*);
-    virtual void* GetTextInto(void*); virtual void* GetText(void*); virtual double GetNumber();
-    virtual int* GetTypeTag(); virtual bool SetFromAttribute(void*);
-    virtual int GetMemberCount(); virtual void* CreateMemberIterator(); virtual void vf48();
-    virtual void* GetOwner(); virtual void RefreshData();
-};
+#define ATTRIBUTE_OVERRIDES virtual void* FindMember(unsigned int token); \
+    virtual void AddMember(unsigned int key, void* value); \
+    virtual void RemoveMember(unsigned int key); \
+    virtual unsigned char SetMemberName(void* name, unsigned int key); \
+    virtual void* GetMemberName(unsigned int key); \
+    virtual void vf20(); \
+    virtual void NotifyObservers(); \
+    virtual void SetFromText(void* text); \
+    virtual void* GetTextInto(void* outText); \
+    virtual void* GetText(void* out); \
+    virtual double GetNumber(); \
+    virtual int* GetTypeTag(); \
+    virtual bool SetFromAttribute(void* other);
+
 template<class T> struct AttrSizeOf { enum { value=16 }; };
 template<class T> struct AttrSizeOf<ECBase::ECDynArray<T> > { enum { value=28 }; };
 template<> struct AttrSizeOf<ECBase::ECString> { enum { value=40 }; };
 template<class T,class L,class S,class O> class Attribute : public IAttribute {
 public:
+    ATTRIBUTE_OVERRIDES
     Attribute(const std::vector<unsigned int>&); Attribute(const std::wstring&); ~Attribute();
     virtual void Set(const std::wstring&);
     int pad0[(AttrSizeOf<T>::value-4)/4];
 };
 template<class L,class S,class O> class Attribute<int,L,S,O> : public IAttribute {
-public: Attribute(const int&) throw(); ~Attribute(); virtual void Set(int); int pad0[3];
+public: ATTRIBUTE_OVERRIDES
+    Attribute(const int&) throw(); ~Attribute(); virtual void Set(int); int pad0[3];
 };
 template<class L,class S,class O> class Attribute<bool,L,S,O> : public IAttribute {
-public: Attribute(const bool&) throw(); ~Attribute(); virtual void Set(bool); int pad0[3];
+public: ATTRIBUTE_OVERRIDES
+    Attribute(const bool&) throw(); ~Attribute(); virtual void Set(bool); int pad0[3];
 };
 typedef Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >,NamedMemberLookup,InternalStorage,ObserverNotification> AttrMap;
 // The map attribute's notification interface follows its IAttribute at +4.
 template<> class Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
-    virtual void* FindMember(unsigned); virtual ~Attribute();
-    virtual void AddMember(unsigned,void*); virtual unsigned char SetMemberName(void*,unsigned);
-    virtual void RemoveMember(unsigned); virtual void* GetMemberName(unsigned); virtual void SetFromText(void*); virtual void* CreateMemberIterator();
+    ATTRIBUTE_OVERRIDES
+    virtual ~Attribute();
+    virtual int GetMemberCount();
+    virtual void* CreateMemberIterator();
+    virtual void vf48();
+    virtual void Set(const ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >&);
     int unkC[12];
 };
+#undef ATTRIBUTE_OVERRIDES
 class SmartObject : public Messages::MessageObserver, public AttrMap {
 public:
-    SmartObject(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass();
+    SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass();
     virtual ~SmartObject(); virtual void* GetOwner();
 };
 class TokenManager {
@@ -99,10 +84,10 @@ public:
     int unk0; AttrMap names;
 };
 }
-unsigned __cdecl Crc32Wide(const void*,int);
+
 class ContentManager : public SmartData::SmartObject {
 public:
-    ContentManager(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass();
+    ContentManager(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass();
     virtual ~ContentManager();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x58;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x68;
@@ -126,6 +111,7 @@ public:
     std::vector<unsigned int> field_0x1F0;
 };
 
+#pragma inline_depth(0)
 // FUNCTION: 0x004AE9B0
 ContentManager::ContentManager()
     : SmartData::SmartObject(),
@@ -175,110 +161,110 @@ ContentManager::ContentManager()
  {
    std::wstring name(L"ContentManager");
    SmartData::TokenManager* tm=SmartData::TokenManager::Get();
-   unsigned id=Crc32Wide(name.c_str(), name.len);
+   unsigned id=Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
    tm->SetObject(id,this);
    tm->names.SetMemberName(&name, id);
  }
 
  {
      std::wstring name(L"PRCInstalledContentList");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x88);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PRCDownloadingContentList");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0xA4);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PRCOffersList");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0xC0);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"WalletBalance");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x18C);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PurchasePrice");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x19C);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PurchaseOfferId");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0xDC);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"EntitlementQueryActive");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x1AC);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PurchaseOfferTitle");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x104);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PurchaseOfferImage");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x12C);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PurchaseOfferDescription");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x154);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"PurchaseAlreadyOwn");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x17C);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"DirtyOfferCount");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x58);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"DirtyProgressCount");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x68);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"DirtyStatusCount");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x78);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"JournalOfferListVisible");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x1BC);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"JournalProgressListVisible");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x1CC);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }
  {
      std::wstring name(L"JournalEnabledListVisible");
-     unsigned id = Crc32Wide(name.c_str(), name.len);
+     unsigned id = Crc32Wide(name._Myres >= 8 ? name.heap : name.buffer, name._Mysize);
      static_cast<SmartData::AttrMap*>(this)->AddMember(id, &field_0x1DC);
      static_cast<SmartData::AttrMap*>(this)->SetMemberName(&name, id);
  }

@@ -1,9 +1,6 @@
 // Candidate for 0x00768C10 GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage.
 
-// The registry's legacy sender class shares the message namespace's name.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "SelectPartyMemberUnderCursorMessage.h"
 
 void* operator_new(unsigned int size);

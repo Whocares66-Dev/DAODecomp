@@ -1,12 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "AddInEnableMessage.h"
-// Isolate the registry header's legacy sender and container declarations.
-#define std RegistryContainers
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
-#undef std
 // Import the callback template without replacing the receiver's two-base layout.
 #define GUIContentManager GUIContentManagerCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"

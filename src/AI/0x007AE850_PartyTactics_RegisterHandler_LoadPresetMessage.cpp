@@ -1,14 +1,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "LoadPresetMessage.h"
-// These legacy declarations name unrelated sender and vector types.
-#define Messages RegistryMessageSender
-#define vector RegistryVector
-#define std RegistryContainers
 #include "MessageRegistry.h"
-#undef std
-#undef vector
-#undef Messages
 #include "Messages/Private/MessageHandler.h"
 // The specialization catalog also declares a minimal receiver interface.
 #define PartyTactics PartyTacticsHandlerInterface

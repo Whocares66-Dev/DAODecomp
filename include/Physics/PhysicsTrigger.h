@@ -1,6 +1,7 @@
 #pragma once
+#include "Physics/IPhysicsTrigger.h"
 
-namespace Physics { class IPhysicsTrigger { public: virtual ~IPhysicsTrigger() {} }; }
+inline Physics::IPhysicsTrigger::~IPhysicsTrigger() {}
 
 namespace Physics {
 class PhysicsTrigger : public Physics::IPhysicsTrigger {

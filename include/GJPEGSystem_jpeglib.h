@@ -20,7 +20,6 @@ class GJPEGOutputImpl_jpeglib {
     int pad[0x1f8 / 4];
 public:
     __forceinline void* operator new(unsigned int size) { return GMemory::Alloc(size); }
-    __forceinline void* operator new(unsigned int, void* p) { return p; }
     GJPEGOutputImpl_jpeglib(int, int, int, int) throw();
     GJPEGOutputImpl_jpeglib(void*) throw();
 };

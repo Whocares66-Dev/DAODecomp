@@ -1,10 +1,7 @@
 // Candidate for 0x00766570 GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage.
 
 #include "ExitPartyPickerMessage.h"  // verified class header (tools/adopt.py)
-// The registry header also declares an unrelated global Messages class.
-#define Messages RegistryMessages
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
 void* operator_new(unsigned int size);
 
 struct ClassInfo {

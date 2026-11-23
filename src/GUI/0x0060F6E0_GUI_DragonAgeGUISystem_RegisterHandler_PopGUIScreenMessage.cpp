@@ -3,13 +3,7 @@
 #include "PopGUIScreenMessage.h"
 #undef ClassInfo
 #include "Messages/Observer.h"
-#define Messages RegistryMessageSender
-#define vector RegistryVector
-#define allocator RegistryAllocator
 #include "MessageRegistry.h"
-#undef allocator
-#undef vector
-#undef Messages
 #include "Messages/MessageObserver.h"
 #include "Messages/Private/MessageHandler.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks

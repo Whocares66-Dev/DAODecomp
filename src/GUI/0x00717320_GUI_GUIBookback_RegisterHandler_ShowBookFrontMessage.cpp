@@ -3,12 +3,7 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "ShowBookFrontMessage.h"  // verified class header (tools/adopt.py)
-// Isolate the registry header's legacy containers and dispatch facade.
-#define std RegistryContainers
-#define Messages RegistryDispatch
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#undef Messages
-#undef std
 
 struct ClassInfoRec {
     int unk0;

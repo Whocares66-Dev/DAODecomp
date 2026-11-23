@@ -1,3 +1,4 @@
+#include <vector>
 // ObjectNode.h contains a partial Object declaration. Add the missing nonvirtual member.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); bool ClearMorph()
 #include "GraphicsStructures/ObjectNode.h"
@@ -18,9 +19,9 @@ namespace std { template<class T> class list { public: ~list() throw(); void pus
 namespace Core { template<class T> class ListQueue : public std::list<T> { public: ListQueue(T); T PopFront(); T defaultValue; }; }
 template<class T> struct ChildRange {
     struct Iter {
-        const std::vector<T>* c;
+        const ObjectNodeStorage::Array<T>* c;
         T* ptr;
-        __forceinline Iter(T* p, const std::vector<T>* owner) {
+        __forceinline Iter(T* p, const ObjectNodeStorage::Array<T>* owner) {
             if (!(owner && owner->first <= p && p <= owner->last)) _invalid_parameter_noinfo();
             c = owner; ptr = p;
         }
@@ -37,7 +38,7 @@ template<class T> struct ChildRange {
             return *ptr;
         }
     };
-    static __forceinline T* begin(std::vector<T>& children) {
+    static __forceinline T* begin(ObjectNodeStorage::Array<T>& children) {
         T* f = children.first;
         if (f && children.size()) {
             Iter it(f, &children);
@@ -45,7 +46,7 @@ template<class T> struct ChildRange {
         }
         return 0;
     }
-    static __forceinline T* end(std::vector<T>& children) {
+    static __forceinline T* end(ObjectNodeStorage::Array<T>& children) {
         T* f = children.first;
         if (f) {
             T* l = children.last;

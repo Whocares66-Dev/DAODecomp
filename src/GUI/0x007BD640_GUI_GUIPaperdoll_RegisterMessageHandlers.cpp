@@ -1,7 +1,4 @@
-// Keep the registry sender class distinct from the Messages namespace.
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include <GUI/GUIPaperdoll.h>
 
 // FUNCTION: 0x007BD640

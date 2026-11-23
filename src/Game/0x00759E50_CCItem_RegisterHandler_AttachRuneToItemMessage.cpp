@@ -1,7 +1,5 @@
 #include "CItem.h"  // verified class header (tools/adopt.py)
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "AttachRuneToItemMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 

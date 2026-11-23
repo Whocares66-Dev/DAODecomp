@@ -1,7 +1,5 @@
 #include "Messages/MessageReceiver.h"
-#define Messages RegistryMessageSender
 #include "MessageRegistry.h"
-#undef Messages
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "Messages/Private/MessageHandler.h"
 
