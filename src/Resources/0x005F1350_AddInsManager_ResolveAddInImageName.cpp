@@ -1,12 +1,10 @@
 #pragma inline_depth(0)
-// best attempt, score 8 (0 = match), Claude Haiku 5.5: Score 8 = 0 bytes differ; only the name check fails. Matching shape: nested `if (index >= 0) { int count = begin4; if (begin4 != 0) count = (end8 - begin4)/0x2a4; if (index < count) { bool failed = !Manager()->HasResource(((ECString*)((char*)At(index)+0x70))->operator+(L".dds")); if (failed) { failed = !...operator+(L".png"); if (failed) Assign(L"DefaultAddIn"); } } }`. Key lessons: the count must be `int count = begin4; if (begin4 != 0) count = (end8-begin4)/0x2a4;` (using begin4 in the if, not count) and index must be tested before count is computed (nested form). NAME: 0x004C3420 library name std::operator+ cannot be right because the call is a __thiscall with ecx = ECString at element+0x70 (the same object 0x4C2AD0 ECString::Assign is called on) and two stack args (hidden wstring return pointer, rhs). It is ECBase::ECString::operator+ in this source; a free std::operator+ cannot take ecx as this.
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<> wstring operator+<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >(const wstring&, const wchar_t*);
-}
 typedef std::wstring (__cdecl *StandardConcatWide)(const std::wstring&, const wchar_t*);
-typedef std::wstring (std::wstring::*MemberConcatWide)(const wchar_t*);
-// The executable's LTCG concatenation entry passes the left string in ecx.
+typedef std::wstring (ECBase::ECString::*MemberConcatWide)(const wchar_t*);
+// The executable's LTCG concatenation entry takes an ECString in ecx,
+// but returns a standard-allocator wstring (destroyed at 0x004C0DB0).
+// Preserve that entry convention while using the real string declarations.
 __forceinline MemberConcatWide ConcatEntry()
 {
     union Entry { StandardConcatWide standard; MemberConcatWide member; } entry;
