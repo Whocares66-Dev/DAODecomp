@@ -5,6 +5,7 @@
 // Isolate the legacy dependency declarations supplied by InputWord.h.
 #define vector InputWordVector
 #define ECBase InputWordECBase
+#include "InputWordLegacyTypes.h"
 #include "InputWord.h"
 #undef ECBase
 #undef vector

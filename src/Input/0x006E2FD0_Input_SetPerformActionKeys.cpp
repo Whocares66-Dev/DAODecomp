@@ -1,3 +1,4 @@
+#include "InputWordLegacyTypes.h"
 #include "InputWord.h"  // verified class header (tools/adopt.py)
 inline void* operator new(unsigned int, int* storage) { return storage; }
 

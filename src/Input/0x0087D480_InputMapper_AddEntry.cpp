@@ -1,3 +1,4 @@
+#include "InputWordLegacyTypes.h"
 #include "InputWord.h"  // verified class header (tools/adopt.py)
 // Isolate the shared key namespace from the legacy mapper class declaration.
 #define InputMapper InputMapperDeclarations

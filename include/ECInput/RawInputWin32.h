@@ -1,5 +1,6 @@
 #pragma once
 #include <windows.h>
+#include "InputWord.h"
 #include "Input/StateAnswer.h"
 #include "InputMapper/KeyWord.h"
 
@@ -75,21 +76,6 @@ public:
     __declspec(noalias) V& operator[](const K& key);
 };
 }
-class InputWord {
-public:
-    __forceinline InputWord() {}
-    unsigned int* MakeKeyboard(unsigned int* code, unsigned int* mods);
-    unsigned int* SetKeyboard(const unsigned int* code);
-    unsigned int* MakeMouse(unsigned int* code, unsigned int* mods);
-    unsigned int* SetMouse(const unsigned int* code);
-    unsigned int* MakeAxis(unsigned int* code);
-    unsigned int* MakeMouse(const unsigned int& code, const unsigned int& mods);
-    unsigned int* SetMouse(const unsigned int& code);
-    unsigned int* MakeAxis(const unsigned int& code);
-    int GetCode();
-    unsigned int GetModifiers() const;
-    union { unsigned int value; unsigned int word; };
-};
 namespace ECInput {
 struct Event {
     InputMapper::KeyWord key;
