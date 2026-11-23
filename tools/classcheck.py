@@ -495,6 +495,13 @@ def verify(source, cls=None, classes=None, *, pe=None, caller_refs=None):
     if not annotations:
         raise ValueError("source contains no FUNCTION annotations")
     owners = {hierarchy.owner(a) for a in (set(annotations) - supplemental or annotations)}
+    # an address the address library has not named has no owner yet: unknown, not another class (its bytes are still
+    # compared like every annotation's); listed in the report
+    unowned = sorted('0x%08X' % a for a in annotations if not hierarchy.owner(a))
+    owners.discard('')
+    owners.discard(None)
+    if not owners and cls is None:
+        raise ValueError("no annotation has a known owner class: pass --class-name")
     if cls is None:
         if len(owners) == 1:
             cls = next(iter(owners))
@@ -508,7 +515,7 @@ def verify(source, cls=None, classes=None, *, pe=None, caller_refs=None):
     selected = hierarchy.select(classes, cls)
     if not owners <= selected.keys():
         raise ValueError(f"annotations outside the requested class {cls}: {owners - selected.keys()}")
-    report = dict(class_name=cls, verified=False)
+    report = dict(class_name=cls, verified=False, unowned=unowned)
     for k in ("vftables", "rtti", "size", "generated"):
         report[k] = result("unverified", reason="no compiled object")
     temp = daodb.check_work(ROOT / "build/consolidate")
