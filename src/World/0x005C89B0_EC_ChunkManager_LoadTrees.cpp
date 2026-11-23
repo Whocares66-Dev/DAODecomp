@@ -1,18 +1,21 @@
 #include <xmmintrin.h>
-#define Vector3 SceneVector3
-#include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
-#undef Vector3
-// Isolate incompatible support declarations supplied by the verified headers.
-#define wstring ContentWString
+#include <new>
+#include <xutility>
 #define Vector4f ContentVector4f
 #include "EclipsePrivate/CContent.h"
 #undef Vector4f
-#undef wstring
+namespace TreeLegacyStd { using std::pair; }
+// Keep the renderer's legacy STL declarations separate from the VC8 types.
+#define std TreeLegacyStd
+#define Vector3 SceneVector3
+#include "Renderer/LightManagerDefault.h"
+#undef Vector3
 #define wstring WindWString
 #define ECDynArray WindDynArray
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #undef ECDynArray
 #undef wstring
+#undef std
 
 __forceinline Math::VectorUA4f::VectorUA4f() {}
 // Candidate for 0x005C89B0 EC::ChunkManager::LoadTrees.

@@ -1,15 +1,7 @@
 #pragma once
 
 #include <xmmintrin.h>
-
-namespace std {
-struct wstring {
-    wstring();
-    wstring& operator=(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
-}
+#include "VC8StringOperations.h"
 
 namespace Math {
 union Vector4f {
@@ -21,14 +13,16 @@ union Vector4f {
 };
 }
 
+struct PropArgs;
+
 namespace EclipsePrivate {
 struct ParamInfo;
 class CContent {
 public:
     virtual ~CContent();  // slot 0, 0x005BDF10
-    virtual bool LoadEvent(const wchar_t* name, int flag, bool wantsCallback);  // new slot 1, matched, 0x005BDE20
+    virtual bool LoadEvent(const std::wstring* name, unsigned int flag, unsigned char wantsCallback);  // new slot 1, matched, 0x005BDE20
     virtual bool EnsureEventLoaded();  /* new slot 2, not yet matched, named after EclipsePrivate::CContent_FMOD::EnsureEventLoaded */
-    virtual /*?*/ void Play(/* signature not read: see the disassembly */);  /* new slot 3, not yet matched, named after EclipsePrivate::CContent_FMOD::Play */
+    virtual bool Play(bool startPaused);  /* new slot 3, not yet matched, named after EclipsePrivate::CContent_FMOD::Play */
     virtual bool IsPlaying(bool needChannels);  /* new slot 4, not yet matched, named after EclipsePrivate::CContent_FMOD::IsPlaying */
     virtual bool IsValid();  /* new slot 5, not yet matched, named after EclipsePrivate::CContent_FMOD::IsValid */
     virtual bool IsReady();  /* new slot 6, not yet matched, named after EclipsePrivate::CContent_FMOD::IsReady */
@@ -62,10 +56,10 @@ public:
     virtual bool ApplyReverbInstance();  /* new slot 34, not yet matched, named after EclipsePrivate::CContent_FMOD::ApplyReverbInstance */
     virtual void SetReverbPresetName(const std::wstring& name);  /* new slot 35, not yet matched, named after EclipsePrivate::CContent_FMOD::SetReverbPresetName */
     virtual bool GetEventProperties(int* out, bool flag);  /* new slot 36, not yet matched, named after EclipsePrivate::CContent_FMOD::GetEventProperties */
-    virtual /*?*/ void SetEventProperties(/* signature not read: see the disassembly */);  /* new slot 37, not yet matched, named after EclipsePrivate::CContent_FMOD::SetEventProperties */
+    virtual bool SetEventProperties(const PropArgs* a);  /* new slot 37, not yet matched, named after EclipsePrivate::CContent_FMOD::SetEventProperties */
     virtual bool GetGroupName(void* outName);  /* new slot 38, not yet matched, named after EclipsePrivate::CContent_FMOD::GetGroupName */
     virtual void GetCategoryName(std::wstring& outName) const;  /* new slot 39, not yet matched, named after EclipsePrivate::CContent_FMOD::GetCategoryName */
-    virtual /*?*/ void ApplyVolumeAndPitch(/* signature not read: see the disassembly */);  /* new slot 40, not yet matched, named after EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch */
+    virtual bool ApplyVolumeAndPitch();  /* new slot 40, not yet matched, named after EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch */
     virtual void SetSoundDefIndex(int index, const std::wstring& name);  /* new slot 41, not yet matched, named after EclipsePrivate::CContent_FMOD::SetSoundDefIndex */
     virtual void GetSoundDefIndex(int* index, std::wstring& name);  /* new slot 42, not yet matched, named after EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
     virtual bool IsAmbientVO(std::wstring* param);  /* new slot 43, not yet matched, named after EclipsePrivate::CContent_FMOD::IsAmbientVO */

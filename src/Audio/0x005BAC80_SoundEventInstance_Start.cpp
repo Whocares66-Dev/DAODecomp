@@ -1,27 +1,19 @@
 // Candidate for 0x005BAC80 SoundEventInstance::Start.
 
 #include <string.h>
-// Isolate the legacy string declaration owned by CContent.
-#define wstring ContentWideString
 #include "EclipsePrivate/CContent.h"
-#undef wstring
-#define wstring NativeWideString
-#include "ECBase/ECString.h"
-#undef wstring
-namespace std {
-class wstring {
+namespace ECBase {
+class ECString {
 public:
     int allocator;
     union { wchar_t buffer[8]; wchar_t* ptr; };
     int size;
     int pad1;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    bool FUN_004C0E80(const wchar_t* s);
-};
-template<class K, class V> struct map {
-    V* find(void* outResult, K* key);
+    ECString();
+    ECString(const wchar_t*);
+    __forceinline ~ECString() { reinterpret_cast<std::wstring*>(this)->~basic_string(); }
+    bool FUN_004C0E80(const wchar_t*);
+    int Find(const wchar_t*, unsigned);
 };
 }
 
@@ -40,6 +32,7 @@ public:
 template<class T> class WStringMap {
 public:
     T* GetFoundValue(void* found);
+    T* find(void* outResult, void* key);
 };
 
 #pragma pack(push, 1)
@@ -76,7 +69,7 @@ public:
     char pad1[0x70 - 0x38];
     EclipsePrivate::CContent* content;
     char pad2[0x98 - 0x74];
-    std::wstring musicTrack;
+    ECBase::ECString musicTrack;
     char pad3[0xc0 - 0xb4];
     unsigned char notWanted;
 
@@ -91,7 +84,7 @@ public:
 
 __forceinline Blob& Settings(SoundManager* mgr) { return mgr->settings; }
 
-// Play's header signature is incomplete; retain its established calling convention.
+// Preserve the volatile virtual-slot load used by this caller.
 __forceinline bool PlayContent(EclipsePrivate::CContent* c, volatile int& flag)
 {
     typedef bool (__thiscall *PlayFunction)(EclipsePrivate::CContent*, int);
@@ -112,7 +105,7 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
                 mc->PlayTrack(&musicTrack);
             }
         }
-        struct { char outbuf[12]; std::wstring name; } category;
+        struct { char outbuf[12]; ECBase::ECString name; } category;
         if (content->EnsureEventLoaded()) {
             ApplyEventProperties();
             GetCategoryName(&category.name);
@@ -130,7 +123,7 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
                             }
                         }
                         {
-                            std::wstring p(L"cutscene");
+                            ECBase::ECString p(L"cutscene");
                             SetParameter(&p, 1.0f, 0);
                         }
                     }
@@ -144,7 +137,7 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
                 ((ECBase::ECDynArray<SoundEventInstance*>*)((char*)SoundManager::Get() + 0xa8))->FindOrAppend(&self);
                 timeSinceStart = 0.0f;
                 if (category.name.size != 0) {
-                    SoundMapValue* __restrict node = (SoundMapValue*)((std::map<std::wstring, int>*)((char*)SoundManager::Get() + 0xf4))->find(category.outbuf, &category.name);
+                    SoundMapValue* __restrict node = (SoundMapValue*)((WStringMap<int>*)((char*)SoundManager::Get() + 0xf4))->find(category.outbuf, &category.name);
                     SoundMapValue copy = *node;
                     if (copy.c != 0) {
                         int* pv = ((WStringMap<int>*)((char*)SoundManager::Get() + 0xf4))->GetFoundValue(&copy);

@@ -1,15 +1,9 @@
 // Candidate for 0x005B9330 SoundEventInstance::Stop.
 
 #include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class K, class V>
-struct map {
-    void* find(void* outResult, void* key);
-};
-}
-
 class WStringMap {
 public:
+    void* find(void* outResult, void* key);
     void* GetFoundValue(void* findResult);
 };
 
@@ -17,7 +11,7 @@ class SoundManager {
 public:
     static SoundManager* Get();
     char pad0[0xf4];
-    std::map<std::wstring, int> nameMap;
+    WStringMap nameMap;
 };
 
 struct SoundEntry {
@@ -59,7 +53,7 @@ bool SoundEventInstance::Stop(bool immediate)
             std::wstring category;
         } locals;
         GetCategoryName(&locals.category);
-        if (locals.category.pad0[5] != 0) {
+        if (locals.category.size() != 0) {
             SoundEntry e;
             SoundEntry* found = (SoundEntry*)SoundManager::Get()->nameMap.find(&locals.tmp, &locals.category);
             void* ka = found->a;

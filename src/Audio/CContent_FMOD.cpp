@@ -1,11 +1,33 @@
 #include "../../include/EclipsePrivate/CContent_FMOD.h"
-// The consolidated FMOD header owns legacy classes with the STL typedef names.
-// Give the typedefs local spellings while retaining their basic_string types.
-#define string FmodTUStandardString
-#define wstring FmodTUStandardWString
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef string
+// Word storage preserves the original temporary stack layout and /GS behavior.
+// Construct and destroy the VC8 string at the same address.
+namespace ECBase {
+class ECString {
+    unsigned words[7];
+public:
+    ECString(const char*);
+    ECString();
+    __forceinline ~ECString() { get().~basic_string(); }
+    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(words); }
+    __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(words); }
+    __forceinline const std::wstring& self() const { return *reinterpret_cast<const std::wstring*>(words); }
+    bool operator==(const wchar_t*);
+    int Find(const wchar_t*, unsigned);
+    StrTemp FUN_004C3AE0() const;
+};
+}
+class FmodStringConversion {
+public:
+    // This conversion returns a narrow string through the hidden result pointer.
+    struct Result {
+        int hdr;
+        char buf[16];
+        unsigned size, res;
+        ~Result() throw() { if (res >= 16) ::operator delete(*(void**)buf); size=0; res=15; buf[0]=0; }
+        const char* c_str() const { return res >= 16 ? *(char* const*)buf : buf; }
+    };
+    Result FUN_004C3AE0();
+};
 
 int __stdcall FMODEventCallback(void* event, int type, void* param1, void* param2, void* userData);
 
@@ -68,15 +90,9 @@ extern unsigned char g_fmodUp;
 
 
 
-namespace std {
-template<class K, class V> class map {
-public:
-    void* find(void* outResult, void* key);
-};
-}
-
 template<class V> class WStringMap {
 public:
+    void* find(void* outResult, void* key);
     void* GetFoundValue(void* findResult);
 };
 
@@ -93,7 +109,7 @@ struct FindNode {
     float unk28;
 };
 
-extern std::map<std::wstring, int> g_audioCategoryTable;
+extern WStringMap<int> g_audioCategoryTable;
 
 #include <stddef.h>
 namespace {
@@ -416,7 +432,7 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
         FMOD::EventGroup* group;
         char* name;
         if (unkA8->getParentGroup(&group) == 0 && group->vf00(0, &name) == 0) {
-            std::wstring wname(name);
+            ECBase::ECString wname(name);
             ECBase::ECString& s = (ECBase::ECString&)wname;
             if (s == L"gui" || s == L"music" || s == L"master") {
                 unkCC = 1;
@@ -517,7 +533,7 @@ bool EclipsePrivate::CContent_FMOD::FreeEvent()
 void EclipsePrivate::CContent_FMOD::Set3DOrientation(const float* forward)
 {
     float len = sqrtf((forward[0] * forward[0] + forward[1] * forward[1]) + forward[2] * forward[2]);
-    struct { FMOD_VECTOR pos; Math::Vector4f orient; } locals;
+    struct { FMOD_VECTOR pos; struct { float x, y, z, w; } orient; } locals;
     __m128 o;
     if (!(len > 1.001 || len < 0.9999)) {
         o = *(__m128*)Vector3::Normalized((Vector3*)&locals.orient, (const Vector3*)forward);
@@ -596,7 +612,7 @@ bool EclipsePrivate::CContent_FMOD::GetGroupName(void* outName)
         if (FMOD::Event::getParentGroup((FMOD::Event*)unkA8, &group) == 0) {
             typedef int (__stdcall *GetInfoFn)(void*, int*, char**);
             if (((GetInfoFn)(*(void***)group)[0])(group, &idx, &name) == 0) {
-                std::wstring tmp(name);
+                ECBase::ECString tmp(name);
                 *(std::wstring*)outName = tmp;
                 return true;
             }
@@ -790,7 +806,7 @@ bool EclipsePrivate::CContent_FMOD::GetEventFromSystem(int param_1)
     if (g_fmodUp == 0)
         return false;
     void* ev = 0;
-    std::string name = eventPath.FUN_004C3AE0();
+    FmodStringConversion::Result name = ((FmodStringConversion*)&eventPath)->FUN_004C3AE0();
     int ok = ((int(__stdcall*)(void*, const char*, int, void**))(*(void***)piVar)[18])(
         piVar, name.c_str(), param_1, &ev);
     if (param_1 == 4) {
@@ -867,7 +883,7 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long* out, bool fl
 bool EclipsePrivate::CContent_FMOD::GetProperty(std::wstring* name, void* value)
 {
     if (unkA8 != 0) {
-        StrTemp tmp = ((const std::wstring*)name)->FUN_004C3AE0();
+        StrTemp tmp = ((const ECBase::ECString*)name)->FUN_004C3AE0();
         void* p = tmp.cap >= 0x10 ? (void*)tmp.u.ptr : (void*)tmp.u.inl;
         int r = FMOD::Event::getProperty((void*)unkA8, (const char*)p, value, 1);
         if (r == 0)
@@ -932,7 +948,7 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const std::wstring* name, unsigned
         int needCh = 0;
         if ((unsigned char)flag) needCh = 1;
         if (!GetEventFromSystem(needCh)) {
-            eventPath = std::wstring().self();
+            eventPath = ECBase::ECString().self();
             goto done;
         }
         {
@@ -950,7 +966,7 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const std::wstring* name, unsigned
                 typedef int (__stdcall *GetNameFn)(FMOD::EventCategory*, int, const char**);
                 r = ((GetNameFn)(*(void***)cat)[0])(cat, r, (const char**)&flag);
                 if (!r) {
-                    std::wstring tmp((const char*)flag);
+                    ECBase::ECString tmp((const char*)flag);
                     unk8C = tmp;
                 }
             }
@@ -1035,5 +1051,3 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
     }
     return res == 0;
 }
-
-
