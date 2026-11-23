@@ -19,23 +19,11 @@ public:
     }
 };
 
-class GNewOverrideBase {};
-class GFxResource : public GNewOverrideBase {
-public:
-    virtual ~GFxResource() throw();                  // +0x00
-    virtual void vfunction2(void*);                 // +0x04
-    virtual int vf08();                            // +0x08
-
-    int refs, unk8, unkc;
-    GFxResource() throw() : refs(1), unk8(0), unkc(0x40000) {
-        _ReadWriteBarrier();
-    }
-    void Release();
-};
+#include "GFxResource.h"
 
 // These intermediate bases are present in the executable's RTTI. Their
 // constructors do not write intermediate vftables in the inlined loader.
-class __declspec(novtable) GFxCharacterDef : public GFxResource {};
+class __declspec(novtable) GFxCharacterDef : public GFxResource { public: int unkc; GFxCharacterDef() throw() : unkc(0x40000) { _ReadWriteBarrier(); } };
 class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef {};
 
 class GFxConstShapeWithStyles {

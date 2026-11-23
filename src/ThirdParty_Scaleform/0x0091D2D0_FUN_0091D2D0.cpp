@@ -1,15 +1,21 @@
+#define _interlockedbittestandset vc8_interlockedbittestandset
+#define _interlockedbittestandreset vc8_interlockedbittestandreset
 #include <intrin.h>
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 __forceinline void* __cdecl operator new(unsigned, void* p) { return p; }
-class GFxResource {
+#include "GFxResource.h"
+class __declspec(novtable) GFxTimelineDef : public GFxResource {
 public:
- virtual ~GFxResource() throw();
- volatile int unk4, unk8, unkC;
- GFxResource() { unk4=1; unk8=0; _ReadWriteBarrier(); unkC=0x40000; }
+ volatile int unkC;
+ GFxTimelineDef() throw() { _ReadWriteBarrier(); unkC=0x40000; }
 };
-class GFxMovieDataDef : public GFxResource {
+class GFxMovieDataDef : public GFxTimelineDef {
 public:
  virtual ~GFxMovieDataDef() throw();
+ virtual void vfunction2(void*);
+ virtual int vf08();
  class LoadTaskData;
  struct ResourceKey {
   struct Interface { virtual void vf0(); virtual void AddRef(int); } *unk0;

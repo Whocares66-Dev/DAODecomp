@@ -1,7 +1,7 @@
 #pragma once
 #include "GRefCountBase.h"
 #include <windows.h>
-class GFxResource { public: void Release(); };
+#include "GFxResource.h"
 struct RefData { int unk0, unk4; LONG refs; };
 class GFxTask : public GRefCountBase<GFxTask> {
 public:

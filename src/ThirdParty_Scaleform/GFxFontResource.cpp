@@ -15,8 +15,9 @@ GFxFontResource::~GFxFontResource() throw()
     if (unkC.pObject) ((Ref*)unkC.pObject)->tbl->fn(unkC.pObject, 0);
 }
 // FUNCTION: 0x0095EA00
-void GFxFontResource::vfunction2(void** __restrict out)
+void GFxFontResource::vfunction2(void* output)
 {
+    void** __restrict out = (void**)output;
     void* resource = unk18.ops;
     if (resource) {
         typedef void (__thiscall *Retain)(void*, int);

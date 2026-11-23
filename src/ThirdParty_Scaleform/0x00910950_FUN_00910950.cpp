@@ -1,9 +1,6 @@
 #include <windows.h>
 
-// The standalone resource header describes the shorter resource layout.
-namespace StandaloneResource {
 #include "GFxResource.h"
-}
 
 // VC8's intrin.h and the SDK declare these with different pointer qualifiers.
 #define _interlockedbittestandset vc8_intrin_bittestandset

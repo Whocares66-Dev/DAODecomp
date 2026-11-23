@@ -1,5 +1,4 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-inline GFxResource::~GFxResource() {}
 class GFxSharedState { public: virtual ~GFxSharedState() throw() {} };
 class Ctx { public: void FUN_00917D40(); };
 class GFxMovieDefImpl : public GFxResource, public GFxSharedState {

@@ -1,6 +1,4 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-inline GFxResource::~GFxResource() {}
-
 typedef struct {
     void FUN_00917250();
     int unk0, unk4;

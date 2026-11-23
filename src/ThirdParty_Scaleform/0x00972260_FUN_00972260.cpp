@@ -1,5 +1,4 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-inline GFxResource::~GFxResource() {}
 namespace GMemory { void __stdcall Free(void*); }
 class GFxButtonCharacterDef;
 struct Array14 { void* data; int a, b; void FUN_0096F3B0(int); ~Array14() throw() { FUN_0096F3B0(0); if (data) GMemory::Free(data); } };

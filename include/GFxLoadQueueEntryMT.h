@@ -1,7 +1,7 @@
 #pragma once
 class EntryData { public: void Cleanup(); };
 namespace GMemory { void __stdcall Free(void* ptr); }
-class GNewOverrideBase {};
+#include "GNewOverrideBase.h"
 struct LoadRequest;
 class GFxMovieRoot;
 struct Holder;
