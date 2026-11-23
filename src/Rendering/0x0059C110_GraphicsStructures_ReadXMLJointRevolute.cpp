@@ -1,27 +1,22 @@
 #include <xmmintrin.h>
-// Isolate the shared string header's standard library from the XML layout.
-#define std ECStringStd
 #include "ECBase/ECString.h"
-#undef std
+#include <istream>
+#include <ostream>
 #include <sstream>
-namespace std {
-using ECStringStd::vector;
-using ECStringStd::pair;
-}
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatRef.h"
-#define ECString XMLNodeString
-#include "XML_Document_Node.h"
-#undef ECString
-namespace std {
-template<class C> struct char_traits;
-template<class C> class allocator;
-class ios_base { public: int pad[0x22]; ~ios_base(); };
-template<class C, class T=char_traits<C>, class A=allocator<C> > class basic_stringstream : public ios_base { public: basic_stringstream(); };
-}
-class WideStringStream { public: void* ResetWideStringStream(std::wstring s); };
-class String: public std::wstring { wchar_t gs[0]; public: String(const wchar_t* s):std::wstring(s) {} operator const ECBase::XMLNodeString&() const { return *(const ECBase::XMLNodeString*)this; } int WideToLong(); float WideToFloat(); };
-extern ECBase::XMLNodeString g_emptyString;
+// Only the attribute interface is needed here; the shared XML header still
+// declares the legacy string stand-in.
+class XML_Document_Node { public:
+ ECBase::ECString& GetAttribute(const ECBase::ECString&, ECBase::ECString&);
+};
+// Out-of-line lifetime wrappers preserve the no-argument constructor and
+// complete-object destructor calls, using the real VC8 stream implementation.
+class WideStringStream { std::wstringstream stream; public: WideStringStream(); ~WideStringStream(); void* ResetWideStringStream(ECBase::ECString s); };
+WideStringStream::WideStringStream() {}
+WideStringStream::~WideStringStream() {}
+class String: public ECBase::ECString { wchar_t gs[0]; public: String(const wchar_t* s):ECBase::ECString(s) {} int WideToLong(); float WideToFloat(); };
+extern ECBase::ECString g_emptyString;
 extern float g_jointLimitInfinity;
 struct __declspec(align(16)) Vector3 {
  union { struct { float x,y,z,w; }; __m128 simd; };
@@ -34,15 +29,15 @@ struct __declspec(align(16)) Vector3 {
 class GraphicsStructures { public:
  void ReadXMLJointRevolute(XML_Document_Node*, Gff4::FlatRef*);
  void ReadVector3FromStream(void*,float*); void ReadFloatFromStream(void*,float*); void ReadByteFromStream(void*,unsigned char*);
- void ParseVector3Text(const std::wstring&,float*);
+ void ParseVector3Text(const ECBase::ECString&,float*);
 };
 // FUNCTION: 0x0059C110
 void GraphicsStructures::ReadXMLJointRevolute(XML_Document_Node* node, Gff4::FlatRef* ref) {
- struct Text : std::wstring { wchar_t gs[0]; using std::wstring::operator=; } text;
+ struct Text : ECBase::ECString { wchar_t gs[0]; using ECBase::ECString::operator=; } text;
  unsigned flags=0;
  { int bits=((String*)&node->GetAttribute(String(L"RevoluteFlags"),g_emptyString))->WideToLong();
  if(bits&1) flags=1; if(bits&2) flags|=2; if(bits&4) flags|=4; }
- std::basic_stringstream<wchar_t> stream;
+ WideStringStream stream;
  struct { Vector3 b,a; } limits;
  Vector3& a=limits.a; Vector3& b=limits.b;
  a.Vector3::Vector3(Vector3::UnitZ()); b.Vector3::Vector3(Vector3::UnitZ());
@@ -56,12 +51,12 @@ void GraphicsStructures::ReadXMLJointRevolute(XML_Document_Node* node, Gff4::Fla
  Vector3 spring; unsigned mode;
  { float angle;
  text=node->GetAttribute(String(L"ProjectionAngle"),g_emptyString);
- if (!text.length) angle=0.08726640045642853f; else angle=((String*)&text)->WideToFloat();
+ if (!text.size()) angle=0.08726640045642853f; else angle=((String*)&text)->WideToFloat();
  text=node->GetAttribute(String(L"ProjectionDistance"),g_emptyString);
- if (!text.length) distance=1.0f; else distance=((String*)&text)->WideToFloat();
+ if (!text.size()) distance=1.0f; else distance=((String*)&text)->WideToFloat();
  text=node->GetAttribute(String(L"Spring"),g_emptyString);
  spring.x=0.0f; spring.y=0.0f; spring.z=0.0f;
- if (!text.length) spring.simd=Vector3::Zero().simd; else ParseVector3Text(text,&spring.x);
+ if (!text.size()) spring.simd=Vector3::Zero().simd; else ParseVector3Text(text,&spring.x);
  mode=0; int m=((String*)&node->GetAttribute(String(L"PROJECTIONMODE"),g_emptyString))->WideToLong();
  switch(m) { case 0: mode=0; break; case 1: mode=1; break; }
  { int view[7];
