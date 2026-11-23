@@ -90,12 +90,12 @@ float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(void* object)
 // FUNCTION: 0x00472060
 void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater& pred)
 {
-    void** last = unk8;
+    void** last = (void**)unk8;
     if ((void**)unk4 > last) {
         _invalid_parameter_noinfo();
     }
     void** first = (void**)unk4;
-    if (first > unk8) {
+    if (first > (void**)unk8) {
         _invalid_parameter_noinfo();
     }
     CameraDistanceGreater tmp = pred;
