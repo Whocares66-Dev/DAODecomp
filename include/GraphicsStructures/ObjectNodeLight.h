@@ -39,20 +39,20 @@ class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatabl
 public:
     ObjectNode(void* owner, void* blueprint);
     virtual ~ObjectNode();
-    virtual void GetModelSpaceMatrix();
+    virtual int* GetModelSpaceMatrix();
     virtual void GetWorldTranslation(float*);
     virtual void GetWorldRotation(float*);
     virtual void UpdateAndGetWorldTranslation(float*);
     virtual void UpdateAndGetWorldRotation(float*);
     virtual void EnsureTransformsUpdated();
-    virtual void GetVertexStreamMask();
-    virtual void GetLocalTranslation();
+    virtual int* GetVertexStreamMask();
+    virtual int* GetLocalTranslation();
     virtual void GetBindMatrices(float*, float*);
     virtual void* GetName();
     virtual void vf2C(); virtual void vf30();
     virtual void GetWorldMatrix(void*);
-    virtual void GetPhysicsActor();
-    virtual void GetOwnerSimulatable();
+    virtual int GetPhysicsActor();
+    virtual void* GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void Update();

@@ -1,5 +1,15 @@
 #include "../../include/GraphicsStructures/Mesh.h"
 
+namespace std {
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+template<> vector<unsigned>::vector(size_type);
+template<> void vector<unsigned>::_Tidy() throw();
+}
+
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 extern Graphics::IMemoryFootprint* DAT_00c31a98;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -47,9 +57,10 @@ void GraphicsStructures::Mesh::GetMemoryFootprint(int* firstTotal, int* secondTo
     *secondTotal = 0;
     *firstTotal += GetVectorByteSize_0x8() + 0xac;
     *firstTotal += name.size() * 2;
-    int n = chunks.Size();
+    ECBase::ECDynArray<Graphics::IMemoryFootprint*>& buffers = reinterpret_cast<ECBase::ECDynArray<Graphics::IMemoryFootprint*>&>(chunks);
+    int n = buffers.Size();
     for (int i = 0; i < n; ++i) {
-        chunks[i]->GetMemoryFootprint(&fir, &sec);
+        buffers[i]->GetMemoryFootprint(&fir, &sec);
         *firstTotal += fir;
         *secondTotal += sec;
     }

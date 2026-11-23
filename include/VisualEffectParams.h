@@ -1,13 +1,7 @@
 #pragma once
+#include "Math/VectorUA4f.h"
 
 #include <new>
-
-namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(const void* src);
-};
-}
 
 class VisualEffectParams {
 public:

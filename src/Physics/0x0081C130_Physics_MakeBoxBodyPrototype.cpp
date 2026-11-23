@@ -10,9 +10,7 @@
 
 #define ShapePrototype RigidBodyShapeBase
 #define wstring RigidBodyWideString
-#define IMemoryFootprint RigidBodyMemoryFootprint
 #include "Physics/RigidBodyPrototype.h"
-#undef IMemoryFootprint
 #undef wstring
 #undef ShapePrototype
 

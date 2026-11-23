@@ -1,18 +1,5 @@
 #pragma once
-
-namespace std {
-struct wstring {
-    wstring(const wstring& other);
-    ~wstring();
-    int pad[7];
-};
-}
-
-class Resources {
-public:
-    Resources(const Resources& other);
-    void Release();
-};
+#include "Resources.h"
 
 class StringHandlePair {
 public:
@@ -20,5 +7,18 @@ public:
     StringHandlePair(const std::wstring& name, const void* handle);
     StringHandlePair(const StringHandlePair& source);
     std::wstring text;
-    Resources res;
+    // Release is explicit in the owning pair; this storage has no destructor.
+    struct ResourceStorage {
+        Resource* resource;
+        static __forceinline void Construct(const Resources& other, void* storage) {
+            reinterpret_cast<Resources*>(storage)->Resources::Resources(other);
+        }
+        __forceinline ResourceStorage(const Resources& other) { Construct(other, this); }
+        __forceinline ResourceStorage(const ResourceStorage& other) {
+            Construct(reinterpret_cast<const Resources&>(other), this);
+        }
+        __forceinline void Release() { reinterpret_cast<Resources*>(this)->Release(); }
+        operator Resources&() { return *reinterpret_cast<Resources*>(this); }
+        operator const Resources&() const { return *reinterpret_cast<const Resources*>(this); }
+    } res;
 };

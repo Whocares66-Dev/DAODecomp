@@ -1,3 +1,8 @@
+#include <string>
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+}
 #pragma strict_gs_check(on)
 #include "GameModeLoadingData.h"  // verified class header (tools/adopt.py)
 
@@ -169,7 +174,7 @@ class StringTemporary {
     void FUN_004C4140(const char* text);
 public:
     __forceinline StringTemporary(const char* text) { FUN_004C4140(text); }
-    __forceinline ~StringTemporary() { value().~wstring(); }
+    __forceinline ~StringTemporary() { value().~basic_string(); }
     __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
 };
 static __forceinline void SendTelemetry()

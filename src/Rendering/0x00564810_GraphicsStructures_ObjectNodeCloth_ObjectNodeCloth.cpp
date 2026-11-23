@@ -16,13 +16,7 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #define PhysicsObject ObjectNodePhysicsObject
 #define Vector4f ObjectNodeVector4f
 #define Sphere ObjectNodeSphere
-#define ISimulatableNode ObjectNodeSimulatable
-#define IAnimatableNode ObjectNodeAnimatable
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #include "GraphicsStructures/ObjectNode.h"
-#undef IMemoryFootprint
-#undef IAnimatableNode
-#undef ISimulatableNode
 #undef Sphere
 #undef Vector4f
 #undef PhysicsObject

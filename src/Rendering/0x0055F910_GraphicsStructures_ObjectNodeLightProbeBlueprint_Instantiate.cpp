@@ -4,13 +4,7 @@
 // These two declarations in ObjectNode.h describe only the data used by ObjectNode.
 #define Object ObjectStorage
 #define ObjectNodeBlueprint ObjectNodeBlueprintStorage
-#define IMemoryFootprint ObjectNodeIMemoryFootprint
-#define ISimulatableNode ObjectNodeISimulatableNode
-#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
-#undef IAnimatableNode
-#undef ISimulatableNode
-#undef IMemoryFootprint
 #undef ObjectNodeBlueprint
 #undef Object
  

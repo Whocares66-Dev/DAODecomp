@@ -9,7 +9,9 @@ public:
     basic_string(const wchar_t*);
     ~basic_string();
     basic_string& operator=(const basic_string&);
-    int pad[7];
+    int find(const wchar_t*, unsigned int);
+    basic_string operator+(const wchar_t*) const;
+    unsigned unk0; wchar_t buffer[8]; unsigned size, capacity;
 };
 }
 // Reconciled declarations: existing physics headers redefine each other's

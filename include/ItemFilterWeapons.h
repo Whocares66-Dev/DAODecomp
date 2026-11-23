@@ -1,10 +1,7 @@
 #pragma once
 
-class ItemFilter {
-public:
-    virtual ~ItemFilter();
-    virtual bool Accept(void* item) = 0;
-};
+#include "ItemFilter.h"
+#include "ItemFilterAccessories.h"  // Provides the inline ItemFilter constructor.
 
 class ItemFilterWeapons : public ItemFilter {
 public:

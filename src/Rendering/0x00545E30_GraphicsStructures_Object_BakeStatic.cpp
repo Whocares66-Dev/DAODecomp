@@ -6,7 +6,6 @@
 #define ECBase NodeECBase
 #define Core NodeCore
 #define PhysicsObject NodePhysicsObject
-#define IMemoryFootprint NodeMemoryFootprint
 #define Quaternion NodeQuaternion
 #define Object NodeOwner
 #define Math NodeMath
@@ -14,7 +13,6 @@
 #undef Math
 #undef Object
 #undef Quaternion
-#undef IMemoryFootprint
 #undef PhysicsObject
 #undef Core
 #undef ECBase

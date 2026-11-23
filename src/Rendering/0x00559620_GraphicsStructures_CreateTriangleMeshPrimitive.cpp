@@ -7,9 +7,7 @@ namespace
 #include "ResourceHandle.h"
 #define DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
 #include "Physics/MeshShapePrototype.h"
-#define IMemoryFootprint RigidBodyMemoryFootprint
 #include "Physics/RigidBodyPrototype.h"
-#undef IMemoryFootprint
 #undef DAO_INCLUDE_MESH_SHAPE_PROTOTYPE
 #include "Physics/MemoryStream.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();

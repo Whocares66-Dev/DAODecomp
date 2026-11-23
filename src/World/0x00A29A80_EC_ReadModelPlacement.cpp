@@ -24,17 +24,13 @@
 
 #include "Gff4/ListReader.h"
 
-#define std PlacementStd
 #define stdext PlacementStdExt
-#define ECBase PlacementBase
 #define StructReader PlacementReader
 #define ListReader PlacementList
 #include "EC/ModelPlacement.h"
 #undef ListReader
 #undef StructReader
-#undef ECBase
 #undef stdext
-#undef std
 typedef __m128 Vec4A;
 struct ViewStorage : Gff4::TemplateView { ViewStorage() {} };
 

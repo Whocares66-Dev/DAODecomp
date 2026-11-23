@@ -19,13 +19,7 @@
 #define Token NodeToken
 #define Batch NodeBatch
 #define Core NodeCore
-#define IAnimatableNode NodeAnimatable
-#define IMemoryFootprint NodeFootprint
-#define ISimulatableNode NodeSimulatable
 #include "GraphicsStructures/ObjectNode.h"
-#undef ISimulatableNode
-#undef IMemoryFootprint
-#undef IAnimatableNode
 #undef Core
 #undef Batch
 #undef Token
@@ -73,9 +67,7 @@
 #define PhysicsCloth ObjectPhysicsCloth
 #define Quaternion PhysicsObjectQuaternion
 #define ECString PhysicsObjectString
-#define IMemoryFootprint PhysicsObjectFootprint
 #include "Physics/PhysicsObject.h"
-#undef IMemoryFootprint
 #undef ECString
 #undef Quaternion
 #undef PhysicsCloth

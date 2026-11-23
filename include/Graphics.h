@@ -39,29 +39,7 @@ public:
 class Graphics {
 public:
     class MaterialParameterBlock;
-    class IMemoryFootprint {
-    public:
-        virtual ~IMemoryFootprint();
-        virtual void GetMemoryFootprint(int*, int*) = 0;
-    };
-    
-    class MaterialParam : public IMemoryFootprint {
-    public:
-        virtual ~MaterialParam();
-        virtual void GetMemoryFootprint(int* own, int* children);
-        virtual unsigned short GetSamplerIndex();
-        virtual void SetSamplerIndex(unsigned short index);
-        virtual void vf10(); // Unused GetSamplerName slot.
-        virtual bool Apply(void* vs, void* ps, void* unknown, void* driver);
-        virtual int vf18(); // Parameter kind; MaterialParamRef returns 7.
-        virtual void* vf1C(); // Source data for the render context.
-        virtual void SetValue(const void* data, unsigned int size, MaterialParameterBlock* block);
-        int pad4[6];
-        unsigned char flag1C;
-        bool flag;
-        unsigned short unk1E;
-        int usage;
-    };
+    class MaterialParam;
     class IAnimatable { public: virtual void vf0(); };
     class IRenderable { public: virtual void vf0(); };
     class IBaseObject { public: virtual void vf0(); };

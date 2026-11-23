@@ -1,14 +1,21 @@
 #pragma once
+#pragma push_macro("FrameBufferInstruction")
+#ifdef FrameBufferInstruction
+// The legacy caller has already included the canonical base under its own name.
+#undef FrameBufferInstruction
+#define FBI_BIND_TARGET_CANONICAL_SLOTS
+#include "Renderer/FrameBufferInstruction.h"
+#else
+// Preserve the base initialization helper used by this owner.
+#define public public: FrameBufferInstruction() : enabled(0), unk8(10) {} public
+#define _purecall Execute
+#include "Renderer/FrameBufferInstruction.h"
+#undef _purecall
+#undef public
+#endif
 #include <windows.h>
 namespace Renderer {
-class FrameBufferInstruction {
-public:
- FrameBufferInstruction() : enabled(0), unk8(10) {}
- virtual ~FrameBufferInstruction() {}
- virtual void Execute() = 0;
- virtual void Refresh();
- unsigned char enabled; char pad_0005[3]; int unk8;
-};
+inline FrameBufferInstruction::~FrameBufferInstruction() {}
 }
 struct RenderObj {
  virtual void v0(); virtual void Run(unsigned, unsigned, unsigned, unsigned, float, float);
@@ -36,6 +43,15 @@ public:
  union { bool field14; unsigned char flag14; };
  union { RenderObj* field18; FieldObj* refreshField18; };
  FBIBindTarget(RenderTarget*, int, int);
- virtual ~FBIBindTarget(); virtual void Execute(); virtual void Refresh();
+ virtual ~FBIBindTarget();
+#ifdef FBI_BIND_TARGET_CANONICAL_SLOTS
+ virtual void _purecall() { Execute(); }
+ void Execute();
+#undef FBI_BIND_TARGET_CANONICAL_SLOTS
+#else
+ virtual void Execute();
+#endif
+ virtual void Refresh();
 };
 }
+#pragma pop_macro("FrameBufferInstruction")

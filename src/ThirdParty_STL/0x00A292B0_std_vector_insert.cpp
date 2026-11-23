@@ -1,11 +1,11 @@
 #include <vector>
-#include <windows.h>
-#include <xmmintrin.h>
-
-// ModelPlacement.h supplies its own minimal STL declarations.
-#define std ModelPlacementSTL
+#include <string>
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wstring&);
+template<> basic_string<wchar_t>::~basic_string();
+template<> wstring& basic_string<wchar_t>::operator=(const wstring&);
+}
 #include "EC/ModelPlacement.h"
-#undef std
 
 typedef std::vector<EC::ModelPlacement::LightmapAtlas> AtlasVector;
 

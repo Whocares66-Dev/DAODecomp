@@ -1,13 +1,11 @@
 #include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 // The independently verified node header also declares these helper types.
 #define wstring ObjectNodeWString
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 // Supplement the header's incomplete material API without changing any fields.
 // Both occurrences of unkED remain intact; the added methods are nonvirtual.
 #define unkED unkED; void SetMaterialObject(void* objectHandle)
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 #undef unkED
-#undef IMemoryFootprint
 #undef wstring
 
 namespace GraphicsStructures {

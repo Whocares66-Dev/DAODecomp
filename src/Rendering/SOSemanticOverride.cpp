@@ -1,5 +1,10 @@
 #include "../../include/Renderer/SOSemanticOverride.h"
 
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+}
+
 __declspec(noinline) Renderer::ISubmissionOperation::ISubmissionOperation(void* arg) { unk4 = 0; unk8 = arg; }
 
 namespace Graphics {

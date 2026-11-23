@@ -1,59 +1,27 @@
+#define DAO_GFF_WSTRING_OPERATIONS
+#define DAO_GUI_WSTRING_OPERATIONS
 #include "GraphicsStructures/SelectionBox.h"
-#undef GetClassInfo
-#undef RegisterClass
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk0;
-    void* ptr;
-    int buf3[3];
-    unsigned int size;
-    unsigned int capacity;
-    __forceinline void* c_str() { void* p = ptr; if (capacity < 8) p = &ptr; return p; }
-};
-template<class T> class vector {
+template<> class vector<unsigned int> {
 public:
     vector(unsigned int n);
+    vector(const vector&);
     ~vector();
     int pad[4];
 };
 }
-
-unsigned int Crc32Wide(void* data, int length);
+#undef GetClassInfo
+#undef RegisterClass
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace GUI {
 class GUISystem;
 }
 extern GUI::GUISystem* g_GUISystem;
-
-namespace ECBase {
-class ECString : public std::wstring { public: ECString(const wchar_t* s) : std::wstring(s) {} };
-}
-
-namespace Messages {
-class MessageReceiver {
-public:
-    int unk4;
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-};
-class Observer {
-public:
-    int observed[4];
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual ~MessageObserver();
-};
-}
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -61,15 +29,6 @@ class NamedMemberLookup {};
 class InternalStorage {};
 class ObserverNotification {};
 
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int);
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int);
-    virtual void AddMember(unsigned int,void*);
-    virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void*,unsigned int);
-};
 template<class T, class L, class S, class O> class Attribute {
 public:
     __declspec(nothrow) Attribute(const T& value);
@@ -84,7 +43,6 @@ public:
 };
 }
 namespace ECBase { template<class T> class ECHashParams; template<class K,class V,class P> class ECHashMap; }
-namespace Messages { class Observable { public: virtual ~Observable(); virtual void AddObserver(); int unk4; }; }
 namespace SmartData {
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
 public:
@@ -93,6 +51,13 @@ public:
     virtual void AddMember(unsigned int key, void* value);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void* name,unsigned int key);
+    virtual void* GetMemberName(unsigned int key);
+    virtual void vf20();
+    virtual void SetFromText(void* text);
+    virtual void* GetTextInto(void* outText);
+    virtual void* GetText(void* out);
+    virtual double GetNumber();
+    virtual void* CreateMemberIterator();
     int pad[(0x3c-0xc)/4];
 };
 typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> HashAttr;
@@ -131,9 +96,9 @@ namespace GUI {
 class GUISystem : public IGUISystem {
 public:
     GUISystem();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     std::_Tree<int> scenes;
     std::vector<unsigned int> cachedSceneIds;
@@ -160,37 +125,37 @@ GUI::GUISystem::GUISystem() : cachedSceneIds(0), guiVisible(true), field80(0), a
     unkDC = new GraphicsStructures::SelectionBox(0xff, 0xcc, 0, 0xff);
     {
         std::wstring s(L"DebugDirtyTokenObservers");
-        unsigned int crc = Crc32Wide(s.c_str(), s.size);
+        unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attr124);
         ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
     }
     {
         std::wstring s(L"DebugMoviesUnderMouse");
-        unsigned int crc = Crc32Wide(s.c_str(), s.size);
+        unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrE0);
         ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
     }
     {
         std::wstring s(L"TestString");
-        unsigned int crc = Crc32Wide(s.c_str(), s.size);
+        unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attr84);
         ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
     }
     {
         std::wstring s(L"TestInt");
-        unsigned int crc = Crc32Wide(s.c_str(), s.size);
+        unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrAC);
         ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
     }
     {
         std::wstring s(L"TestInt2");
-        unsigned int crc = Crc32Wide(s.c_str(), s.size);
+        unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrBC);
         ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
     }
     {
         std::wstring s(L"TestBool");
-        unsigned int crc = Crc32Wide(s.c_str(), s.size);
+        unsigned int crc = Crc32Wide((void*)s.c_str(), s.size());
         ((SmartData::HashAttr*)((char*)this + 0x1c))->AddMember(crc, &attrCC);
         ((SmartData::HashAttr*)((char*)this + 0x1c))->SetMemberName(&s, crc);
     }

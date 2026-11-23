@@ -1,17 +1,6 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring&);
-
-    wchar_t pad[14];
-    bool empty() const { return *(const unsigned int*)((const char*)this + 20) == 0; }
-    const wchar_t* c_str() const { return *(const unsigned int*)((const char*)this + 24) >= 8 ? *(wchar_t* const*)((const char*)this + 4) : (const wchar_t*)((const char*)this + 4); }
-};
-}
+#include "Graphics/IMemoryFootprint.h"
+#include <string>
 namespace Graphics {
 class MaterialLogicBlock {
 public:
@@ -20,11 +9,7 @@ public:
     void* SelectTechnique(void*);
     void VisitShaders(void*);
 };
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int*, int*) = 0;
-};
+
 class MaterialSemantic : public IMemoryFootprint {
 public:
     MaterialSemantic();

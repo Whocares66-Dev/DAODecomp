@@ -1,61 +1,21 @@
+#define DAO_ADOPT_STORE_TYPES
+#define DAO_WSTRING_UNION_BUFFER
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#undef RegisterClass
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace std {
-    class wstring {
-        public:
-        int allocator;
-        union {
-            wchar_t buf[8];
-            wchar_t* ptr;
-        };
-        unsigned length, capacity;
-        wstring(const char*);
-        wstring(const wchar_t*);
-        ~wstring();
-        wchar_t* c_str() {
-            wchar_t* p = ptr;
-            if (capacity < 8) p = buf;
-            return p;
-        }
-    };
-    template<class T> class vector {
-        public:
+    template<> class vector<unsigned, allocator<unsigned> > {
+    public:
         int data[4];
         vector(unsigned);
-        ~vector() {
-            _Tidy();
-        } void _Tidy();
-    };
-}
-namespace ECBase {
-    class ECString : public std::wstring {
-        public:
-        ECString(const char* s) : std::wstring(s) {}
-    };
-}
-namespace Messages {
-    class MessageReceiver {
-        public:
-        virtual void* GetClassInfo();
-        virtual void* Clone();
-        virtual void* RegisterClass();
-        virtual void RegisterMessageHandlers();
-        virtual ~MessageReceiver();
-        int unk4;
-    };
-    class Observer {
-        public:
-        virtual void OnNotify(void*);
-        virtual void OnNotifierDestroyed(void*);
-        virtual ~Observer();
-        int observed[4];
-    };
-    class MessageObserver : public MessageReceiver, public Observer {
-        public:
-        virtual void OnNotify(void*);
-    };
-    class Observable {
-        public:
-        virtual ~Observable();
-        int unk4[2];
+        ~vector() { _Tidy(); }
+        void _Tidy();
     };
 }
 namespace ECBase {
@@ -65,15 +25,6 @@ namespace ECBase {
 }
 class ObjectIDArrayMemberLookup;
 namespace SmartData {
-    class IAttribute {
-        public:
-        virtual void FindMember();
-        virtual ~IAttribute();
-        virtual void HasMember();
-        virtual void AddMember(unsigned,void*);
-        virtual void RemoveMember();
-        virtual void SetMemberName(void*,unsigned);
-    };
     class NamedMemberLookup;
     class InternalStorage;
     class ObserverNotification;
@@ -85,28 +36,38 @@ namespace SmartData {
     };
     template<> class Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable {
         public:
-        virtual void FindMember();
+        virtual void* FindMember(unsigned);
         virtual void AddMember(unsigned,void*);
-        virtual void RemoveMember();
-        virtual void SetMemberName(void*,unsigned);
+        virtual void RemoveMember(unsigned);
+        virtual unsigned char SetMemberName(void*,unsigned);
+        virtual void* GetMemberName(unsigned);
+        virtual void vf20();
+        virtual void NotifyObservers();
+        virtual void SetFromText(void*);
+        virtual void* GetTextInto(void*);
+        virtual void* GetText(void*);
+        virtual double GetNumber();
+        virtual int* GetTypeTag();
+        virtual bool SetFromAttribute(void*);
+        virtual void* CreateMemberIterator();
+        int unkC;
     };
     class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
         public:
-        virtual void* GetClassInfo();
+        virtual Messages::ClassInfo* GetClassInfo();
         virtual void* Clone();
-        virtual void* RegisterClass();
+        virtual int RegisterClass();
         virtual ~SmartObject();
         int unk2c[11];
     };
     class TokenManager {
         public:
         int unk0;
-        IAttribute attr;
+        unsigned char attr[4];
         static TokenManager* Get();
         void SetObject(unsigned,SmartObject*);
     };
 }
-unsigned Crc32Wide(void*,int);
 namespace GUI {
     class GUIScene : public SmartData::SmartObject {
         public:
@@ -115,9 +76,9 @@ namespace GUI {
         virtual void OnShow();
         virtual void Close();
         virtual void Hide();
-        virtual void* GetClassInfo();
+        virtual Messages::ClassInfo* GetClassInfo();
         virtual void* Clone();
-        virtual void* RegisterClass();
+        virtual int RegisterClass();
         virtual ~GUIScene();
         int unk58[26];
     };
@@ -135,20 +96,20 @@ GUI::GUIItemUpgrade::GUIItemUpgrade() : GUIScene(ECBase::ECString("ItemUpgrade")
     {
         std::wstring s(L"GUIItemUpgrade");
         SmartData::TokenManager* tm=SmartData::TokenManager::Get();
-        unsigned h=Crc32Wide(s.c_str(),s.length);
+        unsigned h=Crc32Wide((void*)s.c_str(),s.length());
         tm->SetObject(h,this);
-        tm->attr.SetMemberName(&s,h);
+        ((SmartData::IAttribute*)tm->attr)->SetMemberName(&s,h);
     }
     SmartData::IAttribute* a = this;
     {
         std::wstring s("InactiveWeaponSetItems");
-        unsigned h=Crc32Wide(s.c_str(),s.length);
+        unsigned h=Crc32Wide((void*)s.c_str(),s.length());
         a->AddMember(h,&attrC0);
         a->SetMemberName(&s,h);
     }
     {
         std::wstring s("InactiveWeaponSetOwners");
-        unsigned h=Crc32Wide(s.c_str(),s.length);
+        unsigned h=Crc32Wide((void*)s.c_str(),s.length());
         a->AddMember(h,&attrDC);
         a->SetMemberName(&s,h);
     }

@@ -1,8 +1,9 @@
+#define DAO_TOKEN_WSTRING_OPERATIONS
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
 // Load compiler intrinsics before the Windows SDK declarations.
 #include <intrin.h>
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
-#define wstring VerifiedWString
 #include "ECBase/ECString.h"
 #undef wstring
 #undef _interlockedbittestandset
@@ -43,18 +44,12 @@ public:
 #undef SynchSafePointerListBase
 #undef vector
 
-#define vector MeshVector
 #define SynchSafePointerListBase MeshPointerListBase
 #define SynchSafePointerList MeshPointerList
-#define IMemoryFootprint MeshMemoryFootprint
 // Supply the out-of-line assignment used by this translation unit.
-#pragma push_macro("wstring")
-#define wstring() wstring(); wstring& operator=(const wstring&) __pragma(pop_macro("wstring"))
 #include "GraphicsStructures/Mesh.h"
-#undef IMemoryFootprint
 #undef SynchSafePointerList
 #undef SynchSafePointerListBase
-#undef vector
 #include "GraphicsStructures/VertexElement.h"
 #include <new>
 #include <intrin.h>
@@ -69,7 +64,7 @@ template<class T> T* Multithreading::SynchSafePointer<T>::Get() { return p; }
 namespace std { template<> class vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > { public: int x[4]; void push_back(const Multithreading::SynchSafePointer<GraphicsStructures::Mesh>&); }; }
 namespace GraphicsStructures {
 class ObjectNodeMeshBlueprint { public: ObjectNodeMeshBlueprint(); char pad0[0xc0]; std::wstring name, name2; char padf8[0x14c-0xf8]; MeshChunk* chunk; int unk150, unk154; std::wstring material; char pad174[0x1d0-0x174]; };
-class ObjectBlueprint { public: ObjectBlueprint(int); int unk0,unk4; std::wstring name; std::vector<std::VerifiedWString> names; std::vector<Multithreading::SynchSafePointer<Mesh> > meshes; ObjectNodeMeshBlueprint* node; Graphics::GraphicsDriver* driver; char pad4c[0x20]; int unk6c; char pad70[0x160-0x70]; };
+class ObjectBlueprint { public: ObjectBlueprint(int); int unk0,unk4; std::wstring name; std::vector<std::wstring> names; std::vector<Multithreading::SynchSafePointer<Mesh> > meshes; ObjectNodeMeshBlueprint* node; Graphics::GraphicsDriver* driver; char pad4c[0x20]; int unk6c; char pad70[0x160-0x70]; };
 const wchar_t* __cdecl GetPrimitiveMaterial(bool,bool,bool);
 struct Vec3 {float x,y,z;}; struct Vertex {float x,y,z,w;};
 __forceinline MeshChunk* InitializePrimitiveChunk(MeshChunk* input, Multithreading::SynchSafePointer<Mesh>& mesh, int primitiveCount, int indexCount, int type, int count) {
@@ -101,8 +96,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
  node->name=mesh.Get()->name; node->name2=mesh.Get()->name; node->unk150=count; node->chunk=chunk;
  node->material=std::wstring(GetPrimitiveMaterial(g_primitiveMaterialW,g_primitiveMaterialNoD,false));
  result.Get()->name=mesh.Get()->name; std::wstring* meshName=&mesh.Get()->name;
- std::vector<std::VerifiedWString>* names=&result.Get()->names;
- names->push_back((std::VerifiedWString&)*meshName);
+ std::vector<std::wstring>* names=&result.Get()->names;
+ names->push_back((std::wstring&)*meshName);
  std::vector<Multithreading::SynchSafePointer<Mesh> >* meshes=&result.Get()->meshes;
  meshes->push_back(mesh); result.Get()->node=node; result.Get()->driver=g_primitiveGraphicsDriver; result.Get()->unk6c=1;
  return result;

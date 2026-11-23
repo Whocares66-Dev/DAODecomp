@@ -2,14 +2,9 @@
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 
-// The VC8 typedef and the material header both use the name wstring.
-#define wstring NativeWideString
-#include <string>
-#undef wstring
-
 namespace std {
-template<> NativeWideString::basic_string(const wchar_t*);
-template<> NativeWideString::~basic_string();
+template<> wstring::basic_string(const wchar_t*);
+template<> wstring::~basic_string();
 }
 
 namespace Graphics {
@@ -55,6 +50,6 @@ Renderer::ADIncludesSemanticAffinity::ADIncludesSemanticAffinity(const wchar_t* 
     : cachedSlot(-1)
     , cachedResult(false)
 {
-    std::NativeWideString s(name);
+    std::wstring s(name);
     affinity = Graphics::MaterialSemantic::NameToId(&s);
 }

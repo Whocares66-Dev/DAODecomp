@@ -5,11 +5,9 @@
 #define Quaternion NodeQuaternion
 #define Core NodeCore
 #define PhysicsObject NodePhysicsObject
-#define IMemoryFootprint NodeMemoryFootprint
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); bool HasPhysicsNodes(); unsigned int GetPhysicsDescriptionNames(void*)
 #include "GraphicsStructures/ObjectNode.h"
 #undef ReleaseNodePhysicsActor
-#undef IMemoryFootprint
 #undef PhysicsObject
 #undef Core
 #undef Quaternion

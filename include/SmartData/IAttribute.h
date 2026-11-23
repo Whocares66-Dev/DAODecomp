@@ -14,7 +14,7 @@ public:
     virtual void* FindMember(unsigned int token) = 0;
     virtual ~IAttribute();
 // GUIStore's attribute tables inherit the out-of-line IAttribute implementations.
-#ifdef DAO_ADOPT_STORE_TYPES
+#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS)
     virtual int HasMember(unsigned int id);
 #else
     virtual int HasMember(unsigned int id) = 0;
@@ -22,20 +22,32 @@ public:
     virtual void AddMember(unsigned int key, void* value) = 0;
     virtual void RemoveMember(unsigned int key) = 0;
     virtual unsigned char SetMemberName(void* name, unsigned int key) = 0;
-#ifdef DAO_ADOPT_STORE_TYPES
+#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS)
     virtual unsigned int GetMemberId(void* name);
 #else
     virtual unsigned int GetMemberId(void* name) = 0;
 #endif
     virtual void* GetMemberName(unsigned int key) = 0;
     virtual void vf20() = 0;
+#ifdef DAO_GUI_WSTRING_OPERATIONS
+    virtual void NotifyObservers();
+#else
     virtual void NotifyObservers() = 0;
+#endif
     virtual void SetFromText(void* text) = 0;
     virtual void* GetTextInto(void* outText) = 0;
     virtual void* GetText(void* out) = 0;
     virtual double GetNumber() = 0;
+#ifdef DAO_GUI_WSTRING_OPERATIONS
+    virtual int* GetTypeTag();
+#else
     virtual int* GetTypeTag() = 0;
+#endif
+#ifdef DAO_GUI_WSTRING_OPERATIONS
+    virtual bool SetFromAttribute(void* other);
+#else
     virtual bool SetFromAttribute(void* other) = 0;
+#endif
     virtual int GetMemberCount();
     virtual void* CreateMemberIterator();
     virtual void vf48();

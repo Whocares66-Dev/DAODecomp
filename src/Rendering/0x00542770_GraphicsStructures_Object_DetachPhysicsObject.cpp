@@ -1,7 +1,6 @@
 // Isolate the ObjectNode header's supporting stand-ins from the Physics SDK types.
 #define ECBase ObjectNodeECBase
 #define Quaternion ObjectNodeQuaternion
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #define PhysicsObject ObjectNodePhysicsObject
 #define Vector ObjectNodeVector
 #define Object ObjectNodeOwner
@@ -9,7 +8,6 @@
 #undef Object
 #undef Vector
 #undef PhysicsObject
-#undef IMemoryFootprint
 #undef Quaternion
 #undef ECBase
 

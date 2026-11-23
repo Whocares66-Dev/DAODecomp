@@ -1,11 +1,6 @@
 #pragma once
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(int*, int*) = 0;
-};
-}
+#include "Graphics/IMemoryFootprint.h"
+
 extern Graphics::IMemoryFootprint* DAT_00c31a98;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Multithreading {
@@ -38,25 +33,8 @@ public:
     T& operator[](unsigned i) { if (i < size()) return ElementAt(i); return DAT_00c31a98; }
 };
 }
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    unsigned size() const { return _Mysize; }
-    int _Alloc;
-    wchar_t _Buf[8];
-    unsigned _Mysize;
-    unsigned _Myres;
-};
-template<class T> class vector : public ECBase::ECDynArray<Graphics::IMemoryFootprint*> {
-public:
-    vector(unsigned int);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <string>
+#include <vector>
 class DevBase { public: virtual void dv(); };
 class DevBuffer : public DevBase, public Graphics::IMemoryFootprint {
 public:

@@ -13,9 +13,7 @@
 #undef ShapePrototype
 #define ShapePrototype RigidBodyShapeBase
 #define wstring RigidBodyWstring
-#define IMemoryFootprint RigidBodyMemoryFootprint
 #include "Physics/RigidBodyPrototype.h"
-#undef IMemoryFootprint
 #undef wstring
 #undef ShapePrototype
 #define ShapePrototype BoxShapeBase

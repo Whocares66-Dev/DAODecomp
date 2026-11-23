@@ -18,13 +18,7 @@
 #define Sphere ObjectNodeSphere
 #define PhysicsObject ObjectNodePhysicsObject
 #define IFaceAnimatableNode ObjectNodeIFaceAnimatableNode
-#define IAnimatableNode ObjectNodeIAnimatableNode
-#define IMemoryFootprint ObjectNodeIMemoryFootprint
-#define ISimulatableNode ObjectNodeISimulatableNode
 #include "GraphicsStructures/ObjectNode.h"
-#undef ISimulatableNode
-#undef IMemoryFootprint
-#undef IAnimatableNode
 #undef IFaceAnimatableNode
 #undef PhysicsObject
 #undef Sphere

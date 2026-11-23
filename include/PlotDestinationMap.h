@@ -1,16 +1,39 @@
 #pragma once
+#ifdef std
+// Journal sources remap these namespaces and supply their own wide string.
+#pragma push_macro("std")
+#pragma push_macro("ECBase")
+#pragma push_macro("ECString")
+#undef std
+#undef ECBase
+#undef ECString
+namespace ECBase { class ECString; }
+namespace PlotDestinationTypes {
+    using std::wstring;
+    using ECBase::ECString;
+}
+#pragma pop_macro("ECString")
+#pragma pop_macro("ECBase")
+#pragma pop_macro("std")
+#else
+#define DAO_EXTERNAL_WSTRING_OPERATIONS
+#define DAO_WSTRING_CONCAT_OPERATIONS
+#include "ECBase/ECString.h"
+#undef DAO_WSTRING_CONCAT_OPERATIONS
+#undef DAO_EXTERNAL_WSTRING_OPERATIONS
+#endif
 #include <windows.h>
 #include <new>
 
 namespace std {
-struct wstring {
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    int pad[7];
-};
-
-template<class T> struct vector {
+#ifdef std
+using PlotDestinationTypes::wstring;
+template<class T> struct vector
+#else
+template<> class vector<ECBase::ECString, allocator<ECBase::ECString> >
+#endif
+{
+public:
     vector(unsigned int count);
     vector(const vector& other);
     ~vector();
@@ -19,8 +42,6 @@ template<class T> struct vector {
 }
 
 namespace ECBase {
-struct ECString : std::wstring {};
-
 template<class T> struct ECDynArray : std::vector<T> {
     __forceinline ECDynArray(unsigned int count) : std::vector<T>(count) {}
     ECDynArray(const ECDynArray& other);
@@ -38,8 +59,17 @@ struct TreeNode {
     char isNil;
 };
 
-template<class K, class V> struct pair {
+#ifdef std
+template<class K, class V> struct pair
+#else
+template<> struct pair<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >
+#endif
+{
+#ifdef std
     pair(K* first, V* second);
+#else
+    pair(ECBase::ECString* first, ECBase::ECDynArray<ECBase::ECString>* second);
+#endif
     ~pair();
     int pad[11];
 };
@@ -92,7 +122,15 @@ public:
     ~PlotDestinationMap();
     PlotDestinationMap(const PlotDestinationMap& source);
 
-    std::map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > map;
+#ifdef std
+#pragma push_macro("ECString")
+#undef ECString
+    typedef PlotDestinationTypes::ECString Key;
+#pragma pop_macro("ECString")
+#else
+    typedef ECBase::ECString Key;
+#endif
+    std::map<Key, ECBase::ECDynArray<Key> > map;
     std::wstring defaultKey;  // +0x0C
-    ECBase::ECDynArray<ECBase::ECString> defaultValue;  // +0x28
+    ECBase::ECDynArray<Key> defaultValue;  // +0x28
 };

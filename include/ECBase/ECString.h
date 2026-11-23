@@ -18,7 +18,11 @@ public:
     typedef _String_const_iterator<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > const_iterator;
 #if defined(DAO_TOKEN_WSTRING_OPERATIONS) || defined(DAO_ADOPT_AREA_LOAD_TYPES)
     unsigned allocatorStorage;
+#ifdef DAO_WSTRING_UNION_BUFFER
+    union { wchar_t buffer[8]; wchar_t* heap; };
+#else
     wchar_t buffer[8];
+#endif
 #elif defined(DAO_GFF_WSTRING_OPERATIONS)
     unsigned int buffer[4];
 #elif defined(DAO_WSTRING_CONCAT_OPERATIONS)
@@ -208,13 +212,20 @@ public:
     __forceinline explicit ECString(const char* text) : std::wstring(text) {}
 #endif
 #else
+#ifdef DAO_GUI_WSTRING_OPERATIONS
+    __forceinline ~ECString() {}
+#else
     ~ECString();
+#endif
 #endif
     ECString Left(unsigned n);
 #ifdef DAO_ADOPT_STORE_TYPES
     __forceinline explicit ECString(const wchar_t* text) : std::wstring(text) {}
 #endif
     ECString() {}
+#ifdef DAO_GUI_WSTRING_OPERATIONS
+    __forceinline ECString(const wchar_t* text) : std::wstring(text) {}
+#endif
     __forceinline explicit ECString(const std::wstring& text) : std::wstring(text) {}
     ECString Right(unsigned n);
     int FUN_004C10F0(const wchar_t*, unsigned);

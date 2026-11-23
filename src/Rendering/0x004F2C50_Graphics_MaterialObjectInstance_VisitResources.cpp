@@ -1,9 +1,7 @@
 #include "std/_Tree/const_iterator.h"
 #include "ResourceHandle.h"
 // Isolate legacy helper declarations that collide with the SDK and handle header.
-#define wstring MaterialSemanticWideString
 #include "Graphics/MaterialSemantic.h"
-#undef wstring
 #define ResourceHandle TextureParameterResourceHandle
 #include "Graphics/TextureParameterMap.h"
 #undef ResourceHandle

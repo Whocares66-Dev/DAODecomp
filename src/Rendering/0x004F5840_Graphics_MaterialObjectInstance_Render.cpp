@@ -1,12 +1,11 @@
 #include <intrin.h>
+#define wstring ManagerMaterialName
 #include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
 
-// These verified headers carry independent dependency declarations.
-#define wstring SemanticWString
-#define IMemoryFootprint SemanticMemoryFootprint
-#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef wstring
+
+// These verified headers carry independent dependency declarations.
+#include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #define _invalid_parameter_noinfo override_invalid_parameter_noinfo
@@ -14,7 +13,9 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #define MaterialObjectInstance OverrideMaterialObjectInstance
 #define MaterialTechnique OverrideMaterialTechnique
 #define MaterialSemantic OverrideMaterialSemantic
+#define std StateOverrideStorage
 #include "Graphics/MaterialStateOverride.h"  // verified class header (tools/adopt.py)
+#undef std
 #undef MaterialSemantic
 #undef MaterialTechnique
 #undef MaterialObjectInstance
@@ -22,15 +23,9 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef _invalid_parameter_noinfo
 
 #define _WINDOWS_
-#define wstring TechniqueWString
 #define MaterialPass TechniqueMaterialPass
-#define vector TechniqueVector
-#define IMemoryFootprint TechniqueMemoryFootprint
 #include "Graphics/MaterialTechnique.h"  // verified class header (tools/adopt.py)
-#undef IMemoryFootprint
 #undef MaterialPass
-#undef vector
-#undef wstring
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Graphics { class MaterialParameterBlock; }
 
@@ -106,7 +101,7 @@ bool Graphics::MaterialObjectInstance::Render(void* p1, void* p2, void* p3)
     else { sem = overrideSemantic; }
     if (sem != 0) {
         MaterialTechnique* tech = (MaterialTechnique*)sem->GetTechnique();
-        std::vector<MaterialPass*>* vec = (std::vector<MaterialPass*>*)(*reinterpret_cast<void* (__thiscall***)(MaterialTechnique*)>(tech))[3](tech);
+        StateOverrideStorage::vector<MaterialPass*>* vec = (StateOverrideStorage::vector<MaterialPass*>*)(*reinterpret_cast<void* (__thiscall***)(MaterialTechnique*)>(tech))[3](tech);
         MaterialPass** base = (MaterialPass**)vec->begin();
         unsigned int count;
         if (vec->first == 0) count = 0; else count = (unsigned int)(vec->last - vec->first);

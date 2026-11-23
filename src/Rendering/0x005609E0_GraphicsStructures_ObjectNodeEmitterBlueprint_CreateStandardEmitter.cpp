@@ -9,9 +9,7 @@
 
 // The two partial headers each carry private string and footprint declarations.
 #define wstring MaterialManagerString
-#define IMemoryFootprint MaterialManagerMemoryFootprint
 #include "Graphics/MaterialObjectManager.h"
-#undef IMemoryFootprint
 #undef wstring
 
 namespace GraphicsStructures {

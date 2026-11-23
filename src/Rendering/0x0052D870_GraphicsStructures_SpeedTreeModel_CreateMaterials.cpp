@@ -15,28 +15,30 @@
 #define MaterialSemantic OverrideMaterialSemantic
 // Match the C linkage used by the technique header below.
 extern "C" void __cdecl _invalid_parameter_noinfo();
+#define std StateOverrideStorage
 #include "Graphics/MaterialStateOverride.h"
+#undef std
 #undef Attribute
 #undef MaterialSemantic
 #undef MaterialTechnique
 #undef MaterialPass
 
-#define wstring TechniqueWstring
-#define vector TechniqueVector
-#define IMemoryFootprint TechniqueMemoryFootprint
 #define MaterialPass TechniqueMaterialPass
 #include "Graphics/MaterialTechnique.h"
 #undef MaterialPass
-#undef IMemoryFootprint
-#undef vector
-#undef wstring
 
-#define wstring SemanticWstring
-#define IMemoryFootprint SemanticMemoryFootprint
 #include "Graphics/MaterialSemantic.h"
-#undef IMemoryFootprint
-#undef wstring
 
+namespace std { template<> basic_string<wchar_t>::basic_string(const wchar_t*); template<> basic_string<wchar_t>::~basic_string(); }
+class SpeedTreeMaterialName {
+public:
+    __forceinline explicit SpeedTreeMaterialName(const wchar_t* text) {
+        reinterpret_cast<std::wstring*>(words)->std::basic_string<wchar_t>::basic_string(text);
+    }
+    __forceinline ~SpeedTreeMaterialName() { reinterpret_cast<std::wstring*>(words)->~basic_string(); }
+private:
+    unsigned words[7];
+};
 namespace Graphics {
 class MaterialPass {
 public:
@@ -89,25 +91,25 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
         delete branchMaterial;
     }
     {
-        std::wstring name(L"SPT_Branch");
+        SpeedTreeMaterialName name(L"SPT_Branch");
         branchMaterial = (Graphics::MaterialObjectRef*)mgr->CreateInstance(&name);
     }
     if (!branchMaterial) {
         return false;
     }
     {
-        std::wstring name(L"PSSM");
+        SpeedTreeMaterialName name(L"PSSM");
         field_0xD14 = branchMaterial->FindSemantic(&name);
     }
     {
-        std::wstring name(L"DepthWrite");
+        SpeedTreeMaterialName name(L"DepthWrite");
         field_0xD20 = branchMaterial->FindSemantic(&name);
     }
     if (frondMaterial) {
         delete frondMaterial;
     }
     {
-        std::wstring name(L"SPT_Fronds");
+        SpeedTreeMaterialName name(L"SPT_Fronds");
         frondMaterial = (Graphics::MaterialObjectRef*)mgr->CreateInstance(&name);
     }
     if (!frondMaterial) {
@@ -124,7 +126,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
         delete leafCardMaterial;
     }
     {
-        std::wstring name(L"SPT_LeafCards");
+        SpeedTreeMaterialName name(L"SPT_LeafCards");
         leafCardMaterial = (Graphics::MaterialObjectRef*)mgr->CreateInstance(&name);
     }
     if (!leafCardMaterial) {
@@ -138,25 +140,25 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
         }
     }
     {
-        std::wstring name(L"PSSM");
+        SpeedTreeMaterialName name(L"PSSM");
         field_0xD18 = leafCardMaterial->FindSemantic(&name);
     }
     {
-        std::wstring name(L"DepthWrite");
+        SpeedTreeMaterialName name(L"DepthWrite");
         field_0xD24 = leafCardMaterial->FindSemantic(&name);
     }
     if (leafMeshMaterial) {
         delete leafMeshMaterial;
     }
     {
-        std::wstring name(L"SPT_LeafMeshes");
+        SpeedTreeMaterialName name(L"SPT_LeafMeshes");
         leafMeshMaterial = (Graphics::MaterialObjectRef*)mgr->CreateInstance(&name);
     }
     if (!leafMeshMaterial) {
         return false;
     }
     {
-        std::wstring name(L"PSSM");
+        SpeedTreeMaterialName name(L"PSSM");
         field_0xD1C = leafMeshMaterial->FindSemantic(&name);
     }
     {

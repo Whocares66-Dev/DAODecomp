@@ -1,12 +1,6 @@
 // Each header describes a different partial view of the owning object.
 #define Object ObjectNodeOwner
-#define IMemoryFootprint ObjectNodeIMemoryFootprint
-#define ISimulatableNode ObjectNodeISimulatableNode
-#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
-#undef IAnimatableNode
-#undef ISimulatableNode
-#undef IMemoryFootprint
 #undef Object
 
 #define Object DependencyOwner

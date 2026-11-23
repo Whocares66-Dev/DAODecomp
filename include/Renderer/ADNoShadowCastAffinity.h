@@ -1,18 +1,27 @@
 #pragma once
+#ifdef IAffinityDirective
+// CreateAffinityDirective supplies a destructor for its private base name.
+#pragma push_macro("IAffinityDirective")
+#undef IAffinityDirective
+#include "Renderer/IAffinityDirective.h"
+namespace Renderer {
+class IAffinityDirective_ADNoShadowCastAffinity : public IAffinityDirective {
+public:
+    virtual ~IAffinityDirective_ADNoShadowCastAffinity();
+};
+}
+#pragma pop_macro("IAffinityDirective")
+#else
+#include "Renderer/IAffinityDirective.h"
+#endif
 
 namespace Renderer {
-class IAffinityDirective {
-public:
-    virtual ~IAffinityDirective();
-    virtual bool Matches(void* node) const = 0;
-    virtual void vf08() = 0;
-    virtual void Merge();
-    virtual void GetKind();
-};
+
 class ADNoShadowCastAffinity : public IAffinityDirective {
 public:
-    virtual bool Matches(void* node) const;
+    virtual bool Matches(void* node) { return static_cast<const ADNoShadowCastAffinity*>(this)->Matches(node); }
+    bool Matches(void* node) const;
     virtual void vf08();
-    virtual void GetKind();
+    virtual int GetKind();
 };
 }

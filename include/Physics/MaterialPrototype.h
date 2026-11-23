@@ -1,11 +1,32 @@
 #pragma once
 
-namespace std {
-struct wstring { char storage[28]; wstring(); ~wstring(); };
-}
-namespace ECBase {
-struct ECString : std::wstring { ECString() {} ~ECString(); ECString* Assign(const wchar_t*); };
-}
+// Callers that isolate only the STL supply their own containers later.
+// Make any previously included standard declarations visible to the isolated STL.
+#ifdef std
+#pragma push_macro("std")
+#undef std
+namespace std {}
+namespace MaterialPrototypeStd = ::std;
+#pragma pop_macro("std")
+#ifndef ECBase
+namespace std { using namespace MaterialPrototypeStd; }
+#endif
+#endif
+#pragma push_macro("std")
+#if defined(ECBase)
+#undef std
+#endif
+#pragma push_macro("NOMINMAX")
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "ECBase/ECString.h"
+#pragma pop_macro("NOMINMAX")
+#pragma pop_macro("std")
+#if defined(std) && defined(ECBase)
+namespace std { using MaterialPrototypeStd::wstring; }
+#endif
+
 namespace Physics {
 class MaterialPrototype {
 public:

@@ -1,19 +1,9 @@
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    vector(const vector& other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& other);
+template<> std::basic_string<wchar_t>::~basic_string();
 
 struct MapObject;
 struct unk_ptr;
@@ -21,31 +11,7 @@ struct unk_ptr;
 namespace ECBase {
 template<class T> class ECHashParams {};
 template<class K, class V, class P> class ECHashMap {};
-template<class T> class ECDynArray {
-public:
-    void DeleteAllVirtual(unsigned char freeStorage);
-};
-}
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    int pad;
-};
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    int pad[4];
-};
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void OnNotify(void* message);
-};
 }
 
 namespace SmartData {
@@ -87,9 +53,9 @@ public:
 class WorldMap : public SmartData::SmartObject {
 public:
     WorldMap(const WorldMap& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~WorldMap();
     std::vector<MapObject*> maps;
@@ -119,5 +85,7 @@ WorldMap::WorldMap(const WorldMap& other)
       transitionBegun(other.transitionBegun)
 {
 }
+
+
 
 

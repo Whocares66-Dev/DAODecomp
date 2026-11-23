@@ -1,5 +1,11 @@
+#define DAO_CONTENT_WSTRING_OPERATIONS
+#define DAO_WSTRING_CONCAT_OPERATIONS
+#include "ECBase/ECString.h"
+#undef DAO_WSTRING_CONCAT_OPERATIONS
+#undef DAO_CONTENT_WSTRING_OPERATIONS
 #include "../../include/EC/ModelPlacement.h"
 #include "Gff4/StructReader.h"
+template<> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas&);
 #define unkC4 unkB0.pad[5]
 #define unk10 unk0.unk10
 #define unk14 unk0.unk14

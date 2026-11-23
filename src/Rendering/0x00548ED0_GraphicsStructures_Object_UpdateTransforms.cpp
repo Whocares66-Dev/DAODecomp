@@ -7,9 +7,7 @@
 #define wstring ObjectNodeWString
 #define Matrix4x4f ObjectNodeMatrix4x4f
 #define Vector4f ObjectNodeVector4f
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #include "GraphicsStructures/ObjectNode.h"
-#undef IMemoryFootprint
 #undef Umbra
 #undef Vector4f
 #undef Matrix4x4f

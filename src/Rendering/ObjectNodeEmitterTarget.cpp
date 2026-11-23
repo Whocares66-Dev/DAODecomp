@@ -1,14 +1,5 @@
 #include "../../include/GraphicsStructures/ObjectNodeEmitterTarget.h"
-namespace GraphicsStructures {
-class Dependency {
-public:
-    virtual ~Dependency();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void Update();
-};
-}
+#include "GraphicsStructures/Dependency.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -48,7 +39,9 @@ void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(void* a, 
     Math::Matrix4x4f inv;
     Math::Matrix4x4f prod;
     if (followDependency != 0) {
-        followDependency->Update();
+        // Both attach dependency implementations take only this at slot 4.
+        typedef bool (__thiscall *UpdateDependency)(Dependency*);
+        reinterpret_cast<UpdateDependency>((*reinterpret_cast<void***>(followDependency))[4])(followDependency);
         typedef float (__thiscall *Vf)(void*);
         Math::Vector3f sc;
         float s = ((Vf)(*(void***)owner)[56])(owner);

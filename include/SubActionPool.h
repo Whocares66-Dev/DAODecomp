@@ -1,9 +1,13 @@
 #pragma once
+// RunCurrentCommand still renames the pool's former local SubAction declaration.
+#pragma push_macro("SubAction")
+#undef SubAction
+#include "SubAction.h"
 #include <windows.h>
 #include <new>
 #include <Multithreading/Mutex.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class SubAction { public: void FreeData(); SubAction(); };
+
 namespace GUI { class StatsFloaty; }
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -48,3 +52,4 @@ public:
     unsigned int usedCount;
     Multithreading::Mutex mutex;
 };
+#pragma pop_macro("SubAction")

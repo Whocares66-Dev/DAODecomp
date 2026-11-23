@@ -5,6 +5,14 @@
 #undef wstring
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
+namespace Multithreading {
+template <class T> class SynchSafePointer : public ResourceHandle {
+public:
+    SynchSafePointer(void* object);
+    void Release();
+    using ResourceHandle::operator=;
+};
+}
 namespace Multithreading { template<class T> class TemporarySynchSafePointer { public: TemporarySynchSafePointer(void*); ~TemporarySynchSafePointer() { Release(); } void Release(); int unk0; int unk4; }; }
 
 namespace GraphicsStructures {
@@ -21,14 +29,15 @@ void* operator new(unsigned int);
 // FUNCTION: 0x0057EEB0
 GraphicsStructures::MeshBuilderGFF::~MeshBuilderGFF()
 {
-    this->MeshBuilderGFF_data.Release();
+    reinterpret_cast<Multithreading::SynchSafePointer<int>*>(&MeshBuilderGFF_data)->Release();
 }
 
 // From src/Rendering/0x0057F280_GraphicsStructures_MeshBuilderGFF_MeshBuilderGFF.cpp
 // FUNCTION: 0x0057F280
 GraphicsStructures::MeshBuilderGFF::MeshBuilderGFF(void* owner)
-    : MeshBuilderGFF_data(0)
 {
+    typedef Multithreading::SynchSafePointer<int> MeshPointer;
+    reinterpret_cast<MeshPointer*>(&MeshBuilderGFF_data)->Multithreading::SynchSafePointer<int>::SynchSafePointer(0);
     this->unk0C = owner;
 }
 

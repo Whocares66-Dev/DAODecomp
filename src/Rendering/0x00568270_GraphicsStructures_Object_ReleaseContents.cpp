@@ -1,7 +1,6 @@
 // Isolate ObjectNode's legacy dependencies from the complete Physics declarations.
 #define ECBase ObjectNodeECBase
 #define Quaternion ObjectNodeQuaternion
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #define PhysicsObject ObjectNodePhysicsObject
 #define Object ObjectNodeOwner
 #define Vector ObjectNodeVector
@@ -9,7 +8,6 @@
 #undef Vector
 #undef Object
 #undef PhysicsObject
-#undef IMemoryFootprint
 #undef Quaternion
 #undef ECBase
 

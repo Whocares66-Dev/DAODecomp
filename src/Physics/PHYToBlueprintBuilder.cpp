@@ -1,4 +1,14 @@
+#include <new>
+__forceinline void* operator new(size_t, int* storage) { return storage; }
 #include "../../include/GraphicsStructures/PHYToBlueprintBuilder.h"
+// Integer storage preserves the original compiler's stack-protection choice.
+class PHYStringTemporary {
+    int storage[7];
+public:
+    __forceinline PHYStringTemporary(const wchar_t* text) { new (storage) std::wstring(text); }
+    __forceinline ~PHYStringTemporary() { reinterpret_cast<std::wstring*>(storage)->std::wstring::~wstring(); }
+    __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(storage); }
+};
 class WStringBuilder { public: void FUN_004C3F90(int); };
 class DeleteView { public: virtual ~DeleteView() {} };
 class JointDeleteView { public: virtual void Release(int); };
@@ -343,7 +353,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectCollisionGroup
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeName(void* wideName)
 {
     if (shape != 0) {
-        std::wstring s((const wchar_t*)wideName);
+        PHYStringTemporary s((const wchar_t*)wideName);
         ShapeData* shape = (ShapeData*)this->shape;
         shape->name = s;
     }
@@ -441,7 +451,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCollisionMask(unsigned i
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapePhysicsMaterialName(void* wideName)
 {
     if (shape != 0) {
-        std::wstring local((const wchar_t*)wideName);
+        PHYStringTemporary local((const wchar_t*)wideName);
         ShapeData* p = (ShapeData*)shape;
         p->materialName = local;
         p->flag71 = true;

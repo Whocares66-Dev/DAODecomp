@@ -42,6 +42,10 @@ public:
 namespace Renderer {
 class NodePositionDistanceLess {
 public:
+    NodePositionDistanceLess() {}
+    NodePositionDistanceLess(const NodePositionDistanceLess& other) {
+        x = other.x; y = other.y; z = other.z;
+    }
     bool operator()(Node* a, Node* b);
     float x;
     float y;  // +0x4 own, 3 files; also: ? y (used, 4 files)

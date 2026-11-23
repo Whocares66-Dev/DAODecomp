@@ -11,6 +11,7 @@
 // Keep the prototype header's container and footprint declarations local
 // to its layout. Its Zero namespace holds the backing data for Vector3::Zero().
 #define vector PrototypeVector
+namespace PrototypeGraphics { using ::Graphics::IMemoryFootprint; }
 #define Graphics PrototypeGraphics
 #define ECBase PrototypeECBase
 #define ShapePrototype BodyShapePrototype

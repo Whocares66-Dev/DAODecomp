@@ -1,9 +1,7 @@
 #include "../../include/Renderer/ADSemanticNameAffinity.h"
-// MaterialSemantic.h omits the wide-string constructor used below.
-// Retain its storage declaration and add the overload locally.
-#define pad typedef value_type; explicit wstring(const wchar_t*); value_type pad
 #include "Graphics/MaterialSemantic.h"
-#undef pad
+
+namespace std { template<> basic_string<wchar_t>::basic_string(const wchar_t*); template<> basic_string<wchar_t>::~basic_string(); }
 
 namespace SmartData {
 class Attribute {

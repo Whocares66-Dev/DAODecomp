@@ -21,14 +21,8 @@
 
 #define wstring NodeString
 #define Object NodeOwner
-#define IMemoryFootprint NodeMemoryFootprint
-#define IAnimatableNode LegacyAnimatableNode
-#define ISimulatableNode LegacySimulatableNode
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
-#undef ISimulatableNode
-#undef IAnimatableNode
-#undef IMemoryFootprint
 #undef Object
 #undef wstring
 

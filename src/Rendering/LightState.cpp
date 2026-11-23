@@ -7,14 +7,14 @@ class Graphics { public:
 class IAnimatableNode {
 public:
     virtual ~IAnimatableNode();
-    virtual void GetModelSpaceMatrix() = 0;
+    virtual int* GetModelSpaceMatrix() = 0;
     virtual void GetWorldTranslation(float*) = 0;
     virtual void GetWorldRotation(float*) = 0;
     virtual void UpdateAndGetWorldTranslation(float*) = 0;
     virtual void UpdateAndGetWorldRotation(float*) = 0;
     virtual void EnsureTransformsUpdated() = 0;
-    virtual void GetVertexStreamMask() = 0;
-    virtual void GetLocalTranslation() = 0;
+    virtual int* GetVertexStreamMask() = 0;
+    virtual int* GetLocalTranslation() = 0;
     virtual void GetBindMatrices(float*, float*) = 0;
     virtual void* GetName() = 0;
     virtual void vf2C();
@@ -45,19 +45,19 @@ struct Color4 { float v[4]; Color4() { v[0]=0.0f; v[1]=0.0f; v[2]=0.0f; v[3]=0.0
 class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
 public:
     virtual ~ObjectNode();
-    virtual void GetModelSpaceMatrix();
+    virtual int* GetModelSpaceMatrix();
     virtual void GetWorldTranslation(float *pos4);
     virtual void GetWorldRotation(float *quat4);
     virtual void UpdateAndGetWorldTranslation(float *pos4);
     virtual void UpdateAndGetWorldRotation(float *quat4);
     virtual void EnsureTransformsUpdated();
-    virtual void GetVertexStreamMask();
-    virtual void GetLocalTranslation();
+    virtual int* GetVertexStreamMask();
+    virtual int* GetLocalTranslation();
     virtual void GetBindMatrices(float *bind16, float *inverseBind16);
     virtual void *GetName();
     virtual void GetWorldMatrix(void *outMatrix);
-    virtual void GetPhysicsActor();
-    virtual void GetOwnerSimulatable();
+    virtual int GetPhysicsActor();
+    virtual void* GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float *rotation4, const float *translation4, int unused);

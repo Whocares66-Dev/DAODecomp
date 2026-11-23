@@ -1,7 +1,5 @@
 // Keep the verified header string representation separate from the VC8 STL string.
-#define wstring MaterialSemanticWString
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
-#undef wstring
 
 #include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
 #include "Graphics/TextureParameterMap.h"  // verified class header (tools/adopt.py)

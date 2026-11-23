@@ -8,6 +8,8 @@
 #undef Object
 
 // The light header carries partial views of the node and its interfaces.
+namespace LightGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
+namespace LightPhysics { using ::Physics::ISimulatableNode; }
 #define Graphics LightGraphics
 #define Physics LightPhysics
 #define FacialAnimation LightFacialAnimation

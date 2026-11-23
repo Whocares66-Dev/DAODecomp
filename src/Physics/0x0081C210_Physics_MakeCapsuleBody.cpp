@@ -1,8 +1,6 @@
 // The headers contain overlapping definitions of their dependency types.
 #define ShapePrototype RigidBodyShapeBase
-#define IMemoryFootprint RigidBodyMemoryFootprint
 #include "Physics/RigidBodyPrototype.h"
-#undef IMemoryFootprint
 #undef ShapePrototype
 
 #define wstring ShapeNameString

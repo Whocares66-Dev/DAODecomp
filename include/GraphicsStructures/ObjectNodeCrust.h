@@ -10,14 +10,14 @@ class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatabl
 public:
     ObjectNode(void*, void*);
     virtual ~ObjectNode();
-    virtual void GetModelSpaceMatrix();
+    virtual int* GetModelSpaceMatrix();
     virtual void GetWorldTranslation(float*);
     virtual void GetWorldRotation(float*);
     virtual void UpdateAndGetWorldTranslation(float*);
     virtual void UpdateAndGetWorldRotation(float*);
     virtual void EnsureTransformsUpdated();
-    virtual void GetVertexStreamMask();
-    virtual void GetLocalTranslation();
+    virtual int* GetVertexStreamMask();
+    virtual int* GetLocalTranslation();
     virtual void GetBindMatrices(float*, float*);
     virtual void* GetName();
     virtual void vf2C();
@@ -44,8 +44,8 @@ public:
     virtual void SetOwner();
     virtual void MarkPhysicsMoved();
     virtual void GetWorldMatrix(void*);
-    virtual void GetPhysicsActor();
-    virtual void GetOwnerSimulatable();
+    virtual int GetPhysicsActor();
+    virtual void* GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
     virtual void SetFaceFXTransform(const float*, const float*, int);
     virtual void GetOrCreateVector4ArrayParameter();

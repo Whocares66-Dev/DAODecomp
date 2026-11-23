@@ -1,45 +1,45 @@
-namespace ECBase {
-struct unk_ptr;
-template<class K> class ECHashParams;
-template<class K, class V, class P> class ECHashMap;
-template<class T> class ECDynArray;
-struct ECString;
-}
-
+#define DAO_GFF_WSTRING_OPERATIONS
+#define DAO_GUI_WSTRING_OPERATIONS
+#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
+#include "Messages/Observable.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace std {
-struct wstring {
-    int pad0[5];
-    unsigned int size;
-    unsigned int pad1;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-template<class T> class vector {
+template<class P> class vector<P*, allocator<P*> > {
 public:
     int pad[4];
-    void _Tidy() throw();
     vector(unsigned int);
-    vector(const vector& other);
+    vector(const vector&);
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+};
+template<> class vector<unsigned int, allocator<unsigned int> > {
+public:
+    int pad[4];
+    vector(unsigned int);
+    vector(const vector&);
+    void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
 }
+#undef GetClassInfo
+#undef RegisterClass
+namespace ECBase {
+template<class T> class ECDynArray;
+template<class K> class ECHashParams;
+template<class K, class V, class P> class ECHashMap;
 
-namespace ECBase { struct ECString : std::wstring {
-    ECString() : std::wstring() {}
-    ECString(const wchar_t* s) : std::wstring(s) {}
-    void Assign(const wchar_t*);
-}; }
 
-namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray(unsigned int n) : std::vector<T>(n) {} void DestroyAll(char); }; }
+}
 
 namespace GUI {
 struct GUIScreenshotInfo;
 }
 
 namespace SmartData {
-class IAttribute { public: virtual void* FindMember(unsigned int); virtual ~IAttribute(); virtual int HasMember(unsigned int); };
+
 struct NamedMemberLookup {};
 struct NoMemberLookup {};
 struct InternalStorage {};
@@ -143,45 +143,6 @@ public:
 };
 }
 
-namespace Messages {
-class MessageReceiver {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int pad[1];
-};
-
-class Observer {
-public:
-    virtual void OnNotify(void* message);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~Observer();
-    int observed[4];
-};
-
-class MessageObserver : public MessageReceiver, public Observer {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual ~MessageObserver();
-};
-}
-
-namespace Messages {
-class Observable {
-public:
-    virtual ~Observable();
-    virtual void AddObserver(void*);
-    virtual void RemoveObserver(void*);
-    virtual void NotifyObservers(void*);
-    int pad[0x34 / 4];
-};
-}
-
 namespace SmartData {
 template<>
 class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
@@ -191,14 +152,22 @@ public:
     virtual void AddMember(unsigned int, void*);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void*, unsigned int);
+    virtual void* GetMemberName(unsigned int);
+    virtual void vf20();
+    virtual void SetFromText(void*);
+    virtual void* GetTextInto(void*);
+    virtual void* GetText(void*);
+    virtual double GetNumber();
+    virtual void* CreateMemberIterator();
+    int memberLookupStorage[0x30 / 4];
 };
 
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
 public:
     SmartObject(const SmartObject& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~SmartObject();
 };
 }
@@ -211,9 +180,9 @@ public:
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
     std::wstring name;
@@ -243,10 +212,11 @@ public:
     struct tagFilterData;
     GUICommunityFeatures();
     GUICommunityFeatures(const GUICommunityFeatures& other);
-    virtual void* GetClassInfo();
+    virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
-    virtual void* RegisterClass();
+    virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
+    virtual void RefreshData();
     virtual ~GUICommunityFeatures();
     virtual void OnShow();
     virtual void Close();
@@ -283,7 +253,7 @@ class GUICanDeleteSSMessage;
 class FilterScreenshotListMessage;
 class LoadScreenshotInfoMessage;
 __forceinline void RegisterAttribute(SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* object, const std::wstring& name, void* attribute) {
-    unsigned id = Crc32Wide((const wchar_t*)(name.pad1 >= 8 ? name.pad0[1] : (int)&name.pad0[1]), name.size);
+    unsigned id = Crc32Wide(name.c_str(), name.size());
     object->AddMember(id, attribute);
     object->SetMemberName((void*)&name, id);
 }
@@ -296,7 +266,7 @@ GUI::GUICommunityFeatures::GUICommunityFeatures()
 {
     { std::wstring objectName(L"GUICommunityFeatures");
     SmartData::TokenManager* manager = SmartData::TokenManager::Get();
-    unsigned int token = Crc32Wide((const wchar_t*)((objectName.pad1 >= 8) ? objectName.pad0[1] : (int)&objectName.pad0[1]), objectName.size);
+    unsigned int token = Crc32Wide(objectName.c_str(), objectName.size());
     manager->SetObject(token, this); manager->map.SetMemberName(&objectName, token); }
     { std::wstring name(L"AchievementCount"); RegisterAttribute(this, name, &attr0f8); }
     { std::wstring name(L"AchievementInfo"); RegisterAttribute(this, name, &attr0e8); }

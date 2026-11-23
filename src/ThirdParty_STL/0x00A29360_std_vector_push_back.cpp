@@ -1,9 +1,11 @@
-// Keep the compiler's wstring typedef distinct from the header's ABI declaration.
-#define wstring VC8_wstring
 #include <vector>
-#undef wstring
-#define vector ModelPlacementHeaderVector
+#include <string>
+namespace std {
+template<> basic_string<wchar_t>::basic_string(const wstring&);
+template<> basic_string<wchar_t>::~basic_string();
+template<> wstring& basic_string<wchar_t>::operator=(const wstring&);
+}
 #include "EC/ModelPlacement.h"
-#undef vector
+
 // FUNCTION: 0x00A29360 std::vector<EC::ModelPlacement::LightmapAtlas>::push_back
 template void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas&);

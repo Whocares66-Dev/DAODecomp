@@ -3,13 +3,11 @@
 // These supporting declarations belong to independent, partial header layouts.
 // Keep their names separate from the fuller blueprint and owner declarations below.
 #define wstring ObjectNodeWideString
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #define Object ObjectNodeOwnerLayout
 #define ObjectNodeBlueprint ObjectNodeBlueprintLayout
 #include "GraphicsStructures/ObjectNode.h"
 #undef ObjectNodeBlueprint
 #undef Object
-#undef IMemoryFootprint
 #undef wstring
 
 namespace Graphics {

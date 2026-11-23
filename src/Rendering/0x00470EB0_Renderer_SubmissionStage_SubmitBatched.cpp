@@ -5,12 +5,26 @@ extern "C" void _ReadWriteBarrier();
 #include <xmmintrin.h>
 
 // These two verified headers provide their own declarations of shared dependencies.
-#define wstring SemanticWString
-#define IMemoryFootprint SemanticMemoryFootprint
 #include "Graphics/MaterialSemantic.h"
-#undef IMemoryFootprint
-#undef wstring
 
+template<class T> struct SubmissionPassArray {
+ int alval; T* first; T* last; T* end;
+ __forceinline unsigned size() const {
+     if (!first)
+         return 0;
+     return static_cast<unsigned>(last - first);
+ }
+ __forceinline T* data() {
+     T* p = first;
+     if (!p || static_cast<unsigned>(last - p) <= 0)
+         return 0;
+     if (p > last)
+         _invalid_parameter_noinfo();
+     if (p >= last)
+         _invalid_parameter_noinfo();
+     return p;
+ }
+};
 namespace Graphics {
 class MaterialObjectInstance {
 public:
@@ -71,21 +85,21 @@ public:
 class AffinityDirective {
 public:
     virtual void vf00();
-    virtual void vf04(std::vector<RenderItem*>*);
+    virtual void vf04(SubmissionPassArray<RenderItem*>*);
 };
 
 namespace Renderer {
 class SubmissionStage {
 public:
     int pad0[4];
-    std::vector<RenderItem*> items10;
-    std::vector<AffinityDirective*> items20;
-    std::vector<AffinityDirective*> items30;
+    SubmissionPassArray<RenderItem*> items10;
+    SubmissionPassArray<AffinityDirective*> items20;
+    SubmissionPassArray<AffinityDirective*> items30;
     void SubmitBatched(RenderContext*);
 };
 }
 
-__forceinline void GetPassesData(std::vector<Graphics::MaterialPass*>* passes,
+__forceinline void GetPassesData(SubmissionPassArray<Graphics::MaterialPass*>* passes,
                                  Graphics::MaterialPass**& data) {
     data = passes->data();
 }
@@ -101,7 +115,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext* ctx) {
         return;
 
     unsigned preDirectiveCount = items20.size();
-    __declspec(align(8)) std::vector<RenderItem*>* list = &items10;
+    __declspec(align(8)) SubmissionPassArray<RenderItem*>* list = &items10;
     AffinityDirective** preDirectives = items20.data();
     AffinityDirective** postDirectives = items30.data();
     RenderItem** nodes = list->data();
@@ -115,7 +129,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext* ctx) {
     MaterialObjectInstance* material = node->vf18();
     MaterialTechnique* technique = material->GetTechnique();
     unsigned char canBatch = technique->unk22;
-    std::vector<MaterialPass*>* passes = technique->vf0C();
+    SubmissionPassArray<MaterialPass*>* passes = reinterpret_cast<SubmissionPassArray<MaterialPass*>*>(technique->vf0C());
     MaterialPass** passData;
     GetPassesData(passes, passData);
     unsigned passCount = passes->size();
@@ -183,7 +197,7 @@ checkBatch:
                 canBatch = technique->unk22;
                 batchStart = nextIndex;
                 nodeIndex = nextIndex;
-                passes = technique->vf0C();
+                passes = reinterpret_cast<SubmissionPassArray<MaterialPass*>*>(technique->vf0C());
                 GetPassesData(passes, passData);
                 passCount = passes->size();
                 pass = *passData;

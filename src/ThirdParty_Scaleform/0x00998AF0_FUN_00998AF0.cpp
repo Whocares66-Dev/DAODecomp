@@ -9,6 +9,7 @@ namespace StyledHeader {
 #include "GFxStyledText.h"  // verified class header (tools/adopt.py)
 }
 namespace VectorHeader {
+namespace Graphics { using ::Graphics::IMemoryFootprint; }
 #include "Graphics/MaterialArtVector4f.h"  // verified class header (tools/adopt.py)
 }
 namespace DocHeader {

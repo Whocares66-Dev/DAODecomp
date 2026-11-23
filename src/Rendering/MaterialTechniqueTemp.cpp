@@ -1,3 +1,28 @@
+#include <string>
+#include <vector>
+#include "Graphics/IMemoryFootprint.h"
+extern "C" void __cdecl _invalid_parameter_noinfo();
+namespace std {
+template<> basic_string<wchar_t>::basic_string();
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+template<> vector<unsigned>::vector(size_type);
+template<> void vector<unsigned>::_Tidy() throw();
+template<> void vector<unsigned>::push_back(const unsigned&);
+}
+#define DAO_DECL_WSTRING
+#define DAO_DECL_VECTOR
+#define DAO_DECL_ECDYNARRAY
+namespace ECBase {
+template<class T> struct ECDynArray : std::vector<unsigned> {
+    ECDynArray(unsigned n) : std::vector<unsigned>(n) {}
+    static T s_default;
+    void VectorClear(char);
+    __forceinline unsigned size() { return _Myfirst == 0 ? 0 : static_cast<unsigned>(_Mylast - _Myfirst); }
+    __forceinline T& at(unsigned i) { if (i < size()) return (*this)[i]; return s_default; }
+    __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return reinterpret_cast<T*>(_Myfirst)[i]; }
+};
+}
 #include "../../include/Graphics/MaterialTechniqueTemp.h"
 namespace PassHeader {
 #pragma push_macro("DAO_DECL_WSTRING")
@@ -60,6 +85,7 @@ namespace PassHeader {
 #pragma pop_macro("DAO_DECL_WSTRING")
 }
 namespace TechniqueHeader {
+namespace Graphics { using ::Graphics::IMemoryFootprint; }
 #include "Graphics/MaterialTechnique.h"
 }
 int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);

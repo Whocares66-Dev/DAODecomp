@@ -1,4 +1,7 @@
 #pragma once
+#include "Graphics/IAnimatableNode.h"
+#include "Graphics/IMemoryFootprint.h"
+#include "Physics/ISimulatableNode.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 #include <new>
@@ -99,23 +102,8 @@ class Quaternion { public: float x,y,z,w; static Quaternion Multiply(const Quate
 struct Vector4ArrayElement { float x, y, z, w; };
 typedef std::vector<Vector4ArrayElement, std::allocator<Vector4ArrayElement> > Vector4Array;
 namespace Graphics {
-class IAnimatableNode {
-public:
-    virtual ~IAnimatableNode() {}
-    virtual int* GetModelSpaceMatrix()=0;
-    virtual void GetWorldTranslation(float*)=0;
-    virtual void GetWorldRotation(float*)=0;
-    virtual void UpdateAndGetWorldTranslation(float*)=0;
-    virtual void UpdateAndGetWorldRotation(float*)=0;
-    virtual void EnsureTransformsUpdated()=0;
-    virtual int* GetVertexStreamMask()=0;
-    virtual int* GetLocalTranslation()=0;
-    virtual void GetBindMatrices(float*,float*)=0;
-    virtual ECBase::ECString* GetName()=0;
-    virtual void vf2C();
-    virtual void vf30();
-};
-class IMemoryFootprint { public: virtual ~IMemoryFootprint() {} virtual void GetMemoryFootprint(int*,int*)=0; };
+
+
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
     virtual ~MaterialObjectInstance();
@@ -164,16 +152,7 @@ public:
 GraphicsDriver* GetSubmitDriver();
 }
 namespace Physics {
-class ISimulatableNode {
-public:
-    virtual ~ISimulatableNode() {}
-    virtual void GetWorldMatrix(float*)=0;
-    virtual int GetPhysicsActor()=0;
-    virtual void* GetOwnerSimulatable()=0;
-    virtual void ClearPhysicsActor()=0;
-    virtual void MarkPhysicsMoved() {}
-    virtual void Update() {}
-};
+
 class PhysicsObject {
 public:
     virtual ~PhysicsObject();
@@ -315,7 +294,7 @@ public:
     virtual int* GetVertexStreamMask();
     virtual int* GetLocalTranslation();
     virtual void GetBindMatrices(float*,float*);
-    virtual ECBase::ECString* GetName();
+    virtual void* GetName();
     virtual int GetKind();
     virtual void* GetExportValue(int,unsigned char*);
     virtual void SetRoom(void*);
@@ -336,7 +315,7 @@ public:
     virtual void CopyLocalTransformFrom(const void*);
     virtual void* GetSimulatableNode();
     virtual void SetOwner(Object*);
-    virtual void GetWorldMatrix(float*);
+    virtual void GetWorldMatrix(void*);
     virtual int GetPhysicsActor();
     virtual void* GetOwnerSimulatable();
     virtual void ClearPhysicsActor();

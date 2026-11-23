@@ -1,14 +1,5 @@
+#include "Renderer/NodePositionDistanceLess.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class IRenderableNode; }
-namespace Renderer {
-struct NodePositionDistanceLess {
-    float x;
-    float y;
-    float z;
-    int pad;
-    NodePositionDistanceLess() {}
-    NodePositionDistanceLess(const NodePositionDistanceLess& o) { x = o.x; y = o.y; z = o.z; }
-};
-}
 
 namespace std {
 void __cdecl _Sort(Graphics::IRenderableNode** first, Graphics::IRenderableNode** last, int ideal, Renderer::NodePositionDistanceLess pred);

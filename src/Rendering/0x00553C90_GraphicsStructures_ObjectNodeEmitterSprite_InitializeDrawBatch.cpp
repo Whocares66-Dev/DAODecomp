@@ -1,25 +1,14 @@
 #include <intrin.h>
-// Add the wide-string constructor omitted by the semantic header, retaining its storage.
-#define pad pad[14]; wstring(const wchar_t*); typedef wchar_t WideStorage
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
-#undef pad
 // Keep the SDK's unused bit-test declarations separate from compiler intrinsics.
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
 #define wstring ManagerWString
-#define IMemoryFootprint ManagerMemoryFootprint
 #include "Graphics/MaterialObjectManager.h"
-#undef IMemoryFootprint
 #undef wstring
-#define wstring TechniqueWString
-#define IMemoryFootprint TechniqueMemoryFootprint
 #define MaterialPass TechniqueMaterialPass
-#define vector TechniqueVector
 #include "Graphics/MaterialTechnique.h"
-#undef vector
 #undef MaterialPass
-#undef IMemoryFootprint
-#undef wstring
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #undef small
@@ -29,12 +18,13 @@
 
 // Keep literal construction in integer-backed storage, as in the original caller.
 // The header's wchar_t array otherwise introduces an additional /GS buffer cookie.
+namespace std { template<> basic_string<wchar_t>::basic_string(const wchar_t*); template<> basic_string<wchar_t>::~basic_string(); }
 class MaterialName {
 public:
     __forceinline MaterialName(const wchar_t* text) {
-        ((std::wstring*)storage)->std::wstring::wstring(text);
+        ((std::wstring*)storage)->std::basic_string<wchar_t>::basic_string(text);
     }
-    __forceinline ~MaterialName() { ((std::wstring*)storage)->~wstring(); }
+    __forceinline ~MaterialName() { ((std::wstring*)storage)->~basic_string(); }
 private:
     int storage[sizeof(std::wstring) / sizeof(int)];
 };
@@ -48,22 +38,23 @@ public:
 }
 
 namespace std {
-template<class T> class vector {
-public:
-    vector(const vector<unsigned int>& other);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); T* p = first+i;
-        // Keep address calculation separate from the shared stream read.
-        _ReadWriteBarrier(); return *p; }
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
+template<> vector<unsigned>::vector(const vector<unsigned>&);
+template<> void vector<unsigned>::_Tidy() throw();
 }
-
+class ShaderStreams {
+public:
+    int proxy;
+    unsigned* first;
+    unsigned* last;
+    unsigned* end;
+    __forceinline unsigned size() const { return first == 0 ? 0 : static_cast<unsigned>(last - first); }
+    __forceinline unsigned& operator[](unsigned i) {
+        if (!(i < size())) _invalid_parameter_noinfo();
+        unsigned* p = first + i;
+        _ReadWriteBarrier();
+        return *p;
+    }
+};
 namespace Graphics {
 class MaterialPass : public TechniqueMaterialPass {
 public:
@@ -110,9 +101,10 @@ template<> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
             Graphics::MaterialTechnique* tech = (Graphics::MaterialTechnique*)ms->GetTechnique();
             if (tech != 0) {
                 // vf0C returns the stream vector in this caller; the header declares void.
-                typedef const std::vector<unsigned int>* (__thiscall *StreamsMethod)(Graphics::MaterialTechnique*);
-                const std::vector<unsigned int>* p = reinterpret_cast<StreamsMethod>((*reinterpret_cast<void***>(tech))[3])(tech);
-                std::vector<unsigned int> streams(*p);
+                typedef const std::vector<unsigned>* (__thiscall *StreamsMethod)(Graphics::MaterialTechnique*);
+                const std::vector<unsigned>* p = reinterpret_cast<StreamsMethod>((*reinterpret_cast<void***>(tech))[3])(tech);
+                std::vector<unsigned> streamStorage(*p);
+                ShaderStreams& streams = reinterpret_cast<ShaderStreams&>(streamStorage);
                 for (unsigned int i = 0; i < streams.size(); ++i) {
                     bl |= ((Graphics::MaterialPass*)streams[i])->HasVertexStream(6);
                 }

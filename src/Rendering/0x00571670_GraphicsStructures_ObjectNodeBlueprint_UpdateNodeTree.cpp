@@ -1,3 +1,6 @@
+#include "Graphics/IAnimatableNode.h"
+#include "Graphics/IMemoryFootprint.h"
+#include "Physics/ISimulatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Physics/ISimulatableNode.h"
@@ -5,6 +8,8 @@ namespace ObjectNodeGraphics { using Graphics::IMemoryFootprint; using Graphics:
 // ObjectNode.h also supplies private dependency layouts. Keep those names
 // local to its declarations when the canonical headers are present.
 #define ECBase ObjectNodeECBase
+namespace ObjectNodeGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
+namespace ObjectNodePhysics { using ::Physics::ISimulatableNode; }
 #define Graphics ObjectNodeGraphics
 #define Physics ObjectNodePhysics
 #define FacialAnimation ObjectNodeFacialAnimation
@@ -13,13 +18,7 @@ namespace ObjectNodeGraphics { using Graphics::IMemoryFootprint; using Graphics:
 #define Vector3 ObjectNodeVector3
 #define Quaternion ObjectNodeQuaternion
 #define ObjectNodeBlueprint ObjectNodeBlueprintLayout
-#define IMemoryFootprint ObjectNodeIMemoryFootprint
-#define ISimulatableNode ObjectNodeISimulatableNode
-#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
-#undef IAnimatableNode
-#undef ISimulatableNode
-#undef IMemoryFootprint
 #undef ObjectNodeBlueprint
 #undef Quaternion
 #undef Vector3
@@ -54,9 +53,7 @@ namespace ObjectNodeGraphics { using Graphics::IMemoryFootprint; using Graphics:
 #define Quaternion PhysicsQuaternionLayout
 #define ECString PhysicsStringLayout
 #define Vector PhysicsVectorLayout
-#define IMemoryFootprint PhysicsMemoryFootprintLayout
 #include "Physics/PhysicsObject.h"
-#undef IMemoryFootprint
 #undef Vector
 #undef ECString
 #undef Quaternion

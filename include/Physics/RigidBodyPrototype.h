@@ -1,16 +1,8 @@
 #pragma once
+#include "Graphics/IMemoryFootprint.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Vector3 { namespace Zero { extern float s_vector[3]; extern unsigned int s_guard; } }
-#ifndef DAO_IMEMORYFOOTPRINT_DECLARED
-#define DAO_IMEMORYFOOTPRINT_DECLARED
-namespace Graphics {
-class IMemoryFootprint {
-public:
-    virtual ~IMemoryFootprint() {}
-    virtual void GetMemoryFootprint(unsigned*, unsigned*);
-};
-}
-#endif
+
 
 namespace std {
 class wstring {
@@ -50,7 +42,7 @@ namespace Physics {
 class ShapePrototype : public Graphics::IMemoryFootprint { public: virtual ShapePrototype* Clone(); };
 #endif
 class JointPrototype : public Graphics::IMemoryFootprint {};
-class LinkedObjectPrototype { public: virtual ~LinkedObjectPrototype(); Graphics::IMemoryFootprint footprint; };
+class LinkedObjectPrototype { public: virtual ~LinkedObjectPrototype(); Graphics::IMemoryFootprint* Footprint() { return reinterpret_cast<Graphics::IMemoryFootprint*>(this + 1); } };
 struct ZeroCopy {
     float v[3];
     ZeroCopy() {
@@ -83,7 +75,7 @@ public:
     int pad2[3]; ZeroCopy zc; Tail tail; std::wstring name;
     RigidBodyPrototype();
     virtual ~RigidBodyPrototype();
-    virtual void GetMemoryFootprint(unsigned*, unsigned*);
+    virtual void GetMemoryFootprint(int*, int*);
     void SetName(const std::wstring&);
     void AddJoint(unsigned int);
     bool SplitByShape(std::vector<RigidBodyPrototype*>&);

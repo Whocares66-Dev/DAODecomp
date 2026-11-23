@@ -7,9 +7,7 @@
 #define Vector4f NodeHeaderVector4f
 #define Matrix4x4f NodeHeaderMatrix4x4f
 #define Object NodeHeaderObject
-#define IMemoryFootprint NodeHeaderMemoryFootprint
 #include "GraphicsStructures/ObjectNode.h"
-#undef IMemoryFootprint
 #undef Object
 #undef Matrix4x4f
 #undef Vector4f

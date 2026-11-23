@@ -4,13 +4,11 @@
 #define ECBase ObjectNodeECBase
 #define Core ObjectNodeCore
 #define Quaternion ObjectNodeQuaternion
-#define IMemoryFootprint ObjectNodeMemoryFootprint
 #define PhysicsObject ObjectNodePhysicsObject
 #define Object ObjectNodeOwnerView
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
 #undef PhysicsObject
-#undef IMemoryFootprint
 #undef Quaternion
 #undef Core
 #undef ECBase

@@ -23,11 +23,7 @@
 #undef DAO_AREA_EXTERNAL_WSTRING
 // Loading data stores a packed view of the arrival record.
 #define ArrivalPoint LoadingArrivalPoint
-#define wstring LoadingString
-#define ECString LoadingECString
 #include "GameModeLoadingData.h"
-#undef ECString
-#undef wstring
 #undef ArrivalPoint
 
 // The path and sync headers describe different partial views of these helper types.

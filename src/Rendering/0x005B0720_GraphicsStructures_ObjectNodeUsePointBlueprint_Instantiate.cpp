@@ -3,13 +3,7 @@
 #include "Physics/ISimulatableNode.h"
 // ObjectNode.h omits the nonvirtual blueprint initializer.
 #define GetRestRotation() GetRestRotation(); void InitNode(void*, void*, void*, void*)
-#define IMemoryFootprint ObjectNodeIMemoryFootprint
-#define ISimulatableNode ObjectNodeISimulatableNode
-#define IAnimatableNode ObjectNodeIAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
-#undef IAnimatableNode
-#undef ISimulatableNode
-#undef IMemoryFootprint
 #undef GetRestRotation
 
 #include "GraphicsStructures/ObjectNodeUsePoint.h"

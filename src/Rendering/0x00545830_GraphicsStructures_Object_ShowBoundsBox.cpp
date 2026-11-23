@@ -95,7 +95,7 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
             Object* box = static_cast<Object*>(CreateBoxPrimitive(&bounds.corner, &bounds.size, 0, -1, 0, 0, 10.0f));
             GraphicsStructures::ObjectNode* node = rootNode;
             boundsBox = box;
-            ((Graphics::IBaseObject*)((char*)boundsBox + 8))->vfF0(this, node, node->GetName(), 0, 0);
+            ((Graphics::IBaseObject*)((char*)boundsBox + 8))->vfF0(this, node, static_cast<BoundsNodeName*>(node->GetName()), 0, 0);
             Graphics::IRenderableNode** first = renderableFirst;
             unsigned count = first == 0 ? 0 : renderableLast - first;
             if (count == 0) {

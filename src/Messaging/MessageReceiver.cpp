@@ -37,6 +37,6 @@ Messages::MessageReceiver::~MessageReceiver()
 // FUNCTION: 0x00692DF0
 int Messages::MessageReceiver::CallInitMessageReceiver()
 {
-    return RegisterClass();
+    return (int)RegisterClass();
 }
 

@@ -9,22 +9,18 @@
 #define Math NodeMath
 #define Vector3 NodeVector3
 #define Quaternion NodeQuaternion
-#define IMemoryFootprint NodeMemoryFootprint
 #define Object NodeOwner
 #define PhysicsObject NodePhysicsObject
 #include "GraphicsStructures/ObjectNode.h"
 #undef PhysicsObject
 #undef Object
-#undef IMemoryFootprint
 #undef Quaternion
 #undef Vector3
 #undef Math
 #undef Core
 #undef ECBase
 
-#define IMemoryFootprint PhysicsMemoryFootprint
 #include "Physics/PhysicsObject.h"
-#undef IMemoryFootprint
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/TriggerSubObject.h"
 #define slot01 vfunction1

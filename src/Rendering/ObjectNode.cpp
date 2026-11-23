@@ -1,6 +1,9 @@
 #include <vector>
 #include <string>
 #include "../../include/GraphicsStructures/ObjectNode.h"
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+inline Graphics::IAnimatableNode::~IAnimatableNode() {}
+inline Physics::ISimulatableNode::~ISimulatableNode() {}
 template<> std::wstring& std::wstring::operator=(const std::wstring&);
 template<> std::vector<GraphicsStructures::ObjectNode*>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode*>::_Tidy();
@@ -159,7 +162,7 @@ void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
 }
 
 // FUNCTION: 0x0055D760
-ECBase::ECString* GraphicsStructures::ObjectNode::GetName()
+void* GraphicsStructures::ObjectNode::GetName()
 {
     return blueprint->GetAddress_0xC0();
 }
@@ -344,8 +347,9 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const void *other)
 }
 
 // FUNCTION: 0x0055DFB0
-void GraphicsStructures::ObjectNode::GetWorldMatrix(float* matrix16)
+void GraphicsStructures::ObjectNode::GetWorldMatrix(void* outMatrix)
 {
+    float* matrix16 = static_cast<float*>(outMatrix);
     owner->EnsureTransformsUpdated();
     __m128* src = (__m128*)((char*)this + 0x60);
     __m128* out = (__m128*)matrix16;
@@ -434,7 +438,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNode::FindNodeByName(c
     if (name->unk14 == 0) {
         return 0;
     }
-    if (GetName()->EqualsNoCase((ECBase::ECString*)name)) {
+    if (static_cast<ECBase::ECString*>(GetName())->EqualsNoCase((ECBase::ECString*)name)) {
         return this;
     }
     unsigned count;

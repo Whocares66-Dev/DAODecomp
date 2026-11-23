@@ -1,4 +1,6 @@
 #include "../../include/Physics/RigidBodyPrototype.h"
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+
 
 void operator delete(void* p);
 
@@ -11,9 +13,9 @@ void Physics::RigidBodyPrototype::SetName(const std::wstring& n)
 
 // From src/Physics/0x0081BE20_Physics_RigidBodyPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081BE20
-void Physics::RigidBodyPrototype::GetMemoryFootprint(unsigned* sizeOut, unsigned* extraOut)
+void Physics::RigidBodyPrototype::GetMemoryFootprint(int* sizeOut, int* extraOut)
 {
-    unsigned partSize, partExtra;
+    int partSize, partExtra;
     *sizeOut = 0;
     *extraOut = 0;
     *sizeOut += sizeof(*this);
@@ -34,7 +36,7 @@ void Physics::RigidBodyPrototype::GetMemoryFootprint(unsigned* sizeOut, unsigned
 
     int count2 = v24.size();
     for (int i = 0; i < count2; ++i) {
-        v24[i]->footprint.GetMemoryFootprint(&partSize, &partExtra);
+        v24[i]->Footprint()->GetMemoryFootprint(&partSize, &partExtra);
         *sizeOut += partSize;
         *extraOut += partExtra;
     }

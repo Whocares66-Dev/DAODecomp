@@ -1,7 +1,19 @@
 #pragma once
+#pragma push_macro("Mutex")
+#undef Mutex
 #include <intrin.h>
+// VC8's SDK and intrin.h declare these intrinsics with different signatures.
+#pragma push_macro("_interlockedbittestandset")
+#pragma push_macro("_interlockedbittestandreset")
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
+#include "Multithreading/Mutex.h"
+#pragma pop_macro("_interlockedbittestandreset")
+#pragma pop_macro("_interlockedbittestandset")
 #include <new>
-namespace Multithreading { class Mutex { public: Mutex(bool recursive = false, int unused = 0); ~Mutex(); char pad[32]; }; }
+#pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
 namespace std {
@@ -50,6 +62,7 @@ public:
     Multithreading::Mutex mutex;
 };
 }
+#pragma pop_macro("Mutex")
 
 
 

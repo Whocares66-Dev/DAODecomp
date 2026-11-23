@@ -1,19 +1,7 @@
 #pragma once
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    void Assign(const wchar_t* s);
-};
-}
-namespace std {
-struct wstring : ECBase::ECString {
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include <string>
+
+
 class ArrivalPoint {
 public:
     int areaResRef[0x44 / 4];

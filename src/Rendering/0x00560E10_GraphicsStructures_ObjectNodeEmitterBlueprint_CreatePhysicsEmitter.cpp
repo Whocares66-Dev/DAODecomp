@@ -5,9 +5,7 @@
 
 // These headers carry independent partial definitions of the same interfaces.
 #define wstring MaterialManagerString
-#define IMemoryFootprint MaterialManagerMemoryFootprint
 #include "Graphics/MaterialObjectManager.h"
-#undef IMemoryFootprint
 #undef wstring
 
 // The shared ObjectNode is complete. Its embedded emitter and blueprint

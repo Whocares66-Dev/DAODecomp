@@ -1,19 +1,18 @@
 #include "GraphicsStructures/Mesh.h"
 #include <new>
 namespace std {
-template<class C, class Traits, class Alloc> class basic_string {
-public:
-    basic_string(const C*);
-    ~basic_string();
-    basic_string& operator=(const basic_string&);
-    int allocator;
-    union { C local[16 / sizeof(C)]; C* heap; };
-    unsigned length, capacity;
-};
-template<class C> struct char_traits;
-template<class T> class allocator;
+template<> basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> basic_string<wchar_t>::~basic_string();
+template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
-typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WideString;
+class MeshName {
+public:
+    __forceinline MeshName(const wchar_t* text) { value().std::basic_string<wchar_t>::basic_string(text); }
+    __forceinline ~MeshName() { value().~basic_string(); }
+    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(this); }
+private:
+    unsigned storage[7];
+};
 namespace D3DDriver {
 class D3DDevice {
 public:
@@ -112,10 +111,10 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
  mesh.Get()->unk24 = 1;
  mesh.Get()->ownsDeviceBuffers = (int)driver;
  {
-  WideString name(L"SpeedTreeMesh");
+  MeshName name(L"SpeedTreeMesh");
   Mesh* targetMesh = mesh.Get();
   // The shared Mesh declaration spells the basic_string typedef as a standalone class.
-  reinterpret_cast<WideString&>(targetMesh->name) = name;
+  targetMesh->name = name.value();
  }
  ((Stub*)mesh.Get())->SetDword_0x2c(driver->CreateVertexStream(buffer,vertexCount * stride,2,1,0,0));
  Mesh* targetMesh = mesh.Get();
