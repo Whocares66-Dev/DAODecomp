@@ -1,5 +1,6 @@
 #include "../../include/EC/Cutscene/Curve.h"
 #include "Gff4/StructReader.h"
+#include "Bezier.h"
 
 namespace Gff4 {
 static __forceinline unsigned char ByteById(StructReader& reader, unsigned id, unsigned char& value) {
@@ -15,30 +16,6 @@ static __forceinline float FloatById(StructReader& reader, unsigned id, float va
 static __forceinline StructReader StructById(StructReader& reader, unsigned id) {
     TemplateView view;
     return reader.GetStructField((Field*)reader.GetTemplateView(&view)->FindFieldById(id));
-}
-}
-
-namespace Bezier {
-float __cdecl ValueAt(void* points, float t);
-}
-
-namespace EC {
-namespace Cutscene {
-struct __declspec(align(8)) BezierPts {
-    float a, b, c, d, e, f, g, h;
-};
-}
-}
-
-namespace Bezier {
-float __cdecl DerivativeAt(const float* pointsTimeValue4, float t);
-}
-
-namespace EC {
-namespace Cutscene {
-struct Pts {
-    float a, b, c, d, e, f, g, h;
-};
 }
 }
 
@@ -102,7 +79,7 @@ float EC::Cutscene::Curve::ValueAt(float time)
     struct { int third[4], second[4], first[4]; } buffers;
     Gff4::StructReader local58;
     Gff4::StructReader local48;
-    BezierPts p;
+    float points[4][2];
     union { double lo; float value; } scalar;
     if (unk24 != 0) {
         return unk28;
@@ -143,19 +120,19 @@ float EC::Cutscene::Curve::ValueAt(float time)
         case 0: {
             transitions.GetStructElement(buffers.second, index)->ReadStructById(&local48, 0x1505);
             transitions.GetStructElement(buffers.third, index)->ReadStructById(&local58, 0x1506);
-            p.a = GetVertexTime(index);
-            p.b = GetVertexValue(index);
+            points[0][0] = GetVertexTime(index);
+            points[0][1] = GetVertexValue(index);
             scalar.value = 0.0f;
-            p.c = local48.ReadFloatById(0x14fa, &scalar.value);
+            points[1][0] = local48.ReadFloatById(0x14fa, &scalar.value);
             scalar.value = 0.0f;
-            p.d = local48.ReadFloatById(0x14fb, &scalar.value);
+            points[1][1] = local48.ReadFloatById(0x14fb, &scalar.value);
             scalar.value = 0.0f;
-            p.e = local58.ReadFloatById(0x14fa, &scalar.value);
+            points[2][0] = local58.ReadFloatById(0x14fa, &scalar.value);
             scalar.value = 0.0f;
-            p.f = local58.ReadFloatById(0x14fb, &scalar.value);
-            p.g = GetVertexTime(index + 1);
-            p.h = GetVertexValue(index + 1);
-            return Bezier::ValueAt(&p, time);
+            points[2][1] = local58.ReadFloatById(0x14fb, &scalar.value);
+            points[3][0] = GetVertexTime(index + 1);
+            points[3][1] = GetVertexValue(index + 1);
+            return Bezier::ValueAt(points, time);
         }
         case 1: {
             float t0v = GetVertexTime(index);
@@ -216,16 +193,16 @@ afterStore:
             case 0: {
                 Gff4::StructReader a = Gff4::StructById(transitions.GetStructElement(index), 0x1505);
                 Gff4::StructReader b = Gff4::StructById(transitions.GetStructElement(index), 0x1506);
-                Pts pts;
-                pts.a = GetVertexTime(index);
-                pts.b = GetVertexValue(index);
-                pts.c = Gff4::FloatById(a, 0x14fa, 0.0f);
-                pts.d = Gff4::FloatById(a, 0x14fb, 0.0f);
-                pts.e = Gff4::FloatById(b, 0x14fa, 0.0f);
-                pts.f = Gff4::FloatById(b, 0x14fb, 0.0f);
-                pts.g = GetVertexTime(next);
-                pts.h = GetVertexValue(next);
-                return Bezier::DerivativeAt(&pts.a, t) / seg;
+                float points[4][2];
+                points[0][0] = GetVertexTime(index);
+                points[0][1] = GetVertexValue(index);
+                points[1][0] = Gff4::FloatById(a, 0x14fa, 0.0f);
+                points[1][1] = Gff4::FloatById(a, 0x14fb, 0.0f);
+                points[2][0] = Gff4::FloatById(b, 0x14fa, 0.0f);
+                points[2][1] = Gff4::FloatById(b, 0x14fb, 0.0f);
+                points[3][0] = GetVertexTime(next);
+                points[3][1] = GetVertexValue(next);
+                return Bezier::DerivativeAt(points, t) / seg;
             }
             case 1: {
                 float v1 = GetVertexValue(index);
