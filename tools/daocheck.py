@@ -555,7 +555,7 @@ def source_flags(src):
     return match[1] if match else DEFAULT_FLAGS
 
 
-def main():
+def main(*, record_attempt=False):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('source')
     ap.add_argument('--flags', default=DEFAULT_FLAGS, help='compiler options (default: %(default)s)')
@@ -672,7 +672,7 @@ def main():
             print('  original (left) vs yours (right); XX marks rows that differ:')
             for l in lines:
                 print('  ' + l)
-    if not args.json and results and src.name == 'candidate.cpp':
+    if (record_attempt or not args.json) and results and src.name == 'candidate.cpp':
         track_best(src, results)
     if ck.warnings and not args.json:
         for w in sorted(set(ck.warnings)):
