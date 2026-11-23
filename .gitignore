@@ -22,4 +22,7 @@ build/
 # dev/: notes and reports are tracked; machine-written tracking data is not
 dev/*.json
 dev/*.jsonl
+# dated hand-overs to addr-lib-agent are temporary; only tool inputs among them are tracked
+dev/to-addr-lib-*
+!dev/to-addr-lib-*-deleting-dtors.tsv
 *.stackdump
