@@ -1,5 +1,6 @@
 #include "../../include/GuiMovieSet.h"
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 
 struct GuiMovieIter {
     void* cont;
@@ -37,6 +38,7 @@ void __cdecl operator_delete(void* p);
 void __cdecl _invalid_parameter_noinfo();
 
 #include <set>
+typedef std::multimap<std::wstring, void*>::_Mybase DAO_WStringMultimapTree;
 
 struct GuiMovieTreeAccess : std::set<GuiMovie*>::_Mybase {
     using std::set<GuiMovie*>::_Mybase::_Erase;

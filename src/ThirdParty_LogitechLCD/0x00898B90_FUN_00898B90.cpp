@@ -1,4 +1,4 @@
-#include "std/bad_alloc.h"  // verified class header (tools/adopt.py)
+#include <new>
 // The verified header omits the runtime constructor. This call interface
 // supplies its thiscall ABI without redefining std::bad_alloc.
 struct BadAllocConstructor {

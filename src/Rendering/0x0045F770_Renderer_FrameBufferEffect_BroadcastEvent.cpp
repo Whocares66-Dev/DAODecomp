@@ -5,7 +5,9 @@
 #include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
 #undef _Tree
 #undef wstring
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
+typedef std::multimap<std::wstring, void*>::_Mybase DAO_WStringMultimapTree;
 
 namespace {
 struct ResourceIterator {

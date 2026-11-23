@@ -1,5 +1,6 @@
 #define STDWSTRING_H
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 #include <set>
 namespace std {
 template<> basic_string<wchar_t>::~basic_string();

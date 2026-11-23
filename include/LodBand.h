@@ -1,5 +1,6 @@
 #pragma once
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 
 struct LodEntry {
     unsigned id;

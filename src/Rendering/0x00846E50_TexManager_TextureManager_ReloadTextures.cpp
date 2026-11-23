@@ -2,7 +2,8 @@
 #include "Multithreading/ScopedLock.h"
 // Keep the SDK string typedef separate from the legacy resource string declaration.
 #define wstring VC8WString
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 #undef wstring
 // Supplement the resource header's missing, independently used declarations.
 #define capacity capacity; unsigned find(wchar_t, unsigned) const

@@ -1,5 +1,6 @@
 #include <Multithreading/ScopedLock.h>
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace TexManager { class Texture { public: char pad0[0x1c]; char freeFlag; }; struct PoolEntry { Texture* texture; int unk4; }; struct TextureShape { int pad[5]; }; }
 namespace std {

@@ -1,4 +1,4 @@
-#include "std/basic_ofstream.h"  // verified class header (tools/adopt.py)
+#include <fstream>
 namespace GraphicsStructures {
 class GraphicsStructuresManager {
 public:

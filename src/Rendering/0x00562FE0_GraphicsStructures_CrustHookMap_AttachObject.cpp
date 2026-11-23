@@ -1,5 +1,6 @@
 #define wstring StandardWideString
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 #include <vector>
 #undef wstring
 #include <intrin.h>

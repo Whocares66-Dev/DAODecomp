@@ -7,7 +7,8 @@
 #define wstring SDKWideString
 #include <set>
 #include <vector>
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 #undef wstring
 
 // ScriptCache.h models the original vector storage and a subset of the

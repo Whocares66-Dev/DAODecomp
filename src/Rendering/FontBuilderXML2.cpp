@@ -3,7 +3,7 @@
 // The consolidated header owns the legacy container declarations.
 #define wstring vc8_wstring
 #define vector vc8_vector
-#include "std/basic_ios.h"
+#include <ios>
 #include "ECBase/ECString.h"
 #undef vector
 #undef wstring

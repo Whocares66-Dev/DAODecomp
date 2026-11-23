@@ -1,6 +1,7 @@
 // Candidate for 0x004DF870 GdaStore::DeleteNamedTables.
 
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 void __cdecl _invalid_parameter_noinfo();
 
 #include "C2DASource.h"

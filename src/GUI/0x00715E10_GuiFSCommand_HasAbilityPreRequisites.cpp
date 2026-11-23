@@ -1,4 +1,4 @@
-#include "std/basic_ios.h"  // verified class header (tools/adopt.py)
+#include <ios>
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();

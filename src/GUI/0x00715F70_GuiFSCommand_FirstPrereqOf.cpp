@@ -1,6 +1,6 @@
 // Candidate for 0x00715F70 GuiFSCommand::FirstPrereqOf.
 
-#include "std/basic_ios.h"  // verified class header (tools/adopt.py)
+#include <ios>
 // The command label uses the game's narrow-to-wide constructor and the
 // VC8 wide-string storage supplied by the standard header.
 namespace GuiCommandDetail {

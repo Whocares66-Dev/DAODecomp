@@ -1,6 +1,7 @@
 #include <Graphics/IMemoryFootprint.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 namespace Graphics { class IResourceVisitable; }
 #include <stdlib.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();

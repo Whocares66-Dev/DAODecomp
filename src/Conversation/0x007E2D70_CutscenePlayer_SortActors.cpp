@@ -1,4 +1,5 @@
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 void __cdecl operator delete(void*);
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class Core {

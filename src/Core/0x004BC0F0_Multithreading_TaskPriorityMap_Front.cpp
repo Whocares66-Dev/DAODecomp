@@ -5,7 +5,8 @@ template<class T> struct deque {
  T& front();
 };
 }
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 namespace Multithreading {
 class Task;
 class TaskPriorityMap : public std::map<unsigned int, std::deque<Task*>, std::greater<unsigned int> > {

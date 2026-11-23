@@ -1,4 +1,5 @@
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 #include "EclipsePrivate/CContentRenderer.h"
 #include <math.h>
 #include <algorithm>

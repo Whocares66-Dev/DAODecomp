@@ -1,8 +1,10 @@
 // Keep the verified header string representation separate from the VC8 STL string.
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 #include "Graphics/TextureParameterMap.h"  // verified class header (tools/adopt.py)
+typedef std::multimap<std::wstring, void*>::_Mybase DAO_WStringMultimapTree;
 namespace Renderer { class Obj { public: virtual void v0(); virtual void v1(); virtual void v2(void*); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(void*); }; }
 class Stub { public: int target; Renderer::Obj* GetDword_0x0(); };
 void __cdecl _invalid_parameter_noinfo();

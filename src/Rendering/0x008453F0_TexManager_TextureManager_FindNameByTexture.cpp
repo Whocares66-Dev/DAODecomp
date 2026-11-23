@@ -1,6 +1,7 @@
 #include <Graphics/IMemoryFootprint.h>
 #include <Multithreading/ScopedLock.h>
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Graphics { class Texture; }
 namespace Multithreading { template<class T> class SynchSafePointer { public: T* object; int unk4; bool operator==(const SynchSafePointer&) const; }; }

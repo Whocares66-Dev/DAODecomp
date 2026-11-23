@@ -6,7 +6,8 @@ public:
  basic_string(const basic_string&);
  ~basic_string();
 }; }
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 #include "ResRef.h"
 // The entry header describes the same VC8 string storage under an opaque name.
 #define wstring QuickslotWString

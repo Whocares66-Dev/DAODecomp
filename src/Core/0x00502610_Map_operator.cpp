@@ -1,6 +1,8 @@
 #include <new>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
+typedef std::multimap<std::wstring, void*>::_Mybase DAO_WStringMultimapTree;
 
 namespace std {
 template<class T> struct vector {

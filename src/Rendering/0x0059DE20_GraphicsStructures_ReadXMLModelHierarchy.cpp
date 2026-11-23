@@ -11,7 +11,8 @@
 #undef wstring
 #include "Gff4/FlatRef.h"
 #include "Gff4/TemplateView.h"
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 
 namespace std {
 template<> class vector<wstring, allocator<wstring> > {

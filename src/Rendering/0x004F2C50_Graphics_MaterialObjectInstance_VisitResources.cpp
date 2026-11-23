@@ -1,4 +1,5 @@
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 #include "ResourceHandle.h"
 // Isolate legacy helper declarations that collide with the SDK and handle header.
 #include "Graphics/MaterialSemantic.h"

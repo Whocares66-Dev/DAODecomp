@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "std/basic_ios.h"  // verified class header (tools/adopt.py)
+#include <ios>
 namespace std {
 template<class C, class T> class basic_istream : virtual public basic_ios<C,T> { public: void get(C&); void operator>>(unsigned short&); };
 template<class C, class T> class basic_ostream {};

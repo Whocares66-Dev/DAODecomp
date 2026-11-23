@@ -1,8 +1,9 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
-#include "std/_Tree/const_iterator.h"  // verified class header (tools/adopt.py)
-#include "std/basic_ios.h"  // verified class header (tools/adopt.py)
+#include <map>
+#include <string>
+#include <ios>
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const basic_string<wchar_t>&);
 }

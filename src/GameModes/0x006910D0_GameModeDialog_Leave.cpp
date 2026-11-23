@@ -3,7 +3,8 @@
 // Preserve the SDK basic_string specialization for the iterator, but leave
 // the wstring spelling available for the game's out-of-line constructors.
 #define wstring SDKWString
-#include "std/_Tree/const_iterator.h"
+#include <map>
+#include <string>
 #include <vector>
 #undef wstring
 #include "StdWString.h"
