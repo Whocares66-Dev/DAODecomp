@@ -16,8 +16,10 @@ void __stdcall GFxGradientImageResourceKey::FUN_009CED50(GFxGradientImageResourc
 
 // From src/ThirdParty_Scaleform/0x009CED60_FUN_009CED60.cpp
 // FUNCTION: 0x009CED60
-bool GFxGradientImageResourceKey::vfunction6(GFxGradientImageResourceValue* other, GFxGradientImageResourceKeyPair* pair)
+unsigned char GFxGradientImageResourceKey::vfunction6(void* handle, int* keyPair)
 {
+    GFxGradientImageResourceValue* other = (GFxGradientImageResourceValue*)handle;
+    GFxGradientImageResourceKeyPair* pair = (GFxGradientImageResourceKeyPair*)keyPair;
     if (this != pair->key) {
         return false;
     }

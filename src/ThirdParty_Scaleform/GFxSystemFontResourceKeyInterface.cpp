@@ -4,8 +4,9 @@ unsigned __stdcall FUN_0090F100(unsigned a, unsigned b, unsigned c);
 
 // From src/ThirdParty_Scaleform/0x0095EB70_FUN_0095EB70.cpp
 // FUNCTION: 0x0095EB70
-unsigned GFxSystemFontResourceKeyInterface::vfunction5(unsigned param_1)
+unsigned GFxSystemFontResourceKeyInterface::vfunction5(void* handle)
 {
+    unsigned param_1 = (unsigned)handle;
     unsigned mask = **(unsigned**)(param_1 + 0x14) & 0x7fffffff;
     unsigned* p = *(unsigned**)(param_1 + 0x14);
     unsigned* q = p + 3;
@@ -16,7 +17,8 @@ unsigned GFxSystemFontResourceKeyInterface::vfunction5(unsigned param_1)
 
 // From src/ThirdParty_Scaleform/0x0095EBB0_FUN_0095EBB0.cpp
 // FUNCTION: 0x0095EBB0
-unsigned char GFxSystemFontResourceKeyInterface::vfunction6(WrappedResourceKey* param1, int* param2) {
+unsigned char GFxSystemFontResourceKeyInterface::vfunction6(void* handle, int* param2) {
+    WrappedResourceKey* param1 = (WrappedResourceKey*)handle;
     if (this != (GFxSystemFontResourceKeyInterface*)*param2)
         return false;
     return param1->FUN_0095EAF0(param2[1]);

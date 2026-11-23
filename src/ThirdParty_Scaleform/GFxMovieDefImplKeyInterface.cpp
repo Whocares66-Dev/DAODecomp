@@ -9,7 +9,8 @@ __forceinline int compare(int a, int b) {
 
 // From src/ThirdParty_Scaleform/0x00917E60_FUN_00917E60.cpp
 // FUNCTION: 0x00917E60
-unsigned int GFxMovieDefImplKeyInterface::vfunction5(unsigned char* p) {
+unsigned GFxMovieDefImplKeyInterface::vfunction5(void* handle) {
+    unsigned char* p = (unsigned char*)handle;
     unsigned int value = *(unsigned int*)(p + 0x10);
     unsigned int result = FUN_00917DE0(*(unsigned char**)(p + 0x14));
     return result ^ (value >> 7) ^ value;
@@ -17,7 +18,8 @@ unsigned int GFxMovieDefImplKeyInterface::vfunction5(unsigned char* p) {
 
 // From src/ThirdParty_Scaleform/0x00917E80_FUN_00917E80.cpp
 // FUNCTION: 0x00917E80
-bool GFxMovieDefImplKeyInterface::vfunction6(int param1, int* param2) {
+unsigned char GFxMovieDefImplKeyInterface::vfunction6(void* handle, int* param2) {
+    int param1 = (int)handle;
     if (this != (GFxMovieDefImplKeyInterface*)*param2) return false;
     int result = compare(param1, param2[1]); return *(bool*)&result;
 }
