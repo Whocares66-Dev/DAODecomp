@@ -7,6 +7,7 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/NamedMemberLookup.h"
+#include "SmartData/IndexedMemberLookup.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/ObserverNotification.h"
 namespace SmartData {
@@ -17,6 +18,9 @@ public:
     Attribute(const Attribute&) throw();
     T Get();
     T& GetRef() { return this->value; }
+    // out of line in the exe: callers copy the value from the address it returns (0x006B156D, folded at
+    // 0x00403C70, which returns this+0xC)
+    T* GetValueAddress();
     virtual void* FindMember(unsigned int);
     virtual ~Attribute();
     virtual int HasMember(unsigned int);
