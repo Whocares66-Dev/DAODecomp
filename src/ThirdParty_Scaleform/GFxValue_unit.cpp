@@ -213,6 +213,7 @@ GASValue::GASValue(GASObject* objArg)
     }
 }
 
+// FUNCTION: 0x00982C00
 GASValue::GASValue(GFxASCharacter* characterArg)
 {
     T.Type = CHARACTER;
@@ -229,6 +230,7 @@ GASValue::GASValue(GASCFunctionPtr funcArg)
     V.FunctionValue.Init(*new GASFunctionObject (funcArg));
 }
 
+// FUNCTION: 0x00982C80
 GASValue::GASValue(const GASFunctionRef& funcArg)
 {
     T.Type = FUNCTION;
