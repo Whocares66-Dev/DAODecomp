@@ -538,6 +538,23 @@ def score(rep):
     return len(rep['diffs']) + 4 * len(rep['errors'])
 
 
+
+def compiler_environment(workdir, repo=None):
+    env = os.environ.copy()
+    env.update(INCLUDE=';'.join(str(p) for p in [((repo or daodb.REPO) / 'include').resolve(), MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
+                                 + PHYSX_INCLUDE),
+               LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
+               PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
+               # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
+               TMP=str(workdir), TEMP=str(workdir))
+    return env
+
+
+def source_flags(src):
+    match = re.search(r'^\s*//\s*FLAGS:\s*(/[^\r\n]+?)\s*$', src.read_text(encoding='utf-8', errors='replace'), re.M)
+    return match[1] if match else DEFAULT_FLAGS
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('source')
