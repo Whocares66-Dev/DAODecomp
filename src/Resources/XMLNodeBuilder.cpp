@@ -37,7 +37,7 @@ void XMLParser3000::XMLNodeBuilder::AppendText(void* text, int count)
 
 // From src/Resources/0x008527E0_XMLParser3000_XMLNodeBuilder_EndChildElement.cpp
 // FUNCTION: 0x008527E0
-bool XMLParser3000::XMLNodeBuilder::EndChildElement(void* name, void* child, unsigned char* handled)
+bool XMLParser3000::XMLNodeBuilder::EndChildElement(const wchar_t* name, void* child, bool* handled)
 {
     *handled = 1;
     return false;

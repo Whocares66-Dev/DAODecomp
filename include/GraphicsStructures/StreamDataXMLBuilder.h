@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include <xutility>
-namespace XMLParser3000 { class XMLNodeBuilder { public: XMLNodeBuilder(); virtual ~XMLNodeBuilder(); virtual void ReadAttributes(void*); virtual void StartChildElement(const wchar_t*,void*); virtual bool EndChildElement(void*,void*,unsigned char*); virtual void AppendText(void*,int); virtual void EndElement(const wchar_t*); int unkC; int unk10; wchar_t* unk14; }; }
+#include "XMLParser3000/XMLNodeBuilder.h"
 namespace GraphicsStructures { class XMLBuilder { public: XMLBuilder() { unk4=4; } __declspec(nothrow) virtual ~XMLBuilder() {} virtual void ReadAttributes(const wchar_t**)=0; virtual void Finish()=0; int unk4; }; }
 #ifdef _XSTRING_
 namespace stdext { template<class K, class V> class hash_map; }
