@@ -4,6 +4,8 @@
 #include <map>
 #include <vector>
 
+struct Handle;
+
 namespace EclipsePrivate {
 template<class T>
 struct ContentBankMap : std::map<int, T> {
@@ -27,8 +29,8 @@ public:
     int unk20;
     ContentBankMap<std::vector<void*>*> tree1;  // +0x24
     ContentBankMap<int> tree2;                  // +0x38
+    Handle* handle;  // +0x4c, initialized by CContentBank_FMOD
 };
 
-// The base constructor writes through +0x4b. The FMOD factory initializes its handle at +0x4c.
-typedef char CContentBank_size_check[sizeof(CContentBank) == 0x4c ? 1 : -1];
+typedef char CContentBank_size_check[sizeof(CContentBank) == 0x50 ? 1 : -1];
 }
