@@ -1,0 +1,1243 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxFontCacheManager.h"
+
+GFxFontCacheManager::GFxFontCacheManager(bool enableDynamicCacheArg):
+GFxState(State_FontCacheManager),
+DynamicCacheEnabled(enableDynamicCacheArg),
+MaxRasterScale(1),
+MaxVectorCacheSize(512),
+FauxItalicAngle(0.28f),
+FauxBoldRatio(0.045f),
+pCache(new GFxFontCacheManagerImpl())
+{
+    SetTextureConfig(TextureConfig());
+}
+
+GFxFontCacheManager::GFxFontCacheManager(const TextureConfig& configArg, bool enableDynamicCacheArg):
+GFxState(State_FontCacheManager),
+DynamicCacheEnabled(enableDynamicCacheArg),
+MaxRasterScale(1),
+MaxVectorCacheSize(512),
+FauxItalicAngle(0.3f),
+FauxBoldRatio(0.055f),
+pCache(new GFxFontCacheManagerImpl())
+{
+    SetTextureConfig(configArg);
+}
+
+GFxFontCacheManager::~GFxFontCacheManager()
+{
+    delete pCache;
+}
+
+void GFxFontCacheManager::SetTextureConfig(const TextureConfig& configArg)
+{
+    CacheTextureConfig = configArg;
+    pCache->Init(configArg);
+    pCache->SetMaxVectorCacheSize(MaxVectorCacheSize);
+    pCache->SetFauxItalicAngle(FauxItalicAngle);
+    pCache->SetFauxBoldRatio(FauxBoldRatio);
+}
+
+void GFxFontCacheManager::SetMaxVectorCacheSize(UInt nArg)
+{
+    pCache->SetMaxVectorCacheSize(MaxVectorCacheSize = nArg);
+}
+
+void GFxFontCacheManager::SetFauxItalicAngle(Float aArg)
+{
+    pCache->SetFauxItalicAngle(FauxItalicAngle = aArg);
+}
+
+void GFxFontCacheManager::SetFauxBoldRatio(Float rArg)
+{
+    pCache->SetFauxBoldRatio(FauxBoldRatio = rArg);
+}
+
+void GFxFontCacheManager::InitTextures(GRenderer* renArg)
+{
+    pCache->InitTextures(renArg);
+}
+
+#ifndef GFC_NO_GLYPH_CACHE
+
+UInt GFxFontCacheManagerImpl::FontSizeRamp[] = { 0,0,2,4,6,8,12,16,18,22,26,32,36,40,45,50,56,64,72,80,90,108,128,147,168,194,222,256,0};
+
+#endif
+
+GFxFontCacheManagerImpl::GFxFontCacheManagerImpl():
+pRenderer(0),
+LockAllInFrame(false),
+RasterCacheWarning(true),
+VectorCacheWarning(true),
+MaxVectorCacheSize(512),
+FauxItalicAngle(0.3f),
+FauxBoldRatio(0.055f)
+{
+    ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
+
+    FontDisposer.Bind(this);
+    FrameHandler.Bind(this);
+#ifndef GFC_NO_GLYPH_CACHE
+    UInt iVar;
+    UInt rampVar = 0;
+    for (iVar = 0; iVar < 256; ++iVar)
+    {
+        if (iVar > FontSizeRamp[rampVar + 1])
+        ++rampVar;
+        FontSizeMap[iVar] = (UByte)rampVar;
+    }
+#endif
+}
+
+GFxFontCacheManagerImpl::~GFxFontCacheManagerImpl()
+{
+    RemoveAll();
+}
+
+void GFxFontCacheManagerImpl::RemoveAll()
+{
+    GLock::Locker lockVar(&StateLock);
+    InvalidateAll();
+    BatchPackageQueue.RemoveAll();
+    BatchPackageStorage.FreeAll();
+    FontSetType::iterator itVar = KnownFonts.begin();
+    for (; itVar != KnownFonts.end(); ++itVar)
+    {
+        (*itVar)->RemoveDisposeHandler(&FontDisposer);
+    }
+    KnownFonts.clear();
+    VectorGlyphShape* shVar = VectorGlyphShapeList.GetFirst();
+    while(!VectorGlyphShapeList.IsNull(shVar))
+    {
+        shVar->pShape->Release();
+        shVar = shVar->pNext;
+    }
+    VectorGlyphShapeStorage.FreeAll();
+    VectorGlyphCache.clear();
+}
+
+void GFxFontCacheManagerImpl::InvalidateAll()
+{
+    GFxBatchPackage* bpVar = BatchPackageQueue.GetFirst();
+    while(!BatchPackageQueue.IsNull(bpVar))
+    {
+        delete bpVar->Package;
+        bpVar->Package = 0;
+        bpVar = bpVar->pNext;
+    }
+#ifndef GFC_NO_GLYPH_CACHE
+    Cache.RemoveAll();
+#endif
+    if (pRenderer && LockAllInFrame)
+    {
+        pRenderer->RemoveEventHandler(&FrameHandler);
+        pRenderer = NULL;
+    }
+}
+
+void GFxFontCacheManagerImpl::CleanUpFont(GFxFontResource* fontArg)
+{
+    GLock::Locker lockVar(&StateLock);
+    GFxFontResource** knownFontVar = KnownFonts.get(fontArg);
+    if (knownFontVar)
+    {
+#ifndef GFC_NO_GLYPH_CACHE
+        Cache.CleanUpFont(fontArg);
+#endif
+        fontArg->RemoveDisposeHandler(&FontDisposer);
+        KnownFonts.remove(fontArg);
+        GFxBatchPackage* bpVar = BatchPackageQueue.GetFirst();
+        while(!BatchPackageQueue.IsNull(bpVar))
+        {
+            bool removeFlagVar = false;
+            if (bpVar->Package)
+            {
+                for (UInt iVar = 0; iVar < bpVar->Package->BatchVerifier.size(); ++iVar)
+                {
+                    if (bpVar->Package->BatchVerifier[iVar].GlyphParam.pFont == fontArg)
+                    {
+                        removeFlagVar = true;
+                        break;
+                    }
+                }
+            }
+            if (removeFlagVar)
+            {
+
+                delete bpVar->Package;
+                bpVar->Package = 0;
+            }
+            bpVar = bpVar->pNext;
+        }
+    }
+    VectorGlyphShape* shVar = VectorGlyphShapeList.GetFirst();
+    while(!VectorGlyphShapeList.IsNull(shVar))
+    {
+        VectorGlyphShape* nextVar = shVar->pNext;
+        if (shVar->pFont == fontArg)
+        {
+
+            shVar->pShape->Release();
+            VectorGlyphCache.remove(VectorGlyphKey(shVar->pFont, shVar->GlyphIndex, shVar->HintedGlyphSize, shVar->Flags));
+            VectorGlyphShapeList.Remove(shVar);
+            VectorGlyphShapeStorage.Free(shVar);
+        }
+        shVar = nextVar;
+
+    }
+}
+
+void GFxFontCacheManagerImpl::Init(const GFxFontCacheManager::TextureConfig& configArg)
+{
+#ifndef GFC_NO_GLYPH_CACHE
+    Cache.Init(configArg.TextureWidth,
+    configArg.TextureHeight,
+    configArg.MaxNumTextures,
+    configArg.MaxSlotHeight,
+    configArg.SlotPadding,
+    configArg.TexUpdWidth,
+    configArg.TexUpdHeight);
+#else
+    GUNUSED(configArg);
+#endif
+}
+
+void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
+{
+    FauxItalicAngle = aArg;
+    ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
+}
+
+inline UInt GFxFontCacheManagerImpl::snapFontSizeToRamp(UInt fontSizeArg) const
+{
+#ifndef GFC_NO_GLYPH_CACHE
+    fontSizeArg = fontSizeArg + ((fontSizeArg + 3) >> 2);
+    fontSizeArg =(fontSizeArg <= 255) ? FontSizeRamp[FontSizeMap[fontSizeArg] + 1] : 255;
+#endif
+    return fontSizeArg;
+}
+
+bool GFxFontCacheManagerImpl::GlyphFits(const GRectF& boundsArg,
+UInt fontSizeArg,
+Float heightRatioArg,
+const GFxGlyphParam& aramArg,
+Float maxRasterScaleArg) const
+{
+    if (aramArg.BlurX || aramArg.BlurY || aramArg.Outline)
+    return true;
+
+    fontSizeArg = UInt(heightRatioArg * fontSizeArg + 0.5f);
+    if (!aramArg.IsOptRead())
+    fontSizeArg = snapFontSizeToRamp(fontSizeArg);
+
+    UInt hVar = (UInt)ceilf (boundsArg.Bottom * fontSizeArg / 1024.0f) -
+    (UInt)floorf(boundsArg.Top * fontSizeArg / 1024.0f) + 1;
+    return hVar < GetTextureGlyphMaxHeight() * maxRasterScaleArg;
+}
+
+void GFxFontCacheManagerImpl::setRenderer(GRenderer* renArg)
+{
+    if (pRenderer != renArg)
+    {
+        if (pRenderer)
+        InvalidateAll();
+
+        pRenderer = renArg;
+        LockAllInFrame = false;
+
+        GRenderer::RenderCaps capsVar;
+        pRenderer->GetRenderCaps(&capsVar);
+        if (capsVar.CapBits & (GRenderer::Cap_KeepVertexData | GRenderer::Cap_NoTexOverwrite))
+        {
+            LockAllInFrame = true;
+            pRenderer->AddEventHandler(&FrameHandler);
+        }
+    }
+}
+
+bool GFxFontCacheManagerImpl::VerifyBatchPackage(const GFxBatchPackage* bpArg,
+GFxDisplayContext &contextArg,
+Float heightRatioArg)
+{
+    setRenderer(contextArg.GetRenderer());
+
+    if (!bpArg || bpArg->Owner != this || !bpArg->Package || bpArg->Package->FailedGlyphs)
+    return false;
+
+#ifndef GFC_NO_GLYPH_CACHE
+
+    const GFxBatchPackageData* bpdVar = bpArg->Package;
+
+    UInt iVar;
+    bool verifySizeVar = heightRatioArg != 0;
+    for (iVar = 0; iVar < bpdVar->BatchVerifier.size(); ++iVar)
+    {
+        const GFxBatchPackageData::GlyphVerifier& gvVar = bpdVar->BatchVerifier[iVar];
+
+        if (verifySizeVar && gvVar.pGlyph != 0)
+        {
+            UInt oldSizeVar = gvVar.GlyphParam.GetFontSize();
+            if (oldSizeVar)
+            {
+                UInt newSizeVar = snapFontSizeToRamp(UInt(gvVar.FontSize * heightRatioArg + 0.5f));
+                if (newSizeVar != oldSizeVar)
+                return false;
+            }
+        }
+        if (gvVar.pGlyph && !Cache.VerifyGlyphAndSendBack(gvVar.GlyphParam, gvVar.pGlyph))
+        return false;
+    }
+#else
+    GUNUSED(heightRatioArg);
+#endif
+
+    return true;
+}
+
+GFxBatchPackage*
+GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage* bpArg,
+const GFxTextLineBuffer::Iterator& linesItArg,
+GFxDisplayContext &contextArg,
+const GPointF& lnOffsetArg,
+GFxLineBufferGeometry* geomArg,
+const GFxTextFieldParam& aramArg,
+UInt numGlyphsInBatchArg)
+{
+    GLock::Locker lockVar(&StateLock);
+    setRenderer(contextArg.GetRenderer());
+
+    if (bpArg && bpArg->Owner == this)
+    {
+
+        if (bpArg->Package)
+        if (numGlyphsInBatchArg)
+        bpArg->Package->RemoveAll();
+        else
+        bpArg->Package = new GFxBatchPackageData;
+    }
+    else
+    {
+        if (bpArg)
+        delete bpArg->Package;
+
+        bpArg = BatchPackageStorage.Allocate();
+        bpArg->Owner = this;
+        bpArg->Package = new GFxBatchPackageData;
+        BatchPackageQueue.PushBack(bpArg);
+    }
+
+    fillBatchPackage(bpArg->Package,
+    linesItArg,
+    contextArg,
+    lnOffsetArg,
+    geomArg,
+    aramArg,
+    numGlyphsInBatchArg);
+#ifndef GFC_NO_GLYPH_CACHE
+    Cache.UpdateTextures(contextArg.GetRenderer());
+#endif
+    return bpArg;
+}
+
+void GFxFontCacheManagerImpl::ReleaseBatchPackage(GFxBatchPackage* bpArg)
+{
+    GLock::Locker lockVar(&StateLock);
+    if (bpArg)
+    {
+        if (bpArg->Owner != this)
+        {
+            delete bpArg->Package;
+            bpArg->Package = 0;
+        }
+        else
+        {
+            delete bpArg->Package;
+            BatchPackageQueue.Remove(bpArg);
+            BatchPackageStorage.Free(bpArg);
+        }
+    }
+}
+
+void GFxFontCacheManagerImpl::DisplayBatchPackage(GFxBatchPackage* bpArg,
+GFxDisplayContext &contextArg,
+const Matrix& displayMatrixArg,
+const Cxform& cxArg)
+{
+    if (bpArg && bpArg->Owner == this && bpArg->Package)
+    {
+        GFxBatchPackageData* pdVar = bpArg->Package;
+
+        if (pdVar->Batch.size() > 0)
+        {
+            GRenderer* rendererVar = contextArg.GetRenderer();
+            rendererVar->SetCxform(cxArg);
+
+            GRenderer::CacheProvider cacheProviderVar(&pdVar->BatchCache);
+
+            for (UInt layerVar = 0; layerVar < 2; ++layerVar)
+            {
+                GFxBatchPackageData::BatchDescHash::iterator itVar = pdVar->BatchDesc.begin();
+                UInt batchIndexVar;
+                for (batchIndexVar = 0; itVar != pdVar->BatchDesc.end(); ++itVar)
+                {
+                    if (itVar->first.Layer == layerVar)
+                    {
+                        rendererVar->DrawBitmaps(&pdVar->Batch[0], (int)pdVar->Batch.size(),
+                        itVar->second.Index, itVar->second.Count,
+                        itVar->second.pTexture, displayMatrixArg, &cacheProviderVar);
+                    }
+                }
+            }
+        }
+    }
+}
+
+inline bool
+GFxFontCacheManagerImpl::resolveTextureGlyph(GFxBatchPackageData::GlyphVerifier* gvArg,
+const GFxGlyphParam& gpArg,
+bool canUseRasterArg,
+const GFxShapeCharacterDef* shapeArg,
+GFxDisplayContext &contextArg,
+bool canUseTgdArg)
+{
+    gvArg->GlyphParam = gpArg;
+#ifndef GFC_NO_GLYPH_CACHE
+    gvArg->pGlyph = 0;
+#else
+    GUNUSED(canUseRasterArg);
+#endif
+    gvArg->pTexture = 0;
+    gvArg->TextureWidth = 0;
+    gvArg->TextureHeight = 0;
+    GFxTextureGlyphData* tgDataVar = 0;
+
+    if (canUseTgdArg || shapeArg == 0)
+    tgDataVar = gpArg.pFont->GetTextureGlyphData();
+
+    if (tgDataVar)
+    {
+#ifndef GFC_NO_GLYPH_CACHE
+        gvArg->FontSize = 0;
+        gvArg->GlyphScale = 256;
+#endif
+        const GFxTextureGlyph& tgVar = tgDataVar->GetTextureGlyph(gpArg.GlyphIndex);
+        GImageInfoBase* imageVar = tgVar.GetImageInfo(gpArg.pFont->GetBinding());
+        if (imageVar)
+        {
+            gvArg->pTexture = imageVar->GetTexture(contextArg.GetRenderer());
+            gvArg->TextureWidth = (UInt16)imageVar->GetWidth();
+            gvArg->TextureHeight = (UInt16)imageVar->GetHeight();
+        }
+    }
+#ifndef GFC_NO_GLYPH_CACHE
+    else
+    {
+        gvArg->pGlyph = Cache.GetGlyph(contextArg.GetRenderer(),
+        gpArg,
+        canUseRasterArg,
+        shapeArg,
+        gvArg->FontSize,
+        contextArg.pLog);
+        if (gvArg->pGlyph)
+        {
+            gvArg->pTexture = Cache.GetGlyphTexture(gvArg->pGlyph);
+            Cache.LockGlyph(gvArg->pGlyph);
+        }
+        else
+        {
+            if (shapeArg != 0 && contextArg.pLog && RasterCacheWarning)
+            contextArg.pLog->LogWarning("Warning: Increase raster glyph cache capacity - TextureConfig.\n");
+            RasterCacheWarning = false;
+            return false;
+        }
+    }
+#endif
+    return true;
+}
+
+static bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc* bdArg,
+const GRectF& visibleRectArg)
+{
+    GRectF clippedVar = bdArg->Coords;
+    clippedVar.Intersect(visibleRectArg);
+    if (clippedVar.IsEmpty())
+    {
+        bdArg->Coords = visibleRectArg;
+        bdArg->Coords.Right = bdArg->Coords.Left;
+        bdArg->Coords.Bottom = bdArg->Coords.Top;
+        bdArg->TextureCoords.Right = bdArg->TextureCoords.Left;
+        bdArg->TextureCoords.Bottom = bdArg->TextureCoords.Top;
+        return false;
+    }
+
+    if (clippedVar != bdArg->Coords)
+    {
+        GRectF clippedTextureVar = bdArg->TextureCoords;
+
+        if (bdArg->Coords.Left != clippedVar.Left)
+        clippedTextureVar.Left = bdArg->TextureCoords.Left +
+        (clippedVar.Left - bdArg->Coords.Left) *
+        bdArg->TextureCoords.Width() /
+        bdArg->Coords.Width();
+
+        if (bdArg->Coords.Top != clippedVar.Top)
+        clippedTextureVar.Top = bdArg->TextureCoords.Top +
+        (clippedVar.Top - bdArg->Coords.Top) *
+        bdArg->TextureCoords.Height() /
+        bdArg->Coords.Height();
+
+        if (bdArg->Coords.Right != clippedVar.Right)
+        clippedTextureVar.Right = bdArg->TextureCoords.Right -
+        (bdArg->Coords.Right - clippedVar.Right) *
+        bdArg->TextureCoords.Width() /
+        bdArg->Coords.Width();
+
+        if (bdArg->Coords.Bottom != clippedVar.Bottom)
+        clippedTextureVar.Bottom = bdArg->TextureCoords.Bottom -
+        (bdArg->Coords.Bottom - clippedVar.Bottom) *
+        bdArg->TextureCoords.Height() /
+        bdArg->Coords.Height();
+        bdArg->Coords = clippedVar;
+        bdArg->TextureCoords = clippedTextureVar;
+    }
+    return true;
+}
+
+void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData* pdArg,
+const GFxTextLineBuffer::Iterator& linesIterArg,
+GFxDisplayContext &contextArg,
+const GPointF& lnOffsetArg,
+GFxLineBufferGeometry* geomArg,
+const GFxTextFieldParam& textFieldParamArg,
+UInt numGlyphsInBatchArg)
+{
+
+#ifdef GFC_NO_GLYPH_CACHE
+    GUNUSED(geomArg);
+#endif
+    GFxFontResource* prevFontVar = NULL;
+    GFxResourceBindData fontDataVar;
+
+    if (textFieldParamArg.ShadowColor != 0)
+    numGlyphsInBatchArg *= 2;
+
+    pdArg->BatchVerifier.resize(0);
+    pdArg->BatchVerifier.reserve(numGlyphsInBatchArg);
+
+    pdArg->VectorRenderingRequired = false;
+    pdArg->FailedGlyphs = false;
+
+#ifndef GFC_NO_GLYPH_CACHE
+    Matrix globalMatrixDirVar;
+    Matrix globalMatrixInvVar;
+    if (textFieldParamArg.TextParam.IsOptRead())
+    {
+        globalMatrixDirVar = geomArg->SourceTextMatrix;
+        globalMatrixDirVar.Append(contextArg.ViewportMatrix);
+        globalMatrixInvVar = globalMatrixDirVar;
+        globalMatrixInvVar.Invert();
+    }
+
+    bool freeRotationVar = geomArg->SourceTextMatrix.IsFreeRotation();
+#endif
+
+    UInt assVar;
+    enum { PassShadow = 0, PassText = 1 };
+    UInt assStartVar = PassText;
+    UInt assEndVar = PassText;
+
+    if (textFieldParamArg.ShadowColor != 0)
+    {
+        assStartVar = PassShadow;
+        if (textFieldParamArg.ShadowParam.IsKnockOut() ||
+        textFieldParamArg.ShadowParam.IsHiddenObject())
+        {
+            assEndVar = PassShadow;
+        }
+    }
+
+    geomArg->BlurX = 0;
+    geomArg->BlurY = 0;
+    UInt layerVar;
+
+    GFxTextLineBuffer::Iterator linesItVar;
+    for (assVar = assStartVar; assVar <= assEndVar; ++assVar)
+    {
+
+        layerVar = assStartVar;
+#ifndef GFC_NO_GLYPH_CACHE
+        const GFxGlyphParam& textParamVar = (assVar == PassText)?
+        textFieldParamArg.TextParam:
+        textFieldParamArg.ShadowParam;
+
+        if (Cache.GetMaxNumTextures() > 1)
+        layerVar = assVar;
+#endif
+
+        for(linesItVar = linesIterArg; linesItVar.IsVisible(); ++linesItVar)
+        {
+            GFxTextLineBuffer::Line& lineVar = *linesItVar;
+            GFxTextLineBuffer::GlyphIterator glyphItVar = lineVar.Begin();
+            for (; !glyphItVar.IsFinished(); ++glyphItVar)
+            {
+                GFxTextLineBuffer::GlyphEntry& glyphVar = glyphItVar.GetGlyph();
+
+                if (assVar == PassShadow)
+                glyphVar.ClearShadowInBatch();
+
+                if (glyphVar.GetIndex() == ~0u)
+                {
+                    pdArg->VectorRenderingRequired = true;
+                    continue;
+                }
+
+                if (glyphVar.IsCharInvisible())
+                continue;
+
+                if (!glyphVar.IsInBatch() && assVar == PassText)
+                {
+                    pdArg->VectorRenderingRequired = true;
+                    continue;
+                }
+
+                GFxFontResource* resolvedFontVar = glyphItVar.GetFont();
+                GASSERT(resolvedFontVar);
+
+                if (resolvedFontVar != prevFontVar)
+                {
+
+                    prevFontVar = resolvedFontVar;
+                    if (!KnownFonts.get(resolvedFontVar))
+                    {
+                        KnownFonts.add(resolvedFontVar);
+                        resolvedFontVar->AddDisposeHandler(&FontDisposer);
+                    }
+                }
+
+                GFxGlyphParam glyphParamVar;
+
+                glyphParamVar.Clear();
+                glyphParamVar.pFont = resolvedFontVar;
+                glyphParamVar.GlyphIndex = UInt16(glyphVar.GetIndex());
+
+                GFxBatchPackageData::GlyphVerifier gvVar;
+                const GFxShapeCharacterDef* shapeVar = 0;
+                bool canUseRasterVar = false;
+
+#ifndef GFC_NO_GLYPH_CACHE
+                Float screenFontSizeVar = geomArg->HeightRatio * glyphVar.GetFontSize();
+                if (screenFontSizeVar < 1)
+                screenFontSizeVar = 1;
+                UInt snappedFontSizeVar = UInt(screenFontSizeVar + 0.5f);
+
+                if (glyphParamVar.pFont->GetTextureGlyphData() == 0)
+                {
+                    canUseRasterVar =
+                    textParamVar.IsOptRead() &&
+                    textParamVar.GetBlurX() == 0 &&
+                    textParamVar.GetBlurY() == 0 &&
+                    assVar == PassText &&
+                    glyphParamVar.pFont->IsHintedRasterGlyph(glyphParamVar.GlyphIndex, glyphParamVar.FontSize);
+
+                    shapeVar = GetGlyphShape_NoLock(glyphParamVar.pFont,
+                    glyphParamVar.GlyphIndex,
+                    (textParamVar.IsOptRead() && assVar == PassText)?
+                    snappedFontSizeVar : 0,
+                    glyphItVar.IsFauxBold(),
+                    glyphItVar.IsFauxItalic(),
+                    contextArg.pLog);
+                }
+
+                if (shapeVar)
+                {
+                    GRectF boundsVar;
+                    if (shapeVar->HasValidBounds())
+                    boundsVar = shapeVar->GetBound();
+                    else
+                    resolvedFontVar->GetGlyphBounds(glyphVar.GetIndex(), &boundsVar);
+
+                    if (!textParamVar.IsOptRead())
+                    snappedFontSizeVar = snapFontSizeToRamp(snappedFontSizeVar);
+
+                    Float outlineVar = textParamVar.GetOutline() * screenFontSizeVar * GFx_OutlineRatio;
+                    Float blurXVar = textParamVar.GetBlurX() + outlineVar;
+                    Float blurYVar = textParamVar.GetBlurY() + outlineVar;
+                    if (blurXVar > geomArg->BlurX) geomArg->BlurX = blurXVar;
+                    if (blurYVar > geomArg->BlurY) geomArg->BlurY = blurYVar;
+
+                    Cache.CalcGlyphParam(screenFontSizeVar,
+                    snappedFontSizeVar,
+                    geomArg->HeightRatio,
+                    boundsVar.Bottom - boundsVar.Top,
+                    textParamVar,
+                    &glyphParamVar,
+                    &gvVar.FontSize,
+                    &gvVar.GlyphScale);
+
+                    if (textParamVar.IsOptRead() &&
+                    shapeVar->GetHintedGlyphSize() == 0 &&
+                    !canUseRasterVar &&
+                    textParamVar.BlurX == 0)
+                    {
+                        Float glyphWidthVar = (boundsVar.Right - boundsVar.Left) * glyphParamVar.FontSize / 1024.0f;
+                        if (3*glyphWidthVar < Cache.GetMaxGlyphHeight())
+                        {
+                            glyphParamVar.SetStretch(true);
+                        }
+                    }
+                }
+                else
+                {
+                    glyphParamVar.SetFontSize(snappedFontSizeVar);
+                    glyphParamVar.Flags = textParamVar.Flags;
+                    gvVar.FontSize = UInt16(snappedFontSizeVar * SubpixelSizeScale);
+                    gvVar.GlyphScale = 256;
+                }
+#endif
+
+                glyphParamVar.SetFauxBold (glyphItVar.IsFauxBold());
+                glyphParamVar.SetFauxItalic(glyphItVar.IsFauxItalic());
+                if (!resolveTextureGlyph(&gvVar, glyphParamVar, canUseRasterVar, shapeVar, contextArg, true))
+                pdArg->FailedGlyphs = true;
+
+                if (gvVar.pTexture)
+                {
+                    if (assVar == PassShadow)
+                    glyphVar.SetShadowInBatch();
+
+                    pdArg->BatchVerifier.push_back(gvVar);
+
+                    GFxBatchPackageData::BatchInfoKey bikVar(gvVar.pTexture, layerVar);
+                    GFxBatchPackageData::BatchInfo* biVar = pdArg->BatchDesc.get(bikVar);
+                    if (biVar == NULL)
+                    {
+
+                        GFxBatchPackageData::BatchInfo biPtrVar;
+                        biPtrVar.Clear();
+                        biPtrVar.pTexture = bikVar.pTexture;
+                        biPtrVar.ImageUseCount = 1;
+                        pdArg->BatchDesc.add(bikVar, biPtrVar);
+                    }
+                    else
+                    ++biVar->ImageUseCount;
+                }
+                else
+                {
+                    if (assVar == PassText)
+                    glyphVar.ClearInBatch();
+
+                    pdArg->VectorRenderingRequired = true;
+                    geomArg->SetCheckPreciseScale();
+                }
+            }
+        }
+    }
+
+    GFxBatchPackageData::BatchDescHash::iterator itVar = pdArg->BatchDesc.begin();
+    UInt batchIndexVar;
+    for (batchIndexVar = 0; itVar != pdArg->BatchDesc.end(); ++itVar)
+    {
+        itVar->second.Index = batchIndexVar;
+        batchIndexVar += itVar->second.ImageUseCount;
+    }
+
+    pdArg->Batch.resize(0);
+    pdArg->Batch.resize(pdArg->BatchVerifier.size());
+
+    UInt gvIdxVar = 0;
+    for (assVar = assStartVar; assVar <= assEndVar; ++assVar)
+    {
+        layerVar = assStartVar;
+
+        GRectF visibleRectVar = geomArg->VisibleRect;
+        if (assVar == PassShadow && textFieldParamArg.ShadowColor.GetAlpha() != 0)
+        {
+
+            visibleRectVar.Left -= geomArg->BlurX * 20;
+            visibleRectVar.Top -= geomArg->BlurY * 20;
+            visibleRectVar.Right += geomArg->BlurX * 20;
+            visibleRectVar.Bottom += geomArg->BlurY * 20;
+            visibleRectVar.Left += (Float)textFieldParamArg.ShadowOffsetX;
+            visibleRectVar.Top += (Float)textFieldParamArg.ShadowOffsetY;
+            visibleRectVar.Right += (Float)textFieldParamArg.ShadowOffsetX;
+            visibleRectVar.Bottom += (Float)textFieldParamArg.ShadowOffsetY;
+        }
+
+#ifndef GFC_NO_GLYPH_CACHE
+        const GFxGlyphParam& textParamVar = (assVar == PassText)?
+        textFieldParamArg.TextParam:
+        textFieldParamArg.ShadowParam;
+
+        if (Cache.GetMaxNumTextures() > 1)
+        layerVar = assVar;
+#endif
+
+        for(linesItVar = linesIterArg; linesItVar.IsVisible(); ++linesItVar)
+        {
+            GFxTextLineBuffer::Line& lineVar = *linesItVar;
+            GPointF offsetVar = lineVar.GetOffset();
+
+            offsetVar += lnOffsetArg;
+            offsetVar.x -= Float(geomArg->HScrollOffset);
+            offsetVar.y += lineVar.GetBaseLineOffset();
+            SInt advanceVar = 0;
+
+#ifndef GFC_NO_GLYPH_CACHE
+            if (textParamVar.IsOptRead())
+            {
+                offsetVar = globalMatrixDirVar.Transform(offsetVar);
+                offsetVar.x = floorf(offsetVar.x + 0.5f);
+                offsetVar.y = floorf(offsetVar.y + 0.5f);
+                offsetVar = globalMatrixInvVar.Transform(offsetVar);
+            }
+#endif
+            GFxTextLineBuffer::GlyphIterator glyphItVar = lineVar.Begin(linesItVar.GetHighlighter());
+            for (; !glyphItVar.IsFinished(); ++glyphItVar, offsetVar.x += advanceVar)
+            {
+                GFxTextLineBuffer::GlyphEntry& glyphVar = glyphItVar.GetGlyph();
+                advanceVar = glyphVar.GetAdvance();
+
+                if (glyphVar.GetIndex() == ~0u)
+                {
+                    pdArg->VectorRenderingRequired = true;
+                    continue;
+                }
+
+                if (glyphVar.IsCharInvisible())
+                continue;
+
+                if (assVar == PassShadow)
+                {
+                    if (!glyphVar.IsShadowInBatch())
+                    continue;
+                }
+                else
+                {
+                    if (!glyphVar.IsInBatch())
+                    {
+                        pdArg->VectorRenderingRequired = true;
+                        continue;
+                    }
+                }
+
+                GFxBatchPackageData::GlyphVerifier& gvVar = pdArg->BatchVerifier[gvIdxVar++];
+
+                GFxBatchPackageData::BatchInfoKey bikVar(gvVar.pTexture, layerVar);
+                GFxBatchPackageData::BatchInfo* biVar = pdArg->BatchDesc.get(bikVar);
+                GASSERT(biVar != NULL);
+
+                GFxBatchPackageData::BitmapDesc& bdVar = pdArg->Batch[biVar->Index + biVar->Count];
+                Float scaleVar;
+
+#ifndef GFC_NO_GLYPH_CACHE
+                bool snapXVar = false;
+                if (gvVar.pGlyph)
+                {
+                    if (!LockAllInFrame)
+                    Cache.UnlockGlyph(gvVar.pGlyph);
+
+                    const GFxGlyphRect& rVar = gvVar.pGlyph->Rect;
+                    const GPoint<SInt16>& oVar = gvVar.pGlyph->Origin;
+
+                    bdVar.TextureCoords.Left = (rVar.x + 1) * Cache.GetScaleU();
+                    bdVar.TextureCoords.Top = (rVar.y + 1) * Cache.GetScaleV();
+                    bdVar.TextureCoords.Right = bdVar.TextureCoords.Left + (rVar.w - 2) * Cache.GetScaleU();
+                    bdVar.TextureCoords.Bottom = bdVar.TextureCoords.Top + (rVar.h - 2) * Cache.GetScaleV();
+
+                    UInt stretchVar = gvVar.GlyphParam.GetStretch();
+                    bdVar.Coords.Left = (rVar.x + 1 - oVar.x) * 20.0f / stretchVar;
+                    bdVar.Coords.Top = (rVar.y + 1 - oVar.y) * 20.0f;
+                    bdVar.Coords.Right = bdVar.Coords.Left + (rVar.w - 2) * 20.0f / stretchVar;
+                    bdVar.Coords.Bottom = bdVar.Coords.Top + (rVar.h - 2) * 20.0f;
+                    snapXVar = stretchVar == 1 && !freeRotationVar && gvVar.GlyphParam.BlurX == 0;
+
+                    if (gvVar.GlyphParam.IsOptRead())
+                    {
+                        scaleVar = 1.0f / (Float(gvVar.GlyphScale) * geomArg->HeightRatio / 256.0f);
+                    }
+                    else
+                    {
+                        scaleVar = Float(glyphVar.GetFontSize() * SubpixelSizeScale) / Float(gvVar.FontSize);
+                        snapXVar = false;
+                    }
+
+                    bdVar.Coords.Left *= scaleVar;
+                    bdVar.Coords.Top *= scaleVar;
+                    bdVar.Coords.Right *= scaleVar;
+                    bdVar.Coords.Bottom *= scaleVar;
+
+                    if (assVar == PassShadow)
+                    {
+                        bdVar.Coords.Left += (Float)textFieldParamArg.ShadowOffsetX;
+                        bdVar.Coords.Top += (Float)textFieldParamArg.ShadowOffsetY;
+                        bdVar.Coords.Right += (Float)textFieldParamArg.ShadowOffsetX;
+                        bdVar.Coords.Bottom += (Float)textFieldParamArg.ShadowOffsetY;
+                    }
+                    gvVar.FontSize = (UInt16)glyphVar.GetFontSize();
+                }
+                else
+#endif
+                {
+                    const GFxTextureGlyphData *gdVar = gvVar.GlyphParam.pFont->GetTextureGlyphData();
+                    const GFxTextureGlyph& tgVar = gdVar->GetTextureGlyph(glyphVar.GetIndex());
+
+                    scaleVar = PixelsToTwips(glyphVar.GetFontSize()) / 1024.0f;
+                    Float textureXScaleVar = gdVar->GetTextureGlyphScale() * scaleVar * gvVar.TextureWidth;
+                    Float textureYScaleVar = gdVar->GetTextureGlyphScale() * scaleVar * gvVar.TextureHeight;
+                    bdVar.Coords = tgVar.UvBounds;
+                    bdVar.TextureCoords = tgVar.UvBounds;
+                    bdVar.Coords -= tgVar.UvOrigin;
+                    bdVar.Coords.Left *= textureXScaleVar;
+                    bdVar.Coords.Top *= textureYScaleVar;
+                    bdVar.Coords.Right *= textureXScaleVar;
+                    bdVar.Coords.Bottom *= textureYScaleVar;
+                }
+
+                GPointF pVar(offsetVar);
+#ifndef GFC_NO_GLYPH_CACHE
+                if (snapXVar)
+                {
+                    pVar = globalMatrixDirVar.Transform(pVar);
+                    pVar.x = floorf(pVar.x + 0.5f);
+                    pVar = globalMatrixInvVar.Transform(pVar);
+                }
+#endif
+                bdVar.Coords += pVar;
+                bdVar.Color = (assVar == PassText) ? glyphItVar.GetColor() : textFieldParamArg.ShadowColor;
+
+                if (assVar == PassText)
+                {
+                    GFx_ClipBitmapDesc(&bdVar, visibleRectVar);
+                }
+                else
+                {
+                    GFxBatchPackageData::BitmapDesc tmpVar = bdVar;
+                    GFx_ClipBitmapDesc(&tmpVar, geomArg->VisibleRect);
+                    if (tmpVar.Coords.Width()*2 > bdVar.Coords.Width())
+                    {
+                        GFx_ClipBitmapDesc(&bdVar, visibleRectVar);
+                    }
+                    else
+                    {
+                        bdVar.Coords = geomArg->VisibleRect;
+                        bdVar.Coords.Right = bdVar.Coords.Left;
+                        bdVar.Coords.Bottom = bdVar.Coords.Top;
+                        bdVar.TextureCoords.Right = bdVar.TextureCoords.Left;
+                        bdVar.TextureCoords.Bottom = bdVar.TextureCoords.Top;
+                    }
+                }
+                biVar->Count++;
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00972EE0
+bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape& shapeArg) const
+{
+    UInt iVar, jVar;
+
+    Float minX1Var = 1e10f;
+    Float minY1Var = 1e10f;
+    Float maxX1Var = -1e10f;
+    Float maxY1Var = -1e10f;
+    Float minX2Var = 1e10f;
+    Float minY2Var = 1e10f;
+    Float maxX2Var = -1e10f;
+    Float maxY2Var = -1e10f;
+    bool cwVar = true;
+
+    for(iVar = 0; iVar < shapeArg.GetNumPaths(); ++iVar)
+    {
+        const GCompoundShape::SPath& athVar = shapeArg.GetPath(iVar);
+        if(athVar.GetNumVertices() > 2)
+        {
+            GPointType v1Var = athVar.GetVertex(athVar.GetNumVertices() - 1);
+            Float sumVar = 0;
+            for(jVar = 0; jVar < athVar.GetNumVertices(); ++jVar)
+            {
+                const GPointType& v2Var = athVar.GetVertex(jVar);
+                if(v2Var.x < minX1Var) minX1Var = v2Var.x;
+                if(v2Var.y < minY1Var) minY1Var = v2Var.y;
+                if(v2Var.x > maxX1Var) maxX1Var = v2Var.x;
+                if(v2Var.y > maxY1Var) maxY1Var = v2Var.y;
+                sumVar += v1Var.x * v2Var.y - v1Var.y * v2Var.x;
+                v1Var = v2Var;
+            }
+
+            if(minX1Var < minX2Var || minY1Var < minY2Var || maxX1Var > maxX2Var || maxY1Var > maxY2Var)
+            {
+                minX2Var = minX1Var;
+                minY2Var = minY1Var;
+                maxX2Var = maxX1Var;
+                maxY2Var = maxY1Var;
+                cwVar = sumVar > 0;
+            }
+        }
+    }
+    return cwVar;
+}
+
+const GRectF& GFxFontCacheManagerImpl::AdjustBounds(GRectF* boundsArg,
+bool fauxBoldArg, bool fauxItalicArg) const
+{
+    if (fauxBoldArg)
+    {
+        Float fauxBoldWidthVar = FauxBoldRatio * 1024.0f;
+        boundsArg->Left -= fauxBoldWidthVar;
+        boundsArg->Right += fauxBoldWidthVar;
+    }
+    if (fauxItalicArg)
+    {
+        GPointF p1Var, p2Var;
+        p1Var.x = boundsArg->Left;
+        p1Var.y = boundsArg->Top;
+        p2Var.x = boundsArg->Right;
+        p2Var.y = boundsArg->Bottom;
+        p1Var = ItalicMtx.Transform(p1Var);
+        p2Var = ItalicMtx.Transform(p2Var);
+        boundsArg->Left = p1Var.x;
+        boundsArg->Right = p2Var.x;
+    }
+    return *boundsArg;
+}
+
+void GFxFontCacheManagerImpl::copyAndTransformShape(GFxShapeNoStylesDef* dstArg,
+const GFxShapeCharacterDef* srcArg,
+GRectF* bboxArg,
+bool fauxBoldArg, bool fauxItalicArg)
+{
+    if (!srcArg)
+    return;
+    GFxPathPacker athVar;
+    Float fauxBoldWidthVar = FauxBoldRatio * 1024.0f;
+    GPtr<GFxShapeNoStylesDef> fauxBoldShapeVar;
+    if (fauxBoldArg)
+    {
+        fauxBoldShapeVar = *new GFxShapeNoStylesDef(ShapePageSize * 4);
+        srcArg->MakeCompoundShape(&TmpShape1, 10);
+        TmpShape1.ScaleAndTranslate(1, 1000, 0, 0);
+        Stroker.SetWidth(isOuterContourCW(TmpShape1) ? fauxBoldWidthVar : -fauxBoldWidthVar);
+        Stroker.SetLineJoin(GStrokerTypes::MiterJoin);
+        TmpShape2.RemoveAll();
+        Stroker.GenerateContour(TmpShape1, -1, TmpShape2);
+        UInt iVar, jVar;
+        for(iVar = 0; iVar < TmpShape2.GetNumPaths(); ++iVar)
+        {
+            const GCompoundShape::SPath& ath2Var = TmpShape2.GetPath(iVar);
+            if (ath2Var.GetNumVertices() > 2)
+            {
+                const GPointType& pVar = ath2Var.GetVertex(0);
+                athVar.Reset();
+                athVar.SetFill0(1);
+                athVar.SetFill1(0);
+                athVar.SetMoveTo(SInt(pVar.x), SInt(pVar.y * 0.001f));
+                for(jVar = 1; jVar < ath2Var.GetNumVertices(); ++jVar)
+                {
+                    const GPointType& pVar = ath2Var.GetVertex(jVar);
+                    athVar.LineToAbs(SInt(pVar.x), SInt(pVar.y * 0.001f));
+                }
+                fauxBoldShapeVar->AddPath(&athVar);
+            }
+        }
+        srcArg = fauxBoldShapeVar;
+    }
+
+    GPtr<GFxShapeCharacterDef::PathsIterator> pathsItVar = *srcArg->GetPathsIterator();
+    GFxShapeCharacterDef::PathsIterator::StateInfo infoVar;
+
+    GPointF p1Var, p2Var;
+
+    while(pathsItVar->GetNext(&infoVar))
+    {
+        switch (infoVar.State)
+        {
+            case GFxShapeCharacterDef::PathsIterator::StateInfo::St_Setup:
+            {
+                Float axVar = infoVar.Setup.MoveX, ayVar = infoVar.Setup.MoveY;
+
+                athVar.Reset();
+                athVar.SetFill0(1);
+                athVar.SetFill1(0);
+
+                p1Var.x = axVar;
+                p1Var.y = ayVar;
+                if (fauxItalicArg)
+                p1Var = ItalicMtx.Transform(p1Var);
+                athVar.SetMoveTo(SInt(p1Var.x), SInt(p1Var.y));
+            }
+            break;
+            case GFxShapeCharacterDef::PathsIterator::StateInfo::St_Edge:
+            if (infoVar.Edge.Curve)
+            {
+                p1Var.x = infoVar.Edge.Cx;
+                p1Var.y = infoVar.Edge.Cy;
+                p2Var.x = infoVar.Edge.Ax;
+                p2Var.y = infoVar.Edge.Ay;
+                if (fauxItalicArg)
+                {
+                    p1Var = ItalicMtx.Transform(p1Var);
+                    p2Var = ItalicMtx.Transform(p2Var);
+                }
+                athVar.CurveToAbs(SInt(p1Var.x), SInt(p1Var.y), SInt(p2Var.x), SInt(p2Var.y));
+            }
+            else
+            {
+                p1Var.x = infoVar.Edge.Ax;
+                p1Var.y = infoVar.Edge.Ay;
+                if (fauxItalicArg)
+                p1Var = ItalicMtx.Transform(p1Var);
+                athVar.LineToAbs(SInt(p1Var.x), SInt(p1Var.y));
+            }
+            break;
+            case GFxShapeCharacterDef::PathsIterator::StateInfo::St_NewPath:
+            case GFxShapeCharacterDef::PathsIterator::StateInfo::St_NewShape:
+            dstArg->AddPath(&athVar);
+            break;
+            default:;
+        }
+    }
+
+    if (fauxBoldArg || fauxItalicArg)
+    {
+        dstArg->ComputeBound(bboxArg);
+    }
+}
+
+GFxShapeCharacterDef*
+GFxFontCacheManagerImpl::GetGlyphShape(GFxFontResource* fontArg, UInt indexArg, UInt sizeArg,
+bool fauxBoldArg, bool fauxItalicArg,
+GFxLog* logArg)
+{
+
+    GLock::Locker guardVar(&StateLock);
+    return GetGlyphShape_NoLock(fontArg,indexArg, sizeArg, fauxBoldArg, fauxItalicArg, logArg);
+}
+GFxShapeCharacterDef*
+GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource* fontArg, UInt indexArg, UInt sizeArg,
+bool fauxBoldArg, bool fauxItalicArg,
+GFxLog* logArg)
+{
+
+    if (!KnownFonts.get(fontArg))
+    {
+        KnownFonts.add(fontArg);
+        fontArg->AddDisposeHandler(&FontDisposer);
+    }
+
+    if (!fontArg->HasNativeHinting() ||
+    !fontArg->IsHintedVectorGlyph(indexArg, sizeArg))
+    {
+        sizeArg = 0;
+    }
+
+    UInt flagsVar = (fauxBoldArg ? GFxFont::FF_Bold : 0) |
+    (fauxItalicArg ? GFxFont::FF_Italic : 0);
+
+    VectorGlyphShape** shapePtrVar = VectorGlyphCache.get(VectorGlyphKey(fontArg, indexArg, sizeArg, flagsVar));
+    if (shapePtrVar)
+    {
+        VectorGlyphShapeList.SendToBack(*shapePtrVar);
+        if (LockAllInFrame)
+        (*shapePtrVar)->Flags |= VectorGlyphShape::LockGlyphFlag;
+        return (*shapePtrVar)->pShape;
+    }
+
+    GFxShapeCharacterDef* srcShapePtrVar = fontArg->GetGlyphShape(indexArg, sizeArg);
+    if (srcShapePtrVar == 0)
+    return 0;
+
+    VectorGlyphShape* shapeVar;
+    if (VectorGlyphCache.size() >= MaxVectorCacheSize)
+    {
+        shapeVar = VectorGlyphShapeList.GetFirst();
+        if (shapeVar->Flags & VectorGlyphShape::LockGlyphFlag)
+        {
+            if (logArg && VectorCacheWarning)
+            logArg->LogWarning("Warning: Increase vector glyph cache capacity - SetMaxVectorCacheSize().\n");
+            VectorCacheWarning = false;
+            return 0;
+        }
+
+        shapeVar->pShape->Release();
+        VectorGlyphCache.remove(VectorGlyphKey(shapeVar->pFont,
+        shapeVar->GlyphIndex,
+        shapeVar->HintedGlyphSize,
+        shapeVar->Flags));
+        VectorGlyphShapeList.Remove(shapeVar);
+        VectorGlyphShapeStorage.Free(shapeVar);
+    }
+
+    shapeVar = VectorGlyphShapeStorage.Allocate();
+    shapeVar->pFont = fontArg;
+    shapeVar->GlyphIndex = (UInt16)indexArg;
+    shapeVar->HintedGlyphSize = (UInt8)sizeArg;
+    shapeVar->Flags = (UInt8)flagsVar;
+    shapeVar->pShape = new GFxShapeNoStylesDef(ShapePageSize);
+
+    GRectF bboxVar;
+
+    if (srcShapePtrVar->GetHintedGlyphSize())
+    srcShapePtrVar->ComputeBound(&bboxVar);
+    else
+    fontArg->GetGlyphBounds(indexArg, &bboxVar);
+
+    copyAndTransformShape(shapeVar->pShape, srcShapePtrVar, &bboxVar, fauxBoldArg, fauxItalicArg);
+    shapeVar->pShape->SetBound(bboxVar);
+    shapeVar->pShape->SetValidBoundsFlag(true);
+    shapeVar->pShape->SetNonZeroFill(true);
+    shapeVar->pShape->SetHintedGlyphSize(srcShapePtrVar->GetHintedGlyphSize());
+
+    VectorGlyphShapeList.PushBack(shapeVar);
+    VectorGlyphCache.add(VectorGlyphKey(fontArg, indexArg, sizeArg, flagsVar), shapeVar);
+
+    if (LockAllInFrame)
+    shapeVar->Flags |= VectorGlyphShape::LockGlyphFlag;
+
+    return shapeVar->pShape;
+}
+
+void GFxFontCacheManagerImpl::UnlockAllGlyphs()
+{
+    GLock::Locker guardVar(&StateLock);
+    if (LockAllInFrame)
+    {
+        VectorGlyphShape* shapeVar = VectorGlyphShapeList.GetFirst();
+        while(!VectorGlyphShapeList.IsNull(shapeVar))
+        {
+            shapeVar->Flags &= ~VectorGlyphShape::LockGlyphFlag;
+            shapeVar = VectorGlyphShapeList.GetNext(shapeVar);
+        }
+#ifndef GFC_NO_GLYPH_CACHE
+        Cache.UnlockAllGlyphs();
+#endif
+    }
+    RasterCacheWarning = true;
+    VectorCacheWarning = true;
+}
+
+void GFxFontCacheManagerImpl::RenEventHandler::OnEvent(GRenderer* rendererArg, GRenderer::EventHandler::EventType eventTypeArg)
+{
+    pSelf->UnlockAllGlyphs();
+    if (eventTypeArg == GRenderer::EventHandler::Event_RendererReleased)
+    {
+        if (pSelf->pRenderer && pSelf->pRenderer == rendererArg)
+        {
+            pSelf->pRenderer->RemoveEventHandler(&pSelf->FrameHandler);
+            pSelf->pRenderer = NULL;
+        }
+    }
+}
+
+void GFxFontCacheManagerImpl::InitTextures(GRenderer* renArg)
+{
+    setRenderer(renArg);
+#ifndef GFC_NO_GLYPH_CACHE
+    Cache.InitTextures(renArg);
+#endif
+}
+
+// FUNCTION: 0x00974AB0 GFxBatchPackageData::GFxBatchPackageData
+
+// FUNCTION: 0x00972590 GFxTextLineBuffer::GlyphEntry::GetAdvance

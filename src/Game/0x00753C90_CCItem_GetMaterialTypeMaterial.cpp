@@ -1,8 +1,6 @@
 #include "C2DASource.h"
 // CRules.h carries a legacy, shorter C2DASource declaration.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 
 extern CRules* g_rules;
 

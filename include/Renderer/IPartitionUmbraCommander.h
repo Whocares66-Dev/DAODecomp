@@ -13,22 +13,7 @@ struct Stub0 {
 };
 }
 
-struct UserPointer;
-struct Vector3;
-struct Vector4;
-namespace Umbra {
-class Commander {
-public:
-    Commander();
-    virtual ~Commander();
-    virtual void command(unsigned int command);
-    int unk4;
-    class Instance { public: UserPointer* getUserPointer(); };
-    Instance* getInstance();
-    char* getTextMessage();
-    void getLine3D(Vector3*, Vector3*, Vector4*);
-};
-}
+#include "Umbra/Commander.h"
 
 namespace std {
 // VC8 <vector>: sizeof(Partition) changes from 1717 to 1732. Keep the matched layout.

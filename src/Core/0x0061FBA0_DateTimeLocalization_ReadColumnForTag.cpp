@@ -1,9 +1,7 @@
 // Candidate for 0x0061FBA0 DateTimeLocalization::ReadColumnForTag.
 
 // CRules carries an older, shorter declaration of C2DASource.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // Preserve the original potentially throwing string cleanup and its EH state stores.
 #define throw(...)

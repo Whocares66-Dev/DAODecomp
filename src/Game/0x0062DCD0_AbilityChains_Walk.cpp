@@ -1,7 +1,5 @@
 // CRules.h embeds an older C2DASource declaration; keep it distinct from the full header.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 extern "C" void _invalid_parameter_noinfo();
 // Candidate for 0x0062DCD0 AbilityChains::Walk.

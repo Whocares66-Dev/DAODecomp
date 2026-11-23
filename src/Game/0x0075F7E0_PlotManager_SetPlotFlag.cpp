@@ -11,9 +11,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #undef wstring
-#define C2DASource RulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 #include "C2DASource.h"
 #define ECString ResourceECString
 #define CClientExoApp ResourceClientExoApp

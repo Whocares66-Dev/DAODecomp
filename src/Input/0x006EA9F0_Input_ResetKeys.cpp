@@ -10,9 +10,7 @@
 #undef ECBase
 #undef vector
 // CRules.h carries its own shorter C2DASource declaration.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 struct LocalTextStorage {};
 inline void* operator new(size_t, void* bytes, LocalTextStorage) { return bytes; }
 class LocalText {

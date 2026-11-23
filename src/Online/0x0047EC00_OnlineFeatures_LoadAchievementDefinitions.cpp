@@ -1,6 +1,4 @@
-namespace TableInterface {
 #include "C2DASource.h"
-}
 #include "CRules.h"  // verified class header (tools/adopt.py)
 namespace std {
 class string {
@@ -40,9 +38,9 @@ public:
 void OnlineFeatures::LoadAchievementDefinitions(void* sink)
 {
     if (sink) {
-        TableInterface::C2DASource* table = reinterpret_cast<TableInterface::C2DASource*>(g_rules->gdaStore->FindTable(0x10c));
+        C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0x10c));
         if (table) {
-            typedef int (__thiscall *RowCount)(TableInterface::C2DASource*);
+            typedef int (__thiscall *RowCount)(C2DASource*);
             int count = reinterpret_cast<RowCount>((*reinterpret_cast<void***>(table))[5])(table);
             if (count > 400) count = 400;
             int i = 0;

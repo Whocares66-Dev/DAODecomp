@@ -1343,6 +1343,7 @@ void GStrokerAA::Tessellate(const GCompoundShape::SPath& srcPathArg)
     tessellate();
 }
 
+// FUNCTION: 0x009F0C00
 void GStrokerAA::Tessellate(const GCompoundShape& srcShapeArg, int srcStyleArg)
 {
     RemoveAll();

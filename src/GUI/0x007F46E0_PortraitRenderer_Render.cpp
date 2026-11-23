@@ -3,9 +3,7 @@
 #include "ECBase/ECString.h"
 #include "C2DASource.h"
 // CRules embeds an older declaration of the table interface.
-#define C2DASource RulesTableInterface
 #include "CRules.h"
-#undef C2DASource
 
 // Keep the reconstructed container declarations local to their respective headers.
 #include <xmmintrin.h>
