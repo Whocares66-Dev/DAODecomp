@@ -308,6 +308,9 @@ def names_agree(symbol, address):
     got = strip_templates(_norm(d)).split('::')[-2:]
     if want == got:
         return True
+    for other in folds().get(t['id'], ()):
+        if strip_templates(_norm(other)).split('::')[-2:] == got:
+            return True  # identical code the linker folded: the library records this as another true name (folds.csv)
     if len(want) == 2 and want[1].startswith(want[0] + '_') and got == [want[0], want[0]]:
         return True  # a constructor overload the library marks with a suffix (Renderer::Renderer_Texture): 17 left
                      # by addr-lib-agent until the parameter types are known (2026-11-20)
@@ -328,6 +331,18 @@ def names_agree(symbol, address):
         return None  # identical tiny functions share one address: the library's name may be another twin's
     return False
 
+
+
+@functools.lru_cache(None)
+def folds():
+    """id -> [other true names]: identical code the linker folded under one address (addr-lib's data/folds.csv)."""
+    out = {}
+    p = ADDRLIB / 'data' / 'folds.csv'
+    if p.exists():
+        with open(p, encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                out.setdefault(int(r['id']), []).append(r['name'])
+    return out
 
 
 @functools.lru_cache(None)
