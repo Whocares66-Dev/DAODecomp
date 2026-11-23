@@ -1,28 +1,11 @@
+#include "NXU/TiXmlBase.h"
+
+// From src/ThirdParty_PhysX/0x008D63E0_NXU_TiXmlBase_PutString.cpp
 #include <string.h>
-#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 
 int FUN_004B5940(char* buf, unsigned size, const char* fmt, ...);
 
-namespace NXU {
-
-class TiXmlBase {
-public:
-    struct Entity {
-        const char* str;
-        unsigned int strLength;
-        char chr;
-    };
-    static Entity entity[5];
-    virtual ~TiXmlBase();
-    virtual void Print() = 0;
-    virtual void Parse() = 0;
-    virtual void StreamOut() = 0;
-    static void PutString(const TiXmlString& str, TiXmlString* outString);
-};
-
-}
-
-static inline void AppendCharacter(NXU::TiXmlString* str, char c)
+static __forceinline void AppendCharacter(NXU::TiXmlString* str, char c)
 {
     str->append(&c, 1);
 }
@@ -65,3 +48,47 @@ void NXU::TiXmlBase::PutString(const TiXmlString& str, TiXmlString* outString)
         }
     }
 }
+
+// From src/ThirdParty_PhysX/0x008D71C0_NXU_TiXmlBase_PutString.cpp
+// FUNCTION: 0x008D71C0
+void NXU::TiXmlBase::PutString(const TiXmlString& str, TiXmlString& out)
+{
+    TiXmlString tmp;
+    PutString(str, &tmp);
+    out.append(tmp.data(), tmp.length());
+}
+
+// From src/ThirdParty_PhysX/0x008DE5A0_NXU_TiXmlBase_ReadName.cpp
+int FUN_004B7120(int c, int encoding);
+int FUN_004B7140(int c, int encoding);
+
+// FUNCTION: 0x008DE5A0
+const char* NXU::TiXmlBase::ReadName(const char* p, NXU::TiXmlString* name, int encoding)
+{
+    name->assign("", 0);
+    name->reserve(0x20);
+    if (p) {
+        int c0 = (unsigned char)*p;
+        if ((char)c0 != 0 && (FUN_004B7120(c0, encoding) || *p == '_')) {
+            do {
+                int c = (unsigned char)*p;
+                if ((char)c == 0) {
+                    return p;
+                }
+                if (FUN_004B7140(c, encoding) == 0 && *p != '_' && *p != '-' &&
+                    *p != '.' && *p != ':') {
+                    break;
+                }
+                char ch = *p;
+                name->append(&ch, 1);
+                ++p;
+            } while (p != 0);
+            return p;
+        }
+    }
+    return 0;
+}
+
+NXU::TiXmlBase::TiXmlBase() : row(-1), col(-1), userData(0) {}
+
+inline NXU::TiXmlBase::~TiXmlBase() {}
