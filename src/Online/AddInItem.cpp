@@ -179,7 +179,7 @@ void AddInItem::ParsePRCItem(NXU::TiXmlAttribute* element) {
  PRCItem item; int flags = 0;
  if (element) {
   do {
-   const char* name = element->nameStr + 8; const char* text = element->valueStr + 8;
+   const char* name = element->name.data(); const char* text = element->value.data();
    if (!strcmp(name, "ProductID")) { item.id = atol(text); flags |= 1; }
    else if (!strcmp(name, "microContentID")) { item.name = text; flags |= 2; }
    element = element->Next();
@@ -195,7 +195,7 @@ void AddInItem::ParsePrereqItem(NXU::TiXmlAttribute* element,TiXmlElement* conte
  PrereqItem info; int state=0;
  if(element) {
   do {
-   const char* name=element->nameStr+8; const char* text=element->valueStr+8;
+   const char* name=element->name.data(); const char* text=element->value.data();
    if(!strcmp(name,"ProductID")) { info.unk1c=atol(text); state|=1; }
    else if(!strcmp(name,"microContentID")) { info.w00=text; state|=2; }
    else if(!strcmp(name,"Title")) {
