@@ -28,8 +28,10 @@ __forceinline float RandomUnitFloat() {
 
 // From src/Rendering/0x0053E380_GraphicsStructures_SpawnVolumeSphere_Sample.cpp
 // FUNCTION: 0x0053E380
-void GraphicsStructures::SpawnVolumeSphere::Sample(float* outPosition, float* outNormal, bool within, bool invertNormals, bool normalsAsDirection)
+void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3* position, Vector3* normal, bool within, bool invertNormals, bool normalsAsDirection)
 {
+    float* outPosition = (float*)position;
+    float* outNormal = (float*)normal;
     float r = this->radius;
     if (within) r *= RandomUnitFloat();
     float yaw = (float)(RandomUnitFloat() * 360.0);
