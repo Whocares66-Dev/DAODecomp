@@ -1,5 +1,5 @@
 #include <string.h>
-#include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "INetLayer.h"  // verified class header (tools/adopt.py)
 #include "CNetLayerSessionInfo.h"
 
@@ -12,6 +12,14 @@ public:
     int pad[0x3c / 4];
 };
 }
+
+// Only the array element size and out-of-line destructor are needed here.
+class CNetLayerPlayerInfo {
+public:
+    CNetLayerPlayerInfo();
+    ~CNetLayerPlayerInfo();
+    int pad[0x100 / 4];
+};
 
 void operator delete(void* p);
 
@@ -26,7 +34,6 @@ public:
 
 inline INetLayer::~INetLayer() {}
 
-// keeps its own CNetLayer: DIFFERS 0x00a35760 CNetLayer::~CNetLayer  (242 bytes, original 256)
 class CNetLayer : public INetLayer {
 public:
     CNetLayer();
@@ -119,11 +126,11 @@ public:
     int bufferPool;
     int pad2954[(0x43114 - 0x2954) / 4];
     int sessionOpen;
-    std::wstring sessionName;
-    std::wstring playerPassword;
-    std::wstring gameMasterPassword;
+    ECBase::ECString sessionName;
+    ECBase::ECString playerPassword;
+    ECBase::ECString gameMasterPassword;
     int pad4316c[(0x431bc - 0x4316c) / 4];
-    std::wstring wstr431bc;
+    ECBase::ECString wstr431bc;
     int pad431d8[(0x43210 - 0x431d8) / 4];
     std::list<int> sessionList;
     CNetLayerSessionInfo* joinedSession;
