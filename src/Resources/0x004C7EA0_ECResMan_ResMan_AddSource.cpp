@@ -3,18 +3,18 @@
 // address-library name of 0x00649DB0, an optional-position insertion wrapper.
 #include <list>
 #include <utility>
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 namespace ECResMan { class ResourceSource; }
 typedef std::pair<std::list<ECResMan::ResourceSource*>::iterator,bool> TreePair;
 template<> std::pair<std::list<ECResMan::ResourceSource*>::iterator,bool>::pair();
 template<> void std::list<ECResMan::ResourceSource*>::push_back(ECResMan::ResourceSource* const&);
 namespace ECBase {
-class ECString { public: int pad[5]; unsigned length; unsigned capacity; bool operator==(const ECString&); };
 template<class T> class ECList : public std::list<T> { public: T* ListFrontOrDefault(TreePair*); T* GetNext_0xC(TreePair*); // 0x00649DB0 is a wrapper; the address library currently calls it std::list::insert.
  TreePair* Insert(TreePair*,const T&,const TreePair&); T unkC; };
 }
 class Core { public: template<class K,class V> void** MapFindValue(const K&); int pad[4]; };
 namespace ECResMan {
-class ResourceSource { public: virtual ~ResourceSource(); void AddReference(); int ComesBefore(ResourceSource*); ECBase::ECString name; int pad[(0x68-4-sizeof(ECBase::ECString))/4]; bool closed; bool open; };
 class ResMan { public:
  bool Lock(char); bool Unlock(); void IndexSourceByType(ResourceSource*); void NotifySourceListeners(int,ResourceSource*);
  bool AddSource(ECBase::ECString*,unsigned,void*,void*,ResourceSource**,void*,void*);
@@ -25,7 +25,7 @@ class ResMan { public:
 bool ECResMan::ResMan::AddSource(ECBase::ECString* name,unsigned key,void* p3,void* p4,ResourceSource** volatile out,void* p6,void* p7) {
  ResMan* owner=this;
  ResMan* self=owner;
- if (!name->length) return false;
+ if (!name->size()) return false;
  typedef ResourceSource* (__stdcall *MakerFn)(ECBase::ECString*,void*,void*,void*,void*);
  MakerFn maker=(MakerFn)*owner->mapStorage.MapFindValue<unsigned,void*>(key);
  if (!maker) return false;
@@ -41,7 +41,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString* name,unsigned key,void* p3,vo
   if(owner->Lock(0)==true) {
    ResourceSource* cur=*owner->list.ListFrontOrDefault(&pr);
    while(pr.second) {
-    if(!cur->closed && cur->name==*name) {
+    if(!cur->closed && static_cast<ECBase::ECString&>(cur->name)==*name) {
      cur->AddReference(); needMake=false; result=true;
      if(output) *output=cur;
      break;
@@ -64,7 +64,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString* name,unsigned key,void* p3,vo
     ResourceSource* cur=*next;
     while(valid) {
      if(!cur->closed) {
-      if(cur->name==*name) { cur->AddReference(); delete source; source=0; owner=self; goto done; }
+      if(static_cast<ECBase::ECString&>(cur->name)==*name) { cur->AddReference(); delete source; source=0; owner=self; goto done; }
       if((char)cur->ComesBefore(source)) { pr2.first=pr.first; pr2.second=valid; break; }
      }
      next=owner->list.GetNext_0xC(&pr);
