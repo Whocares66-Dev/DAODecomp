@@ -1,4 +1,5 @@
 #include "../../include/Graphics/ISceneInstance.h"
+#include "Graphics/ISceneSubManager.h"
 
 // The executable calls these iterator-pair constructors out of line.
 template<> std::pair<std::_Tree_iterator<int>, bool>::pair();
@@ -147,7 +148,7 @@ void Graphics::ISceneInstance::BeginAnimationUpdate(void* frame)
 void Graphics::ISceneInstance::WaitEmitterUpdate()
 {
     if (emitterManager != 0) {
-        emitterManager->WaitUpdate();
+        emitterManager->WaitForUpdate();
     }
 }
 
@@ -156,7 +157,7 @@ void Graphics::ISceneInstance::WaitEmitterUpdate()
 void Graphics::ISceneInstance::WaitAnimationUpdate()
 {
     if (animManager != 0) {
-        animManager->WaitUpdate();
+        animManager->WaitForUpdate();
     }
 }
 
@@ -526,9 +527,9 @@ void Graphics::ISceneInstance::OnObjectRemoved(void* objectInterface)
     if (simple == 0) {
         void* pvVar1 = objectInterface;
         umbraScene->RemoveObject(pvVar1);
-        animManager->OnObjectRemoved(pvVar1);
-        lightManager->OnObjectRemoved(pvVar1);
-        emitterManager->OnObjectRemoved(pvVar1);
+        animManager->RemoveObject(pvVar1);
+        lightManager->RemoveObject(pvVar1);
+        emitterManager->RemoveObject(pvVar1);
         return;
     }
     void* object = objectInterface ? (char*)objectInterface - 8 : 0;
@@ -710,9 +711,9 @@ void Graphics::ISceneInstance::OnObjectAdded(IBaseObject* objectInterface)
     if (simple == 0) {
         IBaseObject* obj = objectInterface;
         umbraScene->AddObject(obj);
-        animManager->OnObjectAdded(obj);
-        lightManager->OnObjectAdded(obj);
-        emitterManager->OnObjectAdded(obj);
+        animManager->AddObject(obj);
+        lightManager->AddObject(obj);
+        emitterManager->AddObject(obj);
         return;
     }
     objectInterface = reinterpret_cast<IBaseObject*>(static_cast<IRenderable*>(static_cast<GraphicsStructures::Object*>(objectInterface)));

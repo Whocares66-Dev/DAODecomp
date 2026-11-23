@@ -1,17 +1,15 @@
 // Candidate for 0x0046DD80 Renderer::EmitterManager::EmitterManager.
 
+#include "Graphics/ISceneSubManager.h"
+#include <vector>
+
 namespace Physics { struct Contact { int pad[8]; }; }
 namespace GraphicsStructures { struct ObjectNodeEmitter; }
 
-namespace std {
-template<class T>
-struct vector {
-    int pad[4];
-    vector(int);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+template<> std::vector<Physics::Contact>::vector(size_type);
+template<> std::vector<unsigned int>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 
 namespace Multithreading {
 class TaskGroup {
@@ -19,25 +17,6 @@ public:
     int pad[0xD];
     TaskGroup();
     ~TaskGroup();
-};
-}
-
-namespace Graphics {
-class ISceneInstance;
-class ISceneSubManager {
-public:
-    ISceneSubManager(int type, void* scene);
-    virtual ~ISceneSubManager();
-    virtual void PrepareFrame();
-    virtual void vf08();
-    virtual void BeginUpdate(void* unused1, void* unused2);
-    virtual void WaitForUpdate();
-    virtual void AddObject(void* object) = 0;
-    virtual void vf18();
-    virtual void RemoveObject(void* object) = 0;
-    virtual void OnObjectEvent(void* object, int kind) = 0;
-    int kind;
-    ISceneInstance* scene;
 };
 }
 
