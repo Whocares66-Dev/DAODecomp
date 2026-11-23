@@ -3,7 +3,16 @@
 namespace Graphics {
 class GraphicsCapabilitiesDriver {
 public:
-    virtual ~GraphicsCapabilitiesDriver();  // slot 0, 0x00867F90
+    // Force standalone emission for the owner unit's destructor and vftable checks.
+    __declspec(dllexport) GraphicsCapabilitiesDriver() {
+        unk0C = 0x1000;
+        unk08 = 0x1000;
+        unk04 = 0x1000;
+        gpuCount = 1;
+        vendor = 2;
+        unk14 = 0;
+    }
+    virtual ~GraphicsCapabilitiesDriver() {}  // slot 0, 0x00867F90
     virtual void vf04() = 0;
     virtual bool IsShaderModel(unsigned int version) = 0;
     virtual bool SupportsShaderModel(unsigned int version) = 0;
