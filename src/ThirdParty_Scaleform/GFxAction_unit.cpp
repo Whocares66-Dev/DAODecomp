@@ -6176,3 +6176,7 @@ void GFxDisasm::LogDisasm(const unsigned char* instructionDataArg)
 }
 
 #endif
+
+// FUNCTION: 0x00931870 GASEnvironment::Top1
+
+// FUNCTION: 0x00982910 GASValue::IsPrimitive

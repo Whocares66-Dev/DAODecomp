@@ -2960,3 +2960,7 @@ UPInt GFxTextDocView::GlyphPos2TextPos(UPInt glyphPosArg)
     return pEditorKit->GlyphPos2TextPos(glyphPosArg);
     return glyphPosArg;
 }
+
+// FUNCTION: 0x00990940 GFxTextLineBuffer::Line::GetNonNegLeading
+
+// FUNCTION: 0x009909D0 GFxTextParagraphFormat::IsRightAlignment

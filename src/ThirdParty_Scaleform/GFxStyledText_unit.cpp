@@ -3216,3 +3216,5 @@ bool multilineArg, bool condenseWhiteArg, const GFxTextStyleManager* styleMgrArg
 {
     return ParseHtmlImpl(htmlArg, htmlSizeArg, imgInfoArrArg, multilineArg, condenseWhiteArg, styleMgrArg);
 }
+
+// FUNCTION: 0x00984E80 GFxTextParagraphFormat::IsBullet

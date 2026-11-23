@@ -3274,3 +3274,7 @@ static void GFx_DumpLineStyles(FILE* fd, const Container& s)
 }
 
 #endif
+
+// FUNCTION: 0x00910220 GFxLoadProcess::Tell
+
+// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8

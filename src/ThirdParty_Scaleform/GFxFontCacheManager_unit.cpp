@@ -1237,3 +1237,7 @@ void GFxFontCacheManagerImpl::InitTextures(GRenderer* renArg)
     Cache.InitTextures(renArg);
 #endif
 }
+
+// FUNCTION: 0x00974AB0 GFxBatchPackageData::GFxBatchPackageData
+
+// FUNCTION: 0x00972590 GFxTextLineBuffer::GlyphEntry::GetAdvance
