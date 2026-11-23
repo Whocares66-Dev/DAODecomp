@@ -560,12 +560,14 @@ void GFxStream::LogParseClass(const GRectF &rcArg)
     LogParse(buffVar);
 }
 
+// FUNCTION: 0x009167F0
 void GFxStream::LogParseClass(const GRenderer::Cxform &cxformArg)
 {
     char buffVar[GFX_STREAM_BUFFER_SIZE];
     cxformArg.Format(buffVar);
     LogParse(buffVar);
 }
+// FUNCTION: 0x00916840
 void GFxStream::LogParseClass(const GRenderer::Matrix &matrixArg)
 {
     char buffVar[GFX_STREAM_BUFFER_SIZE];
