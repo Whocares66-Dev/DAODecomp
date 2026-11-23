@@ -1,0 +1,48 @@
+#ifndef INC_GFXEXTINTF_H
+#define INC_GFXEXTINTF_H
+
+#include "GRefCount.h"
+#include "GFxCharacter.h"
+#include "GFxObject.h"
+#include "GFxPlayerImpl.h"
+
+class GASExternalInterface;
+class GASExternalInterfaceProto;
+class GASExternalInterfaceCtorFunction;
+
+class GASValue;
+
+class GASExternalInterface : public GASObject
+{
+    friend class GASExternalInterfaceProto;
+    protected:
+    GASExternalInterface() {}
+    GASExternalInterface(GASStringContext*) {}
+    public:
+
+    GASExternalInterface(GASEnvironment* penv);
+
+    virtual ObjectType GetObjectType() const { return Object_Stage; }
+};
+
+class GASExternalInterfaceProto : public GASPrototype<GASExternalInterface>
+{
+    public:
+    GASExternalInterfaceProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor);
+
+    static void GlobalCtor(const GASFnCall& fn);
+};
+
+class GASExternalInterfaceCtorFunction : public GASFunctionObject
+{
+    static const GASNameFunction StaticFunctionTable[];
+    public:
+    GASExternalInterfaceCtorFunction(GASStringContext *psc);
+
+    bool GetMember(GASEnvironment *penv, const GASString& name, GASValue* val);
+
+    static void AddCallback(const GASFnCall& fn);
+    static void Call(const GASFnCall& fn);
+};
+
+#endif
