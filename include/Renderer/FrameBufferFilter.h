@@ -1,4 +1,5 @@
 #pragma once
+#include "Renderer/FrameBufferInstruction.h"
 #include <xutility>
 namespace std {
 class wstring { int pad[7]; public: wstring(); wstring(const wchar_t*); ~wstring(); wstring& operator=(const wstring&); };
@@ -27,7 +28,7 @@ namespace Graphics { class MaterialObjectInstance { public:
  void SetFloatParameter(void*,float*,bool); void SetParameter(void*,float*,int); void SetTextureParameterFromHandle(void*,void*);
 }; }
 namespace Renderer {
-class FrameBufferInstruction { public: virtual ~FrameBufferInstruction(); virtual void Execute(); virtual void Refresh(); bool unk4; };
+
 class FrameBufferFilter { public:
  virtual ~FrameBufferFilter();
  float* GetFloatParameter(void*); float* GetVector4Parameter(void*); void* GetTextureParameter(void*);

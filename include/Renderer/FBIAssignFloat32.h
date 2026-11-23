@@ -1,24 +1,11 @@
 #pragma once
+#include "Renderer/FrameBufferInstruction.h"
 
 namespace Renderer {
 class FrameBufferFilter {
 public:
     float* GetFloatParameter(void* name);
     float* SetFloatParameter(void* name, float initial);
-};
-}
-
-namespace Renderer {
-class FrameBufferInstruction {
-public:
-    FrameBufferInstruction() { enabled = 0; unk8 = 0; }
-    virtual ~FrameBufferInstruction();
-    virtual void Execute() = 0;
-    virtual void Refresh();
-    unsigned char enabled;
-    unsigned char pad5;
-    unsigned short pad6;
-    int unk8;
 };
 }
 

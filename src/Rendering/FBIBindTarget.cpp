@@ -104,6 +104,7 @@ Renderer::FBIBindTarget::~FBIBindTarget()
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045E190
 Renderer::FBIBindTarget::FBIBindTarget(RenderTarget* target, int slot, int viewportMode)
+    : FrameBufferInstruction(10)
 {
     if (target == 0 || target->unk28 != 0) {
         field0C = slot;

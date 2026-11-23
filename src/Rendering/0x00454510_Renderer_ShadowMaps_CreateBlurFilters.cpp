@@ -1,19 +1,13 @@
 // Isolate incompatible dependency declarations in the verified legacy headers.
 #include "Renderer/FrameBufferInstruction.h"
-#define FrameBufferInstruction FilterFrameBufferInstruction
 #define ECString FilterECString
 // The original call sites also prove reference forms of these pointer-ABI calls.
 #define AddInstruction(arg) AddInstruction(arg); FrameBufferFilter(const std::wstring&, const std::wstring&); void* SetTextureParameter(const std::wstring&, void*)
 #include "Renderer/FrameBufferFilter.h"
 #undef AddInstruction
 #undef ECString
-#undef FrameBufferInstruction
-#define FrameBufferInstruction BindFrameBufferInstruction
 #include "Renderer/FBIBindTarget.h"
-#undef FrameBufferInstruction
-#define FrameBufferInstruction SemanticFrameBufferInstruction
 #include "Renderer/FBIRunSemantic.h"
-#undef FrameBufferInstruction
 typedef std::wstring BlurString;
 #define std StageStd
 #define Refresh() Refresh(); FrameBufferStage(const ::BlurString&, int)
@@ -21,9 +15,7 @@ typedef std::wstring BlurString;
 #undef Refresh
 #undef std
 #define FrameBufferFilter AssignFrameBufferFilter
-#define FrameBufferInstruction AssignFrameBufferInstruction
 #include "Renderer/FBIAssignFloat32.h"
-#undef FrameBufferInstruction
 #undef FrameBufferFilter
 #define std ResourceStd
 #include "Renderer/FBRenderTargetResource.h"

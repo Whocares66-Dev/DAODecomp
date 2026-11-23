@@ -1,8 +1,6 @@
 // Candidate for 0x004610A0 Renderer::FrameBufferEffect::ParseRunInstruction.
 
-#define FrameBufferInstruction FrameBufferFilterInstruction
 #include "Renderer/FrameBufferFilter.h"  // verified class header (tools/adopt.py)
-#undef FrameBufferInstruction
 #include "Renderer/FBIRunSemantic.h"  // verified class header (tools/adopt.py)
 extern "C" wchar_t* __cdecl wcstok(wchar_t* string, const wchar_t* delimiters);
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);

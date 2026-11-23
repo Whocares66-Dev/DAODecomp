@@ -1,4 +1,5 @@
 #pragma once
+#include "Renderer/FrameBufferInstruction.h"
 
 class RenderTargetObj {
 public:
@@ -9,16 +10,7 @@ public:
 };
 
 namespace Renderer {
-class FrameBufferInstruction {
-public:
-    FrameBufferInstruction() { enabled = false; unk8 = 7; }
-    virtual ~FrameBufferInstruction() {}
-    virtual void Execute();
-    virtual void Refresh();
-    bool enabled;
-    char pad1[3];
-    int unk8;
-};
+
 
 class FBICopyTargetToTarget : public FrameBufferInstruction {
 public:
