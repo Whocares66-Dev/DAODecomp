@@ -1,9 +1,7 @@
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a shorter legacy C2DASource declaration.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 
 class CVirtualMachine {
 public:

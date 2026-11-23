@@ -1,8 +1,6 @@
 #include <windows.h>
 // CRules.h carries a shorter C2DASource definition; isolate the full interface.
-namespace PopupTable {
 #include "C2DASource.h"
-}
 #include "CRules.h"
 #define STDWSTRING_GS_BUFFER
 #include <PopupData.h>
@@ -30,7 +28,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
     args[1] = 0;
     if (argc >= 5 && g_pVirtualMachine->StackPopInteger(&args[1]) == 0) return -639;
     if (args[0] != 0) {
-        PopupTable::C2DASource* table = reinterpret_cast<PopupTable::C2DASource*>(g_rules->gdaStore->FindTable(0xcf));
+        C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0xcf));
         if (table != 0) {
             PopupData popup;
             popup.first.SetStringId(args[4]);

@@ -1,8 +1,6 @@
 #include "../../include/CSCommandHandler.h"
 // CRules.h embeds an older table interface; keep the complete interface above.
-#define C2DASource CRulesTableSource
 #include "CRules.h"
-#undef C2DASource
 
 class CCCreature {
 public:

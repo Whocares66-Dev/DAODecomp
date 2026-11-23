@@ -2,31 +2,8 @@
 
 #include "Container12.h"
 
-class C2DASource {
-public:
-    virtual ~C2DASource();
-    virtual bool IsLoaded() = 0;
-    virtual bool Load() = 0;
-    virtual bool Reset() = 0;
-    virtual unsigned int GetColumnCount() = 0;
-    virtual void vf14() = 0;
-    virtual int FindColumn(unsigned int columnHash) = 0;
-    virtual int FindRow(int rowId) = 0;
-    virtual bool GetStringByRowId(int rowId, unsigned int columnHash, void* out) = 0;
-    virtual bool GetFloatByRowId(unsigned int row, unsigned int column, float* out) = 0;
-    virtual bool GetIntByRowId(unsigned int row, unsigned int column, int* out) = 0;
-    virtual bool GetBoolByRowId(unsigned int row, unsigned int column, unsigned char* out) = 0;
-};
-
-class GdaStore {
-public:
-    char pad0[0x34];
-    GdaStore();
-    ~GdaStore();
-    C2DASource* FindTable(unsigned int tableId);
-    void LoadEnvironmentTables();
-    void Load();
-};
+#include "C2DASource.h"
+#include "GdaStore.h"
 
 class PlaceableStateTableCache : public Container12 {
 public:

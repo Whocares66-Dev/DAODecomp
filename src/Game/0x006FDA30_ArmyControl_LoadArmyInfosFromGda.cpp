@@ -1,9 +1,7 @@
 #include <windows.h>
 #include "C2DASource.h"
 // CRules.h carries an older, partial C2DASource declaration.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"
-#undef C2DASource
 
 class ArmyInfo;
 

@@ -1,12 +1,10 @@
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a partial table interface; retain the complete interface above.
-#define C2DASource CRulesC2DASource
 // Supplement the store's missing nonvirtual declaration; its layout is unchanged.
 #define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #undef LoadEnvironmentTables
-#undef C2DASource
 
 namespace std {
 class wstring {

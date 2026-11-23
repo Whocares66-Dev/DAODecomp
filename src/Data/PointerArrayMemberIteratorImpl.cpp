@@ -55,10 +55,7 @@ void* SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Highligh
     unsigned int i = (unsigned int)index;
     ECBase::ECDynArray<GUI::HighlightInfo*>* a = view;
     GUI::HighlightInfo** p;
-    if (a->first == 0 || i >= a->size())
-        p = &ECBase::ECDynArray<GUI::HighlightInfo*>::s_default;
-    else
-        p = &a->ElementAt(i);
+    p = a->GetOrDefault(i);
     GUI::HighlightInfo* v = *p;
     if (v != 0)
         return (char*)v + 0x1c;
@@ -84,10 +81,7 @@ void* SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScree
     unsigned int i = (unsigned int)index;
     ECBase::ECDynArray<GUI::GUIScreenshotInfo*>* a = view;
     GUI::GUIScreenshotInfo** p;
-    if (a->first == 0 || i >= a->size())
-        p = &ECBase::ECDynArray<GUI::GUIScreenshotInfo*>::s_default;
-    else
-        p = &a->ElementAt(i);
+    p = a->GetOrDefault(i);
     GUI::GUIScreenshotInfo* v = *p;
     if (v != 0)
         return (char*)v + 0x1c;
@@ -373,12 +367,7 @@ int SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledCon
 {
     if (index >= 0) {
         ECBase::ECDynArray<PRCInstalledContent*>* a = view;
-        PRCInstalledContent** b = a->first;
-        int count;
-        if (b == 0)
-            count = 0;
-        else
-            count = (int)(a->last - b);
+        int count = (int)a->size();
         if (index < count)
             return 1;
     }
@@ -553,48 +542,48 @@ void* SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation*>
 namespace SmartData {
 template<> int PointerArrayMemberIteratorImpl<Backpack>::IsValid() { if (index >= 0) { if (index < location->GetItemCount()) return 1; } return 0; }
 template<> void* PointerArrayMemberIteratorImpl<Backpack>::GetValue() { return location->GetItemAttributeByIndex(index); }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float>*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Ingredient*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
-template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial*>>::IsValid() { if (index >= 0) { int count = view->first == 0 ? 0 : (int)(view->last - view->first); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float>*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Ingredient*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
+template<> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial*>>::IsValid() { if (index >= 0) { int count = (int)view->size(); if (index < count) return 1; } return 0; }
 template<> int PointerArrayMemberIteratorImpl<Inventory>::IsValid() { if (index >= 0) { if (index < location->GetItemCount()) return 1; } return 0; }
 template<> void* PointerArrayMemberIteratorImpl<Inventory>::GetValue() { return location->GetItemAttributeByIndex(index); }
 template<> int PointerArrayMemberIteratorImpl<ItemRepository>::IsValid() { if (index >= 0) { if (index < location->GetItemCount()) return 1; } return 0; }

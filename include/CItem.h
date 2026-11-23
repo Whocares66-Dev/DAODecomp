@@ -1,5 +1,8 @@
 #pragma once
 
+// Units on the real header chain (SmartData/Attribute.h, e.g. through CCObject.h) use the real <string>; the legacy declaration
+// is kept for the matched files written against it, which must not change.
+#ifndef DAO_SMARTDATA_ATTRIBUTE_REAL
 namespace std {
 class wstring {
 public:
@@ -9,6 +12,7 @@ public:
 wstring(const wstring& other);
 };
 }
+#endif
 
 class ItemLocation {
 public:

@@ -1,8 +1,6 @@
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a partial declaration of the table interface.
-#define C2DASource CRulesC2DASource
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
 namespace std {
 class wstring {
 public:

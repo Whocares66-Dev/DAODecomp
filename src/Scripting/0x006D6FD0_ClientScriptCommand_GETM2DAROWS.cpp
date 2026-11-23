@@ -1,7 +1,5 @@
 // CRules.h still embeds the shorter C2DASource declaration.
-namespace TableInterface {
 #include "C2DASource.h"
-}
 #include <windows.h>
 // Complete the store interface locally with the signature from 0x004E0590.
 #define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
@@ -66,9 +64,9 @@ int ClientScriptCommand::GETM2DAROWS(int commandId, int argumentCount)
     }
     if (table != 0) {
         // vf14 returns the row count in EAX in the game ABI.
-        typedef int (__thiscall *RowCount)(TableInterface::C2DASource*);
-        TableInterface::C2DASource* source =
-            reinterpret_cast<TableInterface::C2DASource*>(table);
+        typedef int (__thiscall *RowCount)(C2DASource*);
+        C2DASource* source =
+            reinterpret_cast<C2DASource*>(table);
         value = (*reinterpret_cast<RowCount**>(source))[0x14 / sizeof(void*)](source);
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)

@@ -1,15 +1,6 @@
 #include <excpt.h>
 
-class CpuFeatures {
-public:
-    CpuFeatures();
-    void Detect();
-    bool DetectSSE();
-    bool DetectSSE2();
-    bool hasSSE;
-    bool hasSSE2;
-    static void* Get();
-};
+#include "CpuFeatures.h"
 
 // FUNCTION: 0x004D2530
 bool CpuFeatures::DetectSSE2()
