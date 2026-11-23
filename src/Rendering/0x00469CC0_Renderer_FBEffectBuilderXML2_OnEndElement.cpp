@@ -1,27 +1,30 @@
 #include "dao_vc8_intrin.h"
 #include "Renderer/FrameBufferResource.h"
 #include <vector>
+#include <list>
 
 template<> void std::vector<unsigned int>::push_back(const unsigned int&);
-
-// The filter and stage still carry local container declarations.
-#define std FilterContainers
-#include "Renderer/FrameBufferFilter.h"
-#undef std
-#define std StageHeaderStd
-#include "Renderer/FrameBufferStage.h"
-#undef std
-
-namespace std {
-template<class T>
-struct list {
-    int pad[4];
-    void push_back(const T& value);
-};
-}
-
+template<> void std::list<int>::push_back(const int&);
 
 namespace Renderer {
+// Only the members used by this callback are needed here. Keep the real VC8
+// string and container types without the legacy headers' namespace rewrites.
+class FrameBufferFilter {
+public:
+    virtual ~FrameBufferFilter();
+    bool enabled;
+};
+
+class FrameBufferStage {
+public:
+    virtual ~FrameBufferStage();
+    void AddFilter(unsigned int filter);
+    std::wstring name;
+    int event;
+    bool filtersDirty;
+    std::vector<unsigned int> filterIds;
+};
+
 class FrameBufferEffect {
 public:
     void SetEnabled(bool enabled);
@@ -36,6 +39,7 @@ public:
     int field8;
     int stateValue;
     std::list<int> items;
+    int unk1C; // The callback accesses outVec at 0x20.
     std::vector<unsigned int>* outVec;
     int counter;
     FrameBufferEffect* effect;
