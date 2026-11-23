@@ -1,12 +1,6 @@
 #include "Messages/MessageReceiver.h"
 #include <windows.h>
-#include <xstring>
-// Use the out-of-line string destructor so MSVC emits the original unwind states.
-#pragma push_macro("throw")
-#define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
-#define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
-#undef __forceinline
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageObserver.h"
@@ -26,7 +20,7 @@ class ObserverNotification {};
 template <class T, class L, class S, class N>
 class Attribute {
 public:
-    Attribute(const std::wstring& value);
+    Attribute(const ECBase::ECString& value);
     Attribute(const Attribute& other);
     ~Attribute();
 };
@@ -38,7 +32,7 @@ public:
     virtual void Slot2();
     virtual void Slot3();
     virtual void Slot4();
-    virtual void Register(std::wstring* name, unsigned int id);
+    virtual void Register(ECBase::ECString* name, unsigned int id);
 };
 
 class TokenManager {
@@ -84,7 +78,7 @@ public:
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int mask, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int mask, unsigned int flags);
     GUIScene(const GUIScene& other);
     virtual void OnShow();
     virtual void Close();
@@ -107,15 +101,34 @@ public:
 };
 }
 
-#pragma inline_depth(0)
+// Same empty constructor as Core/ECString.cpp; expose its body to the scoped
+// storage constructor below so its out-of-line entry folds to the engine's.
+__forceinline ECBase::ECString::ECString() {}
+
+// Own actual ECStrings without exposing their basic_string storage. Word-aligned
+// placement storage keeps VC8's original EH-only cookie and local ordering.
+class ScopedString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+public:
+    // Keep the constructor result in eax for the Attribute initializer.
+    __declspec(noinline) ScopedString() { value().ECBase::ECString::ECString(); }
+    __forceinline ScopedString(const wchar_t* text) { value().ECBase::ECString::ECString(text); }
+    __forceinline ~ScopedString() { value().~ECString(); }
+    __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline operator const ECBase::ECString&() { return value(); }
+private:
+    ScopedString(const ScopedString&);
+    ScopedString& operator=(const ScopedString&);
+};
+
 // FUNCTION: 0x0072E910
 GUI::GUIStartMenu::GUIStartMenu()
-    : GUIScene(L"StartMenu", L"startmenu2", 3, 0, 0), data(std::wstring())
+    : GUIScene(ScopedString(L"StartMenu"), ScopedString(L"startmenu2"), 3, 0, 0), data(ScopedString())
 {
-    std::wstring name(L"GUIStartMenu");
+    ScopedString name(L"GUIStartMenu");
     SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    unsigned int id = Crc32Wide(name._Myres >= 8 ? *(void**)name.buffer : (void*)name.buffer, name._Mysize);
+    unsigned int id = Crc32Wide(const_cast<wchar_t*>(name.value().c_str()), name.value().size());
     tm->SetObject(id, this);
-    tm->reg.Register(&name, id);
+    tm->reg.Register(&name.value(), id);
 }
 
