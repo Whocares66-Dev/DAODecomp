@@ -6,6 +6,27 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+
+// Opaque, correctly aligned storage keeps VC8's original temporary frame and
+// explicit constructor calls. The live object is always a real ECString;
+// construction, destruction and all string access use its public API.
+class ScopedECString {
+    typedef char StorageSizeCheck[sizeof(ECBase::ECString) % sizeof(unsigned) == 0 ? 1 : -1];
+    typedef char StorageAlignmentCheck[__alignof(ECBase::ECString) == __alignof(unsigned) ? 1 : -1];
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+    ScopedECString(const ScopedECString&);
+    ScopedECString& operator=(const ScopedECString&);
+    __forceinline ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline const ECBase::ECString* value() const { return reinterpret_cast<const ECBase::ECString*>(storage); }
+public:
+    __forceinline ScopedECString(const wchar_t* text) { value()->ECBase::ECString::ECString(text); }
+    ScopedECString();
+    __forceinline ~ScopedECString() { value()->ECBase::ECString::~ECString(); }
+    __forceinline operator const ECBase::ECString&() const { return *value(); }
+    __forceinline ECBase::ECString* get() { return value(); }
+    __forceinline const wchar_t* c_str() const { return value()->c_str(); }
+    __forceinline unsigned size() const { return value()->size(); }
+};
 namespace std {
 template<class P> class vector<P*, allocator<P*> > {
 public:
@@ -59,7 +80,6 @@ public:
     int pad[0x28 / 4];
     Attribute(const Attribute& other);
     Attribute(const ECBase::ECString&);
-    Attribute(const std::wstring&);
     void* GetAddress_0xC();
     ~Attribute();
 };
@@ -185,7 +205,7 @@ public:
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
-    std::wstring name;
+    ECBase::ECString name;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> filename;
     int layer;
     unsigned int behaviourMask;
@@ -230,7 +250,7 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<GUICommunityFeatures::tagFilterData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr154;
     int field170;
     int field174;
-    std::wstring field178;
+    ECBase::ECString field178;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr194;
     std::vector<unsigned int> field1bc;
 };
@@ -239,7 +259,7 @@ public:
 
 unsigned int __cdecl Crc32Wide(const wchar_t*, int);
 namespace SmartData { class TokenManager { public: class Map { public: virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void SetMemberName(void*, unsigned int); }; int unk0; Map map; static TokenManager* Get(); void SetObject(unsigned int, void*); }; }
-class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const std::wstring&); };
+class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const ECBase::ECString&); };
 class RetrieveAchievementListMessage;
 class RetrieveAchievementInfoMessage;
 class ClearAchievementStatusMessage;
@@ -252,46 +272,52 @@ class ScreenshotInfoChangedMessage;
 class GUICanDeleteSSMessage;
 class FilterScreenshotListMessage;
 class LoadScreenshotInfoMessage;
-__forceinline void RegisterAttribute(SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* object, const std::wstring& name, void* attribute) {
+__forceinline void RegisterAttribute(SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* object, const ECBase::ECString& name, void* attribute) {
     unsigned id = Crc32Wide(name.c_str(), name.size());
     object->AddMember(id, attribute);
     object->SetMemberName((void*)&name, id);
 }
 // FUNCTION: 0x006273A0
 GUI::GUICommunityFeatures::GUICommunityFeatures()
- : GUIScene(ECBase::ECString(L"GUICommunityFeatures"), ECBase::ECString(L"GUICommunityFeatures"), 6, 0, 0x22),
- attr0c0(ECBase::ECString(L"")), attr0e8((GUIAchievementInfo*)0), attr0f8(0), attr108(0), attr118(0),
+ : GUIScene(ScopedECString(L"GUICommunityFeatures"), ScopedECString(L"GUICommunityFeatures"), 6, 0, 0x22),
+ attr0c0(ScopedECString(L"")), attr0e8((GUIAchievementInfo*)0), attr0f8(0), attr108(0), attr118(0),
  attr128(std::vector<GUIScreenshotInfo*>(0)), attr144(0.0f), attr154(std::vector<tagFilterData*>(0)),
- field170(-1), field174(0), field178(L""), attr194(std::wstring()), field1bc(0)
+ field170(-1), field174(0), field178(L""), attr194(ScopedECString()), field1bc(0)
 {
-    { std::wstring objectName(L"GUICommunityFeatures");
+    { ScopedECString objectName(L"GUICommunityFeatures");
     SmartData::TokenManager* manager = SmartData::TokenManager::Get();
     unsigned int token = Crc32Wide(objectName.c_str(), objectName.size());
-    manager->SetObject(token, this); manager->map.SetMemberName(&objectName, token); }
-    { std::wstring name(L"AchievementCount"); RegisterAttribute(this, name, &attr0f8); }
-    { std::wstring name(L"AchievementInfo"); RegisterAttribute(this, name, &attr0e8); }
-    { std::wstring name(L"AchievementRefresh"); RegisterAttribute(this, name, &attr108); }
-    { std::wstring name(L"ScreenshotCount"); RegisterAttribute(this, name, &attr118); }
-    { std::wstring name(L"ScreenshotInfo"); RegisterAttribute(this, name, &attr128); }
-    { std::wstring name(L"UploadProgressPercentage"); RegisterAttribute(this, name, &attr144); }
-    { std::wstring name(L"OnlineDetails"); RegisterAttribute(this, name, &attr0c0); }
-    { std::wstring name(L"ScreenshotFilters"); RegisterAttribute(this, name, &attr154); }
-    { std::wstring name(L"SecretIcon"); RegisterAttribute(this, name, &attr194); }
-    { std::wstring name(L"RetrieveAchievementListMessage"); MessageFactoryRegistry::Get()->RegisterText<RetrieveAchievementListMessage>(name); }
-    { std::wstring name(L"RetrieveAchievementInfoMessage"); MessageFactoryRegistry::Get()->RegisterText<RetrieveAchievementInfoMessage>(name); }
-    { std::wstring name(L"ClearAchievementStatusMessage"); MessageFactoryRegistry::Get()->RegisterText<ClearAchievementStatusMessage>(name); }
-    { std::wstring name(L"RetrieveScreenshotListMessage"); MessageFactoryRegistry::Get()->RegisterText<RetrieveScreenshotListMessage>(name); }
-    { std::wstring name(L"SelectScreenshotMessage"); MessageFactoryRegistry::Get()->RegisterText<SelectScreenshotMessage>(name); }
-    { std::wstring name(L"UploadSelectedScreenshotsMessage"); MessageFactoryRegistry::Get()->RegisterText<UploadSelectedScreenshotsMessage>(name); }
-    { std::wstring name(L"DeleteSelectedScreenshotsMessage"); MessageFactoryRegistry::Get()->RegisterText<DeleteSelectedScreenshotsMessage>(name); }
-    { std::wstring name(L"UnselectAllScreenshotsMessage"); MessageFactoryRegistry::Get()->RegisterText<UnselectAllScreenshotsMessage>(name); }
-    { std::wstring name(L"ScreenshotInfoChangedMessage"); MessageFactoryRegistry::Get()->RegisterText<ScreenshotInfoChangedMessage>(name); }
-    { std::wstring name(L"GUICanDeleteSSMessage"); MessageFactoryRegistry::Get()->RegisterText<GUICanDeleteSSMessage>(name); }
-    { std::wstring name(L"FilterScreenshotListMessage"); MessageFactoryRegistry::Get()->RegisterText<FilterScreenshotListMessage>(name); }
-    { std::wstring name(L"LoadScreenshotInfoMessage"); MessageFactoryRegistry::Get()->RegisterText<LoadScreenshotInfoMessage>(name); }
+    manager->SetObject(token, this); manager->map.SetMemberName(objectName.get(), token); }
+    { ScopedECString name(L"AchievementCount"); RegisterAttribute(this, name, &attr0f8); }
+    { ScopedECString name(L"AchievementInfo"); RegisterAttribute(this, name, &attr0e8); }
+    { ScopedECString name(L"AchievementRefresh"); RegisterAttribute(this, name, &attr108); }
+    { ScopedECString name(L"ScreenshotCount"); RegisterAttribute(this, name, &attr118); }
+    { ScopedECString name(L"ScreenshotInfo"); RegisterAttribute(this, name, &attr128); }
+    { ScopedECString name(L"UploadProgressPercentage"); RegisterAttribute(this, name, &attr144); }
+    { ScopedECString name(L"OnlineDetails"); RegisterAttribute(this, name, &attr0c0); }
+    { ScopedECString name(L"ScreenshotFilters"); RegisterAttribute(this, name, &attr154); }
+    { ScopedECString name(L"SecretIcon"); RegisterAttribute(this, name, &attr194); }
+    { ScopedECString name(L"RetrieveAchievementListMessage"); MessageFactoryRegistry::Get()->RegisterText<RetrieveAchievementListMessage>(name); }
+    { ScopedECString name(L"RetrieveAchievementInfoMessage"); MessageFactoryRegistry::Get()->RegisterText<RetrieveAchievementInfoMessage>(name); }
+    { ScopedECString name(L"ClearAchievementStatusMessage"); MessageFactoryRegistry::Get()->RegisterText<ClearAchievementStatusMessage>(name); }
+    { ScopedECString name(L"RetrieveScreenshotListMessage"); MessageFactoryRegistry::Get()->RegisterText<RetrieveScreenshotListMessage>(name); }
+    { ScopedECString name(L"SelectScreenshotMessage"); MessageFactoryRegistry::Get()->RegisterText<SelectScreenshotMessage>(name); }
+    { ScopedECString name(L"UploadSelectedScreenshotsMessage"); MessageFactoryRegistry::Get()->RegisterText<UploadSelectedScreenshotsMessage>(name); }
+    { ScopedECString name(L"DeleteSelectedScreenshotsMessage"); MessageFactoryRegistry::Get()->RegisterText<DeleteSelectedScreenshotsMessage>(name); }
+    { ScopedECString name(L"UnselectAllScreenshotsMessage"); MessageFactoryRegistry::Get()->RegisterText<UnselectAllScreenshotsMessage>(name); }
+    { ScopedECString name(L"ScreenshotInfoChangedMessage"); MessageFactoryRegistry::Get()->RegisterText<ScreenshotInfoChangedMessage>(name); }
+    { ScopedECString name(L"GUICanDeleteSSMessage"); MessageFactoryRegistry::Get()->RegisterText<GUICanDeleteSSMessage>(name); }
+    { ScopedECString name(L"FilterScreenshotListMessage"); MessageFactoryRegistry::Get()->RegisterText<FilterScreenshotListMessage>(name); }
+    { ScopedECString name(L"LoadScreenshotInfoMessage"); MessageFactoryRegistry::Get()->RegisterText<LoadScreenshotInfoMessage>(name); }
     attr0e8.vf21((int)new GUIAchievementInfo());
     ((ECBase::ECString*)attr194.GetAddress_0xC())->Assign(L"SECRET");
 }
 
 
-
+// Same empty constructor body as Core/ECString.cpp, visible for this adapter.
+__forceinline ECBase::ECString::ECString() {}
+// Preserve the out-of-line empty constructor and its caller's EH state. With
+// global optimization enabled VC8 removes the original state transition.
+#pragma optimize("g", off)
+ScopedECString::ScopedECString() { value()->ECBase::ECString::ECString(); }
+#pragma optimize("g", on)
