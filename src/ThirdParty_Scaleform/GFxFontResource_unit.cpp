@@ -806,6 +806,7 @@ class GFxSystemFontResourceKey : public GRefCountBase<GFxSystemFontResourceKey>
         pFontProvider = fontProviderArg;
     }
 
+// FUNCTION: 0x0095EAF0
     bool operator == (GFxSystemFontResourceKey& otherArg) const
     {
         return (FontName == otherArg.FontName &&
