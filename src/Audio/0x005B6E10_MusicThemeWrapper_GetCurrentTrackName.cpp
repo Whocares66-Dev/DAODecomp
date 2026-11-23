@@ -1,31 +1,15 @@
 // Candidate for 0x005B6E10 MusicThemeWrapper::GetCurrentTrackName.
 
-class CMusicThemeContent {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual bool GetCurrentTrackName(void* outName);
-};
+#include "EclipsePrivate/CMusicThemeContent.h"
 
 class MusicThemeWrapper {
 public:
-    CMusicThemeContent* content;
-    bool GetCurrentTrackName(void* outName);
+    EclipsePrivate::CMusicThemeContent* content;
+    bool GetCurrentTrackName(std::wstring* outName);
 };
 
 // FUNCTION: 0x005B6E10
-bool MusicThemeWrapper::GetCurrentTrackName(void* outName)
+bool MusicThemeWrapper::GetCurrentTrackName(std::wstring* outName)
 {
     if (this->content != 0)
     {
