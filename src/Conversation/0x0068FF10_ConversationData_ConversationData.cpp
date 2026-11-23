@@ -1,14 +1,7 @@
 namespace ECBase { template<class T> class ECDynArray; }
-#pragma optimize("", off)
-#define __forceinline __declspec(noinline)
 // Constructs conversation attributes, registers their names, and binds the object token.
 #include <windows.h>
-#include <xstring>
-#define throw(...)
 #include "ECBase/ECString.h"
-#undef throw
-#undef __forceinline
-#pragma optimize("", on)
 // The named lookup table inherits concrete IAttribute implementations for
 // these two slots. Keep their original signatures and vtable positions.
 #undef RegisterClass
@@ -38,7 +31,7 @@ template<class T, class L, class S, class O> class Attribute;
 class NamedMemberLookup {};
 template<> class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    Attribute(const std::wstring& value);
+    Attribute(const ECBase::ECString& value);
     ~Attribute();
     int pad[10];
 };
@@ -121,58 +114,35 @@ public:
     GameModeDialog* owner;
 };
 
+static __forceinline void RegisterMember(SmartData::IAttribute& table, void* member, const ECBase::ECString& name)
+{
+    unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
+    table.AddMember(key, member);
+    table.SetMemberName(const_cast<ECBase::ECString*>(&name), key);
+}
+
+static __forceinline void RegisterToken(SmartData::SmartObject* object, const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int key = Crc32Wide(const_cast<wchar_t*>(name.c_str()), name.size());
+    tm->SetObject(key, object);
+    tm->inner4.SetMemberName(const_cast<ECBase::ECString*>(&name), key);
+}
+
 // FUNCTION: 0x0068FF10
 ConversationData::ConversationData(GameModeDialog* ownerDialog)
     : SmartObject(),
-      npcLine(std::wstring()),
-      picture(std::wstring()),
+      npcLine(ECBase::ECString()),
+      picture(ECBase::ECString()),
       responses(std::vector<void*>(0)),
       responsesReady(false),
       hasVO(false)
 {
     owner = ownerDialog;
-    {
-        std::wstring name(L"NPCLine");
-        wchar_t* data = name._Myres >= 8 ? name.heap : name.buffer;
-        unsigned int key = Crc32Wide(data, name._Mysize);
-        ((SmartData::IAttribute*)this)->AddMember(key, &npcLine);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"Responses");
-        wchar_t* data = name._Myres >= 8 ? name.heap : name.buffer;
-        unsigned int key = Crc32Wide(data, name._Mysize);
-        ((SmartData::IAttribute*)this)->AddMember(key, &responses);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"ResponsesReady");
-        wchar_t* data = name._Myres >= 8 ? name.heap : name.buffer;
-        unsigned int key = Crc32Wide(data, name._Mysize);
-        ((SmartData::IAttribute*)this)->AddMember(key, &responsesReady);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"Picture");
-        wchar_t* data = name._Myres >= 8 ? name.heap : name.buffer;
-        unsigned int key = Crc32Wide(data, name._Mysize);
-        ((SmartData::IAttribute*)this)->AddMember(key, &picture);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"HasVO");
-        wchar_t* data = name._Myres >= 8 ? name.heap : name.buffer;
-        unsigned int key = Crc32Wide(data, name._Mysize);
-        ((SmartData::IAttribute*)this)->AddMember(key, &hasVO);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"Conversation");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        wchar_t* data = name._Myres >= 8 ? name.heap : name.buffer;
-        unsigned int key = Crc32Wide(data, name._Mysize);
-        tm->SetObject(key, this);
-        tm->inner4.SetMemberName(&name, key);
-    }
+    RegisterMember(*this, &npcLine, L"NPCLine");
+    RegisterMember(*this, &responses, L"Responses");
+    RegisterMember(*this, &responsesReady, L"ResponsesReady");
+    RegisterMember(*this, &picture, L"Picture");
+    RegisterMember(*this, &hasVO, L"HasVO");
+    RegisterToken(this, L"Conversation");
 }
-
