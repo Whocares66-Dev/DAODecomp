@@ -43,12 +43,9 @@ public:
 };
 }
 
-class NamedWStringMap {
-public:
-    int pad[11];
-    NamedWStringMap(void* p);
-    ~NamedWStringMap();
-};
+#define std ConsoleMapStorage
+#include "NamedWStringMap.h"
+#undef std
 
 namespace Online {
 class TextTable {

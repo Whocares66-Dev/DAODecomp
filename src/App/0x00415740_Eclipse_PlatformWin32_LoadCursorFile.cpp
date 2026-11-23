@@ -5,7 +5,9 @@ template<class K, class V> class map { public: unsigned char insert(const K&, co
 }
 class String { public: std::wstring ToLowerAscii(); };
 namespace ECFileAccess { class Aliases { public: static Aliases* Get(); std::wstring Path(const std::wstring&); }; }
-typedef std::map<std::wstring, unsigned int> NamedWStringMap;
+#define std CursorMapStorage
+#include "NamedWStringMap.h"
+#undef std
 namespace Eclipse { class PlatformWin32 { public: void LoadCursorFile(String*); char pad0[0x64]; NamedWStringMap cursors; }; }
 // FUNCTION: 0x00415740
 void Eclipse::PlatformWin32::LoadCursorFile(String* name) {
@@ -14,7 +16,7 @@ void Eclipse::PlatformWin32::LoadCursorFile(String* name) {
     if (file.capacity < 8) path = file.storage.buf;
     unsigned int cursor = (unsigned int)LoadImageW(NULL, path, 2, 0, 0, 0x10);
     if (!cursor) GetLastError();
-    cursors.insert(name->ToLowerAscii(), cursor);
+    reinterpret_cast<std::map<std::wstring, unsigned int>&>(cursors.map).insert(name->ToLowerAscii(), cursor);
 }
 
 
