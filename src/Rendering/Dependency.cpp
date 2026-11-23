@@ -1,6 +1,5 @@
-#define DAO_WSTRING_CONCAT_OPERATIONS
 #include "ECBase/ECString.h"
-#include "../../include/GraphicsStructures/Dependency.h"
+#include "Graphics/IMemoryFootprint.h"
 namespace GraphicsStructures {
 class Object {
 public:
@@ -40,6 +39,33 @@ public:
     virtual void vf84(void* a);
     virtual void vf88(void* a);
 };
+
+class ObjectNode;
+// This translation unit uses the engine pool string family for node names.
+class Dependency : public Graphics::IMemoryFootprint {
+public:
+    Object* target;
+    ObjectNode* targetNode;
+    ECBase::ECString targetNodeName;
+    bool appliedThisFrame;
+    Object* owner;
+
+    Dependency();
+    virtual ~Dependency();
+    virtual void GetMemoryFootprint(int* a, int* b) = 0;
+    virtual void RemoveFromFollower(void* a) = 0;
+    virtual void SetTarget(void* a);
+    virtual void Update(void* a) = 0;
+    virtual void vf14();
+    virtual void vf18();
+    virtual void OnAttached(void* a);
+    virtual void OnDetached(void* a);
+    void Initialize(void* target, void* node, const ECBase::ECString* nodeName);
+    void Clear();
+    bool IsBoundToNode(void* node);
+    void Forget();
+    void Detach();
+};
 }
 
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
@@ -63,7 +89,7 @@ GraphicsStructures::Dependency::~Dependency()
 
 // From src/Rendering/0x00568BB0_GraphicsStructures_Dependency_Initialize.cpp
 // FUNCTION: 0x00568BB0
-void GraphicsStructures::Dependency::Initialize(void* target, void* node, const std::wstring* nodeName)
+void GraphicsStructures::Dependency::Initialize(void* target, void* node, const ECBase::ECString* nodeName)
 {
     if (this->target && this->target != (Object*)target)
         this->target->vf88(this);
@@ -80,7 +106,7 @@ void GraphicsStructures::Dependency::Clear()
 {
     this->target = 0;
     this->targetNode = 0;
-    ((ECBase::ECString*)&this->targetNodeName)->Assign(&DAT_00adef14);
+    this->targetNodeName.Assign(&DAT_00adef14);
 }
 
 // From src/Rendering/0x00568C20_GraphicsStructures_Dependency_IsBoundToNode.cpp
