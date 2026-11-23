@@ -3,6 +3,7 @@
 #define GASEnvironment GASStringContext
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #undef GASEnvironment
+struct GASStringContext { char* unk0; };
 #include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct RefObj { char pad[12]; int refs; void FUN_009802B0(); };
 RefObj* __fastcall FUN_00980310(unsigned**, void*, const char*, int, unsigned);

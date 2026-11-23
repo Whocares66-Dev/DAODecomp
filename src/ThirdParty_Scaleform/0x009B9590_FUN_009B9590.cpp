@@ -2,6 +2,7 @@
 #define GASEnvironment GASInterfaceEnvironment
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #undef GASEnvironment
+struct GASInterfaceEnvironment { char* unk0; };
 #include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 struct FunctionRef {
  void* object;

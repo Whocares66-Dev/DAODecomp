@@ -4,6 +4,7 @@
 #define GASEnvironment InterfaceEnvironmentView
 #include "GASObjectInterface.h"
 #undef GASEnvironment
+struct InterfaceEnvironmentView { char* unk0; };
 // The environment header's deallocator class is separate from the allocation namespace.
 #define GMemory EnvironmentMemory
 #include "GASEnvironment.h"

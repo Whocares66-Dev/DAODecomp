@@ -5,6 +5,7 @@
 
 #include "GASObjectInterface.h"
 #undef GASEnvironment
+struct InterfaceEnvironmentView { char* unk0; };
 
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface {
 public:
