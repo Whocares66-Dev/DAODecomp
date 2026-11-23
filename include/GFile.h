@@ -1,15 +1,33 @@
 #pragma once
 #include "GRefCountBase.h"
+
 class GFileConstants {};
+
 class GFile : public GRefCountBase<GFile>, public GFileConstants {
 public:
-    GFile();
+    GFile() throw();
     virtual ~GFile() throw();
-    virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
-    virtual void v4() = 0; virtual void v5() = 0; virtual void v6() = 0;
-    virtual void v7() = 0; virtual void v8() = 0; virtual void v9() = 0;
-    virtual void v10() = 0; virtual void v11() = 0; virtual void v12() = 0;
-    virtual void v13() = 0; virtual void v14() = 0; virtual void v15() = 0;
-    virtual void v16() = 0; virtual void v17() = 0; virtual void v18() = 0;
+    virtual void GetFilePath() = 0;
+    virtual int IsValid() = 0;
+    virtual bool vf0C() = 0;
+    virtual int Tell() = 0;
+    virtual __int64 LTell() = 0;
+    virtual int GetLength() = 0;
+    virtual __int64 LGetLength() = 0;
+    virtual int GetErrorCode() = 0;
+    virtual int Write(const void*, int) = 0;
+    virtual int Read(void*, int) = 0;
+    virtual int SkipBytes(int) = 0;
+    virtual int BytesAvailable() = 0;
+    virtual bool Flush() = 0;
+    virtual int Seek(int, int) = 0;
+    virtual __int64 LSeek(__int64, int) = 0;
+    virtual bool ChangeSize(int) = 0;
+    virtual int CopyFromStream(GFile*, int) = 0;
+    virtual bool Close() = 0;
 };
 
+// The owner source emits the constructor; callers use its verified inline body.
+#ifndef GFILE_OUT_OF_LINE
+__forceinline GFile::GFile() throw() { SetRefCountModeNoThrow(this, 1); }
+#endif

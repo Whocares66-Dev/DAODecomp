@@ -1,8 +1,8 @@
-struct GFile;
+#include "GFile.h"
 typedef void (__thiscall *Fn0)(GFile*);
 typedef void (__fastcall *Fn1)(GFile*, int);
 struct Vt8 { Fn0 f0; Fn1 f1; };
-struct GFile { virtual void f0(); virtual void f4(); virtual void f8(); virtual void fC(); virtual int Tell(); virtual void f14(); virtual void f18(); virtual void f1C(); virtual void f20(); virtual void f24(); virtual int Read(void*, int); int unk4; Vt8* vt8; };
+
 __forceinline void Read32(GFile* source, unsigned& v) { v = 0; source->Read(&v,4); }
 struct Info { char pad[0x14]; int flags; };
 struct Sink { char pad[0x14]; };
@@ -50,17 +50,17 @@ bool GFxStream::FUN_00913F80(GFile* file, Sink* log, GFxZlibState* zlib, Info* i
  if (compressed) flags |= 1;
  if (!log || !info || !(info->flags & 1)) verbose = false;
  if (verbose) FUN_009131F0(log, 0x30, "SWF File version = %d, File length = %d\n", ver, len);
- source->vt8->f0(source);
+ ((Vt8*)source->referenceOps)->f0(source);
  GFile* stream = source;
  if (compressed) {
   if (!zlib) {
    if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader - unable to read compressed SWF data; GFxZlibState is not set.\n");
-   source->vt8->f1(source,0);
+   ((Vt8*)source->referenceOps)->f1(source,0);
    return false;
   }
   if (verbose) FUN_009131F0(log, 0x30, "SWF file is compressed.\n");
   stream = zlib->Create(source);
-  source->vt8->f1(source,0);
+  ((Vt8*)source->referenceOps)->f1(source,0);
   end = length - 8;
  }
  Set(stream, log, info);
@@ -82,16 +82,16 @@ bool GFxStream::FUN_00913F80(GFile* file, Sink* log, GFxZlibState* zlib, Info* i
    record.FUN_00913E50(this, 1000);
    if (((unsigned)GetRecord(&record)->version & 0xffffff00u) != 0x200) {
     if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader read failed - incompatible GFX file, version 2.x expected\n");
-    if (stream) stream->vt8->f1(stream,0);
+    if (stream) ((Vt8*)stream->referenceOps)->f1(stream,0);
     return false;
    }
    FUN_00915E80();
   } else {
    if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader read failed - no ExporterInfo tag in GFX file header\n");
-   if (stream) stream->vt8->f1(stream,0);
+   if (stream) ((Vt8*)stream->referenceOps)->f1(stream,0);
    return false;
   }
  }
- if (stream) stream->vt8->f1(stream,0);
+ if (stream) ((Vt8*)stream->referenceOps)->f1(stream,0);
  return true;
 }

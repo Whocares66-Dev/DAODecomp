@@ -15,5 +15,5 @@ void GBufferedFile::Close() {
     case 1: unk18 = 0; break;
     case 2: FlushBuffer(); break;
     }
-    return unk10->v18();
+    unk10->Close();
 }
