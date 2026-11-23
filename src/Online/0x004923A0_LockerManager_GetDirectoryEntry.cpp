@@ -1,9 +1,5 @@
 #include <string.h>
-// These legacy overloads are external functions absent from the consolidated header.
-#include <xstring>
-#define AssignInt(a, b) AssignInt(a, b); std::string FUN_004C3AE0()
 #include "ECBase/ECString.h"
-#undef AssignInt
 
 // Preserve the original wide-buffer stack protection classification while using
 // the verified ECString declaration for construction, conversion and cleanup.
@@ -11,9 +7,9 @@ struct DirectoryString {
     wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
     __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
     __forceinline DirectoryString() { value().ECString::ECString(); }
-    __forceinline DirectoryString(const char* text) { value().textref().basic_string::basic_string(text); }
+    __forceinline DirectoryString(const char* text) { value().ECString::ECString(text); }
     __forceinline ~DirectoryString() { value().~ECString(); }
-    __forceinline std::string FUN_004C3AE0() { return value().FUN_004C3AE0(); }
+    __forceinline std::string ToUtf8() { return value().ToUtf8(); }
 };
 
 void* FUN_00A1D9B0(int v);
@@ -66,11 +62,11 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString* name)
     result.unk17c = 0;
     result.unk184 = 0;
     result.unk188 = 0;
-    strncpy(result.unk80, empty.FUN_004C3AE0().c_str(), 0x80);
-    strncpy(result.unk164, empty.FUN_004C3AE0().c_str(), 0x14);
-    strncpy(result.unk100, empty.FUN_004C3AE0().c_str(), 0x40);
-    strncpy(result.unk150, empty.FUN_004C3AE0().c_str(), 0x14);
-    strncpy(result.unk0, empty.FUN_004C3AE0().c_str(), 0x80);
-    strncpy(result.unk140, empty.FUN_004C3AE0().c_str(), 0x10);
+    strncpy(result.unk80, empty.ToUtf8().c_str(), 0x80);
+    strncpy(result.unk164, empty.ToUtf8().c_str(), 0x14);
+    strncpy(result.unk100, empty.ToUtf8().c_str(), 0x40);
+    strncpy(result.unk150, empty.ToUtf8().c_str(), 0x14);
+    strncpy(result.unk0, empty.ToUtf8().c_str(), 0x80);
+    strncpy(result.unk140, empty.ToUtf8().c_str(), 0x10);
     return result;
 }
