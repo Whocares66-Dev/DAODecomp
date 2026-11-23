@@ -128,6 +128,7 @@ GASString GASString::ToLower() const
     return GASString(pNode->pLower ? pNode->pLower : GetManager()->GetEmptyStringNode());
 }
 
+// FUNCTION: 0x009807E0
 void GASString::operator = (const char* strArg)
 {
     AssignNode(GetManager()->CreateStringNode(strArg, strlen(strArg)));
@@ -362,6 +363,7 @@ char* GASStringManager::AllocTextBuffer(const char* bufferArg, size_t lengthArg)
     return buffVar;
 }
 
+// FUNCTION: 0x0097FEA0
 bool operator == (GASStringNode* nodeArg, const GASStringKey &strArg)
 {
     if (nodeArg->Size != strArg.Length)
@@ -445,6 +447,7 @@ GASStringNode* GASStringManager::CreateStringNode(const wchar_t* wstrArg)
     return CreateStringNode(strBuffVar.ToCStr(), strBuffVar.GetSize());
 }
 
+// FUNCTION: 0x00980540
 GASStringNode* GASStringManager::CreateStringNode(const char* str1Arg, size_t l1Arg,
 const char* str2Arg, size_t l2Arg)
 {
