@@ -2,7 +2,6 @@
 #include "ResRef.h"
 #include <new>
 #define DAO_ADOPT_AREA_LOAD_TYPES
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
 #include "Resources.h"
@@ -95,7 +94,7 @@ class CScriptEvent : public CDataArrays {
     int type;
     unsigned creator;
     unsigned target;
-    std::wstring ownScript;
+    ECBase::ECString ownScript;
     void* resourceNames;
     void* attachedPointers;
 };
@@ -188,27 +187,29 @@ class CClientExoApp {
     WorldMap* GetWorldMap();
     void SetPaused(bool,bool);
     CCArea* GetControlledCreatureArea();
-    bool RunScriptOnControlledCreature(const std::wstring&);
+    bool RunScriptOnControlledCreature(const ECBase::ECString&);
 };
 extern CClientExoApp* g_clientExoApp;
 class OnlineFeatures {
-    public: void SendOnlineTelemetry(int,int,std::wstring*,int);
+    public: void SendOnlineTelemetry(int,int,ECBase::ECString*,int);
 };
 class EclipseGame {
     public: char pad[0x144];
-    std::wstring cutscene;
-    std::wstring stage;
+    ECBase::ECString cutscene;
+    ECBase::ECString stage;
     __forceinline unsigned CutsceneLength() const {
-        return cutscene._Mysize;
-    } char pad2[0x25c-0x17c];
+        return cutscene.size();
+    }
+    __forceinline unsigned StageLength() const { return stage.size(); }
+    char pad2[0x25c-0x17c];
     int unk25c;
     static EclipseGame* Get();
     OnlineFeatures* GetOnlineFeatures();
     void Shutdown();
-    std::wstring GetStartupScript();
-    void SetStartupScript(std::wstring);
+    ECBase::ECString GetStartupScript();
+    void SetStartupScript(ECBase::ECString);
 };
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 #include <Eclipse/IGraphics.h>
 extern Eclipse::IGraphics* g_graphics;
 class GameModeLoading {
@@ -270,7 +271,7 @@ void GameModeLoading::AreaLoadSteps() {
             CCPlayer* p;
             CCCreature* c;
             CCArea* a;
-            if(!FUN_00402CA0()->cutscene._Mysize && (p=g_clientExoApp->player) && (c=p->GetControlledCreature()) && (a=c->Area())) a->RaiseAreaLoadSpecialEvent(p,s->loadedFromSave);
+            if(!FUN_00402CA0()->CutsceneLength() && (p=g_clientExoApp->player) && (c=p->GetControlledCreature()) && (a=c->Area())) a->RaiseAreaLoadSpecialEvent(p,s->loadedFromSave);
             s->SetAreaStep(4);
             break;
         }
@@ -293,7 +294,7 @@ void GameModeLoading::AreaLoadSteps() {
             break;
         }
         case 5: {
-            if(g_clientExoApp->ai && FUN_00402CA0()->cutscene._Mysize == 0) {
+            if(g_clientExoApp->ai && FUN_00402CA0()->CutsceneLength() == 0) {
                 g_clientExoApp->ai->UpdateObjects();
                 g_clientExoApp->ai->Update(0);
                 CCArea* a=g_clientExoApp->GetControlledCreatureArea();
@@ -342,7 +343,7 @@ void GameModeLoading::AreaLoadSteps() {
                 a->SetSoundsAndMusicActive(true);
                 a->ApplyEffectsAfterLoad();
             }
-            if(FUN_00402CA0()->GetStartupScript()._Mysize > 0) {
+            if(FUN_00402CA0()->GetStartupScript().size() > 0) {
                 if(!g_clientExoApp->RunScriptOnControlledCreature(FUN_00402CA0()->GetStartupScript())) FUN_00402CA0()->Shutdown();
                 FUN_00402CA0()->SetStartupScript(g_emptyString);
             }
@@ -354,16 +355,16 @@ void GameModeLoading::AreaLoadSteps() {
             if(FUN_00402CA0()->CutsceneLength() > 0) {
                 GameModeCutsceneData* d=(GameModeCutsceneData*)GameModeCutsceneData::Create(&FUN_00402CA0()->cutscene);
                 if(d) {
-                    if(FUN_00402CA0()->stage._Mysize > 0 && d->player4) d->player4->SetStageByTag(&FUN_00402CA0()->stage);
+                    if(FUN_00402CA0()->StageLength() > 0 && d->player4) d->player4->SetStageByTag(&FUN_00402CA0()->stage);
                     g_clientExoApp->controller->SetGameMode(5,1,d);
                 } }
             if(EclipseGame::Get()) {
                 ResRef r=a->resRef;
                 ECBase::ECString name(r.ToCString());
                 ECBase::ECString left=name.Left(15);
-                std::wstring right=((const std::wstring&)name).substr(15u,~0u);
+                ECBase::ECString right=name.CheckedSubstring(15u,~0u);
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x4d415241,&left,0);
-                if(right._Mysize) EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x4d415242,&right,0);
+                if(right.size()) EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45,0x4d415242,&right,0);
             }
             FUN_00402CA0()->unk25c=0;
             field150=FUN_0041E870();
