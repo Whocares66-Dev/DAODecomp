@@ -32,7 +32,7 @@ __forceinline ReadResult Read(GStream* s) {
 // FUNCTION: 0x00938050
 void GASDoInitAction::NoOp_4(void* p) {
     ASContext* ctx = (ASContext*)p;
- if (unk4 && unk4->unk14 >= 1 && *unk4->unk10) {
+ if (unk4 && unk4->size >= 1 && *unk4->text) {
    GASActionBuffer* p = (GASActionBuffer*)GMemory::Alloc(0x28);
    if (p) { p->unk4 = 0x56471e89; p->unk8 = 0x9fe1234a; ActionData* d = unk4; char* t = ctx->GetTarget(); p = ::new((void*)p) GASActionBuffer((GASStringContext*)(t + 0x78), (GASActionBufferData*)d); } else p = 0;
    ctx->FUN_00967090(p, 2);
@@ -51,7 +51,7 @@ void __stdcall GASDoInitAction::FUN_00938180(Loader* loader, int* tag) {
  FUN_00917220* arena = &loader->context->arena;
  void* p;
  unsigned n = arena->remaining; if (n >= 8) { unsigned char* q = arena->current; n -= 8; unsigned char* next = q + 8; arena->current = next; arena->remaining = n; p = q; } else p = arena->FUN_00917640(8);
- GASDoInitAction* action; if (p) { ((GASDoInitAction*)p)->unk4 = 0; action = new(p) GASDoInitAction; } else action = 0;
+ GASDoInitAction* action; if (p) { action = new(p) GASDoInitAction; } else action = 0;
  s = loader->streamPtr ? loader->streamPtr : &loader->stream;
  action->FUN_00937ED0(s);
  loader->actions.Append(action);
