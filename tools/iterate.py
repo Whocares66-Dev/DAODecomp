@@ -59,21 +59,8 @@ def set_work(mode):
         c['work'] = mode
         p.write_text(json.dumps(c), encoding='utf-8')
         log('work: %s (this machine)' % mode)
-    # the VM follows the same mode; its batches are reserved by this machine's mode. Its pipeline re-reads that file
-    # every 2 s, so a write can collide with a read and fail (2026-11-22 12:52): retry
-    from cloud.batch import Transport
-    ps = ("$p='C:\\dao\\DAODecomp\\build\\control.json'; $c=Get-Content $p -Raw | ConvertFrom-Json; "
-          "$c | Add-Member -NotePropertyName work -NotePropertyValue '%s' -Force; "
-          "$c | ConvertTo-Json -Compress | Set-Content $p -Encoding utf8; 'ok'" % mode)
-    for attempt in range(6):
-        try:
-            Transport('dao-worker-1').ps(ps)
-            log('work: %s (VM)' % mode)
-            return
-        except Exception as e:
-            err = type(e).__name__
-            time.sleep(10)
-    log('VM work not set after 6 tries (%s): check it by hand' % err)
+    # The VM's mode is not set: each batch's driver selects its work from the job kinds in the batch, and a live
+    # 'work' override on the VM made it drop every job of another kind (2026-11-22 17:45: 139 adoption jobs, 0 runs).
 
 
 def active_kinds():
