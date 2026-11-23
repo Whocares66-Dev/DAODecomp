@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #pragma optimize("", off)
 #define __forceinline __declspec(noinline)
 #define throw(...)
@@ -9,16 +10,25 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #undef GetMemberId
 #undef HasMember
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
 #undef __forceinline
 #pragma optimize("", on)
 #undef GetClassInfo
 #undef RegisterClass
 
-class PopupLayerName : public std::wstring {
+// Keep temporary storage opaque to VC8's buffer-cookie analysis while constructing
+// and destroying real engine strings with their normal lifetime.
+class PopupLayerString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    PopupLayerString(const PopupLayerString&);
+    PopupLayerString& operator=(const PopupLayerString&);
 public:
-    PopupLayerName(const wchar_t* text) : std::wstring(text) {}
+    __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
+    __forceinline PopupLayerString(const wchar_t* text) { value().ECBase::ECString::ECString(text); }
+    __forceinline ~PopupLayerString() { value().ECBase::ECString::~ECString(); }
+    __forceinline operator const ECBase::ECString&() { return value(); }
+    __forceinline const wchar_t* c_str() { return value().c_str(); }
+    __forceinline unsigned size() { return value().size(); }
 };
 
 namespace ECBase {
@@ -160,61 +170,61 @@ SmartData::Attribute<unsigned int,L,S,N>::Attribute(const unsigned int& src) { *
 unsigned int Crc32Wide(const void*, int);
 namespace SmartData { class TokenManager { public: static TokenManager* Get(); void SetObject(unsigned, void*); char pad[4]; char inner[4]; }; }
 class ScriptDialogResultMessage;
-class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const std::wstring&); };
+class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const ECBase::ECString&); };
 
 
 // FUNCTION: 0x00709C30
 GUI::GUIPopupLayer::GUIPopupLayer()
- : GUIScene((const ECBase::ECString&)PopupLayerName(L"PopupLayer"), (const ECBase::ECString&)PopupLayerName(L"PopupLayer"), 7, 0, 0x20),
- a0c0(&std::wstring()),
+ : GUIScene(PopupLayerString(L"PopupLayer"), PopupLayerString(L"PopupLayer"), 7, 0, 0x20),
+ a0c0(&ECBase::ECString()),
  a0e8(0),
  a0f8(0),
- a108(&std::wstring()),
+ a108(&ECBase::ECString()),
  a130(0),
  a140(0),
- a150(&std::wstring()),
- a178(&std::wstring()),
- a1a0(&std::wstring()),
- a1c8(&std::wstring()),
+ a150(&ECBase::ECString()),
+ a178(&ECBase::ECString()),
+ a1a0(&ECBase::ECString()),
+ a1c8(&ECBase::ECString()),
  a1f0(0),
  a200(0),
- a210(&std::wstring()),
- a238(&std::wstring()),
- a260(&std::wstring()),
- a288(&std::wstring()),
- a2b0(&std::wstring()),
- a2d8(&std::wstring()),
- a300(&std::wstring()),
- a328(&std::wstring()),
+ a210(&ECBase::ECString()),
+ a238(&ECBase::ECString()),
+ a260(&ECBase::ECString()),
+ a288(&ECBase::ECString()),
+ a2b0(&ECBase::ECString()),
+ a2d8(&ECBase::ECString()),
+ a300(&ECBase::ECString()),
+ a328(&ECBase::ECString()),
  a350(0),
  a360(0),
  a370((unsigned int)-1)
 {
  SmartData::IAttribute* members = this;
- { std::wstring name(L"GUIPopupLayer"); SmartData::TokenManager* tm = SmartData::TokenManager::Get(); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); tm->SetObject(hash, this); reinterpret_cast<SmartData::IAttribute*>(tm->inner)->SetMemberName(&name, hash); }
- { std::wstring name(L"DialogBoxText"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a0c0); members->SetMemberName(&name, hash); }
- { std::wstring name(L"NumButtons"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a0e8); members->SetMemberName(&name, hash); }
- { std::wstring name(L"InputBox"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a0f8); members->SetMemberName(&name, hash); }
- { std::wstring name(L"InputText"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a108); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Filter"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a130); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Checkbox"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a140); members->SetMemberName(&name, hash); }
- { std::wstring name(L"CheckboxText"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a150); members->SetMemberName(&name, hash); }
- { std::wstring name(L"CheckboxControlledAttribute"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a178); members->SetMemberName(&name, hash); }
- { std::wstring name(L"PickerList"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a1a0); members->SetMemberName(&name, hash); }
- { std::wstring name(L"PickerDescriptions"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a1c8); members->SetMemberName(&name, hash); }
- { std::wstring name(L"PickerDefault"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a1f0); members->SetMemberName(&name, hash); }
- { std::wstring name(L"PickerResult"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a200); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Label0"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a210); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Callback0"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a238); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Label1"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a260); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Callback1"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a288); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Label2"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a2b0); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Callback2"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a2d8); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Label3"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a300); members->SetMemberName(&name, hash); }
- { std::wstring name(L"Callback3"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a328); members->SetMemberName(&name, hash); }
- { std::wstring name(L"ItemSplitAmount"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a350); members->SetMemberName(&name, hash); }
- { std::wstring name(L"ItemSplitMax"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a360); members->SetMemberName(&name, hash); }
- { std::wstring name(L"ItemStack"); unsigned hash = Crc32Wide((name._Myres >= 8 ? name.heap : name.buffer), name._Mysize); members->AddMember(hash, &a370); members->SetMemberName(&name, hash); }
- { std::wstring name(L"ScriptDialogResultMessage"); MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(name); }
+ { PopupLayerString name(L"GUIPopupLayer"); SmartData::TokenManager* tm = SmartData::TokenManager::Get(); unsigned hash = Crc32Wide(name.c_str(), name.size()); tm->SetObject(hash, this); reinterpret_cast<SmartData::IAttribute*>(tm->inner)->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"DialogBoxText"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a0c0); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"NumButtons"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a0e8); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"InputBox"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a0f8); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"InputText"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a108); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Filter"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a130); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Checkbox"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a140); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"CheckboxText"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a150); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"CheckboxControlledAttribute"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a178); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"PickerList"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a1a0); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"PickerDescriptions"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a1c8); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"PickerDefault"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a1f0); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"PickerResult"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a200); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Label0"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a210); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Callback0"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a238); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Label1"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a260); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Callback1"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a288); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Label2"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a2b0); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Callback2"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a2d8); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Label3"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a300); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"Callback3"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a328); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"ItemSplitAmount"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a350); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"ItemSplitMax"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a360); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"ItemStack"); unsigned hash = Crc32Wide(name.c_str(), name.size()); members->AddMember(hash, &a370); members->SetMemberName(&name.value(), hash); }
+ { PopupLayerString name(L"ScriptDialogResultMessage"); MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(name); }
 }
 
