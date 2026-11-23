@@ -4,8 +4,19 @@
 #include <list>
 #include <utility>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
-namespace ECResMan { class ResourceSource; }
+// This unit needs the pool-backed resource name; keep its declaration local.
+namespace ECResMan {
+class ResourceSource {
+public:
+ virtual ~ResourceSource();
+ void AddReference();
+ int ComesBefore(void*);
+ ECBase::ECString name; // +0x04
+ int pad20[(0x68 - 0x20) / 4];
+ bool closed; // +0x68
+ bool open; // +0x69
+};
+}
 typedef std::pair<std::list<ECResMan::ResourceSource*>::iterator,bool> TreePair;
 template<> std::pair<std::list<ECResMan::ResourceSource*>::iterator,bool>::pair();
 template<> void std::list<ECResMan::ResourceSource*>::push_back(ECResMan::ResourceSource* const&);
@@ -41,7 +52,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString* name,unsigned key,void* p3,vo
   if(owner->Lock(0)==true) {
    ResourceSource* cur=*owner->list.ListFrontOrDefault(&pr);
    while(pr.second) {
-    if(!cur->closed && static_cast<ECBase::ECString&>(cur->name)==*name) {
+    if(!cur->closed && cur->name==*name) {
      cur->AddReference(); needMake=false; result=true;
      if(output) *output=cur;
      break;
@@ -64,7 +75,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString* name,unsigned key,void* p3,vo
     ResourceSource* cur=*next;
     while(valid) {
      if(!cur->closed) {
-      if(static_cast<ECBase::ECString&>(cur->name)==*name) { cur->AddReference(); delete source; source=0; owner=self; goto done; }
+      if(cur->name==*name) { cur->AddReference(); delete source; source=0; owner=self; goto done; }
       if((char)cur->ComesBefore(source)) { pr2.first=pr.first; pr2.second=valid; break; }
      }
      next=owner->list.GetNext_0xC(&pr);
