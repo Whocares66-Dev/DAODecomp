@@ -1306,7 +1306,6 @@ GFxTextIMEStyle GFxTextCompositionString::GetDefaultStyles()
     return styles;
 }
 
-// FUNCTION: 0x00998D60
 GFxTextParagraph* GFxTextCompositionString::GetSourceParagraph()
 {
     UPInt pos = GetPosition();
@@ -1317,7 +1316,6 @@ GFxTextParagraph* GFxTextCompositionString::GetSourceParagraph()
     return NULL;
 }
 
-// FUNCTION: 0x00998DA0
 void GFxTextCompositionString::Reformat()
 {
     GFxTextParagraph* ppara = GetSourceParagraph();
@@ -1482,6 +1480,7 @@ GFxTextParagraph* GFxTextCompositionString::GetSourceParagraph()
     return NULL;
 }
 
+// FUNCTION: 0x00998DA0
 void GFxTextCompositionString::Reformat()
 {
     GFxTextParagraph* paraVar = GetSourceParagraph();
