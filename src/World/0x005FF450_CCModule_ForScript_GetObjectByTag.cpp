@@ -1,11 +1,4 @@
-#include <xstring>
-// Preserve the original out-of-line standard string destruction.
-#pragma push_macro("throw")
-#define throw(...) ; void unusedDestructorBody() __pragma(pop_macro("throw"))
-#pragma auto_inline(off)
 #include "ECBase/ECString.h"
-#pragma auto_inline(on)
-__forceinline ECBase::ECString::~ECString() {}
 #pragma strict_gs_check(on)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -39,9 +32,7 @@ public:
 int CCModule::ForScript_GetObjectByTag(ECBase::ECString* tag, int offset)
 {
     ECBase::ECString s = tag->Left(0x40);
-    const wchar_t* p = s.heap;
-    if (s._Myres < 8)
-        p = (const wchar_t*)&s.buffer;
+    const wchar_t* p = s.c_str();
     unsigned idx = FindTagIndex(p);
     idx += offset;
     if (tagIndex.IsValid(idx)) {
