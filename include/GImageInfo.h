@@ -2,7 +2,7 @@
 #include "GImage.h"
 #include <windows.h>
 
-class GRenderer;
+#include "GRenderer.h"
 struct Handler;
 class GTexture : public GRefCountBaseImpl {
 public:
@@ -24,12 +24,6 @@ public:
     virtual void vf20();
     virtual void vf24(ChangeHandler*);
     virtual void f10(ChangeHandler*);
-};
-
-class GRenderer : public GRefCountBase<GRenderer> {
-public:
-    virtual void GetRenderCaps();
-    virtual GTexture* CreateTexture();
 };
 
 // The change-handler interface occupies the secondary vptr at +0x10.

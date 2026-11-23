@@ -3,12 +3,7 @@
 #include "GImage.h"
 #undef unk2C
 
-// Restore GImage for the image-info constructor and fields after the local GImage declaration.
-#pragma push_macro("GImage")
-#define GImage GImageRefCountView
-#define CreateTexture() CreateTexture(); __pragma(pop_macro("GImage"))
 #include "GImageInfo.h"
-#undef CreateTexture
 // Creates a colored image from a character pattern and wraps it in image info.
 // FUNCTION: 0x00913AE0
 GImageInfo* FUN_00913AE0() {

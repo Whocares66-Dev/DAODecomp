@@ -8,9 +8,7 @@ namespace ResourceHeader {
 #include "GFxImageResource.h"  // verified class header (tools/adopt.py)
 }
 using ResourceHeader::GFxImageResource;
-namespace RendererHeader {
-#include "GRenderer.h"  // verified class header (tools/adopt.py)
-}
+#include "GRenderer.h"
 #include "GImageInfo.h"  // verified class header (tools/adopt.py)
 
 void operator_delete(void*);

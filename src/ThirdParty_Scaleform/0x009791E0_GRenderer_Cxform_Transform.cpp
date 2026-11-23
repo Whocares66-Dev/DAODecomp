@@ -4,12 +4,6 @@ public:
     unsigned char b, g, r, a;
 };
 
-class GRenderer_Cxform {
-public:
-    float m[8];
-    Color Transform(unsigned int color);
-};
-
 __forceinline float clamp(float x)
 {
     float y;
@@ -21,12 +15,12 @@ __forceinline float clamp(float x)
 }
 
 // FUNCTION: 0x009791E0
-Color GRenderer_Cxform::Transform(unsigned int color)
+Color GRenderer::Cxform::Transform(unsigned int color)
 {
-    float a = clamp((float)(int)(color >> 24) * m[6] + m[7]);
-    float b = clamp((float)(unsigned char)color * m[4] + m[5]);
-    float g = clamp((float)(unsigned char)(color >> 8) * m[2] + m[3]);
-    float r = clamp((float)(unsigned char)(color >> 16) * m[0] + m[1]);
+    float a = clamp((float)(int)(color >> 24) * data[6] + data[7]);
+    float b = clamp((float)(unsigned char)color * data[4] + data[5]);
+    float g = clamp((float)(unsigned char)(color >> 8) * data[2] + data[3]);
+    float r = clamp((float)(unsigned char)(color >> 16) * data[0] + data[1]);
     Color result;
     result.r = (unsigned char)r;
     result.g = (unsigned char)g;
