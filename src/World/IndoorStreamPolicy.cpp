@@ -45,7 +45,7 @@ void EC::IndoorStreamPolicy::Decide(Layout* a, int b, Chunk* c, int* out)
     p.z = 0.0f;
     if (a != 0)
         *(__m128*)&p = *(__m128*)&a->vec550;
-    float d = c->box120.DistanceSquared(&p);
+    float d = c->box120.DistanceSquared((const Math::Vector4f*)&p);
     float lo = unkC;
     float hi = unk10;
     if (d < nearSq) {

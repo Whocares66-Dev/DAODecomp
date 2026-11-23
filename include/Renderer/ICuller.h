@@ -1,22 +1,6 @@
 #pragma once
 #include <new>
-namespace Math {
-class CollisionObject {
-public:
-    virtual ~CollisionObject() {}
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C() = 0;
-    virtual bool IntersectSegment(void*, void*, void*, void*, void*) = 0;
-    virtual void SetMatrixA(void*);
-    virtual void SetMatrixB(void*);
-};
-class AABB : public CollisionObject {
-public:
-    virtual void vf0C();
-    virtual bool IntersectSegment(void*, void*, void*, void*, void*);
-};
-}
+#include "Math/AABB.h"
 namespace Renderer {
 class ICuller {
 public:
@@ -29,7 +13,7 @@ public:
     virtual void TestObject() = 0;
     virtual void TestSphere() = 0;
     static void* Create(int kind);
-    int pad0[7];
+    int pad0[4];
     Math::AABB collision;
 };
 }

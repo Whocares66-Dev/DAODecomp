@@ -1,19 +1,13 @@
 #include "../../include/Math/AABB.h"
 
+namespace Math { class Vector3 { public: static void* DivideScalar(void*, void*, float); }; }
+
 // From src/Core/0x00451C10_Math_AABB_AABB.cpp
-// FUNCTION: 0x00451C10
-Math::AABB::AABB()
-{
-    min.x = 0.0f;
-    min.y = 0.0f;
-    min.z = 0.0f;
-    max.x = 0.0f;
-    max.y = 0.0f;
-    max.z = 0.0f;
-    center.x = 0.0f;
-    center.y = 0.0f;
-    center.z = 0.0f;
-}
+// Emit the shared inline constructor for independent byte verification.
+// FUNCTION: 0x00451C10 Math::AABB::AABB
+#pragma inline_depth(0)
+void ConstructAABB(Math::AABB* out) { out->Math::AABB::AABB(); }
+#pragma inline_depth()
 
 // From src/Core/0x00452F40_Math_AABB_operator.cpp
 // FUNCTION: 0x00452F40

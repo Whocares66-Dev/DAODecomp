@@ -1,5 +1,7 @@
 #include "../../include/Renderer/CShadowCasterCuller.h"
+#define Vector4f SceneVector4f
 #include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
+#undef Vector4f
 struct PaddingByte { unsigned char value; };
 #define char PaddingByte
 #define Vector4f SphereVector4f
@@ -382,3 +384,5 @@ failed:
 
 
 
+
+inline Math::CollisionObject::~CollisionObject() {}

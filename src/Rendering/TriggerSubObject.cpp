@@ -6,12 +6,6 @@ inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 inline Math::CollisionObject::~CollisionObject() {}
 
-inline Math::AABB::AABB()
-{
-    min.x = 0.0f; min.y = 0.0f; min.z = 0.0f;
-    max.x = 0.0f; max.y = 0.0f; max.z = 0.0f;
-    center.x = 0.0f; center.y = 0.0f; center.z = 0.0f;
-}
 
 namespace ECBase {
 template <class T>

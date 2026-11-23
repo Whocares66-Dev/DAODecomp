@@ -42,12 +42,7 @@ public:
     Vec4 vec550;
 };
 
-namespace Math {
-class AABB {
-public:
-    float DistanceSquared(const Vec4* p);
-};
-}
+#include "Math/AABB.h"
 
 class Chunk {
 public:

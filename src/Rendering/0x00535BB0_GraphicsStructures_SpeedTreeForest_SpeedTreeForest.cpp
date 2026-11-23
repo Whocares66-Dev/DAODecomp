@@ -4,11 +4,7 @@
 #undef Vector4f
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
 // Isolate the culler header's legacy collision facades.
-#define CollisionObject CullerCollisionObject
-#define AABB CullerAABB
 #include "Renderer/ICuller.h"  // verified class header (tools/adopt.py)
-#undef AABB
-#undef CollisionObject
 #define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
@@ -94,8 +90,6 @@ __forceinline Graphics::IRenderableNode::IRenderableNode() : items((data.ClearDw
 
 // Preserve the originally inlined AABB initialization.
 __forceinline Math::CollisionObject::~CollisionObject() {}
-__forceinline Math::AABB::AABB()
-    : min(Vector4f::ZeroXYZ), max(Vector4f::ZeroXYZ), center(Vector4f::ZeroXYZ) {}
 
 static __forceinline void SetMin(Math::AABB& box, float v) {
     box.min.x = v; box.min.y = v; box.min.z = v; box.UpdateCenter();

@@ -14,8 +14,6 @@
 #undef Vector4f
 
 __forceinline Math::CollisionObject::~CollisionObject() {}
-__forceinline Math::AABB::AABB()
-    : min(BoxVector4f::ZeroXYZ), max(BoxVector4f::ZeroXYZ), center(BoxVector4f::ZeroXYZ) {}
 __forceinline Math::Sphere::~Sphere() {}
 
 namespace Math {

@@ -19,32 +19,7 @@ public:
 };
 class IRenderable;
 #include <vector>
-namespace Math {
-class CollisionObject { public:
-    CollisionObject() : x(0), y(0) {}
-    virtual ~CollisionObject() {}
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C() = 0;
-    virtual bool FUN_004D31C0(void* from, void* to, void* hit, void* params, void* extra) = 0;
-    virtual void SetMatrixA(void*);
-    virtual void SetMatrixB(void*);
-    int pad0[(0x110 - 4) / 4];
-    union { float f130; float x; }; union { float f134; float y; }; union { float f138; float z; }; int pad13c;
-    union { float f140; float a; }; union { float f144; float b; }; union { float f148; float c; }; int pad14c;
-    union { float f150; float d; }; union { float f154; float e; }; union { float f158; float f; }; int pad15c;
-};
-// The address library names 0x004D31C0 Math::CollisionObject::IntersectSegment.
-// CollisionObject's corresponding slot is pure virtual (0x008E17D6), so
-// Use the concrete slot address until ownership of IntersectSegment is resolved.
-class AABB : public CollisionObject { public:
-    virtual ~AABB() {}
-    virtual void vf0C();
-    virtual bool FUN_004D31C0(void* from, void* to, void* hit, void* params, void* extra);
-    AABB() { z=0; a=0; b=0; c=0; d=0; e=0; f=0; }
-    void UpdateCenter();
-};
-}
+#include "Math/AABB.h"
 namespace Renderer {
 class ICameraInternal;
 __declspec(align(16)) struct Vec4f { float x,y,z; int pad; };
@@ -54,7 +29,7 @@ public:
     virtual void SetCamera(ICameraInternal*) = 0; virtual void vf04() = 0; virtual ~ICuller() {}
     virtual void FilterNodes(std::vector<unsigned int>*, std::vector<unsigned int>*) = 0; virtual void FilterObjects(std::vector<unsigned int>*, std::vector<unsigned int>*) = 0;
     virtual bool TestNode(IRenderable*) = 0; virtual bool TestObject(IObjectStandIn*) = 0; virtual bool TestSphere(float*, float) = 0;
-    int pad04[3]; int kind; unsigned int flagsMask; int pad18[2]; Math::AABB volume;
+    int kind; unsigned int flagsMask; int pad18[2]; Math::AABB volume;
 };
 class IGenericMeshFrustumCuller : public ICuller {
 public:
@@ -115,12 +90,6 @@ public:
     float radius;
 };
 
-class Vector4f {
-public:
-    Vector4f() : x(0), y(0), z(0) {}
-    void* NormalizedW(float* source);
-    float x, y, z, w;
-};
 }
 
 namespace Math { class Matrix4x4f { public: static float* __cdecl MultiplyVector4(float* out, float* matrix, float* v); }; }
