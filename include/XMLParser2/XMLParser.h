@@ -1,4 +1,6 @@
 #pragma once
+#include "IXMLParser.h"
+
 namespace XMLParser2 {
 class ExpatParser {
 public:
@@ -7,12 +9,6 @@ public:
     bool Parse(void* buffer, int length);
 private:
     int pad0;
-};
-class IXMLParser {
-public:
-    virtual ~IXMLParser() {}
-    virtual bool Parse() = 0;
-    virtual int GetExpatParser() = 0;
 };
 class XMLParser : public IXMLParser {
 public:
