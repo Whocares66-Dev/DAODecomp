@@ -1,42 +1,29 @@
 #pragma once
 #include <vector>
+#include "ECBase/ECString.h"
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SQObject.h"
 
 namespace Renderer { class SubmissionGroup; }
 namespace std {
-// The address library records 0x004C3420 as std::operator+ with an LTCG
-// __thiscall convention (lhs in ecx; result and rhs on the stack; ret 8).
-// Its documented caller stand-in is a member of the wide string type.
-template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
-public:
-    int unk0;
-    union { wchar_t buf[8]; wchar_t* ptr; } storage;
-    unsigned length;
-    unsigned capacity;
-    basic_string();
-    ~basic_string();
-    basic_string operator+(const wchar_t*) const;
-};
 template<> vector<void*>::vector(size_type);
 template<> vector<unsigned>::vector(size_type);
 template<> void vector<unsigned>::_Tidy() throw();
 template<> void vector<unsigned>::push_back(const unsigned&);
 }
-namespace ECBase { template<class T> class ECDynArray { public: void Clear(bool); }; }
+#include "ECBase/ECDynArray.h"
 namespace Core {
 struct VectorHolder {
     template<class T> void VectorClear(bool);
 };
 }
-// Keep the LTCG wide-string declaration above the canonical group's <string> include.
 #include "Renderer/SubmissionGroup.h"
 namespace Renderer {
 class SubmissionQueueProgram : public SubmissionQueue {
 public:
     virtual void AddAll(void* items) { AddAllItems(items); }
     std::vector<unsigned> groupsA; // +0x08
-    std::wstring name; // +0x18
+    ECBase::ECString name; // +0x18
     unsigned unk34, flags38; int unk3C;
     unsigned version; // +0x40: serial in the high word, revision in the low word
     std::vector<unsigned> groupsB; // +0x44
@@ -48,7 +35,7 @@ public:
     void BumpVersion(); void SetActiveList(unsigned); void RemoveObject(void*);
     void DeleteGroups(bool); void Classify(void*); SubmissionGroup* AddGroup();
     void Clear(bool); void RebuildFilteredPasses(); void Reset(); void MakeDefault();
-    bool LoadXml(const std::wstring&); void UpdateFilteredPasses(); bool Load(void*,bool);
+    bool LoadXml(const ECBase::ECString&); void UpdateFilteredPasses(); bool Load(void*,bool);
 };
 }
 
@@ -90,12 +77,12 @@ class Resource;
 class Resources {
 public:
     Resource* resource;
-    Resources(std::wstring* name, int kind) { Find(this, name, kind); }
+    Resources(ECBase::ECString* name, int kind) { Find(this, name, kind); }
     ~Resources() { Release(); }
     int Size();
     void* Data();
     void Release();
-    static void Find(Resources* out, std::wstring* name, int kind);
+    static void Find(Resources* out, ECBase::ECString* name, int kind);
 };
 
 class XMLParserBase {

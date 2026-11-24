@@ -29,9 +29,7 @@
 namespace SceneLibrary { using ::std::pair; }
 #include "Graphics/ISceneInstance.h"
 
-#define std FrameBufferLibrary
 #define Core FrameBufferCore
-#define ECBase FrameBufferBase
 #define SynchSafePointer FrameBufferSafePointer
 #define SafePointer FrameBufferPointerBase
 #define ResourceHandle FrameBufferResourceHandle
@@ -45,9 +43,7 @@ namespace SceneLibrary { using ::std::pair; }
 #undef ResourceHandle
 #undef SafePointer
 #undef SynchSafePointer
-#undef ECBase
 #undef Core
-#undef std
 namespace Renderer {
     namespace ShadowMaps { void Shutdown(); }
     void ShutdownUmbra();

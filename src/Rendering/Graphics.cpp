@@ -31,8 +31,6 @@ class Graphics::MaterialParam {
         unsigned short unk1E;
         int usage;
     };
-#define std FrameBufferStd
-#define ECBase FrameBufferECBase
 #define Graphics FrameBufferGraphics
 #define Core FrameBufferCore
 #define g_graphics g_effectGraphics
@@ -40,8 +38,6 @@ class Graphics::MaterialParam {
 #undef g_graphics
 #undef Core
 #undef Graphics
-#undef ECBase
-#undef std
 
 extern "C" int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 

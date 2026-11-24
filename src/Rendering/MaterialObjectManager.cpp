@@ -2,7 +2,9 @@
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define _Tree ECStdTree
 #define _Tree_const_iterator ECStdTreeIterator
+#define wstring ECWString
 #include "ECBase/ECString.h"
+#undef wstring
 #undef _Tree
 #undef _Tree_const_iterator
 #undef _interlockedbittestandset
@@ -11,11 +13,13 @@
 #undef _Tree
 #undef _Tree_const_iterator
 #define std BuilderStd
+#define ECBase BuilderECBase
 #define Stub BuilderStub
 #define MaterialObject BuilderMaterialObject
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #undef MaterialObject
 #undef Stub
+#undef ECBase
 #undef std
 #define std ResourceStd
 #define Stub ResourceStub
@@ -141,7 +145,7 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int* first, int* second
                 if (node == tree->head) _invalid_parameter_noinfo();
                 key = &node->key;
             } else key = (const ECBase::ECString*)&self->unk10;
-            *out += key->length * sizeof(wchar_t);
+            *out += key->length() * sizeof(wchar_t);
             const RefHandle* handle;
             if (cur) {
                 if (!tree) _invalid_parameter_noinfo();
@@ -181,8 +185,8 @@ Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager:
 {
     ECBase::ECString a(*name);
     ECBase::ECString b(*name);
-    if (a.size > 3) {
-        ECBase::ECString sub = a.substr(a.size - 4, ~0u);
+    if (a.size() > 3) {
+        ECBase::ECString sub = a.CheckedSubstring(a.size() - 4, ~0u);
         if (!((ECBase::ECString*)&sub)->EqualsNoCase(L".mao")) {
             a = a + L".mao";
             b = a;

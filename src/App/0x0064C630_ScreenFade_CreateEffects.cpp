@@ -1,21 +1,17 @@
-#define wstring LibraryWideString
-#include <xstring>
-#undef wstring
+#include "ECBase/ECString.h"
 #include "Renderer/FBFloat32Resource.h"
 #include <windows.h>
 // Supply declarations omitted by this consolidated header without changing layout.
 #undef FindResource
-#define Refresh() Refresh(); FrameBufferResource* FindResource(const std::wstring& name)
-#define Clear(arg) Clear(arg); void RemoveAt(unsigned int index); void DeleteAll(bool deleteElements)
-#define push_back(arg) push_back(arg); bool empty() const; __forceinline T& front() { T* p; unsigned int n; if (first == 0 || (n = (unsigned int)(last - first)) == 0) { p = &s_default; } else { if (!(0 < n)) { _invalid_parameter_noinfo(); } p = first; } return *p; }
+#define Refresh() Refresh(); FrameBufferResource* FindResource(const ECBase::ECString& name)
 #include "Renderer/FrameBufferEffects.h"
 #undef Refresh
-#undef Clear
-#undef push_back
 #include "Renderer/FBVector4fResource.h"
 #include "Renderer/FBEclipseResource.h"
 #include "Math/VectorUA4f.h"
 #undef FindResource
+
+template<> bool std::vector<Renderer::FrameBufferEffect*>::empty() const;
 
 class ScreenFade {
 public:
@@ -35,50 +31,35 @@ public:
 void ScreenFade::CreateEffects()
 {
     if (colorFadeEffect == 0) {
-        std::vector<Renderer::FrameBufferEffect*> effects(0);
-        {
-            std::wstring name(L"da_colorfade");
-            Renderer::LoadFrameBufferEffects(&name, &effects);
-        }
+        ECBase::ECDynArray<Renderer::FrameBufferEffect*> effects(0);
+        Renderer::LoadFrameBufferEffects(static_cast<const ECBase::ECString&>(L"da_colorfade"), &effects);
         if (!effects.empty()) {
-            colorFadeEffect = effects.front();
+            colorFadeEffect = effects[0];
             ((ECBase::ECDynArray<unsigned int>*)&effects)->RemoveAt(0);
         }
         ((ECBase::ECDynArray<void*>*)&effects)->DeleteAll(false);
         if (colorFadeEffect == 0) {
             return;
         }
-        {
-            std::wstring name(L"Time");
-            colorFadeTime = colorFadeEffect->FindResource(name);
-        }
+        colorFadeTime = colorFadeEffect->FindResource(L"Time");
         colorFadeValue = 0.0f;
         Math::VectorUA4f startColour(0.0f, 0.0f, 0.0f, 0.0f);
         Math::VectorUA4f endColour(0.0f, 0.0f, 0.0f, 1.0f);
         Renderer::FrameBufferResource* p;
-        {
-            std::wstring name(L"StartColour");
-            p = colorFadeEffect->FindResource(name);
-        }
+        p = colorFadeEffect->FindResource(L"StartColour");
         if (p != 0) {
             int resourceKind = p->kind;
             if (resourceKind == 4)
                 ((Math::VectorUA4f*)((Renderer::FBVector4fResource*)p)->vecRaw)->Math::VectorUA4f::VectorUA4f(&startColour);
         }
-        {
-            std::wstring name(L"EndColour");
-            p = colorFadeEffect->FindResource(name);
-        }
+        p = colorFadeEffect->FindResource(L"EndColour");
         if (p != 0) {
             int resourceKind = p->kind;
             if (resourceKind == 4)
                 ((Math::VectorUA4f*)((Renderer::FBVector4fResource*)p)->vecRaw)->Math::VectorUA4f::VectorUA4f(&endColour);
         }
         Renderer::FrameBufferResource* f;
-        {
-            std::wstring name(L"TimeToFade");
-            f = colorFadeEffect->FindResource(name);
-        }
+        f = colorFadeEffect->FindResource(L"TimeToFade");
         if (f != 0) {
             int resourceKind = f->kind;
             if (resourceKind == 3)
@@ -92,29 +73,17 @@ void ScreenFade::CreateEffects()
         colorFadeEffect->SetEnabled(true);
     }
     if (blurEffect == 0) {
-        std::vector<Renderer::FrameBufferEffect*> blurEffects(0);
-        {
-            std::wstring name(L"da_blurdesaturate");
-            Renderer::LoadFrameBufferEffects(&name, &blurEffects);
-        }
+        ECBase::ECDynArray<Renderer::FrameBufferEffect*> blurEffects(0);
+        Renderer::LoadFrameBufferEffects(static_cast<const ECBase::ECString&>(L"da_blurdesaturate"), &blurEffects);
         if (!blurEffects.empty()) {
-            blurEffect = blurEffects.front();
+            blurEffect = blurEffects[0];
             ((ECBase::ECDynArray<unsigned int>*)&blurEffects)->RemoveAt(0);
         }
         ((ECBase::ECDynArray<void*>*)&blurEffects)->DeleteAll(false);
         if (blurEffect != 0) {
-            {
-                std::wstring name(L"Time");
-                blurTime = blurEffect->FindResource(name);
-            }
-            {
-                std::wstring name(L"FadeOutStart");
-                blurFadeOutStart = blurEffect->FindResource(name);
-            }
-            {
-                std::wstring name2(L"FadeDirection");
-                blurDirection = blurEffect->FindResource(name2);
-            }
+            blurTime = blurEffect->FindResource(L"Time");
+            blurFadeOutStart = blurEffect->FindResource(L"FadeOutStart");
+            blurDirection = blurEffect->FindResource(L"FadeDirection");
             blurEffect->SetEnabled(false);
             g_screenFrameBufferEffects.Add(blurEffect, 1);
         }

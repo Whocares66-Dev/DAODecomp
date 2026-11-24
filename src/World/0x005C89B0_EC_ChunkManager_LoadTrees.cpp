@@ -3,16 +3,12 @@
 #include <new>
 #include <xutility>
 #include "EclipsePrivate/CContent.h"
-namespace TreeLegacyStd { using std::pair; }
-// Keep the renderer's legacy STL declarations separate from the VC8 types.
-#define std TreeLegacyStd
 #define Vector3 SceneVector3
 #include "Renderer/LightManagerDefault.h"
 #undef Vector3
 #define ECDynArray WindDynArray
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #undef ECDynArray
-#undef std
 
 __forceinline Math::VectorUA4f::VectorUA4f() {}
 // Candidate for 0x005C89B0 EC::ChunkManager::LoadTrees.

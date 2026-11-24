@@ -121,24 +121,24 @@ void Renderer::FrameBufferEffects::SendEvent(void* arg)
     if (enabled == 0) {
         return;
     }
-    FrameBufferEffect** cur = effects.first;
+    FrameBufferEffect** cur = effects.RawFirst();
     int n = 0;
     if (cur != 0) {
-        n = ((int)effects.last - (int)cur) >> 2;
+        n = ((int)effects.RawLast() - (int)cur) >> 2;
     }
     FrameBufferEffect** begin;
     if (cur != 0 && n != 0) {
-        if (cur > effects.last) {
+        if (cur > effects.RawLast()) {
             _invalid_parameter_noinfo();
         }
-        if (cur >= effects.last) {
+        if (cur >= effects.RawLast()) {
             _invalid_parameter_noinfo();
         }
         begin = cur;
     } else {
         begin = 0;
     }
-    unsigned int count = effects.first == 0 ? 0 : ((int)effects.last - (int)effects.first) >> 2;
+    unsigned int count = effects.RawFirst() == 0 ? 0 : ((int)effects.RawLast() - (int)effects.RawFirst()) >> 2;
     unsigned char on = g_frameEffectsEnabled;
     for (unsigned int i = 0; i < count; ++i) {
         FrameBufferEffect* e = begin[i];
@@ -227,15 +227,15 @@ void Renderer::FrameBufferEffects::BlendValuesFrom(void* other, float t)
     }
     FrameBufferEffects* o = (FrameBufferEffects*)other;
     FrameBufferEffects* self = this;
-    FrameBufferEffect** first = self->effects.first;
-    unsigned count = (first == 0) ? 0 : (((char*)self->effects.last - (char*)first) >> 2);
+    FrameBufferEffect** first = self->effects.RawFirst();
+    unsigned count = (first == 0) ? 0 : (((char*)self->effects.RawLast() - (char*)first) >> 2);
     FrameBufferEffect** f;
     if (first != 0) {
         if (self->Size() != 0) {
-            if (first > self->effects.last) {
+            if (first > self->effects.RawLast()) {
                 _invalid_parameter_noinfo();
             }
-            if (first >= self->effects.last) {
+            if (first >= self->effects.RawLast()) {
                 _invalid_parameter_noinfo();
             }
             f = first;
@@ -269,13 +269,13 @@ void FrameBufferEffects::RemoveAutoClearTarget(void* target)
 void Renderer::FrameBufferEffects::Sort()
 {
     union { unsigned char c; int i; } flag;
-    Renderer::FrameBufferEffect** lastp = this->effects.last;
+    Renderer::FrameBufferEffect** lastp = this->effects.RawLast();
     flag.c = 0;
-    if (this->effects.first > lastp) {
+    if (this->effects.RawFirst() > lastp) {
         _invalid_parameter_noinfo();
     }
-    Renderer::FrameBufferEffect** firstp = this->effects.first;
-    if (firstp > this->effects.last) {
+    Renderer::FrameBufferEffect** firstp = this->effects.RawFirst();
+    if (firstp > this->effects.RawLast()) {
         _invalid_parameter_noinfo();
     }
     std::_Sort(firstp, lastp, (int)(lastp - firstp), flag.i);
@@ -294,12 +294,12 @@ Renderer::FrameBufferEffects::FrameBufferEffects(unsigned int reserve)
 // FUNCTION: 0x00457330
 unsigned int Renderer::FrameBufferEffects::LoadAndAdd(void* name, bool enabled)
 {
-    std::vector<Renderer::FrameBufferEffect*> local(0);
+    ECBase::ECDynArray<Renderer::FrameBufferEffect*> local(0);
     unsigned int count = LoadFrameBufferEffects(name, &local);
     if (count != 0) {
         bool en = enabled;
         for (unsigned int i = 0; i < count; ++i) {
-            name = local.At(i);
+            name = *local.GetOrDefault(i);
             if (name != 0) {
                 ((Renderer::FrameBufferEffect*)name)->SetEnabled(en);
                 reinterpret_cast<std::vector<void*>*>(&effects)->push_back(name);
@@ -332,7 +332,7 @@ void Renderer::FrameBufferEffects::DeleteAll()
     unsigned count = effects.size();
     if (count != 0) {
         do {
-            delete ((ECBase::ECDynArray<FrameBufferEffect*>*)&effects)->At(count - 1);
+            delete effects[count - 1];
             --count;
         } while (count > 0);
     }
@@ -430,13 +430,9 @@ void Renderer::FrameBufferEffects::Shutdown()
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();
-    std::vector<unsigned int>* p = Renderer::s_pendingFBEffectRequests;
+    ECBase::ECDynArray<unsigned int>* p = Renderer::s_pendingFBEffectRequests;
     delete p;
-    Renderer::s_sharedTargets._Erase(DAT_00C1EA84->f4);
-    DAT_00C1EA84->f4 = DAT_00C1EA84;
-    DAT_00C1EA88 = 0;
-    DAT_00C1EA84->f0 = DAT_00C1EA84;
-    DAT_00C1EA84->f8 = DAT_00C1EA84;
+    Renderer::s_sharedTargets.clear();
     g_loadedFrameBufferEffects.DeleteAll();
     g_screenFrameBufferEffects.DeleteAll();
     Renderer::g_areaColorCurveTexture.Assign(0);
@@ -487,6 +483,15 @@ void FrameBufferEffects::ClearAreaColorCurve(void)
 }
 
 // From src/Rendering/0x00458B10_Renderer_FrameBufferEffects_Startup.cpp
+// The names reach their callees as const ECString& temporaries (a named local adds a /GS buffer cookie).
+static __forceinline void RegisterTokenObject(const ECBase::ECString& name, void* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int crc = Crc32Wide(name.c_str(), name.size());
+    tm->SetObject(crc, object);
+    tm->data4.vf14(const_cast<ECBase::ECString*>(&name), crc);
+}
+
 // FUNCTION: 0x00458B10
 void Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
 {
@@ -512,23 +517,14 @@ void Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
         g_mainRenderTarget->fC = 1.0f;
 
         CreatePreallocatedResource();
-        s_pendingFBEffectRequests = new std::vector<unsigned int>(0);
+        s_pendingFBEffectRequests = new ECBase::ECDynArray<unsigned int>(0);
 
         CreateFullScreenQuad();
 
-        {
-            ECBase::ECString name(L"FrameBuffer");
-            SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-            unsigned int crc = Crc32Wide(name.capacity >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-            tm->SetObject(crc, &s_smartObject);
-            tm->data4.vf14(&name, crc);
-        }
+        RegisterTokenObject(L"FrameBuffer", &s_smartObject);
 
         LoadFBEffectFileByName(initialEffects);
-        {
-            ECBase::ECString defName(L"da_defaultcc");
-            g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(&defName, 1, 0);
-        }
+        g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(static_cast<const ECBase::ECString&>(L"da_defaultcc"), 1, 0);
         s_started = 1;
         g_frameEffectsEnabled = 1;
     }

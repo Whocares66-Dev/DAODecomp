@@ -2,25 +2,17 @@
 
 // These published headers carry private support declarations that overlap
 // with the camera header. Keep those unused declarations local to each header.
-#define std SubmissionProgramStd
 #include <vector>
-#undef std
 
-#define std FrameBufferEffectsStd
 #define ICameraInternal FrameBufferEffectsCamera
 #define Core FrameBufferEffectsCore
-#define ECBase FrameBufferEffectsECBase
 #define Resources FrameBufferEffectsResources
 #include "Renderer/FrameBufferEffects.h"
 #undef Resources
-#undef ECBase
 #undef Core
 #undef ICameraInternal
-#undef std
 
-#define std SubmissionProgramStd
 #include "Renderer/SubmissionQueueProgram.h"
-#undef std
 
 namespace D3DDriver {
 struct D3DGraphicsObject {
@@ -365,8 +357,8 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
     if (p) {
         int kind = p->kind;
         if (kind == 1) {
-            std::wstring name(*(std::wstring*)((char*)g_graphics + 0xd0));
-            if (name.size != 0) {
+            ECBase::ECString name(*(ECBase::ECString*)((char*)g_graphics + 0xd0));
+            if (!name.empty()) {
                 SubmissionQueueProgram* q = program;
                 q->Load(&name, true);
             }
@@ -376,7 +368,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
 
 // From src/Rendering/0x00465DA0_Renderer_ICameraInternal_ICameraInternal.cpp
 // FUNCTION: 0x00465DA0
-Renderer::ICameraInternal::ICameraInternal(const std::wstring& nm, int queueType) : f10(0.0f), f14(0.0f), f18(0.0f), f20(0.0f), f24(0.0f), f28(0.0f), f2c(1.0f), projectionDirty(true), name(nm)
+Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString& nm, int queueType) : f10(0.0f), f14(0.0f), f18(0.0f), f20(0.0f), f24(0.0f), f28(0.0f), f2c(1.0f), projectionDirty(true), name(nm)
 {
     float* zv = Vector3::Zero::Get();
     f120 = zv[0];

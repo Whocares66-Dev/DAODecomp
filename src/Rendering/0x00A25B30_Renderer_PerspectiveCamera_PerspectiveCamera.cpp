@@ -11,7 +11,7 @@
 namespace Renderer {
 class PerspectiveCamera : public ICameraInternal {
 public:
-    PerspectiveCamera(const std::wstring& name, bool applyAspectCorrection, int queueType);
+    PerspectiveCamera(const ECBase::ECString& name, bool applyAspectCorrection, int queueType);
     virtual ~PerspectiveCamera();
     virtual void SetViewport(int x, int y, int width, int height);
     virtual void SetFieldOfView(float fieldOfView);
@@ -29,7 +29,7 @@ extern float g_defaultFieldOfView;
 class EclipseGame { public: static EclipseGame* Get(); char pad[0x259]; char flag259; };
 
 // FUNCTION: 0x00A25B30
-Renderer::PerspectiveCamera::PerspectiveCamera(const std::wstring& name, bool applyAspectCorrection, int queueType)
+Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString& name, bool applyAspectCorrection, int queueType)
     : ICameraInternal(name, queueType), fieldOfView(1.5707963705062866f)
 {
     this->aspectRatio = 1.0f;
