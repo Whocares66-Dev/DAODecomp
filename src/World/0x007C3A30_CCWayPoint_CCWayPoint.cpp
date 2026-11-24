@@ -19,13 +19,11 @@
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 // Slot 0x3c has the CCObject spelling in the waypoint vtable.
-#define CreateVisualForEffect StartEffectVfx
 #define Stub ServerEffectStub
 #define vector ServerEffectVector
 #include "SEffectsHolder.h"
 #undef vector
 #undef Stub
-#undef CreateVisualForEffect
 
 #include "Messages/Observable.h"
 
@@ -101,7 +99,7 @@ public:
     virtual void* GetObjectTimer();
     virtual void QueueEffectAnimation(CGameEffect*);
     virtual void PlayAnimation(unsigned int);
-    virtual int StartEffectVfx(void*);
+    virtual int CreateVisualForEffect(void*);
     virtual int CreateVisual(int, int, int, int, int);
     virtual void RemoveVfx(int, int);
     virtual void ApplyCameraShake(void*);

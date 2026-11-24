@@ -17,6 +17,8 @@ public:
     // CGameObject's slots CCObject overrides (CCTrigger's tables, 0x00B1FEF4)
     virtual void SetId(int id);                                    // slot 1, 0x00694CD0
     virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);  // slot 22, 0x00697B50
+    virtual void SaveToStruct(void* saveBlock);                    // slot 21, 0x00697EE0
+    virtual int ReadFields(void* a1, void* a2, void* a3);          // slot 23, 0x0069AAD0
     virtual void GetDebugString(void* outString);                  // slot 24, 0x00694D10
     // SEffectsHolder's slots CCObject overrides (table at +0x70, 0x00B1FDCC)
     virtual void QueueEffectAnimation(CGameEffect* effect);        // 0x006977C0
@@ -25,7 +27,7 @@ public:
     virtual void RunEventScript(int event_id);                     // 0x0069A130
     virtual void* GetObjectTimer();                                // 0x0069A0C0
     virtual void PlayAnimation(unsigned int animId);               // 0x00699F30
-    virtual int CreateVisualForEffect(void* effect);               // slot 15, 0x00695E70 (library: CCObject::StartEffectVfx)
+    virtual int CreateVisualForEffect(void* effect);               // slot 15, 0x00695E70 (library: CCObject::StartEffectVfx; rename to be sent)
     virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);  // 0x00697830
     virtual void ApplyCameraShake(void* effect);                   // 0x00695FE0
     virtual int GetModelLodLevel();                                // 0x00695DE0
@@ -121,6 +123,13 @@ public:
     unsigned char IsRootMotionClipHeld();
     int RequestPath(CCCreature* creature, const Math::Vector4f* target, const Math::Vector4f* overrideStart);  // 0x0073EA80
     void ReleaseAnimation();                                       // 0x00752B80
+    bool CreateAnimBase(int arg);                                  // 0x00694DB0
+    unsigned char IsAnimationLooping(int animId);                  // 0x00695390
+    void SetNextAnimation(int animId);                             // 0x006956D0
+    int GetNextAnimation();                                        // 0x00695700
+    void UpdateRoom();                                             // 0x00695D70
+    void ReplayEffectAnimation(unsigned char flag);                // 0x006964D0
+    void SetObjectInteractive(unsigned char value);                // 0x0069BA70
     char padBases[0xB8 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
     int namedSlot;                // +0xB8: the module's named-object slot (CCTrigger::~CCTrigger 0x0079ADD0)
     char padBC[0x120 - 0xBC];

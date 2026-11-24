@@ -4,7 +4,6 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 // These headers carry independent, incompatible legacy support declarations.
-// The executable names this verified virtual slot StartEffectVfx.
 #include "Gff4/TypeWord.h"
 namespace EffectDeclarations {
 namespace Gff4 { using ::Gff4::TypeWord; }
@@ -14,6 +13,8 @@ template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
 
 class CCTrigger : public CCObject {
 public:
+    virtual int RestoreState();                   // folded stub 0x005BDCF0
+    virtual int Update();                         // 0x00798DB0
     virtual int ContainsPoint(void* point);
     virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void*otherObject, unsigned char runNow);
     virtual void RemoveFromArea();

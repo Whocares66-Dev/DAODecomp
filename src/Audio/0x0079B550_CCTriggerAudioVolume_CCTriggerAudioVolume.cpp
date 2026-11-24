@@ -5,10 +5,11 @@
 #include "AIMaster.h"
 // Candidate for 0x0079B550 CCTriggerAudioVolume::CCTriggerAudioVolume.
 // These headers carry independent, incompatible legacy support declarations.
-// The executable names this verified virtual slot StartEffectVfx.
 
 class CCTrigger : public CCObject {
 public:
+    virtual int RestoreState();                   // folded stub 0x005BDCF0
+    virtual int Update();                         // 0x00798DB0
     virtual int ContainsPoint(void* point);
     virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void*otherObject, unsigned char runNow);
     CCTrigger();

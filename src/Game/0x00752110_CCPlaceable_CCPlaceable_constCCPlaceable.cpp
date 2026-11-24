@@ -16,10 +16,7 @@
 #include "CGameObject.h"
 #define Stub EffectsStub
 #define vector EffectVector
-// Slot 15 is StartEffectVfx in CCObject (0x00695E70).
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #undef vector
 #undef Stub
 // These template operations are instantiated out of line in the game.
@@ -90,7 +87,7 @@ public:
     virtual void RunEventScript(int);
     virtual void* GetObjectTimer();
     virtual void PlayAnimation(unsigned int);
-    virtual int StartEffectVfx(void*);
+    virtual int CreateVisualForEffect(void*);
     virtual int CreateVisual(int,int,int,int,int);
     virtual void ApplyCameraShake(void*);
     virtual int GetModelLodLevel();

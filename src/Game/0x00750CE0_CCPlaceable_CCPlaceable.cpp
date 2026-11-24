@@ -11,10 +11,7 @@
 #define vector EffectVector
 #define Stub EffectListAccess
 // Slot 15 is named for the CCArea override in the shared header.
-// CCObject's implementation of this same slot is called StartEffectVfx.
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #undef Stub
 #undef vector
 #undef RegisterClass
@@ -128,7 +125,7 @@ public:
     virtual void RunEventScript(int);
     virtual void* GetObjectTimer();
     virtual void PlayAnimation(unsigned int);
-    virtual int StartEffectVfx(void* effect);
+    virtual int CreateVisualForEffect(void* effect);
     virtual int CreateVisual(int, int, int, int, int);
     virtual void ApplyCameraShake(void*);
     virtual int GetModelLodLevel();

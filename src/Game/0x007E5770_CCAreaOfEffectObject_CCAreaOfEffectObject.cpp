@@ -8,9 +8,7 @@
 // Isolate the header's legacy helpers from MessageObserver's real STL types.
 #include "Messages/Observable.h"
 #define std SEffectsContainers
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #undef std
 #define std EffectsContainers
 #define Stub HolderStub
@@ -89,7 +87,7 @@ public:
     virtual void RunEventScript(int);
     virtual void* GetObjectTimer();
     virtual void PlayAnimation(unsigned int);
-    virtual int StartEffectVfx(void*);
+    virtual int CreateVisualForEffect(void*);
     virtual int CreateVisual(int, int, int, int, int);
     virtual void ApplyCameraShake(void*);
     virtual int GetModelLodLevel();

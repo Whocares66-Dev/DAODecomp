@@ -4,9 +4,7 @@
 #include "Messages/Observable.h"
 #include "Messages/Observer.h"
 #include "Messages/IObservable.h"
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #include "HideFullScreenGUIMessage.h"
 #include "Messages/MessageObserver.h"
 #include "EffectsHolder.h"
@@ -34,7 +32,7 @@ public:
 namespace Messages { bool Send(Message*,void*); }
 namespace ECBase { template<class T> class ECHashParams; template<class K,class V,class P> class ECHashMap; }
 namespace SmartData { class NamedMemberLookup; template<class T> class IndexedPointerMemberLookup; class TlkString; template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification>: public IAttribute, public Messages::Observable { public: virtual void* FindMember(unsigned int); virtual void AddMember(unsigned int,void*); virtual void RemoveMember(unsigned int); virtual unsigned char SetMemberName(void*,unsigned int); virtual void* GetMemberName(unsigned int); virtual void vf20(); virtual void SetFromText(void*); virtual void* GetTextInto(void*); virtual void* GetText(void*); virtual double GetNumber(); virtual void* CreateMemberIterator(); char pad[0x30]; }; class SmartObject: public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual ~SmartObject(); }; class TokenInner { public: virtual void a(); virtual void b(); virtual void c(); virtual void d(); virtual void e(); virtual void f(); virtual unsigned int Lookup(std::wstring*); }; class TokenManager { public: int x; TokenInner inner4; static TokenManager* Get(); void* GetObject(unsigned int); void ClearObject(unsigned int); }; }
-class CCObject: public CGameObject, public SmartData::SmartObject, public SEffectsHolder { public: virtual void QueueEffectAnimation(CGameEffect*); virtual unsigned int Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer(); virtual void PlayAnimation(unsigned int); virtual int StartEffectVfx(void*); virtual int CreateVisual(int,int,int,int,int); virtual void ApplyCameraShake(void*); virtual int GetModelLodLevel(); virtual int IsActive(); virtual ~CCObject(); virtual unsigned char LoadPlacementFromStruct(void*,int); virtual void GetDebugString(void*); void SetPlotGiver(bool); int GetArea(); char pad[0x440-0x78]; };
+class CCObject: public CGameObject, public SmartData::SmartObject, public SEffectsHolder { public: virtual void QueueEffectAnimation(CGameEffect*); virtual unsigned int Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer(); virtual void PlayAnimation(unsigned int); virtual int CreateVisualForEffect(void*); virtual int CreateVisual(int,int,int,int,int); virtual void ApplyCameraShake(void*); virtual int GetModelLodLevel(); virtual int IsActive(); virtual ~CCObject(); virtual unsigned char LoadPlacementFromStruct(void*,int); virtual void GetDebugString(void*); void SetPlotGiver(bool); int GetArea(); char pad[0x440-0x78]; };
 namespace Core { class PointerArray { public: int pad[2]; void Free() throw(); __forceinline ~PointerArray() throw(){Free();} }; }
 namespace Pathfinding { class AreaGridEntry; }
 namespace ECBase { template<class T> class ECDynArray: public std::vector<T> { public: void DeleteAll(bool); }; template<class T> class ECStaticArray: public Core::PointerArray { public: void DeleteElements(); }; }

@@ -14,6 +14,8 @@ extern unsigned char DAT_00B593FE;
 
 class CCTrigger : public CCObject {
 public:
+    virtual int RestoreState();                   // folded stub 0x005BDCF0
+    virtual int Update();                         // 0x00798DB0
     virtual int ContainsPoint(void* point);
     virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void*otherObject, unsigned char runNow);
     virtual void LoadFromStruct(void*gff4Struct);
