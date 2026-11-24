@@ -157,12 +157,8 @@ namespace Renderer {
 void* __cdecl GetColorCurveTextureRef();
 }
 
-namespace Core {
-class VectorBase {
-public:
-    void** VectorAtOrDefault(int index);
-};
-}
+#include "ECBase/ECDynArray.h"
+class Provider;
 
 __declspec(align(16)) struct Vec4 {
     float x;
@@ -185,8 +181,8 @@ __declspec(align(16)) struct Vec4 {
 
 struct Holder {
     char pad[0x80];
-    Core::VectorBase vec;
-    char pad2[0xe4 - 0x80 - 1];
+    ECBase::ECDynArray<Provider*> vec;  // +0x80
+    char pad2[0xe4 - 0x80 - 0x10];
     int index;
     __forceinline int GetIndex()
     {
@@ -210,7 +206,6 @@ template<> vector<Math::Vector4f>::~vector();
 template<> void vector<Math::Vector4f>::resize(size_type count);
 }
 
-namespace ECBase { template<class T> class ECDynArray { public: static T s_default; }; }
 
 struct VectorStorage { int pad; Math::Vector4f *first, *last, *end; };
 
@@ -658,6 +653,9 @@ fail:
     return false;
 }
 
+// Out of line in the exe for this element (0x004F8DC0), defined after ProvideVector4Parameter, its caller.
+template<> void* ECBase::ECDynArray<Provider*>::At(unsigned int n);
+
 // From src/Rendering/0x004F8DF0_Graphics_ProvideVector4Parameter.cpp
 // FUNCTION: 0x004F8DF0
 bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void* renderContext, Sink* parameter, int arg4)
@@ -690,7 +688,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void* renderContext,
         bool valid = uVar3 >= 0;
         volatile int savedIndex = uVar3;
         if (valid) {
-            Provider** piVar4 = (Provider**)h->vec.VectorAtOrDefault(uVar3);
+            Provider** piVar4 = (Provider**)h->vec.At(uVar3);
             if (*piVar4 != 0) {
                 (*piVar4)->Provide(&v);
             }
@@ -1098,4 +1096,12 @@ void Graphics::SetFogOverride(const void* fog_or_null)
 void Graphics::SetMaterialGlobalFlag(int flag)
 {
     SetMaterialGlobalFlag(static_cast<unsigned>(flag));
+}
+
+// The element, or s_default past the end: out of line in the exe for this element type, with Graphics' code.
+// FUNCTION: 0x004F8DC0
+template<> __declspec(noinline) void* ECBase::ECDynArray<Provider*>::At(unsigned int n)
+{
+    if (n < this->size()) return &std::vector<Provider*>::operator[](n);
+    return &s_default;
 }

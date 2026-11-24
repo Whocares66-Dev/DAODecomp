@@ -56,7 +56,8 @@ public:
 private:
     int pad0[0x38 / 4];
     int blueprintRef;
-    int pad1[(0x9C - 0x3C) / 4];
+    int pad1[(0x98 - 0x3C) / 4];
+    // +0x98: the emitters (begin at +0x9C, as the exe reads it)
     ECBase::ECDynArray<ObjectNodeEmitter*> emitters;
 };
 }

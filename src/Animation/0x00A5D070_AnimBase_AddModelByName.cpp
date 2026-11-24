@@ -1,5 +1,4 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-class StringAppendLong : public ECBase::ECString { public: void AppendLong(long); };
 class AnimModel { public:
 virtual void vf1();
 virtual void vf2();
@@ -94,7 +93,7 @@ bool AnimBase::AddModelByName(ECBase::ECString* name, int flag) {
    bool result = true;
    for (int i = 1; ; ++i) {
     int n = name->size() - s_m1SuffixLength + 1; ECBase::ECString s = name->Left(n);
-    static_cast<StringAppendLong&>(s).AppendLong(i);
+    s.append((long)i);
     void* p = modelLods->currentModel->FindModel(&s);
     if (!p) break;
     result &= SetTintMaskColors(p, (void*)flag);
