@@ -1,17 +1,45 @@
 #pragma once
 
-// Two modes. Included after the real <vector> with none of the legacy renames below defined, it declares the real
-// list base on the real std::vector and Multithreading::Mutex (GraphicsStructures/Morph.h). Otherwise it keeps the
-// legacy layout stand-ins (a private vector, ECDynArray and Mutex) that its older includers isolate with renames;
-// those retire with them. A unit in the real mode (the real <vector> included, the private vector not declined with
-// DAO_DECL_VECTOR) could not compile before, as the private vector redefined the real one: the mode changes no
-// existing unit.
+// Two modes. Included after the real <vector> with none of the legacy renames below defined, it declares the real list
+// base on the real ECDynArray and Multithreading::Mutex. The legacy mode keeps the layout stand-ins (a private vector, ECDynArray and Mutex) for the
+// eleven older includers that still isolate them with renames (dev/2026-11-24-cluster-EL.md); it retires with them.
 #if defined(_VECTOR_) && !defined(DAO_DECL_VECTOR) && !defined(DAO_DECL_MUTEX) && !defined(vector) && !defined(std) && !defined(ECBase) && !defined(ECDynArray) \
     && !defined(Mutex) && !defined(Multithreading) && !defined(SynchSafePointerListBase)
 #define DAO_SYNCHSAFEPOINTERLIST_REAL
-#include "Multithreading/Mutex.h"
 #endif
 
+#ifdef DAO_SYNCHSAFEPOINTERLIST_REAL
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/Mutex.h"
+
+namespace Multithreading {
+
+// The holder list behind every SynchSafePointer target (0x38 bytes; constructor 0x004FA3D0): the vftable at +0, the
+// holders at +4 (an ECDynArray<unsigned int>, built with its count constructor 0x0040D610), the strong count at
+// +0x14 and the Mutex at +0x18 (0x20 bytes).
+class SynchSafePointerListBase {
+public:
+    virtual ~SynchSafePointerListBase();
+    virtual bool IsUnreferenced() const;
+    void RemoveHolder(unsigned int, bool);
+    // the holder's address goes into the list as its id (0x004D7360; 0x004F45B0 is the const copy): the exe converts it
+    // into a temporary in the argument's slot before the push
+    void AddHolder(const void* holder, bool weak);
+    void AddHolder(const void* holder, bool weak) const;
+    unsigned int ReleaseStrong();
+    unsigned int AcquireStrong();
+    SynchSafePointerListBase();
+    void Remove(unsigned int, bool);
+    // the holder list's size in bytes (Material::GetMemoryFootprint 0x00503410 calls it on its list base). The body
+    // 0x004D7C20 is folded with other byte-size getters (the address library's Stub::GetVectorByteSize_0x8).
+    int GetListByteSize();
+    mutable ECBase::ECDynArray<unsigned int> holders;  // +0x04
+    mutable unsigned int strongCount;                  // +0x14
+    mutable Mutex mutex;                               // +0x18
+};
+
+}
+#else
 #ifndef DAO_SYNCHSAFEPOINTERLIST_REAL
 namespace std {
 
@@ -111,3 +139,4 @@ public:
 #endif
 
 }
+#endif  // DAO_SYNCHSAFEPOINTERLIST_REAL

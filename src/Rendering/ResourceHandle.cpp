@@ -1,4 +1,5 @@
 #include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics { class Texture; }
@@ -21,7 +22,7 @@ Multithreading::SynchSafePointer<T>& Multithreading::SynchSafePointer<T>::operat
 			int* vbt = *(int**)((char*)target + 4);
 			Multithreading::SynchSafePointerListBase* list =
 				(Multithreading::SynchSafePointerListBase*)((char*)target + 4 + vbt[1]);
-			list->AddHolder((unsigned int)this, weak);
+			list->AddHolder(this, weak);
 		}
 	}
 	return *this;

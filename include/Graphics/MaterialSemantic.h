@@ -2,14 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include <string>
 namespace Graphics {
-class MaterialLogicBlock {
-public:
-    virtual ~MaterialLogicBlock();
-    virtual void GetMemoryFootprint(int*, int*);
-    void* SelectTechnique(void*);
-    bool Validate();
-    void VisitShaders(void*);
-};
+class MaterialLogicBlock;  // Graphics/MaterialLogicBlock.h; the semantic only holds its technique tree
 
 class MaterialSemantic : public IMemoryFootprint {
 public:

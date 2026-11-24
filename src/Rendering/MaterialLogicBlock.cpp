@@ -1,16 +1,10 @@
-#include <vector>
-#include "../../include/Graphics/MaterialLogicBlock.h"
+#include "Graphics/MaterialLogicBlock.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Stub.h"
 
 namespace std {
-template<> vector<unsigned>::vector(size_type);
-template<> void vector<unsigned>::_Tidy() throw();
-template<> void vector<unsigned>::push_back(const unsigned&);
+template<> void vector<Graphics::MaterialLogicBlock*>::push_back(Graphics::MaterialLogicBlock* const&);
 }
-template<class T> __forceinline ECBase::ECDynArray<T>::ECDynArray(int n) { reinterpret_cast<std::vector<unsigned>*>(this)->std::vector<unsigned>::vector(n); }
-template<class T> __forceinline ECBase::ECDynArray<T>::~ECDynArray() { reinterpret_cast<std::vector<unsigned>*>(this)->~vector(); }
-template<class T> __forceinline void ECBase::ECDynArray<T>::push_back(const unsigned& value) { reinterpret_cast<std::vector<unsigned>*>(this)->push_back(value); }
-
-
 
 extern int g_graphicsDetailLevel;
 
@@ -136,8 +130,8 @@ bool Graphics::MaterialLogicBlock::Validate() {
   if (children.size()) flag18 = false;
   if (!((Stub*)technique14)->GetByte_0x20()) flag18 = false;
  }
- if (flag18 && children.first) {
-  unsigned i = children.last - children.first;
+ if (flag18) {
+  unsigned i = children.size();
   while (i) {
    --i;
    if (!children[i]->Validate()) { flag18 = false; break; }
@@ -161,7 +155,7 @@ Graphics::MaterialTechnique* Graphics::MaterialLogicBlock::SelectTechnique(void*
         }
         return technique14;
     }
-    unsigned int count = children.Size();
+    unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i) {
         MaterialLogicBlock* child = children[i];
         MaterialTechnique* r = child->SelectTechnique(device);
@@ -177,14 +171,12 @@ Graphics::MaterialTechnique* Graphics::MaterialLogicBlock::SelectTechnique(void*
 // FUNCTION: 0x00507450
 void Graphics::MaterialLogicBlock::GetMemoryFootprint(int* systemBytes, int* otherBytes) {
     int system, other;
-    int i = 0;
-    *systemBytes = i;
-    *otherBytes = i;
+    *systemBytes = 0;
+    *otherBytes = 0;
     *systemBytes += sizeof(*this);
-    int count;
-    count = children.Count();
-    for (; i < count; ++i) {
-        children[i]->GetMemoryFootprint(&system, &other);
+    int count = children.size();
+    for (int i = 0; i < count; ++i) {
+        (*children.GetOrDefault(i))->GetMemoryFootprint(&system, &other);
         *systemBytes += system;
         *otherBytes += other;
     }
@@ -199,7 +191,7 @@ void Graphics::MaterialLogicBlock::GetMemoryFootprint(int* systemBytes, int* oth
 // FUNCTION: 0x00507500
 void Graphics::MaterialLogicBlock::VisitShaders(void* visitor) {
     if (technique14) technique14->VisitShaders(visitor);
-    for (unsigned i = 0; i < children.Size(); ++i) {
+    for (unsigned i = 0; i < children.size(); ++i) {
         children[i]->VisitShaders(visitor);
     }
 }
@@ -211,13 +203,10 @@ Graphics::MaterialLogicBlock::~MaterialLogicBlock() {
         delete technique14;
         technique14 = 0;
     }
-    ECBase::ECDynArray<MaterialLogicBlock*>* fp = &children;
-    if (fp->first) {
-        unsigned i = fp->last - fp->first;
-        if (i) do {
-            --i;
-            delete fp->ForDelete(i);
-        } while (i);
+    unsigned i = children.size();
+    while (i) {
+        --i;
+        delete children[i];
     }
 }
 
@@ -232,7 +221,7 @@ Graphics::MaterialLogicBlock::MaterialLogicBlock() : children(0)
 
 // From src/Rendering/0x005076C0_Graphics_MaterialLogicBlock_AddChild.cpp
 // FUNCTION: 0x005076C0
-void Graphics::MaterialLogicBlock::AddChild(unsigned int child)
+void Graphics::MaterialLogicBlock::AddChild(MaterialLogicBlock* child)
 {
     if (child != 0) {
         children.push_back(child);

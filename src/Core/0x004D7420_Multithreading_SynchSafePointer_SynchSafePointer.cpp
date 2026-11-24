@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template <class T>
@@ -17,6 +18,6 @@ Multithreading::SynchSafePointer<int>::SynchSafePointer(void* object) {
 		int* vbt = *(int**)((char*)object + 0x30);
 		Multithreading::SynchSafePointerListBase* list =
 			(Multithreading::SynchSafePointerListBase*)((char*)object + 0x30 + vbt[1]);
-		list->AddHolder(reinterpret_cast<unsigned int>(this), false);
+		list->AddHolder(this, false);
 	}
 }

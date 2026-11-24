@@ -7,6 +7,7 @@ template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_s
 }
 
 #include "../../include/Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialLogicBlock.h"
 
 
 namespace D3DDriver {

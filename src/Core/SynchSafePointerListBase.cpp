@@ -1,39 +1,22 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/SynchSafePointerListBase.h"
 
-// The adopted headers already supply the vector and mutex declarations.
-#define DAO_DECL_VECTOR
-#define DAO_DECL_MUTEX
-#include "../../include/Multithreading/SynchSafePointerListBase.h"
-
-// The executable supplies these out-of-line vector members.
+// the exe calls push_back out of line (0x0049D170: one folded body for 4-byte elements)
 namespace std {
-template<> vector<void*>::vector(size_type count);
-template<> void vector<void*>::_Tidy() throw();
+template<> void vector<unsigned int>::push_back(const unsigned int& value);
 }
-
-namespace Core {
-class Core {
-public:
-    void GetVectorRange(void* outBegin, void* outEnd);
-
-};
-}
-
-__forceinline void PushHolder(ECBase::ECDynArray<unsigned int>& v, unsigned int x) { reinterpret_cast<std::vector<unsigned int>&>(v).push_back(x); }
-
-#define holders (*reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(&list))
-#define mutexPad mutex
 
 // From src/Core/0x004D7220_Multithreading_SynchSafePointerListBase_RemoveHolder.cpp
 // FUNCTION: 0x004D7220
 void Multithreading::SynchSafePointerListBase::RemoveHolder(unsigned int id, bool flag)
 {
-    ScopedLock lock(&mutexPad, false);
+    ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     unsigned int* begin;
     unsigned int* end;
-    reinterpret_cast<Core::Core*>(&holders)->GetVectorRange(&begin, &end);
+    holders.GetRange(&begin, &end);
     for (unsigned int* p = begin; p < end; ++p) {
         if (*p == id) {
             holders.RemoveAt((unsigned int)(p - begin));
@@ -55,11 +38,11 @@ void Multithreading::SynchSafePointerListBase::RemoveHolder(unsigned int id, boo
 
 // From src/Core/0x004D7360_Multithreading_SynchSafePointerListBase_AddHolder.cpp
 // FUNCTION: 0x004D7360
-void Multithreading::SynchSafePointerListBase::AddHolder(unsigned int id, bool flag)
+void Multithreading::SynchSafePointerListBase::AddHolder(const void* id, bool flag)
 {
-    ScopedLock lock(&mutexPad, false);
+    ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PushHolder(holders, id);
+    holders.push_back((unsigned int)id);
     if (strongCount == 0) {
         if (flag) goto done;
         SynchSafeDeleteQueue::Get()->Remove(this);
@@ -73,11 +56,11 @@ done:
 
 // From src/Core/0x004F45B0_Multithreading_SynchSafePointerListBase_AddHolder.cpp
 // FUNCTION: 0x004F45B0
-void Multithreading::SynchSafePointerListBase::AddHolder(unsigned int id, bool flag) const
+void Multithreading::SynchSafePointerListBase::AddHolder(const void* id, bool flag) const
 {
-    ScopedLock lock(&mutexPad, false);
+    ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PushHolder(holders, id);
+    holders.push_back((unsigned int)id);
     if (strongCount == 0) {
         if (flag) goto done;
         SynchSafeDeleteQueue::Get()->Remove(const_cast<SynchSafePointerListBase*>(this));
@@ -136,7 +119,7 @@ bool Multithreading::SynchSafePointerListBase::IsUnreferenced() const
 // From src/Core/0x004FA3D0_Multithreading_SynchSafePointerListBase_SynchSafePointerListBase.cpp
 // FUNCTION: 0x004FA3D0
 Multithreading::SynchSafePointerListBase::SynchSafePointerListBase()
-    : list(0), mutex(true, 0)
+    : holders(0), mutex(true, 0)
 {
 }
 
@@ -144,11 +127,11 @@ Multithreading::SynchSafePointerListBase::SynchSafePointerListBase()
 // FUNCTION: 0x00538C90
 void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag)
 {
-    ScopedLock lock(&mutexPad, false);
+    ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     unsigned int* begin;
     unsigned int* end;
-    reinterpret_cast<Core::Core*>(&holders)->GetVectorRange(&begin, &end);
+    holders.GetRange(&begin, &end);
     for (unsigned int* p = begin; p < end; ++p) {
         if (*p == id) {
             holders.RemoveAt((unsigned int)(p - begin));
