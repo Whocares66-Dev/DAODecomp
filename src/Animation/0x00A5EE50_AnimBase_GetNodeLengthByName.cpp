@@ -1,12 +1,6 @@
 // Candidate for 0x00A5EE50 AnimBase::GetNodeLengthByName.
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
 
 class AnimNode {
 public:
@@ -78,6 +72,14 @@ public:
     int GetNodeLengthByName(void* param_1);
 };
 
+// The tree name is the caller's temporary, built before the node is reached (no /GS buffer cookie).
+static __forceinline int NodeLength(const ECBase::ECString& tree, AnimBase* self, void* name)
+{
+    AnimNode* node = self->modelLods->currentModel->GetNode();
+    int r = (int)(node->GetLength(name, (void*)&tree) * 1000.0);
+    return r;
+}
+
 // FUNCTION: 0x00A5EE50
 int AnimBase::GetNodeLengthByName(void* param_1)
 {
@@ -86,8 +88,5 @@ int AnimBase::GetNodeLengthByName(void* param_1)
         AnimNode* node = modelLods->currentModel->GetNode();
         return (int)(node->GetLength(param_1, tree) * 1000.0);
     }
-    std::wstring s(L"");
-    AnimNode* node = modelLods->currentModel->GetNode();
-    int r = (int)(node->GetLength(param_1, &s) * 1000.0);
-    return r;
+    return NodeLength(L"", this, param_1);
 }
