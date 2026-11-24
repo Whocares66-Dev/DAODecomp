@@ -1,17 +1,8 @@
 #pragma once
 
 #include <string.h>
-#include <Gff4/TypeWord.h>
 
-namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt8(unsigned int fieldId, void* value);
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetUInt32(unsigned int fieldId, void* value);
-    void GetStructField(void* out, unsigned int id);
-};
-}
+#include "Gff4/BlockRef.h"
 
 class CDataArrays {
 public:
