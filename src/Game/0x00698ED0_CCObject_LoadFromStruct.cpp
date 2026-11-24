@@ -123,13 +123,9 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
 {
     SEffectsHolder& fx = *reinterpret_cast<SEffectsHolder*>(effectsStorage);
     if (s->block) {
-        {
-            Vector4 where;
-            SetPosition((const AxisVector3*)s->ReadVector3ById(&where, 4, &position), false);
-        }
+        SetPosition((const AxisVector3*)s->ReadVector3ById(&Quaternion(), 4, &position), false);
         if (s->HasField(5)) {
-            Quaternion rotation;
-            placementRotation = *(Quaternion*)s->GetQuaternion(&rotation, 5, &placementRotation);
+            placementRotation = *(Quaternion*)s->GetQuaternion(&Quaternion(), 5, &placementRotation);
             SetOrientation(&placementRotation.GetYAxis());
         }
         if (s->HasField(0x3f80) && fx.GetAnimation()) {

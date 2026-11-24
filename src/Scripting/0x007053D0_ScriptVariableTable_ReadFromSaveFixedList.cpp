@@ -62,7 +62,8 @@ __forceinline const ECBase::ECString& AsRef(const ECBase::ECString& s) { return 
 void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool param_3)
 {
     if (*param_1 != 0) {
-        Gff4::BlockRef fieldList = ((Gff4::BlockRef*)param_1)->GetStructListField(0x4268);
+        Gff4::BlockRef fieldList;
+        ((Gff4::BlockRef*)param_1)->GetStructListField(&fieldList, 0x4268);
         if (fieldList.block != 0) {
             SaveLocation loc;
             CScriptEvent ev;
@@ -74,13 +75,15 @@ void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool 
             if (count > 0) {
                 int def = 0;
                 do {
-                    Gff4::BlockRef elem = fieldList.GetStructListElement(i);
+                    Gff4::BlockRef elem;
+                    fieldList.GetStructListElement(&elem, i);
                     {
                         int defaultValue = 0;
-                        name = elem.GetStringById(0x4269, &defaultValue);
+                        name = elem.GetStringById(0x4269, *(ECBase::ECString*)&defaultValue);
                     }
                     unsigned char kind = elem.GetUInt8(0x426a, (unsigned char*)&def);
-                    Gff4::GenericRef gref = elem.GetGenericRefField(0x426b);
+                    Gff4::RefOut ref = elem.GetGenericRefField(0x426b);
+                    Gff4::GenericRef& gref = (Gff4::GenericRef&)ref;
                     unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
                     ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
                     key.ScriptVariableKey_wstring(reinterpret_cast<Stub*>(this)->GetDword_0xD0(), &name, 1);

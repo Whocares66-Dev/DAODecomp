@@ -1,6 +1,7 @@
 // The adopted headers carry different partial declarations of shared helper types.
 #include "SubAction.h"
 #include "Command.h"
+#include <new>
 #include <utility>
 // The queue cursor (node, owner and a flag): its constructor is a function of its own in the exe.
 template<> std::pair<int[2], bool>::pair();
@@ -35,9 +36,9 @@ void CurrentActionQueue::Write(void* gffStruct)
         Gff4::Handle ref = ((Gff4::BlockRef*)gffStruct)->GetReferenceField(0x4150);
         if (command != 0) {
             ((Gff4::BlockRef*)&ref)->AllocateReferenced();
-            Gff4::Handle h = ((Gff4::BlockRef*)&ref)->ResolveReference();
-            if (h.block != 0) {
-                keep = command->Write(0, 0, *(Gff4::BlockRef*)&h) != 0;
+            Gff4::Handle resolved = ((Gff4::BlockRef*)&ref)->ResolveReference();
+            if (resolved.block != 0) {
+                keep = command->Write(0, 0, *(Gff4::BlockRef*)&resolved) != 0;
             }
         }
         if (!keep) {
@@ -52,13 +53,13 @@ void CurrentActionQueue::Write(void* gffStruct)
         list.ResizeList(n);
         if (subActions.count != 0) {
             unsigned int idx = 0;
+            Gff4::BlockRef element(0, 0, Gff4::TypeWord(0));
             std::pair<int[2], bool> it;
             SubAction* sa = *(SubAction**)subActions.ListFrontOrDefault(&it);
             while (it.second == true) {
-                Gff4::BlockRef* e = (Gff4::BlockRef*)list.GetStructListElement(&out, idx);
-                Gff4::BlockRef h = *e;
-                if (h.block != 0) {
-                    sa->Write(&h);
+                element = *(Gff4::BlockRef*)list.GetStructListElement(&out, idx);
+                if (element.block != 0) {
+                    sa->Write(&element);
                 }
                 sa = *(SubAction**)subActions.GetNext_0xC(&it);
                 idx++;
