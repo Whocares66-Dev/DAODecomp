@@ -48,7 +48,19 @@ Recurring fixes (apply them to the rest):
 - placement constructor calls spelled `->wstring(...)`/`->~wstring()` become `->ECString(...)`/`->~ECString()`;
 - `.chars()`/`.buffer`/`.capacity` reads become `c_str()`.
 
-## What's left (28 units), by blocker
+## Second pass (after merging master 3e7f72e5a)
+
+- Console::ExecuteFile 0x00844640: on the real ECDynArray<ECString> (count constructor 0x0040D670, size(),
+  operator[]) and the WideStringStream class instead of its private vector/stringstream specializations: MATCH
+  (baseline score 12).
+- CCCreature::SoundSetData 0x006B9B30: on the real <hash_map>; the base `_Hash` constructor 0x006B0FB0 is declared
+  out of line as an explicit specialization. It compiles but is worse than master (score 119): the exe builds the
+  two empty comparator/allocator temporaries at one address in the argument area (`lea eax,[esp+0x1c]` twice),
+  ours in two local bytes. Open; the old private std types reproduced that.
+- Over the Resources.h reach (159 units against the 5aa97428b baseline): MATCH 195 -> 174 over the units that compile
+  on both sides, 27 better, 3 worse (SoundSetData, IAreaLayout.cpp x2), 25 units not compiling.
+
+## What's left (27 units), by blocker
 
 - Dirty co-included headers that define their own std::wstring, ECString or containers (convert the header with
   its units): FrameBufferEffects.h (FrameBufferEffects.cpp, MaterialObjectManager.cpp, CCArea::CCArea),
