@@ -116,3 +116,37 @@ first-pointer test and the offset arithmetic (11 to 66). So the function lives i
 src/Rendering/0x0084A4D0_TexManager_TextureLoadTaskPool_AddBlock.cpp, exactly as master had it (master's private pool view
 inlined in that file only: D4, 0 bytes differ, name complaint on `s_default`), and is gone from TextureLoadTaskPool.cpp.
 Result over the 27 units: 52 MATCH (master 50), no function worse than master. Open: the original's `first` in ecx.
+
+## TXL2: freeList's element type, AddBlock back in TextureLoadTaskPool.cpp
+
+The premise "both arrays are `ECDynArray<void*>`" does not hold in the exe: the destructor's loop over `blocks` reads
+the default at 0x00C2C10C (the library's `ECDynArray<void*>::s_default`, row 100260), while Free, FreeAll, AddBlock and
+Alloc read 0x00C39ED0 for the free list (row 102669, which is labelled `<void*>` but is a different instantiation, so a
+different element type). With `freeList` as plain `ECDynArray<void*>` the checker reports the two defaults as one name at
+two addresses (destructor and Alloc/ctor go to D4). So `freeList` is `ECDynArray<TexManager::TextureLoadTask*>` (a pointer
+type of its own: its own `s_default`; values are task pointers, which is what the list holds), `blocks` stays
+`<void*>`; the `_Tidy` and destructor specialisations in the header follow. The count constructor 0x0040D610 is still
+the 4-byte fold, so the constructor stays MATCH. Name for addr-lib-agent (not sent; the element type is inferred):
+0x00C39ED0 is `ECDynArray<TextureLoadTask*>::s_default`, not `<void*>`.
+
+AddBlock 0x0084A4D0 now MATCHES on the real header, in TextureLoadTaskPool.cpp in address order; its private-view file is
+deleted. The element type was the cause of the register order (eax/ecx); the loop's first-pointer test is written as
+`if (idx < list.Count()) { slot = list.RawFirst(); _ReadWriteBarrier(); (char*&)slot += count; } else { slot = &s_default; }`
+and the resize is `list.Resize(idx + n)` (the one-argument out-of-line body; `resize` pushes a second argument).
+Alloc 0x0084A580 is unchanged: 0 bytes differ, name complaint only (`At` against 0x00849C50's `operator[]`).
+
+Measured against master (git archive in scratch/m), same checker, units that include TextureLoadTaskPool.h
+(TextureLoadTaskPool.cpp, AddBlock file, PendingLoads x3): master 7 MATCH of 8 functions-in-those-files counting
+AddBlock as D4 (Free, FreeAll, dtor, ctor, AllocateTask, PendingLoads ctor/dtor); now 8 MATCH (AddBlock added). Alloc and
+QueueLoad stay D4 (0 bytes differ) as on master. No MATCH lost.
+
+### TXL2 follow-up: the `_ReadWriteBarrier()` shim
+
+The real-header AddBlock above matched only with `_ReadWriteBarrier()` around the slot arithmetic, which the original
+would not have. Without the two barriers it is D66 (174 bytes against 175, 62 bytes differ from +0x68, the register
+allocation of the slot loop changes). Worse than name-only, so AddBlock is back in its own file,
+src/Rendering/0x0084A4D0_TexManager_TextureLoadTaskPool_AddBlock.cpp, on master's private view (D4, 0 bytes, as master).
+The barrier is what pins the exe's `first` in ecx on the real type; the shape without it is an open lead.
+The `freeList` element-type change stays (`ECDynArray<TextureLoadTask*>`). `Resize` is the member the exe's one-argument
+call matches (`resize` pushes a second argument), kept. Final result for the pool file: Free, FreeAll, destructor,
+constructor, AllocateTask MATCH; Alloc D4 (0 bytes); AddBlock D4 (0 bytes): equal to master, no MATCH lost.

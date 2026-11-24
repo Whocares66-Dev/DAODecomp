@@ -16,7 +16,7 @@ void TexManager::TextureLoadTaskPool::Free(void **ptr)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = freeList.IndexOf(*(unsigned int*)ptr);
+    unsigned int idx = freeList.IndexOf(*(TextureLoadTask**)ptr);
     if (idx == 0xffffffff) {
         return;
     }
@@ -26,7 +26,7 @@ void TexManager::TextureLoadTaskPool::Free(void **ptr)
     ((TextureLoadTask*)*ptr)->~TextureLoadTask();
     unk20 = unk20 - 1;
     freeList[idx] = freeList[unk20];
-    freeList[unk20] = (unsigned int)*ptr;
+    freeList[unk20] = *(TextureLoadTask**)ptr;
     *ptr = 0;
     return;
 }
@@ -67,7 +67,7 @@ void* TexManager::TextureLoadTaskPool::Alloc()
         unsigned int idx = unk20;
         if (idx < count) {
             unk20 = idx + 1;
-            result = (void*)freeList[idx];
+            result = freeList[idx];
         } else {
             if (count <= 1) {
                 count = 1;
@@ -75,7 +75,7 @@ void* TexManager::TextureLoadTaskPool::Alloc()
             if (AddBlock(count)) {
                 idx = unk20;
                 unk20 = idx + 1;
-                result = (void*)*(unsigned int*)freeList.At(idx);
+                result = *(void**)freeList.At(idx);
             }
         }
         lock.Unlock();
