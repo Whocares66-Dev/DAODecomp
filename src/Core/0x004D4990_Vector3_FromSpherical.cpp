@@ -1,12 +1,6 @@
 #include <dao_x87.h>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static void FromSpherical(void* out, float r, float a, float b);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004D4990
 void Vector3::FromSpherical(void* out, float r, float a, float b)

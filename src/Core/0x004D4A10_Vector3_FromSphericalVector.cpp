@@ -1,11 +1,4 @@
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static void FromSpherical(void* out, float x, float y, float z);
-    static void* FromSphericalVector(void* out, void* v);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004D4A10
 void* Vector3::FromSphericalVector(void* out, void* v)

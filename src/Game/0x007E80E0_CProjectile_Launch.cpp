@@ -2,9 +2,7 @@
 #include "CRules.h"
 // Supply the legacy member declaration missing from the verified interface;
 // no data members or existing signatures are changed.
-#define NormalizedOrXAxis(...) NormalizedOrXAxis(__VA_ARGS__); void* FromHomogeneous(void* v)
 #include "Quaternion.h"
-#undef NormalizedOrXAxis
 // Candidate for 0x007E80E0 CProjectile::Launch.
 struct __declspec(align(16)) AlignedVec4 { float x,y,z,w; AlignedVec4() {} AlignedVec4(float a,float b,float c) : x(a),y(b),z(c) {} };
 

@@ -1,12 +1,6 @@
 #include <math.h>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static float __cdecl AngleBetweenUnit(void* a, void* b);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004D4B80
 float __cdecl Vector3::AngleBetweenUnit(void* a, void* b)

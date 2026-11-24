@@ -1,12 +1,6 @@
 #include <xmmintrin.h>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static float* Lerp(float* out, float* a, float* b, float t);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x005B0DB0
 float* __cdecl Vector3::Lerp(float* out, float* a, float* b, float t)

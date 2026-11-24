@@ -1,13 +1,4 @@
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static float* Zero();
-    static Vector3* Normalized(Vector3* out, const Vector3* v);
-    static float __cdecl AngleBetweenUnit(void* a, void* b);
-    static float __cdecl AngleBetweenRadians(void* a, void* b);
-};
+#include "Math/Vector3.h"
 
 __declspec(align(16)) struct AlignedVector3 {
     float x;
@@ -16,7 +7,7 @@ __declspec(align(16)) struct AlignedVector3 {
 };
 
 // FUNCTION: 0x004D4C20
-float __cdecl Vector3::AngleBetweenRadians(void* a, void* b)
+float __cdecl Vector3::AngleBetweenRadians(const void* a, const void* b)
 {
     AlignedVector3 va = { ((float*)a)[0], ((float*)a)[1], 0.0f };
     AlignedVector3 vb = { ((float*)b)[0], ((float*)b)[1], 0.0f };

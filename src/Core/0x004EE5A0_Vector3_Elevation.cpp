@@ -1,12 +1,6 @@
 #include <math.h>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static float __cdecl Elevation(const Vector3* v);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004EE5A0
 float __cdecl Vector3::Elevation(const Vector3* v)

@@ -2,9 +2,7 @@
 #include "SEffectsHolder.h"
 // FromHomogeneous is an out-of-line Vector3 member not yet declared in
 // Quaternion.h. Supply only its prototype until the shared header gains it.
-#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); void* FromHomogeneous(void*)
 #include "Quaternion.h"
-#undef NormalizedOrXAxis
 
 namespace std {
 class wstring {
