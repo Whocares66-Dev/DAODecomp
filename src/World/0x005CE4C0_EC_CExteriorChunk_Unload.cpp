@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xutility>
 #include <windows.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -45,12 +46,12 @@ public: void Clear(bool);
 
 namespace std { wstring operator+(const wstring&, const wchar_t*); }
 class RimName {
-    int storage[sizeof(std::wstring) / sizeof(int)];
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
 public:
-    __forceinline ~RimName() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
-    __forceinline RimName(const std::wstring& lhs, const wchar_t* rhs, std::wstring*& value) {
-        typedef std::wstring* (__thiscall *ConcatProc)(const std::wstring&, std::wstring*, const wchar_t*);
-        value = ((ConcatProc)static_cast<std::wstring (*)(const std::wstring&, const wchar_t*)>(&std::operator+))(lhs, reinterpret_cast<std::wstring*>(storage), rhs);
+    __forceinline ~RimName() { reinterpret_cast<ECBase::ECString*>(storage)->~wstring(); }
+    __forceinline RimName(const ECBase::ECString& lhs, const wchar_t* rhs, ECBase::ECString*& value) {
+        typedef ECBase::ECString* (__thiscall *ConcatProc)(const ECBase::ECString&, ECBase::ECString*, const wchar_t*);
+        value = ((ConcatProc)static_cast<ECBase::ECString (*)(const ECBase::ECString&, const wchar_t*)>(&std::operator+))(lhs, reinterpret_cast<ECBase::ECString*>(storage), rhs);
     }
 };
 
@@ -65,7 +66,7 @@ template<class T> void VectorClear(T& array, bool flag);
 namespace ECResMan {
 class ResMan {
 public:
-    bool ReleaseRim(const std::wstring& name);
+    bool ReleaseRim(const ECBase::ECString& name);
 };
 ResMan* __cdecl Manager();
 }
@@ -132,7 +133,7 @@ public:
     int pad3[(0x2a8 - 0x268) / 4];
     ECBase::ECDynArray<GraphicsStructures::Object*> sceneObjects;
     int pad4[(0x308 - 0x2b8) / 4];
-    std::wstring names[2];              // 0x308
+    ECBase::ECString names[2];              // 0x308
     std::vector<ChunkTile*> chunks;  // 0x340: head, first (0x344), last (0x348)
     void Unload(void* area, bool flag);
 };
@@ -167,7 +168,7 @@ void EC::CExteriorChunk::Unload(void* area, bool flag)
     } else {
 rim:
         for (int k = 0; k < 2; k++) {
-            std::wstring* value;
+            ECBase::ECString* value;
             RimName name(names[k], L".rim", value);
             ECResMan::Manager()->ReleaseRim(*value);
         }

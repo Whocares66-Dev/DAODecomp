@@ -1,12 +1,9 @@
 #include "Renderer/ObjectNodeLightReference.h"
 
 // Scene headers supply their own VC8 container layouts.
-namespace SceneContainers { using std::pair; }
-#define std SceneContainers
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "../../include/Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
-#undef std
 #include "GraphicsStructures/ObjectNodePointLight.h"
 
 extern int g_graphicsDetailLevel;
@@ -148,19 +145,8 @@ void Renderer::LightList::SetLimits(int count, bool (*score)(const void*, const 
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace SceneContainers {
-template<> class vector<GraphicsStructures::ILight*> {
-    typedef GraphicsStructures::ILight* T;
-public:
-    void* unk0; T* first; T* last; T* end;
-    static T s_default;
-    __forceinline unsigned size() const { if (!first) return 0; return last - first; }
-    __forceinline T& checked(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T& operator[](unsigned i) { if (i < size()) return checked(i); return s_default; }
-};
-}
 
-typedef SceneContainers::vector<GraphicsStructures::ILight*> LightVector;
+typedef ECBase::ECDynArray<GraphicsStructures::ILight*> LightVector;
 
 typedef LightVector* (__thiscall *GetLightsFn)(void*);
 

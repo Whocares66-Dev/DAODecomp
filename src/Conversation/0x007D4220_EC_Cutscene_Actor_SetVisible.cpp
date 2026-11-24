@@ -65,8 +65,8 @@ void EC::Cutscene::Actor::SetVisible(bool visible)
     {
         unsigned i = 0;
         for (; i < player->actors.size(); ++i) {
-            if (player->actors.At(i) == 0) continue;
-            Actor* other = player->actors.At(i);
+            if (player->actors[i] == 0) continue;
+            Actor* other = player->actors[i];
             int target = other->GetCrustTarget();
             if (target != -1 && target == actorId) {
                 unsigned char on = m->GetFlags() & 1;

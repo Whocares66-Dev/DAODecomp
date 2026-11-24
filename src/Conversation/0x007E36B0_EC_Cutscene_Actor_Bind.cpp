@@ -9,12 +9,8 @@
 
 // These headers describe different portions of the VC8 containers and nested owners.
 namespace SceneContainers { using std::pair; }
-#define std SceneContainers
 #include "Graphics/ISceneInstance.h"
-#undef std
-#define std AnimationContainers
 #include "AnimWeightRequests.h"
-#undef std
 #define std EffectContainers
 #include "SEffectsHolder.h"
 #undef std
@@ -31,9 +27,7 @@ namespace SceneContainers { using std::pair; }
 #undef Vec4
 #undef Actor
 #define Actor ClipRecordTypes
-#define std ClipContainers
 #include "EC/Cutscene/Actor/ClipRecord.h"
-#undef std
 #undef Actor
 namespace BindDeclarations {
 #include "CutscenePlayer/BindRecord.h"
@@ -96,7 +90,7 @@ namespace GraphicsStructures {
 class ILight { public: virtual void vf00(); virtual void vf04(); };
 }
 namespace std {
-template<> class vector<GraphicsStructures::ILight*> : public SceneContainers::vector<GraphicsStructures::ILight*> {
+template<> class vector<GraphicsStructures::ILight*> : public std::vector<GraphicsStructures::ILight*> {
 public:
     static GraphicsStructures::ILight* s_default;
 };
@@ -186,7 +180,7 @@ public:
     typedef BindDeclarations::CutscenePlayer::BindRecord BindRecord;
     char pad0[0x1c]; Graphics::ISceneInstance* scene;
     char pad20[0x98-0x20]; char unk98;
-    char pad99[0xfc-0x99]; SceneContainers::vector<unsigned> usedObjectIds;
+    char pad99[0xfc-0x99]; std::vector<unsigned> usedObjectIds;
     char pad10C[0x11d-0x10c]; bool stageAtCurrentLocation;
     char pad11E[0x140-0x11e]; int blendtree[7];
     ECBase::ECString blendtreeName; int unk178; int henchmanCounter;
@@ -209,9 +203,9 @@ public:
     ECBase::ECString creatureResRef; AnimBase* assembledEntity;
     char pad1e4[12]; CAppearance appearance; unsigned short appearanceType;
     char pad3e2[0x4f4-0x3e2]; CutscenePlayer::BindRecord* bindRecord;
-    SceneContainers::vector<unsigned> crustActorIds; int crustTarget; int unk50C;
+    std::vector<unsigned> crustActorIds; int crustTarget; int unk50C;
     float modelScale; int lightSubsetCell;
-    ECBase::ECDynArray<Action*> actions; SceneContainers::vector<ClipRecord> clipRecords;
+    ECBase::ECDynArray<Action*> actions; std::vector<ClipRecord> clipRecords;
     bool Bind();
     AnimBase* GetEntity(); CCCreature* GetMappedCreature();
     Graphics::IBaseObject* GetModelHandle(); std::vector<GraphicsStructures::ILight*>* GetModelComponents();
@@ -259,7 +253,7 @@ bool EC::Cutscene::Actor::Bind()
                         IsPartyLeader(object))) putBack = true;
                     else putBack = false;
                     player->BindObjectToActor(actorId,object,putBack);
-                    SceneContainers::vector<unsigned>* used = &player->usedObjectIds;
+                    std::vector<unsigned>* used = &player->usedObjectIds;
                     used->push_back(id);
                 }
             }

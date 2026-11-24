@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #define NOMINMAX
 #define DAO_USE_FULL_SCENE_INSTANCE
 #include "GraphicsStructures/SceneCamera.h"
@@ -10,19 +11,9 @@ extern "C" void _ReadWriteBarrier();
 
 // These two verified headers contain separate declarations for camera implementation details.
 #define ICamera SceneInstanceCamera
-#define wstring SceneInstanceString
 #include "Graphics/ISceneInstance.h"
-#undef wstring
 #undef ICamera
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    __forceinline ECString(const wchar_t* text) : std::wstring(text) {}
-    ECString FUN_004C3580(unsigned number) const;
-};
-}
-ECBase::ECString FUN_004C35F0(const wchar_t* prefix, const ECBase::ECString& tag);
 
 namespace Graphics {
 class Texture;
@@ -116,7 +107,7 @@ class TextureManager {
 public:
     static TextureManager* Get();
     Multithreading::SynchSafePointer<Graphics::Texture> CreateRenderTarget(
-        const std::wstring& name, int width, int height, int format, int usage,
+        const ECBase::ECString& name, int width, int height, int format, int usage,
         unsigned char clear, unsigned char flagA, unsigned char flagB);
 };
 }
@@ -325,7 +316,7 @@ void PortraitRenderer::Setup()
     static const wchar_t* s_namePrefix = L"portrait_";
     _ReadWriteBarrier();
     unsigned number = s_counter++;
-    textureName = FUN_004C35F0(s_namePrefix, sourceCreature->GetTag()).FUN_004C3580(number);
+    textureName = (s_namePrefix + sourceCreature->GetTag()) + (unsigned long)number;
     targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(
         textureName, 146, 146, 1, 3, 1, 0, 0);
     sourceCreature->portrait.Set(textureName);

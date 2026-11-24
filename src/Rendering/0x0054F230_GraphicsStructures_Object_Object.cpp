@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <vector>
 #include <new>
 // Candidate for 0x0054F230 GraphicsStructures::Object::~Object. Check: python tools/daocheck.py <this file>
@@ -20,9 +21,6 @@
 #include "GraphicsStructures/TriggerSubObject.h"
 #include "ObjectInterfaces.h"
 namespace SceneContainers { using ::std::pair; }
-#define std SceneContainers
-#define ECBase SceneBase
-#define Core SceneCore
 #define Quaternion SceneQuaternion
 #define Object SceneObject
 #define PhysicsScene ScenePhysicsScene
@@ -36,9 +34,6 @@ namespace SceneContainers { using ::std::pair; }
 #undef PhysicsScene
 #undef Object
 #undef Quaternion
-#undef Core
-#undef ECBase
-#undef std
 #define Object AnimationObject
 #include "Animation/AnimationTask.h"
 #undef Object
@@ -178,37 +173,37 @@ public:
     void ReleaseDependencies();
     void ReleaseDependents();
     void ClearAnimationArrays();
-    SceneContainers::wstring modelName;                                   // 0x14
+    ECBase::ECString modelName;                                   // 0x14
     char pad_0030[0x10];
     Multithreading::SynchSafePointer<int> blueprintRef;            // 0x40
     std::vector<Multithreading::SynchSafePointer<int> > parts;      // 0x48
     ObjectNode* rootNode;                                     // 0x58
     char pad_005C[4];
-    SceneContainers::vector<void*> renderableNodes;                       // 0x60
-    SceneContainers::vector<void*> lightNodes;                            // 0x70
-    SceneContainers::vector<void*> boneNodes;                             // 0x80
-    SceneContainers::vector<void*> attachedObjects;                       // 0x90
-    SceneContainers::vector<void*> emitters;                              // 0xa0
-    SceneContainers::vector<void*> physicsNodes;                          // 0xb0
-    SceneContainers::vector<void*> snapToPointNodes;                      // 0xc0
-    SceneContainers::vector<void*> usePointNodes;                         // 0xd0
+    std::vector<void*> renderableNodes;                       // 0x60
+    std::vector<void*> lightNodes;                            // 0x70
+    std::vector<void*> boneNodes;                             // 0x80
+    std::vector<void*> attachedObjects;                       // 0x90
+    std::vector<void*> emitters;                              // 0xa0
+    std::vector<void*> physicsNodes;                          // 0xb0
+    std::vector<void*> snapToPointNodes;                      // 0xc0
+    std::vector<void*> usePointNodes;                         // 0xd0
     char pad_00E0[0x80];
-    SceneContainers::wstring textureVariant;                              // 0x160
-    SceneBase::ECDynArray<void*> animationTrees;                 // 0x17c
-    SceneContainers::vector<void*> unk18C;                                // 0x18c
-    SceneContainers::vector<void*> unk19C;                                // 0x19c
-    SceneContainers::vector<void*> unk1AC;                                // 0x1ac
+    ECBase::ECString textureVariant;                              // 0x160
+    ECBase::ECDynArray<void*> animationTrees;                 // 0x17c
+    std::vector<void*> unk18C;                                // 0x18c
+    std::vector<void*> unk19C;                                // 0x19c
+    std::vector<void*> unk1AC;                                // 0x1ac
     Physics::PhysicsObject* physicsObject;                    // 0x1bc
     FacialAnimation::FacialAnimationPlayer* facialAnimationPlayer; // 0x1c0
-    SceneContainers::vector<void*> v1c4;                                  // 0x1c4
-    SceneContainers::vector<void*> exportValues;                          // 0x1d4
-    SceneContainers::vector<void*> exportCopies;                          // 0x1e4
+    std::vector<void*> v1c4;                                  // 0x1c4
+    std::vector<void*> exportValues;                          // 0x1d4
+    std::vector<void*> exportCopies;                          // 0x1e4
     char pad_01F4[4];
-    SceneContainers::vector<void*> dependencies;                          // 0x1f8
-    SceneContainers::vector<void*> blendNodes;                            // 0x208
-    SceneContainers::vector<void*> overrideClips;                         // 0x218
-    SceneContainers::vector<void*> additiveClips;                         // 0x228
-    SceneContainers::vector<void*> boundingShapeObjects;                  // 0x238
+    std::vector<void*> dependencies;                          // 0x1f8
+    std::vector<void*> blendNodes;                            // 0x208
+    std::vector<void*> overrideClips;                         // 0x218
+    std::vector<void*> additiveClips;                         // 0x228
+    std::vector<void*> boundingShapeObjects;                  // 0x238
     TriggerSubObject* triggerSubObject;                       // 0x248
     char pad_024C[4];
     Object* boundsBox;                                        // 0x250
@@ -216,7 +211,7 @@ public:
     char pad_0258[4];
     Graphics::ISceneInstance* scene;                          // 0x25c
     unsigned int flags;                                       // 0x260
-    SceneContainers::vector<void*> dependents;                            // 0x264
+    std::vector<void*> dependents;                            // 0x264
     CrustHookMap* crustMap;                                   // 0x274
     char pad_0278[4];
     Multithreading::SynchSafePointer<int> morphRef;                // 0x27c
@@ -283,7 +278,7 @@ GraphicsStructures::Object::~Object()
     ReleaseDependents();
     RemoteMaterial* material = remoteMaterial;
     if (material) {
-        reinterpret_cast<SceneContainers::wstring*>(&material->decalName)->~wstring();
+        reinterpret_cast<ECBase::ECString*>(&material->decalName)->~wstring();
         delete material;
         remoteMaterial = 0;
     }

@@ -53,8 +53,6 @@
 #undef Quaternion
 #undef PhysicsCloth
 namespace SceneContainers { using ::std::pair; }
-#define std SceneContainers
-#define Core SceneCore
 #define ECDynArray SceneDynArray
 #define Object SceneObject
 #define Quaternion SceneQuaternion
@@ -66,8 +64,6 @@ namespace SceneContainers { using ::std::pair; }
 #undef Quaternion
 #undef Object
 #undef ECDynArray
-#undef Core
-#undef std
 #include "Physics/IPhysicsScene.h"
 
 namespace GraphicsStructures {

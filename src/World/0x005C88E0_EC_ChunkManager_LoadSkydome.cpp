@@ -1,14 +1,13 @@
+#include "ECBase/ECString.h"
 // Supplement the scene header's partial string declaration with its constructor.
-#define wstring() wstring(); wstring(const wchar_t*)
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-#undef wstring
 extern wchar_t g_emptyString[];
 
 namespace GraphicsStructures {
 class GraphicsStructuresManager {
 public:
     virtual void vf00(); virtual void vf04();
-    virtual void* Create(void* self, std::wstring* name, int a, int b, int c, const wchar_t* d, const wchar_t* e);
+    virtual void* Create(void* self, const ECBase::ECString& name, int a, int b, int c, const wchar_t* d, const wchar_t* e);
     static GraphicsStructuresManager* Get();
 };
 }
@@ -34,10 +33,7 @@ void EC::ChunkManager::LoadSkydome()
     if (scene538 == 0) {
         void* self10 = &field10;
         if (field24 == 0) return;
-        {
-            std::wstring name(L"Skydome");
-            scene538 = (Graphics::IBaseObject*)GraphicsStructures::GraphicsStructuresManager::Get()->Create(self10, &name, -1, -1, 0, g_emptyString, g_emptyString);
-        }
+        scene538 = (Graphics::IBaseObject*)GraphicsStructures::GraphicsStructuresManager::Get()->Create(self10, L"Skydome", -1, -1, 0, g_emptyString, g_emptyString);
         if (scene538 != 0) {
             scene538->SetFlagBits(0x1000);
             scene4E0->AddObject(scene538, 1);

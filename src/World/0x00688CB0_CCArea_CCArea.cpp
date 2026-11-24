@@ -68,15 +68,7 @@ template<> __declspec(nothrow) void ToolStd::vector<unsigned int>::_Tidy();
 #include "Container12.h"
 #include "Messages/MessageReceiver.h"
 namespace SceneStd { using ToolStd::pair; }
-#define std SceneStd
-#define ECBase SceneECBase
-#define Core SceneCore
-#define Multithreading SceneMultithreading
 #include "Graphics/ISceneInstance.h"
-#undef std
-#undef ECBase
-#undef Core
-#undef Multithreading
 #define std SEffectStd
 #define Stub SEffectStub
 #include "SEffectsHolder.h"
@@ -88,7 +80,7 @@ class ObjectTimer : public ::ObjectTimer { public: ObjectTimer(); };
 class Container12 : public ::Container12 { public: __forceinline Container12() : ::Container12() {} ~Container12(); };
 }
 namespace AreaSupport { class ISceneInstance : public Graphics::ISceneInstance { public: void SetName(const wchar_t*); }; }
-__forceinline const wchar_t* AreaStringChars(const std::wstring& s) { const wchar_t* p=*(wchar_t* const*)s.buffer; if(s.capacity < 8) p=s.buffer; return p; }
+__forceinline const wchar_t* AreaStringChars(const ECBase::ECString& s) { const wchar_t* p=*(wchar_t* const*)s.buffer; if(s.capacity < 8) p=s.buffer; return p; }
 namespace std {
 template<class T> struct _Tree { struct Node { Node* left; Node* parent; Node* right; int key,value; char color,isnil; }; int unk0; Node* head; unsigned size; Node* _Buynode(); _Tree() { head=_Buynode(); head->isnil=1; head->parent=head; head->left=head; head->right=head; size=0; } ~_Tree(); };
 template<class T> struct set { struct Node { Node* left; Node* parent; Node* right; int value; char color,isnil; }; int unk0; Node* head; unsigned size; Node* _Buynode(); set() { head=_Buynode(); head->isnil=1; head->parent=head; head->left=head; head->right=head; size=0; } ~set(); };
@@ -98,7 +90,7 @@ namespace SmartData {
 class NoMemberLookup; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class A=NoMemberLookup,class B=InternalStorage,class C=ObserverNotification> class Attribute;
 template<class T> struct Attribute<T,NoMemberLookup,InternalStorage,ObserverNotification> { virtual ~Attribute(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50(); virtual void vf54(T); int unk4[3]; Attribute(const T&) throw(); };
-template<> struct Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> { int unk0[10]; Attribute(const std::wstring&); ~Attribute(); };
+template<> struct Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> { int unk0[10]; Attribute(const ECBase::ECString&); ~Attribute(); };
 }
 class CResGFF { public: CResGFF(); CResGFF(const CResGFF&); virtual ~CResGFF(); int unk4[0x2c]; };
 class CResARE : public CResGFF { public: CResARE(const void*); virtual ~CResARE(); };
@@ -134,7 +126,7 @@ namespace Multithreading { template<class T> class SynchSafePointer { public: Sy
 
 struct unk_20byte { int unk0[5]; }; struct unk_8byte { int unk0[2]; };
 
-class LocString { public: LocString(); unsigned char unk0; int unk4; std::wstring text; unsigned char unk24, unk25, unk26; };
+class LocString { public: LocString(); unsigned char unk0; int unk4; ECBase::ECString text; unsigned char unk24, unk25, unk26; };
 #pragma pack(push,4)
 template<class K,class V> class Map : public std::_Tree<K> { public: int unkC, unk10; Map() : unk10(0) {} };
 template<> class Map<unsigned __int64,ToolStd::vector<unsigned int> > { public: int unk0[9]; Map(ToolStd::vector<unsigned int>); ~Map(); };
@@ -150,11 +142,11 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  CCArea(ResRef,int,unsigned); void ResetCreatureTreePools(); virtual ~CCArea(); virtual void GetDebugString(void*); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers();
  struct StageEntry { int unk0[4]; }; struct PooledVfx { int unk0[3]; };
  Core::ListQueue<unsigned int> reverbStack;
- std::wstring unk13C;
+ ECBase::ECString unk13C;
  LocString areaName;
- std::wstring tag;
+ ECBase::ECString tag;
  void* unk19C;
- std::wstring unk1A0;
+ ECBase::ECString unk1A0;
  AreaSupport::Container12 unk1BC;
  ToolStd::vector<unsigned int> triggerAndAreaOfEffectIds;
  StringMap<void*> creaturePool;
@@ -177,7 +169,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  int unk380;
  int unk384;
  int unk388;
- std::wstring eventScriptName;
+ ECBase::ECString eventScriptName;
  struct { std::set<void*> tree; } disabledEvents;
  ToolStd::vector<EventListenerEntry*> eventListeners;
  CScriptEvent* currentEvent;
@@ -197,9 +189,9 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
  unsigned char updateActive;
  ObjectTimer* objectTimer;
  ToolStd::vector<unsigned int> soundObjectIds;
- ToolStd::vector<std::wstring> reverbPresets;
- std::wstring reverbPreset;
- std::wstring musicPreset;
+ ToolStd::vector<ECBase::ECString> reverbPresets;
+ ECBase::ECString reverbPreset;
+ ECBase::ECString musicPreset;
  unsigned char sceneActive;
  ToolStd::vector<unsigned int> roomsViewed;
  ToolStd::vector<unsigned int> visitedRoomIds;
@@ -265,9 +257,9 @@ struct AreaClientLayout { int unk0[0xcc/4]; CGameObjectArray* objects; };
 extern CClientExoApp* g_clientExoApp;
 
 class OnMinimapScaleChangedMessage;
-class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterMessageFactory(const std::wstring&); };
+class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterMessageFactory(const ECBase::ECString&); };
 template<class T> __forceinline void RegisterAreaAttribute(CCArea* area,const wchar_t* text,T* attr) {
- std::wstring name(text);
+ ECBase::ECString name(text);
  unsigned key=Crc32Wide((void*)AreaStringChars(name),name.size);
  typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AM;
  AM* map=area; map->AddMember(key,attr); map->SetMemberName(&name,key);
@@ -276,8 +268,8 @@ template<> ToolStd::vector<unsigned int*>::vector(size_type);
 template<> __declspec(nothrow) void ToolStd::vector<unsigned int*>::_Tidy();
 template<> ToolStd::vector<EventListenerEntry*>::vector(size_type);
 template<> __declspec(nothrow) void ToolStd::vector<EventListenerEntry*>::_Tidy();
-template<> ToolStd::vector<std::wstring>::vector(size_type);
-template<> __declspec(nothrow) void ToolStd::vector<std::wstring>::_Tidy();
+template<> ToolStd::vector<ECBase::ECString>::vector(size_type);
+template<> __declspec(nothrow) void ToolStd::vector<ECBase::ECString>::_Tidy();
 template<> ToolStd::vector<unk_8byte>::vector(size_type);
 template<> __declspec(nothrow) void ToolStd::vector<unk_8byte>::_Tidy();
 template<> ToolStd::vector<void*>::vector(size_type);
@@ -290,7 +282,7 @@ template<> ToolStd::vector<CCArea::PooledVfx>::vector(size_type);
 template<> __declspec(nothrow) void ToolStd::vector<CCArea::PooledVfx>::_Tidy();
 // FUNCTION: 0x00688CB0
 CCArea::CCArea(ResRef resref,int unused,unsigned id)
-: CGameObject(4,id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(), reverbStack(0), creaturePool(0), resRefAttribute(std::wstring()), nameAttribute(std::wstring()), minimapAttribute(std::wstring()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f), minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), field56c(0), triggerAndAreaOfEffectIds(0), waitingPlaceables(0), waitingCreatures(0), trapIds(0), reverbTriggerIds(0), volumeTriggerIds(0), soundsRegionsAtListener(0), eventListeners(0), soundObjectIds(0), reverbPresets(0), roomsViewed(0), visitedRoomIds(0), treeLeavesByY(0), treeLeavesByX(0), queryResult(0), ownedObjects(0), lastPartyRooms(0), partyRooms(0), staticObjectIds(0), mobileObjectIds(0), objectIds(0), stages(0), pooledVfx(0), doorRoomMap(ToolStd::vector<unsigned int>(0))
+: CGameObject(4,id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(), reverbStack(0), creaturePool(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()), minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f), minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), field56c(0), triggerAndAreaOfEffectIds(0), waitingPlaceables(0), waitingCreatures(0), trapIds(0), reverbTriggerIds(0), volumeTriggerIds(0), soundsRegionsAtListener(0), eventListeners(0), soundObjectIds(0), reverbPresets(0), roomsViewed(0), visitedRoomIds(0), treeLeavesByY(0), treeLeavesByX(0), queryResult(0), ownedObjects(0), lastPartyRooms(0), partyRooms(0), staticObjectIds(0), mobileObjectIds(0), objectIds(0), stages(0), pooledVfx(0), doorRoomMap(ToolStd::vector<unsigned int>(0))
 {
  unk19C=operator new(12);
  flags=0; unk668=0; unk664=0; unk22C=0; unk380=0; updateActive=1; isCurrent=0; unk384=0; unk388=0; unk3E8=0;
@@ -308,7 +300,7 @@ CCArea::CCArea(ResRef resref,int unused,unsigned id)
    { Physics::IPhysicsScene* physics=(Physics::IPhysicsScene*)scene->GetPhysicsScene(0);
    typedef void (__thiscall *SetReport)(Physics::IPhysicsScene*,Physics::IPhysicsTriggerReport*);
    ((SetReport)(*(void***)physics)[26])(physics,physicsTriggerReport); }
-   std::wstring text; resref.ToString(&text); ((AreaSupport::ISceneInstance*)scene)->SetName(AreaStringChars(text));
+   ECBase::ECString text; resref.ToString(&text); ((AreaSupport::ISceneInstance*)scene)->SetName(AreaStringChars(text));
  }
  roomsSeenDirty=1;
  ((Core::VectorOps*)&lastPartyRooms)->VectorReserveIfLarger<unsigned>(4);
@@ -332,5 +324,5 @@ CCArea::CCArea(ResRef resref,int unused,unsigned id)
  reverbTriggersBefore=new ToolStd::vector<unsigned int>(0);
  unk6D4=0;
  colorCurveName.Assign(L"");
- { std::wstring messageName(L"OnMinimapScaleChangedMessage"); MessageFactoryRegistry::Get()->RegisterMessageFactory<OnMinimapScaleChangedMessage>(messageName); }
+ { ECBase::ECString messageName(L"OnMinimapScaleChangedMessage"); MessageFactoryRegistry::Get()->RegisterMessageFactory<OnMinimapScaleChangedMessage>(messageName); }
 }

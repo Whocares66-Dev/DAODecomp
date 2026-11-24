@@ -10,9 +10,7 @@
 #include <new>
 #include <utility>
 namespace SceneContainers { using ::std::pair; }
-#define std SceneContainers
 #include "Graphics/ISceneInstance.h"
-#undef std
 #define _interlockedbittestandset _effects_interlockedbittestandset
 #define _interlockedbittestandreset _effects_interlockedbittestandreset
 #include <intrin.h>

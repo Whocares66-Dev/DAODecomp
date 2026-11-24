@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 // FileAccess is opened through its void* path constructor.
 #include "ECFileAccess/FileAccess.h"
@@ -51,7 +52,7 @@ namespace EC {
 class ChunkManager {
 public:
     char pad0[0x42C];
-    std::wstring layoutName;
+    ECBase::ECString layoutName;
     void LoadStatic(void* viewPoint);
 };
 }
@@ -77,10 +78,10 @@ void CCArea::LoadStaticPhysicsFile(void* position)
             PhysicsScene* physics = static_cast<PhysicsScene*>(scene->GetPhysicsScene(0));
             if (physics != 0) {
                 cm = chunkManager;
-                struct ProtectedPath : std::wstring {
+                struct ProtectedPath : ECBase::ECString {
                     char gs[0];
-                    __forceinline ProtectedPath(const std::wstring& name)
-                        : std::wstring(name + L".bin") {}
+                    __forceinline ProtectedPath(const ECBase::ECString& name)
+                        : ECBase::ECString(name + L".bin") {}
                 } path(cm->layoutName);
                 size = 0;
                 ECFileAccess::FileAccess file(&path, DAT_00AF0444, DAT_00AF0458, 2);

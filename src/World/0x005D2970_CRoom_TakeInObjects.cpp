@@ -78,13 +78,13 @@ public:
 
 __forceinline bool TakeObject(CRoom* room, unsigned int i, Graphics::IBaseObject** scene)
 {
-    bool available = room->pendingObjects.At(i) != 0;
+    bool available = room->pendingObjects[i] != 0;
     if (available == true) {
         if (scene[i]) delete scene[i];
-        scene[i] = room->pendingObjects.At(i);
+        scene[i] = room->pendingObjects[i];
         scene[i]->SetRoom(room);
         scene[i]->SetFlagBits(0x8000);
-        room->pendingObjects.At(i) = 0;
+        room->pendingObjects[i] = 0;
     }
     return available;
 }

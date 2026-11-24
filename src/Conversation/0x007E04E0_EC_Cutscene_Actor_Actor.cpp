@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 #include "Graphics/ISceneInstance.h"
@@ -29,7 +30,7 @@ public:
     unsigned* _Myend;
 };
 } }
-template<> std::vector<std::wstring>::~vector();
+template<> std::vector<ECBase::ECString>::~vector();
 
 class SoundEmitter {
 public:
@@ -72,7 +73,7 @@ public:
 class BindRecord {
 public:
     char pad0[0x3c];
-    std::vector<std::wstring> names;
+    std::vector<ECBase::ECString> names;
 };
 
 namespace EC { namespace Cutscene { class Actor; } }
@@ -183,16 +184,16 @@ public:
     __forceinline int GetActorId() const { return actorId; }
 
     void DetachCrust(int hostActorId, int crustActorId);
-    void RemoveAnimation(std::wstring* treeName, std::wstring* clipName);
+    void RemoveAnimation(ECBase::ECString* treeName, ECBase::ECString* clipName);
     CCCreature* GetMappedCreature();
     void* GetEntity();
 
-    std::wstring name;
+    ECBase::ECString name;
     int actorId;
     int room;
     bool master;
-    std::wstring modelResRef;
-    std::wstring mappingTag;
+    ECBase::ECString modelResRef;
+    ECBase::ECString mappingTag;
     char pad60[0x150 - 0x60];
     CutscenePlayer* player;
     Graphics::IBaseObject* model;
@@ -204,7 +205,7 @@ public:
     bool modelNotOwned;
     char pad1BA[0x1C0 - 0x1BA];
     unsigned int mappedCreatureId;
-    std::wstring creatureResRef;
+    ECBase::ECString creatureResRef;
     AnimBase* assembledEntity;
     char pad1E4[0x1F0 - 0x1E4];
     CAppearance appearance;
@@ -213,10 +214,10 @@ public:
     SoundEmitter soundEmitter;
     bool usesPose;
     char pad451[0x45C - 0x451];
-    std::wstring treeName;
-    std::wstring poseClip;
-    std::wstring previousPoseClip;
-    std::wstring transitionClip;
+    ECBase::ECString treeName;
+    ECBase::ECString poseClip;
+    ECBase::ECString previousPoseClip;
+    ECBase::ECString transitionClip;
     char pad4CC[0x4F4 - 0x4CC];
     BindRecord* bindRecord;
     AnimationDeclarations::std::vector<unsigned int> crustActorIds;
