@@ -1,6 +1,5 @@
 #include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-class GLock { public: void Lock(); void Unlock(); };
 struct Entry { GFxResource* resource; unsigned value; };
 struct State { volatile unsigned count; Entry* volatile entries; GLock lock; };
 // Grows the resource array and assigns one entry.

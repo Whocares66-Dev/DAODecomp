@@ -3,7 +3,6 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-struct GLock { void Lock(); void Unlock(); };
 struct Data { unsigned length, capacity; volatile long refs; };
 struct Object { Data* data; Object* FUN_0090F2A0(const char*); };
 struct Entry { unsigned unk0, unk4, unk8, unkC; }; struct NodeData { int unk0; unsigned unk4; int unk8; Entry entries[1]; };

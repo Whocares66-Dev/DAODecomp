@@ -1,6 +1,5 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-struct GLock { void Lock() throw(); void Unlock() throw(); };
 
 struct ResEntry {
     GFxResource* res;

@@ -4,7 +4,6 @@
 
 template<class T> struct StackValue { T value; };
 template<class T> __forceinline StackValue<T> Stack(T value) { StackValue<T> r = {value}; return r; }
-class GLock { public: void Lock(); void Unlock(); };
 struct Key { unsigned value; Key(const Key& k) : value(k.value) {} };
 struct Entry { GFxResource* resource; unsigned value; };
 struct ImportEntry { char* name; Key key; unsigned unk8; };

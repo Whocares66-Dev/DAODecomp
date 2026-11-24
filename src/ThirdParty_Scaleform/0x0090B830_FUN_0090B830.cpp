@@ -1,5 +1,4 @@
 #include "GFxResource.h"
-struct GEvent { void Wait(int); };
 
 struct Object {
     int pad0[6];

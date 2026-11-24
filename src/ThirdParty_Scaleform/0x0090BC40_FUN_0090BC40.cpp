@@ -1,6 +1,4 @@
 #include "GFxResource.h"
-class GLock { public: void Lock(); void Unlock(); };
-class GEvent { public: void SetEvent(); };
 struct Context;
 struct HashKey { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual unsigned f4(unsigned); };
 struct Key { HashKey* unk0; unsigned unk4; };

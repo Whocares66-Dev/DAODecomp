@@ -6,7 +6,6 @@ class GFxState;
 class GFxSharedStateImpl;
 struct Param;
 
-class GFxFileConstants {};
 
 class GFxSharedState : public GFxFileConstants {
 public:
@@ -18,12 +17,6 @@ public:
     virtual void FUN_0090C300();
 };
 
-class GLock {
-public:
-    GLock(unsigned) throw();
-    ~GLock();
-    char pad[24];
-};
 
 class GFxLoaderImpl : public GRefCountBase<GFxLoaderImpl>, public GFxSharedState, public GFxLogBase<GFxLoaderImpl> {
 public:

@@ -45,12 +45,6 @@ void GFxShapeCharacterDef::FUN_0094D0A0(GFxResource* image, int bitmapMode) {
     shape.FUN_0094CF30(image, bitmapMode);
 }
 
-class GLock {
-public:
-    char pad0[0x14];
-    void Lock();
-    void Unlock();
-};
 
 struct PlacementValues {
     GRenderer::Cxform color;

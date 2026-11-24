@@ -1,6 +1,5 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GLock { public: void Lock(); void Unlock(); };
 struct Pair { int flag; GFxResource* resource; };
 struct Args { unsigned* key; Pair* value; };
 typedef struct { void FUN_0091A010(Args*, unsigned); } Table;

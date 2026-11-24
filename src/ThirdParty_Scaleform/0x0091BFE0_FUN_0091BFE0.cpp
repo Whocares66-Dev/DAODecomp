@@ -11,7 +11,6 @@
 #include "GFxFontData.h"
 // The resource header also publishes compact views of its dependencies.
 #include "GFxFontResource.h"
-struct GLock { void Lock(); void Unlock(); };
 __forceinline void* AllocateFontData() throw() {
  void* p=GMemory::Alloc(0x48);
  if (p) { ((GFxFontData*)p)->RefCount = GFC_REFCOUNT_KEY1; ((GFxFontData*)p)->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2); }

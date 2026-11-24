@@ -1,10 +1,7 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-struct GMutex { char data[0x1c]; void Lock(); void Unlock(); ~GMutex() throw(); };
-struct GWaitCondition { ~GWaitCondition() throw(); };
 
 
-struct GLock { char data[0x14]; ~GLock(); };
 void __fastcall FUN_0091D880(int*);
 
 struct FUN_0091DA20 { char data[0x24]; ~FUN_0091DA20(); };

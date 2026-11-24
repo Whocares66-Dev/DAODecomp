@@ -1,6 +1,5 @@
 #include "gfx/GRefCount.h"
 #include "GFxFontResource.h"  // verified class header (tools/adopt.py)
-class GLock { public: void Lock(); void Unlock(); };
 struct ListOwner; struct Buffer; struct RefCountedObject;
 void __fastcall FUN_00974E70(ListOwner*);
 void __fastcall FUN_00972AB0(Buffer*);
