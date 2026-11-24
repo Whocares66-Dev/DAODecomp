@@ -25,7 +25,7 @@ void Source::FUN_0094A830(float scale, Input* input, float margin) {
  locals.temp=(float)(20.0 / scale); unk14=key;
  locals.tolerance=(float)(locals.temp * 0.75 * input->unk18);
  GFxMeshSet* mesh=(GFxMeshSet*)FUN_00419220(sizeof(GFxMeshSet));
- if(mesh) mesh=new(mesh) GFxMeshSet(locals.temp,locals.tolerance,!b,0); else mesh=0;
+ if(mesh) mesh=::new(mesh) GFxMeshSet(locals.temp,locals.tolerance,!b,0); else mesh=0;
  Object object;
  FUN_00947160(&object);
  object.value.FUN_009D5810(locals.tolerance);

@@ -5,9 +5,6 @@ namespace ContextHeader {
 using ContextHeader::GASGlobalContext;
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-namespace GMemory {
-    void* __stdcall Alloc(unsigned size) throw();
-}
 
 struct GASFnCall;
 class GASObject;
@@ -80,18 +77,12 @@ struct PrototypeTable {
 };
 
 struct GASString { struct GASStringNode* node; };
-template<class T> struct GPtr {
-    T* p;
-    __forceinline void release() {
-        if (p)
-            reinterpret_cast<RefCountOps*>(p->unk8)->release(p, 0);
-    }
-};
 
-struct LookupPtr : GPtr<GASObject> {
+struct LookupPtr {
+    GASObject* object;
     LookupPtr() throw() {}
     __forceinline GASObject* fetch(GASGlobalContext*, unsigned) throw();
-    ~LookupPtr() throw() { release(); }
+    ~LookupPtr() throw() { if (object) object->Release(); }
 };
 
 struct RegistrationObjectCalls {
@@ -122,7 +113,7 @@ public:
 };
 
 __forceinline GASObject* LookupPtr::fetch(GASGlobalContext* global, unsigned key) throw() {
-    return reinterpret_cast<RegistrationContextView*>(global)->FUN_00939640(this, key)->p;
+    return reinterpret_cast<RegistrationContextView*>(global)->FUN_00939640((GPtr<GASObject>*)this, key)->GetPtr();
 }
 
 struct RegistrationValueOps {
@@ -138,7 +129,7 @@ struct RegistrationLocals {
 // Registers the Rectangle prototype and exposes its constructor on the global object.
 // FUNCTION: 0x009A8930
 GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile input) {
-    GPtr<GASObject> held;
+    GASObject* held;
     RegistrationLocals locals;
     GASGlobalContext* global = input;
     locals.strings.global = global;
@@ -150,13 +141,13 @@ GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile inp
         &locals.strings, LookupPtr().fetch(global, 1), out);
 
     if (proto)
-        reinterpret_cast<RefCountOps*>(proto->unk8)->add(proto);
-    held.p = proto;
+        proto->AddRef();
+    held = proto;
     int key = 15;
     locals.entry.key = &key;
-    locals.entry.object = &held.p;
+    locals.entry.object = &held;
     reinterpret_cast<PrototypeTable*>(&global->m270)->FUN_00928250(&locals.entry);
-    held.release();
+    if (held) held->Release();
 
     unsigned char flags = 0;
     reinterpret_cast<RegistrationObjectCalls*>(reinterpret_cast<char*>(reinterpret_cast<RegistrationContextView*>(global)->unk280) + 0x10)->vf30(&locals.strings, &reinterpret_cast<RegistrationContextView*>(global)->unk4C,
@@ -164,7 +155,7 @@ GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile inp
     if (locals.value.type >= 5)
         locals.value.FUN_00983360();
     if (proto)
-        reinterpret_cast<RefCountOps*>(proto->unk8)->release(proto, 0);
+        proto->Release();
     return out;
 }
 

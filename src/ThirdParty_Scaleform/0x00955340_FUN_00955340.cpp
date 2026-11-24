@@ -3,7 +3,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct RefOps { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };
 struct ResourceVTable { void* slots[5]; float (__thiscall *Height)(GFxResource*); float (__thiscall *Width)(GFxResource*); void* slot7; float (__thiscall *Rate)(GFxResource*); };
-template<class T> struct GPtr { T* p; __forceinline T* GetPtr() const {return p;} __forceinline T* operator->() const {return p;} __forceinline GPtr& operator=(T* value) {if(value) reinterpret_cast<GRefCountBaseImpl*>(value)->AddRef(); if(p) p->Release(); p=value; return *this;} };
 struct GFxSprite;
 struct ObjectVTable { void* slots[18]; GFxResource* (__thiscall *GetResource)(GFxSprite*); void* slots2[60]; void (__thiscall *SetIndex)(GFxSprite*, int); };
 struct GFxSprite { ObjectVTable* vtable; int pad; RefOps* refs; };

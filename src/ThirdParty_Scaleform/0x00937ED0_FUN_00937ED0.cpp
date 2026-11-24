@@ -2,7 +2,6 @@ extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 int** __fastcall FUN_0090F280(int**);
 class GASActionBufferData : public GRefCountBaseImpl {
 public:
@@ -16,7 +15,7 @@ struct ActionOwner { int unk0; GASActionBufferData* unk4; };
 // FUNCTION: 0x00937ED0
 void __fastcall FUN_00937ED0(ActionOwner* owner, void*, void* arg) {
  GASActionBufferData* p = (GASActionBufferData*)GMemory::Alloc(0x20);
- if (p) { p->unk4 = 0x56471e89; p->unk8 = 0x9fe1234a; p = new(p) GASActionBufferData; } else p = 0;
+ if (p) { GRefCountBaseImpl::InitNewRefCountMem(p); p = ::new(p) GASActionBufferData; } else p = 0;
  if (owner->unk4) {
    GRefCountBaseImpl* old = owner->unk4;
    ((void (__fastcall *)(void*, int))(*(void***)((char*)old + 8))[1])(old, 0);

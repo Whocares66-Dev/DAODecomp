@@ -19,7 +19,6 @@ public:
     GFxResourceLib() throw();
     virtual ~GFxResourceLib() throw();
 };
-namespace GMemory { void* __stdcall Alloc(unsigned int); }
 
 
 

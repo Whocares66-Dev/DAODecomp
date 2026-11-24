@@ -1,3 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
 #include "GFxLog.h"  // verified class header (tools/adopt.py)
 struct GFxLogRefOps {
     void (__thiscall *AddRef)(GFxLog*) throw();
@@ -6,12 +8,12 @@ struct GFxLogRefOps {
 
 __forceinline void AddRef(GFxLog* log) throw()
 {
-    reinterpret_cast<GFxLogRefOps*>(log->unk8)->AddRef(log);
+    log->AddRef();
 }
 
 __forceinline void Release(GFxLog* log) throw()
 {
-    reinterpret_cast<GFxLogRefOps*>(log->unk8)->Release(log, 0);
+    log->Release();
 }
 
 struct GFxSharedState {
@@ -19,17 +21,6 @@ struct GFxSharedState {
     virtual void vf04();
     virtual void vf08();
     virtual GFxLog* GetStateAddRef(int type) throw();
-};
-template<class T> struct GPtr {
-    T* pObject;
-    __forceinline explicit GPtr(T* p) throw() : pObject(p) {}
-    __forceinline ~GPtr() throw() { if (pObject) Release(pObject); }
-    __forceinline GPtr& operator=(const GPtr& other) throw() {
-        if (other.pObject) AddRef(other.pObject);
-        if (pObject) Release(pObject);
-        pObject = other.pObject;
-        return *this;
-    }
 };
 
 struct GFxMovieRoot {
@@ -47,6 +38,6 @@ struct GFxMovieRoot {
 GFxLog* GFxMovieRoot::FUN_00933EA0()
 {
     if (!unkC4)
-        cachedLog = GPtr<GFxLog>(state.GetStateAddRef(4));
-    return cachedLog.pObject;
+        cachedLog = GPtr<GFxLog>(*state.GetStateAddRef(4));
+    return cachedLog.GetPtr();
 }

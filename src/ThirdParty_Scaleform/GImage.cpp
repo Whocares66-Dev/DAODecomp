@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GRefCountImpl.h"
 #include "../../include/GImage.h"
 
@@ -7,25 +8,8 @@ unsigned __stdcall FUN_004193C0(unsigned, unsigned);
 
 unsigned __stdcall FUN_00419970(unsigned, unsigned, unsigned);
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned);
-}
 
-namespace GMemory {
-void __stdcall Free(void* ptr) throw();
-}
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int);
-}
-
-// From src/ThirdParty_Scaleform/0x00407CD0_GImage_GImage.cpp
-// FUNCTION: 0x00407CD0
-GImage::GImage(const GImageBase& other) : GImageBase(other) {}
-
-// From src/ThirdParty_Scaleform/0x00407D90_GImage_GImage.cpp
-// FUNCTION: 0x00407D90
-GImage::GImage(const GImage& other) : GImageBase(other) {}
 
 // From src/ThirdParty_Scaleform/0x00419E20_GImage_GImage.cpp
 // FUNCTION: 0x00419E20
@@ -58,7 +42,7 @@ GImage* __stdcall GImage::Create(int format, unsigned width, unsigned height)
 {
     GImage* p = new GImage(format, width, height);
     if (!p->unk20 || !width || !height) {
-        p->referenceOps->release(p, 0);
+        p->pRefCountImpl->pRelease(p, 0);
         p = 0;
     }
     return p;

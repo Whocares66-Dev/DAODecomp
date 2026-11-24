@@ -11,13 +11,13 @@ struct Handler { int pad[2]; HandlerMethods* methods; };
 template<class T>
 __forceinline T* ReleaseObject(T* object) {
     if (object) {
-        if (InterlockedExchangeAdd(&object->refCount, -1) - 1)
+        if (InterlockedExchangeAdd((volatile LONG*)&object->RefCount, -1) - 1)
             return 0;
     }
     return object;
 }
 
-template<class T> __forceinline T* ReleaseTexture(T* object) { if (object) { if (InterlockedExchangeAdd(&object->refCount, -1) - 1) return 0; } return object; }
+template<class T> __forceinline T* ReleaseTexture(T* object) { if (object) { if (InterlockedExchangeAdd((volatile LONG*)&object->RefCount, -1) - 1) return 0; } return object; }
 
 // From src/ThirdParty_Scaleform/0x0090D020_FUN_0090D020.cpp
 // FUNCTION: 0x0090D020
@@ -59,7 +59,7 @@ bool GImageInfo::vf08(GRenderer* unused)
 // From src/ThirdParty_Scaleform/0x0090D270_FUN_0090D270.cpp
 // FUNCTION: 0x0090D270
 GImageInfo::GImageInfo(GImage* image, bool flag) throw() {
-    if (image) ((GImage::RefCountOps*)image->unk8)->addRef(image);
+    if (image) image->AddRef();
     unk18 = image;
     unk24 = flag;
     unk1C = 0;
@@ -113,7 +113,7 @@ GTexture* GImageInfo::FUN_0090D460(GRenderer* renderer) {
             }
         }
         if (tex.p && unk24) {
-            if (image) ((GImage::RefCountOps*)image->unk8)->release(image, 0);
+            if (image) image->Release();
             image = 0;
         }
     }

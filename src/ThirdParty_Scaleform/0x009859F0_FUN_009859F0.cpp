@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 struct RefCountedObject;
 void __fastcall FUN_00948990(RefCountedObject*);
 struct RefBlock { int unk0, unk4; LONG refs; };

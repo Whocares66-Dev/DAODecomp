@@ -1,5 +1,4 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
 struct GLock { void Lock() throw(); void Unlock() throw(); };
 
@@ -10,7 +9,7 @@ struct ResEntry {
     __forceinline const ResEntry& Empty() { res = 0; extra = 0; return *this; }
     ~ResEntry() throw() { if (res) res->Release(); }
     ResEntry& operator=(const ResEntry& other) throw() {
-        if (other.res) reinterpret_cast<GRefCountBaseImpl*>(other.res)->AddRef();
+        if (other.res) reinterpret_cast<GFxResource*>(other.res)->AddRef();
         if (res) res->Release();
         res = other.res;
         extra = other.extra;

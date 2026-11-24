@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include <windows.h>
 // VC8's SDK and CRT use different signatures for these two intrinsics.
@@ -43,7 +44,7 @@ int ResourceLookup::FUN_0090BE50(Pair* out, Key* key) {
  }
  typedef GFxResourceLib::ResourceSlot ResourceSlot;
  ResourceSlot* slot = (ResourceSlot*)GMemory::Alloc(100);
- if (slot) { slot->unk4 = 0x56471e89; slot->unk8 = 0x9fe1234a; slot = new(slot) ResourceSlot((Ref*)lib, *key); }
+ if (slot) { GRefCountBaseImpl::InitNewRefCountMem(slot); slot = ::new(slot) ResourceSlot((Ref*)lib, *key); }
  if (!slot) { lock.Unlock(); return 4; }
  local.pair.state = 1; local.pair.slot = (Ref*)slot;
  reinterpret_cast<HashTable&>(map).FUN_0090B500((unsigned*)&local.pair, local.hasher.FUN_0090B1A0(&local.pair));

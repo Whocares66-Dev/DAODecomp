@@ -1,6 +1,5 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-struct GMemory { static void __stdcall Free(void*); };
 struct State { int a, b, c; ~State() throw(); };
 void __fastcall FUN_00980BF0(State*);
 inline State::~State() throw() { FUN_00980BF0(this); }

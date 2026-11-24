@@ -5,8 +5,6 @@ struct GASStringContext;
 
 
 
-template<class T>
-class GRefCountBase : public GRefCountBaseImpl {};
 
 
 class GASObjectPrototypeInterface : public GASObjectInterface {

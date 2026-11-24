@@ -5,9 +5,9 @@ struct RefOps { void (__thiscall *addRef)(GRefCountBaseImpl*); void (__fastcall 
 class GFxTextParagraphFormat : public GRefCountBaseImpl {};
 struct FormatRef {
  GFxTextParagraphFormat* p;
- __forceinline FormatRef(GFxTextParagraphFormat* q) : p(q) { if(p) reinterpret_cast<RefOps*>(p->unk8)->addRef(p); }
- __forceinline ~FormatRef() throw() { if(p) reinterpret_cast<RefOps*>(p->unk8)->release(p,0); }
- __forceinline void assign(GFxTextParagraphFormat*& out) const throw() { if(p) reinterpret_cast<RefOps*>(p->unk8)->addRef(p); if(out) reinterpret_cast<RefOps*>(out->unk8)->release(out,0); out=p; }
+ __forceinline FormatRef(GFxTextParagraphFormat* q) : p(q) { if(p) p->AddRef(); }
+ __forceinline ~FormatRef() throw() { if(p) p->Release(); }
+ __forceinline void assign(GFxTextParagraphFormat*& out) const throw() { if(p) p->AddRef(); if(out) out->Release(); out=p; }
 };
 struct Value { int next; unsigned bucket; GFxTextParagraphFormat* format; void FUN_009869A0(const Value*); };
 struct Table { unsigned count, mask; Value entries[1]; };
@@ -26,11 +26,11 @@ void TableRef::FUN_0098B390(GFxTextParagraphFormat* const* value, unsigned hash)
     Value* entry = &table->entries[bucket];
     if (entry->next == -2) {
         GFxTextParagraphFormat* v = *value;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
+        if (v) v->AddRef();
         entry->next = -1;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
+        if (v) v->AddRef();
         entry->format = v;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->release(v, 0);
+        if (v) v->Release();
     } else {
         unsigned freeIndex = bucket;
         do { freeIndex = (freeIndex + 1) & table->mask; } while (table->entries[freeIndex].next != -2);

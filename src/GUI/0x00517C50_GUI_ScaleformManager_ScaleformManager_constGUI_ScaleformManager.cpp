@@ -1,14 +1,14 @@
+#include "gfx/GRefCount.h"
 #include "GFxState.h"
+#include "GFxResource.h"
 #include <stddef.h>
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 extern int DAT_00C3FAE8;
 
 class GFxJpegSupport : public GFxState { public:
     void* operator new(size_t n) {
         void* p = GMemory::Alloc(n);
         if (p) {
-            ((unsigned*)p)[1] = 0x56471e89;
-            ((unsigned*)p)[2] = 0x9fe1234a;
+            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
         }
         return p;
     }
@@ -19,8 +19,7 @@ class GFxZlibSupport : public GFxZlibSupportBase { public:
     void* operator new(size_t n) {
         void* p = GMemory::Alloc(n);
         if (p) {
-            ((unsigned*)p)[1] = 0x56471e89;
-            ((unsigned*)p)[2] = 0x9fe1234a;
+            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
         }
         return p;
     }
@@ -31,15 +30,13 @@ class GFxFileOpener : public GFxFileOpenerBase { public:
     void* operator new(size_t n) {
         void* p = GMemory::Alloc(n);
         if (p) {
-            ((unsigned*)p)[1] = 0x56471e89;
-            ((unsigned*)p)[2] = 0x9fe1234a;
+            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
         }
         return p;
     }
     void operator delete(void*);
  virtual void* vfunction2(const char*); virtual __int64 vfunction3(const char*); virtual struct GFxFile* OpenFileChecked(const char*, struct GFxLog*); GFxFileOpener() {} virtual ~GFxFileOpener() {} };
 
-template<class T> class GPtr { public: T* p; GPtr(T* q):p(q) {} GPtr(const GPtr& q):p(q.p) {} ~GPtr() { if(p) (*(void (__fastcall***)(void*,int))((char*)p+8))[1](p,0); } };
 namespace Messages { class MessageReceiver { public: MessageReceiver(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int x; }; }
 namespace std { class wstring { public: wstring(); ~wstring(); int pad[7]; }; template<class T> class vector { public: vector(unsigned); ~vector(); int pad[4]; }; template<class T> class set { public: set(void*); ~set(); int pad[4]; }; }
 class GFxLoader { public: GFxLoader(const GPtr<GFxFileOpener>&,const GPtr<GFxZlibSupport>&,const GPtr<GFxJpegSupport>&); ~GFxLoader(); int pad[4]; };
@@ -56,5 +53,5 @@ namespace GUI { class ScaleformManager : public Messages::MessageReceiver { publ
  GFxLoader loader; GuiMovieDefCache defs; GuiMovieViewCache views; std::set<void*> movies; std::vector<unsigned int> hovered,dragged; int padA0[2]; GuiCommands commands; ScaleformAtlas atlas; SmartData::SmartObject object; SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> debug; SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> platform; int pad1B0[6]; std::wstring keyboard; std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> > shared,icon;
  ScaleformManager(const ScaleformManager&); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~ScaleformManager(); }; }
 // FUNCTION: 0x00517C50
-GUI::ScaleformManager::ScaleformManager(const ScaleformManager& other) : loader(new GFxFileOpener,new GFxZlibSupport,new GFxJpegSupport), defs(GPtr<GFxResource>(0)), views(GPtr<GFxMovieView>(0)), movies(0), hovered(0), dragged(0), debug(false), platform(std::wstring()), shared(0), icon(0) {}
+GUI::ScaleformManager::ScaleformManager(const ScaleformManager& other) : loader(new GFxFileOpener,new GFxZlibSupport,new GFxJpegSupport), defs(GPtr<GFxResource>()), views(GPtr<GFxMovieView>()), movies(0), hovered(0), dragged(0), debug(false), platform(std::wstring()), shared(0), icon(0) {}
 

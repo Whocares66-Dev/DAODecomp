@@ -1,17 +1,8 @@
+#include "gfx/GRefCount.h"
 #include "GASLocalFrame.h"  // verified class header (tools/adopt.py)
 struct State;
 struct Interface;
-struct Ref;
-struct RefOps { void (__thiscall *add)(Ref*) throw(); void (__fastcall *release)(Ref*, int) throw(); };
-struct Ref { int unk0,unk4; RefOps* ops; };
-template<class T> struct GPtr {
- T* p;
- __forceinline GPtr(T* q=0) { if(q) ((Ref*)q)->ops->add((Ref*)q); p=q; }
- __forceinline ~GPtr() throw() { if(p) ((Ref*)p)->ops->release((Ref*)p,0); }
- __forceinline void Set(const GPtr& q) { if(q.p) ((Ref*)q.p)->ops->add((Ref*)q.p); if(p) ((Ref*)p)->ops->release((Ref*)p,0); p=q.p; }
- __forceinline void Clear() { if(p) ((Ref*)p)->ops->release((Ref*)p,0); p=0; }
- __forceinline void Set(T* q) { if(q) ((Ref*)q)->ops->add((Ref*)q); if(p) ((Ref*)p)->ops->release((Ref*)p,0); p=q; }
-};
+typedef GRefCountBaseImpl Ref;
 struct FnRef { Ref* unk0; Ref* unk4; unsigned char flags; unsigned char unk9; unsigned short unkA; };
 void __fastcall FUN_00980BF0(FnRef*) throw();
 struct PropFlags { __forceinline PropFlags() {} __forceinline const PropFlags& Set(unsigned char f) {flags=f; return *this;}  unsigned char flags; __forceinline PropFlags(unsigned char f) : flags(f) {} };
@@ -23,7 +14,7 @@ struct ObjectInterface {
  virtual void v13() throw(); virtual void v14() throw(); virtual void v15() throw();
  virtual void v16(FnRef*,State**) throw();
 };
-struct Node : Ref { int unkC; ObjectInterface object; Ref* unk14; };
+struct Node : Ref { ObjectInterface object; Ref* unk14; };
 struct Args {
  int unk0,unk4; Interface* unk8; int unkC,unk10,unk14; State* unk18; int unk1C,unk20;
  Value* FUN_00983430(unsigned) throw();
@@ -40,7 +31,7 @@ struct Interface {
 struct GFxArrayData { unsigned* data; unsigned size; int unk8; void FUN_00924320(unsigned) throw(); };
 struct Data { GASLocalFrame** data; unsigned size; void FUN_00951840(unsigned) throw(); };
 struct RefStack { Ref** top; Ref** bottom; int unk8; void FUN_00936220() throw();
- __forceinline void Pop() { Ref* q=*top; if(q) ((Ref*)q)->ops->release((Ref*)q,0); --top; if(top<bottom) FUN_00936220(); }
+ __forceinline void Pop() { Ref* q=*top; if(q) ((Ref*)q)->Release(); --top; if(top<bottom) FUN_00936220(); }
 };
 struct State {
  int pad0[0x68/4]; GFxArrayData locals; Interface* unk74; State* unk78; unsigned char unk7C; unsigned char pad7D[3]; int unk80;
@@ -57,11 +48,10 @@ struct State {
 };
 __forceinline void ReadEmpty(State* s,unsigned* key,Value* value) { value->type=0; s->FUN_0093CC30(key,value); }
 __forceinline Interface* GlobalObject(State* names) { return *(Interface**)((char*)names+0x290); }
-namespace GMemory { void* __stdcall Alloc(unsigned) throw(); }
 __forceinline Ref* Prototype(Node* node) { return node->unk14; }
 struct GASSuperObject { int pad[18]; GASSuperObject(Ref*,Interface*,FnRef*) throw(); };
 struct GASArrayObject : Ref {
- int unkC; ObjectInterface object; int more[13];
+ ObjectInterface object; int more[13];
  GASArrayObject(State*) throw();
  void FUN_009B67F0(int) throw();
  void FUN_009B6000(int,Value*) throw();
@@ -85,7 +75,7 @@ __forceinline int Minimum(int a,int b) { return a<b ? a : b; }
 template<class T> struct RetainedSlot {
  T*& p;
  __forceinline RetainedSlot(T*& slot) : p(slot) { p=0; }
- __forceinline ~RetainedSlot() throw() { if(p) ((Ref*)p)->ops->release((Ref*)p,0); }
+ __forceinline ~RetainedSlot() throw() { if(p) ((Ref*)p)->Release(); }
 };
 struct ValueTemps { GASLocalFrame* held; Node* second; GPtr<GASLocalFrame> savedRef; unsigned saved; Value value1; Value value6; Value value9; Value value8; Value value5; FnRef fn; Value value10; Value value4; Value value11; Value value2; Value value7; Value value12; Value value3; Value value13; };
 __forceinline void SetArgumentProperty(State** env, State* names, GASArrayObject* target, State* s, unsigned offset, Value* value, unsigned index, const PropFlags& attributes) {
@@ -113,7 +103,7 @@ void GASAsFunctionObject::FUN_00981B70(Args* args,Ref* ref,const char* methodNam
  Value& value13=temps.value13;
  GPtr<GASLocalFrame>& savedRef=temps.savedRef;
  RetainedSlot<GASLocalFrame> held(temps.held);
- State* s=v6(args,&savedRef.p);
+ State* s=v6(args,&savedRef.GetRawRef());
  if(s) s->FUN_009814D0(this);
  temps.saved=s->frames.size;
  Interface* object=args->unk8;
@@ -121,17 +111,17 @@ void GASAsFunctionObject::FUN_00981B70(Args* args,Ref* ref,const char* methodNam
  RetainedSlot<GASLocalFrame> frame(bindings.frame);
  if(mode==2 || mode==1) {
   GASLocalFrame* f=s->FUN_00939360();
-  if(f) ((Ref*)f)->ops->add((Ref*)f);
-  frame.p=f;
-  ((GPtr<Ref>&)f->container.p).Set(ref);
+  if(f) ((Ref*)f)->AddRef();
+  frame.p =f;
+  ((GPtr<Ref>&)f->container.p).SetPtr(ref);
  } else s->FUN_00981490();
  RetainedSlot<Node> first(bindings.first);
  RetainedSlot<Node> second(temps.second);
  Interface*& initial=bindings.initial;
  initial=object;
  if(object) {
-  switch(object->v2()) { case 2: case 3: case 4: case 5: { Node* p=FUN_0099AD70(object); if(p) ((Ref*)p)->ops->add((Ref*)p); first.p=p; break; }
-  default: switch(object->v2()) { case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: { Node* p=FUN_0099AD90(object); if(p) ((Ref*)p)->ops->add((Ref*)p); second.p=p; break; } } }
+  switch(object->v2()) { case 2: case 3: case 4: case 5: { Node* p=FUN_0099AD70(object); if(p) ((Ref*)p)->AddRef(); first.p =p; break; }
+  default: switch(object->v2()) { case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: { Node* p=FUN_0099AD90(object); if(p) ((Ref*)p)->AddRef(); second.p =p; break; } } }
   if(object->v17()) object=object->unk28;
  }
  if(mode!=2) {
@@ -139,7 +129,7 @@ void GASAsFunctionObject::FUN_00981B70(Args* args,Ref* ref,const char* methodNam
   if(object) { value1.type=0; value1.FUN_00984280(object); s->FUN_0093A830((unsigned*)((char*)s->unk78+0xE0),&value1);  value1.Clear(); }
   if(ver>=6) { if(frame.p) frame.p->container.unk8=(int)initial; else goto skipFrame; }
   if(frame.p && args->unk18 && ver>=5) {
-   if(s!=args->unk18) { GASLocalFrame* p=(GASLocalFrame*)args->unk18->unk74; if(p) ((Ref*)p)->ops->add((Ref*)p); held.p=p; }
+   if(s!=args->unk18) { GASLocalFrame* p=(GASLocalFrame*)args->unk18->unk74; if(p) ((Ref*)p)->AddRef(); held.p =p; }
    frame.p->entry.pad[1]=(int)args->unk18; frame.p->entry.pad[2]=args->unk1C; frame.p->entry.pad[3]=args->unk20;
    { ((Value*)frame.p->a)[0].FUN_00983480(s->FUN_00980FA0(&value2,0));  value2.Clear(); }
    { ((Value*)frame.p->b)[0].FUN_00983480(s->FUN_00980FA0(&value3,1));  value3.Clear(); }
@@ -160,22 +150,22 @@ void GASAsFunctionObject::FUN_00981B70(Args* args,Ref* ref,const char* methodNam
   GPtr<Ref> super;
   if((flags&0x10) || !(flags&0x20)) {
    GPtr<Node> proto;
-   Node* prototype=initial->unk4.p;
-   if(prototype) prototype->ops->add(prototype);
-   proto.p=prototype;
-   if(proto.p) {
+   Node* prototype=initial->unk4.GetPtr();
+   if(prototype) prototype->AddRef();
+   proto.GetRawRef() =prototype;
+   if(proto.GetPtr()) {
     if(methodName) {
      StringData* text=Intern(s->unk78,methodName); ++text->count;
-     Node* p=((MethodMap*)&proto.p->object)->FUN_0099B600(&s->unk78,&text); if(p) ((Ref*)p)->ops->add((Ref*)p);
+     Node* p=((MethodMap*)&proto.GetPtr()->object)->FUN_0099B600(&s->unk78,&text); if(p) ((Ref*)p)->AddRef();
      text->Release();
-     if(p) { proto.Set(p); ((Ref*)p)->ops->release((Ref*)p,0); }
+     if(p) { proto.SetPtr(p); ((Ref*)p)->Release(); }
     }
-    proto.p->object.v16(&fn,&s->unk78);
+    proto.GetPtr()->object.v16(&fn,&s->unk78);
     void* mem=GMemory::Alloc(0x48);
     Ref* newSuper;
-    if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newSuper=(Ref*)new(mem) GASSuperObject(Prototype(proto.p),object,&fn); }
+    if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newSuper=(Ref*)::new(mem) GASSuperObject(Prototype(proto.GetPtr()),object,&fn); }
     else newSuper=0;
-    super.p=newSuper;
+    super.GetRawRef() =newSuper;
     FUN_00980BF0(&fn);
    }
   }
@@ -187,31 +177,31 @@ void GASAsFunctionObject::FUN_00981B70(Args* args,Ref* ref,const char* methodNam
   if((flags&4) || !(flags&8)) {
    void* mem=GMemory::Alloc(0x48);
    GASArrayObject* newArray;
-   if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newArray=new(mem) GASArrayObject(s); }
+   if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newArray=::new(mem) GASArrayObject(s); }
    else newArray=0;
-   array.p=newArray;
+   array.GetRawRef() =newArray;
    newArray->FUN_009B67F0(args->unk1C);
-   for(int j=0;j<args->unk1C;++j) array.p->FUN_009B6000(j,args->FUN_00983430(j));
+   for(int j=0;j<args->unk1C;++j) array.GetPtr()->FUN_009B6000(j,args->FUN_00983430(j));
   }
-  if(flags&4) { s->GetLocalSlot(r)->FUN_00984200((Interface*)array.p); ++r; }
+  if(flags&4) { s->GetLocalSlot(r)->FUN_00984200((Interface*)array.GetPtr()); ++r; }
   if(!(flags&8)) {
    State** env=&s->unk78;
-   { State* names=*env; s->FUN_0093A830((unsigned*)((char*)names+0xfc),value7.FUN_00982B90((Interface*)array.p)); value7.Clear(); }
-   const PropFlags calleeFlags(7); SetArgumentProperty(env,*env,array.p,s,0x100,&value12,0,calleeFlags); value12.Clear();
-   const PropFlags callerFlags(7); SetArgumentProperty(env,*env,array.p,s,0x104,&value13,1,callerFlags); value13.Clear();
+   { State* names=*env; s->FUN_0093A830((unsigned*)((char*)names+0xfc),value7.FUN_00982B90((Interface*)array.GetPtr())); value7.Clear(); }
+   const PropFlags calleeFlags(7); SetArgumentProperty(env,*env,array.GetPtr(),s,0x100,&value12,0,calleeFlags); value12.Clear();
+   const PropFlags callerFlags(7); SetArgumentProperty(env,*env,array.GetPtr(),s,0x104,&value13,1,callerFlags); value13.Clear();
   }
-  if(flags&0x10) { s->GetLocalSlot(r)->FUN_00984200((Interface*)super.p); ++r; }
-  if(!(flags&0x20)) { value8.type=0; value8.FUN_00984200((Interface*)super.p); s->FUN_0093A830((unsigned*)((char*)s->unk78+0xe4),&value8);  value8.Clear(); }
+  if(flags&0x10) { s->GetLocalSlot(r)->FUN_00984200((Interface*)super.GetPtr()); ++r; }
+  if(!(flags&0x20)) { value8.type=0; value8.FUN_00984200((Interface*)super.GetPtr()); s->FUN_0093A830((unsigned*)((char*)s->unk78+0xe4),&value8);  value8.Clear(); }
   if(flags&0x40) { s->GetLocalSlot(r)->FUN_00983EA0(s->unk74->v21()); ++r; }
   if(flags&0x80) { State* __restrict env=s; value9.type=0; env->FUN_0093D7E0((unsigned*)((char*)env->unk78+0xf0),value9,0,0,0,0); s->GetLocalSlot(r)->FUN_00983480(&value9); ++r;  value9.Clear(); }
   if(flags&0x100) s->GetLocalSlot(r)->FUN_00984200(GlobalObject(s->unk78));
   
  }
  unk3C->FUN_0093DF70(s,unk4C,unk50,args->unk4,unk40,mode);
- if(initial && initial->v17() && initial->unk24.p) {
-  initial->unk20.Set(initial->unk24);
+ if(initial && initial->v17() && initial->unk24.GetPtr()) {
+  initial->unk20.SetPtr(initial->unk24);
   initial->unk24.Clear();
-  initial->unk4.Set(initial->unk20);
+  initial->unk4.SetPtr(initial->unk20);
  }
  if(mode!=2 || !(flags&2)) { State* __restrict env=s; value10.type=0; env->FUN_0093CC30((unsigned*)((char*)env->unk78+0xe0),&value10);  value10.Clear(); }
  if(mode!=2 || !(flags&0x20)) { State* __restrict env=s; value11.type=0; env->FUN_0093CC30((unsigned*)((char*)env->unk78+0xe4),&value11);  value11.Clear(); }

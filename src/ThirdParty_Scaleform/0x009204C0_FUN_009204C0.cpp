@@ -1,11 +1,11 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"
 
 int** __fastcall FUN_0090F280(int**);
 int __stdcall FUN_0090F000(char*, char*);
 struct StringField { void FUN_0090F6E0(char*); };
 // Initializes the object, retains two references, and optionally sets its string.
 // FUNCTION: 0x009204C0
-void* __fastcall FUN_009204C0(void* p, void*, int a, GRefCountBaseImpl* b, char* c, int d, GRefCountBaseImpl* e)
+void* __fastcall FUN_009204C0(void* p, void*, int a, GFxResource* b, char* c, int d, GFxResource* e)
 {
     int* q = (int*)p;
     q[0]=1; q[1]=a; q[2]=d;

@@ -61,7 +61,7 @@ GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(LoadRequest* entry, GFx
     GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GRefCountAlloc(sizeof(GFxLoadStates), GMemory::Alloc));
     if (loadStates) {
         GRefCountBaseImpl* loader = root->unk28->unk14;
-        loadStates = new (loadStates) GFxLoadStates((GFxLoaderImpl*)loader, (GFxSharedState*)root->vf00(), 0);
+        loadStates = ::new(loadStates) GFxLoadStates((GFxLoaderImpl*)loader, (GFxSharedState*)root->vf00(), 0);
     } else {
         loadStates = 0;
     }
@@ -74,7 +74,7 @@ GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(LoadRequest* entry, GFx
     task.Attach(loadTask);
     TaskState* manager = root->GetTaskManager();
     manager->Submit(task.p);
-    manager->referenceOps->release(manager, 0);
+    manager->pRefCountImpl->pRelease(manager, 0);
 }
 
 // From src/ThirdParty_Scaleform/0x00953EB0_FUN_00953EB0.cpp

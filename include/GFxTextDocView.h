@@ -9,10 +9,10 @@ struct Ptr {
  GRefCountBaseImpl* p;
  __forceinline Ptr() : p(0) {}
  __forceinline explicit Ptr(GRefCountBaseImpl* value) {
-     if (value) value->referenceOps->addRef(value);
+     if (value) value->pRefCountImpl->pAddRef(value);
      p = value;
  }
- __forceinline ~Ptr() { if (p) p->referenceOps->release(p, 0); }
+ __forceinline ~Ptr() { if (p) p->pRefCountImpl->pRelease(p, 0); }
 };
 struct Item { void* data; void FUN_009244B0(int); };
 class GFxTextDocView : public GRefCountBase<GFxTextDocView> {

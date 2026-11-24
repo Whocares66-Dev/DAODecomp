@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include "GFxLoader.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 struct Ref { int a,b; volatile LONG refs; char data[1]; };
 struct Value { unsigned char type; void FUN_00983360(); };
 struct Node { char pad[12]; Ref* ref; char pad2[28]; Value value; };

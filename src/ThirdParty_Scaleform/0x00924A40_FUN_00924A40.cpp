@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include <stddef.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 inline void* operator new(size_t n) { return GMemory::Alloc(n); }
 
 class GStream { public: char pad[0x15]; char unk15; char pad16[0x12]; int unk28, unk2C, unk30; unsigned char* unk34; void FUN_00915C40(int); };

@@ -2,7 +2,6 @@
 #include <new>
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-struct GMemory { static void* __stdcall Alloc(unsigned); };
 struct Obj;
 struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); };
 struct Obj { int pad[2]; Ops* ops; };

@@ -11,9 +11,6 @@ public:
     virtual bool vf0C(void*, void*, void*);
 };
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned);
-}
 
 struct Data { char pad0[0x10]; void* p10; int p14; char pad18[8]; int p20; char pad24[4]; int p28,p2c; char pad30[4]; int p34; char pad38[12]; char p44; };
 

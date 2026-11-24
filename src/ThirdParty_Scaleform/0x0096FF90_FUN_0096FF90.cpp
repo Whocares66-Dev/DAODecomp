@@ -1,12 +1,9 @@
+#include "gfx/GRefCount.h"
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class GASEnvironment;
 class GASObject;
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:

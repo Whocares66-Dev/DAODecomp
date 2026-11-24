@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"
-namespace GMemory { void __stdcall Free(void*); }
 class GLock { public: void Lock(); void Unlock(); ~GLock() throw(); int pad[5]; };
 class GMutex { public: ~GMutex() throw(); int pad[7]; };
 class GWaitCondition { public: ~GWaitCondition() throw(); int pad; };

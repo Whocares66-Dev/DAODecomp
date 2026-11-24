@@ -1,10 +1,7 @@
+#include "gfx/GRefCount.h"
 #include "GFxResource.h"
 #include <new>
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned int size);
-};
 
 class GColor {
 public:

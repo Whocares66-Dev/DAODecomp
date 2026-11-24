@@ -1,5 +1,4 @@
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-struct GMemory { static void __stdcall Free(void*); };
 struct Object; struct Dispatch { void* unk0; void (__fastcall *release)(Object*, int); }; struct Object { int unk0, unk4; Dispatch* unk8; };
 struct FUN_0097B320_t { int refs; void ReleasePair(); }; struct Ref { int refs; };
 struct Table; void __fastcall FUN_00926390(Table**);

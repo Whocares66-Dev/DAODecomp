@@ -23,5 +23,5 @@ void GFxResource::vfunction2(void* out) {
     values[1] = 0;
 }
 
-void ConstructGFxResource(GFxResource* p) { new (p) GFxResource; }
+void ConstructGFxResource(GFxResource* p) { ::new (p) GFxResource; }
 

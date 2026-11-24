@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
-namespace GMemory { void __stdcall Free(void*) throw(); }
 struct RefObject;
 struct RefOps { void (__thiscall *add)(RefObject*) throw(); void (__fastcall *release)(RefObject*, int) throw(); };
 struct RefObject { int unk0, unk4; RefOps* unk8; };

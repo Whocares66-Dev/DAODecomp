@@ -1,10 +1,7 @@
+#include "gfx/GRefCount.h"
 #include <string.h>
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-};
 
 struct GASStringNode {
     int pad0[3];

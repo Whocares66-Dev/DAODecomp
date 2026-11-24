@@ -1,6 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned int); }
-__forceinline void* operator new(unsigned int, void* p) throw() { return p; }
 
 class GFxTextAllocator : public GRefCountBaseImpl {
 public:
@@ -19,9 +18,8 @@ GFxTextAllocator* __fastcall FUN_00989E90(void* object) {
     if (!*slot) {
         GFxTextAllocator* p = (GFxTextAllocator*)GMemory::Alloc(sizeof(GFxTextAllocator));
         if (p) {
-            p->unk4 = 0x56471e89;
-            p->unk8 = 0x9fe1234a;
-            p = new (p) GFxTextAllocator;
+            GRefCountBaseImpl::InitNewRefCountMem(p);
+            p = ::new(p) GFxTextAllocator;
         } else p = 0;
         if (*slot) (*slot)->unk8->unk4(*slot, 0);
         *slot = (CallbackObject*)p;

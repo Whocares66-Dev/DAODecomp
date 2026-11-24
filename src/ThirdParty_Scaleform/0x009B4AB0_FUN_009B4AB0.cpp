@@ -65,7 +65,6 @@ struct GASObjectInterface {
     void* unk4;
 };
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 struct GASObject : GRefCountBase<GASObject>, GASObjectInterface {
     int unk18[6];

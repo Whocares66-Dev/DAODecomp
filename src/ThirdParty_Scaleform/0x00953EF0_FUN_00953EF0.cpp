@@ -17,10 +17,10 @@ struct RefCountOps {
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
 __forceinline void AddRef(GRefCountBaseImpl* p) {
-    ((RefCountOps*)p->unk8)->addRef(p);
+    p->AddRef();
 }
 __forceinline void Release(GRefCountBaseImpl* p) {
-    ((RefCountOps*)p->unk8)->release(p, 0);
+    p->Release();
 }
 template<class T> struct AdoptPtr {
     T* p;
@@ -138,7 +138,7 @@ GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(LoadRequest* entry, GFx
     GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GFxMovieDefBindStates::operator new(sizeof(GFxLoadStates)));
     if (loadStates) {
         GRefCountBaseImpl* loader = ((GFxMovieRoot*)unkC)->unk28->unk14;
-        loadStates = new (loadStates) GFxLoadStates((GFxLoaderImpl*)loader, ((MovieStateAccess*)(unkC + sizeof(GRefCountBaseImpl)))->GetSharedState(), 0);
+        loadStates = ::new(loadStates) GFxLoadStates((GFxLoaderImpl*)loader, ((MovieStateAccess*)(unkC + sizeof(GRefCountBaseImpl)))->GetSharedState(), 0);
     } else {
         loadStates = 0;
     }

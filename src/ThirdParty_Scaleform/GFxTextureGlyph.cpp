@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxTextureGlyph.h"
 #include <new>
 extern "C" void _WriteBarrier(void);
@@ -37,7 +38,7 @@ void GFxTextureGlyph::FUN_00911600(unsigned n)
     _WriteBarrier();
     if (old < n) {
         for (unsigned i = old; i < n; ++i)
-            new (&array->data[i]) GFxTextureGlyph;
+            ::new(&array->data[i]) GFxTextureGlyph;
     }
 }
 

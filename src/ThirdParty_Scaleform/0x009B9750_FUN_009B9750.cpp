@@ -1,6 +1,5 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-class GMemory { public: static void __stdcall Free(void*); };
 class Table { public: void* unk0; void FUN_00924580(int); };
 void __fastcall FUN_00924F90(void*);
 void __fastcall FUN_00926390(void*);

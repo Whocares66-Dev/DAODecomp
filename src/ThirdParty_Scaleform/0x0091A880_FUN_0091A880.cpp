@@ -4,7 +4,6 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include <intrin.h>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 class GLock { public: void Lock(); void Unlock(); char data[20]; };
@@ -26,7 +25,7 @@ bool ResourceTable::FUN_0091A880(ResourceEntry* out, unsigned key) {
     _ReadWriteBarrier();
     if (t && t->data && index <= t->data->mask) {
         ResourceEntry* entry = &t->data->entries[index];
-        if (!entry->type && entry->resource) reinterpret_cast<GRefCountBaseImpl*>(entry->resource)->AddRef();
+        if (!entry->type && entry->resource) reinterpret_cast<GFxResource*>(entry->resource)->AddRef();
         if (!out->type && out->resource) out->resource->Release();
         out->type = entry->type;
         out->resource = entry->resource;
