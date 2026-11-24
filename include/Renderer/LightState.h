@@ -1,6 +1,7 @@
 #pragma once
 #include "dao_vc8_intrin.h"
-#include "ResourceHandle.h"
+#include "Multithreading/SynchSafePointer.h"
+namespace Graphics { class Texture; }
 #include "Math/Matrix4x4f.h"
 #include "Renderer/ShaderControlBooleans.h"
 #include <xutility>
@@ -25,17 +26,6 @@ template<> __forceinline Renderer::LightSlot*& vector<Renderer::LightSlot*>::ope
     return DAT_00C1EF24;
 }
 }
-namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
-public:
-    SynchSafePointer(void* object = 0);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-    __forceinline bool IsValid() const { return target != 0; }
-    __declspec(noinline) T* Get() { return (T*)target; }
-    void MakeWeak();
-};
-}
 namespace GraphicsStructures { class ObjectNodeLightProbe; }
 namespace Renderer {
 class LightGroup {
@@ -57,7 +47,7 @@ public:
     LightGroup dynamicGroup, staticGroup, probeGroup, ambientGroup;
     Math::Vector4f lightParams[13];
     GraphicsStructures::ObjectNodeLightProbe* currentProbe;
-    Multithreading::SynchSafePointer<int> envMapHandle;
+    Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle;
     std::vector<void*> blocks;
     int pad12c;
     float irradianceRed[16], irradianceGreen[16], irradianceBlue[16];

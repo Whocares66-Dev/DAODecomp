@@ -9,7 +9,7 @@ class SynchSafePointer {
 public:
     T* target;
     bool weak;
-    SynchSafePointer(void* object);  // 0x00534A70 (registers this holder with the object's list)
+    SynchSafePointer(void* object = 0);  // 0x00534A70 (registers this holder with the object's list; a null object registers nothing)
     void CopyFrom(const SynchSafePointer& other);  // 0x004F71A0
     void Release();  // 0x00538F30
     void MakeWeak();  // 0x004FA0E0 (sets the weak byte and releases the strong count)
