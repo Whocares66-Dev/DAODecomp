@@ -1,7 +1,6 @@
 #define LOCSTRING_GETTEXT_VOID
 
 #include "EC/Cutscene/Actor/Action.h"
-template<> ECBase::ECString::~basic_string();
 #include "LocString.h"
 
 namespace ECBase {

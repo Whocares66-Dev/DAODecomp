@@ -1,8 +1,6 @@
 // Localised values occupy 0x28 bytes; TemplateView occupies 0x10 bytes.
 // Isolate the legacy dependency declarations in the verified headers.
-#define wstring ECStringWString
 #include "ECBase/ECString.h"
-#undef wstring
 #define _interlockedbittestandset reader_interlockedbittestandset
 #define _interlockedbittestandreset reader_interlockedbittestandreset
 #include <intrin.h>
@@ -25,7 +23,7 @@ struct StringResult {
     __forceinline StringResult(Gff4::StructReader* reader, unsigned id, const ECBase::ECString& def, void*& out) {
         out = reader->ReadWStringById(this, id, (void*)&def);
     }
-    ~StringResult() { ((ECBase::ECString*)this)->~wstring(); }
+    ~StringResult() { ((ECBase::ECString*)this)->~ECString(); }
 };
 struct LocalisedResult {
     int data[10];

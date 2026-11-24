@@ -9,7 +9,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopInteger(int* out);
     int StackPopFloat(float* out);
 };
@@ -35,19 +35,11 @@ public:
 };
 
 
-struct TextStorage {
-    char storage[sizeof(std::wstring)];
-    TextStorage() { new (storage) std::wstring; }
-    ~TextStorage() { get().~wstring(); }
-    std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage); }
-};
-
 // FUNCTION: 0x00662180
 int ScriptCommand::DISPLAYFLOATYMESSAGE(int, int argc)
 {
     unsigned int objectId = 0xffffffff;
-    TextStorage textStorage;
-    std::wstring& text = textStorage.get();
+    ECBase::ECString text;
     float duration = 0.0f;
     int style = 0;
     int colour = 0xffffff;
