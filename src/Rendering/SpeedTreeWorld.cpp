@@ -2,6 +2,9 @@
 // out of line, as the exe calls it (the 4-byte element fold, 0x004E6930 for <unsigned int>)
 namespace std { template<> void vector<GraphicsStructures::SpeedTreeWorld::WindProxy*>::push_back(GraphicsStructures::SpeedTreeWorld::WindProxy* const& value); }
 
+// ~IWindWorld is an inline empty body in the original (SpeedTreeWorld's destructor stores its vftable and ends).
+__forceinline Graphics::IWindWorld::~IWindWorld() {}
+
 namespace Core { class Vector { public: template<class T> void VectorRemoveValue(T const&); }; }
 
 extern float g_debugSpeedTreeWorldTime;
@@ -27,12 +30,12 @@ namespace GraphicsStructures {
 void* SpeedTreeWorld::GetWindByFraction(void* position, float fraction)
 {
     if (windWorld != 0) {
-        unsigned n = windWorld->vf04();
+        unsigned n = windWorld->GetParam();
         if (n > 0) {
             double d = fraction - 0.00001f;
             float f = (float)n;
             unsigned t = (unsigned)(f * d);
-            return windWorld->vf08(t);
+            return windWorld->GetWindInstance(t);
         }
     }
     return 0;
@@ -55,7 +58,7 @@ void SpeedTreeWorld::Update()
         v.x = pos.x;
         v.y = pos.y;
         v.z = pos.z;
-        windWorld->vf0C(now, &v, 1, 1);
+        windWorld->Advance(now, &v, true, true);
         unk8 = now;
     }
 }

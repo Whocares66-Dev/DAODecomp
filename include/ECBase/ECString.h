@@ -71,6 +71,12 @@ public:
     ECString ToLowerAscii() const;
     // 0x004C3A50: __thiscall, ret 4: writes the lowercase copy into the string passed in and returns it.
     ECString& ToLowerAscii(ECString& out) const;
+    // 0x004C3800: ToLowerAscii() 0x004C3970's twin: the hidden result slot pushed (ret 4), uppercased ASCII letters.
+    // The address library names it String::ToUpperAscii; the checker accepts the ECString name (dev/2026-11-24-cluster-ES2.md).
+    ECString ToUpperAscii() const;
+    // 0x004C38E0: ToLowerAscii(ECString&) 0x004C3A50's twin: writes the uppercase copy into the string passed in and
+    // returns it (ret 4). Library name String::ToUpperAscii (accepted as above).
+    ECString& ToUpperAscii(ECString& out) const;
     // the text-to-number helpers, out of line, __thiscall on the string (capacity +0x18, buffer or pointer +4):
     long WideToLongSigned() const;  // 0x004C0950
     int WideToLong() const;         // 0x004C0990: wcstoul

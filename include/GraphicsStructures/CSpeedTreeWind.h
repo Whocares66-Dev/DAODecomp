@@ -24,7 +24,7 @@ public:
 #undef DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
  CSpeedTreeWind(int);
  virtual ~CSpeedTreeWind();
- virtual void GetParam();
+ virtual unsigned GetParam();
  virtual CSpeedTreeWind* GetWindInstance(unsigned);
  virtual void Advance(float,void*,bool,bool);
  void SetResponseAndLimit(float,float); void SetMaxBendAngle(float); void SetGustDurationMinMax(float,float);

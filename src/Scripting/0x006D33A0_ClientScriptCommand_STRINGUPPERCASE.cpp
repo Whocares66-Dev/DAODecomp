@@ -1,26 +1,10 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
-
-class String {
-public:
-    std::wstring* ToUpperAscii(std::wstring* out);
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* s);
-    int StackPushString(std::wstring* s);
+    int StackPopString(ECBase::ECString* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_VirtualMachine;
@@ -49,14 +33,14 @@ public:
 // FUNCTION: 0x006D33A0
 int ClientScriptCommand::STRINGUPPERCASE(int id, int nArgs)
 {
-    std::wstring src;
-    std::wstring dst;
+    ECBase::ECString src;
+    ECBase::ECString dst;
     if (g_VirtualMachine->StackPopString(&src) == 0)
         return -639;
     if (id == 0x55)
-        ((String*)&src)->ToUpperAscii(&dst);
+        ((ECBase::ECString*)&src)->ToUpperAscii(dst);
     else if (id == 0x56)
-        ((String*)&src)->ToLowerAscii(&dst);
+        ((ECBase::ECString*)&src)->ToLowerAscii(dst);
     if (g_VirtualMachine->StackPushString(&dst) == 0)
         return -638;
     return 0;

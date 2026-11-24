@@ -12,12 +12,7 @@
 #include "ECResMan/ResourceSource.h"
 
 // ToLowerAscii constructs the result in its caller's return slot.
-// the address library's String: the engine's string helpers, called on an ECString (ToLowerAscii 0x004C3970)
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii();
-};
-typedef ECBase::ECString (String::*LowerByValue)();
+// the address library's ECBase::ECString: the engine's string helpers, called on an ECString (ToLowerAscii 0x004C3970)
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -65,8 +60,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                         if (dot > 0) {
                             int prev = name.FUN_004C10F0(L".", dot - 1);
                             if (prev > 0) {
-                                LowerByValue lower = reinterpret_cast<LowerByValue>(&String::ToLowerAscii);
-                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const ECBase::ECString&>(name).CheckedSubstring(prev, dot - prev)).*lower)()).operator==(L".gpu"))
+                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;
                             }
                         }
@@ -79,8 +73,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                         if (dot > 0) {
                             int prev = name.FUN_004C10F0(L".", dot - 1);
                             if (prev > 0) {
-                                LowerByValue lower = reinterpret_cast<LowerByValue>(&String::ToLowerAscii);
-                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const ECBase::ECString&>(name).CheckedSubstring(prev, dot - prev)).*lower)()).operator==(L".gpu"))
+                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;
                             }
                         }

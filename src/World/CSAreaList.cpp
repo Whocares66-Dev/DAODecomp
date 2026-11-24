@@ -1,9 +1,9 @@
+#include "ECBase/ECString.h"
 #include "../../include/CSAreaList.h"
 #include <string.h>
 
 // Keep the engine string vector destructor as an out-of-line call.
 template<> std::vector<ECBase::ECString>::~vector();
-class String : public ECBase::ECString { public: ECBase::ECString ToUpperAscii(); };
 namespace SmartData { class Attribute { public: int Get(); }; }
 class CCArea {
 public:
@@ -12,7 +12,7 @@ public:
     char pad5[0x7b];
     ResRef resRef;
     char padC1[0x180-0xc1];
-    String name;
+    ECBase::ECString name;
     char pad19C[0x6e8-0x19c];
     CCArea(ResRef,int,unsigned);
     int Load(); void WriteToSave(); void RestoreStateOnObjects();
@@ -316,9 +316,9 @@ void* CSAreaList::GetAreaByIndex(int index)
 unsigned CSAreaList::FindArea(ECBase::ECString* param)
 {
  CClientExoApp* app = g_clientExoApp;
- String name;
+ ECBase::ECString name;
  unsigned i = 0;
- ECBase::ECString key = ((String&)param->ToIdentifier()).ToUpperAscii();
+ ECBase::ECString key = ((ECBase::ECString&)param->ToIdentifier()).ToUpperAscii();
  int off = 0;
  for (; i < (unsigned)entries.size();) {
   Entry* e;

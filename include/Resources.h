@@ -25,7 +25,7 @@ class CClientExoApp;  // the real class: CClientExoApp.h, included where its mem
 extern DWORD g_graphicsThreadId;
 extern CClientExoApp* g_clientExoApp;
 class AddInsManager { public: bool IsModuleAddInEnabled(const ECBase::ECString&); void FindAddInFolder(const ECBase::ECString&, bool*, bool*, bool*); };
-class EclipseGame { public: static EclipseGame* Get(); AddInsManager* GetAddInManager(); };
+#include "EclipseGame.h"
 void FUN_004C35F0(void*, const wchar_t*, void*);
 namespace ECFileAccess { class Aliases { public: static Aliases* Get(); const ECBase::ECString& Find(const ECBase::ECString&); }; }
 

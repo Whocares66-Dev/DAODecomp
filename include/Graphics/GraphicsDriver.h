@@ -81,4 +81,5 @@ public:
     virtual void vfunction68();                                           // 0x110 (0x0053A820)
     virtual void vfunction69();                                           // 0x114 (0x0053A830)
 };
+GraphicsDriver* GetSubmitDriver();  // the driver the submit side draws through
 }
