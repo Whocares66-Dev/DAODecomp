@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x0079A000 CCTriggerAudioVolume::ReadSoundList.
 
 class CResGFF {
@@ -23,7 +24,6 @@ public:
     __forceinline T& operator[](unsigned int i) { if (i >= count) return DAT_00c34aa0; return data[i]; }
 };
 
-namespace Math { struct Vector4f { float x,y,z,w; }; }
 #include "CGameObject.h"
 class CCObject : public CGameObject {
 public:

@@ -1,7 +1,5 @@
-struct Vector4f {
-    float x, y, z, w;
-    Vector4f() : x(0), y(0), z(0), w(0) {}
-};
+#include "Math/Vector4f.h"
+
 
 namespace GraphicsStructures {
 void* __cdecl GetZeroVector4();
@@ -10,6 +8,6 @@ void* __cdecl GetZeroVector4();
 // FUNCTION: 0x0055F340
 void* __cdecl GraphicsStructures::GetZeroVector4(void)
 {
-    static Vector4f s_zero;
+    static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
     return &s_zero;
 }

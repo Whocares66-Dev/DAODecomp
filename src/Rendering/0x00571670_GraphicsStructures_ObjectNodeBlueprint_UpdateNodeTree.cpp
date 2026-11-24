@@ -21,6 +21,8 @@ namespace ObjectNodePhysics { using ::Physics::ISimulatableNode; }
 #define Graphics ObjectNodeGraphics
 #define Physics ObjectNodePhysics
 #define FacialAnimation ObjectNodeFacialAnimation
+#include "Math/Vector4f.h"
+namespace ObjectNodeMath { using ::Math::Vector4f; }
 #define Math ObjectNodeMath
 #define Vector3 ObjectNodeVector3
 #define Quaternion ObjectNodeQuaternion

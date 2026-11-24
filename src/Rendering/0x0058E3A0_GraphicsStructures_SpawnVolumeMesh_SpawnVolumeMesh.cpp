@@ -1,8 +1,8 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x0058E3A0 GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh.
 
 #include "GraphicsStructures/SpawnVolume.h"
 
-namespace Math { struct Vector4f { float x, y, z, w; }; }
 
 namespace std {
 template<class T>

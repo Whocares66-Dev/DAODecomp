@@ -1,11 +1,6 @@
+#include "Math/Vector4f.h"
 namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-};
+
 class Vector3f {
 public:
     float x;

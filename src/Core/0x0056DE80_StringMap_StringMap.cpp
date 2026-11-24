@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 namespace ECMemory {
 }
 
@@ -46,10 +47,6 @@ public:
         l->listHead = 0;
     }
 };
-}
-
-namespace Math {
-struct Vector4f { float x, y, z, w; };
 }
 
 struct StringMap {

@@ -1,16 +1,4 @@
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f() {}
-    Vector4f(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
-    void* NormalizedW(float* source);
-};
-}
-
+#include "Math/Vector4f.h"
 class StrikeSource {
 public:
     virtual void Slot0();

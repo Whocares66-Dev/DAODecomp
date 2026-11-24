@@ -6,6 +6,8 @@
 #include <intrin.h>
 #define ECBase NodeBase
 #define Core NodeCore
+#include "Math/Vector4f.h"
+namespace NodeMath { using ::Math::Vector4f; }
 #define Math NodeMath
 #define Vector3 NodeVector3
 #define Quaternion NodeQuaternion

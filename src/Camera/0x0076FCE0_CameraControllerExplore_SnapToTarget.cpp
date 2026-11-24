@@ -1,13 +1,6 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
 
 namespace EC {
 class ChunkManager {

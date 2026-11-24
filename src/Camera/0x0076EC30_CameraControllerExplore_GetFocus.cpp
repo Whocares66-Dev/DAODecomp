@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x0076EC30 CameraControllerExplore::GetFocus. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
@@ -13,14 +14,6 @@ struct Vector3f {
     }
 };
 
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
 
 class CameraControllerExplore {
 public:

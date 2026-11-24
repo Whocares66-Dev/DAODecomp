@@ -1,17 +1,6 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <math.h>
-
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f* NormalizeW();
-    static void* __cdecl AddHomogeneous(void* out, void* a, void* b);
-};
-}
 
 // (callee body, matched in src/Core/0x004D4650_Math_Vector4f_NormalizeW.cpp)
 Math::Vector4f* Math::Vector4f::NormalizeW() {
@@ -30,19 +19,15 @@ Math::Vector4f* Math::Vector4f::NormalizeW() {
 }
 
 // FUNCTION: 0x004D46C0
-void* __cdecl Math::Vector4f::AddHomogeneous(void* out, void* a, void* b) {
-    Math::Vector4f* o = (Math::Vector4f*)out;
-    Math::Vector4f* pa = (Math::Vector4f*)a;
-    Math::Vector4f* pb = (Math::Vector4f*)b;
-    __declspec(align(16)) Math::Vector4f tmp;
+Math::Vector4f* __cdecl Math::Vector4f::AddHomogeneous(Vector4f* out, const Vector4f* a, const Vector4f* b) {
+    Math::Vector4f* o = out;
+    const Math::Vector4f* pa = a;
+    const Math::Vector4f* pb = b;
     o->x = pa->x;
     o->y = pa->y;
     o->z = pa->z;
     o->w = pa->w;
-    tmp.x = pb->x;
-    tmp.y = pb->y;
-    tmp.z = pb->z;
-    tmp.w = pb->w;
+    Math::Vector4f tmp(pb->x, pb->y, pb->z, pb->w);
     o->NormalizeW();
     tmp.NormalizeW();
     float m = (o->w > tmp.w) ? o->w : tmp.w;

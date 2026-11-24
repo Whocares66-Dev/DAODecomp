@@ -1,8 +1,5 @@
+#include "Math/Vector4f.h"
 class CCCreature;
-
-namespace Math {
-struct Vector4f { float x, y, z, w; };
-}
 
 struct Vector3 {
     float x, y, z;

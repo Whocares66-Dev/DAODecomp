@@ -1,17 +1,5 @@
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f(bool unitW);
-    static void* Zero();
-    static void* UnitW();
-};
-}
-
 // FUNCTION: 0x004CC060
+#include "Math/Vector4f.h"
 Math::Vector4f::Vector4f(bool unitW) {
     float* p;
     if (unitW) {

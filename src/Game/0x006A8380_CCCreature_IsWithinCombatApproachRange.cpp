@@ -1,12 +1,6 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <intrin.h>
-
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    static float DistanceSquared(const Vector4f* a, const Vector4f* b);
-};
-}
 
 struct __declspec(align(16)) Vector3 {
     float x, y, z, w;
@@ -103,7 +97,7 @@ public:
     virtual void vf98();
     virtual float PersonalSpace();
 
-    char pad0[0x70 - 4];
+    char pad0[0x70 - 0x10];  // data starts at +0x10: a 16-aligned class pads after its vfptr
     SEffectsHolder effects;   // 0x070
     char pad1[0x120 - 0x74];
     Math::Vector4f pos;       // 0x120

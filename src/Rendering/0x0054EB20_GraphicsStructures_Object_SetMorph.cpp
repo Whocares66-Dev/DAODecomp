@@ -1,6 +1,8 @@
 #include <vector>
 #include "Math/Matrix4x4f.h"
 // Isolate legacy dependency declarations supplied by the node header.
+#include "Math/Vector4f.h"
+namespace NodeHeaderMath { using ::Math::Vector4f; }
 #define Math NodeHeaderMath
 #define Object NodeHeaderObject
 #include "GraphicsStructures/ObjectNode.h"

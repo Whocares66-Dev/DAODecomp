@@ -1,7 +1,4 @@
-namespace Math {
-struct Vector4f { float v[4]; };
-}
-
+#include "Math/Vector4f.h"
 namespace SmartData {
 class Attribute {
 public:

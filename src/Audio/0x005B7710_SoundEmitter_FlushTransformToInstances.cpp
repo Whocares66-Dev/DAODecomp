@@ -1,7 +1,7 @@
+#include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; }; }
 class SoundEventInstance { public: void Set3DPosition(void*); void Set3DOrientation(void*); void Set3DVelocity(void*); };
 class SoundEmitter { public:
  void FlushTransformToInstances();

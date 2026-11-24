@@ -1,11 +1,6 @@
+#include "Math/Vector4f.h"
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    Vector4f();
-};
-}
 
 namespace GraphicsStructures {
 template <class T>

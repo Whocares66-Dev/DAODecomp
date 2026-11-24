@@ -1,15 +1,5 @@
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static Vector4f* Copy(Vector4f* dst, const Vector4f* src);
-};
-}
-
 // FUNCTION: 0x008377B0
+#include "Math/Vector4f.h"
 Math::Vector4f* Math::Vector4f::Copy(Math::Vector4f* __restrict dst, const Math::Vector4f* __restrict src) {
     unsigned int* d = (unsigned int*)dst;
     const unsigned int* s = (const unsigned int*)src;

@@ -1,11 +1,7 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <math.h>
 
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-};
-}
 namespace ECBase {
 template<class T> class ECStaticArray { public: static T s_default; };
 }

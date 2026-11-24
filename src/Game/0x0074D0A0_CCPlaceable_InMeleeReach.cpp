@@ -1,15 +1,8 @@
+#include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
 
 extern float DAT_00B0F268;
-
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-    static float __cdecl Distance(const Vector4f* a, const Vector4f* b);
-};
-}
 
 class CCObject {
 public:
@@ -56,7 +49,7 @@ __forceinline int CheckReach(const Math::Vector4f& origin, PositionReference cre
     const bool creatureIsCloser = creatureDistance <= pointDistance;
 
     if (!withinReach && !creatureIsCloser) {
-        if (!(Math::Vector4f::Distance(&point, &target) < 1.0e-6f))
+        if (!(Math::Vector4f::Distance(point, target) < 1.0e-6f))
             return 0;
     }
     return 1;

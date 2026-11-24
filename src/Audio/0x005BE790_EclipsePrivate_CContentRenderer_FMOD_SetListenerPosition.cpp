@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #ifndef WIN32
@@ -5,11 +6,6 @@
 #endif
 #include <fmod_event.hpp>
 
-namespace Math {
-__declspec(align(16)) struct Vector4f {
-    float x, y, z, w;
-};
-}
 
 extern char g_fmodUp;
 extern FMOD::EventSystem* g_fmodEventSystem;
