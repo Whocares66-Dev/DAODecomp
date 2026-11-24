@@ -149,7 +149,7 @@ def build(kind, jobs, only, force):
         rel = rels[f]
         h = deps.digest(f, kind + '|' + daocheck.source_flags(f) + '|' + checker)
         row = manifest.get(rel)
-        if force or not row or row.get('hash') != h or (row.get('ok') and not (objs / (rel + '.obj')).exists()):
+        if force or not row or not row.get('ok') or row.get('hash') != h or not (objs / (rel + '.obj')).exists():
             todo.append((f, rel, h))
     print('[%s] %d units, %d to build (%d jobs)' % (kind, len(files), len(todo), jobs), flush=True)
     fn = compile_plain if kind == 'plain' else compile_gl

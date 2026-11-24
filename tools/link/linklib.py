@@ -464,9 +464,10 @@ class Comparer:
         k = bisect.bisect_right(self.addrs, a)
         return self.addrs[k] if k < len(self.addrs) else None
 
-    def compare(self, name, address, size):
-        """('identical' | 'differs' | 'absent' | 'duplicate', detail)"""
-        hits = self.where.get(name, [])
+    def compare(self, names, address, size):
+        """('identical' | 'differs' | 'absent' | 'duplicate', detail); names: the symbols to look for, in order (a
+        file-local function keeps its own name: only externals are renamed)."""
+        hits = next((self.where[n] for n in ([names] if isinstance(names, str) else names) if self.where.get(n)), [])
         if not hits:
             return 'absent', 'not in the map'
         if len(set(hits)) > 1:

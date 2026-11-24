@@ -77,7 +77,8 @@ def compare_all(mode_dir, funcs, name_of):
     out = {}
     for src, addr, sym, r in funcs:
         # a per-file MATCH proved its own size (Ghidra's extent can stop short); otherwise the exe's extent
-        size = r.get('size') if r.get('match') else (r.get('original_size') or r.get('size'))
+        own = r.get('match') or (r.get('byte_diffs') == 0 and not any(e.startswith('size') for e in r.get('errors') or []))
+        size = r.get('size') if own else (r.get('original_size') or r.get('size'))
         if not size:
             status, detail = 'absent', 'no size'
         else:
@@ -86,6 +87,24 @@ def compare_all(mode_dir, funcs, name_of):
                                     per_file=('MATCH' if r.get('match') else 'bytes' if r.get('byte_diffs') else 'name'))
     (mode_dir / 'compare.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
     return out
+
+
+def link_dropping_corrupt(outdir, objects, libs, syslibs, flags, tries=20):
+    """run_link, leaving out any object the linker rejects as corrupt (LNK1179 duplicate COMDAT: a unit that defines
+    one function twice, or, under /LTCG, two units defining one), one at a time. Returns (exit, log, dropped)."""
+    objects, dropped = list(objects), []
+    for _ in range(tries):
+        rc, log = L.run_link(outdir, objects, libs, syslibs, flags)
+        m = re.search(r'^(\S+?) : fatal error LNK1179: invalid or corrupt file: duplicate COMDAT \'([^\']+)\'', log, re.M)
+        if not m:
+            return rc, log, dropped
+        hit = [o for o in objects if Path(o).name == m.group(1)]
+        if not hit:
+            return rc, log, dropped
+        objects.remove(hit[0])
+        dropped.append(dict(object=str(hit[0]), comdat=m.group(2)))
+        print('  left out %s (LNK1179 duplicate COMDAT %s)' % (m.group(1), m.group(2)), flush=True)
+    return rc, log, dropped
 
 
 def plain_mode(a):
@@ -122,6 +141,12 @@ def plain_mode(a):
             b.update(r.get('learned') or {})
         learned[s] = b
     vft, vkinds = L.vftable_map({n for d, _ in syms.values() for n in d if n.startswith('??_7')})
+    # a reference to one of our own annotated functions by its name: that function's address (its definition is
+    # renamed to __dao_<address>, so the name alone would no longer resolve)
+    sym_addrs = {}
+    for src, addr, sym, r in funcs:
+        sym_addrs.setdefault(sym, set()).add(addr)
+    own_addr = {sym: '0x%08X' % next(iter(v)) for sym, v in sym_addrs.items() if len(v) == 1}
     bind_how = Counter()
     jobs = []
     for s, p in zip(srcs, paths):
@@ -131,6 +156,9 @@ def plain_mode(a):
             if r in mine:
                 binds[r] = mine[r]
                 bind_how['proven by the object\'s matched code'] += 1
+            elif r in own_addr:
+                binds[r] = own_addr[r]
+                bind_how['an annotated function of ours'] += 1
             elif r in aliases and aliases[r]['address']:
                 binds[r] = aliases[r]['address']
                 bind_how['alias table'] += 1
@@ -156,9 +184,10 @@ def plain_mode(a):
                     if x.VirtualAddress <= addr - base < x.VirtualAddress + max(x.Misc_VirtualSize, x.SizeOfRawData)), '?')
         kinds[addr] = 'code' if sec == '.text' else 'data'
     L.gap_object(dict(gaps, __dao_unreferenced=0), kinds, outdir / 'gaps.obj')
-    rc, log = L.run_link(outdir, [objs2 / (s + '.obj') for s in srcs] + [outdir / 'gaps.obj'], libs, syslibs,
-                         BASE_FLAGS + ['/OPT:NOREF', '/OPT:NOICF'])
+    rc, log, dropped = link_dropping_corrupt(outdir, [objs2 / (s + '.obj') for s in srcs] + [outdir / 'gaps.obj'],
+                                             libs, syslibs, BASE_FLAGS + ['/OPT:NOREF', '/OPT:NOICF'])
     summary, unres, dups = L.link_summary(log)
+    summary['left_out_corrupt'] = dropped
     causes = Counter()
     for u in unres:
         if u.startswith('__imp_'):
@@ -173,7 +202,7 @@ def plain_mode(a):
                    vftables=dict(vkinds), gaps=len(gaps), unresolved_by_cause=dict(causes.most_common()),
                    seconds_link=round(time.time() - t0))
     print('[plain] link exit %d: %s' % (rc, json.dumps({k: summary[k] for k in ('codes', 'unresolved_symbols', 'duplicate_symbols')})), flush=True)
-    res = compare_all(outdir, funcs, lambda sym, addr: '__dao_%08X' % addr)
+    res = compare_all(outdir, funcs, lambda sym, addr: ('__dao_%08X' % addr, sym))
     summary['compare'] = dict(Counter(v['status'] for v in res.values()))
     summary['seconds'] = round(time.time() - t0)
     (outdir / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
@@ -203,7 +232,7 @@ def duplicate_definitions(srcs, funcs, jobs):
     """Units to leave out of the /LTCG link so that no function has a strong (out-of-line) definition beside another
     definition (fatal there: LNK1179 duplicate COMDAT). For each such name the link keeps either one strong definer
     (preferably the unit annotating it) or all the shared (inline) definers, whichever leaves out fewer units.
-    Returns (excluded units, [{symbol, strong, shared, kept}])."""
+    Returns (excluded units, [{symbol, strong, shared, kept}], {unit: the functions it defines})."""
     from collections import defaultdict
     paths = {L.LINK / 'plain' / 'objs' / (s + '.obj'): s for s in srcs}
     strong, shared = defaultdict(set), defaultdict(set)
@@ -231,7 +260,11 @@ def duplicate_definitions(srcs, funcs, jobs):
             excluded |= drop_a
     rows = [dict(symbol=n, strong=sorted(strong[n]), shared=sorted(shared.get(n, ())),
                  kept=sorted((strong[n] | shared.get(n, set())) - excluded)) for n in clash]
-    return excluded, rows
+    helpers = {}
+    for n, ds in list(strong.items()) + list(shared.items()):
+        for d in ds:
+            helpers.setdefault(d, set()).add(n)
+    return excluded, rows, helpers
 
 
 # Middleware the game links as prebuilt libraries: compiled without /GL, so outside link-time code generation (its
@@ -248,10 +281,11 @@ def ltcg_mode(a):
     t0 = time.time()
     plain, gl = load_manifest('plain'), load_manifest('gl')
     srcs = sorted(s for s, r in gl.items() if r.get('ok') and (not a.only or re.search(a.only, s)))
-    outdir = L.LINK / ('ltcg' + ('-all' if a.include_all else '') + ('-glall' if a.gl_scope == 'all' else ''))
+    outdir = L.LINK / ('ltcg' + ('-all' if a.include_all else '') + ('-glall' if a.gl_scope == 'all' else '') +
+                       ('-exevis' if a.visibility == 'exe' else ''))
     outdir.mkdir(parents=True, exist_ok=True)
     funcs = [f for f in annotated_functions(plain) if f[0] in set(srcs)]
-    excluded, dup_rows = duplicate_definitions(srcs, funcs, a.jobs)
+    excluded, dup_rows, defines = duplicate_definitions(srcs, funcs, a.jobs)
     (outdir / 'duplicates.json').write_text(json.dumps(dup_rows, indent=1), encoding='utf-8')
     print('[ltcg] %d functions have an out-of-line definition beside another: %d units left out of the link' % (
         len(dup_rows), len(excluded)), flush=True)
@@ -262,16 +296,26 @@ def ltcg_mode(a):
     plain_units = {s for s in srcs if a.gl_scope == 'engine' and prebuilt(s)}
     # a prebuilt library's functions are outside code generation: kept whole, as the exe has them
     visible = addrs if a.include_all else exe_visible(addrs) | {addr for s, addr, _, _ in funcs if s in plain_units}
-    include = sorted({sym for _, addr, sym, _ in funcs if addr in visible})
+    include = {sym for _, addr, sym, _ in funcs if addr in visible}
+    if a.visibility == 'exe+helpers':
+        # every other function a /GL unit defines (a helper, often a stand-in for a callee the exe has elsewhere, under
+        # a name of its own): kept external, so the code generator gives it no custom convention its few callers in
+        # this tree would adopt (the exe's real callee has the standard one: it has callers everywhere)
+        own = {sym for _, _, sym, _ in funcs}
+        helpers = {n for s in srcs if s not in plain_units for n in defines.get(s, ()) if n not in own}
+        include |= helpers
+        print('[ltcg] %d helper functions of /GL units kept external' % len(helpers), flush=True)
+    include = sorted(include)
     libs, syslibs, missing = L.libraries()
     print('[ltcg] %d objects, %d annotated functions (%d kept visible: /INCLUDEd; %d symbols annotated in more '
           'than one unit)' % (len(srcs), len(funcs), len(visible), sum(1 for n in by_sym.values() if n > 1)), flush=True)
     objects = [L.LINK / ('plain' if s in plain_units else 'gl') / 'objs' / (s + '.obj') for s in srcs]
     print('[ltcg] %d units /GL, %d prebuilt middleware units as plain objects' % (len(srcs) - len(plain_units),
           len(plain_units)), flush=True)
-    rc, log = L.run_link(outdir, objects, libs, syslibs,
-                         BASE_FLAGS + ['/LTCG', '/OPT:REF', '/OPT:ICF'] + ['/INCLUDE:' + s for s in include])
+    rc, log, dropped = link_dropping_corrupt(outdir, objects, libs, syslibs,
+                                             BASE_FLAGS + ['/LTCG', '/OPT:REF', '/OPT:ICF'] + ['/INCLUDE:' + s for s in include])
     summary, unres, dups = L.link_summary(log)
+    summary['left_out_corrupt'] = dropped
     summary.update(mode=outdir.name, exit=rc, objects=len(srcs), included=len(include), plain_units=len(plain_units),
                    duplicate_functions=len(dup_rows), units_left_out=len(excluded),
                    seconds_link=round(time.time() - t0))
@@ -348,6 +392,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('mode', choices=['plain', 'ltcg', 'report'])
     ap.add_argument('--include-all', action='store_true', help='ltcg: /INCLUDE every annotated function')
+    ap.add_argument('--visibility', default='exe+helpers', choices=['exe+helpers', 'exe'],
+                    help='ltcg: also keep every non-annotated function of a /GL unit external (default), or not')
     ap.add_argument('--gl-scope', default='engine', choices=['engine', 'all'],
                     help='ltcg: /GL objects for the engine only (middleware as plain objects), or for every unit')
     ap.add_argument('--only', help='a regex on src paths: link only those objects (for trials)')
