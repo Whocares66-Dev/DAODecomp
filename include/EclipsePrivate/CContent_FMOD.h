@@ -4,6 +4,10 @@
 #include <math.h>
 #include <string.h>
 #include <new>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl operator_delete(void*) throw();
@@ -20,8 +24,6 @@ struct ParameterString {
     char buf[16]; unsigned size; unsigned res;
 };
 struct PropArgs;
-struct FMOD_VECTOR { float x, y, z; };
-namespace FMOD { class EventCategory { public: virtual int __stdcall GetName(int, char**); }; class EventGroup; class EventParameter; class EventCategory; struct ChannelGroup; struct EVENT_INFO; }
 struct PropArgs {
     int w0;
     float f4;
@@ -42,75 +44,6 @@ struct PropArgs {
     int f48;
 };
 
-namespace FMOD {
-class Event {
-public:
-    static int __stdcall getNumProperties(Event* ev, int* count);
-    static int __stdcall getPropertyByIndex(Event* ev, int index, void* value, bool flag);
-static int __stdcall getPropertyByIndex(Event* e, int index, void* value, int flag);
-static int __stdcall setPropertyByIndex(Event* e, int index, void* value, int flag);
-static int __stdcall stop(Event* e, int flag);
-static int __stdcall setCallback(Event* event, void* callback, void* userData);
-int __stdcall setPaused(bool paused);
-int __stdcall getParentGroup(EventGroup** group);
-int __stdcall start();
-static int __stdcall stop(Event* event, bool immediate);
-static int __stdcall getState(Event* ev, unsigned char* state);
-int __stdcall getState(unsigned int* state);
-static int __stdcall getParentGroup(Event* ev, void** group);
-static void __stdcall set3DAttributes(Event* self, const FMOD_VECTOR* a, const FMOD_VECTOR* b, const FMOD_VECTOR* c);
-static void __stdcall set3DAttributes(Event* self, const float* pos, const float* vel, const float* alt);
-static int __stdcall getParameterByIndex(Event* e, int index, EventParameter** out);
-static int __stdcall getParentGroup(Event* self, EventGroup** out);
-static unsigned int __stdcall getState(Event* event, unsigned int* state);
-static int __stdcall getChannelGroup(Event* self, void** group);
-static int __stdcall getChannelGroup(Event* event, ChannelGroup** group);
-static int __stdcall getInfo(Event* event, int* index, char** name, void* info);
-int __stdcall getInfo(int* index, char** name, EVENT_INFO* info);
-static int __stdcall setPaused(Event* ev, int paused);
-static void __stdcall set3DAttributes(void* pos, void* vel, void* alt_pan, void* extra);
-static void __stdcall set3DOcclusion(Event* self, float directOcclusion, float reverbOcclusion);
-static void __stdcall setPropertyByIndex(Event* self, int index, void* value, bool immediate);
-static int __stdcall stop(void* ev, int immediate);
-static int __stdcall getChannelGroup(void* ev, void** out);
-static int __stdcall start(void* ev);
-static int __stdcall setPaused(void* ev, int paused);
-static int __stdcall getInfo(void* ev, void* name, void* type, void* info);
-static int __stdcall getProperty(void* ev, const char* name, void* value, int flag);
-int __stdcall getParameter(const char* name, EventParameter** parameter);
-int __stdcall getCategory(EventCategory** out);
-static int __stdcall getCategory(Event* ev, EventCategory** out);
-static int __stdcall getVolume(Event* e, float* v);
-static int __stdcall setVolume(Event* e, float v);
-static int __stdcall getPitch(Event* e, float* p, int units);
-static int __stdcall setPitch(Event* e, float p, int units);
-};
-}
-
-namespace FMOD {
-class EventGroup {
-public:
-    virtual int __stdcall vf00(int index, char** name);
-};
-}
-
-
-
-namespace FMOD {
-class EventParameter {
-public:
-    static int __stdcall getInfo(EventParameter* p, int* index, char** name);
-    static int __stdcall getRange(EventParameter* p, float* min, float* max);
-    static int __stdcall getSeekSpeed(EventParameter* p, float* speed);
-    static int __stdcall getValue(EventParameter* p, float* value);
-    static int __stdcall getVelocity(EventParameter* p, float* velocity);
-static int __stdcall setSeekSpeed(EventParameter* self, float speed);
-static int __stdcall setVelocity(EventParameter* self, float velocity);
-static int __stdcall setValue(EventParameter* self, float value);
-static int __stdcall getInfo(EventParameter* p, void** name, int flags);
-};
-}
-
 namespace EclipsePrivate {
 struct ParamInfo {
     char** name;
@@ -119,33 +52,6 @@ struct ParamInfo {
     float rangeMax;
     float seekSpeed;
     float velocity;
-};
-}
-
-namespace FMOD {
-class EventParameter;
-}
-
-namespace FMOD {
-class EventGroup;
-}
-
-namespace FMOD {
-typedef unsigned int FMOD_RESULT;
-}
-
-namespace FMOD {
-struct ChannelGroup;
-}
-
-namespace FMOD {
-struct EVENT_INFO {
-    int pad0[4];
-    int instancesActive;
-    int pad1[4];
-    float audibility;
-    int numInstances;
-    int pad2[2];
 };
 }
 
@@ -216,6 +122,4 @@ public:
     int unkDC;  // +0xDC own, 4 files
 };
 }
-
-
 
