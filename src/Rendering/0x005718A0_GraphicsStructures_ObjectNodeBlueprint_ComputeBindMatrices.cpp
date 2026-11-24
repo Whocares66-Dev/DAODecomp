@@ -3,6 +3,7 @@
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 // Quaternion.h also declares Vector4f; keep its unused variant separate.
 #include "Quaternion.h"
+#include "Graphics/IMemoryFootprint.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -39,7 +40,8 @@ struct IMemoryFootprintData {
     float field3_0xc;
 };
 
-class ObjectNodeBlueprint {
+// RTTI: ObjectNodeBlueprint derives from Graphics::IMemoryFootprint, whose vfptr is at 0; its own data starts at 4
+class ObjectNodeBlueprint : public Graphics::IMemoryFootprint {
 public:
     virtual ~ObjectNodeBlueprint();
 
