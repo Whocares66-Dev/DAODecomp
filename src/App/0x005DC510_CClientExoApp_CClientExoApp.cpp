@@ -14,7 +14,6 @@ public:
     unsigned length, cap;
 };
 }
-#define STDWSTRING_H
 #define DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP
 #include <CKeyboardLCD.h>
 #include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
@@ -35,17 +34,17 @@ struct NamedMemberLookup {};
 
 }
 
-template<> std::vector<std::wstring>::vector(size_type);
+template<> std::vector<ECBase::ECString>::vector(size_type);
 template<> std::vector<unsigned>::vector(size_type);
 template<> std::vector<void*>::vector(size_type);
-template<> void std::vector<std::wstring>::_Tidy();
+template<> void std::vector<ECBase::ECString>::_Tidy();
 template<> void std::vector<unsigned>::_Tidy();
 template<> void std::vector<void*>::_Tidy();
 
 unsigned int Crc32Wide(const void* data, int length);
 
 namespace ECBase {
-typedef std::wstring ECString;
+typedef ECBase::ECString ECString;
 template<class T> class ECDynArray : public std::vector<void*> {
 public:
     explicit ECDynArray(unsigned int n);
@@ -71,9 +70,9 @@ public:
     virtual void vf0();
     char padA[12];
 };
-template<class L, class S, class O> class Attribute<std::wstring, L, S, O> {
+template<class L, class S, class O> class Attribute<ECBase::ECString, L, S, O> {
 public:
-    Attribute(const std::wstring& v);
+    Attribute(const ECBase::ECString& v);
     virtual void vf0();
     ~Attribute();
     char padA[0x28 - 4];
@@ -142,7 +141,7 @@ class LoadModuleSkipUnauthorizedMessage;
 class MessageFactoryRegistry {
 public:
     static MessageFactoryRegistry* Get();
-    template<class T> void RegisterText(const std::wstring& name);
+    template<class T> void RegisterText(const ECBase::ECString& name);
 };
 
 class ModuleResourceManager; class ClientAIMaster; class CNetLayer; class CGameObjectArray;
@@ -167,7 +166,7 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr58;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr74;
     int unk9C, unkA0;
-    std::wstring str_a4;
+    ECBase::ECString str_a4;
     ModuleResourceManager* moduleResourceManager;
     ClientAIMaster* clientAIMaster;
     CNetLayer* netLayer;
@@ -217,27 +216,43 @@ public:
     NameRegistry* field1E0;
     ScriptCommands* scriptCommands;
     int unk1E8;
-    std::vector<std::wstring> v1ec;
+    std::vector<ECBase::ECString> v1ec;
     int unk1FC, unk200, unk204, unk208, unk20C, conversationParameter;
     unsigned char conversationAmbient;
-    std::wstring str218;
-    std::wstring str234;
+    ECBase::ECString str218;
+    ECBase::ECString str234;
     int unk250, unk254;
-    std::vector<std::wstring> v258;
-    std::vector<std::wstring> v268;
-    std::vector<std::wstring> v278;
-    std::vector<std::wstring> v288;
+    std::vector<ECBase::ECString> v258;
+    std::vector<ECBase::ECString> v268;
+    std::vector<ECBase::ECString> v278;
+    std::vector<ECBase::ECString> v288;
     unsigned char b298, b299;
-    std::wstring str29c;
+    ECBase::ECString str29c;
     int moduleId;
     Math::SineFade timeScale;
     std::vector<unsigned> timeScaleHolds;
 };
 
 extern int DAT_00B5940C;
+// Names are the caller's temporaries, converted from the literals at the call (no /GS buffer cookie, as the
+// original): inline helpers taking const ECString&.
+__forceinline void RegisterTokenObject(const ECBase::ECString& name, SmartData::SmartObject* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int key = Crc32Wide(name.c_str(), name.size());
+    tm->SetObject(key, object);
+    tm->inner4.SetMemberName((void*)&name, key);
+}
+__forceinline void RegisterNamedMember(NamedAttributes* self, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide(name.c_str(), name.size());
+    self->AddMember(h, attr);
+    self->SetMemberName((void*)&name, h);
+}
+
 // FUNCTION: 0x005DC510
 CClientExoApp::CClientExoApp()
-    : attr58(ECBase::ECDynArray<ModuleInfo*>(0)), attr74(std::wstring()), unk9C(0), unkA0(0), str_a4(),
+    : attr58(ECBase::ECDynArray<ModuleInfo*>(0)), attr74(ECBase::ECString()), unk9C(0), unkA0(0), str_a4(),
       moduleResourceManager(0), clientAIMaster(0), netLayer(0), stubObject(0), player(0), worldTimer(0),
       pausedFlag(false), secondPausedFlag(false),
       pausedSince(0), pausedTotal(0), worldClocksStopped(0),
@@ -256,47 +271,15 @@ CClientExoApp::CClientExoApp()
       b298(0), b299(0), str29c(), moduleId(-1),
       timeScaleHolds(0)
 {
-    {
-        std::wstring name(L"CClientExoApp");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int key = Crc32Wide(name.c_str(), name.size());
-        tm->SetObject(key, this);
-        tm->inner4.SetMemberName(&name, key);
-    }
+    RegisterTokenObject(L"CClientExoApp", this);
     if (*(int*)StaticClassInfo() == -1) {
         SmartData::SmartObject::RegisterClass();
         CClientExoApp::RegisterMessageHandlers();
     }
-    {
-        std::wstring n(L"ModuleInfoList");
-        unsigned int h = Crc32Wide(n.c_str(), n.size());
-        static_cast<NamedAttributes*>(this)->AddMember(h, &attr58);
-        static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
-    }
-    {
-        std::wstring n(L"VersionString");
-        unsigned int h = Crc32Wide(n.c_str(), n.size());
-        static_cast<NamedAttributes*>(this)->AddMember(h, &attr74);
-        static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
-    }
-    {
-        std::wstring n(L"Paused");
-        unsigned int h = Crc32Wide(n.c_str(), n.size());
-        static_cast<NamedAttributes*>(this)->AddMember(h, &pausedFlag);
-        static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
-    }
-    {
-        std::wstring n(L"UserPaused");
-        unsigned int h = Crc32Wide(n.c_str(), n.size());
-        static_cast<NamedAttributes*>(this)->AddMember(h, &secondPausedFlag);
-        static_cast<NamedAttributes*>(this)->SetMemberName(&n, h);
-    }
-    {
-        std::wstring n(L"GUIDialogResultMessage");
-        MessageFactoryRegistry::Get()->RegisterText<GUIDialogResultMessage>(n);
-    }
-    {
-        std::wstring n(L"LoadModuleSkipUnauthorizedMessage");
-        MessageFactoryRegistry::Get()->RegisterText<LoadModuleSkipUnauthorizedMessage>(n);
-    }
+    RegisterNamedMember(this, L"ModuleInfoList", &attr58);
+    RegisterNamedMember(this, L"VersionString", &attr74);
+    RegisterNamedMember(this, L"Paused", &pausedFlag);
+    RegisterNamedMember(this, L"UserPaused", &secondPausedFlag);
+    MessageFactoryRegistry::Get()->RegisterText<GUIDialogResultMessage>(L"GUIDialogResultMessage");
+    MessageFactoryRegistry::Get()->RegisterText<LoadModuleSkipUnauthorizedMessage>(L"LoadModuleSkipUnauthorizedMessage");
 }
