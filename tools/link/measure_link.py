@@ -277,15 +277,37 @@ def prebuilt(src):
     return bool(PREBUILT.match(src))
 
 
+def gl_selection(path, srcs):
+    """The units compiled /GL, from a list file: one src path or regular expression per line (# comments). Every other
+    unit goes into the /LTCG link as a plain, per-file object."""
+    pats = [ln.split('#', 1)[0].strip() for ln in Path(path).read_text(encoding='utf-8').splitlines()]
+    pats = [p for p in pats if p]
+    exact = {p for p in pats if p in set(srcs)}
+    regs = [re.compile(p) for p in pats if p not in exact]
+    return {s for s in srcs if s in exact or any(r.search(s) for r in regs)}
+
+
 def ltcg_mode(a):
     t0 = time.time()
     plain, gl = load_manifest('plain'), load_manifest('gl')
     srcs = sorted(s for s, r in gl.items() if r.get('ok') and (not a.only or re.search(a.only, s)))
+    selected = gl_selection(a.gl_list, srcs) if a.gl_list else None
     outdir = L.LINK / ('ltcg' + ('-all' if a.include_all else '') + ('-glall' if a.gl_scope == 'all' else '') +
-                       ('-exevis' if a.visibility == 'exe' else ''))
+                       ('-exevis' if a.visibility == 'exe' else '') +
+                       ('-sel-' + Path(a.gl_list).stem if a.gl_list else ''))
     outdir.mkdir(parents=True, exist_ok=True)
     funcs = [f for f in annotated_functions(plain) if f[0] in set(srcs)]
     excluded, dup_rows, defines = duplicate_definitions(srcs, funcs, a.jobs)
+    if selected is not None:
+        # only a clash with a /GL definer is fatal (LNK1179); plain objects' duplicates are the plain link's LNK4006
+        keep_rows, excluded = [], set()
+        for r in dup_rows:  # rows name their definers by src path
+            definers = set(r['strong']) | set(r['shared'])
+            if definers & selected:
+                keep_rows.append(r)
+                excluded |= definers - set(r['kept'])
+        dup_rows = keep_rows
+        excluded &= set(selected)  # a plain definer stays in: its duplicate is harmless
     (outdir / 'duplicates.json').write_text(json.dumps(dup_rows, indent=1), encoding='utf-8')
     print('[ltcg] %d functions have an out-of-line definition beside another: %d units left out of the link' % (
         len(dup_rows), len(excluded)), flush=True)
@@ -293,7 +315,10 @@ def ltcg_mode(a):
     funcs = [f for f in funcs if f[0] not in excluded]
     by_sym = Counter(sym for _, _, sym, _ in funcs)
     addrs = {addr for _, addr, _, _ in funcs}
-    plain_units = {s for s in srcs if a.gl_scope == 'engine' and prebuilt(s)}
+    if selected is not None:
+        plain_units = {s for s in srcs if s not in selected}
+    else:
+        plain_units = {s for s in srcs if a.gl_scope == 'engine' and prebuilt(s)}
     # a prebuilt library's functions are outside code generation: kept whole, as the exe has them
     visible = addrs if a.include_all else exe_visible(addrs) | {addr for s, addr, _, _ in funcs if s in plain_units}
     include = {sym for _, addr, sym, _ in funcs if addr in visible}
@@ -396,6 +421,8 @@ def main():
                     help='ltcg: also keep every non-annotated function of a /GL unit external (default), or not')
     ap.add_argument('--gl-scope', default='engine', choices=['engine', 'all'],
                     help='ltcg: /GL objects for the engine only (middleware as plain objects), or for every unit')
+    ap.add_argument('--gl-list', help='ltcg: a file listing the units compiled /GL (src paths or regexes, one a '
+                                      'line); every other unit is linked as its plain object. Overrides --gl-scope')
     ap.add_argument('--only', help='a regex on src paths: link only those objects (for trials)')
     ap.add_argument('--jobs', type=int, default=8)
     a = ap.parse_args()
