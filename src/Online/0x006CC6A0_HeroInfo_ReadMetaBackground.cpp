@@ -1,31 +1,20 @@
 // Isolate companion declarations bundled with the verified headers.
-#define wstring VerifiedWString
 #include "ECBase/ECString.h"
-#undef wstring
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include "CRules.h"
 #include "C2DASource.h"
 
 // Retain the original out-of-line string operations with the verified layout.
-namespace std {
-class wstring : public VerifiedWString {
-public:
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-}
 
-class StringBuffer : public std::wstring {
+class StringBuffer : public ECBase::ECString {
 public:
     wchar_t gsBuffer[0];
 };
 
 class String {
 public:
-    std::wstring ToLowerAscii();
+    ECBase::ECString ToLowerAscii();
 };
 
 class LocString {
@@ -45,7 +34,7 @@ public:
     unsigned char resolved;
     char pad0[3];
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -89,6 +78,4 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString* dest)
         }
     }
 }
-
-
 

@@ -1,15 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int hdr[3];
-    wchar_t buf[8];
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
 
+#include "ECBase/ECString.h"
 class OnlineDownload;
 class IC;
 class IB;
@@ -29,7 +19,7 @@ public:
 
 class OnlineFeatures {
 public:
-    std::wstring GetFeslErrorText(int code, int count, void* entries);
+    ECBase::ECString GetFeslErrorText(int code, int count, void* entries);
 };
 
 class EclipseGame {
@@ -77,7 +67,7 @@ extern char DAT_00AEBE94;
 class LockerManager {
 public:
     int unk0;
-    std::wstring wname4;
+    ECBase::ECString wname4;
     char pad[0x2924 - 0x20];
     OnlineDownload* download2924;
     OnlineDownload* download2928;
@@ -95,7 +85,7 @@ bool LockerManager::AcquireLockerUrl()
                 IC* u = FUN_0041E250()->vf04()->vf00();
                 u->vf04(download2924, download2928, 10000);
                 if (download2928->FUN_0041FCE0() == 1 || ((Stub*)download2928)->GetDword_0x20() != 0) {
-                    std::wstring w130;
+                    ECBase::ECString w130;
                     w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(((Stub*)download2928)->GetDword_0x20(), 0, 0);
                     Stub::NoOp(0, &DAT_00AEBE94);
                 } else {
@@ -109,6 +99,4 @@ bool LockerManager::AcquireLockerUrl()
     }
     return false;
 }
-
-
 
