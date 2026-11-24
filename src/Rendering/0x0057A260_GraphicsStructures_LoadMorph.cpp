@@ -1,9 +1,9 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "Resources.h"  // verified class header (tools/adopt.py)
 extern ECBase::ECString g_emptyString, g_xmlExtension;
 extern int DAT_00AF046C;
-class String { public: ECBase::ECString ToLowerAscii(); };
 #include "Multithreading/SynchSafePointer.h"
 namespace GraphicsStructures { class Morph; }
 namespace ECResMan { bool __cdecl IsValidResourceName(void*, bool); }
@@ -13,7 +13,7 @@ namespace XMLParser2 { class ExpatParser { public: int pad[5]; ExpatParser(); ~E
 __forceinline bool IsNonzero(bool value) { return value != __noop(); }
 namespace GraphicsStructures {
 // FUNCTION: 0x0057A260
-Multithreading::SynchSafePointer<Morph> __cdecl LoadMorph(String* name, void* device) {
+Multithreading::SynchSafePointer<Morph> __cdecl LoadMorph(ECBase::ECString* name, void* device) {
     static char s_morExtension[28];
     Multithreading::SynchSafePointer<Morph> result(0);
     ECBase::ECString lower = name->ToLowerAscii();

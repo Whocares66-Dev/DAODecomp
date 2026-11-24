@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // Local declarations use the engine string family called by this translation unit.
 
 #include "../../include/ECBase/ECString.h"
@@ -45,9 +46,8 @@ namespace ECFileAccess {
 struct Aliases { static unsigned int Get(); };
 }
 
-class String : public ECBase::ECString { public: ECBase::ECString ToUpperAscii(); };
 
-class ECResMan { public: String GetExtensionForType(const unsigned int&); };
+class ECResMan { public: ECBase::ECString GetExtensionForType(const unsigned int&); };
 
 #include <stddef.h>
 namespace {

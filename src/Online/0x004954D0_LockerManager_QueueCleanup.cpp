@@ -1,25 +1,9 @@
+#include "ECBase/ECString.h"
 #include "Multithreading/ScopedLock.h"
 void operator delete(void*) throw();
 namespace std {
-class string {
-public:
- int unk0;
- union { char buf[16]; char* ptr; } data;
- unsigned size_, cap_;
- ~string() { if (cap_ >= 16) operator delete(data.ptr); cap_=15; size_=0; data.buf[0]=0; }
- const char* c_str() const { return cap_ >= 16 ? data.ptr : data.buf; }
-};
-class wstring {
-public:
- int unk0;
- union { wchar_t buf[8]; wchar_t* ptr; } data;
- unsigned size_, cap_;
- wstring();
- wstring(const char*);
- ~wstring();
- string FUN_004C3AE0();
- const wchar_t* c_str() const { return cap_ >= 8 ? data.ptr : data.buf; }
-};
+
+
 template<class T> class vector {
 public:
  int unk0; T* first; T* last; T* end;
@@ -27,21 +11,13 @@ public:
 };
 }
 namespace ECBase {
-class ECString : public std::wstring {
-public:
- ECString() {}
- ECString(const char*);
- void AssignUtf8(const char*);
- bool operator==(const ECString&);
- static void __cdecl Format(void*, unsigned short*, ...);
-};
+
 template<class T> class ECDynArray : public std::vector<T> {
 public:
  void Clear(bool);
  bool VectorContains(const T*);
 };
 }
-class String { public: long WideToLongSigned(); };
 #include "Stub.h"
 namespace DirtySDK {
 class LockerApi;
@@ -71,14 +47,14 @@ int LockerManager::QueueCleanup(LockerRef* locker) {
   state.list->Clear(result);
  }
  if (dir && flag29b4 == true) {
-  std::wstring message;
+  ECBase::ECString message;
   ECBase::ECString name;
   ECBase::ECString other;
   DirtySDK::LockerApiSortDirectory(locker->api, 4, -1);
   ECBase::ECString dirname;
   dirname.AssignUtf8((const char*)dir);
   ECBase::ECString::Format(&message, (unsigned short*)L"QueueLockerCleanup running on the locker for \"%s\"...", dirname.c_str());
-  Stub::NoOp(0, message.FUN_004C3AE0().c_str());
+  Stub::NoOp(0, message.ToNarrow().c_str());
   state.i = 0;
   if (state.i < dir->count) {
    state.entry = &dir->entries[0];
@@ -89,16 +65,16 @@ int LockerManager::QueueCleanup(LockerRef* locker) {
      if (j != state.i) {
       other.AssignUtf8(dir->entries[j].name);
       if (name == other) {
-       std::wstring id(dir->entries[j].id);
-       unsigned value = ((String*)&id)->WideToLongSigned();
+       ECBase::ECString id(dir->entries[j].id);
+       unsigned value = ((ECBase::ECString*)&id)->WideToLongSigned();
        if (!state.list->VectorContains(&value)) {
         Multithreading::ScopedLock lock(state.mutex, true);
-        std::wstring currentId(state.entry->id);
-        unsigned n = ((String*)&currentId)->WideToLongSigned();
+        ECBase::ECString currentId(state.entry->id);
+        unsigned n = ((ECBase::ECString*)&currentId)->WideToLongSigned();
         value = n;
         state.list->push_back(value);
         ECBase::ECString::Format(&message, (unsigned short*)L"QueueLockerCleanup:  file %d: \"%s\" to be removed...", n, other.c_str());
-        Stub::NoOp(0, message.FUN_004C3AE0().c_str());
+        Stub::NoOp(0, message.ToNarrow().c_str());
         break;
        }
       }
@@ -115,7 +91,7 @@ int LockerManager::QueueCleanup(LockerRef* locker) {
    else result = state.list->last - state.list->first;
   }
   ECBase::ECString::Format(&message, (unsigned short*)L"QueueLockerCleanup:  %d duplicate files to be removed from locker", result);
-  Stub::NoOp(0, message.FUN_004C3AE0().c_str());
+  Stub::NoOp(0, message.ToNarrow().c_str());
  } else {
   Stub::NoOp(0, "QueueLockerCleanup:  no directory available");
  }

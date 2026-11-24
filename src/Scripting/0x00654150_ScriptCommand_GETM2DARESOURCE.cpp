@@ -1,29 +1,6 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class String;
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    String Trim(const wchar_t* chars);
-    unsigned int Crc32();
-};
-}
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii();
-};
-
-
 
 class GdaStore {
 public:
@@ -48,8 +25,8 @@ extern wchar_t DAT_00adee0c;
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopString(std::wstring* out);
-    int StackPushResource(std::wstring* value);
+    int StackPopString(ECBase::ECString* out);
+    int StackPushResource(ECBase::ECString* value);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -64,10 +41,10 @@ public:
 // FUNCTION: 0x00654150
 int ScriptCommand::GETM2DARESOURCE(int, int argc)
 {
-    std::wstring column;
-    std::wstring result;
+    ECBase::ECString column;
+    ECBase::ECString result;
     int tableId = -1;
-    std::wstring name;
+    ECBase::ECString name;
     int row;
     if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
         return -639;

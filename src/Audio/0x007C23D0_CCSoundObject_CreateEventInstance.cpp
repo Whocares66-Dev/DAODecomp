@@ -1,7 +1,6 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
-class String : public ECBase::ECString { public: ECBase::ECString ToLowerAscii(); };
 extern ECBase::ECString DAT_00C38BE8;
 struct EventProperties { int v[20]; };
 class SoundEventInstance { public:
@@ -33,7 +32,7 @@ int CCSoundObject::CreateEventInstance() {
    bool flag = true;
    int n = ((ECBase::ECString*)&sound)->FUN_004C1090(L"/", 0);
    if (n > 0) {
-     ECBase::ECString lower = ((String*)&((ECBase::ECString*)&sound)->Left(n))->ToLowerAscii();
+     ECBase::ECString lower = ((ECBase::ECString*)&((ECBase::ECString*)&sound)->Left(n))->ToLowerAscii();
      if (lower.find(DAT_00C38BE8, 0) == 0) flag = false;
    }
    if (!eventInstance->Resolve(&sound, true, flag, 0)) {
