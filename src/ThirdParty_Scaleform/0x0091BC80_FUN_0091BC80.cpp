@@ -1,5 +1,6 @@
 #include "gfx/GRefCount.h"
 #include "GFxResource.h"
+#include "GFxLog.h"
 #include <string.h>
 
 template<class T> struct StackValue { T value; };
@@ -16,7 +17,6 @@ struct BindingArray {
 };
 extern bool __fastcall FUN_0091AB00(GFxResource*, StackValue<Entry*>, StackValue<ImportEntry*>);
 extern bool __fastcall FUN_0091B9A0(void*, Key, StackValue<Entry*>, StackValue<const char*>);
-extern void __cdecl FUN_0090C4A0(void*, const char*, ...);
 extern int __stdcall FUN_0090F000(const char*, const char*);
 extern void* __fastcall FUN_0090FCC0(void*, StackValue<void*>);
 extern void __fastcall FUN_0091D8C0(void*, unsigned, unsigned, const Entry*);
@@ -74,8 +74,8 @@ void __fastcall FUN_0091BC80(void* self, void*, ImportList* list, GFxResource* r
             result.resource = 0;
             result.value = 0;
             if (!FUN_0091AB00(resource,Stack(&result),Stack(entry))) {
-                void* log = ReadPointer(context,0x14);
-                if (log) FUN_0090C4A0((char*)log+0x14,"Import error: GFxResource '%s' is not exported from movie '%s'\n",entry->name+0xc,list->name+0xc);
+                GFxLog* log = (GFxLog*)ReadPointer(context,0x14);
+                if (log) log->LogError("Import error: GFxResource '%s' is not exported from movie '%s'\n",entry->name+0xc,list->name+0xc);
             } else {
                 imported = FUN_0091B9A0(self,entry->key,Stack(&result),Stack((const char*)entry->name+0xc));
             }

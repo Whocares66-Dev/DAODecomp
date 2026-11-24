@@ -1,11 +1,7 @@
 #pragma once
-#include "GFxState.h"
+#include "GFxImageLoader.h"
 
-class GFxImageLoader : public GFxState {
-public:
-    virtual void LoadImage(int arg) = 0;
-};
 class EclipseGFxImageLoader : public GFxImageLoader {
 public:
-    virtual void LoadImage(int arg);
+    virtual GImageInfoBase* LoadImage(const char* purl);
 };

@@ -48,7 +48,7 @@ public:
     void DropReference();                                   // 0x004BF010
     void AttachMemory(void* data, unsigned int size);       // 0x004BF030
     void* GetBuffer();                                      // 0x004BF060
-    void SetName(String* name);                             // 0x004CEB90
+    void SetName(ECBase::ECString* name);                           // 0x004CEB90
     static bool __stdcall ReplaceBufferIfValid(Resource* resource, unsigned int a, unsigned int b, unsigned int c);  // 0x004E6550
     static void* FindProcessor(void* extension);            // 0x004E6F30 (cdecl)
     static void RegisterProcessor(const void* extension, void* processor);  // 0x004E6FC0 (cdecl)

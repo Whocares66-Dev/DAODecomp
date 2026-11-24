@@ -1,8 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <new>
 #include "../../include/GFxLoader.h"
-
-unsigned char FUN_0090C340(unsigned int value, unsigned int* outValue);
+#include "gfx/GFxLoaderImpl.h"
 
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400
@@ -12,19 +11,20 @@ GFxLoader::~GFxLoader() {
 }
 
 // From src/ThirdParty_Scaleform/0x0090C440_FUN_0090C440.cpp
+// The SDK's GFxLoaderImpl::CheckTagLoader is inlined here and its GetTagLoader is not (0x0090C340); the game's returns an int.
 // FUNCTION: 0x0090C440 GFxLoader::CheckTagLoader
 int GFxLoader::CheckTagLoader(int tagType) const
 {
     if (pImpl != 0)
-        return FUN_0090C340(tagType, (unsigned*)&tagType);
+        return pImpl->CheckTagLoader(tagType);
     return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0090C470_GFxLoader_CreateMovie.cpp
 // FUNCTION: 0x0090C470
-int GFxLoader::CreateMovie(const char* pfilename, unsigned loadConstants) {
+GFxMovieDef* GFxLoader::CreateMovie(const char* pfilename, UInt loadConstants) {
     if (pfilename != 0 && *pfilename != 0 && pImpl != 0)
-        return pImpl->FUN_00915070(pfilename, loadConstants);
+        return pImpl->CreateMovie(pfilename, loadConstants);
     return 0;
 }
 
@@ -33,7 +33,7 @@ int GFxLoader::CreateMovie(const char* pfilename, unsigned loadConstants) {
 GFxLoader::GFxLoader(const GPtr<GFxFileOpener>& fileOpener, const GPtr<GFxZlibSupport>& zlibSupport,
                      const GPtr<GFxJpegSupport>& jpegSupport) {
     pStrongResourceLib = new GFxResourceLib;
-    pImpl = new GFxLoaderImpl((Param*)pStrongResourceLib);
+    pImpl = new GFxLoaderImpl(pStrongResourceLib);
     if (pImpl) {
         SetFileOpener(fileOpener);
         SetParseControl(GPtr<GFxParseControl>(*new GFxParseControl));

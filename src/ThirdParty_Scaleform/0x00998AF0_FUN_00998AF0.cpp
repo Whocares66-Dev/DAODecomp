@@ -3,17 +3,14 @@
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
 // These independently consolidated headers have private helper types with shared names.
-namespace ClipboardHeader {
 #include "GFxTextClipboard.h"  // verified class header (tools/adopt.py)
-}
 namespace StyledHeader {
 #include "GFxStyledText.h"  // verified class header (tools/adopt.py)
 }
 namespace DocHeader {
 #include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
 }
-using ClipboardHeader::GFxTextClipboard;
-using StyledHeader::GFxStyledText;
+typedef StyledHeader::GFxStyledText StyledText;
 
 struct WideText {
     const wchar_t* data;
@@ -21,8 +18,8 @@ struct WideText {
 };
 struct EditArgs {
     union {
-        struct { unsigned pos; GFxStyledText* text; } insertStyled;
-        struct { unsigned pos, end; GFxStyledText* text; } replaceStyled;
+        struct { unsigned pos; StyledText* text; } insertStyled;
+        struct { unsigned pos, end; StyledText* text; } replaceStyled;
         struct { unsigned pos; const wchar_t* text; unsigned length; } insertPlain;
         struct { unsigned pos, end; const wchar_t* text; unsigned length; } replacePlain;
     };
@@ -51,9 +48,8 @@ unsigned EditorCommands::PasteFromClipboard(unsigned start, unsigned end, bool r
             start = last;
         }
 
-        if (richText && source->unk24) {
-            GFxStyledText* text = reinterpret_cast<GFxStyledText*>(
-                reinterpret_cast<Graphics::MaterialSemantic*>(source)->GetTechnique());
+        if (richText && source->ContainsRichText()) {
+            StyledText* text = reinterpret_cast<StyledText*>(source->GetStyledText());
             if (text) {
                 reinterpret_cast<StyledHeader::Ref*>(text)->unk8->AddRef(text);
                 if (static_cast<unsigned>(reinterpret_cast<ScaleformUnknown*>(text)->FUN_009884B0()) > 0) {

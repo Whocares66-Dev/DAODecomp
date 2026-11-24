@@ -1,14 +1,7 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace ECBase { class ECString; }
-class String;
-namespace std { class wstring { public: char pad[28]; wstring(); ~wstring(); }; }
-namespace ECBase { class ECString : public std::wstring { public: String Trim(wchar_t* chars); unsigned int Crc32(); }; }
-class String : public ECBase::ECString { public: ECBase::ECString ToLowerAscii(); };
-
-
-
-class CVirtualMachine { public: int StackPopInteger(int* out); int StackPopString(std::wstring* out); int StackPushResource(std::wstring* in); };
+class CVirtualMachine { public: int StackPopInteger(int* out); int StackPopString(ECBase::ECString* out); int StackPushResource(ECBase::ECString* in); };
 extern CVirtualMachine* g_VirtualMachine;
 extern CRules* g_rules;
 extern wchar_t DAT_00adee0c[];
@@ -16,8 +9,8 @@ class ClientScriptCommand { public: int GET2DARESOURCE(int commandId, int argume
 // FUNCTION: 0x006D5120
 int ClientScriptCommand::GET2DARESOURCE(int commandId, int argumentCount)
 {
- std::wstring name;
- std::wstring result;
+ ECBase::ECString name;
+ ECBase::ECString result;
  int tableId = -1;
  int rowId;
  if (!g_VirtualMachine->StackPopInteger(&tableId)) return -0x27f;

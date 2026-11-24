@@ -3,7 +3,7 @@
 namespace GUI {
 class ScaleformManager {
 public:
-    void DispatchFSCommand(int* a, int b, int c);
+    void DispatchFSCommand(GFxMovieView* pmovie, const char* pcommand, const char* parg);
 };
 }
 
@@ -11,10 +11,10 @@ extern GUI::ScaleformManager* g_scaleformManager;
 
 // From src/GUI/0x00511030_EclipseGFxFSCommandHandler_Callback.cpp
 // FUNCTION: 0x00511030
-void EclipseGFxFSCommandHandler::Callback(int* a, int b, int c)
+void EclipseGFxFSCommandHandler::Callback(GFxMovieView* pmovie, const char* pcommand, const char* parg)
 {
-    if (a != 0 && g_scaleformManager != 0) {
-        g_scaleformManager->DispatchFSCommand(a, b, c);
+    if (pmovie != 0 && g_scaleformManager != 0) {
+        g_scaleformManager->DispatchFSCommand(pmovie, pcommand, parg);
     }
 }
 

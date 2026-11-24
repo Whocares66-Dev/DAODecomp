@@ -1,26 +1,76 @@
 #pragma once
+#define DAO_GFX_LAYER_DEFER  // GFxState.h must not complete the layer before this class is defined
+// GFxFontCacheManager: the SDK class as the game has it (loader layer, SR4).
 #include "GFxState.h"
-#include "GFxFontCacheManagerImpl/RenEventHandler.h"
+#include "GFxLoaderForward.h"
 
-#include <windows.h>
+class GFxFontCacheManager : public GFxState
+{
+    public:
+    struct TextureConfig
+    {
+        UInt TextureWidth;
+        UInt TextureHeight;
+        UInt MaxNumTextures;
+        UInt MaxSlotHeight;
+        UInt SlotPadding;
+        UInt TexUpdWidth;
+        UInt TexUpdHeight;
 
-struct FontCacheParams {
-    int a, b, c, d, e, f, g;
-    FontCacheParams() : a(0x400), b(0x400), c(1), d(0x30), e(2), f(0x100), g(0x200) {}
-};
+        TextureConfig():
+        TextureWidth(1024),
+        TextureHeight(1024),
+        MaxNumTextures(1),
+        MaxSlotHeight(48),
+        SlotPadding(2),
+        TexUpdWidth(256),
+        TexUpdHeight(512)
+        {}
+    };
 
-class GFxFontResource { public: class DisposeHandler { public: ~DisposeHandler() throw(); }; };
+    GFxFontCacheManager(bool enableDynamicCache=true);
+    GFxFontCacheManager(const TextureConfig& config, bool enableDynamicCache=true);
+    ~GFxFontCacheManager();
 
-class GFxFontCacheManager : public GFxState {
-public:
-    virtual ~GFxFontCacheManager();  // slot 0, 0x009778D0
-    GFxFontCacheManager(char flag);
-    void FUN_00972E80(const FontCacheParams* p) throw();
-    FontCacheParams params;
-    char unk30;
-    float unk34;
-    int unk38, unk3C;
-    float unk40, unk44;
+    void InitTextures(GRenderer* ren);
+
+    void GetTextureConfig(TextureConfig* configArg) { *configArg = CacheTextureConfig; }
+    void SetTextureConfig(const TextureConfig& config);
+
+    void EnableDynamicCache(bool vArg=true) { DynamicCacheEnabled = vArg; }
+    bool IsDynamicCacheEnabled() const { return DynamicCacheEnabled; }
+
+    void SetMaxRasterScale(Float sArg) { MaxRasterScale = sArg; }
+    Float GetMaxRasterScale() const { return MaxRasterScale; }
+
+    void SetSteadyCount(UInt nArg) { SteadyCount = nArg; }
+    UInt GetSteadyCount() const { return SteadyCount; }
+
+    void SetMaxVectorCacheSize(UInt n);
+    UInt GetMaxVectorCacheSize() const { return MaxVectorCacheSize; }
+
+    void SetFauxItalicAngle(Float a);
+    Float GetFauxItalicAngle() const { return FauxItalicAngle; }
+
+    void SetFauxBoldRatio(Float r);
+    Float GetFauxBoldRatio() const { return FauxBoldRatio; }
+
+    class GFxFontCacheManagerImpl* GetImplementation() { return pCache; }
+
+    private:
+    TextureConfig CacheTextureConfig;
+    bool DynamicCacheEnabled;
+    Float MaxRasterScale;
+    UInt SteadyCount;
+    UInt MaxVectorCacheSize;
+    Float FauxItalicAngle;
+    Float FauxBoldRatio;
+    // The game's class has one more member here (its constructor stores 1 at +0x48); the SDK's has none.
     int unk48;
-    union { GFxFontCacheManagerImpl* unk4C; GFxFontResource::DisposeHandler* handler; };
+    class GFxFontCacheManagerImpl* pCache;
 };
+
+// The loader layer is one unit for game code: any of its headers completes the others (GFxLoaderLayer.h).
+#ifndef DAO_GFX_LAYER_ACTIVE
+#include "GFxLoaderLayer.h"
+#endif

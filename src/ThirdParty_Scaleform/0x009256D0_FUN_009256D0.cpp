@@ -1,5 +1,6 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
+#include "GFxLog.h"
 #include <new>
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
@@ -8,7 +9,6 @@ double FUN_00915B20(float value)
     float result = (float)(value / 20.0);
     return result;
 }
-void FUN_0090C4A0(char *, const char *, ...);
 int **__fastcall FUN_0090F280(int **);
 struct FontHandle;
 void __fastcall FUN_00924950(FontHandle *);
@@ -83,13 +83,6 @@ struct Definition
     char pad52[2];
     int align;
 };
-struct Log
-{
-    char pad[8];
-    void **callbacks;
-    char padC[8];
-    char context;
-};
 class GFxTextParagraphFormat;
 struct Object
 {
@@ -129,7 +122,7 @@ struct Object
     virtual void vf80();
     virtual void vf84();
     virtual void vf88();
-    virtual Log *vf8C();
+    virtual GFxLog *vf8C();
     char pad4[0x10];
     unsigned short id;
     char pad16[0x82];
@@ -153,8 +146,6 @@ class GFxTextParagraphFormat : public GRefCountBaseImpl
         FUN_009A0320();
     }
 };
-typedef void(__thiscall *LogStart)(Log *);
-typedef void(__fastcall *LogEnd)(Log *, int);
 struct FontHandle
 {
     int refCount, unk4, unk8;
@@ -187,28 +178,25 @@ void Object::FUN_009256D0(GFxTextFormat *fields, GFxTextParagraphFormat *paragra
         this->owner->FUN_00922F10(&ref, &this->def->source);
         if (!ref.resource)
         {
-            Log *log = this->vf8C();
+            GFxLog *log = this->vf8C();
             if (log)
             {
-                ((LogStart)log->callbacks[0])(log);
-                FUN_0090C4A0(
-                    &log->context,
-                    "Error: Resource for font id = %d is not found in text field id = %d, def text = '%s'\n",
+                log->AddRef();
+                log->LogError("Error: Resource for font id = %d is not found in text field id = %d, def text = '%s'\n",
                     this->def->id, this->id, this->def->text + 12);
-                ((LogEnd)log->callbacks[1])(log, 0);
+                log->Release();
             }
         }
         else if ((ref.resource->GetResourceTypeCode() & 0xff00) != 0x200)
         {
-            Log *log = this->vf8C();
+            GFxLog *log = this->vf8C();
             if (log)
             {
-                ((LogStart)log->callbacks[0])(log);
-                FUN_0090C4A0(&log->context,
-                             "Error: Font id = %d is referring to non-font resource in text field id = %d, "
+                log->AddRef();
+                log->LogError("Error: Font id = %d is referring to non-font resource in text field id = %d, "
                              "def text = '%s'\n",
                              this->def->id, this->id, this->def->text + 12);
-                ((LogEnd)log->callbacks[1])(log, 0);
+                log->Release();
             }
         }
         else

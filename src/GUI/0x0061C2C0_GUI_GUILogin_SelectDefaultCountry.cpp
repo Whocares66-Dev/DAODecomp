@@ -27,10 +27,6 @@ public:
 
 template<class T> __forceinline int Count(T* first, T* last) { return first == 0 ? 0 : (int)(last-first); }
 
-class String {
-public:
-    ECBase::ECString ToUpperAscii();
-};
 
 #include "Stub.h"
 
@@ -94,7 +90,7 @@ public:
 
 __forceinline void GUI::GUILogin::SelectFrom(std::vector<GUIISOEntry*> list) {
     ECBase::ECString copy(*(const ECBase::ECString*)g_ClientOptions->opt118.GetAddress_0xC());
-    ECBase::ECString sub = ((String*)&copy)->ToUpperAscii().CheckedSubstring(0, 2);
+    ECBase::ECString sub = ((ECBase::ECString*)&copy)->ToUpperAscii().CheckedSubstring(0, 2);
     int n = (list.first == 0 ? 0 : (int)(list.last - list.first));
     for (unsigned i = 0; (int)i < n; ++i) {
         GUIISOEntry** p;

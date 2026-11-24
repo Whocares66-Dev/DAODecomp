@@ -2,19 +2,13 @@
 
 #include "ECBase/ECString.h"
 
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii();
-    char FUN_004C0E80(const wchar_t* text);
-    ECBase::ECString* FUN_004C36C0(const wchar_t* text);
-};
 
 #include "WStringMap.h"
 
 namespace Eclipse {
 class PlatformWin32 {
 public:
-    void SetCursorByName(String* name);
+    void SetCursorByName(ECBase::ECString* name);
 
     char pad0[0x5E];
     bool cursorHeld;
@@ -27,14 +21,14 @@ public:
 }
 
 // FUNCTION: 0x00415490
-void Eclipse::PlatformWin32::SetCursorByName(String* name)
+void Eclipse::PlatformWin32::SetCursorByName(ECBase::ECString* name)
 {
     if (cursorInside && !cursorHeld) {
         ECBase::ECString local_2c = name->ToLowerAscii();
         char hasCur;
-        hasCur = static_cast<String&>(local_2c.Right(4)).FUN_004C0E80(L".cur");
+        hasCur = local_2c.Right(4) != L".cur";
         if (hasCur) {
-            static_cast<String&>(local_2c).FUN_004C36C0(L".cur");
+            local_2c.append(L".cur");
         }
         void** p = &cursors.GetOrDefault(local_2c);
         HCURSOR hCursor = (HCURSOR)*p;

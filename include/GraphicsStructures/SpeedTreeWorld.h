@@ -1,29 +1,8 @@
 #pragma once
-struct Vec4;
 #include "Graphics/SceneContainers.h"
-namespace Graphics {
-class IWindWorld {
-public:
- virtual ~IWindWorld() {}
- virtual void SetWind(void*) = 0;
- virtual void Update() = 0;
- virtual void* CreateWindProxy(void*) = 0;
- virtual void DestroyWindProxy(void*) = 0;
-};
-class IWindProxy {
-public:
- virtual ~IWindProxy();
- virtual void SetPosition(void*) = 0;
- virtual void vf08() = 0;
-};
-}
-class IWindWorld {
-public:
- virtual void vf00();
- virtual unsigned vf04();
- virtual void* vf08(unsigned);
- virtual void vf0C(float, Vec4*, int, int);
-};
+#include "Graphics/IWindWorld.h"
+#include "Graphics/IWindProxy.h"
+#include "Graphics/IWindInstanceContainer.h"
 namespace GraphicsStructures {
 class SpeedTreeWorld : public Graphics::IWindWorld {
 public:
@@ -45,7 +24,7 @@ public:
  void DestroyWindProxy(WindProxy*);
  void* GetWindByFraction(void*, float);
  void UpdateWindProxies();
- union { ::IWindWorld* windWorld; void* unk4; };
+ union { Graphics::IWindInstanceContainer* windWorld; void* unk4; };  // +4: the wind set by SetWind (a CSpeedTreeWind)
  float unk8;
  ECBase::ECDynArray<WindProxy*> windProxies;
 };

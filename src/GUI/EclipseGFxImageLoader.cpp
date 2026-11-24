@@ -3,7 +3,7 @@
 namespace GUI {
 class ScaleformManager {
 public:
-    void LoadImage(int arg);
+    GImageInfoBase* LoadImage(const char* purl);
 };
 }
 
@@ -11,9 +11,9 @@ extern GUI::ScaleformManager* g_scaleformManager;
 
 // From src/GUI/0x00517390_EclipseGFxImageLoader_LoadImage.cpp
 // FUNCTION: 0x00517390
-void EclipseGFxImageLoader::LoadImage(int arg)
+GImageInfoBase* EclipseGFxImageLoader::LoadImage(const char* purl)
 {
-    g_scaleformManager->LoadImage(arg);
+    return g_scaleformManager->LoadImage(purl);
 }
 
 EclipseGFxImageLoader g_eclipseGFxImageLoader;
