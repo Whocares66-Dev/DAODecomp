@@ -54,6 +54,14 @@ public:
         if (!this->empty()) return &this->back() + 1;
         return 0;
     }
+    // Appends and returns the new element's index, inline. For 4-byte elements: the exe pushes through
+    // std::vector<unsigned int>::push_back (0x0049D170, the library's name for the one folded body) with the value as an
+    // unsigned temporary, which shares the new expression's slot (MaterialBuilderXML2::StartElement 0x0050D090 matches
+    // only so; a plain push_back(value) moves its cleanup-state stores).
+    __forceinline unsigned int Add(T value) {
+        reinterpret_cast<std::vector<unsigned int>*>(this)->push_back(reinterpret_cast<unsigned int>(value));
+        return Count() - 1;
+    }
     void DeleteAllVirtual(unsigned char freeStorage);  // e.g. <CreatureProperty*> 0x00796940: deletes through the vftable
     T& Back();
     bool Contains(const T& value);

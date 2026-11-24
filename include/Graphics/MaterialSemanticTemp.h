@@ -1,105 +1,30 @@
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
-namespace std {
-
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-#endif
-
-}
-namespace ECBase {
-
-#if !defined(DAO_DECL_ECSTRING) || defined(ECString) || defined(std) || defined(ECBase)
-#if !defined(ECString) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_ECSTRING
-#endif
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t* value);
-    bool EqualsNoCase(const wchar_t*);
-};
-#endif
-
-}
-namespace Graphics {
-
-#if !defined(DAO_DECL_MATERIALLOGICBLOCK) || defined(MaterialLogicBlock) || defined(std) || defined(ECBase)
-#if !defined(MaterialLogicBlock) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALLOGICBLOCK
-#endif
-class MaterialLogicBlock { public: void Validate(); };
-#endif
-
-}
-
-#if !defined(DAO_DECL_MATERIALLOGIC) || defined(MaterialLogic) || defined(std) || defined(ECBase)
-#if !defined(MaterialLogic) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALLOGIC
-#endif
-class MaterialLogic {
-public:
-    virtual ~MaterialLogic();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual Graphics::MaterialLogicBlock* v14();
-};
-#endif
+#include "ECBase/ECString.h"
 
 namespace Graphics {
+class MaterialSemantic;
+class MaterialLogicTemp;
 
-#if !defined(DAO_DECL_MATERIALSEMANTIC) || defined(MaterialSemantic) || defined(std) || defined(ECBase)
-#if !defined(MaterialSemantic) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALSEMANTIC
-#endif
-class MaterialSemantic {
-public:
-    MaterialSemantic();
-    int pad[0x10];
-    void SetName(const std::wstring& n);
-    void SetCategories(const std::wstring& list);
-    void SetTechniqueTree(MaterialLogicBlock* tree);
-    void SelectTechnique();
-    void Validate();
-};
-#endif
-
-
-
-
-
-#if !defined(DAO_DECL_MATERIALSEMANTICTEMP) || defined(MaterialSemanticTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialSemanticTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALSEMANTICTEMP
-#endif
-class MaterialSemanticTemp : public ::Graphics::MaterialBuilderTemp {
+// The material builder's <Semantic> (kind 2). vftable 0x00AF4598: Build 0x00509630, ReadAttributes 0x00508E20,
+// GetKind, three folded getters (name +8, 0x00A11390, 0x00424040), SetName (folded 0x0050C500), SetRenderClass
+// 0x00509760, SetLogic 0x00509620. 0x48 bytes: constructor 0x0050AC90, destructor 0x005096E0.
+class MaterialSemanticTemp : public MaterialBuilderTemp {
 public:
     MaterialSemanticTemp();
-    virtual void vf10();
-    virtual void vf14();
-    virtual MaterialSemantic* vf18();
-    virtual void SetName(const std::wstring& n);
-    virtual void SetRenderClass(wchar_t* value);
-    virtual void SetLogic(void* child);
     virtual ~MaterialSemanticTemp();
     virtual void Build();
     virtual void ReadAttributes(const wchar_t** attributes);
-    std::wstring name;
-    std::wstring renderClass;
-    MaterialLogic* logic;
-    MaterialSemantic* semantic;
+    virtual const ECBase::ECString* GetName();       // slot 4 (folded 0x004F9390)
+    virtual void vf14();                             // slot 5 (folded 0x00A11390)
+    virtual MaterialSemantic* GetSemantic();         // slot 6 (folded 0x00424040)
+    virtual void SetName(const ECBase::ECString& name);
+    virtual void SetRenderClass(wchar_t* value);
+    virtual void SetLogic(void* child);
+
+    ECBase::ECString name;          // +0x08
+    ECBase::ECString renderClass;   // +0x24
+    MaterialLogicTemp* logic;       // +0x40
+    MaterialSemantic* semantic;     // +0x44
 };
-#endif
-
 }
-

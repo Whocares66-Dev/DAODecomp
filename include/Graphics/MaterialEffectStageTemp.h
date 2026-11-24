@@ -1,51 +1,18 @@
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
-namespace std {
+#include "ECBase/ECString.h"
 
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-#endif
-
-}
-namespace ECBase {
-
-#if !defined(DAO_DECL_ECSTRING) || defined(ECString) || defined(std) || defined(ECBase)
-#if !defined(ECString) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_ECSTRING
-#endif
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t* s);
-};
-#endif
-
-}
 namespace Graphics {
-
-
-
-
-#if !defined(DAO_DECL_MATERIALEFFECTSTAGETEMP) || defined(MaterialEffectStageTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialEffectStageTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALEFFECTSTAGETEMP
-#endif
-class MaterialEffectStageTemp : public ::Graphics::MaterialBuilderTemp {
+// The material builder's <Stage> (kind 0x400). vftable 0x00AF4BD0: Build (the folded empty 0x005BDCF0),
+// ReadAttributes 0x005092F0, GetKind. 0x24 bytes: constructor 0x0050A2E0, destructor 0x0050A340. The parent pass reads
+// the stage name at +8 (MaterialPassTemp::AddEffectStage).
+class MaterialEffectStageTemp : public MaterialBuilderTemp {
 public:
     MaterialEffectStageTemp();
     virtual ~MaterialEffectStageTemp();
     virtual void Build();
     virtual void ReadAttributes(const wchar_t** attributes);
-    ECBase::ECString name;
 
+    ECBase::ECString name;                          // +0x08
 };
-#endif
-
 }
-

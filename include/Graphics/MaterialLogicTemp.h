@@ -1,81 +1,33 @@
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
-#include <xutility>
-extern void* DAT_00c31250;
-namespace std {
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-struct wstring { int pad[7]; wstring(); wstring(const wchar_t*); ~wstring(); };
-#endif
-
-
-#if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)
-#if !defined(vector) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_VECTOR
-#endif
-template<class T> struct vector {
- int unk00; T* first; T* last; T* end;
- vector(unsigned int n = 0);
- unsigned int size() const { return first == 0 ? 0 : last - first; }
- T& operator[](unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
- void _Tidy() throw(); ~vector() { _Tidy(); }
-};
-#endif
-
-}
-namespace ECBase {
-
-#if !defined(DAO_DECL_ECDYNARRAY) || defined(ECDynArray) || defined(std) || defined(ECBase)
-#if !defined(ECDynArray) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_ECDYNARRAY
-#endif
-template<class T> class ECDynArray : public std::vector<T> {
-public:
- T& At(unsigned int idx) { if (idx < this->size()) return (*this)[idx]; return *(T*)&DAT_00c31250; }
-};
-#endif
-
-}
 namespace Graphics {
-
-#if !defined(DAO_DECL_MATERIALTECHNIQUE) || defined(MaterialTechnique) || defined(std) || defined(ECBase)
-#if !defined(MaterialTechnique) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALTECHNIQUE
-#endif
-class MaterialTechnique { public: bool Validate(); };
-#endif
-
 class MaterialLogicBlock;
+class MaterialTechniqueTemp;
 
-
-
-
-#if !defined(DAO_DECL_MATERIALLOGICTEMP) || defined(MaterialLogicTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialLogicTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALLOGICTEMP
-#endif
-class MaterialLogicTemp : public ::Graphics::MaterialBuilderTemp {
+// The material builder's <Logic> (kind 4). vftable 0x00AF4D84: Build 0x0050AE10, ReadAttributes 0x00508F10, GetKind,
+// GetName and GetBlock (folded getters of +8 and +0x38), SetName (folded 0x0050C500), SetTechnique 0x005095E0, AddPass
+// (folded with MaterialTechniqueTemp's 0x0050C3D0: the child goes into the array at +0x24), AddTestFlags 0x00509590.
+// 0x40 bytes: constructor 0x0050C070, destructor 0x0050BB20.
+class MaterialLogicTemp : public MaterialBuilderTemp {
 public:
- MaterialLogicTemp();
- virtual ~MaterialLogicTemp();
- virtual void Build();
- virtual void ReadAttributes(const wchar_t** attributes);
- virtual void vf10();
- virtual void* vf14();
- virtual void SetName(const std::wstring&);
- virtual void SetTechnique(void* child);
- virtual void AddPass(unsigned int child);
- virtual void AddTestFlags(unsigned int flags);
- __forceinline unsigned size() const { return const_cast<ECBase::ECDynArray<MaterialLogicTemp*>&>(data).size(); }
- std::wstring name;
- ECBase::ECDynArray<MaterialLogicTemp*> data;
- unsigned int unk34;
- MaterialLogicBlock* unk38;
- union { MaterialLogicTemp* technique; unsigned int unk3C; };
-};
-#endif
+    MaterialLogicTemp();
+    virtual ~MaterialLogicTemp();
+    virtual void Build();
+    virtual void ReadAttributes(const wchar_t** attributes);
+    virtual const ECBase::ECString* GetName();      // slot 4 (folded 0x004F9390)
+    virtual MaterialLogicBlock* GetBlock();         // slot 5 (folded 0x00870300)
+    virtual void SetName(const ECBase::ECString& name);
+    virtual void SetTechnique(void* child);
+    virtual void AddPass(unsigned int child);
+    virtual void AddTestFlags(unsigned int flags);
 
+    ECBase::ECString name;                          // +0x08
+    ECBase::ECDynArray<MaterialLogicTemp*> data;    // +0x24, the child blocks
+    unsigned int testFlags;                         // +0x34
+    MaterialLogicBlock* block;                      // +0x38, built by Build
+    MaterialTechniqueTemp* technique;               // +0x3C
+};
 }
