@@ -17,10 +17,31 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import header_scopes  # noqa: E402
+
+LEGACY = '--legacy-copies' in sys.argv
+
 INC = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^">]+)[">]', re.M)
 DIRTY = re.compile(r'namespace\s+std\s*\{|#\s*define\s+(std|wstring|string|vector|allocator|ECBase|Vector4f|Messages)\b'
                    r'|\b(class|struct)\s+(wstring|basic_string)\b')
 CLASSDEF = re.compile(r'^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct)\s+([A-Za-z_]\w*)\s*(?::[^;{]*)?\{', re.M)
+
+
+def legacy_copies(text):
+    """The rule before 2026-11-24: any header defining a class whose own header (named after it) is another file,
+    matched by short name (nested types counted too). Kept for comparison: --legacy-copies."""
+    definers = defaultdict(set)
+    for rel, t in text.items():
+        for n in CLASSDEF.findall(t):
+            definers[n].add(rel)
+    own = defaultdict(set)
+    for n, hs in definers.items():
+        for h in hs:
+            if h.rsplit('/', 1)[-1][:-2] == n:
+                own[n].add(h)
+    return {rel: sorted(n for n, hs in definers.items() if rel in hs and own.get(n) and rel not in own[n])
+            for rel in text}
 
 
 def main(tree, check):
@@ -43,20 +64,10 @@ def main(tree, check):
         return hits[0] if len(hits) == 1 else None
 
     deps = {rel: set(filter(None, (resolve(n, rel) for n in INC.findall(t)))) - {rel} for rel, t in text.items()}
-    # classes defined in more than one header: each header defining such a class carries a copy
-    definers = defaultdict(set)
-    for rel, t in text.items():
-        for n in CLASSDEF.findall(t):
-            definers[n].add(rel)
-    # a copy: the header defines a class whose own header (named after the class) is another file. Where no header is
-    # named after the class, the class has no canonical home yet: not counted here (it is the class-extraction work)
-    own = defaultdict(set)
-    for n, hs in definers.items():
-        for h in hs:
-            if h.rsplit('/', 1)[-1][:-2] == n:
-                own[n].add(h)
-    shared_copy = {rel: sorted(n for n, hs in definers.items() if rel in hs and own.get(n) and rel not in own[n])
-                   for rel in text}
+    # a copy: the header defines a class another header owns (header_scopes: by qualified name, nested types only
+    # by exact name, SDK headers own what they define). Where no header owns the class, it has no canonical home yet:
+    # not counted here (it is the class-extraction work)
+    shared_copy = header_scopes.copies(text) if not LEGACY else legacy_copies(text)
     dirty = {rel: bool(DIRTY.search(t)) or bool(shared_copy[rel]) for rel, t in text.items()}
 
     closure = {}
@@ -114,7 +125,8 @@ def main(tree, check):
     for rel, n in nodes.items():
         if n['dirty']:
             n['layer'] = lay(rel)
-    out = tree.parent / 'out' / 'workgraph.json'
+    outs = [a[6:] for a in sys.argv if a.startswith('--out=')]
+    out = Path(outs[0]) if outs else tree.parent / 'out' / ('workgraph-legacy.json' if LEGACY else 'workgraph.json')
     out.write_text(json.dumps(nodes, indent=1, sort_keys=True), encoding='utf-8')
 
     d = [r for r, n in nodes.items() if n['dirty']]
@@ -134,4 +146,5 @@ def main(tree, check):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    main(args[0], args[1] if len(args) > 1 else None)
