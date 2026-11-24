@@ -5,14 +5,7 @@ namespace Math { struct Vector4f; }
 
 // Supplement the partial CDataArrays interface in this TU. These nonvirtual
 // accessors add no storage or vtable entries; keep GetFlag itself unchanged.
-#define GetFlag(indexDecl) GetFlag(indexDecl); \
-    Vector3 *GetVector(unsigned int index); \
-    float GetFloat(unsigned int index); \
-    int GetInteger(unsigned int index); \
-    void SetVector(unsigned int index, Math::Vector4f *value); \
-    void SetFloat(unsigned int index, float value)
 #include "SubAction.h"
-#undef GetFlag
 
 class Combat;
 class CCCreature;
@@ -119,7 +112,7 @@ int CSSubActionHandler::MoveToLocation(void *subAction, void *owner)
         Math::Vector4f pos(creature->x120, creature->x124, creature->x128);
         arrays->SetVector(2, (Math::Vector4f *)&pos);
 
-        Vector3 *gv = arrays->GetVector(0);
+        Vector3 *gv = (Vector3*)arrays->GetVector(0);
         g.x = gv->x;
         g.y = gv->y;
         g.z = gv->z;

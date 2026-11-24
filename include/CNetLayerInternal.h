@@ -3,9 +3,9 @@
 #include <string.h>
 #include <stdio.h>
 #include "Multithreading/Mutex.h"
+#include "CNetLayerBufferPool.h"
 namespace Multithreading { class ThreadManager; }
 namespace ECBase { class ECString; }
-class CNetLayerBufferPool { public: char pad[0x438]; CNetLayerBufferPool(); ~CNetLayerBufferPool(); int Lock(); int Unlock(); unsigned short GetFirstUsedId(int); void* GetData(unsigned short, void**, unsigned int*, unsigned int*, unsigned short*, int); unsigned short AllocateId(int); int SetData(unsigned short, const void*, unsigned int, unsigned int, bool, int); unsigned int ChangeRefCount(unsigned short, int, int); };
 struct Record { unsigned int v[4]; };
 
 class CNetLayerInternal {

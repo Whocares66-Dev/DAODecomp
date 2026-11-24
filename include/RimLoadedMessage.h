@@ -1,28 +1,9 @@
 #pragma once
+#include "Messages/GameMessage.h"
 #pragma push_macro("std")
 #undef std
 namespace ECBase { class ECString; }
 #pragma pop_macro("std")
-namespace Messages {
-struct ClassInfo { void* name; ClassInfo* parent; };
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
-}
 class RimLoadedMessage : public Messages::GameMessage {
 public:
     RimLoadedMessage();
@@ -30,9 +11,9 @@ public:
     RimLoadedMessage(const ECBase::ECString& name);
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual ~RimLoadedMessage();
-    virtual void Read_UInt(void* stream);
+    virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();
     virtual void vf20();

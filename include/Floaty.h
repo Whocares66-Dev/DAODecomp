@@ -2,8 +2,8 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include <string>
-namespace Math { class __declspec(align(16)) Vector4f { public: float x,y,z,w; static float __cdecl Distance(void*,void*); }; }
-class Vector3 { public: float x,y,z; bool NotEquals3(void*); Vector3& operator=(int value) { *(int*)&x = value; return *this; } };
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
 struct FloatyVec { FloatyVec() : x(0.0f), y(0.0f), z(0.0f) {} float x,y,z,w; };
 class Floaty {
 public:
@@ -28,6 +28,8 @@ public:
     bool unk20, unk21, unk22;
     int unk24, unk28, unk2C;
     FloatyVec unk30;
-    union { Vector3 unk40; struct { int unk40x, unk44, unk48; }; };
+    Vector3 unk40;
+    // the exe zeroes the three words with integer stores (a float zero would go through fldz)
+    __forceinline void ClearUnk40() { int* w = reinterpret_cast<int*>(&unk40); w[0] = 0; w[1] = 0; w[2] = 0; }
 };
 

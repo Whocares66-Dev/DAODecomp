@@ -1,38 +1,25 @@
 #include "ItemMove.h"
+#include "CCItem.h"
 
-// These specializations expose the out-of-line array operations used here.
+// The exe calls the arrays' size and empty out of line (0x0067D390, 0x0086BEE0, one folded body each for all
+// pointer and 4-byte element types); the indexing is ECDynArray's own, inline.
 namespace std {
-template<> struct vector<unsigned int> : ECBase::ECDynArray<unsigned int> {
-    unsigned int size() const;
-    void append(void* other);
-};
-template<> struct vector<void*> : ECBase::ECDynArray<void*> {
-    bool empty();
-};
-}
-
-template<class T> inline const T& ItemListAt(const std::vector<T>& list, unsigned int i)
-{
-    unsigned n = list.first == 0 ? 0 : (unsigned)(list.last-list.first);
-    if (i < n) {
-        if (!(i < (list.first == 0 ? 0 : (unsigned)(list.last-list.first)))) _invalid_parameter_noinfo();
-        return list.first[i];
-    }
-    return ECBase::ECDynArray<T>::s_default;
+template<> unsigned int vector<unsigned int>::size() const;
+template<> bool vector<void*>::empty() const;
 }
 
 // FUNCTION: 0x00762D60
-ItemMove ItemLocation_MoveItemList(const std::vector<CCItem*>& list, ItemLocation* dest)
+ItemMove ItemLocation::MoveItemList(ECBase::ECDynArray<CCItem*>& list, ItemLocation* dest)
 {
     ItemMove result;
     result.success = 1;
-    for (unsigned int i = 0; i < reinterpret_cast<const std::vector<unsigned int>&>(list).size(); ++i) {
-        ItemMove local = ItemLocation::MoveItemFindingPlace(ItemListAt(list, i), dest);
+    for (unsigned int i = 0; i < reinterpret_cast<std::vector<unsigned int>&>(list).size(); ++i) {
+        ItemMove local = ItemLocation::MoveItemFindingPlace(list[i], dest);
         if (!local.success) {
             result.success = 0;
         }
         if (!reinterpret_cast<std::vector<void*>&>(local.displaced).empty()) {
-            reinterpret_cast<std::vector<unsigned int>*>(&result.displaced)->append(&local.displaced);
+            result.displaced.append(&local.displaced);
         }
     }
     return result;

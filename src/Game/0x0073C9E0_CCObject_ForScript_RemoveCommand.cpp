@@ -7,26 +7,11 @@
 #include "CRules.h"
 #undef C2DASource
 #include "Command.h"
-#define Command PoolCommand
-#define vector PoolVector
+#include <utility>
+// The queue's cursor (node, owner and a flag): its constructor is a function of its own in the exe (0x005389F0).
+template<> std::pair<int[2], bool>::pair();
 #include "CommandPool.h"
-#undef vector
-#undef Command
-#define CommandPool HandlerCommandPool
-#define vector HandlerVector
 #include "CSCommandHandler.h"
-#undef vector
-#undef CommandPool
-
-namespace std {
-template<class A, class B> struct pair {
-    int pad[3];
-    pair();
-};
-template<class K, class V> struct map {
-    void* erase(void* outIterator, void* iterator);
-};
-}
 
 namespace ECBase {
 template<class T> class ECList {
@@ -80,7 +65,7 @@ __declspec(noinline) int CCObject::GetCurrentCommand()
 // FUNCTION: 0x0073C9E0
 void CCObject::ForScript_RemoveCommand(short commandId)
 {
-    std::pair<int, bool> it;
+    std::pair<int[2], bool> it;
     Command* cur = (Command*)GetCurrentCommand();
     if (cur != 0 && cur->sequence == (unsigned short)commandId) {
         ClearCurrentCommand(-2, 0, 1, 0);

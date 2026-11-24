@@ -1,56 +1,21 @@
 // Candidate for 0x006BC050 CCCreature::HandleMessage_UnequipItemMessage.
 
 
-// Isolate the callback header's partial string layout from StdWString.h.
 #include "GUI/InvokeCallbackMessage.h"
-
-// Complete the nonvirtual CCItem declarations used by this caller.
-#define ForScript_DestroyObject(...) ForScript_DestroyObject(__VA_ARGS__); int GetSoundVariation(); int GetBaseItemType()
+#include "GUI/GUIManager.h"
 #include "ItemMove.h"
-#undef ForScript_DestroyObject
+#include "CCItem.h"
+#include "CClientExoApp.h"
 
-namespace GUI {
-class DragonAgeGUISystem;
-class GUIManager {
-public:
-    static GUIManager* Get();
-    void PlayGUISound(int row, const ECBase::ECString& column);
-};
-
-
-}
+namespace GUI { class DragonAgeGUISystem; }
 
 namespace Messages {
 bool Send(const GUI::InvokeCallbackMessage& param_1, GUI::DragonAgeGUISystem* param_2);
 }
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-    char pad0[0x158];
-    GUI::DragonAgeGUISystem* guiSystem;
-    __forceinline GUI::DragonAgeGUISystem* GetGUISystem() { return guiSystem; }            // 0x158
-};
-
 extern CClientExoApp* g_clientExoApp;
 
 class Equipment;
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void NotifyObservers();
-};
-}
-
 struct UnequipMessage {
     int unk0;
     unsigned int itemId;        // +4
@@ -113,7 +78,7 @@ bool CCCreature::HandleMessage_UnequipItemMessage(UnequipMessage* msg)
         ItemMove move = Unequip(item);
         if (move.success == 0)
         {
-            Messages::Send(GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *(ECBase::ECString*)move.message.GetText()), g_clientExoApp->GetGUISystem());
+            Messages::Send(GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *move.message.GetText()), (GUI::DragonAgeGUISystem*)g_clientExoApp->GetGUISystem());
         }
         equipment.NotifyObservers();
         return true;

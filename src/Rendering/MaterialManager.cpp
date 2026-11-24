@@ -158,7 +158,7 @@ MaterialHandle MaterialManager::GetMaterial(ECBase::ECString* name, void* resour
             Material* material = entry.Get();
             if (material->vf08()->EqualsNoCase(name)) {
                 MaterialHandle found(entry);
-                found.CommitReference();
+                found.MakeStrong();
                 return found;
             }
         }
@@ -167,7 +167,7 @@ MaterialHandle MaterialManager::GetMaterial(ECBase::ECString* name, void* resour
     MaterialHandle loaded = LoadMaterial(name, resourceContext);
     if (!loaded.IsValid() && !name->EqualsNoCase(&s_defaultMaterialName))
         loaded = GetMaterial(&s_defaultMaterialName, resourceContext);
-    loaded.CommitReference();
+    loaded.MakeStrong();
     return loaded;
 }
 }

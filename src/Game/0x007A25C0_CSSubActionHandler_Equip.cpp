@@ -1,8 +1,6 @@
 // Supply the two missing nonvirtual CDataArrays declarations for this TU.
 // Keep the shared GetFlag declaration and class layout unchanged.
-#define GetFlag(indexDecl) GetObject(indexDecl); int GetInteger(indexDecl); int GetFlag(indexDecl)
 #include "SubAction.h"
-#undef GetFlag
 
 class CCItem;
 class CCCreature;

@@ -76,9 +76,7 @@ __declspec(noinline) void Floaty::Init(bool show, void* target, unsigned int ext
     unk21 = false;
     unk22 = false;
     unk24 = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
+    ClearUnk40();
 }
 
 // FUNCTION: 0x00764C60
@@ -115,7 +113,7 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
                 position.z = 0.0f;
                 // Slot 14 is the position query on the world camera interface.
                 camera->Slot14(&position.x);
-                distance = Math::Vector4f::Distance(&data, &position);
+                distance = Math::Vector4f::Distance(*(const Math::Vector4f*)&data, position);
                 movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
                 if (movie != 0) {
                     {

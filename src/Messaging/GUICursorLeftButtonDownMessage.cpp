@@ -23,7 +23,7 @@ void* GUICursorLeftButtonDownMessage::GetType()
 
 // From src/Messaging/0x00771BC0_GUICursorLeftButtonDownMessage_InitType.cpp
 // FUNCTION: 0x00771BC0
-void * GUICursorLeftButtonDownMessage::InitType()
+void GUICursorLeftButtonDownMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -33,11 +33,10 @@ void * GUICursorLeftButtonDownMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (DAT_00C1D264 & 1) == 0) {
+    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776E60_GUICursorLeftButtonDownMessage_Create.cpp

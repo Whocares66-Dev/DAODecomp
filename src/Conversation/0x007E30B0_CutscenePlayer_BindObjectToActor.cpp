@@ -2,11 +2,9 @@
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include <new>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-// BindRecord.h carries private definitions of its dependencies.
-namespace BindRecordLayout {
-#include "CutscenePlayer/BindRecord.h"  // verified class header (tools/adopt.py)
-}
+#include "CutscenePlayer.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 
@@ -55,7 +53,7 @@ namespace Graphics {
     };
 }
 
-static __forceinline void CopyPosition(BindRecordLayout::Vec3& dest, const Vector3& src) {
+static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3& dest, const Vector3& src) {
     dest.x = src.x;
     dest.y = src.y;
     dest.z = src.z;
@@ -83,14 +81,9 @@ namespace EC {
     }
 }
 
-typedef BindRecordLayout::CutscenePlayer::BindRecord BindRecord;
+typedef CutscenePlayer::BindRecord BindRecord;
 namespace std {
     template<> void vector<BindRecord>::push_back(const BindRecord&);
-}
-
-// The record header declares only the copy constructor.
-namespace std {
-    template<> vector<ECBase::ECString>::vector(size_type count);
 }
 
 struct BindRecordStorage {
@@ -101,22 +94,9 @@ struct BindRecordStorage {
         record->finalOri.y = 0.0f;
         record->finalOri.z = 0.0f;
         record->finalOri.w = 1.0f;
-        typedef std::vector<ECBase::ECString> Names;
-        reinterpret_cast<Names*>(&record->animationTreeNames)->Names::vector(0);
+        typedef ECBase::ECDynArray<ECBase::ECString> Names;
+        record->animationTreeNames.Names::ECDynArray(0);
     }
-};
-
-class CutscenePlayer {
-    public:
-    char pad0[0xec];
-    std::vector<BindRecord> bindRecords;
-    char pad1[0x210 - 0xfc];
-    std::wstring henchmanTag;
-    EC::Cutscene::Actor* henchmanActor;
-
-    EC::Cutscene::Actor* FindActorById(int id);
-    void ApplyHenchmanActions();
-    bool BindObjectToActor(int actorId, CCObject* object, bool putBack);
 };
 
 namespace EC {

@@ -1,19 +1,9 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
+#include <utility>
+// The queue's cursor (node, owner and a flag): its constructor is a function of its own in the exe (0x005389F0).
+template<> std::pair<int[2], bool>::pair();
 // Isolate the older embedded pool/vector declarations in this header.
-#define CommandPool CSCommandHandlerPoolLayout
-#define vector CSCommandHandlerVector
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef CommandPool
-namespace std {
-template<class T> struct _Tree_iterator { void* owner; void* node; };
-template<class A, class B> struct pair {
-    pair();
-    A first;
-    B second;
-};
-}
-typedef std::pair<std::_Tree_iterator<int>, bool> CommandIterator;
 
 class CCommand { public: int pad0[3]; int unkC; };
 
@@ -37,8 +27,8 @@ namespace ECBase {
 template<class T> class ECList : public Core {
 public:
     int unk0, unk4, unk8, unkC;
-    unsigned int* ListFrontOrDefault(CommandIterator* it);
-    void* GetNext_0xC(CommandIterator* it);
+    unsigned int* ListFrontOrDefault(std::pair<int[2], bool>* it);
+    void* GetNext_0xC(std::pair<int[2], bool>* it);
 };
 }
 class CCObject {
@@ -52,7 +42,7 @@ public:
 void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
 {
     CSCommandHandler* h = g_clientExoApp->aiMaster->commandHandler;
-    CommandIterator it;
+    std::pair<int[2], bool> it;
     unsigned int item = *commandQueue.ListFrontOrDefault(&it);
     while (it.second == 1) {
         CCommand* cur = (CCommand*)item;

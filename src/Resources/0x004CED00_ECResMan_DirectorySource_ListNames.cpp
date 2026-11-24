@@ -1,11 +1,4 @@
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static char s_default;
-};
-class ECString;
-}
 
 extern char g_emptyString;
 

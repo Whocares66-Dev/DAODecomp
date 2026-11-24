@@ -6,11 +6,7 @@
 #include "Command.h"  // verified class header (tools/adopt.py)
 #undef CResGFF
 // Keep CommandPool's older dependency declarations separate from Command.h.
-#define Command CommandPoolCommand
-#define vector CommandPoolVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Command
 
 class CScriptEvent {
 public:
@@ -78,7 +74,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void** out, void
         if (pool != 0) {
             Command* c = reinterpret_cast<Command*>(pool->New());
             *out = c;
-            b.unk0 = 0;
+            b.block = 0;
             b.unk4 = 0;
             b.offset = 0;
             reader = (void*)c->Read(gff, (int)&fieldId, b);
@@ -88,7 +84,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void** out, void
     else if (type == 3) {
         CGameEffect* p = new CGameEffect(0);
         *out = p;
-        b.unk0 = 0;
+        b.block = 0;
         b.unk4 = 0;
         b.offset = 0;
         p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
@@ -98,7 +94,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void** out, void
         CGameEffect* p = new CGameEffect(0);
         *out = p;
         Gff4::BlockRef b;
-        b.unk0 = 0;
+        b.block = 0;
         b.unk4 = 0;
         b.offset = 0;
         p->ReadFromSave(gff, (unsigned int)&fieldId, &b);

@@ -49,7 +49,7 @@ ItemMove Inventory::Add(Item* item, const ItemLocationKey& location)
     ItemMove result;
     if (item != 0) {
         if (item->isPlot != 0) {
-            result.operator=(&plotItems.GetAddress()->Add(item, location));
+            result = plotItems.GetAddress()->Add(item, location);
         }
         else if (item->GetType() == 0x11 && IsPartyOwner()) {
             money.GetAddress()->Add(item->attr5f0.Get());
@@ -66,7 +66,7 @@ ItemMove Inventory::Add(Item* item, const ItemLocationKey& location)
             result.itemChanged = 1;
         }
         else {
-            result.operator=(&backpack.GetAddress()->Add(item, location));
+            result = backpack.GetAddress()->Add(item, location);
         }
     }
     return result;

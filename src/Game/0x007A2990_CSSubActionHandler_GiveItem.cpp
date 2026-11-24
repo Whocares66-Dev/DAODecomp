@@ -1,12 +1,11 @@
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "ItemMove.h"
 #ifdef GetObject
-#undef GetObject
 #endif
 
 // Supply the missing nonvirtual accessor declaration without replacing the
 // verified CDataArrays definition or changing its layout.
 #pragma push_macro("GetFlag")
-#define GetFlag GetObject(unsigned int index); int GetFlag
 #include "SubAction.h"  // verified class header (tools/adopt.py)
 #pragma pop_macro("GetFlag")
 

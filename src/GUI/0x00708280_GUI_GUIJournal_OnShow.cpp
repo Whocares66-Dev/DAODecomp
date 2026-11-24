@@ -51,10 +51,6 @@ public:
     int GetCodexGroup(void* id);
 };
 
-class String {
-public:
-    void IntToWide(int v);
-};
 
 class CClientExoApp {
 public:
@@ -71,7 +67,7 @@ void GUI::GUIJournal::OnShow()
         ECBase::ECString* p = j->GetPlotGroup(s0c0.GetAddress_0xC());
         ((ECBase::ECString*)s0e8.GetAddress_0xC())->operator=(*p);
         int c = j->GetCodexGroup(s120.GetAddress_0xC());
-        ((String*)s148.GetAddress_0xC())->IntToWide(c);
+        ((ECBase::ECString*)s148.GetAddress_0xC())->IntToWide(c);
         p = j->GetPlotGroup(s170.GetAddress_0xC());
         ((ECBase::ECString*)s198.GetAddress_0xC())->operator=(*p);
         p = j->GetPlotGroup(s1c0.GetAddress_0xC());

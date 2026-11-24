@@ -1,20 +1,13 @@
 #include "CSubActionController.h"
 // Supplement CDataArrays with its four nonvirtual accessors until their
 // declarations move to SubAction.h. Keep GetFlag and the layout unchanged.
-#define GetFlag(indexParam) GetFlag(indexParam); \
-    int GetInteger(unsigned int index); \
-    int GetObject(unsigned int index); \
-    void SetInteger(unsigned int index, int value); \
-    void SetObject(unsigned int index, int value)
 #include "SubAction.h"
-#undef GetFlag
 #include "EffectsHolder.h"
 // Candidate for 0x007A6490 CSSubActionHandler::ShotPending.
 
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();
-    char pad0[0x1c];
     int type;        // 0x20
     unsigned int creator; // 0x24
     char pad28[0x28];

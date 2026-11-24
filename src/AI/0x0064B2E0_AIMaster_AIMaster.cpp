@@ -1,14 +1,6 @@
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 #include "Container12.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-
-}
+#include "ECBase/ECString.h"
 
 class EffectsManager {
 public:
@@ -51,7 +43,7 @@ public:
     CSCommandHandler* commandHandler;
     CSSubActionHandler* subActionHandler;
     int recordScriptNames;
-    std::wstring scriptNames;
+    ECBase::ECString scriptNames;
 };
 
 // FUNCTION: 0x0064B2E0

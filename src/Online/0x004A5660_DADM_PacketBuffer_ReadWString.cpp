@@ -1,4 +1,6 @@
 #include "DADM/PacketBuffer.h"
+#include "ECBase/ECString.h"
+#include <new>
 
 // FUNCTION: 0x004A5660
 ECBase::PoolString* DADM::PacketBuffer::ReadWString(ECBase::PoolString* out)
@@ -10,7 +12,7 @@ ECBase::PoolString* DADM::PacketBuffer::ReadWString(ECBase::PoolString* out)
     __assume(count <= 0x7fffffffu);
     wchar_t* buffer = new wchar_t[count + 1];
     ReadWChars(buffer, count);
-    result->basic_string::basic_string(buffer, count);
+    ((ECBase::ECString*)result)->ECBase::ECString::ECString(buffer, count);
     delete[] buffer;
     return out;
 }

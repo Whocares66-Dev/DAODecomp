@@ -1,15 +1,9 @@
 #include <DirtyFlaggable.h>
 
-// Supplement the partial interfaces with the out-of-line members needed here.
-// These are nonvirtual declarations; the shared fields and vtables are unchanged.
-#define MoveItemFindingPlace(...) MoveItemFindingPlace(__VA_ARGS__); \
-    CCItem* GetItemAt(const ItemLocationKey& key); \
-    static ItemMove RemoveItemFromItsLocation(CCItem* item, int count); \
-    static ItemMove TryAddItem(CCItem* item, ItemLocation* dest, const ItemLocationKey& key)
-#include <ItemMove.h>
-#undef MoveItemFindingPlace
-#include <ItemIteratorHandle.h>
+#include <ItemIteratorHandle.h>  // first: its iterator interface still names the key type ItemLocation
 #include <ItemIteratorImpl.h>
+#include <ItemMove.h>
+#include <CCItem.h>
 
 class ContainerLocation : public ItemContainer {
 public:
@@ -45,36 +39,6 @@ struct InventoryFlagGuard {
     __forceinline ~InventoryFlagGuard() { g_inventoryFlags = saved; }
 };
 struct EquipmentSet : ContainerLocation { int unk8, unkC, unk10, unk14, unk18, unk1C; };
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void Set(T value);
-    unsigned int unk4, unk8, unkC;
-    T Get();
-    T& GetReference();
-};
-}
 class Inventory : public ContainerLocation {};
 class CCCreature {
 public:
@@ -119,10 +83,10 @@ void Equipment::SwitchToSet(unsigned int setIndex)
                 while (target.IsValid()) {
                     CCItem* item = target.Current();
                     if (item != 0) {
-                        bool ok = owner->Equip(item, target.GetLocation().tail.slot, target.GetLocation().tail.set);
+                        bool ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
                         if (!ok) {
                             InventoryFlagGuard innerGuard(0x10);
-                            ItemLocation::MoveItemFindingPlace(item, reinterpret_cast<ItemLocation*>(owner->inventory.GetReference()));
+                            ItemLocation::MoveItemFindingPlace(item, reinterpret_cast<ItemLocation*>(*owner->inventory.GetValueAddress()));
                         }
                     }
                     target.Next();

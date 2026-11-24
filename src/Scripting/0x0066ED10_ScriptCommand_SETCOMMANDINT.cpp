@@ -1,10 +1,6 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CDataArrays {
-public:
-    void SetInteger(int index, int value);
-};
 
 class CVirtualMachine {
 public:
@@ -35,6 +31,6 @@ int ScriptCommand::SETCOMMANDINT(int, int)
         return -639;
     if (local_c != 0)
         (*(CDataArrays**)(local_c + 4))->SetInteger(local_4, local_8);
-    reinterpret_cast<void (__thiscall *)(CommandPool*, void*)>(&CommandPool::ReleaseCommand)((CommandPool*)this, &local_c);
+    ((CommandPool*)this)->ReleaseCommand(&local_c);
     return 0;
 }

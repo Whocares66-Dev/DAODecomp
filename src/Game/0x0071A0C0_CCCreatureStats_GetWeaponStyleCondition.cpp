@@ -1,3 +1,4 @@
+#include "CCItem.h"
 #include "CItem.h"
 
 class CCCreature {
@@ -5,16 +6,7 @@ public:
     void GetHandItems(void** mainHand, void** offHand);
 };
 
-class CCObject {
-public:
-    virtual ~CCObject();
-    char pad4[0x440 - 4];
-};
 
-class CCItem : public CCObject, public CItem {
-public:
-    int GetBaseItemType();
-};
 
 class CClientExoApp {
 public:

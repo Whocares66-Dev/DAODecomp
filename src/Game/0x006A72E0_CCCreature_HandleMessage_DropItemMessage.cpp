@@ -1,9 +1,7 @@
 // Candidate for 0x006A72E0 CCCreature::HandleMessage_DropItemMessage.
 
 // Supply the missing static member alongside the shared ItemLocation declaration.
-#define MoveItemFindingPlace RemoveItemFromItsLocation(CCItem* item, int count); static ItemMove MoveItemFindingPlace
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
-#undef MoveItemFindingPlace
 
 // The first CCItem vtable slot is its deleting destructor.
 struct ItemDestructionView {

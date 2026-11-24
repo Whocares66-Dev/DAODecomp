@@ -1,23 +1,5 @@
 #pragma once
-namespace Messages {
-struct ClassInfo { void* name; ClassInfo* parent; };
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void vf14();
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
+#include "Messages/GameMessage.h"
 class GUICursorLeftButtonDblClickMessage : public Messages::GameMessage {
 public:
     GUICursorLeftButtonDblClickMessage() {}
@@ -29,7 +11,7 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     static Messages::Message* Create();
     static Messages::ClassInfo s_classInfo;
 };

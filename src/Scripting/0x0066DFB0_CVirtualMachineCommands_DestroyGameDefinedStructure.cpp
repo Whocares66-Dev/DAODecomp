@@ -1,11 +1,7 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 // Isolate the legacy layout declarations embedded in CSCommandHandler.h
 // from the complete CommandPool and vector declarations above.
-#define CommandPool CSCommandPoolLayout
-#define vector CSCommandVector
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef CommandPool
 namespace ECMemory {
 }
 
