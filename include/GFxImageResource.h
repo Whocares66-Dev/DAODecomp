@@ -2,7 +2,7 @@
 // GFxImageResource: the SDK class's layout and members (include/gfx/GFxImageResource.h: GFxResource, then pImageInfo
 // +0xC, Key +0x10, UseType +0x18; constructors 0x00913D70 and 0x0091DE90, GetResourceTypeCode 0x00913E00 = Image
 // type code | use). That header is not included: it pulls in the SDK's GFxLoader.h, an older version than the game's
-// loader layer (dev/2026-11-24-cluster-SG.md, SL). GImageInfoBase is still the root copy (GImageInfoBaseImpl.h).
+// loader layer. GImageInfoBase is still the root copy (GImageInfoBaseImpl.h).
 #include "GFxResource.h"
 #include "GImageInfoBaseImpl.h"
 

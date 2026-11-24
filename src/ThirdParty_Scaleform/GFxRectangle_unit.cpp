@@ -2,7 +2,7 @@
 // SW1: no checked function is left in this unit. GFxObject_GetRectangleProperties (0x009A5F20) is a static
 // helper called with a register convention (eax, ecx, edx); it only compiles to those bytes when a caller
 // in the same unit (GASRectangleProto::containsRectangle, 0x009A6C40, which needs the split
-// GASFnCall::CheckThisPtr) is present. Open function, see dev/2026-11-24-cluster-SW1.md.
+// GASFnCall::CheckThisPtr) is present. Open function.
 #include "gfx/GRefCount.h"
 #include "gfx/GFxLog.h"
 #include "gfx/GFxAction.h"
