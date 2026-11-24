@@ -1,13 +1,5 @@
-namespace Graphics {
-class MaterialObject {
-public:
-    char pad0[0x70];
-    int unk70;
-    int GetResourceContext();
-};
-}
+#include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialParameterNames.h"
+
 // FUNCTION: 0x004FE900
-int Graphics::MaterialObject::GetResourceContext()
-{
-    return unk70;
-}
+int Graphics::MaterialObject::GetResourceContext() { return materialId; }

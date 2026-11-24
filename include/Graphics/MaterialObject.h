@@ -15,6 +15,7 @@
 template<> void std::vector<Graphics::MaterialTextureDeclaration>::_Tidy();  // 0x004FFE60, out of line
 template<> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray() {}  // the exe calls vector::_Tidy 0x004FFE60 itself
 template<> ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray(unsigned int);  // 0x00500BB0, out of line
+template<> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool);  // out of line
 
 // Out of line in the exe, the default taken by value (ret 0x10): 0x00501F00 builds the array default with
 // ECDynArray(0) and operator=, 0x005010F0 copy-constructs the 16-byte default (0x00933D70).
@@ -22,6 +23,7 @@ template<> Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Map(ECBase::ECD
 template<> Map<unsigned int, Math::Float4>::Map(Math::Float4);
 
 namespace Graphics {
+class MaterialArtParameter;
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint {
 public:
     MaterialObject(void* resourceContext);                      // 0x00502220
@@ -29,6 +31,25 @@ public:
     virtual void GetMemoryFootprint(int*, int*);                // 0x004FF470
     virtual void CollectResourceFootprint(void*);               // 0x004FEFD0
     void ClearParameters();                                     // 0x00501A50
+    int GetResourceContext();                                   // 0x004FE900
+    ECBase::ECDynArray<MaterialTextureDeclaration>* GetDeclaredTextures();  // 0x004FE910
+    void SetOverride(const ECBase::ECString& name);             // 0x004FE930
+    void SetSemantic(void* semantic);                           // 0x004FE940
+    float* FindFloatParameter(void* name);                      // 0x004FF250
+    void* FindVector4Parameter(void* name);                     // 0x004FF2C0
+    bool HasVector4Parameter(void* name);                       // 0x004FF370
+    bool HasVector4ArrayParameter(void* name);                  // 0x004FF3B0
+    bool HasFloatParameter(void* name);                         // 0x004FF3F0
+    bool HasMatrixParameter(void* name);                        // 0x004FF430
+    ECBase::ECDynArray<Math::Float4>* FindVector4ArrayParameter(void* name);  // 0x004FF730
+    void SetFloatParameter(void* name, float value);            // 0x00500FD0
+    void SetSoundTypeParameter(void* name, unsigned int value); // 0x00501010
+    void SetMatrixParameter(void* name, void* matrix);          // 0x00501050
+    void SetVector4Parameter(void* name, const Math::Float4& vector);  // 0x005015D0
+    bool HasTextureParameter(void* name);                       // 0x004FF330
+    void SetTextureParameterByName(void* name, void* resourceName);  // 0x00502840
+    bool ApplyParamDefaults(ECBase::ECDynArray<MaterialArtParameter*>& params);  // 0x005028C0
+    void SetVector4ArrayParameter(void* name, void* array);     // 0x00502770
     static unsigned int s_nextId;                               // 0x00C310BC
     static int s_instanceCount;                                 // 0x00C310C0
 

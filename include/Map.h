@@ -63,6 +63,8 @@ public:
             if (i.it == entries.end()) i.valid = false;
         }
     }
+    // the found entry's value, dereferenced inline (FindFloatParameter 0x004FF250 and its siblings): the checked iterator read
+    __forceinline V* ValuePtr(const Iterator& i) { return &const_cast<V&>(i.it->second); }
     Tree entries;        // +0x00
     K key;               // +0x0C
     V defaultValue;      // +0x10

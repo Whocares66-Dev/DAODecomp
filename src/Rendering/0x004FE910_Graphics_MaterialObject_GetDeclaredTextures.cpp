@@ -1,13 +1,5 @@
-namespace Graphics {
-class MaterialObject {
-public:
-    char pad0[0x10c];
-    int unk10C;
-    int* GetDeclaredTextures();
-};
-}
+#include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialParameterNames.h"
+
 // FUNCTION: 0x004FE910
-int* Graphics::MaterialObject::GetDeclaredTextures()
-{
-    return &unk10C;
-}
+ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>* Graphics::MaterialObject::GetDeclaredTextures() { return &declaredTextures; }
