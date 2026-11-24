@@ -1,13 +1,12 @@
 #include <windows.h>
 
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 
 class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -27,14 +26,14 @@ public:
 // FUNCTION: 0x0065F2E0
 int ScriptCommand::GETPLACEABLEPOPUPTEXT(int, int)
 {
-    std::wstring text;
+    ECBase::ECString text;
     unsigned int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     int placeable = g_clientExoApp->GetPlaceableById(obj);
     if (placeable != 0) {
         LocString* ls = (LocString*)(placeable + 0x5b8);
-        text = (const wchar_t*)ls->GetText();
+        text = *(const ECBase::ECString*)ls->GetText();
     }
     if (g_pVirtualMachine->StackPushString(&text) == 0)
         return -638;

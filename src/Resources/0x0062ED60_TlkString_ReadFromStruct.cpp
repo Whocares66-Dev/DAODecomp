@@ -2,11 +2,11 @@
 class LocString {
 public:
     LocString();
-    void SetText(const wchar_t* text);
+    void SetText(const ECBase::ECString& text);
     unsigned char resolved;
     char pad0[3];
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag, hasText, isLiteral;
 };
 namespace Gff4 {
@@ -33,8 +33,7 @@ LocString TlkString::ReadFromStruct(Gff4::Block* reader, volatile unsigned int o
     if (reader->FindChild(pos + 4, (void**)&child)) {
         int* childData = child->data;
         const wchar_t* text = (const wchar_t*)((char*)childData + 4);
-        std::wstring s(text);
-        result.SetText((const wchar_t*)&s);
+        result.SetText(text);
     }
     return result;
 }
