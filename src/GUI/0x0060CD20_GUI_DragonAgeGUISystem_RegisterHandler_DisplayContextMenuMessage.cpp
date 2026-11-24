@@ -1,7 +1,5 @@
 #include "Messages/Observer.h"
-#define ClassInfo MessageClassRecord
 #include "DisplayContextMenuMessage.h"
-#undef ClassInfo
 #include "Messages/MessageObserver.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"

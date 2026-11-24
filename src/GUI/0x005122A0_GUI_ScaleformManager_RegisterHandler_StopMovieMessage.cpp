@@ -5,6 +5,7 @@
 // The shared header describes only the receiver's callback overloads.
 #define ScaleformManager ScaleformManagerCallbacks
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+using Messages::ClassInfo;
 #undef ScaleformManager
 
 namespace GUI {

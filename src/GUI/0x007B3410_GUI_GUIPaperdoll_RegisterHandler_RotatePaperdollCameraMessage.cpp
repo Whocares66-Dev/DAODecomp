@@ -3,6 +3,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "MessageRegistry.h"
+using Messages::ClassInfo;
 #define GetType() GetType(); struct GetType { static int s_guard; }
 #include "RotatePaperdollCameraMessage.h"
 #undef GetType

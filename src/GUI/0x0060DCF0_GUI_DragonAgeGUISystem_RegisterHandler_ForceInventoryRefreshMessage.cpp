@@ -6,6 +6,7 @@
 #undef GUISystem
 #undef DragonAgeGUISystem
 #include "MessageRegistry.h"
+using Messages::ClassInfo;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 ClassInfo Messages::Message::s_classInfo;

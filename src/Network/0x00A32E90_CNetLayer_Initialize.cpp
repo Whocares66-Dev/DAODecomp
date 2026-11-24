@@ -8,9 +8,7 @@
 #include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 #undef CNetLayerBufferPool
 // These headers carry independent ABI string declarations of the same size.
-#define wstring PlayerInfoWString
 #include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
-#undef wstring
 struct CNetLayerSessionListEntry;
 
 class CNetLayerWindow {

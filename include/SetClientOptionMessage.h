@@ -1,4 +1,5 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
 
 class Archive {
@@ -12,7 +13,6 @@ public:
 };
 
 namespace Messages {
-struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
 public:
     Message();

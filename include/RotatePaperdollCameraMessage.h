@@ -1,9 +1,6 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 
-struct ClassInfo {
-    int unk0;
-    void* parent;
-};
 
 namespace Messages {
 class Message {
@@ -28,7 +25,7 @@ public:
     virtual void * Clone();
     virtual void * InitType();
     virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     static void * Create();
     float unk4;
     float unk8;

@@ -1,7 +1,7 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 #include <xstring>
 namespace Messages {
-struct ClassInfo { int id; ClassInfo* parent; };
 class Message {
 public:
     Message();

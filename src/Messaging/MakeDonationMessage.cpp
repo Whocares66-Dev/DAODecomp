@@ -36,7 +36,7 @@ void * MakeDonationMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (DAT_00C1D264 & 1) == 0) {
+    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
