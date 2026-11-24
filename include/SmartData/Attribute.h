@@ -96,5 +96,10 @@ public:
     virtual void* CreateMemberIterator();
     virtual void vf48();
     virtual void* Set(void*);
+    void AddNamedMember(const ECBase::ECString& name, IAttribute* member) {
+        unsigned int id = Crc32Wide(name.c_str(), name.size());
+        AddMember(id, member);
+        SetMemberName((void*)&name, id);
+    }
 };
 }

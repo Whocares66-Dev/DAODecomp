@@ -1,200 +1,125 @@
 #include "gfx/GRefCount.h"
 #include "GFxState.h"
+#include "GFxResource.h"
+#include "GFxMovieView.h"
+#undef GetClassInfo
+#undef RegisterClass
 #include "Messages/MessageReceiver.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/SmartObject.h"
+#include "SmartData/TokenManager.h"
+#include "WStringMap.h"
+#include "DefaultSet.h"
+#include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
-
-template<class T> class GPtr;
-class GFxFileOpener; class GFxZlibSupport; class GFxJpegSupport;
-class GFxLoader { public: int pad[3]; GFxLoader(const GPtr<GFxFileOpener>&,const GPtr<GFxZlibSupport>&,const GPtr<GFxJpegSupport>&); ~GFxLoader(); };
-namespace std { class wstring { public: int proxy; union { int buf[4]; wchar_t* ptr; } bx; unsigned size,res; wstring(); wstring(const wchar_t*); ~wstring(); const wchar_t* c_str() const { const wchar_t* p=bx.ptr; if(res<8) p=(const wchar_t*)bx.buf; return p; } }; template<class T> class vector { public: int pad[4]; vector(unsigned); ~vector(); }; }
-namespace GUI { class ScaleformAtlas { public: int pad[26]; ScaleformAtlas(); ~ScaleformAtlas(); }; }
-// GuiMovieViewCache.h conflicts with ScaleformAtlas.h's std::wstring declaration.
-
-class GFxJpegSupport : public GFxState {
-public:
-    void* operator new(size_t n) {
-        void* p = GMemory::Alloc(n);
-        if (p) {
-            ((unsigned*)p)[1] = 0x56471e89;
-            ((unsigned*)p)[2] = 0x9fe1234a;
-        }
-        return p;
-    }
-    void operator delete(void*);
-
-    virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14();
-    GFxJpegSupport();
-};
-class __declspec(novtable) GFxZlibSupportBase : public GFxState { public: GFxZlibSupportBase() : GFxState(0x1d) {} };
-class GFxZlibSupport : public GFxZlibSupportBase {
-public:
-    void* operator new(size_t n) {
-        void* p = GMemory::Alloc(n);
-        if (p) {
-            ((unsigned*)p)[1] = 0x56471e89;
-            ((unsigned*)p)[2] = 0x9fe1234a;
-        }
-        return p;
-    }
-    void operator delete(void*);
-
-    virtual void* vfunction2(int); virtual void FUN_0090CDE0(struct GFxStream*, unsigned char*, unsigned);
-    GFxZlibSupport() {}
-};
 extern int DAT_00C3FAE8;
-class __declspec(novtable) GFxFileOpenerBase : public GFxState { public: GFxFileOpenerBase() : GFxState(10) { DAT_00C3FAE8=0; } };
-class GFxFileOpener : public GFxFileOpenerBase {
-public:
+
+// The loader's three states, as the matched copy constructor 0x00517C50 has them: the game's loader layer is newer
+// than include/gfx (dev/2026-11-24-cluster-SG.md, SL section); its root header is still to be settled from the exe.
+class GFxJpegSupport : public GFxState { public:
     void* operator new(size_t n) {
         void* p = GMemory::Alloc(n);
         if (p) {
-            ((unsigned*)p)[1] = 0x56471e89;
-            ((unsigned*)p)[2] = 0x9fe1234a;
+            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
         }
         return p;
     }
     void operator delete(void*);
-
-    virtual void* vfunction2(const char*); virtual __int64 vfunction3(const char*); virtual struct GFxFile* OpenFileChecked(const char*, struct GFxLog*);
-    GFxFileOpener() {}
-};
-
-class GFxResource;
-class GFxMovieView;
-class GuiMovie;
-template<class T> class SmartPtr {
-public:
-    T* p;
-    SmartPtr(T* x) : p(x) {}
-    SmartPtr(const SmartPtr& x) : p(x.p) {}
-    ~SmartPtr() { if(p) Release(); }
-    void Release();
-};
-class GuiMovieDefCache {
-public:
-    int pad[11];
-    GuiMovieDefCache(SmartPtr<GFxResource>);
-    ~GuiMovieDefCache();
-};
-struct ViewPtr {
-    GFxMovieView* p;
-    ViewPtr(GFxMovieView* x) : p(x) {}
-    ViewPtr(const ViewPtr& x) : p(x.p) {}
-    ~ViewPtr() {
-        if(p) {
-            void** ops = *(void***)((char*)p + 8);
-            ((void (__fastcall*)(GFxMovieView*,int))ops[1])(p,0);
+ GFxJpegSupport(); };
+class __declspec(novtable) GFxZlibSupportBase : public GFxState { public: GFxZlibSupportBase() : GFxState(0x1d) {} };
+class GFxZlibSupport : public GFxZlibSupportBase { public:
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
         }
+        return p;
     }
-};
-class GuiMovieViewCache {
-public:
-    int pad[11];
-    GuiMovieViewCache(ViewPtr);
-    ~GuiMovieViewCache();
-};
-namespace std {
-template<class T> class set {
-public:
-    int pad[4];
-    set(void*);
-    ~set();
-};
-}
-class GuiCommands {
-public:
-    int pad[10];
-    GuiCommands(); ~GuiCommands();
-};
-namespace ECBase { class ECString; }
-unsigned __cdecl Crc32Wide(void*,int);
-namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned);
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned);
-    virtual void AddMember(unsigned,void*);
-    virtual void RemoveMember(unsigned);
-    virtual unsigned char SetMemberName(const std::wstring&,unsigned);
-};
-class SmartObject {
-public:
-    int pad0[7];
-    IAttribute members;
-    int pad20[14];
-    SmartObject(); ~SmartObject();
-};
-class NoMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
-template<class T,class L,class S,class N> class Attribute {
-public:
-    int pad[4];
-    Attribute(const T&) throw(); ~Attribute();
-};
-template<class L,class S,class N> class Attribute<ECBase::ECString,L,S,N> {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08();
-    virtual void vf0C(); virtual void vf10(); virtual void vf14();
-    virtual void vf18(); virtual void vf1C(); virtual void vf20();
-    virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34(); virtual void vf38();
-    virtual void vf3C(); virtual void vf40(); virtual void vf44();
-    virtual void vf48(); virtual void vf4C(); virtual void vf50();
-    virtual void Set(const std::wstring&);
-    int pad[9];
-    Attribute(const std::wstring&); ~Attribute();
-};
-class TokenManager {
-public:
-    int unk0;
-    IAttribute tokens;
-    static TokenManager* Get();
-    void SetObject(unsigned,SmartObject*);
-};
-}
+    void operator delete(void*);
+ virtual void* vfunction2(int); virtual void FUN_0090CDE0(struct GFxStream*, unsigned char*, unsigned); GFxZlibSupport() {} virtual ~GFxZlibSupport() {} };
+class __declspec(novtable) GFxFileOpenerBase : public GFxState { public: GFxFileOpenerBase():GFxState(10) { DAT_00C3FAE8=0; } };
+class GFxFileOpener : public GFxFileOpenerBase { public:
+    void* operator new(size_t n) {
+        void* p = GMemory::Alloc(n);
+        if (p) {
+            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
+        }
+        return p;
+    }
+    void operator delete(void*);
+ virtual void* vfunction2(const char*); virtual __int64 vfunction3(const char*); virtual struct GFxFile* OpenFileChecked(const char*, struct GFxLog*); GFxFileOpener() {} virtual ~GFxFileOpener() {} };
+class GFxLoader { public: GFxLoader(const GPtr<GFxFileOpener>&,const GPtr<GFxZlibSupport>&,const GPtr<GFxJpegSupport>&); ~GFxLoader(); int pad[3]; };
+
+// Their headers still carry their own std (GuiCommands.h, GUI/ScaleformAtlas.h): declared here until they are real.
+class GuiCommands { public: GuiCommands(); ~GuiCommands(); int pad[10]; };
+namespace GUI { class ScaleformAtlas { public: ScaleformAtlas(); ~ScaleformAtlas(); int pad[26]; }; }
+
+class GuiMovie;
 namespace Graphics { class MaterialState; }
-namespace Multithreading { template<class T> class SynchSafePointer; }
+
 namespace GUI {
+// 0x204 bytes (GUISystem::Initialize 0x00523E04); the members' offsets are in the address library's structs.csv.
 class ScaleformManager : public Messages::MessageReceiver {
 public:
-    GFxLoader loader;
-    bool running, running_15, unk16;
-    GuiMovieDefCache movieDefs;
-    GuiMovieViewCache movieViews;
-    std::set<void*> movies;
-    std::vector<unsigned int> hoveredMovies, draggedMovies;
-    GuiMovie* pressedMovie;
-    int unkA4;
-    GuiCommands commands;
-    ScaleformAtlas atlas;
-    SmartData::SmartObject smartObject;
-    SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> enableDebugMovie;
-    SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> platform;
-    std::wstring keyboardFilter;
-    std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> > sharedAtlasTextures, iconAtlasTextures;
+    GFxLoader loader;                                          // +0x08
+    bool unk14;                                                // +0x14
+    bool running;                                              // +0x15
+    bool unk16;                                                // +0x16
+    // The values are GFxMovieDefs (its constructor 0x00515CE0 adds and drops references through GFxResource's AddRef and
+    // Release); gfx/GFxMovieDef.h cannot be included beside the root GFxResource.h yet, so the map holds the base.
+    WStringMap<GPtr<GFxResource> > movieDefs;                  // +0x18
+    WStringMap<GPtr<GFxMovieView> > movieViews;                // +0x44
+    DefaultSet<GuiMovie*> movies;                              // +0x70
+    ECBase::ECDynArray<GuiMovie*> hoveredMovies;               // +0x80
+    ECBase::ECDynArray<GuiMovie*> draggedMovies;               // +0x90
+    GuiMovie* pressedMovie;                                    // +0xA0
+    int unkA4;                                                 // +0xA4
+    GuiCommands commands;                                      // +0xA8
+    ScaleformAtlas atlas;                                      // +0xD0
+    SmartData::SmartObject smartObject;                        // +0x138
+    SmartData::Attribute<bool> enableDebugMovie;               // +0x190
+    SmartData::Attribute<ECBase::ECString> platform;           // +0x1A0
+    ECBase::ECString keyboardFilter;                           // +0x1C8
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > sharedAtlasTextures;  // +0x1E4
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > iconAtlasTextures;    // +0x1F4
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ScaleformManager();
-    __forceinline void RegisterObject(const wchar_t* key) { std::wstring name(key); SmartData::TokenManager* manager=SmartData::TokenManager::Get(); unsigned hash=Crc32Wide((void*)name.c_str(),name.size); manager->SetObject(hash,&smartObject); manager->tokens.SetMemberName(name,hash); }
-    __forceinline void RegisterDebug(const wchar_t* key) { std::wstring name(key); SmartData::IAttribute* members=&smartObject.members; unsigned hash=Crc32Wide((void*)name.c_str(),name.size); members->AddMember(hash,&enableDebugMovie); members->SetMemberName(name,hash); }
-    __forceinline void RegisterPlatform(const wchar_t* key) { std::wstring name(key); unsigned hash=Crc32Wide((void*)name.c_str(),name.size); smartObject.members.AddMember(hash,&platform); smartObject.members.SetMemberName(name,hash); }
-    __forceinline void SetPlatform(const wchar_t* s) { std::wstring text(s); platform.Set(text); }
     ScaleformManager();
+    // The names are by-value strings: each gets its own stack slot and EH state, read in place (0x00517A4B..).
+    __forceinline void RegisterObject(ECBase::ECString name) {
+        SmartData::TokenManager::Get()->RegisterToken(name, &smartObject);
+    }
+    __forceinline void RegisterAttribute(ECBase::ECString name, SmartData::IAttribute* attribute) {
+        smartObject.AddNamedMember(name, attribute);
+    }
+    __forceinline void SetPlatform(ECBase::ECString text) { platform.Set(text); }
 };
 }
 extern GUI::ScaleformManager* g_scaleformManager;
+// The layout the exe uses (structs.csv), checked at compile time.
+typedef char ScaleformManagerSize[sizeof(GUI::ScaleformManager) == 0x204 ? 1 : -1];
+typedef char ScaleformManagerMovies[offsetof(GUI::ScaleformManager, movies) == 0x70 ? 1 : -1];
+typedef char ScaleformManagerCommands[offsetof(GUI::ScaleformManager, commands) == 0xA8 ? 1 : -1];
+typedef char ScaleformManagerSmartObject[offsetof(GUI::ScaleformManager, smartObject) == 0x138 ? 1 : -1];
+typedef char ScaleformManagerPlatform[offsetof(GUI::ScaleformManager, platform) == 0x1A0 ? 1 : -1];
+typedef char ScaleformManagerKeyboard[offsetof(GUI::ScaleformManager, keyboardFilter) == 0x1C8 ? 1 : -1];
+typedef char TokenManagerSize[sizeof(SmartData::TokenManager) == 0xA8 ? 1 : -1];
+typedef char TokenManagerLookups[offsetof(SmartData::TokenManager, lookups) == 0x40 ? 1 : -1];
+
 // FUNCTION: 0x00517790
 GUI::ScaleformManager::ScaleformManager()
- : loader(*new GFxFileOpener,*new GFxZlibSupport,*new GFxJpegSupport),
- running(false), running_15(true), unk16(false), movieDefs(SmartPtr<GFxResource>(0)), movieViews(ViewPtr(0)),
- movies(0), hoveredMovies(0), draggedMovies(0), pressedMovie(0), enableDebugMovie(true), platform(std::wstring()), sharedAtlasTextures(0), iconAtlasTextures(0)
+ : loader(*new GFxFileOpener, *new GFxZlibSupport, *new GFxJpegSupport),
+   unk14(false), running(true), unk16(false), movieDefs(GPtr<GFxResource>()), movieViews(GPtr<GFxMovieView>()),
+   movies(0), hoveredMovies(0), draggedMovies(0), pressedMovie(0), enableDebugMovie(true), platform(ECBase::ECString()),
+   sharedAtlasTextures(0), iconAtlasTextures(0)
 {
     g_scaleformManager = this;
-    RegisterObject(L"Scaleform");
-    RegisterDebug(L"EnableDebugMovie");
-    RegisterPlatform(L"Platform");
-    SetPlatform(L"PC");
+    RegisterObject(ECBase::ECString(L"Scaleform"));
+    RegisterAttribute(ECBase::ECString(L"EnableDebugMovie"), &enableDebugMovie);
+    RegisterAttribute(ECBase::ECString(L"Platform"), &platform);
+    SetPlatform(ECBase::ECString(L"PC"));
 }
