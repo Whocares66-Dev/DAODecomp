@@ -3,9 +3,7 @@
 #define std RequestStd
 #include "LockerDownloadRequest.h"
 #undef std
-#define std FileStd
 #include "ECFileAccess/FileAccess.h"
-#undef std
 #define std StringStd
 #include "ECBase/ECString.h"
 #undef std
@@ -55,7 +53,7 @@ bool LockerManager::StartDownload() {
  ECBase::ECString extension = ((ECResMan*)ECFileAccess::Aliases::Get())->GetExtensionForType(&type);
  ECBase::ECString path = second + PathSeparator("\\") + first + L"." + (const ECBase::ECString&)extension;
  unsigned disposition = DAT_00AF0450; if (request.flag44) disposition = DAT_00AF0454;
- fileAccess28f8 = new ECFileAccess::FileAccess((FileStd::wstring&)ECFileAccess::Aliases::Get()->Path(path), DAT_00AF0440, disposition, 2);
+ fileAccess28f8 = new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(path), DAT_00AF0440, disposition, 2);
  if (!fileAccess28f8 || fileAccess28f8->handle == (void*)-1) {
  ECBase::ECString error(*LocString(0x5b699).GetText());
  Stub::NoOp(0,error.ToNarrow().c_str());

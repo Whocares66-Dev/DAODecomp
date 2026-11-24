@@ -1,7 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#define std FileAccessStd
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-#undef std
 #define Multithreading ReadRequestThreading
 #include "ECResMan/ReadRequest.h"  // verified class header (tools/adopt.py)
 #undef Multithreading

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
 extern unsigned char DAT_00af0460;
 extern unsigned int DAT_00af10c0;
@@ -25,13 +26,11 @@ public:
     unsigned char isDragonAgeImage;
     static unsigned int s_exifTemplate;
     bool WriteExif(void* arg);
-    void SerializeScreenshotInfo(void* arg, std::wstring* out);
+    void SerializeScreenshotInfo(void* arg, ECBase::ECString* out);
     void PatchExifTemplate(int arg);
 };
 }
 
-// Default wstring constructor, with the destination passed in ECX.
-std::wstring __fastcall FUN_004c0d90();
 
 
 // FUNCTION: 0x004E2D30
@@ -41,9 +40,9 @@ bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
     if (handle == (HANDLE)-1) {
         return false;
     }
-    std::wstring info = FUN_004c0d90();
+    ECBase::ECString info;
     SerializeScreenshotInfo(a, &info);
-    unsigned int sz = info.size * 2;
+    unsigned int sz = info.size() * 2;
     PatchExifTemplate(sz);
     unsigned int fileSize = Size();
     unsigned int writeLen = fileSize;
@@ -73,7 +72,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
     *(unsigned int*)(buffer + 0x42) = DAT_00af10d0;
     memcpy(buffer + 0x46, &DAT_00bf4ab2, 0x1a);
 
-    const void* src = info.ptr; if (info.capacity < 8) src = &info.buf;
+    const void* src = info.c_str();
     memcpy(buffer + 0x60, src, sz);
     Seek(DAT_00af0460, 0, 0);
     Write(buffer, writeLen + 0x5e + sz, 1);

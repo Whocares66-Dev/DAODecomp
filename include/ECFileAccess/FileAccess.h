@@ -5,22 +5,7 @@
 #undef CreateDirectory
 #endif
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int rfind(const wchar_t* s) const;
-    wstring substr(unsigned int off, unsigned int count) const;
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    unsigned int size;
-    union { unsigned int capacity; unsigned int res; };
-};
-}
+namespace ECBase { class ECString; }
 
 namespace ECFileAccess {
 class FileAccess {
@@ -38,8 +23,8 @@ public:
     bool BeginDirectoryWatch(unsigned int bufferSize);
     void* PollDirectoryChanges(unsigned int* sizeInOut);
     void EndDirectoryWatch();
-    FileAccess(std::wstring& path, unsigned int access, unsigned int disposition, int accessHint);
-    unsigned int WriteWString(const std::wstring& s, unsigned int count);
+    FileAccess(ECBase::ECString& path, unsigned int access, unsigned int disposition, int accessHint);  // 0x004C9170
+    unsigned int WriteWString(const ECBase::ECString& s, unsigned int count);  // 0x004C9300
     void* handle;  // +0x4 own, 22 files; also: HANDLE handle (base-of-matched, 3 files), int unk4 (used, 2 files)
     union {
         OVERLAPPED ov[2];

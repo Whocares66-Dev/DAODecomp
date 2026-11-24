@@ -1,9 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
-
+#include "ECBase/ECString.h"
 namespace Multithreading {
 
 }
@@ -15,8 +12,8 @@ namespace ECFileAccess {
 class ECLog {
 public:
     ~ECLog();
-    std::wstring logName;
-    std::wstring logFolder;
+    ECBase::ECString logName;
+    ECBase::ECString logFolder;
     ECFileAccess::FileAccess* file;
     char pad1[0x880 - 0x3C];
     Multithreading::Mutex* lock;

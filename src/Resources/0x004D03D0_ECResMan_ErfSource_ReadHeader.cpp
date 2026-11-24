@@ -73,7 +73,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                             int prev = name.FUN_004C10F0(L".", dot - 1);
                             if (prev > 0) {
                                 LowerByValue lower = reinterpret_cast<LowerByValue>(&String::ToLowerAscii);
-                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const std::wstring&>(name).substr(prev, dot - prev)).*lower)()).operator==(L".gpu"))
+                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const ECBase::ECString&>(name).CheckedSubstring(prev, dot - prev)).*lower)()).operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;
                             }
                         }
@@ -87,7 +87,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                             int prev = name.FUN_004C10F0(L".", dot - 1);
                             if (prev > 0) {
                                 LowerByValue lower = reinterpret_cast<LowerByValue>(&String::ToLowerAscii);
-                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const std::wstring&>(name).substr(prev, dot - prev)).*lower)()).operator==(L".gpu"))
+                                if (((ECBase::ECString&)(((String&)reinterpret_cast<const ECBase::ECString&>(name).CheckedSubstring(prev, dot - prev)).*lower)()).operator==(L".gpu"))
                                     *(unsigned short*)ec |= 0x10;
                             }
                         }
