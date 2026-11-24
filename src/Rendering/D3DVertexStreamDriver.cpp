@@ -1,4 +1,5 @@
 #include "../../include/D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DStateCache.h"
 
 
 
@@ -142,7 +143,7 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9* 
 // FUNCTION: 0x00870810
 void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally* tally)
 {
-    tally->Add(vertexBuffer, size1C);
+    tally->Add((unsigned int)vertexBuffer, size1C);
 }
 
 

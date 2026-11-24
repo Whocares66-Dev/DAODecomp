@@ -112,6 +112,6 @@ void D3DDriver::D3DIndexStreamDriver::GetMemoryFootprint(int* size, int* extra)
 // FUNCTION: 0x00870830
 void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally* tally)
 {
-    tally->Add(indexBuffer, length);
+    tally->Add((unsigned int)indexBuffer, length);
 }
 

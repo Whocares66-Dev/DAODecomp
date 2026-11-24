@@ -2,22 +2,10 @@
 #include "D3DDriver/D3DResetable.h"
 #include "Graphics/IMemoryFootprint.h"
 
-namespace D3DDriver {
-class D3DStateCache {
-public:
-    void SetVertexDeclaration(void* declaration, bool force);
-};
-}
-
-
-
-struct IDirect3DVertexDeclaration9;
-
-
-
-
+#include <d3d9.h>
 
 namespace D3DDriver {
+class D3DStateCache;
 
 class D3DVertexDeclaration : private D3DResetable, public Graphics::IMemoryFootprint {
 public:

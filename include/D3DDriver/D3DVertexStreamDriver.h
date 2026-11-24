@@ -2,25 +2,17 @@
 #include "D3DDriver/D3DResetable.h"
 #include "Graphics/RenderStream.h"
 #include <d3d9.h>
+#include "Graphics/MemoryFootprintTally.h"
 #include <string.h>
 
 namespace Graphics {
-class MemoryFootprintTally {
-public:
-    void Add(IDirect3DVertexBuffer9*, unsigned int);
-};
-
 class VertexRenderStream : public RenderStream { public: virtual ~VertexRenderStream() = 0; };
 
 inline VertexRenderStream::~VertexRenderStream() {}
 }
 namespace D3DDriver {
 class D3DGraphicsDriver;
-class D3DStateCache {
-public:
-    void SetStreamSource(unsigned int, IDirect3DVertexBuffer9*, int, int, bool);
-    void SetStreamSourceFreq(int, int, bool);
-};
+class D3DStateCache;
 class D3DVertexStream : public Graphics::VertexRenderStream {
 public:
     D3DVertexStream(unsigned int size) : size1C(size) {}
