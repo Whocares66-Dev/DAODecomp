@@ -3,23 +3,7 @@
 #include <string.h>
 #include <windows.h>
 #include <stddef.h>
-namespace std {
-class wstring {
-public:
-    int a0;
-    wchar_t _Buf[8];
-    unsigned len;
-    unsigned cap;
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wstring substr(unsigned int off, unsigned int count) const;
-    unsigned int ReadWord() const {
-        return *(const unsigned int*)(cap >= 8 ? *(void* const*)_Buf : (const void*)_Buf);
-    }
-};
-}
+#include "ECBase/ECString.h"
 
 class RandomGenerator {
 public:
@@ -28,7 +12,7 @@ public:
     void Seed(unsigned int p1, unsigned int p2, unsigned int p3, unsigned int p4);
     void AddEntropy(void* data, size_t count);
     unsigned int NextRange(unsigned int range) { return Next() % range; }
-    std::wstring GenerateEntropyString(unsigned short count16);
+    ECBase::ECString GenerateEntropyString(unsigned short count16);
     void AddTimingEntropy();
     void AddSystemEntropy();
     RandomGenerator();

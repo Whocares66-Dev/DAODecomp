@@ -36,7 +36,7 @@ inline void operator delete(void* storage, int) { ::operator delete(storage); }
 class NameSlot {
 public:
     unsigned char pad0[8];
-    std::wstring text;
+    ECBase::ECString text;
 };
 
 class EngineServices {

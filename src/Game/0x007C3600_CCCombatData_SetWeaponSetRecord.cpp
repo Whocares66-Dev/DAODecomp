@@ -1,9 +1,4 @@
-// The string layout header declares the wide-pointer assignment but omits
-// the out-of-line copy assignment. Supply that overload alongside it here
-// so MSVC does not synthesize a shallow copy of the string storage.
-#define operator operator=(const wstring&); wstring& operator
 #include "CombatTreeSetRecord.h"
-#undef operator
 
 class CCCombatData {
 public:
