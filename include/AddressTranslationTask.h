@@ -5,18 +5,7 @@ struct NetHolder {
     void* sub;
 };
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float) = 0;
-    virtual Task* RemoveFromQueue(void*);
-    virtual int GetStageCount();
-    int unk04[5];
-};
-}
+#include "Multithreading/Task.h"
 
 
 namespace NetworkStrings {
