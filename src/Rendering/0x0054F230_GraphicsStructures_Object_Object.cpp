@@ -5,18 +5,19 @@
 
 #include <xmmintrin.h>
 #include <intrin.h>
-#define ECBase NodeBase
-#define Core NodeCore
 #include "Math/Vector4f.h"
 #define Object NodeOwner
 #define PhysicsObject NodePhysicsObject
 #include "GraphicsStructures/ObjectNode.h"
 #undef PhysicsObject
 #undef Object
+
+// Physics/PhysicsObject.h still carries private ECBase::ECString/ECDynArray copies (its own cluster): kept apart
+#define ECBase PhysicsObjectBase
+#define Core PhysicsObjectCore
+#include "Physics/PhysicsObject.h"
 #undef Core
 #undef ECBase
-
-#include "Physics/PhysicsObject.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/TriggerSubObject.h"
 #include "ObjectInterfaces.h"
@@ -41,6 +42,8 @@ namespace SceneContainers { using ::std::pair; }
 #include "GraphicsStructures/RemoteMaterial.h"
 #undef std
 template<> void std::vector<Multithreading::SynchSafePointer<int> >::_Tidy();
+// the member arrays' cleanup is out of line in the exe (one call per array)
+template<> void std::vector<void*>::_Tidy() throw();
 namespace Graphics { class IBaseObject : public IMemoryFootprint { public: virtual ~IBaseObject() {} }; }
 namespace GraphicsStructures { class GraphicsStructuresManager; }
 namespace Stub {
@@ -278,8 +281,7 @@ GraphicsStructures::Object::~Object()
     ReleaseDependents();
     RemoteMaterial* material = remoteMaterial;
     if (material) {
-        reinterpret_cast<ECBase::ECString*>(&material->decalName)->~wstring();
-        delete material;
+        delete material;  // RemoteMaterial's implicit destructor destroys decalName
         remoteMaterial = 0;
     }
     CrustHookMap* crust = crustMap;

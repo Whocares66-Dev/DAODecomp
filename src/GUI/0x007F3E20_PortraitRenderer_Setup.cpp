@@ -301,6 +301,10 @@ public:
     void Setup();
 };
 
+// the literal reaches the camera as the caller's const ECString& temporary, whose address is passed (as in
+// GUIPaperdoll::Setup): the exe pushes the temporary's address, not the constructor's result
+static __forceinline const ECBase::ECString* CameraName(const ECBase::ECString& name) { return &name; }
+
 // FUNCTION: 0x007F3E20
 void PortraitRenderer::Setup()
 {
@@ -309,7 +313,7 @@ void PortraitRenderer::Setup()
     setUp = 1;
     viewport = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->CreateViewport();
     viewport->Set(0, 0, 146, 146, 0.0f, 1.0f);
-    camera = new GraphicsStructures::SceneCamera(&ECBase::ECString(L"SceneCamera"), false, 0);
+    camera = new GraphicsStructures::SceneCamera(CameraName(L"SceneCamera"), false, 0);
     scene = g_graphics->CreateScene();
 
     static unsigned s_counter;

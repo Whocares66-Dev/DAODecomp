@@ -31,6 +31,8 @@ public:
 };
 } }
 template<> std::vector<ECBase::ECString>::~vector();
+// the pointer lists' cleanup is out of line in the exe (std::vector<void*>::_Tidy 0x0046C760)
+template<> void std::vector<void*>::_Tidy() throw();
 
 class SoundEmitter {
 public:

@@ -48,7 +48,10 @@ public:
     void DeleteAll(bool deleteElements);
     void Remove(const T& value);
     void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end
-    void GetRange(T** first, T** last);  // 0x005D2480 (T a pointer): *first = &front, *last = &back + 1, or both 0 when empty
+    // 0x005D2480 (one folded body for 4-byte elements): *first = &front, *last = &back + 1, or both 0 when empty.
+    // Defined below, so every caller's unit sees the body, as the original's template header gave it: EndFrame
+    // 0x00528BB0 schedules its loop and frame only with the body in its unit.
+    void GetRange(T** first, T** last);
     // engine methods the exe has out of line (from the generated header's exe evidence)
     unsigned int GetSize();
     unsigned int GetCount();
@@ -102,5 +105,16 @@ template<class T> bool ECDynArray<T>::Contains(const T& value)
 template<class T> void ECDynArray<T>::Remove(const T& value)
 {
     this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
+
+template<class T> void ECDynArray<T>::GetRange(T** first, T** last)
+{
+    if (this->size() != 0) {
+        *first = &*this->begin();
+        *last = &*(this->end() - 1) + 1;
+    } else {
+        *first = 0;
+        *last = 0;
+    }
 }
 }
