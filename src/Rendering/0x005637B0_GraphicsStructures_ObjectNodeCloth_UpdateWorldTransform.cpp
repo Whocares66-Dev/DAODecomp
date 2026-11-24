@@ -16,11 +16,9 @@
 #define Sphere NodeSphere
 #define IFaceAnimatableNode NodeFaceAnimatable
 #define PhysicsObject NodePhysicsObject
-#define Batch NodeBatch
 #define Core NodeCore
 #include "GraphicsStructures/ObjectNode.h"
 #undef Core
-#undef Batch
 #undef PhysicsObject
 #undef IFaceAnimatableNode
 #undef Sphere

@@ -29,8 +29,6 @@ public:
 
 // Supply declarations used by emitter creation that the partial header omits.
 namespace std { typedef wstring EmitterMaterialName; }
-#define wstring ObjectNodeString
-#define GetRestRotation() GetRestRotation(); void InitNode(void*,void*,void*,void*)
 #define ReleaseNodePhysicsActor(p) ReleaseNodePhysicsActor(p); void AddRenderableNode(unsigned); void AddEmitterNode(ObjectNode*)
 #define MaterialObjectInstance() MaterialObjectInstance(); void SetParameter(void*, void*, int)
 #define emitterBlueprint emitterBlueprint; virtual void InitializeEmitter()
@@ -97,8 +95,6 @@ static void* ConstructMeshNode(void* memory, void* owner, void* blueprint); \
 #undef emitterBlueprint
 #undef MaterialObjectInstance
 #undef ReleaseNodePhysicsActor
-#undef GetRestRotation
-#undef wstring
 
 namespace GraphicsStructures {
 struct StandardEmitter : ObjectNodeEmitter {

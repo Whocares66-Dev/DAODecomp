@@ -10,7 +10,6 @@
 
 // The shared ObjectNode is complete. Its embedded emitter and blueprint
 // declarations only describe the prefix used by ObjectNode's own methods.
-#define wstring ObjectNodeString
 #define ObjectNodeBlueprint ObjectNodeBlueprintPrefix
 #define ObjectNodeEmitterBlueprint ObjectNodeEmitterBlueprintPrefix
 #define ObjectNodeEmitter ObjectNodeEmitterPrefix
@@ -22,7 +21,6 @@
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint
 #undef ObjectNodeBlueprint
-#undef wstring
 
 namespace Graphics {
 class IRenderableNode {

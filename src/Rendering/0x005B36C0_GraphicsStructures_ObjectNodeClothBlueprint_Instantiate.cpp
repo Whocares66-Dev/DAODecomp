@@ -4,9 +4,7 @@
 // Include the two nonvirtual entry points needed by this TU alongside the
 // shared declarations. Neither addition changes the data layout or vtable.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); void AddRenderableNode(unsigned int)
-#define GetRestRotation() GetRestRotation(); void InitNode(void*, void*, void*, void*)
 #include "GraphicsStructures/ObjectNode.h"
-#undef GetRestRotation
 #undef ReleaseNodePhysicsActor
 namespace GraphicsStructures {
 class ObjectNodeCloth;
@@ -74,18 +72,9 @@ public:
     virtual ~ClothSimObject();
 };
 
-// The shared blueprint declaration describes the data prefix but not its dispatch table.
-class BlueprintDispatch : public Graphics::IMemoryFootprint {
-public:
-    virtual void* Instantiate(void**, void*, void*, void*, void*, void*) = 0;
-};
-
 class ObjectNodeClothBlueprint : public GraphicsStructures::ObjectNodeBlueprint {
 public:
-    void* Instantiate(void** cursor, void* a2, void* owner, void* a4, void* a5, void* a6);
-    __forceinline ECBase::ECDynArray<ObjectNodeBlueprint*>& Children() {
-        return *reinterpret_cast<ECBase::ECDynArray<ObjectNodeBlueprint*>*>(&pad30[(0xf8 - 0x30) / 4]);
-    }
+    virtual ObjectNode* Instantiate(char** cursor, void* a2, Object* owner, Object* a4, ObjectBlueprint* a5, int* a6);
     ObjectNodeStorage::WideString w130;
     ObjectNodeStorage::WideString w14C;
     ObjectNodeStorage::WideString w168;
@@ -98,7 +87,7 @@ public:
 }
 
 // FUNCTION: 0x005B36C0
-void* GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(void** cursor, void* a2, void* owner, void* a4, void* a5, void* a6)
+GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(char** cursor, void* a2, Object* owner, Object* a4, ObjectBlueprint* a5, int* a6)
 {
     this->i190 = (int)a6;
     if (this->sim == 0) {
@@ -134,14 +123,14 @@ void* GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(void** cursor, v
         *(unsigned char*)((char*)node + 0x3d0) = this->b184;
         node->CreateMaterialInstance(&this->w14C);
         this->InitNode(owner, a2, node, (void*)this->i190);
-        unsigned int count = Children().size();
+        unsigned int count = children.size();
         for (unsigned int i = 0; i < count; ++i) {
-            ObjectNode* child = (ObjectNode*)reinterpret_cast<BlueprintDispatch*>(Children()[i])->Instantiate(cursor, a2, owner, a4, a5, (void*)this->i190);
+            ObjectNode* child = children[i]->Instantiate(cursor, a2, owner, a4, a5, (int*)this->i190);
             if (child != 0) {
                 ((ObjectNode*)(void*)node)->AddChild(child);
             }
         }
         ((Object*)owner)->AddRenderableNode((unsigned int)((char*)node + 0x180));
-        return node;
+        return (ObjectNode*)(void*)node;
     }
 }

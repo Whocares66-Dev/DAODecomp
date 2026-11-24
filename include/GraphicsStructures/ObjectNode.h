@@ -9,6 +9,8 @@
 #include <xutility>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "Graphics/Batch.h"
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
 
 namespace std {
 template<class T> class allocator;
@@ -83,7 +85,6 @@ public:
 }
 
 namespace Graphics {
-class Batch : public General::Token, public IMemoryFootprint { public: virtual ~Batch(); virtual void GetMemoryFootprint(int*,int*); };
 class GraphicsDriver {
 public:
     virtual void vf00();
@@ -237,15 +238,6 @@ public:
     void EnsureTransformsUpdated();
 };
 class PhysicsDescription { public: void* GetAddress_0x64(); };
-class ObjectNodeBlueprint {
-public:
-    int unk0; float localRot[4]; int pad14[3]; __m128 translation;
-    int pad30[(0x11c-0x30)/4]; PhysicsDescription* physicsDescription;
-    Graphics::Batch* drawBatch;
-    ECBase::ECString* GetAddress_0xC0();
-    void* GetAddress_0x40(); void* GetAddress_0x80();
-    float* GetRestRotation();
-};
 typedef Math::Sphere BoundSphere;
 struct __declspec(align(16)) Mat16 { float m[16]; };
 class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {

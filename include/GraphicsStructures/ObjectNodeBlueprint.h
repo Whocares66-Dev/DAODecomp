@@ -2,12 +2,16 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECDynArray.h"
 #include <string>
+#include <xmmintrin.h>
+namespace ECBase { class ECString; }
+namespace Graphics { class Batch; }
 namespace GraphicsStructures {
 class Object;
 class ObjectBlueprint;
 class ObjectNode;
 class ObjectNodeClothBlueprint;
 class MeshChunk;
+class PhysicsDescription;
 class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootprint {
 public:
     virtual ObjectNode* Instantiate(char**, void*, Object*, Object*, ObjectBlueprint*, int*) = 0;
@@ -51,14 +55,25 @@ public:
     virtual void vfA0();  // new: slot 40 (+0xA0) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual ~ObjectNodeBlueprint();  // override: slot 0 (+0x0) of the table for Graphics::IMemoryFootprint;
     virtual void GetMemoryFootprint(int *a, int *b);  // override: slot 1 (+0x4) of the table for Graphics::IMemoryFootprint;
-    char pad4[0xb8 - 4];
+    float localRot[4];  // +0x4, the rest rotation (ObjectNode copies it when it is created)
+    char pad14[0x20 - 0x14];
+    __m128 translation;  // +0x20, the rest translation
+    char pad30[0xb8 - 0x30];
     MeshChunk* meshChunk; // +0xB8, 0x00597B8B
     char pad_BC[4];
     std::wstring name; // +0xC0, constructor 0x00571F2B
     std::wstring name2; // +0xDC, constructor 0x00571F3B
     ECBase::ECDynArray<ObjectNodeBlueprint*> children;
-    char pad108[0x130 - 0x108];
+    char pad108[0x11c - 0x108];
+    PhysicsDescription* physicsDescription;  // +0x11C (ObjectNode::CreatePhysicsActors)
+    Graphics::Batch* drawBatch;  // +0x120 (ObjectNode::GetDrawBatch)
+    char pad124[0x130 - 0x124];
     ObjectNodeBlueprint();
     void InitNode(void*, void*, void*, void*);
+    // the address getters the exe shares between classes (Stub::GetAddress_0x40, _0x80, _0xC0)
+    void* GetAddress_0x40();
+    void* GetAddress_0x80();
+    ECBase::ECString* GetAddress_0xC0();
+    float* GetRestRotation();
 };
 }

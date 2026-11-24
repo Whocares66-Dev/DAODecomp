@@ -1,10 +1,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Physics/ISimulatableNode.h"
-// ObjectNode.h omits the nonvirtual blueprint initializer.
-#define GetRestRotation() GetRestRotation(); void InitNode(void*, void*, void*, void*)
 #include "GraphicsStructures/ObjectNode.h"
-#undef GetRestRotation
 
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 
@@ -14,24 +11,23 @@ class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint {
 public:
     virtual ~ObjectNodeUsePointBlueprint();
     virtual void GetMemoryFootprint(int*, int*);
-    virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*);
+    virtual ObjectNode* Instantiate(char**, void*, Object*, Object*, ObjectBlueprint*, int*);
 
 };
 }
 // FUNCTION: 0x005B0720
-GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(char** arenaCursor, void* a, void* owner, void* b, int c, int* d)
+GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(char** arenaCursor, void* a, Object* owner, Object* b, ObjectBlueprint* c, int* d)
 {
     ObjectNode* node = static_cast<ObjectNode*>(ObjectNodeUsePoint::Create(*arenaCursor, owner, this));
     *arenaCursor += 0x180;
-    reinterpret_cast<ObjectNodeBlueprint*>(this)->InitNode(owner, a, node, d);
+    InitNode(owner, a, node, d);
     node->instantiated = 1;
-    ECBase::ECDynArray<ObjectNodeBlueprint*>& children = *reinterpret_cast<ECBase::ECDynArray<ObjectNodeBlueprint*>*>(reinterpret_cast<char*>(this) + 0xf8);
     unsigned count = children.size();
     unsigned i = 0;
     if (count > 0) {
         do {
             ObjectNodeBlueprint* child = children[i];
-            ObjectNode* sub = reinterpret_cast<ObjectNodeUsePointBlueprint*>(child)->Instantiate(arenaCursor, a, owner, b, c, d);
+            ObjectNode* sub = child->Instantiate(arenaCursor, a, owner, b, c, d);
             if (sub != 0) {
                 node->AddChild(sub);
             }
