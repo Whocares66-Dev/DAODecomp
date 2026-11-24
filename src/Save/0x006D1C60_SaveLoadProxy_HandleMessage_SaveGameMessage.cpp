@@ -43,18 +43,7 @@ public:
     ECBase::ECString* Get();
 };
 }
-// Word-aligned storage avoids treating the header's opaque char array as a
-// compiler security buffer while retaining the declared string lifetime.
-class GUISoundString;
-__forceinline void* operator new(unsigned, GUISoundString* storage) throw() { return storage; }
-class GUISoundString {
-    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
-public:
-    __forceinline GUISoundString(const wchar_t* text) { new (this) std::wstring(text); }
-    __forceinline ~GUISoundString() { get()->~wstring(); }
-    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
-};
-namespace GUI { class GUIManager { public: static GUIManager* Get(); void PlayGUISound(int, std::wstring*); }; }
+namespace GUI { class GUIManager { public: static GUIManager* Get(); void PlayGUISound(int, const ECBase::ECString&); }; }
 class SaveGame;
 class CClientExoApp {
 public: int pad0[0x14c/4]; SaveGame* saveGame;
@@ -82,8 +71,7 @@ bool SaveLoadProxy::HandleMessage_SaveGameMessage(SaveGameMessage* message)
     switch (kind) {
     case 0:
         {
-            GUISoundString s(L"Click");
-            GUI::GUIManager::Get()->PlayGUISound(0x46, s.get());
+            GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
         }
         if ((int)slot < 0) slot = nextManualSlot.Get();
         canSave = slot <= 500 && savingEnabled.Get();
@@ -97,8 +85,7 @@ bool SaveLoadProxy::HandleMessage_SaveGameMessage(SaveGameMessage* message)
         break;
     case 2:
         {
-            GUISoundString s(L"Click");
-            GUI::GUIManager::Get()->PlayGUISound(0x47, s.get());
+            GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
         }
         ChooseHeroAndRefreshSaves();
         slot = nextQuickSlot.Get();
