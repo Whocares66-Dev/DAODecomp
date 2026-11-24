@@ -23,6 +23,6 @@ int ScriptCommand::GETCOMMANDPRIORITY(int, int)
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
         return -638;
     typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
-    reinterpret_cast<ReleaseCommandCall>(&CommandPool::ReleaseCommand)((CommandPool*)this, &cmd);
+    ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&cmd);
     return 0;
 }

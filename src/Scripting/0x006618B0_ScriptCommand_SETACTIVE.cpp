@@ -11,11 +11,7 @@
 #undef CDataArrays
 #include "EffectsHolder.h"
 #include "SEffectsHolder.h"
-#define Command PoolCommand
-#define vector PoolVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 

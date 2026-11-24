@@ -1,9 +1,7 @@
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 // The standalone headers have incompatible auxiliary vector declarations.
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
 
 #include "Stub.h"
 
@@ -86,13 +84,6 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
             table->ForScript_SetLocalCommand(&key, cmd, 0, true);
         }
     }
-    // The original caller also supplies its receiver in ECX.
-    typedef void (ScriptCommand::*ReleaseCall)(void*);
-    union {
-        void (__stdcall *entry)(void*);
-        ReleaseCall withReceiver;
-    } release;
-    release.entry = &CommandPool::ReleaseCommand;
-    (this->*release.withReceiver)(&cmd);
+    ((CommandPool*)this)->ReleaseCommand(&cmd);
     return 0;
 }

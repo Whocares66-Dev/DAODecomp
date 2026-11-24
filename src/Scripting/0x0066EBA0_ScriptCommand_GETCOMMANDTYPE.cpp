@@ -28,6 +28,6 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
     if (g_pVirtualMachine->StackPushInteger(type) == 0)
         return -638;
     typedef void (__thiscall *ReleaseCommandFn)(CommandPool*, void*);
-    reinterpret_cast<ReleaseCommandFn>(&CommandPool::ReleaseCommand)((CommandPool*)this, &cmd);
+    ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&cmd);
     return 0;
 }

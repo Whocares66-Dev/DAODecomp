@@ -1,9 +1,7 @@
 // Supplement the shared declaration with its object-array accessor.
-#define GetFlag(args) GetFlag(args); int GetObject(args)
 #include "SubAction.h"
-#undef GetFlag
 #include "ItemPossessor.h"
-#undef GetObject
+#undef GetObject  // CDataArrays::GetObject, not wingdi.h's GetObjectA
 
 class CClientExoApp {
 public:

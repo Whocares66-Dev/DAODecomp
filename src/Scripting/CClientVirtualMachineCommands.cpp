@@ -1,24 +1,10 @@
 #include "../../include/CClientVirtualMachineCommands.h"
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 // These standalone headers carry incompatible copies of auxiliary declarations.
-#define vector CommandPoolHeaderVector
-#define Command CommandPoolHeaderCommand
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef Command
-#undef vector
-#pragma push_macro("small")
 #undef small
-#define RootedFile CommandHeaderRootedFile
 #include "Command.h"  // verified class header (tools/adopt.py)
-#pragma pop_macro("small")
-#undef RootedFile
-#define vector CommandHandlerHeaderVector
-#define CommandPool CommandHandlerHeaderPool
-#define C2DASource CommandHandlerHeader2DASource
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#undef C2DASource
-#undef CommandPool
-#undef vector
 
 struct Clock {
     static unsigned __int64 Microseconds();

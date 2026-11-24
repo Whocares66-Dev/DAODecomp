@@ -13,9 +13,7 @@ public:
 
 // Supplement the shared declaration with the two nonvirtual accessors used here.
 // This adds no data members or virtual slots to CDataArrays.
-#define GetFlag GetInteger(unsigned int index); std::wstring *GetString(unsigned int index); int GetFlag
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#undef GetFlag
 
 class CCCreature {
 public:
@@ -50,7 +48,7 @@ int CSSubActionHandler::ApplyOrRemoveAnimationTree(void *subAction, void *owner)
     if (creature == 0) {
         return -1;
     }
-    std::wstring name(*sa->data->GetString(0));
+    std::wstring name(*(std::wstring*)sa->data->GetString(0));
     kind = sa->data->GetInteger(1);
     bool remove = sa->data->GetFlag(0) == 1;
     CDataArrays *arrays = sa->data;

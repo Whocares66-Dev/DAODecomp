@@ -14,11 +14,7 @@
 #undef CDataArrays
 #include "SEffectsHolder.h"
 #include "EffectsHolder.h"
-#define Command PoolCommand
-#define vector PoolVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
 
 
 class CCommand;

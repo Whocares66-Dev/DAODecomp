@@ -3,8 +3,6 @@
 #include "Command.h"  // verified class header (tools/adopt.py)
 // The two verified headers have unrelated auxiliary declarations with
 // overlapping names. Keep EffectsHolder's auxiliary types distinct.
-#define Template EffectsHolderTemplate
-#define vector EffectsHolderVector
 #define Stub EffectsHolderStub
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 #undef Stub

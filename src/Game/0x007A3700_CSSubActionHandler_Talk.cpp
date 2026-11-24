@@ -1,7 +1,5 @@
 // Supply the missing nonvirtual accessor locally until SubAction.h declares it.
-#define GetFlag(index) GetObject(unsigned int indexObject); int GetFlag(index)
 #include "SubAction.h"
-#undef GetFlag
 
 class CScriptEvent {
 public:

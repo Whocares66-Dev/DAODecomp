@@ -1,26 +1,9 @@
 #pragma once
 
 #include <string.h>
-#include <Gff4/TypeWord.h>
 
-namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt8(unsigned int fieldId, void* value);
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetUInt32(unsigned int fieldId, void* value);
-    void GetStructField(void* out, unsigned int id);
-};
-}
-
-class CDataArrays {
-public:
-    virtual ~CDataArrays() {}
-    int GetFlag(unsigned int index);
-    void WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef);
-    void SetFlag(unsigned int index, int value);
-static unsigned int __cdecl DefineSaveStruct(void* templateSet);
-};
+#include "Gff4/BlockRef.h"
+#include "CDataArrays.h"
 
 class SubAction {
 public:

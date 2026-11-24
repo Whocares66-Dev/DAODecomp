@@ -3,12 +3,6 @@
 
 void* operator new(unsigned int size);
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays(const CDataArrays& other);
-    void SetInteger(int a, int b);
-};
 
 class CCObject {
 public:
