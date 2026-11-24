@@ -6,7 +6,7 @@
 namespace SmartData { class NoMemberLookup {}; class IndexedMemberLookup {}; class InternalStorage; class ObserverNotification; template<class T,class L,class S,class N> class Attribute; }
 namespace ECBase { template<class T> class ECDynArray { public: ECDynArray(const ECDynArray&); ~ECDynArray(); int pad[3]; }; }
 namespace SmartData {
-class InternalStorage { public: ECBase::ECDynArray<Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> > value; __forceinline InternalStorage(const ECBase::ECDynArray<Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> >& other, Core::Vector*& observers) : value(other) { observers = 0; } };
+class InternalStorage { public: ECBase::ECDynArray<Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> > value; __forceinline InternalStorage(const ECBase::ECDynArray<Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> >& other, void*& observers) : value(other) { observers = 0; } };
 class ObserverNotification : public InternalStorage, public Messages::Observable { public: __forceinline ObserverNotification(const ECBase::ECDynArray<Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> >& other) : InternalStorage(other, observers) {} };
 template<class T,class L,class S,class N> class Attribute : public IAttribute, public ObserverNotification { public:
     Attribute(const Attribute& other);

@@ -15,7 +15,7 @@ public:
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {
 public:
-    explicit ObserverNotification(Core::Vector*) {}
+    explicit ObserverNotification(void*) {}
 };
 
 class Storage {

@@ -14,7 +14,7 @@ namespace GUI { class TournamentScoreboardEntry; }
 namespace SmartData {
 class InitializeObservers {
 public:
-    InitializeObservers(Core::Vector** p) { *p = 0; }
+    InitializeObservers(void** p) { *p = 0; }
 };
 class ObserverNotification : private InitializeObservers, public Messages::Observable {
 public:

@@ -17,7 +17,7 @@ private:
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {
 public:
-    ObserverNotification(Core::Vector*) {}
+    ObserverNotification(void*) {}
     virtual ~ObserverNotification();
 };
 

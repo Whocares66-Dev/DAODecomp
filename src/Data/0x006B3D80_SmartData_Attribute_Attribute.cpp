@@ -7,7 +7,7 @@ namespace SmartData {
 class ObserverNotification : public Messages::Observable {
 public:
     // The argument initializes the observer list before installing this base vtable.
-    ObserverNotification(Core::Vector* initialObservers) {}
+    ObserverNotification(void* initialObservers) {}
 };
 
 class Storage {

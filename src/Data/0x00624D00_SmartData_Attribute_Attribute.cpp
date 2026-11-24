@@ -6,7 +6,7 @@
 namespace SmartData {
 class ObserverInitialization {
 public:
-    ObserverInitialization(Core::Vector** slot) { *slot = 0; }
+    ObserverInitialization(void** slot) { *slot = 0; }
 };
 
 class ObserverNotification : public Messages::Observable, private ObserverInitialization {

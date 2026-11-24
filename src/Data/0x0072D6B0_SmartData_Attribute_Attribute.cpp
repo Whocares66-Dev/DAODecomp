@@ -8,7 +8,7 @@ namespace SmartData {
 class IndexedPointerMemberLookup {}; class InternalStorage {};
 class ObserverNotification : public Messages::Observable {
 public:
-    ObserverNotification(Core::Vector*) {}
+    ObserverNotification(void*) {}
 
 };
 class Storage { public: Storage(void* p) : value(*(std::vector<unsigned int>*)((char*)p + 12)) {} std::vector<unsigned int> value; };

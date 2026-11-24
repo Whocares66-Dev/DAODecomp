@@ -10,7 +10,7 @@ class IndexedPointerMemberLookup;
 class InternalStorage;
 class ObserverNotification : public Messages::Observable {
 public:
-    ObserverNotification(Core::Vector*) {}
+    ObserverNotification(void*) {}
     virtual ~ObserverNotification();
 };
 

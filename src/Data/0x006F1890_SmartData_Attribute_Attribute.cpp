@@ -12,7 +12,7 @@ public:
 
 class Storage {
 public:
-    Storage(void* v, Core::Vector*& observers) : vec(*(std::vector<unsigned int>*)v) { observers = 0; }
+    Storage(void* v, void*& observers) : vec(*(std::vector<unsigned int>*)v) { observers = 0; }
     std::vector<unsigned int> vec;
 };
 
