@@ -1,12 +1,6 @@
-// Candidate for 0x008283D0 Physics::PhysicsScene::RecordLoadedTriangleMesh.
+#include "ECBase/ECDynArray.h"
 
-namespace std {
-template<class T>
-struct vector {
-    void push_back(const T& v);
-    int VectorIndexOf(T* value);
-};
-}
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
 namespace Physics {
 class PhysicsScene {
@@ -52,7 +46,7 @@ public:
     virtual bool IsStaticPhysicsLoaded();
     void RecordLoadedTriangleMesh(void* triangleMesh);
     char pad0[0xF0];                    // +0x04 .. +0xF3
-    std::vector<unsigned int> meshIds;  // +0xF4
+    ECBase::ECDynArray<unsigned int> meshIds;  // +0xF4
 };
 }
 
@@ -61,7 +55,7 @@ namespace Physics {
 void PhysicsScene::RecordLoadedTriangleMesh(void* triangleMesh)
 {
     if (triangleMesh != 0) {
-        if (meshIds.VectorIndexOf((unsigned int*)&triangleMesh) == -1) {
+        if (meshIds.IndexOf((unsigned int&)triangleMesh) == -1) {
             meshIds.push_back((unsigned int&)triangleMesh);
         }
     }

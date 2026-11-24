@@ -1,15 +1,9 @@
-namespace Core {
-template <class T>
-struct ECDynArray {
-    int pad[4];
-    int VectorIndexOf(T* value);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class CCParty {
 public:
     char pad0[0x260];
-    Core::ECDynArray<unsigned int> nonPartyFollowerIds;
+    ECBase::ECDynArray<unsigned int> nonPartyFollowerIds;
     int GetActiveCount();
     int IndexOfActiveMember(unsigned int value);
     int GetFollowerSlot(unsigned int a, unsigned int b);
@@ -28,7 +22,7 @@ int CCParty::GetFollowerSlot(unsigned int a, unsigned int b)
     }
     unsigned int n = GetActiveCount();
     unsigned int v = a;
-    iVar2 = nonPartyFollowerIds.VectorIndexOf(&v);
+    iVar2 = nonPartyFollowerIds.IndexOf(v);
     if (iVar2 >= 0) {
         return (int)(n + (unsigned int)iVar2) - 1;
     }

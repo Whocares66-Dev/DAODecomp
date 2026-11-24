@@ -86,6 +86,9 @@ public:
     // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>> 0x0062B140 has the same body with an 8-byte
     // stride): __thiscall, ret 4, the value passed by address; the index of the first equal element, or -1.
     int IndexOf(const T& value);
+    // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address: IndexOf, else the count (null start tested first)
+    // and push_back; returns the element's index
+    int FindOrAppend(const T& value);
     static void __cdecl Reset(void* vec);
 };
 

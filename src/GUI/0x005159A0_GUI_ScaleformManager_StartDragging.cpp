@@ -1,10 +1,6 @@
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    void push_back(const T& v);
-    int VectorIndexOf(const T* v);
-};
-}
+#include "ECBase/ECDynArray.h"
+
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
 class GuiMovie {
 public:
@@ -21,7 +17,7 @@ namespace GUI {
 class ScaleformManager {
 public:
     char pad0[0x90];
-    std::vector<unsigned int> draggedMovies;
+    ECBase::ECDynArray<unsigned int> draggedMovies;
     GuiMovie* pressedMovie;
     static void __cdecl MouseToViewport(int* out);
     void StartDragging(void* movie);
@@ -43,7 +39,7 @@ void GUI::ScaleformManager::StartDragging(void* movie) {
         if (pressedMovie != 0) {
             pressedMovie->SyncButtons(left, middle, right, pos);
         }
-        if (draggedMovies.VectorIndexOf((unsigned int*)&movie) == -1) {
+        if (draggedMovies.IndexOf((unsigned int&)movie) == -1) {
             draggedMovies.push_back(*(unsigned int*)&movie);
         }
     }
