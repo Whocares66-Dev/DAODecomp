@@ -25,7 +25,7 @@ void* ShowAllFloatiesMessage::GetType()
 
 // From src/Messaging/0x007751D0_ShowAllFloatiesMessage_InitType.cpp
 // FUNCTION: 0x007751D0
-void* ShowAllFloatiesMessage::InitType()
+void ShowAllFloatiesMessage::InitType()
 {
     if ((DAT_00C36118 & 1) == 0) {
         DAT_00C36118 = DAT_00C36118 | 1;
@@ -39,7 +39,6 @@ void* ShowAllFloatiesMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778D40_ShowAllFloatiesMessage_Create.cpp

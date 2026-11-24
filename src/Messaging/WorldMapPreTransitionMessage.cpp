@@ -24,7 +24,7 @@ void* WorldMapPreTransitionMessage::GetType()
 
 // From src/Messaging/0x006FFD80_WorldMapPreTransitionMessage_InitType.cpp
 // FUNCTION: 0x006FFD80
-void* WorldMapPreTransitionMessage::InitType()
+void WorldMapPreTransitionMessage::InitType()
 {
     if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0) {
         WorldMapPreTransitionMessage::GetType::s_guard = WorldMapPreTransitionMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* WorldMapPreTransitionMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x006FFE80_WorldMapPreTransitionMessage_Create.cpp

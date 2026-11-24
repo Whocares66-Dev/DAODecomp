@@ -2,9 +2,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 // Declare the external initialization guard alongside each class-info record.
-#define s_classInfo s_classInfo; struct GetType { static unsigned int s_guard; }
 #include "SelectNextCharacterMessage.h"
-#undef s_classInfo
 // The registry header carries its own legacy STL and Messages facade.
 
 #include "MessageRegistry.h"

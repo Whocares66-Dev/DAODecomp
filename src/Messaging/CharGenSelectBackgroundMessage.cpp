@@ -33,7 +33,7 @@ void* CharGenSelectBackgroundMessage::GetType()
 
 // From src/Messaging/0x00734CF0_CharGenSelectBackgroundMessage_InitType.cpp
 // FUNCTION: 0x00734CF0
-void* CharGenSelectBackgroundMessage::InitType()
+void CharGenSelectBackgroundMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -47,7 +47,6 @@ void* CharGenSelectBackgroundMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00734DA0_CharGenSelectBackgroundMessage_GetName.cpp

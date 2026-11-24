@@ -25,7 +25,7 @@ void* PerformAbilityOnSelectedTargetMessage::GetType()
 
 // From src/Messaging/0x00774EE0_PerformAbilityOnSelectedTargetMessage_InitType.cpp
 // FUNCTION: 0x00774EE0
-void* PerformAbilityOnSelectedTargetMessage::InitType()
+void PerformAbilityOnSelectedTargetMessage::InitType()
 {
     if ((DAT_00C36110 & 1) == 0) {
         DAT_00C36110 = DAT_00C36110 | 1;
@@ -39,7 +39,6 @@ void* PerformAbilityOnSelectedTargetMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778330_PerformAbilityOnSelectedTargetMessage_Create.cpp

@@ -24,7 +24,7 @@ void* ToggleHoldPartyMessage::GetType()
 
 // From src/Messaging/0x00773F30_ToggleHoldPartyMessage_InitType.cpp
 // FUNCTION: 0x00773F30
-void * ToggleHoldPartyMessage::InitType()
+void ToggleHoldPartyMessage::InitType()
 {
     if ((ToggleHoldPartyMessage::GetType::s_guard & 1) == 0) {
         ToggleHoldPartyMessage::GetType::s_guard = ToggleHoldPartyMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void * ToggleHoldPartyMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776470_ToggleHoldPartyMessage_Create.cpp

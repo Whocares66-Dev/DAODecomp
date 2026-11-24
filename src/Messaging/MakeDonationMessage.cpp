@@ -26,7 +26,7 @@ void* MakeDonationMessage::GetType()
 
 // From src/Messaging/0x007744F0_MakeDonationMessage_InitType.cpp
 // FUNCTION: 0x007744F0
-void * MakeDonationMessage::InitType()
+void MakeDonationMessage::InitType()
 {
     if ((DAT_00C37A98 & 1) == 0) {
         DAT_00C37A98 = DAT_00C37A98 | 1;
@@ -40,7 +40,6 @@ void * MakeDonationMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007769F0_MakeDonationMessage_Create.cpp

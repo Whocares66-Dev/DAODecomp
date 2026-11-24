@@ -3,19 +3,7 @@
 #include "MessageRegistry.h"
 // Expose the otherwise omitted GameMessage local-static guard.  This adds
 // only a nested type/static declaration; the verified instance layout is unchanged.
-#define DAOH_CI_0 s_classInfo
-#define DAOH_CI_1 s_classInfo; struct GetType { static int s_guard; }
-#define DAOH_CI_2 s_classInfo
-#define DAOH_CI_CAT_I(a,b) a##b
-#define DAOH_CI_CAT(a,b) DAOH_CI_CAT_I(a,b)
-#define s_classInfo DAOH_CI_CAT(DAOH_CI_, __COUNTER__)
 #include "ToggleHoldPartyMessage.h"
-#undef s_classInfo
-#undef DAOH_CI_CAT
-#undef DAOH_CI_CAT_I
-#undef DAOH_CI_2
-#undef DAOH_CI_1
-#undef DAOH_CI_0
 
 
 #define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard

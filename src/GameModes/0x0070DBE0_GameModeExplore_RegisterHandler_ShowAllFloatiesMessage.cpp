@@ -8,9 +8,7 @@
 #include "Messages/Private/MessageHandler.h"
 // Declare the legacy type-initialization guards alongside their metadata.
 // These nested declarations add no instance storage or virtual slots.
-#define s_classInfo s_classInfo; struct GetType { static int s_guard; }
 #include "ShowAllFloatiesMessage.h"
-#undef s_classInfo
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::ClassInfo ClassInfo;
 #define ShowAllFloatiesMessage_type_guard ShowAllFloatiesMessage::GetType::s_guard

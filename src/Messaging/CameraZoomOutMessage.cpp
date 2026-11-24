@@ -23,7 +23,7 @@ void* CameraZoomOutMessage::GetType()
 
 // From src/Messaging/0x00774CA0_CameraZoomOutMessage_InitType.cpp
 // FUNCTION: 0x00774CA0
-void * CameraZoomOutMessage::InitType()
+void CameraZoomOutMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * CameraZoomOutMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778210_CameraZoomOutMessage_Create.cpp
