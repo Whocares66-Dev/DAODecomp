@@ -15,6 +15,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "General/SafePointer.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"
@@ -60,7 +61,7 @@ public:
     unsigned int groupsMask;                                                         // +0x38
     bool groupsMaskPending;                                                          // +0x3C
     char pad3D[0x40 - 0x3D];
-    Multithreading::SynchSafePointer<ObjectBlueprint> blueprint;                    // +0x40
+    General::SafePointer<ObjectBlueprint> blueprint;                                 // +0x40 (~Object 0x0054F230 assigns it through 0x00458420)
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > parts;  // +0x48
     ObjectNode* rootNode;                                                            // +0x58
     float scale;                                                                     // +0x5C
