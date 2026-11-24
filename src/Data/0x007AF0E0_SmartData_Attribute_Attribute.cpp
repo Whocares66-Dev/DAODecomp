@@ -6,7 +6,6 @@
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {
 public:
-    ObserverNotification(Core::Vector*) {}
 };
 
 class Storage {
@@ -43,7 +42,7 @@ public:
 }
 
 // FUNCTION: 0x007AF0E0
-SmartData::Attribute::Attribute(void* value) : Storage(value), ObserverNotification(observers = 0)
+SmartData::Attribute::Attribute(void* value) : Storage(value)
 {
 }
 

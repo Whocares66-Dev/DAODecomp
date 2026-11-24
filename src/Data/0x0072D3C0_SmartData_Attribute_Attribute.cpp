@@ -10,7 +10,6 @@ class IndexedPointerMemberLookup;
 class InternalStorage;
 class ObserverNotification : public Messages::Observable {
 public:
-    ObserverNotification(Core::Vector*) {}
     virtual ~ObserverNotification();
 };
 
@@ -48,7 +47,7 @@ public:
 
 // FUNCTION: 0x0072D3C0
 template<>
-SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value), ObserverNotification(observers = 0)
+SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value)
 {
 }
 
