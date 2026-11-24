@@ -2,7 +2,7 @@
 
 // From src/World/0x004D5920_WorldDatabase_IdPool_IdPool.cpp
 // FUNCTION: 0x004D5920
-WorldDatabase::IdPool::IdPool(unsigned int first, unsigned int last)
+WorldDatabase::IdPool::IdPool(unsigned int first, unsigned int last) throw()
 {
     if (first == 0) {
         first = 1;
@@ -31,12 +31,17 @@ void WorldDatabase::IdPool::Load(void* saveStruct)
     }
 }
 
+static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v)
+{
+    t.AddField(id, Gff4::FieldType(v));
+}
+
 // From src/World/0x004D64C0_WorldDatabase_IdPool_DefineSaveStruct.cpp
 // FUNCTION: 0x004D64C0
 int WorldDatabase::IdPool::DefineSaveStruct(Gff4::RootedFile* r)
 {
     Gff4::Template local(0x45424457);
-    local.AddFieldInline(0x4075, 4);
-    local.AddFieldInline(0x4076, 4);
+    AddFieldInline(local, 0x4075, 4);
+    AddFieldInline(local, 0x4076, 4);
     return r->AddTemplate(&local);
 }

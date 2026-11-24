@@ -1,18 +1,10 @@
 #include <windows.h>
-#define wstring ECStringWString
 #include "ECBase/ECString.h"
-#undef wstring
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // Keep the metadata ABI string distinct from ECString's standard string.
 #include "ECFileAccess/ImageTextInfo.h"
 
-namespace std {
-template<class K, class V>
-struct map<K*, V> : map<K, V> {
-    V& operator[](const K& key);
-};
-}
 
 #include "Stub.h"
 
@@ -83,7 +75,7 @@ public:
     unsigned char isDragonAgeImage;
     char pad1[0x4c - 0x49];
     ImageTextInfo imageText;
-    std::wstring name;
+    ECBase::ECString name;
 };
 }
 
@@ -133,41 +125,41 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
     }
     ECFileAccess::JPGFileAccess jpg(info->a58.GetAddress(), (void*)DAT_00af0448, (void*)DAT_00af0458, (void*)2);
     if (jpg.handle != (HANDLE)-1 && jpg.isDragonAgeImage == 1) {
-        ECFileAccess::ImageTextInfo imageText((std::wstring()));
+        ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
         {
-            std::wstring key(L"Hero");
-            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
-            v = *reinterpret_cast<const std::wstring*>(info->af8.GetAddress());
+            ECBase::ECString key(L"Hero");
+            ECBase::ECString& v = imageText.entries[key];
+            v = *reinterpret_cast<const ECBase::ECString*>(info->af8.GetAddress());
         }
         {
-            std::wstring key(L"HeroClassID");
-            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
-            v = *reinterpret_cast<const std::wstring*>(info->a120.GetAddress());
+            ECBase::ECString key(L"HeroClassID");
+            ECBase::ECString& v = imageText.entries[key];
+            v = *reinterpret_cast<const ECBase::ECString*>(info->a120.GetAddress());
         }
         {
-            std::wstring key(L"Date");
-            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
-            v = *reinterpret_cast<const std::wstring*>(info->ad0.GetAddress());
+            ECBase::ECString key(L"Date");
+            ECBase::ECString& v = imageText.entries[key];
+            v = *reinterpret_cast<const ECBase::ECString*>(info->ad0.GetAddress());
         }
         {
-            std::wstring key(L"Description");
-            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
-            v = *reinterpret_cast<const std::wstring*>(info->aa8.GetAddress());
+            ECBase::ECString key(L"Description");
+            ECBase::ECString& v = imageText.entries[key];
+            v = *reinterpret_cast<const ECBase::ECString*>(info->aa8.GetAddress());
         }
         {
-            std::wstring key(L"Title");
-            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
-            v = *reinterpret_cast<const std::wstring*>(info->a80.GetAddress());
+            ECBase::ECString key(L"Title");
+            ECBase::ECString& v = imageText.entries[key];
+            v = *reinterpret_cast<const ECBase::ECString*>(info->a80.GetAddress());
         }
         {
-            std::wstring key(L"Type");
-            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
-            v = *reinterpret_cast<const std::wstring*>(info->a170.GetAddress());
+            ECBase::ECString key(L"Type");
+            ECBase::ECString& v = imageText.entries[key];
+            v = *reinterpret_cast<const ECBase::ECString*>(info->a170.GetAddress());
         }
         {
-            std::wstring key(L"Status");
-            std::wstring& v = reinterpret_cast<std::map<std::wstring*, std::wstring>&>(imageText.entries)[key];
-            v = *reinterpret_cast<const std::wstring*>(info->a148.GetAddress());
+            ECBase::ECString key(L"Status");
+            ECBase::ECString& v = imageText.entries[key];
+            v = *reinterpret_cast<const ECBase::ECString*>(info->a148.GetAddress());
         }
         jpg.WriteExifIfAny(&imageText);
         info->a1d8.SetValue(false);

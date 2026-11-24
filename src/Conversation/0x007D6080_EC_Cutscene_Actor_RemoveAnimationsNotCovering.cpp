@@ -31,7 +31,7 @@ class Actor {
 public:
     typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
     typedef EC::Cutscene::Actor::ActionPlayAnimation ActionPlayAnimation;
-    void RemoveAnimation(std::wstring* treeName, std::wstring* clipName);
+    void RemoveAnimation(ECBase::ECString* treeName, ECBase::ECString* clipName);
     void RemoveAnimationsNotCovering(volatile float time);
 
     char pad0[0x528];

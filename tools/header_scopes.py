@@ -9,7 +9,7 @@ from collections import defaultdict
 # a definition head: `namespace X {`, `class|struct|union X ... {` (bases allowed, no `;`, `(`, `=` before the brace)
 HEAD = re.compile(r'\bnamespace\s+([A-Za-z_]\w*)\s*\{'
                   r'|\b(?:class|struct|union)\s+(?:__declspec\s*\([^)]*\)\s*)?([A-Za-z_]\w*)\s*(?:final\s*)?'
-                  r'(?::[^;{(=]*)?\{'
+                  r'(?::(?!:)[^;{(=]*)?\{'
                   r'|[{}]')
 COMMENT = re.compile(r'//[^\n]*|/\*.*?\*/', re.S)
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')

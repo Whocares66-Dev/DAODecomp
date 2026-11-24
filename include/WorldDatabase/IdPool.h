@@ -1,63 +1,12 @@
-#include "Gff4/BlockRef.h"
 #pragma once
-
-#include <string.h>
-
-namespace Gff4 {
-}
-
-namespace std {
-template<class T>
-struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    char _Alval;
-};
-}
-
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-}
-
-namespace Gff4 {
-class Template {
-public:
-    int kind;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&kind, 0, 16), 0)) {
-        kind = k;
-    }
-    ~Template() throw() {}
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
-        AddField(id, FieldType(v));
-    }
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(Template* t);
-};
-}
+#include "Gff4/BlockRef.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
 
 namespace WorldDatabase {
 class IdPool {
 public:
-    IdPool(unsigned int first, unsigned int last);
+    IdPool(unsigned int first, unsigned int last) throw();
     void Save(Gff4::BlockRef* writer, unsigned int group);
     void Load(void* saveStruct);
     static int DefineSaveStruct(Gff4::RootedFile* r);
