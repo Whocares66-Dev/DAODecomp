@@ -72,3 +72,12 @@ stagePosition +0xA0 Vector4f, stageOrientation +0xB0 Quaternion, playedThrough +
 std::wstring, skipped +0x1B4, actors +0x1C8, cameraActor +0x1D8, henchman fields +0x22C..+0x238, conversation +0x23C)
 and FindActorJumpedToPlaceAt 0x007D0360, FindActorById 0x007D0470, LoadSoundProject 0x007D8140,
 ApplyHenchmanActions 0x007DF120; size checked (0x250).
+
+## Measurement
+
+556 units (the whole reach of Gff4/File.h, RootMotion.h, CutscenePlayer.h, Quaternion.h and Math/Vector3.h, plus
+every changed file), against master d3b172d80 exported and checked the same way: MATCH 981 -> 988, 7 better (the six
+save templates and File::AddTemplate), none worse, every unit compiles. The destructor made one goto in
+ObjectNode::UpdateWorldTransform 0x0055E9D0 skip a Quaternion's initialisation (C2362); its temporary is now block-scoped
+and all 46 functions of ObjectNode.cpp match. The PhysicsScene constructor 0x0082D410 reads 8 in both trees (a library
+rename landed during the run).
