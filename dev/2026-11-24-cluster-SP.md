@@ -75,3 +75,57 @@ The honest rewrites also hit library names (exe-checked here; for addr-lib):
 The order that finishes the chain: the target classes' real headers (MaterialState, MaterialObject, ObjectBlueprint,
 AnimationTree; Morph exists), each with its legacy-mode files; then the list headers lose their modes; then the
 member-definition files become the header template's bodies.
+
+## SP2 (second pass)
+
+| | After SP | After SP2 |
+|---|---:|---:|
+| src files with a private `SynchSafePointer` | 64 | 59 |
+| ... of which define SynchSafePointer members | 12 | 6 (the +0x30 family) |
+| include/ headers with a private copy | 18 | 18 |
+| files with a private `General::SafePointer` | 39 | 39 |
+| units on the list headers' legacy branch | 23 (by include order) | 10 (explicit `DAO_SSPL_LEGACY`) |
+| include-order switch in the list headers | yes | gone |
+
+- **The include-order switch is gone.** SynchSafePointerList.h and SynchSafePointerListBase.h are real unless the unit
+  defines `DAO_SSPL_LEGACY` before its first include. A probe (syntax-only compile with a marker in the legacy branch,
+  scratch/sp2/probe.py) found 23 units on the legacy branch; 12 of them took it only because nothing had included
+  <vector> first and all 12 MATCH on the real headers (the six src/Core member files, ModelAnimation x3,
+  ObjectBlueprint::GetMemoryFootprint, Morph::VisitResources, Morph::GetMemoryFootprint). Morph's constructor moved
+  (below). The other ten define `DAO_SSPL_LEGACY` and keep the old stand-ins until their target-class views leave fake
+  std: AnimationManager::GetTree 0x0080F980 (AnimationTree.h's own ResourceHandle), CCCreature AcquireItemMessage
+  0x006A70E0 (ItemMove.h is a full stand-in header: private ECDynArray/vector), MaterialState 0x004FB6B0/~ 0x004FB7E0,
+  MaterialObject 0x00502220/0x00502430, BuildPrimitiveBlueprint 0x00557590, ObjectBlueprint 0x00567E90, ~Morph
+  0x0056EC40, PendingLoads::QueueLoad 0x0084ACC0. Each is a cluster of its own (MaterialState, MaterialObject,
+  ObjectBlueprint, AnimationTree, ItemMove, TexManager).
+- **Morph's constructor 0x0056EB00 on the real Morph.h** (name-only on master, MATCH now):
+  - NodeInfo's +4..+0xC is a `Vector3` with its own constructor: only a class-type member makes VC8 keep both vftable
+    stores before the three float stores (fldz; fst; fst; fstp), as the exe does. Three plain floats (init list or
+    body) schedule the base vftable store after the first float store (score 31). That also explains the `volatile
+    float unk4, unk8` in MorphNodeXMLBuilder.h's NodeInfo copy (not touched).
+  - `StringMap(T defaultValue = T())`: the targets map's pair constructor 0x0056C690 builds its StringMap<?> with a
+    pushed 0.
+- **~Morph 0x0056EC40 tried, not moved:** with StringMap given ECHashMap's cursor walk (First/GetValue/Next, added to
+  StringMap.h) the node walk matches the exe exactly; what remains is the inline choice in `targets.map.clear()`: the
+  exe calls list::clear out of line (0x0056CBC0, the element destructor inlined into it) and inlines
+  vector::assign/_Assign_n; ours inlines list::clear (its element destructor called out of line) and calls _Assign_n.
+  The same inline-budget question SH recorded; it keeps the legacy route for now.
+- **The member bodies are templates now** (new include/Multithreading/SynchSafePointerBodies.h): each reaches the
+  target's SynchSafePointerListBase through the target (`target->AddHolder(this, weak)`; `target->RemoveHolder(...)`),
+  never a hand-computed vbase offset. Only the units that instantiate a family include it, so callers keep seeing the
+  declarations only (every call in the exe is a call). The +4 family's five members (constructor 0x00534A70, CopyFrom
+  0x004F71A0, Release 0x00538F30, MakeWeak 0x004FA0E0, CommitReference 0x00572810) are explicit instantiations on
+  GraphicsStructures::Morph (vbptr at +4), named annotations, all MATCH. Calling through `static_cast<base*>(target)`
+  instead pushes the arguments after computing the base (score 9); calling the inherited member through the target
+  gives the exe's order.
+- **Still open:** the +0x30 family's six (0x004D7420, 0x004D7450, 0x004D7310, 0x004FD430, 0x004FD450, 0x004FD610)
+  need a complete +0x30 target: Graphics::MaterialVertexShader / MaterialPixelShader (MaterialShader is 0x30 bytes:
+  vftable 0x00AF404C, ECString name +4 (copied with 0x004C2510), +0x20 the driver's slot-7 value, +0x28 a byte set to
+  1, +0x2C the serial; the list's vbtable at +0x30, constructor 0x004FD340). MaterialShader.h still carries a fake
+  std::wstring of the wrong size, and MaterialVertexShader.h / MaterialPixelShader.h carry private list copies: that
+  shader cluster (7 units) is the next step and also takes two of the 18 include/ copies off the list. Then the ten
+  legacy units' clusters, then the remaining 53 private copies and the General::SafePointer family.
+
+Measured: every unit reaching SynchSafePointerList(Base).h, Morph.h, StringMap.h and SynchSafePointerBodies.h plus
+every changed file, 55 units against an export of master e56d6259b checked the same way: MATCH 173 -> 174 of 180
+(Morph's constructor), nothing worse, nothing newly failing to compile. No stand-ins added; five private copies gone.
