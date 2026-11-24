@@ -1,26 +1,7 @@
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
+// SynchSafePointer<T>::MakeWeak for the targets whose vbptr is at +4 (one body for the family, folded by the linker);
+// instantiated here on one of them, GraphicsStructures::Morph (vbtable 0x00AF9EF4 at +4).
+#include "GraphicsStructures/Morph.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 
-
-template <class T>
-class SynchSafePointer {
-public:
-	void* target;
-	unsigned char weak;
-	void MakeWeak();
-};
-}
-
-// FUNCTION: 0x004FA0E0
-void Multithreading::SynchSafePointer<int>::MakeWeak() {
-	if (weak == 0) {
-		weak = 1;
-		void* t = target;
-		if (t != 0) {
-			int* vbt = *(int**)((char*)t + 4);
-			Multithreading::SynchSafePointerListBase* list =
-				(Multithreading::SynchSafePointerListBase*)((char*)t + 4 + vbt[1]);
-			list->ReleaseStrong();
-		}
-	}
-}
+// FUNCTION: 0x004FA0E0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak
+template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak();

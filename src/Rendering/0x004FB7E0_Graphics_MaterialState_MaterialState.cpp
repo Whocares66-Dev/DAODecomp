@@ -1,3 +1,5 @@
+// the old SynchSafePointerList stand-ins until this unit's target-class views leave fake std (dev/2026-11-24-cluster-SP.md)
+#define DAO_SSPL_LEGACY
 #include "Multithreading/SynchSafePointerList.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace Graphics { struct MaterialSamplerState; class MaterialState; }

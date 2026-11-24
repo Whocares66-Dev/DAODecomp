@@ -1,10 +1,9 @@
 #pragma once
 
-// Two modes. Included after the real <vector> with none of the legacy renames below defined, it declares the real list
-// base on the real ECDynArray and Multithreading::Mutex. The legacy mode keeps the layout stand-ins (a private vector, ECDynArray and Mutex) for the
-// eleven older includers that still isolate them with renames (dev/2026-11-24-cluster-EL.md); it retires with them.
-#if defined(_VECTOR_) && !defined(DAO_DECL_VECTOR) && !defined(DAO_DECL_MUTEX) && !defined(vector) && !defined(std) && !defined(ECBase) && !defined(ECDynArray) \
-    && !defined(Mutex) && !defined(Multithreading) && !defined(SynchSafePointerListBase)
+// The real list base on the real ECDynArray and Multithreading::Mutex. A unit that defines DAO_SSPL_LEGACY before its
+// first include gets the old layout stand-ins (a private vector, ECDynArray and Mutex) instead: ten older units whose
+// target-class views still sit on fake std (dev/2026-11-24-cluster-SP.md lists them); it retires with them.
+#ifndef DAO_SSPL_LEGACY
 #define DAO_SYNCHSAFEPOINTERLIST_REAL
 #endif
 

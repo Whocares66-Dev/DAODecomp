@@ -1,3 +1,5 @@
+// the old SynchSafePointerList stand-ins until this unit's target-class views leave fake std (dev/2026-11-24-cluster-SP.md)
+#define DAO_SSPL_LEGACY
 // Candidate for 0x006A70E0 CCCreature::HandleMessage_AcquireItemMessage.
 
 #include "AcquireItemMessage.h"
