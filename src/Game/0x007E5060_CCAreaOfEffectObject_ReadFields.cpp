@@ -1,29 +1,8 @@
 // Candidate for 0x007E5060 CCAreaOfEffectObject::ReadFields. Check: python tools/daocheck.py <this file>
 
+#include "ECBase/ECString.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } u;
-    int size;
-    int cap;
-    wstring();
-    ~wstring();
-    wstring FUN_004C3BC0();
-};
-}
-
-namespace ECBase {
-namespace ECString {
-void Format(void* dest, unsigned short* format, ...);
-}
-};
-
 class CResGFF {
 public:
     int ReadFieldINT(unsigned int* structHandle, char* label, int* success, int defaultValue);
@@ -63,13 +42,13 @@ extern CClientExoApp* g_clientExoApp;
 class CCObject : public CGameObject {
 public:
     char pad0[0xb8 - 0x18];
-    std::wstring tagText;
+    ECBase::ECString tagText;
     char pad1[0x118 - 0xd4];
     unsigned int attachedToId;
     char pad2[0x440 - 0x11c];
     int ReadFields(CResGFF* gff, unsigned int* structHandle, unsigned int flags);
     int LoadFromStruct(void* gff4Struct);
-    void SetTag(const std::wstring& tagWstring);
+    void SetTag(const ECBase::ECString& tagWstring);
 };
 
 class CCAreaOfEffectObject : public CCObject {
@@ -174,17 +153,17 @@ int CCAreaOfEffectObject::ReadFields(void* gff3Struct, void* resGff, void* gff4S
     C2DASource* table = g_rules->gdaStore->FindTable(0x60);
     if (!local_6d && table != 0) {
         ((CGameObject*)this)->vf68();
-        std::wstring a;
+        ECBase::ECString a;
         table->GetStringByRowId(this->areaEffectId, 0xb49ca166, &a);
-        this->SetTag(a.FUN_004C3BC0());
+        this->SetTag(a.ToIdentifier());
         SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = &this->CGameObject_data;
         int v = attr->Get();
-        std::wstring* tag = &this->tagText;
+        ECBase::ECString* tag = &this->tagText;
         g_clientExoApp->GetModule()->SetNamedSlot(tag, v);
-        std::wstring s;
-        const wchar_t* p = ((unsigned int)tag->cap >= 8) ? tag->u.ptr : tag->u.buf;
+        ECBase::ECString s;
+        const wchar_t* p = tag->c_str();
         ECBase::ECString::Format(&s, (unsigned short*)L"(%u)%ls", attr->Get(), p);
-        const wchar_t* q = ((unsigned int)s.cap >= 8) ? s.u.ptr : s.u.buf;
+        const wchar_t* q = s.c_str();
         typedef void (__thiscall *SetTextFn)(CGameObject*, void*);
         ((SetTextFn)(*(void***)this)[0x70 / 4])(this, (void*)q);
         ((CGameObject*)this)->vf64();
