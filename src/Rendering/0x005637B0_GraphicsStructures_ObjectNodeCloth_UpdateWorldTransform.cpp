@@ -10,10 +10,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #define ECBase NodeECBase
-#define Quaternion NodeQuaternion
-#define Vector3 NodeVector3
 #define Matrix4x4f NodeMatrix4x4f
-#define Sphere NodeSphere
 #define IFaceAnimatableNode NodeFaceAnimatable
 #define PhysicsObject NodePhysicsObject
 #define Core NodeCore
@@ -21,10 +18,7 @@
 #undef Core
 #undef PhysicsObject
 #undef IFaceAnimatableNode
-#undef Sphere
 #undef Matrix4x4f
-#undef Vector3
-#undef Quaternion
 #undef ECBase
 
 #include "ECBase/ECString.h"
@@ -66,13 +60,11 @@ namespace SceneContainers { using ::std::pair; }
 #define ECDynArray SceneDynArray
 #define Object SceneObject
 #define Quaternion SceneQuaternion
-#define Vector3 SceneVector3
 #define Vec4 SceneVec4
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
 #undef Vec4
-#undef Vector3
 #undef Quaternion
 #undef Object
 #undef ECDynArray

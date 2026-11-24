@@ -1,7 +1,6 @@
 // Isolate the ObjectNode header's legacy dependency declarations from the
 // complete Physics declarations below. ObjectNode itself retains its real name.
 #define ECBase ObjectNodeECBase
-#define Quaternion ObjectNodeQuaternion
 #define PhysicsObject ObjectNodePhysicsObject
 #define Object ObjectNodeOwner
 #define Vector ObjectNodeVector
@@ -9,7 +8,6 @@
 #undef Vector
 #undef Object
 #undef PhysicsObject
-#undef Quaternion
 #undef ECBase
 
 // Slot 0x08 is still unspecified in this header; the call supplies its owner.

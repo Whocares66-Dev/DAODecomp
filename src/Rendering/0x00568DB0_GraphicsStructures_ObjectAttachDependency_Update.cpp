@@ -3,11 +3,7 @@
 // checker binds one symbol to one address, so this one is named by its address)
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 // ObjectNode.h carries its own versions of the three math types.
-#define Vector3 ObjectNodeVector3
-#define Quaternion ObjectNodeQuaternion
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#undef Quaternion
-#undef Vector3
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 void* FUN_004CC020();
 namespace Math {

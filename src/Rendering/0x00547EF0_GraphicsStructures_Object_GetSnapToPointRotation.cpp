@@ -1,6 +1,7 @@
 // Isolate the incidental owner declaration; this file defines Object's snap-point view.
 #define Object ObjectNodeOwnerHeaderView
 #include "GraphicsStructures/ObjectNode.h"
+#include "Quaternion.h"
 #undef Object
 
 namespace GraphicsStructures {

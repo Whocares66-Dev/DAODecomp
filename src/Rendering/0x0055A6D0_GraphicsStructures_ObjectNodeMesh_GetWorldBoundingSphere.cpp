@@ -1,9 +1,7 @@
 #include <xmmintrin.h>
 #include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 // Keep the dependency declarations from the verified headers distinct.
-#define Sphere ObjectNodeSphere
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#undef Sphere
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
 inline Math::CollisionObject::~CollisionObject() {}
 // Integer storage keeps the legacy function's original stack-protector behavior.

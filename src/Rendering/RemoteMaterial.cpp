@@ -19,8 +19,8 @@ void* GraphicsStructures::RemoteMaterial::GetChannelField(int id)
 
 // From src/Rendering/0x00542F70_GraphicsStructures_RemoteMaterial_RemoteMaterial.cpp
 // FUNCTION: 0x00542F70
-GraphicsStructures::RemoteMaterial::RemoteMaterial(GraphicsStructures::Object* ownerObject, const void* decalName, const void* tint, float fresnelFalloff, bool invertFresnel, float alpha)
-    : tint(*(const Math::Vector4f*)tint), decalName(*(const std::wstring*)decalName)
+GraphicsStructures::RemoteMaterial::RemoteMaterial(GraphicsStructures::Object* ownerObject, const ECBase::ECString& decalName, const Math::Vector4f& tint, float fresnelFalloff, bool invertFresnel, float alpha)
+    : tint(tint), decalName(decalName)
 {
     this->fresnelFalloff = fresnelFalloff;
     this->alpha = alpha;

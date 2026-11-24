@@ -24,108 +24,26 @@ namespace Umbra { class Object { public: void setObjectToCellMatrix(const void*)
 
 namespace Math {
 __declspec(align(16)) struct Vec3f { float x, y, z; };
-// Trivial matrix storage avoids introducing calls to the out-of-line constructor.
-__declspec(align(16)) struct TransformStorage { Vector4f row0, row1, row2, row3; };
 }
 
-namespace Graphics {
-class IBaseObject {
-public:
-    virtual ~IBaseObject();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void vf08();
-    virtual void GetModelName();
-    virtual void SetPlace(const void* place);
-    virtual void SetPlaceXYZ();
-    virtual void SetPlaceTeleport();
-    virtual void SetOrientation(const void* orientation);
-    virtual void SetTextureVariant();
-    virtual void GetTexturedMeshNames();
-    virtual void SetLightmapOnMeshNodes();
-    virtual void ApplyLightmapRecords();
-    virtual void vfunction12();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void IsInScene();
-    virtual void AsAnimatable();
-    virtual void AsAnimatable2();
-    virtual void AsSimulatable();
-    virtual void AsSimulatable2();
-    virtual void AsRenderable();
-    virtual void AsRenderable2();
-    virtual void AsFaceAnimatable();
-    virtual void GetSingleMeshInterface();
-    virtual void GetNodesOfKind();
-    virtual void GetCrustMap();
-    virtual void FindRenderableNodeByName();
-    virtual void HasNodeOfKind();
-    virtual void FindCrustHookNodeByName();
-    virtual void FindCrustHookNode();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void HasTriggerSubObject();
-    virtual void SetKinematic();
-    virtual void SetDynamic();
-    virtual void SetRoom();
-    virtual void SetRoomId();
-    virtual void SetFlagBits();
-    virtual void ClearFlagBits();
-    virtual unsigned int GetFlags();
-};
-}
+#include "GraphicsStructures/Object.h"
 
 namespace GraphicsStructures {
+// the pair of Umbra objects Object::umbraProxy (+0x300) points at
 struct UmbraProxy {
     void* first;
     void* second;
 };
-
-class Object {
-public:
-    virtual bool UpdateTransforms(int* out);
-    virtual void vf04();
-    virtual void GetAnimatable();
-    virtual void GetPlace();
-    virtual void GetOrientation();
-    virtual void GetBounds();
-    virtual void GetWorldBoundingBoxCorners();
-    virtual bool GetWorldBoundingSphere(void* center, void* radius);
-    virtual ~Object();
-
-private:
-    Graphics::IBaseObject base4;
-    int pad8[(0x54 - 8) / 4];
-    ObjectNode* rootNode;
-    float scale;
-    Core::Vector renderableNodes;
-    int pad6c[(0xe8 - 0x6c) / 4];
-    unsigned char placeChanged;
-    unsigned char transformsPending;
-    unsigned char forceUpdate;
-    unsigned char padEB[0xfc - 0xeb];
-    Math::Vector4f place;
-    Math::Vector4f lastPlace;
-    Math::Vector4f orientation;
-    Math::Vector4f lastOrientation;
-    int pad13c[(0x1f4 - 0x13c) / 4];
-    Core::Vector dependencies;
-    int pad204[(0x260 - 0x204) / 4];
-    Core::Vector dependents;
-    int pad270[(0x2fc - 0x270) / 4];
-    UmbraProxy* umbraProxy;
-};
 }
 
 // FUNCTION: 0x00548ED0
-bool GraphicsStructures::Object::UpdateTransforms(int* out)
+bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** out)
 {
 
     unsigned char anyPending;
     bool result = false;
 
-    if (base4.GetFlags() & 2)
+    if (GetFlags() & 2)
         return false;
     if (transformsPending != 1)
         goto done;
@@ -133,7 +51,7 @@ bool GraphicsStructures::Object::UpdateTransforms(int* out)
     union { GraphicsStructures::Dependency** begin; Umbra::Object* proxy; };
     union { GraphicsStructures::Dependency** end; float radius; };
     anyPending = 0;
-    dependencies.GetVectorRange(&begin, &end);
+    dependencies.GetRange(&begin, &end);
     {
         GraphicsStructures::Dependency** it = begin;
         GraphicsStructures::Dependency** last = end;
@@ -154,19 +72,19 @@ bool GraphicsStructures::Object::UpdateTransforms(int* out)
 
     result = true;
     if (Math::VectorUA4f::NotEqualsHomogeneous(&lastPlace, &place))
-        base4.SetPlace(&place);
+        SetPlace(&place);
     if (Math::VectorUA4f::NotEquals4(&orientation.x, &lastOrientation.x))
-        base4.SetOrientation(&orientation);
+        SetOrientation(&orientation);
 
     {
         Math::Vec3f s;
         s.x = scale;
         s.y = scale;
         s.z = scale;
-        Math::TransformStorage m;
+        Math::ObjectNodeMatrix4x4f m;
         Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)&m, &orientation.x, &place.x, &s.x);
         if (rootNode != 0) {
-            Math::TransformStorage cell;
+            Math::ObjectNodeMatrix4x4f cell;
             rootNode->UpdateWorldTransform(&m, &m, ((Math::Matrix4x4f*)&m)->InverseScaled((float*)&cell, &s.x));
         }
     }
@@ -174,7 +92,7 @@ bool GraphicsStructures::Object::UpdateTransforms(int* out)
     transformsPending = 0;
     placeChanged = 0;
 
-    dependents.GetVectorRange(&begin, &end);
+    dependents.GetRange(&begin, &end);
     if (begin != end) {
         GraphicsStructures::Dependency** it = begin;
         GraphicsStructures::Dependency** last = end;
@@ -190,27 +108,24 @@ bool GraphicsStructures::Object::UpdateTransforms(int* out)
 
 done:
     if (out != 0)
-        *out = (int)&renderableNodes;
+        *out = &renderableNodes;
     if (umbraProxy != 0) {
-        Math::Vec3f center;
-        center.x = 0.0f;
-        center.y = 0.0f;
-        center.z = 0.0f;
+        Math::Vector4f center(0.0f, 0.0f, 0.0f);
         if (GetWorldBoundingSphere(&center, &radius)) {
-            proxy = (Umbra::Object*)umbraProxy->first;
-            Math::TransformStorage m2;
+            proxy = (Umbra::Object*)((UmbraProxy*)umbraProxy)->first;
+            Math::ObjectNodeMatrix4x4f m2;
             Math::Vec3f rs;
             rs.x = radius;
             rs.y = radius;
             rs.z = radius;
             Math::Matrix4x4f::FromScale((float*)&m2, &rs.x);
-            m2.row3.x = center.x;
-            m2.row3.y = center.y;
-            m2.row3.z = center.z;
-            Math::TransformStorage cell = m2;
+            m2.m30 = center.x;
+            m2.m31 = center.y;
+            m2.m32 = center.z;
+            Math::ObjectNodeMatrix4x4f cell = m2;
             proxy->setObjectToCellMatrix((float*)&cell);
-            if (umbraProxy->second != 0)
-                ((Umbra::Object*)umbraProxy->second)->setObjectToCellMatrix((float*)&cell);
+            if (((UmbraProxy*)umbraProxy)->second != 0)
+                ((Umbra::Object*)((UmbraProxy*)umbraProxy)->second)->setObjectToCellMatrix((float*)&cell);
         }
     }
     return result;

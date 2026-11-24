@@ -9,9 +9,9 @@ template<> std::wstring& std::wstring::operator=(const std::wstring&);
 template<> std::vector<GraphicsStructures::ObjectNode*>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode*>::_Tidy();
 template<> __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructures::ObjectNode* const&);
-template<> std::vector<Vector4ArrayElement>::vector(size_type);
-template<> __declspec(nothrow) void std::vector<Vector4ArrayElement>::_Tidy();
-template<> void std::vector<Vector4ArrayElement>::push_back(const Vector4ArrayElement&);
+template<> std::vector<Math::Float4>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
+template<> void std::vector<Math::Float4>::push_back(const Math::Float4&);
 class OwnerSub {
 public:
     virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
@@ -376,7 +376,7 @@ void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(void** umbraObjectR
         Umbra::Object* obj = (Umbra::Object*)*umbraObjectRef;
         if (obj != 0) {
             obj->set(7, false);
-            BoundSphere* s = boundSphere;
+            Math::Sphere* s = boundSphere;
             float scale = s->radius;
             if (scale > 0.0f) {
                 float sv[4];
@@ -806,17 +806,17 @@ void GraphicsStructures::ObjectNode::AddChild(ObjectNode* child)
 }
 
 // FUNCTION: 0x0055F080
-Vector4Array* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(const std::wstring& name)
+std::vector<Math::Float4>* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(const std::wstring& name)
 {
     if (!materialInstance)
         return 0;
 
     if (!materialInstance->GetVector4ArrayParameter((void*)&name)) {
-        Vector4Array values(0);
-        values.push_back(reinterpret_cast<const Vector4ArrayElement&>(*Math::VectorUA4f::Zero()));
+        std::vector<Math::Float4> values(0);
+        values.push_back(reinterpret_cast<const Math::Float4&>(*Math::VectorUA4f::Zero()));
         materialInstance->SetVector4ArrayParameter((void*)&name, &values, false);
     }
-    return static_cast<Vector4Array*>(materialInstance->GetVector4ArrayParameter((void*)&name));
+    return static_cast<std::vector<Math::Float4>*>(materialInstance->GetVector4ArrayParameter((void*)&name));
 }
 
 

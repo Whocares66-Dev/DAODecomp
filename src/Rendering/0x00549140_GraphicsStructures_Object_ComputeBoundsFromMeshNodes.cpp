@@ -3,11 +3,9 @@
 #include "Math/AABB.h"
 #include "Graphics/IRenderable.h"
 // ObjectNode carries private declarations for these dependencies.
-#define Sphere NodeSphere
 #define Object NodeOwner
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
-#undef Sphere
 
 __forceinline Math::CollisionObject::~CollisionObject() {}
 __forceinline Math::Sphere::~Sphere() {}
