@@ -1,4 +1,5 @@
 // Candidate for 0x00591460 GraphicsStructures::ReadCrustBlueprint.
+#include "ECBase/ECString.h"
 
 namespace std {
 template<class T> struct vector {
@@ -8,12 +9,7 @@ template<class T> struct vector {
     T* end;
     __declspec(noalias) void push_back(const T& value);
 };
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
+
 }
 
 #include "Graphics/IMemoryFootprint.h"
@@ -64,7 +60,7 @@ struct ListPtr {
 };
 // Both value-returning methods use a hidden output pointer on x86.
 typedef TemplateView (StructReader::*ReadView)();
-typedef std::wstring (StructReader::*ReadName)(unsigned int, const std::wstring&);
+typedef ECBase::ECString (StructReader::*ReadName)(unsigned int, const ECBase::ECString&);
 }
 
 class GraphicsStructures {
@@ -80,7 +76,7 @@ public:
         virtual void ResolveTargetNode(void* model, void* emitter);
         virtual void ApplyMorph(void* morphHandle, const void* weights, char apply);
         virtual void vf20();
-        virtual void CollectMaterialNames(std::vector<std::wstring>* names);
+        virtual void CollectMaterialNames(std::vector<ECBase::ECString>* names);
         virtual bool GetUseVariationTint();
         virtual void CollectResourceFootprint(void* collector);
         virtual void vf30();
@@ -115,10 +111,10 @@ public:
 
         ObjectNodeBlueprint();
         char pad0[0xc0 - 4];
-        std::wstring name;
-        std::wstring name2;
+        ECBase::ECString name;
+        ECBase::ECString name2;
         std::vector<ObjectNodeBlueprint*> children;
-        char pad1[0x130 - 0xc0 - 2*sizeof(std::wstring) - sizeof(std::vector<ObjectNodeBlueprint*>)];
+        char pad1[0x130 - 0xc0 - 2*sizeof(ECBase::ECString) - sizeof(std::vector<ObjectNodeBlueprint*>)];
     };
 
     class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint {
@@ -173,7 +169,7 @@ GraphicsStructures::ObjectNodeBlueprint* GraphicsStructures::ReadCrustBlueprint(
     }
     Gff4::ReadName readName = reinterpret_cast<Gff4::ReadName>(&Gff4::StructReader::ReadWStringById);
     Gff4::ReadView readView = reinterpret_cast<Gff4::ReadView>(&Gff4::StructReader::GetTemplateView);
-    node->name = (reader->*readName)(6000, std::wstring());
+    node->name = (reader->*readName)(6000, ECBase::ECString());
     unsigned char defaultValue = 0;
     void* field = (reader->*readView)().FindFieldById(0x185b);
     unsigned char crustType = reader->ReadByte(field, &defaultValue);

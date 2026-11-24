@@ -1,8 +1,8 @@
 // Candidate for 0x006B9170 CCCreature::SEffectsHolder_OnSyncEffectApplied.
-namespace std { class wstring; }
 // Supplement method declarations absent from the sparse shared layouts.
 // These add no data or virtual slots.
-#define unk7B0 unk7B0; bool GetSyncTreeName(std::wstring&); void ApplyAnimationTree(int, const std::wstring&, bool); void SetControllerInteractionCount(unsigned char)
+#include "ECBase/ECString.h"
+#define unk7B0 unk7B0; bool GetSyncTreeName(ECBase::ECString&); void ApplyAnimationTree(int, const ECBase::ECString&, bool); void SetControllerInteractionCount(unsigned char)
 #include "SyncAlign.h"
 #undef unk7B0
 #define SetInteger(a,b) SetInteger(a,b); void SetFlag(unsigned int, int)
@@ -11,14 +11,6 @@ namespace std { class wstring; }
 #undef SetCreator
 #undef SetInteger
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const char* text);
-    ~wstring();
-};
-}
 
 class AnimBase {
 public:
@@ -44,7 +36,7 @@ void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect)
     CDataArrays* arrays = &effect->arrays;
     ObjectId id = { *reinterpret_cast<unsigned int*>((char*)effect + 0x40) };
     CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-    std::wstring name("");
+    ECBase::ECString name("");
     if (creature)
     {
         int creatorId = creature->attr.Get();

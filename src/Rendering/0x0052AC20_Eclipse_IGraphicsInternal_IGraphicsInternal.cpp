@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 template<class T> class vector {
@@ -6,13 +7,7 @@ public:
     ~vector();
     int pad[4];
 };
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+
 }
 
 namespace Multithreading {
@@ -165,9 +160,9 @@ public:
     Renderer::Renderer* renderer;
     void* overlay60;
     std::vector<unsigned int> vec64;
-    std::wstring str74;
+    ECBase::ECString str74;
     Multithreading::Event event90;
-    std::wstring str94;
+    ECBase::ECString str94;
     int unkB0;
     int unkB4;
     int unkB8;
@@ -182,7 +177,7 @@ public:
     unsigned char applicationTimePaused;
     bool f_cb;
     char padCC[4];
-    std::wstring strD0;
+    ECBase::ECString strD0;
     bool rendererReloadRequested;
     bool fieldED;
     char padEE[2];
@@ -197,7 +192,7 @@ public:
     char pad116[2];
     int unk118;
     std::vector<unsigned int> vec11C;
-    std::wstring str12C;
+    ECBase::ECString str12C;
     char pad148[0xc];
     unsigned char hideInterface;
     char pad155[3];

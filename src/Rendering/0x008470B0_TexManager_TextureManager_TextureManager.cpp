@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "Multithreading/Mutex.h"
 #include "Graphics/LockedRect.h"
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
@@ -33,13 +34,7 @@ struct RefHandle;
 
 namespace std {
 template<class K, class V> class _Tree { public: int pad0[12]; _Tree(Multithreading::SynchSafePointer<int>); ~_Tree(); };
-class wstring {
-public:
-    int pad0[7];
-    wstring();
-    wstring& operator=(const wstring& o);
-    ~wstring();
-};
+
 template<class T> class vector {
 public:
     int pad0[4];
@@ -49,8 +44,8 @@ public:
 };
 }
 
-extern std::wstring g_ddsExtension;
-extern std::wstring g_defaultMissingTextureName;
+extern ECBase::ECString g_ddsExtension;
+extern ECBase::ECString g_defaultMissingTextureName;
 extern int g_textureQuality;
 
 namespace TexManager {
@@ -74,12 +69,12 @@ public:
     TextureManager();
     virtual ~TextureManager();
     virtual void GetMemoryFootprint(int* a, int* b);
-    std::_Tree<std::wstring, RefHandle> map04;
-    std::_Tree<std::wstring, RefHandle> map34;
+    std::_Tree<ECBase::ECString, RefHandle> map04;
+    std::_Tree<ECBase::ECString, RefHandle> map34;
     std::vector<Multithreading::SynchSafePointer<int> > vec64;
     unsigned char flag74;
     unsigned char flag75;
-    std::wstring str78;
+    ECBase::ECString str78;
     Multithreading::SynchSafePointer<int> ssp94;
     void* submitResource;
     TexturePool* texturePool;
