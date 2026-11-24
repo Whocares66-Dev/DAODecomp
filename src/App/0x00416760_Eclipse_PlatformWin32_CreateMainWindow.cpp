@@ -1,21 +1,6 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int unk0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } storage;
-    int size;
-    unsigned int capacity;
-};
-}
+#include "ECBase/ECString.h"
 
 namespace SmartData {
 class Attribute {
@@ -97,13 +82,9 @@ bool Eclipse::PlatformWin32::CreateMainWindow()
     if (hwnd == 0) {
         return false;
     }
-    std::wstring s;
+    ECBase::ECString s;
     s = "Dragon Age";
-    wchar_t* p = s.storage.ptr;
-    if (s.capacity < 8) {
-        p = s.storage.buf;
-    }
-    SetWindowTextW((HWND)unk48, p);
+    SetWindowTextW((HWND)unk48, s.c_str());
     LoadCursors();
     return true;
 }
