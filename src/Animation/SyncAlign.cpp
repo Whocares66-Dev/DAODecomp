@@ -195,7 +195,7 @@ unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f* pos, Quaternion* r
  float speed = record->rate * rateScale;
  Four diff, normalized;
  Four r;
- Math::Vector4f::SubHomogeneous(&diff,goalPos,pos);
+ Math::Vector4f::SubHomogeneous((Math::Vector4f*)&diff,goalPos,pos);
  r.x=((Four*)goalRot)->x; r.y=((Four*)goalRot)->y; r.z=((Four*)goalRot)->z; r.w=((Four*)goalRot)->w;
  float length=Math::HomogeneousLength(&diff.x);
  unsigned char done=1;
@@ -214,7 +214,7 @@ unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f* pos, Quaternion* r
  scale.x=step; scale.y=step; scale.z=step; scale.w=1.0f;
  *(__m128*)&norm = _mm_mul_ps(*(__m128*)&norm,*(__m128*)&scale);
  Four tmp;
- Four* p=(Four*)Math::Vector4f::AddHomogeneous(&tmp,pos,&norm);
+ Four* p=(Four*)Math::Vector4f::AddHomogeneous((Math::Vector4f*)&tmp,pos,(Math::Vector4f*)&norm);
  if ((void*)outPos != p) *(Four*)outPos=*p;
  ((Four*)outRot)->x=r.x; ((Four*)outRot)->y=r.y; ((Four*)outRot)->z=r.z; ((Four*)outRot)->w=r.w;
  return done;
@@ -303,7 +303,7 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f* pos, Quaternion* inpu
     SyncRecord* rec = record;
 
     if (!rec->useNodes) {
-        const Vector3& forward = rec->partner->unk130;
+        const Vector3& forward = *(const Vector3*)&rec->partner->unk130;
         work.x = forward.x;
         work.y = forward.y;
         work.z = forward.z;
