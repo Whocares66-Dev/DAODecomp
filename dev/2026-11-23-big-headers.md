@@ -193,3 +193,34 @@ A caller's call bytes are the same for either declaration (the target is a maske
 model only changed which declaration binds to 0x004C2480. So the +38 comes from something else the inline wrapper
 changes at the call site (the unwind state around the temporary, or exception specification), not from the callee's
 identity. Open question; do not adopt the inline wrapper as the model.
+
+## The string temporaries: implicit conversion, not a different constructor (2026-11-23)
+
+What SetTintMask 0x00A5D210 shows after `call 0x004C2480` (the original takes the temporary's address again,
+`lea eax,[esp+0x10]`, and loads the vtable first; an explicit `ECString(L"...")` pushes the constructor's eax) is the
+*form of the call*, not ECString's declaration. Compiled on master's ECString.h, unchanged:
+- `SetTextureParameter(ECBase::ECString(L"mml_tTintMask"), texture)` (explicit temporary): score 73;
+- `SetTextureParameter(&ECBase::ECString(L"mml_tTintMask"), texture)` with an `ECString*` parameter: score 73;
+- `SetTextureParameter(L"mml_tTintMask", texture)` with `const ECString&`, the compiler converting: **MATCH**.
+VC8 builds an implicit-conversion temporary differently from a functional-cast one: it does not reuse the
+constructor's returned `this`. So the original passed the literal and let the converting constructor run; ECString's
+own out-of-line constructor at 0x004C2480 (addr-lib's reading) is right as master declares it. The previous fork's
+inline wrapper reproduced the same shape only because a base-subobject constructor call has the same effect at the
+call site; it is not the exe's structure and is not used.
+
+Narrow literals too: `ECString(const char*)` was `explicit` in master's header. Callers passing a `char` literal to a
+`const ECString&` parameter compile only without it, and 4 of 6 such /GS files then match (LoadWeapon, LoadMovie,
+CommitOptions, SetDefaultCursorName): the original's narrow converting constructor was not explicit. Removed.
+
+`tools/bighdr/temps.py` gains `implicit=True` (`apply.py` variants `ecimp` / `stdimp`): a single-argument temporary at
+a call is written as the argument itself; an assignment's right-hand side stays an explicit temporary.
+
+Measured (build/bighdr in the fork's worktree): every unit including ECString.h plus the 445 /GS files, 1,733 units,
+3,127 functions, baseline on master 0cac931db: MATCH 2,504 -> 2,559 (+55: 55 of the 445 /GS files now match, 51
+`namespace std` / `#define` lines with them), lost 0, score worse 0, annotations unchanged.
+
+The rest of the 445 are not the constructor's: 351 have no single-use local the rule can take. Most hold a struct
+with a string member as a local because the stand-in decomposed an assignment (e.g. MessageFactoryRegistry::
+RegisterText 0x00489290: `MessageFactoryEntry entry(T::Create, name); slot.create = entry.create; slot.name =
+entry.name; ...` where the original assigned a temporary, `entries[key] = MessageFactoryEntry(T::Create, name)`).
+Those need the assignment written back by hand (or per-pattern scripts), file by file.
