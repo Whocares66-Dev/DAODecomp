@@ -32,7 +32,7 @@ public:
     // CCTrigger's own slots
     virtual int Load(void* gff, void* gffStruct, int mode);             // slot 112, 0x0079A1D0
     virtual bool LoadTemplate(void* templateStruct, bool flag, int unused);  // slot 113, 0x00799C80
-    virtual unsigned int GetDataClass();                                // slot 114, 0x0079AF20
+    virtual int GetDataClass();                                         // slot 114, 0x0079AF20
     virtual int GetTriggerKind();                                       // slot 115 (folded Stub::Return0..5): INFERRED name
     virtual CCTriggerTrap* AsTriggerTrap();                             // slot 116 (Stub::ReturnThis in the trap): INFERRED
     virtual CCTriggerAudioReverb* AsTriggerAudioReverb();               // slot 117 (reverb and volume): INFERRED
@@ -47,7 +47,7 @@ public:
     static void* __cdecl Create(int type);                              // 0x0067A690
     static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B840
     static void __cdecl RegisterSaveStruct(void* registry);             // 0x0079BA40
-    static unsigned int s_saveTemplate;                                 // 0x00C3899C
+    static int s_saveTemplate;                                          // 0x00C3899C
 
     ECBase::ECString linkedTo;            // +0x440
     unsigned char linkedToFlags;          // +0x45C

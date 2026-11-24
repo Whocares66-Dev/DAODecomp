@@ -8,10 +8,10 @@ public:
     virtual ~CCTriggerTrap();
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x00799EE0
     virtual int ReadFields(void* a1, void* a2, void* a3);    // slot 23, 0x007998C0
-    virtual unsigned int GetDataClass();                     // slot 114, 0x0079B290
+    virtual int GetDataClass();                              // slot 114, 0x0079B290
     static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B8B0
     static void __cdecl RegisterSaveStruct(void* registry);  // 0x0079BAD0
-    static unsigned int s_saveTemplate;                      // 0x00C389A0
+    static int s_saveTemplate;                               // 0x00C389A0
 
     int trapDetectable;                  // +0x510
     int trapDisarmable;                  // +0x514

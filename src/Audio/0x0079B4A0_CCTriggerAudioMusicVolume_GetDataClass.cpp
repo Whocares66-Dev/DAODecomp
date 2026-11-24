@@ -1,8 +1,4 @@
-class CCTriggerAudioMusicVolume {
-public:
-    static int s_dataClass;
-    int GetDataClass();
-};
+#include "CCTriggerAudioMusicVolume.h"
 // FUNCTION: 0x0079B4A0
 int CCTriggerAudioMusicVolume::GetDataClass()
 {

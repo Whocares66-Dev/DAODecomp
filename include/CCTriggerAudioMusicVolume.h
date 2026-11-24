@@ -10,13 +10,13 @@ public:
     virtual int ReadFields(void* a1, void* a2, void* a3);    // slot 23, 0x00799AD0
     virtual void LoadFromStruct(void* gff4Struct);           // slot 34, 0x0079AAA0
     virtual int Load(void* gff, void* gffStruct, int mode);  // slot 112, 0x0079A480 (jmp CCTrigger::Load)
-    virtual unsigned int GetDataClass();                     // slot 114, 0x0079B4A0
+    virtual int GetDataClass();                              // slot 114, 0x0079B4A0
     virtual void OnEnter(bool controlled);                   // slot 121, 0x00799380
     virtual void OnExit(bool controlled);                    // slot 122, 0x00799A80
     void SetEnterState(int enterState);                      // 0x00799350
     static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B990
     static void __cdecl RegisterSaveStruct(void* registry);  // 0x0079BC80
-    static unsigned int s_dataClass;                         // 0x00C389B0
+    static int s_dataClass;                                  // 0x00C389B0
 
     int unk510;                          // +0x510
     int unk514;                          // +0x514

@@ -10,12 +10,12 @@ public:
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x0079A450
     virtual int ReadFields(void* a1, void* a2, void* a3);    // slot 23, 0x007999B0
     virtual void LoadFromStruct(void* gff4Struct);           // slot 34, 0x0079A9D0
-    virtual unsigned int GetDataClass();                     // slot 114, 0x0079B010
+    virtual int GetDataClass();                              // slot 114, 0x0079B010
     virtual void OnEnter(bool controlled);                   // slot 121, 0x0079B3D0
     virtual void OnExit(bool controlled);                    // slot 122, 0x0079AB70
     static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B960
     static void __cdecl RegisterSaveStruct(void* registry);  // 0x0079BBF0
-    static unsigned int s_dataClass;                         // 0x00C389A8
+    static int s_dataClass;                                  // 0x00C389A8
 
     ECBase::ECString reverbString;       // +0x510 (ReadFields 0x007999B0 assigns the GFF ReverbPreset)
     int priority;                        // +0x52C

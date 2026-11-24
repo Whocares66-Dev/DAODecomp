@@ -132,6 +132,17 @@ public:
     void UpdateRoom();                                             // 0x00695D70
     void ReplayEffectAnimation(unsigned char flag);                // 0x006964D0
     void SetObjectInteractive(unsigned char value);                // 0x0069BA70
+    // save-template builders: each adds its fields to a Gff4::Template (the second argument is the registry, unused by most)
+    static void __cdecl SaveSchema_ScriptVarTable(void* builder, int unused);     // 0x00695280
+    static void __cdecl SaveSchema_EffectList(void* builder, int unused);         // 0x00695290
+    static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);        // 0x0069B660
+    static void __cdecl SaveSchema_TemplateResRef(void* builder, int unused);     // 0x0069B6A0
+    static void __cdecl SaveSchema_Orientation(void* builder, int unused);        // 0x0069B6C0
+    static void __cdecl SaveSchema_Active(void* builder, int unused);             // 0x0069B6E0
+    static void __cdecl SaveSchema_InteractionRadius(void* builder, int unused);  // 0x0069B700
+    static void __cdecl SaveSchema_Immortal(void* builder, int unused);           // 0x0069B720
+    static void __cdecl SaveSchema_Plot(void* builder, int unused);               // 0x0069B740
+    static void __cdecl SaveSchema_IsPlotGiver(void* builder, int unused);        // 0x0069B760
     char padBases[0xB8 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
     int namedSlot;                // +0xB8: the module's named-object slot (CCTrigger::~CCTrigger 0x0079ADD0)
     char padBC[0x120 - 0xBC];

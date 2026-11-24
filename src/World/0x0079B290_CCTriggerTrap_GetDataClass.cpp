@@ -1,8 +1,4 @@
-class CCTriggerTrap {
-public:
-    static int s_saveTemplate;
-    int GetDataClass();
-};
+#include "CCTriggerTrap.h"
 // FUNCTION: 0x0079B290
 int CCTriggerTrap::GetDataClass()
 {
