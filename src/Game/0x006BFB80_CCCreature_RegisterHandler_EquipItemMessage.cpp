@@ -1,6 +1,7 @@
 #include "ItemPossessor.h"
 #include "MessageRegistry.h"
 #include "EquipItemMessage.h"
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

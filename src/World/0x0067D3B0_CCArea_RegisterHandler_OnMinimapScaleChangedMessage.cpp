@@ -1,5 +1,4 @@
-#include "SmartData/Attribute.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CCArea.h"
 #include "OnMinimapScaleChangedMessage.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
@@ -22,8 +21,8 @@ public:
 };
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<Registration::CCArea, OnMinimapScaleChangedMessage,
-    &Registration::CCArea::HandleMessage_OnMinimapScaleChangedMessage> MinimapScaleHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<CCArea, OnMinimapScaleChangedMessage,
+    &CCArea::HandleMessage> MinimapScaleHandler;
 
 // Name the executable's shared handler vtable without emitting a new one.
 namespace RegistrationMetadata { namespace Messages { namespace Private {

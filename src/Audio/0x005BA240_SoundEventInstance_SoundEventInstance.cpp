@@ -1,26 +1,14 @@
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include <vector>
 // Candidate for 0x005BA240 SoundEventInstance::SoundEventInstance.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-template<class T>
-class vector {
-public:
-    int pad[4];
-    vector(unsigned int count);
-    ~vector();
-};
-}
+
 
 class SoundDuck;
 
 struct SoundMusic {
-    std::wstring track;
+    ECBase::ECString track;
     unsigned char returnToMain;
     float delay;
     SoundMusic() : returnToMain(0), delay(0.0f) {}
@@ -42,12 +30,12 @@ public:
     float occlusionDirectApplied;
     float occlusionReverbApplied;
     float distanceScale;
-    std::wstring projectName;
-    std::wstring reverbPreset;
+    ECBase::ECString projectName;
+    ECBase::ECString reverbPreset;
     void* content;
     void* cachedProperties;
-    std::vector<SoundDuck*> ducks;
-    std::vector<std::wstring> pauseCategories;
+    ECBase::ECDynArray<SoundDuck*> ducks;
+    ECBase::ECDynArray<ECBase::ECString> pauseCategories;
     SoundMusic music;
     unsigned char holdsProject;
     unsigned char occludable;

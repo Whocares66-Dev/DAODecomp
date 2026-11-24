@@ -4,6 +4,7 @@
 namespace Messages {
 class Observable : public IObservable {
 public:
+    Observable() { observers = 0; }
     virtual ~Observable();
     virtual void AddObserver(void* observer);
     virtual void RemoveObserver(void* observer);

@@ -1,11 +1,8 @@
 #include "SmartData/IAttribute.h"
 // Isolate the observable header's legacy container from the library vector.
-// Restore the recovered constructor without adding instance storage.
-#define observers observers; Observable() : observers(0) {} typedef int ObservableConstructorTag
 #define vector ObservableVector
 #include "Messages/Observable.h"
 #undef vector
-#undef observers
 
 namespace SmartData {
 class ObserverNotification : public Messages::Observable {

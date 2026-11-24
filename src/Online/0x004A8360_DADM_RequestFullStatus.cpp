@@ -24,6 +24,6 @@ bool DADM::RequestFullStatus()
     second->Allocate(9);
     second->WriteDword(first->size);
     second->WriteBytes(first->data, first->size);
-    queue.push_back(&local);
+    queue.push_back(local);
     return true;
 }

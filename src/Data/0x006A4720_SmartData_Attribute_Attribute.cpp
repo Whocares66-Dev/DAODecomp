@@ -54,7 +54,6 @@ inline SmartData::InternalStorage::InternalStorage(void* value)
     Attribute<Inventory*, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>* self =
         &static_cast<Attribute<Inventory*, IndexedPointerMemberLookup, InternalStorage, ObserverNotification>&>(*this);
     self->value = *(Inventory**)value;
-    self->observers = 0;
 }
 
 // FUNCTION: 0x006A4720

@@ -3,17 +3,7 @@
 #include "dao_vc8_intrin.h"
 #include <xutility>
 
-// The pool header supplies its own container declarations. Keep them local
-// to the pool so list clients can include their own recovered containers.
-#pragma push_macro("vector")
-#pragma push_macro("ECDynArray")
-#undef vector
-#undef ECDynArray
-#define vector PooledListNodePoolVector
-#define ECDynArray PooledListNodePoolDynArray
 #include "PooledListNodePool.h"
-#pragma pop_macro("ECDynArray")
-#pragma pop_macro("vector")
 
 class PooledList {
 public:

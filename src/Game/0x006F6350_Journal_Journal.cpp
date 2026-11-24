@@ -1,22 +1,14 @@
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include <vector>
 // Constructs journal attributes, registers their names, and loads enabled codex groups.
 #include "ECBase/ECString.h"
 
-namespace std {
 
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int);
-    vector(const vector& other);
-    void _Tidy() throw();
-    ~vector() { ((vector<void*>*)this)->_Tidy(); }
-    // Preserve the alias information that lets the original build reuse the input pointer slot.
-    __declspec(noalias) void push_back(const T&);
-};
-}
 
 class PlotDestinationMap {
 public:
-    PlotDestinationMap(std::vector<ECBase::ECString>);
+    PlotDestinationMap(ECBase::ECDynArray<ECBase::ECString>);
     PlotDestinationMap(const PlotDestinationMap& source);
     ~PlotDestinationMap();
     int pad[0x38 / 4];
@@ -33,10 +25,7 @@ class ChanterBoard;
 namespace ECBase {
 template<class T> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap {};
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    ECDynArray(unsigned n) : std::vector<T>(n) {}
-};
+
 }
 
 namespace SmartData {
@@ -62,7 +51,7 @@ public:
 };
 template<class T, class L, class S, class N> class Attribute<ECBase::ECDynArray<T>, L, S, N> {
 public:
-    Attribute(const std::vector<T>&);
+    Attribute(const ECBase::ECDynArray<T>&);
     void* GetAddress_0xC();
     virtual void f0(); virtual ~Attribute(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void NotifyObservers();
     int pad[6];
@@ -161,13 +150,13 @@ public:
     virtual ~Journal();
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotList;
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> completedPlots;
-    std::vector<unsigned int> orphans;
+    ECBase::ECDynArray<unsigned int> orphans;
     SmartData::Attribute<ECBase::ECDynArray<PlotGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotGroups;
     SmartData::Attribute<ECBase::ECDynArray<CodexGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> codexGroups;
     SmartData::Attribute<JournalEntry*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activePlot;
     SmartData::Attribute<ChanterBoard*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> chanterBoard;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> codexUpdated;
-    std::vector<void*> plotGiverIds;
+    ECBase::ECDynArray<void*> plotGiverIds;
     PlotDestinationMap plotDestinationMap;
     SmartData::Attribute<ECBase::ECDynArray<CCObject*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotGivers;
     SmartData::Attribute<ECBase::ECDynArray<PlotTip*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotDestinations;
@@ -212,7 +201,7 @@ static __forceinline void RegisterNamedMember(Journal* self, const ECBase::ECStr
 }
 
 // FUNCTION: 0x006F6350
-Journal::Journal() : plotList(std::vector<JournalEntry*>(0)), completedPlots(std::vector<JournalEntry*>(0)), orphans(0), plotGroups(std::vector<PlotGroup*>(0)), codexGroups(std::vector<CodexGroup*>(0)), activePlot((JournalEntry*)0), chanterBoard((ChanterBoard*)0), codexUpdated(false), plotGiverIds(0), plotDestinationMap(std::vector<ECBase::ECString>(0)), plotGivers(std::vector<CCObject*>(0)), plotDestinations(std::vector<PlotTip*>(0)), conversations(std::vector<ConversationRecord*>(0)), maxConversationRecords(25) {
+Journal::Journal() : plotList(ECBase::ECDynArray<JournalEntry*>(0)), completedPlots(ECBase::ECDynArray<JournalEntry*>(0)), orphans(0), plotGroups(ECBase::ECDynArray<PlotGroup*>(0)), codexGroups(ECBase::ECDynArray<CodexGroup*>(0)), activePlot((JournalEntry*)0), chanterBoard((ChanterBoard*)0), codexUpdated(false), plotGiverIds(0), plotDestinationMap(ECBase::ECDynArray<ECBase::ECString>(0)), plotGivers(ECBase::ECDynArray<CCObject*>(0)), plotDestinations(ECBase::ECDynArray<PlotTip*>(0)), conversations(ECBase::ECDynArray<ConversationRecord*>(0)), maxConversationRecords(25) {
  if (*StaticClassInfo() == -1) { SmartData::SmartObject::RegisterClass(); RegisterMessageHandlers(); }
  MessageFactoryRegistry::Get()->RegisterText<SetActiveQuestMessage>(L"SetActiveQuestMessage");
  RegisterNamedMember(this, L"PlotList", &plotList);
@@ -228,8 +217,8 @@ Journal::Journal() : plotList(std::vector<JournalEntry*>(0)), completedPlots(std
  RegisterTokenObject(L"Journal", this);
  C2DASource* table = g_rules->gdaStore->FindTable(0x6c);
  if (table) {
-     std::vector<CodexGroup*>* groups =
-         (std::vector<CodexGroup*>*)codexGroups.GetAddress_0xC();
+     ECBase::ECDynArray<CodexGroup*>* groups =
+         (ECBase::ECDynArray<CodexGroup*>*)codexGroups.GetAddress_0xC();
      int n = table->GetRowCount();
      for (int i = 0; i < n; ++i) {
          int enabled, id;

@@ -3833,7 +3833,7 @@ ExecuteType execTypeArg)
                     if (localFrameVar)
                     {
                         funcRefVar.SetLocalFrame (localFrameVar);
-                        localFrameVar->LocallyDeclaredFuncs.set(funcObjVar.GetPtr(), 0);
+                        localFrameVar->LocallyDeclaredFuncs.set(funcObjVar.GetPtr());
                     }
 
                     GASValue functionValueVar(funcRefVar);
@@ -4222,7 +4222,7 @@ ExecuteType execTypeArg)
                     if (localFrameVar)
                     {
                         funcRefVar.SetLocalFrame (localFrameVar);
-                        localFrameVar->LocallyDeclaredFuncs.set(funcObjVar.GetPtr(), 0);
+                        localFrameVar->LocallyDeclaredFuncs.set(funcObjVar.GetPtr());
                     }
                     GASValue functionValueVar(funcRefVar);
                     if (!nameVar.IsEmpty())
@@ -4465,6 +4465,23 @@ void GASEnvironment::LogScriptMessage(const char* fmtArg,...) const
     else
     GetLog()->LogMessageVarg(Log_ScriptMessage,fmtArg,argListVar);
     va_end(argListVar);
+}
+
+// FUNCTION: 0x0096C750
+GASEnvironment::GASEnvironment()
+:
+Target(0),
+IsInvalidTarget(false),
+pASLogger(NULL),
+unkC0(GASValue::UNSET),
+unkD0(0),
+unkD4(0)
+{
+}
+
+// FUNCTION: 0x0096C7F0
+GASEnvironment::~GASEnvironment()
+{
 }
 
 GFxLog* GASEnvironment::GetLog() const
@@ -4919,35 +4936,6 @@ void GASEnvironment::DeclareLocal(const GASString& varnameArg)
     }
 }
 
-bool GASEnvironment::GetMember(const GASString& varnameArg, GASValue* valArg) const
-{
-    return Variables.get_CaseCheck(varnameArg, valArg, IsCaseSensitive());
-}
-void GASEnvironment::SetMember(const GASString& varnameArg, const GASValue& valArg)
-{
-    Variables.set_CaseCheck(varnameArg, valArg, IsCaseSensitive());
-}
-
-bool GASEnvironment::DeleteMember(const GASString& nameArg)
-{
-    GASStringHash<GASValue>::const_iterator itVar = Variables.find_CaseCheck(nameArg, IsCaseSensitive());
-    bool retValVar = (itVar != Variables.end());
-    if (retValVar)
-    Variables.remove_CaseCheck(nameArg, IsCaseSensitive());
-    return retValVar;
-}
-
-void GASEnvironment::VisitMembers(GASObjectInterface::MemberVisitor *visitorArg, UInt visitFlagsArg) const
-{
-    GUNUSED(visitFlagsArg);
-    GASStringHash<GASValue>::const_iterator itVar = Variables.begin();
-    while(itVar != Variables.end())
-    {
-        visitorArg->Visit(itVar->first, itVar->second, 0);
-        ++itVar;
-    }
-}
-
 // FUNCTION: 0x009348F0
 GASValue* GASEnvironment::LocalRegisterPtr(UInt regArg)
 
@@ -5025,6 +5013,7 @@ GASLocalFrame* GASEnvironment::GetTopLocalFrame (int offArg) const
     return 0;
 }
 
+// FUNCTION: 0x00939360
 GASLocalFrame* GASEnvironment::CreateNewLocalFrame ()
 {
     GPtr<GASLocalFrame> frameVar = *new GASLocalFrame;
@@ -5521,14 +5510,10 @@ GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
 
 void GASEnvironment::ForceReleaseLocalFrames ()
 {
-    for (GASStringHash<GASValue>::iterator iterVar = Variables.begin (); iterVar != Variables.end (); ++iterVar)
+    for (UPInt frameIdx = 0; frameIdx < LocalFrames.size(); ++frameIdx)
     {
-
-        GASValue& valueVar = iterVar->second;
-        if (valueVar.IsFunction ())
-        {
-            valueVar.V.FunctionValue.SetLocalFrame(0);
-        }
+        if (LocalFrames[frameIdx])
+        LocalFrames[frameIdx]->ReleaseFramesForLocalFuncs();
     }
 }
 
@@ -5604,7 +5589,6 @@ void GASEnvironment::Reset()
     LocalRegister.resize(0);
     IsInvalidTarget = false;
 
-    Variables.resize(0);
     CallStack.Reset();
     RecursionGuards.resize(0);
     LocalFrames.resize(0);
@@ -5694,6 +5678,11 @@ int GFxEventId::ConvertToButtonKeyCode() const
         kcVar = AsciiCode;
     }
     return kcVar;
+}
+
+// FUNCTION: 0x00938F40
+GASLocalFrame::~GASLocalFrame()
+{
 }
 
 void GASLocalFrame::ReleaseFramesForLocalFuncs()

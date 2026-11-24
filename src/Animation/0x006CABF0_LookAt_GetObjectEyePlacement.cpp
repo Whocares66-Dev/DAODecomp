@@ -1,4 +1,5 @@
 #include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
 #include <xmmintrin.h>
 
 struct __declspec(align(16)) Vector3 {
@@ -48,7 +49,7 @@ void LookAt::GetObjectEyePlacement(CCObject* object, float* outPos, float* outRo
         outRot[3] = r->w;
     }
     if (outUp != 0) {
-        float* p = (float*)Math::Vector4f::UnitW();
+        const float* p = (const float*)Math::VectorUA4f::UnitW();
         outUp[0] = p[0];
         outUp[1] = p[1];
         outUp[2] = p[2];

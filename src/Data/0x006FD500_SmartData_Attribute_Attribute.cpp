@@ -15,7 +15,7 @@ public:
 
 class Storage {
 public:
-    Storage(void* v, Messages::Observable* observable) : vec(*(std::vector<unsigned int>*)v) { observable->observers = 0; }
+    Storage(void* v, Messages::Observable* observable) : vec(*(std::vector<unsigned int>*)v) {}
     std::vector<unsigned int> vec;
 };
 

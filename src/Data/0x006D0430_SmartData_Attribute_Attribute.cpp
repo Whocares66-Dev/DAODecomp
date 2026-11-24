@@ -1,10 +1,7 @@
 #include <vector>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
-// Supply the original default initialization omitted by the shared declaration.
-#define observers observers; Observable() : observers(0) {}
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
-#undef observers
 class HeroInfo;
 namespace ECBase { template<class T> class ECDynArray {}; }
 namespace SmartData {

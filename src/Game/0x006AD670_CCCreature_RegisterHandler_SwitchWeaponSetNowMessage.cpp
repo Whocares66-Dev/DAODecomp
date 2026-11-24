@@ -1,6 +1,7 @@
 // Candidate for 0x006AD670 CCCreature::RegisterHandler_SwitchWeaponSetNowMessage.
 #include "SwitchWeaponSetNowMessage.h"
 #include "MessageRegistry.h"
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Registration {

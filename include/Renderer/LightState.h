@@ -4,27 +4,14 @@
 namespace Graphics { class Texture; }
 #include "Math/Matrix4x4f.h"
 #include "Renderer/ShaderControlBooleans.h"
-#include <xutility>
+#include <vector>
+#include "ECBase/ECDynArray.h"
 namespace Renderer { class LightSlot; }
 extern Renderer::LightSlot* DAT_00C1EF24;
+// The exe calls these members as functions of their own (~LightState 0x0046B040 calls _Tidy 0x0046C760).
 namespace std {
-template<class T> class allocator;
-template<class T, class A = allocator<T> > class vector {
-public:
-    int proxy; T* first; T* last; T* end;
-    vector(unsigned n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void push_back(const T&);
-    void resize(unsigned);
-    __forceinline unsigned size() const { return first ? last-first : 0; }
-    __forceinline bool empty() const { return !first || last-first == 0; }
-    __forceinline T& operator[](unsigned i) { return first[i]; }
-};
-template<> __forceinline Renderer::LightSlot*& vector<Renderer::LightSlot*>::operator[](unsigned i) {
-    if (i < size()) { unsigned n=size(); switch((unsigned)(i < n)) { case 0: _invalid_parameter_noinfo(); break; } Renderer::LightSlot** p=first; _ReadBarrier(); return p[i]; }
-    return DAT_00C1EF24;
-}
+template<> void vector<void*>::_Tidy() throw();
+template<> void vector<Renderer::LightSlot*>::_Tidy();
 }
 namespace GraphicsStructures { class ObjectNodeLightProbe; }
 namespace Renderer {
@@ -36,8 +23,7 @@ public:
     __forceinline unsigned size() const { return slots.size(); }
     __forceinline LightSlot*& operator[](unsigned i) {
         if (size() > i) {
-            if (!(i < size())) _invalid_parameter_noinfo();
-            return slots.first[i];
+            return slots[i];
         }
         return DAT_00C1EF24;
     }
@@ -48,7 +34,7 @@ public:
     Math::Vector4f lightParams[13];
     GraphicsStructures::ObjectNodeLightProbe* currentProbe;
     Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle;
-    std::vector<void*> blocks;
+    ECBase::ECDynArray<void*> blocks;
     int pad12c;
     float irradianceRed[16], irradianceGreen[16], irradianceBlue[16];
     char flag1f0, flag1f1;

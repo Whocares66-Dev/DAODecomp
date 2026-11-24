@@ -1,36 +1,31 @@
-#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
-#include "ShowAbilityHeaderMessage.h"
-#define CCCreature CCCreatureCallbacks
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCCreature
 #include "MessageRegistry.h"
+#include "ShowAbilityHeaderMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "CCCreature.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-
-class CCObject {
+namespace Registration {
+class CCCreature : public ::CCCreature {
 public:
-    int pad0;
-};
-
-class CCCreature : public CCObject, public ItemPossessor {
-public:
-    static Messages::ClassInfo s_classInfo;
     static void* StaticClassInfo();
     bool HandleMessage_ShowAbilityHeaderMessage(const ShowAbilityHeaderMessage& msg);
     void RegisterHandler_ShowAbilityHeaderMessage();
 };
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCCreatureCallbacks,
-    ShowAbilityHeaderMessage, &CCCreatureCallbacks::HandleMessage> Handler;
-inline Messages::Private::MessageHandler::MessageHandler() {}
-namespace Messages { namespace Private {
-template<> inline Handler::MemberFunctionMessageHandler() {
-    typedef bool (CCCreature::*Callback)(const ShowAbilityHeaderMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &CCCreature::HandleMessage_ShowAbilityHeaderMessage;
 }
-}}
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCCreature,
+    ShowAbilityHeaderMessage, &CCCreature::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (Registration::CCCreature::*Callback)(const ShowAbilityHeaderMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCCreature::HandleMessage_ShowAbilityHeaderMessage;
+}
 
 // FUNCTION: 0x006B0E90
-void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
+void Registration::CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
 {
     Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {

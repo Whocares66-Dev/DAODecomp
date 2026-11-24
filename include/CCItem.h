@@ -16,8 +16,15 @@ class CScriptEvent;
 class AttachRuneToItemMessage;
 namespace Gff4 { class Template; }
 
+class DetachRuneFromItemMessage;
+class RepairItemMessage;
 class CCItem : public CCObject, public CItem {
 public:
+    // The exe's overloaded name for the message handlers (the template arguments of the handler RTTI carry it);
+    // the bodies are the HandleMessage_<Message> functions below.
+    bool HandleMessage(const AttachRuneToItemMessage& message);
+    bool HandleMessage(const DetachRuneFromItemMessage& message);
+    bool HandleMessage(const RepairItemMessage& message);
     CCItem(int id, int baseItem);                                   // 0x00756A40
     CCItem(const CCItem& other);                                    // 0x00756DA0
     virtual ~CCItem();                                              // 0x00755F60 (scalar deleting 0x007564F0)

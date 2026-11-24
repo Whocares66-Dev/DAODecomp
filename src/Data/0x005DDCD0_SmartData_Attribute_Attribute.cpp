@@ -10,7 +10,7 @@ struct TlkString { unsigned char a00; int a04; std::wstring s08; unsigned char b
 namespace SmartData {
 class NoMemberLookup {}; class InternalStorage {};
 class ObserverNotification : public Messages::Observable {};
-class Storage { public: Storage(const TlkString* v, void*& observers) : value(*v) { observers = 0; } TlkString value; };
+class Storage { public: Storage(const TlkString* v, void*& observers) : value(*v) {} TlkString value; };
 template<class T, class L, class S, class N> class Attribute : public IAttribute, public Storage, public ObserverNotification { public: Attribute(const T* value); virtual void* FindMember(unsigned int token);
     virtual ~Attribute();
     virtual int HasMember(unsigned int id);

@@ -26,6 +26,6 @@ bool DADM::QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool fla
     b->Allocate(size + 4);
     b->WriteDword(a->unk8);
     b->WriteBytes((void*)a->unk0, a->unk8);
-    queue.push_back((unsigned int*)&s3);
+    queue.push_back((unsigned int&)s3);
     return true;
 }

@@ -44,7 +44,7 @@ void PooledListNodePool::FreeNode(void** node)
 {
     Multithreading::ScopedLock sl(&lock, false);
     sl.Lock(-1);
-    unsigned int idx = freeList.VectorIndexOf(node);
+    unsigned int idx = freeList.IndexOf(*node);
     if (idx == 0xffffffff)
         return;
     if (idx >= unk20)
@@ -52,8 +52,8 @@ void PooledListNodePool::FreeNode(void** node)
     PooledListNode* n = (PooledListNode*)*node;
     n->owner = 0;
     --unk20;
-    freeList.Peek(idx) = freeList.Peek(unk20);
-    freeList.Peek(unk20) = *node;
+    freeList[idx] = freeList[unk20];
+    freeList[unk20] = *node;
     *node = 0;
 }
 
@@ -63,13 +63,7 @@ void PooledListNodePool::FreeAll()
     unsigned int i = 0;
     if (unk20 > 0) {
         do {
-            void** ref;
-            if (i < freeList.size()) {
-                ref = freeList.first + i;
-            } else {
-                ref = (void**)&DAT_00C4BF28;
-            }
-            FreeNode(ref);
+            FreeNode(&freeList[i]);
             ++i;
         } while (i < unk20);
     }
@@ -83,7 +77,7 @@ PooledListNodePool::~PooledListNodePool()
     unsigned int i = 0;
     if (nodes.size() > 0) {
         do {
-            ::operator delete((void*)nodes.At(i));
+            ::operator delete((void*)nodes[i]);
             ++i;
         } while (i < nodes.size());
     }
@@ -101,12 +95,11 @@ bool PooledListNodePool::Grow(unsigned int nodeCount)
     if (block == 0) {
         return false;
     }
-    nodes.push_back((void*)block);
-    std::vector<int>* fl = (std::vector<int>*)&freeList;
-    int used = fl->size();
-    fl->resize(used + count);
+    nodes.push_back((unsigned int)block);
+    unsigned int used = freeList.size();
+    freeList.resize(used + count);
     for (unsigned int i = 0; i < count; ++i) {
-        *fl->GetAt(used + i) = (int)(block + i);
+        freeList[used + i] = block + i;
     }
     return true;
 }
@@ -122,7 +115,7 @@ void * PooledListNodePool::AllocateSlot()
         unsigned int idx = unk20;
         if (idx < count) {
             unk20 = idx + 1;
-            result = freeList.Peek(idx);
+            result = freeList[idx];
         } else {
             if (count <= 1) {
                 count = 1;
@@ -130,7 +123,7 @@ void * PooledListNodePool::AllocateSlot()
             if (Grow(count)) {
                 idx = unk20;
                 unk20 = idx + 1;
-                result = *freeList.at(idx);
+                result = freeList.at(idx);
             }
         }
         sl.Unlock();

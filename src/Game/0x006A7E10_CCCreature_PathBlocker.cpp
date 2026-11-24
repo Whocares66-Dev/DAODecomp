@@ -11,9 +11,7 @@
 #undef Pathfinding
 #undef vector
 
-#define vector PathVector
 #include "Pathfinding/Path.h"
-#undef vector
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;

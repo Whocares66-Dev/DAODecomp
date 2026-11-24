@@ -1,13 +1,9 @@
 #include <xmmintrin.h>
 #include <math.h>
-
-class Math {
-public:
-    static void* __stdcall SineEaseVector(void* out, void* from, void* to, float t);
-};
+#include "Math/SineEase.h"
 
 // FUNCTION: 0x0076EE60
-void* __stdcall Math::SineEaseVector(void* out, void* from, void* to, float t)
+void* Math::SineEase::EaseVector(void* out, void* from, void* to, float t)
 {
     __declspec(align(16)) struct Vec4 { float x, y, z, w; };
     float arg = t * 3.1415927410125732 - 1.5707963705062866;

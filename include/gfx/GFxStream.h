@@ -27,9 +27,9 @@ class GFxStream : public GFxLogBase<GFxStream>
 {
     public:
 
-    GFxStream(GFile* pinput, GFxLog *plog, GFxParseControl *pparseControl);
-    GFxStream(const UByte* pbuffer, UInt bufSize, GFxLog *plog, GFxParseControl *pparseControl);
-    ~GFxStream();
+    GFxStream(GFile* pinput, GFxLog *plog, GFxParseControl *pparseControl) throw();
+    GFxStream(const UByte* pbuffer, UInt bufSize, GFxLog *plog, GFxParseControl *pparseControl) throw();
+    ~GFxStream() throw();
 
     void Initialize(GFile* pinput, GFxLog *plog, GFxParseControl *pparseControl);
 
@@ -79,7 +79,7 @@ class GFxStream : public GFxLogBase<GFxStream>
     void ReadRgb(GColor *pc);
     void ReadRgba(GColor *pc);
 
-    void ReadToBuffer(UByte* pdestBuf, UInt sz);
+    SInt ReadToBuffer(UByte* pdestBuf, UInt sz);
 
     GFxLog* GetLog() const;
     bool IsVerboseParse() const;

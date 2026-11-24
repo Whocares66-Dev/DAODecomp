@@ -18,9 +18,7 @@ class GFxLoadProcess;
 #include "GFxFontData.h"
 #undef fontData
 
-#define unk3C unk3C; bool FUN_00915C40(int)
 #include "GFxStream.h"
-#undef unk3C
 
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
@@ -29,16 +27,6 @@ class GFxLoadProcess;
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #undef unk310
-
-__forceinline unsigned short ReadU16(GFxStream* stream) {
- reinterpret_cast<unsigned char*>(&stream->unk14)[1] = 0;
- if (int(unsigned(stream->unk2C) - unsigned(stream->unk28)) < 2) stream->FUN_00915C40(2);
- unsigned char*& buffer = reinterpret_cast<unsigned char*&>(stream->unk34);
- unsigned& pos = reinterpret_cast<unsigned&>(stream->unk28);
- unsigned short value = buffer[pos] | (buffer[pos + 1] << 8);
- pos += 2;
- return value;
-}
 
 struct Tag { int type; int unk4; int size; };
 struct ResourceId { unsigned id; ResourceId(unsigned v) : id(v) {} ResourceId(const ResourceId& r) : id(r.id) {} };
@@ -67,7 +55,7 @@ template<class T> __forceinline T* AllocFont(unsigned size) {
 void __stdcall FUN_00910A50(GFxLoadProcess* input, const Tag& tag) {
  GFxStream* s = reinterpret_cast<GFxStream*>(input->unk310);
  if (!s) s = reinterpret_cast<GFxStream*>(&input->stream);
- unsigned short value = ReadU16(s);
+ unsigned short value = s->ReadU16();
  FUN_009105E0(reinterpret_cast<char*>(input) + 0x1c, (int)"  Font: id = %d\n", value);
  ResourceId id(value);
  Child* ch = reinterpret_cast<Child*>(input->child);

@@ -27,8 +27,13 @@ public:
     __forceinline unsigned int Count() const { return this->_Myfirst ? (unsigned int)(this->_Mylast - this->_Myfirst) : 0; }
     // checked as the exe has it (e.g. GraphicsStructures::SetNodeTreeFloatParameter 0x00555D30): the element by pointer
     // arithmetic when the index is in range (size() tests the null start), else the static default
-    __forceinline T& operator[](unsigned int n) { if (n < this->size()) return CheckedAt(n); return s_default; }
-    __forceinline T& CheckedAt(unsigned int n) { if (!(n < this->size())) _invalid_parameter_noinfo(); return *(this->_Myfirst + n); }
+    // vector::size()'s body, written out: the exe's inline element access stays inline in functions that call the
+    // out-of-line std::vector<T>::size (e.g. ChunkPool<160>::~ChunkPool 0x006C3A30 calls size out of line in its loop
+    // condition and tests the index inline in the same iteration)
+    __forceinline unsigned int InlineSize() const { return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast - this->_Myfirst); }
+    __forceinline T& operator[](unsigned int n) { if (n < InlineSize()) return CheckedAt(n); return s_default; }
+    __forceinline T& CheckedAt(unsigned int n) { if (!(n < InlineSize())) _invalid_parameter_noinfo(); return *(this->_Myfirst + n); }
+
     __forceinline const T& operator[](unsigned int n) const {
         if (n < size()) return std::vector<T>::operator[](n);
         return s_default;
@@ -92,14 +97,17 @@ public:
     void Clear();
     void Clear(bool release);
     void Resize(unsigned int count);
-    void RemoveAt(unsigned int index);
+    void RemoveAt(unsigned int index);  // 0x00A478E0 (<Vector3>)
+    // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out of line, erases `count` elements from
+    // index (clamped to the end) when the start is set and the index is below the size
+    void RemoveRange(unsigned int index, unsigned int count);
     // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>> 0x0062B140 has the same body with an 8-byte
     // stride): __thiscall, ret 4, the value passed by address; the index of the first equal element, or -1.
     int IndexOf(const T& value);
     // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address: IndexOf, else the count (null start tested first)
     // and push_back; returns the element's index
     int FindOrAppend(const T& value);
-    static void __cdecl Reset(void* vec);
+    static void __cdecl Reset(int first, void* vec);  // the first argument is unused (0x004ACAC0: vec is read at +0x28 past its own frame)
     // 0x0071D410 (one folded body; the library calls it std::vector<unsigned int>::append): __thiscall, ret 4, the other
     // array by address; appends its elements (ItemLocation::MoveItemList adds a move's displaced items to its own).
     void append(const ECDynArray* other);

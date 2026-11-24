@@ -537,7 +537,7 @@ GImage* GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
     switch(Type)
     {
         case GFxFill_LinearGradient:
-        if ((imVar = GImage::CreateImage(GImage::Image_ARGB_8888, 256, 1))!=0)
+        if ((imVar = GImage::Create(GImage::Image_ARGB_8888, 256, 1))!=0)
         {
             for (iVar = 0; iVar < imVar->Width; iVar++)
             {
@@ -553,7 +553,7 @@ GImage* GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
 
         case GFxFill_RadialGradient:
         imgSizeVar = ComputeRadialGradientImageSize(paramsArg);
-        if ((imVar = GImage::CreateImage(GImage::Image_ARGB_8888, imgSizeVar, imgSizeVar))!=0)
+        if ((imVar = GImage::Create(GImage::Image_ARGB_8888, imgSizeVar, imgSizeVar))!=0)
         {
             centerVar = imVar->Height / 2.0f;
             radiusVar = centerVar - 1;
@@ -595,7 +595,7 @@ GImage* GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
 
         case GFxFill_FocalPointGradient:
         imgSizeVar = ComputeRadialGradientImageSize(paramsArg);
-        if ((imVar = GImage::CreateImage(GImage::Image_ARGB_8888, imgSizeVar, imgSizeVar))!=0)
+        if ((imVar = GImage::Create(GImage::Image_ARGB_8888, imgSizeVar, imgSizeVar))!=0)
         {
             centerVar = imVar->Height / 2.0f;
             radiusVar = centerVar - 1;

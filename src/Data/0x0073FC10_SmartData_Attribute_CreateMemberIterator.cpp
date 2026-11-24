@@ -1,26 +1,16 @@
+#include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 class Backpack;
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
-namespace SmartData {
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    char pad0[0xc];
-    void* container0C;
-    void* CreateMemberIterator();
-};
-}
 
 // FUNCTION: 0x0073FC10
 template <>
 void* SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    void* c = this->container0C;
+    Backpack* c = this->value;
     if (c != 0)
     {
         void* p = ::operator new(0xc);

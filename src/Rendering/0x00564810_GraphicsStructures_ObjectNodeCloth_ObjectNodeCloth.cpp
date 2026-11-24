@@ -1,9 +1,5 @@
 #include <vector>
-// LightState.h still declares its own std::vector; keep it apart from the real one.
-#define vector LightStateVector
 #include "Renderer/LightState.h"  // verified class header (tools/adopt.py)
-#undef vector
-template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"

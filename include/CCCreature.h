@@ -16,8 +16,34 @@ class ClassRank;
 class AcquireItemMessage;
 class AcquireAllItemsMessage;
 
+class DisplayFloatyMessage;
+class DropItemMessage;
+class EquipItemMessage;
+class HideAbilityHeaderMessage;
+class PlaySoundSetEntryMessage;
+class SetQuickslotMessage;
+class SetSoundSetMessage;
+class ShowAbilityHeaderMessage;
+class SwitchWeaponSetMessage;
+class SwitchWeaponSetNowMessage;
+class UnequipItemMessage;
 class CCCreature : public CCObject, public ItemPossessor {
 public:
+    // The exe's overloaded name for the message handlers (the template arguments of the handler RTTI carry it);
+    // the bodies are the HandleMessage_<Message> functions below.
+    bool HandleMessage(const AcquireAllItemsMessage& message);
+    bool HandleMessage(const AcquireItemMessage& message);
+    bool HandleMessage(const DisplayFloatyMessage& message);
+    bool HandleMessage(const DropItemMessage& message);
+    bool HandleMessage(const EquipItemMessage& message);
+    bool HandleMessage(const HideAbilityHeaderMessage& message);
+    bool HandleMessage(const PlaySoundSetEntryMessage& message);
+    bool HandleMessage(const SetQuickslotMessage& message);
+    bool HandleMessage(const SetSoundSetMessage& message);
+    bool HandleMessage(const ShowAbilityHeaderMessage& message);
+    bool HandleMessage(const SwitchWeaponSetMessage& message);
+    bool HandleMessage(const SwitchWeaponSetNowMessage& message);
+    bool HandleMessage(const UnequipItemMessage& message);
     // own slots after CCObject's 112 (CCCreature's table 0x00B10484); signatures not read unless used
     virtual void SetTag();                  // slot 112, 0x006A2170
     virtual void vf1C4();                   // slot 113, Stub::ReturnThis

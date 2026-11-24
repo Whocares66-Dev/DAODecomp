@@ -1,31 +1,9 @@
 #include <intrin.h>
+#include "SmartData/Attribute.h"
 #include "SmartData/MapMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
-namespace ECBase {
-template <class K, class V, class P>
-class ECHashMap {
-public:
-    int pad[4];
-};
-template <class K>
-class ECHashParams {};
-}
-
-namespace SmartData {
-class NamedMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* CreateMemberIterator();
-};
-}
-
 // FUNCTION: 0x00407290
-template <>
-void* SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::Attribute<int, int, int, int>*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
+void* SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > Map;
     typedef MapMemberIteratorImpl<Map> Iter;
