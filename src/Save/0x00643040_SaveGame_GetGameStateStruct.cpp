@@ -1,13 +1,7 @@
 #include "Gff4/BlockRef.h"
 // Candidate for 0x00643040 SaveGame::GetGameStateStruct.
 
-namespace Gff4 {
-}
-
-// Complete the shared File interface with the root-reference accessor.
-#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); BlockRef GetRootRef()
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef ReadTemplates
 
 class SaveGame {
 public:

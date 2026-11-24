@@ -44,9 +44,10 @@ public:
     ECBase::ECString* GetStringById(void* result, unsigned int id, const std::wstring& defaultValue);
     unsigned char GetUInt8(unsigned int id, const std::wstring& defaultValue);
 };
-class File {
+// RootedFile (Gff4/RootedFile.h) cannot sit beside this unit's ECDynArray and AddInItem renames yet
+class RootedFile {
 public:
-    void GetRootRef(void* out);
+    void GetRootRef(void* out);  // 0x004DAAA0
 };
 }
 
@@ -66,7 +67,7 @@ private:
     char pad0[0x6D1C];
     OfferManager* offerMgr;
     char pad1[0x6F10 - 0x6D20];
-    Gff4::File* file6F10;
+    Gff4::RootedFile* file6F10;
 };
 
 class OfferName {

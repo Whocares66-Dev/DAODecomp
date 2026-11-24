@@ -8,11 +8,8 @@ namespace ECFileAccess { namespace FileAccessStd = ::std; }
 #define std FileAccessStd
 #include "ECFileAccess/FileAccess.h"
 #undef std
-// Complete the File interface used to retrieve the profile root.
-#define ReadTemplates(...) IsRootBlockValid(); void GetRootRef(void*); bool ReadTemplates(__VA_ARGS__)
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 
-#undef ReadTemplates
 
 
 
@@ -75,8 +72,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess* file, in
             if (old) { old->~RootedFile(); ::operator delete(old); file6F10 = 0; }
             return 0;
         }
-        Gff4::BlockRef ref;
-        file6F10->GetRootRef(&ref);
+        Gff4::BlockRef ref = file6F10->GetRootRef();
         if (ref.a) {
             if (EngineServices::GetBuildVersion())
                 ((Stub*)EngineServices::GetBuildVersion())->GetDword_0x0();

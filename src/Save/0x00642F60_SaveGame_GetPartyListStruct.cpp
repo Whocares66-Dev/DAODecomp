@@ -1,13 +1,7 @@
 #include "Gff4/BlockRef.h"
 // Candidate for 0x00642F60 SaveGame::GetPartyListStruct.
 
-namespace Gff4 {
-}
-
-// Complete the shared File interface without changing its layout.
-#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); BlockRef GetRootRef()
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef ReadTemplates
 
 class SaveGame {
 public:
