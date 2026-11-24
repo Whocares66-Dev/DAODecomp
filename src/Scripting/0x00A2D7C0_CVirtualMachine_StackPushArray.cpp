@@ -1,32 +1,21 @@
-// Candidate for 0x00A2D7C0 CVirtualMachine::StackPushArray.
-
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-
-
-class CVirtualMachineStack
-{
-public:
-    int pad0[4];
-    int* values;
-    void PushCell(int tag);
-    int GetDword_0x0();
-};
+#include "ScriptArray.h"
+#include "CVirtualMachineStack.h"
 
 class CVirtualMachine
 {
 public:
     int pad0[0x1738 / 4];
-    CVirtualMachineStack stack;
-    int StackPushArray(int* param);
+    CVirtualMachineStack stack;  // +0x1738
+    int StackPushArray(const ScriptArray* array);
 };
 
 // FUNCTION: 0x00A2D7C0
-int CVirtualMachine::StackPushArray(int* param)
+int CVirtualMachine::StackPushArray(const ScriptArray* array)
 {
-    if (param != 0) {
-        stack.PushCell(*param);
+    if (array != 0) {
+        stack.PushCell(array->type);
         int count = stack.GetDword_0x0();
-        stack.values[count - 1] = (int)new ScriptArray(*(ScriptArray*)param);
+        stack.values[count - 1] = (int)new ScriptArray(*array);
         return 1;
     }
     return 0;

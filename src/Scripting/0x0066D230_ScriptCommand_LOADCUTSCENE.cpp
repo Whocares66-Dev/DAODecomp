@@ -7,23 +7,13 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 // StructReader carries older declarations of these shared types.
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-// Supply the missing method declaration without changing the player's layout.
-#define unk94 unk94; bool BindObjectIdToActorByTag(ECBase::ECString* tag, int objectId, bool putBack)
-#include "GameModeCutsceneData.h"  // verified class header (tools/adopt.py)
-#undef unk94
+#include "ScriptArray.h"
+#include "ECBase/ECDynArray.h"
+#include "GameModeCutsceneData.h"
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T* At(unsigned int index);
-};
-}
-
-class Core {
-public:
-    int* VectorAt(unsigned int index);
-};
+// out of line in the exe (0x00A2DAB0, 0x005C1770)
+template<> void* ECBase::ECDynArray<ECBase::PoolString*>::At(unsigned int n);
+template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 
 class GameModeController {
 public:
@@ -97,13 +87,13 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 if (cd != 0) {
                     (*(GameModeController**)((char*)g_clientExoApp + 0x114))->SetGameMode(5, 1, cd);
                     unsigned int n = arrays[0]->Size();
-                    ECBase::ECDynArray<ECBase::ECString*>* strs = (ECBase::ECDynArray<ECBase::ECString*>*)arrays[0]->GetStringVector();
-                    Core* objs = (Core*)arrays[1]->GetObjectVector();
+                    ScriptArray::StringArray* strs = arrays[0]->GetStringVector();
+                    ScriptArray::ObjectArray* objs = arrays[1]->GetObjectVector();
                     for (unsigned int i = 0; i < n; ++i) {
-                        ECBase::ECString s(*(*strs->At(i)));
-                        int id = *objs->VectorAt(i);
+                        ECBase::ECString s(**(ECBase::PoolString**)strs->At(i));
+                        int id = *(int*)objs->At(i);
                         CutscenePlayer* player = cd->player4;
-                        player->BindObjectIdToActorByTag(&s, id, true);
+                        player->BindObjectIdToActorByTag(s, id, true);
                     }
 
 

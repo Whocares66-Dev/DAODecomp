@@ -1,16 +1,16 @@
 #include <math.h>
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
+#include "ScriptArray.h"
 
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPushArray(int* param);
+    int StackPushArray(const ScriptArray* array);
 };
 
 
 class CCArea {
 public:
-    void* GetTeam(int teamId, int teamType);
+    ScriptArray::ObjectArray* GetTeam(int teamId, int teamType);
 };
 
 class CCModule {
@@ -75,15 +75,15 @@ int ScriptCommand::GETTEAM(int, int argc)
         if (m) {
             CCArea* area = m->CurrentArea();
             if (area) {
-                void* obj = area->GetTeam(team, teamType);
-                if (obj)
-                    param = new ScriptArray((std::vector<int>*)obj);
+                ScriptArray::ObjectArray* members = area->GetTeam(team, teamType);
+                if (members)
+                    param = new ScriptArray(members);
             }
         }
     }
     if (!param)
-        param = new ScriptArray(0x43);
-    if (g_pVirtualMachine->StackPushArray((int*)param) == 0)
+        param = new ScriptArray(ScriptArray::kObject);
+    if (g_pVirtualMachine->StackPushArray(param) == 0)
         return -638;
     if (param)
         delete param;

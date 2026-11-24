@@ -1,28 +1,11 @@
-// Candidate for 0x00A2F140 CVirtualMachine::StackPushNewArray.
-
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-void* operator new(unsigned int size);
-
-namespace Stub {
-int GetDword_0x0();
-}
-
-class CVirtualMachineStack
-{
-public:
-    int pad0[4];
-    int* values;
-    void PushCell(int tag);
-    int GetDword_0x0();
-};
-
-
+#include "ScriptArray.h"
+#include "CVirtualMachineStack.h"
 
 class CVirtualMachine
 {
 public:
     char pad0[0x1738];
-    CVirtualMachineStack stack;
+    CVirtualMachineStack stack;  // +0x1738
     int StackPushNewArray(int arrayType);
 };
 

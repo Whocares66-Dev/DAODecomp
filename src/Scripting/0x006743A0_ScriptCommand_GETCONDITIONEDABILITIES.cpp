@@ -1,18 +1,9 @@
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-template<> class vector<unsigned int> {
-public:
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include "ScriptArray.h"
+#include "ECBase/ECDynArray.h"
 
 class CCCreatureStats {
 public:
-    void ForScript_GetConditionedAbilities(std::vector<unsigned int>* out, int conditions);
+    void ForScript_GetConditionedAbilities(ECBase::ECDynArray<int>* out, int conditions);
 };
 
 namespace SmartData {
@@ -26,7 +17,7 @@ class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* value);
     int StackPopInteger(int* value);
-    int StackPushArray(ScriptArray* param);
+    int StackPushArray(const ScriptArray* array);
 };
 
 class CClientExoApp {
@@ -59,7 +50,7 @@ int ScriptCommand::GETCONDITIONEDABILITIES(int, int)
     if (g_pVirtualMachine->StackPopInteger(&conditions) == 0)
         return -639;
     CCCreature* creature = (CCCreature*)g_clientExoApp->GetCreatureById(creatureId);
-    std::vector<unsigned int> abilities(0u);
+    ECBase::ECDynArray<int> abilities;
     if (creature != 0) {
         CCCreatureStats* b = creature->attr.Get();
         b->ForScript_GetConditionedAbilities(&abilities, conditions);
@@ -67,9 +58,6 @@ int ScriptCommand::GETCONDITIONEDABILITIES(int, int)
     p = new ScriptArray(&abilities);
     if (g_pVirtualMachine->StackPushArray(p) == 0)
         return -638;
-    if (p != 0) {
-        p->~ScriptArray();
-        ::operator delete(p);
-    }
+    delete p;
     return 0;
 }

@@ -1,29 +1,18 @@
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-template<class T> class vector;
-template<> class vector<int> {
-public:
-    int pad[4];
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    vector& operator=(const vector& other);
-};
-}
+#include "ScriptArray.h"
+#include "ECBase/ECDynArray.h"
 
 class CVirtualMachine {
 public:
     int StackPopObject(void* out);
     int StackPopInteger(int* out);
-    int StackPushArray(void* arr);
+    int StackPushArray(const ScriptArray* array);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
 
 class CCCreature {
 public:
-    std::vector<int> ForScript_GetPerceivedCreatureList(int mode);
+    ECBase::ECDynArray<unsigned int> ForScript_GetPerceivedCreatureList(int mode);
 };
 
 class CCObject {
@@ -42,7 +31,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-
 class ScriptCommand {
 public:
     int GETPERCEIVEDCREATURELIST(int commandId, int argumentCount);
@@ -57,7 +45,7 @@ int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
         return -0x27f;
     if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
         return -0x27f;
-    std::vector<int> list(0);
+    ECBase::ECDynArray<unsigned int> list;
     CCObject* obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0) {
         if (obj->GetBackend() != 0) {
@@ -67,10 +55,7 @@ int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
     ScriptArray* arr = new ScriptArray(&list);
     if (g_pVirtualMachine->StackPushArray(arr) == 0)
         return -0x27e;
-    if (arr != 0) {
-        arr->~ScriptArray();
-        ::operator delete(arr);
-    }
+    delete arr;
     return 0;
 }
 

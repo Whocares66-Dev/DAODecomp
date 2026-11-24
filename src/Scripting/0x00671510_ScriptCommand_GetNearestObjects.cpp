@@ -1,26 +1,17 @@
 #include <xmmintrin.h>
-namespace std {
-class wstring { public: wchar_t pad[14]; wstring(); ~wstring(); };
-template<class T> class vector;
-template<> class vector<void*> { public: int pad; void** begin; void** end; void** capacity; vector(unsigned int); ~vector() throw() { _Tidy(); } void _Tidy() throw(); };
-template<> class vector<unsigned int> : public vector<void*> { public: void resize(unsigned int); };
-template<> class vector<int> { public: int pad; int* begin; int* end; int* capacity; vector(unsigned int); ~vector() throw() { ((vector<void*>*)this)->_Tidy(); } void resize(unsigned int n) { ((vector<unsigned int>*)this)->resize(n); } };
-}
 #include "ScriptArray.h"
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray(unsigned n):std::vector<T>(n) {} ECDynArray& operator=(const ECDynArray&); };
-}
-namespace Core {
-// A four-byte aggregate index stays on the stack under VC8 fastcall.
-// The array pointer arrives in ECX; the callee returns with ret 4.
-struct VectorIndex { unsigned int value; };
-template<class T> void* __fastcall VectorAt(ECBase::ECDynArray<T>*, VectorIndex);
-}
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+
+// out of line in the exe (0x005C1770, 0x0063D330)
+template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
+template<> void std::vector<unsigned int>::resize(size_type newSize);
+
 struct __declspec(align(16)) Vector3 { float x,y,z; };
 class Location { public: float x,y,z; int pad[5]; int area; ~Location(); __forceinline Vector3 GetPosition() const { Vector3 v={x,y,z}; return v; } __forceinline int GetArea() const { return area; } };
-class CVirtualMachine { public: int StackPopObject(unsigned int*); int StackPopInteger(int*); int StackPopString(std::wstring*); int StackPopEngineStructure(int,Location**); int StackPushArray(ScriptArray*); };
+class CVirtualMachine { public: int StackPopObject(unsigned int*); int StackPopInteger(int*); int StackPopString(ECBase::ECString*); int StackPopEngineStructure(int,Location**); int StackPushArray(const ScriptArray*); };
 class CCObject;
-class CCArea { public: ECBase::ECDynArray<int> GetNearestObjects(CCObject*,int,int,std::wstring*,int,int,int,int,int); ECBase::ECDynArray<int> GetNearestObjectsToLocation(Vector3*,int,int); };
+class CCArea { public: ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject*,int,int,ECBase::ECString*,int,int,int,int,int); ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3*,int,int); };
 class CCObject { public: CCArea* Area(); };
 class CClientExoApp { public: CCObject* GetObjectById(unsigned int); CCArea* GetGameObjectById(int); };
 extern CVirtualMachine* g_pVirtualMachine;
@@ -30,12 +21,12 @@ class ScriptCommand { public: int GetNearestObjects(int,int); };
 int ScriptCommand::GetNearestObjects(int command, int argc)
 {
     unsigned int object = -1;
-    std::wstring text;
+    ECBase::ECString text;
     int filter = -1;
     int type = 0;
     Location* location;
-    ECBase::ECDynArray<int> found(0);
-    ECBase::ECDynArray<int> result(0);
+    ECBase::ECDynArray<unsigned int> found;
+    ECBase::ECDynArray<unsigned int> result;
     Vector3 position = {0.0f, 0.0f, 0.0f};
     location = 0;
 
@@ -80,19 +71,17 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
         if (area) found = area->GetNearestObjectsToLocation(&position, flags, count);
     }
 
-    int size = found.begin == 0 ? 0 : (int)(found.end - found.begin);
+    int size = found.size();
     int n;
     if (size < count) {
-        size = found.begin == 0 ? 0 : (int)(found.end - found.begin);
+        size = found.size();
         n = size;
     } else {
         n = count;
     }
     result.resize(n);
-    for (int i = 0; i < n; ++i) {
-        Core::VectorIndex index = {i};
-        *(int*)Core::VectorAt(&result, index) = *(int*)Core::VectorAt(&found, index);
-    }
+    for (int i = 0; i < n; ++i)
+        *(unsigned int*)result.At(i) = *(unsigned int*)found.At(i);
 
     ScriptArray* array = new ScriptArray(&result);
     if (!g_pVirtualMachine->StackPushArray(array)) return -638;

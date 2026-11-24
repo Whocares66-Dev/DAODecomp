@@ -1,24 +1,12 @@
-#define _interlockedbittestandset _intrin_bittestandset
-#define _interlockedbittestandreset _intrin_bittestandreset
-#include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#include "CItem.h"  // verified class header (tools/adopt.py)
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
+#include "ScriptArray.h"
+#include "ECBase/ECDynArray.h"
 
-// Retain the temporary vector's original cleanup with the shared vector layout.
-namespace std {
-template<> class vector<void*> : public vector<int> {
-public:
-    vector(unsigned int count) : vector<int>(count) {}
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+class CItem;
 
+// the item's sub-item list (+0xC of the inventory at the item's +0x4BC), through the linker-folded address getter
 class Stub {
 public:
-    void* GetAddress_0xC();
+    ECBase::ECDynArray<unsigned int>* GetAddress_0xC();
 };
 
 class CClientExoApp {
@@ -29,7 +17,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* value);
-    int StackPushArray(int* param);
+    int StackPushArray(const ScriptArray* array);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -50,14 +38,14 @@ int ScriptCommand::GETITEMSUBITEMS(int, int)
         return -639;
     CItem* item = (CItem*)g_clientExoApp->GetItemById(id);
     if (item != 0) {
-        void* addr = ((Stub*)((char*)item + 0x4bc))->GetAddress_0xC();
-        ScriptArray* arr = new ScriptArray((std::vector<int>*)addr);
-        if (g_pVirtualMachine->StackPushArray((int*)arr) == 0)
+        ECBase::ECDynArray<unsigned int>* items = ((Stub*)((char*)item + 0x4bc))->GetAddress_0xC();
+        ScriptArray* arr = new ScriptArray(items);
+        if (g_pVirtualMachine->StackPushArray(arr) == 0)
             return -638;
     } else {
-        std::vector<void*> list(0);
+        ECBase::ECDynArray<unsigned int> list;
         ScriptArray* arr2 = new ScriptArray(&list);
-        if (g_pVirtualMachine->StackPushArray((int*)arr2) == 0)
+        if (g_pVirtualMachine->StackPushArray(arr2) == 0)
             return -638;
     }
     return 0;

@@ -1,11 +1,9 @@
-#include "EffectVectorStorage.h"
-template<> std::vector<unsigned int>::vector(size_type);
-template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-#define std script_array_std
 #include "ScriptArray.h"
-#undef std
+#include "ECBase/ECDynArray.h"
 #include "EffectsHolder.h"
+
+// out of line in the exe (0x0067D390)
+template<> std::vector<void*>::size_type std::vector<void*>::size() const;
 
 class GameObject {
 public:
@@ -36,7 +34,7 @@ class CVirtualMachine {
 public:
     int StackPopObject(int* value);
     int StackPopInteger(int* value);
-    int StackPushArray(int* param);
+    int StackPushArray(const ScriptArray* array);
     int StackPushInteger(int value);
 };
 
@@ -81,27 +79,21 @@ int ScriptCommand::GETEFFECTS(int effectType, int argc)
     EffectsHolder* holder = 0;
     if (go != 0)
         holder = go->GetEffectsHolder();
-    std::vector<void*>* vec = new std::vector<void*>(0);
+    ScriptArray::StructureArray* vec = new ScriptArray::StructureArray();
     if (holder != 0)
         holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
     if (effectType == 0x49) {
         ScriptArray* arr = new ScriptArray(3, vec);
-        if (g_VirtualMachine->StackPushArray((int*)arr) == 0)
+        if (g_VirtualMachine->StackPushArray(arr) == 0)
             return -638;
-        if (arr != 0) {
-            arr->~ScriptArray();
-            ::operator delete(arr);
-        }
+        delete arr;
     } else if (effectType == 0x4a) {
-        unsigned int n = ((std::vector<unsigned int>*)vec)->size();
+        unsigned int n = vec->size();
         int r = 0u < n;
         if (g_VirtualMachine->StackPushInteger(r) == 0)
             return -638;
     }
-    if (vec != 0) {
-        static_cast<EffectVectorStorage<void*>*>(vec)->_Tidy();
-        ::operator delete(vec);
-    }
+    delete vec;
     return 0;
 }
 
