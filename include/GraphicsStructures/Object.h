@@ -211,6 +211,42 @@ public:
     virtual void GetSnapToPointPosition(float* out, unsigned int index);            // slot 72, 0x00547E10
     virtual void ResetRemoteMaterial();                                              // slot 87, 0x00543EB0
 
+    // Non-virtual members, at their addresses, with the signatures their matched units compile to
+    void AddCrustNode(void* crustNode);                                              // 0x0054EA50
+    void AddEmitterNode(ObjectNode* node);                                           // 0x0054D7F0
+    void AddLightNode(void* lightInterface);                                         // 0x0054D7C0
+    void AddRenderableNode(unsigned int nodeInterface);                              // 0x0054D790
+    void ApplyRemoteMaterial(void* param);                                           // 0x00546350
+    void ApplyTintColor(const void* tint);                                           // 0x005452C0
+    void ClearAnimationArrays();                                                     // 0x0054CC40
+    void CreateNodePhysicsActors();                                                  // 0x0054D730
+    void* DetachPhysicsObject();                                                     // 0x00542770
+    void EnsureTransformsUpdated();                                                  // 0x00542700
+    int FindAnimationTreeIndex(ECBase::ECString* treeName);                          // 0x00548650
+    ExportValue* FindExportValueByTarget(const void* target);                        // 0x00547C10
+    int GetFacialAnimationPlayer();                                                  // 0x0054F840
+    double GetFrameDelta();                                                          // 0x005502D0
+    void* GetRemoteMaterialField(int channel, bool* unused);                         // 0x00542A50
+    bool GetSoundMaterial(int* outMaterial);                                         // 0x005429C0
+    bool HasAnimationTrees();                                                        // 0x00547910
+    bool HasPhysicsNodes();                                                          // 0x0054CD90
+    void InvalidateDependencies();                                                   // 0x00548E50
+    bool MarkDirtyIfShown();                                                         // 0x00542980
+    void RegisterBoneNode(int index, ObjectNode* node);                              // 0x00546D10
+    void ReleaseContents(void* object);                                              // 0x00568270
+    void ReleaseDependencies();                                                      // 0x0054DAC0
+    void ReleaseNodePhysicsActor(void* actor);                                       // 0x00547880
+    void ReleaseTrackRow(unsigned slot);                                             // 0x00546E20
+    void RemoveDependency(void* dependency);                                         // 0x0054A280
+    void ResetClipKeyCursors(void* clipEntry);                                       // 0x00549580
+    void SetClothSimulationInTree(bool enable, void* node);                          // 0x005429E0
+    void SetCrustFollowedObject(void* target);                                       // 0x00543D70
+    void SetForceUpdate(bool force);                                                 // 0x00542960
+    void SetLightState(void* lightState);                                            // 0x00542AA0
+    void SetPhysicsObject(Physics::PhysicsObject* physicsObject);                    // 0x00542720
+    void SyncUmbraProxyVisibility();                                                 // 0x00543B40
+    void TakeOverFrom(Object* source, bool takePhysics, bool copyMaterials);         // 0x0054E180
+
     ECBase::ECString modelName;                                                       // +0x14 (Object::Object 0x0054F990 copies its name argument here)
     char pad30[0x38 - 0x30];
     unsigned int groupsMask;                                                         // +0x38
