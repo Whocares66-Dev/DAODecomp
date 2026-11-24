@@ -63,12 +63,12 @@ void Graphics::MaterialPassTemp::BuildPass()
     this->pass->LoadStateBlock(reinterpret_cast<const std::wstring&>(state));
     this->pass->SetRequiredStreams(&requiredStreams);
 
-    unsigned count = params.Count();
+    unsigned count = params.size();
     for (unsigned i = 0; i < count; ++i) {
         this->pass->AddParameter(params[i]);
     }
 
-    count = internalParams.Count();
+    count = internalParams.size();
     for (unsigned i = 0; i < count; ++i) {
         if (internalParams[i]->usage != 0) this->pass->AddBinding(internalParams[i]);
     }
