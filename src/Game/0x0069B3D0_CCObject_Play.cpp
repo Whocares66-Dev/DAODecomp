@@ -1,13 +1,6 @@
+#include "ECBase/ECString.h"
 #include <stdlib.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 class GdaTables {
 public:
@@ -107,10 +100,17 @@ public:
 
     bool HasAnimation(int id);
     unsigned char IsAnimationLooping(int animId);
-    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, std::wstring* name1, std::wstring* name2, int rootMotion);
+    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, ECBase::ECString* name1, ECBase::ECString* name2, int rootMotion);
     void QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag);
     void QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag);
 };
+
+// The two names are the caller's temporaries (no /GS buffer cookie); the second is built first.
+static __forceinline void PlayNamed(CCObject* self, unsigned int anim, float speed, float blend,
+                                    const ECBase::ECString& name1, const ECBase::ECString& name2)
+{
+    self->PlayOnAnimBase(anim, speed, blend, 0.0f, (ECBase::ECString*)&name1, (ECBase::ECString*)&name2, 1);
+}
 
 // FUNCTION: 0x0069B3D0
 void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
@@ -129,22 +129,14 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
                     float jitter = (float)(r % (90 * animId)) / 100.0 - 0.44999998807907104;
                     speed = jitter + speed;
                 }
-                {
-                    std::wstring a(L"");
-                    std::wstring b(L"");
-                    PlayOnAnimBase(animId, speed, blend, 0.0f, &b, &a, 1);
-                }
+                PlayNamed(this, animId, speed, blend, L"", L"");
                 field3D0 = 0;
             }
         } else {
             if (vf4() == 0) return;
             int anim = GdaTables::GetAnimReplacement((unsigned short)animId);
             if (!HasAnimation(anim)) return;
-            {
-                std::wstring c(L"");
-                std::wstring d(L"");
-                PlayOnAnimBase(anim, speed, blend, 0.0f, &d, &c, 1);
-            }
+            PlayNamed(this, anim, speed, blend, L"", L"");
             field3D0 = 0;
         }
         OnAnimationPlayed();

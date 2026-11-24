@@ -1,16 +1,9 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 // Virtual slots of the member table's vftable (slot 4 = RemoveMember, slot 6 = GetMemberId).
-typedef unsigned int (__thiscall *GetMemberIdFn)(void* self, std::wstring* name);
+typedef unsigned int (__thiscall *GetMemberIdFn)(void* self, ECBase::ECString* name);
 typedef void (__thiscall *RemoveMemberFn)(void* self, unsigned int key);
 
 class MemberTable {
@@ -21,7 +14,7 @@ public:
     virtual void Slot3();
     virtual void RemoveMember(unsigned int key);
     virtual void Slot5();
-    virtual unsigned int GetMemberId(std::wstring* name);
+    virtual unsigned int GetMemberId(ECBase::ECString* name);
 };
 
 class CreatureAbilities {
@@ -47,81 +40,29 @@ public:
     void UnregisterAttributes();
 };
 
+// Each member name is the caller's temporary (no /GS buffer cookie).
+static __forceinline void UnregisterNamedMember(void* table, const ECBase::ECString& name)
+{
+    void** vt = *(void***)table;
+    unsigned int key = ((GetMemberIdFn)vt[6])(table, (ECBase::ECString*)&name);
+    ((RemoveMemberFn)vt[4])(table, key);
+}
+
 // FUNCTION: 0x00719B70
 void CCCreatureStats::UnregisterAttributes() {
     if (creatureAbilities != 0) {
-        {
-            std::wstring name(L"QuickSlots");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"QuickbarExpandValue");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"QuickbarLocked");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"AutoLevelUp");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"PromptAutoLevelUp");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"Spells");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"Talents");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"Skills");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"ItemAbilities");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"TalentChains");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"SpellChains");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
-        {
-            std::wstring name(L"SkillChains");
-            void** vt = *(void***)&memberTable;
-            unsigned int key = ((GetMemberIdFn)vt[6])(&memberTable, &name);
-            ((RemoveMemberFn)vt[4])(&memberTable, key);
-        }
+        UnregisterNamedMember(&memberTable, L"QuickSlots");
+        UnregisterNamedMember(&memberTable, L"QuickbarExpandValue");
+        UnregisterNamedMember(&memberTable, L"QuickbarLocked");
+        UnregisterNamedMember(&memberTable, L"AutoLevelUp");
+        UnregisterNamedMember(&memberTable, L"PromptAutoLevelUp");
+        UnregisterNamedMember(&memberTable, L"Spells");
+        UnregisterNamedMember(&memberTable, L"Talents");
+        UnregisterNamedMember(&memberTable, L"Skills");
+        UnregisterNamedMember(&memberTable, L"ItemAbilities");
+        UnregisterNamedMember(&memberTable, L"TalentChains");
+        UnregisterNamedMember(&memberTable, L"SpellChains");
+        UnregisterNamedMember(&memberTable, L"SkillChains");
         CreatureAbilities* a = creatureAbilities;
         if (a != 0) {
             a->~CreatureAbilities();

@@ -1,13 +1,6 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
 
 namespace SmartData {
 class Attribute {
@@ -33,7 +26,7 @@ public:
     char pad0[4];
     SmartData::Attribute attr4;
     char pad1[0x26c - 5];
-    std::wstring name;
+    ECBase::ECString name;
     unsigned char flag288;
 };
 
@@ -114,11 +107,8 @@ int CCPlayer::CreateHeroFromChargen(void* saveGame, bool appearanceOnly)
     CCHero* hero = this->CreateHero(0xffffffff, charH, 0);
     if (party->GetActiveCount() == 0) {
         if (hero != 0) {
-            {
-                std::wstring tmp(L"player_core");
-                hero->name = tmp;
-                hero->flag288 = 1;
-            }
+            // one full expression: the name's temporary is destroyed after the flag is set
+            hero->name = L"player_core", hero->flag288 = 1;
             party->SetFollowerState(hero->attr4.Get(), 1);
         }
         if (party->GetActiveCount() == 0) {
