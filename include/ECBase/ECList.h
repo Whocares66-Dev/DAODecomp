@@ -20,6 +20,9 @@ public:
     T* GetNext(Cursor* cursor);  // 0x00406030
     T* GetPrev(Cursor* cursor);  // 0x006AD400
     T* GetFirst(Cursor* cursor);  // 0x004DF670 (folded: Stub::ListFrontOrDefault)
+    // 0x005D7080 (ECList<ECFileAccess::DirectoryEntry>; the library names it ECList<?>::front): the first position, as GetFirst
+    using std::list<T>::front;
+    T* front(Cursor* cursor);
     // 0x0062ABC0 (ret 8): constructs a Cursor in the raw storage at out (std::pair's constructor, 0x005389F0), erases
     // the position's element (std::list::erase), stores the following position in *out and clears the position's
     // valid flag; returns out (valid when the new position is not end()).
