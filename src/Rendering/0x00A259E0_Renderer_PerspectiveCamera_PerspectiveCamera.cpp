@@ -3,19 +3,7 @@
 
 #include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
 
-// The renderer header supplies its own declaration of the camera vtable.
-// Give that declaration a distinct name in this translation unit.
-#define ICamera ICameraRendererView
-#define slot3() SetFieldOfView(float)
-#define slot17() UnprojectScreenPoint(int, int, Math::Vector4f*, Math::Vector4f*)
-#define slot20() GetFrustumCorners(Math::Vector4f*)
-#define slot21() GetFrustumPlanes(void*)
 #include "Renderer/ICameraInternal.h"  // verified class header (tools/adopt.py)
-#undef slot21
-#undef slot20
-#undef slot17
-#undef slot3
-#undef ICamera
 
 namespace Renderer {
 class PerspectiveCamera : public Renderer::ICameraInternal {

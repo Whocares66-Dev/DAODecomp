@@ -6,12 +6,6 @@ class XML_Document_Node : public XMLParser3000::XMLNodeBuilder {
 public:
     ECBase::ECString& GetAttribute(const ECBase::ECString&, ECBase::ECString&);
 };
-class String : public ECBase::ECString {
-public:
-    __forceinline String(const ECBase::ECString& s) : ECBase::ECString(s) {}
-    int WideToLong();
-    long WideToLongSigned();
-};
 __forceinline ECBase::ECString& GetAttribute(XML_Document_Node* node, const ECBase::ECString& name, ECBase::ECString& fallback) {
     return node->GetAttribute(name, fallback);
 }
@@ -28,7 +22,7 @@ __forceinline void SetDword(Gff4::FlatRef* out, unsigned int id, const unsigned 
 void GraphicsStructures::ReadXMLNode(XML_Document_Node* node, Gff4::FlatRef* out, bool flag)
 {
     out->SetStringField(6000, &GetAttribute(node, L"Name", g_emptyString));
-    String material(GetAttribute(node, L"SoundMaterialType", g_emptyString));
+    ECBase::ECString material(GetAttribute(node, L"SoundMaterialType", g_emptyString));
     unsigned char value = (unsigned char)material.WideToLong();
     SetByte(out, 0x18ba, value);
     if (flag) {

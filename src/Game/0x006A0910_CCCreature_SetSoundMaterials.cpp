@@ -14,17 +14,10 @@ public:
 
 };
 
-class String {
-public:
-    StringTemporary ToLowerAscii();
-};
-
-typedef StringTemporary (ECBase::ECString::*TrimMethod)(void*);
-
 #include "CRules.h"
 
 extern CRules* g_rules;
-extern char DAT_00ADEE0C[];
+extern wchar_t DAT_00ADEE0C[];
 
 class CAppearance {
 public:
@@ -57,10 +50,10 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
     if (!keepFootstepAndSize) {
         StringTemporary name1("Unknown");
         g_rules->GetString(2, appearanceType, 0xda48e219, &name1);
-        field950 = ((String*)&(name1.value().*reinterpret_cast<TrimMethod>(&ECBase::ECString::Trim))(DAT_00ADEE0C))->ToLowerAscii().value().Crc32();
+        field950 = name1.value().Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
         StringTemporary name2("Unknown");
         g_rules->GetString(2, appearanceType, 0xc7cb6561, &name2);
-        field934 = ((String*)&(name2.value().*reinterpret_cast<TrimMethod>(&ECBase::ECString::Trim))(DAT_00ADEE0C))->ToLowerAscii().value().Crc32();
+        field934 = name2.value().Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
     }
     mainHandSoundMaterial = -1;
     offHandSoundMaterial = -1;

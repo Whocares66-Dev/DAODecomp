@@ -64,6 +64,10 @@ struct Zero {
 }
 
 // From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp
+// The inline destructor of the camera base: its out-of-line copy is emitted with the ICamera vftable that the
+// constructor builds.
+// FUNCTION: 0x004657A0 Graphics::ICamera::~ICamera
+
 // FUNCTION: 0x004655A0
 int* Renderer::ICameraInternal::GetName()
 {
@@ -139,9 +143,9 @@ void Renderer::ICameraInternal::GetOrientation(float* outQuat)
 
 // From src/Rendering/0x004656F0_Renderer_ICameraInternal_GetSubmissionQueue.cpp
 // FUNCTION: 0x004656F0
-int Renderer::ICameraInternal::GetSubmissionQueue(int a0)
+Renderer::SubmissionQueue* Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 {
-    return unk8;
+    return (SubmissionQueue*)unk8;
 }
 
 // From src/Rendering/0x00465700_Renderer_ICameraInternal_ProjectToScreenInt.cpp

@@ -27,7 +27,6 @@ GraphicsStructures::SpeedTreeModel::KindGeometry::KindGeometry()
     vertexCount = 0;
 }
 
-template<class K, class V> inline Map<K, V>::~Map() { map._Tidy(); }
 
 // From src/Rendering/0x005354D0_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp
 // FUNCTION: 0x005354D0
@@ -36,7 +35,7 @@ GraphicsStructures::SpeedTreeModel::KindGeometry::~KindGeometry()
     if (vertexElements != 0) {
         operator delete(vertexElements);
     }
-    unsigned int n = indices._Count;
+    unsigned int n = indices.count;
     int* arr = (int*)((Stub*)&indices)->GetDword_0x0();
     Driver* drv = (Driver*)Graphics::GetSubmitDriver();
     for (unsigned int i = 0; i < n; i++) {

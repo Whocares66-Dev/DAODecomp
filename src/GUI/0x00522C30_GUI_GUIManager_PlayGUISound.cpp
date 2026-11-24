@@ -1,6 +1,5 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-class String : public std::wstring { public: ECBase::ECString ToLowerAscii(); };
 
 
  extern CRules* g_rules;
@@ -15,7 +14,7 @@ void __stdcall GUI::GUIManager::PlayGUISound(int row, ECBase::ECString* column) 
  C2DASource* table = store->FindTable(0x98);
  if (!table) return;
  ECBase::ECString sound;
- table->GetStringByRowId(row, ((String*)&column->Trim(L" \t"))->ToLowerAscii().Crc32(), &sound);
- if (!sound.size()) table->GetStringByRowId(0, ((String*)&column->Trim(L" \t"))->ToLowerAscii().Crc32(), &sound);
+ table->GetStringByRowId(row, column->Trim(L" \t").ToLowerAscii().Crc32(), &sound);
+ if (!sound.size()) table->GetStringByRowId(0, column->Trim(L" \t").ToLowerAscii().Crc32(), &sound);
  if (sound.size()) SoundManager::Get()->PlayOneShot((SoundName*)&sound, 0, false, 0);
 }

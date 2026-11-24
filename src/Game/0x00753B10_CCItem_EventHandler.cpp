@@ -1,5 +1,6 @@
 // Candidate for 0x00753B10 CCItem::EventHandler.
 #include <ItemMove.h>
+#include <ItemPossessor.h>
 
 // the item as this function sees it (include/CCItem.h has the class: on it the compiler keeps `type` in another register)
 #define V(n) virtual void v##n();
@@ -25,13 +26,6 @@ public:
 }
 
 // The shared declarations expose only the portions used by ItemMove.
-namespace {
-class ItemLocation : public ::ItemLocation {
-public:
-    void RemoveItemFromItsLocation_stdcall(void* out, void* item, int count);
-};
-typedef ItemLocation ItemLocationEventHandler;
-}
 
 class CCObject {
 public:
@@ -71,7 +65,7 @@ void CCItemEventHandler::EventHandler(int type, int a, int b, int c, int d)
             if (loc != 0) {
                 int buf[0x60 / 4];
                 ItemMove* move = (ItemMove*)buf;
-                ((ItemLocationEventHandler*)loc)->RemoveItemFromItsLocation_stdcall(move, this, -1);
+                ((ItemPossessor*)loc)->RemoveItemFromItsLocation(move, this, -1);
                 move->~ItemMove();
             }
         }

@@ -60,12 +60,6 @@ public:
     static ItemMove MoveItemFindingPlace(void* item, ItemLocation* dest);    // 0x00762C40
     static ItemMove MoveItemList(ECBase::ECDynArray<CCItem*>& items, ItemLocation* loc);  // 0x00762D60
     static ItemMove MoveAllItems(ItemLocation* src, ItemLocation* dst);      // 0x00762E90
-    // 0x00763040: the library has it as a static __stdcall (out, item, count); the exe's callers pass an ItemPossessor in
-    // ecx (Store::SellItem 0x007EC378: lea ecx,[edi+0x440]; CSSubActionHandler::DropItem; CCItem::EventHandler), which the
-    // body ignores, and take the record through the out pointer or by value
-    void* RemoveItemFromItsLocation_stdcall(void* out, void* item, int count);
-    // the same function with the record returned by value (the address library's class, ItemLocation, is kept)
-    ItemMove RemoveItemFromItsLocation_stdcall(void* item, int count) throw();
 
     static ItemLocationKey s_invalidLocation;   // 0x00C1CEF8
     unsigned int ownerId;                       // +0x4: the id of the object that owns the location

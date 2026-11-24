@@ -422,7 +422,7 @@ void GraphicsStructures::SpeedTreeInstance::SetPosition(void* pos)
 
 // From src/Rendering/0x00531840_GraphicsStructures_SpeedTreeInstance_SetOrientation.cpp
 // FUNCTION: 0x00531840
-void GraphicsStructures::SpeedTreeInstance::SetOrientation(void* quaternion)
+void GraphicsStructures::SpeedTreeInstance::SetOrientation(Quaternion* quaternion)
 {
     yaw = (float)(Quaternion::Yaw(quaternion) * 0.017453279346227646);
     UpdateRenderTransform();

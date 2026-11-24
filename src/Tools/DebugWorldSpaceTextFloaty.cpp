@@ -2,10 +2,7 @@
 #include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
 // Only the scene camera query is needed here.
 namespace Graphics { class ISceneInstance { public: void* GetCamera(); }; }
-// ICamera.h leaves the output parameter off slot 14 (see Renderer/ICameraInternal.h).
-#define Slot14() Slot14(float* position)
 #include "Graphics/ICamera.h"
-#undef Slot14
 
 extern Eclipse::IGraphics* g_graphics;
 
@@ -111,8 +108,7 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
                 position.x = 0.0f;
                 position.y = 0.0f;
                 position.z = 0.0f;
-                // Slot 14 is the position query on the world camera interface.
-                camera->Slot14(&position.x);
+                                camera->GetPosition(&position.x);
                 distance = Math::Vector4f::Distance(*(const Math::Vector4f*)&data, position);
                 movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
                 if (movie != 0) {

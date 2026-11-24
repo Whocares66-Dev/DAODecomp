@@ -6,6 +6,7 @@
 #include "ItemPossessor.h"
 #include "ECBase/ECDynArray.h"
 #include "MovementController.h"
+#include "AttackRecordList.h"
 
 class MovementPath;
 struct MovementUpdate;
@@ -35,6 +36,7 @@ public:
     bool IsControlled();                      // 0x006A7D30
     void UpdateController(float dt, MovementUpdate* update);
     void UpdateMovement(float dt);            // 0x006BB890
+    CastRecord* GetCastRecord();              // 0x006A0180
 
     char pad_0444[0x544 - 0x444];
     SmartData::Attribute<ECBase::ECDynArray<ClassRank*>, SmartData::IndexedMemberLookup> classRanks;  // +0x544
@@ -48,7 +50,9 @@ public:
     float controllerCenterY;                // +0x784
     char pad_788[0xA30 - 0x788];
     MovementController movementController;  // +0xA30
-    char pad_B30[0xC90 - 0xB30];
+    char pad_B30[0xB54 - 0xB30];
+    AttackRecordList attackRecords;         // +0xB54 (GetCastRecord 0x006A0180: ecx = this + 0xB54)
+    char pad_B60[0xC90 - 0xB60];
     int ghost;                              // +0xC90
     char pad_C94[0xD20 - 0xC94];            // own members (structs.csv), not yet declared
 };
@@ -56,5 +60,6 @@ public:
 typedef char CCCreature_ItemPossessor_at_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];
 typedef char CCCreature_physicsController_at_0x770[offsetof(CCCreature, physicsController) == 0x770 ? 1 : -1];
 typedef char CCCreature_movementController_at_0xA30[offsetof(CCCreature, movementController) == 0xA30 ? 1 : -1];
+typedef char CCCreature_attackRecords_at_0xB54[offsetof(CCCreature, attackRecords) == 0xB54 ? 1 : -1];
 typedef char CCCreature_ghost_at_0xC90[offsetof(CCCreature, ghost) == 0xC90 ? 1 : -1];
 typedef char CCCreature_size_0xD20[sizeof(CCCreature) == 0xD20 ? 1 : -1];

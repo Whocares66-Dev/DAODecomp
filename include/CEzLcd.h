@@ -5,17 +5,10 @@
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl operator delete(void*);
 class CEzLcd;
-class CLCDBase { public: virtual ~CLCDBase(); virtual long Initialize(); virtual void Shutdown(); };
-class CLCDCollection : public CLCDBase { public: virtual ~CLCDCollection(); };
-class CLCDManager : public CLCDCollection { public: virtual ~CLCDManager(); virtual long Initialize(); virtual void Shutdown(); void SetExpiration(int); int FUN_00898C40(const int*, int); int FUN_00898D50(const struct Settings*, int); void Reset(); };
+#include "CLCDOutput.h"
 class CEzLcdPage : public CLCDManager { public:
- char pad[0x98]; CEzLcdPage(CEzLcd*, int, int); ~CEzLcdPage();
+ char pad[0x9c - sizeof(CLCDManager)]; CEzLcdPage(CEzLcd*, int, int); ~CEzLcdPage();
  int SetText(int,int); int SetBitmap(int,int); int SetOrigin(int,int,int); int SetVisible(int,int); int FUN_00897E10(int,int,int,int,int); int FUN_008980A0(int,int);
-};
-class CLCDOutput : public CLCDManager { public:
- CLCDOutput(); virtual ~CLCDOutput(); virtual long Initialize(); virtual void Shutdown();
- virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2c(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3c(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4c(); virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5c(); virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6c(); virtual void vf70(unsigned);
- char pad[0xcc]; void SetAsForeground(int); void AddScreen(CEzLcdPage*); void LockScreen(CEzLcdPage*);
 };
 class LogitechLCDState { public: void Reset(); };
 struct Pair { int a,b; };

@@ -1,32 +1,44 @@
 #include <AlertPool.h>
-// The consolidated header already supplies Mutex with the pool's layout.
-#pragma include_alias(<Multithreading/Mutex.h>, <AlertPool.h>)
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
-class Core { public: template<class T> int VectorIndexOf(T*); };
-namespace GUI {
-class StatsFloaty { public: StatsFloaty(); };
-template<class T> class FloatyPool {
-public:
- char pad0[0x10]; std::vector<unsigned int> freeList; unsigned int count;
- void Release(void*); void ReleaseAll(); bool Grow(unsigned int);
-};
+// Called out of line in the exe, as for SubActionPool.
+template<> void std::vector<void*>::push_back(void* const& value);
+template<> void std::vector<Alert*>::resize(size_type n);
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+// the element's slot at a byte offset, or the static default (inline in the exe's pool growth)
+static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert*>& a, unsigned int idx, const volatile unsigned int& off, Alert**& result)
+{
+    if (idx < a.size()) {
+        result = a.RawFirst();
+        _ReadWriteBarrier();
+        result = (Alert**)((char*)result + off);
+    } else {
+        result = &ECBase::ECDynArray<Alert*>::s_default;
+    }
 }
+
+struct Core {
+    template<class T> int VectorIndexOf(T* value);
+};
+
 // From src/GUI/0x00628650_AlertPool_Release.cpp
 // FUNCTION: 0x00628650
 void AlertPool::Release(void** alert)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = ((Core*)&freeList)->VectorIndexOf<unsigned int>((unsigned int*)alert);
+    unsigned int idx = (unsigned int)((Core*)&freeList)->VectorIndexOf((unsigned int*)alert);
     if (idx == 0xffffffff)
         return;
-    if (idx >= (unsigned int)count)
+    if (idx >= count)
         return;
     ((Alert*)*alert)->vf10(0);
     count = count - 1;
-    (*(ECBase::ECDynArray<Alert*>*)(&freeList)).Get(idx) = (*(ECBase::ECDynArray<Alert*>*)(&freeList)).Get(count);
-    (*(ECBase::ECDynArray<Alert*>*)(&freeList)).Get(count) = (Alert*)*alert;
+    *freeList.GetOrDefault(idx) = *freeList.GetOrDefault(count);
+    *freeList.GetOrDefault(count) = (Alert*)*alert;
     *alert = 0;
 }
 
@@ -37,19 +49,18 @@ void AlertPool::ReleaseAll()
     unsigned int i = 0;
     if (count > 0) {
         do {
-            Alert** ref;
-            if (i < freeList.items.size()) {
-                ref = (Alert**)freeList.items.first + i;
+            void** ref;
+            if (i < freeList.Count()) {
+                ref = (void**)(freeList.RawFirst() + i);
             } else {
-                ref = &ECBase::ECDynArray<Alert*>::s_default;
+                ref = (void**)&ECBase::ECDynArray<Alert*>::s_default;
             }
-            Release((void**)ref);
+            Release(ref);
             ++i;
         } while (i < count);
     }
     count = 0;
 }
-
 
 // From src/GUI/0x006289E0_AlertPool_AlertPool.cpp
 // FUNCTION: 0x006289E0
@@ -57,11 +68,11 @@ AlertPool::~AlertPool()
 {
     ReleaseAll();
     unsigned int i = 0;
-    if (items.size() > 0) {
+    if (((std::vector<unsigned int>*)this)->size() > 0) {
         do {
-            ::operator delete(items.At(i));
+            ::operator delete(items[i]);
             ++i;
-        } while (i < items.size());
+        } while (i < ((std::vector<unsigned int>*)this)->size());
     }
 }
 
@@ -78,18 +89,17 @@ bool AlertPool::Grow(unsigned int n)
         return false;
     }
     n = (unsigned int)p;
-    ((std::vector<unsigned int>*)this)->push_back(n);
-    std::vector<unsigned int>* fl = (std::vector<unsigned int>*)&freeList;
-    unsigned int idx = fl->items.size();
-    fl->resize(idx + cnt);
+    ((std::vector<unsigned int>*)&items)->push_back(n);
+    unsigned int idx = freeList.size();
+    freeList.resize(idx + cnt);
     if (cnt > 0) {
         n = idx * 4;
         do {
-            GUI::MessageFloaty** slot;
-            fl->items.AtOffset(idx, n, slot);
+            Alert** slot;
+            SlotAtOffset(freeList, idx, n, slot);
             _ReadWriteBarrier();
             n = n + 4;
-            *slot = (GUI::MessageFloaty*)p;
+            *slot = (Alert*)p;
             idx = idx + 1;
             p = (char*)p + 0x180;
             cnt = cnt - 1;
@@ -98,7 +108,6 @@ bool AlertPool::Grow(unsigned int n)
     return true;
 }
 
-
 // From src/GUI/0x00628BC0_AlertPool_Acquire.cpp
 // FUNCTION: 0x00628BC0
 Alert* AlertPool::Acquire()
@@ -106,17 +115,19 @@ Alert* AlertPool::Acquire()
     Alert* result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1)) {
-        unsigned int cap = (*(ECBase::ECDynArray<Alert*>*)(&freeList)).size();
-        unsigned int idx = (unsigned int)count;
+        unsigned int cap = freeList.size();
+        unsigned int idx = count;
         if (idx < cap) {
-            count = (int)(idx + 1);
-            result = (*(ECBase::ECDynArray<Alert*>*)(&freeList)).Get(idx);
+            count = idx + 1;
+            result = *freeList.GetOrDefault(idx);
         } else {
-            unsigned int n = (cap > 1) ? cap : 1;
-            if (Grow(n)) {
-                unsigned int idx2 = (unsigned int)count;
-                count = (int)(idx2 + 1);
-                result = *(*(ECBase::ECDynArray<Alert*>*)(&freeList)).At(idx2);
+            if (cap <= 1) {
+                cap = 1;
+            }
+            if (Grow(cap)) {
+                idx = count;
+                count = idx + 1;
+                result = *(Alert**)freeList.At(idx);
             }
         }
         lock.Unlock();

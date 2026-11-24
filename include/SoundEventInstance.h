@@ -18,6 +18,11 @@ public:
     bool GetEventPath(ECBase::ECString* outName);                  // 0x005B6860
     void SetReverbPresetName(const ECBase::ECString& name);        // 0x005B69A0
     bool GetCategoryName(ECBase::ECString& outName);               // 0x005B6B30
+    bool Resolve(const std::wstring& path, bool a, bool b, int c);  // 0x005BA530
+    void PinProject(bool pin);                                     // 0x005BAF30
+    unsigned char SetPlaybackPositionMs(unsigned long long ms);    // 0x005B6600
+    bool GetParameterInfoByIndex(int index, void* info);           // 0x005B6720
+    unsigned char SetParameterByIndex(int index, const void* info);  // 0x005B6740
     bool Pause();                                                  // 0x005B6670
     bool Resume();                                                 // 0x005B6690
     bool Stop(bool immediate);                                     // 0x005B9330

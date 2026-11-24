@@ -42,19 +42,19 @@ public:
 // FUNCTION: 0x00A42110
 void CNetLayerWindow::ReleaseAllFrames()
 {
-    while (unk184.size != 0) {
+    while (unk184.ids.size() != 0) {
         unsigned short id = unk184.PopFront();
         layer->bufferPool->ChangeRefCount(id, -1, 1);
     }
-    while (unk194.size != 0) {
+    while (unk194.ids.size() != 0) {
         unsigned short id = unk194.PopFront();
         layer->bufferPool->ChangeRefCount(id, -1, 1);
     }
-    while (primaryQueue.size != 0) {
+    while (primaryQueue.ids.size() != 0) {
         unsigned short id = primaryQueue.PopFront();
         layer->bufferPool->ChangeRefCount(id, -1, 1);
     }
-    while (secondaryQueue.size != 0) {
+    while (secondaryQueue.ids.size() != 0) {
         unsigned short id = secondaryQueue.PopFront();
         layer->bufferPool->ChangeRefCount(id, -1, 1);
     }

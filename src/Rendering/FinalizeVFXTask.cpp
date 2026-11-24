@@ -2,13 +2,6 @@
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
 
-// Keep the entry header's namespace-based declarations separate from the
-// class-based cache declarations and the standard library already included.
-#include "WStringArray.h"
-#include "TwoDimArrayCache/Entry.h"
-namespace VisualEffectEntryDeclarations {
-#include "VisualEffectCache/VisualEffectEntry.h"  // verified class header (tools/adopt.py)
-}
 
 extern VisualEffectCache g_visualEffectCache;
 
@@ -31,7 +24,7 @@ public:
 // FUNCTION: 0x0079ED50
 int FinalizeVFXTask::Execute(float unused)
 {
-    void* local = this->holder->attr.Get();
+    void* local = (void*)this->holder->attr.Get();
     VfxManager::Get()->list54.VectorRemoveValue<void*>(local);
     reinterpret_cast<TwoDimArrayCache*>(&g_visualEffectCache)->ReleaseReference(this->holder->cacheKey);
     VfxManager::Get()->FinishPlacement((void**)&this->holder, this->ownerId, this->loaded, 0);

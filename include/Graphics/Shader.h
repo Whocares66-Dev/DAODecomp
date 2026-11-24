@@ -1,5 +1,6 @@
 #pragma once
 #include "Graphics/MemoryFootprintTally.h"
+#include "D3DDriver/ShaderConstantTable.h"
 
 namespace Graphics {
 struct ShaderTokenVtable {
@@ -26,18 +27,11 @@ struct ShaderHolderPointer {
 };
 }
 
-namespace D3DDriver {
-class ShaderConstantTable {
-public:
-    void* FindParameterByName(const char* name);
-};
-}
-
 namespace Graphics {
 class Shader {
 public:
     void GetMemoryFootprint(MemoryFootprintTally* tally);
-    void* GetParameterByName(const char* name);
+    void* GetParameterByName(const std::string& name);
     bool IsValid() const;
     char pad_0000[0x10];  // +0x0 unproven
     bool unk10;  // +0x10 own, 1 files

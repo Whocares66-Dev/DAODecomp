@@ -1,17 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 struct StringRef { const ECBase::ECString* ptr; };
 extern ECBase::ECString* __fastcall FUN_004C2AB0(ECBase::ECString* dest, StringRef source);
-class String : public ECBase::ECString {
-public:
-    String(const ECBase::ECString& s) : ECBase::ECString(*(const ECBase::ECString*)&s) {}
-    ~String();
-    String ToUpperAscii();
-    String& operator=(const String& s) {
-        StringRef source = { &s };
-        FUN_004C2AB0(this, source);
-        return *this;
-    }
-};
 class LocaleString {
     __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
     ECBase::ECString* FUN_004C4140(const char*);
@@ -28,7 +17,7 @@ class OnlineFeatures { public: static const char* GetLocaleLanguageCode(); };
 // FUNCTION: 0x004791B0
 const char* OnlineFeatures::GetLocaleLanguageCode()
 {
-    String s(*(ECBase::ECString*)g_ClientOptions->locale.GetAddress_0xC());
+    ECBase::ECString s(*(ECBase::ECString*)g_ClientOptions->locale.GetAddress_0xC());
     s = s.ToUpperAscii();
     if (s == LocaleString("EN-US").value()) return g_localeCodes[0];
     if (s == LocaleString("FR-FR").value()) return g_localeCodes[8];

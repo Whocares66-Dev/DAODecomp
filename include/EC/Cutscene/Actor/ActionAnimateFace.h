@@ -2,14 +2,9 @@
 
 #include "ECBase/ECString.h"
 #include "EC/Cutscene/Actor/Action.h"
+#include "LocString.h"
+#include "FacialAnimation/FacialAnimationPlayer.h"
 
-class LocString { public: LocString(); unsigned char b0; int i4; ECBase::ECString s8; unsigned char b24, b25, b26; };
-namespace FacialAnimation {
-class FacialAnimationPlayer { public:
- virtual ~FacialAnimationPlayer(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(); virtual void Slot5();
- virtual bool Slot6(void*, void*, int, int, int); virtual void Slot7(int, bool); virtual void Slot8(); virtual bool Slot9(); virtual void Slot10(); virtual void Slot11(void*, void*, double, int);
-};
-}
 namespace EC { namespace Cutscene {
 typedef FacialAnimation::FacialAnimationPlayer FacialAnimationPlayer;
 typedef ::CutscenePlayer CutscenePlayer;

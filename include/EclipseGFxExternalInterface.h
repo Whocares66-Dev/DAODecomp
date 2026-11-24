@@ -1,10 +1,8 @@
 #pragma once
-#include "GFxState.h"
-
-class GFxExternalInterface : public GFxState { public: GFxExternalInterface(); };
+#include "GFxLoaderLayer.h"
+#include "gfx/GFxPlayer.h"
 
 class EclipseGFxExternalInterface : public GFxExternalInterface {
 public:
-    virtual void Callback(int a, int b, int c, int d);
+    virtual void Callback(GFxMovieView* movieView, const char* methodName, const GFxValue* args, UInt argCount);
 };
-

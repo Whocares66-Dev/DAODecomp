@@ -15,10 +15,6 @@
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 #include "SEffectsHolder.h"
-#include "TwoDimArrayCache/Entry.h"
-namespace ProjectileEntryDeclarations {
-#include "ProjectileCache/ProjectileEntry.h"
-}
 #include "ProjectileCache.h"
 #include "TwoDimArrayCache.h"
 

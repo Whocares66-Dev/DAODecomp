@@ -1,27 +1,8 @@
-// Candidate for 0x00501CC0 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::_Tidy
+// The tree's _Tidy of Map<unsigned int, ECDynArray<Math::Float4>> (the library names it Map<...>::_Tidy): erase(begin, end),
+// free the head node, zero the size. Instantiated from the real std::map.
+#include "Map.h"
+#include "ECBase/ECDynArray.h"
+#include "Math/Float4.h"
 
-struct Map;
-
-struct TreeIter {
-    Map* tree;
-    void* node;
-    TreeIter(Map* t, void* n) : tree(t), node(n) {}
-};
-
-struct Map {
-    int unk0;
-    void* head;
-    int size;
-    TreeIter erase(TreeIter first, TreeIter last);
-    void _Tidy();
-};
-
-
-// FUNCTION: 0x00501CC0
-void Map::_Tidy()
-{
-    erase(TreeIter(this, *(void**)head), TreeIter(this, head));
-    ::operator delete(head);
-    head = 0;
-    size = 0;
-}
+// FUNCTION: 0x00501CC0 std::_Tree<>::_Tidy
+template void std::_Tree<std::_Tmap_traits<unsigned int, ECBase::ECDynArray<Math::Float4>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ECBase::ECDynArray<Math::Float4> > >, false> >::_Tidy();

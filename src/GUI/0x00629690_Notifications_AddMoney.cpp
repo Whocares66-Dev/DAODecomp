@@ -16,13 +16,6 @@ public:
     virtual void SetType(int type);
 };
 
-inline Alert** ECBase::ECDynArray<Alert*>::At(unsigned int index)
-{
-    if (index < size()) {
-        return &(*this)[index];
-    }
-    return &s_default;
-}
 
 class NotifList {
 public:
@@ -58,7 +51,7 @@ void Notifications::AddMoney(int amount)
         alerts.Refresh();
         a = alert;
     } else {
-        a = *alerts.GetAddress_0xC()->At(idx);
+        a = *alerts.GetAddress_0xC()->GetOrDefault(idx);
     }
     if (a != 0) {
         ((AlertType*)((char*)a + 0x150))->SetType(1);

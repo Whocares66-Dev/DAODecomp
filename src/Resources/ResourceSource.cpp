@@ -1,11 +1,6 @@
 #include "ECResMan/ResourceSource.h"
 #include "Stub.h"
 
-// the address library's String (String::ToLowerAscii), called on an ECString
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString* ToLowerAscii(ECBase::ECString*);
-};
 
 template<> void std::list<ECBase::ECString>::push_back(const ECBase::ECString&);
 
@@ -140,9 +135,10 @@ void* ECResMan::ResourceSource::Find(void* name) {
 bool ECResMan::ResourceSource::ListNames(NameList* names, String* type, unsigned char loaded, unsigned unread) {
     NameList found;
     ECBase::ECString suffix;
-    unsigned count = type->size();
+    ECBase::ECString* typeName = reinterpret_cast<ECBase::ECString*>(type);
+    unsigned count = typeName->size();
     if (count > 0) {
-        type->ToLowerAscii(&suffix);
+        typeName->ToLowerAscii(suffix);
         if (*suffix.c_str() != L'.') {
             suffix.Insert(L".", 0);
             ++count;

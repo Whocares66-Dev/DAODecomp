@@ -5,13 +5,6 @@
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
 
-// Isolate the entry header's namespace declarations from the cache classes
-// and the standard library already included by TwoDimArrayCache.h.
-#include "WStringArray.h"
-#include "TwoDimArrayCache/Entry.h"
-namespace VisualEffectEntryDeclarations {
-#include "VisualEffectCache/VisualEffectEntry.h"  // verified class header (tools/adopt.py)
-}
 
 extern VisualEffectCache g_visualEffectCache; // 0x00C11978
 
@@ -26,8 +19,8 @@ public:
 float CCVisualEffect::GetImpactSoundPitch()
 {
     unsigned int key = (unsigned int)row;
-    VisualEffectEntryDeclarations::VisualEffectCache::VisualEffectEntry* entry =
-        static_cast<VisualEffectEntryDeclarations::VisualEffectCache::VisualEffectEntry*>(
+    VisualEffectCache::VisualEffectEntry* entry =
+        static_cast<VisualEffectCache::VisualEffectEntry*>(
             reinterpret_cast<TwoDimArrayCache*>(&g_visualEffectCache)->GetEntry(key));
     return entry->impactSoundPitch;
 }
