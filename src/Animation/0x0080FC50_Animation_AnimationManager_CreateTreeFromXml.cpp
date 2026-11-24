@@ -1,12 +1,11 @@
-#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafePointer.h"
+#include "Animation/AnimationManager.h"
+#include "Animation/AnimationTree.h"
+#include "Gff4/ImageView.h"
+
 class XMLParserBase { public: virtual void vf00(); virtual bool vf04(); };
 namespace XMLParser2 { XMLParserBase* __cdecl CreateXMLParser(void*, unsigned int); void __cdecl DestroyXMLParser(XMLParserBase*); }
-void* __cdecl operator new(unsigned int);
 namespace Animation {
 class AnimationTreeBuilder { public: char pad0[0x5c]; AnimationTreeBuilder(void*); ~AnimationTreeBuilder(); void LinkParents(); bool WriteGff(void**, unsigned int*, unsigned int); };
-class AnimationManager { public: Multithreading::SynchSafePointer<AnimationTree> CreateTreeFromXml(void*, unsigned int); };
 }
 // FUNCTION: 0x0080FC50
 Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::CreateTreeFromXml(void* xml, unsigned int size)
@@ -32,6 +31,3 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     XMLParser2::DestroyXMLParser(parser);
     return result;
 }
-
-
-

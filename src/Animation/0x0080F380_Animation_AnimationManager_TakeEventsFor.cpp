@@ -1,69 +1,33 @@
-#include <windows.h>
-
+#include "Animation/AnimationManager.h"
 #include "Multithreading/ScopedLock.h"
 
-namespace std {
-template<class A, class B> struct pair {
-    pair();
-    A first;
-    B second;
-};
-template<class T> struct vector {
-    void push_back(void* value);
-};
-}
+// The exe builds both cursors through std::pair's constructor out of line (0x005389F0), and pushes events through
+// std::vector<void*>::push_back out of line (0x006F1340).
+template<> std::pair<std::list<void*>::iterator, bool>::pair();
+template<> void std::vector<void*>::push_back(void* const&);
 
-#include "Stub.h"
-
-namespace ECBase {
-template<class T> class ECList {
-public:
-    void* GetNext_0xC(void* iterator);
-    void* erase(void* outIterator, void* iterator);
-};
-}
-
-struct Iter {
-    void* a;
-    void* b;
-};
-
-struct OutTmp {
-    Iter it;
-    int pad;
-};
-
-namespace Animation {
-class AnimationManager {
-public:
-    void TakeEventsFor(int owner, void* out, void* which);
-    int pad0[0xa0 / 4];
-    int listA0[4];
-    int listB0[4];
-    int pad1[(0xe0 - 0xc0) / 4 + 0];
-    int mutexE0;
-};
-}
+// Raw room for the cursor erase() constructs.
+struct CursorStorage { void* a; void* b; int c; };
 
 // FUNCTION: 0x0080F380
-void Animation::AnimationManager::TakeEventsFor(int owner, void* out, void* which)
+void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<void*>& out, void* which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
-    std::pair<Iter, bool> found;
-    std::pair<Iter, bool> key;
-    OutTmp tmp;
-    void* list = ((unsigned)which & 1) ? (void*)listA0 : (void*)listB0;
-    which = *(void**)((Stub*)list)->ListFrontOrDefault(&found);
+    ECBase::ECList<void*>::Cursor found;
+    ECBase::ECList<void*>::Cursor key;
+    CursorStorage tmp;
+    Core::ListQueue<void*>* list = ((unsigned int)which & 1) ? &listA0 : &listB0;
+    which = *list->GetFirst(&found);
     while (found.second == true) {
         if (which != 0 && *(int*)((char*)which + 0x14) == owner) {
             key.second = found.second;
             key.first = found.first;
-            void* next = *(void**)((ECBase::ECList<void*>*)list)->GetNext_0xC(&found);
-            ((std::vector<void*>*)out)->push_back(&which);
-            ((ECBase::ECList<void*>*)list)->erase(&tmp, &key);
+            void* next = *list->GetNext_0xC(&found);
+            out.push_back(which);
+            list->erase(&tmp, &key);
             which = next;
         } else {
-            which = *(void**)((ECBase::ECList<void*>*)list)->GetNext_0xC(&found);
+            which = *list->GetNext_0xC(&found);
         }
     }
 }

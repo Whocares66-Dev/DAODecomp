@@ -1,29 +1,20 @@
-#include <windows.h>
-#include <Multithreading/ScopedLock.h>
-#include "WStringMap.h"
-#include "Multithreading/SynchSafePointer.h"
+#include "Animation/AnimationManager.h"
+#include "Multithreading/ScopedLock.h"
 
+// ECString::ToLowerAscii(ECString&) const (0x004C3A50, the address library's name) is not in ECString.h yet; this
+// view stands in for it (listed in dev/2026-11-24-cluster-AT.md).
 class String { public: ECBase::ECString* ToLowerAscii(ECBase::ECString* out); };
-namespace Animation {
-class AnimationManager {
-public:
-    virtual Multithreading::SynchSafePointer<int> FindTree(String* name);
-    int pad4[0x30 / 4];
-    WStringMap<Multithreading::SynchSafePointer<int> > trees;  // +0x34
-    char pad64[0xC0 - 0x64];
-    Multithreading::Mutex mutexC0;
-};
-}
+
 // FUNCTION: 0x0080F650
-Multithreading::SynchSafePointer<int> Animation::AnimationManager::FindTree(String* name) {
+Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::FindTree(const ECBase::ECString& name) {
     Multithreading::ScopedLock lock(&mutexC0, false);
     lock.Lock(-1);
     static ECBase::ECString s_keyString;
-    name->ToLowerAscii(&s_keyString);
-    Multithreading::SynchSafePointer<int> out(0);
-    WStringMap<Multithreading::SynchSafePointer<int> >::FindResult r = trees.Find(s_keyString);
+    ((String*)&name)->ToLowerAscii(&s_keyString);
+    Multithreading::SynchSafePointer<AnimationTree> out(0);
+    WStringMap<Multithreading::SynchSafePointer<AnimationTree> >::FindResult r = trees.Find(s_keyString);
     if (r.found) {
-        const Multithreading::SynchSafePointer<int>& v = r.it->second;
+        const Multithreading::SynchSafePointer<AnimationTree>& v = r.it->second;
         out = v;
         if (out.target != 0) out.CommitReference();
     }

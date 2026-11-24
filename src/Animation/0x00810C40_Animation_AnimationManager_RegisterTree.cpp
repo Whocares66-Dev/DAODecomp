@@ -1,57 +1,19 @@
-#include <windows.h>
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafePointer.h"
+#include "Animation/AnimationManager.h"
+#include "Multithreading/ScopedLock.h"
 
-namespace std {
-struct wstring {
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
-
-namespace Multithreading {
-
-
-}
-
-namespace Animation {
-struct TreeHandleArgument {
-    const ResourceHandle* handle;
-    __forceinline void AssignTo(ResourceHandle& destination) const { destination = *handle; }
-};
-class AnimationManager {
-public:
-    class NameMap {
-    public:
-        void* operator[](void* key);
-        int pad[0x8c / 4];
-    };
-
-    int pad0[0x34 / 4];
-    NameMap mapA34;
-    int mutexC0[(0xe0 - 0xc0) / 4];
-
-    void RegisterTree(TreeHandleArgument tree, void* name);
-};
-}
+// ECString::ToLowerAscii(ECString&) const (0x004C3A50, the address library's name) is not in ECString.h yet; this
+// view stands in for it (listed in dev/2026-11-24-cluster-AT.md).
+class String { public: ECBase::ECString* ToLowerAscii(ECBase::ECString* out); };
 
 // FUNCTION: 0x00810C40
-void Animation::AnimationManager::RegisterTree(TreeHandleArgument tree, void* name)
+void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString& name)
 {
-    String* sb = (String*)name;
     Multithreading::ScopedLock lock(&this->mutexC0, false);
     lock.Lock(-1);
-    std::wstring s;
-    sb->ToLowerAscii(&s);
-    ResourceHandle* r = (ResourceHandle*)this->mapA34[&s];
-    tree.AssignTo(*r);
-    ((Multithreading::SynchSafePointer<int>*)this->mapA34[&s])->MakeWeak();
+    ECBase::ECString s;
+    ((String*)&name)->ToLowerAscii(&s);
+    Multithreading::SynchSafePointer<AnimationTree>& slot = this->trees.map[s];
+    tree.AssignTo(slot);
+    this->trees.map[s].MakeWeak();
     lock.Unlock();
 }

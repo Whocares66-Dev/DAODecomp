@@ -1,3 +1,4 @@
+#include "Animation/AnimationManager.h"
 #define vector WorldTimerVector
 #include "EC/WorldTimer.h"
 #undef vector
@@ -75,7 +76,7 @@ bool CClientExoApp::FrameUpdate() {
  timeScale.Advance(scaleDt);
  float scale=timeScale.current;
  if (scale>=0.0f) worldTimer->timeScale=scale;
- CallVirtual<6>(Animation::AnimationManager::Get(),static_cast<double>(scale));
+ Animation::AnimationManager::Get()->SetTimeScale(static_cast<double>(scale));
  __declspec(align(16)) Vec3 origin=GetCameraPosition();
  CallVirtual<18>(Physics::PhysicsManager::Get(),&origin);
  SmartData::TokenManager::Get()->UpdateAll(dt);

@@ -1,3 +1,4 @@
+#include "Animation/AnimationManager.h"
 // Candidate for 0x00719540 GameModeCharGen::Enter.
 
 // Declare the out-of-line wide-string constructor omitted by InputModes.h.
@@ -48,18 +49,7 @@ public:
     void SetCollisionMode(int mode, bool clearPullIn);
 };
 
-namespace Animation {
-class AnimationManager {
-public:
-    static AnimationManager* Get();
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void SetPaused(bool paused);
-};
-}
+
 
 class GameMode {
 public:

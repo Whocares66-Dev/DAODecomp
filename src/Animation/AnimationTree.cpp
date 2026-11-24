@@ -1,4 +1,7 @@
-#include "../../include/Animation/AnimationTree.h"
+#include "Animation/AnimationTree.h"
+#include "Animation/AnimationManager.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
@@ -21,39 +24,6 @@ namespace Gff4 {
 }
 
 
-struct Qword { unsigned int a,b; };
-
-class Stub { public: int unk0; Stub(); ~Stub(); void* ClearDword_0x0(); Qword GetQword_0x0(); };
-
-
-
-namespace Animation {
-class AnimationManager {
-public:
-    static AnimationManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual ResourceHandle GetAnimation(const ECBase::ECString& name);
-};
-}
-
-__forceinline void AssignAnimation(ResourceHandle* handle, const ResourceHandle& animation) {
-    *handle = animation;
-}
-
-__declspec(noinline) Qword Stub::GetQword_0x0() {
-    Qword out;
-    out.a = ((unsigned*)this)[0];
-    out.b = ((unsigned*)this)[1];
-    return out;
-}
-
 namespace Gff4 {
 void* ReadStringPtrAt(void* base, int offset);
 }
@@ -61,7 +31,7 @@ void* ReadStringPtrAt(void* base, int offset);
 __declspec(noinline) void* Gff4::StructReader::ReadStringPtr(void* field, void* defaultValue)
 {
     if (field != 0) {
-        int* p = (int*)((Stub*)this)->GetQword_0x0().a;
+        int* p = (int*)image;
         int* base = (int*)(p[6] + (int)p);
         int offset = (int)dataPtr + ((int*)field)[2] - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
@@ -95,39 +65,6 @@ namespace Animation {
 #pragma vtordisp(off)
 }
 
-namespace General {
-class SafePointer {
-public:
-    void* Assign(void* target);
-    int pad0[2];
-};
-}
-
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : last - first; }
-    T& vec_at(unsigned int index) {
-        if (!(index < size())) {
-            _invalid_parameter_noinfo();
-        }
-        return first[index];
-    }
-    T& operator[](unsigned int index) {
-        if (index < size()) {
-            return vec_at(index);
-        }
-        return s_default;
-    }
-    int alval;
-    T* first;
-    T* last;
-    T* end;
-};
-}
-
 namespace Animation {
 class ModelAnimationTree {
 public:
@@ -135,7 +72,7 @@ public:
     void ResizeEntries(unsigned int count);
 
     struct Entry {
-        ResourceHandle handle;
+        Multithreading::SynchSafePointer<ModelAnimation> handle;
         WeightTween tween;
         char tweenPadding[16];
         short pad30;
@@ -144,7 +81,7 @@ public:
     };
     int vptr;
     int unk4;
-    General::SafePointer unk8;
+    Multithreading::SynchSafePointer<AnimationTree> unk8;
     ECBase::ECDynArray<Entry> entries;
     int pad20[16];
 };
@@ -154,22 +91,22 @@ public:
 // FUNCTION: 0x00811F70
 void* Animation::AnimationTree::GetNodeName(unsigned int index)
 {
-    int value = ((int*)unk18)[index * 7];
+    int value = ((int*)nodes)[index * 7];
     if (value == -1) {
         return 0;
     }
-    return (char*)unk10 + 4 + value;
+    return (char*)nameBase + 4 + value;
 }
 
 // From src/Animation/0x00811FA0_Animation_AnimationTree_GetNodeClipName.cpp
 // FUNCTION: 0x00811FA0
 void* Animation::AnimationTree::GetNodeClipName(unsigned int index)
 {
-    int value = ((int*)unk18)[index * 7 + 1];
+    int value = ((int*)nodes)[index * 7 + 1];
     if (value == -1) {
         return 0;
     }
-    return (char*)unk10 + 4 + value;
+    return (char*)nameBase + 4 + value;
 }
 
 // From src/Animation/0x00812030_Animation_AnimationTree_GetMemoryFootprint.cpp
@@ -179,42 +116,41 @@ void Animation::AnimationTree::GetMemoryFootprint(unsigned int* bytes, unsigned 
     *bytes = 0;
     *other = 0;
     *bytes = *bytes + 0x8c;
-    *bytes = *bytes + unk1C * 8;
-    if (unk8.unk0 != 0) {
-        Resources* r = reinterpret_cast<Resources*>(&unk8);
-        *bytes = *bytes + r->Size();
+    *bytes = *bytes + nodeCount * 8;
+    if (source.resource != 0) {
+        *bytes = *bytes + source.Size();
     }
 }
 
 // From src/Animation/0x00812830_Animation_AnimationTree_GetClipNames.cpp
 // FUNCTION: 0x00812830
-bool Animation::AnimationTree::GetClipNames(std::vector<unsigned int>* outVector)
+bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int>* outVector)
 {
-    outVector->VectorReserveIfLarger(unk1C);
+    outVector->ReserveIfAboveSize(nodeCount);
     unsigned int index = 0;
-    if (unk1C > index) {
+    if (nodeCount > index) {
         do {
             void* name = GetNodeClipName(index);
             if (name != 0) {
                 outVector->push_back(*(unsigned int*)&name);
             }
             index = index + 1;
-        } while (index < unk1C);
+        } while (index < nodeCount);
     }
     return true;
 }
 
 // From src/Animation/0x00812880_Animation_AnimationTree_GetNodesWithClips.cpp
 // FUNCTION: 0x00812880
-unsigned char Animation::AnimationTree::GetNodesWithClips(std::vector<unsigned int>& outVector)
+unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<unsigned int>& outVector)
 {
     unsigned int i;
-    unsigned int n = unk1C;
+    unsigned int n = nodeCount;
     if (n > 0) {
-        outVector.VectorReserveIfLarger(n);
+        outVector.ReserveIfAboveSize(n);
     }
     i = 0;
-    if (unk1C > 0) {
+    if (nodeCount > 0) {
         do {
             void* clip = GetNodeClipName(i);
             if (clip != 0) {
@@ -222,17 +158,20 @@ unsigned char Animation::AnimationTree::GetNodesWithClips(std::vector<unsigned i
                 outVector.push_back(name);
             }
             i = i + 1;
-        } while (i < unk1C);
+        } while (i < nodeCount);
     }
     return 1;
 }
 
+// The exe calls vector<void*>::resize(count) out of line (0x005AE960).
+template<> void std::vector<void*>::resize(unsigned int);
+
 // From src/Animation/0x008128E0_Animation_AnimationTree_GetNodeNames.cpp
 // FUNCTION: 0x008128E0
-bool Animation::AnimationTree::GetNodeNames(std::vector<void*>* outVector)
+bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<void*>* outVector)
 {
-    outVector->resize(unk1C);
-    for (unsigned int index = 0; index < unk1C; ++index) {
+    outVector->resize(nodeCount);
+    for (unsigned int index = 0; index < nodeCount; ++index) {
         void** dst = &(*outVector)[index];
         void* n = GetNodeName(index);
         *dst = n;
@@ -243,10 +182,20 @@ bool Animation::AnimationTree::GetNodeNames(std::vector<void*>* outVector)
 // From src/Animation/0x00813030_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x00813030
 Animation::AnimationTree::~AnimationTree() {
- if (unkC) operator delete(unkC);
- delete[] unk20;
+    if (ownedBuffer) operator delete(ownedBuffer);
+    delete[] clips;
 
 }
+
+// The load loop stores each node's clip handle through this helper (the exe takes the destination address first).
+static __forceinline void AssignAnimation(Multithreading::SynchSafePointer<Animation::ModelAnimation>* handle,
+                                          const Multithreading::SynchSafePointer<Animation::ModelAnimation>& animation)
+{
+    *handle = animation;
+}
+
+// StructReader::GetQword_0x0 (0x00880550) returns the reader's first two words through a hidden result slot.
+struct QwordResult { unsigned int w[2]; QwordResult() {} };
 
 // From src/Animation/0x00813140_Animation_AnimationTree_Load.cpp
 // FUNCTION: 0x00813140
@@ -258,11 +207,11 @@ void Animation::AnimationTree::Load(void* gff)
     Gff4::TemplateView tv;
     Gff4::StructReader* reader = (Gff4::StructReader*)gff;
 
-    int blk = ((Stub*)gff)->GetQword_0x0().a;
+    int blk = *reader->GetQword_0x0(QwordResult().w);
     int offset = *(int*)(blk + 0x18);
     _ReadWriteBarrier();
     blk += offset;
-    unk10 = blk;
+    nameBase = blk;
 
     scratch = 0;
     void* f = ((Gff4::TemplateView*)reader->GetTemplateView(&tv))->FindFieldById(0xfb6);
@@ -271,24 +220,24 @@ void Animation::AnimationTree::Load(void* gff)
 
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(&tv))->FindFieldById(0xfb5);
     reader->ReadList(&list, field);
-    unk18 = (Node*)((char*)list.first + 4);
+    nodes = (Node*)((char*)list.first + 4);
     unsigned int count = list.first != 0 ? *(unsigned int*)list.first : 0;
-    unk1C = count;
+    nodeCount = count;
     }
 
-    unk20 = new ResourceHandle[unk1C];
+    clips = new Multithreading::SynchSafePointer<ModelAnimation>[nodeCount];
 
     AnimationManager* mgr = AnimationManager::Get();
     unsigned int i = 0;
-    if (i < unk1C) {
+    if (i < nodeCount) {
         do {
-            ((stdext::hash_map<const wchar_t*, unsigned int>*)&map24)->operator[]((const wchar_t*)GetNodeName(i)) = i;
+            nodeIndex.map[(const wchar_t*)GetNodeName(i)] = i;
             const wchar_t* clip = (const wchar_t*)GetNodeClipName(i);
             if (clip != 0) {
-                AssignAnimation(unk20 + i, mgr->GetAnimation(clip));
+                AssignAnimation(clips + i, mgr->GetAnimation(clip));
             }
             i = i + 1;
-        } while (i < unk1C);
+        } while (i < nodeCount);
     }
 }
 
@@ -296,16 +245,16 @@ void Animation::AnimationTree::Load(void* gff)
 // FUNCTION: 0x00813300
 Animation::AnimationTree::AnimationTree(void* gff, const Resources& resources)
 {
-    unk8 = resources;
+    source = resources;
     Load(gff);
-    unkC = 0;
+    ownedBuffer = 0;
 }
 
 // From src/Animation/0x008133E0_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x008133E0
 Animation::AnimationTree::AnimationTree(void* gff, void* buffer)
 {
-    unkC = buffer;
+    ownedBuffer = buffer;
     Load(gff);
 }
 
@@ -315,16 +264,16 @@ void* Animation::AnimationTree::CreateInstance()
 {
     Animation::ModelAnimationTree* tree = new Animation::ModelAnimationTree();
     ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>* entries = &tree->entries;
-    ((Animation::ModelAnimationTree*)entries)->ResizeEntries(unk1C);
-    for (unsigned int i = 0; i < unk1C; i++) {
+    ((Animation::ModelAnimationTree*)entries)->ResizeEntries(nodeCount);
+    for (unsigned int i = 0; i < nodeCount; i++) {
         Animation::ModelAnimationTree::Entry& e = tree->entries[i];
-        e.handle = (int*)&unk20[i];
-        bool active = unk18[i].count > 0;
+        e.handle = clips[i];
+        bool active = nodes[i].count > 0;
         e.active = active;
         if (active) {
             e.tween.SetImmediate(1.0f);
         }
     }
-    tree->unk8.Assign(this);
+    tree->unk8 = this;
     return tree;
 }

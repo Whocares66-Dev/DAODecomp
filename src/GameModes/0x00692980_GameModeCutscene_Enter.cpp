@@ -1,3 +1,4 @@
+#include "Animation/AnimationManager.h"
 #include <windows.h>
 // InputModes.h describes the string storage but omits the literal constructor.
 // Supplement its declaration locally, without introducing another string type.
@@ -133,7 +134,7 @@ void GameModeCutscene::Enter()
         cameraRig->SetCollisionMode(0, true);
         g_clientExoApp->SetWorldClocksStopped(true);
         Animation::AnimationManager* am = Animation::AnimationManager::Get();
-        ((void (__thiscall*)(void*, bool))(*(void***)am)[0x14 / 4])(am, false);
+        am->SetPaused(false);
         Graphics::IGraphicsInternal* graphics = g_graphics;
         void* scene = ((void* (__thiscall*)(void*))(*(void***)graphics)[0x24 / 4])(graphics);
         if (scene != 0) {
