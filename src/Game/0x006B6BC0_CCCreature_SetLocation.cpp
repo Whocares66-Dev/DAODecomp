@@ -143,7 +143,7 @@ void CCCreature::SetLocation(CCArea* area, void* position, int flag)
     CCObject::SetLocation(area, position, flag);
     for (unsigned int i = 0; i < ownedAreasOfEffect.size(); ++i)
     {
-        unsigned int* p = &ownedAreasOfEffect.At(i);
+        unsigned int* p = &ownedAreasOfEffect[i];
         CGameObject* o = (CGameObject*)g_clientExoApp->GetGameObjectById(*p);
         if (o != 0)
         {
