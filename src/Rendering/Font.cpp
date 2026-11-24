@@ -101,27 +101,35 @@ void GraphicsStructures::Font::Flush(void* context)
 {
     glyphBatch->UnlockVertexBuffer();
     if (glyphBatch->G2DA::GetColumnCount() != 0) {
-        static std::wstring s_defaultSemantic(L"Default");
+        static ECBase::ECString s_defaultSemantic(L"Default");
         material->SelectSemantic(&s_defaultSemantic);
         glyphBatch->GetDword_0x28()->Slot2(glyphBatch->G2DA::GetColumnCount());
         material->Slot2(glyphBatch->GetDword_0x28(), context, 1);
     }
 }
 
+// The batch name has no protected buffer: integer storage.
+struct BatchNameStorage {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline BatchNameStorage(const wchar_t* text) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text); }
+    __forceinline ~BatchNameStorage() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
+    __forceinline ECBase::ECString* operator&() { return (ECBase::ECString*)storage; }
+};
+
 // Keeps the definition-name buffer in VC8's protected stack area.
 struct DefinitionNameStorage {
     wchar_t storage[14];
     __forceinline DefinitionNameStorage(const std::wstring& value) {
-        ((std::wstring*)storage)->std::wstring::wstring(value);
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(reinterpret_cast<const ECBase::ECString&>(value));
     }
     __forceinline ~DefinitionNameStorage() {
-        ((std::wstring*)storage)->std::wstring::~wstring();
+        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
     }
     __forceinline void append(const wchar_t* text) {
-        ((std::wstring*)storage)->append(text);
+        ((ECBase::ECString*)storage)->append(text);
     }
-    __forceinline std::wstring* operator&() {
-        return (std::wstring*)storage;
+    __forceinline ECBase::ECString* operator&() {
+        return (ECBase::ECString*)storage;
     }
 };
 // Retain the original protected stack buffer while using the verified builder.
@@ -178,7 +186,7 @@ GraphicsStructures::Font::Font(void* device, int sizeA_, int sizeB_)
         s = (wchar_t*)&DAT_00C3190C;
     }
     {
-        std::wstring name(s);
+        BatchNameStorage name(s);
         typedef void* (__thiscall *CreateBatchFn)(void* self, void* name, int a, int b, int flags);
         CreateBatchFn fn = (CreateBatchFn)((*(void***)owner)[0xe4 / 4]);
         glyphBatch = (FontGlyphBatch*)fn(owner, &name, sizeA, sizeB, 0);

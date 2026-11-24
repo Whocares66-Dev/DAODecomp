@@ -1,12 +1,6 @@
 #include "../../include/GraphicsStructures/FontBuilderXML2.h"
 
-// The consolidated header owns the legacy container declarations.
-#define wstring vc8_wstring
-#define vector vc8_vector
-#include <ios>
-#include "ECBase/ECString.h"
-#undef vector
-#undef wstring
+#include <sstream>
 
 namespace std {
 template<> wistream& wistream::operator>>(float&);
@@ -106,7 +100,7 @@ void GraphicsStructures::FontBuilderXML2::CharacterData(const wchar_t* text, int
         unk824 = sz;
         if (src != 0) {
             memcpy(dst, src, unk820 * 2);
-            operator_delete(unk81C);
+            ECMemory::operator_delete(unk81C);
         }
         unk81C = dst;
     }
@@ -159,7 +153,7 @@ void GraphicsStructures::FontBuilderXML2::StartElement(const wchar_t* name, cons
     if (_wcsicmp(name, L"Meta") == 0) {
         unk828 = true;
     } else {
-        std::wstring tmp(name);
+        ECBase::ECString tmp(name);
         items.push_back(tmp);
         _wcsicmp(name, L"Font");
         ReadAttributes(attrs);
@@ -174,7 +168,7 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t* name)
         unk828 = false;
         return;
     }
-    ECBase::ECString* top = (ECBase::ECString*)items.back();
+    ECBase::ECString* top = &items.Back();
     if (top->EqualsNoCase(L"Font") == 1) {
         wchar_t ch;
         FontTextStream input;
