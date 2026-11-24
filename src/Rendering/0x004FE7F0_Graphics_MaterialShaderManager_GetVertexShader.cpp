@@ -1,9 +1,4 @@
-// MaterialShader.h supplies IMemoryFootprint and a private string layout.
-// Keep that layout distinct from the STL type used in the manager API.
-#define std MaterialShaderLayout
 #include "Graphics/MaterialShader.h"
-#undef std
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 template <class T> class SynchSafePointer {
 public:

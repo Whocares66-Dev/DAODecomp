@@ -1,33 +1,7 @@
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class MaterialShader;
-}
+// SynchSafePointer<T>::CopyFrom for the targets whose vbptr is at +0x30 (one body for the family, folded by the
+// linker); instantiated here on one of them, Graphics::MaterialVertexShader (vbtable 0x00AF40C8 at +0x30).
+#include "Graphics/MaterialVertexShader.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 
-namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	void CopyFrom(const SynchSafePointer<T>& other);
-	void* target;
-	unsigned char weak;
-};
-
-// FUNCTION: 0x004FD610
-template <class T>
-void SynchSafePointer<T>::CopyFrom(const SynchSafePointer<T>& other) {
-	if (this != &other) {
-		target = other.target;
-		weak = other.weak;
-		if (target != 0) {
-			int* vbt = *(int**)((char*)target + 0x30);
-			SynchSafePointerListBase* list =
-				(SynchSafePointerListBase*)((char*)target + 0x30 + vbt[1]);
-			list->AddHolder(this,
-				*reinterpret_cast<const bool*>(&weak));
-		}
-	}
-}
-
-template void SynchSafePointer<Graphics::MaterialShader>::CopyFrom(const SynchSafePointer<Graphics::MaterialShader>& other);
-}
+// FUNCTION: 0x004FD610 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::CopyFrom
+template void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::CopyFrom(const Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>&);

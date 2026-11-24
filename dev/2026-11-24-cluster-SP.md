@@ -129,3 +129,57 @@ member-definition files become the header template's bodies.
 Measured: every unit reaching SynchSafePointerList(Base).h, Morph.h, StringMap.h and SynchSafePointerBodies.h plus
 every changed file, 55 units against an export of master e56d6259b checked the same way: MATCH 173 -> 174 of 180
 (Morph's constructor), nothing worse, nothing newly failing to compile. No stand-ins added; five private copies gone.
+
+## SP3 (third pass: the material runtime classes)
+
+| | After SP2 | After SP3 |
+|---|---:|---:|
+| src files with a private `SynchSafePointer` | 59 | 51 (the six +0x30 member files, MaterialState x2) |
+| ... of which define SynchSafePointer members | 6 (the +0x30 family) | 0 |
+| include/ headers with a private copy | 18 | 16 (MaterialVertexShader.h, MaterialPixelShader.h) |
+| units on the list headers' legacy branch (`DAO_SSPL_LEGACY`) | 10 | 8 (MaterialState x2 moved) |
+
+- **The shaders, settled from the exe.** MaterialShader 0x30 bytes (vftable 0x00AF404C: scalar deleting destructor
+  0x004FCD40, GetMemoryFootprint/Bind/IsValid pure, GetTechnique 0x004F6A80 = `mov eax,[ecx+0x24]`); MaterialVertexShader
+  / MaterialPixelShader 0x74 bytes (RTTI: MaterialShader at 0, SynchSafePointerList<T> at 48, its base virtual at
+  +0x3C; vbtable 0x00AF40C8; vftables 0x00AF40B0 / 0x00AF407C; GetMemoryFootprint 0x004FD110 and IsValid 0x004FCCA0 are
+  one body for both). The three headers are real; their fake std::wstring, private SynchSafePointerList(Base),
+  ResourceOwner/ResourceHolder (the driver) and Graphics::Resources copies are gone (Create takes the real ::Resources;
+  the driver at +0x20 is a forward-declared Graphics::GraphicsDriver, which has no real header yet: the shader files
+  keep their file-local driver views). GetMemoryFootprint is `GetListByteSize() + sizeof(MaterialPixelShader)` plus
+  `name.size() * 2`. VisitShaders and the two manager lookups lost their #define renames.
+- **The +0x30 family on the real bodies:** 0x004D7420 (constructor), 0x004D7450 (operator=(T*)), 0x004D7310 (Release),
+  0x004FD430 (MakeWeak), 0x004FD450 (MakeStrong), 0x004FD610 (copy) are explicit instantiations of
+  SynchSafePointerBodies.h on MaterialVertexShader, all MATCH; operator=(T*) and MakeStrong got bodies there.
+  0x004FD450 (MakeStrong) and the +4 family's 0x00572810 (CommitReference) are the same instructions: one member, two
+  library names. The +4 family's operator=/Release call SynchSafePointerListBase::Remove 0x00538C90 and AddHolder
+  0x004F45B0 where the +0x30 family calls RemoveHolder 0x004D7220 and AddHolder 0x004D7360: two copies of each list
+  member, not yet explained.
+- **MaterialState** (new include/Graphics/MaterialState.h): IMemoryFootprint at 0, SynchSafePointerList<MaterialState>
+  at +4 (base virtual at +0x64). Its constructor 0x004FB6B0 (name-only on master) and destructor 0x004FB7E0 MATCH on it,
+  off DAO_SSPL_LEGACY. MaterialSamplerState (new header) has a real destructor: a std::map at +0x14 and a std::string at
+  +0x28 (the element loop 0x004FAB00), which is what puts EH state 3 around the array's destruction in ~MaterialState.
+- **BinkVideo::CreateDrawResources** keeps its own fake std and the old MaterialShader view, moved from the header into
+  the file; it needs a rewrite on real types.
+- **Not done:** MaterialObject (0x00502220, 0x00502430): 0x158 bytes, its fields are in structs.csv (handle +8,
+  three ECStrings +0x1C/+0x38/+0x54, materialId +0x70, TextureParameterMap +0x78, Map<uint,ECDynArray<VectorUA4f>> +0x90,
+  Map<uint,VectorUA4f> +0xB0, Map<uint,float> +0xD0, Map<uint,uint> +0xE4, Map<uint,void*> +0xF8, ECDynArray +0x10C,
+  serial +0x11C, list base +0x120); its files use private Map specializations whose real Map.h forms exist now. Also
+  MaterialStateManager.h's own MaterialState/MaterialSamplerState and fake vector specializations, the shader manager's
+  ~10 per-function files, and a real Graphics::GraphicsDriver header (vftable 0x00B2DF1C, 97 slots).
+
+structs.csv evidence (for addr-lib):
+
+| Struct | Offset | Type | Field | Evidence |
+|---|---|---|---|---|
+| Graphics::MaterialShader | 0x04 | ECBase::ECString | name | 0x0050D91D lea ecx,[esi+4]; 0x0050D92E call 0x004C2510 (copy) |
+| Graphics::MaterialShader | 0x24 | int | technique | 0x004F6A80 mov eax,[ecx+0x24] (vftable 0x00AF404C slot 4) |
+| Graphics::MaterialVertexShader | sizeof 0x74 | | | GetMemoryFootprint 0x004FD110 adds 0x74; RTTI list base at +0x3C |
+| Graphics::MaterialVertexShader | 0x34 | void* | deviceShader | 0x004FD3CA mov dword ptr [esi+0x34],0 (constructor) |
+| Graphics::MaterialVertexShader | 0x38 | unsigned int | byteSize | 0x004FD0A1 mov [esi+0x38],eax (Create, Resources::Size) |
+| Graphics::MaterialState | 0x08 | ECBase::ECString | name | 0x004FB729 lea ecx,[esi+8]; call 0x004C0D90 |
+| Graphics::MaterialState | 0x24 | bool | valid | 0x004FB78E mov byte ptr [esi+0x24],1 |
+| Graphics::MaterialState | 0x54 | SynchSafePointer (+0x30 family) | shader | 0x004FB763 call 0x004D7420; SetMaterialObject's MakeWeak 0x004FD430 |
+| Graphics::MaterialState | 0x5C | SynchSafePointer<MaterialState> | self | 0x004FB774 call 0x00534A70; 0x004FB7A4 operator=(this) 0x00458420 |
+| Graphics::MaterialSamplerState | 0x14 | std::map | values | 0x004FAB3B lea ecx,[esi-0x2c] (esi = element+0x40); erase 0x0050B9A0 |
+| Graphics::MaterialSamplerState | 0x28 | std::string | name | 0x004FAB18 cmp [esi],0x10 (capacity +0x40), buffer +0x2C, size +0x3C |

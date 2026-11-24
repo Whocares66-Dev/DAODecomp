@@ -1,29 +1,7 @@
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class MaterialShader;
-}
+// SynchSafePointer<T>::MakeWeak for the targets whose vbptr is at +0x30 (one body for the family, folded by the
+// linker); instantiated here on one of them, Graphics::MaterialVertexShader (vbtable 0x00AF40C8 at +0x30).
+#include "Graphics/MaterialVertexShader.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 
-namespace Multithreading {
-
-
-template <class T>
-class SynchSafePointer {
-public:
-	void* target;
-	unsigned char weak;
-	void MakeWeak();
-};
-}
-
-// FUNCTION: 0x004FD430
-void Multithreading::SynchSafePointer<Graphics::MaterialShader>::MakeWeak() {
-	if (weak == 0) {
-		weak = 1;
-		if (target != 0) {
-			int* vbt = *(int**)((char*)target + 0x30);
-			Multithreading::SynchSafePointerListBase* list =
-				(Multithreading::SynchSafePointerListBase*)((char*)target + 0x30 + vbt[1]);
-			list->ReleaseStrong();
-		}
-	}
-}
+// FUNCTION: 0x004FD430 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::MakeWeak
+template void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::MakeWeak();
