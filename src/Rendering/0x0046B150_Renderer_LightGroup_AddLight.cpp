@@ -23,6 +23,6 @@ public:
 // FUNCTION: 0x0046B150
 void Renderer::LightGroup::AddLight(void* choice, bool chosen, bool fade)
 {
-    *(void**)&fade = new LightSlot(*static_cast<const Multithreading::SynchSafePointer<ObjectNodeLightReference>*>(choice), chosen, fade);
+    *(void**)&fade = new LightSlot(*static_cast<const General::SafePointer<ObjectNodeLightReference>*>(choice), chosen, fade);
     indices.push_back(*(void**)&fade);
 }

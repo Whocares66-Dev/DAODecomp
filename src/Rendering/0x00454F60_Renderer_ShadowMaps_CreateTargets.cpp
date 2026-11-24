@@ -4,11 +4,7 @@
 #undef DAO_CONTENT_WSTRING_OPERATIONS
 
 // Keep the independently verified headers' auxiliary declarations separate.
-#define std FilterStd
-#define ECBase FilterECBase
 #include "Renderer/FrameBufferFilter.h"
-#undef ECBase
-#undef std
 #define std StageStd
 #include "Renderer/FrameBufferStage.h"
 #undef std
@@ -113,7 +109,7 @@ void Renderer::ShadowMaps::CreateTargets()
             res->SetDepthFormat(0x1c);
             if (res->Create()) {
                 s_effect->AddResource(res);
-                s_partitions[i].filter = new FrameBufferFilter(reinterpret_cast<FilterStd::wstring*>(&ShadowMapName(L"Binding filter")), reinterpret_cast<FilterECBase::ECString*>(&g_emptyString));
+                s_partitions[i].filter = new FrameBufferFilter(&ECBase::ECString(L"Binding filter"), &g_emptyString);
                 s_partitions[i].resource = res;
                 FBIBindTarget* bind = new FBIBindTarget(reinterpret_cast<RenderTarget*>(res), 0, 0);
                 s_partitions[i].filter->AddInstruction(bind);

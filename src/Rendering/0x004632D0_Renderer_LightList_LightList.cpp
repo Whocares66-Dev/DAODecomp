@@ -1,12 +1,7 @@
 // Candidate for 0x004632D0 Renderer::LightList::~LightList. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace General {
-template<class T> class SafePointer {
-public:
-    int unk0;
-};
-}
+#include "General/SafePointer.h"
 
 namespace Renderer {
 class ObjectNodeLightReference;

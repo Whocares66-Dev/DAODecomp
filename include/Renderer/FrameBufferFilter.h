@@ -1,148 +1,32 @@
 #pragma once
-#pragma push_macro("FrameBufferInstruction")
-// Consume the legacy constructor hook before MSVC buffers an __if_not_exists block.
-#if defined(wstring) && defined(vector)
-#undef wstring
-#pragma pop_macro("wstring")
-#define DAO_FILTER_STRING_PARSE_OPERATIONS
-#endif
-#ifdef int
-#define DAO_FILTER_WIDE_STORAGE
-#endif
-#pragma push_macro("int")
-#undef int
-#pragma push_macro("ECBase")
-#pragma push_macro("Graphics")
-#undef ECBase
-#undef Graphics
-#pragma push_macro("ECString")
-#undef ECString
-#include "dao_vc8_intrin.h"
-#define DAO_EXTERNAL_WSTRING_OPERATIONS
-#ifndef DAO_FILTER_WIDE_STORAGE
-#define DAO_CONSOLE_WSTRING_OPERATIONS
-#else
-#define DAO_WSTRING_CONCAT_OPERATIONS
-#endif
-#if defined(_VECTOR_) && defined(std)
-#define DAO_FILTER_STANDARD_NAMESPACE
-#pragma push_macro("std")
-#undef std
-#include <string>
-#include <sstream>
-#include <memory>
-namespace std {
-class locale;
-template<class E, class T, class A> class FrameBufferFilterBasicString;
-template<class F> const F& FrameBufferFilterUseFacet(const locale&);
-}
-#define basic_string FrameBufferFilterBasicString
-#define use_facet FrameBufferFilterUseFacet
-#endif
 #include "ECBase/ECString.h"
-#ifdef DAO_FILTER_STANDARD_NAMESPACE
-#undef use_facet
-#undef basic_string
-#pragma pop_macro("std")
-#undef DAO_FILTER_STANDARD_NAMESPACE
-#endif
-#undef DAO_WSTRING_CONCAT_OPERATIONS
-#undef DAO_CONSOLE_WSTRING_OPERATIONS
-#undef DAO_EXTERNAL_WSTRING_OPERATIONS
+#include "ECBase/ECDynArray.h"
 #include "Renderer/FrameBufferInstruction.h"
-namespace ECBase {
-typedef ECString FrameBufferFilterMaterialName;
-__forceinline bool operator!=(ECString& left, const ECString& right) {
-    return left.operator!=(&const_cast<ECString&>(right));
-}
-}
-namespace std {
-__if_not_exists(wstring) {
-class wstring {
-    int pad[7];
-public:
-#ifdef DAO_FILTER_STRING_PARSE_OPERATIONS
-    unsigned find(wchar_t, unsigned) const;
-    wstring substr(unsigned, unsigned) const;
-#endif
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-}
-}
-namespace FrameBufferFilterCanonicalStd = std;
-namespace FrameBufferFilterCanonicalECBase = ECBase;
-#pragma pop_macro("Graphics")
-#pragma pop_macro("ECBase")
-#pragma pop_macro("ECString")
-#pragma pop_macro("int")
-namespace ECBase {
-__if_not_exists(ECString) {
-    typedef FrameBufferFilterCanonicalECBase::FrameBufferFilterMaterialName ECString;
-}
-}
-namespace FrameBufferFilterSupport {
-using FrameBufferFilterCanonicalStd::wstring;
-template<class T> struct FrameBufferFilterVector;
-template<class T> struct FrameBufferFilterIterator {
- const FrameBufferFilterVector<T>* _Mycont; T* _Myptr;
- FrameBufferFilterIterator(T* p,const FrameBufferFilterVector<T>* v) { if (!(v != 0 && v->_Myfirst <= p && p <= v->_Mylast)) _invalid_parameter_noinfo(); _Mycont=v; _Myptr=p; }
- T& operator*() const { if (!_Mycont) _invalid_parameter_noinfo(); if (!(_Myptr < _Mycont->_Mylast)) _invalid_parameter_noinfo(); return *_Myptr; }
-};
-template<class T> struct FrameBufferFilterVector {
- int unk0; T* _Myfirst; T* _Mylast; T* _Myend; static T s_default;
- FrameBufferFilterVector(unsigned); void _Tidy() throw(); __forceinline ~FrameBufferFilterVector() { _Tidy(); }
- unsigned size() const { return _Myfirst == 0 ? 0 : _Mylast - _Myfirst; }
- bool empty() const { return size() == 0; }
- __forceinline T* data() { if (!empty()) return &*begin(); return 0; }
- FrameBufferFilterIterator<T> begin() { return FrameBufferFilterIterator<T>(_Myfirst,this); }
- __forceinline T& checked(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return _Myfirst[i]; }
- __forceinline T& operator[](unsigned i) { if (i < size()) return checked(i); return s_default; }
- void push_back(const T&);
-};
-}
-namespace Graphics { class MaterialObjectInstance { public:
- virtual ~MaterialObjectInstance();
- float* GetFloatParameter(void*); float* GetVector4Parameter(void*); void* GetTextureParameter(void*);
- void SetFloatParameter(void*,float*,bool); void SetParameter(void*,float*,int); void SetTextureParameterFromHandle(void*,void*);
-}; }
+
+namespace Graphics { class MaterialObjectInstance; }
+
 namespace Renderer {
-// Some includers rename the instruction type to isolate an older base.
-__if_exists(FrameBufferInstruction) {
-    typedef FrameBufferInstruction FrameBufferFilterInstructionBase;
-}
-#undef FrameBufferInstruction
-#ifdef DAO_FILTER_WIDE_STORAGE
-__if_not_exists(FrameBufferInstruction) {
-    typedef FrameBufferFilterInstructionBase FrameBufferInstruction;
-}
-#endif
-__if_not_exists(FrameBufferFilterInstructionBase) {
-    typedef FrameBufferInstruction FrameBufferFilterInstructionBase;
-}
-class FrameBufferFilterInstructionAccess : public FrameBufferFilterInstructionBase {
+// A frame-buffer filter: a material instance and the instructions that run it. 0x38 bytes (constructor 0x00460430,
+// destructor 0x004604E0, its own source file src/Rendering/FrameBufferFilter.cpp).
+class FrameBufferFilter {
 public:
-    __forceinline void Execute() { _purecall(); }
+    FrameBufferFilter(ECBase::ECString* name, ECBase::ECString* material);  // 0x00460430
+    virtual ~FrameBufferFilter();                                           // 0x004604E0
+    float* GetFloatParameter(void* name);                     // 0x0045D110
+    float* GetVector4Parameter(void* name);                   // 0x0045D130
+    void* GetTextureParameter(void* name);                    // 0x0045D150
+    float* SetFloatParameter(void* name, float initial);      // 0x0045D170
+    float* SetVector4Parameter(void* name, float* initial);   // 0x0045D1B0
+    void* SetTextureParameter(void* name, void* handle);      // 0x0045D1F0
+    void* FindSemantic(wchar_t* name);                        // 0x0045D230
+    void Refresh();                                           // 0x0045F550
+    void Execute();                                           // 0x0045FBD0
+    void AddInstruction(FrameBufferInstruction* instruction);  // 0x00460570
+
+    bool enabled;                                              // +0x04 (the filter is usable)
+    bool ownsMaterial;                                         // +0x05 (a material instance was created)
+    ECBase::ECString name;                                     // +0x08
+    ECBase::ECDynArray<FrameBufferInstruction*> instructions;  // +0x24
+    Graphics::MaterialObjectInstance* material;                // +0x34
 };
-#undef FrameBufferInstruction
-#define FrameBufferInstruction FrameBufferFilterInstructionAccess
-#define unk4 enabled
-
-
-class FrameBufferFilter { public:
- virtual ~FrameBufferFilter();
- float* GetFloatParameter(void*); float* GetVector4Parameter(void*); void* GetTextureParameter(void*);
- float* SetFloatParameter(void*,float); float* SetVector4Parameter(void*,float*); void* SetTextureParameter(void*,void*);
- void* FindSemantic(wchar_t*); void Refresh(); void Execute(); FrameBufferFilter(FrameBufferFilterCanonicalStd::wstring*,FrameBufferFilterCanonicalECBase::FrameBufferFilterMaterialName*); void AddInstruction(void*);
- union { bool enabled4; bool enabled; }; bool enabled5; char pad6[2]; FrameBufferFilterCanonicalStd::wstring name8;
- FrameBufferFilterSupport::FrameBufferFilterVector<FrameBufferInstruction*> instructions;
- union { Graphics::MaterialObjectInstance* material34; Graphics::MaterialObjectInstance* material; };
-}; }
-
-#undef DAO_FILTER_STRING_PARSE_OPERATIONS
-
-#undef DAO_FILTER_WIDE_STORAGE
-
-#pragma pop_macro("FrameBufferInstruction")
+}

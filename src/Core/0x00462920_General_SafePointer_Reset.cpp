@@ -1,21 +1,6 @@
-#include "General/SafePointerList.h"  // verified class header (tools/adopt.py)
-namespace General {
+// General::SafePointer<Renderer::ObjectNodeLightReference>: the body is the template's (General/SafePointerBodies.h).
+#include "Renderer/ObjectNodeLightReference.h"
+#include "General/SafePointerBodies.h"
 
-template<>
-class SafePointer<Renderer::ObjectNodeLightReference> {
-public:
-    int unk0;
-    int unk4;
-    void Reset();
-};
-
-}
-
-// FUNCTION: 0x00462920
-void General::SafePointer<Renderer::ObjectNodeLightReference>::Reset()
-{
-    if (unk0 != 0) {
-        ((General::SafePointerList<Renderer::ObjectNodeLightReference>*)unk0)->RemoveReference(this, (unsigned char)unk4);
-    }
-    unk0 = 0;
-}
+// FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
+template void General::SafePointer<Renderer::ObjectNodeLightReference>::Reset();

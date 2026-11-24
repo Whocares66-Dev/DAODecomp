@@ -11,12 +11,6 @@ void* GetDirectDriver();
 namespace Multithreading {
 }
 
-namespace General {
-class SafePointer {
-public:
-    void* Assign(void* target);
-};
-}
 
 namespace Resource {
 void RegisterProcessor(const void* extension, void* processor);
@@ -86,7 +80,7 @@ TexManager::TextureManager::TextureManager()
       vec64(0), flag74(0), flag75(0), ssp94(0), unkA8(1), flagA9(0), mutexB0(true, 0)
 {
     mipSkip = g_textureQuality != 0 ? 1 : 2;
-    ((General::SafePointer*)&ssp94)->Assign(0);
+    ssp94 = (int*)0;
     str78 = g_defaultMissingTextureName;
     ((Stub*)&mutexB0)->NoOp_4(14);
     DDSResourceHelper* helper = new DDSResourceHelper();
