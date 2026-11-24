@@ -12,15 +12,7 @@
 #include <vector>
 #undef wstring
 template<> std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
-// The library records the template method as Core::VectorAt<?>.
-// Retain the evidenced ECDynArray owner and use the recorded method name.
-namespace ECBase {
-    template<class T> class ECDynArray : public std::vector<T> {
-    public:
-        __forceinline unsigned InlineSize() const { return this->_Myfirst ? unsigned(this->_Mylast - this->_Myfirst) : 0; }
-        void* VectorAt(unsigned);
-    };
-}
+#include "ECBase/ECDynArray.h"
 class Conversation {
 public:
     LocString GetLineLocString(unsigned);
@@ -178,7 +170,7 @@ void GameModeDialog::Update(float dt) {
             if (partner) partner->SetFade(1.0f,false);
             if (lineCutscene) {
                 if (lineCutscene->IsFinished()) {
-                    if (CanTakeFinishedCutReply() && offeredReplies.size()==1 && !continueWaitsForClick && (*static_cast<unsigned*>(offeredReplies.VectorAt(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.VectorAt(0))).GetText()->size()==0)) {
+                    if (CanTakeFinishedCutReply() && offeredReplies.size()==1 && !continueWaitsForClick && (*static_cast<unsigned*>(offeredReplies.At(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.At(0))).GetText()->size()==0)) {
                         TakeReply(0);
                         inputLockout=1.0f;
                     }
@@ -187,7 +179,7 @@ void GameModeDialog::Update(float dt) {
             }
         }
         else {
-            bool empty = offeredReplies.InlineSize()==1 && (*static_cast<unsigned*>(offeredReplies.VectorAt(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.VectorAt(0))).GetText()->size()==0);
+            bool empty = offeredReplies.Count()==1 && (*static_cast<unsigned*>(offeredReplies.At(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.At(0))).GetText()->size()==0);
             if (empty) {
                 if (IsSpeakerVoiceFinished()) {
                     QueueReply(0);

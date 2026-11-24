@@ -1,14 +1,4 @@
-namespace Core {
-template<class T>
-class Vector {
-public:
-    T* VectorAt(unsigned int index);
-    int unk0;
-    T* begin;
-    T* end;
-    __forceinline unsigned int Size() const { return begin ? (unsigned int)(end - begin) : 0; }
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class CDataArrays {
 public:
@@ -18,14 +8,14 @@ public:
     int unk4;
     int unk8;
     int unkC;
-    Core::Vector<int>* objects;
+    ECBase::ECDynArray<unsigned int>* objects;
     int GetObject(unsigned int index);
 };
 
 // FUNCTION: 0x00A5A2B0
 int CDataArrays::GetObject(unsigned int index)
 {
-    if (objects && index < objects->Size())
-        return *objects->VectorAt(index);
+    if (objects && index < objects->Count())
+        return *(int*)objects->At(index);
     return -1;
 }

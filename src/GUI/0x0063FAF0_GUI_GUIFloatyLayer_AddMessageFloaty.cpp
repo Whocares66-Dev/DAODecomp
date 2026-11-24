@@ -1,18 +1,16 @@
 #include "Floaty.h"  // verified class header (tools/adopt.py)
-namespace Core {
-template<class K, class V> class Map;
-}
+#include "Map.h"
 
 namespace GUI {
 class GUIFloatyLayer {
 public:
-    int pad0[6];
+    Map<unsigned int, Floaty*> floaties;  // +0x00 (FindValue 0x0051F4F0 is called on this)
+    int pad14;
     int unk18;
     int unk1C;
     bool HasDescriptionFloaty(unsigned int objectId);
     unsigned int CountFloatiesOfKind(unsigned int objectId, int type);
     unsigned int AddFloaty(unsigned int objectId, int type);
-    void** MapFindValue(unsigned int* key);
     int AddMessageFloaty(void* object, void* text, int style, unsigned int colour, float duration);
 };
 }
@@ -28,8 +26,7 @@ int GUI::GUIFloatyLayer::AddMessageFloaty(void* object, void* text, int style, u
     }
     unsigned int id = AddFloaty((unsigned int)object, 2);
     unsigned int key = id;
-    Floaty** slot = (Floaty**)MapFindValue(&key);
-    Floaty* f = *slot;
+    Floaty* f = floaties.FindValue(key);
     if (f != 0) {
         // Floaty::SetMessage occupies slot 0x14; the header omits its arguments.
         typedef void (__thiscall *SetMessageFn)(Floaty*, std::wstring*, int, unsigned int, float);

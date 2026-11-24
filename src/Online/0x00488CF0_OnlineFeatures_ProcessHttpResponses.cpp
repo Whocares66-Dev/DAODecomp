@@ -98,7 +98,7 @@ void OnlineFeatures::ProcessHttpResponses()
         int idx = n - 1;
         if (idx >= 0) {
             do {
-                OnlineRec24* response = (OnlineRec24*)responses->At(idx);
+                OnlineRec24* response = (OnlineRec24*)responses->GetOrDefault(idx);
                 if (response->id == 0x1a) {
                     if (response->status == 200) {
                         String* sb = (String*)&response->payload;

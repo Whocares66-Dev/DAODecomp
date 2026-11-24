@@ -31,10 +31,9 @@ public:
         if (n < size()) return std::vector<T>::operator[](n);
         return s_default;
     }
-    __forceinline void* At(unsigned int n) {
-        if (n < size()) return &std::vector<T>::operator[](n);
-        return &s_default;
-    }
+    // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770, <std::wstring*> 0x00A2DAB0; thiscall,
+    // ret 4): the element's address when the index is in range (size() tests the null start), else s_default's.
+    void* At(unsigned int n);
     __forceinline T* GetOrDefault(unsigned int n) {
         if (this->_Myfirst != 0 && n < this->size()) return &ElementAt(n);  // the null test is in the exe (0x0060FDA0)
         return &s_default;
@@ -83,6 +82,12 @@ public:
 };
 
 template<class T> ECDynArray<T>::~ECDynArray() {}
+
+template<class T> void* ECDynArray<T>::At(unsigned int n)
+{
+    if (n < this->size()) return &std::vector<T>::operator[](n);
+    return &s_default;
+}
 
 // Out of line, one COMDAT per element type (e.g. ECDynArray<Math::Float4> 0x0046C3B0, <ECBase::ECString> 0x0040D670):
 // the base vector starts empty and the count is filled through resize, which VC8's own vector(n) never calls.
