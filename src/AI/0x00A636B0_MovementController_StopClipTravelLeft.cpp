@@ -32,7 +32,7 @@ float MovementController::StopClipTravelLeft()
                 timeMs = base->GetRootMotion()->clipTimeMs;
             }
             if (clip != 0) {
-                __declspec(align(16)) Vector3 v = { 0.0f, 0.0f, 0.0f };
+                __declspec(align(16)) Vector3 v(0.0f, 0.0f, 0.0f);
                 if (clip->GetGobTranslation(timeMs, &v)) {
                     result = Math::Vector4f::Distance(*(const Math::Vector4f*)&v, *(const Math::Vector4f*)&clip->endTranslation);
                 }

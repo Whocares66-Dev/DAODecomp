@@ -16,6 +16,8 @@ public:
     // 0x004CB640: cdecl, writes the product through out and returns it (callers chain the result, pass a named
     // local or another function's dead slot as out); one form in the exe
     static Quaternion* Multiply(Quaternion* out, const Quaternion& a, const Quaternion& b);
+    // 0x004CBC10: cdecl, the identity in out, then SlerpImpl 0x004CBAA0 (ecx = a, edx = b, t on the stack); returns out
+    static Quaternion* __cdecl Slerp(Quaternion* out, const Quaternion* a, const Quaternion* b, float t);
     static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
     // 0x004CB800: x87 member reads, the result built in a local and stored with a plain (integer) copy: a trivially
     // assigned, 4-aligned 4-float, Math::Float4 (not Vector4f, whose operator= is out of line)
@@ -30,6 +32,7 @@ public:
     static Quaternion* __cdecl FromDirectionZUp(Quaternion* out, const Math::Vector4f* dir);
     Quaternion() {}
     Quaternion(const Quaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
+    ~Quaternion() {}
     Quaternion(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
     static Quaternion FromTo(const Vector3* from, const Vector3* to);
     static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);

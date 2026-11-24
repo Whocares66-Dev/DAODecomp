@@ -1,33 +1,8 @@
-namespace Gff4 { class Template; }
-namespace std {
-template<class T> struct vector {
-    vector(const vector& other);
-    int pad[4];
-};
-template<> struct vector<void*> {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-}
-namespace Gff4 {
-class TemplateArg {
-public:
-    unsigned int w[4];
-    std::vector<Template> tail;
-};
-class File {
-public:
-    void* BuildTemplate(void* out, TemplateArg value);
-    int AddBuiltTemplate(void* value);
-    int AddTemplate(void* value);
-};
-}
+#include "Gff4/File.h"
+
 // FUNCTION: 0x004DF230
-int Gff4::File::AddTemplate(void* value)
+int Gff4::File::AddTemplate(void* templateByValue)
 {
-    unsigned int buf[4];
-    void* built = BuildTemplate(buf, *(const TemplateArg*)value);
-    std::vector<void*> tmp;
-    return AddBuiltTemplate(built);
+    // the built template is the call's temporary: its address is the returned pointer
+    return AddBuiltTemplate(&static_cast<const Template&>(BuildTemplate(*(const Template*)templateByValue)));
 }

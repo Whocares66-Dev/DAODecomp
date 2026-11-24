@@ -555,7 +555,7 @@ float MovementAnimController::StopTriggerGuard()
     float r = 0.0f;
     AnimClip* node = data.animBase->GetNodeById(GetTransitionClipId(0));
     if (node != 0) {
-        float sum = node->y * node->y + node->x * node->x + node->z * node->z;
+        float sum = node->endTranslation.y * node->endTranslation.y + node->endTranslation.x * node->endTranslation.x + node->endTranslation.z * node->endTranslation.z;
         r = (float)((double)sqrtf(sum) * 0.25);
     }
     return r;
@@ -613,7 +613,7 @@ void MovementAnimController::EnterStart() {
         }
         AnimClip* node = data.animBase->GetNodeById(clip);
         if (node) {
-            float length = sqrtf((node->y*node->y + node->x*node->x) + node->z*node->z);
+            float length = sqrtf((node->endTranslation.y*node->endTranslation.y + node->endTranslation.x*node->endTranslation.x) + node->endTranslation.z*node->endTranslation.z);
             if (data.remainingDistance > 0.0f && data.remainingDistance < length)
                 local_8 = data.remainingDistance / length;
         }
