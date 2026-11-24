@@ -8,9 +8,7 @@ class GFxLoadProcess;
 #include "GFxFontDataCompactedGfx.h"
 #undef pad60
 
-#define unk3C unk3C; int FUN_00915D70(char*, unsigned)
 #include "GFxStream.h"
-#undef unk3C
 
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
@@ -64,7 +62,7 @@ __forceinline void ReadBytes(GPodVector<unsigned char>& bytes, GFxStream* stream
     int total = 0;
     do {
         int count = (int)(size - total) > BufferSize ? BufferSize : size - total;
-        int read = stream->FUN_00915D70(reinterpret_cast<char*>(buffer), count);
+        int read = stream->ReadToBuffer(buffer, count);
         total += read;
         if (read > 0) {
             // Indexing from the end preserves VC8's base and index register order.

@@ -56,7 +56,7 @@ struct RefPtr {
 
 struct StreamData {
     GFxStream stream;
-    char pad70[0x23c];
+    char pad[0x2ac - 0x30 - sizeof(GFxStream)];
     RefPtr unk2ac, unk2b0;
     __forceinline ~StreamData() throw() {}
 };
