@@ -16,6 +16,7 @@ class CProjectileManager;
 class CCPlayer;
 class GameModeController;
 class IGUISystem;
+class AIMaster;
 
 class CClientExoApp : public SmartData::SmartObject {
 public:
@@ -46,7 +47,9 @@ public:
     GameModeController* gameModeController;    // +0x114: 0x005D5E70 mov ecx,[ecx+0x114] in GetGameMode
     char pad118[0x158 - 0x118];
     IGUISystem* guiSystem;                     // +0x158: 0x005D4F25 mov [ecx+0x158],esi in SetGUISystem
-    char pad15C[0x2F0 - 0x15C];
+    char pad15C[0x1AC - 0x15C];
+    AIMaster* aiMaster;                        // +0x1AC: 0x0079AE27 mov ecx,[eax+0x1ac] in CCTrigger::~CCTrigger
+    char pad1B0[0x2F0 - 0x1B0];
 };
 
 extern CClientExoApp* g_clientExoApp;

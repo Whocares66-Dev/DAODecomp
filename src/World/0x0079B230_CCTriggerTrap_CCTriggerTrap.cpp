@@ -1,82 +1,16 @@
-#include "CGameObject.h"
-#include "Messages/MessageObserver.h"
-
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
-
+#include <string>
+#include <vector>
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "AIMaster.h"
 // The executable uses the base implementations in these two slots.
-#define HasMember(args) HasMember(args); static const int HasMemberPureMarker
-#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
-#include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
-#define Stub EffectsHolderStub
-#define std EffectStorage
-#define CreateVisualForEffect StartEffectVfx
-#include "SEffectsHolder.h"
-#undef CreateVisualForEffect
-#undef std
-#undef Stub
-#include "Messages/Observable.h"
-
-namespace ECBase {
-template<class T> class ECHashParams {};
-template<class K, class V, class P> class ECHashMap {};
-}
-namespace SmartData {
-class IAttribute;
-class NamedMemberLookup;
-typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > AttributeMap;
-template<class T> class Attribute<T, NamedMemberLookup, InternalStorage, ObserverNotification> : public IAttribute, public Messages::Observable {
-public:
-    virtual void* FindMember(unsigned int token);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
-    int pad[12];
-};
-class SmartObject : public Messages::MessageObserver, public Attribute<AttributeMap, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-};
-}
-
-class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
-public:
-    virtual ~CCObject();
-    virtual unsigned char LoadPlacementFromStruct(void* placement, int b);
-    virtual void GetDebugString(void* outString);
-    virtual void QueueEffectAnimation(CGameEffect* effect);
-    virtual void PlayAnimation(unsigned int animId);
-    virtual int StartEffectVfx(void* effect);
-    virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);
-    virtual void ApplyCameraShake(void* effect);
-    virtual int GetModelLodLevel();
-    virtual int IsActive();
-    virtual unsigned int Get();
-    virtual unsigned char GetObjectType();
-    virtual void RunEventScript(int event_id);
-    virtual void* GetObjectTimer();
-};
 
 class CCTrigger : public CCObject {
 public:
+    virtual int ContainsPoint(void* point);
+    virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void*otherObject, unsigned char runNow);
+    virtual void RemoveFromArea();
+    virtual void SetLocation(CCArea *area, void*position, int flag);
     CCTrigger();
     virtual ~CCTrigger();
     char pad[0x510 - sizeof(CCObject)];
