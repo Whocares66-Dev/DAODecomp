@@ -6,36 +6,9 @@
 #include <wchar.h>
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-#define std ECStringStd
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef std
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } storage;
-    unsigned int length;
-    unsigned int capacity;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wstring operator+(const wstring& r) const;
-    wstring operator+(wchar_t c) const;
-    wstring operator+(unsigned int v) const;
-    wstring operator+(const wchar_t* s) const;
-    void append(const wchar_t* s);
-    wstring substr(unsigned int pos, unsigned int count) const;
-    const wchar_t* c_str() const {
-        return capacity >= 8 ? storage.ptr : storage.buf;
-    }
-};
-}
-
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 extern unsigned int DAT_00AF0440;
 extern unsigned int DAT_00AF045C;
 extern unsigned char DAT_00AF0462;
@@ -43,8 +16,8 @@ extern unsigned char DAT_00AF0462;
 class ECLog {
 public:
     void OpenLogFile();
-    std::wstring logName;
-    std::wstring logFolder;
+    ECBase::ECString logName;
+    ECBase::ECString logFolder;
     ECFileAccess::FileAccess* file;
     unsigned int entryCount;
     unsigned int entryLimit;
@@ -74,28 +47,28 @@ void ECLog::OpenLogFile()
         file = 0;
     }
     unk44 = 1;
-    std::wstring name = logFolder + logName + L'_' + (unsigned int)unk44 + L".log";
-    file = new ECFileAccess::FileAccess((ECBase::ECString&)name, DAT_00AF0440, DAT_00AF045C, 2);
+    ECBase::ECString name = logFolder + logName + L'_' + (long)unk44 + L".log";
+    file = new ECFileAccess::FileAccess(name, DAT_00AF0440, DAT_00AF045C, 2);
     if (file != 0 && file->handle != (void*)-1) {
         file->Seek(DAT_00AF0462, 0, 0);
     }
-    wcsncpy(s_logFilePath, name.c_str(), name.length > 0x104 ? 0x104 : name.length);
+    wcsncpy(s_logFilePath, name.c_str(), name.length() > 0x104 ? 0x104 : name.length());
     if (file != 0 && file->handle != (void*)-1) {
         {
-            std::wstring ts = g_emptyString;
+            ECBase::ECString ts = g_emptyString;
             if (!writeWide) {
                 file->WriteUtf16Bom();
             }
             __int64 t;
             _time64(&t);
             wchar_t* ct = _wctime64(&t);
-            ((ECBase::ECString*)&ts)->Assign(ct);
-            ts = ts.substr(0, ts.length - 1);
+            ts.Assign(ct);
+            ts = ts.CheckedSubstring(0, ts.length() - 1);
             ts.append(L"\r\n================================================================================");
             ts.append(L"\r\nLEVEL\tMESSAGE");
             ts.append(L"\r\n");
             if (!writeWide) {
-                file->WriteWString((const ECBase::ECString&)ts, ts.length);
+                file->WriteWString(ts, ts.length());
             } else {
                 size_t converted = 0;
                 const wchar_t* p = ts.c_str();

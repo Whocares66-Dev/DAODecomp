@@ -1,27 +1,18 @@
-namespace std {
-class wstring {
-public:
-    unsigned rfind(wchar_t c);
-    wstring substr(unsigned pos, unsigned count) const;
-    wstring(const wstring& other);
-    wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class ECResMan {
 public:
-    static std::wstring GetFileExtension(std::wstring* path);
+    static ECBase::ECString GetFileExtension(ECBase::ECString* path);
 };
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x004E6EE0
-std::wstring ECResMan::GetFileExtension(std::wstring* path)
+ECBase::ECString ECResMan::GetFileExtension(ECBase::ECString* path)
 {
-    volatile unsigned zero = 0;
     int idx = path->rfind(L'.');
     if (idx != -1) {
-        return path->substr(idx + 1, -1);
+        return path->CheckedSubstring(idx + 1, -1);
     }
     return g_emptyString;
 }

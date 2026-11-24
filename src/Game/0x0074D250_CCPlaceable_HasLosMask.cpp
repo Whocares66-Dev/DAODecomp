@@ -1,30 +1,13 @@
-namespace std { class wstring; }
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(const std::wstring& other);
-};
-}
-
-namespace std {
-class wstring : public ECBase::ECString {
-public:
-    wchar_t buf[10];
-    int size;
-    int reserved;
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class ScriptVariableTable {
 public:
-    std::wstring ForScript_GetLocalString(const void* key);
+    ECBase::ECString ForScript_GetLocalString(const void* key);
 };
 
-static __forceinline bool IsSetAndNotNone(std::wstring& s)
+static __forceinline bool IsSetAndNotNone(ECBase::ECString& s)
 {
-    return s.size != 0 && !s.EqualsNoCase("none");
+    return s.size() != 0 && !s.EqualsNoCase("none");
 }
 
 class CCPlaceable {
@@ -45,7 +28,7 @@ bool CCPlaceable::HasLosMask()
             key[0] = 0;
             key[1] = 0xc;
             {
-                std::wstring s = sb->ForScript_GetLocalString(key);
+                ECBase::ECString s = sb->ForScript_GetLocalString(key);
                 r = IsSetAndNotNone(s);
             }
             if (r)
