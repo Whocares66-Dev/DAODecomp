@@ -4,6 +4,8 @@
 #include "Math/Vector4f.h"
 #include "ECBase/ECString.h"
 #include "XMLParser2/IXMLParser.h"
+#include "XMLParser2/XMLBuilderBase.h"
+#include "XMLParser2/ExpatApi.h"
 #include "Graphics/MaterialBuilderXML2.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialBuilderTemp.h"
@@ -1041,6 +1043,18 @@ void Graphics::MaterialBuilderTemp::SetName(const ECBase::ECString& name)
 // FUNCTION: 0x0050C510
 Graphics::MaterialPassTemp::~MaterialPassTemp()
 {
+}
+
+// FUNCTION: 0x0050C670
+Graphics::MaterialBuilderXML2::MaterialBuilderXML2(XMLParser2::IXMLParser* source)
+    : material(0), built(false), stack(0), reuseMaterial(false), inMeta(false), paramSets(0)
+{
+    parser = (void*)source->GetExpatParser();
+    XML_ParserReset(parser, 0);
+    XML_SetUserData(parser, this);
+    XML_SetElementHandler(parser, XMLParser2::XMLBuilderBase::StartElementCallback,
+                          XMLParser2::XMLBuilderBase::EndElementCallback);
+    XML_SetCharacterDataHandler(parser, XMLParser2::XMLBuilderBase::CharacterDataCallback);
 }
 
 // FUNCTION: 0x0050C740

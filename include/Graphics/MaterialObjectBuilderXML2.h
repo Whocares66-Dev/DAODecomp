@@ -50,18 +50,14 @@ public:
     virtual void v3(); virtual void v4(); virtual void v5();
     virtual void* v6(ECBase::ECString*);
 };
+#include "XMLParser2/IBuilder.h"
 namespace XMLParser2 {
-class IBuilder {
-public:
-    virtual ~IBuilder() {}
-    virtual void StartElement(const wchar_t*, const wchar_t**) = 0;
-    virtual void EndElement(const wchar_t*) = 0;
-    virtual void CharacterData(const wchar_t*, int) = 0;
-};
+// XMLBuilderBase's static callbacks only, as XMLParser2/XMLBuilderBase.h declares them: that header needs the real
+// ECString, which this header still replaces with its own (the MaterialObject cluster)
 class XMLBuilderBase {
 public:
-    static void __cdecl StartElementCallback(void*, const wchar_t*, const wchar_t**);
-    static void __cdecl EndElementCallback(void*, const wchar_t*);
+    static void __cdecl StartElementCallback(void*, unsigned short*, unsigned short**);
+    static void __cdecl EndElementCallback(void*, unsigned short*);
     static void __cdecl CharacterDataCallback(void*, const wchar_t*, int);
 };
 }
@@ -94,8 +90,8 @@ public:
 class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder {
 public:
     virtual ~MaterialObjectBuilderXML2();
-    virtual void StartElement(const wchar_t*, const wchar_t**);
-    virtual void EndElement(const wchar_t*);
+    virtual void StartElement(unsigned short* name, unsigned short** attrs);
+    virtual void EndElement(unsigned short* name);
     virtual void CharacterData(const wchar_t*, int);
     virtual MaterialObject* TakeMaterialObject();
     virtual void ReadAttributes(const wchar_t**);

@@ -1,9 +1,5 @@
 #include "XMLParser2/XMLBuilderBase.h"
-// The standalone header describes a different version of the interface.
-// Retain it under a distinct name without redeclaring the base's IBuilder.
-#define IBuilder StandaloneIBuilder
 #include "XMLParser2/IBuilder.h"
-#undef IBuilder
 
 namespace std {
 template <class T>
@@ -30,9 +26,9 @@ public:
         int pad[0x13];
     };
     virtual ~AnimationTreeBuilder();
-    virtual void StartElement(void* name, void* attrs);
+    virtual void StartElement(unsigned short* name, unsigned short** attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void Characters(void* text, int count);
+    virtual void CharacterData(const wchar_t* text, int count);
 private:
     std::vector<Node> nodesA;  // +0x08
     std::vector<Node> nodesB;  // +0x18

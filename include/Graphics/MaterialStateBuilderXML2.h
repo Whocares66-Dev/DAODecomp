@@ -45,12 +45,7 @@ public:
 #include "Graphics/MaterialBuilderTemp.h"
 #pragma pop_macro("DAO_DECL_WSTRING")
 
-// The standalone XML header carries private dependency declarations.
-#define wstring MaterialStateBuilderXMLBaseWstring
-#define IBuilder MaterialStateBuilderXMLBaseIBuilder
 #include "XMLParser2/XMLBuilderBase.h"
-#undef IBuilder
-#undef wstring
 namespace Multithreading {
 template<class T> class SynchSafePointer {
 public:
