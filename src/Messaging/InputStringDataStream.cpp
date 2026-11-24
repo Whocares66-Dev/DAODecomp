@@ -4,11 +4,6 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 namespace std { template<> istreambuf_iterator<wchar_t> num_get<wchar_t>::do_get(istreambuf_iterator<wchar_t>, istreambuf_iterator<wchar_t>, ios_base&, ios_base::iostate&, bool&) const; }
 #include "../../include/Messages/InputStringDataStream.h"
 extern template class std::basic_istream<wchar_t>;
-// The recovered helper is defined as a member in the ThirdParty_STL translation unit.
-struct WideStringExtraction {
-    void* FUN_004C4BE0(void* stream);
-};
-#pragma comment(linker, "/alternatename:?FUN_004C4BE0@WideStringExtraction@@QAEPAXPAX@Z=?FUN_004C4BE0@wstring@std@@QAEPAXPAX@Z")
 
 namespace std {
 basic_istream<wchar_t, char_traits<wchar_t> >& operator>>(basic_istream<wchar_t, char_traits<wchar_t> >& s, unsigned char& v);
@@ -35,13 +30,13 @@ basic_istream<wchar_t, char_traits<wchar_t> >& operator>>(basic_istream<wchar_t,
 }
 
 
-struct BasicIosStub {
-    wchar_t FUN_00409CC0(int c);
-};
-
 extern unsigned int __security_cookie;
 
 void __fastcall __security_check_cookie(unsigned int cookie);
+
+// Messages::DataStream's virtual destructor is the header's inline empty body; this unit emits its out-of-line copy
+// for DataStream's vftable, which the constructor below needs.
+// FUNCTION: 0x004EA390 Messages::DataStream::~DataStream
 
 // From src/Messaging/0x004EA3C0_Messages_InputStringDataStream_InputStringDataStream.cpp
 namespace Messages {
@@ -109,7 +104,7 @@ void InputStringDataStream::ReadString(void* out) {
         ((ECBase::ECString*)out)->Assign(buf);
     } else {
         InputStringDataStream_data.unget();
-        reinterpret_cast<WideStringExtraction*>(&static_cast<ECBase::ECString*>(out)->textref())->FUN_004C4BE0(&InputStringDataStream_data);
+        static_cast<ECBase::ECString*>(out)->ReadFrom(InputStringDataStream_data);
     }
 }
 }
@@ -174,7 +169,7 @@ void InputStringDataStream::ReadLine(void* out) {
     wchar_t buf[256];
     ECBase::ECString* dst = (ECBase::ECString*)out;
     std::basic_istream<wchar_t, std::char_traits<wchar_t> >* s = &InputStringDataStream_data;
-    s->getline(buf, 0x100, ((BasicIosStub*)((char*)s + *(int*)(*(int*)s + 4)))->FUN_00409CC0(10));
+    s->getline(buf, 0x100, s->widen(10));
     dst->Assign(buf);
 }
 }
