@@ -1,31 +1,18 @@
 #pragma once
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wchar_t* ptr;
-    unsigned size;
-    unsigned res;
+#include "ECBase/ECString.h"
 
-};
-}
-
+// 0x48 bytes. The two strings are ECStrings: the constructors and destructor build, copy and free them through
+// ECString's own out-of-line members (0x004C0D90, 0x004C2510 and the destructor).
 class LockerDownloadRequest {
 public:
     LockerDownloadRequest();
     LockerDownloadRequest(const LockerDownloadRequest& other);
     ~LockerDownloadRequest();
-    int state;  // +0x0 own, 3 files; also: ? data (used, 2 files), ? d (used, 1 files)
-    std::wstring first;  // +0x4 own, 4 files; also: ? first (used, 1 files)
-    int pad1[4];
-    std::wstring second;  // +0x20 own, 4 files; overlapped by weaker: ? second +0x2C
-    int pad2[4];
-    int unk3C;  // +0x3C own, 2 files
-    int unk40;  // +0x40 own, 2 files
-    bool flag44;  // +0x44 own, 3 files
+    int state;                  // +0x00
+    ECBase::ECString first;     // +0x04
+    ECBase::ECString second;    // +0x20
+    int unk3C;                  // +0x3C
+    int unk40;                  // +0x40
+    bool flag44;                // +0x44
 };
-
-
