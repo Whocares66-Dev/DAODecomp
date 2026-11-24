@@ -1,6 +1,7 @@
 #include "../../include/Graphics/MaterialVertexShader.h"
 
 namespace Graphics {
+class VertexParams;
 class Driver {
 public:
     virtual void unkSlot00();
@@ -38,7 +39,7 @@ public:
     virtual void unkSlot32();
     virtual void unkSlot33();
     virtual void unkSlot34();
-    virtual void unkSlot35();
+    virtual VertexParams* unkSlot35(void* data);
     virtual void unkSlot36(void* value);
     virtual void unkSlot37();
     virtual void unkSlot38(void* value);
@@ -74,13 +75,13 @@ Driver* __cdecl GetSubmitDriver();
 // FUNCTION: 0x004FD030
 bool Graphics::MaterialVertexShader::Create(Resources resource)
 {
-    if (unk34 != 0) {
-        Driver* driver = (Driver*)GetSubmitDriver();
-        driver->unkSlot36(unk34);
-        unk34 = 0;
+    if (deviceShader != 0) {
+        Driver* submit = (Driver*)GetSubmitDriver();
+        submit->unkSlot36(deviceShader);
+        deviceShader = 0;
     }
-    unk34 = unk20->unkSlot35(resource.Data());
-    unk38 = resource.Size();
+    deviceShader = ((Driver*)driver)->unkSlot35(resource.Data());
+    byteSize = resource.Size();
     return true;
 }
 
@@ -88,8 +89,8 @@ bool Graphics::MaterialVertexShader::Create(Resources resource)
 // FUNCTION: 0x004FD0D0
 bool Graphics::MaterialVertexShader::Bind()
 {
-    Driver* driver = (Driver*)GetCurrentDriver();
-    driver->unkSlot38(unk34);
+    Driver* current = (Driver*)GetCurrentDriver();
+    current->unkSlot38(deviceShader);
     return true;
 }
 
@@ -97,8 +98,8 @@ bool Graphics::MaterialVertexShader::Bind()
 // FUNCTION: 0x004FD0F0
 void Graphics::MaterialVertexShader::ApplyParameters(void* arg)
 {
-    if (unk34 != 0) {
-        unk34->ApplyParameters(arg);
+    if (deviceShader != 0) {
+        deviceShader->ApplyParameters(arg);
     }
 }
 
@@ -107,15 +108,15 @@ void Graphics::MaterialVertexShader::ApplyParameters(void* arg)
 Graphics::MaterialVertexShader::~MaterialVertexShader()
 {
 
-    if (*(void**)((char*)this + 0x34) != 0) {
-        GetSubmitDriver()->unkSlot36(*(void**)((char*)this + 0x34));
+    if (deviceShader != 0) {
+        GetSubmitDriver()->unkSlot36(deviceShader);
     }
 }
 
 // From src/Rendering/0x004FD340_Graphics_MaterialVertexShader_MaterialVertexShader.cpp
 // FUNCTION: 0x004FD340
-Graphics::MaterialVertexShader::MaterialVertexShader(std::wstring* n)
+Graphics::MaterialVertexShader::MaterialVertexShader(const ECBase::ECString* n)
     : MaterialShader(n, 1)
 {
-    unk04 = 0;
+    deviceShader = 0;
 }

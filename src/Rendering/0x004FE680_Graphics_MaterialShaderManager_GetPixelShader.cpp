@@ -1,8 +1,4 @@
-// Isolate the legacy string layout supplied by the shader header from the STL string.
-#define wstring MaterialShaderNameLayout
 #include "Graphics/MaterialShader.h"
-#undef wstring
-#include "ECBase/ECString.h" 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class Stub { public: ECBase::ECString* GetAddress_0x4(); Stub* GetDword_0x0(); void FUN_004C0DB0(); void FUN_004C2510(const std::wstring&); };
 // Keep the original out-of-line string lifetime calls and stack buffer protection.

@@ -11,7 +11,7 @@ public:
     virtual void slot4();
     virtual void slot5();
     virtual void slot6();
-    virtual int slot7();
+    virtual Graphics::GraphicsDriver* slot7();
 };
 }
 
@@ -24,10 +24,10 @@ MaterialShader::~MaterialShader() {}
 // From src/Rendering/0x0050D8F0_Graphics_MaterialShader_MaterialShader.cpp
 namespace Graphics {
 // FUNCTION: 0x0050D8F0
-MaterialShader::MaterialShader(std::wstring* n, int kind) : name(*n) {
-    flag28 = 1;
-    serial2c = s_nextSerial;
+MaterialShader::MaterialShader(const ECBase::ECString* n, int kind) : name(*n) {
+    valid = 1;
+    serial = s_nextSerial;
     s_nextSerial = s_nextSerial + 1;
-    field20 = D3DDriver::D3DGraphicsDriverManager::Get()->slot7();
+    driver = D3DDriver::D3DGraphicsDriverManager::Get()->slot7();
 }
 }

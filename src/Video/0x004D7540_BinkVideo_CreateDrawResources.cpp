@@ -1,7 +1,34 @@
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/VertexElement.h"
 #include <stddef.h>
-#include "Graphics/MaterialShader.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"
+// This unit still builds on its own fake std (string, vector) and the old MaterialShader view, moved here from
+// Graphics/MaterialShader.h when that header became the real class (cluster SP3); it needs a rewrite on the real
+// headers (dev/2026-11-24-cluster-SP.md).
+namespace std {
+struct wstring {
+    int pad[5];
+    wstring(const wstring& other);
+    ~wstring();
+};
+}
+namespace Graphics {
+class MaterialShader : public Graphics::IMemoryFootprint {
+public:
+    std::wstring name;
+    int pad18[2];
+    int field20;
+    int pad24;
+    unsigned char flag28;
+    int serial2c;
+    static int s_nextSerial;
+    MaterialShader(std::wstring* n, int kind);
+    virtual void Bind() = 0;
+    virtual void IsValid() = 0;
+    virtual void GetTechnique();
+    virtual ~MaterialShader();
+};
+}
 inline void* operator new(size_t, void* p) { return p; }
 // The verified header omits these two out-of-line entry points.
 struct FUN_004C2480 : std::wstring {

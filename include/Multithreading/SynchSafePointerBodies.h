@@ -49,6 +49,33 @@ void SynchSafePointer<T>::MakeWeak()
 }
 
 template<class T>
+SynchSafePointer<T>& SynchSafePointer<T>::operator=(T* object)
+{
+    if (target != object) {
+        if (target != 0)
+            target->RemoveHolder((unsigned int)this, weak);
+        target = object;
+        weak = false;
+        if (object != 0)
+            object->AddHolder(this, false);
+    }
+    return *this;
+}
+
+// the address library names this body MakeStrong in the +0x30 family (0x004FD450) and CommitReference in the +4 family
+// (0x00572810); they are the same instructions
+template<class T>
+void SynchSafePointer<T>::MakeStrong()
+{
+    if (weak == true) {
+        T* t = target;
+        weak = false;
+        if (t != 0)
+            t->AcquireStrong();
+    }
+}
+
+template<class T>
 void SynchSafePointer<T>::CommitReference()
 {
     if (weak == true) {

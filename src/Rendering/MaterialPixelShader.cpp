@@ -1,6 +1,17 @@
 #include "../../include/Graphics/MaterialPixelShader.h"
 
 namespace Graphics {
+// the driver's pixel shader object (D3DDriver::D3DPixelShader): slot 9 tests it, slot 11 applies its parameters
+class ShaderParameterSet {
+public:
+    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
+    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
+    virtual void vf8(); virtual bool IsValid(); virtual void vf10();
+    virtual void ApplyParameters(void* visitor);
+};
+}
+
+namespace Graphics {
 class Driver {
 public:
     virtual void vf0();
@@ -36,7 +47,7 @@ public:
     virtual void vf30();
     virtual void vf31();
     virtual void vf32();
-    virtual void vf33();
+    virtual ShaderParameterSet* vf33(void* data);
     virtual void vf34();
     virtual void vf35();
     virtual void vf36(void* handle);
@@ -52,19 +63,17 @@ namespace Graphics {
 void* __cdecl GetCurrentDriver();
 }
 
-#include "Stub.h"
-
 // From src/Rendering/0x004FCBE0_Graphics_MaterialPixelShader_Create.cpp
 // FUNCTION: 0x004FCBE0
 bool Graphics::MaterialPixelShader::Create(Resources resource)
 {
-    if (unk34 != 0) {
+    if (deviceShader != 0) {
         Driver* drv = (Driver*)GetSubmitDriver();
-        drv->vf36(unk34);
-        unk34 = 0;
+        drv->vf36(deviceShader);
+        deviceShader = 0;
     }
-    unk34 = (ShaderParameterSet*)unk20->vf33(resource.Data());
-    unk38 = resource.Size();
+    deviceShader = ((Driver*)driver)->vf33(resource.Data());
+    byteSize = resource.Size();
     return true;
 }
 
@@ -73,7 +82,7 @@ bool Graphics::MaterialPixelShader::Create(Resources resource)
 bool Graphics::MaterialPixelShader::Bind()
 {
     Driver* drv = (Driver*)GetCurrentDriver();
-    drv->SetStateValue(unk34);
+    drv->SetStateValue(deviceShader);
     return true;
 }
 
@@ -81,17 +90,17 @@ bool Graphics::MaterialPixelShader::Bind()
 // FUNCTION: 0x004FCCA0
 bool Graphics::MaterialPixelShader::IsValid()
 {
-    if (unk34 == 0 || !unk34->IsValid())
-        unk28 = false;
-    return unk28;
+    if (deviceShader == 0 || !deviceShader->IsValid())
+        valid = false;
+    return valid;
 }
 
 // From src/Rendering/0x004FCCC0_Graphics_MaterialPixelShader_ApplyParameters.cpp
 // FUNCTION: 0x004FCCC0
 void Graphics::MaterialPixelShader::ApplyParameters(void* visitor)
 {
-    if (unk34 != 0) {
-        unk34->ApplyParameters(visitor);
+    if (deviceShader != 0) {
+        deviceShader->ApplyParameters(visitor);
     }
 }
 
@@ -99,18 +108,18 @@ void Graphics::MaterialPixelShader::ApplyParameters(void* visitor)
 // FUNCTION: 0x004FCE20
 Graphics::MaterialPixelShader::~MaterialPixelShader()
 {
-    if (unk34 != 0) {
-        if (unk34->IsValid() == 1) {
-            ((Driver*)GetSubmitDriver())->vf36(unk34);
+    if (deviceShader != 0) {
+        if (deviceShader->IsValid() == 1) {
+            ((Driver*)GetSubmitDriver())->vf36(deviceShader);
         }
     }
 }
 
 // From src/Rendering/0x004FCF50_Graphics_MaterialPixelShader_MaterialPixelShader.cpp
 // FUNCTION: 0x004FCF50
-Graphics::MaterialPixelShader::MaterialPixelShader(std::wstring* name) : MaterialShader(name, 2)
+Graphics::MaterialPixelShader::MaterialPixelShader(const ECBase::ECString* name) : MaterialShader(name, 2)
 {
-    unk34 = 0;
+    deviceShader = 0;
 }
 
 // From src/Rendering/0x004FD110_Graphics_MaterialPixelShader_GetMemoryFootprint.cpp
@@ -119,10 +128,9 @@ void Graphics::MaterialPixelShader::GetMemoryFootprint(int* total, int* video)
 {
     *total = 0;
     *video = 0;
-    Stub* s = (Stub*)((char*)this + 0x30 + (*(int**)((char*)this + 0x30))[1]);
-    *total += s->GetVectorByteSize_0x8() + 0x74;
-    unsigned int t = *total + unk18 * 2;
+    *total += GetListByteSize() + sizeof(MaterialPixelShader);
+    unsigned int t = *total + name.size() * 2;
     *total = t;
-    *total = unk38 + t;
-    *video += unk38;
+    *total = byteSize + t;
+    *video += byteSize;
 }

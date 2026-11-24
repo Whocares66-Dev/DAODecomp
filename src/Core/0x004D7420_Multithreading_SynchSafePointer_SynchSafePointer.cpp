@@ -1,23 +1,7 @@
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	SynchSafePointer(void* object);
-	void* target;
-	unsigned char weak;
-};
-}
+// SynchSafePointer<T>::SynchSafePointer for the targets whose vbptr is at +0x30 (one body for the family, folded by the
+// linker); instantiated here on one of them, Graphics::MaterialVertexShader (vbtable 0x00AF40C8 at +0x30).
+#include "Graphics/MaterialVertexShader.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 
-// FUNCTION: 0x004D7420
-Multithreading::SynchSafePointer<int>::SynchSafePointer(void* object) {
-	target = object;
-	weak = 0;
-	if (object != 0) {
-		int* vbt = *(int**)((char*)object + 0x30);
-		Multithreading::SynchSafePointerListBase* list =
-			(Multithreading::SynchSafePointerListBase*)((char*)object + 0x30 + vbt[1]);
-		list->AddHolder(this, false);
-	}
-}
+// FUNCTION: 0x004D7420 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer
+template Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer(void*);
