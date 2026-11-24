@@ -1,7 +1,5 @@
 // Isolate the message header's padded, partial string declaration.
-#define wstring InvokeCallbackWideString
 #include "GUI/InvokeCallbackMessage.h"
-#undef wstring
 
 // Expose the existing alignment bytes so ItemMove retains its /GS treatment.
 #define itemChanged itemChanged; char alignmentPadding[3]
@@ -30,9 +28,7 @@ unsigned char CCCreature::HandleMessage_AcquireAllItemsMessage(AcquireAllItemsMs
     InventoryFlagsGuard guard;
     ItemMove move = MoveAllItemsIn(msg->sourceId);
     if (!move.success) {
-        std::wstring function(L"Inventory.FlashFullOverlay");
-        std::wstring movie(L"inventory");
-        Messages::Send(GUI::InvokeCallbackMessage((std::InvokeCallbackWideString*)&movie, (std::InvokeCallbackWideString*)&function, (std::InvokeCallbackWideString*)move.message.GetText()), g_clientExoApp->guiSystem);
+        Messages::Send(GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *(ECBase::ECString*)move.message.GetText()), g_clientExoApp->guiSystem);
     }
     return move.success;
 }

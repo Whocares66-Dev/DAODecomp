@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #define wstring LocTextStorage
 #define LOCSTRING_GETTEXT_VOID
 // ItemMove.h declares the static placement operation but not its removal
@@ -10,9 +9,9 @@
 #include "GUI/InvokeCallbackMessage.h"
 
 // The callback header models a string as a prefix plus two words.
-struct CallbackString : std::wstring {
+struct CallbackStringUnused {
     int tail[2];
-    CallbackString(const wchar_t* s) : std::wstring(s) {}
+    CallbackStringUnused();
 };
 
 namespace SmartData {
@@ -129,9 +128,7 @@ unsigned char Store::BuyItem(void* creature, void* item, int count)
                         static_cast<StoreItem*>(removed.item)->attr5c0.Set(stock);
                         ItemLocation::MoveItemFindingPlace(removed.item, (ItemLocation*)inventory.Get());
                     }
-                    CallbackString ec(L"Store.FlashFullOverlay");
-                    CallbackString st(L"Store");
-                    Messages::Send(&GUI::InvokeCallbackMessage(&st, &ec, (std::wstring*)removed.message.GetText()), g_clientExoApp->GetGUISystem());
+                    Messages::Send(&GUI::InvokeCallbackMessage(L"Store", L"Store.FlashFullOverlay", *(ECBase::ECString*)removed.message.GetText()), g_clientExoApp->GetGUISystem());
                 }
             }
             return removed.success;
