@@ -1,11 +1,6 @@
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void Clear(bool keep);
-};
-}
 struct Elem12A {
     int pad[3];
 };
@@ -21,30 +16,6 @@ public:
 };
 }
 
-namespace std {
-template<class T> struct vector {
-    static T s_default;
-    int unk0;
-    T* first;
-    T* last;
-    int unk10;
-    __forceinline int Size() {
-        return first == 0 ? 0 : last - first;
-    }
-    __forceinline T& at(unsigned int index) {
-        if (!(index < (unsigned int)Size())) _invalid_parameter_noinfo();
-        return first[index];
-    }
-    __forceinline T* At(unsigned int index) {
-        if (first != 0) {
-            if (index < (unsigned int)Size()) {
-                return &at(index);
-            }
-        }
-        return &s_default;
-    }
-};
-}
 
 class Core {
 public:
@@ -63,7 +34,7 @@ private:
     char pad0[0x88];
     Core attachedObjects;
     char pad1[0xc];
-    std::vector<ObjectNodeEmitter*> emitters;
+    ECBase::ECDynArray<ObjectNodeEmitter*> emitters;
 };
 }
 
@@ -79,9 +50,9 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(void* effectInterface
     effectInterface = obj;
     if (attachedObjects.VectorContains((unsigned int*)&effectInterface)) {
         attachedObjects.VectorRemoveValue(&effectInterface);
-        unsigned int count = obj->emitters.Size();
+        unsigned int count = obj->emitters.size();
         for (unsigned int i = 0; i < count; ++i) {
-            ObjectNodeEmitter* em = *obj->emitters.At(i);
+            ObjectNodeEmitter* em = *obj->emitters.GetOrDefault(i);
             if (em != 0) {
                 em->flag4C0 = 0;
                 ((ECBase::ECDynArray<Elem12A>*)((char*)em + 0x4c4))->Clear(false);

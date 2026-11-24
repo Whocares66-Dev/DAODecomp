@@ -1,15 +1,6 @@
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-
-template<class T> struct vector {
- int unk0; T* first; T* last; T* end;
- static T s_default;
- __forceinline unsigned size() const { return first ? (unsigned)(last-first) : 0; }
- __forceinline T& at(unsigned i) { if (i >= size()) _invalid_parameter_noinfo(); return first[i]; }
- __forceinline T& operator[](unsigned i) { if(size() > i) return at(i); return s_default; }
-};
-}
 namespace Eclipse {
 class GroupedInputMappings {
 public:
@@ -21,8 +12,8 @@ public:
  };
  class AttrStub { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20(); virtual void vf24(); };
  char pad0[0x58]; AttrStub attr; char pad1[0x7c];
- std::vector<GroupedInputs*> actions;
- __forceinline GroupedInputs*& At(unsigned i) { return actions[i]; }
+ ECBase::ECDynArray<GroupedInputs*> actions;
+ __forceinline GroupedInputs*& At(unsigned i) { return (*actions.GetOrDefault(i)); }
  ECBase::ECString TakeKey(int* key);
 };
 }

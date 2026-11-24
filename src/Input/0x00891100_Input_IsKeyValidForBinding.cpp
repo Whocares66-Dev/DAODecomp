@@ -1,8 +1,6 @@
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-namespace std {
-template<class T> struct vector { static int s_default[3]; };
-}
 
 class InputBinding {
 public:
@@ -38,7 +36,7 @@ int Input::IsKeyValidForBinding(int* index, int* word)
     if (idx < size())
         b = &(*this)[idx];
     else
-        b = (InputBinding*)&std::vector<Input::Binding>::s_default;
+        b = (InputBinding*)&ECBase::ECDynArray<Input::Binding>::s_default;
     if (*word != 0) {
         if (*InputWord::Validated((unsigned int*)&word, (const unsigned int*)b->FirstKey(&index), (const unsigned int*)word) == 0)
             return 0;

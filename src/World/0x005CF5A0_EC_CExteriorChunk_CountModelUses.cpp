@@ -1,20 +1,7 @@
+#include "ECBase/ECDynArray.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "ECBase/ECString.h"
-namespace std {
-
-
-template<class T>
-class vector {
-public:
-    static T s_default;
-    int unk0;
-    T* first;
-    T* last;
-    unsigned size() const { if (first == 0) return 0; return unsigned(last-first); }
-    T& operator[](unsigned i) { T* p = first; if (i < size()) { _ReadWriteBarrier(); return p[i]; } return s_default; }
-};
-}
 
 namespace stdext {
 template<class K, class V>
@@ -151,7 +138,7 @@ namespace EC {
 class CExteriorChunk {
 public:
     int pad0[0x340 / 4];
-    std::vector<ChunkTile*> chunks;
+    ECBase::ECDynArray<ChunkTile*> chunks;
     void CountModelUses(void* counts);
 };
 }
@@ -162,7 +149,7 @@ __forceinline void StoreInt(char* p, int v) { *(volatile int*)p = v; }
 void EC::CExteriorChunk::CountModelUses(void* counts)
 {
     for (unsigned idx = 0; idx < chunks.size(); ++idx) {
-        ModelPlacement* src = (ModelPlacement*)chunks[idx];
+        ModelPlacement* src = (ModelPlacement*)(*chunks.GetOrDefault(idx));
         if (src != 0) {
             EC::ModelPlacement local(*src);
             if (local.name.size() == 0) {

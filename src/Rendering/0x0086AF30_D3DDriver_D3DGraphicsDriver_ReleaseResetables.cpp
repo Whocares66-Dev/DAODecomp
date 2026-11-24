@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <d3d9.h>
 // The resetable header also declares a registration-only driver interface.
 #define D3DGraphicsDriver D3DGraphicsDriverResetableRegistration
@@ -5,30 +6,6 @@
 #undef D3DGraphicsDriver
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> class vector {
-public:
-    int proxy;
-    T* first;
-    T* last;
-    T* end;
-
-    static T s_default;
-
-    unsigned int size() const {
-        if (first == 0) return 0;
-        return (unsigned int)(last - first);
-    }
-    T& operator[](unsigned int i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    T& At(unsigned int i) {
-        if (i < size()) return (*this)[i];
-        return s_default;
-    }
-};
-}
 
 namespace D3DDriver {
 
@@ -62,7 +39,7 @@ public:
     int pad0[(0x100 - 4) / 4];
     IDirect3DDevice9* device;                   // +0x100
     int pad1[(0x174 - 0x104) / 4];
-    std::vector<D3DResetable*> resetables;      // +0x174
+    ECBase::ECDynArray<D3DResetable*> resetables;      // +0x174
 };
 
 }
@@ -72,7 +49,7 @@ void D3DDriver::D3DGraphicsDriver::ReleaseResetables(bool unused)
 {
     unsigned int count = resetables.size();
     for (unsigned int i = 0; i < count; ++i) {
-        resetables.At(i)->OnDeviceLost(reinterpret_cast<int>(device));
+        (*resetables.GetOrDefault(i))->OnDeviceLost(reinterpret_cast<int>(device));
     }
     ApplyWindowStyle();
 }

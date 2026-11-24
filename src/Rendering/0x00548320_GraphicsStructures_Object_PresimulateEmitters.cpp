@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace GraphicsStructures {
 class ObjectNodeEmitter {
 public:
@@ -41,33 +42,7 @@ public:
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-namespace std {
-template<class T> struct vector {
-    T* first;
-    T* last;
-    T* cap;
-    static T s_default;
-    int count() const { return first == 0 ? 0 : last - first; }
-    __forceinline T& operator[](unsigned int n) {
-        if (!(n < (unsigned int)count())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-};
-}
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    __forceinline T* At(unsigned int index) {
-        if (this->first != 0) {
-            if (index < (unsigned int)this->count()) {
-                return &(*this)[index];
-            }
-        }
-        return &s_default;
-    }
-};
-}
 
 class Stub {
 public:
@@ -88,7 +63,7 @@ private:
 
 extern float DAT_00ae2e00;
 
-template<> GraphicsStructures::ObjectNodeEmitter* std::vector<GraphicsStructures::ObjectNodeEmitter*>::s_default;
+template<> GraphicsStructures::ObjectNodeEmitter* ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter*>::s_default;
 
 // FUNCTION: 0x00548320
 void GraphicsStructures::Object::PresimulateEmitters()
@@ -97,11 +72,11 @@ void GraphicsStructures::Object::PresimulateEmitters()
         float* p = (float*)((Stub*)&blueprintRef)->GetDword_0x0();
         float zero = 0.0f;
         if (p[0xd0 / 4] > zero) {
-            unsigned int count = emitters.count();
+            unsigned int count = emitters.size();
             unsigned int i = 0;
             if (i < count) {
                 do {
-                    (*emitters.At(i))->Update(1, DAT_00ae2e00);
+                    (*emitters.GetOrDefault(i))->Update(1, DAT_00ae2e00);
                     ++i;
                 } while (i < count);
             }

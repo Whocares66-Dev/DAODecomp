@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include "KDCreatureBranch.h"  // verified class header (tools/adopt.py)
 // Both verified headers declare IKDNode; retain the branch header's base name.
 #define IKDNode KDCreatureNodeHeaderBase
@@ -7,40 +8,11 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 __forceinline void* operator new(unsigned int size, int) { return ::operator new(size); }
 
-namespace std {
-template<class T>
-class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    __forceinline unsigned int size() const {
-        return first == 0 ? 0 : static_cast<unsigned int>(last - first);
-    }
-
-    __forceinline T& operator[](unsigned int index) {
-        if (!(index < size()))
-            _invalid_parameter_noinfo();
-        return first[index];
-    }
-
-    __forceinline T& atOrDefault(unsigned int index) {
-        if (index < size())
-            return (*this)[index];
-        return s_default;
-    }
-
-    void push_back(const T& value);
-};
-}
 
 class CCArea {
 public:
     int pad0[0x5B8 / 4];
-    std::vector<KDCreatureNode*> nodePools[2];
+    ECBase::ECDynArray<KDCreatureNode*> nodePools[2];
     unsigned int treeNodesUsed[2];
 
     IKDNode* AllocCreatureTreeNode(int type);
@@ -49,10 +21,10 @@ public:
 // FUNCTION: 0x00685A60
 IKDNode* CCArea::AllocCreatureTreeNode(int type)
 {
-    std::vector<KDCreatureNode*>& pool = nodePools[type];
+    ECBase::ECDynArray<KDCreatureNode*>& pool = nodePools[type];
     IKDNode* node;
     if (treeNodesUsed[type] < pool.size()) {
-        node = reinterpret_cast<IKDNode*>(pool.atOrDefault(treeNodesUsed[type]));
+        node = reinterpret_cast<IKDNode*>((*pool.GetOrDefault(treeNodesUsed[type])));
     } else {
         KDCreatureNode* leaf = 0;
         KDCreatureBranch* branchNode = 0;
