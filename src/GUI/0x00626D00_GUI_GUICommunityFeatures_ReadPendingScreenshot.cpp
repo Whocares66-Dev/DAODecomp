@@ -106,7 +106,7 @@ public:
 namespace ECFileAccess {
 class JPGFileAccess {
 public:
-    JPGFileAccess(std::wstring* path, int access, int share, int disposition);
+    JPGFileAccess(ECBase::ECString* path, int access, int share, int disposition);
     ~JPGFileAccess();
     void WriteExifIfAny(void* map);
     int pad0;
@@ -114,7 +114,7 @@ public:
     char pad8[0x48 - 8];
     bool ok;
     char pad49[3];
-    std::map<std::wstring, std::wstring> exif;
+    std::map<ECBase::ECString, ECBase::ECString> exif;
     char pad58[0xac - 0x58];
 };
 }
@@ -126,18 +126,21 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr128;
     AttrFloat attr144;
     int pad154[(0x178 - 0x154) / 4];
-    std::wstring field178;
+    ECBase::ECString field178;
     void ReadPendingScreenshot();
 };
 }
 
-__forceinline void AssignLocalized(std::map<std::wstring, std::wstring>& exif, LocString& loc, const std::wstring& key) {
-    std::wstring& dst = exif[key];
+__forceinline void AssignLocalized(std::map<ECBase::ECString, ECBase::ECString>& exif, LocString& loc, const ECBase::ECString& key) {
+    ECBase::ECString& dst = exif[key];
     dst = *loc.GetText();
 }
-__forceinline bool EqualsLocalized(std::map<std::wstring, std::wstring>& exif, LocString& loc, const std::wstring& key) {
+__forceinline bool EqualsLocalized(std::map<ECBase::ECString, ECBase::ECString>& exif, LocString& loc, const ECBase::ECString& key) {
     ECBase::ECString& cur = (ECBase::ECString&)exif[key];
     return cur.operator==(*(ECBase::ECString*)loc.GetText());
+}
+__forceinline ECBase::ECString& ExifValue(std::map<ECBase::ECString, ECBase::ECString>& exif, const ECBase::ECString& key) {
+    return exif[key];
 }
 // FUNCTION: 0x00626D00
 void GUI::GUICommunityFeatures::ReadPendingScreenshot()
@@ -157,50 +160,36 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
     }
     ECFileAccess::JPGFileAccess file(&field178, DAT_00AF0448, DAT_00AF0458, 2);
     if (file.handle != (void*)-1 && file.ok) {
-        { std::wstring key(L"Status"); AssignLocalized(file.exif, LocString(0x5c000), key); }
+        AssignLocalized(file.exif, LocString(0x5c000), L"Status");
         bool isType;
-        { std::wstring key("Type"); isType = EqualsLocalized(file.exif, LocString(0x61bbc), key); }
+        isType = EqualsLocalized(file.exif, LocString(0x61bbc), "Type");
         if (isType) {
-            std::wstring key("Type"); AssignLocalized(file.exif, LocString(0x615f3), key);
+            AssignLocalized(file.exif, LocString(0x615f3), "Type");
         }
         if (found != 0) {
             {
-                std::wstring key(L"Hero");
-                std::wstring& text = file.exif[key];
-                found->aF8.SetValue((const ECBase::ECString&)text);
+                found->aF8.SetValue(ExifValue(file.exif, L"Hero"));
             }
             {
-                std::wstring key(L"HeroClassID");
-                std::wstring& text = file.exif[key];
-                found->a120.SetValue((const ECBase::ECString&)text);
+                found->a120.SetValue(ExifValue(file.exif, L"HeroClassID"));
             }
             {
-                std::wstring key(L"Date");
-                std::wstring& text = file.exif[key];
-                found->aD0.SetValue((const ECBase::ECString&)text);
+                found->aD0.SetValue(ExifValue(file.exif, L"Date"));
             }
             {
-                std::wstring key(L"Title");
-                std::wstring& text = file.exif[key];
-                found->a80.SetValue((const ECBase::ECString&)text);
+                found->a80.SetValue(ExifValue(file.exif, L"Title"));
             }
             {
-                std::wstring key(L"Description");
-                std::wstring& text = file.exif[key];
-                found->aA8.SetValue((const ECBase::ECString&)text);
+                found->aA8.SetValue(ExifValue(file.exif, L"Description"));
             }
             {
-                std::wstring key(L"Type");
-                std::wstring& text = file.exif[key];
-                found->a170.SetValue((const ECBase::ECString&)text);
+                found->a170.SetValue(ExifValue(file.exif, L"Type"));
             }
             {
                 found->a148.SetValue(*(ECBase::ECString*)LocString(0x5c000).GetText());
             }
             {
-                std::wstring key(L"Aspect");
-                std::wstring& text = file.exif[key];
-                found->a198.SetValue(((String*)&text)->WideToFloat());
+                found->a198.SetValue(((String*)&ExifValue(file.exif, L"Aspect"))->WideToFloat());
             }
             found->a1A8.SetValue(1);
             found->loaded = 1;
