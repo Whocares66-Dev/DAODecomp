@@ -65,6 +65,10 @@ public:
     // value passed by address (Object::RemoveDependency 0x0054A280).
     void RemoveValue(const T& value);
     void DeleteAll(bool deleteElements);
+    // 0x0068F840 (one folded body for pointer elements; the address library's ECDynArray<unk_ptr>::DestroyAll, signature
+    // `char freeStorage`): deletes every non-null element through its virtual deleting destructor, then frees the storage
+    // (erase and swap with an empty vector) or empties it (resize(0)). Out of line; callers only call it.
+    void DestroyAll(char freeStorage);
     void Remove(const T& value);
     void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end
     // 0x005D2480 (one folded body for 4-byte elements): *first = &front, *last = &back + 1, or both 0 when empty.

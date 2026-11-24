@@ -1,10 +1,12 @@
 #include <vector>
-#include "Messages/Private/ObserverArray.h"
+#include "ECBase/ECDynArray.h"
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
+// out of line in the exe (0x0049D170)
+template<> void std::vector<void*>::push_back(void* const& value);
 
 
 extern unsigned char DAT_00bf9b51;
@@ -17,7 +19,7 @@ public:
     virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
-    static Core::VectorOps<void*> s_all;
+    static ECBase::ECDynArray<void*> s_all;
     std::wstring text;
     bool resolved;
     bool dirty;
@@ -41,6 +43,6 @@ SmartData::TokenStringObserver::TokenStringObserver(void* path, float delayTime)
     unk38 = -1;
     singlePath = true;
     path = this;
-    s_all.push_back(&path);
+    s_all.push_back(path);
     DAT_00bf9b51 = 1;
 }
