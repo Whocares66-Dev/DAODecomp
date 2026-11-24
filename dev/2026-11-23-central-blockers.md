@@ -195,7 +195,7 @@ What follows once the library has the three names:
    UnloadModuleResources includes both (12 units reach RIMTreeManager.h, 262 CTlkTable.h).
 Done before the renames, the checker would score every affected function worse on names.
 
-### CTlkTable.h and RIMTreeManager.h on ECDynArray.h (done; uncommitted, waiting on two names)
+### CTlkTable.h and RIMTreeManager.h on ECDynArray.h (committed: deba9a787)
 
 This applies the change described above, after addr-lib-agent's renames (commit 8352abb). The diff is
 `ctlktable-ecdynarray.patch` in this folder: 19 files against this branch's head. It includes the uncommitted step-2
@@ -253,3 +253,5 @@ as std::vector's:
 Worse than master, and unchanged by this: five helper units that did not compile before either (LocString::Resolve,
 SetModuleTalkTable, GUIPRCDialogResultMessage, AttachRuneToItemMessage, SelectPreviousCharacterMessage).
 ECDynArray.h is unchanged (RemoveAt and InsertAt were already declared), so its reach is not touched.
+
+addr-lib-agent renamed 0x004E5670 and 0x004E5610 as ECDynArray<CTlkTable::TlkEntry>'s own count and copy constructors (eccfe3f): VC8's vector(n) and copy constructor never call resize or operator=, and these do. Both CTlkTable constructors match now, so the 273-unit total is 295 MATCH, none worse than before.
