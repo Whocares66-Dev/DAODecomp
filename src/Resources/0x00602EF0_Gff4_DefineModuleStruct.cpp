@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <string.h>
 #include <vector>
 // Supply the cleanup and inline construction omitted by the verified header.

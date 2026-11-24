@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)

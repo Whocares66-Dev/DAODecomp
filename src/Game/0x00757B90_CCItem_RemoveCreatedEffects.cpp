@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 // Supplement the header's matcher declarations with the predicate used here.
 // This adds only a static member declaration; the verified layout is unchanged.

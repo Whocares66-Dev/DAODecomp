@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "CGameObject.h"
 #include "ScriptArray.h"

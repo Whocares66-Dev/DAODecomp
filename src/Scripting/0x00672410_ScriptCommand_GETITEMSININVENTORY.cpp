@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ItemIteratorHandle.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"

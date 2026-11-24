@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CCCreatureStats;

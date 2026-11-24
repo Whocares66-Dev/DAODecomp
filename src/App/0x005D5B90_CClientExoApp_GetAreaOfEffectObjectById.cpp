@@ -1,5 +1,6 @@
 // Candidate for 0x005D5B90 CClientExoApp::GetAreaOfEffectObjectById. Check: python tools/daocheck.py <this file>
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CGameObjectArray {
 public:

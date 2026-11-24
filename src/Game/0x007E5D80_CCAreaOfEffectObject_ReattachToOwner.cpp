@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "SEffectsHolder.h"
 // The two effect headers currently carry overlapping helper declarations.

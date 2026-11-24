@@ -1,5 +1,6 @@
 // Candidate for 0x006985F0 CCObject::DeliverEventScript.
 
+#include "SmartData/Attribute.h"
 #include <vector>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"

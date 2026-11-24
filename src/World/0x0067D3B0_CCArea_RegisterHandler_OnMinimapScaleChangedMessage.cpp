@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "OnMinimapScaleChangedMessage.h"  // verified class header (tools/adopt.py)
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)

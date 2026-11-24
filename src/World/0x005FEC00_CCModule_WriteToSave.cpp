@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CSAreaList.h"  // verified class header (tools/adopt.py)
 // Isolate the loading header's minimal string declaration from the constructor

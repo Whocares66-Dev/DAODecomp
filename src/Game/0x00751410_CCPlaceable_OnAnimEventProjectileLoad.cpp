@@ -1,6 +1,7 @@
 // The independently verified headers carry different container/attribute facades.
 #define vector ScriptKeyVector
 #define _Vector_iterator ScriptKeyVectorIterator
+#include "SmartData/Attribute.h"
 #include "ScriptVariableKey.h"
 #undef vector
 #undef _Vector_iterator

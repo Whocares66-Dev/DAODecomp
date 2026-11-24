@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <vector>
 #include "SEffectsHolder.h"
 #include "CGameObject.h"

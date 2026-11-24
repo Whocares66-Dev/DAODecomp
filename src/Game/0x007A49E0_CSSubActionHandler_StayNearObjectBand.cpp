@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CSubActionController.h"
 // Supplement the partial CDataArrays interface until the two nonvirtual
 // accessors can be declared in SubAction.h. Keep GetFlag's declaration intact.

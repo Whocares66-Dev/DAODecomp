@@ -1,5 +1,6 @@
 // Candidate for 0x007662A0 GameModePartyPicker::CreateStageClone.
 
+#include "SmartData/Attribute.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 namespace Graphics { class ISceneInstance; }
 void* operator new(unsigned int size);

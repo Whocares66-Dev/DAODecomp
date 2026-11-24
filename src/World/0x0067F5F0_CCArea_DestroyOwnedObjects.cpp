@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <vector>
 #include "CGameObject.h"
 extern void* DAT_00c34d38;

@@ -1,5 +1,6 @@
 // Candidate for 0x0062F320 CCParty::LoadFromSave.
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class BlockRef {

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <string.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "ResRef.h"  // verified class header (tools/adopt.py)

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 

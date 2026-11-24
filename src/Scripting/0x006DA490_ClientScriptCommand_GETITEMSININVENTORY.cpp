@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)

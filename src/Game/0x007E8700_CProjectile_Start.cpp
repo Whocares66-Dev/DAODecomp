@@ -1,5 +1,6 @@
 // Candidate for 0x007E8700 CProjectile::Start.
 
+#include "SmartData/Attribute.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 

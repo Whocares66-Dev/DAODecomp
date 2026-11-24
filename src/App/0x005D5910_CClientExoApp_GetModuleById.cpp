@@ -1,5 +1,6 @@
 // Candidate for 0x005D5910 CClientExoApp::GetModuleById.
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 extern char DAT_00b59409;
 extern char DAT_00b593fa;

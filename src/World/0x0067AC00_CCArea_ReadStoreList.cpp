@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "CResARE.h"  // verified class header (tools/adopt.py)
 

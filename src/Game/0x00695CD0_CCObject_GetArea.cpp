@@ -1,5 +1,6 @@
 // Candidate for 0x00695CD0 CCObject::GetArea.
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 
