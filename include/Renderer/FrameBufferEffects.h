@@ -16,18 +16,10 @@ __if_not_exists(Graphics::IMemoryFootprint) {
 #include <vector>
 #include <map>
 #include "ECBase/ECDynArray.h"
-template<class T> class FixedArray {
-public:
-    T* data;
-    unsigned count;
-    void Resize(unsigned n);
-    static T s_default[5];
-};
-class Core { public:
-    void GetVectorRange(void* outBegin, void* outEnd);
-    void VectorRemoveValue(void** value);
-    void VectorReserveIfLarger(unsigned n);
-};
+#include "FixedArray.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/GraphicsDriver.h"
 namespace Graphics {
 class RenderTarget : public General::Token, public IMemoryFootprint {
 public:
@@ -44,86 +36,8 @@ public:
     int width;
     int height;
 };
-class MaterialSemantic { public: int GetTechnique(); };
-class MaterialObjectInstance {
-public:
-    virtual void vf00(); virtual void vf04();
-    virtual void vf08(void* surface, void* context, int flag);
-    void SetSemanticOverride(void* material, int clearAfterRender);
-};
-class Driver {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(void* a);
-    virtual void vf30(float r, float g, float b, float a);
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C(void* p);
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C(void* p);
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual RenderTarget* vfD0(int a, int b);
-    virtual void vfD4();
-    virtual void vfD8(void* p);
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0(float* r, float* g, float* b, float* a);
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C(RenderTarget* t, int a, int b, int c);
-};
 void* __cdecl GetCurrentDriver();
-Driver* __cdecl GetSubmitDriver();
+GraphicsDriver* __cdecl GetSubmitDriver();
 }
 namespace Eclipse {
 class IGraphicsInternal {
@@ -133,38 +47,17 @@ public:
     virtual void vf20(); virtual int vf24();
 };
 }
-class Stub { public: int GetDword_0xC0(); };
+#include "Stub.h"
 class Resources;
-namespace Gff4 {
-struct Field { unsigned unk0; unsigned short type, unk6; unsigned offset; };
-class ListReader {
-public:
-    char* dataPtr; void* image; unsigned imageSize; unsigned elemSize;
-    void GetStructElement(void* out, unsigned index);
-    __forceinline void Set(char* ptr, void* img, unsigned sz, unsigned ty) { dataPtr=ptr; image=img; imageSize=sz; elemSize=ty; }
-};
-}
-namespace General { class SafePointer { public: void* Assign(void* target); }; }
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    T* p;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-class ResourceHandle : public General::SafePointer {
-public:
-    Multithreading::SynchSafePointer<int> ptr;
-    int unk4;
-    ResourceHandle& operator=(const ResourceHandle& p);
-};
+#include "Gff4/Field.h"
+#include "Gff4/ListReader.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace TexManager {
 class TextureManager {
 public:
     static TextureManager* Get();
-    ResourceHandle Load(void* name, int flags, unsigned char allowAsync);
-    ResourceHandle Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
+    Multithreading::SynchSafePointer<void> Load(void* name, int flags, unsigned char allowAsync);
+    Multithreading::SynchSafePointer<void> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
 };
 }
 namespace SmartData {
@@ -181,19 +74,9 @@ public:
 };
 }
 
+#include "Renderer/FrameBufferEffect.h"
+
 namespace Renderer {
-class FrameBufferEffect {
-public:
-    virtual ~FrameBufferEffect();
-    virtual void Run(void* arg);
-    int unk4;
-    ECBase::ECString name;
-    int pad24[(0x88-0x24)/4];
-    unsigned char availability88;
-    void Refresh();
-    void SetEnabled(bool enabled);
-    void BlendFrom(void* other, float t);
-};
 class FrameBufferResource;
 class ICameraInternal { public: void ApplyViewport(); };
 class FBRenderTargetResource {
@@ -246,7 +129,7 @@ public:
     static int s_mainWidth,s_mainHeight;
     static float s_viewportScaleX,s_viewportScaleY;
     static unsigned char s_started;
-    static Graphics::Driver* s_driver;
+    static Graphics::GraphicsDriver* s_driver;
     static FBRenderTargetResource** s_preallocatedResources;
 };
 struct TreeNode { TreeNode* f0; TreeNode* f4; TreeNode* f8; };
@@ -259,13 +142,13 @@ int __cdecl LoadFrameBufferEffects(const ECBase::ECString& fileName,void* effect
 FrameBufferEffect* LoadFBEffectFromGFF(void* gffStruct);
 extern ECBase::ECDynArray<unsigned int>* s_pendingFBEffectRequests;
 extern std::map<ECBase::ECString,void*> s_sharedTargets;  // name to shared render target (value type INFERRED)
-extern ResourceHandle g_areaColorCurveTexture,g_defaultColorCurveTexture;
+extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture,g_defaultColorCurveTexture;
 void __cdecl LoadFBEffectFileByName(void* fileName);
 void __cdecl CreateFullScreenQuad();
 }
 namespace std { void _Sort(Renderer::FrameBufferEffect** first,Renderer::FrameBufferEffect** last,int ideal,int pred); }
 extern Multithreading::Mutex g_renderTargetMutex;
-extern Core g_autoClearResources;
+extern ECBase::ECDynArray<void*> g_autoClearResources;  // the FBRenderTargetResource* the auto-clear pass walks
 extern Graphics::RenderTarget* g_mainRenderTarget;
 extern Eclipse::IGraphicsInternal* g_graphics;
 extern unsigned char g_frameEffectsEnabled;

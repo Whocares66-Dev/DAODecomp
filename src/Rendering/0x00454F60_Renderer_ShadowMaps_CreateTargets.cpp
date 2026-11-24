@@ -4,14 +4,8 @@
 #undef DAO_CONTENT_WSTRING_OPERATIONS
 
 // Keep the independently verified headers' auxiliary declarations separate.
-#define std FilterStd
-#define ECBase FilterECBase
 #include "Renderer/FrameBufferFilter.h"
-#undef ECBase
-#undef std
-#define std StageStd
 #include "Renderer/FrameBufferStage.h"
-#undef std
 #include "Renderer/FBRenderTargetResource.h"
 
 // The construction adapter preserves the original temporary's base construction.
@@ -101,7 +95,7 @@ void Renderer::ShadowMaps::CreateTargets()
         }
         std::wstring local;
         s_effect = FrameBufferEffect::Create((void*)L"ShadowMap effect");
-        FrameBufferStage* stage = new FrameBufferStage(reinterpret_cast<const StageStd::wstring&>(ShadowMapName(L"Binding filters")), 11);
+        FrameBufferStage* stage = new FrameBufferStage(reinterpret_cast<const ECBase::ECString&>(ShadowMapName(L"Binding filters")), 11);
         s_effect->AddStage(stage);
         for (unsigned int i = 0; i < (unsigned int)s_partitionCount; ++i) {
             ECBase::ECString::Format(&local, (unsigned short*)L"ShadowTexture%d", i);
@@ -113,7 +107,7 @@ void Renderer::ShadowMaps::CreateTargets()
             res->SetDepthFormat(0x1c);
             if (res->Create()) {
                 s_effect->AddResource(res);
-                s_partitions[i].filter = new FrameBufferFilter(reinterpret_cast<FilterStd::wstring*>(&ShadowMapName(L"Binding filter")), reinterpret_cast<FilterECBase::ECString*>(&g_emptyString));
+                s_partitions[i].filter = new FrameBufferFilter(&ECBase::ECString(L"Binding filter"), &g_emptyString);
                 s_partitions[i].resource = res;
                 FBIBindTarget* bind = new FBIBindTarget(reinterpret_cast<RenderTarget*>(res), 0, 0);
                 s_partitions[i].filter->AddInstruction(bind);
@@ -127,7 +121,7 @@ void Renderer::ShadowMaps::CreateTargets()
                 }
                 res->SetAutoClear(Stub::Vector4One::s_vector);
                 res->unk70 = 3;
-                stage->AddFilter(reinterpret_cast<unsigned int>(s_partitions[i].filter));
+                stage->AddFilter(reinterpret_cast<FrameBufferFilter*>(s_partitions[i].filter));
             }
             s_partitions[i].partitionMask = GetPartitionMask(i);
             s_partitions[i].partitionIndex = i;

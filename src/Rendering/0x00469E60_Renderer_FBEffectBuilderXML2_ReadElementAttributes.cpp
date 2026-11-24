@@ -9,14 +9,8 @@
 
 // These renderer headers each supply incompatible legacy STL stand-ins.
 // Isolate their dependency names while adopting the renderer declarations unchanged.
-#define std FrameBufferFilterStd
-#define ECBase FrameBufferFilterECBase
 #include "Renderer/FrameBufferFilter.h"
-#undef ECBase
-#undef std
-#define std FrameBufferStageStd
 #include "Renderer/FrameBufferStage.h"
-#undef std
 #include <list>
 
 extern ECBase::ECString g_emptyString;
@@ -135,12 +129,12 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t** attrs) {
     }
 buildStage: {
         std::wstring stageName(attrs[1]);
-        stage = new FrameBufferStage(reinterpret_cast<const FrameBufferStageStd::wstring&>(stageName), ParseFBEffectEvent(attrs[3]));
+        stage = new FrameBufferStage(reinterpret_cast<const ECBase::ECString&>(stageName), ParseFBEffectEvent(attrs[3]));
         return;
     }
 
 buildFilter:
-    std::wstring name(attrs[1]);
+    ECBase::ECString name(attrs[1]);
     // Copy the pool-backed base directly, retaining the original basic_string call.
     ECBase::PoolString material(g_emptyString);
     if (attrs[2] != 0) {
@@ -151,5 +145,5 @@ buildFilter:
             }
         }
     }
-    filter = new FrameBufferFilter(reinterpret_cast<FrameBufferFilterStd::wstring*>(&name), reinterpret_cast<FrameBufferFilterECBase::ECString*>(&material));
+    filter = new FrameBufferFilter(&name, (ECBase::ECString*)&material);
 }

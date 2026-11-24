@@ -1,9 +1,6 @@
-#include "VC8StringOperations.h"
 #include "../../include/Renderer/FBIAssignEclipseParameter.h"
 
-#define DAO_ECSTRING_NATIVE_STL
 #include "Renderer/FrameBufferFilter.h"
-#undef DAO_ECSTRING_NATIVE_STL
 
 // From src/Rendering/0x0045D4E0_Renderer_FBIAssignEclipseParameter_FBIAssignEclipseParameter.cpp
 // FUNCTION: 0x0045D4E0
@@ -11,7 +8,7 @@ Renderer::FBIAssignEclipseParameter::FBIAssignEclipseParameter(EclipseSource* re
     : FrameBufferInstruction(2)
 {
     if (filter != 0 && resource != 0 && param != 0 && resource->ready != 0) {
-        std::wstring name(param);
+        ECBase::ECString name(param);
         this->source = resource;
         this->target = filter->GetFloatParameter(&name);
         if (this->target == 0) {

@@ -1,15 +1,11 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace General {
-class SafePointer {
-public:
-    void* Assign(void* target);
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 namespace GraphicsStructures {
 class ModelHierarchyReader {
 public:
     char pad0[0x24];
+    Multithreading::SynchSafePointer<void> blueprint;  // +0x24 (an ObjectBlueprint)
     void* ReadObjectBlueprint(void* structReader);
     bool FinishOwnBlueprint();
     bool ReadGff4(const void* image, unsigned int size);
@@ -37,9 +33,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadGff4(const void* image, unsig
         return false;
     }
     view.GetRootStructReader(reader);
-    General::SafePointer* bp = (General::SafePointer*)((char*)this + 0x24);
-    bp->Assign(ReadObjectBlueprint(reader));
-    if (*(int*)((char*)this + 0x24) == 0) {
+    blueprint = ReadObjectBlueprint(reader);
+    if (blueprint.target == 0) {
         return false;
     }
     return FinishOwnBlueprint();

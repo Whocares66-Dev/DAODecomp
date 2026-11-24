@@ -17,12 +17,7 @@ class IBaseObject;
 
 
 
-namespace General {
-class SafePointer {
-        public: SafePointer& Assign(void*);
-    }
-    ;
-}
+#include "Multithreading/SynchSafePointer.h"
 
 class AnimBase {
     public: char p[0x18];
@@ -444,7 +439,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute() {
         unk200->Set144(0);
         if(flagA) {
             appearance.morphRef=s_pendingHeadMorph;
-            ((General::SafePointer*)&s_pendingHeadMorph)->Assign(0);
+            *(Multithreading::SynchSafePointer<void>*)&s_pendingHeadMorph = (void*)0;  // SynchSafePointer<?>::operator=(T*) 0x00458420
         }
         unk200->LoadAppearance(&appearance,1,0,1);
         unk04=true;

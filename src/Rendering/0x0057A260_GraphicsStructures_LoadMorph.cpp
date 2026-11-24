@@ -4,8 +4,8 @@
 extern ECBase::ECString g_emptyString, g_xmlExtension;
 extern int DAT_00AF046C;
 class String { public: ECBase::ECString ToLowerAscii(); };
-namespace General { class SafePointer { public: SafePointer& Assign(void*); }; }
-namespace Multithreading { template<class T> class SynchSafePointer { public: void* p; SynchSafePointer(void*); ~SynchSafePointer(); }; }
+#include "Multithreading/SynchSafePointer.h"
+namespace GraphicsStructures { class Morph; }
 namespace ECResMan { bool __cdecl IsValidResourceName(void*, bool); }
 __forceinline Resources::~Resources() { Release(); }
 namespace XMLParser2 { class ExpatParser { public: int pad[5]; ExpatParser(); ~ExpatParser(); bool Parse(void*, int, void*); }; }
@@ -13,9 +13,9 @@ namespace XMLParser2 { class ExpatParser { public: int pad[5]; ExpatParser(); ~E
 __forceinline bool IsNonzero(bool value) { return value != __noop(); }
 namespace GraphicsStructures {
 // FUNCTION: 0x0057A260
-Multithreading::SynchSafePointer<int> __cdecl LoadMorph(String* name, void* device) {
+Multithreading::SynchSafePointer<Morph> __cdecl LoadMorph(String* name, void* device) {
     static char s_morExtension[28];
-    Multithreading::SynchSafePointer<int> result(0);
+    Multithreading::SynchSafePointer<Morph> result(0);
     ECBase::ECString lower = name->ToLowerAscii();
     unsigned idx = lower.find(*(ECBase::ECString*)s_morExtension, 0);
     ECBase::ECString* right = idx != -1 ? &g_emptyString : (ECBase::ECString*)s_morExtension;
@@ -27,15 +27,15 @@ Multithreading::SynchSafePointer<int> __cdecl LoadMorph(String* name, void* devi
             XMLParser2::ExpatParser parser;
             MorphBuilderXML builder(device);
             if (IsNonzero(parser.Parse(res.Data(), res.Size(), &builder)))
-                ((General::SafePointer*)&result)->Assign(builder.TakeMorph());
+                result = (Morph*)builder.TakeMorph();
         }
     }
-    if (!result.p) {
+    if (!result.target) {
         Resources res = Resources::Find(&a, DAT_00AF046C);
         if (res.resource) {
             MorphBuilderXML builder(device);
             if (IsNonzero(builder.Load(&res)))
-                ((General::SafePointer*)&result)->Assign(builder.TakeMorph());
+                result = (Morph*)builder.TakeMorph();
         }
     }
     return result;

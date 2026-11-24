@@ -5,12 +5,7 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <wchar.h>
 #include <new>
-// The filter's partial dependency declarations are independent of the full headers.
-// Give opaque four-byte words their original wide-buffer classification for /GS.
-struct __declspec(align(4)) FilterStorageWord { wchar_t chars[2]; };
-#define int FilterStorageWord
 #include "Renderer/FrameBufferFilter.h"
-#undef int
 #include "Renderer/FrameBufferInstruction.h"
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
 #include "Renderer/FBICopyBackbufferToTarget.h"

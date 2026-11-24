@@ -1,18 +1,17 @@
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
-namespace General { class SafePointer { public: SafePointer& Assign(void*); }; }
-namespace Multithreading { class SynchSafePointer : public General::SafePointer { public: SynchSafePointer(void*); ~SynchSafePointer(); void* target; int unk4; }; }
+#include "Multithreading/SynchSafePointer.h"
 class XMLParserBase { public: virtual void vf00(); virtual bool vf04(); };
 namespace XMLParser2 { XMLParserBase* __cdecl CreateXMLParser(void*, unsigned int); void __cdecl DestroyXMLParser(XMLParserBase*); }
 void* __cdecl operator new(unsigned int);
 namespace Animation {
 class AnimationTreeBuilder { public: char pad0[0x5c]; AnimationTreeBuilder(void*); ~AnimationTreeBuilder(); void LinkParents(); bool WriteGff(void**, unsigned int*, unsigned int); };
-class AnimationManager { public: Multithreading::SynchSafePointer CreateTreeFromXml(void*, unsigned int); };
+class AnimationManager { public: Multithreading::SynchSafePointer<AnimationTree> CreateTreeFromXml(void*, unsigned int); };
 }
 // FUNCTION: 0x0080FC50
-Multithreading::SynchSafePointer Animation::AnimationManager::CreateTreeFromXml(void* xml, unsigned int size)
+Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::CreateTreeFromXml(void* xml, unsigned int size)
 {
-    Multithreading::SynchSafePointer result(0);
+    Multithreading::SynchSafePointer<AnimationTree> result(0);
     XMLParserBase* parser = XMLParser2::CreateXMLParser(xml, size);
     AnimationTreeBuilder builder(parser);
     if (parser->vf04()) {
@@ -27,7 +26,7 @@ Multithreading::SynchSafePointer Animation::AnimationManager::CreateTreeFromXml(
             int buf[4];
             ((Gff4::ImageView*)view)->GetRootStructReader(buf);
             AnimationTree* tree = new AnimationTree(buf, data);
-            result.Assign(tree);
+            result = tree;
         }
     }
     XMLParser2::DestroyXMLParser(parser);

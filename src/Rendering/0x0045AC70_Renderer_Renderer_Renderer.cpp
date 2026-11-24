@@ -1,12 +1,6 @@
 #include <windows.h>
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
-namespace Graphics {
-class GraphicsDriver {
-public:
-    int pad[1];
-};
-}
 
 namespace Renderer { class ShaderParameter; }
 namespace std {
@@ -85,7 +79,6 @@ public:
     void* surface0C;
     RenderObject* r10;
     Multithreading::SynchSafePointer<int> synch14;
-    int pad18;
     int unk1C;
     Multithreading::SynchSafePointerAny synch20;
     void* field28;
@@ -137,7 +130,7 @@ Renderer::Renderer::~Renderer()
         ((void (__thiscall*)(void*, int))vt[0xd8 / 4])(drv, unk1C);
     }
     r10 = 0;
-    reinterpret_cast<General::SafePointer*>(&synch14)->Assign(0);
+    synch14 = static_cast<int*>(0);
     unk1C = 0;
     synch20.Assign(0);
     if (unk3C != 0) {

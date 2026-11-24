@@ -1,38 +1,10 @@
-#include "Renderer/FrameBufferStage.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
-
-namespace Renderer {
-
-
-
-struct StageVector {
-    FrameBufferStage** first;
-    FrameBufferStage** last;
-
-    unsigned int size() const {
-        if (first == 0) {
-            return 0;
-        }
-        return (unsigned int)(last - first);
-    }
-};
-
-class FrameBufferEffect {
-public:
-    void Refresh();
-private:
-    int pad0[10];
-    StageVector stages;
-};
-
-}
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferStage.h"
 
 // FUNCTION: 0x0045F820
 void Renderer::FrameBufferEffect::Refresh() {
     for (unsigned int i = 0; i < stages.size(); ++i) {
-        FrameBufferStage** p = (i < stages.size()) ? &stages.first[i] : &std::vector<FrameBufferStage*>::s_default;
+        FrameBufferStage** p = (i < stages.size()) ? stages.RawFirst() + i : &ECBase::ECDynArray<FrameBufferStage*>::s_default;
         (*p)->Refresh();
     }
 }

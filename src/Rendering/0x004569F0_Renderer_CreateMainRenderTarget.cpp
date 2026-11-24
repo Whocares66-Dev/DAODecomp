@@ -12,8 +12,8 @@ public:
 // FUNCTION: 0x004569F0
 void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
 {
-    Graphics::GetSubmitDriver()->vfD8(g_mainRenderTarget);
-    Graphics::RenderTarget* t = FrameBufferEffects::s_driver->vfD0(0, (size << 16) | 2);
+    Graphics::GetSubmitDriver()->DestroyRenderTarget(g_mainRenderTarget);
+    Graphics::RenderTarget* t = FrameBufferEffects::s_driver->CreateBackBufferRenderTarget(0, (size << 16) | 2);
     g_mainRenderTarget = t;
     if (t != 0) {
         t->f8 = 1.0f;

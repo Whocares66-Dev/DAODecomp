@@ -48,7 +48,7 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
         else
             p = &DAT_00C1EF24;
         LightSlot* slot = *p;
-        if (slot->light.unk0 == 0) {
+        if (slot->light.target == 0) {
             RemoveSlot((unsigned int)i);
         } else {
             int st = slot->fadeState;

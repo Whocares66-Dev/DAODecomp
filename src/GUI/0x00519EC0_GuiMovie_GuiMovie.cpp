@@ -48,20 +48,7 @@ public:
 };
 }
 
-namespace General {
-class SafePointer {
-public:
-    void* Assign(void* target);
-};
-}
-
-namespace Multithreading {
-template<class T> class SynchSafePointer : public General::SafePointer {
-public:
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 class MovieView {
 public:
@@ -82,8 +69,7 @@ public:
     stdext::hash_map<std::wstring, void*> objects;
     std::map<unsigned int, void*> observersById;
     char pad1[0x9c - 0x84 - sizeof(std::map<unsigned int, void*>)];
-    Multithreading::SynchSafePointer<int> sp9C;
-    char pad2[0xa4 - 0x9c - sizeof(Multithreading::SynchSafePointer<int>)];
+    Multithreading::SynchSafePointer<void> sp9C;  // +0x9C, 8 bytes
     std::vector<void*> pendingTokenIds;
     std::vector<std::wstring> pendingTokenValues;
     std::vector<void*> vec_C4;
@@ -94,5 +80,5 @@ public:
 
 // FUNCTION: 0x00519EC0
 GuiMovie::~GuiMovie() {
-    sp9C.Assign(0);
+    sp9C = (void*)0;
 }

@@ -1,13 +1,9 @@
 // Candidate for 0x00464A30 Renderer::LightList::LightList. Check: python tools/daocheck.py <this file>
 
-namespace General {
-template<class T> struct SafePointer {
-    T* ptr;
-};
-}
+#include "General/SafePointer.h"
 
 namespace Renderer {
-struct ObjectNodeLightReference;
+class ObjectNodeLightReference;
 }
 
 namespace std {

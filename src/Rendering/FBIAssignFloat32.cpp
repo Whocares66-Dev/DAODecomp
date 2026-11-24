@@ -2,12 +2,7 @@
 
 
 
-#define ECBase FrameBufferFilterECBase
-#define Graphics FrameBufferFilterGraphics
 #include "Renderer/FrameBufferFilter.h"
-#undef Graphics
-#undef ECBase
-#include "ECBase/ECString.h"
 
 // From src/Rendering/0x0045D400_Renderer_FBIAssignFloat32_FBIAssignFloat32.cpp
 // FUNCTION: 0x0045D400

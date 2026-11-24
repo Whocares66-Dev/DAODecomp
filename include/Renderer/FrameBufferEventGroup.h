@@ -1,22 +1,18 @@
 #pragma once
-// The filter header supplies its own reconstructed support types.
-#define std FrameBufferFilterStd
-#define ECBase FrameBufferFilterECBase
-#define Graphics FrameBufferFilterGraphics
+#include "ECBase/ECDynArray.h"
 #include "Renderer/FrameBufferFilter.h"
-#undef Graphics
-#undef ECBase
-#undef std
 
 namespace Renderer {
+// The address library's name for the Run and RunOwnEvent of FrameBufferStage's object (0x0045FCD0, 0x0045FD40): the
+// stage objects (Renderer::FrameBufferStage, RTTI with no base) are what they are called on. This view has the stage's
+// layout from its event on; the first 0x20 bytes are its vftable and name.
 class FrameBufferEventGroup {
 public:
-    void Run(int event);
-    void RunOwnEvent();
-    char pad_0000[0x20];  // +0x0 unproven
-    int unk20;  // +0x20 own, 2 files
-    char pad_0024[0x8];  // +0x24 unproven
-    FrameBufferFilter** first;  // +0x2C own, 1 files
-    FrameBufferFilter** last;  // +0x30 own, 1 files
+    void Run(int event);       // 0x0045FCD0: runs every filter when the event is this one
+    void RunOwnEvent();        // 0x0045FD40: Run(event)
+    char pad_0000[0x20];       // +0x00 vftable, ECString name
+    int own_event;             // +0x20 (0x0045FCD0 cmp [esi+0x20])
+    bool filtersDirty;         // +0x24
+    ECBase::ECDynArray<FrameBufferFilter*> filters;  // +0x28 (first +0x2C, last +0x30: 0x0045FCD0)
 };
 }

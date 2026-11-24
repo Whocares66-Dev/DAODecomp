@@ -7,14 +7,6 @@ public:
     __forceinline EffectName(const wchar_t* s) : std::wstring(s) {}
 };
 
-namespace Renderer {
-class FrameBufferEffectOperations : public FrameBufferEffect {
-public:
-    void FUN_0045F770(int); // FrameBufferEffect::BroadcastEvent
-    FrameBufferStage* FUN_0045FA60(const ECBase::ECString&); // FrameBufferEffect::FindStage
-};
-}
-
 // From src/Rendering/0x004716A0_Renderer_SOFBEffectStage_SOFBEffectStage.cpp
 // FUNCTION: 0x004716A0
 Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t* effect, wchar_t* stage) : ISubmissionOperation(0)
@@ -29,10 +21,10 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t* effect, wchar_t* stage) : IS
         FrameBufferEffect* g = fbe.Find(reinterpret_cast<ECBase::ECString*>(&EffectName(s)));
         if (g) {
             FrameBufferEffect* remove = g;
-            reinterpret_cast<Core*>(&fbe.effects)->VectorRemoveValue(reinterpret_cast<void**>(&remove));
+            fbe.effects.RemoveValue(remove);
             eventGroup = g;
-            static_cast<FrameBufferEffectOperations*>(g)->FUN_0045F770(0);
-            FrameBufferStage* p = static_cast<FrameBufferEffectOperations*>(eventGroup)->FUN_0045FA60(reinterpret_cast<const ECBase::ECString&>(EffectName(stage)));
+            g->BroadcastEvent(0);
+            FrameBufferStage* p = eventGroup->FindStage(reinterpret_cast<const ECBase::ECString&>(EffectName(stage)));
             if (p) { eventGroup10 = p; enabled = true; }
             else { delete eventGroup; eventGroup = 0; }
         }

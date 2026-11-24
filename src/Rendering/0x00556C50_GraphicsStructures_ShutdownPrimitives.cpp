@@ -1,12 +1,4 @@
-namespace General {
-class SafePointer {
-public:
-    void* Assign(void* target);
-private:
-    int unk0;
-    int unk4;
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 class SubmitDriver {
 public:
@@ -40,11 +32,11 @@ namespace Graphics {
 void* __cdecl GetSubmitDriver();
 }
 
-extern General::SafePointer g_primitiveBoxMesh;
-extern General::SafePointer g_primitiveConeMesh;
-extern General::SafePointer g_primitiveCylinderMesh;
-extern General::SafePointer g_primitiveCapsuleMesh;
-extern General::SafePointer g_primitiveSphereMesh;
+extern Multithreading::SynchSafePointer<void> g_primitiveBoxMesh;
+extern Multithreading::SynchSafePointer<void> g_primitiveConeMesh;
+extern Multithreading::SynchSafePointer<void> g_primitiveCylinderMesh;
+extern Multithreading::SynchSafePointer<void> g_primitiveCapsuleMesh;
+extern Multithreading::SynchSafePointer<void> g_primitiveSphereMesh;
 extern void* g_primitiveSphereVertexBuffer;
 extern void* g_primitiveBoxVertexBuffer;
 extern void* g_primitiveSphereIndexBuffer;
@@ -59,12 +51,12 @@ public:
 // FUNCTION: 0x00556C50
 void __cdecl GraphicsStructures::ShutdownPrimitives(void)
 {
-    g_primitiveBoxMesh.Assign(0);
-    g_primitiveConeMesh.Assign(0);
-    g_primitiveCylinderMesh.Assign(0);
-    g_primitiveCylinderMesh.Assign(0);
-    g_primitiveCapsuleMesh.Assign(0);
-    g_primitiveSphereMesh.Assign(0);
+    g_primitiveBoxMesh = (void*)0;
+    g_primitiveConeMesh = (void*)0;
+    g_primitiveCylinderMesh = (void*)0;
+    g_primitiveCylinderMesh = (void*)0;
+    g_primitiveCapsuleMesh = (void*)0;
+    g_primitiveSphereMesh = (void*)0;
     SubmitDriver* drv = (SubmitDriver*)Graphics::GetSubmitDriver();
     if (g_primitiveSphereVertexBuffer != 0) {
         drv->Release(g_primitiveSphereVertexBuffer);

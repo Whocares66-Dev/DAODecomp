@@ -1,17 +1,4 @@
-namespace General {
-struct SafePointer {
-    void* Assign(void* target);
-};
-}
-
-namespace Multithreading {
-template<class T>
-struct SynchSafePointer {
-    SynchSafePointer(void* object = 0);
-    ~SynchSafePointer();
-    void* ptr;
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 class GTextureImplNode {
 public:
@@ -32,8 +19,7 @@ public:
     float field_0x2C;
     float field_0x30;
     float field_0x34;
-    Multithreading::SynchSafePointer<int> field_0x38;
-    int pad3C;
+    Multithreading::SynchSafePointer<void> field_0x38;  // +0x38, 8 bytes
     void* field_0x40;
 };
 }
@@ -45,6 +31,6 @@ Renderer::GTextureD3D9Impl::GTextureD3D9Impl(void* renderer)
     field_0x1C = (int)renderer;
     field_0x24 = 0;
     field_0x20 = 0;
-    ((General::SafePointer*)&field_0x38)->Assign(0);
+    field_0x38 = (void*)0;
     field_0x40 = 0;
 }

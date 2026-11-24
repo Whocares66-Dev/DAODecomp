@@ -1,14 +1,5 @@
 #include "Renderer/ObjectNodeLightReference.h"  // verified class header (tools/adopt.py)
-namespace General {
-template<class T> class SafePointer {
-public:
-    int pad[2];
-    SafePointer(void* target);
-    ~SafePointer() { Reset(); }
-    void Reset();
-    Renderer::ObjectNodeLightReference* Get();
-};
-}
+#include "General/SafePointer.h"
 
 namespace Renderer {
 template<class T> struct VectorAtOrEmpty {

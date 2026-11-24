@@ -1,39 +1,22 @@
 #pragma once
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Renderer/FrameBufferFilter.h"
 
-namespace Renderer { class FrameBufferFilter; }
-namespace std {
-template <class T> struct vector {
-    int pad0;
-    Renderer::FrameBufferFilter** first;
-    Renderer::FrameBufferFilter** last;
-    int pad3;
-    static T s_default;
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void push_back(const T& v);
-    unsigned int size() const {
-        if (first == 0) return 0;
-        return (unsigned int)(last - first);
-    }
-};
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
 namespace Renderer {
+// A stage of a frame-buffer effect: the filters that run for one event. 0x34 bytes (RTTI .?AVFrameBufferStage@Renderer@@,
+// no base; constructor 0x00454470, destructor 0x00460390). The address library names its Run and RunOwnEvent
+// (0x0045FCD0, 0x0045FD40) FrameBufferEventGroup's; FrameBufferEventGroup.h views the same object.
 class FrameBufferStage {
 public:
-    virtual ~FrameBufferStage();
-    FrameBufferStage(const std::wstring& name, int event);
-    void Refresh();
-    void AddFilter(unsigned int filter);
-    std::wstring name;
-    int event;
-    bool filtersDirty;
-    std::vector<unsigned int> filterIds;
+    virtual ~FrameBufferStage();                                           // 0x00460390
+    FrameBufferStage(const ECBase::ECString& name, int event);             // 0x00454470
+    void Refresh();                                                        // 0x0045F6E0
+    void AddFilter(FrameBufferFilter* filter);                             // 0x00460400
+
+    ECBase::ECString name;                                                 // +0x04
+    int event;                                                             // +0x20
+    bool filtersDirty;                                                     // +0x24
+    ECBase::ECDynArray<FrameBufferFilter*> filters;                        // +0x28
 };
 }

@@ -1,55 +1,6 @@
 #include "../../include/Renderer/FBIBindTarget.h"
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
-struct SubmitDriver {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void Release(void* handle);
-};
-
-SubmitDriver* GetSubmitDriver();
-
-namespace Graphics {
-void* __cdecl GetCurrentDriver();
-}
-
-namespace Graphics {
-struct GraphicsDriver {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual ::RenderObj* CreateViewport();  // slot 15 (+0x3c)
-};
-}
-
-
-
 class GraphicsDevice {
 public:
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
@@ -96,7 +47,7 @@ void SetRenderTarget(void* view, unsigned int slot);
 Renderer::FBIBindTarget::~FBIBindTarget()
 {
     if (field18 != 0) {
-        GetSubmitDriver()->Release(field18);
+        Graphics::GetSubmitDriver()->DestroyViewport(field18);
         field18 = 0;
     }
 }
@@ -111,7 +62,7 @@ Renderer::FBIBindTarget::FBIBindTarget(RenderTarget* target, int slot, int viewp
         target10 = target;
         field14 = viewportMode == 1;
         if (viewportMode == 1 || viewportMode == 2) {
-            field18 = ((Graphics::GraphicsDriver*)Graphics::GetCurrentDriver())->CreateViewport();
+            field18 = static_cast<RenderObj*>(static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->CreateViewport());
             RenderView* s = target->view54;
             RenderObj* in = s->field10;
             unsigned w = s->GetW();
