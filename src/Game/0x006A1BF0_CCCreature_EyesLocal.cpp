@@ -1,4 +1,5 @@
 // Candidate for 0x006A1BF0 CCCreature::EyesLocal.
+#include "ECBase/ECString.h"
 
 #include <xmmintrin.h>
 #include <string.h>
@@ -6,14 +7,6 @@
 #include <dao_x87.h>
 #include "Math/Matrix4x4f.h"
 #include "SEffectsHolder.h"
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 
 class Bone {
@@ -36,7 +29,7 @@ public:
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
-    virtual Bone* FindBone(std::wstring& name);
+    virtual Bone* FindBone(const ECBase::ECString& name);
 };
 
 class ModelObj {
@@ -85,6 +78,12 @@ public:
     void EyesLocal(float* out);
 };
 
+// Each bone name is the caller's temporary (no /GS buffer cookie).
+static __forceinline Bone* FindBoneNamed(BoneLookup* skeleton, const ECBase::ECString& name)
+{
+    return skeleton->FindBone(name);
+}
+
 // FUNCTION: 0x006A1BF0
 void CCCreature::EyesLocal(float* out)
 {
@@ -98,24 +97,12 @@ void CCCreature::EyesLocal(float* out)
         {
             Bone* left;
             Bone* right;
-            {
-                std::wstring nameL(L"eye_Left");
-                left = model->GetSkeleton()->FindBone(nameL);
-            }
-            {
-                std::wstring nameR(L"eye_Right");
-                right = model->GetSkeleton()->FindBone(nameR);
-            }
+            left = FindBoneNamed(model->GetSkeleton(), L"eye_Left");
+            right = FindBoneNamed(model->GetSkeleton(), L"eye_Right");
             if (left == 0 || right == 0)
             {
-                {
-                    std::wstring nameL(L"LeftEye");
-                    left = model->GetSkeleton()->FindBone(nameL);
-                }
-                {
-                    std::wstring nameR(L"RightEye");
-                    right = model->GetSkeleton()->FindBone(nameR);
-                }
+                left = FindBoneNamed(model->GetSkeleton(), L"LeftEye");
+                right = FindBoneNamed(model->GetSkeleton(), L"RightEye");
             }
             if (left != 0 && right != 0)
             {
@@ -131,10 +118,7 @@ void CCCreature::EyesLocal(float* out)
                 return;
             }
             Bone* head;
-            {
-                std::wstring nameH(L"Head");
-                head = model->GetSkeleton()->FindBone(nameH);
-            }
+            head = FindBoneNamed(model->GetSkeleton(), L"Head");
             if (head != 0)
             {
                 __declspec(align(16)) float v[4];
