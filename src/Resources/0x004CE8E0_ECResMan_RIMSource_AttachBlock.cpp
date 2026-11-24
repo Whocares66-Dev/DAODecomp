@@ -1,12 +1,10 @@
 // ResourceSource.h reserves the block metadata in Resource::pad1C.
 // Supply the separately compiled Resource member declaration for this TU.
-#define unk3A unk3A; void AttachMemory(void* data, unsigned int size)
 #include "ECResMan/ResourceSource.h"
-#undef unk3A
 
 namespace stdext {
-template<> Resource*& hash_map<std::wstring*, Resource*>::operator[](std::wstring* const&);
-template<> unsigned int hash_map<std::wstring*, Resource*>::erase(std::wstring* const&);
+template<> Resource*& hash_map<ECBase::ECString*, Resource*>::operator[](ECBase::ECString* const&);
+template<> unsigned int hash_map<ECBase::ECString*, Resource*>::erase(ECBase::ECString* const&);
 }
 
 namespace ECResMan {
@@ -32,15 +30,15 @@ bool ECResMan::RIMSource::AttachBlock()
     if (count > 0) {
         int offset = 0;
         do {
-            std::wstring* key = reinterpret_cast<std::wstring*>(unkF0 + offset);
+            ECBase::ECString* key = reinterpret_cast<ECBase::ECString*>(unkF0 + offset);
             Resource* block = blocks[key];
             if (block != 0) {
                 block->AttachMemory((void*)((unkE8 - unk100) + *(int*)((char*)block + 0x28)), *(unsigned int*)((char*)block + 0x30));
             } else {
-                key = reinterpret_cast<std::wstring*>(unkF0 + offset);
+                key = reinterpret_cast<ECBase::ECString*>(unkF0 + offset);
                 blocks.erase(key);
             }
-            offset += sizeof(std::wstring);
+            offset += sizeof(ECBase::ECString);
             count = count - 1;
         } while (count != 0);
     }

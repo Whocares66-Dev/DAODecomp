@@ -36,7 +36,7 @@ public:
     virtual int GetSortRank();
     bool OpenFile();
     bool ReadHeader(unsigned int* outCount, unsigned int* outUnused, unsigned short* outFlags);
-    bool ReadDirectory(unsigned int count, std::wstring* entries);
+    bool ReadDirectory(unsigned int count, ECBase::ECString* entries);
 
     int unk8C;
     int unk90;
@@ -54,7 +54,7 @@ public:
 
 // FUNCTION: 0x004D19D0
 ECResMan::ErfSource::ErfSource(void* name, unsigned int arg2, unsigned int arg3)
-    : ResourceSource(*(const std::wstring*)name, arg2, (unsigned char)arg3),
+    : ResourceSource(*(const ECBase::ECString*)name, arg2, (unsigned char)arg3),
       unk8C(0), unk90(0), unk94(0), unkA8(0), unkB0(0), unkB4(0), resources(0)
 {
     if (OpenFile() == 1) {

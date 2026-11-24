@@ -4,11 +4,10 @@
 
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
-namespace RequestDeclarations {
-#include "ECResMan/ReadRequest.h"  // verified class header (tools/adopt.py)
-}
+// (ReadRequest included below)
+#include "ECResMan/ReadRequest.h"
 namespace ECResMan {
-using RequestDeclarations::ECResMan::ReadRequest;
+
 
 class ErfSource : public ResourceSource {
 public:

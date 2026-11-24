@@ -14,13 +14,7 @@ namespace std {
 template<class T> struct ResourceTraits : char_traits<T> {};
 typedef basic_string<wchar_t, ResourceTraits<wchar_t>, allocator<wchar_t> > ResourceString;
 }
-#define char_traits ResourceTraits
-#define wstring ResourceString
-#define ECString ResourceECString
 #include "ECResMan/ResourceSource.h"
-#undef ECString
-#undef wstring
-#undef char_traits
 extern unsigned DAT_00AF044C;
 extern unsigned DAT_00AF0458;
 namespace ECBase {
@@ -101,15 +95,15 @@ bool ECResMan::DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString>* skip)
     if (!skipped) {
      if (item.directory == 1) {
       if (subfoldersFlag == 1) {
-       std::ResourcePath path = ((const std::ResourcePath&)name) + (const std::ResourceString&)item.name + L"\\";
+       ECBase::ECString path = name + (const ECBase::ECString&)item.name + L"\\";
        if (manager->AddSource((ECBase::ECString*)&path,1,(void*)priority,0,0,(void*)watchFlag,0)) { result = true; list94.push_back((const std::wstring&)path); }
       }
-     } else if (item.name.EndsWith((void*)&Extension(L".erf"),4) == true) {
+     } else if (item.name.EndsWithNoCase(ECBase::ECString(L".erf"),4) == true) {
       if (subfoldersFlag == 1) {
-       std::ResourcePath path = ((const std::ResourcePath&)name) + (const std::ResourceString&)item.name;
+       ECBase::ECString path = name + (const ECBase::ECString&)item.name;
        if (manager->AddSource((ECBase::ECString*)&path,3,(void*)priority,0,0,0,0)) { result = true; list94.push_back((const std::wstring&)path); }
       }
-     } else if (item.name.EndsWith((void*)&Extension(L".rim"),4) == true) {
+     } else if (item.name.EndsWithNoCase(ECBase::ECString(L".rim"),4) == true) {
       if (subfoldersFlag == 1) { unsigned bytes = item.size;
        unsigned rank = priority;
        manager->RegisterRim(this,&item.name,rank,bytes); result = true; }

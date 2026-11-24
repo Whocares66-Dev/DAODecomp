@@ -1,17 +1,9 @@
-#include "ECBase/ECString.h"
+#include "Resource.h"
 
-
+// the address library's String: the engine's string helpers, called on an ECString (ToLowerAscii 0x004C3970)
 class String {
 public:
     ECBase::ECString ToLowerAscii();
-};
-
-class Resource {
-public:
-    ECBase::ECString name;  // +0x0
-    char pad0[0x34 - 0x1C];
-    int state;          // +0x34
-    void SetName(String* n);
 };
 
 // FUNCTION: 0x004CEB90

@@ -1,8 +1,6 @@
 // Resource::GetReadRequest is defined in 0x004BE8E0_Resource_GetReadRequest.cpp.
 // Add its declaration after the last Resource field without changing layout.
-#define unk3A unk3A; void* GetReadRequest()
 #include "ECResMan/ResourceSource.h"
-#undef unk3A
 
 // These headers carry different partial definitions of the VC8 library and
 // task base. Scope their private layout types to this translation unit.

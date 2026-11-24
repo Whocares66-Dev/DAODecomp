@@ -1,30 +1,23 @@
 #include <windows.h>
 #include <wchar.h>
 #include <string.h>
-#define wstring BaseWString
 #include "ECBase/ECString.h"
 #include <hash_map>
-#undef wstring
 #include "CBWCXor.h"
 
 #include "ECFileAccess/FileAccess.h"
 
 #include <hash_map>
 #include "Multithreading/Mutex.h"
-namespace std {
-    template<class C, class T, class A> class ResourceBasicString;
-    typedef ResourceBasicString<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > ResourceWString;
-}
-#define basic_string ResourceBasicString
-#define wstring ResourceWString
-#define ECString ResourceECString
 #include "ECResMan/ResourceSource.h"
-#undef ECString
-#undef wstring
-#undef basic_string
 
 // ToLowerAscii constructs the result in its caller's return slot.
-typedef std::ResourceWString (String::*LowerByValue)();
+// the address library's String: the engine's string helpers, called on an ECString (ToLowerAscii 0x004C3970)
+class String : public ECBase::ECString {
+public:
+    ECBase::ECString ToLowerAscii();
+};
+typedef ECBase::ECString (String::*LowerByValue)();
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 

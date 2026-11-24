@@ -70,7 +70,7 @@ public:
 
     void* ptrE8;
     void* ptrEC;
-    std::wstring* wstrArr;
+    ECBase::ECString* wstrArr;
     Multithreading::Task* objF4;
     int unkF8;
     int unkFC;
@@ -97,7 +97,7 @@ bool ECResMan::RIMSource::ReadBlock()
     ResourceMap* __restrict map = &this->map;
     unsigned int count = map->size();
     bool ok = true;
-    std::wstring* key;
+    ECBase::ECString* key;
     if (unk100 == 0) {
         unk100 = count * 0x48 + 0x20;
         if (count > 0 && wstrArr != 0) {

@@ -1,4 +1,5 @@
 #include "../../include/Resources.h"
+#include "ECResMan/ResourceSource.h"
 
 #include <stddef.h>
 namespace {
@@ -121,11 +122,11 @@ bool Resources::SourceIsRim()
 {
     if (resource != 0)
     {
-        ResourceWrapper* w = resource->wrapper;
+        ECResMan::ResourceSource* w = resource->source;
         if (w != 0)
         {
             ResourceStringTemporary name(L".rim");
-            bool r = w->index.FUN_004C0F10(&name, 4);
+            bool r = w->name.EndsWithNoCase(*reinterpret_cast<const ECBase::ECString*>(&name), 4);
             return r;
         }
     }
@@ -172,7 +173,7 @@ int Resources::Size()
     int result = 0;
     if ((unsigned char)LockSource())
     {
-        result = resource->size;
+        result = resource->length;
         UnlockSource();
     }
     return result;
