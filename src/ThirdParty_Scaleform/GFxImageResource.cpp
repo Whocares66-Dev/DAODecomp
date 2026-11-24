@@ -8,6 +8,7 @@
 // FUNCTION: 0x00518780 GFxImageResource::GetHeight
 // FUNCTION: 0x00913D70 GFxImageResource::GFxImageResource
 // FUNCTION: 0x00913E00 GFxImageResource::GetResourceTypeCode
+// FUNCTION: 0x00913DD0 GFxImageResource::GetKey
 // FUNCTION: 0x0091DE90 GFxImageResource::GFxImageResource
 #pragma inline_depth(0)
 UInt EmitGFxImageResource(void* p, void* q, GImageInfoBase* image, const GFxResourceKey& key)

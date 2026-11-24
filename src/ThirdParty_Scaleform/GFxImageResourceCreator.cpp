@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "../../include/GFxImageResourceCreator.h"
 
 __forceinline GFxImageResourceCreator& GetImageCreator() { static GFxImageResourceCreator creator; return creator; }
@@ -20,8 +21,7 @@ bool GFxImageResourceCreator::vf0C(void* imageData, void* resourceData, void* da
     if (!loader) return false;
     Image* image = loader->Load(&args);
     if (!image) return false;
-    GFxResource* resource = (GFxResource*)GMemory::Alloc(0x1c);
-    if (resource) resource = resource->FUN_00913D70(image, 1);
+    GFxResource* resource = new GFxImageResource((GImageInfoBase*)image, GFxResource::Use_Bitmap);
     if (!resource) {
         ((void (__fastcall *)(Image*, int))image->vtable[1])(image, 0);
         return false;
