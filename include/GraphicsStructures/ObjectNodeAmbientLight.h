@@ -22,7 +22,7 @@ public:
     virtual ~ObjectNodeLight();
     virtual void* GetExportValue(int, unsigned char*);
     virtual void Score(void*, float, int, int);
-    virtual void SetRoom();
+    virtual void SetRoom(void*);
     virtual void RefreshBrightness();
     void Color(float*);
     float score;
