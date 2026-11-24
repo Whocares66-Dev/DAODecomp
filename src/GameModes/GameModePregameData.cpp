@@ -1,10 +1,6 @@
 #include "../../include/GameModePregameData.h"
 #include "../../include/PopupData.h"
 
-class ECMemory {
-public:
-};
-
 // From src/GameModes/0x0064D180_GameModePregameData_FreeContents.cpp
 // FUNCTION: 0x0064D180
 void GameModePregameData::FreeContents()
