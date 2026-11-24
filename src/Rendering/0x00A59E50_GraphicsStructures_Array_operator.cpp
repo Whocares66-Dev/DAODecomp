@@ -1,4 +1,4 @@
-#include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 
@@ -14,14 +14,14 @@ public:
 
 // FUNCTION: 0x00A59E50
 template <>
-Array<Math::Vector4f>& Array<Math::Vector4f>::operator=(const Array<Math::Vector4f>& other)
+Array<Vector3f>& Array<Vector3f>::operator=(const Array<Vector3f>& other)
 {
     size = other.size;
     capacity = other.capacity;
     if (data != 0) {
         ::operator delete(data);
     }
-    Math::Vector4f* p = new Math::Vector4f[other.capacity];
+    Vector3f* p = new Vector3f[other.capacity];
     data = p;
     memcpy(p, other.data, size << 4);
     return *this;

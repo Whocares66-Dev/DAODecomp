@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
+#include "Math/PointUA4f.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Resources.h"
 #include "AtmosphereConstants.h"
@@ -148,6 +149,6 @@ public:
     void UnloadRooms();
     int CountPendingRooms();
     void* FindRoomById(int);
- std::wstring s10,s2c; char pad48[8]; float f50,f54,f58,f5c,f60,f64,f68; char pad6c[8]; volatile unsigned char b74; char pad75[3]; volatile int i78,i7c; union { std::wstring* arr80; volatile int i80; }; volatile int i84; char pad88[8]; volatile float f90,f94,f98,f9c; volatile int ia0,ia4; float fa8; volatile float fac,fb0; Math::Vector4f sunlightColor,sunlightCharacterColor; char padd4[12]; volatile float fe0; float fe4; float fe8; float fec; unsigned char bf0; char padf1[15]; float f100,f104,f108,f10c,f110,f114,f118; char pad11c[4]; AtmosphereConstants liveAtm,areaAtm; Resources res420; FixedArray<unsigned> rooms; std::wstring s42c; std::_Tree<int> map448; EC::RoomBoundsMap rbm45c; void* p4a0; int p4a4;
+ std::wstring s10,s2c; char pad48[8]; float f50,f54,f58,f5c,f60,f64,f68; char pad6c[8]; volatile unsigned char b74; char pad75[3]; volatile int i78,i7c; union { std::wstring* arr80; volatile int i80; }; volatile int i84; char pad88[8]; volatile float f90,f94,f98,f9c; volatile int ia0,ia4; float fa8; volatile float fac,fb0; Math::PointUA4f sunlightColor,sunlightCharacterColor; char padd4[12]; volatile float fe0; float fe4; float fe8; float fec; unsigned char bf0; char padf1[15]; float f100,f104,f108,f10c,f110,f114,f118; char pad11c[4]; AtmosphereConstants liveAtm,areaAtm; Resources res420; FixedArray<unsigned> rooms; std::wstring s42c; std::_Tree<int> map448; EC::RoomBoundsMap rbm45c; void* p4a0; int p4a4;
 };
 #pragma pack(pop)

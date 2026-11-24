@@ -54,7 +54,7 @@ void* IAreaLayout::FindRoomById(int id)
 
 // From src/World/0x005C9C10_IAreaLayout_IAreaLayout.cpp
 // FUNCTION: 0x005C9C10
-IAreaLayout::IAreaLayout() : f50(0),f54(0),f58(0),f60(0),f64(0),f68(0),b74(1),i78(0),i7c(0),i80(0),i84(0),f90(0),f94(0),f98(0),f9c(1),ia0(0),fa8(0),fac((ia4=0,0)),fb0(0),sunlightColor(Math::Vector4f::GetOrigin()),sunlightCharacterColor(Math::Vector4f::GetOrigin()),fe0(0),fe4(0),fe8(1),bf0(0),f100(1),f104(1),f108(1),f110(500),f114(0.1f),f118(0),liveAtm(0),areaAtm(0),rooms(0),rbm45c(EC::RoomBounds()),p4a0(0),p4a4(0) {}
+IAreaLayout::IAreaLayout() : f50(0),f54(0),f58(0),f60(0),f64(0),f68(0),b74(1),i78(0),i7c(0),i80(0),i84(0),f90(0),f94(0),f98(0),f9c(1),ia0(0),fa8(0),fac((ia4=0,0)),fb0(0),sunlightColor(Math::PointUA4f::GetOrigin()),sunlightCharacterColor(Math::PointUA4f::GetOrigin()),fe0(0),fe4(0),fe8(1),bf0(0),f100(1),f104(1),f108(1),f110(500),f114(0.1f),f118(0),liveAtm(0),areaAtm(0),rooms(0),rbm45c(EC::RoomBounds()),p4a0(0),p4a4(0) {}
 
 // From src/World/0x005C9EB0_IAreaLayout_GetRoomCount.cpp
 // FUNCTION: 0x005C9EB0

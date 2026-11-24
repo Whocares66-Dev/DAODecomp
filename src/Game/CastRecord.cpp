@@ -27,7 +27,7 @@ void CastRecord::Reset()
 #undef locY
 #undef locZ
 // FUNCTION: 0x00696690
-CastRecord::CastRecord()
+CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
 {
     *(volatile int*)&ability = 0;
     *(volatile unsigned int*)&targetId = 0xffffffff;
