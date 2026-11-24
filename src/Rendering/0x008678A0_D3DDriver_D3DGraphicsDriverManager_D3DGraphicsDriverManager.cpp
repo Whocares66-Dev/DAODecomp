@@ -1,10 +1,6 @@
 // Candidate for 0x008678A0 D3DDriver::D3DGraphicsDriverManager::D3DGraphicsDriverManager.
 
-// The embedded ExternalDeviceCaps declaration omits the out-of-line constructor
-// declared by Graphics/ExternalDeviceCaps.h. Supply it alongside the last member.
-#define unk24 unk24; ExternalDeviceCaps()
 #include "Graphics/GraphicsDriverManager.h"
-#undef unk24
 
 namespace D3DDriver {
 

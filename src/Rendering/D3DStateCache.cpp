@@ -79,7 +79,7 @@ void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_regist
 // FUNCTION: 0x0086E920
 D3DDriver::D3DStateCache::D3DStateCache() : device(0), first(0), second(0), stateChanges(0) {
  counter719c=0;
- stateChanges.FUN_0087EA20(0x400);
+ stateChanges.ReserveIfAboveSize(0x400);
 }
 
 // From src/Rendering/0x0086E9E0_D3DDriver_D3DStateCache_SetVertexShader.cpp
@@ -92,17 +92,12 @@ void D3DDriver::D3DStateCache::SetVertexShader(void* vertex_shader, bool force) 
             return;
         }
         counter719c = counter719c + 1;
-        std::vector<D3DStateChange>* sc = &stateChanges;
+        ECBase::ECDynArray<D3DStateChange>* sc = &stateChanges;
         int v = counter719c;
         stamps.vs = v;
-        int n;
-        if (sc->first == 0) {
-            n = 0;
-        } else {
-            n = ((int)sc->last - (int)sc->first) >> 4;
-        }
+        int n = sc->size();
         sc->resize(n + 1);
-        D3DStateChange* p = sc->back();
+        D3DStateChange* p = &sc->Back();
         p->value = v;
         p->type = 0;
         p->ptr = vertex_shader;
@@ -121,15 +116,10 @@ void D3DDriver::D3DStateCache::SetPixelShader(void* pixel_shader, bool force) {
         counter719c = counter719c + 1;
         int v = counter719c;
         stamps.ps = v;
-        std::vector<D3DStateChange>* vec = &stateChanges;
-        int n;
-        if (vec->first == 0) {
-            n = 0;
-        } else {
-            n = ((char*)vec->last - (char*)vec->first) >> 4;
-        }
+        ECBase::ECDynArray<D3DStateChange>* vec = &stateChanges;
+        int n = vec->size();
         vec->resize(n + 1);
-        int* p = (int*)vec->back();
+        int* p = (int*)&vec->Back();
         p[1] = v;
         p[0] = 4;
         p[2] = (int)pixel_shader;
@@ -149,10 +139,10 @@ void D3DDriver::D3DStateCache::SetRenderState(int state, int value, bool force) 
         counter719c = counter719c + 1;
         int stamp = counter719c;
         stamps.rs[s] = stamp;
-        std::vector<D3DStateChange>* v = &stateChanges;
-        int size = v->first == 0 ? 0 : v->last - v->first;
+        ECBase::ECDynArray<D3DStateChange>* v = &stateChanges;
+        int size = v->size();
         v->resize(size + 1);
-        D3DStateChange* p = v->back();
+        D3DStateChange* p = &v->Back();
         p->value = stamp;
         p->type = 8;
         p->state = s;
@@ -171,15 +161,10 @@ void D3DDriver::D3DStateCache::SetTexture(int stage, void* texture, bool force) 
         counter719c = counter719c + 1;
         unsigned int v = counter719c;
         stamps.tex[stage] = v;
-        std::vector<D3DStateChange>* vec = &stateChanges;
-        int n;
-        if (vec->first == 0) {
-            n = 0;
-        } else {
-            n = ((char*)vec->last - (char*)vec->first) >> 4;
-        }
+        ECBase::ECDynArray<D3DStateChange>* vec = &stateChanges;
+        int n = vec->size();
         vec->resize(n + 1);
-        D3DStateChange* p = vec->back();
+        D3DStateChange* p = &vec->Back();
         p->value = v;
         p->type = 9;
         p->stage = stage;
@@ -201,7 +186,7 @@ void D3DDriver::D3DStateCache::SetTextureStageState(int stage, int type, int val
         stamps.tss[idx] = n;
         int count = stateChanges.size();
         stateChanges.resize(count + 1);
-        int* p = (int*)stateChanges.back();
+        int* p = (int*)&stateChanges.Back();
         p[1] = n;
         p[0] = 10;
         p[2] = stage;
@@ -220,15 +205,10 @@ void D3DDriver::D3DStateCache::SetSamplerState(int sampler, int type, int value,
         }
         int stamp = ++counter719c;
         stamps.ss[type + sampler * 14] = stamp;
-        std::vector<D3DStateChange>& changes = stateChanges;
-        int n;
-        if (changes.first == 0) {
-            n = 0;
-        } else {
-            n = ((char*)changes.last - (char*)changes.first) >> 4;
-        }
+        ECBase::ECDynArray<D3DStateChange>& changes = stateChanges;
+        int n = changes.size();
         changes.resize(n + 1);
-        int* e = (int*)changes.back();
+        int* e = (int*)&changes.Back();
         e[1] = stamp;
         e[0] = 0xb;
         e[2] = sampler;
@@ -246,17 +226,12 @@ void D3DDriver::D3DStateCache::SetVertexDeclaration(void* declaration, bool forc
             return;
         }
         counter719c = counter719c + 1;
-        std::vector<D3DStateChange>* v = &stateChanges;
+        ECBase::ECDynArray<D3DStateChange>* v = &stateChanges;
         int id = counter719c;
         stamps.decl = id;
-        int n;
-        if (v->first == 0) {
-            n = 0;
-        } else {
-            n = (int)((char*)v->last - (char*)v->first) >> 4;
-        }
+        int n = v->size();
         v->resize(n + 1);
-        D3DStateChange* c = v->back();
+        D3DStateChange* c = &v->Back();
         c->value = id;
         c->type = 0xc;
     }
@@ -286,15 +261,10 @@ void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, void* vertex
         counter719c = counter719c + 1;
         int stamp = counter719c;
         stamps.stream[stream] = stamp;
-        std::vector<D3DStateChange>* vec = &stateChanges;
-        int n;
-        if (vec->first == 0) {
-            n = 0;
-        } else {
-            n = ((char*)vec->last - (char*)vec->first) >> 4;
-        }
+        ECBase::ECDynArray<D3DStateChange>* vec = &stateChanges;
+        int n = vec->size();
         vec->resize(n + 1);
-        int* p = (int*)vec->back();
+        int* p = (int*)&vec->Back();
         p[0] = 0xd;
         p[1] = stamp;
         p[2] = (int)stream;
@@ -313,15 +283,10 @@ void D3DDriver::D3DStateCache::SetStreamSourceFreq(int stream, int setting, bool
         counter719c = counter719c + 1;
         int v = counter719c;
         stamps.stream[stream + 16] = v;
-        std::vector<D3DStateChange>* vec = &stateChanges;
-        int n;
-        if (vec->first == 0) {
-            n = 0;
-        } else {
-            n = ((int)vec->last - (int)vec->first) >> 4;
-        }
+        ECBase::ECDynArray<D3DStateChange>* vec = &stateChanges;
+        int n = vec->size();
         vec->resize(n + 1);
-        int* p = (int*)vec->back();
+        int* p = (int*)&vec->Back();
         p[1] = v;
         p[0] = 0xe;
         p[2] = stream;
@@ -340,15 +305,10 @@ void D3DDriver::D3DStateCache::SetIndices(void* index_buffer, bool force) {
         counter719c = counter719c + 1;
         unsigned int n = counter719c;
         stamps.serial = n;
-        std::vector<D3DStateChange>& v = stateChanges;
-        int count;
-        if ((int)v.first == 0) {
-            count = 0;
-        } else {
-            count = ((int)v.last - (int)v.first) >> 4;
-        }
+        ECBase::ECDynArray<D3DStateChange>& v = stateChanges;
+        int count = v.size();
         v.resize(count + 1);
-        D3DStateChange* p = v.back();
+        D3DStateChange* p = &v.Back();
         ((unsigned int*)p)[1] = n;
         ((unsigned int*)p)[0] = 0xf;
     }
@@ -358,10 +318,10 @@ void D3DDriver::D3DStateCache::SetIndices(void* index_buffer, bool force) {
 // FUNCTION: 0x0086F030
 void D3DDriver::D3DStateCache::Flush(int unused)
 {
-    D3DStateChange* p = stateChanges.BeginPtr();
+    D3DStateChange* p = const_cast<D3DStateChange*>(stateChanges.GetData());
     for (;;) {
-        std::vector<D3DStateChange>* vec = &stateChanges;
-        D3DStateChange* p2 = vec->size() ? &vec->CheckedBack()+1 : 0;
+        ECBase::ECDynArray<D3DStateChange>* vec = &stateChanges;
+        D3DStateChange* p2 = vec->size() ? &*(vec->end() - 1) + 1 : 0;
         if (p == p2) {
             vec->resize(0);
             counter719c = 0;

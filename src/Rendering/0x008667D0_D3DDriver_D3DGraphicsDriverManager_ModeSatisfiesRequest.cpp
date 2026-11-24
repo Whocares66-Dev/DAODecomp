@@ -24,12 +24,6 @@ template<> struct vector<D3DFORMAT> {
  __forceinline T& operator[](unsigned i) { if (begin && i < size()) return ElementAt(i); return s_default; }
 };
 }
-namespace ECBase { template<class T> struct ECDynArray {
- int unk0; T* begin; T* end; T* cap; static T s_default;
- __forceinline unsigned size() const { return begin == 0 ? 0 : end - begin; }
- __forceinline T& ElementAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return begin[i]; }
- __forceinline T& operator[](unsigned i) { if (begin && i < size()) return ElementAt(i); return s_default; }
-}; }
 template<class T> struct StackReference { const T& value; StackReference(const T& v) : value(v) {} };
 namespace Core { template<class T> bool __fastcall VectorContains(const std::vector<T>& values, StackReference<T> key); }
 struct D3DAdapterInfo { int pad0[0x450/4]; std::vector<D3DDISPLAYMODE> modes; };
@@ -76,7 +70,7 @@ sizeFound:
   if (count > 0) {
    do {
     D3DMULTISAMPLE_TYPE sample = combo->samples[i];
-    unsigned quality = combo->quality[i];
+    unsigned quality = *combo->quality.GetOrDefault(i);
     if (sample == request[8] && quality >= (unsigned)request[9]) goto samplesFound;
     ++i;
    } while (i < count);

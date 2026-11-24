@@ -1,13 +1,9 @@
 #pragma once
 #include "IExternalDeviceCaps.h"
-namespace std {
-template <class T> struct vector {
-    int unk0, unk4, unk8, unkC;
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include "../ECBase/ECDynArray.h"
+// both arrays' _Tidy are out of line in the exe (the caps destructor calls them)
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 
 namespace Graphics {
 class ExternalDeviceCaps : public IExternalDeviceCaps {
@@ -19,8 +15,8 @@ public:
     int vf04() { return GetTechnique(); }
     void* vf0C() { return &displayModes; }
     ExternalDeviceCaps();
-    std::vector<unsigned int> multisampleTypes;
-    std::vector<void*> displayModes;
+    ECBase::ECDynArray<unsigned int> multisampleTypes;
+    ECBase::ECDynArray<void*> displayModes;
     int unk24;
 };
 }
