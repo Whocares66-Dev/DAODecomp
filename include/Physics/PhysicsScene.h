@@ -31,6 +31,7 @@ namespace Physics {
 class PhysicsActor;
 class PhysicsCloth;
 class PhysicsController;
+class IPhysicsController;
 class PhysicsWorld;
 class PhysicsActorPairFiltering;
 class MaterialPrototype;
@@ -92,7 +93,7 @@ public:
     void QueueObjectRelease(void* object);  // 0x00829C30
     void QueueObjectRelease(PhysicsActor* actor);
     void QueueClothRelease(PhysicsCloth* cloth);  // 0x00829D90
-    void QueueControllerRelease(void* controller);  // 0x00829E10
+    void QueueControllerRelease(IPhysicsController* controller);  // 0x00829E10
     void PushFilter(bool value, const NxGroupsMask& a, const NxGroupsMask& b);  // 0x0082D900, ret 0xC
     void PushFilterOps(int a, int b, int c);  // 0x0082A150
     void PopFilter();  // 0x0082C930
@@ -134,7 +135,7 @@ public:
     ECBase::ECDynArray<IPhysicsVariableSet*> variableSets;  // +0x104
     ECBase::ECDynArray<PhysicsActor*> objectReleaseQueue;  // +0x114: QueueObjectRelease 0x00829C30
     ECBase::ECDynArray<PhysicsCloth*> clothReleaseQueue;  // +0x124: QueueClothRelease 0x00829D90
-    ECBase::ECDynArray<PhysicsController*> controllerReleaseQueue;  // +0x134: QueueControllerRelease 0x00829E10
+    ECBase::ECDynArray<IPhysicsController*> controllerReleaseQueue;  // +0x134: QueueControllerRelease 0x00829E10
     std::vector<bool> filterValues;  // +0x144: PushFilter 0x0082D900 / PopFilter 0x0082C930
     ECBase::ECDynArray<NxGroupsMask> filterMasks0;  // +0x158
     ECBase::ECDynArray<NxGroupsMask> filterMasks1;  // +0x168

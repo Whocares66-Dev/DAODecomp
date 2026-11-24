@@ -147,6 +147,22 @@ void Physics::PhysicsScene::RecordLoadedTriangleMesh(NxTriangleMesh* mesh)
     }
 }
 
+// FUNCTION: 0x00829D90
+void Physics::PhysicsScene::QueueClothRelease(PhysicsCloth* cloth)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    clothReleaseQueue.push_back(cloth);
+}
+
+// FUNCTION: 0x00829E10
+void Physics::PhysicsScene::QueueControllerRelease(IPhysicsController* controller)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    controllerReleaseQueue.push_back(controller);
+}
+
 // FUNCTION: 0x00829E90
 void Physics::PhysicsScene::ProcessQueuedObjectReleases()
 {
@@ -178,6 +194,12 @@ void Physics::PhysicsScene::ProcessQueuedClothReleases()
         ++cur;
     }
     clothReleaseQueue.DeleteAll(false);
+}
+
+// FUNCTION: 0x0082C400
+Physics::PhysicsObject* Physics::PhysicsScene::CreatePhysicsObject(const float* position, void* owner)
+{
+    return new PhysicsObject(this, owner);
 }
 
 // FUNCTION: 0x0082D410
