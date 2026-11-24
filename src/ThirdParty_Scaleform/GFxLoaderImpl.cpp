@@ -10,10 +10,10 @@ GFxLoaderImpl::~GFxLoaderImpl() throw() {
 
 // From src/ThirdParty_Scaleform/0x009143C0_FUN_009143C0.cpp
 // FUNCTION: 0x009143C0
-void* GFxLoaderImpl::GetState()
+GFxSharedState* GFxLoaderImpl::GetSharedImpl() const
 {
     if (unk1C != 0) {
-        return (char*)unk1C.p + 16;
+        return (GFxSharedState*)((char*)unk1C.p + 16);
     }
     return 0;
 }

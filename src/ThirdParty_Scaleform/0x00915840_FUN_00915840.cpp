@@ -12,8 +12,7 @@ __forceinline void release(Ref* p) { if(p) ((Ops**)p)[2]->release(p,0);
     }
 class GFxSharedStateImpl : public GRefCountBaseImpl, public GFxSharedState, public GFxLogBase<GFxSharedStateImpl> { public:
     GFxSharedStateImpl(int*) throw();
-    virtual void FUN_0090C2C0(unsigned,GFxState*);
-    virtual void* GetState();
+    virtual GFxSharedState* GetSharedImpl() const;
     virtual ~GFxSharedStateImpl() throw();
     char pad[28];
     };

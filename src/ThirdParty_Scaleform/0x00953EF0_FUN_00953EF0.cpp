@@ -97,7 +97,7 @@ struct MovieStateAccess {
 class MovieSharedState : public GFxSharedState {
 public:
     __declspec(nothrow) __forceinline TaskState* GetTaskManager() throw() {
-        return static_cast<TaskState*>(FUN_0090C2E0(0x16));
+        return (TaskState*)GetStateAddRef(0x16);
     }
 };
 class GFxMovie : public GRefCountBase<GFxMovie>, public MovieSharedState {};

@@ -7,16 +7,7 @@ class GFxSharedStateImpl;
 struct Param;
 
 
-class GFxSharedState : public GFxFileConstants {
-public:
-    virtual void* GetState() { return 0; }
-    virtual ~GFxSharedState() throw() {}
-    virtual void FUN_0090C2C0(unsigned, GFxState*);
-    __forceinline void SetState(unsigned type, GFxState* state) { FUN_0090C2C0(type, state); }
-    virtual GRefCountBaseImpl* FUN_0090C2E0(int);
-    virtual void FUN_0090C300();
-};
-
+#include "GFxSharedState.h"
 
 class GFxLoaderImpl : public GRefCountBase<GFxLoaderImpl>, public GFxSharedState, public GFxLogBase<GFxLoaderImpl> {
 public:
@@ -41,6 +32,6 @@ public:
     GLock lock;
 
     GFxLoaderImpl(Param*) throw();
-    virtual void* GetState();
+    virtual GFxSharedState* GetSharedImpl() const;
     virtual ~GFxLoaderImpl() throw();
 };
