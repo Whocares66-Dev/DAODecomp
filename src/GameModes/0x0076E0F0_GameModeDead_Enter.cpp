@@ -8,11 +8,7 @@
 #undef __forceinline
 #include "CResARE.h"  // verified class header (tools/adopt.py)
 // The input-mode header's legacy STL declarations require their own namespace.
-#include <utility>
-namespace InputModesStd { using ::std::pair; }
-#define std InputModesStd
 #include "InputModes.h"
-#undef std
 
 #include "ResRef.h"
 
@@ -178,7 +174,7 @@ void GameModeDead::Enter()
     GameModeName name(L"GameModeDead");
     position.slot = 0;
     static_cast<InputModes*>(InputModes::Get())->Activate(
-        &position.slot, reinterpret_cast<InputModesStd::wstring*>(&name));
+        &position.slot, *reinterpret_cast<ECBase::ECString*>(&name));
 }
 
 

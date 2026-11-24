@@ -59,7 +59,7 @@ namespace GUI {
 
 class MusicController {
 public:
-    bool SetTheme(void* name, bool oneShot);
+    bool SetTheme(const void* name, bool oneShot);
 };
 
 class SoundManager {
@@ -147,6 +147,13 @@ typedef void* (__thiscall *FnRetPtr)(void*);
 typedef void (__thiscall *FnVoid)(void*);
 typedef void (__thiscall *FnVoidInt)(void*, int);
 
+// The theme name is the caller's temporary too.
+__forceinline void SetMenuTheme(const ECBase::ECString& name)
+{
+    MusicController* mc = SoundManager::Get()->music;
+    mc->SetTheme(&name, false);
+}
+
 // FUNCTION: 0x0064CB50
 void GameModePregame::Enter()
 {
@@ -179,9 +186,7 @@ void GameModePregame::Enter()
     ((FnVoidInt)(*(void***)obj)[0x30 / 4])(obj, 1);
 
     if (SoundManager::Get()->music != 0) {
-        ECBase::ECString name2("music/_menu");
-        MusicController* mc = SoundManager::Get()->music;
-        mc->SetTheme(&name2, false);
+        SetMenuTheme("music/_menu");
     }
 
     GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;

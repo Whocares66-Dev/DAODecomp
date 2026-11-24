@@ -11,19 +11,8 @@
 #include <windows.h>
 #include "Quaternion.h"
 
-// Each layout header describes its own subset of the VC8 containers.
-// Keep these private views distinct from the SDK containers used below.
-namespace GroupContainers { using ECBase::ECString; }
-#define std GroupContainers
 #include "InputModeGroup.h"
-#undef std
-#include <utility>
-namespace InputContainers { using ::std::pair; }
-#define std InputContainers
-#define InputModeGroup InputModesGroupLayout
 #include "InputModes.h"
-#undef InputModeGroup
-#undef std
 
 #define std MovementContainers
 #define Vector3 MovementVector3

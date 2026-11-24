@@ -9,7 +9,7 @@ public:
     ECBase::ECString* FUN_004C36C0(const wchar_t* text);
 };
 
-#include "NamedWStringMap.h"
+#include "WStringMap.h"
 
 namespace Eclipse {
 class PlatformWin32 {
@@ -19,7 +19,7 @@ public:
     char pad0[0x5E];
     bool cursorHeld;
     char pad1[0x64 - 0x5F];
-    NamedWStringMap cursors;
+    WStringMap<void*> cursors;
     void* currentCursor;
     char pad2[0x9C - 0x94];
     bool cursorInside;
@@ -37,7 +37,7 @@ void Eclipse::PlatformWin32::SetCursorByName(String* name)
         if (hasCur) {
             static_cast<String&>(local_2c).FUN_004C36C0(L".cur");
         }
-        void** p = (void**)cursors.FUN_006003E0(&local_2c);
+        void** p = &cursors.GetOrDefault(local_2c);
         HCURSOR hCursor = (HCURSOR)*p;
         if (hCursor != 0 && hCursor != currentCursor) {
             SetCursor(hCursor);

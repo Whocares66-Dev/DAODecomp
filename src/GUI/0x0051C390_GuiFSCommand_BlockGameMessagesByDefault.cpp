@@ -11,8 +11,5 @@ public:
 void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char* text)
 {
     ECBase::ECString local(text);
-    // Group forwards the group pointer returned by GroupAt.
-    typedef bool* (InputModes::*GroupLookup)(void*);
-    GroupLookup group = reinterpret_cast<GroupLookup>(&InputModes::Group);
-    *(static_cast<InputModes*>(InputModes::Get())->*group)(&local) = true;
+    static_cast<InputModes*>(InputModes::Get())->Group(local).unk0 = true;
 }

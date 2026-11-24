@@ -76,7 +76,7 @@ public:
 class SoundManager {
 public:
     static SoundManager* Get();
-    void SetCategoryPaused(ECBase::ECString* name, bool paused);
+    void SetCategoryPaused(const ECBase::ECString* name, bool paused);
 };
 
 class CCArea {
@@ -158,6 +158,12 @@ public:
     void Leave(int arg);
 };
 
+// The category names are the caller's temporaries too.
+__forceinline void ResumeSoundCategory(const ECBase::ECString& name)
+{
+    SoundManager::Get()->SetCategoryPaused(&name, false);
+}
+
 // FUNCTION: 0x0076BEC0
 void GameModePartyPicker::Leave(int arg)
 {
@@ -188,14 +194,8 @@ void GameModePartyPicker::Leave(int arg)
     v0f4.Clear(0);
     v104.Clear(0);
     v114.Clear(0);
-    {
-        ECBase::ECString s(L"ambient");
-        SoundManager::Get()->SetCategoryPaused(&s, false);
-    }
-    {
-        ECBase::ECString s(L"vfxamb_combat");
-        SoundManager::Get()->SetCategoryPaused(&s, false);
-    }
+    ResumeSoundCategory(L"ambient");
+    ResumeSoundCategory(L"vfxamb_combat");
     {
         DeactivateInputMode(0, L"GameModePartyPicker");
     }
