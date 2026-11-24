@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 struct Vector3;
 namespace Math { struct Vector4f; }
@@ -22,12 +23,6 @@ class CCCreatureStats;
 struct Vector3 {
     float x, y, z, w;
 };
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-};
-}
 
 namespace SubActions {
     int WithinBand(const Math::Vector4f* a, const Math::Vector4f* b, float p3, float p4);
@@ -109,7 +104,6 @@ int CSSubActionHandler::MoveToLocation(void *subAction, void *owner)
     CCArea *area;
     double d0;
     int mode;
-    Math::Vector4f pos;
     ICreatureSource *src = (ICreatureSource *)owner;
     CCCreature *creature = src->GetCreature();
     if (!HasCreatureAndSubAction(creature, subAction)) {
@@ -125,9 +119,7 @@ int CSSubActionHandler::MoveToLocation(void *subAction, void *owner)
     }
     if (arrays->GetFlag(0) == 0) {
         Vector3 g;
-        pos.x = creature->x120;
-        pos.y = creature->x124;
-        pos.z = creature->x128;
+        Math::Vector4f pos(creature->x120, creature->x124, creature->x128);
         arrays->SetVector(2, (Math::Vector4f *)&pos);
 
         Vector3 *gv = arrays->GetVector(0);
