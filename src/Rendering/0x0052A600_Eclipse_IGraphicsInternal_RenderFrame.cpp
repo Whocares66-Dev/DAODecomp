@@ -1,26 +1,6 @@
 // Candidate for 0x0052A600 Eclipse::IGraphicsInternal::RenderFrame.
 
-// Supply the omitted constructor declarations while retaining the header layout.
-#pragma push_macro("GetStageCount")
-#define GetStageCount() GetStageCount(); Task(int kind) __pragma(pop_macro("GetStageCount"))
-// These two slots are inherited in the executable, rather than overridden.
-#define virtual
-#pragma push_macro("virtual")
-#undef virtual
-#define RunInline HeaderRunInline
-#pragma push_macro("RunInline")
-#undef RunInline
-#define RemoveFromQueue HeaderRemoveFromQueue
-#pragma push_macro("RemoveFromQueue")
-#undef RemoveFromQueue
-#pragma push_macro("Eclipse")
-#define Eclipse Eclipse {} __pragma(pop_macro("Eclipse")) __pragma(pop_macro("virtual")) __pragma(pop_macro("RunInline")) __pragma(pop_macro("RemoveFromQueue")) namespace Eclipse
-#define unk18 unk18; UpdateAndRenderLoadingGUITask() : Multithreading::Task(2) { unk18 = false; }
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
-#undef unk18
-#undef virtual
-#undef RunInline
-#undef RemoveFromQueue
 
 #include "Multithreading/ThreadManager.h"
 
