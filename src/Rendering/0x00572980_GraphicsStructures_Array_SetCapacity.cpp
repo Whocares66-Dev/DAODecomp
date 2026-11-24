@@ -1,11 +1,6 @@
 void __cdecl operator delete(void*) throw();
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    Vector4f();
-};
-}
+#include "Math/Point4f.h"
 
 namespace GraphicsStructures {
 template<class T>
@@ -37,7 +32,7 @@ void GraphicsStructures::Array<T>::SetCapacity(unsigned int capacity)
     }
 }
 
-void instantiate_SetCapacity(GraphicsStructures::Array<Math::Vector4f>* a)
+void instantiate_SetCapacity(GraphicsStructures::Array<Math::Point4f>* a)
 {
     a->SetCapacity(0);
 }
