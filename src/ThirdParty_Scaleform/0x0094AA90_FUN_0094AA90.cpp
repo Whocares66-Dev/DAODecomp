@@ -26,7 +26,7 @@ void ScaleformObject::FUN_0094AA90(float scale, Param* param, float margin) {
  } else { b=false; work.t = scale; key=(*(unsigned*)&work.t >> 24) & 127; }
  work.inv = 20.0 / scale; unk14=key;
  float val = work.inv * 0.75 * param->value;
- void* mem = FUN_00419220(0x68); GFxMeshSet* mesh = mem ? new (mem) GFxMeshSet(work.inv,val,!b,0) : 0;
+ void* mem = FUN_00419220(0x68); GFxMeshSet* mesh = mem ? ::new(mem) GFxMeshSet(work.inv,val,!b,0) : 0;
  ScaleformSettings00947160 settings; FUN_00947160(&settings); settings.object.FUN_009D5810(val);
  struct { int buffer[0x1d]; } raw; ScaleformObject& iter = *(ScaleformObject*)&raw; settings.flag=(flags >> 3)&1;
  if (flags & 0x10) ((void (__thiscall *)(ScaleformState*,float*,float))FUN_009D0B40)((ScaleformState*)mesh,(float*)unk04,margin);

@@ -67,31 +67,36 @@ The includers were moved unit-first, in scripted batches with one check of the w
 
 ## Measurement (whole reach against master's own results)
 
-- **Reach:** 604 units. That is every unit reaching a changed header (including `gfx/GRefCount.h` and
-  `gfx/GTypes.h`), plus every changed source file.
-- **Master f936acbc2 baseline:** 1275 functions MATCH.
-- **This branch:** 1254 functions MATCH. 21 functions in 18 units are lost; nothing new matches.
-- **Stand-ins:** 0 added. About 255 private class copies and 5 renaming defines are removed. The 3 edited macros
-  existed before.
+Master merged: 252f05e3d, exported and checked by its own tools. The reach is 915 units: every unit reaching a
+changed header (including gfx/GRefCount.h and gfx/GTypes.h), plus every changed source.
 
-Still lost. In each case the unit's private GPtr or refcount helper semantics are not yet expressed with the real
-types:
+- **Master:** 1804 functions MATCH. Four of them are the GStandardBlockAllocator functions, which now match in
+  GStandardAllocator_sys_unit.cpp.
+- **Branch:** 1800 functions MATCH. Counting the 4 that moved, 11 functions are lost and none gained.
+- **Stand-ins:** 0 added. About 255 private class copies and 5 renaming defines are removed.
+
+Fixed since the first report (10 of 21):
+
+- **3 prototype-registration units:** the held pointer is now plain, and the lookup holds a real pointer.
+- **GFxASMouseListener (2) and the 2 GFxMeshSet users:** SDK include, and a global placement new.
+- **GFxFontResource's destructor:** the GPtr member now releases the font.
+- **0x0090BC40:** retyped to GFxResource.
+- **0x00953A30:** its release object is now based on GRefCountBaseImpl.
+- **0x009C79E0 and 0x009A8470:** a cast for `InitNewRefCountMem`.
+
+Still lost (11 functions, 10 units). None of these is proven impossible yet:
 
 | Unit | What is left |
 |---|---|
-| GUI 0x00517C50, GUI 0x0051A5D0 | GPtr over incomplete GFxMovieView / GImageInfoBase; needs the SDK player headers, which come after GFxState.h |
-| 0x0090BC40, 0x0095B200, 0x00953A30 | private GPtr / RefOps members |
-| 0x00929F30, 0x009A8930, 0x009C49B0 | prototype registration: `GPtr held` released mid-function (the private GPtr had no destructor); needs scoping or the SDK `SetPrototype` form |
-| 0x009256D0 | a jump label differs (it compiles) |
-| 0x0094A830, 0x0094AA90 | GFxMeshSet users |
-| 0x00981B70, 0x009B8570, 0x009A20C0 | GPtr `.object`/`Set`, and a placement new that is ambiguous with the debug operator new |
-| 0x00985B50 | GetImageDesc returning through a GPtr temporary |
-| 0x0098BC90 | 10 bytes short |
-| GFxFontResource.cpp (3) | constructors 17 bytes longer: the SetFonts inline on the real GPtr |
-| GFxASMouseListener.cpp (2) | not yet looked at |
-
-Not mergeable until those 21 match. The foundation move is all or nothing: about 300 edited units depend on the
-real member names, so a partial revert is not possible. The reverse operation is to drop the branch.
+| GFxFontResource constructors 0x00960270 and 0x00960330 | The original stores the derived vftable and pFont=0 before reading the argument. On the real GPtr both stores sink below the argument test, so the code is the same length but scheduled differently. The private GPtr's volatile store held them in place. The SDK form of this constructor is not found yet. |
+| GUI 0x00517C50 and 0x0051A5D0 | GPtr temporaries over GFxMovieView and GImageInfoBase need the complete types. Those come from the SDK player headers, which conflict with the root GFxState.h and GFxResource.h until those move. |
+| 0x0095B200 | GPtr over a private pair type that has no Release. |
+| 0x00981B70 | A private RetainedSlot with `Set`. |
+| 0x009B8570 | A private two-argument GPtr constructor. |
+| 0x009A20C0 | A placement new with a second argument, `new(p, 0)`, which is ambiguous with the SDK debug operator new. |
+| 0x00985B50 | GetImageDesc returns through a GPtr temporary (66 bytes in the exe; the plain form is 19). |
+| 0x0098BC90 | 10 bytes short. |
+| 0x009256D0 | A jump label is off by 2. |
 
 Tools used (in `scratch/sg/`, not committed): `sg.py` (survey, reach, parallel check), `fwd.py` (forwarders),
 `strip.py` (removes private copies), `ren.py` with `rules*.py` (rewrites), `noeh.py`, `fnset.py` (function-level

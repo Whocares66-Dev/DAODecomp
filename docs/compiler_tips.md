@@ -6,6 +6,8 @@ Read once before your first fix. Each tip is a source shape and what it produces
 
 The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame pointer omitted: locals are `[esp+N]`). `tools/daocheck.py` uses them; do not change them unless the coordinator asks.
 
+**Scaleform (GFx) SDK units were built without `/EHsc`; engine units with it.** An SDK unit carries `// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR` when it needs it. Evidence: the SDK-shaped `GFxFontMap::GFxFontMap` (0x0090E440: base constructor, `SetRefCountMode`, `new GFxFontMapImpl`), written on the real `include/gfx/` headers, matches only without exception handling (with `/EHsc` it gains an unwind frame); the engine-emitted out-of-line `GFxState::GFxState` (0x00510E10), the same `SetRefCountMode` call after the same base, has the unwind frame. Likewise `GImage::~GImage` (0x00419EF0, SDK) has none while the engine-emitted copy constructors at 0x00407CD0/0x00407D90 have one. The `*_unit.cpp` SDK files match the same either way. Private `throw()` declarations on SDK functions were standing in for this: write the SDK declarations as they are and set the unit's flags instead.
+
 ## Getting the same instructions
 
 - **Declaration order matters.** Locals and parameters get stack slots and registers partly by order of declaration and first use. If two registers are swapped (`esi`/`edi`) or two stack slots swapped, change which local is declared or first used first.

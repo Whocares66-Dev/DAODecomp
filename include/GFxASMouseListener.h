@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 
 namespace ECMemory {
 void __cdecl Free(void*);

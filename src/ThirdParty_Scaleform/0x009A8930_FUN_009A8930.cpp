@@ -78,10 +78,11 @@ struct PrototypeTable {
 
 struct GASString { struct GASStringNode* node; };
 
-struct LookupPtr : GPtr<GASObject> {
+struct LookupPtr {
+    GASObject* object;
     LookupPtr() throw() {}
     __forceinline GASObject* fetch(GASGlobalContext*, unsigned) throw();
-    ~LookupPtr() throw() { release(); }
+    ~LookupPtr() throw() { if (object) object->Release(); }
 };
 
 struct RegistrationObjectCalls {
@@ -112,7 +113,7 @@ public:
 };
 
 __forceinline GASObject* LookupPtr::fetch(GASGlobalContext* global, unsigned key) throw() {
-    return reinterpret_cast<RegistrationContextView*>(global)->FUN_00939640(this, key)->p;
+    return reinterpret_cast<RegistrationContextView*>(global)->FUN_00939640((GPtr<GASObject>*)this, key)->GetPtr();
 }
 
 struct RegistrationValueOps {
@@ -128,7 +129,7 @@ struct RegistrationLocals {
 // Registers the Rectangle prototype and exposes its constructor on the global object.
 // FUNCTION: 0x009A8930
 GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile input) {
-    GPtr<GASObject> held;
+    GASObject* held;
     RegistrationLocals locals;
     GASGlobalContext* global = input;
     locals.strings.global = global;
@@ -141,12 +142,12 @@ GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile inp
 
     if (proto)
         proto->AddRef();
-    held.p = proto;
+    held = proto;
     int key = 15;
     locals.entry.key = &key;
-    locals.entry.object = &held.p;
+    locals.entry.object = &held;
     reinterpret_cast<PrototypeTable*>(&global->m270)->FUN_00928250(&locals.entry);
-    held.release();
+    if (held) held->Release();
 
     unsigned char flags = 0;
     reinterpret_cast<RegistrationObjectCalls*>(reinterpret_cast<char*>(reinterpret_cast<RegistrationContextView*>(global)->unk280) + 0x10)->vf30(&locals.strings, &reinterpret_cast<RegistrationContextView*>(global)->unk4C,

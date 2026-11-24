@@ -11,7 +11,6 @@ GFxFontResource::~GFxFontResource() throw()
     }
     if (unk18.ops) ((Owner*)unk18.ops)->Release((void*)unk18.value);
     if (unk10) ((Ref*)unk10)->tbl->fn(unk10, 0);
-    if (unkC.GetPtr()) ((Ref*)unkC.GetPtr())->tbl->fn(unkC.GetPtr(), 0);
 }
 // FUNCTION: 0x0095EA00
 void GFxFontResource::vfunction2(void* output)
@@ -26,7 +25,7 @@ void GFxFontResource::vfunction2(void* output)
     out[1] = (void*)unk18.value;
 }
 // FUNCTION: 0x00960270
-GFxFontResource::GFxFontResource(Font* volatile input, int value) {
+GFxFontResource::GFxFontResource(Font* input, int value) {
  Font* font = input; (Font* volatile&)unk10=0; unk14=value; unk18.ops=0; unk18.value=0;
  SetFonts(font);
  unk20 = 0; unk24 = 0; unk28 = 0; unk2A = 0;
