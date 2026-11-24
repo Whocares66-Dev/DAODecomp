@@ -1,4 +1,5 @@
 #pragma once
+#include "SmartData/MemberIteratorImpl.h"
 
 
 class AbilityGUIInfo;
@@ -68,22 +69,11 @@ class PlotItems;
 namespace ECBase { template<class T> class ECDynArray; }
 
 namespace SmartData {
-// RTTI proves a single nonvirtual base at offset zero. Slots are inherited
-// in destructor, advance, validity, key, value order.
-class MemberIteratorImpl {
-public:
-    virtual ~MemberIteratorImpl() {}
-    virtual void IncrementDword_0x8() = 0;
-    virtual int IsValid() = 0;
-    virtual int GetKey() = 0;
-    virtual void* GetValue() = 0;
-};
-
 template<class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
 public:
-    virtual void IncrementDword_0x8() { ++index; }
+    virtual void MoveNext() { ++index; }
     virtual int IsValid();
-    virtual int GetKey() { return index; }
+    virtual unsigned int GetKey() { return index; }
     virtual void* GetValue();
     union { T* view; ItemLocation* location; }; // +4
     int index;                                // +8

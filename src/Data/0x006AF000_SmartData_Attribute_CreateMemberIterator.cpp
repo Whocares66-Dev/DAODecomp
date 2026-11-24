@@ -1,4 +1,7 @@
 #include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 
 __forceinline void* operator new(unsigned int size, ECBase::ECDynArray<ClassRank*>* owner) {
@@ -8,17 +11,6 @@ __forceinline void* operator new(unsigned int size, ECBase::ECDynArray<ClassRank
     return result;
 }
 
-namespace SmartData {
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* CreateMemberIterator();
-};
-}
 
 // FUNCTION: 0x006AF000
 template <>

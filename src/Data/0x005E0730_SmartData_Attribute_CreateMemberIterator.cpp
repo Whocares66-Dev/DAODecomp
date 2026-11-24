@@ -1,15 +1,7 @@
 #include "ECBase/ECString.h"
+#include <new>
 #include "SmartData/ArrayMemberIteratorImpl.h"
 
-namespace SmartData {
-class IndexedMemberLookup;
-template<class T, class S, class N>
-class Attribute<ECBase::ECDynArray<T>, IndexedMemberLookup, S, N> {
-public:
-    int unk0[4];
-    void* CreateMemberIterator();
-};
-}
 
 // FUNCTION: 0x005E0730
 template <>
