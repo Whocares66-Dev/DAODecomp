@@ -1,11 +1,9 @@
 #include "GFxResource.h"
-#include "GRefCountBaseImpl.h"
 #include <string.h>
 
 template<class T> struct StackValue { T value; };
 template<class T> __forceinline StackValue<T> Stack(T value) { StackValue<T> r = {value}; return r; }
 class GLock { public: void Lock(); void Unlock(); };
-namespace GMemory { void __stdcall Free(void*); }
 struct Key { unsigned value; Key(const Key& k) : value(k.value) {} };
 struct Entry { GFxResource* resource; unsigned value; };
 struct ImportEntry { char* name; Key key; unsigned unk8; };
@@ -23,7 +21,7 @@ extern int __stdcall FUN_0090F000(const char*, const char*);
 extern void* __fastcall FUN_0090FCC0(void*, StackValue<void*>);
 extern void __fastcall FUN_0091D8C0(void*, unsigned, unsigned, const Entry*);
 
-__forceinline void AddRef(GFxResource* p) { ((GRefCountBaseImpl*)p)->AddRef(); }
+__forceinline void AddRef(GFxResource* p) { ((GFxResource*)p)->AddRef(); }
 template<unsigned Offset> __forceinline void Append(void* owner, GFxResource* resource) {
     if (resource) AddRef(resource);
     ResourceArray* a = (ResourceArray*)((char*)owner + Offset);

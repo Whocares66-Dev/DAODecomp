@@ -9,7 +9,6 @@ struct Value { unsigned char type; char pad[3]; unsigned value; void FUN_0098336
 struct FUN_00982E40 { void Run(int, int, int); };
 
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface { public: int pad1C[5]; };
 class GASColorObject : public GASObject {};

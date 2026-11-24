@@ -14,7 +14,6 @@ struct RefVtable { void (__thiscall *add)(GFxFont*); void (__fastcall *release)(
 struct ResourceHandleOps { virtual void vf0(); virtual void AddRef(int); virtual void Release(int); };
 struct ResourceHandle { ResourceHandleOps* ops; int value; };
 #include "GFxResource.h"
-template<class T> struct GPtr { T* pObject; __forceinline GPtr() { (T* volatile&)pObject=0; } };
 class GFxFontResource : public GFxResource {
 public:
     ~GFxFontResource() throw();

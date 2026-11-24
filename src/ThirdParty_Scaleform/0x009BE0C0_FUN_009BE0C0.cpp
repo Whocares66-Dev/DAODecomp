@@ -1,7 +1,5 @@
 #include <stddef.h>
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
-__forceinline void* operator new(size_t, void* p) { return p; }
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct RefThing;
 struct RefOps { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };
 struct Ref { int a,b; RefOps* ops; };

@@ -42,7 +42,6 @@ struct Ref { int unk0, unk4; LONG refs; int unkC; };
 struct Data { char pad[16]; Data* unk10; void FUN_0091DDC0(int**, int*); };
 struct Callback { virtual void v0(); virtual void v1(int*, Data*); };
 
-class GMemory { public: static void __stdcall Free(void*); };
 
 int** __fastcall FUN_0090F280(int**);
 

@@ -1,8 +1,5 @@
 #include "../../include/GSysFile.h"
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int);
-}
 
 class GUnopenedFile : public GFile {
 public:
@@ -38,13 +35,7 @@ int GSysFile::IsValid() {
 // From src/ThirdParty_Scaleform/0x0041BAA0_GSysFile_GSysFile.cpp
 // FUNCTION: 0x0041BAA0
 GSysFile::GSysFile() throw() {
-    GFile* file = new GUnopenedFile;
-    if (unk10) {
-        typedef void (__fastcall *Release)(GFile*, int);
-        Release release = (*(Release**)((char*)unk10.GetPtr() + 8))[1];
-        release(unk10, 0);
-    }
-    unk10 = file;
+    unk10 = *new GUnopenedFile;
 }
 
 // From src/ThirdParty_Scaleform/0x0041BB20_GSysFile_Open.cpp
@@ -72,14 +63,7 @@ int GSysFile::GetErrorCode() {
 bool GSysFile::Close() {
     if ((unsigned char)IsValid()) {
         unk10->Close();
-        GFile* file = new GUnopenedFile;
-        GFile* old = unk10;
-        if (old) {
-            typedef void (__fastcall *Release)(GFile*, int);
-            Release release = (*(Release**)((char*)old + 8))[1];
-            release(old, 0);
-        }
-        unk10 = file;
+        unk10 = *new GUnopenedFile;
         return true;
     }
     return false;

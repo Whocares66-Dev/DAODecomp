@@ -21,17 +21,6 @@ int** __fastcall FUN_0090F280(int**);
 
 struct GASGlobalContext;
 
-template<class T>
-class GPtr {
-public:
-    T* object;
-    __forceinline GPtr(GASGlobalContext*, unsigned);
-    __forceinline ~GPtr() throw() {
-        if (object)
-            ((GASObjectInterface::Data::VTable*)object->unk8)->release(
-                (GASObjectInterface::Data*)object, 0);
-    }
-};
 
 void __fastcall FUN_00939640(void*, void*, GPtr<GASObject>*, unsigned);
 

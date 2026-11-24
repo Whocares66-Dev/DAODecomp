@@ -59,7 +59,7 @@ static __forceinline void releaseState(T* state)
 {
     if (state) {
         GRefCountBaseImpl* base = reinterpret_cast<GRefCountBaseImpl*>(state);
-        reinterpret_cast<RefCountOps*>(base->unk8)->Release(base, 0);
+        base->Release();
     }
 }
 
@@ -68,7 +68,7 @@ static __forceinline void assignState(EditorHeader::ObjPtr<EditorHeader::Obj>& s
 {
     if (state) {
         GRefCountBaseImpl* base = reinterpret_cast<GRefCountBaseImpl*>(state);
-        reinterpret_cast<RefCountOps*>(base->unk8)->AddRef(base);
+        base->AddRef();
     }
     releaseState(slot.p);
     slot = reinterpret_cast<EditorHeader::Obj*>(state);

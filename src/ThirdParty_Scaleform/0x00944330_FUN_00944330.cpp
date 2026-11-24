@@ -4,7 +4,6 @@ struct Stream { char pad0[0x15]; char unk15; char pad16[0x12]; int unk28, unk2C,
 struct ResourceId { unsigned value; ResourceId(unsigned v) : value(v) {} };
 class ResourceTableOwner { public: void FUN_0091BB70(ResourceId, GFxResource*); };
 struct Loader { char pad0[0x1c]; char unk1C[0xc]; ResourceTableOwner* unk28; int unk2C; Stream unk30; char pad68[0x27c]; int unk2E4; char pad2E8[0x28]; Stream* unk310; };
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 class GFxStaticTextCharacterDef : public GFxResource { public: char pad[0x48]; GFxStaticTextCharacterDef() throw(); void FUN_00943DB0(Loader*, int); void* operator new(unsigned) { return GMemory::Alloc(0x48); } };
 void FUN_009105E0(char*, const char*, ...);
 // Reads a text character definition and registers its resource.

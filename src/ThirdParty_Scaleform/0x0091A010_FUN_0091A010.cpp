@@ -1,4 +1,3 @@
-#include "GRefCountBaseImpl.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 struct RefPayload { int count; GFxResource* object; };
@@ -20,12 +19,12 @@ void FUN_00919070_Context::FUN_0091A010(const RefInput& input, unsigned hash) {
   unsigned key = *input.base;
   int count = input.payload->count;
   GFxResource* object = input.payload->object;
-  if (!count && object) reinterpret_cast<GRefCountBaseImpl*>(object)->AddRef();
+  if (!count && object) reinterpret_cast<GFxResource*>(object)->AddRef();
   entry->link = -1;
   entry->ref.key = key;
   entry->ref.count = count;
   entry->ref.object = object;
-  if (!count && object) { reinterpret_cast<GRefCountBaseImpl*>(object)->AddRef(); object->Release(); }
+  if (!count && object) { reinterpret_cast<GFxResource*>(object)->AddRef(); object->Release(); }
  } else {
   unsigned mask = table->mask;
   unsigned next = hash;

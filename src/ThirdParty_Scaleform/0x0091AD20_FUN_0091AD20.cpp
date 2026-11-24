@@ -2,7 +2,6 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-namespace GMemory { void __stdcall Free(void*); }
 struct GLock { void Lock(); void Unlock(); };
 struct Data { unsigned length, capacity; volatile long refs; };
 struct Object { Data* data; Object* FUN_0090F2A0(const char*); };

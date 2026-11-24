@@ -7,9 +7,6 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace GMemory {
-    void* __stdcall Alloc(unsigned bytes);
-}
 
 struct Key {
     unsigned value;

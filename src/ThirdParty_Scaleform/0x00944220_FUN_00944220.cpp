@@ -1,5 +1,4 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 
 struct Entry { void* data; int unk4, unk8, unkC; GFxResource* resource; void FUN_00943320(int); };
 struct Array { Entry** data; unsigned size, capacity; void FUN_00944220(); };

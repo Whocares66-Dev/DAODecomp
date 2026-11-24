@@ -1,7 +1,5 @@
 #include "GFxImageFileInfoKeyData.h"
 #include "GFxResourceData/DataInterface.h"
-namespace GMemory { void* __stdcall Alloc(unsigned); }
-inline void* operator new(unsigned, void* p) { return p; }
 struct ResourceDataLayout {
     GFxResourceData::DataInterface* unk0;
     GFxImageFileInfoKeyData* unk4;
@@ -14,9 +12,8 @@ GFxResourceData* FUN_0097AEE0(GFxResourceData* out, int a, int b, int c) {
     GFxImageFileInfoKeyData* mem = (GFxImageFileInfoKeyData*)GMemory::Alloc(0x1c);
     GFxImageFileInfoKeyData* p;
     if (mem) {
-        mem->unk4 = 0x56471e89;
-        mem->unk8 = 0x9fe1234a;
-        p = new (mem) GFxImageFileInfoKeyData((Ref*)a,(Ref*)b,(Ref*)c);
+        GRefCountBaseImpl::InitNewRefCountMem(mem);
+        p = ::new(mem) GFxImageFileInfoKeyData((Ref*)a,(Ref*)b,(Ref*)c);
     } else p = 0;
     GFxResourceData::DataInterface* iface = (GFxResourceData::DataInterface*)&DAT_00C19848;
     iface->FUN_009CED30(p);

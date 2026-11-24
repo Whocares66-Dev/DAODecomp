@@ -1,9 +1,6 @@
 #include "../../include/GFxSystemFontResourceKey.h"
 
 
-namespace GMemory {
-void __stdcall Free(void*);
-}
 
 struct Obj { void* FUN_0090FCC0(void*); };
 

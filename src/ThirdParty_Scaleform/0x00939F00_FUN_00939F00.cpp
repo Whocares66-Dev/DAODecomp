@@ -2,7 +2,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #include "GASKeyAsObject/KeyListener.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 
 class RefThing { public: int pad[3]; int* FUN_00419080(); };
 struct RefVTable { void (__fastcall *unused)(void*, int); void (__fastcall *release)(void*, int); };

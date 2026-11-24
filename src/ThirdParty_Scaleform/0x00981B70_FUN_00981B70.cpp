@@ -4,14 +4,6 @@ struct Interface;
 struct Ref;
 struct RefOps { void (__thiscall *add)(Ref*) throw(); void (__fastcall *release)(Ref*, int) throw(); };
 struct Ref { int unk0,unk4; RefOps* ops; };
-template<class T> struct GPtr {
- T* p;
- __forceinline GPtr(T* q=0) { if(q) ((Ref*)q)->ops->add((Ref*)q); p=q; }
- __forceinline ~GPtr() throw() { if(p) ((Ref*)p)->ops->release((Ref*)p,0); }
- __forceinline void Set(const GPtr& q) { if(q.p) ((Ref*)q.p)->ops->add((Ref*)q.p); if(p) ((Ref*)p)->ops->release((Ref*)p,0); p=q.p; }
- __forceinline void Clear() { if(p) ((Ref*)p)->ops->release((Ref*)p,0); p=0; }
- __forceinline void Set(T* q) { if(q) ((Ref*)q)->ops->add((Ref*)q); if(p) ((Ref*)p)->ops->release((Ref*)p,0); p=q; }
-};
 struct FnRef { Ref* unk0; Ref* unk4; unsigned char flags; unsigned char unk9; unsigned short unkA; };
 void __fastcall FUN_00980BF0(FnRef*) throw();
 struct PropFlags { __forceinline PropFlags() {} __forceinline const PropFlags& Set(unsigned char f) {flags=f; return *this;}  unsigned char flags; __forceinline PropFlags(unsigned char f) : flags(f) {} };
@@ -57,7 +49,6 @@ struct State {
 };
 __forceinline void ReadEmpty(State* s,unsigned* key,Value* value) { value->type=0; s->FUN_0093CC30(key,value); }
 __forceinline Interface* GlobalObject(State* names) { return *(Interface**)((char*)names+0x290); }
-namespace GMemory { void* __stdcall Alloc(unsigned) throw(); }
 __forceinline Ref* Prototype(Node* node) { return node->unk14; }
 struct GASSuperObject { int pad[18]; GASSuperObject(Ref*,Interface*,FnRef*) throw(); };
 struct GASArrayObject : Ref {
@@ -173,7 +164,7 @@ void GASAsFunctionObject::FUN_00981B70(Args* args,Ref* ref,const char* methodNam
     proto.p->object.v16(&fn,&s->unk78);
     void* mem=GMemory::Alloc(0x48);
     Ref* newSuper;
-    if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newSuper=(Ref*)new(mem) GASSuperObject(Prototype(proto.p),object,&fn); }
+    if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newSuper=(Ref*)::new(mem) GASSuperObject(Prototype(proto.p),object,&fn); }
     else newSuper=0;
     super.p=newSuper;
     FUN_00980BF0(&fn);
@@ -187,7 +178,7 @@ void GASAsFunctionObject::FUN_00981B70(Args* args,Ref* ref,const char* methodNam
   if((flags&4) || !(flags&8)) {
    void* mem=GMemory::Alloc(0x48);
    GASArrayObject* newArray;
-   if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newArray=new(mem) GASArrayObject(s); }
+   if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; newArray=::new(mem) GASArrayObject(s); }
    else newArray=0;
    array.p=newArray;
    newArray->FUN_009B67F0(args->unk1C);

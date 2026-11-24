@@ -35,6 +35,3 @@ template<class T> struct GArrayDataBase {
 struct State;
 void __fastcall FUN_00980BF0(State*) throw();
 
-namespace GMemory {
-void __stdcall Free(void*) throw();
-}

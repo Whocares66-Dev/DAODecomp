@@ -2,7 +2,6 @@
 #include <windows.h>
 #include "GFxLoaderImpl.h"
 #include "GFxMovieDefBindStates.h"
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 struct RefVtable { void* unk0; void (__fastcall *release)(void*, int); };
 struct Ref { char pad[8]; RefVtable* vt; };
 template<class T> struct LoadStatesPtr { T* p; ~LoadStatesPtr() { if(p) ((Ref*)p)->vt->release(p,0); } };

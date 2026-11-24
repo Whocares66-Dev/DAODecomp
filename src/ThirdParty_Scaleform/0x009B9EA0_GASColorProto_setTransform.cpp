@@ -52,7 +52,6 @@ struct FUN_00982E40 {
     void Run(int, int, int);
 };
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
     int pad1C[5];

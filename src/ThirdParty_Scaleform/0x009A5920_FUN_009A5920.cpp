@@ -5,8 +5,6 @@ extern "C" void _ReadWriteBarrier();
 #include <string.h>
 #include <new>
 #include "GFxResource.h"
-#include "GRefCountBaseImpl.h"
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 void* FUN_00416D80(unsigned);
 struct RefObj { char* text; int a,b; int refs; void FUN_009802B0(); };
 struct Object { RefObj* value; Object* FUN_0090F2A0(const char*); Object* FUN_009806C0(Object*,int,int); bool FUN_0091F920(const char*); };
@@ -31,7 +29,7 @@ static __forceinline GASBitmapData* loadBitmap(GFxHolder* holder, Wrapper* name)
  GASBitmapData* result=0;
  Library* lib=(Library*)holder->source->f18();
  if (!lib) goto finish;
- ((GRefCountBaseImpl*)lib)->AddRef();
+ ((GFxResource*)lib)->AddRef();
  const char* text=name->object->text;
  bool isImage=false;
  if (*text=='i' || *text=='I') {

@@ -4,7 +4,6 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
-class GMemory { public: static void __stdcall Free(void*); };
 struct Holder { void Release(); };
 struct ScaleformWrapper { void FUN_0099ED30(int); };
 struct StringData { int pad0, pad4; volatile LONG refs; };

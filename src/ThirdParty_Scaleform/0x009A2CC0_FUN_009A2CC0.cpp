@@ -49,7 +49,7 @@ GASTextFormatObject::GASTextFormatObject(EnvOwner* owner) throw() : GASObject(0)
  GASEnvironment* env = reinterpret_cast<GASEnvironment*>(&owner->context);
  Ptr ptr; ((Ptr* (__thiscall *)(void*, Ptr*, unsigned))FUN_00939640)((*reinterpret_cast<Context**>(env)), &ptr, 0x20);
  ((GASObject*)((char*)this + 0x10))->FUN_00920440(env, ptr.p);
- if (ptr.p) ((RefOps*)ptr.p->unk8)->release(ptr.p, 0);
+ if (ptr.p) ptr.p->Release();
  GASValue value; unsigned char flags;
 #define PROP(s) flags=2; value.type=1; ((GASObject*)((char*)this + 0x10))->FUN_009202F0(env,s,&value,&flags); if(value.type>=5) value.FUN_00983360();
  PROP("align") PROP("blockIndent") PROP("bold") PROP("bullet") PROP("color") PROP("font") PROP("indent") PROP("italic") PROP("leading") PROP("leftMargin") PROP("rightMargin") PROP("size") PROP("tabStops") PROP("target") PROP("underline") PROP("url")

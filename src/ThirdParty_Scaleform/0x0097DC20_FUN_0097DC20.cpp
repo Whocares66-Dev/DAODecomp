@@ -1,10 +1,5 @@
 #include <GRefCountBaseImpl.h>
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
 
 struct GFxASCharacter;
 

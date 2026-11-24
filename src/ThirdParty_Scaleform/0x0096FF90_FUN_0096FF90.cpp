@@ -3,10 +3,6 @@
 class GASEnvironment;
 class GASObject;
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:

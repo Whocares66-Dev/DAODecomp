@@ -38,15 +38,15 @@ GFxResource* __fastcall FUN_009D0190(void* self, void*, GFxResourceLib* lib, int
    GImageInfoBase* image=0;
    if (factory) image=factory->Create(&desc);
    void* mem=GMemory::Alloc(0x1c);
-   result = mem ? new(mem) GFxImageResource(image,key,2) : 0;
+   result = mem ? ::new(mem) GFxImageResource(image,key,2) : 0;
    if(result) ((FUN_0090BC40_Class*)pair.slot)->FUN_0090BC40(result);
-   if(image) image->referenceOps->release(image,0);
+   if(image) image->pRefCountImpl->pRelease(image,0);
   }
   if (!result) ((Owner*)pair.slot)->FUN_0090BCE0("Failed to create gradient");
-  if (gradient) gradient->referenceOps->release(gradient,0);
+  if (gradient) gradient->pRefCountImpl->pRelease(gradient,0);
  } else result=FUN_0090B860(&pair.state);
  if(pair.state==1) pair.slot->Release();
- else if(pair.state>=2) ((GRefCountBaseImpl*)pair.slot)->referenceOps->release((GRefCountBaseImpl*)pair.slot,0);
+ else if(pair.state>=2) ((GRefCountBaseImpl*)pair.slot)->pRefCountImpl->pRelease((GRefCountBaseImpl*)pair.slot,0);
  if(key.iface) key.iface->Release(key.handle);
  return result;
 }

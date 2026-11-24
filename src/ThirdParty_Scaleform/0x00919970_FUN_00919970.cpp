@@ -1,9 +1,8 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 
-struct ResourceIdHandle { unsigned unk0; int unk4; GRefCountBaseImpl* resource; __forceinline unsigned GetHash() const { return (unk0 >> 8) ^ unk0; } ResourceIdHandle& operator=(const ResourceIdHandle&); };
+struct ResourceIdHandle { unsigned unk0; int unk4; GFxResource* resource; __forceinline unsigned GetHash() const { return (unk0 >> 8) ^ unk0; } ResourceIdHandle& operator=(const ResourceIdHandle&); };
 struct GFxRecord4 { unsigned hash; ResourceIdHandle value; __forceinline unsigned GetHash(unsigned mask) const { return value.GetHash() & mask; } GFxRecord4& operator=(const GFxRecord4&); };
 struct Table { int count; unsigned mask; GFxRecord4 entries[1]; };
 class FUN_00919070_Context { public: Table* table; void FUN_00919070(unsigned); void FUN_00919970(const ResourceIdHandle*, unsigned); };

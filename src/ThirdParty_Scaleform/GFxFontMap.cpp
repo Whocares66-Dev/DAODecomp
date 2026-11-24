@@ -1,10 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "../../include/GFxFontMap.h"
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int) throw();
-}
 
-__forceinline void* operator new(unsigned int, void* p) throw() { return p; }
 
 
 
@@ -15,9 +12,6 @@ public:
     void FUN_0090E3C0(const struct Pair*);
 };
 
-namespace GMemory {
-void __stdcall Free(void*);
-}
 
 struct Data { unsigned length, capacity; volatile long refs; char text[1]; };
 

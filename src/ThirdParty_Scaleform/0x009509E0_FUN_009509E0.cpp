@@ -21,10 +21,10 @@ bool GFxMovieRoot::FUN_009509E0(const char* label, int offset) {
  }
  GFxLog* first = state.GetLog(4);
  if (first) {
-   ((GFxLogReleaseProc*)first->unk8)[1](first, 0);
+   first->Release();
    GFxLog* log = state.GetLog(4);
    FUN_0094F110((char*)log + 0x14, "Error: MovieImpl::GotoLabeledFrame('%s') unknown label\n", label);
-   if (log) ((GFxLogReleaseProc*)log->unk8)[1](log, 0);
+   if (log) log->Release();
  }
  return false;
 }

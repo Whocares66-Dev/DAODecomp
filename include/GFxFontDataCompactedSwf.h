@@ -1,8 +1,6 @@
 #pragma once
 #include "GFxFont.h"
-namespace GMemory { void __stdcall Free(void*); }
 template<class T, int N> class GPodBVector { public: int data[5]; ~GPodBVector() throw(); };
-template<class T> class GPtr { public: T* p; ~GPtr() throw() { if (p) { void (__fastcall *f)(T*, int) = (void (__fastcall *)(T*, int))(*(void*** )((char*)p + 8))[1]; f(p, 0); } } };
 template<class T> class GFxCompactedFont { public:
  GRefCountBaseImpl base; int pad10; unsigned int glyphCount; int pad18[5]; void* unk2C; int pad30; unsigned int field_0x6c; int pad38[3]; int flag7C;
  float FUN_0095ECE0(int); double FUN_0095ED40(unsigned, unsigned);

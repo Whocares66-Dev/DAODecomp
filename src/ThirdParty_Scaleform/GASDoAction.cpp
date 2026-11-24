@@ -14,9 +14,6 @@ typedef ActionData BufferData;
 
 struct Loader;
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int);
-}
 
 struct RefVtable { void* unk0; void (__fastcall *release)(GASActionBuffer*, int); };
 struct FUN_00917220 { unsigned char* current; unsigned remaining; };
@@ -66,14 +63,13 @@ void GASDoAction::NoOp_4(void* p) {
     if (unk4 && unk4->size >= 1 && *unk4->text) {
         GASActionBuffer* p = (GASActionBuffer*)GMemory::Alloc(0x28);
         if (p) {
-            p->unk4 = 0x56471e89;
-            p->unk8 = 0x9fe1234a;
+            GRefCountBaseImpl::InitNewRefCountMem(p);
             ActionData* data = unk4;
             char* ctx = gas->f5c();
-            p = new (p) GASActionBuffer((GASStringContext*)(ctx + 0x78), (GASActionBufferData*)data);
+            p = ::new(p) GASActionBuffer((GASStringContext*)(ctx + 0x78), (GASActionBufferData*)data);
         } else p = 0;
         gas->FUN_00967090(p, 4);
-        if (p) ((RefVtable*)p->unk8)->release(p, 0);
+        if (p) p->Release();
     }
 }
 
@@ -83,14 +79,13 @@ void GASDoAction::vf08(void* context, int arg) {
     if (unk4 && unk4->size >= 1 && *unk4->text) {
         GASActionBuffer* p = (GASActionBuffer*)GMemory::Alloc(0x28);
         if (p) {
-            p->unk4 = 0x56471e89;
-            p->unk8 = 0x9fe1234a;
+            GRefCountBaseImpl::InitNewRefCountMem(p);
             BufferData* data = unk4;
             void* root = ((void* (__thiscall *)(void*))(*(void***)context)[23])(context);
-            p = new (p) GASActionBuffer((GASStringContext*)((char*)root + 0x78), (GASActionBufferData*)data);
+            p = ::new(p) GASActionBuffer((GASStringContext*)((char*)root + 0x78), (GASActionBufferData*)data);
         } else p = 0;
         ((Context*)context)->FUN_00967090(p, arg);
-        if (p) ((void (__fastcall *)(GASActionBuffer*, int))((void**)(p->unk8))[1])(p, 0);
+        if (p) p->Release();
     }
 }
 
@@ -102,7 +97,7 @@ void __stdcall GASDoAction::FUN_009380D0(Loader* loader, int* tag) {
  FUN_00917220* a = &loader->unk28->allocator;
  void* mem;
  if (a->remaining >= 8) { mem = a->current; a->current += 8; a->remaining -= 8; } else mem = FUN_00917640(a, a->remaining, 8);
- GASDoAction* action = mem ? new(mem) GASDoAction : 0;
+ GASDoAction* action = mem ? ::new(mem) GASDoAction : 0;
  void* p = loader->unk310;
  if (!p) p = (char*)loader + 0x30;
  action->FUN_00937ED0(p);

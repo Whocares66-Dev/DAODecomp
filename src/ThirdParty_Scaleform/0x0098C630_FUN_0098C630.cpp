@@ -96,7 +96,7 @@ ScaleformUnknown* __fastcall FUN_0098C630(GFxStyledText* self, void*, const Iter
         void* mem = ranges->unk0;
         if (mem) GMemory::Free(mem);
         GFxTextParagraphFormat* cb = remaining->unkC;
-        if (cb) ((Ops*)cb->unk8)->Release(cb, 0);
+        if (cb) cb->Release();
         GMemory::Free(remaining);
         paragraphs = static_cast<List* volatile&>(savedList);
     }

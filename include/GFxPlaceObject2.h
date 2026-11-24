@@ -2,7 +2,6 @@
 #include <GASExecuteTag.h>
 #include "GRenderer.h"
 class GMatrix2D { public: int data[6]; void SetIdentity() throw(); };
-namespace GMemory { void __stdcall Free(void*); }
 struct Ref { char pad[8]; struct VTable { void* unk0; void (__fastcall *release)(Ref*, int); } *vt; };
 struct Entry { char pad[16]; Ref* ref; };
 struct RefPtr { Ref* p; ~RefPtr() throw() { Ref* r=p; if (r) r->vt->release(r,0); } };

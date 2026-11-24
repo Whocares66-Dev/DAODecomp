@@ -3,7 +3,6 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GFxResource.h"
-namespace GMemory { void __stdcall Free(void*); }
 unsigned __stdcall FUN_0090F100(const unsigned char*, unsigned, unsigned);
 struct Input;
 struct StringData { unsigned size; int unk4; LONG refs; unsigned char text[1]; __forceinline unsigned Hash() const { unsigned length = size & 0x7fffffff; return FUN_0090F100(text,length,0x1505); } };

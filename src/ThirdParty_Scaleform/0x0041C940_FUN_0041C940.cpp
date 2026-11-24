@@ -4,7 +4,6 @@
 #include "GFile.h"  // verified class header (tools/adopt.py)
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GFILEFile : public GFile { public: GFILEFile(const char*, unsigned int, unsigned int) throw(); virtual ~GFILEFile() throw();     virtual void GetFilePath();     virtual int IsValid();     virtual bool vf0C();     virtual int Tell();     virtual __int64 LTell();     virtual int GetLength();     virtual __int64 LGetLength();     virtual int GetErrorCode();     virtual int Write(const void*, int);     virtual int Read(void*, int);     virtual int SkipBytes(int);     virtual int BytesAvailable();     virtual bool Flush();     virtual int Seek(int, int);     virtual __int64 LSeek(__int64, int);     virtual bool ChangeSize(int);     virtual int CopyFromStream(GFile*, int);     virtual bool Close(); char* unk14; int unk18; FILE* unk1C; unsigned int unk20; int unk24; int unk28; };
-namespace GMemory { void* __stdcall Alloc(unsigned int); }
 int FUN_0041C590();
 int FUN_008E2CD9(FILE**, const char*, const char*);
 // Opens a file with flags and records its status.

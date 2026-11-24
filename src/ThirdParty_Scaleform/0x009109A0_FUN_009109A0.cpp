@@ -1,6 +1,5 @@
 #include <new>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 
 class GFxMorphCharacterDef : public GFxResource { public: GFxMorphCharacterDef() throw(); void FUN_0095D310(void*, int, int); char pad[0xe4]; };
 struct Key { unsigned value; Key(unsigned v): value(v) {} Key(const Key& k): value(k.value) {} };
@@ -23,7 +22,7 @@ void __stdcall FUN_009109A0(Loader* loader, int arg) {
     stream->unk28 = pos;
     FUN_009105E0(loader->unk1C, "  ShapeMorphLoader: id = %d\n", id);
     void* mem = GMemory::Alloc(0xe4);
-    GFxMorphCharacterDef* shape = mem ? new(mem) GFxMorphCharacterDef() : 0;
+    GFxMorphCharacterDef* shape = mem ? ::new(mem) GFxMorphCharacterDef() : 0;
     shape->FUN_0095D310(loader, arg, 1);
     if (!loader->unk2E4) { Key key(id); loader->unk28->FUN_0091BB70(key, shape); }
     if (shape) shape->Release();

@@ -6,7 +6,6 @@ public:
     void* fontData;
     virtual ~GFxFontLib() throw();
 };
-namespace GMemory { void __stdcall Free(void* ptr); }
 class FontData { public: void Clear(int); };
 // Destroys the font data, then chains to GFxState and GRefCountBaseImpl.
 // FUNCTION: 0x0090D9C0

@@ -158,7 +158,7 @@ void FUN_009A20C0(GASCallState* state) {
     GRefCountBaseImpl* ref = (GRefCountBaseImpl*)state->env->unk74;
     if (!ref)
         return;
-    ref->referenceOps->addRef(ref);
+    ref->pRefCountImpl->pAddRef(ref);
 
     GASObject* object;
     GASObject* objmem = (GASObject*)MemoryAllocation::Alloc(0x30);
@@ -286,12 +286,12 @@ void FUN_009A20C0(GASCallState* state) {
         FUN_00924950(font);
     pf.GFxTextParagraphFormat::~GFxTextParagraphFormat();
     tf.GFxTextFormat::~GFxTextFormat();
-    doc->referenceOps->release(doc, 0);
+    doc->pRefCountImpl->pRelease(doc, 0);
     RefObj* saved = numeric.text;
     --saved->refs;
     if (*(&saved->refs) == 0)
         saved->FUN_009802B0();
     if (object)
-        object->referenceOps->release(object, 0);
-    ref->referenceOps->release(ref, 0);
+        object->pRefCountImpl->pRelease(object, 0);
+    ref->pRefCountImpl->pRelease(ref, 0);
 }

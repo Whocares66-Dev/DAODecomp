@@ -1,6 +1,5 @@
 #include "../../include/GFxCSSFileLoaderAndParserImpl.h"
 
-class GMemory { public: static void __stdcall Free(void*) throw(); static unsigned short* __stdcall Alloc(unsigned int); };
 
 // From src/ThirdParty_Scaleform/0x009AC5E0_FUN_009AC5E0.cpp
 // FUNCTION: 0x009AC5E0

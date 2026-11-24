@@ -6,7 +6,6 @@ struct RefObj { const char* text; void* owner; int unk8; int refs; void FUN_0098
 struct StringView { const char* data; unsigned size; };
 struct Context { RefObj* FUN_009803E0(StringView); };
 struct Holder { int pad[2]; RefObj* first; RefObj* second; };
-namespace GMemory { void __stdcall Free(void*); }
 int** __fastcall FUN_0090F280(int**);
 // Updates the retained objects and builds their qualified name.
 // FUNCTION: 0x0097B950

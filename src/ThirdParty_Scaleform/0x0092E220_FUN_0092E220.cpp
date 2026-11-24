@@ -2,7 +2,6 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxLogBase.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 struct Table; void __fastcall FUN_00926310(Table**);
 struct State; void __fastcall FUN_00991070(State*);
 struct GRecord; void FUN_00928AD0(GRecord*);

@@ -14,7 +14,7 @@ void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader* loader, Tag* tag)
  char* log = loader->log;
  FUN_009105E0(log,"  ShapeLoader: id = %d\n",id.value);
  void* mem = GMemory::Alloc(0x6c);
- GFxConstShapeCharacterDef* shape = mem ? new(mem) GFxConstShapeCharacterDef : 0;
+ GFxConstShapeCharacterDef* shape = mem ? ::new(mem) GFxConstShapeCharacterDef : 0;
  stream = loader->current ? loader->current : &loader->stream;
  int position = stream->base - stream->end + stream->pos;
  int remaining = tag->start + tag->length - position;
@@ -30,7 +30,7 @@ void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader* loader, Tag* tag)
   rc->GFxRenderConfig::GFxRenderConfig((void*)flags,-1,-1);
   float value = config->value;
   shape->vfunction11(value,rc);
-  if (rc->renderer) ((GRendererRefOps*)rc->renderer->referenceOps)->Release(rc->renderer,0);
+  if (rc->renderer) ((GRendererRefOps*)rc->renderer->pRefCountImpl)->Release(rc->renderer,0);
   rc->GFxState::~GFxState();
  }
  FUN_009105E0(log,"  bound rect:");

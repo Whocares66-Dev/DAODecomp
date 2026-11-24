@@ -48,7 +48,7 @@ void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
         image = static_cast<Image*>(((GFxImageCreator*)loadStates.Get()->unk10.p->unk18)->CreateImage(*(GUI::ImageCreateInfo*)&info));
         if (image) {
             void* storage = GMemory::Alloc(sizeof(GFxImageResource));
-            GFxResource* resource = storage ? new (storage) GFxImageResource(image, 1) : 0;
+            GFxResource* resource = storage ? ::new(storage) GFxImageResource(image, 1) : 0;
             if (imageResource)
                 imageResource->Release();
             imageResource = resource;

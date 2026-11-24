@@ -1,7 +1,6 @@
 #include "GFxState.h"
 #include "Messages/MessageReceiver.h"
 #include <stddef.h>
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 
 template<class T> class GPtr;
 class GFxFileOpener; class GFxZlibSupport; class GFxJpegSupport;
@@ -60,20 +59,6 @@ public:
     GFxFileOpener() {}
 };
 
-template<class T> class GPtr {
-public:
-    T* volatile p;
-    GPtr(T* x) : p(x) {}
-    GPtr(const GPtr& x) : p(x.p) {}
-    operator void**() { return (void**)&p; }
-    ~GPtr() {
-        T* q=p;
-        if(q) {
-            void** ops = *(void***)((char*)q + 8);
-            ((void (__fastcall*)(T*, int))ops[1])(q, 0);
-        }
-    }
-};
 class GFxResource;
 class GFxMovieView;
 class GuiMovie;

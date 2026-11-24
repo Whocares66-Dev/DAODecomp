@@ -1,9 +1,6 @@
 #pragma once
 #include "GFxFileOpener.h"
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int size);
-}
 
 namespace GUI {
 class ScaleformResourceFile {

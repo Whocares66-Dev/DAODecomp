@@ -5,9 +5,6 @@ namespace ContextHeader {
 using ContextHeader::GASGlobalContext;
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-namespace GMemory {
-    void* __stdcall Alloc(unsigned size) throw();
-}
 
 struct GASFnCall;
 class GASObject;
@@ -80,13 +77,6 @@ struct PrototypeTable {
 };
 
 struct GASString { struct GASStringNode* node; };
-template<class T> struct GPtr {
-    T* p;
-    __forceinline void release() {
-        if (p)
-            reinterpret_cast<RefCountOps*>(p->unk8)->release(p, 0);
-    }
-};
 
 struct LookupPtr : GPtr<GASObject> {
     LookupPtr() throw() {}
@@ -150,7 +140,7 @@ GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile inp
         &locals.strings, LookupPtr().fetch(global, 1), out);
 
     if (proto)
-        reinterpret_cast<RefCountOps*>(proto->unk8)->add(proto);
+        proto->AddRef();
     held.p = proto;
     int key = 15;
     locals.entry.key = &key;
@@ -164,7 +154,7 @@ GASFunctionRef* FUN_009A8930(GASFunctionRef* out, GASGlobalContext* volatile inp
     if (locals.value.type >= 5)
         locals.value.FUN_00983360();
     if (proto)
-        reinterpret_cast<RefCountOps*>(proto->unk8)->release(proto, 0);
+        proto->Release();
     return out;
 }
 

@@ -1,6 +1,5 @@
 #pragma once
 #include "GFxState.h"
-namespace GMemory { void* __stdcall Alloc(unsigned int size); }
 struct GFileStat { int lo; int hi; int unk8; int unkC; int unk10; int unk14; };
 class GSysFile { char pad[20];
 public:

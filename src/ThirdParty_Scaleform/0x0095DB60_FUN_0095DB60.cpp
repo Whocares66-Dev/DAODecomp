@@ -2,7 +2,6 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-class GMemory { public: static void* __stdcall Alloc(unsigned int); };
 class GFxShapeWithStyles { public: char data[0x88]; GFxShapeWithStyles(unsigned int) throw(); };
 class GFxResourceTypeFlags { public: int unkC; GFxResourceTypeFlags(GFxResource* resource) throw() { _ReadWriteBarrier(); resource->unk4=1; resource->unk8=0; unkC=0x40000; _ReadWriteBarrier(); } };
 class GFxShapeCharacterDef : public GFxResource, public GFxResourceTypeFlags { public: virtual int vf08(); GFxShapeWithStyles shape; GFxShapeCharacterDef() throw() : GFxResource(*this), GFxResourceTypeFlags(this), shape(0x1fe2) {} };

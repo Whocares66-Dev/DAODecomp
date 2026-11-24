@@ -1,8 +1,4 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 template<class T>
 struct RefOps {

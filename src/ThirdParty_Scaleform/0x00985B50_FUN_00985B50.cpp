@@ -6,24 +6,6 @@ struct RefCountDispatch {
     void (__fastcall *release)(GRefCountBaseImpl*, int);
 };
 
-template<class T>
-struct GPtr {
-    T* p;
-
-    GPtr() : p(0) {}
-
-    __forceinline GPtr& reset() {
-        p = 0;
-        return *this;
-    }
-
-    ~GPtr() {
-        if (p) {
-            GRefCountBaseImpl* base = reinterpret_cast<GRefCountBaseImpl*>(p);
-            reinterpret_cast<RefCountDispatch*>(base->unk8)->release(base, 0);
-        }
-    }
-};
 
 typedef GPtr<GFxTextHTMLImageTagDesc> ImagePtr;
 

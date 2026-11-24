@@ -19,7 +19,7 @@ GFxLoadQueueEntryMT_LoadVars::GFxLoadQueueEntryMT_LoadVars(LoadRequest* entry, G
     GFxLoadStates* loadStates = static_cast<GFxLoadStates*>(GRefCountAlloc(sizeof(GFxLoadStates), GMemory::Alloc));
     if (loadStates) {
         GRefCountBaseImpl* loader = root->unk28->unk14;
-        loadStates = new (loadStates) GFxLoadStates((GFxLoaderImpl*)loader, (GFxSharedState*)root->vf00(), 0);
+        loadStates = ::new(loadStates) GFxLoadStates((GFxLoaderImpl*)loader, (GFxSharedState*)root->vf00(), 0);
     } else {
         loadStates = 0;
     }
@@ -28,11 +28,11 @@ GFxLoadQueueEntryMT_LoadVars::GFxLoadQueueEntryMT_LoadVars(LoadRequest* entry, G
     root->FUN_0094E4C0(&path);
 
     GFxLoadVarsTask* memory = static_cast<GFxLoadVarsTask*>(GRefCountAlloc(sizeof(GFxLoadVarsTask), GMemory::Alloc));
-    GFxLoadVarsTask* loadTask = memory ? new (memory) GFxLoadVarsTask(states, &path, &entry->url) : 0;
+    GFxLoadVarsTask* loadTask = memory ? ::new(memory) GFxLoadVarsTask(states, &path, &entry->url) : 0;
     task.Attach(loadTask);
     TaskState* manager = root->GetTaskManager();
     manager->Submit(task.p);
-    manager->referenceOps->release(manager, 0);
+    manager->pRefCountImpl->pRelease(manager, 0);
 }
 
 // From src/ThirdParty_Scaleform/0x00953D20_FUN_00953D20.cpp

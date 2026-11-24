@@ -1,12 +1,6 @@
 #include "../../include/GJPEGSystem_jpeglib.h"
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int size);
-}
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int);
-}
 
 // From src/ThirdParty_Scaleform/0x0090AB50_FUN_0090AB50.cpp
 // FUNCTION: 0x0090AB50

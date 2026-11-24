@@ -1,7 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
 
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 
 struct RefObject;
 class GFxMovieDefBindStates : public GRefCountBase<GFxMovieDefBindStates> {

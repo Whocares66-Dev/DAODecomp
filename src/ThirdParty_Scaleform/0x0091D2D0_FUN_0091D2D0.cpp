@@ -3,8 +3,6 @@
 #include <intrin.h>
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
-namespace GMemory { void* __stdcall Alloc(unsigned); }
-__forceinline void* __cdecl operator new(unsigned, void* p) { return p; }
 #include "GFxResource.h"
 class __declspec(novtable) GFxTimelineDef : public GFxResource {
 public:

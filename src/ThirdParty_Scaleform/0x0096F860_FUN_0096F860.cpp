@@ -1,7 +1,5 @@
 #include <stddef.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-__forceinline void* __cdecl operator new(size_t, void* p) { return p; }
-namespace GMemory { void* __stdcall Alloc(unsigned int); }
 
 int** __fastcall FUN_0090F280(int**);
 class GASActionBufferData : public GRefCountBaseImpl { public: volatile int a; int b,c; int* d; __forceinline GASActionBufferData() throw() : a(0),b(0),c(0) { FUN_0090F280(&d); SetRefCountMode(1); } void FUN_00936A50(void*); };
@@ -16,7 +14,7 @@ void GFxButton::FUN_0096F860(GStream* stream, int type) {
  else { stream->flag=0; if(stream->end-stream->pos<2) stream->FUN_00915C40(2); unsigned short v=(stream->data[stream->pos+1]<<8)|stream->data[stream->pos]; stream->pos+=2; value=v; }
  FUN_00933CB0(stream,"-- actions in button\n");
  GASActionBufferData* p=(GASActionBufferData*)GMemory::Alloc(0x20);
- if(p) { ((int*)p)[1]=0x56471e89; ((int*)p)[2]=0x9fe1234a; p=new(p) GASActionBufferData; } else p=0;
+ if(p) { ((int*)p)[1]=0x56471e89; ((int*)p)[2]=0x9fe1234a; p=::new(p) GASActionBufferData; } else p=0;
  p->FUN_00936A50(stream);
  GArrayDataBase<GASActionBufferData*>* a=&actions; unsigned n=a->size+1; a->Resize(n); a->data[n-1]=p;
 }

@@ -2,11 +2,6 @@
 #include <math.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned int size);
-    static void __stdcall Free(void* ptr);
-};
 
 
 

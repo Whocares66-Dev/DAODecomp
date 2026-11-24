@@ -1,7 +1,7 @@
 // Candidate for 0x00918150 FUN_00918150. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"
 
 
 // Copies a four-word record; the last word is a ref-counted pointer that is addref'd
@@ -11,7 +11,7 @@ public:
     int unk0;
     int unk4;
     int unk8;
-    GRefCountBaseImpl* unkC;
+    GFxResource* unkC;
 
     GFxRecord4& operator=(const GFxRecord4& other);
 };

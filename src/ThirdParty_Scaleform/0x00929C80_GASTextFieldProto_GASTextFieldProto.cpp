@@ -11,7 +11,6 @@ struct Ctx;
 struct Obj { bool FUN_009202F0(GASStringContext*, const char*, GASValue*, unsigned char*); };
 bool FUN_009A4170(GASStringContext*, Obj*);
 void __fastcall FUN_009AC430(char*, void*, GASStringContext*, const Pair*, int);
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface { public: virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(GASEnvironment*, char*, GASValue*); virtual void vf15(); int unk18[6]; };
 class GASTextFieldObject : public GASObject { public: int unk30[3]; };
 template<class T, class U> class GASPrototype : public T { public: int unk3c[7]; GASPrototype(GASStringContext*, GASObject*, GASFunctionRef*) throw(); };

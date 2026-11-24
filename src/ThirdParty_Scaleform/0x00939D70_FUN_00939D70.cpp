@@ -5,7 +5,6 @@ struct Dispatch { void* unk0; void (__fastcall *release)(Object*, int); };
 struct Object { int unk0, unk4; Dispatch* unk8; };
 struct State { Object* unk0; Object* unk4; unsigned char unk8; };
 void __fastcall FUN_00980BF0(State*);
-struct GMemory { static void __stdcall Free(void*); };
 struct Holder { void* t; void FUN_00924F90(); };
 
 

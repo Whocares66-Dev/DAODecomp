@@ -1,7 +1,6 @@
 #include <windows.h>
 #include <new>
 #include "GFxTextImageDesc.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 struct TypeObject; struct TypeVtable { void* a; void* b; int (__thiscall *getType)(TypeObject*); }; struct TypeObject { TypeVtable* vtable; };
 struct GASEnvironment;
 struct RefObj { char pad[12]; int refs; void FUN_009802B0(); };

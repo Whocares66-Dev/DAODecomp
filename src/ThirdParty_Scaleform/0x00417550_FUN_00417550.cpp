@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
@@ -11,10 +12,6 @@ public:
     GLock(unsigned int spinCount) throw();
 };
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned int size) throw();
-};
 
 struct HandlerArray {
     int state;

@@ -1,10 +1,8 @@
 #include <windows.h>
 #include <string.h>
 #include <new>
-#include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
 #undef LoadBitmap
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 void* FUN_00416D80(unsigned);
 struct StringData {
     unsigned length, capacity;
@@ -105,7 +103,7 @@ GASBitmapData* GASBitmapData::LoadBitmap(Holder* holder, Obj* name)
     GASBitmapData* volatile result = 0;
     ResourceOwner* owner = (ResourceOwner*)holder->provider->f18();
     if (owner) {
-        ((GRefCountBaseImpl*)owner)->AddRef();
+        ((GFxResource*)owner)->AddRef();
         const char* text = name->p->text;
         __declspec(align(2)) struct { bool image, match; } flags;
         flags.image = false;

@@ -18,7 +18,6 @@ public:
     virtual bool TryAcquire();
     virtual bool TryAcquireCancel();
 };
-class GMemory { public: static void __stdcall Free(void* ptr); };
 // FUNCTION: 0x004186D0
 GMutex::~GMutex() throw() {
     GAcquireInterface* p = impl;

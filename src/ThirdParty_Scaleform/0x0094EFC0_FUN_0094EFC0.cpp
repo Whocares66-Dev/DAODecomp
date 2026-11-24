@@ -2,7 +2,6 @@
 #include "GFile.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 struct RCPtr { int* p; void FUN_0090F560(const unsigned short*, int); void FUN_0090F610(const char*, int); };
 int** __fastcall FUN_0090F280(int**);
 

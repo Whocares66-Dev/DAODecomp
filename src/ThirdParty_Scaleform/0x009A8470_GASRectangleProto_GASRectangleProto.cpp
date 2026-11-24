@@ -10,11 +10,9 @@ struct Entry { int pad[3]; int refs; void FUN_009802B0(); __forceinline void Rel
 struct GASCFunctionObject;
 struct GASFunctionRef { int data[3]; void FUN_00980BD0(GASCFunctionObject*, unsigned char); void FUN_00980BF0(); };
 struct FUN_00982C80 { void Run(GASFunctionRef*); };
-struct GMemory { static void* __stdcall Alloc(unsigned); };
 struct GASCFunctionObject { int unk0, unk4, unk8; GASCFunctionObject(GASStringContext*, GASObject*, NativeFunction) throw(); };
 struct TableEntry { const char* name; NativeFunction function; };
 extern TableEntry DAT_00B504D8[];
-template<class T> struct GRefCountBase : GRefCountBaseImpl {};
 struct GASObject : GRefCountBase<GASObject>, GASObjectInterface { virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(GASEnvironment*,char*,GASValue*); virtual void vf15(); void vfunction13(GASStringContext*,Entry**,GASValue*,unsigned char*); };
 struct GASRectangleObject : GASObject {};
 template<class T,class U> struct GASPrototype : T { GASPrototype(GASStringContext*, GASObject*, GASFunctionRef*) throw(); };
@@ -30,7 +28,7 @@ GASRectangleProto::GASRectangleProto(GASStringContext* context, GASObject* proto
  while (DAT_00B504D8[i].name) {
   unsigned char flags=6;
   GASCFunctionObject* obj=(GASCFunctionObject*)GMemory::Alloc(0x34);
-  if (obj) { obj->unk4=0x56471e89; obj->unk8=0x9fe1234a; obj=new(obj) GASCFunctionObject(context, prototype, DAT_00B504D8[i].function); } else obj=0;
+  if (obj) { GRefCountBaseImpl::InitNewRefCountMem(obj); obj=::new(obj) GASCFunctionObject(context, prototype, DAT_00B504D8[i].function); } else obj=0;
   GASFunctionRef state; state.FUN_00980BD0(obj,0);
   GASValue v; ((FUN_00982C80*)&v)->Run(&state);
   Entry* entry=Intern((StringManager*)((char*)context->global+0x10),DAT_00B504D8[i].name);

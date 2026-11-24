@@ -1,7 +1,6 @@
 #pragma once
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-class GMemory { public: static void __stdcall Free(void*); };
 template<class T> struct GArrayDataBase { void Clear(); };
 void __fastcall FUN_009D1890(unsigned*, void*, unsigned);
 void __fastcall FUN_009D38E0(unsigned*, void*, unsigned);
@@ -14,7 +13,6 @@ struct Array3 { int unk0; volatile int unk4,unk8; int unkC; Array3* FUN_009E3730
 struct Heap { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void release(void*,int); };
 struct Ref { Heap* heap; int x; __forceinline void clear() { if(heap) heap->release(this,1); heap=0; x=0; } };
 struct Array4 { unsigned* data; int a,b; ~Array4() throw() { ((void (__thiscall*)(unsigned*, unsigned))FUN_009D1890)((unsigned*)this,0); if(data) GMemory::Free(data); } };
-class GNewOverrideBase {};
 class GFxMeshSet : public GNewOverrideBase {
 public:
  virtual ~GFxMeshSet() throw();

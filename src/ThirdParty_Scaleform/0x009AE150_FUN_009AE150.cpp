@@ -6,7 +6,6 @@ class GASObject;
 struct RefTarget { void* unk0; void (__fastcall *unk4)(GASObject*, int); };
 struct GASStringContext;
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface { public: virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(GASEnvironment*, char*, GASValue*); virtual void vf15(); int pad18[6]; GASObject(int) throw(); void FUN_00920440(GASStringContext*, GASObject*); };
-template<class T> class GPtr { public: T* object; __forceinline ~GPtr() throw() { if (object) ((RefTarget*)object->GRefCountBaseImpl::unk8)->unk4(object, 0); } };
 struct GlobalLookup { GPtr<GASObject> FUN_00939640(unsigned); };
 typedef GPtr<GASObject> (__thiscall *LookupObject)(GASGlobalContext*, unsigned);
 struct GASStringContext { GASGlobalContext* global; };

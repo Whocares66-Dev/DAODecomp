@@ -5,10 +5,6 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-};
 
 #include "GFxResource.h"
 

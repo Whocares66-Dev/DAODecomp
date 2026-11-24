@@ -6,12 +6,12 @@ struct GFxLogRefOps {
 
 __forceinline void AddRef(GFxLog* log) throw()
 {
-    reinterpret_cast<GFxLogRefOps*>(log->unk8)->AddRef(log);
+    log->AddRef();
 }
 
 __forceinline void Release(GFxLog* log) throw()
 {
-    reinterpret_cast<GFxLogRefOps*>(log->unk8)->Release(log, 0);
+    log->Release();
 }
 
 struct GFxSharedState {
@@ -19,17 +19,6 @@ struct GFxSharedState {
     virtual void vf04();
     virtual void vf08();
     virtual GFxLog* GetStateAddRef(int type) throw();
-};
-template<class T> struct GPtr {
-    T* pObject;
-    __forceinline explicit GPtr(T* p) throw() : pObject(p) {}
-    __forceinline ~GPtr() throw() { if (pObject) Release(pObject); }
-    __forceinline GPtr& operator=(const GPtr& other) throw() {
-        if (other.pObject) AddRef(other.pObject);
-        if (pObject) Release(pObject);
-        pObject = other.pObject;
-        return *this;
-    }
 };
 
 struct GFxMovieRoot {

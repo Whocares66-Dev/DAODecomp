@@ -5,16 +5,12 @@ struct ResourceResult;
 struct ResourceId;
 class GFxLoadProcess;
 
-#define GMemory GfxMemory
 #define pad60 pad60; GFxFontDataCompactedGfx() throw(); void FUN_00961A10(GFxLoadProcess*, const Tag&)
 #include "GFxFontDataCompactedGfx.h"
-#undef GMemory
 #undef pad60
 
-#define GMemory SwfMemory
 #define unk20 unk20; GFxFontDataCompactedSwf() throw(); void FUN_009629C0(GFxLoadProcess*, const Tag&)
 #include "GFxFontDataCompactedSwf.h"
-#undef GMemory
 #undef unk20
 
 #define fontData fontData; void FUN_00963DA0(GFxLoadProcess*, const Tag&)
@@ -57,12 +53,11 @@ __forceinline ChildData* GetData(Child* ch, bool& result) {
 
 __forceinline int Enabled(GFxLoadProcess* input) { LoadState* state = reinterpret_cast<LoadState*>(input->loadStates.p); LoadData* data = state->data; return data->flag; }
 void FUN_009105E0(char*, int, int);
-inline void* operator new(unsigned, void* p) { return p; }
 template<class T> __forceinline T* AllocFont(unsigned size) {
  void* p = GMemory::Alloc(size);
  if (p) {
    ((int*)p)[1] = 0x56471e89; ((unsigned*)p)[2] = 0x9fe1234a;
-   return new(p) T;
+   return ::new(p) T;
  }
  return 0;
 }
@@ -95,5 +90,5 @@ void __stdcall FUN_00910A50(GFxLoadProcess* input, const Tag& tag) {
  }
  ResourceResult r = input->FUN_0091EBA0(ResourceId(value), font);
  if (!r.type && r.resource) r.resource->Release();
- if (font) reinterpret_cast<RefVtable*>(font->unk8)->release(reinterpret_cast<Ref*>(font), 0);
+ if (font) font->Release();
 }

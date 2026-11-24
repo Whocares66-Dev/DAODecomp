@@ -2,7 +2,6 @@
 
 struct Ref { char pad[8]; struct VTable { void* p; void (__fastcall *release)(Ref*, int); }* vt; };
 struct RefPtr { Ref* p; ~RefPtr() throw() { if (p) p->vt->release(p,0); } };
-namespace GMemory { void __stdcall Free(void*); }
 struct Array { int* data; void FUN_00986B80(int); bool FUN_009DC640(int); __forceinline ~Array() throw() { FUN_00986B80(0); if (data) GMemory::Free(data); } };
 struct Stub { ~Stub() throw(); };
 class T984FA0 : public Stub { public: char pad[12]; RefPtr ref; Array array; void Clear(int); __forceinline ~T984FA0() throw() {} };

@@ -1,5 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-class GMemory { public: static void __stdcall Free(void*) throw(); };
 struct Array { void* items; unsigned count; };
 void __fastcall FUN_0095BA00(Array*) throw();
 void __fastcall FUN_00918EF0(void*) throw();

@@ -12,10 +12,6 @@
 #include "GFxLoadProcess.h"
 
 #include "GFxStream.h"
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
 
 template<class T> struct GArrayDataBase {
     T* data;
