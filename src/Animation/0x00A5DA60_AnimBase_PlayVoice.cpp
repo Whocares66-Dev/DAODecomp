@@ -1,13 +1,6 @@
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 
-namespace std {
-struct wstring {
-    int pad[5];
-    unsigned size;
-    unsigned cap;
-    wstring& operator=(const wstring& o);
-};
-}
 
 struct __declspec(align(16)) V4 {
     float x, y, z, w;
@@ -20,8 +13,8 @@ public:
     SoundEventInstance();
     ~SoundEventInstance();
     bool IsPlaying(int arg);
-    void SetReverbPresetName(const std::wstring& name);
-    bool Resolve(const std::wstring& name, bool loadProject, bool precache, bool mode);
+    void SetReverbPresetName(const ECBase::ECString& name);
+    bool Resolve(const ECBase::ECString& name, bool loadProject, bool precache, bool mode);
     bool Start(int startArg, bool cutsceneScale);
     static void* operator new(unsigned size) { return ::operator new(size); }
     static void operator delete(void* p) { ::operator delete(p); }
@@ -42,7 +35,7 @@ class SoundManager {
 public:
     static SoundManager* Get();
     V4* GetListenerPosition(V4* out);
-    void StopByPath(const std::wstring& path);
+    void StopByPath(const ECBase::ECString& path);
 };
 
 class FaceAnimObj {
@@ -53,7 +46,7 @@ public:
     virtual void v3();
     virtual void v4();
     virtual void v5();
-    virtual bool Play(const std::wstring& anim, const std::wstring& group, SoundEventInstance* ev, int a, int b);
+    virtual bool Play(const ECBase::ECString& anim, const ECBase::ECString& group, SoundEventInstance* ev, int a, int b);
 };
 
 class FaceHolder {
@@ -76,7 +69,7 @@ public:
     virtual void v5();
     virtual void v6();
     virtual void v7();
-    virtual bool LoadAnimSet(const std::wstring& name);
+    virtual bool LoadAnimSet(const ECBase::ECString& name);
     static FacialAnimationManager* Get();
 };
 }
@@ -104,7 +97,7 @@ public:
     bool StopVoice(bool deleteEmitter, bool cancelFade);
     void* GetOrientation(void* outQuat);
     V4* GetPosition(void* outPosition);
-    bool PlayVoice(const std::wstring& faceAnim, const std::wstring& faceGroup, const std::wstring& eventName, bool faceSync, bool keepPrevious, std::wstring* reverbPreset);
+    bool PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset);
 
     int pad0[(0x18 - 4) / 4];
     AnimModelLods* modelLods;
@@ -112,14 +105,14 @@ public:
     bool voiceAtListener;
     SoundEventInstance* voiceEvent;
     SoundEmitter* voiceEmitter;
-    std::wstring faceAnimName;
+    ECBase::ECString faceAnimName;
 };
 
 // FUNCTION: 0x00A5DA60
-bool AnimBase::PlayVoice(const std::wstring& faceAnim, const std::wstring& faceGroup, const std::wstring& eventName, bool faceSync, bool keepPrevious, std::wstring* reverbPreset)
+bool AnimBase::PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset)
 {
     SoundEventInstance* inst = 0;
-    if (eventName.size == 0) {
+    if (eventName.empty()) {
     A:
         if (!keepPrevious)
             goto stop;
@@ -169,7 +162,7 @@ bool AnimBase::PlayVoice(const std::wstring& faceAnim, const std::wstring& faceG
         }
     }
     ((SoundEmitter*)voiceEmitter)->AttachInstance(voiceEvent);
-    if (voiceEvent != 0 && faceAnim.size != 0 && faceGroup.size != 0) {
+    if (voiceEvent != 0 && !faceAnim.empty() && !faceGroup.empty()) {
         ModelBase* m = modelLods->currentModel;
         if (m) {
             FaceHolder* h = m->GetHolder();

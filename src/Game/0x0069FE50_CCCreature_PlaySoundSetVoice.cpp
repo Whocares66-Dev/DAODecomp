@@ -1,20 +1,7 @@
 // Candidate for 0x0069FE50 CCCreature::PlaySoundSetVoice. Check: python tools/daocheck.py <this file>
+#include "ECBase/ECString.h"
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad0;
-    int size;
-    int pad1;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
 
 class SoundEmitter;
 
@@ -43,18 +30,18 @@ public:
     int pad1[(0x870 - 0x70 - sizeof(SEffectsHolder)) / 4];
     int soundEmitter[0x60 / 4];          // 0x870
     int pad2[(0x96c - 0x8d0) / 4];
-    std::wstring soundSetName;           // 0x96c
+    ECBase::ECString soundSetName;           // 0x96c
     void PlaySoundSetVoice(int strId, unsigned char force);
 };
 
 // FUNCTION: 0x0069FE50
 void CCCreature::PlaySoundSetVoice(int strId, unsigned char force)
 {
-    if (soundSetName.size != 0)
+    if (!soundSetName.empty())
     {
-        std::wstring local_2c(soundSetName);
-        std::wstring local_28;
-        std::wstring local_0c;
+        ECBase::ECString local_2c(soundSetName);
+        ECBase::ECString local_28;
+        ECBase::ECString local_0c;
         Conversation::BuildVoiceOverName(strId, &soundSetName, &local_28, &local_0c);
         local_2c = local_0c;
         AnimBase* anim = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(effects)->GetAnimation());
