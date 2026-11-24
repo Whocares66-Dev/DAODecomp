@@ -2,11 +2,9 @@
 
 // Scene headers supply their own VC8 container layouts.
 namespace SceneContainers { using std::pair; }
-#define std SceneContainers
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "../../include/Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
-#undef std
 #include "GraphicsStructures/ObjectNodePointLight.h"
 
 extern int g_graphicsDetailLevel;
@@ -160,7 +158,7 @@ public:
 };
 }
 
-typedef SceneContainers::vector<GraphicsStructures::ILight*> LightVector;
+typedef std::vector<GraphicsStructures::ILight*> LightVector;
 
 typedef LightVector* (__thiscall *GetLightsFn)(void*);
 

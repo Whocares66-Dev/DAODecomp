@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 // InputModes.h describes the string storage but omits the literal constructor.
 // Supplement its declaration locally, without introducing another string type.
@@ -9,9 +10,7 @@
 #define Quaternion SceneQuaternion
 #include <utility>
 namespace SceneStd { using ::std::pair; }
-#define std SceneStd
 #include "Graphics/ISceneInstance.h"
-#undef std
 #undef Quaternion
 #undef Vec4
 
@@ -98,7 +97,7 @@ void GameModeCutscene::Enter()
     g_clientExoApp->gameModeController->ShowRoofsForScene(false);
 
     {
-        std::wstring s(L"");
+        ECBase::ECString s(L"");
         ((FnVArg)(*(void***)&subtitleText)[0x54 / 4])(&subtitleText, &s);
     }
 
@@ -136,7 +135,7 @@ void GameModeCutscene::Enter()
     }
 
     {
-        std::wstring token(L"Cutscene");
+        ECBase::ECString token(L"Cutscene");
         SmartData::TokenManager* tm = SmartData::TokenManager::Get();
         const wchar_t* data = *(const wchar_t**)&token.pad0[1];
         if (token.cap < 8) data = (const wchar_t*)&token.pad0[1];
@@ -155,7 +154,7 @@ void GameModeCutscene::Enter()
     GameModes::ClearType2EffectVisualsInArea();
 
     {
-        std::wstring name(L"GameModeCutscene");
+        ECBase::ECString name(L"GameModeCutscene");
         int slot = 0;
         static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
     }

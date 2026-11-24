@@ -14,7 +14,6 @@ namespace Graphics { class IBaseObject; }
 #define vfD4() vfD4(Graphics::IBaseObject*)
 #define vf68() vf68(int, void*)
 namespace SceneContainers { using std::pair; }
-#define std SceneContainers
 #define Object SceneObject
 #define IRenderable SceneRenderable
 #include "Graphics/ISceneInstance.h"
@@ -24,7 +23,6 @@ namespace SceneContainers { using std::pair; }
 #undef ECDynArray
 #undef IRenderable
 #undef Object
-#undef std
 #define std DependencyTypes
 #define Object DependencyObject
 #define OnAttached(parameter) OnAttached()

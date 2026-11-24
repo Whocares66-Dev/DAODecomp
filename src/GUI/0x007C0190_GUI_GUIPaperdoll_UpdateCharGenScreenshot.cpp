@@ -7,11 +7,7 @@
 #include <new>
 #include <utility>
 namespace SceneStd { using ::std::pair; }
-#define std SceneStd
-#define Multithreading SceneMultithreading
 #include "Graphics/ISceneInstance.h"
-#undef Multithreading
-#undef std
 
 // Stream operations used by the screenshot name builder.
 class ScreenshotStream {

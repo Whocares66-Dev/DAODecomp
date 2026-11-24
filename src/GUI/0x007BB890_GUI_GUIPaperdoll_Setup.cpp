@@ -13,7 +13,6 @@
 
 #include <utility>
 namespace SceneTypes { using ::std::pair; }
-#define std SceneTypes
 #define Quaternion SceneQuaternion
 #define Vec4 SceneVec4
 #define ICamera SceneCameraView
@@ -21,7 +20,6 @@ namespace SceneTypes { using ::std::pair; }
 #undef ICamera
 #undef Vec4
 #undef Quaternion
-#undef std
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -179,7 +177,7 @@ void GUI::GUIPaperdoll::Setup()
             if (index >= count)
                 break;
             module = g_clientExoApp->GetModule();
-            CCWayPoint* waypoint = reinterpret_cast<SharedCharacterStage*>(module->overrideArea)->GetObjectList().At(index);
+            CCWayPoint* waypoint = reinterpret_cast<SharedCharacterStage*>(module->overrideArea)->GetObjectList()[index];
             if (waypoint && waypoint->tag == L"char_chargen") {
                 field_0x120 = Quaternion::FromYawPitchRoll(waypoint->yaw, waypoint->pitch, waypoint->roll);
                 field_0x130 = waypoint->position;

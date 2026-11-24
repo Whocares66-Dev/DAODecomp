@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xutility>
 // Full Update body: 0x007E3D30 through 0x007E45BD, including its jump table.
 #include <windows.h>
@@ -228,7 +229,7 @@ virtual void vf158();
 virtual void vf15C();
 virtual void SetFade(float);
 };
-class GameModeMovie { public: void PlayMovie(const std::wstring&); };
+class GameModeMovie { public: void PlayMovie(const ECBase::ECString&); };
 class GameModeController { public: int pad0[0x58/4]; GameModeMovie** modes; __forceinline GameModeMovie* GetMovieMode() { return modes[10]; } };
 class Conversation { public: void RemoveMarkedParticipants(); };
 // The executable calls a non-virtual thunk that dispatches RemoveAllProjectiles.
@@ -245,7 +246,7 @@ class CutscenePlayer { public:
  CCArea* area; float fps,runTime,clock,accumulator; int lastFrame; bool ended; Graphics::ISceneInstance* scene; Graphics::ISceneInstance* savedScene; float savedShadowRangeSq; bool lightOcclusion;
  int pad2C[(0x94-0x2c)/4]; int state; unsigned char unk98,flags; char pad9A[0xe8-0x9a]; int speakingLines;
  std::vector<BindRecord> bindRecords; int padFC[5]; bool holdAtEnd,yieldWhileBinding; int warmUp; bool unk118,playedThrough,showLoadingScene; char pad11B[9];
- std::wstring animatic; char pad140[0x1b0-0x140]; float jumpTarget; int pad1B4[5]; ECBase::ECDynArray<EC::Cutscene::Actor*> actors; EC::Cutscene::Actor* cameraActor; int pad1DC[(0x23c-0x1dc)/4]; Conversation* conversation;
+ ECBase::ECString animatic; char pad140[0x1b0-0x140]; float jumpTarget; int pad1B4[5]; ECBase::ECDynArray<EC::Cutscene::Actor*> actors; EC::Cutscene::Actor* cameraActor; int pad1DC[(0x23c-0x1dc)/4]; Conversation* conversation;
  static BindRecord s_emptyBindRecord;
  __forceinline BindRecord& GetBindRecord(unsigned i) { if(i<bindRecords.size()) return bindRecords.first[i]; return s_emptyBindRecord; }
  char AreResourcesLoaded(); void MoveHenchmanActorsToEnd(); void MoveCrustActorsToEnd(); void UpdateLodPositions(float); void SortActors(); void SetView(void*,void*,float); void Step(float,bool); void Skip(); bool Update(float);
@@ -319,7 +320,7 @@ bool CutscenePlayer::Update(float dt) {
     }
     if(animatic.data[5] && EclipseGame::Get() && !flag) {
      state=7;
-     std::wstring* movieName;
+     ECBase::ECString* movieName;
      g_clientExoApp->GetGameModeController()->GetMovieMode()->PlayMovie(std::ConcatValue(std::MovieName(animatic,L".bik",movieName),movieName));
     }
    }

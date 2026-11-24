@@ -33,6 +33,12 @@ public:
         if (!this->empty()) return &*this->begin();
         return 0;
     }
+    // the first element or 0 (inline in the scene code: ISceneInstance 0x00538E50's light walk, CRoom::TakeInObjects)
+    __forceinline T* Begin() {
+        if (!this->empty()) return &this->front();
+        return 0;
+    }
+    void DeleteAllVirtual(unsigned char freeStorage);  // e.g. <CreatureProperty*> 0x00796940: deletes through the vftable
     T& Back();
     bool Contains(const T& value);
     void DeleteAll(bool deleteElements);

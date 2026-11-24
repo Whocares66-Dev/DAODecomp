@@ -3,9 +3,7 @@
 
 // ISceneInstance uses recovered containers alongside the VC8 STL.
 namespace SceneContainers { using std::pair; }
-#define std SceneContainers
 #include "Graphics/ISceneInstance.h"
-#undef std
 #include "Renderer/LightManagerDefault.h"
 
 namespace Renderer {

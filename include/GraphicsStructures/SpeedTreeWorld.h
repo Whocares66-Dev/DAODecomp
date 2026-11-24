@@ -47,7 +47,7 @@ public:
  void UpdateWindProxies();
  union { ::IWindWorld* windWorld; void* unk4; };
  float unk8;
- std::vector<unsigned int> windProxies;
+ ECBase::ECDynArray<WindProxy*> windProxies;
 };
 }
 

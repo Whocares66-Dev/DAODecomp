@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #define NOMINMAX
 #define DAO_USE_FULL_SCENE_INSTANCE
 #include "GraphicsStructures/SceneCamera.h"
@@ -10,15 +11,13 @@ extern "C" void _ReadWriteBarrier();
 
 // These two verified headers contain separate declarations for camera implementation details.
 #define ICamera SceneInstanceCamera
-#define wstring SceneInstanceString
 #include "Graphics/ISceneInstance.h"
-#undef wstring
 #undef ICamera
 
 namespace ECBase {
-class ECString : public std::wstring {
+class ECString : public ECBase::ECString {
 public:
-    __forceinline ECString(const wchar_t* text) : std::wstring(text) {}
+    __forceinline ECString(const wchar_t* text) : ECBase::ECString(text) {}
     ECString FUN_004C3580(unsigned number) const;
 };
 }
@@ -116,7 +115,7 @@ class TextureManager {
 public:
     static TextureManager* Get();
     Multithreading::SynchSafePointer<Graphics::Texture> CreateRenderTarget(
-        const std::wstring& name, int width, int height, int format, int usage,
+        const ECBase::ECString& name, int width, int height, int format, int usage,
         unsigned char clear, unsigned char flagA, unsigned char flagB);
 };
 }
