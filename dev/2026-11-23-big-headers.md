@@ -180,3 +180,16 @@ its original has); 10 `std::pair` and 2 `std::allocator` already defined (other 
 ECString; 9 `ECBase` not a namespace (files whose stand-in std block also faked ECBase); 5 `operator new(size_t, void*)`
 already defined; 3 `std::ios_base`, 2 `_Container_base`. Each is a stand-in other than the string itself, so each file
 needs its other stand-ins moved first: per-file work, or the step after the shared std types.
+
+## Correction (addr-lib-agent, 2026-11-23): 0x004C2480 is ECString's own constructor, not a fold
+
+Stage 1b's measurement suggested `ECString(const wchar_t*)` is inline over the pool string's out-of-line constructor at
+0x004C2480 (+38 MATCH, 12 lost). The bytes say otherwise:
+- the pool string's `basic_string(const wchar_t*)` is 0x004C2630 (stlmatch, by its call targets): VC8's code exactly,
+  no null check;
+- 0x004C2480 turns a null argument into `ECString::s_emptyChars` (0x00C2BDFC, at 0x004C24CB/0x004C24CD) and has its
+  own EH frame: ECString's own out-of-line constructor. Not identical code, so no fold.
+A caller's call bytes are the same for either declaration (the target is a masked relocation); the inline-wrapper
+model only changed which declaration binds to 0x004C2480. So the +38 comes from something else the inline wrapper
+changes at the call site (the unwind state around the temporary, or exception specification), not from the callee's
+identity. Open question; do not adopt the inline wrapper as the model.
