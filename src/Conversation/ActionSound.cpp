@@ -93,7 +93,7 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
 EC::Cutscene::Actor::ActionSound::~ActionSound()
 {
     if (unk28 != 0) {
-        void* local = unk28;
+        SoundEventInstance* local = unk28;
         Emitter* em = reinterpret_cast<SoundEmitter*>(actor->soundEmitterStorage);
         em->instances.RemoveValue(local);
         if (actor->player->skipped == 0) {

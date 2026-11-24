@@ -1,9 +1,7 @@
 #pragma once
 #include "Floaty.h"
-class FloatyTarget;
-
-class Stub { public: char GetByte_0xC(); };
-class CCObject;
+#include "CCObject.h"
+#include "Stub.h"
 class FloatyTarget {
 public:
     virtual void vf00();
@@ -12,12 +10,7 @@ public:
     virtual void vf0C();
     virtual CCObject* vf10();
 };
-class CCObject {
-public:
-    char pad0[0x4f8];
-    Stub stub4F8;
-    void GetOffscreenIndicatorPosition(int* outX, int* outY);
-};
+
 class OffscreenIndicatorFloaty : public Floaty {
 public:
     OffscreenIndicatorFloaty();
