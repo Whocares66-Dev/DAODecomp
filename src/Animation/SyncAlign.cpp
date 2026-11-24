@@ -193,30 +193,30 @@ void SyncAlign::UpdateRecord()
 unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f* pos, Quaternion* rot, Math::Vector4f* goalPos, Quaternion* goalRot, float rateScale, Math::Vector4f* outPos, Quaternion* outRot)
 {
  float speed = record->rate * rateScale;
- Four diff, normalized;
- Four r;
+ Math::Vector4f diff, normalized;
+ Quaternion r;
  Math::Vector4f::SubHomogeneous(&diff,goalPos,pos);
- r.x=((Four*)goalRot)->x; r.y=((Four*)goalRot)->y; r.z=((Four*)goalRot)->z; r.w=((Four*)goalRot)->w;
+ r.x=goalRot->x; r.y=goalRot->y; r.z=goalRot->z; r.w=goalRot->w;
  float length=Math::HomogeneousLength(&diff.x);
  unsigned char done=1;
  float step=0;
  if (0.10000000149011612 < length) {
    step = speed * dt < length ? speed * dt : length;
    float t = 1.0f < step / length ? 1.0f : step / length;
-   Four tmp;
-   Four* q=(Four*)Quaternion::Slerp(&tmp,rot,goalRot,t);
+   Quaternion tmp;
+   Quaternion* q=(Quaternion*)Quaternion::Slerp(&tmp,rot,goalRot,t);
    r.x=q->x; r.y=q->y; done=0; r.z=q->z; r.w=q->w;
  }
  float* n=Math::Vector4f::NormalizedXYZ(&normalized.x,&diff.x);
- __declspec(align(16)) Four norm;
+ Math::Vector4f norm;
  norm.x=n[0]; norm.y=n[1]; norm.z=n[2]; norm.w=n[3];
- __declspec(align(16)) Four scale;
+ Math::Vector4f scale;
  scale.x=step; scale.y=step; scale.z=step; scale.w=1.0f;
- *(__m128*)&norm = _mm_mul_ps(*(__m128*)&norm,*(__m128*)&scale);
- Four tmp;
- Four* p=(Four*)Math::Vector4f::AddHomogeneous(&tmp,pos,&norm);
- if ((void*)outPos != p) *(Four*)outPos=*p;
- ((Four*)outRot)->x=r.x; ((Four*)outRot)->y=r.y; ((Four*)outRot)->z=r.z; ((Four*)outRot)->w=r.w;
+ norm.v = _mm_mul_ps(norm.v,scale.v);
+ Math::Vector4f tmp;
+ Math::Vector4f* p=Math::Vector4f::AddHomogeneous(&tmp,pos,&norm);
+ if (outPos != p) *outPos=*p;
+ outRot->x=r.x; outRot->y=r.y; outRot->z=r.z; outRot->w=r.w;
  return done;
 }
 
@@ -303,7 +303,8 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f* pos, Quaternion* inpu
     SyncRecord* rec = record;
 
     if (!rec->useNodes) {
-        const Vector3& forward = rec->partner->unk130;
+        // unk130 (SyncAlign.h, outside group 0) is read here as a Vector3; its declared type is not settled yet.
+        const Vector3& forward = *(const Vector3*)&rec->partner->unk130;
         work.x = forward.x;
         work.y = forward.y;
         work.z = forward.z;
@@ -339,13 +340,15 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f* pos, Quaternion* inpu
     work.z = difference.z;
     work.w = difference.w;
 
-    __declspec(align(16)) Math::Vector4f scale;
-    scale.x = offset;
-    scale.y = offset;
-    scale.z = offset;
-    scale.w = 1.0f;
-    _mm_store_ps(&work.x, _mm_mul_ps(_mm_load_ps(&work.x), _mm_load_ps(&scale.x)));
-    CopyVector(goalPos, *Math::Vector4f::SubHomogeneous(&scale, &partnerPos, &work));
+    {
+        __declspec(align(16)) Math::Vector4f scale;
+        scale.x = offset;
+        scale.y = offset;
+        scale.z = offset;
+        scale.w = 1.0f;
+        work.v = _mm_mul_ps(work.v, scale.v);
+        CopyVector(goalPos, *Math::Vector4f::SubHomogeneous(&scale, &partnerPos, &work));
+    }
 
     if (record->atGoal) {
         CopyVector(*outPosition, goalPos);

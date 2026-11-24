@@ -137,7 +137,7 @@ bool Renderer::IGenericMeshFrustumCuller::MatchesCategory(IObjectStandIn* object
 // FUNCTION: 0x00A24930
 bool Renderer::IGenericMeshFrustumCuller::TestNode(IRenderable* const renderableInterface)
 {
-    Math::Vector4f c(Math::Vector4f::ZeroXYZ);
+    Math::Vector4f c(0.0f, 0.0f, 0.0f);
     Four v, out;
     Matrix rows;
     Math::AABB box;

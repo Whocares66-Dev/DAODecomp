@@ -14,6 +14,7 @@ using ProjectileDeclarations::CProjectileManager;
 namespace BindingDeclarations {
 #include "CutscenePlayer/BindRecord.h"
 }
+namespace LayoutDeclarations { namespace Math { using ::Math::Vector4f; } }
 namespace LayoutDeclarations {
 #include "IAreaLayout.h"
 }
@@ -21,13 +22,9 @@ using LayoutDeclarations::IAreaLayout;
 // The scene header carries alternate declarations for these support types.
 #define EclipseUmbraScene SceneUmbraBase
 #define Quaternion SceneQuaternion
-#define Vector3 SceneVector3
-#define Vector4f SceneVector4f
 #define Vec4 SceneVec4
 #include "Graphics/ISceneInstance.h"
 #undef Vec4
-#undef Vector4f
-#undef Vector3
 #undef Quaternion
 #undef EclipseUmbraScene
 #define DAO_LIGHT_SCENE_DECLARED

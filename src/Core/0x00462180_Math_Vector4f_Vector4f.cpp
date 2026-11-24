@@ -1,11 +1,6 @@
-// Candidate for 0x00462180 Math::Vector4f::Vector4f. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
-
+// LTCG: 0x00462180 is the out-of-line COMDAT copy of Math::Point4f's inline default constructor (0, 0, 0, 1),
+// folded with Math::PointUA4f's (Math/Point4f.h, Math/PointUA4f.h). The vector constructor iterators of
+// GraphicsStructures::Array<Math::Point4f> (0x005728C0, 0x00572980) take its address; set aside for the
+// whole-program build (dev/2026-11-23-math-types.md).
 // FUNCTION: 0x00462180
-#include "Math/Vector4f.h"
-Math::Vector4f::Vector4f() {
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    w = 1.0f;
-}
+#include "Math/Point4f.h"

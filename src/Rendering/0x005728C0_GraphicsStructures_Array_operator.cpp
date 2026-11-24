@@ -1,4 +1,4 @@
-#include "Math/Vector4f.h"
+#include "Math/Point4f.h"
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count) throw();
 
 
@@ -7,7 +7,7 @@ class Array {
 public:
     void* operator=(void* src);
 private:
-    Math::Vector4f* data;
+    Math::Point4f* data;
     unsigned int size;
     unsigned int capacity;
 };
@@ -22,6 +22,6 @@ void* GraphicsStructures::Array::operator=(void* src)
     if (data != 0) {
         ::operator delete(data);
     }
-    memcpy(data = new Math::Vector4f[s->capacity], s->data, size << 4);
+    memcpy(data = new Math::Point4f[s->capacity], s->data, size << 4);
     return this;
 }

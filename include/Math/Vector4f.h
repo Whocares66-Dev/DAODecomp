@@ -1,12 +1,15 @@
 #pragma once
 // Math::Vector4f, as the exe has it (evidence: dev/2026-11-23-math-types.md).
 // - 16 bytes, 16-aligned through its __m128: every instruction-backed Vector4f member in structs.csv sits on a 16-byte
-//   offset (152 of 152), its users load it with movaps and align their frames (and esp,-16), and its implicit copy is
-//   a movaps.
-// - The default constructor is out of line and makes (0,0,0,1) (0x00462180; arrays reach it through the vector
-//   constructor iterator, e.g. CCPlaceable::GetModelTopHeight 0x0074CC80).
+//   offset (152 of 152), and its users load it with movaps and align their frames (and esp,-16).
+// - The default constructor is trivial (see below).
 // - The (x, y, z) constructor sets only x, y and z (Math::AABB::AABB 0x00451C10 zeroes only those of its members).
-// - operator= is out of line: a memcpy behind a self check (0x00461FA0).
+// - The copy constructor is inline and member-wise (fld/fstp): RemoteMaterial::RemoteMaterial 0x00542F70 copies its tint
+//   so; with it, 840 of the 949 functions reaching this header match, against 838 with the implicit one.
+// - operator= is a plain inline member, a memcpy behind a self check. Under /Ob1 most callers inline it
+//   (ICameraInternal::ProjectToScreen, Object::GetSnapToPointPosition); its out-of-line COMDAT copy is 0x00461FA0, which
+//   LightManagerDefault::ChooseForMoving, CRoom::LoadRml and ReadPHYJoint call. Members copied with a bare movaps
+//   (MovementPath::SetStart) are another type, Pathfinding::Vector4f.
 #include <xmmintrin.h>
 #include <string.h>
 
@@ -19,11 +22,17 @@ public:
         struct { float x, y, z, w; };
     };
 
-    Vector4f();                                                            // 0x00462180
-    explicit Vector4f(bool unitW);                                         // 0x004CC060
+    // Trivial: members and locals of 34 units across seven subsystems are built with no call (helper H3's probe),
+    // as are AnimBase::SetPosition's local and AABB's members. 0x00462180 ((0,0,0,1), reached through the vector
+    // constructor iterator for 16-byte elements) is another type's constructor.
+    __forceinline Vector4f() {}
     __forceinline Vector4f(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     __forceinline Vector4f(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
-    Vector4f& operator=(const Vector4f& other);                            // 0x00461FA0
+    __forceinline Vector4f(const Vector4f& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
+    inline Vector4f& operator=(const Vector4f& other) {                     // out of line: 0x00461FA0 (COMDAT)
+        if (this != &other) memcpy(this, &other, sizeof(*this));
+        return *this;
+    }
 
     static float __cdecl Distance(const Vector4f& a, const Vector4f& b);  // 0x004519D0
     static float __cdecl Dot4(const Vector4f& a, const Vector4f& b);      // 0x004D4950
@@ -31,8 +40,7 @@ public:
     static float __cdecl DistanceSquaredXY(const float* a, const float* b);        // 0x004EADF0
     static float __cdecl Distance2D(const Vector4f* a, const Vector4f* b);         // 0x0067A000
     static const Vector4f* __cdecl GetOrigin();                            // 0x00456320
-    static const Vector4f* __cdecl Zero();                                 // 0x004CBFE0 (0x004D4E50 has the same name)
-    static const Vector4f* __cdecl UnitW();                                // 0x004CC020 (0x00461FD0 has the same name)
+    static const Vector4f* __cdecl UnitW();                                // 0x00461FD0 (its static 0x00C1EEF0 is 16-aligned)
     static const Vector4f* __cdecl UnitZW();                               // 0x0053DD30
     static float* __cdecl ScaledXYZ(float* out, const float* v, float s);  // 0x00462010
     static float* __cdecl NormalizedXYZ(float* out, const float* v);       // 0x00462060

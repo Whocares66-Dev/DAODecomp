@@ -1,19 +1,10 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Math/CollisionObject.h"
 
 namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f() {}
-    explicit Vector4f(int) {}
-    enum Init { ZeroXYZ };
-    explicit Vector4f(Init) { x = 0.0f; y = 0.0f; z = 0.0f; }
-    Vector4f* NormalizeW();
-    void* NormalizedW(float* source);
-    static float* NormalizedXYZ(float*, float*);
-};
+
 
 // The address library calls slot 4 CollisionObject::IntersectSegment. The base
 // table holds __purecall, and the AABB table supplies the segment test.

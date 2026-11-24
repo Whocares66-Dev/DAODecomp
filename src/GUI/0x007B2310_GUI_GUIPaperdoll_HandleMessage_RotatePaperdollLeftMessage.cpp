@@ -1,9 +1,7 @@
 // Candidate for 0x007B2310 GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage.
 
 // Isolate the renderer header's independent Vector4f declaration.
-#define Vector4f RenderContextVector4f
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, Quaternion* p) { return p; }
 

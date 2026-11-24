@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, void* p) throw() { return p; }
@@ -13,7 +14,7 @@ bool __stdcall ReadNodeRotation(void* reader, void* node)
 {
     struct B { int a, b, c, d; } tmp;
     struct O { int a, b, c, d; } buf;
-    Math::Vector4f* def = new (&tmp) Math::Vector4f(true);
+    Math::VectorUA4f* def = new (&tmp) Math::VectorUA4f(true);
     float* p = (float*)((Gff4::StructReader*)reader)->ReadFloatVector4ById(&buf, 0x17a0, def);
     unsigned char* n = (unsigned char*)node;
     *(float*)(n + 4) = p[0];

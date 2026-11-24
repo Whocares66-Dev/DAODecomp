@@ -1,9 +1,8 @@
+#include "Math/Vector4f.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/MeshChunk.h"
-#define Vector4f CastVector4f
 #include "CastRecord.h"
-#undef Vector4f
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
 // Each reader header supplies private views of its companion types.
@@ -85,14 +84,7 @@ __forceinline void* FindField(Gff4::StructReader& reader, unsigned id) {
     return reinterpret_cast<Gff4::TemplateView*>(reader.GetTemplateView(&view))->FindFieldById(id);
 }
 namespace ClothMath {
-struct Vector4f : Math::Vector4f {
-    Vector4f() : Math::Vector4f(0) {}
-    Vector4f* NormalizeW();
-    Vector4f& operator=(const Vector4f& r) {
-        x = r.x; y = r.y; z = r.z; w = r.w;
-        return *this;
-    }
-};
+using Math::Vector4f;
 }
 
 __forceinline unsigned ReadUInt(Gff4::StructReader &reader, unsigned id, const unsigned& fallback = 0) {
@@ -151,7 +143,7 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader,
         v.w = 1.0f;
         __declspec(align(16)) ClothMath::Vector4f out;
         bounds.ReadFloatVector4(&out, FindField(bounds, 8017), &v.x);
-        v = out;
+        v.x = out.x; v.y = out.y; v.z = out.z; v.w = out.w;
         v.NormalizeW();
         *(__m128 *)&box.min = *(__m128 *)&v;
     }
@@ -161,7 +153,7 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader,
         v.w = 1.0f;
         __declspec(align(16)) ClothMath::Vector4f out;
         bounds.ReadFloatVector4(&out, FindField(bounds, 8018), &v.x);
-        v = out;
+        v.x = out.x; v.y = out.y; v.z = out.z; v.w = out.w;
         v.NormalizeW();
         *(__m128 *)&box.max = *(__m128 *)&v;
     }

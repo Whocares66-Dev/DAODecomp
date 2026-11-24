@@ -1,8 +1,6 @@
 #include <xmmintrin.h>
 #include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 #include "GraphicsStructures/ObjectNodeLightProbe.h"  // verified class header (tools/adopt.py)
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 

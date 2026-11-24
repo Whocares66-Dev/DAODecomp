@@ -13,10 +13,9 @@ namespace EC { namespace Cutscene { class Actor; } }
 #undef Vec4
 #undef SnapToWalkmesh
 
-#define Cross(out, a, b) Cross(out, a, b); static void* UnitW()
+#include "Math/VectorUA4f.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
-#undef Cross
 
 namespace Graphics { class IBaseObject { public:
     virtual void vf00();
@@ -135,7 +134,7 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     zero.y = 0.0f;
     zero.z = 0.0f;
     *(__m128*)&fields.clipTravelPosition = *(__m128*)&zero;
-    float* pf = (float*)Math::Vector4f::UnitW();
+    float* pf = (float*)Math::VectorUA4f::UnitW();
     fields.clipTravelOrientation.x = pf[0];
     int curCat = -1;
     fields.clipTravelOrientation.y = pf[1];

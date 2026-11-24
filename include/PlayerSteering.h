@@ -1,14 +1,11 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectsHolder.h"
 class CCCreature;
-namespace Math { struct __declspec(align(16)) Vector4f {
- float x,y,z,w;
- Vector4f() { x=0.0f; y=0.0f; z=0.0f; }
-}; }
 class PlayerSteering {
 public:
  CCCreature* creature;

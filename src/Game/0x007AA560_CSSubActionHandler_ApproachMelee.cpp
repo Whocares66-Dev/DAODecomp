@@ -4,7 +4,8 @@
 #define std EffectsHolderContainers
 #include "EffectsHolder.h"
 #undef std
-struct Vector4f;
+#include "Math/Vector4f.h"
+using Math::Vector4f;
 // Supplement declarations absent from the shared headers, without replacing
 // their class definitions or layouts.
 #define DefineSaveStruct DefineSaveStruct(void* templateSet); \
@@ -84,7 +85,7 @@ int CSSubActionHandler::ApproachMelee(SubAction* action, CCObject* owner) {
  if (!area) return -3;
  float distance=data->GetFloat(3);
  bool isCreature=target->Creature()!=0;
- __declspec(align(16)) Vector4f spot;
+ Vector4f spot(0.0f, 0.0f, 0.0f);
  if (isCreature) {
   CCCreatureStats* targetStats=creature->attr.Get();
   if (!target->MeleeRingSpot(targetStats,&spot,distance,1,0)) return -5;

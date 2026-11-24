@@ -6,17 +6,12 @@
 #include <intrin.h>
 #define ECBase NodeBase
 #define Core NodeCore
-#define Math NodeMath
-#define Vector3 NodeVector3
-#define Quaternion NodeQuaternion
+#include "Math/Vector4f.h"
 #define Object NodeOwner
 #define PhysicsObject NodePhysicsObject
 #include "GraphicsStructures/ObjectNode.h"
 #undef PhysicsObject
 #undef Object
-#undef Quaternion
-#undef Vector3
-#undef Math
 #undef Core
 #undef ECBase
 
@@ -28,7 +23,6 @@ namespace SceneContainers { using ::std::pair; }
 #define std SceneContainers
 #define ECBase SceneBase
 #define Core SceneCore
-#define Vector4f SceneVector4f
 #define Quaternion SceneQuaternion
 #define Object SceneObject
 #define PhysicsScene ScenePhysicsScene
@@ -42,7 +36,6 @@ namespace SceneContainers { using ::std::pair; }
 #undef PhysicsScene
 #undef Object
 #undef Quaternion
-#undef Vector4f
 #undef Core
 #undef ECBase
 #undef std
@@ -50,9 +43,7 @@ namespace SceneContainers { using ::std::pair; }
 #include "Animation/AnimationTask.h"
 #undef Object
 #define std MaterialContainers
-#define Vector4f MaterialVector4f
 #include "GraphicsStructures/RemoteMaterial.h"
-#undef Vector4f
 #undef std
 template<> void std::vector<Multithreading::SynchSafePointer<int> >::_Tidy();
 namespace Graphics { class IBaseObject : public IMemoryFootprint { public: virtual ~IBaseObject() {} }; }
@@ -124,8 +115,8 @@ public:
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject, public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
     virtual ~Object();
-    virtual void UpdateTransforms(); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
-    virtual void GetOrientation(); virtual void GetBounds(); virtual void GetWorldBoundingBoxCorners(); virtual void GetWorldBoundingSphere();
+    virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
+    virtual void GetOrientation(); virtual void GetBounds(float* minOut, float* maxOut, bool toWorld); virtual void GetWorldBoundingBoxCorners(); virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius);
     virtual void vfunction1();
     virtual void GetAnimationTask();
     virtual void UpdateAnimationNow();

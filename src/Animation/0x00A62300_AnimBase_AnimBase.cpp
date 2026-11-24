@@ -106,7 +106,7 @@ public:
     virtual bool ResetGore();
     virtual bool SetTintMaskColors(void* node, void* tintBlock);
 
-    int pad0[(0x18 - 4) / 4];
+    int pad0[(0x18 - 0x10) / 4];
     AnimModelLods* modelLods;
     char pad1[0x38 - 0x1C];
     WStringMap<void*> treeRecords;

@@ -1,19 +1,11 @@
 #include "../../include/Renderer/CShadowCasterCuller.h"
-#define Vector4f SceneVector4f
 #include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 struct PaddingByte { unsigned char value; };
 #define char PaddingByte
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
 #undef char
-#undef Vector4f
-#define Vector4f SceneVector4f
 #include "Graphics/ISceneInstance.h"
-#undef Vector4f
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
 
 __forceinline Math::Sphere::~Sphere() {}
 class IObjectStandIn { public: virtual void vf00(); virtual void vf04(); virtual void* vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual bool vf1C(float*,float*); };

@@ -1,22 +1,12 @@
 #include <xmmintrin.h>
 // Each header describes the vector layout used by its own class.
-#define Matrix4x4f NodeMatrix4x4f
-#define Vector4f NodeVector4f
-#define Sphere NodeSphere
 #include "GraphicsStructures/ObjectNode.h"
-#undef Sphere
-#undef Vector4f
-#undef Matrix4x4f
-#define Vector4f MatrixRow4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
 #include "Math/AABB.h"
 
 __forceinline Math::Sphere::~Sphere() {}
-__forceinline Math::Sphere::Sphere(const void* point, const void* r) : center(0) {
+__forceinline Math::Sphere::Sphere(const void* point, const void* r) : center() {
     const float* xyz = (const float*)point;
     center.x = xyz[0]; center.y = xyz[1]; center.z = xyz[2];
     radius = *(const float*)r;
@@ -56,21 +46,20 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void* a, void* b, 
  LocalSphere sphereStorage;
  Math::Sphere& sphere = *(Math::Sphere*)sphereStorage.words;
  LocalBounds box;
- __declspec(align(16)) Math::MatrixRow4f result = {0,0,0,1};
+ __declspec(align(16)) Math::Matrix4x4f::Row result = {0,0,0,1};
  GetBounds(&sphere,&box);
  float* matrix = sub180.GetWorldMatrix();
- __declspec(align(16)) Math::MatrixRow4f input = {sphere.center.x,sphere.center.y,sphere.center.z,1};
- __declspec(align(16)) Math::MatrixRow4f output;
- typedef float* (__cdecl *MultiplyReturningOutput)(float*,float*,float*);
- float* p = reinterpret_cast<MultiplyReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)(&output.x,matrix,&input.x);
- if (&result.x != p) result = *(Math::MatrixRow4f*)p;
+ __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x,sphere.center.y,sphere.center.z,1};
+ __declspec(align(16)) Math::Matrix4x4f::Row output;
+ float* p = Math::Matrix4x4f::MultiplyVector4(&output.x,matrix,&input.x);
+ if (&result.x != p) result = *(Math::Matrix4x4f::Row*)p;
  struct { Math::Vector3f xyz; float padding; } projected;
  Math::Vector3f& center=projected.xyz;
  float inv = result.w != 0 ? 1.0f/result.w : 1.0f;
  Math::Sphere* oldSphere = reinterpret_cast<Math::Sphere*>(boundSphere);
  center.x=inv*result.x; center.y=(volatile float&)result.y*inv; center.z=inv*result.z;
  if (oldSphere) { oldSphere->Set((const __m128*)&center,RadiusAddress(GetRadius(sphere))); }
- else boundSphere = reinterpret_cast<Math::NodeSphere*>(new Math::Sphere(&center,RadiusAddress(GetRadius(sphere))));
+ else boundSphere = reinterpret_cast<Math::Sphere*>(new Math::Sphere(&center,RadiusAddress(GetRadius(sphere))));
  Umbra::Object* obj;
  if (field1a0 && GetMeshChunkFlag_0x1D0() && (obj = *field1a0)) {
    struct MatrixStorage { float m[16]; } mStorage, transStorage;

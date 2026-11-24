@@ -25,14 +25,18 @@ float __cdecl FastSqrt(float x);
 namespace Math {
 __forceinline Vector4f operator-(const Vector4f& a, const Vector4f& b)
 {
-    return Vector4f(_mm_sub_ps(a.v, b.v));
+    Vector4f r;
+    r.v = _mm_sub_ps(a.v, b.v);
+    return r;
 }
 }
 
 namespace Math {
 __forceinline Vector4f operator+(const Vector4f& a, const Vector4f& b)
 {
-    return Vector4f(_mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x)));
+    Vector4f r;
+    r.v = _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
+    return r;
 }
 }
 

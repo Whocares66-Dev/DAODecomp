@@ -1,21 +1,10 @@
 #pragma once
+#include "Math/Vector4f.h"
 
 #include <xmmintrin.h>
 #include <stdlib.h>
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    static void* __cdecl DivideXYZ(void* out, void* v, float s);
-};
-}
-
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+using Math::Vector4f;
 
 class ProbeSource;
 
@@ -38,7 +27,7 @@ public:
     ProbeSource* probe;  // +0xE8 own, 2 files
     int unkEC;  // +0xEC own, 1 files
     union { __m128 viewMatrix[4]; __m128 viewRows[4]; int unkF0; };  // +0xF0 own, 2 files; also: __m128[4] viewRows (own, 1 files), int unkF0 (own, 1 files), float[16] viewMatrix (structs.csv, 1 files)
-    union { Math::Vector4f cameraPos; int unk130[4]; };  // +0x130 own, 1 files; also: int[4] unk130 (own, 1 files)
+    Math::Vector4f cameraPos;  // +0x130 own, 1 files; also: int[4] unk130 (own, 1 files)
     bool unk140;  // +0x140 own, 3 files
     char pad_0141[0x3];  // +0x141 unproven
     union { void* currentShaderParam; int unk144; };  // +0x144 own, 2 files; also: int unk144 (own, 1 files)

@@ -3,11 +3,12 @@
 #include "SmartData/SmartObject.h"
 #include "CGameObject.h"
 #include "SEffectsHolder.h"
+#include "Math/Vector4f.h"
+#include <stddef.h>
 class CCCreature;
 class CCArea;
 class SubActionProgress;
 class CScriptEvent;
-namespace Math { struct Vector4f; }
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
     virtual void GetStrikePoint(float *out, int unused);
@@ -95,7 +96,23 @@ public:
     virtual void AppendModelObjects(void*outVector);
     void QueuePlayerCommand(int, int, int);
     void RunEventScript(CScriptEvent*&);
-    char padBases[0x2b0 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
-    int aiLevel;
+    void RefreshGroundCache();                                     // 0x006954C0
+    void SetPosition(const Math::Vector4f* position, bool force);  // 0x00695540
+    void SetOrientation(const __m128* v);                          // 0x00694CE0
+    unsigned char IsRootMotionClipHeld();
+    int RequestPath(CCCreature* creature, const Math::Vector4f* target, const Math::Vector4f* overrideStart);  // 0x0073EA80
+    char padBases[0x120 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
+    Math::Vector4f position;      // +0x120
+    Math::Vector4f orientation;   // +0x130
+    char pad_140[0x1B0 - 0x140];
+    Math::Vector4f groundVector;  // +0x1B0
+    float groundHeight;           // +0x1C0
+    char pad_1C4[0x2B0 - 0x1C4];
+    int aiLevel;                  // +0x2B0
     char pad2B4[0x440 - 0x2b4];
 };
+
+typedef char CCObject_position_at_0x120[offsetof(CCObject, position) == 0x120 ? 1 : -1];
+typedef char CCObject_groundVector_at_0x1B0[offsetof(CCObject, groundVector) == 0x1B0 ? 1 : -1];
+typedef char CCObject_aiLevel_at_0x2B0[offsetof(CCObject, aiLevel) == 0x2B0 ? 1 : -1];
+typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];

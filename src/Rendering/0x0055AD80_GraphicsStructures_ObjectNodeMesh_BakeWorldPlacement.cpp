@@ -1,6 +1,5 @@
-#define Vector4f AABBBoundsVector4f
+#include "Math/Vector4f.h"
 #include "Math/AABB.h"
-#undef Vector4f
 // Candidate for 0x0055AD80 GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement.
 
 #include <new>
@@ -9,14 +8,13 @@
 
 
 namespace Math {
-struct Vector4f { float x,y,z,w; Vector4f() : x(0.0f),y(0.0f),z(0.0f) {} explicit Vector4f(int) {} };
+
 class __declspec(align(16)) Sphere { public:
     virtual ~Sphere() {}
     Sphere();
-    int unk4,unk8,unkC;
     Vector4f center;
     float radius;
-    Sphere(const void* c, float r) : center(0) {
+    Sphere(const void* c, float r) : center() {
         center.x=((const float*)c)[0]; center.y=((const float*)c)[1]; center.z=((const float*)c)[2]; radius=r;
     }
 };

@@ -1,13 +1,10 @@
 // Keep independent support declarations from the verified headers distinct.
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 #define Object SceneObject
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef Object
 #define wstring ParticleWstring
 #define Vec4 ParticleVec4
-#define Matrix4x4f ParticleMatrix4x4f
 #define PhysicsScene ParticlePhysicsScene
 #define ObjectNodeEmitter ParticleObjectNodeEmitter
 #define ObjectNodeEmitterBlueprint ParticleObjectNodeEmitterBlueprint
@@ -15,7 +12,6 @@
 #undef ObjectNodeEmitterBlueprint
 #undef ObjectNodeEmitter
 #undef PhysicsScene
-#undef Matrix4x4f
 #undef Vec4
 #undef wstring
 

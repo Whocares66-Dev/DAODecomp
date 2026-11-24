@@ -38,6 +38,7 @@ public:
     void DeleteAll(bool deleteElements);
     void Remove(const T& value);
     void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end
+    void GetRange(T** first, T** last);  // 0x005D2480 (T a pointer): *first = &front, *last = &back + 1, or both 0 when empty
     // engine methods the exe has out of line (from the generated header's exe evidence)
     unsigned int GetSize();
     unsigned int GetCount();

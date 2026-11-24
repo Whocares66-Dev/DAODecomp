@@ -1,24 +1,14 @@
+#include "Math/Vector4f.h"
 // 0x004CC020: a second copy of Math::Vector4f::UnitW (the address library lists both under that name; the
 // checker binds one symbol to one address, so this one is named by its address)
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 // ObjectNode.h carries its own versions of the three math types.
-#define Vector3 ObjectNodeVector3
-#define Vector4f ObjectNodeVector4f
-#define Quaternion ObjectNodeQuaternion
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#undef Quaternion
-#undef Vector4f
-#undef Vector3
-#define Vector4f QuaternionVector4f
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 void* FUN_004CC020();
 namespace Math {
 // The attachment code uses two additional operations on this vector layout.
-struct Vector4f : QuaternionVector4f {
-    static void* UnitW();
-    void* AddHomogeneous(void* other);
-};
+
 }
 namespace GraphicsStructures {
 class ObjectPlaceable {
@@ -78,12 +68,12 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     bool r = (*reinterpret_cast<UpdateTransforms**>(targetNode))[6](targetNode);
     targetNode->GetWorldTranslation(&pos.x);
     targetNode->GetWorldRotation(&rot.x);
-    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, Math::Vector4f::UnitW())) {
+    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (void*)Math::Vector4f::UnitW())) {
         __declspec(align(16)) Vec4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, (float*)FUN_004CC020())) {
-            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous(Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
+            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous((const Math::Vector4f*)Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
         } else {
-            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous(&offsetTranslation);
+            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous((const Math::Vector4f*)&offsetTranslation);
         }
     }
     if (Math::VectorUA4f::NotEquals4(&offsetRotation.x, (float*)FUN_004CC020())) {

@@ -1,8 +1,6 @@
 #include <intrin.h>
 // Isolate the render-context dependency's older vector declaration.
-#define Vector4f RenderContextVector4f
 #include "Renderer/RenderContext.h"
-#undef Vector4f
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 // The instance header carries only a billboard-facing model declaration.
 // Graphics.h already declares Graphics::IAnimatable as a nested class.

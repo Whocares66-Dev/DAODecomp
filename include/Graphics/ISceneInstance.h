@@ -1,24 +1,14 @@
 #pragma once
+#include "Math/Vector4f.h"
 #define NOMINMAX
 #include <xmmintrin.h>
 #include <new>
 #include "AtmosphereConstants.h"
 #include "Math/VectorUA4f.h"
 #include <xutility>
-struct Vector3 { float x,y,z; static void Normalized(Vector3* __restrict out, const Vector3* v); struct Zero { static unsigned s_guard; static Vector3 s_vector; }; };
+#include "Math/Vector3.h"
 struct Vec4 { float x,y,z,w; };
 class Quaternion { public: float x,y,z,w; static Quaternion* Multiply(Quaternion*,const Quaternion*,const Quaternion*); static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); };
-namespace Math { struct Vector4f {
- void* NormalizedW(float* source);
- static float* __cdecl NormalizedXYZ(float* out, float* v);
- static void* __cdecl SubHomogeneous(void* out, void* a, void* b);
- // VC8 forbids a user-declared assignment operator on union members.
- // Expose the out-of-line operator only to sources that call it.
-#ifdef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
- Vector4f& operator=(const Vector4f&);
-#endif
- union { __m128 v; struct {float x,y,z,w;}; };
-}; }
 #include "Graphics/SceneContainers.h"
 namespace Core {
 class Vector { public: template<class T> bool VectorContains(const T&); template<class T> void VectorReserveIfLarger(unsigned); template<class T> void VectorRemoveValue(T); template<class T> void ListRemoveValue(T*); };
@@ -348,8 +338,8 @@ public:
  ECBase::ECList<GraphicsStructures::Object*>* GetObjects(); bool SubmitOverlayRenderables(ICamera*); static void Destroy(ISceneInstance*);
  void AddObject(IBaseObject*,bool); void RemoveLayoutObjects(IRoomLayout*); static ISceneInstance* Create(bool); void PlaceModelObject(IBaseObject*,void*,void*);
  struct PlayerPosition { float x,y,z,w; PlayerPosition() {
- if ((Vector3::Zero::s_guard&1)==0) { Vector3::Zero::s_guard|=1; Vector3::Zero::s_vector.x=0.0f; Vector3::Zero::s_vector.y=0.0f; Vector3::Zero::s_vector.z=0.0f; }
- x=Vector3::Zero::s_vector.x; y=Vector3::Zero::s_vector.y; z=Vector3::Zero::s_vector.z;
+ const Vector3& zero = Vector3::Zero();
+ x=zero.x; y=zero.y; z=zero.z;
  } };
  static unsigned __int64 s_backgroundCategories,s_terrainCategory;
  int pad4[3]; unsigned char drawEnabled,drawOnce; char pad12[2];

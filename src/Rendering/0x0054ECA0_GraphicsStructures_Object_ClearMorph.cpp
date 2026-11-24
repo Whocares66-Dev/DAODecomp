@@ -56,7 +56,7 @@ bool GraphicsStructures::Object::ClearMorph() {
    pending.push_back(*it);
   node = pending.PopFront();
  }
- fields.rootNode->UpdateBindPose(const_cast<Math::Matrix4x4f*>(&Math::Matrix4x4f::GetIdentity()));
+ fields.rootNode->UpdateBindPose((Math::Matrix4x4f*)Math::Matrix4x4f::GetIdentity());
  return ok;
 }
 

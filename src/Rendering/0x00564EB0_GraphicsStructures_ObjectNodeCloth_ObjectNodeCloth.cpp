@@ -1,12 +1,10 @@
 #include <vector>
 #include <xmmintrin.h>
 #include "Math/Sphere.h"
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
 #define vector LightStateVector
 #include "Renderer/LightState.h"
 #undef vector
-#undef Vector4f
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"
@@ -16,30 +14,17 @@
 #undef vector
 
 // Isolate the consolidated header's embedded dependency declarations.
-#define Vector4f ObjectNodeVector4f
-#define Matrix4x4f ObjectNodeMatrix4x4f
-#define Sphere ObjectNodeSphere
 #define PhysicsObject ObjectNodePhysicsObject
 #define IFaceAnimatableNode ObjectNodeIFaceAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
 #undef IFaceAnimatableNode
 #undef PhysicsObject
-#undef Sphere
-#undef Matrix4x4f
-#undef Vector4f
 
 namespace std { template<> vector<unsigned int>::vector(unsigned int count); }
 struct Elem8 { int a,b; };
 template<> std::vector<Elem8>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template<> __declspec(nothrow) void std::vector<Elem8>::_Tidy();
-__forceinline Math::Matrix4x4f& Math::Matrix4x4f::operator=(const Math::Matrix4x4f& src) {
-    ((__m128*)this)[0]=((const __m128*)&src)[0];
-    ((__m128*)this)[1]=((const __m128*)&src)[1];
-    ((__m128*)this)[2]=((const __m128*)&src)[2];
-    ((__m128*)this)[3]=((const __m128*)&src)[3];
-    return *this;
-}
 
 class Stub {
 public:

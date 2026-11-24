@@ -2,16 +2,8 @@
 
 #include <xmmintrin.h>
 #include "VC8StringOperations.h"
+#include "Math/Vector4f.h"
 
-namespace Math {
-union Vector4f {
-    __m128 v;
-    Vector4f& operator=(__m128 value) { v = value; return *this; }
-    struct {
-        float x, y, z, w;
-    };
-};
-}
 
 struct PropArgs;
 

@@ -1,8 +1,6 @@
 #include <xmmintrin.h>
 // Supplement declarations absent from the verified Vector3 header.
-#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); static float ToAngle(const Vector3& v); static float Elevation(const Vector3* v)
 #include "Quaternion.h"
-#undef NormalizedOrXAxis
 
 class CameraRig {
 public:

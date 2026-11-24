@@ -137,7 +137,7 @@ public:
     void* FindTreeNameForClip(void* clipName);
     int GetNodeLengthById(int animId);
 
-    int pad0[(0x18 - 4) / 4];
+    int pad0[(0x18 - 0x10) / 4];
     AnimModelLods* modelLods;
     int pad1[(0x64 - 0x1C) / 4];
     StringList treeNames;

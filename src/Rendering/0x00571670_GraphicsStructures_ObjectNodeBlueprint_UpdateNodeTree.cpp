@@ -21,15 +21,10 @@ namespace ObjectNodePhysics { using ::Physics::ISimulatableNode; }
 #define Graphics ObjectNodeGraphics
 #define Physics ObjectNodePhysics
 #define FacialAnimation ObjectNodeFacialAnimation
-#define Math ObjectNodeMath
-#define Vector3 ObjectNodeVector3
-#define Quaternion ObjectNodeQuaternion
+#include "Math/Vector4f.h"
 #define ObjectNodeBlueprint ObjectNodeBlueprintLayout
 #include "GraphicsStructures/ObjectNode.h"
 #undef ObjectNodeBlueprint
-#undef Quaternion
-#undef Vector3
-#undef Math
 #undef FacialAnimation
 #undef Physics
 #undef Graphics
@@ -42,9 +37,7 @@ namespace ObjectNodePhysics { using ::Physics::ISimulatableNode; }
 #include "Graphics/IAnimatableNode.h"
 #include "Quaternion.h"
 
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
 
 #include "Graphics/Batch.h"
 

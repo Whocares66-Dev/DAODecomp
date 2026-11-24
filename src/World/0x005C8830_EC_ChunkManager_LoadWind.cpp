@@ -14,9 +14,7 @@
 #undef Vector3
 
 #define ISceneInstance AreaPhysicsSceneInstance
-#define Vector4f AreaVector4f
 #include "IAreaLayout.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 #undef ISceneInstance
 
 #define wstring SceneWideString

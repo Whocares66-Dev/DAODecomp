@@ -12,21 +12,19 @@ compares it.
 | Data | `union { __m128 v; struct { float x, y, z, w; }; }` | Distance 0x004519D0 and Dot4 0x004D4950 load both arguments with `movaps` and compute in SSE; written as `_mm_sub_ps(a.v, b.v)` / `_mm_mul_ps(a.v, b.v)` over this layout they MATCH (probes c, d). |
 | Copy | implicit (block copy of the union: `movaps`) | Matrix4x4f::operator= 0x00451B30 copies its four rows with four `movaps` pairs: `row0.v = src.row0.v; ...` MATCHes (probe b). TranslationFromVector4 0x004D3B80 copies an identity matrix the same way. |
 | operator= | user-declared, out of line: `if (this != &o) memcpy(this, &o, sizeof(*this)); return *this;` | 0x00461FA0 (6 call sites): self check, then four `mov` pairs. Member-wise `x = o.x` gives `fld/fstp` (probe a, 16 bytes differ); memcpy MATCHes (probe a2), as does a 16-byte struct copy (a3). |
-| Default constructor | user-declared, out of line, makes (0, 0, 0, 1) | 0x00462180: `fldz; fst [x]; fst [y]; fstp [z]; fld1; fstp [w]`. No direct call sites; reached through the vector constructor iterator (`push 0x00462180`) for arrays: GraphicsStructures::Array<Math::Vector4f>::operator= 0x00572936, SetCapacity 0x005729DD, CCPlaceable::GetModelTopHeight 0x0074CD06 (matched on master with an out-of-line `Vector4f()` and `Vector4f arr[8]`). |
+| Default constructor | trivial, inline: `Vector4f() {}` | Members and locals are built with no call: AnimBase::SetPosition 0x00A5CDF0's local (MATCH needs no call; a (0,0,0,1) constructor makes it score 209), AABB::AABB's three members (only xyz stored), and 34 units across seven subsystems (helper H3's probe). 0x00462180 ((0,0,0,1)) is another 16-byte type's constructor: it is only ever reached through the vector constructor iterator (element size 0x10) in Array<?>::operator=/SetCapacity and CCPlaceable::GetModelTopHeight's 8-element array. |
 | (x, y, z) constructor | inline, sets x, y, z only | Math::AABB::AABB 0x00451C10 stores 0 into x, y, z of its three Vector4f members (+0x110, +0x120, +0x130) and leaves w alone. |
-| (bool unitW) constructor | out of line | 0x004CC060: copies Vector4f::UnitW() or Zero() (10 call sites). |
+| (bool unitW) constructor | none: it is VectorUA4f's | addr-lib-agent b51851e: 0x004CC060 stores with fld/fstp on unaligned objects (EclipseGame +0x54, ReadNodeRotation esp+4); its Zero 0x004CBFE0 and UnitW 0x004CC020 build unaligned statics through VectorUA4f's copy constructor. Vector4f's own UnitW is 0x00461FD0 (16-aligned static 0x00C1EEF0). |
 | In a union | not possible | Its user default constructor and operator= make it non-trivial. Copies of ours that put a Vector4f in a union are stand-in artifacts. |
 
-Consequence for phase B: about 30 matched files on master default-construct a `Vector4f` local through a copy whose
-constructor is empty (e.g. AnimBase::SetPosition 0x00A5CDF0: `Math::Vector4f p;` then field stores, no call). With
-the real out-of-line constructor that becomes `call 0x00462180`: measured, SetPosition goes from MATCH to score 209
-with a (0,0,0,1) constructor. So those originals did not default-construct a Vector4f there; each needs its real form
-(an `__m128` local, the (x,y,z[,w]) constructor, or another type). That is file work, not a header choice.
+Correction (group 0, after helper H3's measurement): phase A first took 0x00462180 for Vector4f's default constructor.
+It is not: Vector4f's is trivial, and the files that build arrays through 0x00462180 (GetModelTopHeight, Array<?>) hold
+another 16-byte type with a (0,0,0,1) constructor.
 
 Open, for addr-lib-agent:
-- Two functions each are named `Math::Vector4f::Zero` (0x004CBFE0, 0x004D4E50) and `Math::Vector4f::UnitW`
-  (0x00461FD0, 0x004CC020). One of each pair likely belongs to another type. The header declares 0x004CBFE0 and
-  0x004CC020 (the pair Vector4f(bool) calls).
+- Settled by addr-lib-agent (b51851e): 0x004CC060 (the bool constructor), 0x004CBFE0 (Zero) and 0x004CC020 (UnitW) are
+  VectorUA4f's; Vector4f::UnitW is 0x00461FD0. 0x004D4E50 (named Vector4f::Zero) builds an unaligned static through
+  VectorUA4f(x,y,z,w) 0x004D4DD0, so it is not Vector4f's either; the header doesn't declare it.
 - Most member signatures in ghidra_fixes.csv are `void*`, read from our stand-ins; the header gives them real types
   where the code shows them (Distance and Dot4 take `const Vector4f&`, proven by probes c and d).
 

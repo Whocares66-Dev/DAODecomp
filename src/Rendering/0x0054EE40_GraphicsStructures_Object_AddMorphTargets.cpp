@@ -176,7 +176,7 @@ bool Object::AddMorphTargets(const std::wstring* name, void* preset) {
  }
  if(head) { queue.clear(); for(ObjectNode** i=Begin(head->children);i!=End(head->children);++i) queue.push_back(*i);
   while((node=queue.PopFront())!=0) { reinterpret_cast<MorphBlueprintMethods*>(node->blueprint)->ApplyMorph(&self->morphRef,(char*)preset+0x20,true); node->ApplyMorph(self->morphRef.Get(),0,existing); for(ObjectNode** i=Begin(node->children);i!=End(node->children);++i) queue.push_back(*i); }
-  self->rootNode->UpdateBindPose(const_cast<Math::Matrix4x4f*>(&Math::Matrix4x4f::GetIdentity()));
+  self->rootNode->UpdateBindPose((Math::Matrix4x4f*)Math::Matrix4x4f::GetIdentity());
  }
  return true;
 }

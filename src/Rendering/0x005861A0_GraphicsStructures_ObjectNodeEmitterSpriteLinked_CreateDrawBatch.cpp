@@ -77,9 +77,9 @@ public:
 struct VertexPool { int pad[0x24 / 4]; void* vb24; void* vb28; };
 extern VertexPool* g_particleStandardVertexPool;
 
-template<> std::vector<Vector4ArrayElement>::vector(size_type);
-template<> void std::vector<Vector4ArrayElement>::push_back(const Vector4ArrayElement&);
-template<> __declspec(nothrow) void std::vector<Vector4ArrayElement>::_Tidy();
+template<> std::vector<Math::Float4>::vector(size_type);
+template<> void std::vector<Math::Float4>::push_back(const Math::Float4&);
+template<> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
 
 // FUNCTION: 0x005861A0
 template<class T>
@@ -92,8 +92,8 @@ bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void*
     *(int*)&elem[1] = 0;
     *(int*)&elem[2] = 0;
     *(int*)&elem[3] = stride;
-    Vector4Array batch(0);
-    batch.push_back(*reinterpret_cast<const Vector4ArrayElement*>(elem));
+    std::vector<Math::Float4> batch(0);
+    batch.push_back(*reinterpret_cast<const Math::Float4*>(elem));
     D3DDriver::D3DDevice* device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
     drawBatch = (Graphics::Batch*)device->CreateBatch(g_particleStandardVertexPool->vb28, &batch, declaration);
     return true;

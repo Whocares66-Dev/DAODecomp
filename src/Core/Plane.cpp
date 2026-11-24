@@ -34,25 +34,25 @@ Math::Plane::~Plane() {}
 
 // From src/Core/0x004D4250_Math_Plane_Plane.cpp
 // FUNCTION: 0x004D4250
-Math::Plane::Plane()
+Math::Plane::Plane() : normal(0.0f, 0.0f, 1.0f)
 {
-    distance = 0;
+    normal.w = 0;
 }
 
 // From src/Core/0x004D4270_Math_Plane_PlaneFromPointNormal.cpp
 // FUNCTION: 0x004D4270
-Plane::Plane(const Vector3* point, const Vector3* normal) : n(0) {
+Plane::Plane(const Vector3* point, const Vector3* normal) : normal(0.0f, 0.0f, 0.0f) {
     Vec4 buf;
     float* r = (float*)Vector3::Normalized(&buf, normal);
-    *(__m128*)n.v = *(__m128*)r;
-    distance = Dot(*(const Vector3*)n.v, *point);
+    this->normal.v = *(__m128*)r;
+    this->normal.w = Dot(*(const Vector3*)&this->normal, *point);
 }
 
 // From src/Core/0x004D42D0_Math_Plane_SignedDistance.cpp
 // FUNCTION: 0x004D42D0
 float Plane::SignedDistance(const Vector3* p) const {
-    float dot = n.v[0] * p->x + n.v[1] * p->y + n.v[2] * p->z;
-    return dot - distance;
+    float dot = normal.x * p->x + normal.y * p->y + normal.z * p->z;
+    return dot - normal.w;
 }
 
 // From src/Core/0x004D4300_Math_Plane_IntersectSegment.cpp
@@ -78,10 +78,10 @@ bool Plane::IntersectSegment(const Vector3* start, const Vector3* end, Vector3* 
     *(__m128*)&s_segmentDir = _mm_sub_ps(finish, origin);
 
     end = startCopy;
-    double y = (double)n.v[1] * s_segmentDir.y;
+    double y = (double)normal.y * s_segmentDir.y;
     _ReadWriteBarrier();
     double x = (volatile float&)s_segmentDir.x;
-    float denominator = (float)(x * n.v[0] + y + n.v[2] * s_segmentDir.z);
+    float denominator = (float)(x * normal.x + y + normal.z * s_segmentDir.z);
 
     if (denominator != 0.0f) {
         float t = -SignedDistance(end) / denominator;
@@ -114,8 +114,8 @@ bool Plane::IntersectSegment(const Vector3* start, const Vector3* end, Vector3* 
 void Plane::SetFromPointNormal(const Vector3* point, const Vector3* src) {
     Vector4 buf;
     Vector4* r = Vector3::Normalized(&buf, src);
-    *(__m128*)n.v = *(__m128*)r;
-    distance = Dot(*(const Vector3*)n.v, *point);
+    normal.v = *(__m128*)r;
+    normal.w = Dot(*(const Vector3*)&normal, *point);
 }
 
 // From src/Core/0x004D44A0_Math_Plane_SetFromNormalDistance.cpp
@@ -136,14 +136,14 @@ void Math::Plane::SetFromNormalDistance(const void* normal, float d, bool normal
             s.x = inv;
             s.y = inv;
             s.z = inv;
-            *(__m128*)n.v = _mm_mul_ps(*(__m128*)&n4, *(__m128*)&s);
+            this->normal.v = _mm_mul_ps(*(__m128*)&n4, *(__m128*)&s);
             r = d / len;
-            distance = r;
+            this->normal.w = r;
             return;
         }
     }
-    *(__m128*)n.v = *(__m128*)&n4;
-    distance = r;
+    this->normal.v = *(__m128*)&n4;
+    this->normal.w = r;
 }
 
 

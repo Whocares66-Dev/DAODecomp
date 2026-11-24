@@ -7,10 +7,7 @@
 
 // Add the missing member declaration without changing the emitter layout.
 #define emitterBlueprint emitterBlueprint; void UpdateParentTransform()
-// This translation unit uses the unit-W accessor on the shared vector type.
-#define Zero UnitW
 #include "GraphicsStructures/ObjectNode.h"
-#undef Zero
 #undef emitterBlueprint
 
 
@@ -53,7 +50,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         parent->GetWorldRotation(reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0));
     } else {
         *(__m128*)reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x470) = *(__m128*)&Vector3::Zero();
-        const Math::Vector4f& u = Math::Vector4f::UnitW();
+        const Math::Vector4f& u = *Math::Vector4f::UnitW();
         reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0)[0] = u.x;
         reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0)[1] = u.y;
         reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0)[2] = u.z;

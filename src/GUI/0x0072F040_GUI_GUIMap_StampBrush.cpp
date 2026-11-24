@@ -3,9 +3,7 @@
 #include "Quaternion.h"
 // Both headers currently define Math::Vector4f. Isolate the matrix
 // header's layout-only vector; no vector-taking methods are used here.
-#define Vector4f MatrixHeaderVector4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
 
 void __cdecl srand(unsigned int seed);
 int __cdecl rand();

@@ -1,62 +1,19 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "ResourceHandle.h"
 // The verified headers carry private, minimal dependency declarations.
 // Keep those distinct from the fuller declarations used by this translation unit.
-#define Vector4f RemoteMaterialVector4f
-#define wstring RemoteMaterialWstring
 #include "GraphicsStructures/RemoteMaterial.h"
-#undef wstring
-#undef Vector4f
-#define Vector4f NodeVector4f
-#define wstring NodeWstring
-#define vector NodeVector
 #define Object NodeOwner
 #define ObjectNodeBlueprint NodeBlueprint
 #include "GraphicsStructures/ObjectNode.h"
 #undef ObjectNodeBlueprint
 #undef Object
-#undef vector
-#undef wstring
-#undef Vector4f
-
-namespace std {
-class wstring {
-public:
-    int unk0; wchar_t buf[8]; unsigned size; unsigned capacity;
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    wstring substr(unsigned pos, unsigned count) const;
-    unsigned FUN_004C1090(const wchar_t* s, unsigned pos) const;
-    wstring FUN_004C3510(int n) const;
-};
-}
 
 
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    Vector4f() {}
-    Vector4f(const Vector4f& o) : x(o.x),y(o.y),z(o.z),w(o.w) {}
-    Vector4f* NormalizeW();
-    __forceinline Vector4f GetNormalizedW() const { Vector4f t(*this); t.NormalizeW(); return t; }
-    __forceinline Vector4f& operator=(const Vector4f& o) { *(__m128*)this = *(const __m128*)&o; return *this; }
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    T* target;
-    bool weak;
-    SynchSafePointer(void* object);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-
-namespace std { template<class T> class vector { public: int pad[4]; void resize(unsigned); }; }
+namespace CrustStd { template<class T> class vector { public: int pad[4]; void resize(unsigned); }; }
 namespace GraphicsStructures {
 class Object;
 class ObjectNode;
@@ -76,7 +33,7 @@ public:
 };
 class Object {
 public:
-    Object(const std::wstring& name, unsigned a, unsigned b, unsigned c, bool flag);
+    Object(const ECBase::ECString& name, unsigned a, unsigned b, unsigned c, bool flag);
     char pad0[0x40];
     ResourceHandle blueprintRef;   // +0x40
     int pad48[4];
@@ -85,7 +42,7 @@ public:
     Math::Vector4f boundsMin;      // +0x140
     Math::Vector4f boundsMax;      // +0x150
     char pad2[0x1d4 - 0x160];
-    std::vector<int> exportValues;      // +0x1d4
+    CrustStd::vector<int> exportValues;      // +0x1d4
     SortVectorHost exportCopies;   // +0x1e4
     char pad3[0x278 - 0x1e8];
     bool isCrustEffect;            // +0x278
@@ -97,7 +54,7 @@ public:
 class ObjectBlueprint : public Graphics::IMemoryFootprint {
 public:
     int pad0;                      // +0x4
-    std::wstring baseName;         // +0x8
+    ECBase::ECString baseName;         // +0x8
     char pad1[0x44 - 0x24];
     ObjectNodeBlueprint* rootNodeBlueprint; // +0x44
     unsigned readerWord;           // +0x48
@@ -112,45 +69,48 @@ public:
     float remoteMaterialFresnelFalloff; // +0x94
     char pad6[0xa0 - 0x98];
     Math::Vector4f remoteMaterialTint; // +0xa0
-    std::wstring remoteMaterialDecal;  // +0xb0
+    ECBase::ECString remoteMaterialDecal;  // +0xb0
     float remoteMaterialAlpha;     // +0xcc
     char pad8[0xe0 - 0xd0];
     Math::Vector4f boxMin;         // +0xe0
     Math::Vector4f boxMax;         // +0xf0
 
     void BuildExportValues(Object* o);
-    GraphicsStructures::Object* InstantiateAsCrust(const std::wstring& name, void* crustTarget, unsigned a, unsigned b, unsigned c);
+    GraphicsStructures::Object* InstantiateAsCrust(const ECBase::ECString& name, void* crustTarget, unsigned a, unsigned b, unsigned c);
 };
 }
 
+// the point a homogeneous vector stands for (NormalizeW on a copy)
+static __forceinline Math::Vector4f NormalizedW(const Math::Vector4f& v) { Math::Vector4f t(v); t.NormalizeW(); return t; }
+
 // FUNCTION: 0x00567F80
-GraphicsStructures::Object* GraphicsStructures::ObjectBlueprint::InstantiateAsCrust(const std::wstring& name, void* crustTarget, unsigned a, unsigned b, unsigned c)
+GraphicsStructures::Object* GraphicsStructures::ObjectBlueprint::InstantiateAsCrust(const ECBase::ECString& name, void* crustTarget, unsigned a, unsigned b, unsigned c)
 {
-    std::wstring copy(name);
-    if (copy.size == 0) {
+    ECBase::ECString copy(name);
+    if (copy.size() == 0) {
         ++instanceCount;
         copy = baseName;
-        unsigned idx = copy.FUN_004C1090(L".", 0);
+        unsigned idx = copy.FUN_004C1090((void*)L".", 0);
         if (idx != 0xffffffff) {
-            copy = copy.substr(0, idx);
+            copy = copy.CheckedSubstring(0, idx);
         }
         if (instanceCount > 1) {
-            copy = copy.FUN_004C3510(instanceCount);
+            copy = copy + instanceCount;
         }
     }
     Object* ownerObject = new Object(copy, a, b, c, false);
     ownerObject->blueprintRef = (const ResourceHandle&)Multithreading::SynchSafePointer<ObjectBlueprint>(this);
     ownerObject->isCrustEffect = true;
     if (hasRemoteMaterial) {
-        ownerObject->remoteMaterial = new RemoteMaterial(ownerObject, &remoteMaterialDecal, &remoteMaterialTint, remoteMaterialFresnelFalloff, remoteMaterialInvertFresnel, remoteMaterialAlpha);
+        ownerObject->remoteMaterial = new RemoteMaterial(ownerObject, remoteMaterialDecal, remoteMaterialTint, remoteMaterialFresnelFalloff, remoteMaterialInvertFresnel, remoteMaterialAlpha);
     }
     unsigned treeSize = rootNodeBlueprint->GetTreeSize(crustTarget);
     void* buf = ::operator new(treeSize);
     ownerObject->exportValues.resize(exportValueCount);
     unsigned count = 0;
     ownerObject->rootNode = rootNodeBlueprint->Instantiate(&buf, &count, ownerObject, crustTarget, this, readerWord);
-    ownerObject->boundsMin = boxMin.GetNormalizedW();
-    ownerObject->boundsMax = boxMax.GetNormalizedW();
+    ownerObject->boundsMin.v = NormalizedW(boxMin).v;
+    ownerObject->boundsMax.v = NormalizedW(boxMax).v;
     unsigned char sortBuf;
     ownerObject->exportCopies.SortVector(&sortBuf);
     ownerObject->rootNode->AttachToObject();

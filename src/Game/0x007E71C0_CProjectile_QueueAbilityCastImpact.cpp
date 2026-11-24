@@ -4,9 +4,7 @@
 #include "Abilities.h"
 #include "Quaternion.h"
 // CastRecord's private vector declaration predates the shared math header.
-#define Vector4f CastRecordVector4f
 #include "CastRecord.h"
-#undef Vector4f
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {

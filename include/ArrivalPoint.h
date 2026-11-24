@@ -1,4 +1,6 @@
 #pragma once
+#include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 
 #pragma push_macro("std")
 #undef std
@@ -15,15 +17,6 @@ typedef ResRef AreaListResRef;
 #ifndef _STRING_
 #include "VC8StringOperations.h"
 #endif
-namespace Math {
-struct Vector4f {
-    union { struct { float x, y, z, w; }; __m128 value; };
-    __forceinline Vector4f& operator=(const Vector4f& other) {
-        value = other.value;
-        return *this;
-    }
-};
-}
 // Loading records embed the 0xa0-byte arrival point at +0x30.
 #pragma pack(push,4)
 class ArrivalPoint
@@ -33,8 +26,8 @@ public:
     std::wstring areaTag;
     std::wstring waypointTag;
     int flags7C;
-    Math::Vector4f position;
-    Math::Vector4f facing;
+    Pathfinding::Vector4f position;  // assigned with a bare movaps (operator= 0x006C52B0)
+    Pathfinding::Vector4f facing;
     ~ArrivalPoint();
     ArrivalPoint();
     void* operator=(void* src);

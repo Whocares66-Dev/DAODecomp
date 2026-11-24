@@ -175,8 +175,8 @@ public:
     bool began;
     char pad8[0x2cc - 0x2bf];
     Renderer::FrameBufferEffect* depthOfFieldEffect;
-    Vector4f boundsMin;
-    Vector4f boundsMax;
+    Pathfinding::Vector4f boundsMin;
+    Pathfinding::Vector4f boundsMax;
     ECBase::ECDynArray<unsigned int> keptCreatures;
     General::SafePointer safe300;
     char pad10[0x308 - 0x304];
@@ -239,12 +239,8 @@ void GameModeDialog::Leave(int arg)
             conversation = 0;
         }
     }
-    {
-        Vector4f zero;
-        boundsMin = zero;
-        zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-        boundsMax = zero;
-    }
+    boundsMin = Vector4f(0.0f, 0.0f, 0.0f);
+    boundsMax = Vector4f(0.0f, 0.0f, 0.0f);
     for (unsigned int i = 0; i < keptCreatures.size(); ++i) {
         CCObject* obj = g_clientExoApp->GetObjectById(keptCreatures[i]);
         if (obj) {

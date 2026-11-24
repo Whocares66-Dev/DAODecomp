@@ -5,13 +5,11 @@
 #undef ObjectNodeEmitter
 // These headers carry independent declarations for their incidental dependencies.
 #define wstring PhysicsParticleWstring
-#define Matrix4x4f PhysicsParticleMatrix4x4f
 #define ObjectNodeEmitterBlueprint PhysicsParticleEmitterBlueprint
 #define ObjectNodeEmitter PhysicsParticleEmitter
 #include "GraphicsStructures/PhysicsSpriteParticle.h"
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint
-#undef Matrix4x4f
 #undef wstring
 
 namespace GraphicsStructures {

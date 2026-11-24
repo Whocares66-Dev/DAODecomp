@@ -1,17 +1,11 @@
+#include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
 // Supply the missing static declaration from 0x004EE570_Vector3_ToAngle.cpp
 // alongside Vector3's other static helpers until the shared header declares it.
-#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); static float ToAngle(const Vector3& v)
 #include "Quaternion.h"
-#undef NormalizedOrXAxis
 
-__declspec(align(16)) struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+using Math::Vector4f;
 
 struct Angle {
     static float Wrap(float angle, float lo, float hi);

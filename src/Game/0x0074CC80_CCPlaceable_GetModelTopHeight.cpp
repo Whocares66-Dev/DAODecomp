@@ -1,6 +1,6 @@
 // Candidate for 0x0074CC80 CCPlaceable::GetModelTopHeight.
 
-#include "Math/Vector4f.h"
+#include "Math/Point4f.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class BoundsNode {
@@ -84,7 +84,7 @@ float CCPlaceable::GetModelTopHeight()
     if (!ok || f == 0.0f) {
         SkelNode* node = anim->holder->node;
         if (node != 0 && node->GetBoundsNode() != 0) {
-            Math::Vector4f arr[8];
+            Math::Point4f arr[8];
             BoundsNode* b = anim->holder->node->GetBoundsNode();
             b->ComputeBounds(&arr[0], &arr[1], &arr[2], &arr[3], &arr[4], &arr[5], &arr[6], &arr[7]);
             float m = arr[0].z;

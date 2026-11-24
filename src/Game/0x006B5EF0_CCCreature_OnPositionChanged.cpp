@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "CGameObject.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include <xmmintrin.h>
@@ -14,14 +15,6 @@
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 #undef GetCellData
 #include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
-
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    static float DistanceSquared(const Vector4f* a, const Vector4f* b);
-};
-}
 
 class ExploredAreaMap {
 public:

@@ -1,12 +1,8 @@
 #include "Renderer/LightState.h"
 // AABB uses an aligned vector, unlike the light parameter registers.
-#define Vector4f AABBVector4f
 #include "Math/AABB.h"
-#undef Vector4f
 // Sphere's vector has the same components but different alignment.
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
 
 inline Math::CollisionObject::~CollisionObject() {}
 inline Math::Sphere::~Sphere() {}

@@ -1,6 +1,5 @@
 #include "../../include/GraphicsStructures/CSpeedTreeWind/WindInstance.h"
 
-__forceinline Math::Matrix4x4f& Math::Matrix4x4f::operator=(const Math::Matrix4x4f& src) { memcpy(this, &src, sizeof(*this)); return *this; }
 
 using namespace GraphicsStructures;
 
@@ -24,7 +23,7 @@ float GraphicsStructures::CSpeedTreeWind::WindInstance::GetElapsedTime()
 // FUNCTION: 0x00A56380
 void* GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrix(unsigned int index)
 {
-    Math::Matrix4x4f* result = 0;
+    Math::Matrix4x4fUA* result = 0;
     if (index < windMatrices.count) {
         result = windMatrices.data + index;
     }
@@ -35,10 +34,10 @@ void* GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrix(unsigned i
 // FUNCTION: 0x00A563A0
 void* GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatrix(unsigned int index)
 {
-    Math::Matrix4x4f* result = 0;
+    Math::Matrix4x4fUA* result = 0;
     if (index < windMatrices.count) {
         if (index >= leafAngleMatrices.count) {
-            return &ECBase::ECDynArray<Math::Matrix4x4f>::s_default;
+            return &ECBase::ECDynArray<Math::Matrix4x4fUA>::s_default;
         }
         result = leafAngleMatrices.data + index;
     }
@@ -149,7 +148,7 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float* cameraDirection, b
   float angle=-(float)atan2(((Smoother*)&v54)->value,((Smoother*)&v64)->value), s,c;
   DAO_SinCos(angle,&s,&c);
   float x=-c, y=-s;
-  Math::Matrix4x4f temp;
+  Math::Matrix4x4fUA temp;
   unsigned count=windMatrices.count;
   for (unsigned i=0;i<count;++i) {
    float& bend = ((Oscillation*)&unk20)->values.At(i);
@@ -163,8 +162,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float* cameraDirection, b
   float y=-(float)asin(cameraDirection[2])*57.295780181884766;
   unsigned count=leafAngleMatrices.count;
   for (unsigned i=0;i<count;++i) {
-   Math::Matrix4x4f& m=leafAngleMatrices.At(i);
-   m.v[0]=1; m.v[1]=0; m.v[2]=0; m.v[3]=0; m.v[4]=0; m.v[6]=0; m.v[7]=0; m.v[8]=0; m.v[9]=0; m.v[5]=1; m.v[10]=1.1f; m.v[11]=0; m.v[12]=0; m.v[13]=0; m.v[14]=0; m.v[15]=1;
+   Math::Matrix4x4fUA& m=leafAngleMatrices.At(i);
+   m.Floats()[0]=1; m.Floats()[1]=0; m.Floats()[2]=0; m.Floats()[3]=0; m.Floats()[4]=0; m.Floats()[6]=0; m.Floats()[7]=0; m.Floats()[8]=0; m.Floats()[9]=0; m.Floats()[5]=1; m.Floats()[10]=1.1f; m.Floats()[11]=0; m.Floats()[12]=0; m.Floats()[13]=0; m.Floats()[14]=0; m.Floats()[15]=1;
    m.RotateZ(z); m.RotateY(y); m.RotateZ(((Oscillation*)&unk38)->values.At(i)); m.RotateX(((Oscillation*)&unk2C)->values.At(i));
   }
  }

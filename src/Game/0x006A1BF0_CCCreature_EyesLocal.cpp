@@ -1,13 +1,10 @@
 // Candidate for 0x006A1BF0 CCCreature::EyesLocal.
 
-// Supply the missing static accessor alongside Vector4f's last component.
 #include <xmmintrin.h>
 #include <string.h>
 #include <math.h>
 #include <dao_x87.h>
-#define w w; static void* __cdecl UnitW()
 #include "Math/Matrix4x4f.h"
-#undef w
 #include "SEffectsHolder.h"
 namespace std {
 class wstring {

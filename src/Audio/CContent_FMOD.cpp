@@ -545,7 +545,7 @@ void EclipsePrivate::CContent_FMOD::Set3DOrientation(const float* forward)
 // FUNCTION: 0x005BF740
 void EclipsePrivate::CContent_FMOD::Set3DVelocity(const float* v)
 {
-    velocity = _mm_load_ps(v);
+    velocity.v = _mm_load_ps(v);
     if (HasEvent(true)) {
         FMOD_VECTOR local = { v[0], v[1], v[2] };
         unkA8->set3DAttributes(0, &local, 0);

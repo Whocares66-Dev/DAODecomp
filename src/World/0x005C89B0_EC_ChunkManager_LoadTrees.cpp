@@ -1,9 +1,7 @@
 #include <xmmintrin.h>
 #include <new>
 #include <xutility>
-#define Vector4f ContentVector4f
 #include "EclipsePrivate/CContent.h"
-#undef Vector4f
 namespace TreeLegacyStd { using std::pair; }
 // Keep the renderer's legacy STL declarations separate from the VC8 types.
 #define std TreeLegacyStd

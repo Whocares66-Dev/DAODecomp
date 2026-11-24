@@ -1,15 +1,11 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "MovementAnimController.h"
 
 // Normalization helper is not part of the shared Vector3 declaration.
 extern Vector3* FUN_00451a30(Vector3* out, const Vector3* v);
 
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+using Math::Vector4f;
 
 extern double g_minTurnAngleDegrees;
 

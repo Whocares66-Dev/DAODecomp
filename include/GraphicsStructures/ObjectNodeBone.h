@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/ISimulatableNode.h"
@@ -12,7 +13,7 @@ struct __declspec(align(16)) Matrix4x4f {
     static Matrix4x4f* Multiply(Matrix4x4f*, const Matrix4x4f*, const Matrix4x4f*);
     Matrix4x4f* InverseRigid(Matrix4x4f*);
 };
-class Vector4f { public: float v[4]; };
+
 }
 namespace Core { class VectorBase { public: int unk0[4]; void GetVectorRange(void**, void**); }; }
 namespace GraphicsStructures {

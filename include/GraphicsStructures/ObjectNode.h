@@ -1,4 +1,12 @@
 #pragma once
+// GraphicsStructures::ObjectNode. Its math and support types come from their own headers; classes it only points at
+// are declared.
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "Math/Float4.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include "Math/Sphere.h"
 #include "General/Token.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
@@ -6,6 +14,8 @@
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
 #include <new>
+#include <string>
+#include <vector>
 #include <xutility>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -13,99 +23,9 @@
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "Graphics/MaterialObjectInstance.h"
 
-namespace std {
-template<class T> class allocator;
-template<class T> struct char_traits;
-template<class T, class Traits, class Allocator> class basic_string;
-template<class T, class Allocator> class vector;
-}
-namespace GraphicsStructures { class ObjectNode; }
+#include "Math/Matrix4x4f.h"
 
-namespace ObjectNodeStorage {
-typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WideString;
-struct Name {
-    unsigned storage[7];
-    WideString& value() { return *reinterpret_cast<WideString*>(this); }
-};
-}
-struct Vector3 {
-    float x,y,z;
-    __forceinline Vector3() : x(0.0f),y(0.0f),z(0.0f) {}
-    static __forceinline const Vector3& Zero() { static Vector3 s_vector; return s_vector; }
-    void* CopyXYZ(void*);
-};
-struct __declspec(align(16)) Vector3f {
-    float x,y,z;
-    __forceinline Vector3f() : x(0.0f),y(0.0f),z(0.0f) {}
-    __forceinline Vector3f(const Vector3& v) : x(v.x),y(v.y),z(v.z) {}
-};
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x,y,z,w;
-    Vector4f() {}
-    Vector4f(bool) throw();
-    __forceinline Vector4f(float a,float b,float c) : x(a),y(b),z(c) {}
-    __forceinline Vector4f(float a,float b,float c,float d) : x(a),y(b),z(c),w(d) {}
-    static const Vector4f& Zero();
-};
-struct __declspec(align(16)) Matrix4x4f {
-    union { struct { float m00,m01,m02,m03,m10,m11,m12,m13,m20,m21,m22,m23,m30,m31,m32,m33; }; float m[16]; __m128 row[4]; };
-    __forceinline Matrix4x4f& operator=(const Matrix4x4f& s) { row[0]=s.row[0]; row[1]=s.row[1]; row[2]=s.row[2]; row[3]=s.row[3]; return *this; }
-    void* InverseScaled(void*, void*);
-    void ToQuaternion(float*,float);
-    void GetTranslationDivW(float*);
-    static const Matrix4x4f& GetIdentity();
-    static Matrix4x4f* Multiply(Matrix4x4f*,const Matrix4x4f*,const Matrix4x4f*);
-    static Matrix4x4f* FromScale(Matrix4x4f*,const void*);
-    static void FromScale(float*,float*);
-    static Matrix4x4f* FromQuaternionTranslation(Matrix4x4f*,const void*,const void*);
-};
-class Sphere {
-public:
-    virtual ~Sphere() {}
-    int pad0[3]; float tx,ty,tz; int pad1; float radius;
-    Sphere(const Vector4f& c) { tx=c.x; ty=c.y; tz=c.z; radius=0.0f; }
-};
-}
-class Quaternion { public: float x,y,z,w; static Quaternion Multiply(const Quaternion&,const Quaternion&); };
-// VC8 takes vector elements by value in resize(). Use the four stored components here.
-struct Vector4ArrayElement { float x, y, z, w; };
-typedef std::vector<Vector4ArrayElement, std::allocator<Vector4ArrayElement> > Vector4Array;
-
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf1A();
-    virtual void DestroyBatch(void*);
-};
-GraphicsDriver* GetSubmitDriver();
-}
+// Physics/PhysicsObject.h carries its own Quaternion and ECString copies (it cascades): this view stays as on master.
 namespace Physics {
 
 class PhysicsObject {
@@ -142,22 +62,67 @@ public:
     virtual void vf29();
 };
 }
+
+// No header yet for these two: kept as on master.
+namespace Graphics {
+class GraphicsDriver {
+public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual void vf0A();
+    virtual void vf0B();
+    virtual void vf0C();
+    virtual void vf0D();
+    virtual void vf0E();
+    virtual void vf0F();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf1A();
+    virtual void DestroyBatch(void*);
+};
+GraphicsDriver* GetSubmitDriver();
+}
+namespace Umbra { class Object { public: void set(int,bool); void setObjectToCellMatrix(const float*); }; }
+
+namespace ObjectNodeStorage {
+typedef std::wstring WideString;
+struct Name {
+    unsigned storage[7];
+    WideString& value() { return *reinterpret_cast<WideString*>(this); }
+};
+}
+
+// Private copies kept for the ObjectNode-cluster step (after group 0): IFaceAnimatableNode (the real header's two
+// signatures are not settled yet) and the Object view below.
 namespace FacialAnimation {
 class IFaceAnimatableNode {
 public:
     virtual ~IFaceAnimatableNode() {}
     virtual void SetFaceFXTransform(const float*,const float*,int)=0;
-    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const ObjectNodeStorage::WideString&)=0;
+    virtual ECBase::ECDynArray<Math::Float4>* GetOrCreateVector4ArrayParameter(const std::wstring&)=0;
     virtual void* SetVector4ArrayParameter(void*,void*)=0;
 };
 }
-namespace Umbra { class Object { public: void set(int,bool); void setObjectToCellMatrix(const float*); }; }
-namespace Core {
-class Vec { public: void GetVectorRange(void*,void*); };
-class VectorBase { public: int unk0[4]; void GetVectorRange(void**,void**); };
-class Vector { public: int pad[4]; template<class T> void GetVectorRange(T**,T**); };
-}
+
 namespace GraphicsStructures {
+class Object;
+class ObjectNodeBlueprint;
 class OwnerPart { public: virtual void Update(int); };
 class Object {
 public:
@@ -219,14 +184,14 @@ public:
     virtual void vf55();
     virtual float GetScale();
     OwnerPart part;
-    int pad8[3]; ObjectNodeStorage::Name name;
+    int pad8[3]; ECBase::ECString name;
     int pad30[(0xec-0x30)/4]; bool unkEC,unkED;
     void SetVariationTint(const void* tint);
     void ReleaseNodePhysicsActor(void*);
     void EnsureTransformsUpdated();
 };
+// No headers yet: kept as on master (PhysicsDescription with the blueprint; Mat16 with the matrix question).
 class PhysicsDescription { public: void* GetAddress_0x64(); };
-typedef Math::Sphere BoundSphere;
 struct __declspec(align(16)) Mat16 { float m[16]; };
 class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
 public:
@@ -268,7 +233,7 @@ public:
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float*,const float*,int);
-    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const ObjectNodeStorage::WideString&);
+    virtual ECBase::ECDynArray<Math::Float4>* GetOrCreateVector4ArrayParameter(const std::wstring&);
     virtual void* SetVector4ArrayParameter(void*,void*);
     virtual void GetMemoryFootprint(int*,int*);
     void ReleaseDrawBatch();
@@ -299,7 +264,7 @@ public:
     int unk158;
     Physics::PhysicsObject* physicsActor; // +0x15C
     char dirty;
-    BoundSphere* boundSphere; // +0x164
+    Math::Sphere* boundSphere; // +0x164
     int roomId;
     Graphics::Batch* drawBatch;
     ObjectNode* parent;

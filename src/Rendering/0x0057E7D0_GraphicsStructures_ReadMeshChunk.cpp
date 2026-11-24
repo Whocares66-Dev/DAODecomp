@@ -1,6 +1,5 @@
-#define Vector4f AABBBoundsVector4f
+#include "Math/Vector4f.h"
 #include "Math/AABB.h"
-#undef Vector4f
 #include <math.h>
 #include <xmmintrin.h>
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
@@ -41,23 +40,7 @@ namespace ECBase {
 
 } // namespace ECBase
 namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    Vector4f() : x(0.0f), y(0.0f), z(0.0f) {}
-    Vector4f(float X, float Y, float Z, float W) : x(X), y(Y), z(Z), w(W) {}
-    explicit Vector4f(int) {}
-    Vector4f(const Vector4f& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
-    __forceinline Vector4f& operator=(const Vector4f& o) {
-        *(__m128*)this = *(__m128*)&o;
-        return *this;
-    }
-    Vector4f* NormalizeW();
-    __forceinline Vector4f AsPoint() const {
-        __declspec(align(16)) Vector4f p(*this);
-        p.NormalizeW();
-        return p;
-    }
-};
+
 
 struct __declspec(align(16)) Sphere {
     virtual ~Sphere() {}
@@ -85,7 +68,7 @@ bool __stdcall ReadMeshChunk(Gff4::StructReader reader, MeshChunk* chunk);
 namespace Gff4 {
 void* __cdecl CopyFloatVector4At(void*, void*, int);
 Math::Vector4f StructReader::ReadFloatVector4(void* field, const Math::Vector4f& defaultValue) {
-    Math::Vector4f out(0);
+    Math::Vector4f out;
     if (field) {
         unsigned buf[2];
         unsigned* p = GetQword_0x0(buf);
@@ -142,6 +125,8 @@ __forceinline const wchar_t* ReadName(StructReader& r, unsigned id, const wchar_
     Field* f = r.GetTemplateView().FindFieldById(id);
     return (const wchar_t*)r.ReadStringPtr(f, (void*)&def);
 }
+// the point a homogeneous vector stands for (NormalizeW on a copy)
+static __forceinline Math::Vector4f AsPoint(const Math::Vector4f& v) { Math::Vector4f p(v); p.NormalizeW(); return p; }
 __forceinline Math::Vector4f ReadVector(StructReader& r, unsigned id, const Math::Vector4f& def) {
     return r.ReadFloatVector4(r.GetTemplateView().FindFieldById(id), def);
 }
@@ -193,8 +178,8 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
     StructReader bounds = reader.GetStructField(reader.GetTemplateView().FindFieldById(8020));
     Math::AABB box;
     Math::Sphere sphere;
-    *(Math::Vector4f*)&box.min = ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1)).AsPoint();
-    *(Math::Vector4f*)&box.max = ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1)).AsPoint();
+    box.min.v = AsPoint(ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1))).v;
+    box.max.v = AsPoint(ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1))).v;
     sphere.SetCenterRadius(&ReadVector(bounds, 8019, Math::Vector4f(0, 0, 0, 1)));
     chunk->SetBounds(&sphere, &box);
     unsigned value = ReadUInt(reader, 8034);

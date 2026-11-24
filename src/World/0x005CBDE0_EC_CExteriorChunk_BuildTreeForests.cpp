@@ -5,23 +5,17 @@
 #include "Quaternion.h"
 
 // The scene and tree headers each carry local versions of these support types.
-#define Vector3 SceneVector3
 #define Vec4 SceneVec4
 #define Quaternion SceneQuaternion
-#define Vector4f SceneVector4f
 // This caller also uses the forest-node overload missing from the scene header.
 #define UpdateEmitters() UpdateEmitters(); void AddNode(void*)
 #include "Graphics/ISceneInstance.h"
 #undef UpdateEmitters
-#undef Vector4f
 #undef Quaternion
 #undef Vec4
-#undef Vector3
 
 #define Quaternion TreeQuaternion
-#define Vector4f TreeVector4f
 #include "GraphicsStructures/SpeedTreeInstance.h"
-#undef Vector4f
 #undef Quaternion
 extern bool g_captureMovie;
 

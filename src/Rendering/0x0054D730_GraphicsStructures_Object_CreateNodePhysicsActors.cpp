@@ -3,13 +3,11 @@
 #include <intrin.h>
 #define ECBase ObjectNodeECBase
 #define Core ObjectNodeCore
-#define Quaternion ObjectNodeQuaternion
 #define PhysicsObject ObjectNodePhysicsObject
 #define Object ObjectNodeOwnerView
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
 #undef PhysicsObject
-#undef Quaternion
 #undef Core
 #undef ECBase
 

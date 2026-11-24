@@ -333,20 +333,20 @@ void MeleeRing::BuildPlaces()
 // FUNCTION: 0x007CB620
 void* MeleeRing::PlaceMiddle(void* param_1, unsigned int* param_2)
 {
-    Vec4f a, b, r;
+    Math::Vector4f a, b, r;
     Math::Vector4f** pp;
     if (*param_2 >= (unsigned int)corners.count)
         pp = (Math::Vector4f**)&ECBase::ECStaticArray<Math::Vector4f*>::s_default;
     else
         pp = corners.data + *param_2;
-    (*pp)->Add(&a, this);
+    (*pp)->Add(&a, (const Math::Vector4f*)this);
 
     unsigned int i1 = param_2[1];
     if (i1 >= (unsigned int)corners.count)
         pp = (Math::Vector4f**)&ECBase::ECStaticArray<Math::Vector4f*>::s_default;
     else
         pp = corners.data + i1;
-    (*pp)->Add(&b, this);
+    (*pp)->Add(&b, (const Math::Vector4f*)this);
 
     *(__m128*)&r = _mm_add_ps(*(__m128*)&a, *(__m128*)&b);
     Vector3::DivideScalar(param_1, &r, 2.0f);
@@ -383,8 +383,8 @@ bool MeleeRing::PlaceFacesAway(unsigned int* index, const Math::Vector4f* point)
 bool MeleeRing::PlaceCoveredByCircle(unsigned int* idx, void* circle, float radius)
 {
     __declspec(align(16)) Math::Vector4f a, b;
-    (*(idx[0] >= corners.count ? &ECBase::ECStaticArray<Math::Vector4f*>::s_default : &corners.data[idx[0]]))->Add(&a, this);
-    (*(idx[1] >= corners.count ? &ECBase::ECStaticArray<Math::Vector4f*>::s_default : &corners.data[idx[1]]))->Add(&b, this);
+    (*(idx[0] >= corners.count ? &ECBase::ECStaticArray<Math::Vector4f*>::s_default : &corners.data[idx[0]]))->Add(&a, (const Math::Vector4f*)this);
+    (*(idx[1] >= corners.count ? &ECBase::ECStaticArray<Math::Vector4f*>::s_default : &corners.data[idx[1]]))->Add(&b, (const Math::Vector4f*)this);
     if (Geometry::SegmentMeetsCircle(this, &a, circle, radius))
         return true;
     if (Geometry::SegmentMeetsCircle(&a, &b, circle, radius))
@@ -470,6 +470,7 @@ unsigned int MeleeRing::WidthInPlaces(float width)
 }
 
 // From src/Game/0x007CBA90_MeleeRing_StandPoint.cpp
+__forceinline Math::Vector4f MakeVector4f(__m128 v) { Math::Vector4f r; r.v = v; return r; }
 // FUNCTION: 0x007CBA90
 bool MeleeRing::StandPoint(Math::Vector4f* out, unsigned int index, unsigned int areaId, float dist, float den, float space, bool nearOK)
 {
@@ -504,12 +505,12 @@ bool MeleeRing::StandPoint(Math::Vector4f* out, unsigned int index, unsigned int
         if (dd < r) {
             do {
                 Vector3 sc2;
-                Math::Vector4f c(*(__m128*)&centre);
+                Math::Vector4f c = MakeVector4f(*(__m128*)&centre);
                 sc2.x = *(volatile float*)&dir.x * r;
                 sc2.y = *(volatile float*)&dir.y * r;
                 sc2.z = dir.z * r;
-                c += *(__m128*)&sc2;
-                *(__m128*)&pt = c.value;
+                c.v = _mm_add_ps(c.v, *(__m128*)&sc2);
+                *(__m128*)&pt = c.v;
                 if (PointFits((float*)&pt, areaId, space)) {
                     *(__m128*)o = *(__m128*)&pt;
                     return true;

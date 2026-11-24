@@ -7,19 +7,13 @@
 
 // These reconstructed headers carry different local definitions of supporting
 // types. Keep the camera and scene views separate from the CRT and Quaternion.
-#define Vector3 CameraVector3
-#define Vector4f CameraVector4f
 #define ISceneInstance CameraSceneView
 #include "GraphicsStructures/SceneCamera.h"
 #undef ISceneInstance
-#undef Vector4f
-#undef Vector3
 
 #include <utility>
 namespace SceneTypes { using ::std::pair; }
 #define std SceneTypes
-#define Vector3 SceneVector3
-#define Vector4f SceneVector4f
 #define Quaternion SceneQuaternion
 #define Vec4 SceneVec4
 #define ICamera SceneCameraView
@@ -27,8 +21,6 @@ namespace SceneTypes { using ::std::pair; }
 #undef ICamera
 #undef Vec4
 #undef Quaternion
-#undef Vector4f
-#undef Vector3
 #undef std
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
