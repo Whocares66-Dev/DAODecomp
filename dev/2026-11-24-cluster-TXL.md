@@ -139,3 +139,14 @@ Measured against master (git archive in scratch/m), same checker, units that inc
 (TextureLoadTaskPool.cpp, AddBlock file, PendingLoads x3): master 7 MATCH of 8 functions-in-those-files counting
 AddBlock as D4 (Free, FreeAll, dtor, ctor, AllocateTask, PendingLoads ctor/dtor); now 8 MATCH (AddBlock added). Alloc and
 QueueLoad stay D4 (0 bytes differ) as on master. No MATCH lost.
+
+### TXL2 follow-up: the `_ReadWriteBarrier()` shim
+
+The real-header AddBlock above matched only with `_ReadWriteBarrier()` around the slot arithmetic, which the original
+would not have. Without the two barriers it is D66 (174 bytes against 175, 62 bytes differ from +0x68, the register
+allocation of the slot loop changes). Worse than name-only, so AddBlock is back in its own file,
+src/Rendering/0x0084A4D0_TexManager_TextureLoadTaskPool_AddBlock.cpp, on master's private view (D4, 0 bytes, as master).
+The barrier is what pins the exe's `first` in ecx on the real type; the shape without it is an open lead.
+The `freeList` element-type change stays (`ECDynArray<TextureLoadTask*>`). `Resize` is the member the exe's one-argument
+call matches (`resize` pushes a second argument), kept. Final result for the pool file: Free, FreeAll, destructor,
+constructor, AllocateTask MATCH; Alloc D4 (0 bytes); AddBlock D4 (0 bytes): equal to master, no MATCH lost.

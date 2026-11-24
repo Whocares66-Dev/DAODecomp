@@ -1,10 +1,6 @@
 #include "TexManager/TextureLoadTaskPool.h"
 #include "Multithreading/ScopedLock.h"
 #include <new>
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
-// Out of line (0x006F1340, the pointer vectors' push_back): the call keeps the argument's slot in memory.
-template<> void std::vector<void*>::push_back(void* const&);
 
 // Out of line in the exe (0x0067D390, one folded body for every 4-byte-element vector): the destructor's loop calls it
 // for the blocks. Declared for an element type nothing else here uses, so the other vectors' size() stays inline.
@@ -58,44 +54,6 @@ TexManager::TextureLoadTaskPool::~TextureLoadTaskPool()
             ++i;
         } while (i < OutOfLineSize(blocks));
     }
-}
-
-// FUNCTION: 0x0084A4D0
-bool TexManager::TextureLoadTaskPool::AddBlock(unsigned int count)
-{
-    unsigned int n = count;
-    if (count <= 1) {
-        n = 1;
-    }
-    unsigned char* block = (unsigned char*)::operator new(n * 0x48);
-    if (block == 0) {
-        return false;
-    }
-    reinterpret_cast<void*&>(count) = (void*)block;
-    blocks.push_back(reinterpret_cast<void*&>(count));
-    ECBase::ECDynArray<TextureLoadTask*>& list = freeList;
-    unsigned int idx = list.size();
-    list.Resize(idx + n);
-    if (n > 0) {
-        count = idx * 4;
-        do {
-            TextureLoadTask** slot;
-            if (idx < list.Count()) {
-                slot = list.RawFirst();
-                _ReadWriteBarrier();
-                (char*&)slot += count;
-            } else {
-                slot = &ECBase::ECDynArray<TextureLoadTask*>::s_default;
-            }
-            _ReadWriteBarrier();
-            count += 4;
-            *slot = (TextureLoadTask*)block;
-            ++idx;
-            block += 0x48;
-            --n;
-        } while (n != 0);
-    }
-    return true;
 }
 
 // From src/Rendering/0x0084A580_TexManager_TextureLoadTaskPool_Alloc.cpp
