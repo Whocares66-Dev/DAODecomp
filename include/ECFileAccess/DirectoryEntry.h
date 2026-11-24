@@ -1,23 +1,10 @@
 #pragma once
-
-namespace std {
-struct wstring {
-    int unk00;
-    union {
-        wchar_t* chars;
-        wchar_t buffer[8];
-    };
-    unsigned length;
-    unsigned capacity;
-    wstring();
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace ECFileAccess {
 class DirectoryEntry {
 public:
-    std::wstring name;
+    ECBase::ECString name;
     unsigned unk1C;
     union {
         unsigned __int64 unk20;
