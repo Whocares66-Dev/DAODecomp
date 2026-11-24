@@ -1,26 +1,10 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring();
-    ~wstring();
-    unsigned find(wchar_t, unsigned) const;
-    const wchar_t* c_str() const { return *(unsigned*)((char*)this+0x18) >= 8 ? *(const wchar_t**)((char*)this+4) : (const wchar_t*)((char*)this+4); }
-};
-}
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    std::wstring Left(unsigned n);
-    static void __cdecl Format(void*, const wchar_t*, ...);
-};
-}
 class CutscenePlayer { public: ~CutscenePlayer(); };
 class CCObject { public: void ResumeEffects(); };
 class CClientExoApp { public: CCObject* GetCreatureById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
-class OnlineFeatures { public: void SendOnlineTelemetry(unsigned, unsigned, std::wstring*, int); };
+class OnlineFeatures { public: void SendOnlineTelemetry(unsigned, unsigned, ECBase::ECString*, int); };
 class EclipseGame { public: static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures(); };
 class Conversation { public: ECBase::ECString GetString_0x0(); };
 class GameModeDialog {
@@ -37,8 +21,8 @@ void GameModeDialog::AbortConversation() {
     CCObject* obj = g_clientExoApp->GetCreatureById(ownerId);
     if (obj) obj->ResumeEffects();
     if (conversation) {
-        std::wstring result;
-        ECBase::ECString::Format(&result, L"%ls_S%u_W%u", conversation->GetString_0x0().Left(conversation->GetString_0x0().find(L'.', 0)).c_str(), skippedCount, watchedCount);
+        ECBase::ECString result;
+        ECBase::ECString::Format(&result, (unsigned short*)L"%ls_S%u_W%u", conversation->GetString_0x0().Left(conversation->GetString_0x0().find(L'.', 0)).c_str(), skippedCount, watchedCount);
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x44534b50, &result, 0);
     }
     ResetConversationState();

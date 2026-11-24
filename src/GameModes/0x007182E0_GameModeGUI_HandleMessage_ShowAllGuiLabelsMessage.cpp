@@ -1,21 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
-namespace ECBase {
-class ECString {
-public:
-    char pad0[0x1c];
-    __forceinline ECString(const long& value) { FromLong(value, 0); }
-    __forceinline ~ECString() { ((std::wstring*)this)->~wstring(); }
-    ECString& FromLong(long value, const wchar_t* format);
-};
-}
 
 class IGUISystem {
 public:
@@ -41,7 +25,7 @@ public:
     virtual void vf19();
     virtual void vf20();
     virtual void vf21();
-    virtual void NoOp_12_58(int id, const std::wstring& name, const ECBase::ECString* text);
+    virtual void NoOp_12_58(int id, const ECBase::ECString& name, const ECBase::ECString* text);
 };
 
 class CClientExoApp {
@@ -65,8 +49,8 @@ public:
 // FUNCTION: 0x007182E0
 bool GameModeGUI::HandleMessage_ShowAllGuiLabelsMessage(const ShowAllGuiLabelsMessage& msg)
 {
-    ECBase::ECString text(msg.unk4);
-    std::wstring name(L"Map.ShowAllLabels");
+    ECBase::ECString text(msg.unk4, 0);
+    ECBase::ECString name(L"Map.ShowAllLabels");
     g_clientExoApp->guiSystem->NoOp_12_58(0xf, name, &text);
     return true;
 }

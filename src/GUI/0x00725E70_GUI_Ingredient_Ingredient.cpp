@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 namespace Messages {
 struct ClassInfo { void* unk0; void* parent; };
 class MessageReceiver { public: MessageReceiver(); virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
@@ -44,8 +45,7 @@ public:
 
 
 
-namespace std { class wstring { public: int pad; int storage[4]; unsigned size; unsigned capacity; wstring(); wstring(const wchar_t*); wstring(const wstring&); ~wstring(); const wchar_t* data() const { return capacity >= 8 ? (const wchar_t*)storage[0] : (const wchar_t*)storage; } }; }
-namespace ECBase { struct ECString { int pad[7]; }; template<class T> struct ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
+namespace ECBase {  template<class T> struct ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace Messages { class Observable : public IObservable { public: virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); }; }
 namespace SmartData {
 struct NoMemberLookup {}; struct NamedMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
@@ -61,24 +61,31 @@ template<class L,class S,class N> class Attribute<int,L,S,N> : public IAttribute
 };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
 }
-class CResRef { public: char data[65]; CResRef() {} CResRef(const std::wstring&); };
-class ItemTemplate { public: static void ReadDisplay(CResRef*,void*,void*,std::wstring*,void*); };
+class CResRef { public: char data[65]; CResRef() {} CResRef(const ECBase::ECString&); };
+class ItemTemplate { public: static void ReadDisplay(CResRef*,void*,void*,ECBase::ECString*,void*); };
 unsigned int __cdecl Crc32Wide(const void*,int);
 namespace GUI { class Ingredient : public SmartData::SmartObject { public:
- std::wstring name58;
+ ECBase::ECString name58;
  SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr74,attr9C;
  SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrC4,attrD4;
- std::wstring nameE4;
- Ingredient(const std::wstring&,int); virtual ~Ingredient();
+ ECBase::ECString nameE4;
+ Ingredient(const ECBase::ECString&,int); virtual ~Ingredient();
 }; }
+// A member registered under its name's hash: the name is the caller's temporary (AGENTS.md).
+static __forceinline void RegisterNamedMember(SmartData::IAttribute* p, const ECBase::ECString& name, void* attr)
+{
+    unsigned int id = Crc32Wide(name.c_str(), (int)name.size());
+    p->AddMember(id, attr);
+    p->SetMemberName((void*)&name, id);
+}
 #pragma pack(push, 1)
 // FUNCTION: 0x00725E70
-GUI::Ingredient::Ingredient(const std::wstring& name, int count) : name58(name), attr74((const ECBase::ECString&)std::wstring()), attr9C((const ECBase::ECString&)std::wstring()), attrC4(count), attrD4(0), nameE4() {
- { std::wstring n(L"Name"); unsigned int id=Crc32Wide(n.data(),(int)n.size); ((SmartData::IAttribute*)this)->AddMember(id,&attr74); ((SmartData::IAttribute*)this)->SetMemberName(&n,id); }
- { std::wstring n(L"Icon"); unsigned int id=Crc32Wide(n.data(),(int)n.size); ((SmartData::IAttribute*)this)->AddMember(id,&attr9C); ((SmartData::IAttribute*)this)->SetMemberName(&n,id); }
- { std::wstring n(L"Need"); unsigned int id=Crc32Wide(n.data(),(int)n.size); ((SmartData::IAttribute*)this)->AddMember(id,&attrC4); ((SmartData::IAttribute*)this)->SetMemberName(&n,id); }
- { std::wstring n(L"Have"); unsigned int id=Crc32Wide(n.data(),(int)n.size); ((SmartData::IAttribute*)this)->AddMember(id,&attrD4); ((SmartData::IAttribute*)this)->SetMemberName(&n,id); }
- int out; struct { char pad0[3]; CResRef ref; std::wstring temp; } display; display.ref.CResRef::CResRef(name); ItemTemplate::ReadDisplay(&display.ref, ((Stub*)&attr74)->GetAddress_0xC(), ((Stub*)&attr9C)->GetAddress_0xC(), &display.temp, &out);
+GUI::Ingredient::Ingredient(const ECBase::ECString& name, int count) : name58(name), attr74((const ECBase::ECString&)ECBase::ECString()), attr9C((const ECBase::ECString&)ECBase::ECString()), attrC4(count), attrD4(0), nameE4() {
+ RegisterNamedMember((SmartData::IAttribute*)this, L"Name", &attr74);
+ RegisterNamedMember((SmartData::IAttribute*)this, L"Icon", &attr9C);
+ RegisterNamedMember((SmartData::IAttribute*)this, L"Need", &attrC4);
+ RegisterNamedMember((SmartData::IAttribute*)this, L"Have", &attrD4);
+ int out; struct { char pad0[3]; CResRef ref; ECBase::ECString temp; } display; display.ref.CResRef::CResRef(name); ItemTemplate::ReadDisplay(&display.ref, ((Stub*)&attr74)->GetAddress_0xC(), ((Stub*)&attr9C)->GetAddress_0xC(), &display.temp, &out);
 }
 
 

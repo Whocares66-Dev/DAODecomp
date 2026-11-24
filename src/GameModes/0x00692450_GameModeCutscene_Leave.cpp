@@ -1,31 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00692450 GameModeCutscene::Leave.
 
-namespace std {
-struct wstring {
-    int allocator;
-    wchar_t buf[8];
-    unsigned int size;
-    int capacity;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
 
-namespace ECBase {
-// Opaque string storage; construction and destruction forward to the string implementation.
-class ECString {
-public:
-    int pad[7];
-    __forceinline ECString(const wchar_t* s) {
-        ((std::wstring*)this)->std::wstring::wstring(s);
-    }
-    __forceinline ~ECString() {
-        ((std::wstring*)this)->std::wstring::~wstring();
-    }
-};
-}
 
 class Vector3 {
 public:
@@ -41,7 +17,7 @@ struct Quaternion { float x, y, z, w; };
 
 class CutscenePlayer {
 public:
-    std::wstring GetEndScript();
+    ECBase::ECString GetEndScript();
     ~CutscenePlayer();
 };
 
@@ -69,7 +45,7 @@ public:
     int pad2;
     CutscenePlayer* player;
     CutscenePlayer* pendingPlayer;
-    void ClearSubtitle(ECBase::ECString* text);
+    void ClearSubtitle(const ECBase::ECString& text);
     void Leave(int arg);
 };
 
@@ -155,12 +131,24 @@ public:
 
 class CVirtualMachine {
 public:
-    void RunScript(std::wstring* script, int a, int b, int c);
+    void RunScript(ECBase::ECString* script, int a, int b, int c);
 };
 
 extern GfxDevice* g_graphics;
 extern CClientExoApp* g_clientExoApp;
 extern CVirtualMachine* g_pVirtualMachine;
+
+// Names reach these as the caller's temporaries (AGENTS.md's helper-with-literal rule).
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->inner.Hash(const_cast<ECBase::ECString*>(&name)));
+}
+static __forceinline void DeactivateMode(const ECBase::ECString& name)
+{
+    int slot = 0;
+    InputModes::Get()->Deactivate(&slot, (void*)&name);
+}
 
 // FUNCTION: 0x00692450
 void GameModeCutscene::Leave(int arg)
@@ -170,31 +158,19 @@ void GameModeCutscene::Leave(int arg)
     cameraRig->SetPosition(&Math::Vector4f(savedCameraPosition), 0.0f, 0);
     cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
     cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
-    {
-        ECBase::ECString empty(L"");
-        ClearSubtitle((ECBase::ECString*)&empty);
-    }
-    std::wstring script(player == 0 ? std::wstring() : player->GetEndScript());
+    ClearSubtitle(L"");
+    ECBase::ECString script(player == 0 ? ECBase::ECString() : player->GetEndScript());
     if (player) {
         delete player;
         player = 0;
     }
-    if (script.size != 0) {
+    if (script.size() != 0) {
         g_pVirtualMachine->RunScript(&script, -1, 0, -1);
     }
     g_clientExoApp->SetWorldClocksStopped(false);
     g_clientExoApp->guiSystem->v35();
-    {
-        ECBase::ECString cutscene(L"Cutscene");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int h = tm->inner.Hash(&cutscene);
-        tm->ClearObject(h);
-    }
-    {
-        ECBase::ECString name(L"GameModeCutscene");
-        int slot = 0;
-        InputModes::Get()->Deactivate(&slot, &name);
-    }
+    ClearToken(L"Cutscene");
+    DeactivateMode(L"GameModeCutscene");
     ((GameModeController*)this)->RequestCameraReset();
     g_clientExoApp->gameModeController->ShowRoofsForScene(true);
     GameMode::Leave(arg);
