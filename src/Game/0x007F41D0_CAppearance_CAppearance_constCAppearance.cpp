@@ -1,12 +1,8 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 template<int N> struct Pad { char bytes[N]; __forceinline Pad(const Pad&) {} };
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& s);
-    ~wstring();
-};
-}
+
 
 namespace Multithreading {
 template<class T> class SynchSafePointer {

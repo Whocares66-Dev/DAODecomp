@@ -1,12 +1,8 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: 0 bytes differ (score 4 = one reference problem). Copy ctor Resource(const Resource&) with name(other.name) init, then field copies; all bytes match. Only remaining issue: the callee 0x004C2510 is named std::wstring::wstring_copy in the address library, but the real callee is the std::wstring copy constructor (C++ ctors cannot be named wstring_copy). NAME: 0x004C2510 std::wstring::wstring_copy cannot be right because it is invoked as the copy constructor (init-list member copy of name(other.name)); the library name should probably be std::wstring::wstring (copy ctor).
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    int pad[7];
-};
-}
+
 
 class Resource {
 public:

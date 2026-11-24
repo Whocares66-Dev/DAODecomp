@@ -1,18 +1,8 @@
 // Candidate for 0x00612260 Messages::RegisterText<GUI::ShowContainerGUIMessage>.
 
 #include "GUI/ShowContainerGUIMessage.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad0;
-    int buf[4];
-    int len;
-    unsigned int cap;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -28,9 +18,9 @@ namespace Messages {
     class MessageFactoryEntry {
     public:
         Messages::Message* (*create)();
-        std::wstring name;
+        ECBase::ECString name;
         int unk20;
-        MessageFactoryEntry(Messages::Message* (*c)(), const std::wstring& n) : create(c), name(n) {
+        MessageFactoryEntry(Messages::Message* (*c)(), const ECBase::ECString& n) : create(c), name(n) {
             unk20 = 0;
         }
         ~MessageFactoryEntry();
@@ -40,13 +30,12 @@ namespace Messages {
 class MessageFactoryRegistry {
 public:
     stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> table;
-    template<class T> void RegisterText(const std::wstring& name);
+    template<class T> void RegisterText(const ECBase::ECString& name);
 };
 
 // FUNCTION: 0x00612260
-template<> void MessageFactoryRegistry::RegisterText<GUI::ShowContainerGUIMessage>(const std::wstring& name) {
-    int length = name.len;
-    unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
-    Messages::MessageFactoryEntry entry(GUI::ShowContainerGUIMessage::Create, name);
-    *table[&key] = entry;
+template<> void MessageFactoryRegistry::RegisterText<GUI::ShowContainerGUIMessage>(const ECBase::ECString& name) {
+    int length = name.size();
+    unsigned int key = Crc32Wide((void*)name.c_str(), length);
+    *table[&key] = Messages::MessageFactoryEntry(GUI::ShowContainerGUIMessage::Create, name);
 }

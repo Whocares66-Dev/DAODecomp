@@ -1,17 +1,10 @@
 #include <windows.h>
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wchar_t buf[8];
-    int res;
-    unsigned int size;
-    int pad1;
-};
-}
+
 
 class CDataArrays {
 public:
@@ -61,7 +54,7 @@ int Commands::PlayAnimationStart(void* command, void* object)
         ((CCObject*)object)->AddSubAction(0x25, (int)anim, 0, noFlag, 0);
         int mode = CmdData(command)->GetInteger(1);
         std::wstring name(*CmdData(command)->GetString(0));
-        if (name.size != 0) {
+        if (name.size() != 0) {
             CDataArrays* second = new CDataArrays();
             second->SetString(0, &name);
             second->SetInteger(1, mode);

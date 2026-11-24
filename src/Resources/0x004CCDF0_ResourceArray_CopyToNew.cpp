@@ -1,14 +1,11 @@
 #include <new>
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class ResourceArray {
 public:

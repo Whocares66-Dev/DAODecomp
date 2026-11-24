@@ -1,13 +1,9 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 // Candidate for 0x005D0C80 EC::ChunkManager::GetRoomBoundsMin.
 
-namespace std {
-struct wstring {
-    int pad[3];
-    wchar_t buf[8];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+
 
 namespace Core {
 struct MapHolder {

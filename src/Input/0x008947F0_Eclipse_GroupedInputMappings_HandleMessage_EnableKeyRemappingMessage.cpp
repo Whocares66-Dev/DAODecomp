@@ -1,11 +1,7 @@
-namespace std {
-struct wstring {
-    int pad0[7];
-    wstring(const wstring& source);
-    ~wstring() {}
-    wstring& operator=(const wstring& other);
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
+
 
 namespace Eclipse {
 namespace GroupedInputMappings {

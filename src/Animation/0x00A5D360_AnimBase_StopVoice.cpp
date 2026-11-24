@@ -1,14 +1,8 @@
-namespace std {
-    class wstring {
-    public:
-        wstring(const wchar_t* s);
-        ~wstring();
-        wstring& operator=(const wchar_t* s);
-        int unk0[5];
-        int size;
-        int unk1;
-    };
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const wchar_t*);
+
 
 extern wchar_t g_emptyString[];
 void __cdecl operator_delete(void* p);
@@ -141,7 +135,7 @@ bool AnimBase::StopVoice(bool deleteEmitter, bool cancelFade)
             voiceEmitter = 0;
         }
     }
-    if (faceAnimName.size != 0) {
+    if (faceAnimName.size() != 0) {
         FacialAnimation::FacialAnimationManager* mgr = FacialAnimation::FacialAnimationManager::Get();
         mgr->UnloadAnimSet(&faceAnimName);
     }

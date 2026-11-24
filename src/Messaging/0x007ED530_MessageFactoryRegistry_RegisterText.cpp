@@ -1,16 +1,6 @@
 #include "BuyItemMessage.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad0;
-    int buf[4];
-    int len;
-    unsigned int cap;
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -20,9 +10,9 @@ namespace Messages {
 class MessageFactoryEntry {
 public:
     void* (*create)();
-    std::wstring name;
+    ECBase::ECString name;
     int flag;
-    MessageFactoryEntry(void* (*c)(), const std::wstring& n) : create(c), name(n) {
+    MessageFactoryEntry(void* (*c)(), const ECBase::ECString& n) : create(c), name(n) {
         flag = 0;
     }
     ~MessageFactoryEntry();
@@ -39,16 +29,15 @@ public:
 class MessageFactoryRegistry {
 public:
     stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> table;
-    template<class T> void RegisterText(const std::wstring& name);
+    template<class T> void RegisterText(const ECBase::ECString& name);
 };
 
 // FUNCTION: 0x007ED530
-template<class T> void MessageFactoryRegistry::RegisterText(const std::wstring& name)
+template<class T> void MessageFactoryRegistry::RegisterText(const ECBase::ECString& name)
 {
-    int length = name.len;
-    unsigned int key = Crc32Wide(name.cap >= 8 ? (void*)name.buf[0] : (void*)&name.buf[0], length);
-    Messages::MessageFactoryEntry entry(T::Create, name);
-    *table[&key] = entry;
+    int length = name.size();
+    unsigned int key = Crc32Wide((void*)name.c_str(), length);
+    *table[&key] = Messages::MessageFactoryEntry(T::Create, name);
 }
 
-template void MessageFactoryRegistry::RegisterText<BuyItemMessage>(const std::wstring& name);
+template void MessageFactoryRegistry::RegisterText<BuyItemMessage>(const ECBase::ECString& name);

@@ -1,10 +1,8 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 namespace std {
-class wstring {
-public:
-	wstring(const wstring& other);
-	~wstring();
-	int pad[7];
-};
+
 
 template <class T>
 class vector {

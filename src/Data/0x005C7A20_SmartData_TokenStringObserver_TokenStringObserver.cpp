@@ -1,16 +1,11 @@
-#define wstring ObserverSDKWString
 #include <vector>
-#undef wstring
 #include "Messages/Private/ObserverArray.h"
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+
 
 extern unsigned char DAT_00bf9b51;
 

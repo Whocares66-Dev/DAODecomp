@@ -36,7 +36,7 @@ void* Renderer::MoviePlayerInternal::OpenBink(void* path, unsigned flags)
     NarrowLayout* view = (NarrowLayout*)t;
     const char* name = view->capacity >= 0x10 ? view->ptr : (char*)&view->ptr;
     void* h = BinkOpen(name, flags);
-    if (tmp.capacity >= 0x10) operator_delete(tmp.ptr);
+    if (tmp.capacity >= 0x10) ::operator delete(tmp.ptr);
     tmp.capacity = 0xf;
     tmp.size = 0;
     *(char*)&tmp.ptr = 0;

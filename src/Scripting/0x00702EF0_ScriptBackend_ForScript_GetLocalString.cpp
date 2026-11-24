@@ -1,18 +1,9 @@
-namespace std {
-struct wstring {
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } u;
-    unsigned int size;
-    unsigned int res;
-    unsigned int extra;
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+
 
 extern std::wstring g_emptyString;
 

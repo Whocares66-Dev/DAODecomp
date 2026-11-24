@@ -1,4 +1,7 @@
-namespace std { struct wstring { int pad0[7]; wstring(const wstring&); ~wstring(); }; }
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+
 class InputMapper { public: static InputMapper* Get(); unsigned int AddEntry(unsigned int*, unsigned int*, std::wstring*, bool*); };
 namespace Eclipse { class GroupedInputMappings { public: class GroupedInputs { public: void AddMapperEntries(const unsigned int*, const unsigned int*); }; GroupedInputs* GetAction(std::wstring); void AddMapping(const std::wstring&, unsigned int*, std::wstring*, bool*); }; }
 // FUNCTION: 0x00894BB0

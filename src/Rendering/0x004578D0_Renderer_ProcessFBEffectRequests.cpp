@@ -1,17 +1,12 @@
 #include <windows.h>
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 void _invalid_parameter_noinfo();
 
 namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int size;
-    int cap;
-    int pad;
-    wstring();
-    ~wstring();
-    void operator=(const wstring& other);
-};
+
 
 template<class T> class vector {
 public:

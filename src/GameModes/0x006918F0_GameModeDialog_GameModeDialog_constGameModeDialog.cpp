@@ -1,13 +1,9 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 // Candidate for 0x006918F0 GameModeDialog::GameModeDialog(const GameModeDialog&).
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+
 
 namespace ECBase { template<class T> class ECDynArray {
 public:

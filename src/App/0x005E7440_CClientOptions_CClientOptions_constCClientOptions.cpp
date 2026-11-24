@@ -1,3 +1,7 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 // Candidate for 0x005E7440 CClientOptions::CClientOptions(const CClientOptions&).
 
 namespace Messages {
@@ -48,15 +52,7 @@ struct unk_ptr { };
 
 struct unk_8byte { int pad[2]; };
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    wstring(const wstring& s);
-    ~wstring();
-    unsigned int pad[7];
-};
-}
+
 
 namespace SmartData {
 class IAttribute {

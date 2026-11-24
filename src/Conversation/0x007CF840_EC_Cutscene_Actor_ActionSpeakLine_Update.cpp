@@ -1,5 +1,9 @@
 #include <xmmintrin.h>
-namespace std { class wstring { public: char pad[28]; wstring(); wstring(const wstring&); ~wstring(); const wchar_t* c_str() const { if (*(const unsigned*)&pad[24] >= 8) return *(const wchar_t**)&pad[4]; return (const wchar_t*)&pad[4]; } }; }
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+
 namespace ECBase { typedef std::wstring ECString; }
 class LocString { public: std::wstring* GetText(); int pad[4]; };
 class SoundEventInstance { public: bool IsPlaying(int); void Set3DPosition(void*); void SetOrientationFromQuat(const float*); void SetReverbPresetName(const std::wstring&); bool Start(volatile int,bool); };
