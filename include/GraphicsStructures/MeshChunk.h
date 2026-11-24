@@ -9,7 +9,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Graphics/IMemoryFootprint.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include <string>
+#include "ECBase/ECString.h"
 namespace GraphicsStructures {
 template<class Index> struct MeshChunk_data {
     VertexElement* vertexElements;
@@ -37,7 +37,7 @@ public:
     unsigned int GetIndexDataSize();
     void SetBounds(const void*, const void*);
     void GetBounds(void*, void*);
-    std::wstring name;                      // +0x04
+    ECBase::ECString name;                  // +0x04
     VertexElement* vertexElements;          // +0x20
     unsigned int vertexSize, unk28, indexCount, unk30, indexFormat;
     void* indexData;                        // +0x38, 16 or 32 bit indices

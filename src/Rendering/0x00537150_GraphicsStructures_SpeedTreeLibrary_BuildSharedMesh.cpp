@@ -1,19 +1,6 @@
 #include "GraphicsStructures/Mesh.h"
 #include <new>
 #include "Multithreading/SynchSafePointer.h"
-namespace std {
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
-}
-class MeshName {
-public:
-    __forceinline MeshName(const wchar_t* text) { value().std::basic_string<wchar_t>::basic_string(text); }
-    __forceinline ~MeshName() { value().~basic_string(); }
-    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(this); }
-private:
-    unsigned storage[7];
-};
 namespace D3DDriver {
 class D3DDevice {
 public:
@@ -22,7 +9,7 @@ public:
  virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
  virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
  virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
- virtual void vf50(); virtual DevBuffer* CreateVertexStream(void*, unsigned, int, int, int, int);
+ virtual void vf50(); virtual Graphics::RenderStream* CreateVertexStream(void*, unsigned, int, int, int, int);
 };
 class D3DGraphicsDriverManager {
 public:
@@ -33,7 +20,7 @@ public:
 }
 namespace Multithreading {
 }
-struct VertexBufferBinding { DevBuffer* buffer; unsigned offset; unsigned unk8; unsigned stride; VertexBufferBinding(GraphicsStructures::Mesh* m, unsigned s) : buffer(m->deviceBuffer0), offset(0), unk8(0), stride(s) {} };
+struct VertexBufferBinding { Graphics::RenderStream* buffer; unsigned offset; unsigned unk8; unsigned stride; VertexBufferBinding(GraphicsStructures::Mesh* m, unsigned s) : buffer(m->deviceBuffer0), offset(0), unk8(0), stride(s) {} };
 namespace std {
 template<> class vector<VertexBufferBinding> {
 public:
@@ -82,7 +69,9 @@ public:
  Multithreading::SynchSafePointer<Mesh> BuildSharedMesh(unsigned kind, unsigned vertexCount, unsigned stride, std::vector<SpeedTreeModel*>* models);
 };
 }
-class Stub { public: void SetDword_0x2c(DevBuffer*); };
+
+// The literal converts to a temporary before the mesh is read, as the exe does.
+__forceinline void AssignMeshName(GraphicsStructures::Mesh* target, const ECBase::ECString& name) { target->name = name; }
 
 // FUNCTION: 0x00537150
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::SpeedTreeLibrary::BuildSharedMesh(unsigned kind, unsigned vertexCount, unsigned stride, std::vector<SpeedTreeModel*>* models) {
@@ -102,13 +91,8 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
  mesh.Get()->unk34 = 1;
  mesh.Get()->unk24 = 1;
  mesh.Get()->ownsDeviceBuffers = (int)driver;
- {
-  MeshName name(L"SpeedTreeMesh");
-  Mesh* targetMesh = mesh.Get();
-  // The shared Mesh declaration spells the basic_string typedef as a standalone class.
-  targetMesh->name = name.value();
- }
- ((Stub*)mesh.Get())->SetDword_0x2c(driver->CreateVertexStream(buffer,vertexCount * stride,2,1,0,0));
+ AssignMeshName(mesh.Get(), L"SpeedTreeMesh");
+ mesh.Get()->SetDeviceBuffer0(driver->CreateVertexStream(buffer,vertexCount * stride,2,1,0,0));
  Mesh* targetMesh = mesh.Get();
  const VertexBufferBinding& binding = static_cast<const VertexBufferBinding&>(VertexBufferBinding(targetMesh, stride));
  std::vector<VertexBufferBinding> bindings(0U);

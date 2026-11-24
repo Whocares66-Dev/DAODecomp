@@ -1,7 +1,4 @@
-#include "../../include/GraphicsStructures/MeshChunk.h"
-// Keep the executable's out-of-line wide-string lifetime operations.
-template<> std::basic_string<wchar_t>::basic_string();
-template<> std::basic_string<wchar_t>::~basic_string();
+#include "GraphicsStructures/MeshChunk.h"
 inline Math::Sphere::~Sphere() {}
 // From src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
 // FUNCTION: 0x0057E3E0
