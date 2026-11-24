@@ -1,10 +1,5 @@
+#include "Math/Vector4f.h"
 #include "Graphics/MaterialParam.h"  // verified class header (tools/adopt.py)
-namespace Math {
-class Vector4f {
-public:
-    float m[16];
-};
-}
 
 namespace Graphics {
 template <class T>

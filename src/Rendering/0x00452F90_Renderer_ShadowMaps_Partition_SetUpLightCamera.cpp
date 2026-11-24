@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include <string.h>
@@ -9,9 +10,6 @@ public:
     static void Normalized(Vector3* __restrict out, const Vector3* v);
 };
 
-namespace Math {
-__declspec(align(16)) struct Vector4f { float x, y, z, w; };
-}
 
 __declspec(align(16)) struct Vec4 { float x, y, z, w; };
 struct Mat4 { Vec4 r0, r1, r2, r3; };

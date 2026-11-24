@@ -1,14 +1,8 @@
+#include "Math/Vector4f.h"
 #include <windows.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-
-class Vector4f {
-public:
-    int pad[4];
-};
-}
 
 namespace std {
 template<class T> class vector {

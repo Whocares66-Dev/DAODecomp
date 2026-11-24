@@ -1,8 +1,6 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x00578B90 GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml
 
-namespace Math {
-struct Vector4f { float x, y, z, w; };
-}
 
 namespace std {
 template<class C> struct char_traits {};
