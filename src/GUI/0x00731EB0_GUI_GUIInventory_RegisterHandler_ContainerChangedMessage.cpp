@@ -5,9 +5,7 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
 #undef GetClassInfo
-#define ClassInfo MessageClassInfo
 #include "ContainerChangedMessage.h"
-#undef ClassInfo
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #define GUIInventory HandlerGUIInventory

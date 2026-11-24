@@ -5,9 +5,7 @@
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
 
-#define ClassInfo MessageClassRecord
 #include "GUI/HideInventoryGUIMessage.h"
-#undef ClassInfo
 #include "Messages/Private/MessageHandler.h"
 #define GUISystem GUISystemCallbacks
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
