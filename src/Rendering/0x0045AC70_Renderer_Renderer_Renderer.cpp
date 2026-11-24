@@ -1,12 +1,6 @@
 #include <windows.h>
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
-namespace Graphics {
-class GraphicsDriver {
-public:
-    int pad[1];
-};
-}
 
 namespace Renderer { class ShaderParameter; }
 namespace std {

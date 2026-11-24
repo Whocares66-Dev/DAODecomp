@@ -20,27 +20,6 @@ namespace Renderer { class ShaderParameter; }
 template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tidy();
 
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void* CreateSwapChain(int a, int b, int c, int d, int e, int f);
-    virtual void* CreateDefaultSwapChain(int a);
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void SetClearDepth(float d);
-    virtual void SetClearStencil(int s);
-};
-}
-
 namespace Multithreading {
 class SynchSafePointerAny {
 public:

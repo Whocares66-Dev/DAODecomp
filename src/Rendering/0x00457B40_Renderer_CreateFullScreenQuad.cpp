@@ -24,7 +24,7 @@ void Renderer::CreateFullScreenQuad()
         elems[2].stream = -1;
 
         struct { unsigned int x,y,z; } dims;
-        ((void (__thiscall*)(Graphics::Driver*, int*))(*(void***)FrameBufferEffects::s_driver)[0x18 / 4])(FrameBufferEffects::s_driver, (int*)&dims);
+        ((void (__thiscall*)(Graphics::GraphicsDriver*, int*))(*(void***)FrameBufferEffects::s_driver)[0x18 / 4])(FrameBufferEffects::s_driver, (int*)&dims);
         float fw = (float)dims.x;
         float halfW = (float)(0.5 / fw);
         float fh = (float)dims.y;
@@ -50,7 +50,7 @@ void Renderer::CreateFullScreenQuad()
         v[18] = halfW + 1.0f;
         v[19] = halfH + 1.0f;
 
-        void* vb = ((void* (__thiscall*)(Graphics::Driver*, float*, int, int, int, int, int))(*(void***)FrameBufferEffects::s_driver)[0x54 / 4])(FrameBufferEffects::s_driver, v, 0x50, 2, 1, 0, 0);
+        void* vb = ((void* (__thiscall*)(Graphics::GraphicsDriver*, float*, int, int, int, int, int))(*(void***)FrameBufferEffects::s_driver)[0x54 / 4])(FrameBufferEffects::s_driver, v, 0x50, 2, 1, 0, 0);
         FrameBufferEffects::s_fullScreenQuadVertexBuffer = vb;
 
         ECBase::ECDynArray<void*> list(0);
@@ -59,6 +59,6 @@ void Renderer::CreateFullScreenQuad()
         list.push_back(*(void* const*)&binding);
 
         FrameBufferEffects::s_fullScreenQuad =
-            ((void* (__thiscall*)(Graphics::Driver*, void*, int, int, int, void*, int))(*(void***)FrameBufferEffects::s_driver)[0x64 / 4])(FrameBufferEffects::s_driver, &list, 4, 1, 0, &elems, 0);
+            ((void* (__thiscall*)(Graphics::GraphicsDriver*, void*, int, int, int, void*, int))(*(void***)FrameBufferEffects::s_driver)[0x64 / 4])(FrameBufferEffects::s_driver, &list, 4, 1, 0, &elems, 0);
     }
 }

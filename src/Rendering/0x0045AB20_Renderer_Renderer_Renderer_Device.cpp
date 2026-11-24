@@ -7,61 +7,7 @@ namespace Renderer { class ShaderParameter; }
 // the element vector's count constructor and _Tidy are out of line, as the exe calls them
 template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tidy();
-namespace Graphics { class GraphicsDriver { public:
-virtual void slot0();
-virtual void slot1();
-virtual void slot2();
-virtual void RenderMovieFrame();
-virtual void* GetSwapChain(int);
-virtual void slot5();
-virtual void PresentSurfaceRect();
-virtual void PresentSurface();
-virtual void RecoverDevice();
-virtual void slot9();
-virtual void slot10();
-virtual void slot11();
-virtual void GetTargetTexture();
-virtual void slot13();
-virtual void IsFullScreen();
-virtual void CollectResourceFootprint();
-virtual void slot16();
-virtual void slot17();
-virtual void slot18();
-virtual void slot19();
-virtual void slot20();
-virtual void slot21();
-virtual void slot22();
-virtual void slot23();
-virtual void slot24();
-virtual void slot25();
-virtual void slot26();
-virtual void slot27();
-virtual void slot28();
-virtual void slot29();
-virtual void slot30();
-virtual void slot31();
-virtual void slot32();
-virtual void slot33();
-virtual void slot34();
-virtual void slot35();
-virtual void slot36();
-virtual void slot37();
-virtual void slot38();
-virtual void slot39();
-virtual void slot40();
-virtual void slot41();
-virtual void slot42();
-virtual void slot43();
-virtual void slot44();
-virtual void slot45();
-virtual void slot46();
-virtual void slot47();
-virtual void slot48();
-virtual void slot49();
-virtual void slot50();
-virtual void slot51();
-virtual Graphics::RenderTarget* CreateBackBufferRenderTarget(int, int);
-}; }
+
 
 
 // The renderer owns the two-word, untyped safe-pointer specialization.
@@ -155,7 +101,7 @@ Renderer::Renderer::Renderer(void* dev)
     unk48 = 6;
 
     r10 = device->CreateBackBufferRenderTarget(0, 0);
-    swapChain = device->GetSwapChain(0);
+    swapChain = device->CreateDefaultSwapChain(0);
     font = new GraphicsStructures::Font(device, r10->vf08(), r10->vf04());
     void* c = Console::Console::Get();
     ((void (__thiscall*)(void*, void*))(*(void***)c)[14])(c, font);

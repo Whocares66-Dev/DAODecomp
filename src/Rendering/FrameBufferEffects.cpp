@@ -172,29 +172,29 @@ void Renderer::FrameBufferEffects::ClearTargets()
     void** begin;
     void** end;
     g_autoClearResources.GetRange(&begin, &end);
-    Graphics::Driver* drv = (Graphics::Driver*)Graphics::GetCurrentDriver();
+    Graphics::GraphicsDriver* drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
     Renderer::ClearColor c;
     c.r = 0.0f;
     c.g = 0.0f;
     c.b = 0.0f;
     c.a = 0.0f;
-    drv->vfF0(&c.r, &c.g, &c.b, &c.a);
+    drv->GetClearColor(&c.r, &c.g, &c.b, &c.a);
     for (void** it = begin; it < end; ++it) {
         FBRenderTargetResource* res = static_cast<FBRenderTargetResource*>(*it);
         Graphics::RenderTarget* target = res->target54;
-        drv->vf10C(target, 0, 1, 1);
+        drv->SetRenderTargetTexture(target, 0, 1, 1);
         Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource*>(res)->GetClearColor();
-        drv->vf30(cc.r, cc.g, cc.b, cc.a);
-        drv->vf2C((void*)res->unk70);
+        drv->SetClearColor(cc.r, cc.g, cc.b, cc.a);
+        drv->Clear((void*)res->unk70);
         target->flags14 &= ~0x100u;
     }
-    drv->vf10C(g_mainRenderTarget, 0, 1, 1);
+    drv->SetRenderTargetTexture(g_mainRenderTarget, 0, 1, 1);
     Graphics::RenderTarget** slot = &FixedArray<Graphics::RenderTarget*>::s_default;
     if (Renderer::s_boundTargets.count > 0) {
         slot = (Graphics::RenderTarget**)Renderer::s_boundTargets.data;
     }
     *slot = g_mainRenderTarget;
-    drv->vf30(c.r, c.g, c.b, c.a);
+    drv->SetClearColor(c.r, c.g, c.b, c.a);
 }
 
 // From src/Rendering/0x00456E70_Renderer_FrameBufferEffects_TriggerEvent.cpp
@@ -405,8 +405,8 @@ void Renderer::FrameBufferEffects::LoadFile(Resources* resource, FrameBufferEffe
 void Renderer::FrameBufferEffects::Shutdown()
 {
     if (g_mainRenderTarget != 0) {
-        Graphics::Driver* drv = Graphics::GetSubmitDriver();
-        drv->vfD8(g_mainRenderTarget);
+        Graphics::GraphicsDriver* drv = Graphics::GetSubmitDriver();
+        drv->DestroyRenderTarget(g_mainRenderTarget);
         g_mainRenderTarget = 0;
     }
     if (s_preallocatedResources != 0) {
@@ -420,13 +420,13 @@ void Renderer::FrameBufferEffects::Shutdown()
         s_preallocatedResources = 0;
     }
     if (s_fullScreenQuad != 0) {
-        Graphics::Driver* drv = Graphics::GetSubmitDriver();
-        drv->vf6C(s_fullScreenQuad);
+        Graphics::GraphicsDriver* drv = Graphics::GetSubmitDriver();
+        drv->DestroyBatch(s_fullScreenQuad);
         s_fullScreenQuad = 0;
     }
     if (s_fullScreenQuadVertexBuffer != 0) {
-        Graphics::Driver* drv = Graphics::GetSubmitDriver();
-        drv->vf5C(s_fullScreenQuadVertexBuffer);
+        Graphics::GraphicsDriver* drv = Graphics::GetSubmitDriver();
+        drv->DestroyStream(s_fullScreenQuadVertexBuffer);
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();
@@ -497,7 +497,7 @@ void Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
 {
     static int s_smartObject;
     if (s_started == 0) {
-        s_driver = (Graphics::Driver*)device;
+        s_driver = (Graphics::GraphicsDriver*)device;
         g_renderTargetMutex.Lock(-1);
         s_boundTargets.Resize(5);
         Graphics::RenderTarget** slot = s_boundTargets.count <= 0 ? &FixedArray<Graphics::RenderTarget*>::s_default : (Graphics::RenderTarget**)s_boundTargets.data;
@@ -512,7 +512,7 @@ void Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
         *slot = 0;
         g_renderTargetMutex.Unlock();
 
-        g_mainRenderTarget = s_driver->vfD0(0, 1);
+        g_mainRenderTarget = s_driver->CreateBackBufferRenderTarget(0, 1);
         g_mainRenderTarget->f8 = 1.0f;
         g_mainRenderTarget->fC = 1.0f;
 
