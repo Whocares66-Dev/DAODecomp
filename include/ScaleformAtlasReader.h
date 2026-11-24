@@ -18,14 +18,14 @@ public:
     virtual ~IBuilder();
     virtual void StartElement(unsigned short* name, unsigned short** attrs) = 0;
     virtual void EndElement(unsigned short* name) = 0;
-    virtual void Characters(const wchar_t* text, int count) = 0;
+    virtual void CharacterData(const wchar_t* text, int count) = 0;
 };
 }
 
 namespace XMLParser2 {
 class XMLBuilderBase : public IBuilder {
 public:
-    virtual void Characters(const wchar_t* text, int count);
+    virtual void CharacterData(const wchar_t* text, int count);
     virtual void StartElement(void* name, void* attributes);
     virtual void vf14(int a);
     virtual void vf18(int a);

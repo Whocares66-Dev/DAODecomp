@@ -1,5 +1,6 @@
 #include "Physics/PhysicsObject.h"
 #include "../../include/GraphicsStructures/SpeedTreeInstance.h"
+#include "SpeedTree.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
@@ -373,13 +374,13 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                 if (shape) {
                     p.Set(scale * pos[0], scale * pos[1], scale * pos[2]);
                     p.w = 1.0f;
-                    shape->SetPose(*(const IntVec4*)&p, *(const Math::Vec4a*)Quaternion::FromYawPitchRoll((Quaternion*)&q, (float)(rot[0] * 0.017453279346227646), (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
+                    shape->SetPose(*(const IntVec4*)&p, *(const Math::Vec4a*)SpeedTree::QuaternionFromAngles((Quaternion*)&q, (float)(rot[0] * 0.017453279346227646), (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
                     shape->collisionMask = 0x1001020;
                     ((Eclipse::IGraphicsInternal*)&proto)->RegisterObject((unsigned)shape);
                     shape = 0;
                 }
             }
-            Quaternion::FromYawPitchRoll((Quaternion*)&q2, 0.0f, 0.0f, yaw);
+            SpeedTree::QuaternionFromAngles((Quaternion*)&q2, 0.0f, 0.0f, yaw);
             p.x = position.x;
             p.y = position.y;
             p.z = position.z;
@@ -403,7 +404,7 @@ void GraphicsStructures::SpeedTreeInstance::UpdateRenderTransform()
     if (physicsActor != 0) {
         Math::Matrix4x4f m;
         Quaternion q;
-        Quaternion::FromYawPitchRoll(&q, 0.0f, 0.0f, yaw);
+        SpeedTree::QuaternionFromAngles(&q, 0.0f, 0.0f, yaw);
         Math::Matrix4x4f::FromQuaternionTranslation(&m, &q, &position);
         physicsActor->SetGlobalPose((const float*)&m);
     }
