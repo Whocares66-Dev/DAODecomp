@@ -9,6 +9,7 @@ unsigned int __cdecl Crc32Wide(void*, int);
 namespace ECBase {
 
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > PoolString;
+typedef std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > PoolCharString;
 
 class ECString : public PoolString {
 public:
@@ -29,6 +30,9 @@ public:
     ECString& append(const wchar_t* text);
     // 0x004C3780: builds ECString(value, 0) and calls append(const ECString&) 0x004C36A0 (GuiMovie::AddTokenObserverWithID).
     ECString& append(unsigned long value);
+    // 0x004C3700: builds ECString(value, 0) through 0x004C2770 and calls append(const ECString&) 0x004C36A0
+    // (ScriptCommand::DISPLAYPORTRAITMESSAGE 0x00661F40).
+    ECString& append(long value);
     size_type find(const ECString& value, size_type offset) const;
     // 0x004C1000, out of line in the exe (SmartData::TokenPath::SplitText 0x005C8070 calls it).
     size_type find(wchar_t ch, size_type offset) const;
@@ -56,6 +60,8 @@ public:
     ECString* Assign(const wchar_t* value);
     void AssignUtf8(const char*);
     std::string ToUtf8();
+    // 0x004C3AE0: each wide character's low byte, no code page, into a pool char string returned by value.
+    PoolCharString ToNarrow() const;
     bool StartsWith(wchar_t* s, unsigned n);
     int ReplaceFirst(ECString* from, ECString* to, int start);
     void ReplaceAll(ECString* from, ECString* to);
