@@ -1,9 +1,4 @@
-namespace Core {
-class VectorBase {
-public:
-    void VectorRemoveValue(void** value);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class PhysicsSceneOwnerObj;
 class PhysicsSceneReleaser;
@@ -50,7 +45,7 @@ public:
     char pad0[0x20];                    // +0x04 .. +0x24
     PhysicsSceneOwnerObj* unk24;        // +0x24
     char pad1[0xCC];                    // +0x28 .. +0xF4
-    Core::VectorBase unkF4;             // +0xF4
+    ECBase::ECDynArray<void*> unkF4;   // +0xF4
     void ReleaseSdkResource(void* triangleMesh);
 };
 }
@@ -61,7 +56,7 @@ void PhysicsScene::ReleaseSdkResource(void* triangleMesh)
 {
     void* mesh = triangleMesh;
     if (mesh != 0) {
-        unkF4.VectorRemoveValue(&triangleMesh);
+        unkF4.RemoveValue(triangleMesh);
         PhysicsSceneReleaser* r = unk24->vf85();
         r->Release(mesh);
     }

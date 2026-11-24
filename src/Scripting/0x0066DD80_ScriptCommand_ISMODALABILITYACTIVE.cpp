@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -7,13 +8,6 @@ public:
 };
 }
 
-namespace Core {
-template<class T>
-class VectorOwner {
-public:
-    bool VectorContains(T* value);
-};
-}
 
 class CVirtualMachine {
 public:
@@ -51,7 +45,7 @@ int ScriptCommand::ISMODALABILITYACTIVE(int, int)
         SmartData::Attribute* a = (SmartData::Attribute*)(creature + 0x7c4);
         char* p = (char*)a->Get();
         unsigned int f = flags;
-        bool b = ((Core::VectorOwner<unsigned int>*)(p + 0xf8))->VectorContains(&f);
+        bool b = ((ECBase::ECDynArray<unsigned int>*)(p + 0xf8))->VectorContains(f);
         value = (b == true);
     }
     int pushed = g_pVirtualMachine->StackPushInteger(value);

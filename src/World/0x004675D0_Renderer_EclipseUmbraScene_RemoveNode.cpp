@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 
 namespace Umbra {
@@ -12,13 +13,6 @@ public:
 namespace ECMemory {
 }
 
-namespace Core {
-template<class T>
-class Vec {
-public:
-    void VectorRemoveValue(T* value);
-};
-}
 
 namespace Renderer {
 struct UmbraBinding {
@@ -44,7 +38,7 @@ public:
     void ReleaseUmbraBinding(UmbraBinding* binding);
     void RemoveNode(void* node);
     char pad0[0x60];
-    Core::Vec<void*> unk60;
+    ECBase::ECDynArray<void*> unk60;
 };
 }
 
@@ -57,7 +51,7 @@ void Renderer::EclipseUmbraScene::RemoveNode(void* node)
     case 6:
     case 7:
         key = (char*)node - 0x180;
-        unk60.VectorRemoveValue((void**)&key);
+        unk60.RemoveValue(key);
         break;
     }
     Renderer::UmbraBinding* b = *(Renderer::UmbraBinding**)((char*)node + 0x20);

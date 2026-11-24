@@ -1,6 +1,4 @@
-struct Core {
-    void VectorRemoveValue(void* value);
-};
+#include "ECBase/ECDynArray.h"
 
 class CCArea {
 public:
@@ -14,6 +12,6 @@ void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
     void* pvVar1 = FindEventListenerEntry(event_id);
     if (pvVar1 != 0) {
         event_id = listener_id;
-        ((Core*)((char*)pvVar1 + 4))->VectorRemoveValue(&event_id);
+        ((ECBase::ECDynArray<int>*)((char*)pvVar1 + 4))->RemoveValue(event_id);
     }
 }

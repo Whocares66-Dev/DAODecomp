@@ -1,11 +1,4 @@
-class Core {
-public:
-    int unk0;
-    unsigned int* begin;
-    unsigned int* end;
-    bool VectorContains(unsigned int* value);
-    void VectorRemoveValue(void* value);
-};
+#include "ECBase/ECDynArray.h"
 
 class EffectsSub {
 public:
@@ -45,8 +38,8 @@ extern CClientExoApp* g_clientExoApp;
 class CCParty {
 public:
     int pad0[(0x260 - 4) / 4];
-    Core followers;
-    int pad1[(0x498 - 0x260 - sizeof(Core)) / 4];
+    ECBase::ECDynArray<unsigned int> followers;
+    int pad1[(0x498 - 0x260 - sizeof(ECBase::ECDynArray<unsigned int>)) / 4];
     virtual void vf00();
     virtual void vf04();
     virtual void vf08();
@@ -180,17 +173,17 @@ public:
 // FUNCTION: 0x00631E00
 int CCParty::ForScript_RemoveNonPartyFollower(unsigned int id)
 {
-    Core* list = &followers;
-    if (!list->VectorContains(&id)) {
+    ECBase::ECDynArray<unsigned int>* list = &followers;
+    if (!list->VectorContains(id)) {
         return 0;
     }
-    unsigned int* p = list->begin;
+    unsigned int* p = list->RawFirst();
     unsigned int n = 0;
-    if (p) n = list->end - p;
+    if (p) n = list->RawLast() - p;
     if (!n) {
         return 0;
     }
-    list->VectorRemoveValue(&id);
+    list->RemoveValue(id);
     CCCreature* c = g_clientExoApp->GetCreatureById(id);
     if (c != 0) {
         c->NoOp_154();

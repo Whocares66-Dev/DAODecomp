@@ -1,12 +1,4 @@
-namespace Core {
-template <class T>
-struct Vector {
-    T* data;
-    int count;
-    int cap;
-    void VectorRemoveValue(T* value);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace Physics {
 void __cdecl DestroyShapeUserRecord(void* shape);
@@ -57,7 +49,7 @@ public:
     char pad0[0x24];
     SceneContext* unk24;
     char pad1[0xe4 - 0x28];
-    Core::Vector<void*> nxActors;
+    ECBase::ECDynArray<void*> nxActors;
     void ReleaseNxActor(void* nxActor);
 };
 
@@ -66,7 +58,7 @@ void PhysicsScene::ReleaseNxActor(void* nxActor)
 {
     NxActor* actor = (NxActor*)nxActor;
     if (actor != 0) {
-        nxActors.VectorRemoveValue(&nxActor);
+        nxActors.RemoveValue(nxActor);
         unsigned int count = actor->GetShapeCount();
         void** shapes = actor->GetShapes();
         unsigned int i = 0;
