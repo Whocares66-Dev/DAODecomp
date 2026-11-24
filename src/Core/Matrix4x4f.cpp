@@ -1,282 +1,45 @@
 #include "../../include/Math/Matrix4x4f.h"
+#include "../../include/Math/Vector3f.h"
 
 extern const float DAT_00af0df8[16];
 
-struct Lanes4 {
-    float x, y, z, w;
-};
 
-struct __declspec(align(16)) V3 { float x, y, z; };
+// The original object 0x004D3360..0x004D4210 (tools/tu_map.py; dev/2026-11-24-tu-restore-2.md): Math::Matrix4x4f
+// members with Gff4's two matrix byte-swappers, in the exe's order. Its STL COMDATs (basic_ostream::flush,
+// sentry) come from the headers.
 
-static __forceinline float Dot(const Math::Vector4f& a, const Math::Vector4f& b)
-{
-    Math::Vector4f p;
-    *(__m128*)&p = _mm_mul_ps(*(const __m128*)&a, *(const __m128*)&b);
-    return p.x + p.y + p.z + p.w;
-}
-
-struct IdentityInit {
-    IdentityInit() {}
-};
-
-// From src/Core/0x00451B30_Math_Matrix4x4f_operator.cpp
-// LTCG: 0x00451B30 is the out-of-line COMDAT copy of the inline Math::Matrix4x4f::operator= (Math/Matrix4x4f.h);
-// callers /Ob1 does not inline emit it. Set aside for the whole-program build.
-// FUNCTION: 0x00451B30
-
-// From src/Core/0x00451B60_Math_Matrix4x4f_Multiply.cpp
-// FUNCTION: 0x00451B60
-Math::Matrix4x4f* __cdecl Math::Matrix4x4f::Multiply(Matrix4x4f* out, Matrix4x4f* a, Matrix4x4f* b)
-{
-    int d = (int)out - (int)a;
-    const __m128* pa = (const __m128*)a;
-    const __m128* pb = (const __m128*)b;
-    for (int i = 0; i < 4; ++i) {
-        __m128* po = (__m128*)((char*)out + ((char*)pa - (char*)a));
-        *po = _mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x00), pb[0]);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x55), pb[1]), *po);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xaa), pb[2]), *po);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xff), pb[3]), *po);
-        pa = pa + 1;
-    }
-    return out;
-}
-
-// From src/Core/0x004524D0_Math_Matrix4x4f_OrthographicOffCenter.cpp
-// FUNCTION: 0x004524D0
-void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float* out, float left, float right, float bottom, float top, float zNear, float zFar)
-{
-    float* id = (float*)GetIdentity();
-    *(__m128*)&out[0] = *(__m128*)&id[0];
-    *(__m128*)&out[4] = *(__m128*)&id[4];
-    *(__m128*)&out[8] = *(__m128*)&id[8];
-    *(__m128*)&out[12] = *(__m128*)&id[12];
-    out[0] = (float)(2.0 / (right - left));
-    out[5] = (float)(2.0 / (bottom - top));
-    out[10] = (float)(1.0 / (zFar - zNear));
-    out[3] = (float)-((left + right) / (right - left));
-    out[7] = (float)-((top + bottom) / (bottom - top));
-    out[11] = (float)(-zNear / (zFar - zNear));
-    out[15] = 1.0f;
-}
-
-// From src/Core/0x004662D0_Math_Matrix4x4f_Inverse.cpp
-// FUNCTION: 0x004662D0
-void __stdcall Math::Matrix4x4f::Inverse(float* out, float* in)
-{
-
-float fVar2;
-
-float fVar4;
-
-float fVar6;
-
-float fVar8;
-
-float fVar10;
-
-float fVar12;
-
-float fVar14;
-
-float fVar16;
-
-float fVar18;
-
-float fVar20;
-
-float fVar22;
-
-float fVar24;
-
-float fVar26;
-
-float fVar28;
-
-float fVar30;
-
-  
-
-  float fVar1_0 = in[12];
-
-  float fVar2_0 = in[13];
-
-  float fVar3_0 = in[14];
-
-  float fVar4_0 = in[15];
-
-  float fVar5_0 = *in;
-
-  float fVar6_0 = in[1];
-
-  float fVar7_0 = in[2];
-
-  float fVar8_0 = in[3];
-
-  float fVar9_0 = in[4];
-
-  float fVar10_0 = in[5];
-
-  float fVar11_0 = in[6];
-
-  float fVar12_0 = in[7];
-
-  float fVar13_0 = in[8];
-
-  float fVar14_0 = in[9];
-
-  float fVar15_0 = in[10];
-
-  float fVar16_0 = in[11];
-
-  float fVar22_0 = fVar2_0 * fVar13_0 - fVar1_0 * fVar14_0;
-
-  float fVar18_0 = fVar3_0 * fVar13_0 - fVar15_0 * fVar1_0;
-
-  float fVar17_0 = fVar4_0 * fVar13_0 - fVar16_0 * fVar1_0;
-
-  float fVar21_0 = fVar14_0 * fVar3_0 - fVar15_0 * fVar2_0;
-
-  float fVar20_0 = fVar4_0 * fVar14_0 - fVar16_0 * fVar2_0;
-
-  float fVar19_0 = fVar15_0 * fVar4_0 - fVar3_0 * fVar16_0;
-
-  *out = (fVar10_0 * fVar19_0 - fVar11_0 * fVar20_0) + fVar12_0 * fVar21_0;
-
-  out[4] = -(fVar18_0 * fVar12_0 + (fVar19_0 * fVar9_0 - fVar17_0 * fVar11_0));
-
-  out[8] = (fVar20_0 * fVar9_0 - fVar17_0 * fVar10_0) + fVar22_0 * fVar12_0;
-
-  out[12] = -((fVar21_0 * fVar9_0 - fVar18_0 * fVar10_0) + fVar22_0 * fVar11_0);
-
-  float fVar24_0 = -((fVar6_0 * fVar19_0 - fVar7_0 * fVar20_0) + fVar8_0 * fVar21_0);
-
-  out[1] = fVar24_0;
-
-  float fVar29_0 = fVar18_0 * fVar8_0 + (fVar5_0 * fVar19_0 - fVar17_0 * fVar7_0);
-
-  out[5] = fVar29_0;
-
-  float fVar28_0 = -(fVar22_0 * fVar8_0 + (fVar20_0 * fVar5_0 - fVar17_0 * fVar6_0));
-
-  out[9] = fVar28_0;
-
-  float fVar21_1 = fVar22_0 * fVar7_0 + (fVar21_0 * fVar5_0 - fVar18_0 * fVar6_0);
-
-  out[13] = fVar21_1;
-
-  float fVar19_1 = fVar9_0 * fVar4_0 - fVar12_0 * fVar1_0;
-
-  float fVar18_1 = fVar9_0 * fVar2_0 - fVar10_0 * fVar1_0;
-
-  float fVar30_0 = fVar9_0 * fVar3_0 - fVar11_0 * fVar1_0;
-
-  float fVar17_1 = fVar10_0 * fVar3_0 - fVar11_0 * fVar2_0;
-
-  float fVar1_1 = fVar10_0 * fVar4_0 - fVar12_0 * fVar2_0;
-
-  float fVar2_1 = fVar11_0 * fVar4_0 - fVar12_0 * fVar3_0;
-
-  float fVar22_1 = fVar17_1 * fVar8_0 + (fVar2_1 * fVar6_0 - fVar1_1 * fVar7_0);
-
-  out[2] = fVar22_1;
-
-  float fVar20_1 = -(fVar30_0 * fVar8_0 + (fVar2_1 * fVar5_0 - fVar19_1 * fVar7_0));
-
-  out[6] = fVar20_1;
-
-  float fVar19_2 = fVar18_1 * fVar8_0 + (fVar1_1 * fVar5_0 - fVar19_1 * fVar6_0);
-
-  out[10] = fVar19_2;
-
-  float fVar17_2 = -(fVar18_1 * fVar7_0 + (fVar17_1 * fVar5_0 - fVar30_0 * fVar6_0));
-
-  out[14] = fVar17_2;
-
-  float fVar4_1 = fVar14_0 * fVar9_0 - fVar13_0 * fVar10_0;
-
-  float fVar18_2 = fVar15_0 * fVar9_0 - fVar13_0 * fVar11_0;
-
-  float fVar13_1 = fVar16_0 * fVar9_0 - fVar13_0 * fVar12_0;
-
-  float fVar3_1 = fVar15_0 * fVar10_0 - fVar14_0 * fVar11_0;
-
-  float fVar1_2 = fVar16_0 * fVar10_0 - fVar14_0 * fVar12_0;
-
-  float fVar2_2 = fVar11_0 * fVar16_0 - fVar15_0 * fVar12_0;
-
-  float fVar10_1 = -(fVar3_1 * fVar8_0 + (fVar2_2 * fVar6_0 - fVar1_2 * fVar7_0));
-
-  out[3] = fVar10_1;
-
-  float fVar9_1 = fVar18_2 * fVar8_0 + (fVar2_2 * fVar5_0 - fVar13_1 * fVar7_0);
-
-  out[7] = fVar9_1;
-
-  float fVar2_3 = -(fVar4_1 * fVar8_0 + (fVar1_2 * fVar5_0 - fVar6_0 * fVar13_1));
-
-  out[11] = fVar2_3;
-
-  float fVar3_2 = (fVar3_1 * fVar5_0 - fVar18_2 * fVar6_0) + fVar7_0 * fVar4_1;
-
-  out[15] = fVar3_2;
-
-  float fVar1_3 = (out[4]) * fVar6_0 + (*out) * fVar5_0 + (out[8]) * fVar7_0 + (out[12]) * fVar8_0;
-
-  if (!(fVar1_3 == 1.0f)) {
-
-    fVar1_3 = 1.0 / fVar1_3;
-
-    *out = fVar1_3 * (*out);
-
-    out[1] = fVar1_3 * fVar24_0;
-
-    out[2] = fVar1_3 * fVar22_1;
-
-    out[3] = fVar1_3 * fVar10_1;
-
-    out[4] = fVar1_3 * (out[4]);
-
-    out[5] = fVar1_3 * fVar29_0;
-
-    out[6] = fVar1_3 * fVar20_1;
-
-    out[7] = fVar1_3 * fVar9_1;
-
-    out[8] = (out[8]) * fVar1_3;
-
-    out[9] = fVar1_3 * fVar28_0;
-
-    out[10] = fVar1_3 * fVar19_2;
-
-    out[11] *= fVar1_3;
-
-    out[12] = fVar1_3 * (out[12]);
-
-    out[13] = fVar1_3 * fVar21_1;
-
-    out[14] = fVar1_3 * fVar17_2;
-
-    out[15] = fVar3_2 * fVar1_3;
-
-    return;
-
-  }
-
-  return;
-
-}
-
-// From src/Core/0x004D3360_Math_Matrix4x4f_operator.cpp
 // FUNCTION: 0x004D3360
 Math::Matrix4x4f& Math::Matrix4x4f::operator=(const float* src)
 {
-    struct Mat4 { float m[16]; };
-    *reinterpret_cast<Mat4*>(this) = *reinterpret_cast<const Mat4*>(src);
+    memcpy(this, src, sizeof(Matrix4x4f));
     return *this;
 }
 
-// From src/Core/0x004D33C0_Math_Matrix4x4f_GetZero.cpp
+namespace Endian {
+void SwapUInt32Array(void* data, unsigned int count);
+}
+
+namespace Gff4 {
+// FUNCTION: 0x004D3380
+void __fastcall SwapMatrix4x4f(void* data)
+{
+    Endian::SwapUInt32Array(data, 0x10);
+}
+
+// FUNCTION: 0x004D3390
+void SwapMatrix4x4fArray(void* data, int count)
+{
+    if (count > 0) {
+        char* p = (char*)data;
+        do {
+            SwapMatrix4x4f(p);
+            p = p + 0x40;
+            --count;
+        } while (count != 0);
+    }
+}
+}
+
 // FUNCTION: 0x004D33C0
 void* Math::Matrix4x4f::GetZero(void)
 {
@@ -289,7 +52,6 @@ void* Math::Matrix4x4f::GetZero(void)
     return &s_zero;
 }
 
-// From src/Core/0x004D33F0_Math_Matrix4x4f_ToQuaternion.cpp
 // FUNCTION: 0x004D33F0
 void Math::Matrix4x4f::ToQuaternion(float* out, float scale)
 {
@@ -349,7 +111,6 @@ void Math::Matrix4x4f::ToQuaternion(float* out, float scale)
     out[3] = q[3];
 }
 
-// From src/Core/0x004D3650_Math_Matrix4x4f_OrthoOffCenterLH.cpp
 // FUNCTION: 0x004D3650
 float* __cdecl Math::Matrix4x4f::OrthoOffCenterLH(float* out, float l, float r, float b, float t, float zn, float zf)
 {
@@ -364,7 +125,6 @@ float* __cdecl Math::Matrix4x4f::OrthoOffCenterLH(float* out, float l, float r, 
     return out;
 }
 
-// From src/Core/0x004D36E0_Math_Matrix4x4f_SetRow.cpp
 // FUNCTION: 0x004D36E0
 void Math::Matrix4x4f::SetRow(unsigned int row, float* v)
 {
@@ -375,7 +135,6 @@ void Math::Matrix4x4f::SetRow(unsigned int row, float* v)
     d[3] = v[3];
 }
 
-// From src/Core/0x004D3730_Math_Matrix4x4f_MultiplyVector4.cpp
 // FUNCTION: 0x004D3730
 float* __cdecl Math::Matrix4x4f::MultiplyVector4(float* out, float* matrix, float* v)
 {
@@ -383,28 +142,25 @@ float* __cdecl Math::Matrix4x4f::MultiplyVector4(float* out, float* matrix, floa
     out[1] = 0.0f;
     out[2] = 0.0f;
     out[3] = 1.0f;
-    union { __m128 m; Lanes4 l; } p;
-    p.m = _mm_mul_ps(_mm_load_ps(matrix), _mm_load_ps(v));
-    out[0] = p.l.x + p.l.y + p.l.z + p.l.w;
-    p.m = _mm_mul_ps(_mm_load_ps(matrix + 4), _mm_load_ps(v));
-    out[1] = p.l.x + p.l.y + p.l.z + p.l.w;
-    p.m = _mm_mul_ps(_mm_load_ps(matrix + 8), _mm_load_ps(v));
-    out[2] = p.l.x + p.l.y + p.l.z + p.l.w;
-    p.m = _mm_mul_ps(_mm_load_ps(matrix + 12), _mm_load_ps(v));
-    out[3] = p.l.x + p.l.y + p.l.z + p.l.w;
+    Math::Vector4f p;
+    p.v = _mm_mul_ps(_mm_load_ps(matrix), _mm_load_ps(v));
+    out[0] = p.x + p.y + p.z + p.w;
+    p.v = _mm_mul_ps(_mm_load_ps(matrix + 4), _mm_load_ps(v));
+    out[1] = p.x + p.y + p.z + p.w;
+    p.v = _mm_mul_ps(_mm_load_ps(matrix + 8), _mm_load_ps(v));
+    out[2] = p.x + p.y + p.z + p.w;
+    p.v = _mm_mul_ps(_mm_load_ps(matrix + 12), _mm_load_ps(v));
+    out[3] = p.x + p.y + p.z + p.w;
     return out;
 }
 
-// From src/Core/0x004D37E0_Math_Matrix4x4f_Transpose.cpp
 // FUNCTION: 0x004D37E0
 Math::Matrix4x4f* Math::Matrix4x4f::Transpose(Matrix4x4f* out)
 {
     float* s = (float*)this + 8;
     float* d = (float*)out + 2;
     int i = 4;
-    V3 t;
-    volatile float* pt = &t.x;
-    (void)pt;
+    Vector3f t;
     while (i != 0) {
         d[-2] = s[-8];
         d[-1] = s[-4];
@@ -417,7 +173,6 @@ Math::Matrix4x4f* Math::Matrix4x4f::Transpose(Matrix4x4f* out)
     return out;
 }
 
-// From src/Core/0x004D3830_Math_Matrix4x4f_InverseRigid.cpp
 // FUNCTION: 0x004D3830
 float* Math::Matrix4x4f::InverseRigid(float* out)
 {
@@ -441,25 +196,22 @@ float* Math::Matrix4x4f::InverseRigid(float* out)
     return out;
 }
 
-// From src/Core/0x004D38E0_Math_Matrix4x4f_GetIdentity.cpp
 // FUNCTION: 0x004D38E0
 void* Math::Matrix4x4f::GetIdentity(void)
 {
-    static IdentityInit s_init;
+    static Matrix4x4f s_identity;
     static bool s_built;
-    static float s_identity[16];
     if (!s_built) {
-        memset(s_identity, 0, 0x40);
-        s_identity[0] = 1.0f;
-        s_identity[5] = 1.0f;
-        s_identity[10] = 1.0f;
-        s_identity[15] = 1.0f;
+        memset(&s_identity, 0, 0x40);
+        s_identity.m00 = 1.0f;
+        s_identity.m11 = 1.0f;
+        s_identity.m22 = 1.0f;
+        s_identity.m33 = 1.0f;
         s_built = true;
     }
-    return s_identity;
+    return &s_identity;
 }
 
-// From src/Core/0x004D3940_Math_Matrix4x4f_FromQuaternion.cpp
 // FUNCTION: 0x004D3940
 void __cdecl Math::Matrix4x4f::FromQuaternion(float* out, const float* quaternion)
 {
@@ -496,7 +248,6 @@ void __cdecl Math::Matrix4x4f::FromQuaternion(float* out, const float* quaternio
     out[15] = 1.0f;
 }
 
-// From src/Core/0x004D3A60_Math_Matrix4x4f_PerspectiveFovRH.cpp
 // FUNCTION: 0x004D3A60
 float* __cdecl Math::Matrix4x4f::PerspectiveFovRH(float* out, float fovY, float aspect, float zn, float zf)
 {
@@ -512,7 +263,6 @@ float* __cdecl Math::Matrix4x4f::PerspectiveFovRH(float* out, float fovY, float 
     return out;
 }
 
-// From src/Core/0x004D3AE0_Math_Matrix4x4f_FromScale.cpp
 // FUNCTION: 0x004D3AE0
 float* __cdecl Math::Matrix4x4f::FromScale(float* out, float* scale)
 {
@@ -524,7 +274,6 @@ float* __cdecl Math::Matrix4x4f::FromScale(float* out, float* scale)
     return out;
 }
 
-// From src/Core/0x004D3B30_Math_Matrix4x4f_FromTranslation.cpp
 // FUNCTION: 0x004D3B30
 float* __cdecl Math::Matrix4x4f::FromTranslation(float* out, float* translation)
 {
@@ -536,7 +285,6 @@ float* __cdecl Math::Matrix4x4f::FromTranslation(float* out, float* translation)
     return out;
 }
 
-// From src/Core/0x004D3B80_Math_Matrix4x4f_TranslationFromVector4.cpp
 // FUNCTION: 0x004D3B80
 Math::Matrix4x4f Math::Matrix4x4f::TranslationFromVector4(const Vector4f& v)
 {
@@ -548,7 +296,6 @@ Math::Matrix4x4f Math::Matrix4x4f::TranslationFromVector4(const Vector4f& v)
     return m;
 }
 
-// From src/Core/0x004D3BD0_Math_Matrix4x4f_FromAxisAngle.cpp
 // FUNCTION: 0x004D3BD0
 float* __cdecl Math::Matrix4x4f::FromAxisAngle(float* out, float* axis, float angle)
 {
@@ -582,7 +329,6 @@ float* __cdecl Math::Matrix4x4f::FromAxisAngle(float* out, float* axis, float an
     return out;
 }
 
-// From src/Core/0x004D3D00_Math_Matrix4x4f_FromQuaternionTranslation.cpp
 // FUNCTION: 0x004D3D00
 void __cdecl Math::Matrix4x4f::FromQuaternionTranslation(float* out, float* q, float* t)
 {
@@ -619,7 +365,6 @@ void __cdecl Math::Matrix4x4f::FromQuaternionTranslation(float* out, float* q, f
     out[15] = 1.0f;
 }
 
-// From src/Core/0x004D3E30_Math_Matrix4x4f_FromQuaternionTranslationScale.cpp
 // FUNCTION: 0x004D3E30
 Math::Matrix4x4f* __cdecl Math::Matrix4x4f::FromQuaternionTranslationScale(Matrix4x4f* out, const float* q, const float* translation, const float* scale)
 {
@@ -658,7 +403,6 @@ Math::Matrix4x4f* __cdecl Math::Matrix4x4f::FromQuaternionTranslationScale(Matri
     return out;
 }
 
-// From src/Core/0x004D3F80_Math_Matrix4x4f_InverseScaled.cpp
 // FUNCTION: 0x004D3F80
 float* Math::Matrix4x4f::InverseScaled(float* out, float* scale)
 {
@@ -681,17 +425,4 @@ float* Math::Matrix4x4f::InverseScaled(float* out, float* scale)
     out[7] = out[7] * sy;
     out[11] = out[11] * sz;
     return out;
-}
-
-// From src/Core/0x0053CA70_Math_Matrix4x4f_GetTranslationDivW.cpp
-// FUNCTION: 0x0053CA70
-void Math::Matrix4x4f::GetTranslationDivW(float* out)
-{
-    float w = Floats()[15];
-    float r;
-    _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&w)));
-    float f = (2.0 - r * w) * r;
-    out[0] = f * Floats()[3];
-    out[1] = Floats()[7] * f;
-    out[2] = f * Floats()[11];
 }
