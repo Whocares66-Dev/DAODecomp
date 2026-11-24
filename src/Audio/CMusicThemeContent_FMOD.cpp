@@ -312,7 +312,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(std::wstring* out)
     }
     float musicState = -2.0f;
     out->append(L"(int = ");
-    out->append(ECBase::ECString::FromLong(unk128, 0));
+    out->append(ECBase::ECString((long)unk128, 0));
     out->append(L")");
     if (unk44 != 0) {
         FMOD::EventParameter* p1;

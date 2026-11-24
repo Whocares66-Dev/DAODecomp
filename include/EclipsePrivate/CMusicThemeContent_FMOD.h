@@ -29,7 +29,7 @@ public:
     ECString Left(unsigned n);
     void Assign(const char* s);
     void Assign(const wchar_t* s);
-    static ECString __thiscall FromLong(long value, const wchar_t* format);
+    ECString(long value, const wchar_t* format);
     static void Format(void* dest, const wchar_t* format, ...);
 };
 }

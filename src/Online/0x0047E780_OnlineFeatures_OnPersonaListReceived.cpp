@@ -1,8 +1,5 @@
 #include <xstring>
-// FromLong returns a pool string through the ECX result pointer.
-#define AssignInt(a,b) AssignInt(a,b); static ECString __thiscall FromLong(long, const wchar_t*)
 #include "ECBase/ECString.h"
-#undef AssignInt
 // Keep the one-argument VC8 wrapper out of line, as in the executable.
 template<> __declspec(noinline) ECBase::PoolString& ECBase::PoolString::append(const ECBase::PoolString&);
 
@@ -83,7 +80,7 @@ void OnlineFeatures::OnPersonaListReceived(PersonaList* personaList) {
   FUN_0041E260()->vf58(personaList->vf04(0));
  } else {
   ECBase::ECString name(L"DragonAge_");
-  name.append(ECBase::ECString::FromLong(rand(),0));
+  name.append(ECBase::ECString((long)rand(), 0));
   if (name.size() > 0x3f) name=name.Left(0x3f);
   FeslBuffer buffer(name.ToUtf8().c_str());
   FUN_0041E260()->vf54(&buffer);

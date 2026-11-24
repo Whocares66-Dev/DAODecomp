@@ -1,9 +1,6 @@
 #include <windows.h>
 
-// FromLong receives its ECString return buffer in ecx.
-#define AssignInt(a, b) AssignInt(a, b); static ECString __thiscall FromLong(long, const wchar_t*)
 #include "ECBase/ECString.h"
-#undef AssignInt
 
 extern "C" void _WriteBarrier();
 extern "C" void _ReadWriteBarrier();
@@ -184,7 +181,7 @@ void Online::HttpRequest::AddDefaultParameters() {
     if (version) {
         {
             ParameterText key(L"version");
-            (*params)[key] = ECBase::ECString::FromLong(version->GetDword_0x0(), 0);
+            (*params)[key] = ECBase::ECString(version->GetDword_0x0(), 0);
         }
     }
 

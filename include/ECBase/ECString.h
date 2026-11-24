@@ -81,6 +81,11 @@ public:
     }
     static int __stdcall HasExtensionOfThree(const ECString* self);
     static void __cdecl AssignInt(int, ECString*);
+    // A converting constructor, out of line in the exe (0x004C2770, the address library's 4542, 2026-11-23): empties
+    // this, then formats the value, with a default format when the format is null. Its siblings (unsigned long) 4543
+    // and (float) 4544 are not declared yet: nothing calls them by these names, and declaring a second member here
+    // reorders one instruction in GraphicsStructures::BuildPrimitiveBlueprint 0x00557590 (dev/2026-11-23-big-headers.md).
+    ECString(long value, const wchar_t* format);
 };
 
 }
