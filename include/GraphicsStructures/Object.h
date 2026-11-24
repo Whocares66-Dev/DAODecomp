@@ -162,7 +162,7 @@ public:
     virtual void ReleaseDependents();                                                                              // slot 57, 0x00549690
     virtual void RebindDependents();                                                                               // slot 58, 0x00549740
     virtual bool AttachToObjectNodeByHandle(unsigned int handle, const ECBase::ECString* nodeName);                // slot 59, 0x005427B0
-    virtual void AttachToObjectNode();                                                                             // slot 60, 0x0054D860 (signature not settled)
+    virtual bool AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const ECBase::ECString* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation); // slot 60, 0x0054D860 (ret 0x14)
     virtual bool DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName);                          // slot 61, 0x00542810
     virtual bool DetachFromNode(ObjectNode* node);                                                                 // slot 62, 0x0054A1A0
     virtual void TriggerEmitterBurst(const wchar_t* name);                                                         // slot 64, 0x00549800

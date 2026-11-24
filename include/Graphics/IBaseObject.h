@@ -9,7 +9,7 @@ class Quaternion;
 namespace ECBase { class ECString; template<class T> class ECDynArray; }
 namespace Multithreading { template<class T> class SynchSafePointer; }
 namespace FacialAnimation { class IFaceAnimatable; }
-namespace GraphicsStructures { class ObjectNode; class ObjectNodeCrust; struct LightmapRecord; }
+namespace GraphicsStructures { class Object; class ObjectNode; class ObjectNodeCrust; struct LightmapRecord; }
 
 namespace Graphics {
 class IBaseObject : public IMemoryFootprint {
@@ -72,7 +72,7 @@ public:
     virtual void ReleaseDependents();                                       // slot 57, 0x00549690
     virtual void RebindDependents();                                        // slot 58, 0x00549740
     virtual bool AttachToObjectNodeByHandle(unsigned int handle, const ECBase::ECString* nodeName); // slot 59, 0x005427B0
-    virtual void AttachToObjectNode();                                     // slot 60, 0x0054D860 (signature not settled)
+    virtual bool AttachToObjectNode(GraphicsStructures::Object* targetObject, GraphicsStructures::ObjectNode* targetNode, const ECBase::ECString* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation); // slot 60, 0x0054D860 (ret 0x14)
     virtual bool DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName); // slot 61, 0x00542810
     virtual bool DetachFromNode(GraphicsStructures::ObjectNode* node);      // slot 62, 0x0054A1A0
     virtual void BakeStatic();                                             // slot 63, 0x00545E30
