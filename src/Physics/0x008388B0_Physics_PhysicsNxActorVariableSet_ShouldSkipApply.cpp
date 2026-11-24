@@ -1,8 +1,6 @@
+#include "ECBase/ECString.h"
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 namespace std {
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
 
 namespace Physics {
@@ -40,7 +38,7 @@ class PhysicsSub {
 public:
     virtual void vf0();
     virtual void vf4();
-    virtual std::wstring* vf8();
+    virtual ECBase::ECString* vf8();
 };
 
 void* __cdecl GetActorOwner(NxActor* obj);
@@ -82,14 +80,14 @@ template<> bool Physics::PhysicsNxActorVariableSet<NxVec3>::ShouldSkipApply()
     if (unk4->isDynamic()) {
         return false;
     }
-    std::wstring s;
+    ECBase::ECString s;
     Physics::ActorLink* owner = (Physics::ActorLink*)Physics::GetActorOwner(unk4);
     if (owner != 0) {
         if (owner->vf48() != 0) {
             void* x = 0;
             if (owner->vf48()->vf04() != 0) {
                 x = owner->vf48()->vf04();
-                std::wstring* src = ((Physics::PhysicsSub*)((char*)x + 8))->vf8();
+                ECBase::ECString* src = ((Physics::PhysicsSub*)((char*)x + 8))->vf8();
                 s = *src;
             }
         }

@@ -1,7 +1,6 @@
+#include "ECBase/ECString.h"
 #include <string>
 namespace std {
-template<> wstring::basic_string();
-template<> wstring::~basic_string();
 template<> wstring& wstring::operator=(const wstring&);
 }
 #include <new>
@@ -9,7 +8,7 @@ template<> wstring& wstring::operator=(const wstring&);
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 #pragma intrinsic(_ReadBarrier)
-typedef std::wstring NameString;
+typedef ECBase::ECString NameString;
 typedef Gff4::TemplateView TemplateStorage;
 typedef NameString (Gff4::StructReader::*ReadName)(unsigned, const NameString&);
 typedef TemplateStorage (Gff4::StructReader::*ReadView)();

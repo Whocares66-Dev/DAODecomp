@@ -50,15 +50,15 @@ void GraphicsStructures::ObjectNodeEmitterSprite::RegisterPhysics(void* physicsW
     if (unk310->bit130 & 1) {
         Physics::MaterialPrototype* m = 0;
         if (unk328 == 0) {
-            std::wstring local;
+            ECBase::ECString local;
             ECBase::ECString::Format(&local, L"ObjectNodeEmitterSprite_%d", this);
-            *(std::wstring*)((char*)this + 0x314) = local;
+            *(ECBase::ECString*)((char*)this + 0x314) = local;
         }
         m = new Physics::MaterialPrototype();
         m->unk0 = unk3E4;
         m->unk4 = 0.5f;
         m->unk8 = unk3E0;
-        *(std::wstring*)&m->name = *(std::wstring*)((char*)this + 0x314);
+        *(ECBase::ECString*)&m->name = *(ECBase::ECString*)((char*)this + 0x314);
         void** vt = *(void***)physicsWorld;
         ((void (__thiscall*)(void*, void*))vt[17])(physicsWorld, m);
     }

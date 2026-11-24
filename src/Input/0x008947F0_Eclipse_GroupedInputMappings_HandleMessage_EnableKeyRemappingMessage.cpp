@@ -1,6 +1,5 @@
+#include "ECBase/ECString.h"
 #include <string>
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
 
 namespace Eclipse {
@@ -42,8 +41,8 @@ public:
 class GroupedInputMappings {
 public:
     int pad0[0x2f];
-    std::wstring name;
-    GroupedInputs* GetAction(std::wstring key);
+    ECBase::ECString name;
+    GroupedInputs* GetAction(ECBase::ECString key);
     bool HandleMessage_EnableKeyRemappingMessage(void* msg);
 };
 }
@@ -58,7 +57,7 @@ public:
 
 struct KeyRemapMessage {
     int pad0;
-    std::wstring text;
+    ECBase::ECString text;
     int kind;
 };
 
@@ -69,12 +68,12 @@ bool Eclipse::GroupedInputMappings::GroupedInputMappings::HandleMessage_EnableKe
     InputMapper::Get()->unk5C = 1;
     name = m->text;
     if (m->kind == 0) {
-        Eclipse::GroupedInputMappings::GroupedInputs* a = GetAction(std::wstring(name));
+        Eclipse::GroupedInputMappings::GroupedInputs* a = GetAction(ECBase::ECString(name));
         a->field58.vslot21(1);
         return true;
     }
     if (m->kind == 1) {
-        Eclipse::GroupedInputMappings::GroupedInputs* b = GetAction(std::wstring(name));
+        Eclipse::GroupedInputMappings::GroupedInputs* b = GetAction(ECBase::ECString(name));
         b->field68.vslot21(1);
         return true;
     }

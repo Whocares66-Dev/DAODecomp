@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 #include "../../include/Physics/ShapePrototype.h"
 
@@ -89,7 +90,7 @@ void Physics::ShapePrototype::CopyCommonFieldsTo(void* dest)
     char* s = (char*)this;
     char* d = (char*)dest;
     *(int*)(d + 4) = *(int*)(s + 4);
-    ((std::wstring*)(d + 8))->operator=(*(std::wstring*)(s + 8));
+    ((ECBase::ECString*)(d + 8))->operator=(*(ECBase::ECString*)(s + 8));
     int* sp = (int*)(s + 0x30);
     int* dp = (int*)(d + 0x30);
     if (dp != sp) {
@@ -116,7 +117,7 @@ void Physics::ShapePrototype::CopyCommonFieldsTo(void* dest)
     *(float*)(d + 0x6c) = *(float*)(s + 0x6c);
     *(unsigned char*)(d + 0x70) = *(unsigned char*)(s + 0x70);
     *(unsigned char*)(d + 0x71) = *(unsigned char*)(s + 0x71);
-    ((std::wstring*)(d + 0x74))->operator=(*(std::wstring*)(s + 0x74));
+    ((ECBase::ECString*)(d + 0x74))->operator=(*(ECBase::ECString*)(s + 0x74));
     *(__m128*)(d + 0x90) = *(__m128*)(s + 0x90);
     *(__m128*)(d + 0xa0) = *(__m128*)(s + 0xa0);
     *(__m128*)(d + 0xb0) = *(__m128*)(s + 0xb0);

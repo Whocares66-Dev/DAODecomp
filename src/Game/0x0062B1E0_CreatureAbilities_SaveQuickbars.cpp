@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xstring>
 namespace std { template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > : public _String_val<wchar_t, allocator<wchar_t> > {
 public:
@@ -32,7 +33,7 @@ namespace Gff4 { struct BlockRef {
  void ResizeList(unsigned);
  void* GetStructListElement(void*,unsigned);
  void SetUInt32(unsigned,void*);
- void SetStringById(unsigned,const std::wstring&);
+ void SetStringById(unsigned,const ECBase::ECString&);
  bool HasField(unsigned);
  void SetInt8(unsigned,char*);
 }; }
@@ -41,8 +42,8 @@ class CreatureAbilities { public:
  int pad0[0x30/4]; SmartData::Attribute autoLevelUp;
  int pad1[(0x14c-0x40)/4]; Map<int,QuickslotEntry*> quickbars[5]; int activeQuickbar;
  void SaveQuickbars(Gff4::BlockRef*);
- std::wstring GetModuleListWithCurrent();
- std::wstring GetModuleOverrideListWithCurrent();
+ ECBase::ECString GetModuleListWithCurrent();
+ ECBase::ECString GetModuleOverrideListWithCurrent();
 };
 // FUNCTION: 0x0062B1E0
 void CreatureAbilities::SaveQuickbars(Gff4::BlockRef* saveStruct) {
@@ -59,8 +60,8 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef* saveStruct) {
     if(entry) {
      Gff4::BlockRef item; list.GetStructListElement(&item,idx);
      item.SetUInt32(0x3fb7,&entry->unk0);
-     item.SetStringById(0x3fb8,reinterpret_cast<const std::wstring&>(entry->name));
-     if(item.HasField(0x3fbf)) item.SetStringById(0x3fbf,std::wstring(reinterpret_cast<ResRef&>(entry->resRef).ToCString()));
+     item.SetStringById(0x3fb8,reinterpret_cast<const ECBase::ECString&>(entry->name));
+     if(item.HasField(0x3fbf)) item.SetStringById(0x3fbf,ECBase::ECString(reinterpret_cast<ResRef&>(entry->resRef).ToCString()));
      if(item.HasField(0x3fcb)) { char key=(char)bar.Key(cursor); item.SetInt8(0x3fcb,&key); }
     }
     bar.Next(cursor); ++idx;
