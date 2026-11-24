@@ -1,19 +1,20 @@
 #pragma once
 #include "Graphics/MaterialArtTexture.h"
-
-#include <string>
+#include "ECBase/ECString.h"
 
 namespace Graphics {
+
+// A texture parameter fed by a frame-buffer effect. vftable 0x00AF44F4: GetType is Stub::ReturnEight, the other
+// slots are MaterialArtTexture's. 0x6C bytes (GetMemoryFootprint 0x00508CF0). SetEffectSource 0x00508D00 assigns
+// both names through ECString::operator= 0x004C2AB0.
 class MaterialArtEffectTexture : public Graphics::MaterialArtTexture {
 public:
-    virtual ~MaterialArtEffectTexture();  // slot 0, 0x00508D30
-    virtual void GetMemoryFootprint(int *bytes, int *extra);  // override slot 1, matched, 0x00508CF0
-    MaterialArtEffectTexture();
+    virtual ~MaterialArtEffectTexture();                       // 0x00508C80
+    virtual void GetMemoryFootprint(int* bytes, int* extra);  // 0x00508CF0
+    MaterialArtEffectTexture();                                // 0x00508C10
     virtual int GetType();
-    void SetEffectSource(const void* effectName, const void* resourceName);
-    std::wstring effectName;  // +0x34 own, 1 files; also: ? effectName (own, 2 files)
-    std::wstring resourceName;  // +0x50 own, 3 files
+    void SetEffectSource(const ECBase::ECString* effectName, const ECBase::ECString* resourceName);
+    ECBase::ECString effectName;    // +0x34
+    ECBase::ECString resourceName;  // +0x50
 };
 }
-
-

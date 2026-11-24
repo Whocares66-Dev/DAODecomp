@@ -1,44 +1,20 @@
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
-
-namespace std {
-
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-#endif
-
-}
+#include "ECBase/ECString.h"
 
 namespace Graphics {
-
-
-
-
-
-#if !defined(DAO_DECL_MATERIALREQUIREDSTREAMTEMP) || defined(MaterialRequiredStreamTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialRequiredStreamTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALREQUIREDSTREAMTEMP
-#endif
-class MaterialRequiredStreamTemp : public ::Graphics::MaterialBuilderTemp {
+// The material builder's <RequiredStreamData> (kind 0x80). vftable 0x00AF4BE4: Build (the folded empty 0x005BDCF0),
+// ReadAttributes 0x00509230, GetKind, GetName (folded getter of +8), SetName (folded 0x0050C500). 0x24 bytes:
+// constructor 0x0050A3C0, destructor 0x0050A420.
+class MaterialRequiredStreamTemp : public MaterialBuilderTemp {
 public:
-
-    std::wstring name;
     MaterialRequiredStreamTemp();
-    virtual void vf10();
-    virtual void SetName(const std::wstring& s);
     virtual ~MaterialRequiredStreamTemp();
     virtual void Build();
     virtual void ReadAttributes(const wchar_t** attributes);
-};
-#endif
+    virtual const ECBase::ECString* GetName();      // slot 4 (folded 0x004F9390)
+    virtual void SetName(const ECBase::ECString& name);
 
+    ECBase::ECString name;                          // +0x08
+};
 }
