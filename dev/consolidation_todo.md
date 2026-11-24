@@ -13,6 +13,23 @@ these are about the source telling the truth.
   real `<string>` vs a stand-in need one choice (see the LocString prototype report in git history, 2026-11-19).
 - `ScriptBackend` does not exist (addr-lib issue #16, 2026-11-19): its 104 functions belong to ScriptVariableTable, CCParty, CCCreatureStats and others, by what their callers put in ecx. 270 matched files mention it; the upstream sync sends back those whose names went stale, and the rest (a `ScriptBackend` stand-in struct used to make offsets line up) need the real classes when consolidated.
 
+## The target is the original source files, not one file per class (the user, 2026-11-24)
+
+"We need to restore the original source files, not necessarily one per class." No unit was compiled /GL
+(dev/2026-11-24-gl-subset.md): every custom register convention and register reliance in the exe is a same-file
+effect, made when caller and callee were in one translation unit. So consolidation is translation-unit
+reconstruction, and it is also what matches the functions once set aside as `LTCG:` (`SAMEUNIT:` give-ups).
+- Group by the original object file: the linker kept each object's functions contiguous and in source order, so
+  contiguous address ranges (with the class and the file's statics/strings as cross-checks) give the grouping and
+  the order. One original .cpp can hold several classes, or a class and free helpers (GRenderer_Cxform.cpp,
+  SoundManager.cpp: AppendTableCellPath with GetStringByRowId, misfiled under CRules); a class can span files.
+- Each function lives in exactly one file (one definition); inline members belong in the class header (the
+  duplicate-definitions pass, dev/2026-11-24-duplicates.md, found most remaining duplicates are such members).
+- Prerequisite per group: real headers for the classes involved (the header/class work), so the grouped file
+  includes them instead of private copies.
+- Inputs: tools/link/conventions.py and gl_evidence.py (pairs that must share a file), the SAMEUNIT notes,
+  addr-lib's address ranges and names.
+
 ## Plan when consolidation resumes (user, 2026-11-19: decompile first, consolidate later unless needed)
 
 Pilot (4 classes, 418 files, commit a4c15d74): tools/classhdr.py + tools/consolidate.py moved 265 files (63%) to shared
