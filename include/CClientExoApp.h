@@ -16,6 +16,14 @@ class CProjectileManager;
 class CCPlayer;
 class GameModeController;
 class IGUISystem;
+class AIMaster;
+class RIMTreeManager;
+class CGameObjectArray;
+class SaveLoadProxy;
+class CGameObject;
+class CCTrigger;
+class CCPlaceable;
+namespace Pathfinding { class World; }
 
 class CClientExoApp : public SmartData::SmartObject {
 public:
@@ -33,20 +41,31 @@ public:
     CCArea* GetAreaById(unsigned int id);      // 0x005D5960
     CProjectile* GetProjectileById(unsigned int id);  // 0x005D5AF0
     CCObject* GetObjectById(unsigned int id);  // 0x005D5BE0
+    CGameObject* GetGameObjectById(unsigned int id);  // 0x005D5840
+    CCTrigger* GetTriggerById(unsigned int id);       // 0x005D5AA0
+    CCPlaceable* GetPlaceableById(unsigned int id);   // 0x005D5B40
     int GetControlledCreatureId();             // 0x005D5CA0: the player's (+0xD0) +0x5C, or -1
     CCArea* GetControlledCreatureArea();       // 0x005D6B30
     int GetGameMode();                         // 0x005D5E70: the game mode controller's (+0x114) mode, or -1
 
     // fields: data/structs.csv (CClientExoApp), each with the instruction that reaches it
-    char pad58[0xD0 - 0x58];
+    char pad58[0xC0 - 0x58];
+    RIMTreeManager* moduleResourceManager;     // +0xC0: 0x0070717C mov edi,[eax+0xc0] in SharedCharacterStage's constructor
+    char padC4[0xCC - 0xC4];
+    CGameObjectArray* objectArray;             // +0xCC: 0x007E57E6 mov ecx,[ecx+0xcc] in CCAreaOfEffectObject's constructor
     CCPlayer* player;                          // +0xD0: 0x005DB989 mov [esi+0xd0],eax in Initialize
     char padD4[0x104 - 0xD4];
     CProjectileManager* projectileManager;     // +0x104: 0x005D5125 mov [esi+0x104],eax in LoadModuleResources
     char pad108[0x114 - 0x108];
     GameModeController* gameModeController;    // +0x114: 0x005D5E70 mov ecx,[ecx+0x114] in GetGameMode
-    char pad118[0x158 - 0x118];
+    Pathfinding::World* pathfindingWorld;      // +0x118: 0x006B6079 mov ecx,[edx+0x118] in CCCreature::OnPositionChanged
+    char pad11C[0x150 - 0x11C];
+    SaveLoadProxy* saveLoadProxy;              // +0x150: 0x006BE295 mov ecx,[eax+0x150] in CCCreature::BuildModel
+    char pad154[0x158 - 0x154];
     IGUISystem* guiSystem;                     // +0x158: 0x005D4F25 mov [ecx+0x158],esi in SetGUISystem
-    char pad15C[0x2F0 - 0x15C];
+    char pad15C[0x1AC - 0x15C];
+    AIMaster* aiMaster;                        // +0x1AC: 0x0079AE27 mov ecx,[eax+0x1ac] in CCTrigger::~CCTrigger
+    char pad1B0[0x2F0 - 0x1B0];
 };
 
 extern CClientExoApp* g_clientExoApp;

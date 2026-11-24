@@ -12,6 +12,27 @@ class SubActionProgress;
 class CScriptEvent;
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
+    CCObject(unsigned char objectType, int objectId);              // 0x00699670
+    CCObject(const CCObject& other);                               // 0x007515D0
+    virtual ~CCObject();                                           // 0x0069A140
+    // CGameObject's slots CCObject overrides (CCTrigger's tables, 0x00B1FEF4)
+    virtual void SetId(int id);                                    // slot 1, 0x00694CD0
+    virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);  // slot 22, 0x00697B50
+    virtual void SaveToStruct(void* saveBlock);                    // slot 21, 0x00697EE0
+    virtual int ReadFields(void* a1, void* a2, void* a3);          // slot 23, 0x0069AAD0
+    virtual void GetDebugString(void* outString);                  // slot 24, 0x00694D10
+    // SEffectsHolder's slots CCObject overrides (table at +0x70, 0x00B1FDCC)
+    virtual void QueueEffectAnimation(CGameEffect* effect);        // 0x006977C0
+    virtual unsigned int Get();                                    // 0x00639DA0
+    virtual unsigned char GetObjectType();                         // 0x00699F20
+    virtual void RunEventScript(int event_id);                     // 0x0069A130
+    virtual void* GetObjectTimer();                                // 0x0069A0C0
+    virtual void PlayAnimation(unsigned int animId);               // 0x00699F30
+    virtual int CreateVisualForEffect(void* effect);               // slot 15, 0x00695E70 (library: CCObject::StartEffectVfx; rename to be sent)
+    virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);  // 0x00697830
+    virtual void ApplyCameraShake(void* effect);                   // 0x00695FE0
+    virtual int GetModelLodLevel();                                // 0x00695DE0
+    virtual int IsActive();                                        // 0x00699FA0
     virtual void GetStrikePoint(float *out, int unused);
     virtual void SetFacingAngle(float angle);
     virtual void OnPositionChanged(int a1, int a2);
@@ -109,7 +130,17 @@ public:
     void SetOrientation(const __m128* v);                          // 0x00694CE0
     unsigned char IsRootMotionClipHeld();
     int RequestPath(CCCreature* creature, const Math::Vector4f* target, const Math::Vector4f* overrideStart);  // 0x0073EA80
-    char padBases[0x120 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
+    void ReleaseAnimation();                                       // 0x00752B80
+    bool CreateAnimBase(int arg);                                  // 0x00694DB0
+    unsigned char IsAnimationLooping(int animId);                  // 0x00695390
+    void SetNextAnimation(int animId);                             // 0x006956D0
+    int GetNextAnimation();                                        // 0x00695700
+    void UpdateRoom();                                             // 0x00695D70
+    void ReplayEffectAnimation(unsigned char flag);                // 0x006964D0
+    void SetObjectInteractive(unsigned char value);                // 0x0069BA70
+    char padBases[0xB8 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
+    int namedSlot;                // +0xB8: the module's named-object slot (CCTrigger::~CCTrigger 0x0079ADD0)
+    char padBC[0x120 - 0xBC];
     Math::Vector4f position;      // +0x120
     Math::Vector4f orientation;   // +0x130
     char pad_140[0x1B0 - 0x140];
@@ -120,6 +151,7 @@ public:
     char pad2B4[0x440 - 0x2b4];
 };
 
+typedef char CCObject_namedSlot_at_0xB8[offsetof(CCObject, namedSlot) == 0xB8 ? 1 : -1];
 typedef char CCObject_position_at_0x120[offsetof(CCObject, position) == 0x120 ? 1 : -1];
 typedef char CCObject_groundVector_at_0x1B0[offsetof(CCObject, groundVector) == 0x1B0 ? 1 : -1];
 typedef char CCObject_aiLevel_at_0x2B0[offsetof(CCObject, aiLevel) == 0x2B0 ? 1 : -1];

@@ -17,10 +17,7 @@
 
 #define std EffectContainers
 #define Stub EffectListBase
-// CCObject implements effects slot 15 as StartEffectVfx.
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #undef Stub
 #undef std
 
@@ -157,7 +154,7 @@ public:
     virtual void RunEventScript(int event_id);
     virtual void* GetObjectTimer();
     virtual void PlayAnimation(unsigned int animId);
-    virtual int StartEffectVfx(void* effect);
+    virtual int CreateVisualForEffect(void* effect);
     virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);
     virtual void RemoveVfx(int handle, int immediate);
     virtual void ApplyCameraShake(void* effect);
