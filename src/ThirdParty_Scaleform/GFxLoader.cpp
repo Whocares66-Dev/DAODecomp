@@ -8,9 +8,6 @@ unsigned char FUN_0090C340(unsigned int value, unsigned int* outValue);
 
 
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int);
-}
 
 
 class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GRefCountAlloc(n, GMemory::Alloc); } __forceinline GFxParseControl() throw() : GFxState(13) { unk14=0; } };
@@ -43,8 +40,8 @@ int GFxLoader::CreateMovie(char* name, unsigned int flags) {
 // From src/ThirdParty_Scaleform/0x0090C7A0_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C7A0
 GFxLoader::GFxLoader(void** a, void** b, void** c) throw() {
- stateBag = new (GRefCountAlloc(sizeof(GFxResourceLib), GMemory::Alloc)) GFxResourceLib;
- impl = new (GRefCountAlloc(sizeof(GFxLoaderImpl), GMemory::Alloc)) GFxLoaderImpl(stateBag);
+ stateBag = ::new(GRefCountAlloc(sizeof(GFxResourceLib), GMemory::Alloc)) GFxResourceLib;
+ impl = ::new(GRefCountAlloc(sizeof(GFxLoaderImpl), GMemory::Alloc)) GFxLoaderImpl(stateBag);
  if (impl) {
   ((void (__thiscall ***)(void*, int, void*))this)[0][2](this, 10, *a);
   GFxParseControl* p = new GFxParseControl;

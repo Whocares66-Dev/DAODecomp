@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GASGlobalContext.h"
 #include "GASObjectInterface.h"
 #include "GRefCountBaseImpl.h"
@@ -21,24 +22,7 @@ int** __fastcall FUN_0090F280(int**);
 
 struct GASGlobalContext;
 
-template<class T>
-class GPtr {
-public:
-    T* object;
-    __forceinline GPtr(GASGlobalContext*, unsigned);
-    __forceinline ~GPtr() throw() {
-        if (object)
-            ((GASObjectInterface::Data::VTable*)object->unk8)->release(
-                (GASObjectInterface::Data*)object, 0);
-    }
-};
 
-void __fastcall FUN_00939640(void*, void*, GPtr<GASObject>*, unsigned);
-
-template<class T>
-__forceinline GPtr<T>::GPtr(GASGlobalContext* g, unsigned type) {
-    ((void (__thiscall *)(void*, GPtr<GASObject>*, unsigned))FUN_00939640)(g, (GPtr<GASObject>*)this, type);
-}
 
 struct GASStringContext {
     GASGlobalContext* global;
@@ -60,6 +44,7 @@ public:
     char pad[0x78];
     GASStringContext context;
     void* Forward();
+    inline GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const { return context.global->GetPrototype(typeArg); }
 };
 
 class GASArrayObject : public GASObject {
@@ -78,6 +63,6 @@ GASArrayObject::GASArrayObject(GFxHolder* holder) throw()
     : GASObject(0), unk30(holder->Forward()) {
     FUN_0090F280(&unk40);
     recursionDepth = 0;
-    ((GASObject*)((char*)this + sizeof(GRefCountBaseImpl)))->GASObject::vfunction16(&holder->context, GPtr<GASObject>(holder->context.global, 2).object);
+    ((GASObject*)((char*)this + sizeof(GRefCountBaseImpl)))->GASObject::vfunction16(&holder->context, holder->GetPrototype((GASBuiltinType)2));
 }
 

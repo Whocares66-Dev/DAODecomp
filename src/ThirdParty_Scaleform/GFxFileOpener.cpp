@@ -1,8 +1,5 @@
 #include "../../include/GFxFileOpener.h"
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int size);
-}
 
 void FUN_0090C4A0(char* p, int value, int arg);
 

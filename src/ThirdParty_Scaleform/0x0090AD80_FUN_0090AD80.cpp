@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxStream.h"  // verified class header (tools/adopt.py)
 #include "GFile.h"  // verified class header (tools/adopt.py)
 struct GFileRefVt {
@@ -21,7 +22,6 @@ struct GFxWriter {
     GFxWriteBuf* buf;
 };
 
-namespace GMemory { void __stdcall Free(void* ptr); }
 
 // Flushes the pending write buffer to the stream, then releases the stream and frees the buffer.
 // FUNCTION: 0x0090AD80
@@ -35,7 +35,7 @@ void FUN_0090AD80(GFxWriter* w)
     }
     GFile* s = b->stream;
     if (s)
-        reinterpret_cast<GFileRefVt*>(s->unk8)->Release(s, 0);
+        s->Release();
     GMemory::Free(b);
     w->buf = 0;
 }

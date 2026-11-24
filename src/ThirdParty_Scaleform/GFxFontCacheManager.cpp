@@ -1,11 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "../../include/GFxFontCacheManager.h"
 
-inline void* operator new(unsigned int, void* p) throw() { return p; }
-
-inline void operator delete(void*, void*) throw() {}
-
-struct GMemory { static void* __stdcall Alloc(unsigned int size) throw(); static void __stdcall Free(void* ptr) throw();
-};
 
 // From src/ThirdParty_Scaleform/0x009746B0_FUN_009746B0.cpp
 // FUNCTION: 0x009746B0

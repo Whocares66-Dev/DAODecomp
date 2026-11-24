@@ -1,9 +1,9 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxKeyboardState.h"
 #include "GASObjectInterface.h"
 #include <stddef.h>
 
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 class RefThing;
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface
 {

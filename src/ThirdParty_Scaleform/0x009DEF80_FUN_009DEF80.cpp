@@ -1,6 +1,5 @@
 #include "GImage.h"  // verified class header (tools/adopt.py)
 struct ZeroState { unsigned w,h,a,b,c; ZeroState(unsigned x,unsigned y):w(x),h(y),a(0),b(0),c(0) {} };
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 
 class ScaleformObject { public: void FUN_009DD6E0(int,int,int,unsigned,unsigned); };
 struct Object;
@@ -24,7 +23,7 @@ void Object::FUN_009DEF80(unsigned a,unsigned b,unsigned c,unsigned d,int e,unsi
  unk0=w; unk4=h; unk8=c; unkC=d; unk10=e;
  unk14=1.0f/(float)w; unk18=1.0f/(float)h;
  GImage* p=new GImage(9,(f+3)&~3,g);
- if(unk2bc) ((void (__fastcall *)(GImage*,int))((void**)unk2bc->unk8)[1])(unk2bc,0);
+ if(unk2bc) unk2bc->Release();
  unk2bc=p; *(ZeroState*)&unk2c0=ZeroState(f,g);
  unk72c.FUN_009DD6E0(0,c,a,b,d);
 }

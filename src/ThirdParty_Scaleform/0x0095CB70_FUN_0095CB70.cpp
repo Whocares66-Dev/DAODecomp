@@ -1,8 +1,8 @@
+#include "gfx/GRefCount.h"
 #include "GColor.h"  // verified class header (tools/adopt.py)
 #include "GFxGradientData.h"  // verified class header (tools/adopt.py)
 #include "GFxStream.h"  // verified class header (tools/adopt.py)
 inline void* __cdecl operator new(unsigned, void* p, int) { return p; }
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct GMatrix2D { char data[24]; };
 struct ResourceEntry { int data[2]; };
 struct RefHandle { int data[2]; RefHandle* Assign(const RefHandle&); };
@@ -108,8 +108,8 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
         void* storage = GMemory::Alloc(sizeof(GFxGradientData));
         GFxGradientData* gradient;
         if (storage) {
-            ((GFxGradientData*)storage)->unk4 = 0x56471e89;
-            ((GFxGradientData*)storage)->unk8 = 0x9fe1234a;
+            ((GFxGradientData*)storage)->RefCount = GFC_REFCOUNT_KEY1;
+            ((GFxGradientData*)storage)->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2);
             gradient = reinterpret_cast<GFxGradientData* (__thiscall *)(GFxGradientData*, unsigned char, unsigned short, unsigned char)>(FUN_009CEFE0)(static_cast<GFxGradientData*>(storage), start->type, count, flags.linearRGB);
         } else {
             gradient = 0;
@@ -118,8 +118,8 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
 
         storage = GMemory::Alloc(sizeof(GFxGradientData));
         if (storage) {
-            ((GFxGradientData*)storage)->unk4 = 0x56471e89;
-            ((GFxGradientData*)storage)->unk8 = 0x9fe1234a;
+            ((GFxGradientData*)storage)->RefCount = GFC_REFCOUNT_KEY1;
+            ((GFxGradientData*)storage)->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2);
             gradient = reinterpret_cast<GFxGradientData* (__thiscall *)(GFxGradientData*, unsigned char, unsigned short, unsigned char)>(FUN_009CEFE0)(static_cast<GFxGradientData*>(storage), end->type, count, flags.linearRGB);
         } else {
             gradient = 0;

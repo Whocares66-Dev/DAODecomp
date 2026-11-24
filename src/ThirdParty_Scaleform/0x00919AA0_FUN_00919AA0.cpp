@@ -1,4 +1,5 @@
 #include "GRefCountBaseImpl.h"
+#include "GFxResource.h"
 class GLock {
 public:
     GLock(unsigned int spinCount) throw();
@@ -16,11 +17,11 @@ public:
     GWaitCondition() throw();
     int pad[1];
 };
-class MovieDefImpl : public GRefCountBaseImpl {
+class MovieDefImpl : public GFxResource {
 public:
-    char pad10[0xc];
+    char padC[0x10];
     int* unk1C;
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
     virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
     virtual int GetV34() throw();

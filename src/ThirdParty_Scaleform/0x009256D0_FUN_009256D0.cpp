@@ -3,10 +3,6 @@
 #include <new>
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 double FUN_00915B20(float value)
 {
     float result = (float)(value / 20.0);
@@ -174,7 +170,7 @@ struct FontHandle
     {
         FUN_0090F280(&unkC);
         scale = 1.0f;
-        ((GRefCountBaseImpl *)r)->AddRef();
+        r->AddRef();
         resource = r;
         unk18 = 0;
     }

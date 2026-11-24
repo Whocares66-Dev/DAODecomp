@@ -1,2 +1,3 @@
 #pragma once
-class GNewOverrideBase {};
+// The Scaleform SDK header defines this.
+#include "gfx/GMemory.h"

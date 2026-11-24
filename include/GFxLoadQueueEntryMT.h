@@ -1,6 +1,5 @@
 #pragma once
 class EntryData { public: void Cleanup(); };
-namespace GMemory { void __stdcall Free(void* ptr); }
 #include "GNewOverrideBase.h"
 struct LoadRequest;
 class GFxMovieRoot;

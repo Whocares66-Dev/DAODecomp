@@ -1,52 +1,28 @@
-// VC8 rejects an extern object declaration once its class is known to be abstract.
-class GAllocator;
-extern GAllocator DAT_00C1D430;
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GStandardAllocator.h"
 
-#include "../../include/GAllocator.h"
-
-namespace ECMemory {
-void __cdecl Free(void* p);
-}
-
-struct GLock { ~GLock(); };
-
-extern GLock DAT_00C1D980;
-
-// From src/ThirdParty_Scaleform/0x00419160_FUN_00419160.cpp
-// FUNCTION: 0x00419160
-GAllocator* GAllocator::DeletingDestructor(unsigned char flags) {
-    this->GAllocator::~GAllocator();
-    if (flags & 1) {
-        ECMemory::Free(this);
-    }
-    return this;
-}
-
-// From src/ThirdParty_Scaleform/0x0041A9E0_FUN_0041A9E0.cpp
 // FUNCTION: 0x0041A9E0
-void* GAllocator::AllocAligned(unsigned size, unsigned alignment, unsigned offset)
+void* GAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra)
 {
-    if (!alignment) alignment = 4;
-    unsigned extra = offset + 2;
-    char* p = (char*)Alloc(size + extra + alignment - 1);
+    if (!align) align = 4;
+    UPInt shift = extra + 2;
+    UByte* p = (UByte*)Alloc(size + shift + align - 1);
     if (!p) return 0;
-    char* result = (char*)(((unsigned)(p + extra) + alignment - 1) & ~(alignment - 1)) - offset;
-    *(unsigned short*)(result - 2) = (unsigned short)(result - p);
+    UByte* result = (UByte*)(((UPInt)(p + shift) + align - 1) & ~(align - 1)) - extra;
+    *(UInt16*)(result - 2) = (UInt16)(result - p);
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x0041AA30_FUN_0041AA30.cpp
 // FUNCTION: 0x0041AA30
-void GAllocator::FreeAligned(void* p)
+void GAllocator::FreeAligned(void* pmemBlock)
 {
-    if (p)
-        Free((char*)p - *(unsigned short*)((char*)p - 2));
+    if (pmemBlock)
+        Free((UByte*)pmemBlock - *(UInt16*)((UByte*)pmemBlock - 2));
 }
 
-// From src/ThirdParty_Scaleform/0x00AD52E0_FUN_00AD52E0.cpp
-// FUNCTION: 0x00AD52E0
-void GAllocator::FUN_00AD52E0() {
-    DAT_00C1D980.~GLock();
-    DAT_00C1D430.~GAllocator();
-}
-
+// The default allocator instance (0x00C1D430; its GLock at +0x550). Its atexit destructor and GAllocator's scalar
+// deleting destructor are compiler-made; they belong with the GMemory unit (0x00419160..0x00419240) when that unit
+// is restored.
+// FUNCTION: 0x00419160 GAllocator::`scalar deleting destructor'
+// FUNCTION: 0x00AD52E0 `dynamic atexit destructor for 'GDefaultAllocatorInstance''
+static GStandardAllocator GDefaultAllocatorInstance;

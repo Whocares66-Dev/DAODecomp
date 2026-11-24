@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include <math.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 
 struct Entry { int hash; unsigned key; int unk8; GFxResource* resource; };
 struct Table { unsigned count; unsigned mask; Entry entries[1]; };

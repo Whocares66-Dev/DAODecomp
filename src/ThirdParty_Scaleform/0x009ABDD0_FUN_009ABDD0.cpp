@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 
 struct Holder { void Release() throw(); };
 class GFxTextParagraphFormat : public GRefCountBaseImpl { public: __forceinline ~GFxTextParagraphFormat() throw() { ((Holder*)this)->Release(); } };

@@ -23,7 +23,7 @@ public:
     virtual void vf20();
     virtual void vf24(ChangeHandler*);
     virtual void f10(ChangeHandler*);
-    __forceinline void Release() { if (InterlockedExchangeAdd(&refCount, -1) - 1 == 0) delete this; }
+    __forceinline void Release() { if (InterlockedExchangeAdd((volatile LONG*)&RefCount, -1) - 1 == 0) delete this; }
 };
 
 // The change-handler interface occupies the secondary vptr at +0x10.

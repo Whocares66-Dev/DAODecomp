@@ -31,15 +31,6 @@ struct RefCountOps {
 template<class T> class GPtr;
 GPtr<GASObject>* __fastcall FUN_00939640(GASGlobalContext*, void*, GPtr<GASObject>*, unsigned);
 
-template<class T>
-class GPtr {
-public:
-    T* object;
-    __forceinline ~GPtr() throw() {
-        if (object)
-            reinterpret_cast<RefCountOps*>(object->unk8)->release(object, 0);
-    }
-};
 
 struct GASStringContext {
     struct Global : GASGlobalContext {
@@ -83,6 +74,6 @@ GASArrayObject::GASArrayObject(GASStringContext* context) throw()
 
     GASObjectInterface* iface = this;
     reinterpret_cast<GASObject*>(iface)->FUN_00920440(
-        context, context->global->FUN_00939640(2).object);
+        context, context->global->FUN_00939640(2).GetPtr());
 }
 

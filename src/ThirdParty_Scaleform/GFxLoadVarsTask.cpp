@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxLoadVarsTask.h"
 
 #include "GFxLoader.h"
@@ -6,9 +7,6 @@ extern "C" void _ReadWriteBarrier();
 
 int** __fastcall FUN_0090F280(int**);
 
-namespace GMemory {
-void __stdcall Free(void*) throw();
-}
 
 struct Data;
 

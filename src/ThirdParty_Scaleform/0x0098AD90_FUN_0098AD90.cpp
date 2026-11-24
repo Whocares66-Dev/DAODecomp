@@ -22,7 +22,7 @@ void TableRef::FUN_0098AD90(GFxTextParagraphFormat* const* value, unsigned hash)
     Value* entry = &p->entries[hash];
     if (entry->next == -2) {
         entry->next = -1;
-        if (*value) reinterpret_cast<RefOps*>((*value)->unk8)->addRef(*value);
+        if (*value) (*value)->AddRef();
         entry->format = *value; _ReadWriteBarrier(); entry->bucket = hash;
         return;
     }
@@ -33,8 +33,8 @@ void TableRef::FUN_0098AD90(GFxTextParagraphFormat* const* value, unsigned hash)
     if (oldBucket == hash) {
         if (freeEntry) freeEntry->Value::Value(*entry);
         GFxTextParagraphFormat* v = *value;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
-        if (entry->format) reinterpret_cast<RefOps*>(entry->format->unk8)->release(entry->format, 0);
+        if (v) v->AddRef();
+        if (entry->format) entry->format->Release();
         entry->format = v;
         entry->next = freeIndex;
         entry->bucket = hash;
@@ -44,8 +44,8 @@ void TableRef::FUN_0098AD90(GFxTextParagraphFormat* const* value, unsigned hash)
         if (freeEntry) freeEntry->Value::Value(*entry);
         prev->next = freeIndex;
         GFxTextParagraphFormat* v = *value;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
-        if (entry->format) reinterpret_cast<RefOps*>(entry->format->unk8)->release(entry->format, 0);
+        if (v) v->AddRef();
+        if (entry->format) entry->format->Release();
         entry->format = v; _ReadWriteBarrier();
         entry->bucket = hash;
         entry->next = -1;

@@ -1,15 +1,14 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 
 struct ResourcePair {
     GFxResource* first;
     GFxResource* second;
-    void Set(GRefCountBaseImpl* param1, GRefCountBaseImpl* param2);
+    void Set(GFxResource* param1, GFxResource* param2);
 };
 
 // FUNCTION: 0x0090D5F0
-void ResourcePair::Set(GRefCountBaseImpl* param1, GRefCountBaseImpl* param2)
+void ResourcePair::Set(GFxResource* param1, GFxResource* param2)
 {
     if (param1 != 0) param1->AddRef();
     if (param2 != 0) param2->AddRef();

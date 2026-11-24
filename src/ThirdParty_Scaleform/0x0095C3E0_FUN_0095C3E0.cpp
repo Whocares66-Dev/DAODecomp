@@ -23,14 +23,14 @@ char GFxMorphCharacterDef::FUN_0095C3E0(float* point, bool shape, GFxCharacter* 
  Rect r; r.x1 = rect.x1; r.y1 = rect.y1; r.x2 = rect.x2; r.y2 = rect.y2;
  if (!(flags & 0x10)) bounds.f5(&r);
  if (grid) { Rect tmp; Rect* p = reinterpret_cast<TransformBounds>(FUN_009D4EB0)(grid, &tmp, &r); float y=p->y1, x2=p->x2, y2=p->y2; r.x1=p->x1; r.y1=y; r.x2=x2; r.y2=y2; }
- if (!r.Contains(point)) { if(grid) ((void (__fastcall *)(GFxScale9GridInfo*,int))reinterpret_cast<void**>(grid->unk8)[1])(grid,0); return false; } {
-  if (!shape) { if(grid) ((void (__fastcall *)(GFxScale9GridInfo*, int))reinterpret_cast<void**>(grid->unk8)[1])(grid, 0); return true; }
+ if (!r.Contains(point)) { if(grid) grid->Release(); return false; } {
+  if (!shape) { if(grid) grid->Release(); return true; }
   Wrapper wrapper; FUN_00947160((ScaleformSettings00947160*)&wrapper); wrapper.FUN_009D5810(10.0f);
-  for (unsigned i=0; i<count; ++i) { if (items[i].flag) { if(grid) FUN_00945FA0((FUN_00945FA0_Param1*)&wrapper, grid); if(wrapper.FUN_009D5DC0(point[0],point[1],false)) { ((FUN_009D0C90*)((char*)&wrapper+0x1c))->Dispose(); ((FUN_009D0C90*)((char*)&wrapper+8))->Dispose(); if(grid) ((void (__fastcall *)(GFxScale9GridInfo*,int))reinterpret_cast<void**>(grid->unk8)[1])(grid,0); return true; } FUN_009D5830(&wrapper); } else items[i].FUN_0095BB00(&wrapper); }
+  for (unsigned i=0; i<count; ++i) { if (items[i].flag) { if(grid) FUN_00945FA0((FUN_00945FA0_Param1*)&wrapper, grid); if(wrapper.FUN_009D5DC0(point[0],point[1],false)) { ((FUN_009D0C90*)((char*)&wrapper+0x1c))->Dispose(); ((FUN_009D0C90*)((char*)&wrapper+8))->Dispose(); if(grid) grid->Release(); return true; } FUN_009D5830(&wrapper); } else items[i].FUN_0095BB00(&wrapper); }
   if(grid) FUN_00945FA0((FUN_00945FA0_Param1*)&wrapper,grid);
-  char result=wrapper.FUN_009D5DC0(point[0],point[1],false); ((FUN_009D0C90*)((char*)&wrapper+0x1c))->Dispose(); ((FUN_009D0C90*)((char*)&wrapper+8))->Dispose(); if(grid) ((void (__fastcall *)(GFxScale9GridInfo*,int))reinterpret_cast<void**>(grid->unk8)[1])(grid,0); return result;
+  char result=wrapper.FUN_009D5DC0(point[0],point[1],false); ((FUN_009D0C90*)((char*)&wrapper+0x1c))->Dispose(); ((FUN_009D0C90*)((char*)&wrapper+8))->Dispose(); if(grid) grid->Release(); return result;
  }
- if(grid) ((void (__fastcall *)(GFxScale9GridInfo*,int))reinterpret_cast<void**>(grid->unk8)[1])(grid,0); return false;
+ if(grid) grid->Release(); return false;
 }
 
 

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxLoadCSSTask.h"
 
 void __fastcall FUN_00983360(GFxString16*) throw();
@@ -6,9 +7,6 @@ struct Ref { int unk0, unk4; volatile LONG refs; };
 
 struct Data { char pad[0x10]; Data* unk10; };
 
-namespace GMemory {
-void __stdcall Free(void*);
-}
 
 int** __fastcall FUN_0090F280(int**);
 

@@ -1,8 +1,4 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 template<class T>
 struct RefOps {
@@ -68,7 +64,7 @@ public:
     int unk24;
 
     __forceinline RefOps<GFxASCharacter>* GetOps() {
-        return reinterpret_cast<RefOps<GFxASCharacter>*>(unk8);
+        return reinterpret_cast<RefOps<GFxASCharacter>*>(pRefCountImpl);
     }
 };
 

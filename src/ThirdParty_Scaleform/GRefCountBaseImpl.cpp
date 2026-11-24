@@ -3,49 +3,45 @@
 
 extern int PTR_NoOp_00bf0dc4;
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 // From src/ThirdParty_Scaleform/0x00418F90_GRefCountBaseImpl_GRefCountBaseImpl.cpp
 // FUNCTION: 0x00418F90
 GRefCountBaseImpl::GRefCountBaseImpl()
 {
-    unkC = 0;
-    if (*(volatile int*)&unk4 == 0x56471e89 && unk8 == (int)0x9fe1234a) {
-        unk4 = 1;
-        unk8 = 0xbf0dcc;
+    pWeakProxy = 0;
+    if (RefCount == GFC_REFCOUNT_KEY1 && pRefCountImpl == (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2)) {
+        RefCount = 1;
+        pRefCountImpl = (GRefCountImpl*)0xbf0dcc;
         return;
     }
-    unk4 = 0;
-    unk8 = 0xbf0dc4;
+    RefCount = 0;
+    pRefCountImpl = (GRefCountImpl*)0xbf0dc4;
 }
 
 // From src/ThirdParty_Scaleform/0x00418FD0_GRefCountBaseImpl_GRefCountBaseImpl.cpp
 // FUNCTION: 0x00418FD0
 GRefCountBaseImpl::GRefCountBaseImpl(GRefCountImpl* a, GRefCountImpl* b)
 {
-    unkC = 0;
-    if (*(volatile int*)&unk4 == 0x56471e89 && unk8 == (int)0x9fe1234a) {
-        unk4 = 1;
-        unk8 = (int)a;
+    pWeakProxy = 0;
+    if (RefCount == GFC_REFCOUNT_KEY1 && pRefCountImpl == (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2)) {
+        RefCount = 1;
+        pRefCountImpl = a;
         return;
     }
-    unk4 = 0;
+    RefCount = 0;
     if (b == 0)
         b = (GRefCountImpl*)&PTR_NoOp_00bf0dc4;
-    unk8 = (int)b;
+    pRefCountImpl = b;
 }
 
 // From src/ThirdParty_Scaleform/0x00419020_GRefCountBaseImpl_GRefCountBaseImpl.cpp
 // FUNCTION: 0x00419020
 GRefCountBaseImpl::~GRefCountBaseImpl()
 {
-    int* ref = unkC;
+    int* ref = (int*)pWeakProxy;
     if (ref != 0) {
         *((char*)ref + 4) = 0;
-        ref = unkC;
+        ref = (int*)pWeakProxy;
         --*ref;
         if (*ref == 0)
             GMemory::Free(ref);
@@ -54,24 +50,25 @@ GRefCountBaseImpl::~GRefCountBaseImpl()
 
 // From src/ThirdParty_Scaleform/0x00419040_GRefCountBaseImpl_SetRefCountMode.cpp
 // FUNCTION: 0x00419040
-bool GRefCountBaseImpl::SetRefCountMode(unsigned int mode)
+bool GRefCountBaseImpl::SetRefCountMode(UInt mode)
 {
-    if (unk8 == 0xbf0dc4)
+    if (pRefCountImpl == (GRefCountImpl*)0xbf0dc4)
         return false;
     switch (mode) {
     case 1:
-        unk8 = 0xbf0dd4;
+        pRefCountImpl = (GRefCountImpl*)0xbf0dd4;
         return true;
     case 0:
-        unk8 = 0xbf0dcc;
+        pRefCountImpl = (GRefCountImpl*)0xbf0dcc;
         return true;
     }
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x00419120_GRefCountBaseImpl_AddRef.cpp
+// The thread-safe add-reference of the reference-count implementation table; GFxResource::AddRef has the same
+// body and shares its address.
 // FUNCTION: 0x00419120
-void GRefCountBaseImpl::AddRef()
+void GFASTCALL GRefCountBaseImpl_AddRef(GRefCountBaseImpl* object)
 {
-    InterlockedExchangeAdd(&refCount, 1);
+    InterlockedExchangeAdd((volatile LONG*)&object->RefCount, 1);
 }

@@ -1,6 +1,5 @@
-#include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
-struct RefPayload { int count; GRefCountBaseImpl* object; };
+struct RefPayload { int count; GFxResource* object; };
 struct RefInput { void*** base; RefPayload* payload; };
 class ResourceRef { public: void* vtable; int unk4; GFxResource* unk8; void Assign(const RefInput&); };
 struct HashObject { unsigned FUN_00961670(unsigned); };
@@ -20,7 +19,7 @@ void FUN_00961DC0_Context::FUN_00963600(const RefInput& input, unsigned index) {
  if (entry->unk0 == -2) {
   void* key = *input.base;
   int count = input.payload->count;
-  GRefCountBaseImpl* obj = input.payload->object;
+  GFxResource* obj = input.payload->object;
   if (!count && obj) obj->AddRef();
   entry->unk0 = -1;
   entry->value.vtable = key;

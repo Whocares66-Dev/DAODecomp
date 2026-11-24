@@ -26,5 +26,5 @@ void GFxTextDocView::DocumentText::vf08(int, int, int)
 
 void ConstructDocumentText(void* p)
 {
-    new (p) GFxTextDocView::DocumentText(0);
+    ::new(p) GFxTextDocView::DocumentText(0);
 }

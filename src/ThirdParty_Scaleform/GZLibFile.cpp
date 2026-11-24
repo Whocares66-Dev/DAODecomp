@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GZLibFile.h"
 
 
@@ -15,13 +16,9 @@ public:
     int GetPlayingAnimation();
 };
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int) throw();
-}
 
 
 
-inline void* operator new(size_t, void* p) { return p; }
 
 class Reader { public: int read(void* buffer, unsigned int size); };
 
@@ -63,9 +60,6 @@ extern "C" int __cdecl inflateEnd(void* strm);
 
 typedef void (__fastcall *ReleaseFn)(GFile*, int);
 
-namespace GMemory {
-void __stdcall Free(void*);
-}
 
 extern "C" int __cdecl inflateEnd(void*);
 

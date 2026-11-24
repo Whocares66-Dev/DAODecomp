@@ -3,7 +3,6 @@
 #include "GFxLogBase.h"  // verified class header (tools/adopt.py)
 // Isolate legacy dependency declarations duplicated by this header.
 #define GArrayDataBase GASEnvironmentArrayDataBase
-#define GNewOverrideBase GASEnvironmentNewOverrideBase
 #define GFxLogConstants GASEnvironmentLogConstants
 #define GFxLogBase GASEnvironmentLogBase
 #include "GASEnvironment.h"  // verified class header (tools/adopt.py)

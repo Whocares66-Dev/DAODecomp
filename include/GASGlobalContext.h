@@ -3,6 +3,9 @@
 
 class GASStringBuiltinManager {};
 
+enum GASBuiltinType;
+class GASObject;
+
 struct Obj290;
 
 struct Obj290VT { void* a; void (__fastcall *f)(Obj290*, int); };
@@ -25,6 +28,8 @@ struct M10 { GASStringNode* node; void FUN_009B5D50(); };
 class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStringBuiltinManager {
 public:
     virtual ~GASGlobalContext() throw();
+    // 0x00939640: out of line in the game.
+    GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const;
     M10 m10;
     char pad14[0x270 - 0x14];
     M270 m270;

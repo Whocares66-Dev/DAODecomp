@@ -5,7 +5,6 @@
 #include <windows.h>
 #include <new>
 
-namespace GMemory { void* __stdcall Alloc(unsigned size); }
 
 struct Holder; struct Data; struct Req;
 
@@ -18,7 +17,7 @@ template<class T> struct Ptr {
     __declspec(nothrow) __forceinline operator T*() const throw() { return p; }
     __forceinline void Attach(T* next) {
         if (p)
-            p->referenceOps->release(p, 0);
+            p->pRefCountImpl->pRelease(p, 0);
         p = next;
     }
 };
@@ -55,7 +54,7 @@ struct ObjectRef {
     __forceinline ObjectRef(const ObjectRef& other) throw() {
         GRefCountBaseImpl* value = other.p;
         if (value)
-            value->referenceOps->addRef(value);
+            value->pRefCountImpl->pAddRef(value);
         p = other.p;
     }
 };
@@ -114,7 +113,7 @@ public:
 };
 
 __forceinline GFxLoadXMLTask* ConstructXMLTask(GFxLoadXMLTask* memory, LoadRequest* entry, Ptr<GFxLoadStates>& states, RefData& path) {
-    return new (memory) GFxLoadXMLTask(states, &path, &entry->url, entry->target);
+    return ::new(memory) GFxLoadXMLTask(states, &path, &entry->url, entry->target);
 }
 
 

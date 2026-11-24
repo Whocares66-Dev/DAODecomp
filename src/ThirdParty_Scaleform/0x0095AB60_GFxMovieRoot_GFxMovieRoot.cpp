@@ -3,9 +3,6 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
-class GMemory {
-    public: static void* __stdcall Alloc(unsigned);
-};
 unsigned __int64 FUN_0041A9D0();
 int* __fastcall FUN_0094F0F0(int*);
 void* __fastcall FUN_0094D2C0(void**);
@@ -351,7 +348,7 @@ GFxMovieRoot::GFxMovieRoot() throw() : list(0), count(0), unk20(0), unk28(0), un
     void* p = GMemory::Alloc(0x38);
     if (p) {
         static_cast<AllocationHeader*>(p)->Initialize();
-        p = new (p) GFxSharedStateImpl(0);
+        p = ::new(p) GFxSharedStateImpl(0);
     } else p = 0;
     release((void*)unkC0);
     unkC0 = (GFxSharedStateImpl*)p;
@@ -360,7 +357,7 @@ GFxMovieRoot::GFxMovieRoot() throw() : list(0), count(0), unk20(0), unk28(0), un
     p = GMemory::Alloc(0x688);
     if (p) {
         static_cast<AllocationHeader*>(p)->Initialize();
-        p = new (p) GFxKeyboardState;
+        p = ::new(p) GFxKeyboardState;
     } else p = 0;
     release((void*)unk9D0);
     unk9D0 = (GFxKeyboardState*)p;
@@ -389,7 +386,7 @@ GFxMovieRoot::GFxMovieRoot() throw() : list(0), count(0), unk20(0), unk28(0), un
     if (p) {
         static_cast<AllocationHeader*>(p)->Initialize();
         GFxSharedState* state = unkC0;
-        new (p) GFxFontManagerStates(state);
+        ::new(p) GFxFontManagerStates(state);
     } else p = 0;
     release((void*)unkD8);
     unkD8 = (GFxFontManagerStates*)p;

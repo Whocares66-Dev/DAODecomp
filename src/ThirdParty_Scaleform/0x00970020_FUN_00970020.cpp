@@ -55,6 +55,6 @@ GASButtonObject::GASButtonObject(GASEnvironment* env) throw() : GASObject(0) {
     ((Lookup)FUN_00939640)(context->global, (GASObject**)&env, 9);
     reinterpret_cast<GASObject*>(static_cast<GASObjectInterface*>(this))->GASObject::vfunction16(context, (GASObject*)env);
     GASObject* prototype = (GASObject*)env;
-    if (prototype) reinterpret_cast<GASRefVTable*>(prototype->unk8)->Release(prototype, 0);
+    if (prototype) prototype->Release();
 }
 

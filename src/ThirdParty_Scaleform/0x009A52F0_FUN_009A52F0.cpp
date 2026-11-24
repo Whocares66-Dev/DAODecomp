@@ -6,7 +6,6 @@ struct State { int unk0, unk4, unk8; };
 void __fastcall FUN_00980BF0(State*);
 void __fastcall FUN_00924F90(void*);
 void __fastcall FUN_00926390(void*);
-namespace GMemory { void __stdcall Free(void*); }
 struct GASObject : GRefCountBaseImpl, GASObjectInterface {
     virtual void vf3();
     virtual void vf4();

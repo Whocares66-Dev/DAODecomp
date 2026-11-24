@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 
 
 struct State { int pad[3]; };

@@ -1,7 +1,6 @@
 #pragma once
 #include "GRefCountBaseImpl.h"
 #include "GFxResourceLib.h"
-namespace GMemory { void* __stdcall Alloc(unsigned int); }
 class GFxLoaderImpl : public GRefCountBaseImpl { public: int pad[12]; GFxLoaderImpl(GFxResourceLib*) throw(); };
 class GFxFileConstants { public: int FUN_00915070(char* name, unsigned int flags); };
 class GFxSharedState : public GFxFileConstants {

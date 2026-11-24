@@ -10,7 +10,6 @@ namespace LoadVarsHeader {
 #include "GFxLoadVarsTask.h"
 }
 using LoadVarsHeader::GFxLoadVarsTask;
-namespace GMemory { void __stdcall Free(void*); }
 
 struct Ref { int unk0, unk4; union { LONG count; volatile LONG unk8; }; };
 struct Callback { void (__fastcall *unk0)(void*, int); void (__fastcall *unk4)(void*, int); };

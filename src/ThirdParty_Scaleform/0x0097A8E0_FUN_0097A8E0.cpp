@@ -1,11 +1,11 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxTextureGlyph.h"
 #include "GFxTextureGlyphData.h"
 void* __stdcall FUN_00419220(unsigned);
 struct RefOps { void (__fastcall *AddRef)(GFxTextureGlyphData*); void (__fastcall *Release)(GFxTextureGlyphData*, int); };
-__forceinline void* operator new(unsigned, void* p) throw() { return p; }
 __forceinline void* AllocateGlyphData() {
     GFxTextureGlyphData* p = (GFxTextureGlyphData*)FUN_00419220(0x34);
-    if (p) { p->unk4 = 0x56471e89; p->unk8 = (int)0x9fe1234a; }
+    if (p) { p->RefCount = GFC_REFCOUNT_KEY1; p->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2); }
     return p;
 }
 __forceinline bool GlyphPairEmpty(const unsigned* pair) { return pair[0] == 0 && pair[1] == 0; }
@@ -32,11 +32,11 @@ void Context::FUN_0097A8E0(Owner* owner, FontHolder* font) {
         void* mem = AllocateGlyphData();
         if (mem) {
             unsigned n = font->font->ops->count(font->font);
-            data = new (mem) GFxTextureGlyphData(n,0);
+            data = ::new(mem) GFxTextureGlyphData(n,0);
         } else data = 0;
         data->unk10 = size; data->unk14 = border; data->unk18 = unkC; data->unk1C = unk10;
-        ((RefOps*)data->unk8)->AddRef(data);
-        if (font->data) ((RefOps*)font->data->unk8)->Release(font->data,0);
+        data->AddRef();
+        if (font->data) font->data->Release();
         font->data = data;
         float scale = (float)(size / 1536.0);
         unsigned count = font->font->ops->count(font->font);
@@ -68,6 +68,6 @@ void Context::FUN_0097A8E0(Owner* owner, FontHolder* font) {
                 }
             }
         }
-        ((RefOps*)data->unk8)->Release(data,0);
+        data->Release();
     }
 }

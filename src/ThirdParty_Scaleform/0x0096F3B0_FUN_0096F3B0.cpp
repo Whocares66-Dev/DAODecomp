@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include <string.h>
 #include "GRenderer.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); void* __stdcall Alloc(unsigned); void* __stdcall Realloc(void*, unsigned); }
 class GMatrix2D { public: char data[24]; void SetIdentity(); };
 class Cxform { public: char data[32]; Cxform(); };
 struct Element { GMatrix2D matrix; Cxform color; unsigned n; char pad[8]; char unk44; char pad45[3]; };
