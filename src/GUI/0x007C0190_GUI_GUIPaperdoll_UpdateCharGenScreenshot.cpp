@@ -29,7 +29,7 @@ public:
 namespace Renderer {
 class Renderer {
 public:
-    void SetClearColor(const ::Vec4& rgba);
+    void SetClearColor(const Math::Float4& rgba);
 };
 }
 
@@ -55,7 +55,7 @@ public:
 };
 }
 
-struct ClearColor : Vec4 {
+struct ClearColor : Math::Float4 {
     __forceinline ClearColor(float a, float b, float c, float d) { x=a; y=b; z=c; w=d; }
 };
 
@@ -76,7 +76,7 @@ public:
     char pad318[8];
     __forceinline Graphics::ISceneInstance* GetScene() { return p84; }
     __forceinline Renderer::Renderer* GetRenderer() { return p80; }
-    __forceinline void SetClearColor(const Vec4& c) { p80->SetClearColor(c); }
+    __forceinline void SetClearColor(const Math::Float4& c) { p80->SetClearColor(c); }
     __forceinline void SetSceneFlag8C(bool b) { GetScene()->unk8C=b; }
     void UpdateCharGenScreenshot();
     void SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr);

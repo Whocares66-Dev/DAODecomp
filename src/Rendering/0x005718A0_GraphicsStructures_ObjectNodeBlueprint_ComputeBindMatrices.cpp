@@ -10,7 +10,8 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // FUNCTION: 0x005718A0
 void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const float* parentRotation4, const float* parentPosition4)
 {
-    Quaternion local_80 = Quaternion::Multiply(*(const Quaternion*)parentRotation4, *(const Quaternion*)localRot);
+    Quaternion local_80;
+    Quaternion::Multiply(&local_80, *(const Quaternion*)parentRotation4, *(const Quaternion*)localRot);
     Math::Vector4f local_70;
     Math::Vector4f local_60;
 

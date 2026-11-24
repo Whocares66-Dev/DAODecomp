@@ -6,7 +6,6 @@ typedef __declspec(align(16)) Vector3 AlignedVector3;
 typedef __declspec(align(16)) Quaternion AlignedQuaternion;
 
 // These call sites use explicit result buffers in the VC8 ABI.
-typedef Quaternion* (__cdecl *MultiplyWithResult)(Quaternion*, const Quaternion*, const Quaternion*);
 typedef Vector3* (Quaternion::*XAxisWithResult)(Vector3*);
 typedef Quaternion* (Quaternion::*ConjugateWithResult)(Quaternion*);
 
@@ -92,7 +91,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void* msg)
     AlignedQuaternion local30;
     AlignedQuaternion local50;
     AlignedQuaternion local40;
-    Quaternion* r = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&local50, &field_0x120, Quaternion::FromYawPitchRoll(&local40, -m[1], 0.0f, 0.0f));
+    Quaternion* r = Quaternion::Multiply(&local50, field_0x120, *Quaternion::FromYawPitchRoll(&local40, -m[1], 0.0f, 0.0f));
     CopyQ(&field_0x120, r);
     SetOrientation(&field_0x120.x);
     if (field_0x144.Get() == 1) {
@@ -109,7 +108,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void* msg)
         Vector3* rv = Quaternion::RotateVector((Vector3*)&local30, &local40, &field_0x170);
         _mm_store_ps(&field_0x170.x, _mm_load_ps(&rv->x));
         _mm_store_ps(&field_0x170.x, _mm_add_ps(_mm_load_ps(&field_0x190.x), _mm_load_ps(&field_0x170.x)));
-        Quaternion* mq = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&local30, &local40, &field_0x1A0);
+        Quaternion* mq = Quaternion::Multiply(&local30, local40, field_0x1A0);
         CopyQ(&field_0x1A0, mq);
         if (field_0x140 == 1) {
             g_clientExoApp->gameModeController->cameraRig->SetPosition(&field_0x170.x, 0.0f, 0);
@@ -120,7 +119,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void* msg)
             CopyQ(&local50, &field_0x1A0);
             AlignedQuaternion tail2;
             Quaternion* t2 = Quaternion::FromYawPitchRoll(&local30, 0.0f, 90.0f, 0.0f);
-            Quaternion* p = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&tail2, &local50, t2);
+            Quaternion* p = Quaternion::Multiply(&tail2, local50, *t2);
             CopyQ(&local50, p);
             Quaternion* c = (local50.*reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate))(&tail2);
             CopyQ(&local50, c);

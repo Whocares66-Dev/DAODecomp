@@ -26,14 +26,15 @@ bool AnimClip::GetRootTranslation(int timeMs, const __m128* base, const Quaterni
 {
     bool result = false;
     if ((unsigned char)((Gff4::StructReader*)this)->HasGff4Header()) {
-        Vec4 zero;
+        Math::Float4 zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
         result = GetGobTranslation(timeMs, (float*)&zero);
-        Vec4 rot;
+        // a POD output buffer: a vector with a constructor here schedules the x87 product differently
+        AxisVector3 rot;
         float* r = (float*)Quaternion::RotateVector((Vector3*)&rot, q, (const Vector3*)&zero);
-        Vec4 scaled;
+        Math::Float4 scaled;
         scaled.x = r[0] * scale;
         scaled.y = r[1] * scale;
         scaled.z = r[2] * scale;

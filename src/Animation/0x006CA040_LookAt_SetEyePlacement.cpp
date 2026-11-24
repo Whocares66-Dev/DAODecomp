@@ -32,7 +32,8 @@ void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
         eyeOffsetRotation.z = ((float *)offset)[2];
         eyeOffsetRotation.w = ((float *)offset)[3];
     }
-    Quaternion* p = &Quaternion::Multiply(eyeRotation, eyeOffsetRotation);
+    Quaternion product;
+    Quaternion* p = Quaternion::Multiply(&product, eyeRotation, eyeOffsetRotation);
     float* src = (float*)p;
     float* dst = (float*)&eyeOrientation;
     dst[0] = src[0];

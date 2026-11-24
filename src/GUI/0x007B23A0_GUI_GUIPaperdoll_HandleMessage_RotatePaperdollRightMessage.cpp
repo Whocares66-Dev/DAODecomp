@@ -23,7 +23,8 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void* msg)
     Quaternion* quat = &field_0x120;
     float yaw = (float)(-a * unk11c * 0.0010000000474974513);
     Quaternion* r = Quaternion::FromYawPitchRoll(&qa, yaw, 0.0f, 0.0f);
-    Quaternion* p = &Quaternion::Multiply(*quat, *r);
+    Quaternion product;
+    Quaternion* p = Quaternion::Multiply(&product, *quat, *r);
     quat->x = p->x;
     quat->y = p->y;
     quat->z = p->z;

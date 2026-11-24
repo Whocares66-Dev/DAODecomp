@@ -47,7 +47,8 @@ bool AnimClip::GetRootRotation(int timeMs, const Quaternion* base, float scale, 
             float roll = reinterpret_cast<RollFunction>(&Quaternion::Roll)(RotationArgument(q)) * scale;
             q = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
         }
-        *out = *(__m128*)&(Quaternion::Multiply(q, *base).*getYAxis)();
+        Quaternion product;
+        *out = *(__m128*)&(Quaternion::Multiply(&product, q, *base)->*getYAxis)();
     }
     return result;
 }

@@ -688,7 +688,8 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(void* a1, void* a2, vo
     _mm_store_ps(&localTranslationSum.x,
                  _mm_add_ps(_mm_add_ps(_mm_load_ps(&unk120.x), _mm_load_ps(&restTranslation.x)),
                             _mm_load_ps(&unk130.x)));
-    Math::Matrix4x4f::FromQuaternionTranslation(rotM.m, (float*)&Quaternion::Multiply(*(Quaternion*)&faceRotation, *(Quaternion*)&localRotation), &localTranslationSum.x);
+    Quaternion faceProduct;
+    Math::Matrix4x4f::FromQuaternionTranslation(rotM.m, (float*)Quaternion::Multiply(&faceProduct, *(Quaternion*)&faceRotation, *(Quaternion*)&localRotation), &localTranslationSum.x);
     Math::Matrix4x4f::FromScale(scaleM.m, &localScale.x);
     pm = Math::Matrix4x4f::Multiply(&tmpA, (Math::Matrix4x4f*)a1, &rotM);
     CopyMatrix(&local, pm);

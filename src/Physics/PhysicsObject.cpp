@@ -209,7 +209,7 @@ void Physics::PhysicsObject::SetOrientation(Quaternion* q, Quaternion* other)
 {
     PhysicsObjectStorage::vector<PhysicsActor*>& v = actors;
     if (!v.empty()) {
-        struct Pair { Quaternion conj; Quaternion r; __forceinline Pair(Quaternion* q, Quaternion* other) : r(Quaternion::Multiply(*q, *other->Conjugate(&conj))) {} };
+        struct Pair { Quaternion conj; Quaternion r; __forceinline Pair(Quaternion* q, Quaternion* other) { Quaternion::Multiply(&r, *q, *other->Conjugate(&conj)); } };
         Pair local(q, other);
 
         local.r.Normalize();

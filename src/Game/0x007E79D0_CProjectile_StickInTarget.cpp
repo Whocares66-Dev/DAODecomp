@@ -150,7 +150,8 @@ void CProjectile::StickInTarget(void* hitObject)
             *(__m128*)&v = *(__m128*)&Subtract(position, GetDestination());
         }
         AssignOffset(offset, *Quaternion::RotateVector(&Vector3(), &inverse, &v));
-        AssignRotation(rotation, Quaternion::Multiply(inverse, orientation));
+        { Quaternion product;
+        AssignRotation(rotation, *Quaternion::Multiply(&product, inverse, orientation)); }
     }
     stuckInTarget = model->vfF0(attachment.hook, target, target->vf28(), &offset, &rotation);
 }

@@ -38,7 +38,8 @@ void* EC::Cutscene::Actor::GetExtendedGadOrientation(void* outQuat)
     *out = *(Quaternion*)Math::VectorUA4f::UnitW();
     for (BlendGadRecord* it = VecBegin(extendedList); it != VecEnd(extendedList); ++it) {
         if (it->flag && it->time < 0.0f) {
-            *out = Quaternion::Multiply(it->orientation, *out);
+            Quaternion product;
+            *out = *Quaternion::Multiply(&product, it->orientation, *out);
         }
     }
     return out;

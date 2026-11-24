@@ -39,7 +39,7 @@ extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
 class AtmosphereSky { public: void Recompute(void*,float,float,float,float); void SetDefaults(int); };
 struct SkyMatrix {int data[16];};
 namespace Graphics { extern bool g_fogOverrideEnabled; bool CompareRenderablesByZDescending(IRenderable*,IRenderable*); }
-extern Vec4 g_treeColorLevelTint;
+extern Math::Vector4f g_treeColorLevelTint;
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(void* camera, bool ownsCamera, unsigned char setOwnership)
@@ -272,8 +272,8 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void** outData, int* outSiz
 void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 {
     if (layout != 0) {
-        Vec4* src = (Vec4*)((char*)layout + 0x90);
-        __declspec(align(16)) Vec4 tmp;
+        Math::Vector4f* src = (Math::Vector4f*)((char*)layout + 0x90);
+        Math::Vector4f tmp;
         tmp.x = src->x;
         tmp.y = src->y;
         tmp.z = src->z;
@@ -782,14 +782,14 @@ Graphics::ISceneInstance* __cdecl Graphics::ISceneInstance::Create(bool deferrin
 // FUNCTION: 0x0053A510
 void Graphics::ISceneInstance::PlaceModelObject(IBaseObject* object, void* parent, void* placement) {
  float* p=(float*)parent; float* q=(float*)placement;
- __declspec(align(16)) Vec4 pos; pos.x=p[8]; pos.y=p[9]; pos.z=p[10];
+ Math::Vector4f pos; pos.x=p[8]; pos.y=p[9]; pos.z=p[10];
  Quaternion rot; rot.x=p[12]; rot.y=p[13]; rot.z=p[14]; rot.w=p[15];
  __declspec(align(16)) Vector3 rv;
  Vector3* r=Quaternion::RotateVector(&rv,&rot,(Vector3*)placement);
  *(__m128*)&pos = _mm_add_ps(*(__m128*)r,*(__m128*)&pos);
  Math::Vector4f dest; dest.x=pos.x; dest.y=pos.y; dest.z=pos.z; dest.w=1.0f;
  object->SetPlaceTeleport(&dest);
- object->SetOrientation(&Quaternion::Multiply(rot, *(Quaternion*)(q+4)));  // the exe passes rv as Multiply's out pointer (Quaternion.h has only the by-value form)
+ object->SetOrientation(Quaternion::Multiply((Quaternion*)&rv, rot, *(Quaternion*)(q+4)));  // the exe reuses rv's slot as Multiply's out
  if (q[8]>0.0f) object->SetUniformScale(q[8]);
  bool lacks=ObjectLacksFlag0x100(object,placement); bool has=*(int*)(q+14)!=0;
  if (lacks && !has) object->BakeStatic();

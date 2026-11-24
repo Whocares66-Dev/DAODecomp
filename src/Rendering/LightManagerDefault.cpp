@@ -35,7 +35,7 @@ namespace {
 namespace Vector4f {
     void* GetOrigin();
     namespace UnitW {
-        extern Vec4 s_vector;
+        extern Math::Float4 s_vector;
         extern unsigned s_guard;
     }
 }
@@ -362,8 +362,8 @@ bool Renderer::LightManagerDefault::GetSun(float* outDirection, float* outLevelC
             unsigned d2 = *(unsigned*)&shadowDirection.z;
             outDirection[3] = 1.0f;
             d[2] = d2;
-            *(Vec4*)outLevelColour = *(Vec4*)Math::SunVector::GetOrigin();
-            *(Vec4*)outFigureColour = *(Vec4*)Math::SunVector::GetOrigin();
+            *(Math::Float4*)outLevelColour = *(Math::Float4*)Math::SunVector::GetOrigin();
+            *(Math::Float4*)outFigureColour = *(Math::Float4*)Math::SunVector::GetOrigin();
             *outOccludable = 0;
             result = true;
         }
@@ -377,10 +377,10 @@ bool Renderer::LightManagerDefault::GetSun(float* outDirection, float* outLevelC
         Math::SunVector::UnitW::s_vector.w = 1.0f;
     }
     if (outDirection != &Math::SunVector::UnitW::s_vector.x) {
-        *(Vec4*)outDirection = Math::SunVector::UnitW::s_vector;
+        *(Math::Float4*)outDirection = Math::SunVector::UnitW::s_vector;
     }
-    *(Vec4*)outFigureColour = *(Vec4*)Math::SunVector::GetOrigin();
-    *(Vec4*)outLevelColour = *(Vec4*)outFigureColour;
+    *(Math::Float4*)outFigureColour = *(Math::Float4*)Math::SunVector::GetOrigin();
+    *(Math::Float4*)outLevelColour = *(Math::Float4*)outFigureColour;
     *outOccludable = 0;
     }
     return result;

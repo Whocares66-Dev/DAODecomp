@@ -91,13 +91,13 @@ struct CCObject {
 class CProjectile : public CCObject {
 public:
     char pad0[0x120 - 0x4];
-    Vec4 position;
+    Math::Vector4f position;
     char pad1[0x154 - 0x130];
     AnimBase* animBase;
     char pad2[0x440 - 0x158];
     bool launched;
     char pad3[0x450 - 0x441];
-    Vec4 velocity;
+    Math::Vector4f velocity;
     float mass;
     float initialSpeed;
     char pad4[0x484 - 0x468];
@@ -125,7 +125,7 @@ void CProjectile::Launch()
     AlignedVec4 pos;
     Quaternion buf74;
     union { float position[3]; float rotation[4]; } spawn;
-    struct { Quaternion rotation; Vec4 direction; } axis;
+    struct { Quaternion rotation; Math::Vector4f direction; } axis;
 
     g_rules->GetFloat(4, projectileRow, 0x90fc93bb, &mass);
     g_rules->GetFloat(4, projectileRow, 0x883650aa, &initialSpeed);

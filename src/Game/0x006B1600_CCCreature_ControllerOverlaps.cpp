@@ -42,7 +42,7 @@ public:
     virtual void vf5();
     virtual void vf6();
     virtual void vf7();
-    virtual Vec4* GetPosition(Vec4* out);
+    virtual Math::Vector4f* GetPosition(Math::Vector4f* out);
     virtual void vf9();
     virtual void vf10();
     virtual void vf11();
@@ -130,8 +130,8 @@ bool CCCreature::ControllerOverlaps(void* position)
             if (scene != 0) {
                 float radius = ctrl->GetRadius();
                 float height = ctrl->GetHeight();
-                __declspec(align(16)) Vec4 a;
-                __declspec(align(16)) Vec4 b;
+                Math::Vector4f a;
+                Math::Vector4f b;
                 a.x = 0.0f;
                 a.y = 0.0f;
                 a.z = 0.0f;
@@ -147,7 +147,7 @@ bool CCCreature::ControllerOverlaps(void* position)
                     *(__m128*)&a = *(__m128*)position;
                     a.z = controllerCenterY + a.z;
                 } else {
-                    __declspec(align(16)) Vec4 t;
+                    Math::Vector4f t;
                     *(__m128*)&a = *(__m128*)ctrl->GetPosition(&t);
                 }
 

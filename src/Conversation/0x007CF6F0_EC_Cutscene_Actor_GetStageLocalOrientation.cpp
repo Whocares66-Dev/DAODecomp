@@ -29,10 +29,9 @@ float* EC::Cutscene::Actor::GetStageLocalOrientation(float* out)
     Quaternion local_20;
     typedef Quaternion (Quaternion::*ConjugateValue)();
     ConjugateValue conjugate = reinterpret_cast<ConjugateValue>(&Quaternion::Conjugate);
-    __assume(out != 0);
-    new ((Quaternion*)out) Quaternion(Quaternion::Multiply(
+    Quaternion::Multiply((Quaternion*)out,
         (player->stageOrientation.*conjugate)(),
-        *GetOrientation(&local_20)));
+        *GetOrientation(&local_20));
     return out;
 }
 

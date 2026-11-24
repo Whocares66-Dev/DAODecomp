@@ -31,7 +31,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void* msg)
     Quaternion local10;
     Quaternion* quaternion = &field_0x120;
     Quaternion* t = Quaternion::FromYawPitchRoll(&local20, angle, 0.0f, 0.0f);
-    Quaternion* r = new (&local10) Quaternion(Quaternion::Multiply(*quaternion, *t));
+    Quaternion* r = Quaternion::Multiply(&local10, *quaternion, *t);
     quaternion->x = r->x;
     quaternion->y = r->y;
     quaternion->z = r->z;

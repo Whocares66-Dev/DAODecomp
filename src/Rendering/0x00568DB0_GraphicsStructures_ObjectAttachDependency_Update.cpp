@@ -77,7 +77,8 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
         }
     }
     if (Math::VectorUA4f::NotEquals4(&offsetRotation.x, (float*)FUN_004CC020())) {
-        rot = Quaternion::Multiply(rot, offsetRotation);
+        Quaternion product;
+        rot = *Quaternion::Multiply(&product, rot, offsetRotation);
     }
     child->placeable.SetPlace(&pos);
     child->placeable.SetOrientation(&rot);
