@@ -1,23 +1,10 @@
-// Candidate for 0x005BF2C0 GetChannelGroupPositionMs.
-
-namespace FMOD {
-class Channel;
-class ChannelGroup;
-class ChannelGroup {
-public:
-    static int __stdcall getNumChannels(ChannelGroup* self, int* numchannels);
-    static int __stdcall getChannel(ChannelGroup* self, int index, Channel** channel);
-    static int __stdcall getNumGroups(ChannelGroup* self, int* numgroups);
-    static int __stdcall getGroup(ChannelGroup* self, int index, ChannelGroup** group);
-};
-class Channel {
-public:
-    static int __stdcall getPosition(Channel* self, unsigned int position, int postype);
-};
-}
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
 // FUNCTION: 0x005BF2C0
-bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int ms)
+bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int* positionMs)
 {
     if (group == 0)
         return false;
@@ -25,18 +12,18 @@ bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int ms)
     int numGroups;
     FMOD::Channel* channel;
     FMOD::ChannelGroup* sub;
-    if (FMOD::ChannelGroup::getNumChannels(group, &numChannels) != 0)
+    if (group->getNumChannels(&numChannels) != FMOD_OK)
         return false;
     for (int i = 0; i < numChannels; ++i) {
-        if (FMOD::ChannelGroup::getChannel(group, i, &channel) == 0 && channel != 0) {
-            if (FMOD::Channel::getPosition(channel, ms, 1) == 0)
+        if (group->getChannel(i, &channel) == FMOD_OK && channel != 0) {
+            if (channel->getPosition(positionMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
                 return true;
         }
     }
-    if (FMOD::ChannelGroup::getNumGroups(group, &numGroups) == 0) {
+    if (group->getNumGroups(&numGroups) == FMOD_OK) {
         for (int j = 0; j < numGroups; ++j) {
-            if (FMOD::ChannelGroup::getGroup(group, j, &sub) == 0 && sub != 0) {
-                if (GetChannelGroupPositionMs(sub, ms))
+            if (group->getGroup(j, &sub) == FMOD_OK && sub != 0) {
+                if (GetChannelGroupPositionMs(sub, positionMs))
                     return true;
             }
         }

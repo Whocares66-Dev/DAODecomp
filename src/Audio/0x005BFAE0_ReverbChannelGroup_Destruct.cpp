@@ -1,9 +1,7 @@
-namespace FMOD {
-class DSP {
-public:
-    static int __stdcall setBypass(DSP* dsp, bool bypass);
-};
-}
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
 namespace std {
 class wstring {
@@ -24,6 +22,6 @@ public:
 ReverbChannelGroup::~ReverbChannelGroup()
 {
     if (dsp != 0) {
-        FMOD::DSP::setBypass(dsp, true);
+        dsp->setBypass(true);
     }
 }

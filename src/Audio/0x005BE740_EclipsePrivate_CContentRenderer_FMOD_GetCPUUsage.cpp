@@ -1,8 +1,9 @@
-#include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
-namespace FMOD { struct System; }
-extern void* g_fmodSystem;
-namespace FMOD { int __stdcall System_getCPUUsage(void* sys, float* dsp, float* stream, float* update, float* total); }
+extern FMOD::System* g_fmodSystem;
 
 namespace EclipsePrivate {
 struct CContentRenderer_FMOD {
@@ -14,7 +15,7 @@ struct CContentRenderer_FMOD {
 bool EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage(float* dsp, float* stream, float* update, float* total)
 {
     if (g_fmodSystem != 0) {
-        if (FMOD::System_getCPUUsage(g_fmodSystem, dsp, stream, update, total) == 0) {
+        if (g_fmodSystem->getCPUUsage(dsp, stream, update, total) == FMOD_OK) {
             return true;
         }
     }

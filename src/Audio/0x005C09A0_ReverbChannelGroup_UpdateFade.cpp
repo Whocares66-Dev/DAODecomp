@@ -1,13 +1,10 @@
 
-// best attempt, score 96 (0 = match), Claude Haiku 5.5: NAME: 0x005BFC00 ReverbChannelGroup_BlendInt, 0x005BFC40 ReverbChannelGroup_BlendFloat, 0x005BFC70 ReverbChannelGroup_ApplyToDSP cannot be right as flat free names: they are thiscall members (ReverbChannelGroup::BlendInt/BlendFloat/ApplyToDSP in the matched sibling files), and a free function cannot be __thiscall in MSVC (C3865). 0 bytes differ for 0x005C09A0 (score 96 is only the 24 name-reference warnings). Candidate uses the member names. Also FMOD::DSP::setBypass is a stdcall static member stand-in; matches. Checks: 12 of 40.
 #include <windows.h>
 
-namespace FMOD {
-    class DSP {
-    public:
-        static int __stdcall setBypass(void* dsp, int bypass);
-    };
-}
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
 struct ReverbProps;
 
@@ -131,8 +128,8 @@ void ReverbChannelGroup::UpdateFade(float dt)
         unk198 = unk198 - dt / unk19C;
         BlendInt(unk34, unkB0, &unk12C);
         if (unk04 != 0) {
-            if (unk12C > -10000) FMOD::DSP::setBypass((void*)unk04, 0);
-            else FMOD::DSP::setBypass((void*)unk04, 1);
+            if (unk12C > -10000) ((FMOD::DSP*)unk04)->setBypass(false);
+            else ((FMOD::DSP*)unk04)->setBypass(true);
         }
         if (unk198 > zero) {
             BlendFloat(unk84, unk100, &unk17C);
@@ -162,8 +159,8 @@ void ReverbChannelGroup::UpdateFade(float dt)
             unk198 = 0.0f;
             *(ReverbBlock31*)&unk11C = *(ReverbBlock31*)&unk24;
             if (old != 0) {
-                if (unk34 <= -10000) FMOD::DSP::setBypass((void*)old, 1);
-                else FMOD::DSP::setBypass((void*)old, 0);
+                if (unk34 <= -10000) ((FMOD::DSP*)old)->setBypass(true);
+                else ((FMOD::DSP*)old)->setBypass(false);
             }
         }
         if (unk04 != 0) {

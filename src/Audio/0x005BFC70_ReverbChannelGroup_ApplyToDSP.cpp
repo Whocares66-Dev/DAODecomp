@@ -1,96 +1,72 @@
 #include <windows.h>
-
-namespace FMOD {
-class DSP {
-public:
-    static int __stdcall getNumParameters(DSP* dsp, int* count);
-    static int __stdcall setParameter(DSP* dsp, int index, float value);
-};
-}
-
-struct ReverbProps {
-    char pad0[0x10];
-    int a10;
-    int a14;
-    int a18;
-    float a1c;
-    float a20;
-    char pad24[4];
-    int a28;
-    float a2c;
-    char pad30[0x0c];
-    int a3c;
-    float a40;
-    char pad44[0x20];
-    float a64;
-    float a68;
-    float a6c;
-    float a70;
-    float a74;
-};
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
+#include <fmod_dsp.h>
 
 class ReverbChannelGroup {
 public:
     char pad0[4];
     FMOD::DSP* dsp;
 
-    bool ApplyToDSP(ReverbProps* props, float value);
+    bool ApplyToDSP(FMOD_REVERB_PROPERTIES* props, float dryLevel);
 };
 
 // FUNCTION: 0x005BFC70
-bool ReverbChannelGroup::ApplyToDSP(ReverbProps* props, float value)
+bool ReverbChannelGroup::ApplyToDSP(FMOD_REVERB_PROPERTIES* props, float dryLevel)
 {
     int count;
     if (dsp == 0)
         return false;
-    if (FMOD::DSP::getNumParameters(dsp, &count) != 0)
+    if (dsp->getNumParameters(&count) != FMOD_OK)
         return false;
     for (int i = 0; i < count; ++i) {
         switch (i) {
-        case 0:
-            FMOD::DSP::setParameter(dsp, i, value);
+        case FMOD_DSP_SFXREVERB_DRYLEVEL:
+            dsp->setParameter(i, dryLevel);
             break;
-        case 1:
-            FMOD::DSP::setParameter(dsp, i, (float)props->a10);
+        case FMOD_DSP_SFXREVERB_ROOM:
+            dsp->setParameter(i, (float)props->Room);
             break;
-        case 2:
-            FMOD::DSP::setParameter(dsp, i, (float)props->a14);
+        case FMOD_DSP_SFXREVERB_ROOMHF:
+            dsp->setParameter(i, (float)props->RoomHF);
             break;
-        case 3:
-            FMOD::DSP::setParameter(dsp, i, props->a6c);
+        case FMOD_DSP_SFXREVERB_ROOMROLLOFFFACTOR:
+            dsp->setParameter(i, props->RoomRolloffFactor);
             break;
-        case 4:
-            FMOD::DSP::setParameter(dsp, i, props->a1c);
+        case FMOD_DSP_SFXREVERB_DECAYTIME:
+            dsp->setParameter(i, props->DecayTime);
             break;
-        case 5:
-            FMOD::DSP::setParameter(dsp, i, props->a20);
+        case FMOD_DSP_SFXREVERB_DECAYHFRATIO:
+            dsp->setParameter(i, props->DecayHFRatio);
             break;
-        case 6:
-            FMOD::DSP::setParameter(dsp, i, (float)props->a28);
+        case FMOD_DSP_SFXREVERB_REFLECTIONSLEVEL:
+            dsp->setParameter(i, (float)props->Reflections);
             break;
-        case 7:
-            FMOD::DSP::setParameter(dsp, i, props->a2c);
+        case FMOD_DSP_SFXREVERB_REFLECTIONSDELAY:
+            dsp->setParameter(i, props->ReflectionsDelay);
             break;
-        case 8:
-            FMOD::DSP::setParameter(dsp, i, (float)props->a3c);
+        case FMOD_DSP_SFXREVERB_REVERBLEVEL:
+            dsp->setParameter(i, (float)props->Reverb);
             break;
-        case 9:
-            FMOD::DSP::setParameter(dsp, i, props->a40);
+        case FMOD_DSP_SFXREVERB_REVERBDELAY:
+            dsp->setParameter(i, props->ReverbDelay);
             break;
-        case 10:
-            FMOD::DSP::setParameter(dsp, i, props->a70);
+        case FMOD_DSP_SFXREVERB_DIFFUSION:
+            dsp->setParameter(i, props->Diffusion);
             break;
-        case 11:
-            FMOD::DSP::setParameter(dsp, i, props->a74);
+        case FMOD_DSP_SFXREVERB_DENSITY:
+            dsp->setParameter(i, props->Density);
             break;
-        case 12:
-            FMOD::DSP::setParameter(dsp, i, props->a64);
+        case FMOD_DSP_SFXREVERB_HFREFERENCE:
+            dsp->setParameter(i, props->HFReference);
             break;
-        case 13:
-            FMOD::DSP::setParameter(dsp, i, (float)props->a18);
+        case FMOD_DSP_SFXREVERB_ROOMLF:
+            dsp->setParameter(i, (float)props->RoomLF);
             break;
-        case 14:
-            FMOD::DSP::setParameter(dsp, i, props->a68);
+        case FMOD_DSP_SFXREVERB_LFREFERENCE:
+            dsp->setParameter(i, props->LFReference);
             break;
         default:
             break;
