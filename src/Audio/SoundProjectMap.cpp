@@ -5,15 +5,6 @@
 
 typedef EclipsePrivate::CContentBank SoundProject;
 
-struct Node { char pad[0x28]; SoundProject* value; };
-
-struct Head { int pad; Node* head; };
-
-struct Iter {
-    Head* cont;
-    Node* node;
-};
-
 #include <stddef.h>
 namespace {
 typedef SoundProjectMap StdLayoutClass0;
@@ -35,7 +26,6 @@ SoundProjectMap::~SoundProjectMap() {
 // FUNCTION: 0x005B9620
 unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
 {
-    Iter it;
     ECBase::ECString* n = (ECBase::ECString*)name;
     if (n->size() == 0) {
         return 0;
@@ -47,12 +37,7 @@ unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
     }
     WStringMap<EclipsePrivate::CContentBank*>::FindResult r = map.Find(*n);
     if (r.found != 0) {
-        it.cont = ((volatile Iter&)r.it).cont;
-        if (!it.cont) _invalid_parameter_noinfo();
-        it.node = ((volatile Iter&)r.it).node;
-        if (it.node == it.cont->head) _invalid_parameter_noinfo();
-        SoundProject* o = it.node->value;
-        o->users += 1;
+        r.it->second->users += 1;
         return 1;
     }
     SoundProject* p = SoundManager::Get()->renderer->CreateContentBank();

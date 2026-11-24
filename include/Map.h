@@ -68,6 +68,30 @@ public:
     V defaultValue;      // +0x10
 };
 
+// TryFind's and ValueOrDefault's bodies are visible to callers too (each still one out-of-line COMDAT per
+// instantiation): a caller then keeps the key (passed by address) and the result's words in registers across the
+// calls; declared only, they escape and are re-read (SoundManager::AddSoundSetEntries 0x005B8970).
+template<class K, class V>
+typename Map<K, V>::Iterator Map<K, V>::TryFind(const K& key)
+{
+    Iterator result;
+    typename Tree::iterator found = entries.find(key);
+    if (found != entries.end()) {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
+}
+
+template<class K, class V>
+V& Map<K, V>::ValueOrDefault(const Iterator& i)
+{
+    if (i.valid) {
+        return const_cast<V&>(i.it->second);
+    }
+    return defaultValue;
+}
+
 template<class K, class V>
 V& Map<K, V>::FindValue(const K& key)
 {
