@@ -51,22 +51,16 @@ template<> inline Handler::MemberFunctionMessageHandler() {
     *reinterpret_cast<HandlerFn*>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage_PopGUIScreenMessage;
 }
 
-__forceinline void* Messages::GameMessage::GetType() {
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard |= 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // FUNCTION: 0x0060F6E0
 void GUI::DragonAgeGUISystem::RegisterHandler_PopGUIScreenMessage()
 {
     Handler* h = new Handler;
     if ((PopGUIScreenMessage::GetType::s_guard & 1) == 0) {
         PopGUIScreenMessage::GetType::s_guard |= 1;
-        ((Messages::GameMessage*)0)->Messages::GameMessage::GetType();
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         PopGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     GetClassInfo();
