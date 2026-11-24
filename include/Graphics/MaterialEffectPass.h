@@ -1,6 +1,9 @@
 #pragma once
 #include "Graphics/MaterialTechnique.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+
+namespace Renderer { class FrameBufferEffect; class FrameBufferStage; }
 
 namespace Graphics {
 // A pass that runs a frame-buffer effect's stages. vftable 0x00AF4370 (from the exe): the MaterialPass slots with its
@@ -14,6 +17,10 @@ public:
     bool AddAllStages();                                            // 0x00505E50
     bool LoadFrameBufferEffect(const ECBase::ECString& effect);     // 0x00505D40
     void SetName(const ECBase::ECString& name);                     // the folded empty 0x00455850
-    unsigned char effectData[0x14];                                 // +0x114
+    // Apply's real slot takes (int, int, int, void* block, int) and returns bool (ret 0x14), which MaterialPass's
+    // `virtual void Apply()` does not say: declared here without the slot until the base is corrected.
+    bool Apply(int a, int b, int c, void* block, int flags);        // 0x00504AE0: RunOwnEvent on every stage
+    Renderer::FrameBufferEffect* effect;                            // +0x114 (0x00505D40)
+    ECBase::ECDynArray<Renderer::FrameBufferStage*> stages;         // +0x118 (first +0x11C: 0x00504AE0)
 };
 }

@@ -4,9 +4,7 @@
 #define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
 #undef __forceinline
-#define std StageHeaderStd
 #include "Renderer/FrameBufferStage.h"
-#undef std
 #include "Renderer/FrameBufferEffects.h"
 #pragma inline_depth(1)
 #include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)

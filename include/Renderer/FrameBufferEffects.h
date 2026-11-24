@@ -181,19 +181,9 @@ public:
 };
 }
 
+#include "Renderer/FrameBufferEffect.h"
+
 namespace Renderer {
-class FrameBufferEffect {
-public:
-    virtual ~FrameBufferEffect();
-    virtual void Run(void* arg);
-    int unk4;
-    ECBase::ECString name;
-    int pad24[(0x88-0x24)/4];
-    unsigned char availability88;
-    void Refresh();
-    void SetEnabled(bool enabled);
-    void BlendFrom(void* other, float t);
-};
 class FrameBufferResource;
 class ICameraInternal { public: void ApplyViewport(); };
 class FBRenderTargetResource {

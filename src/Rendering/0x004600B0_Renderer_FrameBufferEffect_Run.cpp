@@ -1,51 +1,37 @@
 // Candidate for 0x004600B0 Renderer::FrameBufferEffect::Run.
 
-#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Renderer/FrameBufferEventGroup.h"
 extern unsigned int g_graphicsDetailLevel;
 
+// The exe calls the vector's begin out of line (0x005C91F0, std::vector<?>::begin) and takes the start as a raw pointer.
 namespace std {
-template<class T> class vector {
-public:
-    T* begin();
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
+template<> vector<Renderer::FrameBufferStage*>::iterator vector<Renderer::FrameBufferStage*>::begin();
 }
-
-namespace Renderer {
-
-
-class FrameBufferEffect {
-public:
-    void Run(int event);
-private:
-    void BroadcastEvent(int event);
-    char pad0[4];
-    unsigned char enabled;
-    int pad1[7];
-    std::vector<FrameBufferEventGroup*> stages;
-    char pad2[0x84 - 0x34];
-    int minLod;
-};
+typedef std::vector<Renderer::FrameBufferStage*> StageVector;
+__forceinline Renderer::FrameBufferStage** StagesBegin(StageVector& v)
+{
+    typedef StageVector::iterator (StageVector::*IteratorMethod)();
+    typedef Renderer::FrameBufferStage** (StageVector::*PointerMethod)();
+    return (v.*reinterpret_cast<PointerMethod>(static_cast<IteratorMethod>(&StageVector::begin)))();
 }
 
 // FUNCTION: 0x004600B0
 void Renderer::FrameBufferEffect::Run(int event) {
     if (enabled != 0 && minLod <= (int)g_graphicsDetailLevel) {
         BroadcastEvent(event);
-        std::vector<FrameBufferEventGroup*>* v = &stages;
-        FrameBufferEventGroup** items = (FrameBufferEventGroup**)v->begin();
-        FrameBufferEventGroup** first = v->first;
+        ECBase::ECDynArray<FrameBufferStage*>* v = &stages;
+        FrameBufferStage** items = StagesBegin(*v);
+        FrameBufferStage** first = v->RawFirst();
         int count;
         if (first == 0) {
             count = 0;
         } else {
-            count = ((int)v->last - (int)first) >> 2;
+            count = ((int)v->RawLast() - (int)first) >> 2;
         }
         for (int i = 0; i < count; ++i) {
-            items[i]->Run(event);
+            reinterpret_cast<FrameBufferEventGroup*>(items[i])->Run(event);
         }
     }
 }

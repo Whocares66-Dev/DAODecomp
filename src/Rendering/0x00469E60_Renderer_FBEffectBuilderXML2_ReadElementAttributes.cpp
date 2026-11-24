@@ -10,9 +10,7 @@
 // These renderer headers each supply incompatible legacy STL stand-ins.
 // Isolate their dependency names while adopting the renderer declarations unchanged.
 #include "Renderer/FrameBufferFilter.h"
-#define std FrameBufferStageStd
 #include "Renderer/FrameBufferStage.h"
-#undef std
 #include <list>
 
 extern ECBase::ECString g_emptyString;
@@ -131,7 +129,7 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t** attrs) {
     }
 buildStage: {
         std::wstring stageName(attrs[1]);
-        stage = new FrameBufferStage(reinterpret_cast<const FrameBufferStageStd::wstring&>(stageName), ParseFBEffectEvent(attrs[3]));
+        stage = new FrameBufferStage(reinterpret_cast<const ECBase::ECString&>(stageName), ParseFBEffectEvent(attrs[3]));
         return;
     }
 
