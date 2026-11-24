@@ -164,7 +164,7 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float* cameraDirection, b
   unsigned count=leafAngleMatrices.count;
   for (unsigned i=0;i<count;++i) {
    Math::Matrix4x4f& m=leafAngleMatrices.At(i);
-   m.v[0]=1; m.v[1]=0; m.v[2]=0; m.v[3]=0; m.v[4]=0; m.v[6]=0; m.v[7]=0; m.v[8]=0; m.v[9]=0; m.v[5]=1; m.v[10]=1.1f; m.v[11]=0; m.v[12]=0; m.v[13]=0; m.v[14]=0; m.v[15]=1;
+   m.Floats()[0]=1; m.Floats()[1]=0; m.Floats()[2]=0; m.Floats()[3]=0; m.Floats()[4]=0; m.Floats()[6]=0; m.Floats()[7]=0; m.Floats()[8]=0; m.Floats()[9]=0; m.Floats()[5]=1; m.Floats()[10]=1.1f; m.Floats()[11]=0; m.Floats()[12]=0; m.Floats()[13]=0; m.Floats()[14]=0; m.Floats()[15]=1;
    m.RotateZ(z); m.RotateY(y); m.RotateZ(((Oscillation*)&unk38)->values.At(i)); m.RotateX(((Oscillation*)&unk2C)->values.At(i));
   }
  }

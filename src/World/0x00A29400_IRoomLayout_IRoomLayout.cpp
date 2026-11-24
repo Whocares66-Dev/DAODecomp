@@ -38,7 +38,7 @@ namespace Renderer {
 struct RoomVectorStorage {
     int words[4];
     __forceinline RoomVectorStorage() {
-        ((Math::Vector4f*)words)->Math::Vector4f::Vector4f(Math::Vector4f::ZeroXYZ);
+        ((Math::Vector4f*)words)->Math::Vector4f::Vector4f(0.0f, 0.0f, 0.0f);
     }
     __forceinline RoomVectorStorage(float a, float b, float c, float d) {
         Math::Vector4f& out = *(Math::Vector4f*)words;

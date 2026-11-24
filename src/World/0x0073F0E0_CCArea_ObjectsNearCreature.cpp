@@ -3,7 +3,7 @@
 #include "CGameObject.h"
 #include <new>
 
-__forceinline Math::Sphere::Sphere() : center(0) {}
+__forceinline Math::Sphere::Sphere() : center() {}
 __forceinline Math::Sphere::~Sphere() {}
 
 class ScriptVariableTable {

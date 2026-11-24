@@ -48,10 +48,12 @@ public:
     void RotateX(float degrees);
     void RotateY(float degrees);
     void RotateZ(float degrees);
-    // Four 16-aligned rows (movaps copies, 0x00451B30); the float view of the same 16 floats:
-    __forceinline float* Floats() { return &row0.x; }
-    __forceinline const float* Floats() const { return &row0.x; }
-    Vector4f row0, row1, row2, row3;
+    // 16 floats, 4-aligned and trivially copyable: RotateX/Y/Z 0x00A56900.. keep a local in an unaligned frame, and
+    // Object::UpdateTransforms copies a local with rep movsd (16 dwords). operator= 0x00451B30 copies with __m128 casts.
+    struct Row { float x, y, z, w; };
+    __forceinline float* Floats() { return m; }
+    __forceinline const float* Floats() const { return m; }
+    union { struct { Row row0, row1, row2, row3; }; float v[16]; float m[16]; };
 };
 }
 

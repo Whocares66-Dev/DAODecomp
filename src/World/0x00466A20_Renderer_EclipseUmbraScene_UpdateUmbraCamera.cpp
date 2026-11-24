@@ -40,7 +40,7 @@ void Vector3::Normalized(Vector3* __restrict out,const Vector3* v) {
 }
 static __forceinline void SetSceneRow(Math::Matrix4x4f& matrix, unsigned row,
                                      float x, float y, float z, float w) {
-    Math::Vector4f values = {x,y,z,w};
+    Math::Vector4f values(x,y,z,w);
     matrix.SetRow(row,&values.x);
 }
 

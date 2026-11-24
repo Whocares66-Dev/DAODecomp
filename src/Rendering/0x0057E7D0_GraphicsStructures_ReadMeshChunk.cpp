@@ -68,7 +68,7 @@ bool __stdcall ReadMeshChunk(Gff4::StructReader reader, MeshChunk* chunk);
 namespace Gff4 {
 void* __cdecl CopyFloatVector4At(void*, void*, int);
 Math::Vector4f StructReader::ReadFloatVector4(void* field, const Math::Vector4f& defaultValue) {
-    Math::Vector4f out(0);
+    Math::Vector4f out;
     if (field) {
         unsigned buf[2];
         unsigned* p = GetQword_0x0(buf);

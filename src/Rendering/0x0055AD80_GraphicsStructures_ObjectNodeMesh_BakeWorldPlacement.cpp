@@ -15,7 +15,7 @@ class __declspec(align(16)) Sphere { public:
     int unk4,unk8,unkC;
     Vector4f center;
     float radius;
-    Sphere(const void* c, float r) : center(0) {
+    Sphere(const void* c, float r) : center() {
         center.x=((const float*)c)[0]; center.y=((const float*)c)[1]; center.z=((const float*)c)[2]; radius=r;
     }
 };
