@@ -1,6 +1,7 @@
 // Candidate for 0x006AA2B0 CCCreature::RegisterHandler_SetQuickslotMessage.
 #include "SetQuickslotMessage.h"
 #include "Messages/Private/MessageHandler.h"
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 

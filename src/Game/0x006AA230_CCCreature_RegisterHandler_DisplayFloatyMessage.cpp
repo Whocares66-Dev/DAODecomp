@@ -1,5 +1,6 @@
 #include "MessageRegistry.h"
 #include "DisplayFloatyMessage.h"
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Registration {

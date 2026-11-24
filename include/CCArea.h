@@ -27,8 +27,12 @@
 class IKDNode;
 class CCObject;
 
+class OnMinimapScaleChangedMessage;
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject {
 public:
+    // The exe's overloaded name for the message handlers (the template arguments of the handler RTTI carry it);
+    // the bodies are the HandleMessage_<Message> functions below.
+    bool HandleMessage(const OnMinimapScaleChangedMessage& message);
     // primary table (CGameObject)
     virtual ~CCArea();                                                    // 0x0068A7E0 (deleting: 0x0068BF70)
     virtual void* AsEffectsHolder();                                      // 0x006898F0

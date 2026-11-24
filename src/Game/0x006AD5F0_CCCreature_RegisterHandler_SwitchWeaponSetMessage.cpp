@@ -2,33 +2,31 @@
 #include "SwitchWeaponSetMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
-// The receiver catalog supplies overloads, not the creature's class layout.
-#define CCCreature CCCreatureCallbacks
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCCreature
 
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 
-class CCObjectStub { public: int pad0[0x10]; };
-class ItemPossessorStub { public: int pad0[0x10]; };
-class CCCreature : public CCObjectStub, public ItemPossessorStub {
+namespace Registration {
+class CCCreature : public ::CCCreature {
 public:
     bool HandleMessage_SwitchWeaponSetMessage(const SwitchWeaponSetMessage& msg);
     static void* StaticClassInfo();
     void RegisterHandler_SwitchWeaponSetMessage();
 };
+}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature,
-    SwitchWeaponSetMessage, &CCCreature::HandleMessage_SwitchWeaponSetMessage> Handler;
+    SwitchWeaponSetMessage, &CCCreature::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(const SwitchWeaponSetMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &CCCreature::HandleMessage_SwitchWeaponSetMessage;
+    typedef bool (Registration::CCCreature::*Callback)(const SwitchWeaponSetMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCCreature::HandleMessage_SwitchWeaponSetMessage;
 }
 
 // FUNCTION: 0x006AD5F0
-void CCCreature::RegisterHandler_SwitchWeaponSetMessage()
+void Registration::CCCreature::RegisterHandler_SwitchWeaponSetMessage()
 {
     Handler* h;
     void* mem = ::operator new(0x10);
