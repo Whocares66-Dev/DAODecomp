@@ -1,7 +1,4 @@
-// The verified BlockRef header omits these two nonvirtual operations.
-#define GetStructFieldRef(outBlockRef, fieldId) GetStructFieldRef(outBlockRef, fieldId); void GetStructListField(void* out, unsigned int id); void* GetStructListElement(void* out, unsigned int index)
 #include "HostilityRow.h"
-#undef GetStructFieldRef
 #include "ECBase/ECDynArray.h"
 
 class GroupHostility {

@@ -1,10 +1,4 @@
-// The shared BlockRef declaration omits these two nonvirtual list accessors.
-// Supply their declarations without changing the verified class layout.
-#define GetListCount() GetListCount(); \
-    void GetStructListField(void* out, unsigned int id); \
-    void GetStructListElement(void* out, unsigned int index)
 #include "HostilityRow.h"
-#undef GetListCount
 namespace std {
 template <class T>
 class vector {
