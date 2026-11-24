@@ -3,7 +3,7 @@
 
 // From src/Messaging/0x0051B130_StopMovieMessage_StopMovieMessage.cpp
 // FUNCTION: 0x0051B130
-StopMovieMessage::StopMovieMessage(const std::wstring& source) : Messages::Message(), text(source)
+StopMovieMessage::StopMovieMessage(const ECBase::ECString& source) : Messages::Message(), text(source)
 {
 }
 
@@ -47,6 +47,6 @@ void * StopMovieMessage::InitType()
 // FUNCTION: 0x0051CAA0
 void * StopMovieMessage::GetName()
 {
-    static std::wstring s_name(L"StopMovieMessage");
+    static ECBase::ECString s_name(L"StopMovieMessage");
     return &s_name;
 }

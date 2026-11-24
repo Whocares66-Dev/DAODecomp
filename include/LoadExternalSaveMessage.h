@@ -1,13 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
@@ -47,8 +39,7 @@ public:
     virtual void vf28();
     static Messages::ClassInfo s_classInfo;
     static void * Create();
-    std::wstring name;
-    int pad[6];
+    ECBase::ECString name;
 };
 
 

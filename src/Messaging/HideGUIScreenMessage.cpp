@@ -13,7 +13,7 @@ __forceinline void* Messages::GameMessage::GetType()
 
 // From src/Messaging/0x006FFB30_HideGUIScreenMessage_HideGUIScreenMessage_FromName.cpp
 // FUNCTION: 0x006FFB30
-HideGUIScreenMessage::HideGUIScreenMessage(const std::wstring& screenName) : screenNameStr(screenName)
+HideGUIScreenMessage::HideGUIScreenMessage(const ECBase::ECString& screenName) : screenNameStr(screenName)
 {
 }
 
@@ -66,7 +66,7 @@ void* HideGUIScreenMessage::Clone()
 // FUNCTION: 0x007001E0
 void* HideGUIScreenMessage::GetName()
 {
-    static std::wstring s_name(L"HideGUIScreenMessage");
+    static ECBase::ECString s_name(L"HideGUIScreenMessage");
     return &s_name;
 }
 

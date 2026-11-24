@@ -1,14 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
@@ -33,7 +24,7 @@ public:
 class HideGUIScreenMessage : public Messages::GameMessage {
 public:
     HideGUIScreenMessage();
-    HideGUIScreenMessage(const std::wstring& screenName);
+    HideGUIScreenMessage(const ECBase::ECString& screenName);
     HideGUIScreenMessage(const HideGUIScreenMessage& other);
     virtual void* GetType();
     virtual void* Clone();
@@ -49,5 +40,5 @@ public:
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     static void* Create();
-    std::wstring screenNameStr;
+    ECBase::ECString screenNameStr;
 };

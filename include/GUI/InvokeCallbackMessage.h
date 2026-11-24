@@ -1,14 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    int buf[5];
-};
-}
+#include "ECBase/ECString.h"
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
@@ -34,7 +25,7 @@ class InvokeCallbackMessage : public Messages::GameMessage {
 public:
     InvokeCallbackMessage();
     InvokeCallbackMessage(const InvokeCallbackMessage& other);
-    InvokeCallbackMessage(std::wstring* movie, std::wstring* function, std::wstring* argument);
+    InvokeCallbackMessage(const ECBase::ECString& movie, const ECBase::ECString& function, const ECBase::ECString& argument);
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
@@ -49,12 +40,9 @@ public:
     static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
-    std::wstring name4;
-    int pad18[2];
-    std::wstring name20;
-    int pad34[2];
-    std::wstring name3C;
-    int pad50[2];
+    ECBase::ECString name4;
+    ECBase::ECString name20;
+    ECBase::ECString name3C;
 };
 }
 

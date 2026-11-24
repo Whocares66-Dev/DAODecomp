@@ -1,14 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
@@ -33,7 +24,7 @@ class DisplayFloatyMessage : public Messages::GameMessage {
 public:
     DisplayFloatyMessage();
     DisplayFloatyMessage(const DisplayFloatyMessage& other);
-    DisplayFloatyMessage(int object, const std::wstring& t, int style, int colour, float duration);
+    DisplayFloatyMessage(int object, const ECBase::ECString& t, int style, int colour, float duration);
     virtual void* GetName();
     virtual void vf1C();
     virtual void vf20();
@@ -46,7 +37,7 @@ public:
     virtual void Read(void* stream);
     static void* Create();
     int unk4;
-    std::wstring text;
+    ECBase::ECString text;
     int unk24;
     unsigned int colour;
     float duration;

@@ -3,14 +3,14 @@
 // Layout (proven-layouts.tsv, "own" rows):
 //   0x00 resolved   u8   (0x01..0x03 are padding; unk1..unk3 in two files)
 //   0x04 stringId   u32  (talkTableId / unk4 in other files: same slot)
-//   0x08 text       std::wstring (0x1c)
+//   0x08 text       ECBase::ECString (0x1c)
 //   0x24 tlkFlag, 0x25 hasText, 0x26 isLiteral (u8 each), 0x27 pad
 //
 // Disagreements settled here:
 //  * 0x00: "resolved" (written by the ctor, 0x004D1BD0) over "unk0"; pad0[3] kept, no unk1..3 members.
 //  * 0x04: "stringId" over "talkTableId"/"unk4"; both alt names exposed through an anonymous union so
 //    bodies written against either name still compile with identical bytes.
-//  * GetText: declared void* (the matched definition 0x004D1EB0). Callers that wanted std::wstring* cast.
+//  * GetText: declared void* (the matched definition 0x004D1EB0). Callers that wanted ECBase::ECString* cast.
 //  * operator== exists in two matched forms (0x004D1F00 non-const ref, 0x004D1F60 const); both declared.
 #ifndef LOCSTRING_H
 #define LOCSTRING_H
@@ -45,18 +45,17 @@ public:
     bool operator==(const LocString& other) const;  // 0x004D1F60
     bool operator!=(const LocString& other) const;  // 0x004D1F60 family
     void Reset();                             // 0x004D1B80
-    void SetText(const wchar_t* text);        // 0x004D1BB0
-    LocString* AssignText(const wchar_t* text);     // 0x004D1C30
-    void AssignText(const std::wstring& s);         // called by 0x004D1CD0
+    void SetText(const ECBase::ECString& text);  // 0x004D1BB0: assigns through ECString::operator=(const ECString&) 0x004C2AB0
+    LocString& AssignText(const ECBase::ECString& text);  // 0x004D1C30: Reset, then SetText(text), return *this
     void* SetStringId(unsigned int stringId); // 0x004D1C50
     void Resolve();
     unsigned char EnsureResolved();           // 0x004D1E90
 #ifdef LOCSTRING_GETTEXT_VOID
     void* GetText();                          // 0x004D1EB0 (as the definition 0x004D1EB0 spells it)
 #elif defined(LOCSTRING_GETTEXT_REF)
-    const std::wstring& GetText();            // 0x00606B00 spells it as a reference: same bytes, pointer in eax
+    const ECBase::ECString& GetText();            // 0x00606B00 spells it as a reference: same bytes, pointer in eax
 #else
-    std::wstring* GetText();                  // same bytes: callers dereference the result
+    ECBase::ECString* GetText();                  // same bytes: callers dereference the result
 #endif
     int HasText();                            // 0x004D1ED0
 
@@ -72,7 +71,7 @@ public:
         int talkTableId;
         int unk04;      // alias used by 0x005DDF60
     };
-    std::wstring text;
+    ECBase::ECString text;
     union { unsigned char tlkFlag; unsigned char b24; };
     union { unsigned char hasText; unsigned char b25; };
     union { unsigned char isLiteral; unsigned char b26; };
