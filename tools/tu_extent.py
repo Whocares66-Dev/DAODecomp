@@ -19,6 +19,8 @@ The placement test that tells them apart (2026-11-24, Gff4 pilot):
 usage: python tools/tu_extent.py <address> [--stop N] [--json out.json]
   --stop N: end the run after N consecutive functions of another family (default 2); STL, compiler-made,
             Stub:: and unnamed functions never end it.
+The whole-exe version is tools/tu_map.py (every object, with static-data, initialiser and funclet evidence,
+and the readiness cross-check); this tool stays the quick look at one address.
 Callers come from the facts store (Ghidra's references, tools/daodb.py facts()); without facts, a raw scan of
 E8 calls in .text.
 """
