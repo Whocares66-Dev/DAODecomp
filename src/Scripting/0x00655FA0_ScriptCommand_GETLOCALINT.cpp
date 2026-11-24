@@ -1,20 +1,16 @@
 #include <windows.h>
-// Supply the default constructors omitted by the verified declaration.
-// These add no members and preserve the header layouts.
-#define pad0 pad0; wstring()
 #define ScriptVariableKey(...) ScriptVariableKey(__VA_ARGS__); __forceinline ScriptVariableKey() {}
 #include "ScriptVariableKey.h"
 #undef ScriptVariableKey
-#undef pad0
 
 // Preserve the original stack buffer protection while using the header's string.
 __forceinline void* operator new(size_t, wchar_t* storage) throw() { return storage; }
 class LocalString {
-    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 public:
-    __forceinline LocalString() { new (storage) std::wstring; }
-    __forceinline ~LocalString() { ((std::wstring*)storage)->~wstring(); }
-    __forceinline std::wstring* get() { return (std::wstring*)storage; }
+    __forceinline LocalString() { new (storage) ECBase::ECString; }
+    __forceinline ~LocalString() { ((ECBase::ECString*)storage)->~ECString(); }
+    __forceinline ECBase::ECString* get() { return (ECBase::ECString*)storage; }
 };
 
 namespace Stub {
@@ -48,7 +44,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushInteger(int value);
     void* GetDword_0x0();
 };

@@ -4,13 +4,13 @@
 
 class ScriptVariableTable {
 public:
-    void ForScript_SetLocalString(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
 };
 
 class CClientExoApp {
@@ -32,15 +32,15 @@ __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (Scrip
 
 // The game exports the default constructor, which the shared header omits.
 // On x86 this one-argument fastcall passes the object address in ECX.
-extern "C" void __fastcall ConstructLocalString(std::wstring*);
+extern "C" void __fastcall ConstructLocalString(ECBase::ECString*);
 #pragma comment(linker, "/alternatename:@ConstructLocalString@4=??0wstring@std@@QAE@XZ")
 
 class LocalString {
-    __declspec(align(4)) wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    __declspec(align(4)) wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 public:
-    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
+    __forceinline ECBase::ECString* get() { return reinterpret_cast<ECBase::ECString*>(storage); }
     __forceinline LocalString() { ConstructLocalString(get()); }
-    __forceinline ~LocalString() { get()->~wstring(); }
+    __forceinline ~LocalString() { get()->~ECString(); }
 };
 // FUNCTION: 0x00656750
 int ScriptCommand::SETLOCALSTRING(int, int)

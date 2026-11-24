@@ -1,35 +1,12 @@
 #pragma once
 #include "CRules.h"
 #include "Gff4/TypeWord.h"
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t small[8];
-    int unk14;
-    unsigned int capacity;
-    wstring();
-    wstring(const wchar_t*);
-    wstring(const char*);
-    wstring(const wstring&);
-    wstring& operator=(const wstring&);
-    ~wstring();
-    wstring operator+(const wchar_t* rhs) const;
-    wstring operator+(const wstring& rhs) const;
-    const wchar_t* c_str() const { return capacity >= 8 ? *(const wchar_t**)small : small; }
-};
-}
-class LocString {
-public:
-    int unk0, stringId;
-    std::wstring text;
-    int unk24;
-    LocString();
-    LocString(unsigned int stringId);
-    LocString(const wchar_t* s);
-};
 #include <string.h>
 
+// Strings are declared, not defined, here: the header holds no string members, and its includers take
+// ECBase/ECString.h and LocString.h themselves where they use them.
+namespace ECBase { class ECString; }
+class LocString;
 class CResGFF;
 namespace Gff4 {
 class Block;
@@ -67,29 +44,9 @@ public:
     unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
     unsigned short ReadFieldWORD(unsigned int* structHandle, char* label, int* success, unsigned short defaultValue);
 };
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-wstring operator+(const wchar_t* lhs, const wstring& rhs);
-}
 namespace Gff4 {
-struct Hdr {
-    unsigned int id;
-    int a, b, c;
-    Hdr() { memset(this, 0, 16); }
-};
-class Template {
-public:
-    Hdr h;
-    std::vector<void*> fields;
-    Template(unsigned int i) : fields(0) { h.id = i; }
-    void AddField(unsigned int id, TypeWord typeWord);
-    void AddField(unsigned int id, unsigned int tw) { AddField(id, TypeWord(tw)); }
-};
+class Template;  // Gff4/Template.h, included by the units that build templates
+// Kept: Gff4/RootedFile.h still carries its own std::vector, so it can't sit beside the real Template.h yet.
 class RootedFile { public: int AddTemplate(void* templateByValue); };
 }
 class Command {
@@ -103,7 +60,7 @@ public:
     int operator==(const Command& other) const;
     int RespectsHoldPosition();
     int Write(CResGFF* gff, void* a2, Gff4::BlockRef& a3);
-    std::wstring GetIconName();
+    ECBase::ECString GetIconName();
     LocString GetDisplayName();
     int Read(CResGFF* dataNode, int key, Gff4::BlockRef& gffStruct);
     static int __cdecl BuildSaveTemplate(void* builder);

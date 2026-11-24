@@ -1,9 +1,5 @@
 #include <windows.h>
-// The shared VC8 string declaration omits the default constructor used here.
-// Declare that overload alongside pad0 without changing the string layout.
-#define pad0 pad0; wstring()
 #include "ScriptVariableKey.h"
-#undef pad0
 class Stub { public:
 void* GetDword_0x0();
 };
@@ -32,7 +28,7 @@ class CVirtualMachine {
 public:
     void* GetDword_0x0();
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopFloat(float* out);
 };
 
@@ -52,7 +48,7 @@ public:
 // FUNCTION: 0x00656420
 int ScriptCommand::SETLOCALFLOAT(int, int)
 {
-    struct Locals { __declspec(align(4)) unsigned char key[sizeof(ScriptVariableKey)]; std::wstring name; } locals;
+    struct Locals { __declspec(align(4)) unsigned char key[sizeof(ScriptVariableKey)]; ECBase::ECString name; } locals;
     int objectId;
     float value;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0) {

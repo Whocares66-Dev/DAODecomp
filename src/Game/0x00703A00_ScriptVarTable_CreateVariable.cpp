@@ -2,9 +2,7 @@
 
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 // Isolate Command's legacy standard-library declarations from the real STL.
-#define std CommandHeaderStd
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef std
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Both empty base constructors fold to 0x004C0D90. Keep them out of line:
 // their bodies must remain opaque here to preserve new-expression EH states.

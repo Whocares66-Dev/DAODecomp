@@ -1,15 +1,16 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "ScriptVariableKey.h"
+#include <vector>
 namespace std {
 template<> class vector<void*> {
 public:
- int unk0; void** first; void** last; void** capacity;
+ int unk0; void** _Myfirst; void** _Mylast; void** _Myend;
  void _Tidy() throw();
 };
 template<> class vector<pair<unsigned,unsigned> > {
 public:
- int unk0; pair<unsigned,unsigned>* first; pair<unsigned,unsigned>* last; pair<unsigned,unsigned>* capacity;
+ int unk0; pair<unsigned,unsigned>* _Myfirst; pair<unsigned,unsigned>* _Mylast; pair<unsigned,unsigned>* _Myend;
  void push_back(const pair<unsigned,unsigned>&);
  ~vector() { ((vector<void*>*)this)->_Tidy(); }
 };
@@ -24,8 +25,8 @@ public:
  ECDynArray(unsigned count);
  unsigned GetSize();
  bool IsEmpty();
- __forceinline unsigned Size() const { if (this->first == 0) return 0; return unsigned(this->last-this->first); }
- __forceinline T& Get(unsigned i) { if (i < Size()) { if (sizeof(T)==20) _ReadWriteBarrier(); return this->first[i]; } return s_default; }
+ __forceinline unsigned Size() const { if (this->_Myfirst == 0) return 0; return unsigned(this->_Mylast-this->_Myfirst); }
+ __forceinline T& Get(unsigned i) { if (i < Size()) { if (sizeof(T)==20) _ReadWriteBarrier(); return this->_Myfirst[i]; } return s_default; }
 };
 }
 namespace Gff4 {

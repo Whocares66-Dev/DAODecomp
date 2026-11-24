@@ -10,7 +10,7 @@ struct ScriptVariableNames::Entry {
     Entry* next;
     bool NameEquals_wcharptr(unsigned short* text) const;
     bool NameEquals_wstring(void* other);
-    const std::wstring& GetName() const;
+    const ECBase::ECString& GetName() const;
 };
 
 typedef char ScriptVariableNameEntry_size[sizeof(ScriptVariableNames::Entry) == 0x2c ? 1 : -1];

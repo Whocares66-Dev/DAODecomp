@@ -1,4 +1,5 @@
 #include "../../include/ScriptVariableKey.h"
+#include "../../include/ScriptVariableNames.h"
 
 extern ECBase::ECString g_emptyString;
 class Stub { public: void* GetAddress_0xC(); };
@@ -21,38 +22,33 @@ bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString* other) {
 
 // From src/Scripting/0x004E8960_ScriptVariableKey_ScriptVariableKey_wstring.cpp
 // FUNCTION: 0x004E8960
-void* ScriptVariableKey::ScriptVariableKey_wstring(void* table, std::wstring* name_wstring, int mode)
+void* ScriptVariableKey::ScriptVariableKey_wstring(void* table, ECBase::ECString* name_wstring, int mode)
 {
-    wchar_t* name;
-    if (name_wstring->capacity >= 8) {
-        name = name_wstring->ptr;
-    } else {
-        name = name_wstring->buf;
-    }
+    wchar_t* name = const_cast<wchar_t*>(name_wstring->c_str());
     this->ScriptVariableKey::ScriptVariableKey(table, name, mode);
     return this;
 }
 
 // From src/Scripting/0x00702760_ScriptVariableKey_GetName.cpp
 // FUNCTION: 0x00702760
-std::wstring* ScriptVariableKey::GetName(std::wstring* outWString)
+ECBase::ECString* ScriptVariableKey::GetName(ECBase::ECString* outWString)
 {
     volatile int tmp = 0;
     ScriptVariableNames* names = table ? table : &ScriptVariableNames::s_instance;
-    outWString->std::wstring::wstring(names->entries.Get(mode)->GetName());
+    outWString->ECBase::ECString::ECString(names->entries[mode]->GetName());
     return outWString;
 }
 
 // From src/Scripting/0x00702930_ScriptVariableKey_GetName.cpp
 // FUNCTION: 0x00702930
-void* ScriptVariableKey::GetName(std::wstring* outWString) const
+void* ScriptVariableKey::GetName(ECBase::ECString* outWString) const
 {
     int m = this->mode;
     void* t = this->table;
     volatile int tmp = 0;
     void* p = FUN_004C08D0(t != 0 ? t : &ScriptVariableNames::s_instance, m);
     void* src = ((Stub*)p)->GetAddress_0xC();
-    outWString->std::wstring::wstring(*(std::wstring*)src);
+    outWString->ECBase::ECString::ECString(*(ECBase::ECString*)src);
     return outWString;
 }
 

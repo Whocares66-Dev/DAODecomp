@@ -17,12 +17,10 @@ namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
 
 #pragma push_macro("small")
 #undef small
-#define vector CommandHeaderVector
 // Supplement methods absent from this header without replacing its class layout.
 #define DefineSaveStruct DefineSaveStruct(void* templateSet); void SetVector(unsigned int index, Math::Vector4f* value); void SetInteger(unsigned int index, int value); void SetFlag(unsigned int index, int value); static unsigned int __cdecl UnusedDefineSaveStruct
 #include "Command.h"
 #undef DefineSaveStruct
-#undef vector
 #pragma pop_macro("small")
 
 // The executable uses an out-of-line instantiation for pointer lookup.

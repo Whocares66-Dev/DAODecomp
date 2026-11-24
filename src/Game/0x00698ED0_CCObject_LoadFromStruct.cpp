@@ -1,6 +1,5 @@
-#define wstring MsvcWideString
 #include "ECBase/ECString.h"
-#undef wstring
+#include "LocString.h"
 #define RotateTwoVectors(...) RotateTwoVectors(__VA_ARGS__); AxisVector3 GetYAxis()
 #include "Quaternion.h"
 #undef RotateTwoVectors
@@ -21,7 +20,7 @@ struct Vector4;
     Quaternion GetQuaternion(unsigned, const Quaternion&); \
     unsigned GetRawDword(unsigned, unsigned*); \
     float GetFloat(unsigned, float*); \
-    std::wstring GetStringById(unsigned, const void*); \
+    ECBase::ECString GetStringById(unsigned, const void*); \
     LocString GetTlkString(unsigned, const LocString&); \
     BlockRef GetStructListField(unsigned); \
     BlockRef GetStructListElement(unsigned); \
@@ -51,11 +50,11 @@ namespace HandlerTypes {
 }
 using HandlerTypes::CSCommandHandler;
 
-struct DefaultText : std::wstring {
-    DefaultText(const wchar_t* value) : std::wstring(value) {}
+struct DefaultText : ECBase::ECString {
+    DefaultText(const wchar_t* value) : ECBase::ECString(value) {}
 };
 struct Vector4 { float x, y, z, w; };
-class Stub { public: void SetAttribute_0xD4(const std::wstring&); };
+class Stub { public: void SetAttribute_0xD4(const ECBase::ECString&); };
 class AnimBase { public: int pad[80]; int anim; void SetCurrentAnimation(int,float,float,float,void*,void*,bool); };
 class ScriptVariableTable { public: static bool SaveStructHasList(void*); void ReadFromSave(void*,int,bool); };
 class CurrentActionQueue { public: int Read(void*); };
@@ -140,7 +139,7 @@ virtual void vf73();
 virtual void vf74();
 virtual void vf75();
 virtual void ForScript_SetLocName(const LocString&);
-char pad04[0x6c]; char effectsStorage[0x48]; ECBase::ECString tagText; char padd4[0x120-0xd4]; Vector4 position; char pad130[0x10]; Quaternion placementRotation; char pad150[0x7c]; std::wstring resource; char pad1e8[0x84]; ECBase::ECString eventScriptName; bool eventScriptSet; char pad289[0x37]; int immortal; bool plot, active; char pad2c6[6]; std::list<Command*> commandQueue; CurrentActionQueue* currentActionQueue; ScriptVariableTable scriptVariables; char pad2e1[0x3c4-0x2e1]; unsigned teamId; int pad3c8; float interactionRadius;
+char pad04[0x6c]; char effectsStorage[0x48]; ECBase::ECString tagText; char padd4[0x120-0xd4]; Vector4 position; char pad130[0x10]; Quaternion placementRotation; char pad150[0x7c]; ECBase::ECString resource; char pad1e8[0x84]; ECBase::ECString eventScriptName; bool eventScriptSet; char pad289[0x37]; int immortal; bool plot, active; char pad2c6[6]; std::list<Command*> commandQueue; CurrentActionQueue* currentActionQueue; ScriptVariableTable scriptVariables; char pad2e1[0x3c4-0x2e1]; unsigned teamId; int pad3c8; float interactionRadius;
 void SetPosition(const AxisVector3*,bool); void SetOrientation(const AxisVector3*); void SetTag(void*); int LoadFromStruct(Gff4::BlockRef*);
 };
 // FUNCTION: 0x00698ED0
@@ -157,8 +156,8 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             unsigned def = 0;
             unsigned id = s->GetRawDword(0x3f80, &def);
             ((AnimBase*)fx.GetAnimation())->anim = id;
-            std::wstring tree(L"");
-            std::wstring name(L"");
+            ECBase::ECString tree(L"");
+            ECBase::ECString name(L"");
             ((AnimBase*)fx.GetAnimation())->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, &name, &tree, true);
         }
         if (EffectsHolder::HasEffectListField(s))
@@ -179,9 +178,9 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             scriptVariables.ReadFromSave(s, 0, true);
         if (s->HasField(0x3f5d)) {
             int d = 0;
-            std::wstring v = s->GetStringById(0x3f5d, &d);
-            if (v.unk14 && ((ECBase::ECString&)v).operator!=(&eventScriptName)) {
-                (std::wstring&)eventScriptName = v;
+            ECBase::ECString v = s->GetStringById(0x3f5d, &d);
+            if (!v.empty() && ((ECBase::ECString&)v).operator!=(&eventScriptName)) {
+                (ECBase::ECString&)eventScriptName = v;
                 eventScriptSet = 1;
             }
         }
@@ -189,8 +188,8 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             int* f = (int*)s->GetField(0x3f7f);
             if (f) {
                 if (f[1] == 14) {
-                    std::wstring v = s->GetStringById(0x3f7f, &DefaultText(L""));
-                    if (v.unk14)
+                    ECBase::ECString v = s->GetStringById(0x3f7f, &DefaultText(L""));
+                    if (!v.empty())
                         ((Stub*)this)->SetAttribute_0xD4(v);
                 } else {
                     LocString v;
@@ -199,15 +198,15 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
                 }
             }
         }
-        std::wstring res;
+        ECBase::ECString res;
         if (s->HasField(3)) {
             int d = 0;
             res = s->GetStringById(3, &d);
         }
         resource = res;
         int d = 0;
-        std::wstring tag = s->GetStringById(0x3f5e, &d);
-        if (!tag.unk14)
+        ECBase::ECString tag = s->GetStringById(0x3f5e, &d);
+        if (!!tag.empty())
             tag = res;
         if (((ECBase::ECString&)tag).operator!=(&tagText))
             SetTag(&tag);
