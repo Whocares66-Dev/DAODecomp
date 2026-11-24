@@ -282,3 +282,14 @@ gfx/GRefCount.h, plus every changed source), each checked in this tree and in an
 
 Lost 2 (the two GFxFontResource constructors), worse 1 (0x00517790), no-compile 0, gained 0. Stand-ins added: 0
 (the two new headers are real declarations from the exe).
+
+**SL follow-up (coordinator's gate):** `src/GUI/ScaleformMemoryAllocator.cpp` stopped compiling (C2259: abstract,
+`GAllocator::Realloc` pure). No version gap: the game's GAllocator vftable 0x00AE096C has the SDK's 7 slots (dtor,
+Alloc, Free, Realloc pure, GetStats returning 0, AllocAligned 0x0041A9E0, FreeAligned 0x0041AA30).
+GUI::ScaleformMemoryAllocator's 0x00AF5360 overrides slot 3 with 0x008192C0 (one body with
+Physics::PhysicsAllocator::realloc) and slot 6 with 0x00510F00 (folded with its Free). Its header still used the old
+root placeholder name `realloc`; it now declares `Realloc`. Its 3 functions match as on master. My reach missed the
+unit because the measurement resolved `#include "../GAllocator.h"` neither as a path relative to the including
+header nor by its basename (root GAllocator.h and gfx/GAllocator.h share it); the script now normalizes relative
+paths. Re-measured against master 2c47c23bf: 625 units, master 1326 of 1330, branch 1324 of 1330; lost 2 (the
+GFxFontResource constructors), worse 1 (0x00517790), no-compile 0, stand-ins added 0.
