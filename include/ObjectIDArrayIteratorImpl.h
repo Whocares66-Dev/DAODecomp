@@ -1,25 +1,8 @@
 #pragma once
+#include "ECBase/ECDynArray.h"
 
 #include <xutility>
 
-namespace ECBase {
-template<class T> struct ECDynArray {
-    int unk0;
-    T* first;
-    T* last;
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    const T& operator[](unsigned int i) const {
-        if (i < size()) {
-            if (!(i < size())) {
-                _invalid_parameter_noinfo();
-            }
-            return *(first + i);
-        }
-        return s_default;
-    }
-};
-}
 
 namespace SmartData {
 class MemberIteratorImpl {

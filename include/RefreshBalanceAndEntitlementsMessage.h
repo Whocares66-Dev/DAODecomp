@@ -1,9 +1,5 @@
 #pragma once
-
-struct ClassInfo {
-    int unk0;
-    void* parent;
-};
+#include "Messages/ClassInfo.h"
 
 namespace Messages {
 class Message {
@@ -29,7 +25,7 @@ public:
     virtual void * InitType();
     virtual void Read_UInt(void* stream) {}
     static void * Create();
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     struct GetType {
         static unsigned int s_guard;
     };
