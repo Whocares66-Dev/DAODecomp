@@ -686,11 +686,13 @@ def main(*, record_attempt=False):
             for r in results:
                 r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items() if not k.startswith(skip)}
         else:
-            # a partly matching file: a matched function's own references are verified by its bytes; a symbol counts
+            # a partly matching file: a matched (or byte-identical) function's own references are verified by its bytes; a symbol counts
             # only when no function that references it disagreed about its address (problems name the symbol)
             disputed = {p[0] for p in ck.problems if isinstance(p, tuple)}
             for r in results:
-                if r['match']:
+                # bytes identical: every reference's address is proven by them, even where a name check failed
+                # (a stand-in's name at the right address); the link binds by address
+                if r['match'] or r.get('byte_diffs') == 0:
                     r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items()
                                     if not k.startswith(skip) and k not in disputed
                                     and r['symbol'] in ck.learned_by.get(k, ())}
