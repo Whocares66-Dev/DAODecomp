@@ -35,10 +35,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 class ItemLocation;
 class CCItem;

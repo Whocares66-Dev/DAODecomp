@@ -1,8 +1,6 @@
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 namespace Stub {
-struct Stub {
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 }
 
 struct ClientOptions {

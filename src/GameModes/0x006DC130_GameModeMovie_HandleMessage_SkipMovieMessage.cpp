@@ -1,9 +1,6 @@
 // Candidate for 0x006DC130 GameModeMovie::HandleMessage_SkipMovieMessage.
 
-class Stub {
-public:
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 class ClientOptions {
 public:

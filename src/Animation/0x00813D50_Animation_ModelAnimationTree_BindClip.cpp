@@ -1,9 +1,6 @@
 // Candidate for 0x00813D50 Animation::ModelAnimationTree::BindClip.
 
-class Stub {
-public:
-	int GetDword_0x0();
-};
+#include "Stub.h"
 
 class ModelAnimation {
 public:

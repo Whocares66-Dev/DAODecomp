@@ -1,8 +1,6 @@
 #include "../../include/GraphicsStructures/SpeedTreeModel/KindGeometry.h"
 
-struct Stub {
-    int GetDword_0x0();
-};
+#include "Stub.h"
 
 namespace Graphics {
 void* __cdecl GetSubmitDriver();

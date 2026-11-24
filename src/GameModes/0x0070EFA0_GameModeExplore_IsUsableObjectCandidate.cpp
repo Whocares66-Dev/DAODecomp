@@ -1,9 +1,6 @@
 // Candidate for 0x0070EFA0 GameModeExplore::IsUsableObjectCandidate.
 
-class Stub {
-public:
-    double GetFloat_0xC();
-};
+#include "Stub.h"
 
 class Component {
 public:

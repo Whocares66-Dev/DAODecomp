@@ -1,5 +1,5 @@
 namespace OC3Ent { namespace Face { void* __cdecl FxAlloc(unsigned); void __cdecl FxFree(void*, unsigned); } }
-struct Stub { int GetDword_0x10(); };
+#include "Stub.h"
 struct Item { virtual Stub* Get(); virtual void unk04(); virtual void Destroy(int); };
 struct Node { Item* item; Node* next; Node* prev; };
 struct List { Node* head; int tail; };

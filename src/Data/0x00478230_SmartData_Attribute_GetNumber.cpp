@@ -10,9 +10,7 @@ public:
 };
 }
 
-struct Stub {
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 // FUNCTION: 0x00478230
 template <>

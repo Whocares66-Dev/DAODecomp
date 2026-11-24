@@ -49,11 +49,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 class ContentItem {
 public:

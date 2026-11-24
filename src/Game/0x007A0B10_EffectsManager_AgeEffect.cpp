@@ -10,10 +10,7 @@ public:
 };
 extern CClientOptions* g_ClientOptions;
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 class CDataArrays {
 public:
