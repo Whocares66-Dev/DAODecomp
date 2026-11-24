@@ -91,3 +91,32 @@ Don't compile yet (each needs its own rewrite onto the real containers; the firs
 The switch is all-or-nothing: the fake `std` in SceneContainers.h is the foundation 92 units compile on, and 21 of them
 reach into its internals. A successor (or CS+CR together) should take the 21 units one by one on this branch,
 starting with the raw-field ones (the most common pattern), and settle EndFrame's frame before gating.
+
+## Update (second pass, head after dc6fc93b1)
+
+Fixed since the first checkpoint, all MATCH: `ISceneInstance.cpp` 44/44 (master 41), `SpeedTreeWorld.cpp` 8/8,
+`LightManagerDefault.cpp` 18/19 (master 16; GetSun is master's name-only), `GameModeCutscene::Update`,
+`ECResMan::ReloadModelInstances`, `CCCreature::UpdateControllerExtents`, `ControllerOverlaps`, `SetLocation`.
+What it took:
+- `ECDynArray.h` makes the vector's `_Myfirst/_Mylast/_Myend` public (`using` declarations): engine code reads them
+  directly (Update 0x00692C60 copies `_Myfirst` before adding the index, which no vector member does).
+- `Core::ListQueue`'s destructor is out of line and `throw()` (the scene destructor calls 0x005744E0 with no EH state).
+- Out-of-line explicit specializations where the exe calls the member: `vector<Math::Float4>::resize(n)` 0x0046C420,
+  `list<Object*>::push_back` 0x0054B3E0 and `clear`, `vector<void*>::push_back` and `_Tidy() throw()`,
+  `vector<WindProxy*>::push_back`.
+- `SubmitOverlayRenderables` sorts on the iterators' raw pointers (`begin()._Myptr`): VC8's sort doesn't unwrap the
+  checked iterators, the exe passes pointers.
+- `SpeedTreeWorld::CreateWindProxy` builds the proxy by an explicit constructor call (`&p->WindProxy::WindProxy(...)`):
+  the real `<new>`'s placement delete would add an EH frame the exe doesn't have.
+
+Whole reach of every changed header (487 units; ECDynArray.h, ECList.h, Core/ListQueue.h and the cluster headers),
+scratch/cs/all1.jsonl: 864 MATCH against 840 in the baseline (check-952b2da8f for units outside the 92, scratch/cs/
+base.jsonl for the 92), 50 better. The "worse" rows outside the units below are a stale baseline: their only problems
+are upstream renames made since 952b2da8f (count constructors and WStringMap names; Template.cpp's 0x004860C0 is
+W1's set-aside), the same on master.
+
+Still to do (not compiling): `Actor::Bind` 0x007E36B0, `GameModeCutscene::Enter` 0x00692980, `GUIPaperdoll::
+UpdateCharGenScreenshot` 0x007C0190, `PortraitRenderer::Setup` 0x007F3E20, `Object::Object` 0x0054F230,
+`ObjectNodeCloth::UpdateWorldTransform` 0x005637B0, `CExteriorChunk::Unload` 0x005CE4C0, `CCArea::
+RaycastAllSegmentWalk` 0x006851D0, `ChunkTile.cpp`; worse: `EndFrame` 0x00528BB0 (4 -> 113, frame +4) and `Actor::Actor`
+0x007E04E0; and the five CR-shared units, to be done on top of CR's merge.
