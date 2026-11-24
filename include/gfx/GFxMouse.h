@@ -32,7 +32,7 @@ class GASMouseProto : public GASPrototype<GASMouse>
     static void GlobalCtor(const GASFnCall& fn);
 };
 
-class GASMouseCtorFunction : public GASFunctionObject, public GFxASMouseListener
+class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListener
 {
     void CleanupListeners();
     void NotifyListeners(GASEnvironment *penv, GASBuiltinType eventName, const GASString* ptargetName = 0, UInt button = 0, int delta = 0) const;

@@ -157,7 +157,7 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
     static void DeclareArray(const GASFnCall& fn);
 };
 
-class GASArrayCtorFunction : public GASFunctionObject
+class GASArrayCtorFunction : public GASCFunctionObject
 {
     public:
     GASArrayCtorFunction (GASStringContext *psc);

@@ -40,7 +40,7 @@ class GASBitmapDataProto : public GASPrototype<GASBitmapData>
 
 };
 
-class GASBitmapDataCtorFunction : public GASFunctionObject
+class GASBitmapDataCtorFunction : public GASCFunctionObject
 {
     static const GASNameFunction StaticFunctionTable[];
     public:

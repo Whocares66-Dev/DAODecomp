@@ -35,7 +35,7 @@ class GASSelectionProto : public GASPrototype<GASSelection>
     static void GlobalCtor(const GASFnCall& fn);
 };
 
-class GASSelectionCtorFunction : public GASFunctionObject
+class GASSelectionCtorFunction : public GASCFunctionObject
 {
     static const GASNameFunction StaticFunctionTable[];
 
