@@ -1,11 +1,11 @@
 // Candidate for 0x006985F0 CCObject::DeliverEventScript.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-}
+#include <vector>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+
+// out of line in the exe (0x0067D390)
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 class CScriptEvent {
 public:
@@ -22,7 +22,7 @@ public:
 
 class CVirtualMachine {
 public:
-    void RunScript(std::wstring* name, unsigned int obj, int flag, int type);
+    void RunScript(ECBase::ECString* name, unsigned int obj, int flag, int type);
 };
 extern CVirtualMachine* g_pVirtualMachine;
 
@@ -32,17 +32,6 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class Core {
-public:
-    void* VectorAt(unsigned int index);
-};
-
-namespace std {
-template<class T> class vector {
-public:
-    int size();
-};
-}
 
 class SpellRimSlots {
 public:
@@ -74,11 +63,11 @@ public:
     int IsEventEnabled(unsigned int key);
     void* FindEventEntry(int eventType);
     void RunEventScript(CScriptEvent** ev);
-    void DeliverEventScript(CScriptEvent*& ev, std::wstring* name);
+    void DeliverEventScript(CScriptEvent*& ev, ECBase::ECString* name);
 };
 
 // FUNCTION: 0x006985F0
-void CCObject::DeliverEventScript(CScriptEvent*& ev, std::wstring* name)
+void CCObject::DeliverEventScript(CScriptEvent*& ev, ECBase::ECString* name)
 {
     if (!ev)
         return;
@@ -92,7 +81,7 @@ void CCObject::DeliverEventScript(CScriptEvent*& ev, std::wstring* name)
             if (checked) { delete checked; ev = 0; }
             return;
         }
-        if (!name->pad[5]) {
+        if (name->size() == 0) {
             if (ev) { delete ev; ev = 0; }
             return;
         }
@@ -111,14 +100,14 @@ void CCObject::DeliverEventScript(CScriptEvent*& ev, std::wstring* name)
             int listenerType = ev->type;
             void* entry = FindEventEntry(listenerType);
             if (entry != 0) {
-                std::vector<unsigned int>* vec = (std::vector<unsigned int>*)((char*)entry + 4);
+                ECBase::ECDynArray<unsigned int>* vec = (ECBase::ECDynArray<unsigned int>*)((char*)entry + 4);
                 if (vec != 0) {
                     unsigned int i = 0;
                     if (i < (unsigned int)vec->size()) {
                         do {
                             CClientExoApp* app = g_clientExoApp;
                             CGameObject* obj = (CGameObject*)app->GetGameObjectById(
-                                *(int*)((Core*)vec)->VectorAt(i));
+                                *(int*)vec->At(i));
                             if (obj != 0 && IsEventEnabled(0x15) == 1) {
                                 tmp = new CScriptEvent();
                                 tmp->type = 0x15;

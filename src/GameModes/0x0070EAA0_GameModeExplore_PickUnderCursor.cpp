@@ -1,7 +1,8 @@
-// best attempt, score 0 (0 = match), GPT-6.1 Terra (Codex): NAME: 0x005C1770 Core::VectorAt<?> cannot be right because the already matched definition in src/Core/0x005C1770_Core_VectorAt.cpp is ECBase::ECDynArray<T>::At; 0 bytes differ and the checker rejects that truthful name. The checker incorrectly accepts std::vector<>::VectorAt, but that invents a member. Initial 914-byte candidate scored 723; faithful control flow and initialization order achieved identical 866 bytes.
 namespace SmartData { class Attribute { public: int Get(); }; }
-namespace Core { template<class T> class Vector { public: unsigned int size(); T* VectorAt(unsigned int); }; }
-namespace std { template<class T> class vector { public: int size(); T* VectorAt(unsigned int); }; }
+#include <vector>
+#include "ECBase/ECDynArray.h"
+// out of line in the exe (0x0067D390)
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 namespace world { struct Hit { int pos[4]; int kind; unsigned int object; bool unk18; char pad19[11]; unsigned int unk24; char pad28[8]; }; }
 class CameraRig { public: bool IsFadedObject(unsigned int*); };
 class CameraControllerExplore { public:
@@ -316,7 +317,7 @@ virtual bool GetObjectInteractive();
 virtual bool GetObjectInteractive_194();
 char pad4[0x238]; bool shownInRoom; };
 class CCArea { public: int* RoomAt(void*); };
-class CCParty { public: char pad0[0x184]; std::vector<unsigned int> selectedIds; };
+class CCParty { public: char pad0[0x184]; ECBase::ECDynArray<unsigned int> selectedIds; };
 class GameModeController { public: char pad0[0x60]; CameraControllerExplore* cameraController; };
 class CClientExoApp { public: char pad0[0x114]; GameModeController* gameModeController; char pad118[0x40]; IGUISystem* guiSystem; CCParty* GetParty(); CCObject* GetObjectById(unsigned int); CCArea* GetControlledCreatureArea(); };
 extern CClientExoApp* g_clientExoApp;
@@ -355,7 +356,7 @@ world::Hit* GameModeExplore::PickUnderCursor() {
     if (!creature) goto interactive;
     if (party->selectedIds.size() == 1) {
      int id = creature->attribute.Get();
-     if (*party->selectedIds.VectorAt(0) == id && !g_clientExoApp->gameModeController->cameraController->IsTacticalCamera_3C() && !g_abilityTargeting.Get()) continue;
+     if (*(unsigned int*)party->selectedIds.At(0) == id && !g_clientExoApp->gameModeController->cameraController->IsTacticalCamera_3C() && !g_abilityTargeting.Get()) continue;
     }
     if (creature->GetState() != 1 || creature->HasLootableBodyBag()) {
      int flags = ((GameModeExplore*)&g_abilityTargeting)->GetAimTargetType();
