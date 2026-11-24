@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GRefCount.h"
 #include "gfx/GFxLog.h"
 #include "gfx/GFxAction.h"

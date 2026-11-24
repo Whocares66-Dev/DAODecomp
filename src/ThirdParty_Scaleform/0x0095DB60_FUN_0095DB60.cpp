@@ -1,21 +1,27 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRefCount.h"
 #include <stddef.h>
-#include "GFxResource.h"  // verified class header (tools/adopt.py)
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
+#include "GFxResource.h"
+#include "gfx/GTLTypes.h"
+#include "gfx/GFxCharacterDef.h"
+#include "gfx/GFxStyles.h"
+// The game's shape layer is newer than include/gfx's (RTTI at 0x00B4CC2C: GFxMorphCharacterDef : GFxShapeCharacterDef :
+// GFxShapeBaseCharacterDef : GFxCharacterDef : GFxResource), so its classes are declared here as the exe has them; the
+// morph's own members and constructor are the SDK's.
+class GFxMeshSet;
 class GFxShapeWithStyles { public: char data[0x88]; GFxShapeWithStyles(unsigned int) throw(); };
-class GFxResourceTypeFlags { public: int unkC; GFxResourceTypeFlags() throw() { unkC=0x40000; } };
-class GFxShapeCharacterDef : public GFxResource, public GFxResourceTypeFlags { public: virtual UInt GetResourceTypeCode() const; GFxShapeWithStyles shape; GFxShapeCharacterDef() throw() : shape(0x1fe2) {} };
+class GFxShapeBaseCharacterDef : public GFxCharacterDef { public: GFxShapeBaseCharacterDef() {} };
+class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef { public: virtual void Display(GFxDisplayContext &context, GFxCharacter* inst, StackData stackData); virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const; virtual GRectF GetRectBoundsLocal() const; virtual UInt GetResourceTypeCode() const; GFxShapeWithStyles shape; GFxShapeCharacterDef() throw() : shape(0x1fe2) {} };
 class GFxShapeBase { public: virtual ~GFxShapeBase() throw(); char data[0x2c]; GFxShapeBase() throw(); };
 class GFxConstShapeNoStyles : public GFxShapeBase { public: int unk30; static void* operator new(size_t n) throw() { return GMemory::Alloc(n); } GFxConstShapeNoStyles() throw() : unk30(0) {} };
-class GFxMorphCharacterDef : public GFxShapeCharacterDef { public: GFxConstShapeNoStyles *unk98,*unk9C; int unkA0,unkA4,unkA8,unkAC,unkB0,unkB4,unkB8,unkBC,unkC0,unkC4,unkC8,unkCC,unkD0,unkD4,unkD8; volatile float unkDC; int unkE0; GFxMorphCharacterDef() throw(); };
+class GFxMorphCharacterDef : public GFxShapeCharacterDef { public: GFxMorphCharacterDef(); virtual void Display(GFxDisplayContext &context, GFxCharacter* inst, StackData stackData); virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const; virtual GRectF GetRectBoundsLocal() const; GFxConstShapeNoStyles* pShape1; GFxConstShapeNoStyles* pShape2; GTL::garray<GFxFillStyle> Shape1FillStyles; GTL::garray<GFxFillStyle> Shape2FillStyles; GTL::garray<GFxLineStyle> Shape1LineStyles; GTL::garray<GFxLineStyle> Shape2LineStyles; class Edge { public: Float Cx, Cy; Float Ax, Ay; }; class Path { public: UInt Fill0, Fill1, Line; Float Ax, Ay; GTL::garray<Edge> Edges; bool NewShape; }; GTL::garray<Path> Paths; Float LastRatio; GFxMeshSet* pMesh; };
 // Initializes morph shape state and allocates its two endpoint shapes.
 // FUNCTION: 0x0095DB60
-GFxMorphCharacterDef::GFxMorphCharacterDef() throw() {
- unkA0=0; unkA4=0; unkA8=0; unkAC=0; unkB0=0; unkB4=0; unkB8=0; unkBC=0; unkC0=0; unkC4=0; unkC8=0; unkCC=0; unkD0=0; unkD4=0; unkD8=0;
- unkDC=-1.0f; unkE0=0;
- unk98=new GFxConstShapeNoStyles;
- unk9C=new GFxConstShapeNoStyles;
+GFxMorphCharacterDef::GFxMorphCharacterDef()
+: LastRatio(-1.0f), pMesh(0)
+{
+ pShape1 = new GFxConstShapeNoStyles;
+ pShape2 = new GFxConstShapeNoStyles;
 }
 
 

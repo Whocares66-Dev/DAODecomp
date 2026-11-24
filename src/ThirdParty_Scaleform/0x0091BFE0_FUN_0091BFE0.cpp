@@ -9,7 +9,6 @@
 #include <new>
 #include "GFxResource.h"
 #include "GFxFontData.h"
-// The resource header also publishes compact views of its dependencies.
 #include "GFxFontResource.h"
 __forceinline void* AllocateFontData() throw() {
  void* p=GMemory::Alloc(0x48);
@@ -34,7 +33,7 @@ bool State::FUN_0091BFE0(Entries* entries) {
   void* fmem=AllocateFontData(); if (fmem) { const char* name=entry->name+12; font = &((GFxFontData*)fmem)->GFxFontData::GFxFontData(name, 0); } else font=0;
   font->unk1C |= 0x40;
   void* mem = GMemory::Alloc(0x2c);
-  GFxFontResource* p = mem ? &((GFxFontResource*)mem)->GFxFontResource::GFxFontResource((Font*)font, (int)&unk1C) : 0;
+  GFxFontResource* p = mem ? &((GFxFontResource*)mem)->GFxFontResource::GFxFontResource(font, (GFxResourceBinding*)&unk1C) : 0;
   if (pair.resource) pair.resource->Release();
   pair.resource = (GFxResource*)p;
   { const char* name=entry->name+12; _ReadWriteBarrier(); FUN_0091B9A0(entry->key, &pair.resource, (int)name); }
