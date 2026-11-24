@@ -66,9 +66,9 @@ private:
 extern GraphicsStructures::ParticleVertexPool* g_particleStandardVertexPool;
 extern GraphicsStructures::ParticleVertexPool* g_particleTangentVertexPool;
 
-template<> std::vector<Vector4ArrayElement>::vector(size_type);
-template<> void std::vector<Vector4ArrayElement>::push_back(const Vector4ArrayElement&);
-template<> __declspec(nothrow) void std::vector<Vector4ArrayElement>::_Tidy();
+template<> std::vector<Math::Float4>::vector(size_type);
+template<> void std::vector<Math::Float4>::push_back(const Math::Float4&);
+template<> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
 
 // FUNCTION: 0x00553E50
 bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch(void* vertexDeclaration)
@@ -91,8 +91,8 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     elem.offset = 0;
     elem.unused = 0;
     elem.stride = stride;
-    Vector4Array batch(0);
-    batch.push_back(reinterpret_cast<const Vector4ArrayElement&>(elem));
+    std::vector<Math::Float4> batch(0);
+    batch.push_back(reinterpret_cast<const Math::Float4&>(elem));
     D3DDriver::D3DDevice* device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
     unk16c = device->CreateDrawBuffer(ib, &batch, 0x600, 0, 0, 0, 0, vertexDeclaration, 0x400, 0, 1);
     return true;

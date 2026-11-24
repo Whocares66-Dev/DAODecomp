@@ -1,6 +1,5 @@
 // Isolate ObjectNode's legacy dependencies from the complete Physics declarations.
 #define ECBase ObjectNodeECBase
-#define Quaternion ObjectNodeQuaternion
 #define PhysicsObject ObjectNodePhysicsObject
 #define Object ObjectNodeOwner
 #define Vector ObjectNodeVector
@@ -8,7 +7,6 @@
 #undef Vector
 #undef Object
 #undef PhysicsObject
-#undef Quaternion
 #undef ECBase
 
 #include "Physics/PhysicsObject.h"

@@ -56,7 +56,7 @@ public:
     int pad1[(0x250 - 0x54) / 4];
     void* room;
     int pad2[2];
-    Core::VectorBase dependents;
+    ECBase::ECDynArray<GraphicsStructures::Dependency*> dependents;
 };
 
 }
@@ -73,7 +73,7 @@ void GraphicsStructures::Object::SetRoom(void* newRoom)
         }
         GraphicsStructures::Dependency** volatile begin;
         GraphicsStructures::Dependency** volatile end;
-        dependents.GetVectorRange((void**)&begin, (void**)&end);
+        dependents.GetRange((GraphicsStructures::Dependency***)&begin, (GraphicsStructures::Dependency***)&end);
         GraphicsStructures::Dependency** p = begin;
         GraphicsStructures::Dependency** last = end;
         for (; p != last; ++p) {

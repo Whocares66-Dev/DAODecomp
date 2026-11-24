@@ -4,13 +4,9 @@
 
 // ObjectNode.h carries private copies of Object, Quaternion, Vector3 and Matrix4x4f: kept apart from the real ones.
 #define Object ObjectNodeOwnerView
-#define Quaternion ObjectNodeQuaternion
-#define Vector3 ObjectNodeVector3
 #define Matrix4x4f ObjectNodeMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
 #undef Matrix4x4f
-#undef Vector3
-#undef Quaternion
 #undef Object
 #include "GraphicsStructures/Object.h"
 

@@ -1,10 +1,6 @@
 // ObjectNode.h carries private copies of Object, Quaternion and Vector3: kept apart from the real ones.
 #define Object ObjectNodeOwnerView
-#define Quaternion ObjectNodeQuaternion
-#define Vector3 ObjectNodeVector3
 #include "GraphicsStructures/ObjectNode.h"
-#undef Vector3
-#undef Quaternion
 #undef Object
 #include "GraphicsStructures/Object.h"
 

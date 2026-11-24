@@ -6,13 +6,9 @@
 #define Object ObjectNodeOwnerHeaderView
 #define wstring ObjectNodeWString
 #define Matrix4x4f ObjectNodeMatrix4x4f
-#define Quaternion ObjectNodeQuaternion
-#define Vector3 ObjectNodeVector3
 #include "GraphicsStructures/ObjectNode.h"
 #undef Umbra
 #undef Matrix4x4f
-#undef Quaternion
-#undef Vector3
 #undef wstring
 #undef Object
 #include "Math/Matrix4x4f.h"

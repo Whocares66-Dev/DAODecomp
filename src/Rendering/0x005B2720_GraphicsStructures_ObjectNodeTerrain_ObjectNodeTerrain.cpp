@@ -13,9 +13,7 @@
 
 // ObjectNode carries partial declarations for its aligned transforms and bounds.
 #define Matrix4x4f NodeMatrix4x4f
-#define Sphere NodeSphere
 #include "GraphicsStructures/ObjectNode.h"
-#undef Sphere
 #undef Matrix4x4f
 
 class ResourceHandle;

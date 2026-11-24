@@ -2,12 +2,11 @@
 #include "Math/Matrix4x4f.h"
 // Isolate legacy dependency declarations supplied by the node header.
 #include "Math/Vector4f.h"
-namespace NodeHeaderMath { using ::Math::Vector4f; }
-#define Math NodeHeaderMath
 #define Object NodeHeaderObject
+#define Matrix4x4f NodeHeaderMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
+#undef Matrix4x4f
 #undef Object
-#undef Math
 // The handle accessor is used by this source as an out-of-line call.
 #define weak weak; void* Get() const
 #include "ResourceHandle.h"

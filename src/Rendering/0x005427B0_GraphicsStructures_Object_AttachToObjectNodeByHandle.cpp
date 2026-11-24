@@ -1,4 +1,5 @@
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+class Quaternion;
 namespace Graphics {
 class IBaseObject : public IMemoryFootprint {
 public:

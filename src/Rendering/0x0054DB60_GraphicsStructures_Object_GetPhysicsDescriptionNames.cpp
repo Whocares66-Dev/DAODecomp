@@ -2,7 +2,6 @@
 
 // The node header supplies private views of these types as well.
 #define ECBase NodeArrays
-#define Quaternion NodeQuaternion
 #define Core NodeCore
 #define PhysicsObject NodePhysicsObject
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); bool HasPhysicsNodes(); unsigned int GetPhysicsDescriptionNames(void*)
@@ -10,7 +9,6 @@
 #undef ReleaseNodePhysicsActor
 #undef PhysicsObject
 #undef Core
-#undef Quaternion
 #undef ECBase
 
 // The shape header supplies the name field used below.
