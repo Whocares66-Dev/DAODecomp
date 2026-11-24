@@ -94,23 +94,23 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float* leaderPos, 
     if (arrival == 0) {
         switch (g_debugPartyFollowFormation) {
         case 1:
-            *(Vector4f*)out = ((PartyFollow*)s_formationTight1[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
+            *(Pathfinding::Vector4f*)out = ((PartyFollow*)s_formationTight1[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
             break;
         case 2:
-            *(Vector4f*)out = ((PartyFollow*)s_formationTight2[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
+            *(Pathfinding::Vector4f*)out = ((PartyFollow*)s_formationTight2[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
             break;
         case 3:
-            *(Vector4f*)out = ((PartyFollow*)s_formationTight3[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
+            *(Pathfinding::Vector4f*)out = ((PartyFollow*)s_formationTight3[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
             break;
         case 4:
-            *(Vector4f*)out = ((PartyFollow*)s_arrivalFormation[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
+            *(Pathfinding::Vector4f*)out = ((PartyFollow*)s_arrivalFormation[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
             break;
         default:
-            *(Vector4f*)out = ((PartyFollow*)s_walkFormation[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
+            *(Pathfinding::Vector4f*)out = ((PartyFollow*)s_walkFormation[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
             break;
         }
     } else {
-        *(Vector4f*)out = ((PartyFollow*)s_arrivalFormation[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
+        *(Pathfinding::Vector4f*)out = ((PartyFollow*)s_arrivalFormation[slot])->SlotOffsetLocation(*(Vector4f*)leaderPos, *(Vector4f*)leaderDir);
     }
     
     (void)0;

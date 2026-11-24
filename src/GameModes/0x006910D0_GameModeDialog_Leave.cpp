@@ -175,8 +175,8 @@ public:
     bool began;
     char pad8[0x2cc - 0x2bf];
     Renderer::FrameBufferEffect* depthOfFieldEffect;
-    Vector4f boundsMin;
-    Vector4f boundsMax;
+    Pathfinding::Vector4f boundsMin;
+    Pathfinding::Vector4f boundsMax;
     ECBase::ECDynArray<unsigned int> keptCreatures;
     General::SafePointer safe300;
     char pad10[0x308 - 0x304];

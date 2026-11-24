@@ -49,7 +49,7 @@ int CCObject::RequestPath(CCCreature* creature,const Vector4f* target,const Vect
  World* world = g_clientExoApp->world;
  world->SetMoverClass(creature->unkC90 != 0);
  world->SetMoverSize(creature->PersonalSpace());
- Vector4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
+ Pathfinding::Vector4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
  if ((char)path->HasPathSearch()) {
   Vector4f temp; temp.x=path->startPosition.x; temp.y=path->startPosition.y; temp.z=path->startPosition.z; start=temp;
   temp.x=path->goalPosition.x; temp.y=path->goalPosition.y; temp.z=path->goalPosition.z; goal=temp;
