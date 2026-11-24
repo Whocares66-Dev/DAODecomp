@@ -70,11 +70,10 @@ void CAIEvent::WriteBaseToSave(Gff4::BlockRef* saveStruct)
 // FUNCTION: 0x0079BED0
 void CAIEvent::WriteToSaveWithData(void* saveStruct)
 {
-    int local[3];
     WriteBaseToSave((Gff4::BlockRef*)saveStruct);
     if (data != 0) {
-        reinterpret_cast<Gff4::BlockRef*>(saveStruct)->GetStructField(local, 0x410a);
-        reinterpret_cast<CScriptEvent*>(data)->WriteToSave(local);
+        Gff4::BlockRef local = reinterpret_cast<Gff4::BlockRef*>(saveStruct)->GetStructField(0x410a);
+        reinterpret_cast<CScriptEvent*>(data)->WriteToSave(&local);
     }
 }
 
@@ -122,12 +121,11 @@ int CAIEvent::ReadBaseFromSave(Gff4::BlockRef* saveStruct)
 // FUNCTION: 0x0079C000
 int CAIEvent::ReadFromSaveWithData(Gff4::BlockRef* saveStruct)
 {
-    int buf[3];
     int ok = ReadBaseFromSave(saveStruct);
     CScriptEvent* ev = new CScriptEvent();
     if (ev != 0) {
-        saveStruct->GetStructField(buf, 0x410a);
-        ok = ok & ev->ReadFromSave((Gff4::BlockRef*)buf);
+        Gff4::BlockRef buf = saveStruct->GetStructField(0x410a);
+        ok = ok & ev->ReadFromSave(&buf);
     }
     void* result = ev;
     if (ok == 0) {
