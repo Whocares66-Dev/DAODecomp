@@ -1,6 +1,6 @@
 #include <stdlib.h>
 // Local declarations for engine conversions absent from the shared header.
-#define Left(...) Left(__VA_ARGS__); static ECString __thiscall FromLong(long, const wchar_t*); std::string FUN_004C3AE0()
+#define Left(...) Left(__VA_ARGS__); std::string FUN_004C3AE0()
 #include "ECBase/ECString.h"
 #undef Left
 namespace GUI { class GUILogin { public: void ShowErrorResult(int,int,int); }; }
@@ -17,7 +17,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode) {
  ECBase::ECString errorText = GetFeslErrorText(errorCode,0,0);
  if (errorCode == 0x15) {
   ECBase::ECString dragon(L"DragonAge_");
-  dragon.append(ECBase::ECString::FromLong(rand(),0));
+  dragon.append(ECBase::ECString((long)rand(), 0));
   if (dragon.size() > 0x3f) dragon = dragon.Left(0x3f);
   FeslBuffer text(dragon.FUN_004C3AE0().c_str(),1,0,0);
   FUN_0041E260()->vf54(&text);

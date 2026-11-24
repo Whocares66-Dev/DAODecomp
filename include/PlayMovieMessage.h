@@ -1,14 +1,11 @@
 #pragma once
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::~basic_string();
 
-namespace std {
-struct wstring {
-    int unk[7];
-    wstring();
-    wstring(const wstring& o);
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Messages {
 struct ClassInfo {

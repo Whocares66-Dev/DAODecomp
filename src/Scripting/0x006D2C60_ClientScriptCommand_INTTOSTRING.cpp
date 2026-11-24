@@ -1,17 +1,6 @@
 #include <xstring>
-// The conversion used here is absent from the shared class header.
-#define AssignInt(a,b) AssignInt(a,b); void* FromLong(long, const wchar_t*)
 #include "ECBase/ECString.h"
-#undef AssignInt
 
-// Own the string initialized by FromLong without default-constructing it first.
-struct IntegerString {
-    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-    __forceinline IntegerString(long value) {
-        ((ECBase::ECString*)this)->FromLong(value, 0);
-    }
-    __forceinline ~IntegerString() { ((ECBase::ECString*)this)->~ECString(); }
-};
 
 class CVirtualMachine {
 public:
@@ -48,8 +37,8 @@ int ClientScriptCommand::INTTOSTRING(int id, int nArgs)
     long value;
     if (g_VirtualMachine->StackPopInteger(&value) == 0)
         return -0x27f;
-    IntegerString s(value);
-    if (g_VirtualMachine->StackPushString((ECBase::ECString*)&s) == 0) {
+    ECBase::ECString s(value, 0);
+    if (g_VirtualMachine->StackPushString(&s) == 0) {
         return -0x27e;
     }
     return 0;

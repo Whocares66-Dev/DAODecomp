@@ -118,3 +118,65 @@ Held back from ECString.h (each made a matched function worse; the gate wins ove
   `::operator delete` and still match (ProcessCommandIni 0x00405A40, OpenBink 0x00468A90).
 
 So stage 1 changes no header: everything gained is per file.
+
+## Stage 1b (base master 7927dbb77)
+
+Baseline: `tools/bighdr/affected.py` recomputed for 7927dbb77, 5,910 units, 9,123 functions, 7,642 MATCH (more than
+stage 1's 7,604 because master gained the operator new/delete rewrite and addr-lib's renames and folds since).
+
+**Converting constructor (coordinator's request, commit 99b940744).** addr-lib 37afa94 named 0x004C2770
+`ECString(long, const wchar_t*)` (and 4543/4544 its unsigned long / float siblings). ECString.h declares the long one;
+five files that reached FromLong through macro-injected declarations now construct `ECString(value, 0)`; 4 gained
+(OnPersonaListFailed, OnPersonaListReceived, AddDefaultParameters, INTTOSTRING), none worse over the 1,290 includer
+units. The siblings are not declared: nothing calls them by name, and with any two of the three declared,
+BuildPrimitiveBlueprint 0x00557590 moves one instruction (`build/bighdr/ctor_probe.py`; one declaration alone is
+fine). That function is sensitive to how many members ECString has, not to which, as stage 1 saw with find/operator<.
+GameModeDialog 0x0068D050 and GameModeGUI 0x007182E0 keep their own stand-in ECString with a FromLong member: they are
+stand-in files of the kind step 3 covers.
+
+**The /GS files: what decides the cookie.** `build/bighdr/gs/probe.py`: VC8 /GS gives a local a buffer cookie when the
+local contains a character array inside a *named* union (VC8's `union _Bxty {...} _Bx`, the real string), and none
+when the union is anonymous (the stand-ins' `union { wchar_t buf[8]; wchar_t* ptr; }`). So every named real-string
+local gets the cookie. Of the 513 files that grew in stage 1, 445 have a cookie the original lacks
+(`tools/bighdr/gscount.py`).
+
+**Temporaries alone gain nothing.** temps.py now also takes a local per brace block (the same name declared in sibling
+blocks), a declaration that follows a block's `{` on the same line, a callee declared inside a one-line class, and a
+`void*` parameter that stood for the string (it becomes `const T&`). Applied to the 445 files (`s2b-ectmp.jsonl`):
+0 kept; 357 have no local the rule can take (several uses, or the address passed where the callee's other calls need
+the pointer type), 73 convert and stay worse.
+
+**Why: the original's ECString(const wchar_t*) is inline.** SetTintMask 0x00A5D210 shows it. With a temporary, our
+compile reuses the out-of-line constructor's return value (`push eax`); the original recomputes the temporary's address
+(`lea eax, [esp+0x10]`) after calling 0x004C2480. A constructor `ECString(const wchar_t* t) : BaseString(t) {}` over an
+out-of-line base constructor (declared `template<> std::basic_string<wchar_t, std::char_traits<wchar_t>,
+ECMemory::StringAllocator<wchar_t> >::basic_string(const wchar_t*);`) gives exactly the original: SetTintMask MATCH.
+Measured in a scratch tree (not applied, as the brief says ECString.h's constructors stay):
+- with temporaries, 42 of the 445 /GS files become no worse and 38 functions gain;
+- the header change alone, over all 1,290 ECString includers: 12 functions lose (8 MATCH lost: EclipseGame ctor
+  0x0040DCB0, ECString.cpp 0x004C2E50, GUISystem ctor 0x00524240, GUICommunityFeatures::OnShow 0x00625390,
+  AddOfferSource 0x00497670, BuildPrimitiveBlueprint 0x00557590, SQProgramBuilderXML2 0x00472900 / 0x00472BC0,
+  FindAllFiles 0x004C9A90, GetObjectsInAreaByTag 0x00601860; scores worse: SoundManager::Update 0x005BD880,
+  GUICommunityFeatures ctor 0x006273A0). AddOfferSource's loss is the inline constructor's call being scheduled
+  before a branch; EclipseGame's is the empty literal 0xADEF14 (s_emptyChars?) now referenced differently.
+So the inline constructor is the likely original, and 0x004C2480 is the pool string's constructor folded with it; the
+12 losses need looking at one by one before ECString.h can change. Decision for the coordinator.
+
+**Shared headers (step 4).** `tools/bighdr/hdr_pass.py` over the 78 headers with a stand-in std::wstring
+(`build/bighdr/s4-headers.jsonl`): 10 kept, none worse (commit 2): MovementAnimController.h, QuickslotEntry.h,
+ECResMan/ReadRequestTask.h, XMLParser2/SimpleXMLBuilder.h onto ECString; FBIDumpRenderTarget.h, FontBuilderXML2.h,
+ICameraInternal.h, MaterialTextureDeclaration.h, PlayMovieMessage.h, ScaleformAtlasReader.h onto std::wstring. The rest
+break their includers, almost always by "no longer compiles": the includers carry their own stand-ins (fields,
+members, other std types) that only make sense against the stand-in header. StdWString.h: ec breaks 364 of 438
+includers; Resources.h 71 of 138; Graphics/SceneContainers.h 74 of 74; NamedWStringMap.h 36 of 55; XML_Document_Node.h
+34 of 34. A header can only move together with its includers, each moved off its own stand-ins first.
+
+**Step 3 (files that do not compile on the real type): not done in 1b.** First compile error per file (stage 1's r3
+log): 24 `std::wstring` redefinition (files that `#define wstring X` around an include and then derive their own
+`std::wstring` from it, e.g. ModelAnimationTree::DumpDebug, which also adds `wchar_t gsBuffer[0]` to force the cookie
+its original has); 10 `std::pair` and 2 `std::allocator` already defined (other stand-in std types in the file);
+10 `wstring` / 3 `~wstring` as members of ECString; 7 `FUN_004C0F10`, 4 `pad`, 3 `Data`, 4 `ToLowerAscii`, 2 `Size`
+(stand-in members: each needs its real ECString or pool-string function); 10 conversions from the base string to
+ECString; 9 `ECBase` not a namespace (files whose stand-in std block also faked ECBase); 5 `operator new(size_t, void*)`
+already defined; 3 `std::ios_base`, 2 `_Container_base`. Each is a stand-in other than the string itself, so each file
+needs its other stand-ins moved first: per-file work, or the step after the shared std types.

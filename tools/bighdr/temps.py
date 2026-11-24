@@ -10,8 +10,9 @@ argument or right-hand side (`name`, not `&name`), becomes `T(args)` at that use
 """
 import re
 
-DECL = re.compile(r'^([ \t]*)((?:const\s+)?(?:[A-Za-z_]\w*::)*[A-Z_]\w*(?:<[^;{}()]*>)?)\s+(\w+)\s*(\(([^;{}]*)\))?\s*;[ \t]*\n',
-                  re.M)
+# a declaration on a line of its own, or right after a block's opening brace on the same line ({ T name(...); f(&name); })
+DECL = re.compile(r'(?:^|(?<=\{))([ \t]+)((?:const\s+)?(?:[A-Za-z_]\w*::)*[A-Z_]\w*(?:<[^;{}()]*>)?)\s+(\w+)\s*'
+                  r'(\(([^;{}]*)\))?\s*;[ \t]*\n?', re.M)
 BUILTIN = {'int', 'unsigned', 'char', 'bool', 'float', 'double', 'long', 'short', 'void', 'return', 'delete', 'else',
            'goto', 'case', 'new', 'throw', 'typedef', 'using', 'namespace', 'class', 'struct', 'public', 'private'}
 
@@ -20,6 +21,21 @@ def function_end(text, pos):
     """Index of the end of the function body containing pos: the next line that starts with '}'."""
     m = re.compile(r'^\}', re.M).search(text, pos)
     return m.start() if m else len(text)
+
+
+def block_end(text, pos, limit):
+    """End of the innermost brace block holding pos (a local's scope), at most limit: the same name declared in two
+    sibling blocks ({ T name(...); f(&name); } twice) is two locals, each used once."""
+    depth = 0
+    for i in range(pos, limit):
+        c = text[i]
+        if c == '{':
+            depth += 1
+        elif c == '}':
+            if depth == 0:
+                return i
+            depth -= 1
+    return limit
 
 
 FUNC = re.compile(r'^[A-Za-z_][^;{}\n]*\)[ \t]*(?:const)?[ \t]*\n?\{', re.M)
@@ -62,15 +78,22 @@ def amp_to_ref(text, m, body, u, typ, args, end):
     callee, idx = site
     short = typ.split('::')[-1]
     decls = [d for d in re.finditer(r'\b%s\s*\(([^()]*)\)\s*(?:const\s*)?;' % re.escape(callee), text)
-             if re.search(r'^[ \t]*(?:virtual\s+|static\s+)?[\w:<>]+[\s*&]+(?:__\w+\s+)?$',
+             if re.search(r'(?:^|[{;:])[ \t]*(?:virtual\s+|static\s+)?[\w:<>]+[\s*&]+(?:__\w+\s+)?$',
                           text[text.rfind('\n', 0, d.start()) + 1:d.start()])]
     if len(decls) != 1:
         return None  # declared in a header, overloaded or unknown: left for review
     d = decls[0]
     params = d.group(1).split(',')
-    if idx >= len(params) or not re.search(r'\b%s\s*\*' % re.escape(short), params[idx]):
+    if idx >= len(params):
         return None
-    params[idx] = re.sub(r'(?:const\s+)?([\w:<>]*%s)\s*\*' % re.escape(short), r'const \1&', params[idx])
+    if re.search(r'\b%s\s*\*' % re.escape(short), params[idx]):
+        params[idx] = re.sub(r'(?:const\s+)?([\w:<>]*%s)\s*\*' % re.escape(short), r'const \1&', params[idx])
+    elif re.match(r'^\s*(?:const\s+)?void\s*\*\s*\w*\s*$', params[idx]):
+        # a stand-in's void* for the string it takes: the real parameter is the string by const reference
+        name = re.match(r'^\s*(?:const\s+)?void\s*\*\s*(\w*)\s*$', params[idx]).group(1)
+        params[idx] = ' const %s& %s' % (typ.replace('const ', ''), name) if name else ' const %s&' % typ.replace('const ', '')
+    else:
+        return None
     temp = '%s(%s)' % (typ.replace('const ', ''), (args or '').strip())
     amp = body.rfind('&', 0, u.start())
     body = body[:amp] + temp + body[u.end():]
@@ -99,7 +122,7 @@ def to_temporaries(text):
         pos = m.end()
         if typ.split('::')[-1] in BUILTIN or typ in BUILTIN or not indent or not in_function(text, m.start()):
             continue
-        end = function_end(text, m.end())
+        end = block_end(text, m.end(), function_end(text, m.end()))
         body = text[m.end():end]
         uses = [u for u in re.finditer(r'(?<![\w.>])%s\b' % re.escape(name), body)]
         if len(uses) != 1:

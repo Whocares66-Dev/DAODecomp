@@ -1,13 +1,11 @@
 #pragma once
 #include "XMLParser2/IBuilder.h"
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::~basic_string();
 inline XMLParser2::IBuilder::~IBuilder() {}
 namespace std {
-class wstring {
-public:
-    wchar_t buf[14];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 template<class T> class vector {
 public:
     vector(unsigned int count);
