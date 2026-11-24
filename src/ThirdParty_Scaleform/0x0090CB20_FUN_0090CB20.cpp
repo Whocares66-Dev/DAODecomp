@@ -10,10 +10,10 @@ __forceinline int ReadRow(GJPEGInput* p, unsigned char* row) { return p->vf1C(ro
 GImage* GFxJpegSupport::FUN_0090CB20(GJPEGInput* p) {
  if (!p || p->vf28()) return 0;
  p->vf08();
- GImage* image = GImage::Create(2, p->vf18(), p->vf14());
+ GImage* image = GImage::Create(GImage::Image_RGB_888, p->vf18(), p->vf14());
  if (image) {
   for (unsigned i = 0; i < p->vf14(); ++i) {
-   if (!ReadRow(p, (unsigned char*)image->unk20 + image->unk1C * i)) {
+   if (!ReadRow(p, (unsigned char*)image->pData + image->Pitch * i)) {
     image->pRefCountImpl->pRelease(image, 0);
     image = 0;
     break;

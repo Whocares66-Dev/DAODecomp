@@ -22,13 +22,13 @@ GImage* GFxJpegSupport::FUN_0090CC40(unsigned arg) {
  if (!reader) return 0;
  GImage* image = 0;
  if (!reader->IsError() && reader->f8()) {
-  image = GImage::Create(1, reader->Width(), reader->Height());
+  image = GImage::Create(GImage::Image_ARGB_8888, reader->Width(), reader->Height());
   if (image) {
-   unsigned count = image->unk14;
+   unsigned count = image->Width;
    unsigned char* buf = (unsigned char*)GMemory::Alloc(count * 3);
    for (unsigned y = 0; y < reader->Height(); ++y) {
     if (!reader->Read(buf)) { image->pRefCountImpl->pRelease(image, 0); image = 0; break; }
-    unsigned char* dst = (unsigned char*)image->unk20 + image->unk1C * y;
+    unsigned char* dst = (unsigned char*)image->pData + image->Pitch * y;
     unsigned char* src = buf;
     for (unsigned x=0; x<count; ++x) { dst[x*4] = src[x*3]; dst[x*4+1] = src[x*3+1]; dst[x*4+2] = src[x*3+2]; dst[x*4+3] = 255; }
    }

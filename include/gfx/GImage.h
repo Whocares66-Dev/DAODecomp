@@ -9,6 +9,13 @@
 class GImageBase;
 class GImage;
 
+// The game's array of colours: its destructor is inline and calls the out-of-line
+// Clear (0x009738F0): size to 0, then free unless the policy bits keep the buffer.
+namespace GTL {
+    template<> void garray_base<GColor, garray<GColor> >::Clear();
+    template<> inline garray_base<GColor, garray<GColor> >::~garray_base() { Clear(); }
+}
+
 class GFile;
 class GJPEGInput;
 
@@ -91,14 +98,10 @@ class GImage : public GRefCountBase<GImage>, public GImageBase
     public:
 
     GEXPORT GImage();
-    GEXPORT GImage(ImageFormat format, UInt32 width, UInt32 height);
-    GEXPORT GImage(const GImageBase &src)
-    : GRefCountBase<GImage>(), GImageBase(src)
-    {}
-    GEXPORT GImage(const GImage &src)
-    : GRefCountBase<GImage>(), GImageBase(src)
-    {}
-    GEXPORT ~GImage();
+    GEXPORT GImage(ImageFormat format, UInt32 width, UInt32 height) throw();
+    GEXPORT GImage(const GImageBase &src);
+    GEXPORT GImage(const GImage &src);
+    GEXPORT virtual ~GImage();
 
     bool IsEmpty() const
     { GASSERT(pData != 0 || DataSize == 0); return pData == 0; }
@@ -107,7 +110,7 @@ class GImage : public GRefCountBase<GImage>, public GImageBase
 
     bool operator == (const GImage &src) const;
 
-    static GImage* GSTDCALL CreateImage(ImageFormat format, UInt32 width, UInt32 height);
+    static GImage* GSTDCALL Create(ImageFormat format, UInt32 width, UInt32 height);
 
     static GImage* GSTDCALL ReadJpeg(const char* pfilename);
     static GImage* GSTDCALL ReadJpeg(GFile* in);

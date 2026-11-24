@@ -22,7 +22,7 @@ void Object::FUN_009DEF80(unsigned a,unsigned b,unsigned c,unsigned d,int e,unsi
  unsigned w=1<<i, h=1<<j;
  unk0=w; unk4=h; unk8=c; unkC=d; unk10=e;
  unk14=1.0f/(float)w; unk18=1.0f/(float)h;
- GImage* p=new GImage(9,(f+3)&~3,g);
+ GImage* p=new GImage(GImage::Image_A_8,(f+3)&~3,g);
  if(unk2bc) unk2bc->Release();
  unk2bc=p; *(ZeroState*)&unk2c0=ZeroState(f,g);
  unk72c.FUN_009DD6E0(0,c,a,b,d);
