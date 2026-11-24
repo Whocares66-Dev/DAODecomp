@@ -2,40 +2,16 @@
 #include "Graphics/IMemoryFootprint.h"
 
 #include <Multithreading/Mutex.h>
+#include "Physics/PhysicsScene.h"
 
-namespace Physics {
-class PhysicsScene {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual int* GetRegistrySlot();
-};
-}
 
 namespace Physics {
 class IPhysicsController : public Graphics::IMemoryFootprint {};
 class IPhysicsControllerBox : public IPhysicsController {};
 }
 
-namespace Physics {
-struct MutexHolder {
-    int pad0;
-    Multithreading::Mutex mutex;
-};
-}
 
 namespace Physics {
-class ControllerData;
 class ShapeBase;
 class NxController;
 class PhysicsControllerBox : public Physics::IPhysicsControllerBox {
@@ -67,9 +43,9 @@ public:
     virtual void vf60();  /* new slot 24, not yet matched */
     virtual float* GetExtents(float* dst);  // new slot 25, matched, 0x00838500
     virtual bool SetExtents(float* extents);  // new slot 26, matched, 0x00838580
-    PhysicsControllerBox(int a, PhysicsScene* scene);
-    union { int unk4; MutexHolder* holder; ControllerData* data; };
-    union { PhysicsScene* unk8; ShapeBase* shape; NxController* controller; };
+    PhysicsControllerBox(PhysicsScene* scene, NxController* controller);  // 0x008381A0
+    PhysicsScene* scene;  // +0x4
+    union { ShapeBase* shape; NxController* controller; };  // +0x8, the PhysX box controller
     bool unk0C;  // +0xC own, 1 files
     bool unk0D;  // +0xD own, 1 files
     bool unk0E;  // +0xE own, 1 files

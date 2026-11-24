@@ -48,7 +48,7 @@ virtual void vf48(const ECBase::ECString&, void*, float, float);
 namespace Graphics { class ISceneInstance; }
 #include "GraphicsStructures/Object.h"
 #include "Physics/ISimulatable.h"
-#include "Physics/PhysicsScene.h"
+namespace Physics { class PhysicsScene; }
 namespace Physics {
 class PhysicsWorld { public:
 virtual ~PhysicsWorld();

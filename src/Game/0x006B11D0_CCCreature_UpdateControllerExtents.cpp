@@ -2,10 +2,7 @@
 
 #include <xmmintrin.h>
 #include <math.h>
-// The graphics header supplies a separate virtual interface for the scene.
-#define PhysicsScene PhysicsSceneInterface
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-#undef PhysicsScene
 #include "Physics/PhysicsControllerCapsule.h"  // verified class header (tools/adopt.py)
 
 // out of line, as the exe calls them
@@ -70,9 +67,8 @@ void CCCreature::UpdateControllerExtents()
     float acceptedHeight;
     bool changed;
     bool overlaps;
-    Physics::PhysicsSceneInterface* scene;
+    Physics::PhysicsScene* scene;
     typedef int (__thiscall *ControllerQuery)(Physics::PhysicsControllerCapsule*);
-    typedef bool (__thiscall *OverlapQuery)(Physics::PhysicsSceneInterface*, Vec4f*, Vec4f*, float, unsigned, int, void*);
     Vec4p tmp;
 
     if (((controllerRadius != -1.0f) || (controllerHeight != -1.0f)) &&
@@ -87,7 +83,7 @@ void CCCreature::UpdateControllerExtents()
         CCArea* area = GetArea();
         if (area != 0 && area->scene != 0)
         {
-            scene = static_cast<Physics::PhysicsSceneInterface*>(area->scene->GetPhysicsScene(0));
+            scene = static_cast<Physics::PhysicsScene*>(area->scene->GetPhysicsScene(0));
             if (scene != 0)
             {
                 radius = initialRadius;
@@ -132,7 +128,7 @@ void CCCreature::UpdateControllerExtents()
                     *(__m128*)&b = *(__m128*)&a;
                     a.z += height * 0.5;
                     b.z -= height * 0.5;
-                    overlaps = (*reinterpret_cast<OverlapQuery**>(scene))[13](scene, &b, &a, radius, 0x11024, 0, &filter);
+                    overlaps = scene->OverlapCapsule((const float*)&b, (const float*)&a, radius, 0x11024, 0, &filter);
                     if (!overlaps) { acceptedRadius = radius; acceptedHeight = height; }
                 } while (!overlaps);
                 if (initialRadius != acceptedRadius) {

@@ -1,13 +1,9 @@
 #include "Physics/PhysicsObject.h"
+#include "Physics/PhysicsScene.h"
 
 namespace Physics {
-class PhysicsSceneFactory : public PhysicsScene {
-public:
-    PhysicsObject* CreatePhysicsObject(int a, void* owner);
-};
-
 // FUNCTION: 0x0082C400
-PhysicsObject* PhysicsSceneFactory::CreatePhysicsObject(int a, void* owner)
+PhysicsObject* PhysicsScene::CreatePhysicsObject(const float* position, void* owner)
 {
     return new PhysicsObject(this, owner);
 }

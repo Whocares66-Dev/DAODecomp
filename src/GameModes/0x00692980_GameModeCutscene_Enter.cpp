@@ -4,6 +4,7 @@
 #include "InputModes.h"
 #include "Quaternion.h"
 #include "Graphics/ISceneInstance.h"
+#include "Physics/PhysicsScene.h"
 
 struct Vec3f { float x, y, z; float pad; Vec3f() : x(0.0f),y(0.0f),z(0.0f) {} };
 struct Vec3 { float x,y,z; __forceinline Vec3& operator=(const Vec3& v) { x=v.x; y=v.y; z=v.z; return *this; } };
@@ -138,7 +139,7 @@ void GameModeCutscene::Enter()
         if (scene != 0) {
             void* phys = ((Graphics::ISceneInstance*)scene)->GetPhysicsScene(0);
             if (phys != 0) {
-                static_cast<Physics::PhysicsScene*>(phys)->vf64();
+                static_cast<Physics::PhysicsScene*>(phys)->Resume();
             }
         }
         ((void (__thiscall*)(void*, int))(*(void***)graphics)[0x6c / 4])(graphics, 0);

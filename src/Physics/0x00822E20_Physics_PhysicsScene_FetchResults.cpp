@@ -10,6 +10,7 @@ void __cdecl _invalid_parameter_noinfo();
 #include <Multithreading/ScopedLock.h>
 #include <Physics/IPhysicsScene.h>
 #include <Physics/ISimulatableNode.h>
+#include "Physics/PhysicsScene.h"
 
 namespace Physics {
 class PhysicsManager {
@@ -84,22 +85,15 @@ public:
 namespace Physics {
 class PhysicsSceneSimulation : public PhysicsScene {
 public:
-    Multithreading::Mutex& GetMutex() { return *reinterpret_cast<Multithreading::Mutex*>(pad4); }
-
-    NxControllerManager* controllerManager;
-    char pad1[0x80];
-    bool unkAC;
-    char pad2[0x23];
-    bool unkD0;
-    char pad3[3];
-    DefaultSet<PhysicsActor*> dynamicActors;
+    // the dynamic-actor set at +0xD4 (the real header does not declare the scene's containers yet)
+    DefaultSet<PhysicsActor*>& DynamicActors() { return *reinterpret_cast<DefaultSet<PhysicsActor*>*>(reinterpret_cast<char*>(this) + 0xD4); }
     void FetchResults();
 };
 
 // FUNCTION: 0x00822E20
 void PhysicsSceneSimulation::FetchResults()
 {
-    if (nxScene != 0 && unkAC && unkD0) {
+    if (nxScene != 0 && simulationEnabled && resultsPending) {
         nxScene->fetchResults(NX_RIGID_BODY_FINISHED, true, 0);
         NxReal maxTimestep;
         NxU32 maxIterations;
@@ -109,10 +103,10 @@ void PhysicsSceneSimulation::FetchResults()
         if (substeps != 0) {
             controllerManager->updateControllers();
             std::pair<std::_Tree_iterator<PhysicsActor*>, bool> it;
-            DefaultSet<PhysicsActor*>* set = &dynamicActors;
+            DefaultSet<PhysicsActor*>* set = &DynamicActors();
             set->Begin(&it);
             while (it.second != false) {
-                PhysicsActor* item = dynamicActors.Current(it);
+                PhysicsActor* item = DynamicActors().Current(it);
                 ISimulatableNode* p = item->GetOwnerSimulatable();
                 if (p != 0) {
                     p->MarkPhysicsMoved();
@@ -131,10 +125,10 @@ void PhysicsSceneSimulation::FetchResults()
             }
         }
         PhysicsManager::Get()->Unlock();
-        GetMutex().Unlock();
+        mutex.Unlock();
     }
-    Multithreading::ScopedLock lock(&GetMutex(), false);
+    Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unkD0 = false;
+    resultsPending = false;
 }
 }

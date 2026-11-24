@@ -1,6 +1,7 @@
 #include "ECBase/ECString.h"
 #include "../../include/Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
+#include "Physics/PhysicsScene.h"
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the list clear)
 namespace std { template<> void vector<Math::Float4>::resize(size_type count); template<> void list<GraphicsStructures::Object*>::push_back(GraphicsStructures::Object* const& value); template<> void list<GraphicsStructures::Object*>::clear(); }
 
@@ -507,7 +508,7 @@ void Graphics::ISceneInstance::RemoveObject(void* param_1, bool flag)
         ((Core::Vector*)&objects)->ListRemoveValue((unsigned int*)&local);
         this->OnObjectRemoved(iface);
         if (physicsManager != 0 && physicsScene != 0 &&
-            (physicsScene->vf94() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10))) {
+            (physicsScene->IsStaticPhysicsLoaded() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10))) {
             physicsManager->vfunction6(physicsScene, (char*)obj + 0xc);
         }
         obj->SetScene(0);
@@ -707,7 +708,7 @@ void Graphics::ISceneInstance::AddObject(IBaseObject* obj, bool flag)
             OnObjectAdded(orig);
             p->SetScene(this);
             if (flag && physicsManager != 0) {
-                if (!physicsScene->vf94() || (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10)) {
+                if (!physicsScene->IsStaticPhysicsLoaded() || (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10)) {
                     static_cast<IRenderable&>(*p).UpdateTransforms(0);
                     physicsManager->vfunction5(physicsScene, &static_cast<Physics::ISimulatable&>(*p));
                 }

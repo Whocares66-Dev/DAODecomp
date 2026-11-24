@@ -1,12 +1,8 @@
 #define NOMINMAX
-#define PhysicsScene CapsuleSceneDeclaration
 #include "Physics/PhysicsControllerCapsule.h"
-#undef PhysicsScene
-#define PhysicsScene BoxSceneDeclaration
 #define IPhysicsController BoxControllerBase
 #include "Physics/PhysicsControllerBox.h"
 #undef IPhysicsController
-#undef PhysicsScene
 #include "Physics/PhysicsControllerHitReport.h"
 #define NxUserControllerHitReport SdkUserControllerHitReport
 #ifndef WIN32
@@ -26,7 +22,6 @@
 inline void* operator new(size_t, const std::nothrow_t&) throw() { return ::operator new(0x14); }
 struct Vec3 { float x,y,z; };
 namespace Physics {
-class PhysicsScene;
 class IPhysicsControllerShape;
 class HitReportBlock { public: int unk0; PhysicsControllerHitReport report; HitReportBlock():unk0(0),report(){} };
 class PhysicsController { };
@@ -38,11 +33,6 @@ public:
 NxExtendedVec3 ToNxExtendedVec3(const Vec3&);
 NxVec3 ToNxVec3(const Vec3&);
 NxHeightFieldAxis ToNxControllerUpAxis(int*);
-class PhysicsScene {
-public:
- char pad0[4]; char mutex[0x20]; NxScene* nxScene; NxControllerManager* controllerManager;
- PhysicsController* CreateController(PhysicsControllerDesc*);
-};
 }
 // FUNCTION: 0x00821B40
 Physics::PhysicsController* Physics::PhysicsScene::CreateController(PhysicsControllerDesc* desc)
@@ -64,7 +54,7 @@ Physics::PhysicsController* Physics::PhysicsScene::CreateController(PhysicsContr
   cd.height = desc->extents.x;
   cd.userData = hit;
   ::NxController* sh = controllerManager->createController(nxScene, cd);
-  return (PhysicsController*)new (std::nothrow) PhysicsControllerCapsule((CapsuleSceneDeclaration*)this, (IPhysicsControllerShape*)sh);
+  return (PhysicsController*)new (std::nothrow) PhysicsControllerCapsule(this, (IPhysicsControllerShape*)sh);
   break;
  }
  case 1: {
@@ -79,7 +69,7 @@ Physics::PhysicsController* Physics::PhysicsScene::CreateController(PhysicsContr
   bd.callback = (SdkUserControllerHitReport*)&hit->report;
   bd.userData = hit;
   ::NxController* sh = controllerManager->createController(nxScene, bd);
-  return (PhysicsController*)new (std::nothrow) PhysicsControllerBox((int)this, (BoxSceneDeclaration*)sh);
+  return (PhysicsController*)new (std::nothrow) PhysicsControllerBox(this, (NxController*)sh);
   break;
  }
  }

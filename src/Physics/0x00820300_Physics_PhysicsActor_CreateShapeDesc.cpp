@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include <string.h>
 #include "Multithreading/Mutex.h"
+#include "Physics/PhysicsScene.h"
 #define WIN32
 class NxShapeDesc;
 #include <map>
@@ -50,7 +51,7 @@ bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapeProtot
 {
     Holder24*& owner = *reinterpret_cast<Holder24**>(pad4 + 4);
     PhysicsScene* scene = owner->unk24->scene;
-    reinterpret_cast<Multithreading::Mutex*>(scene->pad4)->Lock(-1);
+    scene->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
     bool ok = true;
     switch (proto->kind) {
@@ -72,7 +73,7 @@ bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapeProtot
     }
     if (!ok) {
         PhysicsManager::Get()->Unlock();
-        reinterpret_cast<Multithreading::Mutex*>(scene->pad4)->Unlock();
+        scene->mutex.Unlock();
         return false;
     }
     if (reinterpret_cast<const unsigned char&>(proto->b71) == 1) {
@@ -97,6 +98,6 @@ bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapeProtot
     NxShapeDesc* sd = *out->LastShapeDesc();
     sd->group = (unsigned short)group;
     PhysicsManager::Get()->Unlock();
-    reinterpret_cast<Multithreading::Mutex*>(scene->pad4)->Unlock();
+    scene->mutex.Unlock();
     return true;
 }

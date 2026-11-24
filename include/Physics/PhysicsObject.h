@@ -70,7 +70,7 @@ public:
 };
 }
 
-#include "Physics/PhysicsScene.h"
+namespace Physics { class PhysicsScene; }
 namespace Physics {
 class PhysicsObject;
 class IPhysicsObject : public Graphics::IMemoryFootprint {

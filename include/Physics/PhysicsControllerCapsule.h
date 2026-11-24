@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include <Multithreading/Mutex.h>
+#include "Physics/PhysicsScene.h"
 namespace Stub { class Dword4 { public: void SetDword_0x4(void*); void* GetDword_0x4(); }; }
 struct SetMaskArgs {
     unsigned int w0;
@@ -115,7 +116,6 @@ public:
 namespace Physics {
 class IPhysicsController : public Graphics::IMemoryFootprint {};
 class IPhysicsControllerCapsule : public IPhysicsController {};
-class PhysicsScene { public: int unk00; Multithreading::Mutex mutex; void QueueControllerRelease(void*); void PushFilter(int, unsigned int*, unsigned int*); void PushFilterOps(int,int,int); void PopFilter(); void PopFilterOps(); };
 class Holder { public: int unk00; Stub::Dword4 sub; };
 class ActorUserData { public: int unk00; void* userData; };
 class IPhysicsActor { public:

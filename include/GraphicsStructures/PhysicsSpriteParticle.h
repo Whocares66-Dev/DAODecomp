@@ -3,7 +3,7 @@
 #include <math.h>
 #include <new>
 #include <xstring>
-#include "Physics/PhysicsScene.h"
+namespace Physics { class PhysicsScene; }
 
 
 namespace Physics {
