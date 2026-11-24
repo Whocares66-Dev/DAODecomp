@@ -22,7 +22,7 @@ public:
 class Storage {
 public:
     Storage(const void* other, Core::Vector** observers)
-        : value(*(const ECBase::ECDynArray<unsigned int>*)((const char*)other + 12)) { *observers = 0; }
+        : value(*(const ECBase::ECDynArray<unsigned int>*)((const char*)other + 12)) {}
     ECBase::ECDynArray<unsigned int> value;
 };
 template<class T, class L, class S, class N>
