@@ -1,13 +1,7 @@
 #pragma once
+#include "ResourceHandle.h"
 
 namespace Graphics {
-class ResourceHandle {
-public:
-    int unk0;
-    int unk4;
-    ResourceHandle& operator=(const ResourceHandle& other);
-};
-
 class PassBinding {
 public:
     PassBinding();
