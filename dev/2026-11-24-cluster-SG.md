@@ -221,3 +221,64 @@ Lost 3, worse 1, gained 0. Stand-ins added: 0.
     temporaries through `const std::wstring&` helpers did not change the size.
   - The real fix is the unit on the real ECString and the real ScaleformManager header: an engine-unit rewrite, not
     a Scaleform one.
+
+## SL (2026-11-24): the loader/player layer from the exe; the copy constructor fixed
+
+Branch `worktree-agent-a8670a6196084293a`: SG3's branch (bd8fa938d) with master 607bb715e.
+
+**Version gap: include/gfx against the exe** (RTTI type descriptors, complete object locators and vftables; ret sizes):
+
+| Class | Exe | include/gfx | Same version? |
+|---|---|---|---|
+| GFxState | vftable 0x00AF5318, 1 slot (destructor); ctor 0x00510E10 `ret 4` (state type) | GFxState(StateType), virtual dtor | Layout yes. The StateType list is longer in the game (zlib support state = 0x1D; the SDK copy ends at IMEManager = 26) |
+| GFxSharedState | 0x00B47F50, 5 slots: GetSharedImpl (returns 0), dtor, SetState 0x0090C2C0, GetStateAddRef 0x0090C2E0, GetStatesAddRef 0x0090C300; GFxFileConstants at +4 | same 5 virtuals | Yes |
+| GFxLoader | 0x00B47F68, 6 slots (adds CheckTagLoader 0x0090C440); ctor 0x0090C7A0 `ret 0xC`, three GPtr references (file opener, zlib, jpeg) | `GFxLoader(GFxFileOpener*, UByte)` (`ret 8`) | **No**: constructor differs |
+| GFxFileOpener | 0x00AF54E0, 4 slots: dtor, OpenFile 0x0090CF40, GetFileModifyTime 0x0090CF80, a third virtual 0x0090CFC0 (OpenFileEx with a log); base GFxFileOpenerBase (state 10) | 3 virtual slots (OpenFileEx not virtual), no GFxFileOpenerBase | **No** |
+| GFxZlibSupport / GFxZlibSupportBase | 0x00AF5348, 3 slots; state 0x1D | absent | **No** (newer) |
+| GFxJpegSupport / GFxJpegSupportBase | 0x00AF532C, 6 slots | absent | **No** (newer) |
+| GFxResource | 0x00B481D4, 3 slots: dtor, GetKey 0x00910080, GetResourceTypeCode (returns 0); GNewOverrideBase at +4; size 12 | same 3 virtuals, RefCount + pLib | Yes |
+| GFxFontResource | 0x00B4CD98, 3 slots; ctors 0x00960270 / 0x00960330 `ret 8`; fields +0xC pFont, +0x10 pTGData, +0x14 pBinding, +0x18 FontKey (8), +0x20 flag, +0x24 handler union, +0x28/+0x2A tops | (GFxFont*, GFxResourceBinding*) / (GFxFont*, const GFxResourceKey&); same fields | Yes |
+| GFxMovieView / GFxMovie | no own RTTI; GFxMovieRoot: GFxMovieView@0, GFxMovie@0 (GRefCountBase<GFxMovie>), GFxSharedState@16, GFxActionPriority; main vftable 0x00B4CA6C, 52 slots | GFxMovieView : GFxMovie, GFxSharedState | Bases yes; slot lists not compared |
+| GFxMovieDef | GFxMovieDefImpl: GFxMovieDef@0 : GFxResource, GFxSharedState@12; vftable 0x00B48FEC, 22 slots | GFxMovieDef : GFxResource, GFxSharedState | Bases yes; slot lists not compared |
+| GFxLoaderImpl | GRefCountBase<GFxLoaderImpl>, GFxSharedState@16, GFxLogBase@24 | not in include/gfx | (project root header only) |
+
+So the foundation and resource classes agree with include/gfx, but the loader layer (GFxLoader's constructor,
+GFxFileOpener's slots, the zlib and jpeg support classes, the longer StateType list) is a newer SDK version than
+include/gfx. That layer is settled from the exe in root headers, never by forwarding to include/gfx:
+
+- **New `include/GFxSharedState.h`:** the game's GFxSharedState (5 slots, names as above). The state type is an int
+  until root GFxState.h declares the game's StateType. Root GFxLoader.h, GFxLoaderImpl.h, GFxFontManagerStates.h and
+  GFxSharedStateImpl.h still carry their own copies with placeholder slot names; moving them is the next step.
+- **New `include/GFxMovieView.h`:** GFxMovie (GRefCountBase<GFxMovie>) and GFxMovieView (GFxMovie, GFxSharedState at
+  +16), from GFxMovieRoot's RTTI. No slots declared yet (the 52-slot table belongs to GFxMovieRoot).
+
+**Fixed: ScaleformManager copy constructor 0x00517C50**, no-compile → MATCH. It includes GFxMovieView.h for the
+`GPtr<GFxMovieView>()` temporary, and takes ownership of the three new states the SDK way, `*new GFxFileOpener`
+(the `GPtr(C&)` constructor: no AddRef, as the exe). `#undef GetClassInfo/RegisterClass` after windows.h (through
+root GFxResource.h), as other units do.
+
+**Still left (exe evidence):**
+- **GFxFontResource constructors 0x00960270 / 0x00960330 (16/16).** The real GPtr<GFxFont> at +0xC is right (the SDK
+  layout matches the exe), but the store order is not: the exe stores the derived vftable and pFont=0 before it loads
+  the font argument (0x0096028A, 0x00960290), and it stores pTGData=0 (+0x10) after the load. Tried: a non-volatile
+  parameter (19), non-volatile pTGData store (26), member-init form (26). The unit is still on root GFxResource.h's
+  stand-in base (volatile pLib); with the real SDK GFxResource base the scheduling may follow, which waits for the
+  root GFxResource.h move (SG3's trial: 62 SDK resource functions to re-decompile).
+- **ScaleformManager constructor 0x00517790 (name-only on master; 903 here, 989 bytes against 1109).** The 0x70-byte
+  frame difference is exactly four 28-byte string temporaries: the exe gives each registration name its own slot
+  (+0x2C, +0x68, +0x48, +0x84); VC8 packs them into one. A volatile touch of each name (an experiment only, not
+  committed) restores the separate slots (1121 bytes, score 393), so what is missing is whatever kept the original's
+  temporaries unpackable. The unit is all private stand-ins (fake std::wstring/vector/set, private SmartData,
+  GuiMovieDefCache, GuiCommands...); the fix is that unit rewritten on the real ECString, SmartData and a real
+  ScaleformManager header: an engine cluster of its own.
+
+**Measured over the whole reach** (620 units: every unit reaching a changed header plus gfx/GTypes.h and
+gfx/GRefCount.h, plus every changed source), each checked in this tree and in an export of master 607bb715e:
+
+| | MATCH | No-compile |
+|---|---|---|
+| Master | 1319 of 1323 | 0 |
+| Branch | 1317 of 1323 | 0 |
+
+Lost 2 (the two GFxFontResource constructors), worse 1 (0x00517790), no-compile 0, gained 0. Stand-ins added: 0
+(the two new headers are real declarations from the exe).

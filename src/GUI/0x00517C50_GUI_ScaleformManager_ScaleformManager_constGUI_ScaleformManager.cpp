@@ -1,6 +1,9 @@
 #include "gfx/GRefCount.h"
 #include "GFxState.h"
 #include "GFxResource.h"
+#include "GFxMovieView.h"
+#undef GetClassInfo
+#undef RegisterClass
 #include <stddef.h>
 extern int DAT_00C3FAE8;
 
@@ -40,7 +43,7 @@ class GFxFileOpener : public GFxFileOpenerBase { public:
 namespace Messages { class MessageReceiver { public: MessageReceiver(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int x; }; }
 namespace std { class wstring { public: wstring(); ~wstring(); int pad[7]; }; template<class T> class vector { public: vector(unsigned); ~vector(); int pad[4]; }; template<class T> class set { public: set(void*); ~set(); int pad[4]; }; }
 class GFxLoader { public: GFxLoader(const GPtr<GFxFileOpener>&,const GPtr<GFxZlibSupport>&,const GPtr<GFxJpegSupport>&); ~GFxLoader(); int pad[4]; };
-class GFxResource; class GFxMovieView;
+class GFxResource;
 class GuiMovieDefCache { public: GuiMovieDefCache(GPtr<GFxResource>); ~GuiMovieDefCache(); int pad[11]; };
 class GuiMovieViewCache { public: GuiMovieViewCache(GPtr<GFxMovieView>); ~GuiMovieViewCache(); int pad[11]; };
 class GuiCommands { public: GuiCommands(); ~GuiCommands(); int pad[10]; };
@@ -53,5 +56,5 @@ namespace GUI { class ScaleformManager : public Messages::MessageReceiver { publ
  GFxLoader loader; GuiMovieDefCache defs; GuiMovieViewCache views; std::set<void*> movies; std::vector<unsigned int> hovered,dragged; int padA0[2]; GuiCommands commands; ScaleformAtlas atlas; SmartData::SmartObject object; SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> debug; SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> platform; int pad1B0[6]; std::wstring keyboard; std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> > shared,icon;
  ScaleformManager(const ScaleformManager&); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~ScaleformManager(); }; }
 // FUNCTION: 0x00517C50
-GUI::ScaleformManager::ScaleformManager(const ScaleformManager& other) : loader(new GFxFileOpener,new GFxZlibSupport,new GFxJpegSupport), defs(GPtr<GFxResource>()), views(GPtr<GFxMovieView>()), movies(0), hovered(0), dragged(0), debug(false), platform(std::wstring()), shared(0), icon(0) {}
+GUI::ScaleformManager::ScaleformManager(const ScaleformManager& other) : loader(*new GFxFileOpener,*new GFxZlibSupport,*new GFxJpegSupport), defs(GPtr<GFxResource>()), views(GPtr<GFxMovieView>()), movies(0), hovered(0), dragged(0), debug(false), platform(std::wstring()), shared(0), icon(0) {}
 
