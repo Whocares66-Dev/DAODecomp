@@ -4,7 +4,7 @@
 #include <xutility>
 namespace std {
 
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
+#if (!defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)) && !(defined(_XSTRING_) && !defined(std))
 #if !defined(wstring) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_WSTRING
 #endif
@@ -12,7 +12,7 @@ struct wstring { int pad[7]; wstring(); wstring(const wchar_t*); ~wstring(); };
 #endif
 
 
-#if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)
+#if (!defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)) && !(defined(_VECTOR_) && !defined(std))
 #if !defined(vector) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_VECTOR
 #endif
@@ -36,7 +36,9 @@ template<class T> struct vector {
 // when the includer gives the technique's helper types private namespaces.
 #undef std
 #undef ECBase
+#ifndef _XSTRING_
 namespace std { class wstring; }
+#endif
 #ifndef DAO_DECL_WSTRING
 #define DAO_DECL_WSTRING
 #endif
@@ -50,7 +52,7 @@ namespace std { class wstring; }
 
 namespace ECBase {
 
-#if !defined(DAO_DECL_ECDYNARRAY) || defined(ECDynArray) || defined(std) || defined(ECBase)
+#if (!defined(DAO_DECL_ECDYNARRAY) || defined(ECDynArray) || defined(std) || defined(ECBase)) && !(defined(_VECTOR_) && !defined(std))
 #if !defined(ECDynArray) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_ECDYNARRAY
 #endif

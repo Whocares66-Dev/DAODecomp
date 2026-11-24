@@ -2,6 +2,9 @@
 #include "Graphics/MaterialArtParameter.h"
 namespace Graphics {
 
+// vftable 0x00AF5000, 12 slots: GetType is Stub::ReturnOne; slot 9 returns min (fld [ecx+0x14], folded with
+// GMatrix2D::GetY 0x00977C30), slot 10 GetMax 0x0050F1E0, slot 11 the value's address (Stub::GetAddress_0x10).
+// 0x1C bytes (GetMemoryFootprint 0x0050F1F0).
 class MaterialArtFloat : public MaterialArtParameter {
 public:
     MaterialArtFloat();
@@ -12,11 +15,11 @@ public:
     virtual void SetMin(void* text);
     virtual void SetMax(void* text);
     virtual bool Validate();
-    virtual void vf24();
+    virtual float GetMin();
     virtual float GetMax();
-    virtual void vf2C();
-    float unk10;
-    union { float unk14; float min; };
-    float unk18;
+    virtual void* GetValuePointer();
+    float value;  // +0x10, 1.0 by default
+    float min;    // +0x14
+    float max;    // +0x18, 1.0 by default
 };
 }
