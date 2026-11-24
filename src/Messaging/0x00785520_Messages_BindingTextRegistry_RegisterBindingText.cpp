@@ -1,8 +1,5 @@
 #include "ToggleFullScreenGUIMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00785520
-template<> void Messages::BindingTextRegistry::RegisterBindingText<ToggleFullScreenGUIMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, ToggleFullScreenGUIMessage::Create, name);
-}
+// FUNCTION: 0x00785520 Messages::BindingTextRegistry::RegisterBindingText<ToggleFullScreenGUIMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<ToggleFullScreenGUIMessage>(const ECBase::ECString& name);

@@ -1,8 +1,5 @@
 #include "CharGenSelectAppearanceAndSoundSetMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x0073ABE0
-template<> void MessageFactoryRegistry::RegisterText<CharGenSelectAppearanceAndSoundSetMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, CharGenSelectAppearanceAndSoundSetMessage::Create, name);
-}
+// FUNCTION: 0x0073ABE0 MessageFactoryRegistry::RegisterText<CharGenSelectAppearanceAndSoundSetMessage>
+template void MessageFactoryRegistry::RegisterText<CharGenSelectAppearanceAndSoundSetMessage>(const ECBase::ECString& name);

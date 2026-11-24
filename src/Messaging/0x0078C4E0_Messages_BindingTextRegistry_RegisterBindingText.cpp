@@ -1,8 +1,5 @@
 #include "EnableKeyRemappingMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x0078C4E0
-template<> void Messages::BindingTextRegistry::RegisterBindingText<EnableKeyRemappingMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, EnableKeyRemappingMessage::Create, name);
-}
+// FUNCTION: 0x0078C4E0 Messages::BindingTextRegistry::RegisterBindingText<EnableKeyRemappingMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<EnableKeyRemappingMessage>(const ECBase::ECString& name);

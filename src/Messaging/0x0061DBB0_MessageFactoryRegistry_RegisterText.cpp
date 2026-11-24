@@ -1,8 +1,5 @@
 #include "ErrorResultMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x0061DBB0
-template<> void MessageFactoryRegistry::RegisterText<ErrorResultMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, ErrorResultMessage::Create, name);
-}
+// FUNCTION: 0x0061DBB0 MessageFactoryRegistry::RegisterText<ErrorResultMessage>
+template void MessageFactoryRegistry::RegisterText<ErrorResultMessage>(const ECBase::ECString& name);

@@ -1,8 +1,5 @@
 #include "MarkCodexAsReadMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00782520
-template<> void Messages::BindingTextRegistry::RegisterBindingText<MarkCodexAsReadMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, MarkCodexAsReadMessage::Create, name);
-}
+// FUNCTION: 0x00782520 Messages::BindingTextRegistry::RegisterBindingText<MarkCodexAsReadMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<MarkCodexAsReadMessage>(const ECBase::ECString& name);

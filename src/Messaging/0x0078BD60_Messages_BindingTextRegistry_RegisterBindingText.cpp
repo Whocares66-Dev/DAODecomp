@@ -1,8 +1,5 @@
 #include "TakeScreenshotMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x0078BD60
-template<> void Messages::BindingTextRegistry::RegisterBindingText<TakeScreenshotMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, TakeScreenshotMessage::Create, name);
-}
+// FUNCTION: 0x0078BD60 Messages::BindingTextRegistry::RegisterBindingText<TakeScreenshotMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<TakeScreenshotMessage>(const ECBase::ECString& name);
