@@ -8,7 +8,7 @@
 #include "Math/Vector3.h"
 #include "Math/Float4.h"
 
-// Not an engine type: 16 units still name this global for their locals and members (dev/2026-11-24-cluster-CO4.md
+// Not an engine type: 14 files still name this global for their locals and members (dev/2026-11-24-cluster-CO4.md
 // lists them); each moves to its real type (Vector4f, Float4, __m128 ...), then this goes.
 struct Vec4 { float x, y, z, w; };
 
