@@ -1,7 +1,4 @@
-// Isolate the older LoadGameMessage base declarations from the resume header.
-#define Messages LoadGameMessageBases
 #include "LoadGameMessage.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include "ResumeGameMessage.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 

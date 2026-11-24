@@ -41,7 +41,7 @@ void* SelectPartyMemberIndexMessage::GetType()
 
 // From src/Messaging/0x0070AA40_SelectPartyMemberIndexMessage_InitType.cpp
 // FUNCTION: 0x0070AA40
-void* SelectPartyMemberIndexMessage::InitType()
+void SelectPartyMemberIndexMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -55,7 +55,7 @@ void* SelectPartyMemberIndexMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x0070AAA0_SelectPartyMemberIndexMessage_Read.cpp

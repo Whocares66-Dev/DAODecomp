@@ -28,7 +28,7 @@ void * LoadExternalSaveMessage::GetType()
 
 // From src/Messaging/0x005D4420_LoadExternalSaveMessage_InitType.cpp
 // FUNCTION: 0x005D4420
-void * LoadExternalSaveMessage::InitType()
+void LoadExternalSaveMessage::InitType()
 {
     if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0) {
         LoadExternalSaveMessage::GetType::s_guard = LoadExternalSaveMessage::GetType::s_guard | 1;
@@ -39,7 +39,7 @@ void * LoadExternalSaveMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x005D4480_LoadExternalSaveMessage_LoadExternalSaveMessage_constLoadExternalSaveMessage.cpp

@@ -22,7 +22,7 @@ void* LoadGameMessage::GetType()
 
 // From src/Messaging/0x00616A30_LoadGameMessage_InitType.cpp
 // FUNCTION: 0x00616A30
-void * LoadGameMessage::InitType()
+void LoadGameMessage::InitType()
 {
     if ((LoadGameMessage::GetType::s_guard & 1) == 0) {
         LoadGameMessage::GetType::s_guard = LoadGameMessage::GetType::s_guard | 1;
@@ -32,11 +32,11 @@ void * LoadGameMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x00616B10_LoadGameMessage_Clone.cpp

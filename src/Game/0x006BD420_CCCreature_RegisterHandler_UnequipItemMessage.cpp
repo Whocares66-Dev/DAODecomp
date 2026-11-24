@@ -3,9 +3,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // Expose the type-initialization guards without changing object layout.
-#define s_classInfo s_classInfo; struct GetType { static unsigned int s_guard; }
 #include "UnequipItemMessage.h"
-#undef s_classInfo
 
 #define UnequipItemMessage_GetType_guard UnequipItemMessage::GetType::s_guard
 #define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard

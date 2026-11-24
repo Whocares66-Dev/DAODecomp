@@ -25,7 +25,7 @@ void* UnequipItemMessage::GetType()
 
 // From src/Messaging/0x007738F0_UnequipItemMessage_InitType.cpp
 // FUNCTION: 0x007738F0
-void* UnequipItemMessage::InitType()
+void UnequipItemMessage::InitType()
 {
     if ((DAT_00C3554C & 1) == 0) {
         DAT_00C3554C = DAT_00C3554C | 1;
@@ -39,7 +39,7 @@ void* UnequipItemMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x00778A70_UnequipItemMessage_Create.cpp

@@ -1,8 +1,6 @@
 #include "MessageRegistry.h"
 // Declare the executable's lazy type guards alongside the header's type data.
-#define s_classInfo s_classInfo; struct GetType { static int s_guard; }
 #include "PrevPageMessage.h"
-#undef s_classInfo
 #include "Messages/Private/MessageHandler.h"
 // This translation unit needs the registration members as well as the
 // receiver-only declaration supplied for the template catalogue.

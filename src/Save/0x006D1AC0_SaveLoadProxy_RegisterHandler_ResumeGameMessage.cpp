@@ -2,10 +2,7 @@
 
 #include "MessageRegistry.h"
 // Declare the executable's nested initialization guard without adding object fields.
-#define s_classInfo s_classInfo; struct GetType
 #include "ResumeGameMessage.h"
-#undef s_classInfo
-struct Messages::GameMessage::GetType { static unsigned int s_guard; };
 #include "Messages/Private/MessageHandler.h"
 #define SaveLoadProxy SaveLoadProxyReceiver
 #include "Messages/Private/MemberFunctionMessageHandler.h"

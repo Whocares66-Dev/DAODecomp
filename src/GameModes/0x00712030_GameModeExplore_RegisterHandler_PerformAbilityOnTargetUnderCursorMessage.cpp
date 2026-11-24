@@ -9,9 +9,7 @@
 #define DAOH_INFO_2 s_classInfo
 #define DAOH_INFO_JOIN_(n) DAOH_INFO_##n
 #define DAOH_INFO_JOIN(n) DAOH_INFO_JOIN_(n)
-#define s_classInfo DAOH_INFO_JOIN(__COUNTER__)
 #include "PerformAbilityOnTargetUnderCursorMessage.h"
-#undef s_classInfo
 #undef DAOH_INFO_JOIN
 #undef DAOH_INFO_JOIN_
 #undef DAOH_INFO_0
