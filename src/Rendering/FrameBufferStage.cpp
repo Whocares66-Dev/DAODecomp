@@ -1,5 +1,7 @@
 #include "Renderer/FrameBufferStage.h"
 
+extern void _invalid_parameter_noinfo();
+
 // From src/Rendering/0x00454470_Renderer_FrameBufferStage_FrameBufferStage.cpp
 // FUNCTION: 0x00454470
 Renderer::FrameBufferStage::FrameBufferStage(const ECBase::ECString& n, int e)
@@ -33,4 +35,37 @@ void Renderer::FrameBufferStage::AddFilter(FrameBufferFilter* filter)
         filters.push_back(filter);
         filtersDirty = true;
     }
+}
+
+// From src/Rendering/0x0045FCD0_Renderer_FrameBufferStage_Run.cpp
+// FUNCTION: 0x0045FCD0
+void Renderer::FrameBufferStage::Run(int ev)
+{
+    if (ev == event) {
+        FrameBufferFilter** begin = filters.RawFirst();
+        FrameBufferFilter** base;
+        int n = begin == 0 ? 0 : filters.RawLast() - begin;
+        if (n != 0) {
+            if (begin > filters.RawLast()) {
+                _invalid_parameter_noinfo();
+            }
+            if (begin >= filters.RawLast()) {
+                _invalid_parameter_noinfo();
+            }
+            base = begin;
+        } else {
+            base = 0;
+        }
+        int count = filters.RawFirst() == 0 ? 0 : filters.RawLast() - filters.RawFirst();
+        for (unsigned i = 0; i < (unsigned)count; ++i) {
+            base[i]->Execute();
+        }
+    }
+}
+
+// From src/Rendering/0x0045FD40_Renderer_FrameBufferStage_RunOwnEvent.cpp
+// FUNCTION: 0x0045FD40
+void Renderer::FrameBufferStage::RunOwnEvent()
+{
+    Run(event);
 }

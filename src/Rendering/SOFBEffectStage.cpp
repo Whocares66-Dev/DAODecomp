@@ -36,7 +36,7 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t* effect, wchar_t* stage) : IS
 void Renderer::SOFBEffectStage::Execute(void* objects)
 {
     if (this->enabled != 0) {
-        reinterpret_cast<FrameBufferEventGroup*>(this->eventGroup10)->RunOwnEvent();
+        this->eventGroup10->RunOwnEvent();
     }
 }
 

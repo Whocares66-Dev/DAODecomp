@@ -3,7 +3,6 @@
 #include "ECBase/ECDynArray.h"
 
 namespace Renderer {
-class FrameBufferEventGroup;
 class FrameBufferStage;
 
 // A frame-buffer effect: an ordered list of stages (the stage vector's start is at +0x28: GetStage 0x0045F537).

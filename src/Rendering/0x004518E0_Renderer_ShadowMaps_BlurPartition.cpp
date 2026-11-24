@@ -1,4 +1,4 @@
-#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
+#include "Renderer/FrameBufferStage.h"
 extern int g_graphicsDetailLevel;
 
 namespace Renderer {
@@ -14,7 +14,7 @@ extern char* s_partitions;
 void __cdecl BlurPartition(int index)
 {
     if (g_graphicsDetailLevel >= 2 && index == 0 && (s_flags & 3) != 0) {
-        FrameBufferEventGroup* group = *(FrameBufferEventGroup**)(s_partitions + 0x6a8);
+        FrameBufferStage* group = *(FrameBufferStage**)(s_partitions + 0x6a8);
         group->RunOwnEvent();
     }
 }

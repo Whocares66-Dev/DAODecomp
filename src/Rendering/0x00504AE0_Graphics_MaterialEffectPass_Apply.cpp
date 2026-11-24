@@ -1,6 +1,5 @@
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferStage.h"
-#include "Renderer/FrameBufferEventGroup.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -23,6 +22,6 @@ __forceinline Renderer::FrameBufferStage** StageData(StageArray& v, unsigned i)
 bool Graphics::MaterialEffectPass::Apply(int,int,int,void*,int) {
     unsigned count = StageCount(stages);
     Renderer::FrameBufferStage** base = StageData(stages, 0);
-    for (unsigned i = 0; i < count; ++i) reinterpret_cast<Renderer::FrameBufferEventGroup*>(base[i])->RunOwnEvent();
+    for (unsigned i = 0; i < count; ++i) base[i]->RunOwnEvent();
     return true;
 }
