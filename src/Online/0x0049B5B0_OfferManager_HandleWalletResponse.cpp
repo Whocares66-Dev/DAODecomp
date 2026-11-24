@@ -63,10 +63,6 @@ public:
 
 #include "Stub.h"
 
-class String {
-public:
-    long WideToLongSigned();
-};
 
 class CClientExoApp {
 public:
@@ -91,7 +87,7 @@ void OfferManager::HandleWalletResponse(void* responseText)
     if (node != 0 && node->ToElement() != 0 && node->ToElement()->GetText() != 0) {
         {
             ECBase::ECString w(node->ToElement()->GetText());
-            value = ((String*)&w)->WideToLongSigned();
+            value = ((ECBase::ECString*)&w)->WideToLongSigned();
         }
         if (value >= 0) {
             if (!Stub::ReturnFalse()) {

@@ -1,13 +1,10 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    float WideToFloat();
-};
 
 class GraphicsStructures {
 public:
@@ -35,21 +32,21 @@ void GraphicsStructures::ReadXMLAgeMapElement(XML_Document_Node* xmlNode, Gff4::
     {
         ParseVector3Text(&xmlNode->GetAttribute(L"Color", g_emptyString), color);
     }
-    Color4 copy(color[0], color[1], color[2], ((String*)&xmlNode->GetAttribute(L"Alpha", g_emptyString))->WideToFloat());
+    Color4 copy(color[0], color[1], color[2], ((ECBase::ECString*)&xmlNode->GetAttribute(L"Alpha", g_emptyString))->WideToFloat());
     {
         int tmp[4];
         float f;
-        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x1798), &(f = ((String*)&xmlNode->GetAttribute(L"PercentLifeElapsed", g_emptyString))->WideToFloat()));
+        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x1798), &(f = ((ECBase::ECString*)&xmlNode->GetAttribute(L"PercentLifeElapsed", g_emptyString))->WideToFloat()));
     }
     {
         int tmp[4];
         float f;
-        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x1799), &(f = ((String*)&xmlNode->GetAttribute(L"XScale", g_emptyString))->WideToFloat()));
+        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x1799), &(f = ((ECBase::ECString*)&xmlNode->GetAttribute(L"XScale", g_emptyString))->WideToFloat()));
     }
     {
         int tmp[4];
         float f;
-        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x179a), &(f = ((String*)&xmlNode->GetAttribute(L"YScale", g_emptyString))->WideToFloat()));
+        flatRef->SetFloatField(((Gff4::TemplateView*)flatRef->GetTemplateView(tmp))->FindFieldById(0x179a), &(f = ((ECBase::ECString*)&xmlNode->GetAttribute(L"YScale", g_emptyString))->WideToFloat()));
     }
     {
         int tmp[4];

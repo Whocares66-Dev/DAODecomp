@@ -1,7 +1,7 @@
 #include "../../include/HttpManager.h"
+#include "ECBase/ECString.h"
 #include "Online/HttpRequest.h"
 namespace DirtySDK { void ProtoHttpAbort(ProtoHttpRef*); ProtoHttpRef* ProtoHttpCreate(int); void ProtoHttpControl(ProtoHttpRef*,int,int,int,int); int ProtoHttpStatus(ProtoHttpRef*,int,char*,int); int ProtoHttpStatus(int,int,int,int); int ProtoHttpPost(ProtoHttpRef*,const char*,const char*,int,int) throw(); int ProtoHttpGet(ProtoHttpRef*,const char*,int) throw(); int ProtoHttpControl(ProtoHttpRef*,int,int,int,const char*) throw(); int ProtoHttpSend(ProtoHttpRef*,const char*,int); void ProtoHttpUpdate(ProtoHttpRef*); int ProtoHttpRecv(ProtoHttpRef*,void*,int,int); void ProtoHttpDestroy(ProtoHttpRef*) throw(); }
-class String {public: long WideToLongSigned();};
 namespace Stub {void NoOp(int,const char*); void NoOp(int,void*); void NoOp(int,const wchar_t*);}
 class OnlineFeatures {public: ECBase::ECString GetResultText(int);}; class EclipseGame {public: static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures();};
 __forceinline void LOG(ECBase::ECString& s) {Stub::NoOp(0,s.ToNarrow().c_str());}
@@ -44,7 +44,7 @@ int HttpManager::GetResponseStatusCode()
         if (idx >= 0) {
             ECBase::ECString sub;
             sub = text.CheckedSubstring(space.length() + idx, (unsigned)-1);
-            result = ((String*)&sub)->WideToLongSigned();
+            result = ((ECBase::ECString*)&sub)->WideToLongSigned();
         }
     }
     return result;

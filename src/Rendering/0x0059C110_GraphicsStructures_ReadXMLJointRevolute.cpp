@@ -28,7 +28,7 @@ class GraphicsStructures { public:
 void GraphicsStructures::ReadXMLJointRevolute(XML_Document_Node* node, Gff4::FlatRef* ref) {
  struct Text : ECBase::ECString { wchar_t gs[0]; using ECBase::ECString::operator=; } text;
  unsigned flags=0;
- { int bits=((String*)&node->GetAttribute(String(L"RevoluteFlags"),g_emptyString))->WideToLong();
+ { int bits=((ECBase::ECString*)&node->GetAttribute(String(L"RevoluteFlags"),g_emptyString))->WideToLong();
  if(bits&1) flags=1; if(bits&2) flags|=2; if(bits&4) flags|=4; }
  WideStringStream stream;
  struct { Vector3 b,a; } limits;
@@ -44,13 +44,13 @@ void GraphicsStructures::ReadXMLJointRevolute(XML_Document_Node* node, Gff4::Fla
  Vector3 spring; unsigned mode;
  { float angle;
  text=node->GetAttribute(String(L"ProjectionAngle"),g_emptyString);
- if (!text.size()) angle=0.08726640045642853f; else angle=((String*)&text)->WideToFloat();
+ if (!text.size()) angle=0.08726640045642853f; else angle=((ECBase::ECString*)&text)->WideToFloat();
  text=node->GetAttribute(String(L"ProjectionDistance"),g_emptyString);
- if (!text.size()) distance=1.0f; else distance=((String*)&text)->WideToFloat();
+ if (!text.size()) distance=1.0f; else distance=((ECBase::ECString*)&text)->WideToFloat();
  text=node->GetAttribute(String(L"Spring"),g_emptyString);
  spring.x=0.0f; spring.y=0.0f; spring.z=0.0f;
  if (!text.size()) spring.simd=Vector3::Zero().simd; else ParseVector3Text(text,&spring.x);
- mode=0; int m=((String*)&node->GetAttribute(String(L"PROJECTIONMODE"),g_emptyString))->WideToLong();
+ mode=0; int m=((ECBase::ECString*)&node->GetAttribute(String(L"PROJECTIONMODE"),g_emptyString))->WideToLong();
  switch(m) { case 0: mode=0; break; case 1: mode=1; break; }
  { int view[7];
  ref->SetVector4Field(((Gff4::TemplateView*)ref->GetTemplateView(view))->FindFieldById(0x17d4),&a.x);

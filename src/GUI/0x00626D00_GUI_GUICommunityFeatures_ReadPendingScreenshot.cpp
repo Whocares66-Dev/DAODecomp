@@ -47,10 +47,6 @@ public:
 };
 }
 
-class String {
-public:
-    float WideToFloat();
-};
 
 namespace SmartData {
 template<class T> class NoMemberLookup;
@@ -189,7 +185,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
                 found->a148.SetValue(*(ECBase::ECString*)LocString(0x5c000).GetText());
             }
             {
-                found->a198.SetValue(((String*)&ExifValue(file.exif, L"Aspect"))->WideToFloat());
+                found->a198.SetValue(((ECBase::ECString*)&ExifValue(file.exif, L"Aspect"))->WideToFloat());
             }
             found->a1A8.SetValue(1);
             found->loaded = 1;

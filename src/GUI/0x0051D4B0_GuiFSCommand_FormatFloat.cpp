@@ -2,10 +2,6 @@
 // Candidate for 0x0051D4B0 GuiFSCommand::FormatFloat. Check: python tools/daocheck.py <this file>
 
 
-class String {
-public:
-    int WideToLong();
-};
 
 class DateTimeLocalization {
 public:
@@ -37,7 +33,7 @@ void GuiFSCommand::FormatFloat(GuiMovie* movie, const char* text)
     ECBase::ECString first = str.CheckedSubstring(0, pos);
     ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
     ECBase::ECString result;
-    int decimals = ((String*)&first)->WideToLong();
+    int decimals = ((ECBase::ECString*)&first)->WideToLong();
     DateTimeLocalization::FormatNumber(&rest, &result, decimals);
     const wchar_t* s = result.c_str();
     FSCommandValue v;

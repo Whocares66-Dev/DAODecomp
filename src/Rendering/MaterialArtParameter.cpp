@@ -14,10 +14,6 @@
 
 
 // 0x004C09D0 (the library's String::WideToFloat): the text's float value.
-class String {
-public:
-    float WideToFloat();
-};
 
 // FUNCTION: 0x0050F070
 void Graphics::MaterialArtParameter::SetName(void* name)
@@ -88,20 +84,20 @@ void Graphics::MaterialArtTexture::GetMemoryFootprint(int* own, int* children)
 // FUNCTION: 0x0050F180
 void Graphics::MaterialArtFloat::SetDefault(void* text)
 {
-    value = ((String*)text)->WideToFloat();
+    value = ((ECBase::ECString*)text)->WideToFloat();
     flag4 = true;
 }
 
 // FUNCTION: 0x0050F1A0
 void Graphics::MaterialArtFloat::SetMin(void* text)
 {
-    min = ((String*)text)->WideToFloat();
+    min = ((ECBase::ECString*)text)->WideToFloat();
 }
 
 // FUNCTION: 0x0050F1C0
 void Graphics::MaterialArtFloat::SetMax(void* text)
 {
-    max = ((String*)text)->WideToFloat();
+    max = ((ECBase::ECString*)text)->WideToFloat();
 }
 
 // FUNCTION: 0x0050F1E0

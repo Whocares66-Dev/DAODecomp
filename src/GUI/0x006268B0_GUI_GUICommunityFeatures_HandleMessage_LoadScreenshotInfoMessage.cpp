@@ -32,9 +32,6 @@ struct LocString {
 
     ECBase::ECString& GetText() const;
 };
-struct String {
-    float WideToFloat();
-};
 namespace ECFileAccess {
 struct JPGFileAccess {
     int unk0;
@@ -198,7 +195,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage(void* me
                     {
                         ScreenshotString key(L"Aspect");
                         ECBase::ECString& v = f.map[key.get()];
-                        info->a198.Set(((String*)&v)->WideToFloat());
+                        info->a198.Set(((ECBase::ECString*)&v)->WideToFloat());
                     }
                     info->loaded = true;
                 } else {

@@ -1,4 +1,5 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Gff4/FlatRef.h"
 #include <xmmintrin.h>
 #include <new>
@@ -17,10 +18,6 @@ typedef StringTemporary AttributeName;
 
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    int WideToLong();
-};
 
 struct TemplateViewTemporary {
     int storage[4];
@@ -49,8 +46,8 @@ void GraphicsStructures::ReadXMLClothAttachment(void* xmlNode, void* ref)
     type = ParseClothAttachmentType(&node->GetAttribute(AttributeName(L"Type"), g_emptyString));
     unsigned int typeValue = type;
     flat->SetDwordField(FindField(flat, 0x1851), &typeValue);
-    SetByte(flat, 0x1853, ((String*)&node->GetAttribute(AttributeName(L"TwoWayAttachment"), g_emptyString))->WideToLong() != 0);
-    SetByte(flat, 0x1854, ((String*)&node->GetAttribute(AttributeName(L"TearableAttachment"), g_emptyString))->WideToLong() != 0);
+    SetByte(flat, 0x1853, ((ECBase::ECString*)&node->GetAttribute(AttributeName(L"TwoWayAttachment"), g_emptyString))->WideToLong() != 0);
+    SetByte(flat, 0x1854, ((ECBase::ECString*)&node->GetAttribute(AttributeName(L"TearableAttachment"), g_emptyString))->WideToLong() != 0);
     if (type == 2 || type == 3) {
         flat->SetStringField(0x1855, &node->GetAttribute(AttributeName(L"ShapeName"), g_emptyString));
         if (type == 3) {
@@ -64,7 +61,7 @@ void GraphicsStructures::ReadXMLClothAttachment(void* xmlNode, void* ref)
             if (((unsigned*)&localPos)[5] != 0) {
                 ParseVector3Text(localPos, pos);
             }
-            SetDword(flat, 0x1856, ((String*)&node->GetAttribute(AttributeName(L"VertexID"), g_emptyString))->WideToLong());
+            SetDword(flat, 0x1856, ((ECBase::ECString*)&node->GetAttribute(AttributeName(L"VertexID"), g_emptyString))->WideToLong());
             flat->SetVector4Field(FindField(flat, 0x1857), pos);
         }
     }

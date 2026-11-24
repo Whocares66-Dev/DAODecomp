@@ -61,14 +61,14 @@ void GraphicsStructures::ReadXMLSpawnVolume(void* xmlNode, void* flatRef)
     if (type.EqualsNoCase(L"Sphere") == 1) {
         kind = 1;
         flat->SetFloatField(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x188e),
-            &(const float&)(((String&)node->GetAttribute((const XMLString&)WTmp(L"Radius"), (XMLString&)WTmp(L"1"))).WideToFloat()));
+            &(const float&)(((ECBase::ECString&)node->GetAttribute((const XMLString&)WTmp(L"Radius"), (XMLString&)WTmp(L"1"))).WideToFloat()));
     } else if (type.EqualsNoCase(L"Cylinder") == 1) {
         kind = 2;
         ParseVector3Text(node->GetAttribute((const XMLString&)WTmp(L"Axis"), (XMLString&)WTmp(L"0 0 1")), axis);
         flat->SetFloatField(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x188e),
-            &(const float&)(((String&)node->GetAttribute((const XMLString&)WTmp(L"Radius"), (XMLString&)WTmp(L"1"))).WideToFloat()));
+            &(const float&)(((ECBase::ECString&)node->GetAttribute((const XMLString&)WTmp(L"Radius"), (XMLString&)WTmp(L"1"))).WideToFloat()));
         flat->SetFloatField(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x188f),
-            &(const float&)(((String&)node->GetAttribute((const XMLString&)WTmp(L"Length"), (XMLString&)WTmp(L"1"))).WideToFloat()));
+            &(const float&)(((ECBase::ECString&)node->GetAttribute((const XMLString&)WTmp(L"Length"), (XMLString&)WTmp(L"1"))).WideToFloat()));
         flat->SetVector4Field(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x1890), axis);
     } else if (type.EqualsNoCase(L"Box") == 1) {
         kind = 3;
@@ -79,9 +79,9 @@ void GraphicsStructures::ReadXMLSpawnVolume(void* xmlNode, void* flatRef)
     }
     flat->SetByteField(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x188d), &(const unsigned char&)((unsigned char)kind));
     flat->SetByteField(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x179d),
-        &(const unsigned char&)((unsigned char)(((String&)node->GetAttribute((const XMLString&)WTmp(L"SpawnWithinVolume"), (XMLString&)g_emptyString)).WideToLong() != 0)));
+        &(const unsigned char&)((unsigned char)(((ECBase::ECString&)node->GetAttribute((const XMLString&)WTmp(L"SpawnWithinVolume"), (XMLString&)g_emptyString)).WideToLong() != 0)));
     flat->SetByteField(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x179e),
-        &(const unsigned char&)((unsigned char)(((String&)node->GetAttribute((const XMLString&)WTmp(L"InvertSpawnVolumeNormals"), (XMLString&)g_emptyString)).WideToLong() != 0)));
+        &(const unsigned char&)((unsigned char)(((ECBase::ECString&)node->GetAttribute((const XMLString&)WTmp(L"InvertSpawnVolumeNormals"), (XMLString&)g_emptyString)).WideToLong() != 0)));
     flat->SetByteField(((Gff4::TemplateView*)flat->GetTemplateView(&tmp))->FindFieldById(0x1893),
-        &(const unsigned char&)((unsigned char)(((String&)node->GetAttribute((const XMLString&)WTmp(L"UseVolumeNormalsForDirection"), (XMLString&)g_emptyString)).WideToLong() != 0)));
+        &(const unsigned char&)((unsigned char)(((ECBase::ECString&)node->GetAttribute((const XMLString&)WTmp(L"UseVolumeNormalsForDirection"), (XMLString&)g_emptyString)).WideToLong() != 0)));
 }

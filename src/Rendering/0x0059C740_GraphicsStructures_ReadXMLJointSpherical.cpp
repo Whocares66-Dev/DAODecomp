@@ -1,4 +1,5 @@
 #include <new>
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include "WideStringStream.h"
 #include "Gff4/TemplateView.h"
@@ -13,8 +14,7 @@ class String { public:
  ~String() { ((ECBase::ECString*)this)->~ECString(); }
  void operator=(const ECBase::ECString& s) { ((ECBase::ECString*)this)->operator=(s); }
  operator const ECBase::ECString&() const { return *(const ECBase::ECString*)this; }
- int WideToLong(); float WideToFloat();
-};
+ };
 extern ECBase::ECString g_emptyString;
 extern float g_jointLimitInfinity;
 struct __declspec(align(16)) Vector3 {
@@ -40,7 +40,7 @@ void GraphicsStructures::ReadXMLJointSpherical(XML_Document_Node* node, Gff4::Fl
  jointSpring.x=0; jointSpring.y=0; jointSpring.z=0;
  if (!text.length) jointSpring.simd=Vector3::Zero().simd; else ParseVector3Text(text,&jointSpring.x);
  text=node->GetAttribute(L"ProjectionDistance",g_emptyString);
- if (!text.length) distance=1.0f; else distance=((String*)&text)->WideToFloat();
+ if (!text.length) distance=1.0f; else distance=((ECBase::ECString*)&text)->WideToFloat();
  text=node->GetAttribute(L"SwingAxis",g_emptyString);
  swingAxis.x=0; swingAxis.y=0; swingAxis.z=0;
  if (!text.length) swingAxis.simd=Vector3::UnitZ().simd; else ParseVector3Text(text,&swingAxis.x);
@@ -59,9 +59,9 @@ void GraphicsStructures::ReadXMLJointSpherical(XML_Document_Node* node, Gff4::Fl
  a.Vector3::Vector3(Vector3::UnitZ()); b.Vector3::Vector3(Vector3::UnitZ());
  stream.ResetWideStringStream(node->GetAttribute(L"TwistLimit",g_emptyString));
  ReadVector3FromStream(&stream,&a.x); ReadVector3FromStream(&stream,&b.x);
- unsigned mode=0; int m=((String*)&node->GetAttribute(L"PROJECTIONMODE",g_emptyString))->WideToLong();
+ unsigned mode=0; int m=((ECBase::ECString*)&node->GetAttribute(L"PROJECTIONMODE",g_emptyString))->WideToLong();
  switch(m) { case 0: mode=0; break; case 1: mode=1; break; }
- unsigned flags=0; int bits=((String*)&node->GetAttribute(L"SphereFlags",g_emptyString))->WideToLong();
+ unsigned flags=0; int bits=((ECBase::ECString*)&node->GetAttribute(L"SphereFlags",g_emptyString))->WideToLong();
  if(bits&1) flags=1; if(bits&2) flags|=2; if(bits&4) flags|=4; if(bits&8) flags|=8; if(bits&16) flags|=16;
  { Gff4::TemplateView view;
  ref->SetVector4Field(((Gff4::TemplateView*)ref->GetTemplateView(&view))->FindFieldById(0x17ca),&swingAxis.x);

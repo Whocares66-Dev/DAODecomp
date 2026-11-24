@@ -12,22 +12,10 @@ public:
     std::wstring name, desc;
     float f38, f3C;
     int unk40;
-    static ClipRecord s_empty;
 };
 
 class Actor::BlendGadRecord {};
 typedef ECBase::ECDynArray<Actor::ClipRecord> ClipArray;
-
-static __forceinline unsigned ClipCount(const ClipArray& clips) {
-    Actor::ClipRecord* first = const_cast<Actor::ClipRecord* volatile&>(clips.FirstWord());
-    return first == 0 ? 0 : (unsigned)(clips.RawLast() - first);
-}
-
-static __forceinline Actor::ClipRecord& ClipAt(ClipArray& clips, unsigned i) {
-    if (i < ClipCount(clips))
-        return const_cast<Actor::ClipRecord* volatile&>(clips.FirstWord())[i];
-    return Actor::ClipRecord::s_empty;
-}
 
 }
 }
@@ -36,10 +24,8 @@ static __forceinline Actor::ClipRecord& ClipAt(ClipArray& clips, unsigned i) {
 void EC::Cutscene::Actor::Reset()
 {
     field_0x164 = 0.0f;
-    unsigned i = 0;
-    ClipArray& records = clipRecords;
-    for (; i < ClipCount(records); ++i) {
-        RemoveAnimation(&ClipAt(records, i).name, &ClipAt(records, i).desc);
+    for (unsigned i = 0; i < clipRecords.size(); ++i) {
+        RemoveAnimation(&clipRecords[i].name, &clipRecords[i].desc);
     }
     clipRecords.Clear(false);
     if (usesPose) {

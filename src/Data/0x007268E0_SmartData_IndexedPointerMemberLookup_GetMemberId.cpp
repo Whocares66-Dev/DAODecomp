@@ -1,8 +1,4 @@
-class String
-{
-public:
-    int WideToLongSigned();
-};
+#include "ECBase/ECString.h"
 
 namespace SmartData
 {
@@ -16,5 +12,5 @@ namespace SmartData
 // FUNCTION: 0x007268E0
 int SmartData::IndexedPointerMemberLookup::GetMemberId(void* name)
 {
-    return ((String*)name)->WideToLongSigned();
+    return ((ECBase::ECString*)name)->WideToLongSigned();
 }

@@ -30,7 +30,7 @@ void GraphicsStructures::ReadXMLShape(XML_Document_Node* node, Gff4::FlatRef* re
  unsigned group = ParseCollisionGroup(&node->GetAttribute(String(L"CollisionGroup"),g_emptyString));
  ECBase::ECString allow;
  allow = node->GetAttribute(String(L"AllowEmitterSpawn"),g_emptyString);
- int enabled = allow.length() == 0 ? 1 : ((String*)&allow)->WideToLong();
+ int enabled = allow.length() == 0 ? 1 : ((ECBase::ECString*)&allow)->WideToLong();
  unsigned value = type;
  ref->SetDwordField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17aa),&value);
  ref->SetStringField(0x1861,&node->GetAttribute(String(L"Name"),g_emptyString));

@@ -46,8 +46,8 @@ void GraphicsStructures::ReadXMLJoint(XML_Document_Node* node,Gff4::FlatRef* ref
  text=node->GetAttribute(String(L"LocalAxis2"),g_emptyString);
  a2.x=0.0f; a2.y=0.0f; a2.z=0.0f;
  if (!text.length()) a2.simd=Vector3::UnitZ().simd; else ParseVector3Text(text,&a2.x);
- text=node->GetAttribute(String(L"MaxForce"),g_emptyString); if (!text.length()) force=g_jointLimitInfinity; else force=((String*)&text)->WideToFloat();
- text=node->GetAttribute(String(L"MaxTorque"),g_emptyString); if (!text.length()) torque=g_jointLimitInfinity; else torque=((String*)&text)->WideToFloat();
+ text=node->GetAttribute(String(L"MaxForce"),g_emptyString); if (!text.length()) force=g_jointLimitInfinity; else force=((ECBase::ECString*)&text)->WideToFloat();
+ text=node->GetAttribute(String(L"MaxTorque"),g_emptyString); if (!text.length()) torque=g_jointLimitInfinity; else torque=((ECBase::ECString*)&text)->WideToFloat();
  type=ParseJointType(&node->GetAttribute(String(L"Type"),g_emptyString));
  ref->SetStringField(0x17be,&node->GetAttribute(String(L"Target"),g_emptyString));
  { int view[4]; unsigned& value=values.value; value=type;
@@ -61,7 +61,7 @@ void GraphicsStructures::ReadXMLJoint(XML_Document_Node* node,Gff4::FlatRef* ref
  ref->SetFloatField(((Gff4::TemplateView*)ref->GetTemplateView(view))->FindFieldById(0x17c7),&force);
  ref->SetFloatField(((Gff4::TemplateView*)ref->GetTemplateView(view))->FindFieldById(0x17c8),&torque);
  }
- SetByteFieldById(ref,0x17c9,(values.enabled = ((String*)&node->GetAttribute(String(L"CollisionEnabled"),g_emptyString))->WideToLong()!=0));
+ SetByteFieldById(ref,0x17c9,(values.enabled = ((ECBase::ECString*)&node->GetAttribute(String(L"CollisionEnabled"),g_emptyString))->WideToLong()!=0));
  Gff4::FlatFile* file=ref->file;
  switch(type) {
  case 0: { Gff4::FlatRef child; file->GetRefAtOffset(&child,file->AllocStruct(unk314[0],0)); ref->SetStructRefFieldById(0x17c0,&child); break; }

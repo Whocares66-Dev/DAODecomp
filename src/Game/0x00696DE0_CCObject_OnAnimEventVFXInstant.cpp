@@ -6,10 +6,6 @@
 
 
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 namespace Lod {
 unsigned char __cdecl IsModelLevelAtMost2(void* object);
@@ -147,7 +143,7 @@ public:
 unsigned char CCObject::OnAnimEventVFXInstant(void* eventRecord)
 {
     ECBase::ECString s(*(const wchar_t**)((char*)eventRecord + 0x1c));
-    int value = ((String*)&s)->WideToLongSigned();
+    int value = ((ECBase::ECString*)&s)->WideToLongSigned();
     if (value != 0) {
         if (Lod::IsModelLevelAtMost2(this)) {
             CGameEffect* effect = new CGameEffect(4);

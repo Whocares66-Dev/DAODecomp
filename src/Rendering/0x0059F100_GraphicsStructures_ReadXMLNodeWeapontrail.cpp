@@ -1,13 +1,9 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    int WideToLongSigned();
-    float WideToFloat();
-};
 
 class GraphicsStructures {
 public:
@@ -33,17 +29,17 @@ void GraphicsStructures::ReadXMLNodeWeapontrail(XML_Document_Node* node, Gff4::F
     {
         union { float v; bool b; } value;
         int tv[4];
-        ((Gff4::FlatRef*)out)->SetFloatField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x1894), &(value.v = ((String*)&((XML_Document_Node*)node)->GetAttribute(L"SegmentLength", g_emptyString))->WideToFloat()));
+        ((Gff4::FlatRef*)out)->SetFloatField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x1894), &(value.v = ((ECBase::ECString*)&((XML_Document_Node*)node)->GetAttribute(L"SegmentLength", g_emptyString))->WideToFloat()));
     }
     {
         union { float v; bool b; } value;
         int tv[4];
-        ((Gff4::FlatRef*)out)->SetFloatField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x1895), &(value.v = ((String*)&((XML_Document_Node*)node)->GetAttribute(L"Duration", g_emptyString))->WideToFloat()));
+        ((Gff4::FlatRef*)out)->SetFloatField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x1895), &(value.v = ((ECBase::ECString*)&((XML_Document_Node*)node)->GetAttribute(L"Duration", g_emptyString))->WideToFloat()));
     }
     {
         union { float v; bool b; } value;
         int tv[4];
-        ((Gff4::FlatRef*)out)->SetByteField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x18c4), (const unsigned char*)&(value.b = ((String*)&((XML_Document_Node*)node)->GetAttribute(L"UseVariationTint", g_emptyString))->WideToLongSigned() != 0));
+        ((Gff4::FlatRef*)out)->SetByteField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(tv))->FindFieldById(0x18c4), (const unsigned char*)&(value.b = ((ECBase::ECString*)&((XML_Document_Node*)node)->GetAttribute(L"UseVariationTint", g_emptyString))->WideToLongSigned() != 0));
     }
 }
 

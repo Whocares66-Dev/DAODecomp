@@ -1,10 +1,6 @@
 #include "ECBase/ECString.h"
 
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 int FUN_00A1D9B0(int v);
 void FUN_00A1DD60(int a, int b);
@@ -25,7 +21,7 @@ void LockerManager::DeleteFileById(int id)
         if (obj != 0 && *(int*)(obj + 0x60) > 0) {
             for (int i = 0; i < *(int*)(obj + 0x60); ++i) {
                 ECBase::ECString s((const char*)(obj + 0x1c0 + i * 0x194));
-                if (((String*)&s)->WideToLongSigned() == id) {
+                if (((ECBase::ECString*)&s)->WideToLongSigned() == id) {
                     FUN_00A1DD60(unk20, i);
                     break;
                 }
