@@ -3,7 +3,7 @@
 #include "Animation/AnimSceneManagerDefault.h"
 #undef DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
 
-template<> void std::vector<void*>::push_back(void* const&);
+template<> void std::vector<Multithreading::Task*>::push_back(Multithreading::Task* const&);
 
 namespace Core {
 class VectorU32 {
@@ -62,11 +62,12 @@ void Animation::AnimSceneManagerDefault::BeginUpdate(void* unused1, void* unused
 {
     Multithreading::TaskGroup* g = &taskGroup;
     g->Begin();
-    if (g->GetTaskCount() > 0) {
-        g->flag19 = false;
-        g->flag18 = false;
+    unsigned int count = g->GetStageCount();
+    if (count > 0) {
+        g->unk19 = false;
+        g->unk18 = false;
         Multithreading::ThreadManager* tm = (Multithreading::ThreadManager*)Multithreading::ThreadManager::Get();
-        tm->QueueTask((Multithreading::Task*)g, 0);
+        tm->QueueTask(g, 0);
     }
 }
 
@@ -85,7 +86,7 @@ void Animation::AnimSceneManagerDefault::AddObject(void* object)
     if (piVar2 != 0) {
         unsigned int flags = ((unsigned int (__thiscall*)(void*))(*(int*)(*(int*)object + 0xa4)))(object);
         if ((flags & 0x40) == 0) {
-            void* task = ((void* (__thiscall*)(void*))(*(int*)(*(int*)piVar2 + 8)))(piVar2);
+            Multithreading::Task* task = ((Multithreading::Task* (__thiscall*)(void*))(*(int*)(*(int*)piVar2 + 8)))(piVar2);
             taskGroup.tasks.push_back(task);
         }
     }

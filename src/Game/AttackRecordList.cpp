@@ -22,7 +22,7 @@ AttackRecordList::AttackRecordList()
     memset(&i, 0, sizeof(i));
     if (i < hands.count) {
         do {
-            unsigned int* q = hands.data + i;
+            unsigned int* q = hands.Data() + i;
             ++i;
             *q = 0;
         } while (i < hands.count);

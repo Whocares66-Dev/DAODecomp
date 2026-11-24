@@ -11,16 +11,7 @@
 #undef unk0
 #include "CastRecord.h"
 #include <string.h>
-
-namespace Core { class PointerArray { public: void Free() throw(); }; }
-template <class T> class FixedArray {
-public:
-    FixedArray(unsigned int count);
-    ~FixedArray() { reinterpret_cast<Core::PointerArray*>(this)->Free(); }
-    void Resize(unsigned int count);
-    T* data;
-    unsigned int count;
-};
+#include "FixedArray.h"
 
 class AttackRecordList {
 public:
