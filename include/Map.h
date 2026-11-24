@@ -21,7 +21,7 @@ public:
     // unsigned>() argument before the tree's _Buynode and stores them at +0x10/+0x14 after it (the default assigned
     // in the body); InputModeGroup::operator= 0x0088FA20 has the self check around the whole copy.
     __forceinline Map() : defaultValue() {}
-    __forceinline explicit Map(const V& value) { defaultValue = value; }
+    __forceinline explicit Map(V value) { defaultValue = value; }  // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00, 0x005010F0) are ret 0x10
     __forceinline Map& operator=(const Map& other) {
         if (this != &other) {
             entries = other.entries;
