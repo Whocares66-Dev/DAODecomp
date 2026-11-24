@@ -117,8 +117,8 @@ void DADM::Update()
             if (IsIdle()) StartQueuedDownloads();
             if (state == 4) {
                 if (IsGameModePregame()) StartQueuedInstalls();
-                if (state == 4 && unk161 && queue.size > 0 && unk15f) {
-                    PacketBuffer* p = (PacketBuffer*)queue.pop_front_value();
+                if (state == 4 && unk161 && queue.size() > 0 && unk15f) {
+                    PacketBuffer* p = (PacketBuffer*)queue.PopFront();
                     SendToControlSocket(p->data,p->size);
                     delete p;
                 }
