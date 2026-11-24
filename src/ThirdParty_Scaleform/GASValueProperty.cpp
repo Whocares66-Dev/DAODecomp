@@ -1,8 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include <new>
 #include "../../include/GASValueProperty.h"
 
-// Initializes the reference-counted property and its two values.
 // FUNCTION: 0x00982E60
-GASValueProperty::GASValueProperty(int* param1, int* param2) {
- value1.FUN_00980E00((int)param1, 0);
- value2.FUN_00980E00((int)param2, 0);
-}
+GASValueProperty::GASValueProperty(const GASFunctionRef& getterMethod, const GASFunctionRef& setterMethod)
+    : GetterMethod(getterMethod), SetterMethod(setterMethod) {}
