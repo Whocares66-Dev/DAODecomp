@@ -13,6 +13,11 @@ public:
     ~SoundManager();                                                  // 0x005B8F70
     static void* Get();                                               // 0x005B9020
     bool SetReverbPreset(const ECBase::ECString& name, float unused, float time);  // 0x005B7790
+    bool GetStringByRowId(int tableId, int rowId, int columnId, ECBase::ECString* out);  // 0x005B6BA0 (this unused)
+    unsigned int GetMaterialLabelHash(int tableId, int row);           // 0x005B6F60
+    void AppendTableCellPath(unsigned int table, unsigned int row, unsigned int column,
+                             std::vector<ECBase::ECString>* paths);  // 0x005B8BB0
+    bool LookupSoundEventPaths(unsigned int id, std::vector<ECBase::ECString>* paths, unsigned int* key);  // 0x005B8C60
 
     char listenerPosition[0x10];                                      // +0x00 (Math::Vector4f)
     char unk10[0x18];                                                 // +0x10
