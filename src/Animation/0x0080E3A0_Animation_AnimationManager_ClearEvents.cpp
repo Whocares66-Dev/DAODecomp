@@ -10,6 +10,6 @@ void Animation::AnimationManager::ClearEvents(unsigned char which)
         p = &listB0;
     }
     if (p->size() != 0) {
-        reinterpret_cast<AnimationManager*>(p)->DeleteEventList();
+        p->DeleteAll();
     }
 }

@@ -1,10 +1,5 @@
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
-class Core {
-public:
-    template<class T> void GetVectorRange(T** begin, T** end);
-};
-
 namespace GraphicsStructures {
 namespace SpeedTreeForest {
 class Forest {
@@ -47,7 +42,7 @@ void GraphicsStructures::SpeedTreeForest::Forest::FillStaticBillboards(void* ver
         do {
             ModelGroup* g = reinterpret_cast<ModelGroup* (__thiscall *)(Forest*, unsigned int)>(&GetModelGroupAt)(this, index);
             if (*(unsigned char*)((char*)g->model + 0xd58) == 0) {
-                int n = g->instances.pad[1] == 0 ? 0 : (g->instances.pad[2] - g->instances.pad[1]) >> 2;
+                int n = g->instances.size();
                 total += n;
             }
             ++index;
@@ -64,7 +59,7 @@ void GraphicsStructures::SpeedTreeForest::Forest::FillStaticBillboards(void* ver
             do {
                 ModelGroup* g = reinterpret_cast<ModelGroup* (__thiscall *)(Forest*, unsigned int)>(&GetModelGroupAt)(this, local8);
                 if (*(unsigned char*)((char*)g->model + 0xd58) == 0) {
-                    ((Core*)&g->instances)->GetVectorRange((void**)&indices, (void**)&vertices);
+                    g->instances.GetRange((SpeedTreeInstance***)&indices, (SpeedTreeInstance***)&vertices);
                     if ((char*)indices < (char*)vertices) {
 
                         do {

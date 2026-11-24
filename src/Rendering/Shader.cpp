@@ -18,7 +18,7 @@ void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally* tally)
 
 // From src/Rendering/0x008740A0_Graphics_Shader_GetParameterByName.cpp
 // FUNCTION: 0x008740A0
-void* Graphics::Shader::GetParameterByName(const char* name)
+void* Graphics::Shader::GetParameterByName(const std::string& name)
 {
     return constants.FindParameterByName(name);
 }

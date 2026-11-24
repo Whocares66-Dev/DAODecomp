@@ -10,9 +10,7 @@
 #include "Graphics/ISceneInstance.h"
 #undef UpdateEmitters
 
-#define Quaternion TreeQuaternion
 #include "GraphicsStructures/SpeedTreeInstance.h"
-#undef Quaternion
 extern bool g_captureMovie;
 
 class SpeedTreeModel {

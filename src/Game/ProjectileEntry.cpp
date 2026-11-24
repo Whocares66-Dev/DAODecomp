@@ -1,4 +1,4 @@
-#include "../../include/ProjectileCache/ProjectileEntry.h"
+#include "../../include/ProjectileCache.h"
 
 // From src/Game/0x007E68C0_ProjectileCache_ProjectileEntry_Load.cpp
 // FUNCTION: 0x007E68C0
@@ -32,9 +32,7 @@ ProjectileCache::ProjectileEntry::ProjectileEntry()
     alphaFade = false;
 }
 
-namespace ProjectileCache {
-class __declspec(novtable) ProjectileEntry;
-}
+class __declspec(novtable) ProjectileCache::ProjectileEntry;
 
 // From src/Game/0x007E8BA0_ProjectileCache_ProjectileEntry_ProjectileEntry.cpp
 // FUNCTION: 0x007E8BA0

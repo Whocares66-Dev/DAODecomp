@@ -1,65 +1,4 @@
 #include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-template<>
-class vector<GraphicsStructures::SpeedTreeForest::ModelGroup*> {
-    typedef GraphicsStructures::SpeedTreeForest::ModelGroup* T;
-public:
-    struct iterator {
-        vector* container;
-        T* ptr;
-    };
-
-    vector(unsigned n = 0);
-    ~vector() throw();
-    iterator insert(iterator where, const T& value);
-
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : last - first;
-    }
-
-    __forceinline unsigned capacity() const {
-        return first == 0 ? 0 : limit - first;
-    }
-
-    __forceinline T* data() {
-        if (size() != 0) {
-            T* p = first;
-            if (p > last)
-                _invalid_parameter_noinfo();
-            if (p >= last)
-                _invalid_parameter_noinfo();
-            return p;
-        }
-        return 0;
-    }
-
-    __forceinline void push_back(const T& value) {
-        if (size() < capacity()) {
-            T* p = last;
-            *p = value;
-            last = p + 1;
-        } else {
-            iterator where = {this, last};
-            if (first > where.ptr)
-                _invalid_parameter_noinfo();
-            insert(where, value);
-        }
-    }
-
-    int proxy;
-    T* first;
-    T* last;
-    T* limit;
-};
-}
-
-namespace ECBase {
-template<class T>
-class ECDynArray : public std::vector<T> {};
-}
-
 namespace GraphicsStructures {
 class SpeedTreeModel;
 
@@ -88,7 +27,7 @@ GraphicsStructures::SpeedTreeForest::ModelGroup* GraphicsStructures::SpeedTreeFo
         return lastGroup;
 
     unsigned count = modelGroups.size();
-    ModelGroup** groups = modelGroups.data();
+    ModelGroup** groups = modelGroups.Begin();
     for (unsigned i = 0; i < count; ++i) {
         if (groups[i]->model == model) {
             lastGroup = groups[i];

@@ -1,31 +1,13 @@
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-
-namespace Multithreading {
-
-}
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    ~wstring();
-};
-}
-
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
-    int pad[8];
-    unsigned char insert(void* key, void* value);
-};
-}
+#include "ECBase/ECString.h"
+#include "StringMap.h"
 
 namespace ECFileAccess {
 class Aliases {
 public:
     static unsigned int Get();
-    std::wstring Path(void* name);
+    ECBase::ECString Path(void* name);
 };
 }
 
@@ -37,7 +19,7 @@ public:
     int field4;
     int mutexBuf[8];
     char pad0[0x58 - 0x28];
-    stdext::hash_map<std::wstring, void*> obj58;
+    StringMap<unsigned int, ECBase::ECString> obj58;
     void* OpenBink(void* path, unsigned int flags);
 };
 }
@@ -46,12 +28,12 @@ public:
 bool Renderer::MoviePlayerInternal::Preload(void* name)
 {
     Multithreading::ScopedLock lock(mutexBuf, true);
-    std::wstring path = ((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Path(name);
+    ECBase::ECString path = ((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Path(name);
     void* bink;
     void* handle = field4 != 0 ? (bink = OpenBink(&path, 0x400)) : 0;
     if (handle == 0) {
         return false;
     }
-    obj58.insert(&path, &bink);
+    obj58.Insert(path, (unsigned int&)bink);
     return true;
 }

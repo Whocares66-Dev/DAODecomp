@@ -1,19 +1,15 @@
 #pragma once
 #include "ECBase/ECString.h"
 
-#include "Messages/Observer.h"
+#include "SmartData/TokenStringReplacer.h"
 
 #include "Map.h"
 
 // out of line in the exe: the id map's tree operator[] (0x0051FD90; AddTokenObserver 0x0051A3C0, AddTokenObserverWithID
 // 0x0051A4A0)
 template<> void*& std::map<unsigned int, void*>::operator[](const unsigned int& key);
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
-    V& operator[](const K* key);
-};
-}
+#include <hash_map>
+template<> void*& stdext::hash_map<ECBase::ECString, void*>::operator[](const ECBase::ECString& key);
 
 class GuiMovie {
 public:
@@ -29,29 +25,6 @@ public:
     unsigned int AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra);
 };
 
-namespace SmartData {
-class TokenStringObserver : public Messages::Observer {
-public:
-    virtual void OnNotify(void* attribute);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~TokenStringObserver();
-    virtual void UpdateValue();
-    void Refresh();
-    ECBase::ECString text;
-    char pad30[0x0C];
-    float delay;
-    float elapsed;
-};
-
-class TokenStringReplacer : public TokenStringObserver {
-public:
-    TokenStringReplacer(void* path, float period);
-    virtual ~TokenStringReplacer();
-    virtual void UpdateValue();
-    virtual void OnTokenChanged(void* value);
-};
-}
-
 namespace GUI {
 class ScaleformTokenObserver : public SmartData::TokenStringReplacer {
 public:
@@ -60,7 +33,6 @@ public:
     virtual void OnTokenChanged(void* value);
     void Rebind(const ECBase::ECString& label);
 
-    char pad44[0x1C];
     GuiMovie* movie;
     ECBase::ECString label;
     ECBase::ECString other80;

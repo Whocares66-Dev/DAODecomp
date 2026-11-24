@@ -4,21 +4,10 @@
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"  // verified class header (tools/adopt.py)
 
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    void resize(unsigned int newSize);
-    int pad[4];
-};
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Math/Float4.h"
+namespace std { template<> void vector<Math::Float4>::resize(size_type); }
 
 namespace CSpeedTreeRT {
 class TreeBase {
@@ -46,7 +35,7 @@ public:
     unsigned int flags;
     float unk1C0;
     float unk1C4;
-    std::wstring name;
+    ECBase::ECString name;
     unsigned int modelId;
     int instanceCount;
     KindGeometry branch;
@@ -64,7 +53,7 @@ public:
     float cameraAzimuth;
     float alphaMultiplier;
     int pad1[(0xb90 - 0xad0) / 4];
-    std::vector<Math::Vector4f> irradiance;
+    ECBase::ECDynArray<Math::Float4> irradiance;
     void* currentGeometry;
     int selectedKind;
     int pad2[(0xbc8 - 0xba8) / 4];
@@ -90,7 +79,7 @@ public:
     void* leafCardMaterial;
     void* leafMeshMaterial;
     void* selectedMaterial;
-    std::vector<unsigned int> indexBuf;
+    ECBase::ECDynArray<unsigned int> indexBuf;
     int d4c;
     int d50;
     int pad7;

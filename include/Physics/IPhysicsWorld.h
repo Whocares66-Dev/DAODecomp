@@ -2,6 +2,7 @@
 
 namespace Physics {
 class PhysicsScene;
+class IPhysicsScene;
 
 class IPhysicsWorld {
 public:
@@ -11,7 +12,7 @@ public:
     virtual PhysicsScene* CreateScene(int flag) = 0;
     virtual void vfunction5(void* a, void* obj) = 0;
     virtual void vfunction6(void* a, void* obj) = 0;
-    virtual void ReleaseScene(IPhysicsWorld* scene) = 0;
+    virtual void ReleaseScene(IPhysicsScene* scene) = 0;
     virtual void UpdateDebugLines(void* scene) = 0;
     virtual void AddImpulseToAllActors(unsigned int index, float* a, float* b) = 0;
     virtual void AddRadialImpulse() = 0;

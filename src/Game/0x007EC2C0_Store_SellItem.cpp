@@ -1,5 +1,6 @@
 // Candidate for 0x007EC2C0 Store::SellItem. Check: python tools/daocheck.py <this file>
 #include <ItemMove.h>
+#include <ItemPossessor.h>
 #include <CCItem.h>
 
 class Money {
@@ -61,7 +62,7 @@ bool Store::SellItem(void* creature, void* item, int count)
             InventoryFlagGuard guard;
             int price = GetSellPrice(item, count);
             int cls = ((SmartData::Attribute<unsigned int>*)((char*)item + 0x5c0))->Get();
-            ItemMove removed = reinterpret_cast<ItemLocation*>(location)->RemoveItemFromItsLocation_stdcall(item, count);
+            ItemMove removed = reinterpret_cast<ItemPossessor*>(location)->RemoveItemFromItsLocation(item, count);
             if (removed.success != 0) {
                 if (cls == 1) ((SmartData::Attribute<unsigned int>*)((char*)removed.item + 0x5c0))->Set(0);
                 else ((SmartData::Attribute<unsigned int>*)((char*)removed.item + 0x5c0))->Set(2);

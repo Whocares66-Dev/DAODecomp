@@ -1,4 +1,4 @@
-#include "../../include/AppearanceCache/AppearanceEntry.h"
+#include "../../include/AppearanceCache.h"
 #include "VC8StringOperations.h"
 // CRules embeds an older, shorter C2DASource declaration.
 #include "CRules.h"
@@ -33,7 +33,7 @@ void AppearanceCache::AppearanceEntry::Load() {
 AppearanceCache::AppearanceEntry::AppearanceEntry() {
 }
 
-namespace AppearanceCache { class __declspec(novtable) AppearanceEntry; }
+class __declspec(novtable) AppearanceCache::AppearanceEntry;
 
 // From src/Game/0x0074A390_AppearanceCache_AppearanceEntry_AppearanceEntry.cpp
 // FUNCTION: 0x0074A390
