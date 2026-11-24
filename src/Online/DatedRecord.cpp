@@ -19,7 +19,7 @@ DatedRecord& DatedRecord::operator=(const DatedRecord& other) {
 // From src/Online/0x00486A90_Online_DatedRecord_DatedRecord.cpp
 // FUNCTION: 0x00486A90
 namespace Online {
-DatedRecord::DatedRecord() : imageTextInfo(std::wstring()) {
+DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString()) {
 
 }
 }
