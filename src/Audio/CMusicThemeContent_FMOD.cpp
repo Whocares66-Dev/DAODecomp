@@ -29,8 +29,8 @@ __forceinline void Normalize(ECBase::ECString& path, const ECBase::ECString& fro
     path.ReplaceAll(const_cast<ECBase::ECString*>(&from), const_cast<ECBase::ECString*>(&to));
 }
 
-bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int ms);
-extern int* g_fmodEventSystem;
+bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int* positionMs);
+extern FMOD::EventSystem* g_fmodEventSystem;
 extern "C" __declspec(noinline) void _invalid_parameter_noinfo();
 
 struct CategoryData {
@@ -127,7 +127,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::IsMusicEventPlaying(void* event, b
 {
     if (event == 0)
         return false;
-    int res = FMOD::Event::getState(event, (unsigned*)&event);
+    int res = ((FMOD::Event*)event)->getState((unsigned*)&event);
     if (res != 0)
         return false;
     unsigned char flags = *(unsigned char*)&event;
@@ -151,8 +151,8 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::IsMusicEventPlaying(void* event, b
 void EclipsePrivate::CMusicThemeContent_FMOD::StopMusicEvent(void* event, bool immediate)
 {
     if (event != 0) {
-        FMOD::Event::setPaused(event, false);
-        FMOD::Event::stop(event, immediate);
+        ((FMOD::Event*)event)->setPaused(false);
+        ((FMOD::Event*)event)->stop(immediate);
     }
 }
 
@@ -171,16 +171,16 @@ void EclipsePrivate::CMusicThemeContent_FMOD::StopAllEvents(bool param_1)
 
 // From src/Audio/0x005BFF20_EclipsePrivate_CMusicThemeContent_FMOD_SetPaused.cpp
 // FUNCTION: 0x005BFF20
-void EclipsePrivate::CMusicThemeContent_FMOD::SetPaused(int paused)
+void EclipsePrivate::CMusicThemeContent_FMOD::SetPaused(bool paused)
 {
     if (unk2C != 0)
-        FMOD::Event::setPaused((FMOD::Event*)unk2C, paused);
+        ((FMOD::Event*)(unk2C))->setPaused(paused);
     if (unk30 != 0)
-        FMOD::Event::setPaused((FMOD::Event*)unk30, paused);
+        ((FMOD::Event*)(unk30))->setPaused(paused);
     if (unk34 != 0)
-        FMOD::Event::setPaused((FMOD::Event*)unk34, paused);
+        ((FMOD::Event*)(unk34))->setPaused(paused);
     if (unk38 != 0)
-        FMOD::Event::setPaused((FMOD::Event*)unk38, paused);
+        ((FMOD::Event*)(unk38))->setPaused(paused);
 }
 
 // From src/Audio/0x005BFF70_SetMusicEventVolume.cpp
@@ -189,8 +189,8 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventVolume(void* event, f
 {
     if (event != 0) {
         float cur = 1.0f;
-        if (FMOD::Event::getVolume(event, &cur) == 0 && cur != volume) {
-            FMOD::Event::setVolume(event, volume);
+        if (((FMOD::Event*)event)->getVolume(&cur) == 0 && cur != volume) {
+            ((FMOD::Event*)event)->setVolume(volume);
         }
     }
 }
@@ -218,8 +218,8 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventPitch(void* event, fl
 {
     if (event != 0) {
         float cur = 1.0f;
-        if (FMOD::Event::getPitch(event, &cur, 0) == 0 && cur != pitch) {
-            FMOD::Event::setPitch(event, pitch, 0);
+        if (((FMOD::Event*)event)->getPitch(&cur, FMOD_EVENT_PITCHUNITS_RAW) == 0 && cur != pitch) {
+            ((FMOD::Event*)event)->setPitch(pitch, FMOD_EVENT_PITCHUNITS_RAW);
         }
     }
 }
@@ -241,7 +241,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicStateParameter(FMOD::Event
 {
     if (ev) {
         FMOD::EventParameter* p;
-        if (FMOD::Event::getParameter(ev, "music_state", &p) == 0) {
+        if (((FMOD::Event*)ev)->getParameter("music_state", &p) == 0) {
             p->setValue(value);
         }
     }
@@ -283,12 +283,12 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
         return false;
     if (unk44 != 0) {
         unsigned int state;
-        if (FMOD::Event::getState(unk44, &state) == 0 && (state & 0x10) != 0)
+        if (unk44->getState(&state) == 0 && (state & 0x10) != 0)
             return false;
     }
     if (unk48 != 0) {
         unsigned int state;
-        if (FMOD::Event::getState(unk48, &state) == 0 && (state & 0x10) != 0)
+        if (unk48->getState(&state) == 0 && (state & 0x10) != 0)
             return false;
     }
     return true;
@@ -316,17 +316,17 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(std::wstring* out)
     out->append(L")");
     if (unk44 != 0) {
         FMOD::EventParameter* p1;
-        if (FMOD::Event::getParameter(unk44, "music_state", &p1) == 0)
-            FMOD::EventParameter::getValue(p1, &musicState);
+        if (unk44->getParameter("music_state", &p1) == 0)
+            ((FMOD::EventParameter*)p1)->getValue(&musicState);
         if (IsMusicEventPlaying(unk44, false)) {
             float vol = -1.0f;
             FMOD::EventParameter* p2;
-            if (FMOD::Event::getParameter(unk44, "volume", &p2) == 0)
-                FMOD::EventParameter::getValue(p2, &vol);
+            if (unk44->getParameter("volume", &p2) == 0)
+                ((FMOD::EventParameter*)p2)->getValue(&vol);
             ECBase::ECString::Format(&s, L" main fdin=%2.2f ", (double)vol);
             out->append(s);
             bool paused = true;
-            FMOD::Event::getPaused(unk44, &paused);
+            unk44->getPaused(&paused);
             if (paused)
                 out->append(L" (paused) ");
         }
@@ -334,12 +334,12 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(std::wstring* out)
     if (unk48 != 0 && IsMusicEventPlaying(unk48, false)) {
         float vol = -1.0f;
         FMOD::EventParameter* p3;
-        if (FMOD::Event::getParameter(unk48, "volume", &p3) == 0)
-            FMOD::EventParameter::getValue(p3, &vol);
+        if (unk48->getParameter("volume", &p3) == 0)
+            ((FMOD::EventParameter*)p3)->getValue(&vol);
         ECBase::ECString::Format(&s, L" combat fdin=%2.2f ", (double)vol);
         out->append(s);
         bool paused = true;
-        FMOD::Event::getPaused(unk48, &paused);
+        unk48->getPaused(&paused);
         if (paused)
             out->append(L" (paused) ");
     }
@@ -347,14 +347,14 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(std::wstring* out)
         out->append(L" playin sting main ");
     bool b3 = IsMusicEventPlaying(unk44, false);
     bool b4 = IsMusicEventPlaying(unk44, true);
-    int pos = 1;
+    unsigned int pos = 1;
     bool starving = false;
     if (unk44 != 0) {
         FMOD::ChannelGroup* grp;
-        if (FMOD::Event::getChannelGroup(unk44, &grp) == 0)
-            GetChannelGroupPositionMs(grp, (unsigned int)&pos);
+        if (unk44->getChannelGroup(&grp) == 0)
+            GetChannelGroupPositionMs(grp, &pos);
         unsigned int st;
-        if (FMOD::Event::getState(unk44, &st) == 0 && (st & 0x40))
+        if (unk44->getState(&st) == 0 && (st & 0x40))
             starving = true;
     }
     if (starving)
@@ -426,14 +426,14 @@ EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
 {
     Stop(1);
     unk24 = 0;
-    int* sys = g_fmodEventSystem;
+    FMOD::EventSystem* sys = g_fmodEventSystem;
     if (sys != 0) {
         std::string name = unk4C.FUN_004C3AE0();
         const char* p = name.c_str();
-        int* ev;
-        int r = ((int (__stdcall*)(int*, const char*, int**))((*(int**)sys)[11]))(sys, p, &ev);
-        if (r == 0)
-            ((void (__stdcall*)(int*))(*(int**)ev)[0])(ev);
+        FMOD::EventProject* project;
+        FMOD_RESULT r = sys->getProject(p, &project);
+        if (r == FMOD_OK)
+            project->release();
     }
 }
 
@@ -537,35 +537,35 @@ EclipsePrivate::CMusicThemeContent_FMOD::CMusicThemeContent_FMOD() : unk14C(0)
 bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGroup* group)
 {
     int numChannels;
-    struct Locals { int numGroups; FMOD::Channel* channel; FMOD::SyncPoint* point; unsigned int value; FMOD::ChannelGroup* g; } local;
+    struct Locals { int numGroups; FMOD::Channel* channel; FMOD_SYNCPOINT* point; unsigned int value; FMOD::ChannelGroup* g; } local;
     int numSyncPoints;
     FMOD::Sound* sound;
     int i;
 
     if (group == 0)
         return false;
-    if (FMOD::ChannelGroup::getNumChannels(group, &numChannels) != 0)
+    if (((FMOD::ChannelGroup*)group)->getNumChannels(&numChannels) != 0)
         return false;
     for (i = 0; i < numChannels; ++i) {
-        if (FMOD::ChannelGroup::getChannel(group, i, &local.channel) == 0 && local.channel != 0) {
-            int r = FMOD::Channel::getCurrentSound(local.channel, &sound);
+        if (((FMOD::ChannelGroup*)group)->getChannel(i, &local.channel) == 0 && local.channel != 0) {
+            int r = ((FMOD::Channel*)local.channel)->getCurrentSound(&sound);
             numSyncPoints = 0;
             if (r != 0)
                 return false;
-            if (FMOD::Sound::getNumSyncPoints(sound, &numSyncPoints) != 0)
+            if (((FMOD::Sound*)sound)->getNumSyncPoints(&numSyncPoints) != 0)
                 return false;
             for (i = 0; i < numSyncPoints; ++i) {
-                FMOD::Sound::getSyncPoint(sound, i, &local.point);
-                FMOD::Sound::getSyncPointInfo(sound, local.point, 0, 0, &local.value, 1);
+                ((FMOD::Sound*)sound)->getSyncPoint(i, &local.point);
+                ((FMOD::Sound*)sound)->getSyncPointInfo(local.point, 0, 0, &local.value, FMOD_TIMEUNIT_MS);
                 unk14C.push_back(*(void**)&local.value);
             }
             return true;
         }
     }
-    if (FMOD::ChannelGroup::getNumGroups(group, &local.numGroups) != 0)
+    if (((FMOD::ChannelGroup*)group)->getNumGroups(&local.numGroups) != 0)
         return false;
     for (i = 0; i < local.numGroups; ++i) {
-        if (FMOD::ChannelGroup::getGroup(group, i, &local.g) == 0 && local.g != 0)
+        if (((FMOD::ChannelGroup*)group)->getGroup(i, &local.g) == 0 && local.g != 0)
             return CollectSyncPoints(local.g);
     }
     return false;

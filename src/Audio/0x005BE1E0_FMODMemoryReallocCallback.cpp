@@ -1,5 +1,7 @@
-// Candidate for 0x005BE1E0 FMODMemoryReallocCallback. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
 class ECMemory {
 public:
@@ -7,7 +9,7 @@ public:
 };
 
 // FUNCTION: 0x005BE1E0
-void* __stdcall FMODMemoryReallocCallback(void* ptr, unsigned int size, int type)
+void* F_CALLBACK FMODMemoryReallocCallback(void* ptr, unsigned int size, FMOD_MEMORY_TYPE type)
 {
     return ECMemory::ReallocateOrAllocate(ptr, size);
 }

@@ -10,35 +10,10 @@ public:
 };
 }
 
-struct FMOD_REVERB_PROPERTIES {
-    int Instance;
-    int Environment;
-    float EnvSize;
-    float EnvDiffusion;
-    int Room;
-    int RoomHF;
-    int RoomLF;
-    float DecayTime;
-    float DecayHFRatio;
-    float DecayLFRatio;
-    int Reflections;
-    float ReflectionsDelay;
-    float ReflectionsPan[3];
-    int Reverb;
-    float ReverbDelay;
-    float ReverbPan[3];
-    float EchoTime;
-    float EchoDepth;
-    float ModulationTime;
-    float ModulationDepth;
-    float AirAbsorptionHF;
-    float HFReference;
-    float LFReference;
-    float RoomRolloffFactor;
-    float Diffusion;
-    float Density;
-    unsigned int Flags;
-};
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
 class ReverbChannelGroup {
 public:
@@ -57,10 +32,7 @@ public:
 ReverbChannelGroup::ReverbChannelGroup()
     : unk198(0.0f)
 {
-    FMOD_REVERB_PROPERTIES off = { 0, -1, 7.5f, 1.0f, -10000, -10000, 0,
-        1.0f, 1.0f, 1.0f, -2602, 0.007f, { 0.0f, 0.0f, 0.0f }, 200,
-        0.011f, { 0.0f, 0.0f, 0.0f }, 0.25f, 0.0f, 0.25f, 0.0f,
-        -5.0f, 5000.0f, 250.0f, 0.0f, 0.0f, 0.0f, 0x33f };
+    FMOD_REVERB_PROPERTIES off = FMOD_PRESET_OFF;
     unk4 = 0;
     unk0 = 0;
     propsA0 = off;

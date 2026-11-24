@@ -1,4 +1,8 @@
 #include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 
 namespace std {
 struct wstring {
@@ -12,15 +16,7 @@ struct vector {
 };
 }
 
-struct EventSys;
-struct EventSysVtbl {
-    void* pad[26];
-    int (__stdcall *getReverbPresetByIndex)(EventSys* sys, int index, void* buf, char** name);
-};
-struct EventSys {
-    EventSysVtbl* vt;
-};
-extern EventSys* g_fmodEventSystem;
+extern FMOD::EventSystem* g_fmodEventSystem;
 
 namespace EclipsePrivate {
 class CContentRenderer_FMOD {
@@ -33,15 +29,15 @@ public:
 bool EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames(std::vector<std::wstring>* out)
 {
     int i;
-    int buf[31];
+    FMOD_REVERB_PROPERTIES buf;
     char* name;
-    EventSys* sys = g_fmodEventSystem;
+    FMOD::EventSystem* sys = g_fmodEventSystem;
     if (sys != 0) {
         bool done = false;
         i = 0;
         while (!done) {
-            int r = sys->vt->getReverbPresetByIndex(sys, i, buf, &name);
-            if (r != 0) {
+            FMOD_RESULT r = sys->getReverbPresetByIndex(i, &buf, &name);
+            if (r != FMOD_OK) {
                 done = true;
             } else {
                 {
