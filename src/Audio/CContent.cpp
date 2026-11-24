@@ -57,14 +57,14 @@ void EclipsePrivate::CContent::Set3DPanLevel(float panLevel)
 // FUNCTION: 0x005BDEA0
 void EclipsePrivate::CContent::Set3DVelocity(const float* v)
 {
-    velocity = _mm_load_ps(v);
+    velocity.v = _mm_load_ps(v);
 }
 
 // From src/Audio/0x005BDEC0_EclipsePrivate_CContent_Set3DPosition.cpp
 // FUNCTION: 0x005BDEC0
 void EclipsePrivate::CContent::Set3DPosition(const float* pos)
 {
-    position = *(const __m128*)pos;
+    position.v = *(const __m128*)pos;
 }
 
 // From src/Audio/0x005BDEE0_EclipsePrivate_CContent_CContent.cpp

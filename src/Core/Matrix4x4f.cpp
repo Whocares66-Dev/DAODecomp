@@ -307,37 +307,37 @@ void Math::Matrix4x4f::ToQuaternion(float* out, float scale)
     next[0] = 1;
     next[1] = 2;
     next[2] = 0;
-    M.m[0] = M.m[0] * inv;
-    M.m[1] = M.m[1] * inv;
-    M.m[2] = M.m[2] * inv;
-    M.m[4] = M.m[4] * inv;
-    M.m[5] = M.m[5] * inv;
-    M.m[6] = M.m[6] * inv;
-    M.m[8] = M.m[8] * inv;
-    M.m[9] = M.m[9] * inv;
-    M.m[10] = M.m[10] * inv;
-    A[0] = M.m[0];
-    A[3] = M.m[1];
-    A[6] = M.m[2];
-    A[1] = M.m[4];
-    A[4] = M.m[5];
-    A[7] = M.m[6];
-    A[2] = M.m[8];
-    A[5] = M.m[9];
-    A[8] = M.m[10];
+    M.Floats()[0] = M.Floats()[0] * inv;
+    M.Floats()[1] = M.Floats()[1] * inv;
+    M.Floats()[2] = M.Floats()[2] * inv;
+    M.Floats()[4] = M.Floats()[4] * inv;
+    M.Floats()[5] = M.Floats()[5] * inv;
+    M.Floats()[6] = M.Floats()[6] * inv;
+    M.Floats()[8] = M.Floats()[8] * inv;
+    M.Floats()[9] = M.Floats()[9] * inv;
+    M.Floats()[10] = M.Floats()[10] * inv;
+    A[0] = M.Floats()[0];
+    A[3] = M.Floats()[1];
+    A[6] = M.Floats()[2];
+    A[1] = M.Floats()[4];
+    A[4] = M.Floats()[5];
+    A[7] = M.Floats()[6];
+    A[2] = M.Floats()[8];
+    A[5] = M.Floats()[9];
+    A[8] = M.Floats()[10];
 
-    float tr = (M.m[5] + M.m[0]) + M.m[10];
+    float tr = (M.Floats()[5] + M.Floats()[0]) + M.Floats()[10];
     if (tr > 0.0) {
         float s = (float)sqrt(1.0 + (double)tr);
         out[3] = (float)(s * 0.5);
         float f = (float)(0.5 / s);
-        out[0] = (M.m[9] - M.m[6]) * f;
-        out[1] = (M.m[2] - M.m[8]) * f;
-        out[2] = (M.m[4] - M.m[1]) * f;
+        out[0] = (M.Floats()[9] - M.Floats()[6]) * f;
+        out[1] = (M.Floats()[2] - M.Floats()[8]) * f;
+        out[2] = (M.Floats()[4] - M.Floats()[1]) * f;
         return;
     }
-    int i = (M.m[5] > M.m[0]) ? 1 : 0;
-    if (A[i * 4] < M.m[10])
+    int i = (M.Floats()[5] > M.Floats()[0]) ? 1 : 0;
+    if (A[i * 4] < M.Floats()[10])
         i = 2;
     int j = next[i];
     int k = next[j];
@@ -373,7 +373,7 @@ float* __cdecl Math::Matrix4x4f::OrthoOffCenterLH(float* out, float l, float r, 
 // FUNCTION: 0x004D36E0
 void Math::Matrix4x4f::SetRow(unsigned int row, float* v)
 {
-    float* d = &this->v[row * 4];
+    float* d = &this->Floats()[row * 4];
     d[0] = v[0];
     d[1] = v[1];
     d[2] = v[2];
@@ -627,7 +627,7 @@ void __cdecl Math::Matrix4x4f::FromQuaternionTranslation(float* out, float* q, f
 // FUNCTION: 0x004D3E30
 Math::Matrix4x4f* __cdecl Math::Matrix4x4f::FromQuaternionTranslationScale(Matrix4x4f* out, const float* q, const float* translation, const float* scale)
 {
-    float* o = out->v;
+    float* o = out->Floats();
     float x = q[0];
     float y = q[1];
     float z = q[2];
@@ -691,13 +691,13 @@ float* Math::Matrix4x4f::InverseScaled(float* out, float* scale)
 // FUNCTION: 0x0053CA70
 void Math::Matrix4x4f::GetTranslationDivW(float* out)
 {
-    float w = v[15];
+    float w = Floats()[15];
     float r;
     _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&w)));
     float f = (2.0 - r * w) * r;
-    out[0] = f * v[3];
-    out[1] = v[7] * f;
-    out[2] = f * v[11];
+    out[0] = f * Floats()[3];
+    out[1] = Floats()[7] * f;
+    out[2] = f * Floats()[11];
 }
 
 // From src/Core/0x00A55F00_Math_Matrix4x4f_Matrix4x4f.cpp
@@ -730,22 +730,22 @@ void Math::Matrix4x4f::RotateAxis(float angleDegrees, float x, float y, float z)
     DAO_SinCos((float)(angleDegrees / 57.295780181884766), &angleDegrees, &c);
     float s = angleDegrees;
     float t = (float)(1.0 - c);
-    m[0] = t * x * x + c;
-    m[1] = t * x * y + s * z;
-    m[2] = t * x * z - s * y;
-    m[3] = 0.0f;
-    m[4] = t * x * y - s * z;
-    m[5] = t * y * y + c;
-    m[6] = t * y * z + s * x;
-    m[7] = 0.0f;
-    m[8] = t * x * z + s * y;
-    m[9] = t * y * z - s * x;
-    m[10] = t * z * z + c;
-    m[11] = 0.0f;
-    m[12] = 0.0f;
-    m[13] = 0.0f;
-    m[14] = 0.0f;
-    m[15] = 1.0f;
+    Floats()[0] = t * x * x + c;
+    Floats()[1] = t * x * y + s * z;
+    Floats()[2] = t * x * z - s * y;
+    Floats()[3] = 0.0f;
+    Floats()[4] = t * x * y - s * z;
+    Floats()[5] = t * y * y + c;
+    Floats()[6] = t * y * z + s * x;
+    Floats()[7] = 0.0f;
+    Floats()[8] = t * x * z + s * y;
+    Floats()[9] = t * y * z - s * x;
+    Floats()[10] = t * z * z + c;
+    Floats()[11] = 0.0f;
+    Floats()[12] = 0.0f;
+    Floats()[13] = 0.0f;
+    Floats()[14] = 0.0f;
+    Floats()[15] = 1.0f;
 }
 
 // From src/Core/0x00A56050_Math_Matrix4x4f_Multiply3x3.cpp
@@ -753,15 +753,15 @@ void Math::Matrix4x4f::RotateAxis(float angleDegrees, float x, float y, float z)
 Math::Matrix4x4f Math::Matrix4x4f::Multiply3x3(const Matrix4x4f& right) const
 {
     Matrix4x4f r;
-    r.m[0] = right.m[0] * m[0] + right.m[4] * m[1] + right.m[8] * m[2];
-    r.m[1] = right.m[1] * m[0] + right.m[5] * m[1] + m[2] * right.m[9];
-    r.m[2] = right.m[2] * m[0] + right.m[6] * m[1] + m[2] * right.m[10];
-    r.m[4] = m[5] * right.m[4] + m[4] * right.m[0] + right.m[8] * m[6];
-    r.m[5] = right.m[5] * m[5] + right.m[1] * m[4] + right.m[9] * m[6];
-    r.m[6] = right.m[6] * m[5] + right.m[2] * m[4] + right.m[10] * m[6];
-    r.m[8] = m[9] * right.m[4] + m[8] * right.m[0] + right.m[8] * m[10];
-    r.m[9] = m[9] * right.m[5] + m[8] * right.m[1] + right.m[9] * m[10];
-    r.m[10] = right.m[6] * m[9] + m[8] * right.m[2] + right.m[10] * m[10];
+    r.Floats()[0] = right.Floats()[0] * Floats()[0] + right.Floats()[4] * Floats()[1] + right.Floats()[8] * Floats()[2];
+    r.Floats()[1] = right.Floats()[1] * Floats()[0] + right.Floats()[5] * Floats()[1] + Floats()[2] * right.Floats()[9];
+    r.Floats()[2] = right.Floats()[2] * Floats()[0] + right.Floats()[6] * Floats()[1] + Floats()[2] * right.Floats()[10];
+    r.Floats()[4] = Floats()[5] * right.Floats()[4] + Floats()[4] * right.Floats()[0] + right.Floats()[8] * Floats()[6];
+    r.Floats()[5] = right.Floats()[5] * Floats()[5] + right.Floats()[1] * Floats()[4] + right.Floats()[9] * Floats()[6];
+    r.Floats()[6] = right.Floats()[6] * Floats()[5] + right.Floats()[2] * Floats()[4] + right.Floats()[10] * Floats()[6];
+    r.Floats()[8] = Floats()[9] * right.Floats()[4] + Floats()[8] * right.Floats()[0] + right.Floats()[8] * Floats()[10];
+    r.Floats()[9] = Floats()[9] * right.Floats()[5] + Floats()[8] * right.Floats()[1] + right.Floats()[9] * Floats()[10];
+    r.Floats()[10] = right.Floats()[6] * Floats()[9] + Floats()[8] * right.Floats()[2] + right.Floats()[10] * Floats()[10];
     return r;
 }
 
@@ -772,15 +772,15 @@ void Math::Matrix4x4f::RotateX(float degrees)
     Matrix4x4f m;
     float s, c;
     DAO_SinCos(degrees / 57.295780181884766, &s, &c);
-    m.v[0] = 1.0f;
-    m.v[1] = 0.0f;
-    m.v[2] = 0.0f;
-    m.v[4] = 0.0f;
-    m.v[5] = c;
-    m.v[6] = s;
-    m.v[8] = 0.0f;
-    m.v[9] = -s;
-    m.v[10] = c;
+    m.Floats()[0] = 1.0f;
+    m.Floats()[1] = 0.0f;
+    m.Floats()[2] = 0.0f;
+    m.Floats()[4] = 0.0f;
+    m.Floats()[5] = c;
+    m.Floats()[6] = s;
+    m.Floats()[8] = 0.0f;
+    m.Floats()[9] = -s;
+    m.Floats()[10] = c;
     struct Mat4 { float v[16]; };
     *(Mat4*)this = *(Mat4*)&m.Multiply3x3(*this);
 }
@@ -792,15 +792,15 @@ void Math::Matrix4x4f::RotateY(float degrees)
     Matrix4x4f m;
     float s, c;
     DAO_SinCos(degrees / 57.295780181884766, &s, &c);
-    m.v[0] = c;
-    m.v[1] = 0.0f;
-    m.v[2] = -s;
-    m.v[4] = 0.0f;
-    m.v[5] = 1.0f;
-    m.v[6] = 0.0f;
-    m.v[8] = s;
-    m.v[9] = 0.0f;
-    m.v[10] = c;
+    m.Floats()[0] = c;
+    m.Floats()[1] = 0.0f;
+    m.Floats()[2] = -s;
+    m.Floats()[4] = 0.0f;
+    m.Floats()[5] = 1.0f;
+    m.Floats()[6] = 0.0f;
+    m.Floats()[8] = s;
+    m.Floats()[9] = 0.0f;
+    m.Floats()[10] = c;
     struct Mat4 { float v[16]; };
     *(Mat4*)this = *(Mat4*)&m.Multiply3x3(*this);
 }
@@ -813,15 +813,15 @@ void Math::Matrix4x4f::RotateZ(float degrees)
     float rad = degrees / 57.295780181884766;
     float s, c;
     DAO_SinCos(rad, &s, &c);
-    m.v[0] = c;
-    m.v[1] = s;
-    m.v[2] = 0.0f;
-    m.v[4] = -s;
-    m.v[5] = c;
-    m.v[6] = 0.0f;
-    m.v[8] = 0.0f;
-    m.v[9] = 0.0f;
-    m.v[10] = 1.0f;
+    m.Floats()[0] = c;
+    m.Floats()[1] = s;
+    m.Floats()[2] = 0.0f;
+    m.Floats()[4] = -s;
+    m.Floats()[5] = c;
+    m.Floats()[6] = 0.0f;
+    m.Floats()[8] = 0.0f;
+    m.Floats()[9] = 0.0f;
+    m.Floats()[10] = 1.0f;
     struct Mat4 { float v[16]; };
     *(Mat4*)this = *(Mat4*)&m.Multiply3x3(*this);
 }

@@ -24,7 +24,7 @@ class PhysicsObject { public: virtual ~PhysicsObject(); PhysicsScene* scene; std
 inline NxStream::~NxStream() {}
 
 struct GroupMaskVector : Math::Vector4f {
-    explicit GroupMaskVector(unsigned bits) : Math::Vector4f(0) {
+    explicit GroupMaskVector(unsigned bits) : Math::Vector4f() {
         unsigned* words = reinterpret_cast<unsigned*>(&x);
         words[0] = bits;
         words[1] = 0;
@@ -435,7 +435,7 @@ bool Physics::PhysicsCloth::CreateNxCloth() {
  desc.externalAcceleration=ToNxVec3(Vec3(&description->accelerationX));
  desc.wakeUpCounter=description->wakeUpCounter;
  desc.sleepLinearVelocity=description->sleepLinearVelocity;
- desc.groupsMask = *reinterpret_cast<NxGroupsMask*>(Math::Vector4f::Copy(&Math::Vector4f(0), &GroupMaskVector(description->unk6C)));
+ desc.groupsMask = *reinterpret_cast<NxGroupsMask*>(Math::Vector4f::Copy(&Math::Vector4f(), &GroupMaskVector(description->unk6C)));
  desc.flags=(description->flags & ~0x208)|4;
  desc.meshData=CopyNamedDesc(meshData);
  desc.collisionGroup=(NxCollisionGroup)collisionGroup;

@@ -29,7 +29,7 @@ struct __declspec(align(16)) Matrix4x4f {
 };
 
 struct ZeroVector4f : Vector4f {
-    ZeroVector4f() : Vector4f(ZeroXYZ) {}
+    ZeroVector4f() : Vector4f(0.0f, 0.0f, 0.0f) {}
 };
 
 
@@ -84,7 +84,7 @@ private:
 
 // FUNCTION: 0x00453B40
 Renderer::ShadowMaps::Partition::Partition()
-    : sliceStart(0), sliceEnd(1), unk670(0), unk674(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0), sliceCenter(Math::Vector4f::ZeroXYZ), shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3), invisibleCasters(0)
+    : sliceStart(0), sliceEnd(1), unk670(0), unk674(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0), sliceCenter(0.0f, 0.0f, 0.0f), shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3), invisibleCasters(0)
 {
     Umbra::Camera* cam = Umbra::Camera::create();
     umbraCamera = cam;

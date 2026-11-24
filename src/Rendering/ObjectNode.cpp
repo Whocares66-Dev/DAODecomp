@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"
 #include <vector>
 #include <string>
 #include "../../include/GraphicsStructures/ObjectNode.h"
@@ -413,7 +414,7 @@ void GraphicsStructures::ObjectNode::ResetToRestPose()
     *(__m128*)&unk120 = *(const __m128*)&Vector3::Zero();
     *(__m128*)&unk130 = *(const __m128*)&Vector3::Zero();
     struct { int a, b, c, d; } storage;
-    Math::Vector4f* local = new (&storage) Math::Vector4f(true);
+    Math::VectorUA4f* local = new (&storage) Math::VectorUA4f(true);
     faceRotation.x = local->x;
     faceRotation.y = local->y;
     faceRotation.z = local->z;
@@ -812,7 +813,7 @@ Vector4Array* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(c
 
     if (!materialInstance->GetVector4ArrayParameter((void*)&name)) {
         Vector4Array values(0);
-        values.push_back(reinterpret_cast<const Vector4ArrayElement&>(Math::Vector4f::Zero()));
+        values.push_back(reinterpret_cast<const Vector4ArrayElement&>(*Math::VectorUA4f::Zero()));
         materialInstance->SetVector4ArrayParameter((void*)&name, &values, false);
     }
     return static_cast<Vector4Array*>(materialInstance->GetVector4ArrayParameter((void*)&name));

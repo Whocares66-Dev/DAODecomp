@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -91,7 +92,7 @@ Physics::D6JointPrototype::D6JointPrototype(int a) : JointPrototype(a), unk10C(0
     p->unk170 = 0.0f;
     p->unk174 = 0.0f;
     p->unk178 = 0.0f;
-    ((Math::Vector4f*)p->pad180)->Math::Vector4f::Vector4f(true);
+    ((Math::VectorUA4f*)p->pad180)->Math::VectorUA4f::VectorUA4f(true);
     this->unk190 = 0.0f;
     this->unk194 = 0.0f;
     this->unk198 = 0.0f;

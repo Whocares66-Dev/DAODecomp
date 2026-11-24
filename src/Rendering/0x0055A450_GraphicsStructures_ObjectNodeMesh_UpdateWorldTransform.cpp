@@ -10,7 +10,7 @@
 #include "Math/AABB.h"
 
 __forceinline Math::Sphere::~Sphere() {}
-__forceinline Math::Sphere::Sphere(const void* point, const void* r) : center(0) {
+__forceinline Math::Sphere::Sphere(const void* point, const void* r) : center() {
     const float* xyz = (const float*)point;
     center.x = xyz[0]; center.y = xyz[1]; center.z = xyz[2];
     radius = *(const float*)r;
