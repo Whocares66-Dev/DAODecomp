@@ -1,21 +1,5 @@
 #include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
-
-
-inline NetworkStrings::string::~string()
-{
-    if (const_cast<unsigned&>(cap18) >= 16)
-        ::operator delete(*(void**)const_cast<char*>(buf));
-    const_cast<unsigned&>(cap18) = 15;
-    size14 = 0;
-    const_cast<char*>(buf)[0] = 0;
-}
-
-__forceinline const char* StringData(const NetworkStrings::string& text)
-{
-    return const_cast<const unsigned&>(text.cap18) >= 16
-        ? *(const char* const*)const_cast<const char*>(text.buf)
-        : const_cast<const char*>(text.buf);
-}
+#include "ECBase/ECString.h"
 
 
 class CNetLayer {
@@ -73,29 +57,29 @@ public:
     int pad431bc[(0x43224 - 0x431bc) / 4];
     unsigned short favoriteHostCount;
     unsigned short pad43226;
-    NetworkStrings::wstring* favoriteHosts;
+    ECBase::ECString* favoriteHosts;
     unsigned short historyHostCount;
     unsigned short pad4322e;
-    NetworkStrings::wstring* historyHosts;
+    ECBase::ECString* historyHosts;
     unsigned short buddyHostCount;
     unsigned short pad43236;
-    NetworkStrings::wstring* buddyHosts;
+    ECBase::ECString* buddyHosts;
 };
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x00A352D0
 int CNetLayer::RegisterListedHostEndpoints(int listKind)
 {
-    struct { int result; NetworkStrings::wstring* list; unsigned count; } state;
+    struct { int result; ECBase::ECString* list; unsigned count; } state;
     state.result = 0;
-    struct { unsigned outPort; int outKind; NetworkStrings::wstring name; } parsed;
+    struct { unsigned outPort; int outKind; ECBase::ECString name; } parsed;
 
     unsigned count;
-    NetworkStrings::wstring* list;
+    ECBase::ECString* list;
     if ((char)listKind == 1) {
         if (!(historyHostCount > 0)) goto done;
         {
-            NetworkStrings::wstring temp("History");
+            ECBase::ECString temp("History");
             parsed.name = temp;
         }
         state.result = 1;
@@ -105,7 +89,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
     else if ((char)listKind == 2) {
         if (!(favoriteHostCount > 0)) goto done;
         {
-            NetworkStrings::wstring temp("Favorite");
+            ECBase::ECString temp("Favorite");
             parsed.name = temp;
         }
         state.result = 1;
@@ -115,7 +99,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
     else {
         if ((char)listKind != 3 || !(buddyHostCount > 0)) goto done;
         {
-            NetworkStrings::wstring temp("Buddy");
+            ECBase::ECString temp("Buddy");
             parsed.name = temp;
         }
         state.result = 1;
@@ -130,13 +114,13 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
             while (state.count > 0) {
                 unsigned int* outAddress = (unsigned int*)::operator new(0x10);
                 void* unused = ::operator new(0x10);
-                bool failed = internal->ParseAddressString((char*)StringData(state.list->FUN_004C3AE0()), &parsed.outKind, outAddress, unused, &parsed.outPort) == 0;
+                bool failed = internal->ParseAddressString((char*)state.list->ToNarrow().c_str(), &parsed.outKind, outAddress, unused, &parsed.outPort) == 0;
                 if (!failed) {
                     FindOrAddEndpoint(parsed.outKind, outAddress, (int)unused, parsed.outPort);
                     ::operator delete(outAddress);
                     ::operator delete(unused);
                 }
-                state.list = (NetworkStrings::wstring*)((char*)state.list + 0x1c);
+                state.list = (ECBase::ECString*)((char*)state.list + 0x1c);
                 --state.count;
             }
         }
