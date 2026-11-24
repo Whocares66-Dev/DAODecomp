@@ -1,10 +1,8 @@
 #include <windows.h>
 #define LOCSTRING_ASSIGN
 #include "LocString.h"
-#define wstring VCWString
 #include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 
 // Isolate the independent verified header's legacy container and string declarations.
 namespace TlkStd { using namespace std; }
@@ -27,7 +25,7 @@ public:
 
 __forceinline bool lookup(CTlkTable* table, unsigned id, unsigned char flag, ECBase::ECString* s) {
     table->unk1C = flag;
-    return table->GetString(id, (ECBase::TlkECString*)s, 0);
+    return table->GetString(id, s, 0);
 }
 extern CTlkTable* g_tlkTable;
 extern CClientOptions* g_ClientOptions;
@@ -41,11 +39,9 @@ void LocString::Resolve()
         if (lookup(g_tlkTable, stringId, tlkFlag, &s)) {
             text = s;
             if (g_ClientOptions != 0 && g_ClientOptions->stub674.GetByte_0xC() != 0
-                && (int)stringId != -1 && stringId != 0 && text.size != 0) {
+                && (int)stringId != -1 && stringId != 0 && text.size() != 0) {
                 ECBase::ECString copy(text);
-                const wchar_t* p = *(wchar_t**)copy.buf;
-                if (copy.cap < 8)
-                    p = copy.buf;
+                const wchar_t* p = copy.c_str();
                 ECBase::ECString::Format(&text, (unsigned short*)L"{%u - %ls}", stringId, p);
             }
             resolved = 1;
