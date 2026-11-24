@@ -1,5 +1,4 @@
 #pragma once
-#define DAO_GFX_STATE_INLINE_DESTRUCTOR
 #include "GFxState.h"
 #include "dao_vc8_intrin.h"
 #include <stddef.h>

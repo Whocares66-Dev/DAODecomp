@@ -27,7 +27,7 @@ class GFxJpegSupport : public GFxState { public:
     }
     void operator delete(void*);
  GFxJpegSupport(); };
-class __declspec(novtable) GFxZlibSupportBase : public GFxState { public: GFxZlibSupportBase() : GFxState(0x1d) {} };
+class __declspec(novtable) GFxZlibSupportBase : public GFxState { public: GFxZlibSupportBase() : GFxState(GFxState::State_ZlibSupport) {} };
 class GFxZlibSupport : public GFxZlibSupportBase { public:
     void* operator new(size_t n) {
         void* p = GMemory::Alloc(n);
@@ -38,7 +38,7 @@ class GFxZlibSupport : public GFxZlibSupportBase { public:
     }
     void operator delete(void*);
  virtual void* vfunction2(int); virtual void FUN_0090CDE0(struct GFxStream*, unsigned char*, unsigned); GFxZlibSupport() {} virtual ~GFxZlibSupport() {} };
-class __declspec(novtable) GFxFileOpenerBase : public GFxState { public: GFxFileOpenerBase():GFxState(10) { DAT_00C3FAE8=0; } };
+class __declspec(novtable) GFxFileOpenerBase : public GFxState { public: GFxFileOpenerBase():GFxState(GFxState::State_FileOpener) { DAT_00C3FAE8=0; } };
 class GFxFileOpener : public GFxFileOpenerBase { public:
     void* operator new(size_t n) {
         void* p = GMemory::Alloc(n);

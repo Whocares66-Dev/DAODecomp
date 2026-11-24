@@ -1,4 +1,4 @@
-#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxImageCreator.h"
 #include "GFxLogBase.h"
 #include "GFxLoaderImpl.h"
@@ -18,7 +18,7 @@ class GFxSharedStateImpl : public GRefCountBaseImpl, public GFxSharedState, publ
     };
 
 class GFxLog : public GFxState, public GFxLogBase<GFxLog> { public:
-    __forceinline GFxLog() throw():GFxState(4) {} virtual ~GFxLog() throw();
+    __forceinline GFxLog() throw():GFxState(GFxState::State_Log) {} virtual ~GFxLog() throw();
     };
 class GFxFontCacheManager : public GFxState { public:
     GFxFontCacheManager(char) throw();

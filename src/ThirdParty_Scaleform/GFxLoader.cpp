@@ -1,4 +1,4 @@
-#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GRefCountAlloc.h"
 #include <new>
 #include "../../include/GFxLoader.h"
@@ -10,7 +10,7 @@ unsigned char FUN_0090C340(unsigned int value, unsigned int* outValue);
 
 
 
-class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GRefCountAlloc(n, GMemory::Alloc); } __forceinline GFxParseControl() throw() : GFxState(13) { unk14=0; } };
+class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GRefCountAlloc(n, GMemory::Alloc); } __forceinline GFxParseControl() throw() : GFxState(GFxState::State_ParseControl) { unk14=0; } };
 
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400
