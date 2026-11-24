@@ -84,7 +84,7 @@ public:
     ECString(const char* text, unsigned n);
     void Assign(const char* s);
     int FUN_004C1090(void* delims, unsigned pos);
-    ECString FUN_004C3510(int n) const;  // 0x004C3510 (unnamed): a copy with n appended (ObjectBlueprint::InstantiateAsCrust)
+    ECString operator+(long n) const;  // 0x004C3510: *this + ECString(n, 0) (0x004C2770) through operator+(const ECString&) 0x004C3360
     void Split(void* delims, void* out);
     __forceinline unsigned GetLength() const { return (unsigned)length(); }
     __forceinline wchar_t CharAt(unsigned i) const {

@@ -95,7 +95,7 @@ GraphicsStructures::Object* GraphicsStructures::ObjectBlueprint::InstantiateAsCr
             copy = copy.CheckedSubstring(0, idx);
         }
         if (instanceCount > 1) {
-            copy = copy.FUN_004C3510(instanceCount);
+            copy = copy + instanceCount;
         }
     }
     Object* ownerObject = new Object(copy, a, b, c, false);
