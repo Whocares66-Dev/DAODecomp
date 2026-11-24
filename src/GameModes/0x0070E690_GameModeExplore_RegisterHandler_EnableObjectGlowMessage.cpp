@@ -4,19 +4,7 @@
 // Supply the omitted function-local-static guard declaration on GameMessage.
 // The three class-info declarations belong to Message, GameMessage and
 // EnableObjectGlowMessage respectively. This adds no object storage or vslots.
-#define DAOH_INFO_0 s_classInfo
-#define DAOH_INFO_1 s_classInfo; struct GetType { static int s_guard; }
-#define DAOH_INFO_2 s_classInfo
-#define DAOH_INFO_SELECT_I(n) DAOH_INFO_##n
-#define DAOH_INFO_SELECT(n) DAOH_INFO_SELECT_I(n)
-#define s_classInfo DAOH_INFO_SELECT(__COUNTER__)
 #include "EnableObjectGlowMessage.h"
-#undef s_classInfo
-#undef DAOH_INFO_SELECT
-#undef DAOH_INFO_SELECT_I
-#undef DAOH_INFO_0
-#undef DAOH_INFO_1
-#undef DAOH_INFO_2
 
 typedef Messages::ClassInfo ClassInfo;
 

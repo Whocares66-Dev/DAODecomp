@@ -31,13 +31,12 @@ void* ShowBookContentsMessage::Clone()
 
 // From src/Messaging/0x00716C70_ShowBookContentsMessage_InitType.cpp
 // FUNCTION: 0x00716C70
-void* ShowBookContentsMessage::InitType()
+void ShowBookContentsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x00716C90_ShowBookContentsMessage_GetName.cpp

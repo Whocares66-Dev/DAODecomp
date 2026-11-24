@@ -30,13 +30,12 @@ void * HideBookBackMessage::Clone()
 
 // From src/Messaging/0x00717000_HideBookBackMessage_InitType.cpp
 // FUNCTION: 0x00717000
-void * HideBookBackMessage::InitType()
+void HideBookBackMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x00717020_HideBookBackMessage_GetName.cpp

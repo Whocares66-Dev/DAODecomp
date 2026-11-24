@@ -30,13 +30,12 @@ void* CraftItemMessage::Clone()
 
 // From src/Messaging/0x00725DE0_CraftItemMessage_InitType.cpp
 // FUNCTION: 0x00725DE0
-void* CraftItemMessage::InitType()
+void CraftItemMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x00725E00_CraftItemMessage_GetName.cpp

@@ -1,10 +1,7 @@
 #include "MessageRegistry.h"
 // Forward-declare the per-type initialization state alongside its class info.
 // This header defines the state for CharGenStartMessage but not its base.
-#define s_classInfo s_classInfo; struct GetType
 #include "CharGenStartMessage.h"
-#undef s_classInfo
-struct Messages::GameMessage::GetType { static unsigned s_guard; };
 
 // The template header carries callback-only declarations, without the
 // registration metadata or the entry point defined in this translation unit.

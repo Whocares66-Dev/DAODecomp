@@ -4,9 +4,7 @@
 #include <xmmintrin.h>
 // These legacy headers each declare their own ABI string surrogate.
 // Keep those declarations separate from the standard library and each other.
-#define std LoadingStateStd
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
-#undef std
 #define std ArrivalPointStd
 #include "ArrivalPoint.h"  // verified class header
 #undef std

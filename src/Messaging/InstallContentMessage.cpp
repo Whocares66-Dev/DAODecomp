@@ -1,46 +1,25 @@
 #include "../../include/InstallContentMessage.h"
 #include "ECBase/ECString.h"
 
-namespace Messages {
-extern int s_classInfo[1];
-}
-
-struct ClassInfoStub {
-    void *parent;
-
-};
-
-extern unsigned int DAT_00C2B404;
-
-extern ClassInfoStub DAT_00BF3EC8;
-
-extern ClassInfoStub DAT_00BF0C2C;
-
-extern int DAT_00BF3EC4[1];
-
-
-
-
 // From src/Messaging/0x004B26B0_InstallContentMessage_GetType.cpp
 // FUNCTION: 0x004B26B0
 void * InstallContentMessage::GetType()
 {
-    if ((DAT_00C2B404 & 1) == 0) {
-        DAT_00C2B404 = DAT_00C2B404 | 1;
-        DAT_00BF3EC8.parent = &DAT_00BF0C2C;
+    if ((InstallContentMessage::GetType::s_guard & 1) == 0) {
+        InstallContentMessage::GetType::s_guard = InstallContentMessage::GetType::s_guard | 1;
+        InstallContentMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &DAT_00BF3EC4;
+    return &InstallContentMessage::s_classInfo;
 }
 
 // From src/Messaging/0x004B26E0_InstallContentMessage_InitType.cpp
 // FUNCTION: 0x004B26E0
-void * InstallContentMessage::InitType()
+void InstallContentMessage::InitType()
 {
-    if ((DAT_00C2B404 & 1) == 0) {
-        DAT_00C2B404 = DAT_00C2B404 | 1;
-        DAT_00BF3EC8.parent = &DAT_00BF0C2C;
+    if ((InstallContentMessage::GetType::s_guard & 1) == 0) {
+        InstallContentMessage::GetType::s_guard = InstallContentMessage::GetType::s_guard | 1;
+        InstallContentMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x004B2FC0_InstallContentMessage_Create.cpp

@@ -1,19 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 #include <xstring>
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    static ClassInfo s_classInfo;
-};
-}
 namespace GUI {
 class GUIMessage : public Messages::Message {
 public:

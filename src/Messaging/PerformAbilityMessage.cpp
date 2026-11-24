@@ -25,7 +25,7 @@ void* PerformAbilityMessage::GetType()
 
 // From src/Messaging/0x00772660_PerformAbilityMessage_InitType.cpp
 // FUNCTION: 0x00772660
-void* PerformAbilityMessage::InitType()
+void PerformAbilityMessage::InitType()
 {
     if ((DAT_00C360C4 & 1) == 0) {
         DAT_00C360C4 = DAT_00C360C4 | 1;
@@ -39,7 +39,6 @@ void* PerformAbilityMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00775FF0_PerformAbilityMessage_Create.cpp

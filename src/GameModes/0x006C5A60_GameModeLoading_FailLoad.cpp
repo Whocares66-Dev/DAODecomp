@@ -2,10 +2,7 @@
 
 // These legacy headers contain private placeholder dependencies. Keep those
 // dependencies scoped separately from the complete string and popup types.
-namespace LoadingStateDecl {
 #include "GameModeLoadingState.h"
-}
-using LoadingStateDecl::GameModeLoadingState;
 #define PopupData PregamePopupData
 // Supply the inlined initializing constructor missing from the legacy header;
 // the fields and virtual declarations still come solely from that header.

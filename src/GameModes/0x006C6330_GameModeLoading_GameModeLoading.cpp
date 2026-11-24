@@ -3,9 +3,7 @@
 
 // These independently verified headers carry different legacy library views.
 // Keep those auxiliary declarations separate in this translation unit.
-#define std LoadingStateStd
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
-#undef std
 #define Stub ResourcesStub
 #include "Resources.h"
 #undef Stub

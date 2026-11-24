@@ -7,19 +7,7 @@ using ::MessageRegistry;
 // Supply the function-local type guard omitted from the base message header.
 // Only the second class-info declaration belongs to GameMessage. Static
 // declarations do not change the verified object layouts.
-#define ADOPT_INFO_0 s_classInfo
-#define ADOPT_INFO_1 s_classInfo; struct GetType { static int s_guard; }
-#define ADOPT_INFO_2 s_classInfo
-#define ADOPT_INFO_SELECT_(n) ADOPT_INFO_##n
-#define ADOPT_INFO_SELECT(n) ADOPT_INFO_SELECT_(n)
-#define s_classInfo ADOPT_INFO_SELECT(__COUNTER__)
 #include "PerformPrimaryActionOnTargetUnderCursorMessage.h"
-#undef s_classInfo
-#undef ADOPT_INFO_SELECT
-#undef ADOPT_INFO_SELECT_
-#undef ADOPT_INFO_0
-#undef ADOPT_INFO_1
-#undef ADOPT_INFO_2
 
 typedef Messages::ClassInfo ClassInfo;
 

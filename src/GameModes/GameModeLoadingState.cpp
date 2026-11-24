@@ -1,8 +1,5 @@
 #include "../../include/GameModeLoadingState.h"
-// Keep the consolidated header's string layout and out-of-line lifetime calls.
-#define wstring VC8WString
 #include "ECBase/ECString.h"
-#undef wstring
 
 
 

@@ -3,7 +3,6 @@
 
 extern unsigned int DAT_00c332a4;
 
-extern ClassInfoNode DAT_00bf0c2c;
 
 
 
@@ -39,7 +38,7 @@ void GUI::HideJournalGUIMessage::InitType()
 {
     if ((DAT_00c332a4 & 1) == 0) {
         DAT_00c332a4 = DAT_00c332a4 | 1;
-        GUI::HideJournalGUIMessage::s_classInfo.parent = &DAT_00bf0c2c;
+        GUI::HideJournalGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 

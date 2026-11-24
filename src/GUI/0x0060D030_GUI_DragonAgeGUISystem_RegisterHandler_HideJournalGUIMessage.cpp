@@ -8,9 +8,7 @@
 #undef GUISystem
 #undef DragonAgeGUISystem
 #include "Messages/Private/MessageHandler.h"
-#define ClassInfo MessageClassInfo
 #include "GUI/HideJournalGUIMessage.h"
-#undef ClassInfo
 #include "MessageRegistry.h"
 
 namespace SmartData {
