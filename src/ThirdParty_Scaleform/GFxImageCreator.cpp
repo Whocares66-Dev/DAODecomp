@@ -13,7 +13,7 @@ static __forceinline void ReleaseImage(GImage* image) { image->Release(); }
 
 static __forceinline void AddImage(GImage* image) { image->AddRef(); }
 
-static __forceinline void ReleaseTexture(GTexture* p) { if ((unsigned)InterlockedExchangeAdd(&p->refCount,-1)-1==0) delete p; }
+static __forceinline void ReleaseTexture(GTexture* p) { if ((unsigned)InterlockedExchangeAdd((volatile LONG*)&p->RefCount,-1)-1==0) delete p; }
 
 // From src/ThirdParty_Scaleform/0x0090C8B0_GFxImageCreator_CreateImage.cpp
 // FUNCTION: 0x0090C8B0

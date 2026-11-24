@@ -11,7 +11,7 @@ GFxFontResource::~GFxFontResource() throw()
     }
     if (unk18.ops) ((Owner*)unk18.ops)->Release((void*)unk18.value);
     if (unk10) ((Ref*)unk10)->tbl->fn(unk10, 0);
-    if (unkC.pObject) ((Ref*)unkC.pObject)->tbl->fn(unkC.pObject, 0);
+    if (unkC.GetPtr()) ((Ref*)unkC.GetPtr())->tbl->fn(unkC.GetPtr(), 0);
 }
 // FUNCTION: 0x0095EA00
 void GFxFontResource::vfunction2(void* output)
@@ -44,8 +44,8 @@ GFxFontResource* GFxFontResource::vfunction1(unsigned char flags)
 GFxFontResource::GFxFontResource(GFxFont* volatile input, ResourceHandle* handle) throw() {  GFxFont* font=input; unk10=0; unk14=0;
  unk18.ops=0; unk18.value=0;
  if (font) font->pRefCountImpl->pAddRef(font);
- if (unkC.pObject) unkC.pObject->pRefCountImpl->pRelease(unkC.pObject,0);
- unkC.pObject=font;
+ if (unkC.GetPtr()) unkC.GetPtr()->pRefCountImpl->pRelease(unkC.GetPtr(),0);
+ unkC.GetRawRef() =font;
  font = font ? font->GetTechnique() : 0; _ReadWriteBarrier(); GFxFont* other = font;
  if (other) other->pRefCountImpl->pAddRef(other);
  if (unk10) unk10->pRefCountImpl->pRelease(unk10,0);

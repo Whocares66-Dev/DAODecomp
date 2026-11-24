@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GMemory.h"
 // Some includers still rename the former private copies of the log base.
 #pragma push_macro("GFxLogBase")
 #pragma push_macro("GFxLogConstants")

@@ -24,8 +24,8 @@ public:
     GFxFontResource* vfunction1(unsigned char flags);
     __declspec(nothrow) __forceinline void SetFonts(Font* font) {
         if (font) font->unk8->add(font);
-        Font* old = (Font* volatile&)unkC.pObject; if (old) old->unk8->release(old, 0);
-        (Font* volatile&)unkC.pObject = font;
+        Font* old = (Font* volatile&)unkC.GetRawRef(); if (old) old->unk8->release(old, 0);
+        (Font* volatile&)unkC.GetRawRef() = font;
         Font* other; if (font) other = font->f1(); else other = 0;
         _ReadWriteBarrier();
         if (other) other->unk8->add(other);

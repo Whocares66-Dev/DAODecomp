@@ -74,6 +74,6 @@ GASArrayObject::GASArrayObject(GASStringContext* context) throw()
 
     GASObjectInterface* iface = this;
     reinterpret_cast<GASObject*>(iface)->FUN_00920440(
-        context, context->global->FUN_00939640(2).object);
+        context, context->global->FUN_00939640(2).GetPtr());
 }
 

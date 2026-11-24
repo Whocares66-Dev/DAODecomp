@@ -67,6 +67,6 @@ GASArrayObject::GASArrayObject(GFxHolder* holder) throw()
     : GASObject(0), unk30(holder->Forward()) {
     FUN_0090F280(&unk40);
     recursionDepth = 0;
-    ((GASObject*)((char*)this + sizeof(GRefCountBaseImpl)))->GASObject::vfunction16(&holder->context, GPtr<GASObject>(holder->context.global, 2).object);
+    ((GASObject*)((char*)this + sizeof(GRefCountBaseImpl)))->GASObject::vfunction16(&holder->context, GPtr<GASObject>(holder->context.global, 2).GetPtr());
 }
 

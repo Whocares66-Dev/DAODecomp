@@ -20,7 +20,7 @@ GASStyleSheetObject::GASStyleSheetObject(Input* input) throw() : GASObject(0), u
     GASObject* object = (GASObject*)((char*)this + 16);
     { GPtr<GASObject> ptr = ((GlobalLookup*)input->context.global)->FUN_00939640(0x21);
     _ReadWriteBarrier();
-    object->GASObject::FUN_00920440(&input->context, ptr.object); }
+    object->GASObject::FUN_00920440(&input->context, ptr.GetPtr()); }
     FUN_009A4920(&input->context, object);
     FUN_009A42A0(input, object, object);
 }

@@ -5,7 +5,7 @@ typedef void (__fastcall *WeakRelease)(GFxResourceWeakLib*, int);
 struct WeakStorage { int unk0, unk4; WeakRelease* unk8; };
 
 static __forceinline GFxResourceWeakLib* InitWeakStorage(GFxResourceWeakLib* weak) {
-    ((WeakStorage*)weak)->RefCount = GFC_REFCOUNT_KEY1;
+    ((WeakStorage*)weak)->unk4 = 0x56471e89;
     ((WeakStorage*)weak)->unk8 = (WeakRelease*)0x9fe1234a;
     return weak;
 }

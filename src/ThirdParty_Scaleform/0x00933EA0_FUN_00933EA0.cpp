@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxLog.h"  // verified class header (tools/adopt.py)
 struct GFxLogRefOps {
     void (__thiscall *AddRef)(GFxLog*) throw();
@@ -36,6 +37,6 @@ struct GFxMovieRoot {
 GFxLog* GFxMovieRoot::FUN_00933EA0()
 {
     if (!unkC4)
-        cachedLog = GPtr<GFxLog>(state.GetStateAddRef(4));
-    return cachedLog.pObject;
+        cachedLog = GPtr<GFxLog>(*state.GetStateAddRef(4));
+    return cachedLog.GetPtr();
 }

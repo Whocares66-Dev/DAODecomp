@@ -22,7 +22,7 @@ GFxLoadXMLTask::GFxLoadXMLTask(RcObj* p1, Counted** p2, Counted** p3, int w0, in
     }
     unk24 = q;
     unk28 = 0;
-    if (q) Release(q);
+    if (q) ::Release(q);
     if (p4.type >= 5) p4.Free();
 }
 

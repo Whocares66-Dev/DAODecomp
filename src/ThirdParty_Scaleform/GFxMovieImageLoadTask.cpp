@@ -1,3 +1,4 @@
+#include "../../include/GFxResource.h"
 #include "../../include/GFxLoadStates.h"
 #include "../../include/GFxMovieImageLoadTask.h"
 extern "C" void _ReadWriteBarrier();
@@ -13,9 +14,9 @@ __forceinline Image* OpenImage(File* file, const int& type, Log* log, JPEG* jpeg
 // From src/ThirdParty_Scaleform/0x009143D0_FUN_009143D0.cpp
 // FUNCTION: 0x009143D0
 GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBaseImpl* b, void* c, int d, int e) throw() : GFxLoaderTask(reinterpret_cast<UnkOwner*>(e), 0x20002) {
- if (a) a->AddRef();
+ if (a) ((GFxResource*)a)->AddRef();
  unk1C = reinterpret_cast<Owner*>(a);
- if (b) b->AddRef();
+ if (b) ((GFxResource*)b)->AddRef();
  unk20 = reinterpret_cast<Owner2*>(b);
  if (c) (**(void (__thiscall ***)(void*))((char*)c + 8))(c);
  file = static_cast<File*>(c);

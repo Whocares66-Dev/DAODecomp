@@ -20,7 +20,7 @@ public:
 // FUNCTION: 0x00518760
 unsigned int GFxImageResource::GetWidth()
 {
-    EC::ChunkManager* cm = (EC::ChunkManager*)image.pObject;
+    EC::ChunkManager* cm = (EC::ChunkManager*)image.GetPtr();
     if (cm != 0)
         return cm->GetWidth();
     return 0;
@@ -30,7 +30,7 @@ unsigned int GFxImageResource::GetWidth()
 // FUNCTION: 0x00518780
 unsigned int GFxImageResource::GetHeight()
 {
-    void* image = this->image.pObject;
+    void* image = this->image.GetPtr();
     if (image)
         return ((unsigned int (__thiscall *)(void*))(*(void***)image)[2])(image);
     return 0;
@@ -40,8 +40,8 @@ unsigned int GFxImageResource::GetHeight()
 // FUNCTION: 0x00913D70
 GFxImageResource::GFxImageResource(Image* source, int value) throw() : GFxResource(0), unk10(0), unk14(0) {
     if (source) source->vtable->AddRef(source);
-    if (image.pObject) ((Image*)image.pObject)->vtable->Release((Image*)image.pObject, 0);
-    image.pObject = (GImageInfoBase*)source;
+    if (image.GetPtr()) ((Image*)image.GetPtr())->vtable->Release((Image*)image.GetPtr(), 0);
+    image.GetRawRef() = (GImageInfoBase*)source;
     *(volatile int*)&unk18 = value;
 }
 
@@ -61,9 +61,9 @@ GFxImageResource::GFxImageResource(GImageInfoBase* source, const GFxResourceKey&
 
     if (source)
         source->pRefCountImpl->pAddRef(source);
-    if (image.pObject)
-        image.pObject->pRefCountImpl->pRelease(image.pObject, 0);
-    image.pObject = source;
+    if (image.GetPtr())
+        image.GetPtr()->pRefCountImpl->pRelease(image.GetPtr(), 0);
+    image.GetRawRef() = source;
 
     if (sourceKey.iface)
         sourceKey.iface->AddRef(sourceKey.handle);
