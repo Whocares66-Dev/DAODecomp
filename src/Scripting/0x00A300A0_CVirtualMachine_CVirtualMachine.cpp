@@ -1,21 +1,8 @@
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 
-// Isolate the cache header's incompatible support declarations.
-#define std ScriptCacheStd
-#define Resources ScriptCacheResources
 #include "ScriptCache.h"
-#undef Resources
-#undef std
 #include "CVirtualMachineScript.h"
-
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
 
 // Preserve the VM's embedded stack storage and automatic cleanup.
 struct VMStackStorage : CVirtualMachineStack {
@@ -26,9 +13,9 @@ struct VMStackStorage : CVirtualMachineStack {
 class CVirtualMachine {
 public:
     int pad0[1];
-    std::wstring compiledExtension;
-    std::wstring sourceExtension;
-    std::wstring debugExtension;
+    ECBase::ECString compiledExtension;
+    ECBase::ECString sourceExtension;
+    ECBase::ECString debugExtension;
     int returnType;
     int returnValue;
     int instructionCount;
@@ -39,7 +26,7 @@ public:
     VMStackStorage stack;
     int pad1[(0x1974 - 0x1750) / 4];
     ScriptCache* scriptCache;
-    std::vector<void*> stringScratch;
+    ECBase::ECDynArray<unsigned char> stringScratch;
     int profiling;
     ~CVirtualMachine();
 };

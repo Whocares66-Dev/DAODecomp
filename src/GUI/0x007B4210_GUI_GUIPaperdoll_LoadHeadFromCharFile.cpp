@@ -1,18 +1,14 @@
 // Isolate the headers' legacy dependency declarations.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
-#define ECString ResourceECString
 #include "Resources.h"
-#undef ECString
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "Gff4/ImageView.h"
 #include "GUI/IPaperdollLister.h"
 #include "Gff4/StructReader.h"
-#define wstring NativeWString
 #include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 namespace std {
 template<> class vector<ECBase::ECString, allocator<ECBase::ECString> > {
 public: int pad0; ECBase::ECString* first; ECBase::ECString* last; int pad3; unsigned size();
@@ -20,11 +16,11 @@ public: int pad0; ECBase::ECString* first; ECBase::ECString* last; int pad3; uns
 }
 // ReadWStringById constructs its output in caller-provided storage.
 struct ReadText {
- char storage[sizeof(std::wstring)];
- __forceinline ReadText(Gff4::StructReader* reader, unsigned id, const std::wstring& def) {
+ char storage[sizeof(ECBase::ECString)];
+ __forceinline ReadText(Gff4::StructReader* reader, unsigned id, const ECBase::ECString& def) {
   reader->ReadWStringById(this, id, (void*)&def);
  }
- __forceinline ~ReadText() { ((std::wstring*)this)->~wstring(); }
+ __forceinline ~ReadText() { ((ECBase::ECString*)this)->~ECString(); }
 };
 namespace ECBase {
 template<class T> class ECDynArray { public: static T s_default; int unk0; T* first; T* last; int cap; __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); } __forceinline T& operator[](unsigned i) { if (!first || i >= size()) return s_default; T* volatile* p = (T* volatile*)&first; return (*p)[i]; } };
@@ -60,7 +56,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void* fileName) {
     ((Gff4::ImageView*)&iv)->GetRootStructReader(&root);
     Gff4::StructReader head = root.ReadStructById(0x3d0f4);
     LoadHeadPresetFile(&head, false);
-    ReadText text(&root, 0x3d0fd, std::wstring());
+    ReadText text(&root, 0x3d0fd, ECBase::ECString());
     int idx = GetHeroRaceGenderIndex();
     void* cfg = CharGenMorphConfig::Get();
     ECBase::ECDynArray<ECBase::ECString>* vec = (ECBase::ECDynArray<ECBase::ECString>*)((char*)cfg + (idx + 1) * 16);

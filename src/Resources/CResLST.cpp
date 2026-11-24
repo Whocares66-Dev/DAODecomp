@@ -3,7 +3,7 @@
 extern "C" char* __cdecl strncpy(char* dst, const char* src, unsigned int count);
 
 struct Holder {
-    std::wstring s;
+    ECBase::ECString s;
     Holder() : s(L"LST ") {}
 };
 

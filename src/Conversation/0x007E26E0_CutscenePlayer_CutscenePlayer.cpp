@@ -28,7 +28,7 @@ __forceinline float InitializePosition(Math::Vector4f& position) {
 class CutscenePlayer {
 public:
     struct BindRecord;
-    CutscenePlayer(const std::wstring& resourceName);
+    CutscenePlayer(const ECBase::ECString& resourceName);
     void Load(Gff4::StructReader*, bool);
     CCArea* area;
     float fps, runTime, clock, accumulator;
@@ -37,7 +37,7 @@ public:
     Graphics::ISceneInstance *scene, *savedScene;
     float savedShadowRangeSq;
     bool lightOcclusion;
-    std::wstring unk2C, stageResRef;
+    ECBase::ECString unk2C, stageResRef;
     __declspec(align(16)) Math::Vector4f viewPosition;
     Quaternion viewOrientation;
     float viewFov;
@@ -48,7 +48,7 @@ public:
     Resources field0xC0;
     void* stageData;
     unsigned int stageSize;
-    std::wstring endScript;
+    ECBase::ECString endScript;
     int speakingLines;
     std::vector<BindRecord> bindRecords;
     std::vector<unsigned int> usedObjectIds;
@@ -57,11 +57,11 @@ public:
     int warmUp;
     bool unk118, playedThrough, showLoadingScene, animSoundEvents, playUntilVoCompletes, stageAtCurrentLocation, unk11E;
     unsigned int stageSpeakerId;
-    std::wstring animatic, blendtree, blendtreeName;
+    ECBase::ECString animatic, blendtree, blendtreeName;
     int unk178, henchmanCounter;
     __declspec(align(16)) Math::Vector4f conversationTurnOffset;
     std::vector<float> skipMarkers;
-    std::vector<std::wstring> soundProjects;
+    std::vector<ECBase::ECString> soundProjects;
     float jumpTarget;
     bool skipped;
     std::vector<ResourceHandle> preloads;
@@ -70,7 +70,7 @@ public:
     std::vector<EC::Cutscene::Curve*> lodCurves;
     __declspec(align(16)) Math::Vector4f lodOriginPos;
     Quaternion lodOriginOri;
-    std::wstring henchmanTag;
+    ECBase::ECString henchmanTag;
     EC::Cutscene::Actor* henchmanActor;
     struct {
         unsigned int* entries;
@@ -88,7 +88,7 @@ __forceinline bool ValidImage(const ImageData& image) {
 }
 
 // FUNCTION: 0x007E26E0
-CutscenePlayer::CutscenePlayer(const std::wstring& resourceName)
+CutscenePlayer::CutscenePlayer(const ECBase::ECString& resourceName)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f),
       lastFrame(0), ended(false), scene(0), savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq),
       lightOcclusion(false), unk2C(), stageResRef(),

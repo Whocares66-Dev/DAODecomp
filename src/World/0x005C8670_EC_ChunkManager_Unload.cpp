@@ -12,11 +12,9 @@
 #undef PointerArray
 #undef ECDynArray
 #undef Vector3
-#define wstring SceneWString
 #define IRoomLayout SceneRoomLayout
 #include "Graphics/ISceneInstance.h"
 #undef IRoomLayout
-#undef wstring
 
 // Candidate for 0x005C8670 EC::ChunkManager::Unload.
 

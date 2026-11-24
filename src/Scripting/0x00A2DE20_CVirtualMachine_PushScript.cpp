@@ -7,7 +7,7 @@ public:
     int pad0[0x64 / 4];
     int nestingLevel;
     CVirtualMachineScript scripts[10];
-    int LoadScript(std::wstring* path);
+    int LoadScript(ECBase::ECString* path);
     int PushScript(CVirtualMachineScript* scriptState);
 };
 
@@ -28,7 +28,7 @@ int CVirtualMachine::PushScript(CVirtualMachineScript* scriptState)
         }
     }
 
-    std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
+    ECBase::ECString& (ECBase::ECString::*assign)(const ECBase::ECString&) = &ECBase::ECString::operator=;
     (scripts[nestingLevel].name.*assign)(scriptState->name);
     scripts[nestingLevel].savedStack = scriptState->savedStack;
     scripts[nestingLevel].savedSp = scriptState->savedSp;

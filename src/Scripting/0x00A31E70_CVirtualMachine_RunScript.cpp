@@ -6,8 +6,8 @@ inline void* __cdecl operator new(unsigned int, void* storage) { return storage;
 // Preserve the original character buffer and its automatic string lifetime.
 struct ScriptMessage {
     wchar_t storage[14];
-    __forceinline ScriptMessage() { new (storage) std::wstring; }
-    ~ScriptMessage() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    __forceinline ScriptMessage() { new (storage) ECBase::ECString; }
+    ~ScriptMessage() { reinterpret_cast<ECBase::ECString*>(storage)->~ECString(); }
 };
 
 class CVirtualMachine;
@@ -69,15 +69,15 @@ public:
     char pad3[0x10];
     int profiling;
 
-    int LoadScript(std::wstring* script);
+    int LoadScript(ECBase::ECString* script);
     int RunLoadedScript(int param, char keep);
-    int RunScript(std::wstring* script, int id, int valid, int eventType);
+    int RunScript(ECBase::ECString* script, int id, int valid, int eventType);
 };
 
 __declspec(noinline) int VirtualMachineStackStorage::GetDword_0x0() { return sp; }
 
 // FUNCTION: 0x00A31E70
-int CVirtualMachine::RunScript(std::wstring* script, int id, int valid, int eventType)
+int CVirtualMachine::RunScript(ECBase::ECString* script, int id, int valid, int eventType)
 {
     int count;
     int savedBase;

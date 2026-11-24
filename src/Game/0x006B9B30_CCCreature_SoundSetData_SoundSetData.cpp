@@ -27,15 +27,15 @@ namespace CCCreature {
 class SoundSetData {
 public:
     SoundSetData(Resources unused);
-    stdext::hash_map<std::wstring, Resources> map;
-    std::wstring name;
+    stdext::hash_map<ECBase::ECString, Resources> map;
+    ECBase::ECString name;
     Resources res;
 };
 }
 template<class K, class V> __declspec(noinline) stdext::hash_map<K,V>::hash_map(const key_compare&, const allocator_type&) { EC::Cutscene::ListCursor c; c.node = unk4.head; c.list = &unk4; unk10.FUN_006AFE40(9, &c); unk20 = 1; unk24 = 1; }
 // FUNCTION: 0x006B9B30
 CCCreature::SoundSetData::SoundSetData(Resources unused)
-    : map(stdext::hash_compare<std::wstring>(), std::allocator<Resources>()), name(), res(unused)
+    : map(stdext::hash_compare<ECBase::ECString>(), std::allocator<Resources>()), name(), res(unused)
 {}
 
 

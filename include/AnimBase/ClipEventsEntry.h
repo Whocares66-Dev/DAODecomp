@@ -19,7 +19,7 @@ public:
     unsigned int listType;
     Resources resource;
     unsigned int animId;
-    std::wstring name;
+    ECBase::ECString name;
     unsigned char valid;
 };
 #ifndef DAO_ANIMBASE_CLASS_DECLARED

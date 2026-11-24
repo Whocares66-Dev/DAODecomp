@@ -57,7 +57,7 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     chunk = RunScriptChunk(&localParam, scripts[nestingLevel].code, scripts[nestingLevel].codeSize, 0);
     profiling = 0;
     if (chunk < 0 || (balancedRun == 1 && levelBaseDepth != returnDepth)) {
-        std::wstring name(scripts[nestingLevel].name);
+        ECBase::ECString name(scripts[nestingLevel].name);
         implementer->ReportError(&name, -chunk);
         if (stack.sp > count) {
             stack.Truncate(count);

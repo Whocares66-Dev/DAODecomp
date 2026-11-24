@@ -8,28 +8,20 @@
 #include <xmmintrin.h>
 #include <new>
 #include "ResRef.h"
-#define ECString ResourceECString
 #include "Resources.h"
-#undef ECString
 #include "CResIFO.h"  // verified class header
-#define wstring NativeWString
 #define vector NativeVector
 #define pair NativePair
 #include "ECBase/ECString.h"
 #undef pair
 #undef vector
-#undef wstring
-#define wstring ArrivalWString
 #define ResRef ArrivalResRef
 #define CResRef ArrivalBaseResRef
 #include "ArrivalPoint.h"
 #undef CResRef
 #undef ResRef
-#undef wstring
 #include "ObjectTimer.h"
-#define wstring ReaderWString
 #include "Gff4/StructReader.h"
-#undef wstring
 namespace std {
 template<class A,class B> struct pair { A a; B b; };
 template<class T> class vector { int p[4]; public: vector(unsigned); ~vector(); };
@@ -61,23 +53,23 @@ public:
  int unk170; bool unk174; char pad175[3]; std::set<void*> disabledEvents;
  std::vector<Unknown1> unk184; bool flag194; char unk195,unk196,pad197;
  std::vector<TagIndexEntry> tagIndex; LocString loc1,loc2;
- std::wstring eventScriptName, unk214, name, unk24c;
- std::vector<std::wstring> extraEventScriptNames, unk278;
+ ECBase::ECString eventScriptName, unk214, name, unk24c;
+ std::vector<ECBase::ECString> extraEventScriptNames, unk278;
  ResRef unk288; CSAreaList* areaList; WStringMap<void*> areaMap;
  std::vector<AreaListEntry> addInAreaMaps;
  struct Unk30c { int a, b, c, d; Unk30c() : a(0), b(0), d(0) {} };
  Unk30c unk30c;
  int unk31c,unk320,unk324,unk328;
  std::vector<Gff4::StructReader> unk32c; int unk33c;
- std::vector<std::pair<std::wstring,std::wstring> > linkedMiniMaps;
- std::wstring unk350,unk36c;
+ std::vector<std::pair<ECBase::ECString,ECBase::ECString> > linkedMiniMaps;
+ ECBase::ECString unk350,unk36c;
  CCArea* overrideArea; CScriptEvent* redirectedEvent; CScriptEvent* currentEvent;
  ScriptVariableTable variableTable; void* unk468; Resources res; std::vector<Unknown2> unk470;
  int unk480,unk484; ObjectTimer* timer; WorldMap* worldMap; Journal* journal; ArmyControl* armyControl; TutorialControl* unk498;
- virtual int vf1C(); virtual void GetDebugString(void*); virtual ~CCModule(); CCModule(std::wstring);
+ virtual int vf1C(); virtual void GetDebugString(void*); virtual ~CCModule(); CCModule(ECBase::ECString);
 };
 // FUNCTION: 0x00604410
-CCModule::CCModule(std::wstring n) : CGameObject(DAT_00B593FA, -1), CResIFO((ResRef*)&CResRef("CAMPAIGN")), unk174(false), unk184(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap((void*)-1), addInAreaMaps(0), unk31c(0),unk320(0),unk324(0),unk328(0),unk32c(0),unk33c(-1),linkedMiniMaps(0),unk470(0),worldMap(0),journal(0),armyControl(0),unk498(0)
+CCModule::CCModule(ECBase::ECString n) : CGameObject(DAT_00B593FA, -1), CResIFO((ResRef*)&CResRef("CAMPAIGN")), unk174(false), unk184(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap((void*)-1), addInAreaMaps(0), unk31c(0),unk320(0),unk324(0),unk328(0),unk32c(0),unk33c(-1),linkedMiniMaps(0),unk470(0),worldMap(0),journal(0),armyControl(0),unk498(0)
 {
  unk468=operator new(0x28);
  ((ECBase::ECString*)&arrival.areaTag)->Assign(L""); ((CResRef*)&arrival.areaResRef)->SetFromWideCString(L""); ((ECBase::ECString*)&arrival.waypointTag)->Assign(L"");

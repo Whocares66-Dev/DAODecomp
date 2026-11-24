@@ -1,10 +1,10 @@
 #include "Resources.h"
 
 // FUNCTION: 0x005D5DD0
-std::wstring __stdcall Resources::BuildPackageFolder(const std::wstring& package, const std::wstring& alias)
+ECBase::ECString __stdcall Resources::BuildPackageFolder(const ECBase::ECString& package, const ECBase::ECString& alias)
 {
-    std::wstring path = BuildPackagePath(package);
-    if (alias.size != 0)
+    ECBase::ECString path = BuildPackagePath(package);
+    if (!alias.empty())
         path.append(ECFileAccess::Aliases::Get()->Find(alias));
     else
         path.append(L"\\");

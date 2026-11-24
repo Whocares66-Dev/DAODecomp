@@ -8,9 +8,7 @@
 #define wchar_t unsigned short
 #include "Resources.h"
 #undef wchar_t
-#define wstring NativeWideString
 #include <map>
-#undef wstring
 #include "Gff4/TemplateView.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -29,7 +27,7 @@ public:
     SmartData::Attribute field_0x4;
     char pad0[0x580 - 8];
     Resources resources;
-    __forceinline bool LoadGrid(Pathfinding::World* world, Gff4::StructReader& reader, void* field, const std::wstring& name) {
+    __forceinline bool LoadGrid(Pathfinding::World* world, Gff4::StructReader& reader, void* field, const ECBase::ECString& name) {
         const void* p = &name;
         unsigned int nameId;
         if (*(const unsigned int*)((const char*)p + 0x18) >= 8) nameId = *(const unsigned int*)((const char*)p + 4);

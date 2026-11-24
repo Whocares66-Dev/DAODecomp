@@ -35,14 +35,14 @@ extern int DAT_00AF046C;
 class AnimTbi {
 public:
     int refCount;
-    std::wstring name;
+    ECBase::ECString name;
     std::map<std::pair<const wchar_t*, const wchar_t*>, void*> blendCurves;
     Resources file;
-    AnimTbi(const std::wstring& n);
+    AnimTbi(const ECBase::ECString& n);
 };
 
 // FUNCTION: 0x00A69460
-AnimTbi::AnimTbi(const std::wstring& n)
+AnimTbi::AnimTbi(const ECBase::ECString& n)
     : refCount(0), name(n)
 {
     file = Resources::Find((void*)&n, DAT_00AF046C);

@@ -139,7 +139,7 @@ public:
     int unk0;
     SmartData::Attribute attr4;
     char pad8[0x180-8];
-    std::wstring tag;
+    ECBase::ECString tag;
     int GetSafeLocation(void *position, float maxRadius, void *path, int reachable,
                         void *out, bool snap, int creatureCheck, float minRadius);
 };

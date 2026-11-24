@@ -1,6 +1,5 @@
-#define wstring NativeWideString
+#include "ECBase/ECString.h"
 #include "Renderer/FrameBufferResource.h"
-#undef wstring
 #include "../../include/Renderer/FrameBufferEffects.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
@@ -518,7 +517,7 @@ void Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
         CreateFullScreenQuad();
 
         {
-            std::wstring name(L"FrameBuffer");
+            ECBase::ECString name(L"FrameBuffer");
             SmartData::TokenManager* tm = SmartData::TokenManager::Get();
             unsigned int crc = Crc32Wide(name.capacity >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
             tm->SetObject(crc, &s_smartObject);
@@ -527,7 +526,7 @@ void Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
 
         LoadFBEffectFileByName(initialEffects);
         {
-            std::wstring defName(L"da_defaultcc");
+            ECBase::ECString defName(L"da_defaultcc");
             g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(&defName, 1, 0);
         }
         s_started = 1;

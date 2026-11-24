@@ -17,13 +17,11 @@
 #include "IAreaLayout.h"  // verified class header (tools/adopt.py)
 #undef ISceneInstance
 
-#define wstring SceneWideString
 #define vector SceneVector
 #define IRoomLayout SceneRoomLayout
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef IRoomLayout
 #undef vector
-#undef wstring
 
 namespace EC {
 class ChunkManager : public IAreaLayout {

@@ -1,16 +1,12 @@
 // Isolate auxiliary declarations that differ between the verified headers.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
-#define ECString ResourceECString
 #define CClientExoApp ResourceClientExoApp
 #include "Resources.h"
 #undef CClientExoApp
-#undef ECString
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#define wstring NativeWString
 #include "ECBase/ECString.h"
-#undef wstring
 #include "Gff4/ImageView.h"
 #include "RIMTreeManager.h"
 #include "Gff4/StructReader.h"
@@ -25,10 +21,10 @@ struct SmallImage { unsigned char* data; unsigned size; SmallImage(void* d, unsi
 // ReadWStringById constructs a string in caller-provided storage.
 struct ReadStringResult {
     wchar_t storage[14];
-    __forceinline ReadStringResult(Gff4::StructReader& reader, unsigned id, const std::wstring& defaultText) {
+    __forceinline ReadStringResult(Gff4::StructReader& reader, unsigned id, const ECBase::ECString& defaultText) {
         reader.ReadWStringById(this, id, (void*)&defaultText);
     }
-    __forceinline ~ReadStringResult() { ((std::wstring*)this)->~wstring(); }
+    __forceinline ~ReadStringResult() { ((ECBase::ECString*)this)->~wstring(); }
 };
 
 class CCModule {
@@ -47,7 +43,7 @@ void CCModule::ReadRimTreesFromCifs(void* reader)
     ModuleResourceManager* mrm = *(ModuleResourceManager**)((char*)g_clientExoApp + 0xc0);
     void* root = mrm->rootTree;
     if (root != 0) {
-        ReadStringResult text(structReader, 0xcdd, std::wstring());
+        ReadStringResult text(structReader, 0xcdd, ECBase::ECString());
         if (((ECBase::ECString*)&text)->EqualsNoCase(&mrm->loadedModuleName) == notSame)
             notSame = false;
     }
@@ -59,8 +55,8 @@ void CCModule::ReadRimTreesFromCifs(void* reader)
             ((unsigned int*)v.data)[1] == 0x302e3456) {
             Gff4::StructReader buf;
             ((Gff4::ImageView*)&v)->GetRootStructReader(&buf);
-            std::wstring name = ((Resources*)cifs.At(i))->GetSourceName();
-            typedef std::wstring (__thiscall std::NativeWString::*Substring)(unsigned, unsigned) const;
+            ECBase::ECString name = ((Resources*)cifs.At(i))->GetSourceName();
+            typedef ECBase::ECString (__thiscall std::NativeWString::*Substring)(unsigned, unsigned) const;
             Substring substring = reinterpret_cast<Substring>(static_cast<std::NativeWString (std::NativeWString::*)(unsigned, unsigned) const>(&std::NativeWString::substr));
             name = (((std::NativeWString*)&name)->*substring)(0, ((ECBase::ECString*)&name)->Find(DAT_00ade368, 0));
             mrm->ReadTree((Gff4::StructReader*)&buf, (const ECBase::ECString*)&name);

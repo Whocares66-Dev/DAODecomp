@@ -64,7 +64,7 @@ void CVirtualMachineScript::Clear()
         ::operator delete(stack);
         savedStack = 0;
     }
-    if (resourceHandle.unk0 != 0) {
+    if (resourceHandle.resource != 0) {
         ((Resources*)&resourceHandle)->Release();
     }
     code = 0;

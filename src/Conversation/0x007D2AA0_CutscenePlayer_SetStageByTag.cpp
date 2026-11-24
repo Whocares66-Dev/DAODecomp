@@ -43,8 +43,8 @@ extern int DAT_00AF046C;
 class CutscenePlayer {
 public:
     char pad0[0x48];
-    std::wstring stageResRef;
-    char pad1[0xc0 - 0x48 - sizeof(std::wstring)];
+    ECBase::ECString stageResRef;
+    char pad1[0xc0 - 0x48 - sizeof(ECBase::ECString)];
     Resources field0xc0;
     void* stageData;
     unsigned int stageSize;
@@ -60,7 +60,7 @@ public:
 // FUNCTION: 0x007D2AA0
 bool CutscenePlayer::SetStageByTag(void* stageName)
 {
-    if (g_clientExoApp != 0 && stageResRef.size != 0 && *(int*)((char*)stageName + 0x14) != 0) {
+    if (g_clientExoApp != 0 && !stageResRef.empty() && *(int*)((char*)stageName + 0x14) != 0) {
         CCParty* party = g_clientExoApp->GetParty();
         unsigned int leaderId = party->leader.Get();
         CCCreature* __restrict creature = g_clientExoApp->GetCreatureById(leaderId);
