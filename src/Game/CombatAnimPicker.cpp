@@ -1,19 +1,12 @@
-#include "../../include/CombatAnimPicker.h"
-class ECMemory {
-public:
-};
+#include "CombatAnimPicker.h"
+
+typedef std::map<unsigned int, std::pair<unsigned int, unsigned int> > CombatPickMap;
+// out of line in the exe: the tree's erase(first, last) 0x007A7EC0
+template<> CombatPickMap::_Mybase::iterator CombatPickMap::_Mybase::erase(CombatPickMap::_Mybase::iterator first,
+                                                                          CombatPickMap::_Mybase::iterator last);
+
 // FUNCTION: 0x007AAA50
-CombatAnimPicker::CombatAnimPicker() {}
+CombatAnimPicker::CombatAnimPicker() : lastPickByAttacker(std::pair<unsigned int, unsigned int>()) {}
+
 // FUNCTION: 0x007AAAD0
-CombatAnimPicker::~CombatAnimPicker()
-{
-    CombatAnimPickerMap* m = &lastPickByAttacker;
-    void* h = m->head;
-    int first = *(int*)h;
-    CombatAnimPickerTemp t;
-    m->FUN_007A7EC0(&t, m, first, m, h);
-    void* old = m->head;
-    ::operator delete(old);
-    m->head = 0;
-    m->size = 0;
-}
+CombatAnimPicker::~CombatAnimPicker() {}

@@ -1,11 +1,16 @@
-#include "../../include/SubActionPool.h"
-#include <xutility>
+#include "SubActionPool.h"
 
-template<class T>
-inline T& ECBase::ECDynArray<T>::operator[](unsigned int n) {
-    if (!(n < size())) _invalid_parameter_noinfo();
-    return first[n];
-}
+// Called out of line in the exe: push_back 0x006F1340, resize 0x0063D330, and the unsigned vector's size 0x0067D390
+// (the destructor reads the blocks' count through it).
+template<> void std::vector<void*>::push_back(void* const& value);
+template<> void std::vector<SubAction*>::resize(size_type n);
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+// ~SubActionPool 0x007A7840 tears both arrays down with the out-of-line _Tidy (0x0046C760, folded across pointer
+// types) and no exception state of their own: the arrays' destructors are inline here (as in CSAreaList.h).
+template<> void std::vector<void*>::_Tidy() throw();
+template<> void std::vector<SubAction*>::_Tidy() throw();
+template<> inline ECBase::ECDynArray<void*>::~ECDynArray() {}
+template<> inline ECBase::ECDynArray<SubAction*>::~ECDynArray() {}
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {
@@ -57,8 +62,8 @@ void SubActionPool::Release(unsigned int* record)
     }
     ((SubAction*)*record)->FreeData();
     usedCount = usedCount - 1;
-    *(SubAction**)records.GetAt(idx) = *(SubAction**)records.GetAt(usedCount);
-    *(SubAction**)records.GetAt(usedCount) = (SubAction*)*record;
+    *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
+    *records.GetOrDefault(usedCount) = (SubAction*)*record;
     *record = 0;
 }
 
@@ -77,7 +82,7 @@ unsigned char SubActionPool::Grow(unsigned int count)
     unsigned int used = records.size();
     records.resize(used + count);
     for (unsigned int i = 0; i < count; i++, p = (SubAction*)((char*)p + 0x20)) {
-        *(SubAction**)records.GetAt(used + i) = p;
+        *records.GetOrDefault(used + i) = p;
     }
     return 1;
 }
@@ -93,7 +98,7 @@ void* SubActionPool::AllocateSubAction()
         unsigned int idx = usedCount;
         if (idx < count) {
             usedCount = idx + 1;
-            result = *(SubAction**)records.GetAt(idx);
+            result = *records.GetOrDefault(idx);
         } else {
             if (count <= 1) {
                 count = 1;
@@ -127,8 +132,8 @@ void SubActionPool::ReleaseAll()
     if (usedCount > 0) {
         do {
             unsigned int* ref;
-            if (i < records.inl_size()) {
-                ref = (unsigned int*)(records.first + i);
+            if (i < records.Count()) {
+                ref = (unsigned int*)(records.RawFirst() + i);
             } else {
                 ref = (unsigned int*)&ECBase::ECDynArray<SubAction*>::s_default;
             }
@@ -146,7 +151,7 @@ SubActionPool::~SubActionPool()
     unsigned int i = 0;
     if (((std::vector<unsigned int>*)this)->size() > 0) {
         do {
-            ::operator delete(blocks.At(i));
+            ::operator delete(blocks[i]);
             ++i;
         } while (i < ((std::vector<unsigned int>*)this)->size());
     }

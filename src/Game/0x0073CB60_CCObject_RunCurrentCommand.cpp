@@ -1,12 +1,7 @@
 // Candidate for 0x0073CB60 CCObject::RunCurrentCommand.
 
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-// The pool header's legacy, method-only SubAction declaration conflicts with
-// the complete timing declaration. Give that private pool record a distinct name.
-#define SubAction SubActionPoolRecord
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
-#undef SubAction
-class SubAction;
 class CCObject;
 
 class Stub {
@@ -24,13 +19,10 @@ public:
 
 namespace std {
 template<class T> struct _Tree_iterator { int unk0; int unk4; };
-template<class T, class U> struct pair {
-    T first;
-    U second;
-    pair();
-};
 }
 typedef std::pair<std::_Tree_iterator<SubAction*>, bool> ActionIterator;
+// out of line in the exe (0x005389F0)
+template<> ActionIterator::pair();
 
 
 
