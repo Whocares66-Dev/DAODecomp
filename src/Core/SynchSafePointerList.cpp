@@ -8,7 +8,7 @@ namespace GraphicsStructures { class Mesh; class Morph; class ObjectBlueprint; }
 
 // the exe calls empty out of line (0x0086BEE0, one folded body)
 namespace std {
-template<> bool vector<unsigned int>::empty() const;
+template<> bool vector<Multithreading::SynchSafePointer<void>*>::empty() const;
 }
 
 // From src/Core/0x004FA600_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
@@ -27,7 +27,7 @@ Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointer
     Multithreading::SynchSafePointerList<Graphics::MaterialState>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<Graphics::MaterialState>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -42,7 +42,7 @@ Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafeP
     Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -65,7 +65,7 @@ Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::~SynchSafe
     Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -88,7 +88,7 @@ Multithreading::SynchSafePointerList<Graphics::MaterialObject>::~SynchSafePointe
     Multithreading::SynchSafePointerList<Graphics::MaterialObject>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<Graphics::MaterialObject>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -119,7 +119,7 @@ Multithreading::SynchSafePointerList<Graphics::Material>::~SynchSafePointerList(
     Multithreading::SynchSafePointerList<Graphics::Material>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<Graphics::Material>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -142,7 +142,7 @@ Multithreading::SynchSafePointerList<Graphics::Texture>::~SynchSafePointerList()
     Multithreading::SynchSafePointerList<Graphics::Texture>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<Graphics::Texture>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -157,7 +157,7 @@ Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointe
     Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<GraphicsStructures::Mesh>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -188,7 +188,7 @@ Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::~Sync
     Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -211,7 +211,7 @@ Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::~SynchSafePoint
     Multithreading::SynchSafePointerList<GraphicsStructures::Morph>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<GraphicsStructures::Morph>*)v->Back())->operator=(0);
         v = &self->holders;
@@ -234,9 +234,9 @@ Multithreading::SynchSafePointerList<Animation::AnimationTree>::~SynchSafePointe
     Multithreading::SynchSafePointerList<Animation::AnimationTree>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
-        unsigned int* p = &v->Back();
+        Multithreading::SynchSafePointer<void>** p = &v->Back();
         ((Multithreading::SynchSafePointer<Animation::AnimationTree>*)*p)->operator=(0);
         v = &self->holders;
     }
@@ -258,7 +258,7 @@ Multithreading::SynchSafePointerList<Animation::ModelAnimation>::~SynchSafePoint
     Multithreading::SynchSafePointerList<Animation::ModelAnimation>* self = this;
     Multithreading::ScopedLock lock(&self->mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<unsigned int>* v = &self->holders;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void>*>* v = &self->holders;
     while (!v->empty()) {
         ((Multithreading::SynchSafePointer<Animation::ModelAnimation>*)v->Back())->operator=(0);
         v = &self->holders;

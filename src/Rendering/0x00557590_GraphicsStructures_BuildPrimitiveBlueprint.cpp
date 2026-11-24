@@ -1,3 +1,6 @@
+// the list base first: its holders array of SynchSafePointer<void>* instantiates its vector before the unit's other
+// templates; included later, the extra temporaries shift this function's scheduling (two instructions swap)
+#include "Multithreading/SynchSafePointerListBase.h"
 #include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include <new>
