@@ -35,7 +35,18 @@ The legacy file (private std::wstring/list/hash_map/vector stand-ins) MATCHES; i
 register/frame difference is understood. Next step for whoever continues: the real ~Morph with the StringMap expansion
 above (not committed: it is unused while the unit is on the legacy view) and a probe of the unk90/unkA0 element type.
 
-## HandleMessage_AcquireItemMessage 0x006A70E0: blocked on include/ItemMove.h (agent GO2's)
+### Follow-up: retyping unk90/unkA0 (coordinator's lead)
+
+With `unk90/unkA0` as `ECDynArray<std::wstring>` (scratch copy of Morph.h; the exe names the Clear 0x4A68B0 and the
+destructor 0x4072E0 on `std::wstring`) and the StringMap expansion, ~Morph improves from 257 to 246 (437 bytes against
+432); as plain `std::vector<std::wstring>` (inline vector destructor) it is worse (323, 514 bytes). The remaining
+differences are all register allocation inside the expanded `_Assign_n`: frame 0x18 against 0x14, the exe keeps the
+bucket vector's end pointer in ebx where ours spills it, and `&unk90` is held in a register to the destructor call
+(the exe recomputes it). Variants tried: copy as a by-reference parameter (the old stand-in's shape), `insert` against
+`_Insert_n` (protected, not reachable), /Ob2. None matches, so Morph.h and StringMap.h are unchanged: retyping to
+std::wstring would give up the real ECString for no match. ~Morph stays on `DAO_SSPL_LEGACY`.
+
+## HandleMessage_AcquireItemMessage 0x006A70E0: blocked on include/ItemMove.h (agent GO2's; GO2 commit a9aaac502 takes it off the switch)
 
 Dropping the switch: ItemMove.h declares its own `ECBase::ECDynArray`, `std::vector : ECDynArray`, CCItem and
 ItemLocation, which collide with the real ECDynArray.h that the real list base includes (C2953 on ECDynArray at
