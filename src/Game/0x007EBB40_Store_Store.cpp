@@ -28,7 +28,7 @@ public:
     virtual int LoadFromStruct(void* saveStruct);
     virtual ~Store();
     virtual void SaveToStruct(void*);
-    virtual int ReadFields(void*, void*, void*);
+    virtual int ReadFields(CResGFF*, unsigned int*, unsigned int);
     virtual int RegisterClass();
     virtual void* FindItemByTag(void*);
     virtual int unk14();
@@ -51,7 +51,7 @@ Store::~Store()
     CCModule* module = g_clientExoApp->GetModule();
     if (module != 0) {
         int v = CGameObject_data.Get();
-        module->RemoveNamedSlot(&namedSlot, v);
+        module->RemoveNamedSlot(&tagText, v);
     }
     ItemRepository* repo = inventory.Get();
     if (repo != 0) {

@@ -4,6 +4,7 @@
 #include "CGameObject.h"
 #include "SEffectsHolder.h"
 #include "Math/Vector4f.h"
+#include "ECBase/ECString.h"
 #include <stddef.h>
 #include <list>
 class CCCreature;
@@ -44,7 +45,7 @@ public:
     virtual bool ShouldShowInteractiveEffect();
     virtual unsigned char MeleeRingSpot(int a, float *out, int c, int d, int e);
     virtual float PersonalSpace();
-    virtual int GetArea();
+    virtual CCArea* GetArea();                                     // slot 40, 0x00695CD0
     virtual void RequestAILevelUpdate(int ignored);
     virtual unsigned char IsInChunkedArea();
     virtual void UpdateControlledRoom();
@@ -139,20 +140,23 @@ public:
     static void __cdecl SaveSchema_Orientation(void* builder, int unused);        // 0x0069B6C0
     static void __cdecl SaveSchema_Active(void* builder, int unused);             // 0x0069B6E0
     char padBases[0xB8 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
-    int namedSlot;                // +0xB8: the module's named-object slot (CCTrigger::~CCTrigger 0x0079ADD0)
-    char padBC[0x120 - 0xBC];
+    ECBase::ECString tagText;     // +0xB8: the tag (SetTag assigns it; the module's named-object map is keyed by it)
+    char padD4[0x120 - 0xD4];
     Math::Vector4f position;      // +0x120
     Math::Vector4f orientation;   // +0x130
     char pad_140[0x1B0 - 0x140];
     Math::Vector4f groundVector;  // +0x1B0
     float groundHeight;           // +0x1C0
-    char pad_1C4[0x2B0 - 0x1C4];
+    char pad_1C4[0x254 - 0x1C4];
+    unsigned int areaId;          // +0x254: the area the object is in (the destructor and RemoveFromArea write -1)
+    char pad_258[0x2B0 - 0x258];
     int aiLevel;                  // +0x2B0
     char pad2B4[0x440 - 0x2b4];
 };
 
-typedef char CCObject_namedSlot_at_0xB8[offsetof(CCObject, namedSlot) == 0xB8 ? 1 : -1];
+typedef char CCObject_tagText_at_0xB8[offsetof(CCObject, tagText) == 0xB8 ? 1 : -1];
 typedef char CCObject_position_at_0x120[offsetof(CCObject, position) == 0x120 ? 1 : -1];
 typedef char CCObject_groundVector_at_0x1B0[offsetof(CCObject, groundVector) == 0x1B0 ? 1 : -1];
+typedef char CCObject_areaId_at_0x254[offsetof(CCObject, areaId) == 0x254 ? 1 : -1];
 typedef char CCObject_aiLevel_at_0x2B0[offsetof(CCObject, aiLevel) == 0x2B0 ? 1 : -1];
 typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];

@@ -24,7 +24,7 @@ CCTrigger::~CCTrigger()
     g_clientExoApp->aiMaster->ClearAILevel(this);
     CCModule* m = g_clientExoApp->GetModule();
     if (m != 0) {
-        m->RemoveNamedSlot(&this->namedSlot, CGameObject_data.Get());
+        m->RemoveNamedSlot(&this->tagText, CGameObject_data.Get());
     }
     if (this->GetArea() != 0) {
         this->RemoveFromArea();

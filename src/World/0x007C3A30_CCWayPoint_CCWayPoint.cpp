@@ -91,7 +91,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
 public:
     virtual void SetId(int unique);
     virtual unsigned char LoadPlacementFromStruct(void*, int);
-    virtual int ReadFields(void*, void*, void*);
+    virtual int ReadFields(CResGFF*, unsigned int*, unsigned int);
     virtual void GetDebugString(void*);
     virtual unsigned int Get();
     virtual unsigned char GetObjectType();
