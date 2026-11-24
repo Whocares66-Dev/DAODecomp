@@ -1,6 +1,48 @@
-#include "../../include/InputModes.h"
+// The original object 0x0088E690..0x00891090 (InputModeGroup and InputModes interleaved, with the std::map and
+// WStringMap instantiations they emit), restored in the exe's order. Template instantiations emitted here are
+// marked as such: their code comes from the templates, this file only instantiates them.
+#include <map>
+#include "InputModes.h"
+#include "InputModeGroup.h"
 
 extern InputModes* g_inputModes;
+
+// From src/Input/0x0088E690_InputModeGroup_SetAllowAllText.cpp
+// FUNCTION: 0x0088E690
+void InputModeGroup::SetAllowAllText(bool value)
+{
+    allowAllText = value;
+}
+
+// From src/Input/0x0088EC00_InputModeGroup_AllowsInput.cpp
+// FUNCTION: 0x0088EC00
+bool InputModeGroup::AllowsInput(unsigned int* key)
+{
+    return p1.map.find(*key) != p1.map.end();
+}
+
+// From src/Input/0x0088EC40_InputModeGroup_BarsInput.cpp
+// FUNCTION: 0x0088EC40
+int InputModeGroup::BarsInput(unsigned int* key)
+{
+    if (!unk1 || AllowsInput(key))
+    {
+        if (p2.map.find(*key) == p2.map.end())
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// InputModes' groups by name (WStringMap<InputModeGroup>::Map): the only std::map<ECString, InputModeGroup> in the
+// exe. Its find and operator[] are out of line, called by InputModes::Pop, DefineGroup, Group, Activate, Push and
+// Deactivate (the address library had them as InputModes::FindName and InputModes::GroupAt).
+// FUNCTION: 0x0088ECA0 std::_Tree<std::_Tmap_traits<ECBase::ECString,InputModeGroup>>::find
+// FUNCTION: 0x008909D0 std::map<ECBase::ECString,InputModeGroup>::operator[]
+template class std::map<ECBase::ECString, InputModeGroup>;
+template class std::_Tree<std::_Tmap_traits<ECBase::ECString, InputModeGroup, std::less<ECBase::ECString>,
+    std::allocator<std::pair<const ECBase::ECString, InputModeGroup> >, false> >;
 
 // From src/Input/0x0088EDE0_InputModes_AllowsInput.cpp
 // FUNCTION: 0x0088EDE0
@@ -29,6 +71,34 @@ bool InputModes::AllowsInput(unsigned int* input) {
   if ((unsigned char)static_cast<InputModeGroup*>(map.Value(iter))->BarsInput(input)) return false;
  }
  return found;
+}
+
+// From src/Input/0x0088F1D0_InputModeGroup_AllowsText.cpp
+// FUNCTION: 0x0088F1D0
+int InputModeGroup::AllowsText(const ECBase::ECString& text)
+{
+    if (!allowAllText)
+    {
+        if (unkText30.map.find(text) == unkText30.map.end())
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// From src/Input/0x0088F220_InputModeGroup_BarsText.cpp
+// FUNCTION: 0x0088F220
+int InputModeGroup::BarsText(const ECBase::ECString& text)
+{
+    if (!unk0 || (unsigned char)AllowsText(text))
+    {
+        if (unkText5c.map.find(text) == unkText5c.map.end())
+        {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 // From src/Input/0x0088F430_InputModes_AllowsText.cpp
@@ -60,6 +130,57 @@ bool InputModes::AllowsText(const ECBase::ECString& text) {
  return found;
 }
 
+// The map's value (key and flag) is the caller's temporary (no /GS buffer cookie, as the original): built inside the
+// one full expression.
+// From src/Input/0x0088F5A0_InputModeGroup_TextSet_Insert.cpp
+// FUNCTION: 0x0088F5A0
+template<> bool WStringMap<unsigned char>::Insert(const ECBase::ECString& key, const unsigned char& value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
+// From src/Input/0x0088F750_InputModeGroup_AllowInput.cpp
+// FUNCTION: 0x0088F750
+void InputModeGroup::AllowInput(unsigned int* input)
+{
+    if (p1.map.find(*input) == p1.map.end())
+    {
+        p1.map.insert(std::pair<const unsigned int, bool>(*input, true));
+    }
+}
+
+// From src/Input/0x0088F7B0_InputModeGroup_BarInput.cpp
+// FUNCTION: 0x0088F7B0
+void InputModeGroup::BarInput(unsigned int* input)
+{
+    if (p2.map.find(*input) == p2.map.end())
+    {
+        p2.map.insert(std::pair<const unsigned int, bool>(*input, true));
+    }
+}
+
+// From src/Input/0x0088F810_InputModeGroup_Allow.cpp
+// FUNCTION: 0x0088F810
+void InputModeGroup::Allow(const ECBase::ECString& text)
+{
+    if (unkText30.map.find(text) == unkText30.map.end())
+    {
+        unsigned char flag = 1;
+        unkText30.Insert(text, flag);
+    }
+}
+
+// From src/Input/0x0088F860_InputModeGroup_Bar.cpp
+// FUNCTION: 0x0088F860
+void InputModeGroup::Bar(const ECBase::ECString& text)
+{
+    if (unkText5c.map.find(text) == unkText5c.map.end())
+    {
+        unsigned char flag = 1;
+        unkText5c.Insert(text, flag);
+    }
+}
+
 // From src/Input/0x0088F8B0_InputModes_Pop.cpp
 // FUNCTION: 0x0088F8B0
 void InputModes::Pop(const ECBase::ECString& name)
@@ -69,6 +190,65 @@ void InputModes::Pop(const ECBase::ECString& name)
             map.map.erase(name);
         }
     }
+}
+
+// From src/Input/0x0088F930_InputModeGroup_TextSet_TextSet_constInputModeGroup_TextSet.cpp
+// FUNCTION: 0x0088F930
+template<> WStringMap<unsigned char>::WStringMap(const WStringMap& other)
+    : map(other.map), name(other.name)
+{
+    defaultValue = other.defaultValue;
+}
+
+// From src/Input/0x0088F9A0_InputModeGroup_TextSet_TextSet.cpp
+// FUNCTION: 0x0088F9A0
+template<> WStringMap<unsigned char>::WStringMap(unsigned char defaultValue)
+{
+    this->defaultValue = defaultValue;
+}
+
+// From src/Input/0x0088FA20_InputModeGroup_operator.cpp
+// FUNCTION: 0x0088FA20
+InputModeGroup& InputModeGroup::operator=(const InputModeGroup& other)
+{
+    unk0 = other.unk0;
+    unk1 = other.unk1;
+    p1 = other.p1;
+    p2 = other.p2;
+    allowAllText = other.allowAllText;
+    unkText30 = other.unkText30;
+    unkText5c = other.unkText5c;
+    return *this;
+}
+
+// From src/Input/0x0088FB30_InputModeGroup_InputModeGroup_constInputModeGroup.cpp
+// FUNCTION: 0x0088FB30
+InputModeGroup::InputModeGroup(const InputModeGroup& other)
+    : unk0(other.unk0), unk1(other.unk1), p1(other.p1),
+      p2(other.p2), allowAllText(other.allowAllText),
+      unkText30(other.unkText30), unkText5c(other.unkText5c)
+{
+}
+
+// From src/Input/0x0088FBF0_InputModeGroup_InputModeGroup.cpp
+// FUNCTION: 0x0088FBF0
+InputModeGroup::InputModeGroup()
+    : unk0(0), unk1(0), p1(), p2(), allowAllText(0), unkText30(false), unkText5c(false)
+{
+}
+
+// From src/Input/0x0088FCB0_InputModeGroup_InputModeGroup.cpp
+// FUNCTION: 0x0088FCB0
+InputModeGroup::~InputModeGroup()
+{
+}
+
+// WStringMap<InputModeGroup>::Insert (the library's std::map<std::wstring,InputModeGroup>::insert): InputModes'
+// DefineGroup 0x00890AE0 calls it with the name and a new group.
+// FUNCTION: 0x00890930
+template<> bool WStringMap<InputModeGroup>::Insert(const ECBase::ECString& key, const InputModeGroup& value)
+{
+    return map.insert(Map::value_type(key, value)).second;
 }
 
 // From src/Input/0x00890AE0_InputModes_DefineGroup.cpp
@@ -132,6 +312,17 @@ void InputModes::Deactivate(int* slot, const ECBase::ECString& name)
         }
     }
 }
+
+// InputModes' groups by name are WStringMap<InputModeGroup> (the library's InputModes::GroupByName).
+// FUNCTION: 0x00890E50
+template<> WStringMap<InputModeGroup>::WStringMap(InputModeGroup defaultValue)
+{
+    this->defaultValue = defaultValue;
+}
+
+// InputModes' groups by name are WStringMap<InputModeGroup> (the library's InputModes::GroupByName).
+// FUNCTION: 0x00890F00
+template<> WStringMap<InputModeGroup>::~WStringMap() {}
 
 // From src/Input/0x00890F90_InputModes_InputModes.cpp
 // FUNCTION: 0x00890F90
