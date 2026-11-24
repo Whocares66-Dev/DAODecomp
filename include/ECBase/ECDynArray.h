@@ -12,11 +12,10 @@ public:
     void FUN_005198D0(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
-    // the vector's three words, public here: engine code reads them directly (e.g. GameModeCutscene::Update 0x00692C60
-    // copies _Myfirst before adding the index, which no vector member does)
-    using std::vector<T>::_Myfirst;
-    using std::vector<T>::_Mylast;
-    using std::vector<T>::_Myend;
+    // the vector's first and last words as engine code reads them (e.g. GameModeCutscene::Update 0x00692C60 copies the
+    // start before adding the index, which no vector member does): a derived class can read the protected words
+    __forceinline T* RawFirst() const { return this->_Myfirst; }
+    __forceinline T* RawLast() const { return this->_Mylast; }
     __forceinline T& ElementAt(unsigned int n) { return std::vector<T>::operator[](n); }
     // checked as the exe has it (e.g. GraphicsStructures::SetNodeTreeFloatParameter 0x00555D30): the element by pointer
     // arithmetic when the index is in range (size() tests the null start), else the static default

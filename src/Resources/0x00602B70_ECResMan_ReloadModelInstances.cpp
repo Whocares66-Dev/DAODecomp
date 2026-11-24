@@ -99,15 +99,15 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
         return 0;
     }
     Graphics::ISceneInstance* scene = g_graphics->GetScene();
-    int count = ctx.ids._Myfirst == 0 ? 0 : (ctx.ids._Mylast - ctx.ids._Myfirst);
+    int count = ctx.ids.RawFirst() == 0 ? 0 : (ctx.ids.RawLast() - ctx.ids.RawFirst());
     Quaternion& col = ctx.orientation; col.x=0.0f; col.y=0.0f; col.z=0.0f; col.w=1.0f;
     __declspec(align(16)) Vec4 pos; pos.w=1.0f; pos.x=0.0f; pos.y=0.0f; pos.z=0.0f;
     NameStorage name;
     for (int i = 0; i < count; ++i) {
         Model* obj;
         GraphicsStructures::Object** entry;
-        GraphicsStructures::Object** first = ctx.ids._Myfirst;
-        unsigned size = first ? ctx.ids._Mylast-first : 0;
+        GraphicsStructures::Object** first = ctx.ids.RawFirst();
+        unsigned size = first ? ctx.ids.RawLast()-first : 0;
         if ((unsigned)i < size) entry=first+i;
         else entry=&ECBase::ECDynArray<GraphicsStructures::Object*>::s_default;
         obj=reinterpret_cast<Model*>(*entry);

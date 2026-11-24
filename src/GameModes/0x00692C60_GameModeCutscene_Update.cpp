@@ -7,7 +7,7 @@ template<class T> T ECDynArray<T>::s_default;
 template<class T> __forceinline T& ArrayAt(ECBase::ECDynArray<T>& a, unsigned int i) {
     if (i < a.size()) {
         if (!(i < a.size())) _invalid_parameter_noinfo();
-        T* result = a._Myfirst; _ReadWriteBarrier(); result += i; return *result;
+        T* result = a.RawFirst(); _ReadWriteBarrier(); result += i; return *result;
     }
     return ECBase::ECDynArray<T>::s_default;
 }

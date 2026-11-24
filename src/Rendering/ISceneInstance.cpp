@@ -321,8 +321,8 @@ void Graphics::ISceneInstance::DetachAllObjects()
 
 
 // the first element and one past the last, or 0 for an empty or unallocated array (the walk in FinishDraw)
-template<class T> __forceinline T* RangeBegin(ECBase::ECDynArray<T>& a) { if (a._Myfirst != 0) { if (a.size() != 0) return &*a.begin(); } return 0; }
-template<class T> __forceinline T* RangeEnd(ECBase::ECDynArray<T>& a) { if (a._Myfirst != 0) { if (a.size() != 0) return &*(a.end() - 1) + 1; } return 0; }
+template<class T> __forceinline T* RangeBegin(ECBase::ECDynArray<T>& a) { if (a.RawFirst() != 0) { if (a.size() != 0) return &*a.begin(); } return 0; }
+template<class T> __forceinline T* RangeEnd(ECBase::ECDynArray<T>& a) { if (a.RawFirst() != 0) { if (a.size() != 0) return &*(a.end() - 1) + 1; } return 0; }
 
 // FUNCTION: 0x00538D80
 void Graphics::ISceneInstance::FinishDraw()
@@ -614,19 +614,19 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera* target)
 
     queue = target->GetSubmissionQueue(0);
     queue->Clear();
-    IRenderable** first = pendingObjects._Myfirst;
+    IRenderable** first = pendingObjects.RawFirst();
     if (first != 0) {
-        count = ((char*)pendingObjects._Mylast - (char*)first) >> 2;
+        count = ((char*)pendingObjects.RawLast() - (char*)first) >> 2;
         if (count != 0) {
             std::sort(pendingObjects.begin()._Myptr, pendingObjects.end()._Myptr, CompareRenderablesByZDescending);
 
             IRenderable** renderables;
-            first = pendingObjects._Myfirst;
-            if (first != 0 && (unsigned)(pendingObjects._Mylast - first) > 0) {
-                if (first > pendingObjects._Mylast) {
+            first = pendingObjects.RawFirst();
+            if (first != 0 && (unsigned)(pendingObjects.RawLast() - first) > 0) {
+                if (first > pendingObjects.RawLast()) {
                     _invalid_parameter_noinfo();
                 }
-                if (first >= pendingObjects._Mylast) {
+                if (first >= pendingObjects.RawLast()) {
                     _invalid_parameter_noinfo();
                 }
                 renderables = first;
