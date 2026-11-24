@@ -186,8 +186,8 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
             normalOut = &v.normalDefault;
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
-        v.pos.value = posValue;
-        v.d.value = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
+        v.pos.v = posValue;
+        v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
         fv = *(__m128*)Vector3::Normalized(normalOut, &v.d);
             goto Store;
         case 13:
@@ -223,8 +223,8 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
         }
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
-        v.pos.value = posValue;
-        v.d.value = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
+        v.pos.v = posValue;
+        v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
         fv = *(__m128*)Vector3::Normalized(normalOut, &v.d);
     Store:
         *(__m128*)&v.facing = fv;

@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 
 #pragma push_macro("std")
 #undef std
@@ -25,8 +26,8 @@ public:
     std::wstring areaTag;
     std::wstring waypointTag;
     int flags7C;
-    Math::Vector4f position;
-    Math::Vector4f facing;
+    Pathfinding::Vector4f position;  // assigned with a bare movaps (operator= 0x006C52B0)
+    Pathfinding::Vector4f facing;
     ~ArrivalPoint();
     ArrivalPoint();
     void* operator=(void* src);
