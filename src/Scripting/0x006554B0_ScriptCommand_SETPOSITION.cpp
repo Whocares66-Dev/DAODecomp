@@ -2,9 +2,7 @@
 
 // The animation headers describe different subsets of the same engine types.
 // Keep their auxiliary declarations local to the interface that uses them.
-#define Vector3 RootMotionVector3
 #include "RootMotion.h"
-#undef Vector3
 
 #define CCCreature SyncCreature
 #include "SyncAlign.h"
@@ -59,11 +57,6 @@ public:
 class CCArea {
 public:
     int GetSafeLocation(void* position, float maxRadius, void* path, int reachable, void* out, bool snap, int creatureCheck, float minRadius);
-};
-
-class Vector3 {
-public:
-    static float LengthSquared2D(float* vec);
 };
 
 class ScriptCommand {

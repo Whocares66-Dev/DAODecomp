@@ -35,6 +35,7 @@ struct Vector3 {
 
     // Out-of-line members, each with the signature its own file (src/Core/0x..._Vector3_*.cpp) compiles to:
     static float Magnitude(const Vector3& v);                              // 0x00451990
+    static Vector3* Cross(Vector3* out, const Vector3* a, const Vector3* b);   // 0x00451AF0 (plain ret; returns out in eax)
     void* FromHomogeneous(void* v);                                        // 0x004CB4D0
     void* FromVector4Homogeneous(void* v);                                 // 0x004D45A0
     static void* DivideScalar(void* out, void* v, float s);                // 0x004D47E0
@@ -49,7 +50,7 @@ struct Vector3 {
     static float SignedAngleBetween(void* a, void* b);                     // 0x004D4D10
     static bool NotEquals(const Vector3* a, const Vector3* b);             // 0x004D4EF0
     static float LengthSquared2D(float* vec);                              // 0x004EADB0
-    static void FromAngle(float* out, float angle);                        // 0x004EAE30
+    static float* FromAngle(float* out, float angle);                      // 0x004EAE30 (eax holds out at its ret)
     static Vector3* RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle);  // 0x0053DFA0
     static float* Lerp(float* out, float* a, float* b, float t);           // 0x005B0DB0
     static float Length2D(float* v);                                       // 0x00679FB0

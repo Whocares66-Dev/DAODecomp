@@ -12,11 +12,11 @@ class AnimBase { public: int pad0[0x80/4]; RootMotion rootMotion;  };
 
 struct __declspec(align(16)) MovementUpdate {
 
- Math::Vec3Init position; Math::Vec3Init direction; Math::Vec3Init ground;
+ Math::Vector4f position; Math::Vector4f direction; Math::Vector4f ground;
 
  int milliseconds; int area; int target;
 
- MovementUpdate() : area(0), target(0) {}
+ MovementUpdate() : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f), ground(0.0f, 0.0f, 0.0f), area(0), target(0) {}
 
 };
 
@@ -272,11 +272,11 @@ void CCCreature::UpdateMovement(float dt) {
 
       __declspec(align(16)) Vector3 v; v.x=orientation.x; v.y=orientation.y; v.z=orientation.z;
 
-      float a=Vector3::ToAngle(&v); float b=Vector3::Elevation(&v);
+      float a=Vector3::ToAngle(v); float b=Vector3::Elevation(&v);
 
-      float c=Vector3::ToAngle((Vector3*)&u.direction); float d=Vector3::Elevation((Vector3*)&u.direction);
+      float c=Vector3::ToAngle(*(Vector3*)&u.direction); float d=Vector3::Elevation((Vector3*)&u.direction);
 
-      __declspec(align(16)) Math::Vector4f q; Quaternion::FromYawPitchRoll(&q,c-a,d-b,0.0f); root->AddRotation(&q);
+      __declspec(align(16)) Math::Vector4f q; Quaternion::FromYawPitchRoll((Quaternion*)&q,c-a,d-b,0.0f); root->AddRotation(&q);
 
      }
 
