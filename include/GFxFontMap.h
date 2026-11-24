@@ -1,5 +1,4 @@
 #pragma once
-#define DAO_GFX_LAYER_DEFER  // GFxState.h must not complete the layer before this class is defined
 // GFxFontMap as the game has it: the SDK's class (state type State_FontMap = 0x14 at +0x10, one pImpl pointer at
 // +0x14, a virtual destructor).
 #include "GFxState.h"
@@ -54,7 +53,3 @@ class GFxFontMap : public GFxState
     bool GetFontMapping(MapEntry* pentry, const char *pfontName);
 };
 
-// The loader layer is one unit for game code: any of its headers completes the others (GFxLoaderLayer.h).
-#ifndef DAO_GFX_LAYER_ACTIVE
-#include "GFxLoaderLayer.h"
-#endif
