@@ -1,24 +1,4 @@
 #pragma once
-#include "GRefCountBase.h"
-#include "dao_vc8_intrin.h"
-#include <new>
-struct Table;
-void __fastcall FUN_0090B3D0(Table** self);
-void __fastcall FUN_0090C070(void* self);
-struct GFxResourceWeakLib;
-struct ResourceTable {
-    Table* table;
-    ResourceTable& operator=(int value) { table = (Table*)value; return *this; }
-    ~ResourceTable() throw() { FUN_0090B3D0(&table); }
-};
-class GFxResourceLib : public GRefCountBase<GFxResourceLib> {
-public:
-    class ResourceSlot;
-    GFxResourceWeakLib* unk10;
-    ResourceTable unk14;
-    GFxResourceLib() throw();
-    virtual ~GFxResourceLib() throw();
-};
-
-
-
+// The SDK classes (GFxResourceLib, GFxResourceWeakLib, GFxResourceLib::ResourceSlot, GFxResourceKey::KeyInterface);
+// this root header only forwards to them.
+#include "gfx/GFxResource.h"

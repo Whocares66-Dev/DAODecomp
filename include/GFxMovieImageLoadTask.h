@@ -21,7 +21,7 @@ struct File {
 
 struct ImageRequest {
     int type, unk4, unk8;
-    Image* decoded;
+    GRefCountBaseImpl* decoded;
     int unk10;
     GRefCountBaseImpl* unk14;
     Log* log;

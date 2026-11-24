@@ -12,8 +12,7 @@ __forceinline void release(Ref* p) { if(p) ((Ops**)p)[2]->release(p,0);
     }
 class GFxSharedStateImpl : public GRefCountBaseImpl, public GFxSharedState, public GFxLogBase<GFxSharedStateImpl> { public:
     GFxSharedStateImpl(int*) throw();
-    virtual void FUN_0090C2C0(unsigned,GFxState*);
-    virtual void* GetState();
+    virtual GFxSharedState* GetSharedImpl() const;
     virtual ~GFxSharedStateImpl() throw();
     char pad[28];
     };
@@ -34,6 +33,13 @@ class GFxTextKeyMap : public GFxState { public:
     char pad[12];
     GFxTextKeyMap* FUN_00926B20();
     };
+inline void GFxSharedState::SetLog(GFxLog* plog) { SetState(4, plog); }
+inline void GFxSharedState::SetImageCreator(GFxImageCreator* pcreator) { SetState(12, pcreator); }
+inline void GFxSharedState::SetFontPackParams(GFxFontPackParams* pparams) { SetState(16, (GFxState*)pparams); }
+inline void GFxSharedState::SetFontCacheManager(GFxFontCacheManager* pmanager) { SetState(17, pmanager); }
+inline void GFxSharedState::SetTextClipboard(GFxTextClipboard* pclipboard) { SetState(23, pclipboard); }
+inline void GFxSharedState::SetTextKeyMap(GFxTextKeyMap* pkeymap) { SetState(24, pkeymap); }
+
 struct Param { char pad[16];
     Ref* ref;
     };
@@ -63,33 +69,33 @@ GFxLoaderImpl::GFxLoaderImpl(Param* p) throw(): unk1C(0),unk20(0),lock(0) {
    
     if(l) { l=::new(l) GFxLog();
     } else l=0;
-    unk1C.p->SetState(4,l);
+    unk1C.p->SetLog(l);
     release((Ref*)l);
  GFxImageCreator* i=alloc<GFxImageCreator>();
    
     if(i) { i=::new(i) GFxImageCreator();
     } else i=0;
-    unk1C.p->SetState(12,i);
+    unk1C.p->SetImageCreator(i);
     release((Ref*)i);
- unk1C.p->SetState(16,0);
+ unk1C.p->SetFontPackParams(0);
  GFxFontCacheManager* f=alloc<GFxFontCacheManager>();
    
     if(f) { f=::new(f) GFxFontCacheManager(1);
     } else f=0;
-    unk1C.p->SetState(17,f);
+    unk1C.p->SetFontCacheManager(f);
     release((Ref*)f);
  GFxTextClipboard* c=alloc<GFxTextClipboard>();
    
     if(c) { c=::new(c) GFxTextClipboard();
     } else c=0;
-    unk1C.p->SetState(23,c);
+    unk1C.p->SetTextClipboard(c);
     release((Ref*)c);
  GFxTextKeyMap* k=alloc<GFxTextKeyMap>();
    
     if(k) { k=::new(k) GFxTextKeyMap();
     } else k=0;
     k=k->FUN_00926B20();
-    unk1C.p->SetState(24,k);
+    unk1C.p->SetTextKeyMap(k);
     release((Ref*)k);
  }
 }

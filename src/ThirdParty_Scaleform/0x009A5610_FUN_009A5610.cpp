@@ -169,7 +169,7 @@ GASBitmapData* GASBitmapData::LoadBitmap(Holder* holder, Obj* name)
                 owner->Release();
                 return 0;
             }
-            if ((binding.resource->vf08() & 0xff00) != 0x100) {
+            if ((binding.resource->GetResourceTypeCode() & 0xff00) != 0x100) {
                 if (binding.resource)
                     binding.resource->Release();
                 owner->Release();

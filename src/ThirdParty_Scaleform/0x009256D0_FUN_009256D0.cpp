@@ -198,7 +198,7 @@ void Object::FUN_009256D0(GFxTextFormat *fields, GFxTextParagraphFormat *paragra
                 ((LogEnd)log->callbacks[1])(log, 0);
             }
         }
-        else if ((ref.resource->vf08() & 0xff00) != 0x200)
+        else if ((ref.resource->GetResourceTypeCode() & 0xff00) != 0x200)
         {
             Log *log = this->vf8C();
             if (log)

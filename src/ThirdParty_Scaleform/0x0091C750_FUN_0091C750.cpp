@@ -33,7 +33,7 @@ class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef {};
 class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef {
 public:
     GFxShapeWithStyles shape;
-    virtual int vf08();
+    virtual UInt GetResourceTypeCode() const;
     __forceinline GFxShapeCharacterDef() throw() : shape(0x1fe2) {}
     static __forceinline void* operator new(unsigned bytes) throw() {
         return GMemory::Alloc(bytes);
@@ -45,12 +45,6 @@ void GFxShapeCharacterDef::FUN_0094D0A0(GFxResource* image, int bitmapMode) {
     shape.FUN_0094CF30(image, bitmapMode);
 }
 
-class GLock {
-public:
-    char pad0[0x14];
-    void Lock();
-    void Unlock();
-};
 
 struct PlacementValues {
     GRenderer::Cxform color;

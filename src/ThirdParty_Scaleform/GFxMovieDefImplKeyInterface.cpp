@@ -9,8 +9,8 @@ __forceinline int compare(int a, int b) {
 
 // From src/ThirdParty_Scaleform/0x00917E60_FUN_00917E60.cpp
 // FUNCTION: 0x00917E60
-unsigned GFxMovieDefImplKeyInterface::vfunction5(void* handle) {
-    unsigned char* p = (unsigned char*)handle;
+size_t GFxMovieDefImplKeyInterface::GetHashCode(GFxResourceKey::KeyHandle hdata) const {
+    unsigned char* p = (unsigned char*)hdata;
     unsigned int value = *(unsigned int*)(p + 0x10);
     unsigned int result = FUN_00917DE0(*(unsigned char**)(p + 0x14));
     return result ^ (value >> 7) ^ value;
@@ -18,10 +18,10 @@ unsigned GFxMovieDefImplKeyInterface::vfunction5(void* handle) {
 
 // From src/ThirdParty_Scaleform/0x00917E80_FUN_00917E80.cpp
 // FUNCTION: 0x00917E80
-unsigned char GFxMovieDefImplKeyInterface::vfunction6(void* handle, int* param2) {
-    int param1 = (int)handle;
-    if (this != (GFxMovieDefImplKeyInterface*)*param2) return false;
-    int result = compare(param1, param2[1]); return *(bool*)&result;
+bool GFxMovieDefImplKeyInterface::KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey& other) {
+    int param1 = (int)hdata;
+    if (this != other.GetKeyInterface()) return false;
+    int result = compare(param1, (int)other.GetKeyData()); return *(bool*)&result;
 }
 
 GFxMovieDefImplKeyInterface g_GFxMovieDefImplKeyInterface;

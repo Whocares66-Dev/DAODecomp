@@ -26,11 +26,8 @@ public:
 };
 
 // FUNCTION: 0x009442C0
-GFxStaticTextCharacterDef::GFxStaticTextCharacterDef() : GFxResource(*this)
+GFxStaticTextCharacterDef::GFxStaticTextCharacterDef()
 {
-    _ReadBarrier();
-    unk4 = 1;
-    unk8 = 0;
     unkC = 0x40000;
     *(volatile int *)this = (int)&GFxStaticTextCharacterDef::vftable;
     mat20.SetIdentity();

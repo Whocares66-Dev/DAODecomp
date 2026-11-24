@@ -30,8 +30,8 @@ void __stdcall FUN_009113E0(Context* ctx, int unused) {
   if (entry.type) return;
   Holder* h = (Holder*)entry.resource;
   if (!h) return;
-  if ((h->vf08() & 0xff00) == 0x8400) h->FUN_00910130(rect);
-  else if ((h->vf08() & 0xff00) == 0x8100) h->FUN_009100F0(rect);
+  if ((h->GetResourceTypeCode() & 0xff00) == 0x8400) h->FUN_00910130(rect);
+  else if ((h->GetResourceTypeCode() & 0xff00) == 0x8100) h->FUN_009100F0(rect);
  }
  if (!entry.type && entry.resource) entry.resource->Release();
 }

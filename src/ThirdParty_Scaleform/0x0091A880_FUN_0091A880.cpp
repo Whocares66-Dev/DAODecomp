@@ -6,7 +6,6 @@
 #include <intrin.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-class GLock { public: void Lock(); void Unlock(); char data[20]; };
 
 
 struct ResourceEntry { int type; GFxResource* resource; int unk8, unkC; };

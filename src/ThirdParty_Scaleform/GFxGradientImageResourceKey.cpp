@@ -2,29 +2,30 @@
 
 // From src/ThirdParty_Scaleform/0x009CED40_FUN_009CED40.cpp
 // FUNCTION: 0x009CED40
-int GFxGradientImageResourceKey::vfunction4(int)
+GFxResourceKey::KeyType GFxGradientImageResourceKey::GetKeyType(GFxResourceKey::KeyHandle) const
 {
-    return 3;
+    return GFxResourceKey::Key_Gradient;
 }
 
 // From src/ThirdParty_Scaleform/0x009CED50_FUN_009CED50.cpp
 // FUNCTION: 0x009CED50
-void __stdcall GFxGradientImageResourceKey::FUN_009CED50(GFxGradientImageResourceKey* key)
+void GFxGradientImageResourceKey::Release(GFxResourceKey::KeyHandle hdata)
 {
-    key->FUN_009CE260();
+    ((GFxGradientImageResourceValue*)hdata)->FUN_009CE260();
 }
 
 // From src/ThirdParty_Scaleform/0x009CED60_FUN_009CED60.cpp
 // FUNCTION: 0x009CED60
-unsigned char GFxGradientImageResourceKey::vfunction6(void* handle, int* keyPair)
+bool GFxGradientImageResourceKey::KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey& other)
 {
-    GFxGradientImageResourceValue* other = (GFxGradientImageResourceValue*)handle;
-    GFxGradientImageResourceKeyPair* pair = (GFxGradientImageResourceKeyPair*)keyPair;
-    if (this != pair->key) {
+    if (this != other.GetKeyInterface())
         return false;
-    }
-    return other->FUN_009CECB0(pair->value);
+    return ((GFxGradientImageResourceValue*)hdata)->FUN_009CECB0((int)other.GetKeyData());
 }
 
+// The gradient key interface object (0x00C1B7B0). Its class has the implicit destructor, so the compiler makes its
+// deleting destructor (with the vftable) and the atexit destructor of this object.
+// FUNCTION: 0x0097AE20 GFxGradientImageResourceKey::`scalar deleting destructor'
+// FUNCTION: 0x00AD9220 `dynamic atexit destructor for 'g_GFxGradientImageResourceKey''
 GFxGradientImageResourceKey g_GFxGradientImageResourceKey;
 

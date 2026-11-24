@@ -1,4 +1,4 @@
 #include "GFxMovieDataDefFileKeyInterface.h"
 
 // FUNCTION: 0x0097AD60
-int GFxMovieDataDefFileKeyInterface::vfunction4(int) { return 2; }
+GFxResourceKey::KeyType GFxMovieDataDefFileKeyInterface::GetKeyType(GFxResourceKey::KeyHandle) const { return GFxResourceKey::Key_File; }

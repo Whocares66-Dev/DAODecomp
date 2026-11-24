@@ -33,7 +33,7 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef {
 public:
     virtual ~GFxConstShapeCharacterDef() throw();    // +0x00
     // +0x04 is inherited from GFxResource.
-    virtual int vf08();                            // +0x08
+    virtual UInt GetResourceTypeCode() const;                            // +0x08
     virtual void f3();                             // +0x0C
     virtual void f4();                             // +0x10
     virtual void f5();                             // +0x14

@@ -3,7 +3,6 @@
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-struct GLock { void Lock(); void Unlock(); };
 struct Data { unsigned length, capacity; volatile long refs; };
 struct Object { Data* data; Object* FUN_0090F2A0(const char*); };
 struct Entry { unsigned unk0, unk4, unk8, unkC; }; struct NodeData { int unk0; unsigned unk4; int unk8; Entry entries[1]; };
@@ -15,7 +14,7 @@ struct ThisThing { ResultThing* FUN_00918F60(ResultThing*, InputThing*); };
 struct SlotOwner {};
 
 GFxResource* __fastcall FUN_00918190(unsigned*, void*, SlotOwner*);
-struct HashThing { char pad0[0x70]; int unk70; char pad74[0x50]; GLock lock; char padC5[0x17]; ThisThing table; };
+struct HashThing { char pad0[0x70]; int unk70; char pad74[0x50]; GLock lock; char padD8[4]; ThisThing table; };
 struct NodeThing { char pad0[0x1c]; HashThing* unk1C; };
 struct MovieThing { char pad0[0x10]; NodeThing* unk10; char pad14[8]; SlotOwner owner; };
 struct GFxMovieDefImpl { char pad0[0x1c]; MovieThing* unk1C; GFxResource* FUN_0091AD20(const char*); };

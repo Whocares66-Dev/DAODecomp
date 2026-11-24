@@ -30,8 +30,8 @@ public:
 class GImageInfoBase : public GRefCountBase<GImageInfoBase>,
                        public GTexture::ChangeHandler {
 public:
-    virtual int vfunction2() = 0;
-    virtual int vfunction3() = 0;
+    virtual UInt GetWidth() const = 0;
+    virtual UInt GetHeight() const = 0;
     virtual GTexture* FUN_0090D460(GRenderer*);
     virtual void vf10();
 };

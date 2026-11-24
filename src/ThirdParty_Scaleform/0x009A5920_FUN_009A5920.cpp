@@ -56,7 +56,7 @@ static __forceinline GASBitmapData* loadBitmap(GFxHolder* holder, Wrapper* name)
    bool failed=!lib->FUN_0091AB00(&pair,&tmp);
    RefObj* p=tmp.value; if(InterlockedExchangeAdd((LONG*)((char*)p+8),-1)-1==0) GMemory::Free(p);
    if(failed) { if(pair.resource) pair.resource->Release(); lib->Release(); return 0; }
-   if((pair.resource->vf08()&0xff00)!=0x100) { if(pair.resource) pair.resource->Release(); lib->Release(); return 0; }
+   if((pair.resource->GetResourceTypeCode()&0xff00)!=0x100) { if(pair.resource) pair.resource->Release(); lib->Release(); return 0; }
    GFxResource* resource=pair.resource;
    if(resource) { void* mem=FUN_00416D80(0x34); if(mem) result=new(mem) GASBitmapData((int)holder); else result=0; result->FUN_009A5020(holder,resource); }
    if(pair.resource) pair.resource->Release();

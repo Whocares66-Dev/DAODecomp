@@ -1,6 +1,7 @@
 #pragma once
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
+#include "GFxImageResource.h"
 #include "GFxResourceData/DataInterface.h"
 struct ResourceData;
 

@@ -12,8 +12,7 @@
 // Root GFxLoader.h, GFxLoaderImpl.h, GFxFontManagerStates.h and GFxSharedStateImpl.h still carry their own copies
 // with placeholder slot names; they should include this header instead.
 #include "GFxState.h"
-
-class GFxFileConstants {};
+#include "GFxResource.h"  // GFxFileConstants (the SDK class)
 
 class GFxSharedState : public GFxFileConstants {
 protected:
@@ -24,4 +23,14 @@ public:
     virtual void SetState(int stateType, GFxState* state);
     virtual GFxState* GetStateAddRef(int stateType) const;
     virtual void GetStatesAddRef(GFxState** states, const int* stateTypes, unsigned count) const;
+
+    // The typed setters (inline in the SDK; each is SetState with its state type: log 4, image creator 12, font pack
+    // parameters 16, font cache manager 17, text clipboard 23, text key map 24). Declared here and defined where the
+    // state class is complete, as the SDK does for SetLog.
+    inline void SetLog(class GFxLog* plog);
+    inline void SetImageCreator(class GFxImageCreator* pcreator);
+    inline void SetFontPackParams(class GFxFontPackParams* pparams);
+    inline void SetFontCacheManager(class GFxFontCacheManager* pmanager);
+    inline void SetTextClipboard(class GFxTextClipboard* pclipboard);
+    inline void SetTextKeyMap(class GFxTextKeyMap* pkeymap);
 };

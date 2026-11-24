@@ -8,7 +8,7 @@ public:
 class GFxEditTextCharacterDef : public GFxCharacterDef {
 public:
  virtual ~GFxEditTextCharacterDef() throw();
- virtual int vf08();
+ virtual UInt GetResourceTypeCode() const;
  int unk10, unk14, unk18;
  float unk1C, unk20, unk24, unk28, unk2C;
  unsigned char unk30, unk31, unk32, unk33;

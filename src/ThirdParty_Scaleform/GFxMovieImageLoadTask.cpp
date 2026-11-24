@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRefCount.h"
 #include "../../include/GFxResource.h"
 #include "../../include/GFxLoadStates.h"
@@ -7,9 +8,9 @@ extern "C" void _ReadWriteBarrier();
 
 void* FUN_0090C680(File*, int, int, Log*, JPEG*, PNG*);
 
-__forceinline Image* OpenImage(File* file, const int& type, Log* log, JPEG* jpeg, PNG* png)
+__forceinline GRefCountBaseImpl* OpenImage(File* file, const int& type, Log* log, JPEG* jpeg, PNG* png)
 {
-    return static_cast<Image*>(FUN_0090C680(file, type, 1, log, jpeg, png));
+    return static_cast<GRefCountBaseImpl*>(FUN_0090C680(file, type, 1, log, jpeg, png));
 }
 
 // From src/ThirdParty_Scaleform/0x009143D0_FUN_009143D0.cpp
@@ -30,8 +31,8 @@ GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBase
 // FUNCTION: 0x00914440
 void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
 {
-    Image* image = 0;
-    Image* decoded = OpenImage(file, fileType, (Log*)loadStates->unk14.p, (JPEG*)loadStates->unk2C.p, (PNG*)loadStates->unk34.p);
+    GRefCountBaseImpl* image = 0;
+    GRefCountBaseImpl* decoded = OpenImage(file, fileType, (Log*)loadStates->unk14.p, (JPEG*)loadStates->unk2C.p, (PNG*)loadStates->unk34.p);
     if (decoded) {
         ImageRequest info;
         const GFxLoaderTaskDetail::GPtr<GFxLoadStates>& states = loadStates;
@@ -47,10 +48,10 @@ void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
         info.unk14 = value;
         info.flag = false;
         info.flag = *(bool*)&states->unk44 || states->unk20.p;
-        image = static_cast<Image*>(((GFxImageCreator*)loadStates.Get()->unk10.p->unk18)->CreateImage(*(GUI::ImageCreateInfo*)&info));
+        image = static_cast<GRefCountBaseImpl*>(((GFxImageCreator*)loadStates.Get()->unk10.p->unk18)->CreateImage(*(GUI::ImageCreateInfo*)&info));
         if (image) {
             void* storage = GMemory::Alloc(sizeof(GFxImageResource));
-            GFxResource* resource = storage ? ::new(storage) GFxImageResource(image, 1) : 0;
+            GFxResource* resource = storage ? ::new(storage) GFxImageResource((GImageInfoBase*)image, GFxResource::Use_Bitmap) : 0;
             if (imageResource)
                 imageResource->Release();
             imageResource = resource;
@@ -70,7 +71,7 @@ void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
         unk20->unk1C->FUN_009173F0(4);
     }
     if (image)
-        image->vtable->Release(image, 0);
+        image->Release();
     if (decoded)
-        decoded->vtable->Release(decoded, 0);
+        decoded->Release();
 }

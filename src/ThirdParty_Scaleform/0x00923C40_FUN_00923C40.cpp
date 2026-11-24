@@ -15,7 +15,7 @@ GFxResource* GFxEditTextCharacter::FUN_00923C40() {
  if (!source->id) return 0;
  ResourceRef ref;
  owner->FUN_00922F10(&ref, (ResourceSource*)((char*)source + 0x10));
- if ((ref.resource->vf08() & 0xff00) != 0x200) {
+ if ((ref.resource->GetResourceTypeCode() & 0xff00) != 0x200) {
   Log* log = f35();
   if (log) {
    log->ops->begin(log);

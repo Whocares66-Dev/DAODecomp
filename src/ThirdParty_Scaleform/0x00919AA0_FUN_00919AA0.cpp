@@ -1,22 +1,5 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
-class GLock {
-public:
-    GLock(unsigned int spinCount) throw();
-    void Lock() throw();
-    void Unlock() throw();
-    int pad[5];
-};
-class GMutex {
-public:
-    GMutex(bool recursive, bool b) throw();
-    int pad[7];
-};
-class GWaitCondition {
-public:
-    GWaitCondition() throw();
-    int pad[1];
-};
 class MovieDefImpl : public GFxResource {
 public:
     char padC[0x10];

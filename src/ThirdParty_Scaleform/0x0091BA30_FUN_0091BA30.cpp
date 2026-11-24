@@ -80,7 +80,7 @@ Result* GFxMovieDefImpl::FUN_0091BA30(LookupArguments args)
         Binding* binding;
         BindTaskData* task = bind;
         GFxResource* resource = ref.FUN_009181E0(&task->binding, &binding);
-        if (resource && (resource->vf08() & 0x8000)) {
+        if (resource && (resource->GetResourceTypeCode() & 0x8000)) {
             result.movie = binding->movie;
             result.resource = resource;
         }

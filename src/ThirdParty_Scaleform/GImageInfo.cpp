@@ -21,7 +21,7 @@ template<class T> __forceinline T* ReleaseTexture(T* object) { if (object) { if 
 
 // From src/ThirdParty_Scaleform/0x0090D020_FUN_0090D020.cpp
 // FUNCTION: 0x0090D020
-int GImageInfo::vfunction2() {
+UInt GImageInfo::GetWidth() const {
     int value = width;
     if (value == 0) {
         int* data = &*(int*)&image;
@@ -34,7 +34,7 @@ int GImageInfo::vfunction2() {
 
 // From src/ThirdParty_Scaleform/0x0090D040_FUN_0090D040.cpp
 // FUNCTION: 0x0090D040
-int GImageInfo::vfunction3() {
+UInt GImageInfo::GetHeight() const {
     if (value != 0)
         return value;
     GImageInfo* data = (GImageInfo*)this->data;

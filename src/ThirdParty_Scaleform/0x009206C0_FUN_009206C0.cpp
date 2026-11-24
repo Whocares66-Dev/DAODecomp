@@ -22,7 +22,7 @@ struct GFxEditTextCharacterDef : GFxResource {
     RefPtr a;
     RefPtr b;
     virtual ~GFxEditTextCharacterDef() throw();
-    virtual int vf08();
+    virtual UInt GetResourceTypeCode() const;
 };
 
 // FUNCTION: 0x009206C0

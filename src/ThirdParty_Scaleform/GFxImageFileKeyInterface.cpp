@@ -17,9 +17,9 @@ __forceinline int CompareKeys(int a, int* b) {
 
 // From src/ThirdParty_Scaleform/0x0097AE40_FUN_0097AE40.cpp
 // FUNCTION: 0x0097AE40
-unsigned GFxImageFileKeyInterface::vfunction5(void* handle)
+size_t GFxImageFileKeyInterface::GetHashCode(GFxResourceKey::KeyHandle hdata) const
 {
-    int param_1 = (int)handle;
+    int param_1 = (int)hdata;
     unsigned* image = *(unsigned**)(param_1 + 0x18);
     unsigned* key = *(unsigned**)((char*)image + 0x18);
     HashInput input = ReadHashInput(key);
@@ -30,16 +30,16 @@ unsigned GFxImageFileKeyInterface::vfunction5(void* handle)
 
 // From src/ThirdParty_Scaleform/0x0097AE80_FUN_0097AE80.cpp
 // FUNCTION: 0x0097AE80
-unsigned char GFxImageFileKeyInterface::vfunction6(void* handle, int* param_2) {
-    int param_1 = (int)handle;
-    if (this != (GFxImageFileKeyInterface*)*param_2) return false;
-    return CompareKeys(param_1, (int*)param_2[1]);
+bool GFxImageFileKeyInterface::KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey& other) {
+    int param_1 = (int)hdata;
+    if (this != other.GetKeyInterface()) return false;
+    int result = CompareKeys(param_1, (int*)other.GetKeyData()); return *(bool*)&result;
 }
 
 // From src/ThirdParty_Scaleform/0x0097AED0_FUN_0097AED0.cpp
 // FUNCTION: 0x0097AED0
-int __stdcall GFxImageFileKeyInterface::vfunction7(void* p) {
-    return *reinterpret_cast<int*>(*reinterpret_cast<int*>(static_cast<char*>(p) + 0x18) + 0x18) + 0x0C;
+const char* GFxImageFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle p) const {
+    return (const char*)(*reinterpret_cast<int*>(*reinterpret_cast<int*>(static_cast<char*>(p) + 0x18) + 0x18) + 0x0C);
 }
 
 GFxImageFileKeyInterface g_GFxImageFileKeyInterface;

@@ -9,16 +9,14 @@ struct GFxGradientImageResourceKeyPair {
 class GFxGradientImageResourceValue {
 public:
     bool FUN_009CECB0(int value);
+    void FUN_009CE260();
 };
 class GFxGradientImageResourceKey : public GFxResourceKey::KeyInterface {
 public:
-    virtual ~GFxGradientImageResourceKey();
-    virtual void AddRef(void*);
-    virtual void Release(void*);
-    virtual int vfunction4(int);
-    virtual unsigned vfunction5(void* handle);
-    virtual unsigned char vfunction6(void* handle, int* pair);
-    void FUN_009CE260();
-    static void __stdcall FUN_009CED50(GFxGradientImageResourceKey* key);
+    virtual void AddRef(GFxResourceKey::KeyHandle hdata);
+    virtual void Release(GFxResourceKey::KeyHandle hdata);
+    virtual GFxResourceKey::KeyType GetKeyType(GFxResourceKey::KeyHandle hdata) const;
+    virtual size_t GetHashCode(GFxResourceKey::KeyHandle hdata) const;
+    virtual bool KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey& other);
 };
 
