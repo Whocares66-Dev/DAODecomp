@@ -1,21 +1,7 @@
 // Candidate for 0x00713640 GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetMessage.
 
 #include "MessageRegistry.h"
-// Supply the omitted GameMessage local-static guard without changing any layout.
-// s_classInfo occurs in Message, GameMessage, then the concrete message.
-#define DAOH_GUARD_0 s_classInfo
-#define DAOH_GUARD_1 s_classInfo; struct GetType { static unsigned int s_guard; }
-#define DAOH_GUARD_2 s_classInfo
-#define DAOH_GUARD_CAT_(a, b) a##b
-#define DAOH_GUARD_CAT(a, b) DAOH_GUARD_CAT_(a, b)
-#define s_classInfo DAOH_GUARD_CAT(DAOH_GUARD_, __COUNTER__)
 #include "PerformSecondaryActionOnTargetMessage.h"
-#undef s_classInfo
-#undef DAOH_GUARD_CAT
-#undef DAOH_GUARD_CAT_
-#undef DAOH_GUARD_2
-#undef DAOH_GUARD_1
-#undef DAOH_GUARD_0
 
 class GameMode {
 public:
