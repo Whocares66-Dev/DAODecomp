@@ -66,33 +66,6 @@ inline bool GTessellator::reverseMax(int idxArg, int startArg) const
     return Vertices[idxArg-1].y <= Vertices[idxArg].y;
 }
 
-void GTessellator::SetStyleVisibility(unsigned styleArg, bool visibleArg)
-{
-    unsigned sVar = VisibleStyles.size();
-    if(styleArg >= VisibleStyles.size())
-    {
-        unsigned iVar;
-        if(styleArg >= VisibleStyles.capacity())
-        {
-            GPodVector<bool> tVar(VisibleStyles);
-            VisibleStyles.capacity(styleArg + 1, 32);
-            for(iVar = 0; iVar < tVar.size(); iVar++) VisibleStyles.add(tVar[iVar]);
-        }
-        for(iVar = VisibleStyles.size(); iVar <= styleArg; iVar++)
-        {
-            VisibleStyles.add(true);
-        }
-    }
-    VisibleStyles[styleArg] = visibleArg;
-    if(sVar == 0 && styleArg > 0) VisibleStyles[0] = false;
-}
-
-bool GTessellator::GetStyleVisibility(unsigned styleArg) const
-{
-    if(styleArg < VisibleStyles.size()) return VisibleStyles[styleArg];
-    return styleArg != 0;
-}
-
 // FUNCTION: 0x009E6000
 void GTessellator::buildEdgeList(unsigned startArg,
 unsigned numEdgesArg,
@@ -204,22 +177,6 @@ void GTessellator::decomposePath(const PathInfoType& athArg)
             buildEdgeList(minVar, numEdgesVar, -1, athArg.leftStyle, athArg.rightStyle);
             minVar -= numEdgesVar - 1;
         }
-    }
-}
-
-inline void GTessellator::addStyles(const MonoChainType* mcArg)
-{
-    unsigned lsVar = mcArg->leftStyle;
-    unsigned rsVar = mcArg->rightStyle;
-    if(FillRule == FillNonZero)
-    {
-        StyleCounts[lsVar] += mcArg->dir;
-        StyleCounts[rsVar] -= mcArg->dir;
-    }
-    else
-    {
-        StyleCounts[lsVar] ^= 1;
-        StyleCounts[rsVar] ^= 1;
     }
 }
 
@@ -616,48 +573,6 @@ void GTessellator::startMonotone(ScanChainType* scanArg, unsigned vertexArg)
     {
         scanArg->monotone = startMonotone(scanArg->chain->rightAbove);
         growMonotoneAndConnect(scanArg, vertexArg, true);
-    }
-}
-
-void GTessellator::replaceMonotone(ScanChainType* scanArg, unsigned styleArg)
-{
-    if(VisibleStyles[styleArg])
-    {
-        if(scanArg->monotone == 0)
-        {
-            scanArg->monotone = startMonotone(styleArg);
-            return;
-        }
-        if(scanArg->monotone->style == styleArg ||
-        scanArg->monotone->start == 0)
-        {
-            scanArg->monotone->style = styleArg;
-            return;
-        }
-        MonotoneType* monotoneVar = startMonotone(styleArg);
-        *monotoneVar = *scanArg->monotone;
-        resetMonotone(scanArg->monotone, styleArg);
-    }
-}
-
-void GTessellator::replaceMonotone(PendingEndType* peArg, unsigned styleArg)
-{
-    if(VisibleStyles[styleArg])
-    {
-        if(peArg->monotone == 0)
-        {
-            peArg->monotone = startMonotone(styleArg);
-            return;
-        }
-        if(peArg->monotone->style == styleArg ||
-        peArg->monotone->start == 0)
-        {
-            peArg->monotone->style = styleArg;
-            return;
-        }
-        MonotoneType* monotoneVar = startMonotone(styleArg);
-        *monotoneVar = *peArg->monotone;
-        resetMonotone(peArg->monotone, styleArg);
     }
 }
 
@@ -2244,19 +2159,6 @@ inline bool GTessellator::addTrianglePilot(unsigned v1Arg, unsigned v2Arg, unsig
         Triangles.add(tVar);
     }
     return true;
-}
-
-inline void GTessellator::addTrianglePilot(unsigned v1Arg, unsigned v2Arg, unsigned v3Arg,
-CoordType cpArg)
-{
-    if(cpArg != 0)
-    {
-        TriangleType tVar;
-        tVar.v1 = v1Arg & ~LeftMask;
-        tVar.v2 = v2Arg & ~LeftMask;
-        tVar.v3 = v3Arg & ~LeftMask;
-        Triangles.add(tVar);
-    }
 }
 
 // FUNCTION: 0x009E9440
