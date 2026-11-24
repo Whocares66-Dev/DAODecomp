@@ -1,26 +1,7 @@
 #include "Eclipse/InitializeTask.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/ThreadManager.h"
-// Retain the canonical Task already supplied by InitializeTask.h.  The
-// shutdown header predates shared base-header guards, so guard its base class
-// with MSVC's declaration-existence extension while importing ShutdownTask.
-#define ADOPT_JOIN_I(a,b) a##b
-#define ADOPT_JOIN(a,b) ADOPT_JOIN_I(a,b)
-#define ADOPT_TOKEN_0 namespace
-#define ADOPT_TOKEN_1 __if_not_exists(Multithreading::Task) { class
-#define ADOPT_TOKEN_2 } namespace
-#define ADOPT_TOKEN_3 class
-#define namespace ADOPT_JOIN(ADOPT_TOKEN_,__COUNTER__)
-#define class ADOPT_JOIN(ADOPT_TOKEN_,__COUNTER__)
 #include "Eclipse/ShutdownTask.h"
-#undef class
-#undef namespace
-#undef ADOPT_TOKEN_0
-#undef ADOPT_TOKEN_1
-#undef ADOPT_TOKEN_2
-#undef ADOPT_TOKEN_3
-#undef ADOPT_JOIN
-#undef ADOPT_JOIN_I
 
 inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
 

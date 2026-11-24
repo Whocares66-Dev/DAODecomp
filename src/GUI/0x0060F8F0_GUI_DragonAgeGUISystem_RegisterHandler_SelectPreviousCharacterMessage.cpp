@@ -8,9 +8,7 @@
 #define MessageReceiver StandaloneMessageReceiver
 #include "Messages/MessageReceiver.h"
 #undef MessageReceiver
-#define ClassInfo MessageClassInfo
 #include "SelectPreviousCharacterMessage.h"
-#undef ClassInfo
 
 #include "MessageRegistry.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
@@ -58,9 +56,9 @@ public:
 }
 
 
-Messages::MessageClassInfo Messages::Message::s_classInfo;
-Messages::MessageClassInfo Messages::GameMessage::s_classInfo;
-Messages::MessageClassInfo SelectPreviousCharacterMessage::s_classInfo;
+Messages::ClassInfo Messages::Message::s_classInfo;
+Messages::ClassInfo Messages::GameMessage::s_classInfo;
+Messages::ClassInfo SelectPreviousCharacterMessage::s_classInfo;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     SelectPreviousCharacterMessage, &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage> PreviousCharacterHandler;

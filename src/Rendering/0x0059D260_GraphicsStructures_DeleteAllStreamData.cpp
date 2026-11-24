@@ -1,8 +1,5 @@
 #include <vector>
-// Isolate the header's minimal STL declarations from the full VC8 STL used below.
-#define std StreamDataHeaderSTL
 #include "GraphicsStructures/StreamData.h"
-#undef std
 
 namespace GraphicsStructures {
 void __fastcall DeleteAllStreamData(std::vector<void*>& indices, void*, bool freeStorage);
