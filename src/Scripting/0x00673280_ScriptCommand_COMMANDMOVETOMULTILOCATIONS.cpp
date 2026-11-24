@@ -9,11 +9,7 @@ namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
 #undef GetAt
 #undef Command
 
-#define RC_INVOKED
-#define vector ScriptArrayHeaderVector
 #include "ScriptArray.h"
-#undef vector
-#undef RC_INVOKED
 
 #pragma push_macro("small")
 #undef small

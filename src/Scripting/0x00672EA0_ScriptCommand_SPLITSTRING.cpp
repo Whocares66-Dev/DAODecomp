@@ -1,34 +1,11 @@
-// Keep the Windows SDK bit-test declarations separate from intrin.h.
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
-#include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#include "ECBase/ECString.h"
-// ScriptArray publishes its compact vector declaration separately from the STL.
-#define vector ScriptArrayVector
 #include "ScriptArray.h"
-#undef vector
-
-// The command uses the out-of-line string and vector lifetime entry points.
-namespace ScriptCommandStorage {
-class basic_string : public std::wstring {
-public:
-    wchar_t stackBuffer[0];
-    basic_string();
-    ~basic_string();
-};
-template<class T> class vector : public std::ScriptArrayVector<T> {
-public:
-    vector(unsigned int count);
-    ~vector();
-};
-}
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
-    int StackPushArray(ScriptArray* p);
+    int StackPopString(ECBase::ECString* out);
+    int StackPushArray(const ScriptArray* array);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -40,20 +17,18 @@ public:
     int mode;
 };
 
-
 // FUNCTION: 0x00672EA0
 int ScriptCommand::SPLITSTRING(int, int)
 {
-    ScriptCommandStorage::basic_string s;
-    ScriptCommandStorage::vector<int> parts(0u);
+    ECBase::ECString s;
+    ECBase::ECDynArray<ECBase::ECString> parts;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
-    ((ECBase::ECString*)&s)->Split((void*)L",", &parts);
-    ScriptArray* p = new ScriptArray(new std::ScriptArrayVector<float>(0u));
+    s.Split((void*)L",", &parts);
+    // the parts are not passed on: the result is a new empty string list (copied by ScriptArray and never freed)
+    ScriptArray* p = new ScriptArray(new ScriptArray::StringArray());
     if (g_pVirtualMachine->StackPushArray(p) == 0)
         return -638;
-    if (p != 0) {
-        delete p;
-    }
+    delete p;
     return 0;
 }

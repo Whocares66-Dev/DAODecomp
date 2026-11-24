@@ -1,20 +1,10 @@
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-template<> class vector<int> {
-public:
-    int pad[4];
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void* operator=(void* other);
-};
-}
+#include "ScriptArray.h"
+#include "ECBase/ECDynArray.h"
 
 class CVirtualMachine {
 public:
     int StackPopObject(void** value);
-    int StackPushArray(int* param);
+    int StackPushArray(const ScriptArray* array);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -22,23 +12,22 @@ extern CVirtualMachine* g_pVirtualMachine;
 class CCParty {
 public:
     int pad[0x234 / 4];
-    int activePartyIds[4];
+    ECBase::ECDynArray<unsigned int> activePartyIds;  // +0x234
 };
 
 class CCPlayer {
 public:
     int pad[0x58 / 4];
-    CCParty* party;
+    CCParty* party;  // +0x58
 };
 
 class CClientExoApp {
 public:
     int pad[0xd0 / 4];
-    CCPlayer* player;
+    CCPlayer* player;  // +0xD0
 };
 
 extern CClientExoApp* g_clientExoApp;
-
 
 class ScriptCommand {
 public:
@@ -53,19 +42,16 @@ int ScriptCommand::GETPARTYLIST(int, int)
     void* obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    std::vector<int> vec(0);
+    ECBase::ECDynArray<unsigned int> ids;
     CCPlayer* pl = g_clientExoApp->player;
     if (pl != 0) {
         CCParty* party = pl->party;
         if (party != 0)
-            vec.operator=(&party->activePartyIds);
+            ids = party->activePartyIds;
     }
-    ScriptArray* p = new ScriptArray(&vec);
-    if (g_pVirtualMachine->StackPushArray((int*)p) == 0)
+    ScriptArray* p = new ScriptArray(&ids);
+    if (g_pVirtualMachine->StackPushArray(p) == 0)
         return -638;
-    if (p != 0) {
-        p->~ScriptArray();
-        ::operator delete(p);
-    }
+    delete p;
     return 0;
 }

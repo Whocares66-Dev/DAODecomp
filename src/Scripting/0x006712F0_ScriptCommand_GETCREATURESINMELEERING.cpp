@@ -1,8 +1,5 @@
 #include "MeleeRings.h"
-// Isolate the header's abbreviated vector declaration from MeleeRings.h.
-#define vector ScriptArrayHeaderVector
 #include "ScriptArray.h"
-#undef vector
 
 // The creature stores three floats here, without the ring helper's alignment.
 struct ScriptFacing { float x,y,z; };
@@ -40,7 +37,7 @@ public:
     int StackPopObject(unsigned int* out);
     int StackPopFloat(float* out);
     int StackPopInteger(int* out);
-    int StackPushArray(int* arr);
+    int StackPushArray(const ScriptArray* array);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -71,7 +68,7 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&ringIndex) == 0)
             return -639;
     }
-    std::vector<int> bodies(0);
+    ECBase::ECDynArray<unsigned int> bodies(0);
     CCCreature* creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature != 0) {
         float angle = __identifier("?SignedAngleBetween@Vector3@@SAMABU1@0@Z")(creature->facing, __identifier("?UnitY@Vector3@@SAABU1@XZ")());
@@ -85,14 +82,14 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
                 GroupHostility* hostility = g_clientExoApp->groupHostility;
                 if (hostility->ForScript_IsObjectHostile(objectId,
                         *((VectorAtCall)&Core::VectorAt<unsigned int>)(&bodies, index)) == 0)
-                    reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(&bodies)->RemoveAt(index);
+                    bodies.RemoveAt(index);
                 else
                     ++index;
             }
         }
     }
-    ScriptArray result(reinterpret_cast<std::ScriptArrayHeaderVector<int>*>(&bodies));
-    if (g_pVirtualMachine->StackPushArray(&result.tag) == 0)
+    ScriptArray result(&bodies);
+    if (g_pVirtualMachine->StackPushArray(&result) == 0)
         return -638;
     return 0;
 }

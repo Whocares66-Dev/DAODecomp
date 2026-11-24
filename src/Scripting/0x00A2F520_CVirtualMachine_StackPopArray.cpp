@@ -1,34 +1,18 @@
-#include "ScriptArray.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-};
-}
-
-
-
-class CVirtualMachineStack {
-public:
-    int pad0[3];
-    int* tags;
-    int* values;
-    int GetDword();
-    void Truncate(int count);
-};
+#include "ScriptArray.h"
+#include "CVirtualMachineStack.h"
 
 class CVirtualMachine
 {
 public:
     int pad0[0x1738 / 4];
-    CVirtualMachineStack stack;
-    int StackPopArray(int* param_1);
+    CVirtualMachineStack stack;  // +0x1738
+    int StackPopArray(ScriptArray** out);
 };
 
 // FUNCTION: 0x00A2F520
-int CVirtualMachine::StackPopArray(int* param_1)
+int CVirtualMachine::StackPopArray(ScriptArray** out)
 {
-    int n = stack.GetDword();
+    int n = stack.GetDword_0x0();
     if (n <= 0)
         return 0;
     int tag = stack.tags[n - 1];
@@ -36,7 +20,7 @@ int CVirtualMachine::StackPopArray(int* param_1)
     if (!((tag >= 0x40 && tag <= 0x59) || tag == 0x44))
         return 0;
     ScriptArray* p = new ScriptArray(*(ScriptArray*)stack.values[n]);
-    *param_1 = (int)p;
+    *out = p;
     stack.Truncate(n);
     return 1;
 }

@@ -355,7 +355,7 @@ void GameModeLoading::AreaLoadSteps() {
             if(FUN_00402CA0()->CutsceneLength() > 0) {
                 GameModeCutsceneData* d=(GameModeCutsceneData*)GameModeCutsceneData::Create(&FUN_00402CA0()->cutscene);
                 if(d) {
-                    if(FUN_00402CA0()->StageLength() > 0 && d->player4) d->player4->SetStageByTag(&FUN_00402CA0()->stage);
+                    if(FUN_00402CA0()->StageLength() > 0 && d->player4) d->player4->SetStageByTag(FUN_00402CA0()->stage);
                     g_clientExoApp->controller->SetGameMode(5,1,d);
                 } }
             if(EclipseGame::Get()) {

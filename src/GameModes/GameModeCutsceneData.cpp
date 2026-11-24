@@ -17,10 +17,10 @@ void GameModeCutsceneData::FreeContents()
 
 // From src/GameModes/0x00692150_GameModeCutsceneData_Create.cpp
 // FUNCTION: 0x00692150
-void* GameModeCutsceneData::Create(void* name)
+void* GameModeCutsceneData::Create(const ECBase::ECString* name)
 {
-    CutscenePlayer* p = new CutscenePlayer(name);
-    if (p->unk94 == 6) {
+    CutscenePlayer* p = new CutscenePlayer(*name);
+    if (p->state == 6) {
         p->~CutscenePlayer();
         ::operator delete(p);
         return 0;
