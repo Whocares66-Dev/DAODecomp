@@ -32,7 +32,7 @@ __forceinline Binding& BindingAt(std::vector<Binding>& bindings, unsigned idx) {
 int __fastcall IntValue(Context* self, void*, int* param_1)
 {
     int* key = param_1;
-    if (!((InputModes*)InputModes::Get())->AllowsInput(*(const std::wstring*)key))
+    if (!((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)key))
         return 0;
     std::list<unsigned int>* lst = (std::list<unsigned int>*)self->map[key];
     unsigned int idx = *(volatile unsigned int*)lst->front();

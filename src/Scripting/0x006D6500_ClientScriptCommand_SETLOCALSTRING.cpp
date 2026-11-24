@@ -3,22 +3,21 @@
 // verified header omits, without changing its data members or layout.
 #define pad0 pad0; wstring(); wstring(const char*)
 #include "ScriptVariableKey.h"
-#undef pad0
 
 // Retain the original character-buffer stack protection with the real type.
-class LocalString : public std::wstring {
+class LocalString : public ECBase::ECString {
     char stackProtection[0];
 public:
-    __forceinline LocalString() : std::wstring() {}
-    __forceinline LocalString(const char* text) : std::wstring(text) {}
-    __forceinline std::wstring& get() { return *this; }
+    __forceinline LocalString() : ECBase::ECString() {}
+    __forceinline LocalString(const char* text) : ECBase::ECString(text) {}
+    __forceinline ECBase::ECString& get() { return *this; }
 };
 
 class ScriptVariableTable {
 public:
     void ForScript_SetLocalInt(void* key, int value, int create, bool flag);
     void ForScript_SetLocalFloat(void* key, float value, int create, bool flag);
-    void ForScript_SetLocalString(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
 class Stub { public: void* GetDword_0x0(); };
@@ -47,7 +46,7 @@ public:
     int StackPopObject(void* out);
     int StackPopInteger(int* out);
     int StackPopFloat(float* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
 };
 
 extern CVirtualMachine* g_VirtualMachine;

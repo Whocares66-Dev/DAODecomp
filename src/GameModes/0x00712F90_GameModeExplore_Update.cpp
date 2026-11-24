@@ -1,9 +1,15 @@
 #include <xutility>
 // Supply the literal-construction overload omitted by the minimal header,
 // without changing the verified string's data layout.
-#define compare _LiteralConstructorDeclarationAnchor(); wstring(const wchar_t*); int compare
 #include "InputModes.h"
-#undef compare
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void PopInputMode(const ECBase::ECString& name)
+{
+    static_cast<InputModes*>(InputModes::Get())->Pop(name);
+}
+
 
 
 class ScreenFade {
@@ -99,8 +105,7 @@ void GameModeExplore::Update(float dt)
         s_postCutsceneInputFilterTimer = s_postCutsceneInputFilterTimer - dt;
         if (s_postCutsceneInputFilterTimer <= zero) {
             {
-                std::wstring name(L"PostCutsceneInputFilter");
-                static_cast<InputModes*>(InputModes::Get())->Pop(&name);
+                PopInputMode(L"PostCutsceneInputFilter");
             }
             s_postCutsceneInputFilterTimer = zero;
         }

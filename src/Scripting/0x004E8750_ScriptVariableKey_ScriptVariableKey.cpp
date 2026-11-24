@@ -2,12 +2,8 @@
 #include <vector>
 #include "Math/VectorUA4f.h"
 
-// Keep the key string facade separate from the full ECString operations used below.
-#define std key_std
-#define ECBase key_strings
 #include "ScriptVariableKey.h"
-#undef std
-#undef ECBase
+#include "ScriptVariableNames.h"
 
 typedef ScriptVariableNames NameTable;
 typedef NameTable::Entry NameEntry;
@@ -60,12 +56,12 @@ __declspec(noinline) void __fastcall Init(ScriptVariableKey* key, void*, void* t
     }
 
     mode = 0;
-    reinterpret_cast<::std::vector<NameEntry*>&>(inst->entries).push_back(*(NameEntry**)&mode);
+    inst->entries.push_back(*(NameEntry**)&mode);
     key->mode = inst->entries.size() - 1;
     e = reinterpret_cast<NameEntry*>(ScriptVariableNames::CreateEntry(key->table, name, key->mode,
                 reinterpret_cast<ScriptVariableNames::Entry*>(inst->buckets[bucket])));
     inst->buckets[bucket] = e;
-    reinterpret_cast<ScriptVariableNames*>(inst)->entries.Get(key->mode) = reinterpret_cast<ScriptVariableNames::Entry*>(e);
+    inst->entries[key->mode] = e;
 }
 
 ScriptVariableKey::ScriptVariableKey(void* table, wchar_t* name, int mode) {

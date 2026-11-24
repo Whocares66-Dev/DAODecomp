@@ -1,4 +1,6 @@
 #include "Command.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
+#include "LocString.h"
 namespace std {
 
 template<class T> class list { public: T& front(); int unk0, unk4, size; };
@@ -53,7 +55,7 @@ class IconAttribute { public:
     virtual void vf19();
     virtual void vf20();
     virtual void vf21();
-    virtual void Set(const std::wstring&);
+    virtual void Set(const ECBase::ECString&);
     int pad0[(0x28 - 4) / 4];
 };
 class CCCreature : public CCObject { public:
@@ -74,7 +76,7 @@ void CCCreature::RefreshCommandDisplayStrings() {
         currentActionIcon.Set(cmd->GetIconName());
     } else {
         currentAction.Set(LocString());
-        currentActionIcon.Set(std::wstring());
+        currentActionIcon.Set(ECBase::ECString());
     }
     std::list<unsigned int>* queue = &commandQueue;
     if (queue->size && queue->front()) {
@@ -84,11 +86,11 @@ void CCCreature::RefreshCommandDisplayStrings() {
             pendingActionIcon.Set(cmd->GetIconName());
         } else {
             pendingAction.Set(LocString());
-            pendingActionIcon.Set(std::wstring());
+            pendingActionIcon.Set(ECBase::ECString());
         }
     } else {
         pendingAction.Set(LocString());
-        pendingActionIcon.Set(std::wstring());
+        pendingActionIcon.Set(ECBase::ECString());
     }
 }
 

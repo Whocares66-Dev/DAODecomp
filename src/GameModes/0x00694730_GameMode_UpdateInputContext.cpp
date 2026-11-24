@@ -12,9 +12,9 @@ public:
     __forceinline InputContextName(const wchar_t* s) {
         reinterpret_cast<WideStringLiteralCtor>(&__identifier("??0wstring@std@@QAE@PB_W@Z"))(storage, s);
     }
-    __forceinline ~InputContextName() { get()->~wstring(); }
-    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
-    int storage[sizeof(std::wstring) / sizeof(int)];
+    __forceinline ~InputContextName() { get()->~ECString(); }
+    __forceinline ECBase::ECString* get() { return reinterpret_cast<ECBase::ECString*>(storage); }
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
 };
 
 class GuiSystem {
@@ -113,10 +113,10 @@ void GameMode::UpdateInputContext()
     if (g_clientExoApp->guiSystem->IsCursorOverGUI() != 0) {
         InputContextName name(L"CursorOverGUI");
         int slot = 2;
-        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name.get());
+        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, *name.get());
     } else {
         InputContextName name(L"CursorOverGUI");
         int slot = 2;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name.get());
+        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, *name.get());
     }
 }

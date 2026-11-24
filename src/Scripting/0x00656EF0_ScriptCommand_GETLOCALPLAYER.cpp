@@ -24,7 +24,7 @@ struct LocalKey {
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushEngineStructure(int a, int b);
 };
 
@@ -70,7 +70,7 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
 {
     int id;
     LocalKey key;
-    std::wstring name;
+    ECBase::ECString name;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)

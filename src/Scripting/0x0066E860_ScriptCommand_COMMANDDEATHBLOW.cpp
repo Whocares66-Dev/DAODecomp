@@ -5,9 +5,7 @@
 #define GetInteger(index) GetInteger(index); \
     void SetInteger(unsigned int, int); \
     void SetObject(unsigned int, unsigned int)
-#define vector CommandSaveVector
 #include "Command.h"
-#undef vector
 #undef GetInteger
 
 // Keep the full Command in the pool API and isolate its legacy record.

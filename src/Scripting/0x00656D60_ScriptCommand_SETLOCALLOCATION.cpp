@@ -10,9 +10,9 @@ public:
     __forceinline LocalLocationName() {
         reinterpret_cast<WideStringDefaultCtor>(&__identifier("??0wstring@std@@QAE@XZ"))(storage);
     }
-    __forceinline ~LocalLocationName() { get()->~wstring(); }
-    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
-    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    __forceinline ~LocalLocationName() { get()->~ECString(); }
+    __forceinline ECBase::ECString* get() { return reinterpret_cast<ECBase::ECString*>(storage); }
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 };
 
 class Stub {
@@ -43,7 +43,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopEngineStructure(int a, int* out);
 };
 

@@ -1,8 +1,5 @@
 #include <windows.h>
-// Supply the default constructor omitted by the verified string facade.
-#define pad0 pad0; wstring()
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
-#undef pad0
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 class CGameEffect {
@@ -28,7 +25,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushEngineStructure(int a, int b);
     void* GetDword_0x0();
 };
@@ -45,7 +42,7 @@ public:
 // FUNCTION: 0x00657670
 int ScriptCommand::GETLOCALEFFECT(int, int)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int objId;
     unsigned int keyStorage[2];
     ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;

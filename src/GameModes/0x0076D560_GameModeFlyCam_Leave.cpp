@@ -1,8 +1,15 @@
 #include <windows.h>
 // Add the wide-string constructor overload used by this function.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 
 class GameMode {
 public:
@@ -54,9 +61,7 @@ public:
 void GameModeFlyCam::Leave(int arg)
 {
     {
-        std::wstring name(L"GameModeFlyCam");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, L"GameModeFlyCam");
     }
     Stub* s = (Stub*)g_graphics->vf24();
     Camera* cam = s->GetDword_0xC0();

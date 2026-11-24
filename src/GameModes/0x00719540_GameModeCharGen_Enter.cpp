@@ -2,9 +2,16 @@
 
 // Declare the out-of-line wide-string constructor omitted by InputModes.h.
 #include <windows.h>
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
+}
+
 
 class Stub {
 public:
@@ -92,13 +99,9 @@ void GameModeCharGen::Enter()
     finished = false;
     GameMode::Enter();
     if (levelUp) {
-        std::wstring name(L"GameModeCharGen_LevelUp");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
+        ActivateInputMode(0, L"GameModeCharGen_LevelUp");
     } else {
-        std::wstring name(L"GameModeCharGen");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
+        ActivateInputMode(0, L"GameModeCharGen");
     }
     wasPaused = g_clientExoApp->pausedFlag.GetByte_0xC();
     g_clientExoApp->SetPaused(1, false);

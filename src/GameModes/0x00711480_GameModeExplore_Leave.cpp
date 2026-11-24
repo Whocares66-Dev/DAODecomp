@@ -2,9 +2,20 @@
 #include <windows.h>
 #include "DisableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
 // Supplement the minimal header's string declaration with its literal constructor.
-#define compare compare(unsigned, unsigned, const wchar_t*, unsigned) const; wstring(const wchar_t*); int compare_header_placeholder
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef compare
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+__forceinline void PopInputMode(const ECBase::ECString& name)
+{
+    static_cast<InputModes*>(InputModes::Get())->Pop(name);
+}
+
 
 namespace Messages {
 
@@ -132,9 +143,7 @@ void GameModeExplore::Leave(int arg)
         }
     }
     {
-        std::wstring name(L"GameModeExplore");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, L"GameModeExplore");
     }
     if (arg != 0 && arg != 1) {
         ClearCursorLookTarget();
@@ -159,8 +168,7 @@ void GameModeExplore::Leave(int arg)
         HandleMessage_DisableObjectGlowMessage(&msg);
     }
     {
-        std::wstring name(L"PostCutsceneInputFilter");
-        static_cast<InputModes*>(InputModes::Get())->Pop(&name);
+        PopInputMode(L"PostCutsceneInputFilter");
     }
     GameMode::Leave(arg);
 }

@@ -1,10 +1,17 @@
 // Supply the narrow-string constructor while retaining the verified storage layout.
-#define cap cap; wstring(const char*)
 #include "InputModes.h"
-#undef cap
 #undef GetClassInfo
 #undef RegisterClass
 #include <GameModeExplore.h>
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 
 class GameModeCombat : public GameModeExplore {
 public:
@@ -15,9 +22,7 @@ public:
 void GameModeCombat::Leave(int arg)
 {
     {
-        std::wstring name("GameModeCombat");
-        int slot = 0;
-        ((InputModes*)InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, "GameModeCombat");
     }
     GameModeExplore::Leave(arg);
 }

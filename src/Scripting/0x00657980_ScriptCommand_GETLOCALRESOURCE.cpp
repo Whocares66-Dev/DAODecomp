@@ -2,11 +2,10 @@
 // Supply the default constructor and assignment omitted by the verified string facade.
 #define pad0 pad0; wstring(); wstring& operator=(const wstring& other)
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
-#undef pad0
 
 
-struct LocalString : std::wstring {
-    using std::wstring::operator=;
+struct LocalString : ECBase::ECString {
+    using ECBase::ECString::operator=;
     wchar_t gs[0];
 };
 
@@ -17,15 +16,15 @@ public:
 
 class ScriptVariableTable {
 public:
-    std::wstring* ForScript_GetLocalResource(std::wstring* output, ScriptVariableKey* key);
+    ECBase::ECString* ForScript_GetLocalResource(ECBase::ECString* output, ScriptVariableKey* key);
 };
 
 struct ResourceLifetime {
-    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
-    ResourceLifetime(ScriptVariableTable* table, ScriptVariableKey* key, std::wstring*& value) {
-        value = table->ForScript_GetLocalResource(reinterpret_cast<std::wstring*>(storage), key);
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+    ResourceLifetime(ScriptVariableTable* table, ScriptVariableKey* key, ECBase::ECString*& value) {
+        value = table->ForScript_GetLocalResource(reinterpret_cast<ECBase::ECString*>(storage), key);
     }
-    ~ResourceLifetime() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
+    ~ResourceLifetime() { reinterpret_cast<ECBase::ECString*>(storage)->~ECString(); }
 };
 
 class GameObject {
@@ -46,8 +45,8 @@ class CVirtualMachine {
 public:
     void* GetDword_0x0();
     int StackPopObject(int* value);
-    int StackPopString(std::wstring* value);
-    int StackPushResource(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
+    int StackPushResource(ECBase::ECString* value);
 };
 
 class CClientExoApp {
@@ -94,7 +93,7 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     if (sb) {
         key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
-        std::wstring* value;
+        ECBase::ECString* value;
         ResourceLifetime lifetime(sb, &key, value);
         result = *value;
     }

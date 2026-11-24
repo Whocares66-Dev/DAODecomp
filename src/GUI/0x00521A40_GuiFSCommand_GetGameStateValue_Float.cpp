@@ -1,11 +1,4 @@
 #include "Input/InputNameTable.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class CharT> struct basic_string {
-    basic_string(const char* text);
-    ~basic_string();
-    int unk0[7];
-};
-}
 
 namespace Input {
 class Input {
@@ -35,10 +28,7 @@ public:
 void GuiFSCommand::GetGameStateValue_Float(GuiMovie* movie, const char* name)
 {
     int id;
-    {
-        std::basic_string<wchar_t> wname(name);
-        id = static_cast<Input::InputNameTable*>(Input::InputNameTable::Get())->GetId(&wname);
-    }
+    id = Input::InputNameTable::Get()->GetId(name);
     float f = Input::Get(&id)->FloatValue();
     FSCommandValue ret;
     ret.unk0 = 3;

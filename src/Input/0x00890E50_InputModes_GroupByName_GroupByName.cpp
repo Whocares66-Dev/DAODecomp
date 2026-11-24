@@ -1,47 +1,8 @@
-#include <windows.h>
-#include "InputModeGroup.h"  // verified class header (tools/adopt.py)
+#include "InputModeGroup.h"
 
-namespace std {
-// This map's node stores the full key and group before its sentinel flags.
-template<> class map<ECBase::ECString, InputModeGroup> {
-public:
-    struct Node {
-        Node* left;
-        Node* parent;
-        Node* right;
-        ECBase::ECString key;
-        InputModeGroup value;
-        unsigned char color;
-        unsigned char isNil;
-    };
-    int allocator;
-    Node* head;
-    unsigned size;
-    map() {
-        head = _Buyheadnode();
-        head->isNil = 1;
-        head->parent = head;
-        head->left = head;
-        head->right = head;
-        size = 0;
-    }
-    ~map();
-    static Node* _Buyheadnode();
-};
-}
-namespace InputModes {
-class GroupByName {
-public:
-    GroupByName(InputModeGroup g);
-    ~GroupByName();
-    std::map<ECBase::ECString, InputModeGroup> tree;
-    ECBase::ECString name;
-    InputModeGroup group;
-};
-}
-
+// InputModes' groups by name are WStringMap<InputModeGroup> (the library's InputModes::GroupByName).
 // FUNCTION: 0x00890E50
-InputModes::GroupByName::GroupByName(InputModeGroup g)
+template<> WStringMap<InputModeGroup>::WStringMap(InputModeGroup defaultValue)
 {
-    group = g;
+    this->defaultValue = defaultValue;
 }

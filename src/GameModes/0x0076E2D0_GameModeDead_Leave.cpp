@@ -1,9 +1,16 @@
 #include <windows.h>
 // Supply the omitted literal-constructor declaration at the end of the
 // header's string fields, retaining the verified layout and all its members.
-#define cap cap; wstring(const wchar_t* s)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 
 class GuiSystem {
 public:
@@ -50,9 +57,7 @@ void GameModeDead::Leave(int arg)
     g_clientExoApp->guiSystem->vf41();
     g_clientExoApp->guiSystem->vf10();
     {
-        std::wstring name(L"GameModeDead");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, L"GameModeDead");
     }
     GameMode::Leave(arg);
 }

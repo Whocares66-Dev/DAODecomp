@@ -2,9 +2,20 @@
 #include "EnableObjectGlowMessage.h"  // verified class header (tools/adopt.py)
 // Supplement the verified string's missing literal-constructor declaration,
 // without changing its fields or layout.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
+}
+__forceinline void PushInputMode(const ECBase::ECString& name)
+{
+    static_cast<InputModes*>(InputModes::Get())->Push(&name);
+}
+
 
 namespace Messages {
 
@@ -139,10 +150,7 @@ void GameModeExplore::Enter()
         }
     }
     {
-        std::wstring name(L"GameModeExplore");
-        int slot = 0;
-
-        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
+        ActivateInputMode(0, L"GameModeExplore");
     }
     unkC0 = 0.0f;
     unkC4 = 0;
@@ -173,8 +181,7 @@ void GameModeExplore::Enter()
         s_postCutsceneInputFilterTimer = 2.0f;
     }
     if (s_postCutsceneInputFilterTimer > 0.0f) {
-        std::wstring name(L"PostCutsceneInputFilter");
-        static_cast<InputModes*>(InputModes::Get())->Push(&name);
+        PushInputMode(L"PostCutsceneInputFilter");
     }
     {
         int key = 0x2c;
@@ -188,8 +195,7 @@ void GameModeExplore::Enter()
         TutorialControl* t = g_clientExoApp->GetModule()->tutorial;
         if (t->unk88 != 0) {
             g_clientExoApp->SetPaused(1, 0);
-            std::wstring name(L"TrainingTutorialMode");
-            static_cast<InputModes*>(InputModes::Get())->Push(&name);
+            PushInputMode(L"TrainingTutorialMode");
         }
     }
 }

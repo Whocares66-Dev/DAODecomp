@@ -4,6 +4,7 @@
 // Isolate auxiliary declarations that conflict between standalone headers.
 #define CDataArrays CommandHeaderDataArrays
 #include "Command.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #undef CDataArrays
 #pragma pop_macro("small")
 #define Command CommandPoolHeaderCommand
@@ -29,13 +30,13 @@ public:
     char pad0[0x20];
     CDataArrays();
     void SetObject(int index, int value);
-    void SetString(int index, std::wstring* s);
+    void SetString(int index, ECBase::ECString* s);
 };
 
 class CVirtualMachine {
 public:
     int StackPopObject(int* value);
-    int StackPopResource(std::wstring* value);
+    int StackPopResource(ECBase::ECString* value);
     int StackPushEngineStructure(int a, int b);
 };
 
@@ -52,7 +53,7 @@ public:
 // FUNCTION: 0x0066E1F0
 int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
@@ -60,7 +61,7 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
         if (g_pVirtualMachine->StackPopResource(&name) == 0)
             return -639;
     }
-    std::wstring s(name);
+    ECBase::ECString s(name);
     AIMaster* master = g_clientExoApp->aiMaster;
     Command* cmd = reinterpret_cast<Command*>(master->pool->New());
     Command* held = cmd;

@@ -3,9 +3,7 @@
 #include "PopupData.h"  // verified class header (tools/adopt.py)
 // InputModes carries an older, layout-compatible string declaration.
 // Keep it distinct from the shared StdWString used by PopupData.
-#define wstring InputModesWString
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef wstring
 
 class EclipseGame {
 public:
@@ -77,7 +75,7 @@ public:
 __forceinline void DeactivateInputMode(const ECBase::ECString& name)
 {
     int slot = 0;
-    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, (void*)&name);
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
 }
 
 // FUNCTION: 0x0064CF30

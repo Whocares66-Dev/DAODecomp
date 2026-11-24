@@ -17,11 +17,7 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include <windows.h>
 #undef GetClassInfo
 #undef RegisterClass
-#include <utility>
-namespace InputModeStorage { using ::std::pair; }
-#define std InputModeStorage
 #include "InputModes.h"
-#undef std
 class Stub {
 public:
     void* GetAddress_0xC();
@@ -135,7 +131,7 @@ __forceinline void ClearTokenObject(const ECBase::ECString& name)
 // it as a string; its address is taken after construction, as in the original).
 __forceinline void PopInputMode(const ECBase::ECString& name)
 {
-    ((InputModes*)InputModes::Get())->Pop((void*)&name);
+    ((InputModes*)InputModes::Get())->Pop(name);
 }
 
 // FUNCTION: 0x00693DE0

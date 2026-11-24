@@ -3,7 +3,7 @@
 class NameEntryPool {
 public:
     char pad0[0x10];
-    std::vector<ScriptVariableNames::Entry*> slots;
+    ECBase::ECDynArray<ScriptVariableNames::Entry*> slots;
     unsigned int inUse;
     char mutex[0x20];
     void ReleaseEntry(ScriptVariableNames::Entry** p);
@@ -16,13 +16,7 @@ void NameEntryPool::ReleaseAllEntries()
     unsigned int i = 0;
     if (inUse > 0) {
         do {
-            ScriptVariableNames::Entry** ref;
-            if (i < slots.size()) {
-                ref = slots.first + i;
-            } else {
-                ref = &std::vector<ScriptVariableNames::Entry*>::s_default;
-            }
-            ReleaseEntry(ref);
+            ReleaseEntry(&slots[i]);
             ++i;
         } while (i < inUse);
     }

@@ -6,9 +6,7 @@
     void SetVector(unsigned int, Math::Vector4f*); \
     void SetFloat(unsigned int, float); \
     void SetFlag(unsigned int, int)
-#define vector CommandSaveVector
 #include "Command.h"
-#undef vector
 #undef GetInteger
 
 // Isolate the pool header's abbreviated Command definition. Restore the

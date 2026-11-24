@@ -1,11 +1,10 @@
 #include <memory>
-namespace key_std { using ::std::allocator; }
 #include <xutility>
 #include <new>
 // Both headers declare their own VC8 string and vector layouts.
-#define std key_std
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include "ScriptVariableKey.h"
-#undef std
 #include "CScriptLocation.h"
 // Command.h supplies the BlockRef layout. Add the list accessors used by this reader.
 namespace Gff4 { class GenericRef; }
@@ -14,7 +13,7 @@ namespace Gff4 { class GenericRef; }
     GenericRef GetGenericRefField(unsigned int idValue); \
     unsigned int GetListCount(); \
     BlockRef GetStructListElement(unsigned int index); \
-    std::wstring GetStringById(unsigned int idValue, void* defaultValue)
+    ECBase::ECString GetStringById(unsigned int idValue, void* defaultValue)
 #include "Command.h"
 #undef GetStructField
 
@@ -25,7 +24,7 @@ public:
     int unk4;
     float GetFloat();
     int GetInt32();
-    std::wstring GetWideString();
+    ECBase::ECString GetWideString();
 };
 
 }
@@ -37,7 +36,7 @@ public:
     int type;
     unsigned creator;
     unsigned target;
-    std::wstring ownScript;
+    ECBase::ECString ownScript;
     void* resourceNames;
     void* attachedPointers;
 };
@@ -61,14 +60,14 @@ public:
     void ReadFromSaveFixedList(int* param_1, int param_2, bool param_3);
     void ForScript_SetLocalInt(const void* key, int value, int create, bool flag);
     void ForScript_SetLocalFloat(const void* key, float value, int create, bool flag);
-    void ForScript_SetLocalString(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
     void ForScript_SetLocalObject(void* name, int value, int create, bool flag);
-    void ForScript_SetLocalResource(void* name, std::wstring* value, int create, bool flag);
-    std::vector<void*> byType[13];
+    void ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag);
+    ECBase::ECDynArray<void*> byType[13];
     int unkD0;
 };
 
-__forceinline const std::wstring& AsRef(const std::wstring& s) { return s; }
+__forceinline const ECBase::ECString& AsRef(const ECBase::ECString& s) { return s; }
 
 // FUNCTION: 0x007053D0
 void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool param_3)
@@ -79,8 +78,8 @@ void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool 
             SaveLocation loc;
             CScriptEvent ev;
             SaveCommand cmd;
-            std::wstring name;
-            std::wstring value;
+            ECBase::ECString name;
+            ECBase::ECString value;
             unsigned int count = fieldList.GetListCount();
             unsigned int i = 0;
             if (count > 0) {
@@ -95,7 +94,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool 
                     Gff4::GenericRef gref = elem.GetGenericRefField(0x426b);
                     unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
                     ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
-                    key.ScriptVariableKey_wstring(reinterpret_cast<Stub*>(this)->GetDword_0xD0(), (key_std::wstring*)&name, 1);
+                    key.ScriptVariableKey_wstring(reinterpret_cast<Stub*>(this)->GetDword_0xD0(), &name, 1);
                     switch (kind) {
                     case 1: {
                         int v = gref.GetInt32();
@@ -118,7 +117,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(int* param_1, int param_2, bool 
                         break;
                     }
                     case 12: {
-                        std::wstring res(AsRef(gref.GetWideString()));
+                        ECBase::ECString res(AsRef(gref.GetWideString()));
                         ForScript_SetLocalResource(&key, &res, param_2, param_3);
                         break;
                     }

@@ -1,27 +1,26 @@
 #pragma once
-#include "NamedWStringMap.h"
-namespace std {
-template<class K, class V> struct map {
-    void* find(void* out, void* key);
-    void* operator[](void* key);
-    int unk0;
-};
-}
+#include "ECBase/ECString.h"
+#include "WStringMap.h"
+
 namespace Online {
+// Online::TextTable has no header of its own yet: what InputNameTable needs of it. 0x2C bytes; constructed from a name
+// (0x00488930, the library's TextTable::TextTable_name).
 class TextTable {
 public:
     int pad0[11];
-    TextTable(std::wstring s);
+    TextTable(ECBase::ECString name);
     ~TextTable();
 };
 }
+
 namespace Input {
+// The input names' ids, a WStringMap<void*> of ids by name (constructor 0x00521760).
 class InputNameTable : public Online::TextTable {
 public:
     InputNameTable();
     ~InputNameTable();
-    NamedWStringMap map;
-    static void* Get();
-    int GetId(void* name);
+    WStringMap<void*> map;
+    static InputNameTable* Get();
+    int GetId(const ECBase::ECString& name);
 };
 }

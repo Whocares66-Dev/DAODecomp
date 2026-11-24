@@ -1,7 +1,14 @@
 // Supply the wide-string constructor omitted by the shared declaration.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
+}
+
 
 class SceneAttr {
 public:
@@ -75,9 +82,7 @@ void GameModeGUI::Enter()
     field95 = 1;
     GameMode::Enter();
     {
-        std::wstring name(L"GameModeGUI");
-        int slot = 0;
-        ((InputModes*)InputModes::Get())->Activate(&slot, &name);
+        ActivateInputMode(0, L"GameModeGUI");
     }
     wasPaused = ((Stub*)((char*)g_clientExoApp + 0xd8))->GetByte_0xC();
     g_clientExoApp->SetPaused(1, 0);
