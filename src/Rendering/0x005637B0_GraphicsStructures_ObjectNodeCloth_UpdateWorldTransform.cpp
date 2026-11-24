@@ -9,15 +9,11 @@
 #include <intrin.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#define ECBase NodeECBase
 #define IFaceAnimatableNode NodeFaceAnimatable
 #define PhysicsObject NodePhysicsObject
-#define Core NodeCore
 #include "GraphicsStructures/ObjectNode.h"
-#undef Core
 #undef PhysicsObject
 #undef IFaceAnimatableNode
-#undef ECBase
 
 #include "ECBase/ECString.h"
 #include "Graphics/IMemoryFootprint.h"
@@ -47,15 +43,15 @@
 #undef std
 #define PhysicsCloth ObjectPhysicsCloth
 #define Quaternion PhysicsObjectQuaternion
-#define ECString PhysicsObjectString
+// Physics/PhysicsObject.h still carries private ECBase/Core copies (its own cluster): kept apart
+#define ECBase PhysicsObjectBase
+#define Core PhysicsObjectCore
 #include "Physics/PhysicsObject.h"
-#undef ECString
+#undef Core
+#undef ECBase
 #undef Quaternion
 #undef PhysicsCloth
 namespace SceneContainers { using ::std::pair; }
-#define std SceneContainers
-#define Core SceneCore
-#define ECDynArray SceneDynArray
 #define Object SceneObject
 #define Quaternion SceneQuaternion
 #define Vec4 SceneVec4
@@ -65,9 +61,6 @@ namespace SceneContainers { using ::std::pair; }
 #undef Vec4
 #undef Quaternion
 #undef Object
-#undef ECDynArray
-#undef Core
-#undef std
 #include "Physics/IPhysicsScene.h"
 
 namespace GraphicsStructures {

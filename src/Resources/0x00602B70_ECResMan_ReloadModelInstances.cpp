@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // best attempt, score 41 (0 = match), GPT-6.1 Terra (Codex): Best score 41, 581 bytes, no reference problems; differences at +0xb2-0xd4 initialization and color stack offset, +0xec-0x109 selection registers, +0x11d comparison direction, +0x14c-0x163 and +0x1e3 color offset. Grouped vector and temporary locals to match frame and calls, pointer selection improved score from 333 to 41; alignment and declaration-order variants failed to fix color allocation. Suspect padded or naturally aligned color type and source-level accessor shape.
 #include <windows.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
@@ -8,7 +9,7 @@ public:
     static GraphicsStructuresManager* Get();
     virtual void vf00();
     virtual void vf04();
-    virtual Graphics::IBaseObject* vf08(void* a, void* b, int c, int d, int e, const std::wstring* f, const std::wstring* g);
+    virtual Graphics::IBaseObject* vf08(void* a, void* b, int c, int d, int e, const ECBase::ECString* f, const ECBase::ECString* g);
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -25,7 +26,7 @@ public:
     virtual void vf40();
     virtual void vf44();
     virtual void vf48();
-    virtual bool FillIds(void* resource, std::vector<GraphicsStructures::Object*>* ids);
+    virtual bool FillIds(void* resource, ECBase::ECDynArray<GraphicsStructures::Object*>* ids);
 };
 }
 
@@ -46,7 +47,7 @@ public:
 }
 
 extern Graphics::IGraphics* g_graphics;
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class ECResMan {
 public:
@@ -55,12 +56,12 @@ public:
 
 // The scene header omits the out-of-line string constructor and assignment.
 struct NameStorage {
-    __declspec(align(4)) char bytes[sizeof(std::wstring)];
+    __declspec(align(4)) char bytes[sizeof(ECBase::ECString)];
     void FUN_004C0D90();
-    std::wstring& FUN_004C2AB0(const std::wstring&);
-    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(bytes); }
+    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
+    __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(bytes); }
     __forceinline NameStorage() { FUN_004C0D90(); }
-    __forceinline ~NameStorage() { get().~wstring(); }
+    __forceinline ~NameStorage() { get().~ECString(); }
 };
 
 typedef Graphics::IBaseObject Model;
@@ -69,7 +70,7 @@ class ModelMethods {
 public:
     virtual void vf00();
     virtual void vf04();
-    virtual const std::wstring& GetName();
+    virtual const ECBase::ECString& GetName();
     virtual void vf0C();
     virtual void SetPosition(Vec4*);
     virtual void vf14();
@@ -88,7 +89,7 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
     struct Locals {
         int pad[3];
         Quaternion orientation;
-        std::vector<GraphicsStructures::Object*> ids;
+        ECBase::ECDynArray<GraphicsStructures::Object*> ids;
         void* key;
         Vec4 transform;
         Quaternion color;
@@ -98,15 +99,15 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
         return 0;
     }
     Graphics::ISceneInstance* scene = g_graphics->GetScene();
-    int count = ctx.ids.first == 0 ? 0 : (ctx.ids.last - ctx.ids.first);
+    int count = ctx.ids.RawFirst() == 0 ? 0 : (ctx.ids.RawLast() - ctx.ids.RawFirst());
     Quaternion& col = ctx.orientation; col.x=0.0f; col.y=0.0f; col.z=0.0f; col.w=1.0f;
     __declspec(align(16)) Vec4 pos; pos.w=1.0f; pos.x=0.0f; pos.y=0.0f; pos.z=0.0f;
     NameStorage name;
     for (int i = 0; i < count; ++i) {
         Model* obj;
         GraphicsStructures::Object** entry;
-        GraphicsStructures::Object** first = ctx.ids.first;
-        unsigned size = first ? ctx.ids.last-first : 0;
+        GraphicsStructures::Object** first = ctx.ids.RawFirst();
+        unsigned size = first ? ctx.ids.RawLast()-first : 0;
         if ((unsigned)i < size) entry=first+i;
         else entry=&ECBase::ECDynArray<GraphicsStructures::Object*>::s_default;
         obj=reinterpret_cast<Model*>(*entry);

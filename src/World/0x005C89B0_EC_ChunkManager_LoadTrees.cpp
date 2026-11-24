@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include <new>
 #include <xutility>

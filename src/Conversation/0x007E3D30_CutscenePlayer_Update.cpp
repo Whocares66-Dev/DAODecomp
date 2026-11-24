@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xutility>
 // Full Update body: 0x007E3D30 through 0x007E45BD, including its jump table.
 #include <windows.h>

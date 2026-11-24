@@ -4,11 +4,8 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // The reconstructed headers carry different container and string declarations.
 // Use the scene containers and the complete string copy API in this unit.
 #define NOMINMAX
-#include "ECFileAccess/ImageTextInfo.h"
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
-#define wstring SceneWString
 #include "Graphics/ISceneInstance.h"
-#undef wstring
 
 // Candidate for 0x00528BB0 Eclipse::IGraphicsInternal::EndFrame.
 
@@ -39,8 +36,8 @@ public:
 
 class ShaderParameter {
 public:
-    ShaderParameter(std::wstring n, int a7, int a8, Quad area, int a13, unsigned char a14, int a15);
-    std::wstring name;
+    ShaderParameter(ECBase::ECString n, int a7, int a8, Quad area, int a13, unsigned char a14, int a15);
+    ECBase::ECString name;
     int unk1C;
     int unk20;
     int unk24;
@@ -145,12 +142,6 @@ public:
 };
 }
 
-class RenderOperationRange {
-public:
-    std::vector<int> values;
-    template<class T> void GetVectorRange(T** outBegin, T** outEnd);
-};
-
 namespace Eclipse {
 class IGraphicsInternal : public IGraphics {
 public:
@@ -167,8 +158,8 @@ public:
     unsigned char gameRenderingFlag;                  // +0x114
     bool f_115;                                       // +0x115
     char pad116[0x6];
-    RenderOperationRange vecRange;                 // +0x11C
-    std::wstring screenshotName;                      // +0x12C
+    ECBase::ECDynArray<IGameRenderOperation*> vecRange;  // +0x11C
+    ECBase::ECString screenshotName;                      // +0x12C
     int f148;                                         // +0x148
     int f14C;                                         // +0x14C
     int f150;                                         // +0x150
@@ -189,18 +180,7 @@ extern unsigned char* g_currentFrameBufferEffects;
 extern unsigned char DAT_00C1EAD4;
 extern unsigned char g_finalScenePass;
 extern unsigned char* g_GUISystem;
-extern std::wstring g_emptyString;
-
-template<class T> void RenderOperationRange::GetVectorRange(T** outBegin, T** outEnd)
-{
-    if (values.size() != 0) {
-        *outBegin = (T*)values.first;
-        *outEnd = (T*)values.last;
-    } else {
-        *outBegin = 0;
-        *outEnd = 0;
-    }
-}
+extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x00528BB0
 void Eclipse::IGraphicsInternal::EndFrame(bool present)
@@ -232,12 +212,12 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
     ((Stub*)TexManager::TextureManager::Get())->NoOp();
 
     for (i = 0; i < offscreenScenes.size(); ++i) {
-        scene = offscreenScenes.At(i);
+        scene = offscreenScenes[i];
         if (scenesFlag) scene->drawOnce = 1;
         if (scene->IsActive()) {
             ++s_scenesRendered;
             g_finalScenePass = 0;
-            RenderScene(offscreenScenes.At(i));
+            RenderScene(offscreenScenes[i]);
         }
     }
 
@@ -282,7 +262,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
     {
         IGameRenderOperation** vbeg;
         IGameRenderOperation** vend;
-        vecRange.GetVectorRange(&vbeg, &vend);
+        vecRange.GetRange(&vbeg, &vend);
         IGameRenderOperation** q = vbeg;
         IGameRenderOperation** end = vend;
         for (; q < end; q++) {

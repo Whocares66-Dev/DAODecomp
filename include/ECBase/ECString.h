@@ -109,6 +109,10 @@ public:
     void Assign(const char* s);
     int FUN_004C1090(void* delims, unsigned pos);
     ECString operator+(long n) const;  // 0x004C3510: *this + ECString(n, 0) (0x004C2770) through operator+(const ECString&) 0x004C3360
+    // 0x004C3580 (the address library's 4564, unnamed upstream): *this + ECString(n, 0) built through the
+    // (unsigned long, format) constructor 0x004C2840, then operator+(const ECString&) 0x004C3360; ret 8
+    // (PortraitRenderer::Setup 0x007F3E20)
+    ECString operator+(unsigned long n) const;
     void Split(void* delims, void* out);
     // 0x004C4BC0 (INFERRED name): writes the string to the stream through std::operator<< 0x004C45A0 and returns it
     // (string in ecx, the stream pushed, ret 4) (ResetWideStringStream 0x0050F440).
@@ -127,6 +131,10 @@ public:
     ECString(long value, const wchar_t* format);
 };
 
+// 0x004C35F0 (ECBase::operator+(const wchar_t*,const ECBase::ECString&), the address library's 4565): cdecl
+// (result, text, string): an empty result for a null text, else std::operator+ 0x004C26B0 assigned into it
+// (Command::GetDisplayName 0x00744A80, PortraitRenderer::Setup 0x007F3E20).
+ECString operator+(const wchar_t* text, const ECString& s);
 }
 
 

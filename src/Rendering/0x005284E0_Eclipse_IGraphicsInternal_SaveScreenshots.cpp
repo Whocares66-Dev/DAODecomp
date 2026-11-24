@@ -3,9 +3,7 @@
 // The scene header supplies its own container declarations.
 #include <utility>
 namespace SceneContainers { using ::std::pair; }
-#define std SceneContainers
 #include "Graphics/ISceneInstance.h"
-#undef std
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x005284E0 Eclipse::IGraphicsInternal::SaveScreenshots.
 
@@ -77,7 +75,7 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
     if (renderer != 0 && directDriver != 0) {
         renderer->SaveQueuedScreenshots();
         for (unsigned i = 0; i < offscreenScenes.size(); ++i) {
-            Graphics::ISceneInstance* scene = offscreenScenes.At(i);
+            Graphics::ISceneInstance* scene = offscreenScenes[i];
             if (scene != 0) {
                 Renderer::Renderer* r = (Renderer::Renderer*)scene->offscreenTarget;
                 if (r != 0) r->SaveQueuedScreenshots();

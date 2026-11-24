@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xutility>
 #include <windows.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -21,38 +22,7 @@ namespace ChunkHeaderStd { template<class T> class vector; }
 #undef CExteriorChunk
 #undef std
 
-namespace std {
-template<> class vector<EC::ChunkTile*> {
-public:
-    int head; EC::ChunkTile** first; EC::ChunkTile** last; EC::ChunkTile** end;
-    static EC::ChunkTile* s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline EC::ChunkTile*& operator[](unsigned n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return first[n];
-    }
-    __forceinline EC::ChunkTile*& At(unsigned i) {
-        if (i < size()) return (*this)[i];
-        return s_default;
-    }
-};
-}
-namespace ECBase {
-template<> class ECDynArray<unsigned int> : public std::vector<unsigned int> {
-public: void Clear(bool);
-};
-}
-
-namespace std { wstring operator+(const wstring&, const wchar_t*); }
-class RimName {
-    int storage[sizeof(std::wstring) / sizeof(int)];
-public:
-    __forceinline ~RimName() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
-    __forceinline RimName(const std::wstring& lhs, const wchar_t* rhs, std::wstring*& value) {
-        typedef std::wstring* (__thiscall *ConcatProc)(const std::wstring&, std::wstring*, const wchar_t*);
-        value = ((ConcatProc)static_cast<std::wstring (*)(const std::wstring&, const wchar_t*)>(&std::operator+))(lhs, reinterpret_cast<std::wstring*>(storage), rhs);
-    }
-};
+#include "ECBase/ECDynArray.h"
 
 namespace ECMemory {
 void __cdecl Free(void* p);
@@ -65,7 +35,7 @@ template<class T> void VectorClear(T& array, bool flag);
 namespace ECResMan {
 class ResMan {
 public:
-    bool ReleaseRim(const std::wstring& name);
+    bool ReleaseRim(const ECBase::ECString& name);
 };
 ResMan* __cdecl Manager();
 }
@@ -132,8 +102,8 @@ public:
     int pad3[(0x2a8 - 0x268) / 4];
     ECBase::ECDynArray<GraphicsStructures::Object*> sceneObjects;
     int pad4[(0x308 - 0x2b8) / 4];
-    std::wstring names[2];              // 0x308
-    std::vector<ChunkTile*> chunks;  // 0x340: head, first (0x344), last (0x348)
+    ECBase::ECString names[2];              // 0x308
+    ECBase::ECDynArray<ChunkTile*> chunks;  // 0x340: first at 0x344, last at 0x348
     void Unload(void* area, bool flag);
 };
 
@@ -144,32 +114,30 @@ void EC::CExteriorChunk::Unload(void* area, bool flag)
 {
     if (flag) {
         for (unsigned i = 0; i < chunks.size(); ++i) {
-            chunks.At(i)->DropToCoarseDetail(area);
+            chunks[i]->DropToCoarseDetail(area);
         }
         goto done;
     }
     {
         for (unsigned i = 0; i < chunks.size(); ++i) {
-            chunks.At(i)->unk2BC = -1;
-            chunks.At(i)->RemoveOtherDetailModels(area);
-            delete chunks.At(i);
+            chunks[i]->unk2BC = -1;
+            chunks[i]->RemoveOtherDetailModels(area);
+            delete chunks[i];
         }
     }
     ((ECBase::ECDynArray<unsigned int>*)&chunks)->Clear(false);
     loadState = 2;
     if (roomId == -3) {
         for (unsigned i = 0; i < sceneObjects.size(); ++i) {
-            (*(Graphics::ISceneInstance**)((char*)area + 0x4e0))->RemoveObject(sceneObjects.At(i), false);
-            delete sceneObjects.At(i);
+            (*(Graphics::ISceneInstance**)((char*)area + 0x4e0))->RemoveObject(sceneObjects[i], false);
+            delete sceneObjects[i];
         }
         ((VectorClearProc)&Core::VectorClear<ECBase::ECDynArray<GraphicsStructures::Object*> >)(sceneObjects, false);
         if (roomId != -3) goto rim;
     } else {
 rim:
         for (int k = 0; k < 2; k++) {
-            std::wstring* value;
-            RimName name(names[k], L".rim", value);
-            ECResMan::Manager()->ReleaseRim(*value);
+            ECResMan::Manager()->ReleaseRim(names[k] + L".rim");
         }
     }
     if (forest104 != 0) {

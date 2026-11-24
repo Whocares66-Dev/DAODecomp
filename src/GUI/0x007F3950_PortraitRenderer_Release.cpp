@@ -1,16 +1,8 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x007F3950 PortraitRenderer::Release.
 
 // Use the verified string representation with the out-of-line constructors below.
-#define wstring SceneWString
 #include "Graphics/ISceneInstance.h"
-#undef wstring
-namespace std {
-class wstring : public SceneWString {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 namespace Renderer {
 class Renderer {
@@ -79,7 +71,7 @@ public:
     virtual void vf08(); virtual void NotifyObservers(); virtual void vf10(); virtual void vf11();
     virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
     virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
-    virtual void vf20(); virtual void vf21(std::wstring* out);
+    virtual void vf20(); virtual void vf21(const ECBase::ECString& text);
 };
 
 class CCCreature : public CCObject {
@@ -137,10 +129,7 @@ void PortraitRenderer::Release()
         }
         unk18 = 0;
     }
-    {
-        std::wstring s(L"");
-        sourceCreature->portrait.vf21(&s);
-    }
+    sourceCreature->portrait.vf21(L"");
     sourceCreature->portrait.NotifyObservers();
     unkC = 0;
     if (unk8 != 0) {

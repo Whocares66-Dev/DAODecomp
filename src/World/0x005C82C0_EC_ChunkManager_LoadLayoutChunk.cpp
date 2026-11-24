@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 class IAreaLayout;
 // The shared declaration omits the layout's virtual destructor and mask builder.
@@ -42,7 +43,7 @@ class ChunkManager {
 public:
     virtual ~ChunkManager();
     char pad0[0x42C - 4];
-    std::wstring layoutName;
+    ECBase::ECString layoutName;
     char pad1[0x4E0 - (0x42C + 0x1C)];
     Graphics::ISceneInstance* scene4E0;
     char pad2[0x530 - 0x4E4];
@@ -64,10 +65,10 @@ void EC::ChunkManager::LoadLayoutChunk()
         }
         layoutChunk = 0;
     }
-    std::wstring* name = &layoutName;
+    ECBase::ECString* name = &layoutName;
     CExteriorChunk* p = NewExteriorChunk(-3, -1, name);
     if (p != 0) {
-        std::wstring s = *name + L".rim";
+        ECBase::ECString s = *name + L".rim";
         int st = ECResMan::Manager()->GetRimLoadState(&s);
         int c, d;
         if (st == 2 ? true : (d = p->field2A0, c = p->field298, ECResMan::Manager()->LoadRim(&s, true, 0, 0, -1, c, d))) {

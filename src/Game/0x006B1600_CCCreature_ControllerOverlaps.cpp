@@ -3,13 +3,8 @@
 #include <xmmintrin.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<class T, class A>
-__forceinline vector<T,A>::vector(unsigned count) : first(0), last(0), capacity(0)
-{
-    if (count != 0) resize(count);
-}
-}
+// out of line, as the exe calls them
+namespace std { template<> void vector<void*>::push_back(void* const& value); template<> void vector<void*>::_Tidy() throw(); }
 
 namespace SmartData {
 class Attribute {
@@ -142,7 +137,7 @@ bool CCCreature::ControllerOverlaps(void* position)
                 a.z = 0.0f;
                 b.x = 0.0f;
                 b.y = 0.0f;
-                std::vector<void*> hits(0);
+                std::vector<void*> hits;
                 b.z = 0.0f;
                 void* attr = attr4.Get();
                 hits.push_back(attr);

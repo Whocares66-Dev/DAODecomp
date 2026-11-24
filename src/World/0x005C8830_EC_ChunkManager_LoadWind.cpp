@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x005C8830 EC::ChunkManager::LoadWind.
 
 #include <stddef.h>

@@ -64,13 +64,7 @@ template<> __declspec(nothrow) void ToolStd::vector<unsigned int>::_Tidy();
 #include "Container12.h"
 #include "Messages/MessageReceiver.h"
 namespace SceneStd { using ToolStd::pair; }
-#define std SceneStd
-#define Core SceneCore
-#define Multithreading SceneMultithreading
 #include "Graphics/ISceneInstance.h"
-#undef std
-#undef Core
-#undef Multithreading
 #define std SEffectStd
 #define Stub SEffectStub
 #include "SEffectsHolder.h"

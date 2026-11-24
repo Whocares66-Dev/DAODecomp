@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // The legacy headers carry independent helper layouts.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset

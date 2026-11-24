@@ -1,5 +1,5 @@
 #include <windows.h>
-#include <ResourceHandle.h>
+#include "WideStringStream.h"
 #include "ECBase/ECString.h"
 
 // The scene header's small container declarations are private to that interface.
@@ -7,20 +7,9 @@
 #include <new>
 #include <utility>
 namespace SceneStd { using ::std::pair; }
-#define std SceneStd
-#define Multithreading SceneMultithreading
 #include "Graphics/ISceneInstance.h"
-#undef Multithreading
-#undef std
 
 // Stream operations used by the screenshot name builder.
-class ScreenshotStream {
-public:
- ScreenshotStream(); ~ScreenshotStream(); int pad[0x88/4];
- ECBase::ECString FUN_004D2660();
- __forceinline void reset() { ((std::basic_istream<wchar_t>*)this)->clear(); }
- __forceinline std::basic_ostream<wchar_t>& os() { return *(std::basic_ostream<wchar_t>*)((char*)this+8); }
-};
 
 class CCObject;
 class CCCreature;
@@ -44,23 +33,10 @@ public:
 };
 }
 
-namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
-public:
-    SynchSafePointer& operator=(const SynchSafePointer& p) { ResourceHandle::operator=(p); return *this; }
-    SynchSafePointer() {}
-    ~SynchSafePointer() { Release(); }
-    SynchSafePointer(const SynchSafePointer& p) { CopyFrom(p); }
-    void CopyFrom(const SynchSafePointer&);
-    SynchSafePointer(void* p);
-    void Release();
-};
-}
-
 class CAppearance {
 public:
     char pad0[0x1e4];
-    ResourceHandle h1e4;
+    Multithreading::SynchSafePointer<int> h1e4;
 };
 
 // The morph-capable model extends the scene object's primary interface.
@@ -80,7 +56,7 @@ public:
     virtual void MorphSlotD8();
     virtual void MorphSlotDC();
     virtual void MorphSlotE0();
-    virtual const ResourceHandle& GetMorphSafePointer();
+    virtual const Multithreading::SynchSafePointer<int>& GetMorphSafePointer();
 };
 
 class CCObject { public: Graphics::IBaseObject* GetModelObject(); };
@@ -135,15 +111,15 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
     static unsigned s_screenshotIndex;
     if (attr5c.Get() != 0) {
         if (field30c == 0) {
-            ScreenshotStream ss;
+            WideStringStream ss;
             {
-            ss.reset();
-            std::operator<<(ss.os(), L"CharGenScreenshot");
+            ss.stream.clear();
+            ss.stream << L"CharGenScreenshot";
             unsigned value = s_screenshotIndex;
             s_screenshotIndex = value + 1;
-            ss.reset();
-            ss.os().operator<<(value);
-            field310 = TexManager::TextureManager::Get()->CreateRenderTarget(ss.FUN_004D2660(), 0x100, 0x200, 1, 3, 0, 1, 0);
+            ss.stream.clear();
+            ss.stream << value;
+            field310 = TexManager::TextureManager::Get()->CreateRenderTarget(ss.str(), 0x100, 0x200, 1, 3, 0, 1, 0);
             }
             if (field310.target == 0) {
                 return;
@@ -161,7 +137,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
         MorphObject* model = mo ? (MorphObject*)((char*)mo - 8) : 0;
         CCCreature* o2 = attr5c.Get();
         CAppearance* m = o2->model7b0;
-        const ResourceHandle& h = model->GetMorphSafePointer();
+        const Multithreading::SynchSafePointer<int>& h = model->GetMorphSafePointer();
         m->h1e4 = h;
         field30c->SetCreature(attr5c.Get(), false, false, 0);
         { Multithreading::SynchSafePointer<int> bc2((void*)0);

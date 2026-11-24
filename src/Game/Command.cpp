@@ -2,9 +2,6 @@
 #include "../../include/ECBase/ECString.h"
 #include "../../include/LocString.h"
 #include "../../include/Gff4/Template.h"
-// 0x004C35F0 (unnamed upstream): cdecl (result, text, string): an empty result for a null text, else
-// std::operator+ 0x004C26B0 assigned into it. Belongs in ECString.h (reported); declared here for now.
-namespace ECBase { ECString operator+(const wchar_t* text, const ECString& s); }
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 extern CRules* g_rules;
