@@ -96,3 +96,34 @@ The other ~118 functions of the unit still sit in their own files on private vie
 header). Each moves into PhysicsScene.cpp as it is rewritten on the real fields; the containers are now declared, so
 the remaining work is per function. CreateController 0x00821B40 includes the real header but still carries its own
 controller-descriptor views.
+
+## PSU2 (second pass)
+
+**FetchResults 0x00822E20 matches.** The walk's iterator pair escaped through two calls whose bodies were hidden:
+DefaultSet's Begin/Next (declared only) and the pair's default constructor (an explicit specialization declared
+only). With their bodies visible (pattern RI) the pair's words are read when needed and kept in ebp/edi, as in the
+exe:
+- DefaultSet.h defines Begin 0x006AD480 and Next 0x006AD4D0 out of class (not inline, so still out-of-line calls);
+  they return the current value, as the exe's do (eax = the default's address when the set is empty or done).
+- PhysicsScene.cpp gives the explicit specialization of `pair<set<PhysicsActor*>::const_iterator,bool>::pair()` a
+  body, `__declspec(noinline)` so it stays the out-of-line call 0x005389F0.
+- The element is read as `PhysicsActor* const& actor = it.second ? *it.first : *defaultValue;`: the exe tests the
+  flag once (mov al / test al, shared with the loop condition) and keeps the element's address (the dead
+  `lea eax,[edi+0xC]`). A plain `*it.first` gives cmp byte / no lea (255); the by-value ternary 221.
+- The two per-function files 0x006AD480 / 0x006AD4D0 still define Begin/Next on private views (they match); they
+  become annotations on DefaultSet.h's bodies when DefaultSet's own unit is placed.
+
+**Moved into PhysicsScene.cpp (5 more, all MATCH):** QueueClothRelease 0x00829D90, QueueControllerRelease 0x00829E10
+(the controller release queue holds IPhysicsController*, which the capsule queues itself as), CreatePhysicsObject
+0x0082C400, ReleaseStaticActors 0x008245E0 and ReleaseStaticSecondaryObjects 0x00824650 (ReleaseNxActor 0x00823D20
+and ReleaseSdkResource 0x00823DA0 declared in the header). The restored file holds 24 functions, all MATCH.
+
+**Measured** (53 units: every unit reaching a changed header, transitively, plus every changed or deleted file) against
+an export of master 4ca0c9fea: 188 of 193 -> 188 of 191. Better: the constructor 0x0082DA80 and destructor 0x0082D410.
+The only "worse" are 0x00821410 / 0x00821420, IPhysicsScene's destructors now COMDAT set-asides without a body (by
+design, as IMemoryFootprint's). Every unit compiles; no stand-ins added.
+
+**Still in their own files (101):** each sits on private views whose callees the library names in forms the real
+headers do not yet declare (e.g. SetTriggerReport calls the folded Stub::SetDword_0x4 setter, AddDynamicActor
+std::set<unsigned int>::Insert 0x00870780, the VariableSetPool<T> and PhysicsEntityReport<T> template members,
+UserDataEncoder). They move per function as those headers are written; the survey is scratch/psu2/survey.py.
