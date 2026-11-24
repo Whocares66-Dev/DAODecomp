@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 // The factory renames the base and supplies its destructor in that translation unit.
 #pragma push_macro("IAffinityDirective")
 #ifdef IAffinityDirective
@@ -10,13 +11,6 @@ namespace Renderer {
 inline IAffinityDirective::~IAffinityDirective() {}
 }
 #endif
-namespace std {
-struct wstring {
-    int pad0[6];
-    wstring();
-    ~wstring();
-};
-}
 namespace Renderer {
 class ADMaterialNameAffinity : public IAffinityDirective {
 public:
@@ -26,8 +20,7 @@ public:
     virtual void Merge(void* other);
     virtual int GetKind();
     ADMaterialNameAffinity(const wchar_t* name);
-    std::wstring name;
-    char pad1c[4];
+    ECBase::ECString name;
 };
 }
 #pragma pop_macro("IAffinityDirective")
