@@ -22,9 +22,7 @@ __declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id
     unk21 = false;
     unk22 = false;
     unk24 = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
+    ClearUnk40();
 }
 
 __declspec(noinline) void Floaty::QueueCreate(int symbolId)
