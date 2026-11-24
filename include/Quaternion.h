@@ -5,19 +5,7 @@
 #include <math.h>
 #include <xmmintrin.h>
 
-struct Vector3 {
-    float x, y, z;
-    Vector3() {}
-    Vector3(float x, float y, float z) : x(x), y(y), z(z) {}
-    static __forceinline Vector3* UnitX() { static Vector3 s_vector(1.0f, 0.0f, 0.0f); return &s_vector; }
-    static __forceinline Vector3* UnitY() { static Vector3 s_vector(0.0f, 1.0f, 0.0f); return &s_vector; }
-    static __forceinline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }
-    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
-    static int Equals(const Vector3* a, const Vector3* b);
-    static Vector3* NormalizedOrXAxis(Vector3* out, const Vector3* in);
-    __forceinline void SetX(float value) { x = value; }
-    __forceinline void SetYZ(float y, float z) { this->y = y; this->z = z; }
-};
+#include "Math/Vector3.h"
 
 struct __declspec(align(16)) AxisVector3 { float x, y, z; };
 

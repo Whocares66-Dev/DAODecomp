@@ -1,3 +1,4 @@
+#include "Math/Vector3.h"
 #include <new>
 // These reconstructed headers carry distinct private dependency layouts.
 // Scope those layouts to their originating header in this translation unit.

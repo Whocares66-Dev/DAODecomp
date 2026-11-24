@@ -3,9 +3,7 @@
 #include <xmmintrin.h>
 // Supply the missing static declaration from 0x004EE570_Vector3_ToAngle.cpp
 // alongside Vector3's other static helpers until the shared header declares it.
-#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); static float ToAngle(const Vector3& v)
 #include "Quaternion.h"
-#undef NormalizedOrXAxis
 
 using Math::Vector4f;
 

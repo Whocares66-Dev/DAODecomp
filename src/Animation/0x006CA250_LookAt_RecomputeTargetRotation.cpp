@@ -1,12 +1,10 @@
 // Candidate for 0x006CA250 LookAt::RecomputeTargetRotation.
 #include <xmmintrin.h>
 // Add declarations used by this caller until the shared header exposes them.
-#define Equals(...) Equals(__VA_ARGS__); static float ToAngle(const Vector3&); static float Elevation(const Vector3*)
 #define Conjugate(...) Conjugate(__VA_ARGS__); Quaternion Conjugate()
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 #undef Conjugate
-#undef Equals
 
 extern float g_minPitchDegrees;
 
