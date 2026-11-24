@@ -1,6 +1,6 @@
+#include "ECBase/ECString.h"
 // best attempt, score 1552 (0 = match), GPT-6.1 Terra (Codex): Best score 1552, first difference +0xe; frame and local temporary placement differ throughout. Tried explicit locals, temporary strings and integer references, inlined wrapper, branch ordering and declaration variations. Temporaries reproduce the 0x1c0 frame with first difference +0x2d but produce score 1646; suspect original uses a mixture of statement temporaries and reused locals. One experimental check had a compile error.
-namespace std { class wstring { public: wstring(const wchar_t*); ~wstring(); int pad[7]; }; }
-class InputModes { public: static void* Get(); void Activate(const int&, const std::wstring&); };
+class InputModes { public: static void* Get(); void Activate(const int&, const ECBase::ECString&); };
 namespace SmartData { class Attribute { public: int unk0; int Get(); }; }
 class Stub { public: unsigned char GetByte_0xC(); };
 class CCParty { public: int IsInParty(unsigned int); };
@@ -213,7 +213,9 @@ class GameModeExplore { public:
  static bool s_movePressed, s_dragSelecting; static SmartData::Attribute g_abilityTargeting;
  int GetAimTargetType(); bool AimRecordValid(AimRecord*, unsigned char); bool ValidTarget(void*, int); void UpdateInputContext();
 };
-#define ACTIVATE_LOCAL(text) { std::wstring name(L##text); ((InputModes*)InputModes::Get())->Activate(2, name); }
+// The mode name is the caller's temporary, built before the input modes are fetched.
+static __forceinline void ActivateMode(const ECBase::ECString& name) { ((InputModes*)InputModes::Get())->Activate(2, name); }
+#define ACTIVATE_LOCAL(text) { ActivateMode(L##text); }
 #define ACTIVATE_TEMP(text) { ((InputModes*)InputModes::Get())->Activate(2, L##text); }
 // FUNCTION: 0x00710120
 void GameModeExplore::UpdateInputContext() {

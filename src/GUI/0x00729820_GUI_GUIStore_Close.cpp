@@ -1,16 +1,7 @@
-#define wstring ObserverSDKWString
+#include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 namespace SmartData {
 class Attribute {
@@ -49,7 +40,7 @@ public:
     virtual void vf3();
     virtual void vf4();
     virtual void vf5();
-    virtual unsigned GetKey(std::wstring* name);
+    virtual unsigned GetKey(ECBase::ECString* name);
 };
 
 class TokenManager {
@@ -117,23 +108,25 @@ public:
 };
 }
 
+// Token objects by name: the name is the caller's temporary.
+static __forceinline void SendCloseStore(const ECBase::ECString& name)
+{
+    Messages::CloseStoreMessage msg;
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    Messages::Send(&msg, tm->GetObject(tm->data.GetKey(const_cast<ECBase::ECString*>(&name))));
+}
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->data.GetKey(const_cast<ECBase::ECString*>(&name)));
+}
+
 // FUNCTION: 0x00729820
 void GUI::GUIStore::Close()
 {
     GUI::GUIScene::Close();
-    {
-        std::wstring name(L"Store");
-        Messages::CloseStoreMessage msg;
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned key = tm->data.GetKey(&name);
-        Messages::Send(&msg, tm->GetObject(key));
-    }
-    {
-        std::wstring name(L"Store");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned key = tm->data.GetKey(&name);
-        tm->ClearObject(key);
-    }
+    SendCloseStore(L"Store");
+    ClearToken(L"Store");
     obs0.StopObservingAll();
     void* p = attr.Get();
     if (p != 0) {

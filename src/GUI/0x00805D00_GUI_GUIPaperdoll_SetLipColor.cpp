@@ -1,24 +1,11 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    int pad0[5];
-    unsigned _Mysize;
-    unsigned _Myres;
-};
-}
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString(const wchar_t* s) : std::wstring(s) {}
-};
+
 
 template<class T> class ECDynArray {
 public:
@@ -70,20 +57,27 @@ public:
 };
 }
 
+// The part and parameter names are the caller's temporaries (AGENTS.md's helper-with-literal rule).
+static __forceinline void SetMaterialFloat(GUI::GUIPaperdoll* doll, const ECBase::ECString& part,
+                                           const ECBase::ECString& parameter, int component, float value)
+{
+    doll->SetMorphMaterialFloat((void*)&part, (void*)&parameter, component, value);
+}
+static __forceinline void SetLipTint(GUI::GUIPaperdoll* doll, const ECBase::ECString& part, const ECBase::ECString& parameter)
+{
+    doll->SetMorphMaterialFloat((void*)&part, (void*)&parameter, 0, doll->unk2BC);
+}
+
 // FUNCTION: 0x00805D00
 void GUI::GUIPaperdoll::SetLipColor(float value) {
     unk2B8 = value;
     CharGenMorphConfig* cfg = CharGenMorphConfig::Get();
     unsigned idx = (unsigned)unk2B8;
     field_0x1E4->colors[1] = cfg->colors[idx];
-    if (field_0x1E4->colors[1]._Mysize) {
-        ECBase::ECString mml(L"mml_vTintMaskColours");
-        ECBase::ECString face(L"FaceM1");
-        SetMorphMaterialFloat(&face, &mml, 0, unk2BC);
+    if (field_0x1E4->colors[1].size()) {
+        SetLipTint(this, L"FaceM1", L"mml_vTintMaskColours");
     } else {
-        ECBase::ECString mml(L"mml_vTintMaskColours");
-        ECBase::ECString face(L"FaceM1");
-        SetMorphMaterialFloat(&face, &mml, 0, 0.0f);
+        SetMaterialFloat(this, L"FaceM1", L"mml_vTintMaskColours", 0, 0.0f);
     }
     QueueMorphUpdate();
 }

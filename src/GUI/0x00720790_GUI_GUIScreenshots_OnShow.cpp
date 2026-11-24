@@ -1,16 +1,9 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace ECResMan {
 class ResMan {
 public:
-    void AddSource(std::wstring* name, bool flag, int id, int a, void* p, int b, int c);
+    void AddSource(const ECBase::ECString& name, bool flag, int id, int a, void* p, int b, int c);
 };
 ResMan* Manager();
 }
@@ -44,10 +37,7 @@ public:
 // FUNCTION: 0x00720790
 void GUI::GUIScreenshots::OnShow()
 {
-    {
-        std::wstring name(L"SCREENSHOTS:");
-        ECResMan::Manager()->AddSource(&name, false, 0x186a5, 0, 0, 0, 0);
-    }
+    ECResMan::Manager()->AddSource(L"SCREENSHOTS:", false, 0x186a5, 0, 0, 0, 0);
     holder.RefreshData();
     GUIScene::OnShow();
 }

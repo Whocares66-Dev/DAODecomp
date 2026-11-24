@@ -1,13 +1,6 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 namespace GUI {
 // keeps its own GUIPaperdoll: C3861 'GetMorphTargetWeight': identifier not found
@@ -17,6 +10,17 @@ public:
     void SetMorphTargetWeight(void* name, float weight, bool add);
     void SetSliderTargetWeight(void* name, float value, bool positive_side, int mesh, bool keep);
 };
+}
+
+// The morph target's name is the caller's temporary.
+static __forceinline void SetTargetWeight(GUI::GUIPaperdoll* doll, const ECBase::ECString& target, float weight, bool add)
+{
+    doll->SetMorphTargetWeight((void*)&target, weight, add);
+}
+// The base target takes the named slider's current weight.
+static __forceinline void CopyTargetWeight(GUI::GUIPaperdoll* doll, const ECBase::ECString& target, void* name)
+{
+    doll->SetMorphTargetWeight((void*)&target, doll->GetMorphTargetWeight(name), true);
 }
 
 // FUNCTION: 0x00807F10
@@ -48,13 +52,9 @@ void GUI::GUIPaperdoll::SetSliderTargetWeight(void* name, float value, bool posi
     }
 
     if (!keep) {
-        std::wstring local44(s);
-        SetMorphTargetWeight(&local44, GetMorphTargetWeight(name), true);
+        CopyTargetWeight(this, s, name);
     }
 
-    {
-        std::wstring local28(s);
-        SetMorphTargetWeight(&local28, -value, true);
-    }
+    SetTargetWeight(this, s, -value, true);
     SetMorphTargetWeight(name, value, false);
 }

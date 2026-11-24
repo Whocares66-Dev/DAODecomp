@@ -1,11 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace GUI {
 class GUIListHolder {
@@ -16,7 +9,7 @@ public:
     virtual void unk30(); virtual void unk34(); virtual void unk38(); virtual void unk3C();
     virtual void unk40(); virtual void unk44(); virtual void unk48(); virtual void unk4C();
     virtual void unk50();
-    virtual void unk54(std::wstring* name);
+    virtual void unk54(const ECBase::ECString& name);
 };
 
 class GUIScene {
@@ -60,10 +53,7 @@ extern CClientExoApp* g_clientExoApp;
 // FUNCTION: 0x0072FBB0
 void GUI::GUISkills::OnShow()
 {
-    {
-        std::wstring name("abilities");
-        unk74.unk54(&name);
-    }
+    unk74.unk54("abilities");
     GUISystem* gs = g_clientExoApp->guiSystem;
     if (gs != 0) {
         gs->sub248.unk54(3);

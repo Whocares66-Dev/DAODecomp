@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 class TlkString;
 namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
@@ -37,18 +38,6 @@ public:
 };
 }
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int allocator;
-    void* ptr;
-    int pad0[3];
-    unsigned size;
-    unsigned capacity;
-};
-}
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -85,58 +74,31 @@ public:
 }
 
 
+// A member registered under its name's hash: the name is the caller's temporary (AGENTS.md).
+template<class A> static __forceinline void RegisterNamedMember(A* b, const ECBase::ECString& name, void* attr)
+{
+    unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+    b->AddMember(key, attr);
+    b->SetMemberName((void*)&name, key);
+}
+// The first one keeps its hash in the (no longer needed) group argument.
+template<class A> static __forceinline void RegisterNamedMember(A* b, const ECBase::ECString& name, void* attr, unsigned int& key)
+{
+    key = Crc32Wide((void*)name.c_str(), name.size());
+    b->AddMember(key, attr);
+    b->SetMemberName((void*)&name, key);
+}
+
 // FUNCTION: 0x00737460
 GUI::AppearanceSlider<float>::AppearanceSlider(unsigned int group, const TlkString* name, float value, bool integral, float min, float max)
     : SmartData::SmartObject(), attr58(&group), attr68(name), attr9c(&value), attrb0(&min), attrc0(&max), attrd0(&(*reinterpret_cast<bool*>(&group) = true, *reinterpret_cast<bool*>(&group))), attre0(&integral)
 {
     SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>* b = this;
-    {
-        std::wstring s(L"Group");
-        void* p = s.capacity >= 8 ? s.ptr : &s.ptr;
-        group = Crc32Wide(p, s.size);
-        b->AddMember(group, &attr58);
-        b->SetMemberName(&s, group);
-    }
-    {
-        std::wstring s(L"Name");
-        void* p = s.capacity >= 8 ? s.ptr : &s.ptr;
-        unsigned int key = Crc32Wide(p, s.size);
-        b->AddMember(key, &attr68);
-        b->SetMemberName(&s, key);
-    }
-    {
-        std::wstring s(L"Value");
-        void* p = s.capacity >= 8 ? s.ptr : &s.ptr;
-        unsigned int key = Crc32Wide(p, s.size);
-        b->AddMember(key, &attr9c);
-        b->SetMemberName(&s, key);
-    }
-    {
-        std::wstring s(L"Min");
-        void* p = s.capacity >= 8 ? s.ptr : &s.ptr;
-        unsigned int key = Crc32Wide(p, s.size);
-        b->AddMember(key, &attrb0);
-        b->SetMemberName(&s, key);
-    }
-    {
-        std::wstring s(L"Max");
-        void* p = s.capacity >= 8 ? s.ptr : &s.ptr;
-        unsigned int key = Crc32Wide(p, s.size);
-        b->AddMember(key, &attrc0);
-        b->SetMemberName(&s, key);
-    }
-    {
-        std::wstring s(L"Enabled");
-        void* p = s.capacity >= 8 ? s.ptr : &s.ptr;
-        unsigned int key = Crc32Wide(p, s.size);
-        b->AddMember(key, &attrd0);
-        b->SetMemberName(&s, key);
-    }
-    {
-        std::wstring s(L"Integral");
-        void* p = s.capacity >= 8 ? s.ptr : &s.ptr;
-        unsigned int key = Crc32Wide(p, s.size);
-        b->AddMember(key, &attre0);
-        b->SetMemberName(&s, key);
-    }
+    RegisterNamedMember(b, L"Group", &attr58, group);
+    RegisterNamedMember(b, L"Name", &attr68);
+    RegisterNamedMember(b, L"Value", &attr9c);
+    RegisterNamedMember(b, L"Min", &attrb0);
+    RegisterNamedMember(b, L"Max", &attrc0);
+    RegisterNamedMember(b, L"Enabled", &attrd0);
+    RegisterNamedMember(b, L"Integral", &attre0);
 }

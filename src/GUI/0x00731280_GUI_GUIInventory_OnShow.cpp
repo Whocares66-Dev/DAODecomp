@@ -1,15 +1,6 @@
-#define wstring ObserverSDKWString
+#include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 #include "SmartData/TokenStringNotifier.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 
 class FilteredGroupedItemView {
@@ -56,7 +47,7 @@ public:
     virtual void vf3();
     virtual void vf4();
     virtual void vf5();
-    virtual unsigned Lookup(std::wstring* s);
+    virtual unsigned Lookup(ECBase::ECString* s);
 };
 class TokenManager {
 public:
@@ -161,6 +152,14 @@ public:
 
 extern GUI::ScaleformManager* g_scaleformManager;
 
+// A token object found by name (the name is the caller's temporary), as its containing placeable.
+static __forceinline CCPlaceable* FindTokenPlaceable(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    void* o = tm->GetObject(tm->inner.Lookup(const_cast<ECBase::ECString*>(&name)));
+    return o ? (CCPlaceable*)((char*)o - 0x18) : 0;
+}
+
 // FUNCTION: 0x00731280
 void GUI::GUIInventory::OnShow()
 {
@@ -190,13 +189,7 @@ void GUI::GUIInventory::OnShow()
     if (((Stub*)a22)->GetByte_0xC()) {
         a1 = &attr21C;
         if (a1->Get() == 0) {
-            CCPlaceable* pl;
-            {
-                std::wstring name(L"Container");
-                SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-                void* o = tm->GetObject(tm->inner.Lookup(&name));
-                pl = o ? (CCPlaceable*)((char*)o - 0x18) : 0;
-            }
+            CCPlaceable* pl = FindTokenPlaceable(L"Container");
             if (pl != 0) {
                 a1->Set(new FilteredGroupedItemView(pl->inventory.Get()));
                 pl->PlayOpenContainerSound();

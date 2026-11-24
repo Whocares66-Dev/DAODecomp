@@ -1,20 +1,6 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    union {
-        wchar_t* ptr;
-        wchar_t buf[9];
-    } bx;
-    unsigned int mysize;
-    unsigned int myres;
-    wstring(const char* s);
-    ~wstring();
-    unsigned int FUN_004C10F0(const wchar_t* s, unsigned int pos);
-    wstring substr(unsigned int pos, unsigned int count) const;
-};
-}
 
 namespace SmartData {
 class Token {
@@ -44,7 +30,7 @@ public:
 class TokenManager {
 public:
     static TokenManager* Get();
-    Token* Find(std::wstring* name, unsigned int zero);
+    Token* Find(ECBase::ECString* name, unsigned int zero);
 };
 }
 
@@ -68,10 +54,10 @@ void* GuiExternal::BuildSendMessage(void* out, void* args, unsigned int count) {
     int* o = (int*)out;
     if (args != 0 && count > 0) {
         const char* name = ((SendArgs*)args)->name;
-        std::wstring whole(name);
+        ECBase::ECString whole(name);
         unsigned int dot = whole.FUN_004C10F0(L".", 0xffffffff);
-        std::wstring head = whole.substr(0, dot);
-        std::wstring tail = whole.substr(dot + 1, 0xffffffff);
+        ECBase::ECString head = whole.CheckedSubstring(0, dot);
+        ECBase::ECString tail = whole.CheckedSubstring(dot + 1, 0xffffffff);
         SmartData::Token* t = SmartData::TokenManager::Get()->Find(&head, 0);
         if (t) {
             int r = t->vf13();

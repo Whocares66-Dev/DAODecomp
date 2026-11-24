@@ -1,20 +1,6 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00692840 GameModeCutscene::GameModeCutscene(int, void*).
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk0;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    };
-    unsigned int size;
-    unsigned int capacity;
-};
-}
 
 namespace Messages {
 class MessageReceiver {
@@ -104,7 +90,7 @@ class ObserverNotification;
 template <class V, class L, class S, class N>
 class Attribute {
 public:
-    Attribute(std::wstring& value);
+    Attribute(ECBase::ECString& value);
     ~Attribute();
     int pad[10];
 };
@@ -147,9 +133,17 @@ public:
     CutscenePlayer* pendingPlayer;
 };
 
+// A member registered under its name's hash: the name is the caller's temporary (AGENTS.md).
+template<class A> static __forceinline void RegisterNamedMember(A* na, const ECBase::ECString& name, void* member)
+{
+    unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+    na->AddMember(key, member);
+    na->SetMemberName((ECBase::ECString*)&name, key);
+}
+
 // FUNCTION: 0x00692840
 GameModeCutscene::GameModeCutscene(int arg1, void* camera)
-    : GameMode(arg1, camera), subtitleText(std::wstring())
+    : GameMode(arg1, camera), subtitleText(ECBase::ECString())
 {
     finished = false;
     skipTelemetrySent = false;
@@ -159,11 +153,6 @@ GameModeCutscene::GameModeCutscene(int arg1, void* camera)
     disablesSaving = true;
     enablesSaving = false;
     SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* na = (SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 0x1c);
-    std::wstring name(L"SubtitleText");
-    void* data = name.ptr;
-    if (name.capacity < 8) data = name.buf;
-    unsigned int key = Crc32Wide(data, name.size);
-    na->AddMember(key, &subtitleText);
-    na->SetMemberName(&name, key);
+    RegisterNamedMember(na, L"SubtitleText", &subtitleText);
 }
 

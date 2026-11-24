@@ -1,12 +1,6 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00691FF0 GameModeCutscene::SetSubtitle.
 
-namespace std {
-    struct wstring {
-        int pad[7];
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
-}
 
 namespace SmartData {
     class Attribute {
@@ -58,13 +52,15 @@ public:
 
 extern wchar_t DAT_00adef14[];  // L"" at 0x00ADEF14
 
+// The subtitle attribute takes the caller's string: emptied through a temporary.
+static __forceinline void SetSubtitleText(SubtitleAttr& attr, const ECBase::ECString& text) { attr.Set((void*)&text); }
+
 // FUNCTION: 0x00691FF0
 void GameModeCutscene::SetSubtitle(void* text, bool hasVO)
 {
     if (hasVO) {
         if (g_ClientOptions->opt.Get() <= 0) {
-            std::wstring empty(DAT_00adef14);
-            subtitleText.Set(&empty);
+            SetSubtitleText(subtitleText, DAT_00adef14);
             return;
         }
     }

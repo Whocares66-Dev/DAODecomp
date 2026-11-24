@@ -1,17 +1,6 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00738410 GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage
 
-namespace std {
-class wstring {
-public:
-    int pad0;
-    const wchar_t* bxPtr;
-    int pad8[3];
-    unsigned mysize;
-    unsigned myres;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 namespace SmartData {
 class TokenObject {
@@ -21,8 +10,8 @@ public:
     virtual void Slot2();
     virtual void Slot3();
     virtual void Slot4();
-    virtual void Store(std::wstring* s, unsigned int hash);
-    virtual unsigned int Lookup(std::wstring* s);
+    virtual void Store(ECBase::ECString* s, unsigned int hash);
+    virtual unsigned int Lookup(ECBase::ECString* s);
 };
 
 class TokenManager {
@@ -79,17 +68,25 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+// Names reach these as the caller's temporaries (AGENTS.md's helper-with-literal rule).
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->inner4.Lookup((ECBase::ECString*)&name));
+}
+static __forceinline void RegisterTokenObject(const ECBase::ECString& name, void* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int h = Crc32Wide((void*)name.c_str(), (int)name.size());
+    tm->SetObject(h, object);
+    tm->inner4.Store((ECBase::ECString*)&name, h);
+}
+
 // FUNCTION: 0x00738410
 bool GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage(void* msg)
 {
-    void* object;
-    {
-        std::wstring name(L"CharGenCreature");
-        object = 0;
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int hash = tm->inner4.Lookup(&name);
-        tm->ClearObject(hash);
-    }
+    ClearToken(L"CharGenCreature");
+    void* object = 0;
     CCPlayer* player = g_clientExoApp->player;
     if (player != 0) {
         player->ResetForCharGen();
@@ -103,14 +100,6 @@ bool GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage(void* msg)
     if (hero != 0) {
         object = (char*)hero + 0x18;
     }
-    std::wstring name2(L"CharGenCreature");
-    SmartData::TokenManager* tm2 = SmartData::TokenManager::Get();
-    const wchar_t* p = name2.bxPtr;
-    if (name2.myres < 8) {
-        p = (const wchar_t*)((char*)&name2 + 4);
-    }
-    unsigned int h2 = Crc32Wide((void*)p, (int)name2.mysize);
-    tm2->SetObject(h2, object);
-    tm2->inner4.Store(&name2, h2);
+    RegisterTokenObject(L"CharGenCreature", object);
     return true;
 }

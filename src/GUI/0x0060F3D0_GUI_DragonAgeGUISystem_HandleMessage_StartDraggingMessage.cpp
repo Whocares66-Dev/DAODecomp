@@ -1,17 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-template<class T> class vector {
-public:
-    bool empty();
-    T& back();
-    int pad[4];
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 class GuiMovie;
 
@@ -138,8 +126,8 @@ namespace GUI {
 class ScaleformManager {
 public:
     char pad0[0x80];
-    std::vector<GuiMovie*> movies;
-    GuiMovie* FindMovie(const std::wstring& name);
+    ECBase::ECDynArray<GuiMovie*> movies;
+    GuiMovie* FindMovie(const ECBase::ECString& name);
     void StartDragging(void* movie);
 };
 
@@ -156,19 +144,18 @@ public:
 };
 }
 
+// The exe calls the vector's empty() out of line (0x0086BEE0, one folded COMDAT for vectors of pointers).
+template<> bool std::vector<GuiMovie*>::empty() const;
+
 // FUNCTION: 0x0060F3D0
 bool GUI::DragonAgeGUISystem::HandleMessage_StartDraggingMessage(void* message)
 {
     Variant args[2];
     sub194.vf54(1);
-    std::vector<GuiMovie*>& movies = scaleformManager->movies;
-    tooltipMovie = movies.empty() ? 0 : movies.back();
+    ECBase::ECDynArray<GuiMovie*>& movies = scaleformManager->movies;
+    tooltipMovie = movies.empty() ? 0 : movies.Back();
 
-    GuiMovie* movie;
-    {
-        std::wstring name(L"Tooltips");
-        movie = scaleformManager->FindMovie(name);
-    }
+    GuiMovie* movie = scaleformManager->FindMovie(L"Tooltips");
     if (movie != 0) {
         int out[2];
         { int key = 0x2b;
@@ -193,11 +180,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_StartDraggingMessage(void* message)
         args[1].value = ((float*)message)[2];
         movie->Invoke("Tooltips.StartDragging", 0, args, 2);
     }
-    {
-        std::wstring name2(L"Tooltips");
-        GuiMovie* m2 = scaleformManager->FindMovie(name2);
-        scaleformManager->StartDragging(m2);
-    }
+    scaleformManager->StartDragging(scaleformManager->FindMovie(L"Tooltips"));
     return true;
 }
 

@@ -1,17 +1,8 @@
-#define wstring ObserverSDKWString
+#include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 // Candidate for 0x007355D0 GUI::GUICharGen::Close.
 
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 class IUnk150 : public Messages::Observer {
 };
@@ -25,7 +16,7 @@ public:
     virtual void s3();
     virtual void s4();
     virtual void s5();
-    virtual unsigned int Hash(std::wstring& name);
+    virtual unsigned int Hash(const ECBase::ECString& name);
 };
 
 class TokenManager {
@@ -82,6 +73,13 @@ public:
 
 }
 
+// The token object of that name is cleared: the name is the caller's temporary.
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->sub4.Hash(name));
+}
+
 // FUNCTION: 0x007355D0
 void GUI::GUICharGen::Close()
 {
@@ -102,12 +100,7 @@ void GUI::GUICharGen::Close()
         }
         paperdoll110 = 0;
     }
-    {
-        std::wstring name(L"CharGenCreature");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int h = tm->sub4.Hash(name);
-        tm->ClearObject(h);
-    }
+    ClearToken(L"CharGenCreature");
     CCCreature* c = (CCCreature*)g_clientExoApp->GetCreatureById(unkC0);
     if (c != 0) {
         c->UpdatePortrait();

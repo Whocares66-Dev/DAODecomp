@@ -1,14 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00A55820 GUI::GUIScene::OnShow.
 
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 extern Graphics* g_graphics;
 
@@ -47,7 +40,7 @@ public:
 class GUIManager {
 public:
     static GUIManager* Get();
-    void PlayGUISound(int row, std::wstring* column);
+    void PlayGUISound(int row, ECBase::ECString* column);
 };
 
 }
@@ -80,7 +73,7 @@ public:
     virtual void RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
-    std::wstring name;
+    ECBase::ECString name;
     int filename[10];
     int layer;
     unsigned int behaviourMask;
@@ -94,10 +87,16 @@ public:
 };
 }
 
+// The sound's name is the caller's temporary.
+static __forceinline void PlayGUISound(int row, const ECBase::ECString& column)
+{
+    GUI::GUIManager::Get()->PlayGUISound(row, (ECBase::ECString*)&column);
+}
+
 // FUNCTION: 0x00A55820
 void GUI::GUIScene::OnShow()
 {
-    if (name.pad[5] != 0) {
+    if (!name.empty()) {
         if ((behaviourMask & 1) != 0) {
             // The verified layout exposes the vtable pointer in unk0.
             typedef void (__thiscall *SetFlag)(Graphics*, int);
@@ -105,8 +104,7 @@ void GUI::GUIScene::OnShow()
         }
         system->OpenScreen(&name);
         if ((behaviourMask & 2) != 0) {
-            std::wstring wStack_28(L"Click");
-            GUIManager::Get()->PlayGUISound(2, &wStack_28);
+            PlayGUISound(2, L"Click");
         }
         shown = true;
         hiddenKept = false;

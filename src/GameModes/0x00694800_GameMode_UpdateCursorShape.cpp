@@ -1,17 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    unsigned int size;
-    unsigned int capacity;
-    unsigned int unk18;
-};
-}
+#include "ECBase/ECString.h"
 
 class GuiSystem;
 
@@ -28,12 +15,15 @@ public:
     virtual void UpdateCursorShape(float dt);
 };
 
+// Slot 68 of the GUI system takes the caller's string.
+static __forceinline void SetCursorText(GuiSystem* gui, const ECBase::ECString& text)
+{
+    typedef void (__thiscall *VFn)(void*, const ECBase::ECString*);
+    ((VFn)(*(void***)gui)[68])(gui, &text);
+}
+
 // FUNCTION: 0x00694800
 void GameMode::UpdateCursorShape(float dt)
 {
-    int pad;
-    std::wstring s(L"");
-    GuiSystem* gui = g_clientExoApp->guiSystem;
-    typedef void (__thiscall *VFn)(void*, std::wstring*);
-    ((VFn)(*(void***)gui)[68])(gui, &s);
+    SetCursorText(g_clientExoApp->guiSystem, L"");
 }

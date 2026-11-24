@@ -1,17 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0;
-    union {
-        int raw[4];
-        wchar_t* ptr;
-    } storage;
-    unsigned size;
-    unsigned capacity;
-};
-}
+#include "ECBase/ECString.h"
 
 class SubTok {
 public:
@@ -20,7 +7,7 @@ public:
     virtual void v2();
     virtual void v3();
     virtual void v4();
-    virtual void Register(std::wstring* name, unsigned id);
+    virtual void Register(ECBase::ECString* name, unsigned id);
 };
 
 namespace SmartData {
@@ -163,18 +150,19 @@ public:
     virtual void UpdateLookAtOffset();
 };
 
+// The token object registered under its name: the name is the caller's temporary (AGENTS.md).
+template<class O> static __forceinline void RegisterTokenObject(const ECBase::ECString& name, O* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned id = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(id, object);
+    tm->sub.Register((ECBase::ECString*)&name, id);
+}
+
 // FUNCTION: 0x0076E920
 GameModeCombat::GameModeCombat(int a, int b) : GameModeExplore(a, b)
 {
-    {
-        std::wstring name(L"GameModeCombat");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        wchar_t* p = name.storage.ptr;
-        if (name.capacity < 8) p = (wchar_t*)&name.storage;
-        unsigned id = Crc32Wide(p, name.size);
-        tm->SetObject(id, this);
-        tm->sub.Register(&name, id);
-    }
+    RegisterTokenObject(L"GameModeCombat", this);
     modeNumber = 1;
     disablesSaving = 1;
     enablesSaving = 0;

@@ -1,17 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    unsigned find(wchar_t c, unsigned pos) const;
-    wstring substr(unsigned pos, unsigned count) const;
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+#include "ECBase/ECString.h"
 
 class String {
 public:
@@ -22,7 +9,7 @@ namespace GUI {
 class GUIManager {
 public:
     static GUIManager* Get();
-    void StopGUISound(int row, std::wstring* column);
+    void StopGUISound(int row, ECBase::ECString* column);
 };
 }
 
@@ -34,10 +21,10 @@ public:
 // FUNCTION: 0x0051BC50
 void GuiFSCommand::StopGUISound(int unused, const char* text)
 {
-    std::wstring str(text);
-    unsigned pos = str.find(0x20, 0);
-    std::wstring first = str.substr(0, pos);
+    ECBase::ECString str(text);
+    unsigned pos = str.find(L' ', 0);
+    ECBase::ECString first = str.CheckedSubstring(0, pos);
     int row = ((String*)&first)->WideToLongSigned();
-    std::wstring column = str.substr(pos + 1, 0xffffffff);
+    ECBase::ECString column = str.CheckedSubstring(pos + 1, 0xffffffff);
     GUI::GUIManager::Get()->StopGUISound(row, &column);
 }

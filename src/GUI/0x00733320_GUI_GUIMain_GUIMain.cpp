@@ -1,15 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0;
-    void* ptr;
-    int b1, b2, b3;
-    unsigned size;
-    unsigned cap;
-};
-}
+#include "ECBase/ECString.h"
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -101,7 +90,7 @@ public:
 namespace GUI {
 class GUIScene : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public Messages::Observable {
 public:
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();
@@ -127,27 +116,26 @@ public:
 };
 }
 
+// Names reach these as the caller's temporaries (AGENTS.md's helper-with-literal rule).
+template<class O> static __forceinline void RegisterTokenObject(const ECBase::ECString& name, O* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(key, object);
+    tm->tokenData.Lookup((void*)&name, key);
+}
+template<class A> static __forceinline void RegisterNamedMember(A* b, const ECBase::ECString& name, void* attr)
+{
+    unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+    b->AddMember(key, attr);
+    b->SetMemberName((void*)&name, key);
+}
+
 // FUNCTION: 0x00733320
 GUI::GUIMain::GUIMain()
     : GUIScene(L"Main", L"MainUI", 1, 0, 0),
       GUIMain_data(&s_defaultMinimapDistance)
 {
-    unsigned int key;
-    {
-        std::wstring name(L"GUIMain");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        void* data;
-        if (name.cap >= 8) data = name.ptr; else data = (void*)&name.ptr;
-        key = Crc32Wide(data, name.size);
-        tm->SetObject(key, this);
-        tm->tokenData.Lookup(&name, key);
-    }
-    {
-        std::wstring mdName(L"MinimapDistance");
-        void* data2 = mdName.ptr;
-        if (mdName.cap < 8) data2 = (void*)&mdName.ptr;
-        key = Crc32Wide(data2, mdName.size);
-        ((SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)this)->AddMember(key, &GUIMain_data);
-        ((SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)this)->SetMemberName(&mdName, key);
-    }
+    RegisterTokenObject(L"GUIMain", this);
+    RegisterNamedMember((SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)this, L"MinimapDistance", &GUIMain_data);
 }

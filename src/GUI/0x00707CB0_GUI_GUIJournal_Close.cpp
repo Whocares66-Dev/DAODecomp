@@ -1,11 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace GUI {
 
@@ -77,20 +70,14 @@ public:
 
 }
 
+// The text widgets take the caller's string: emptied through a temporary.
+static __forceinline void SetText(GUI::PRCSub& w, const ECBase::ECString& text) { w.SetContent(&text); }
+
 // FUNCTION: 0x00707CB0
 void GUI::GUIJournal::Close()
 {
     GUIScene::Close();
-    {
-        std::wstring a(L"");
-        m_120.SetContent(&a);
-    }
-    {
-        std::wstring b(L"");
-        m_c0.SetContent(&b);
-    }
-    {
-        std::wstring c(L"");
-        m_258.SetContent(&c);
-    }
+    SetText(m_120, L"");
+    SetText(m_c0, L"");
+    SetText(m_258, L"");
 }

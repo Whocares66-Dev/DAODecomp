@@ -1,22 +1,6 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0051D4B0 GuiFSCommand::FormatFloat. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    unsigned find(wchar_t ch, unsigned off);
-    wstring substr(unsigned off, unsigned count);
-    int pad0;
-    union Bx {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } bx;
-    unsigned size;
-    unsigned capacity;
-};
-}
 
 class String {
 public:
@@ -25,7 +9,7 @@ public:
 
 class DateTimeLocalization {
 public:
-    static bool FormatNumber(std::wstring* number, std::wstring* out, int decimals);
+    static bool FormatNumber(ECBase::ECString* number, ECBase::ECString* out, int decimals);
 };
 
 struct FSCommandValue {
@@ -48,16 +32,14 @@ public:
 // FUNCTION: 0x0051D4B0
 void GuiFSCommand::FormatFloat(GuiMovie* movie, const char* text)
 {
-    std::wstring str(text);
+    ECBase::ECString str(text);
     unsigned pos = str.find(L' ', 0);
-    std::wstring first = str.substr(0, pos);
-    std::wstring rest = str.substr(pos + 1, 0xffffffff);
-    std::wstring result;
+    ECBase::ECString first = str.CheckedSubstring(0, pos);
+    ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString result;
     int decimals = ((String*)&first)->WideToLong();
     DateTimeLocalization::FormatNumber(&rest, &result, decimals);
-    const wchar_t* s = result.bx.ptr;
-    if (result.capacity < 8)
-        s = result.bx.buf;
+    const wchar_t* s = result.c_str();
     FSCommandValue v;
     v.type = 5;
     v.str = s;

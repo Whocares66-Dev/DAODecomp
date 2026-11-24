@@ -1,14 +1,6 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
 
 namespace ECBase { class ECString; }
 namespace SmartData {
@@ -28,7 +20,7 @@ public:
     virtual void vf8();
     virtual void vf9();
     void* Get();
-    std::wstring* GetAddress_0xC();
+    ECBase::ECString* GetAddress_0xC();
 };
 }
 
@@ -50,7 +42,7 @@ public:
     int unk20;
     int unk24;
     void SetObject(int index, int value);
-    void SetString(int index, std::wstring* s);
+    void SetString(int index, ECBase::ECString* s);
 };
 
 class CScriptEvent : public CDataArrays {
@@ -92,12 +84,9 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage(int* msg)
         CCModule* m = g_clientExoApp->GetModule();
         pvVar4 = m->field_0x4.Get();
     }
-    std::wstring* pw = attrE8.GetAddress_0xC();
-    if (*(int*)((char*)pw + 0x14) == 0) {
-        {
-            std::wstring hero("Hero");
-            *attrE8.GetAddress_0xC() = hero;
-        }
+    ECBase::ECString* playerName = attrE8.GetAddress_0xC();
+    if (playerName->empty()) {
+        *attrE8.GetAddress_0xC() = "Hero";
         attrE8.vf9();
     }
     CScriptEvent* ev = new CScriptEvent();

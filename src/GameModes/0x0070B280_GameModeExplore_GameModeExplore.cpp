@@ -1,7 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0070B280 GameModeExplore::~GameModeExplore.
 // The game exports a distinct, out-of-line wide-string ABI. Do not bind
 // that class name to the toolchain's basic_string typedef.
-#define wstring ToolchainWideString
 #include "Messages/MessageObserver.h"
 // In this binary these two slots have IAttribute default implementations.
 // Retain the interface signatures and slot order, but bind their '= 0'
@@ -11,7 +11,6 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#undef wstring
 
 // These independently verified headers describe alternative views of the
 // receiver/observer interfaces. Keep their overlapping helper names distinct.
@@ -80,15 +79,7 @@ public:
     virtual ~GameModeExplore();
 };
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-typedef std::wstring ExploreName;
+typedef ECBase::ECString ExploreName;
 struct AttrVtbl {
     void* s0;
     void* s1;
@@ -98,55 +89,26 @@ struct AttrVtbl {
     void* s5;
     unsigned int (__thiscall* GetMemberId)(void* self, void* name);
 };
+// Members and token objects removed by name: the name is the caller's temporary.
+static __forceinline void RemoveNamedMember(void* attr, const ExploreName& name)
+{
+    AttrVtbl* v = *(AttrVtbl**)attr;
+    v->RemoveMember(attr, v->GetMemberId(attr, (void*)&name));
+}
+static __forceinline void ClearToken(const ExploreName& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(((SmartData::IAttribute*)&tm->tokenAttr)->GetMemberId((void*)&name));
+}
+
 // FUNCTION: 0x0070B280
 GameModeExplore::~GameModeExplore()
 {
-    {
-        ExploreName name(L"GUITargetedPlayer");
-        void* attr = (char*)this + 0x1c;
-        AttrVtbl* v = *(AttrVtbl**)attr;
-        unsigned int key = v->GetMemberId(attr, &name);
-        v->RemoveMember(attr, key);
-    }
-    {
-        ExploreName name(L"InTargetingMode");
-        void* attr = (char*)this + 0x1c;
-        AttrVtbl* v = *(AttrVtbl**)attr;
-        unsigned int key = v->GetMemberId(attr, &name);
-        v->RemoveMember(attr, key);
-    }
-    {
-        ExploreName name(L"TargetRadius");
-        void* attr = (char*)this + 0x1c;
-        AttrVtbl* v = *(AttrVtbl**)attr;
-        unsigned int key = v->GetMemberId(attr, &name);
-        v->RemoveMember(attr, key);
-    }
-    {
-        ExploreName name(L"CrossHairPosX");
-        void* attr = (char*)this + 0x1c;
-        AttrVtbl* v = *(AttrVtbl**)attr;
-        unsigned int key = v->GetMemberId(attr, &name);
-        v->RemoveMember(attr, key);
-    }
-    {
-        ExploreName name(L"CrossHairPosY");
-        void* attr = (char*)this + 0x1c;
-        AttrVtbl* v = *(AttrVtbl**)attr;
-        unsigned int key = v->GetMemberId(attr, &name);
-        v->RemoveMember(attr, key);
-    }
-    {
-        ExploreName name(L"PendingTargetID");
-        void* attr = (char*)this + 0x1c;
-        AttrVtbl* v = *(AttrVtbl**)attr;
-        unsigned int key = v->GetMemberId(attr, &name);
-        v->RemoveMember(attr, key);
-    }
-    {
-        ExploreName name(L"GameModeExplore");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int h = ((SmartData::IAttribute*)&tm->tokenAttr)->GetMemberId(&name);
-        tm->ClearObject(h);
-    }
+    RemoveNamedMember((char*)this + 0x1c, L"GUITargetedPlayer");
+    RemoveNamedMember((char*)this + 0x1c, L"InTargetingMode");
+    RemoveNamedMember((char*)this + 0x1c, L"TargetRadius");
+    RemoveNamedMember((char*)this + 0x1c, L"CrossHairPosX");
+    RemoveNamedMember((char*)this + 0x1c, L"CrossHairPosY");
+    RemoveNamedMember((char*)this + 0x1c, L"PendingTargetID");
+    ClearToken(L"GameModeExplore");
 }

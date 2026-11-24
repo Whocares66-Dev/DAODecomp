@@ -1,16 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    const wchar_t* c_str() const { return res >= 8 ? ptr : buf; }
-private:
-    int proxy;
-    union { wchar_t buf[8]; wchar_t* ptr; };
-    unsigned size;
-    unsigned res;
-};
-}
+#include "ECBase/ECString.h"
 
 struct FSCommandValue {
     int type;
@@ -45,13 +33,13 @@ public:
     virtual void vf24();
     virtual void vf28();
     virtual void vf2C();
-    virtual std::wstring GetStr();
+    virtual ECBase::ECString GetStr();
 };
 
 class TokenManager {
 public:
     static TokenManager* Get();
-    Attribute* Find(const std::wstring& key, void* extra);
+    Attribute* Find(const ECBase::ECString& key, void* extra);
 };
 
 extern int g_nullAttribute;
@@ -65,11 +53,7 @@ public:
 // FUNCTION: 0x0051D3B0
 void GuiFSCommand::GetValue(GuiMovie* movie, const char* name)
 {
-    SmartData::Attribute* attr;
-    {
-        std::wstring key(name);
-        attr = SmartData::TokenManager::Get()->Find(key, 0);
-    }
+    SmartData::Attribute* attr = SmartData::TokenManager::Get()->Find(name, 0);
     if (attr != 0) {
         if ((void*)attr == (void*)&SmartData::g_nullAttribute) {
             FSCommandValue v;

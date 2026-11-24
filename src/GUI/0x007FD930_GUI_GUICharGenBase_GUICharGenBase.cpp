@@ -1,20 +1,11 @@
-#define wstring VC8WideString
+#include "ECBase/ECString.h"
 #include <vector>
 #include <hash_map>
 #include "Messages/MessageObserver.h"
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
-#undef wstring
 
 // The executable uses this out-of-line string ABI.
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 class CharGenStartMessage;
 class ResetMessage;
@@ -28,7 +19,7 @@ class UpdatePaperDollFromSeededCharacterMessage;
 class MessageFactoryRegistry {
 public:
     static MessageFactoryRegistry* Get();
-    template<class T> void RegisterText(const std::wstring& name);
+    template<class T> void RegisterText(const ECBase::ECString& name);
 };
 
 namespace ECBase {
@@ -95,43 +86,25 @@ public:
 };
 }
 
+// Each message class registers under its name: the name is the caller's temporary.
+template<class T> static __forceinline void RegisterMessageText(const ECBase::ECString& name)
+{
+    MessageFactoryRegistry::Get()->RegisterText<T>(name);
+}
+
 // FUNCTION: 0x007FD930
 GUI::GUICharGenBase::GUICharGenBase(void* name, int b)
     : GUIScene(name, name, 3, b, 0)
 {
     field0xC0 = -1;
-    {
-        std::wstring s(L"CharGenStartMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenStartMessage>(s);
-    }
-    {
-        std::wstring s(L"ResetMessage");
-        MessageFactoryRegistry::Get()->RegisterText<ResetMessage>(s);
-    }
-    {
-        std::wstring s(L"CharGenEndMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenEndMessage>(s);
-    }
-    {
-        std::wstring s(L"CharGenAssignAttributeMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenAssignAttributeMessage>(s);
-    }
-    {
-        std::wstring s(L"CharGenAssignAbilityMessage");
-        MessageFactoryRegistry::Get()->RegisterText<CharGenAssignAbilityMessage>(s);
-    }
-    {
-        std::wstring s(L"AutoLevelUpMessage");
-        MessageFactoryRegistry::Get()->RegisterText<AutoLevelUpMessage>(s);
-    }
-    {
-        std::wstring s(L"LoadSeededCharactersMessage");
-        MessageFactoryRegistry::Get()->RegisterText<LoadSeededCharactersMessage>(s);
-    }
-    {
-        std::wstring s(L"UpdatePaperDollFromSeededCharacterMessage");
-        MessageFactoryRegistry::Get()->RegisterText<UpdatePaperDollFromSeededCharacterMessage>(s);
-    }
+    RegisterMessageText<CharGenStartMessage>(L"CharGenStartMessage");
+    RegisterMessageText<ResetMessage>(L"ResetMessage");
+    RegisterMessageText<CharGenEndMessage>(L"CharGenEndMessage");
+    RegisterMessageText<CharGenAssignAttributeMessage>(L"CharGenAssignAttributeMessage");
+    RegisterMessageText<CharGenAssignAbilityMessage>(L"CharGenAssignAbilityMessage");
+    RegisterMessageText<AutoLevelUpMessage>(L"AutoLevelUpMessage");
+    RegisterMessageText<LoadSeededCharactersMessage>(L"LoadSeededCharactersMessage");
+    RegisterMessageText<UpdatePaperDollFromSeededCharacterMessage>(L"UpdatePaperDollFromSeededCharacterMessage");
 }
 
 
