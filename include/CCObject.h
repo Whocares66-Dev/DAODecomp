@@ -23,12 +23,12 @@ public:
     virtual void GetDebugString(void* outString);                  // slot 24, 0x00694D10
     // SEffectsHolder's slots CCObject overrides (table at +0x70, 0x00B1FDCC)
     virtual void QueueEffectAnimation(CGameEffect* effect);        // 0x006977C0
-    virtual unsigned int Get();                                    // 0x00639DA0
+    virtual unsigned int Get();                                    // slot 8, 0x00639DA0 (folded: CCParty::GetOwnerId)
     virtual unsigned char GetObjectType();                         // 0x00699F20
-    virtual void RunEventScript(int event_id);                     // 0x0069A130
+    virtual void RunEventScript(int event_id);                     // slot 10, 0x0069A130 (through an adjustor{112} thunk)
     virtual void* GetObjectTimer();                                // 0x0069A0C0
     virtual void PlayAnimation(unsigned int animId);               // 0x00699F30
-    virtual int CreateVisualForEffect(void* effect);               // slot 15, 0x00695E70 (library: CCObject::StartEffectVfx; rename to be sent)
+    virtual int CreateVisualForEffect(void* effect);               // slot 15, 0x00695E70 (renamed by addr-lib from StartEffectVfx, 2026-11-24)
     virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);  // 0x00697830
     virtual void ApplyCameraShake(void* effect);                   // 0x00695FE0
     virtual int GetModelLodLevel();                                // 0x00695DE0
@@ -116,12 +116,6 @@ public:
     virtual void SetMouseOver(bool value);
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
-    // SEffectsHolder's pure slots 8-11, filled by CCObject (its table at +0x70, e.g. CProjectile's 0x00B23A8C):
-    // overrides, no new primary slots.
-    virtual unsigned int Get();                   // 0x00639DA0 (folded: CCParty::GetOwnerId)
-    virtual unsigned char GetObjectType();        // 0x00699F20
-    virtual void RunEventScript(int eventId);     // 0x0069A130 (through an adjustor{112} thunk)
-    virtual void* GetObjectTimer();               // 0x0069A0C0
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);
