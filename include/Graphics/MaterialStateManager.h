@@ -9,22 +9,7 @@ namespace Graphics { class MaterialState; class GraphicsDriver; }
 namespace General {
 struct SafePointer { void* raw; void* Assign(void* target); };
 }
-namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    union { T* raw; T* ptr; };
-    int unk4;
-    SynchSafePointer() {}
-    SynchSafePointer(void*);
-    SynchSafePointer(const SynchSafePointer&);
-    ~SynchSafePointer() { Release(); }
-    void Release();
-    void MakeWeak();
-    void CommitReference();
-    void operator=(const SynchSafePointer&);
-    T* Get();
-    T* GetDword_0x0();
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 namespace Graphics {
 struct MaterialStateEntry { int unk0, unk4, unk8; unsigned char unkC; char padD[55]; };
 struct MaterialSamplerState {

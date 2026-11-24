@@ -1,5 +1,17 @@
 #pragma once
 
+// Two modes. Included after the real <vector> with none of the legacy renames below defined, it declares the real
+// list base on the real std::vector and Multithreading::Mutex (GraphicsStructures/Morph.h). Otherwise it keeps the
+// legacy layout stand-ins (a private vector, ECDynArray and Mutex) that its older includers isolate with renames;
+// those retire with them. A unit in the real mode could not compile before (the private vector redefines the real
+// one), so the mode changes no existing unit.
+#if defined(_VECTOR_) && !defined(vector) && !defined(std) && !defined(ECBase) && !defined(ECDynArray) \
+    && !defined(Mutex) && !defined(Multithreading) && !defined(SynchSafePointerListBase)
+#define DAO_SYNCHSAFEPOINTERLIST_REAL
+#include "Multithreading/Mutex.h"
+#endif
+
+#ifndef DAO_SYNCHSAFEPOINTERLIST_REAL
 namespace std {
 
 #if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)
@@ -54,8 +66,9 @@ public:
 #endif
 
 }
+#endif  // !DAO_SYNCHSAFEPOINTERLIST_REAL
 namespace Multithreading {
-#if !defined(DAO_DECL_MUTEX) || defined(Mutex)
+#if !defined(DAO_SYNCHSAFEPOINTERLIST_REAL) && (!defined(DAO_DECL_MUTEX) || defined(Mutex))
 #if !defined(Mutex)
 #define DAO_DECL_MUTEX
 #endif

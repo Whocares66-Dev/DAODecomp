@@ -1,5 +1,22 @@
 #pragma once
 
+// The real mode of SynchSafePointerListBase.h (after the real <vector>, no legacy renames): the real
+// Multithreading::SynchSafePointer and Mutex, none of the legacy stand-ins below.
+#if defined(_VECTOR_) && !defined(vector) && !defined(std) && !defined(ECBase) && !defined(ECDynArray) \
+    && !defined(Mutex) && !defined(Multithreading) && !defined(SynchSafePointerListBase) && !defined(SynchSafePointerList) \
+    && !defined(SafePointer) && !defined(SynchSafePointer) && !defined(Core) && !defined(mutex) && !defined(throw)
+#include "Multithreading/SynchSafePointerListBase.h"
+#include "Multithreading/SynchSafePointer.h"
+namespace Multithreading {
+template<class T>
+class SynchSafePointerList : public virtual SynchSafePointerListBase {
+public:
+    SynchSafePointerList();
+    virtual ~SynchSafePointerList();
+};
+}
+#else
+
 // Some includers have already imported the base under a local name.
 #if defined(vector) && (defined(SynchSafePointerList) || defined(SafePointer))
 namespace Multithreading { typedef HolderListBase SynchSafePointerListBase; }
@@ -93,3 +110,4 @@ public:
 #endif
 
 }
+#endif

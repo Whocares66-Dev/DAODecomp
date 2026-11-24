@@ -1,11 +1,5 @@
 #include "GraphicsStructures/ObjectNode.h"
-
-namespace GraphicsStructures {
-class Morph {
-public:
-    void VisitResources(void* visitor);
-};
-}
+#include "GraphicsStructures/Morph.h"
 
 // FUNCTION: 0x00543E30
 void GraphicsStructures::Object::CollectResourceFootprint(void* visitor)

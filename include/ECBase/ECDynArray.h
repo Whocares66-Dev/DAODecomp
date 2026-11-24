@@ -48,6 +48,11 @@ public:
         if (!this->empty()) return &this->front();
         return 0;
     }
+    // one past the last element or 0 (inline in Object::AddMorphTargets 0x0054EE40's child walks, 0x0054F000)
+    __forceinline T* End() {
+        if (!this->empty()) return &this->back() + 1;
+        return 0;
+    }
     void DeleteAllVirtual(unsigned char freeStorage);  // e.g. <CreatureProperty*> 0x00796940: deletes through the vftable
     T& Back();
     bool Contains(const T& value);

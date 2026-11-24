@@ -13,9 +13,7 @@
 
 // Each recovered header supplies its own partial library declarations.
 // Scope those dependencies to the header that uses their layout.
-#define std MaterialManagerLibrary
 #include "Graphics/MaterialManager.h"
-#undef std
 
 #include "Graphics/MaterialObjectManager.h"
 

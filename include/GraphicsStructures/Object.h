@@ -15,7 +15,6 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "General/SafePointer.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"

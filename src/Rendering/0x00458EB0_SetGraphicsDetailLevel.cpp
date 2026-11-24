@@ -7,10 +7,7 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "Graphics/MaterialObjectManager.h"
-// MaterialManager.h still carries its own std::vector/wstring (its own cluster): kept apart, as StopRenderer does
-#define std MaterialManagerLibrary
 #include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
-#undef std
 
 namespace Renderer {
 namespace ShadowMaps {
