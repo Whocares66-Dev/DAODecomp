@@ -1,8 +1,14 @@
 #include "../../include/Command.h"
+#include "../../include/ECBase/ECString.h"
+#include "../../include/LocString.h"
+#include "../../include/Gff4/Template.h"
+// 0x004C35F0 (unnamed upstream): cdecl (result, text, string): an empty result for a null text, else
+// std::operator+ 0x004C26B0 assigned into it. Belongs in ECString.h (reported); declared here for now.
+namespace ECBase { ECString operator+(const wchar_t* text, const ECString& s); }
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 extern CRules* g_rules;
-class CCItem { public: std::wstring GetIconName(); };
+class CCItem { public: ECBase::ECString GetIconName(); };
 class CClientExoApp { public: CCItem* GetItemById(unsigned int); };
 extern CClientExoApp* g_clientExoApp;
 
@@ -141,12 +147,12 @@ int Command::Write(CResGFF* gff, void* a2, Gff4::BlockRef& a3)
 
 // From src/Game/0x00743B20_Command_GetIconName.cpp
 // FUNCTION: 0x00743B20
-std::wstring Command::GetIconName() {
+ECBase::ECString Command::GetIconName() {
     unsigned char flag = 0;
 
     g_rules->GetBool(0x5e, type, 0x749a882a, &flag);
     if (flag) {
-    std::wstring result(L"");
+    ECBase::ECString result(L"");
     if (type == 0x19) {
         if (data) {
             CClientExoApp* app = g_clientExoApp;
@@ -157,7 +163,7 @@ std::wstring Command::GetIconName() {
     } else g_rules->GetString(0x5e, type, 0xbcddb871, &result);
     return result;
     }
-    return std::wstring(L"");
+    return ECBase::ECString(L"");
 }
 
 
@@ -172,16 +178,16 @@ LocString Command::GetDisplayName() {
             unsigned int row = data->GetInteger(0);
             g_rules->GetInt(1, row, 0x3273f70d, (int*)&stringId);
             if (stringId != 0) return LocString(stringId);
-            std::wstring a;
+            ECBase::ECString a;
             g_rules->GetString(1, row, 0xb49ca166, &a);
             return LocString((L"?(" + a + L")").c_str());
         } else {
             unsigned int id2 = 0;
             g_rules->GetInt(0x5e, type, 0x406341be, (int*)&id2);
             if (id2 != 0) return LocString(id2);
-            std::wstring d;
+            ECBase::ECString d;
             g_rules->GetString(0x5e, type, 0xb49ca166, &d);
-            return LocString((std::operator+(L"?(", d) + ")").c_str());
+            return LocString((L"?(" + d + ")").c_str());
         }
     }
     return LocString();
@@ -240,14 +246,15 @@ int Command::Read(CResGFF* dataNode, int key, Gff4::BlockRef& gffStruct)
 }
 
 // From src/Game/0x00746520_Command_BuildSaveTemplate.cpp
+__forceinline void AddSaveField(Gff4::Template& t, unsigned int id, unsigned int type) { t.AddField(id, Gff4::FieldType(type)); }
 // FUNCTION: 0x00746520
 int __cdecl Command::BuildSaveTemplate(void* builder)
 {
     Gff4::Template t(0x31444d43);
-    t.AddField(0x4152, 0);
-    t.AddField(0x4153, 2);
-    t.AddField(0x4154, 0);
-    t.AddField(0x4156, 0);
-    t.AddField(0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    AddSaveField(t, 0x4152, 0);
+    AddSaveField(t, 0x4153, 2);
+    AddSaveField(t, 0x4154, 0);
+    AddSaveField(t, 0x4156, 0);
+    AddSaveField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return ((Gff4::RootedFile*)builder)->AddTemplate(&t);
 }

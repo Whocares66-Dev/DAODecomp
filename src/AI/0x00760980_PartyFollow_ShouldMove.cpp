@@ -1,5 +1,6 @@
 #include <math.h>
 #include <xmmintrin.h>
+#include <vector>
 // Complete the partial CDataArrays interface with the accessor from SubAction.h.
 #define GetInteger(index) GetInteger(index); int GetFlag(unsigned int)
 #include "Command.h"
@@ -187,12 +188,9 @@ struct __declspec(align(16)) Vec3f {
     float z;
 };
 
-// Command.h exposes the four vector storage words.
 __forceinline int PathSize(const std::vector<Vec3>* points)
 {
-    const Vec3* first = reinterpret_cast<const Vec3*>(points->pad[1]);
-    const Vec3* last = reinterpret_cast<const Vec3*>(points->pad[2]);
-    return first == 0 ? 0 : last - first;
+    return (int)points->size();
 }
 
 class PartyFollow {

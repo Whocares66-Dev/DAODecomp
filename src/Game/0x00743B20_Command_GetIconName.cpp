@@ -1,8 +1,10 @@
 #include "Command.h"
+#include "ECBase/ECString.h"
+#include "LocString.h"
 
 class CCItem {
 public:
-    std::wstring GetIconName();
+    ECBase::ECString GetIconName();
 };
 
 class CClientExoApp {
@@ -14,12 +16,12 @@ extern CRules* g_rules;
 extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x00743B20
-std::wstring Command::GetIconName()
+ECBase::ECString Command::GetIconName()
 {
     unsigned char hasIcon = 0;
     g_rules->GetBool(0x5e, type, 0x749a882a, &hasIcon);
     if (hasIcon) {
-        std::wstring result(L"");
+        ECBase::ECString result(L"");
         if (type == 0x19) {
             if (data) {
                 CClientExoApp* app = g_clientExoApp;
@@ -36,5 +38,5 @@ std::wstring Command::GetIconName()
         }
         return result;
     }
-    return std::wstring(L"");
+    return ECBase::ECString(L"");
 }

@@ -8,16 +8,10 @@
 #undef vector
 #pragma push_macro("small")
 #undef small
-#define vector CommandHeaderVector
-#define wstring CommandHeaderWstring
-#define Template CommandHeaderTemplate
 #define RootedFile CommandHeaderRootedFile
 #include "Command.h"  // verified class header (tools/adopt.py)
 #pragma pop_macro("small")
 #undef RootedFile
-#undef Template
-#undef wstring
-#undef vector
 #define vector CommandHandlerHeaderVector
 #define CommandPool CommandHandlerHeaderPool
 #define C2DASource CommandHandlerHeader2DASource

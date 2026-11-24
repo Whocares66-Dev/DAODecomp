@@ -3,6 +3,7 @@
 #include <new>
 // Both headers declare their own VC8 string and vector layouts.
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include "ScriptVariableKey.h"
 #include "CScriptLocation.h"
 // Command.h supplies the BlockRef layout. Add the list accessors used by this reader.
@@ -13,10 +14,7 @@ namespace Gff4 { class GenericRef; }
     unsigned int GetListCount(); \
     BlockRef GetStructListElement(unsigned int index); \
     ECBase::ECString GetStringById(unsigned int idValue, void* defaultValue)
-// Command.h still carries its own std::wstring (CommandWString here); the key and its names are ECBase::ECString.
-#define wstring CommandWString
 #include "Command.h"
-#undef wstring
 #undef GetStructField
 
 namespace Gff4 {
@@ -65,7 +63,7 @@ public:
     void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
     void ForScript_SetLocalObject(void* name, int value, int create, bool flag);
     void ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag);
-    std::vector<void*> byType[13];
+    ECBase::ECDynArray<void*> byType[13];
     int unkD0;
 };
 

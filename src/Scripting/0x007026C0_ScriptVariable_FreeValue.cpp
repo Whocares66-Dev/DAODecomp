@@ -1,6 +1,7 @@
 // Candidate for 0x007026C0 ScriptVariable::FreeValue.
 
 #include "Command.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 namespace std {
 
 }
@@ -64,7 +65,7 @@ void __cdecl ScriptVariable_FreeValue(void* record)
     case 12: {
         void* p = r->value;
         if (p != 0) {
-            ((std::wstring*)p)->~wstring();
+            ((ECBase::ECString*)p)->~ECString();
             ECMemory::Free(p);
         }
         break;

@@ -1,7 +1,4 @@
-// Command.h still carries its own std::wstring (CommandWString here); the key and its names are ECBase::ECString.
-#define wstring CommandWString
 #include "Command.h"
-#undef wstring
 #include "CScriptLocation.h"
 #include "Gff4/ValueRef.h"
 #include "Gff4/TemplateView.h"

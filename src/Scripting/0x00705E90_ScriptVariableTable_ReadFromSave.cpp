@@ -14,10 +14,7 @@ namespace Gff4 { class GenericRef; }
     __declspec(noalias) float GetFloat(unsigned int field, const float* fallback); \
     BlockRef ResolveStruct(); \
     unsigned int GetStructLabel()
-// Command.h still carries its own std::wstring (CommandWString here); the key and its names are ECBase::ECString.
-#define wstring CommandWString
 #include "Command.h"
-#undef wstring
 #undef GetStructField
 
 namespace Gff4 {
