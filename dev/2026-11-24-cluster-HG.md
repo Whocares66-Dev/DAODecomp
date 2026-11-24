@@ -75,3 +75,12 @@ is `CreateResource(DataHandle, GFxResourceBindData*, GFxLoadStates*) const`; bod
    FUN_0094F640 = a task with a GFxResource at +0x2C) needs GFxLoadStates' BuildURL/OpenFile (0x0091DDC0 /
    0x0091DD20) declared and the real GFxMovieRoot (the queue entries read root->unk28->unk14 and call 0x0094E4C0 and
    0x00955E30).
+
+## HG3 (blocked at start)
+
+HG3 needs HG2's gfx/GFxAction.h (GASLocalFrame 0x4C, GASEnvironment 0xE4) as its base. At origin/master d4ee5c55e that work is
+not there: gfx GASLocalFrame is still the 0x20-byte one (Variables, PrevFrame, SuperThis, LocallyDeclaredFuncs) and the
+HG2 notes section is absent. HG2 sits on branch worktree-agent-aef339bd143874227 (commits e32efd47d, dcaadb06e), not yet on
+master. No conversion was started: converting the units (starting with 0x00981B70, which reads GASLocalFrame container/entry/
+a/b by offset) onto layouts that are about to change would be redone. Baseline: 0x00981B70 MATCHes under the current
+private-copy headers. Restart HG3 once HG2 is merged.
