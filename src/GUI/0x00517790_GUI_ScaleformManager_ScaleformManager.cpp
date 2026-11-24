@@ -188,7 +188,7 @@ public:
 extern GUI::ScaleformManager* g_scaleformManager;
 // FUNCTION: 0x00517790
 GUI::ScaleformManager::ScaleformManager()
- : loader(new GFxFileOpener,new GFxZlibSupport,new GFxJpegSupport),
+ : loader(*new GFxFileOpener,*new GFxZlibSupport,*new GFxJpegSupport),
  running(false), running_15(true), unk16(false), movieDefs(SmartPtr<GFxResource>(0)), movieViews(ViewPtr(0)),
  movies(0), hoveredMovies(0), draggedMovies(0), pressedMovie(0), enableDebugMovie(true), platform(std::wstring()), sharedAtlasTextures(0), iconAtlasTextures(0)
 {
