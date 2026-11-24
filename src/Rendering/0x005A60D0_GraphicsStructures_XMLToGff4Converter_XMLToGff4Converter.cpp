@@ -75,9 +75,9 @@ public:
     ~XMLToGff4Converter();
     void* root;
     int pad0;
-    std::wstring s08;
-    std::wstring s24;
-    std::wstring s40;
+    ECBase::ECString s08;
+    ECBase::ECString s24;
+    ECBase::ECString s40;
     int pad1;
     RawBuf b60;
     RawBuf b70;

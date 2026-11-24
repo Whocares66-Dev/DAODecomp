@@ -6,9 +6,7 @@ namespace std {
 using ECStringStd::vector;
 using ECStringStd::pair;
 }
-#define ECBase XMLNodeECBase
 #include "XML_Document_Node.h"
-#undef ECBase
 
 extern wchar_t DAT_00af029c[];
 
@@ -19,20 +17,20 @@ public:
 };
 
 struct NodeText {
-    char storage[sizeof(XMLNodeECBase::ECString)];
-    __forceinline NodeText(XML_Document_Node* node, XMLNodeECBase::ECString*& result) { result = (XMLNodeECBase::ECString*)node->GetText(storage); }
-    __forceinline ~NodeText() { ((XMLNodeECBase::ECString*)storage)->~ECString(); }
-    __forceinline XMLNodeECBase::ECString& value(XMLNodeECBase::ECString*& result) { return *result; }
+    char storage[sizeof(ECBase::ECString)];
+    __forceinline NodeText(XML_Document_Node* node, ECBase::ECString*& result) { result = (ECBase::ECString*)node->GetText(storage); }
+    __forceinline ~NodeText() { ((ECBase::ECString*)storage)->~ECString(); }
+    __forceinline ECBase::ECString& value(ECBase::ECString*& result) { return *result; }
 };
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x00598BD0
 void GraphicsStructures::ReadXMLVertexFlags(void* xmlNode, void* flatRef)
 {
-    XMLNodeECBase::ECString* result;
-    std::wstring text;
+    ECBase::ECString* result;
+    ECBase::ECString text;
     text = NodeText((XML_Document_Node*)xmlNode, result).value(result).Trim(DAT_00af029c);
-    if (text.length > 0) {
+    if (text.length() > 0) {
         this->ParseIntListText(&text, (char*)this + 0x8c);
     }
 }

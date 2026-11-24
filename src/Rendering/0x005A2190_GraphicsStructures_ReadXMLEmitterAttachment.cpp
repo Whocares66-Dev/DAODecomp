@@ -1,17 +1,13 @@
-#define wstring HeaderWideString
 #include "ECBase/ECString.h"
-#undef wstring
-#define ECString XMLNodeString
 #include "XML_Document_Node.h"
-#undef ECString
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatRef.h"
 
 extern ECBase::ECString g_emptyString;
 
-class String : public std::wstring {
+class String : public ECBase::ECString {
 public:
-    __forceinline String(const wchar_t* text) : std::wstring(text) {}
+    __forceinline String(const wchar_t* text) : ECBase::ECString(text) {}
     int WideToLong();
 };
 
@@ -47,8 +43,8 @@ public:
 // FUNCTION: 0x005A2190
 void GraphicsStructures::ReadXMLEmitterAttachment(XML_Document_Node* node, Gff4::FlatRef* out)
 {
-    SetDwordField(out, 0x1866, ParseEmitterAttachmentType((const ECBase::ECString&)node->GetAttribute((const ECBase::XMLNodeString&)String(L"Type"), (ECBase::XMLNodeString&)g_emptyString)));
-    out->SetStringField(0x1867, &node->GetAttribute((const ECBase::XMLNodeString&)String(L"Name"), (ECBase::XMLNodeString&)g_emptyString));
-    SetByteField(out, 0x18c6, ((String*)&node->GetAttribute((const ECBase::XMLNodeString&)String(L"SpawnOnSurface"), (ECBase::XMLNodeString&)g_emptyString))->WideToLong() != 0);
-    SetByteField(out, 0x18c7, ((String*)&node->GetAttribute((const ECBase::XMLNodeString&)String(L"UseNormalForVelocity"), (ECBase::XMLNodeString&)g_emptyString))->WideToLong() != 0);
+    SetDwordField(out, 0x1866, ParseEmitterAttachmentType(node->GetAttribute((const ECBase::ECString&)String(L"Type"), (ECBase::ECString&)g_emptyString)));
+    out->SetStringField(0x1867, &node->GetAttribute((const ECBase::ECString&)String(L"Name"), (ECBase::ECString&)g_emptyString));
+    SetByteField(out, 0x18c6, ((String*)&node->GetAttribute((const ECBase::ECString&)String(L"SpawnOnSurface"), (ECBase::ECString&)g_emptyString))->WideToLong() != 0);
+    SetByteField(out, 0x18c7, ((String*)&node->GetAttribute((const ECBase::ECString&)String(L"UseNormalForVelocity"), (ECBase::ECString&)g_emptyString))->WideToLong() != 0);
 }

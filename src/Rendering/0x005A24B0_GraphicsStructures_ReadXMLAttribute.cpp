@@ -1,7 +1,7 @@
 #include "XML_Document_Node.h"
 #include "Gff4/FlatRef.h"
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class GraphicsStructures {
 public:
@@ -12,13 +12,9 @@ public:
 void __stdcall GraphicsStructures::ReadXMLAttribute(void* node, void* out)
 {
     {
-        std::wstring name(L"AttributeName");
-        void* v = &((XML_Document_Node*)node)->GetAttribute((ECBase::ECString&)name, (ECBase::ECString&)g_emptyString);
-        ((Gff4::FlatRef*)out)->SetStringField(0x17a1, v);
+        ((Gff4::FlatRef*)out)->SetStringField(0x17a1, (&((XML_Document_Node*)node)->GetAttribute(L"AttributeName", g_emptyString)));
     }
     {
-        std::wstring name(L"SourceName");
-        void* v = &((XML_Document_Node*)node)->GetAttribute((ECBase::ECString&)name, (ECBase::ECString&)g_emptyString);
-        ((Gff4::FlatRef*)out)->SetStringField(0x17a2, v);
+        ((Gff4::FlatRef*)out)->SetStringField(0x17a2, (&((XML_Document_Node*)node)->GetAttribute(L"SourceName", g_emptyString)));
     }
 }

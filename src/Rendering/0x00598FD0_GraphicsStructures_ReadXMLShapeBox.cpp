@@ -4,7 +4,7 @@
 #include "XML_Document_Node.h"
 #include "Gff4/FlatRef.h"
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class String {
 public:
@@ -39,16 +39,13 @@ void GraphicsStructures::ReadXMLShapeBox(void* xmlNode, void* flatRef)
     v[2] = 0.0f;
     {
         {
-            std::wstring name(L"DimX");
-            v[0] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
+            v[0] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimX", g_emptyString))->WideToFloat();
         }
         {
-            std::wstring name(L"DimY");
-            v[1] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
+            v[1] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimY", g_emptyString))->WideToFloat();
         }
         {
-            std::wstring name(L"DimZ");
-            v[2] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->WideToFloat();
+            v[2] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimZ", g_emptyString))->WideToFloat();
         }
     }
     v[3] = 0.0f;

@@ -1,21 +1,17 @@
 #include <windows.h>
 // Keep the VC8 string specialization separate from the XML string ABI.
-#define wstring VC8_wstring
 #include "ECBase/ECString.h"
-#undef wstring
 #include "Gff4/FlatRef.h"
-#define ECString XML_ECString
 #include "XML_Document_Node.h"
-#undef ECString
 #include "Physics/MemoryStream.h"
 inline NxStream::~NxStream() {}
 class String {
 public:
     char storage[28];
-    void FUN_004C0D90(); // std::wstring default construction at this address
+    void FUN_004C0D90(); // ECBase::ECString default construction at this address
     __forceinline String() { FUN_004C0D90(); }
-    __forceinline ~String() { text().~wstring(); }
-    std::wstring& text() { return *(std::wstring*)storage; }
+    __forceinline ~String() { text().~ECString(); }
+    ECBase::ECString& text() { return *(ECBase::ECString*)storage; }
     int WideToLong();
     float WideToFloat();
 };
@@ -48,19 +44,19 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
     {
         unsigned int meshFlags;
         {
-            std::wstring name(L"HeightAxis");
-            value.text() = xml->GetAttribute((const ECBase::XML_ECString&)name, (ECBase::XML_ECString&)g_emptyString);
+            ECBase::ECString name(L"HeightAxis");
+            value.text() = xml->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString);
         }
-        if (value.text().length == 0) {
+        if (value.text().length() == 0) {
             heightAxis = 0;
         } else {
             heightAxis = value.WideToLong();
         }
         {
-            std::wstring name(L"HeightExtent");
-            value.text() = xml->GetAttribute((const ECBase::XML_ECString&)name, (ECBase::XML_ECString&)g_emptyString);
+            ECBase::ECString name(L"HeightExtent");
+            value.text() = xml->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString);
         }
-        if (value.text().length == 0) {
+        if (value.text().length() == 0) {
             heightExtent = 0.0f;
         } else {
             heightExtent = value.WideToFloat();
@@ -68,8 +64,8 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
         meshFlags = 0;
         bool isSSC;
         {
-            std::wstring name(L"MeshFlags");
-            isSSC = ((ECBase::ECString*)&xml->GetAttribute((const ECBase::XML_ECString&)name, (ECBase::XML_ECString&)g_emptyString))->EqualsNoCase(L"SSC");
+            ECBase::ECString name(L"MeshFlags");
+            isSSC = ((ECBase::ECString*)&xml->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString))->EqualsNoCase(L"SSC");
         }
         if (isSSC) meshFlags = 1;
         {

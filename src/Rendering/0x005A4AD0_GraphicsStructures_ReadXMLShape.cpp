@@ -1,10 +1,6 @@
 // XML_Document_Node.h supplies its own ABI declarations for string values.
-#define wstring wstring_real
 #include "ECBase/ECString.h"
-#undef wstring
-#define ECString XMLAttributeString
 #include "XML_Document_Node.h"
-#undef ECString
 #include "Gff4/TypeWord.h"
 #define File FlatRefFileBase
 #define FlatFile FlatRefFlatFileBase
@@ -22,13 +18,13 @@ struct FlatFile : FlatRefFlatFileBase {
 };
 }
 #include "Gff4/TemplateView.h"
-extern ECBase::XMLAttributeString g_emptyString;
-class String : public std::wstring { public: String(const wchar_t* s):std::wstring(s) {} operator const ECBase::XMLAttributeString&() const { return reinterpret_cast<const ECBase::XMLAttributeString&>(*this); } int WideToLong(); };
+extern ECBase::ECString g_emptyString;
+class String : public ECBase::ECString { public: String(const wchar_t* s):ECBase::ECString(s) {} operator const ECBase::ECString&() const { return reinterpret_cast<const ECBase::ECString&>(*this); } int WideToLong(); };
 class GraphicsStructures {
 public:
  char pad0[0xbc]; float unkBC; char padC0[0x23c]; unsigned unk2FC, unk300, unk304, unk308, unk30C;
  int ParseShapeType(void*); int ParseCollisionGroup(void*);
- void ParseVector4Text(std::wstring*, float*);
+ void ParseVector4Text(ECBase::ECString*, float*);
  void ReadXMLShapeBox(void*,void*); void ReadXMLShapeCapsule(void*,void*); void ReadXMLShapeSphere(void*,void*); void ReadPHYMeshShape(void*,void*); void StorePHYMeshShapeCookedData(void*,Gff4::FlatRef*);
  void ReadXMLShape(XML_Document_Node*, Gff4::FlatRef*);
 };
@@ -38,18 +34,12 @@ void GraphicsStructures::ReadXMLShape(XML_Document_Node* node, Gff4::FlatRef* re
  unsigned type = ParseShapeType(&node->GetAttribute(String(L"Type"),g_emptyString));
  struct { __m128 rotation, position; } vectors; __m128& rotation = vectors.rotation; __m128& position = vectors.position; rotation.m128_f32[0]=0.0; rotation.m128_f32[1]=0.0; rotation.m128_f32[2]=0.0; rotation.m128_f32[3]=1.0;
   position.m128_f32[0]=0.0; position.m128_f32[1]=0.0; position.m128_f32[2]=0.0; position.m128_f32[3]=1.0;
- ParseVector4Text((std::wstring*)&node->GetAttribute(String(L"Rotation"),g_emptyString),(float*)&rotation);
- ParseVector4Text((std::wstring*)&node->GetAttribute(String(L"Position"),g_emptyString),(float*)&position);
+ ParseVector4Text((ECBase::ECString*)&node->GetAttribute(String(L"Rotation"),g_emptyString),(float*)&rotation);
+ ParseVector4Text((ECBase::ECString*)&node->GetAttribute(String(L"Position"),g_emptyString),(float*)&position);
  unsigned group = ParseCollisionGroup(&node->GetAttribute(String(L"CollisionGroup"),g_emptyString));
- struct AllowText {
-  wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
-  __forceinline std::wstring& text() { return *reinterpret_cast<std::wstring*>(storage); }
-  __forceinline AllowText() { text().std::wstring::wstring(); }
-  __forceinline ~AllowText() { text().std::wstring::~wstring(); }
- } allowStorage;
- std::wstring& allow = allowStorage.text();
- allow = (std::wstring&)node->GetAttribute(String(L"AllowEmitterSpawn"),g_emptyString);
- int enabled = allow.length == 0 ? 1 : ((String*)&allow)->WideToLong();
+ ECBase::ECString allow;
+ allow = node->GetAttribute(String(L"AllowEmitterSpawn"),g_emptyString);
+ int enabled = allow.length() == 0 ? 1 : ((String*)&allow)->WideToLong();
  unsigned value = type;
  ref->SetDwordField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17aa),&value);
  ref->SetStringField(0x1861,&node->GetAttribute(String(L"Name"),g_emptyString));
@@ -58,22 +48,22 @@ void GraphicsStructures::ReadXMLShape(XML_Document_Node* node, Gff4::FlatRef* re
  ref->SetVector4Field(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17ad),(float*)&position);
  { unsigned groupValue = group; ref->SetDwordField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1865),&groupValue); }
  unsigned char b;
- { String key(L"GROUP_MASK_ALL"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17af),&b); }
- { String key(L"GROUP_MASK_NONE"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b0),&b); }
- { String key(L"GROUP_MASK_ITEMS"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b1),&b); }
- { String key(L"GROUP_MASK_CREATURES"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b2),&b); }
- { String key(L"GROUP_MASK_PLACEABLES"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b3),&b); }
- { String key(L"GROUP_MASK_TRIGGERS"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b4),&b); }
- { String key(L"GROUP_MASK_STATICGEOMETRY"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b5),&b); }
- { String key(L"GROUP_MASK_EFFECTS"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1822),&b); }
- { String key(L"GROUP_MASK_WAYPOINTS"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1823),&b); }
- { String key(L"GROUP_MASK_NONWALKABLE"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b6),&b); }
- { String key(L"GROUP_MASK_WALKABLE"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x18a1),&b); }
- { String key(L"GROUP_MASK_WATER"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1885),&b); }
- { String key(L"GROUP_MASK_TERRAIN_WALL"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1897),&b); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17af),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_ALL",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b0),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_NONE",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b1),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_ITEMS",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b2),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_CREATURES",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b3),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_PLACEABLES",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b4),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_TRIGGERS",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b5),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_STATICGEOMETRY",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1822),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_EFFECTS",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1823),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_WAYPOINTS",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x17b6),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_NONWALKABLE",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x18a1),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_WALKABLE",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1885),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_WATER",g_emptyString)).EqualsNoCase(L"true"))); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1897),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"GROUP_MASK_TERRAIN_WALL",g_emptyString)).EqualsNoCase(L"true"))); }
  b = enabled != 0;
  ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x1864),&b);
- { String key(L"Fadeable"); b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(key,g_emptyString)).EqualsNoCase(L"true"); ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x186c),&b); }
+ {ref->SetByteField(static_cast<Gff4::TemplateView*>(ref->GetTemplateView(&Gff4::TemporaryView()))->FindFieldById(0x186c),&(b = reinterpret_cast<ECBase::ECString&>(node->GetAttribute(L"Fadeable",g_emptyString)).EqualsNoCase(L"true"))); }
  float* volume = &unkBC;
  *volume = 0.0;
  switch(type) {

@@ -1,19 +1,16 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
-#define wstring NativeWstring
 #include "Gff4/FlatRef.h"
-#undef wstring
 #include <xmmintrin.h>
 #include <new>
 
 #pragma pack(push, 1)
 struct StringTemporary {
-    std::wstring text;
+    ECBase::ECString text;
     char marker[0];
     __forceinline StringTemporary() : text() {}
     __forceinline StringTemporary(const wchar_t* name) : text(name) {}
-    __forceinline void operator=(const std::wstring& other) { text = other; }
-    __forceinline operator const std::wstring&() const { return text; }
-    __forceinline operator const ECBase::ECString&() const { return (const ECBase::ECString&)text; }
+    __forceinline void operator=(const ECBase::ECString& other) { text = other; }
+    __forceinline operator const ECBase::ECString&() const { return text; }
 };
 #pragma pack(pop)
 typedef StringTemporary AttributeName;
@@ -39,7 +36,7 @@ __forceinline void SetDword(Gff4::FlatRef* ref, unsigned id, unsigned value) { r
 class GraphicsStructures {
 public:
     int ParseClothAttachmentType(void* typeName);
-    void ParseVector3Text(const std::wstring& text, float* out);
+    void ParseVector3Text(const ECBase::ECString& text, float* out);
     void ReadXMLClothAttachment(void* xmlNode, void* ref);
 };
 

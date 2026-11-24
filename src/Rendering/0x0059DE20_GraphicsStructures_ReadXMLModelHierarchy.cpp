@@ -1,45 +1,27 @@
-// XML owns a legacy wide-string declaration; keep ECString's native STL base distinct.
-#define raw allocatorSlot; wchar_t buffer[8]; typedef int LegacyRawArray
-#define pad pad; wstring(const char*)
-#define ECString XMLString
 #include "XML_Document_Node.h"
-#undef ECString
-#undef pad
-#undef raw
-#define wstring wstring_real
 #include "ECBase/ECString.h"
-#undef wstring
 #include "Gff4/FlatRef.h"
 #include "Gff4/TemplateView.h"
 #include <map>
-#include <string>
+#include <vector>
+#include <sstream>
 
-namespace std {
-template<> class vector<wstring, allocator<wstring> > {
+// 0x00599C40: the vector's first element, or null when it is empty (out of line in the exe).
+template<class T> T* VectorData(std::vector<T>& v);
+
+class String : public ECBase::ECString {
 public:
- int allocatorSlot; wstring* first; wstring* last; wstring* end;
- vector(unsigned); ~vector(); void push_back(const wstring&); wstring* data();
- unsigned size() const { if (first == 0) return 0; return unsigned(last-first); }
-};
-template<> class basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
-public:
- int storage[0x88/4];
- basic_stringstream(); ~basic_stringstream();
-};
-}
-class String : public std::wstring {
-public:
- __forceinline String(const wchar_t* s) : std::wstring(s) {}
- __forceinline String(const char* s) : std::wstring(s) {}
+ __forceinline String(const wchar_t* s) : ECBase::ECString(s) {}
+ __forceinline String(const char* s) : ECBase::ECString(s) {}
  int WideToLong(); float WideToFloat(); void* FUN_004C4BE0(void*);
 };
 class AttributeString : public String {
 public:
  __forceinline AttributeString(const wchar_t* s) : String(s) {}
  __forceinline AttributeString(const char* s) : String(s) {}
- __forceinline operator ECBase::XMLString&() { return *(ECBase::XMLString*)this; }
+ __forceinline operator ECBase::ECString&() { return *(ECBase::ECString*)this; }
 };
-class WideStringStream { public: void* ResetWideStringStream(std::wstring); };
+class WideStringStream { public: void* ResetWideStringStream(ECBase::ECString); };
 unsigned char __fastcall FUN_004D29D0(void*);
 __forceinline void* GetField(Gff4::FlatRef* out, unsigned id) {
  Gff4::TemplateView view;
@@ -59,15 +41,15 @@ public:
 class GraphicsStructures {
 public:
  char pad0[0xd0]; unsigned int unkD0;
- Core::Map<std::wstring, Gff4::FlatRef> nameMap;
+ Core::Map<ECBase::ECString, Gff4::FlatRef> nameMap;
  void ReadXMLModelHierarchy(XML_Document_Node*, Gff4::FlatRef*, bool);
  __forceinline void PopulateNodeIndices(Gff4::FlatRef* out);
- void ParseVector3Text(const std::wstring&, float*);
+ void ParseVector3Text(const ECBase::ECString&, float*);
  int CreateStringList(unsigned, void*);
 };
-extern ECBase::XMLString g_emptyString;
-__forceinline int ToLong(ECBase::XMLString& s) { return ((String*)&s)->WideToLong(); }
-__forceinline float ToFloat(ECBase::XMLString& s) { return ((String*)&s)->WideToFloat(); }
+extern ECBase::ECString g_emptyString;
+__forceinline int ToLong(ECBase::ECString& s) { return ((String*)&s)->WideToLong(); }
+__forceinline float ToFloat(ECBase::ECString& s) { return ((String*)&s)->WideToFloat(); }
 
 __forceinline void SetFloat(Gff4::FlatRef* out, unsigned id, const float& value) {
  out->SetFloatField(GetField(out, id), &value);
@@ -94,26 +76,30 @@ __forceinline void SetVector(Gff4::FlatRef* out, unsigned id, const Math::Vector
 }
 __forceinline void GraphicsStructures::PopulateNodeIndices(Gff4::FlatRef* out) {
   unsigned index = 0;
-  Core::Map<std::wstring,Gff4::FlatRef>::Iterator it;
+  Core::Map<ECBase::ECString,Gff4::FlatRef>::Iterator it;
   for(nameMap.Begin(it); it.valid; nameMap.Next(it), ++index) {
    Gff4::FlatRef* item = const_cast<Gff4::FlatRef*>(&nameMap.Value(it));
    SetDword(item, 0x1882, index);
   }
   SetDword(out, 0x1883, index);
 }
+// LTCG: the exe builds the wstringstream through 0x004D2A20 with no arguments, calls 0x00599C40 with the
+// vector in ecx, and leaves the vector's and the stream's destructors out of line (0x004072E0); per file VC8
+// pushes the stream's mode, passes the vector on the stack and inlines both destructors. Otherwise this compiles
+// to the original (checked with a member-form stand-in, not kept). Set aside for the whole-program build.
 // FUNCTION: 0x0059DE20
 void GraphicsStructures::ReadXMLModelHierarchy(XML_Document_Node* node, Gff4::FlatRef* out, bool flag) {
  out->SetStringField(6000, &node->GetAttribute(AttributeString(L"Name"), g_emptyString));
  if (flag) {
   out->SetStringField(0x1775, &node->GetAttribute(AttributeString(L"ModelDataName"), g_emptyString));
-  std::vector<std::wstring> meshes(0);
-  std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > stream;
-  std::wstring word;
+  std::vector<ECBase::ECString> meshes(0);
+  std::wstringstream stream;
+  ECBase::ECString word;
   ((WideStringStream*)&stream)->ResetWideStringStream(node->GetAttribute(AttributeString(L"ReferencedMeshes"), g_emptyString));
   while (FUN_004D29D0(&stream) != 1) { ((String*)&word)->FUN_004C4BE0(&stream); meshes.push_back(word); }
   unsigned count = meshes.size();
   GraphicsStructures* file = (GraphicsStructures*)out->file;
-  unsigned list = file->CreateStringList(count, meshes.data());
+  unsigned list = file->CreateStringList(count, VectorData(meshes));
   SetOffset(out, 0x18a2, list);
   out->SetStringField(0x1868, &node->GetAttribute(AttributeString(L"FXActorName"), g_emptyString));
   SetDword(out, 0x1870, unkD0);
@@ -126,8 +112,8 @@ void GraphicsStructures::ReadXMLModelHierarchy(XML_Document_Node* node, Gff4::Fl
    SetByte(out, 0x18b9, ToLong(node->GetAttribute(AttributeString(L"RemoteMaterialInvertFresnel"), AttributeString(L"0"))) != 0);
    SetFloat(out, 0x18bb, ToFloat(node->GetAttribute(AttributeString(L"RemoteMaterialAlpha"), AttributeString(L"1"))));
   }
-  std::wstring presim(node->GetAttribute(AttributeString(L"PreSimulateTime"), g_emptyString));
-  if (presim.length) {
+  ECBase::ECString presim(node->GetAttribute(AttributeString(L"PreSimulateTime"), g_emptyString));
+  if (presim.length()) {
    SetFloat(out, 0x18bd, ((String*)&presim)->WideToFloat());
   }
   PopulateNodeIndices(out);

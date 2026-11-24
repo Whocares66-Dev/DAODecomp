@@ -6,14 +6,14 @@
 class GraphicsStructures {
 public:
     int unk0;
-    void ParseVector4Text(const std::wstring& text, float* out);
+    void ParseVector4Text(const ECBase::ECString& text, float* out);
     void ReadXMLRotation(void* xmlNode, void* flatRef);
 };
 
 struct RotationText {
     int data[7];
-    __forceinline RotationText(XML_Document_Node* node, const std::wstring*& result) { result = (const std::wstring*)node->GetText(data); }
-    __forceinline ~RotationText() { ((std::wstring*)data)->~wstring(); }
+    __forceinline RotationText(XML_Document_Node* node, const ECBase::ECString*& result) { result = (const ECBase::ECString*)node->GetText(data); }
+    __forceinline ~RotationText() { ((ECBase::ECString*)data)->~ECString(); }
 };
 
 // FUNCTION: 0x005989A0
@@ -21,7 +21,7 @@ void GraphicsStructures::ReadXMLRotation(void* xmlNode, void* flatRef)
 {
     float v[4];
     int view[4];
-    const std::wstring* text;
+    const ECBase::ECString* text;
     v[0] = 0.0f;
     v[1] = 0.0f;
     v[2] = 0.0f;

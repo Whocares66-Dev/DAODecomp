@@ -13,14 +13,10 @@ void __stdcall ReadXMLNodeEmitterGroup(void* node, void* out)
     XML_Document_Node* n = (XML_Document_Node*)node;
     Gff4::FlatRef* ref = (Gff4::FlatRef*)out;
     {
-        std::wstring name(L"Name");
-        void* text = &n->GetAttribute((const ECBase::ECString&)name, g_emptyString);
-        ref->SetStringField(0x1770, text);
+        ref->SetStringField(0x1770, (&n->GetAttribute(L"Name", g_emptyString)));
     }
     {
-        std::wstring name(L"MaterialObject");
-        void* text = &n->GetAttribute((const ECBase::ECString&)name, g_emptyString);
-        ref->SetStringField(0x1771, text);
+        ref->SetStringField(0x1771, (&n->GetAttribute(L"MaterialObject", g_emptyString)));
     }
 }
 

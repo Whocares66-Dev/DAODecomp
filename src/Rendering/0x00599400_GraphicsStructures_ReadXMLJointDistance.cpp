@@ -3,13 +3,13 @@
 
 extern ECBase::ECString g_emptyString;
 
-class String : public std::wstring {
+class String : public ECBase::ECString {
     // Preserve VC8 buffer classification and /GS stack placement without adding storage.
     wchar_t gsBuffer[0];
 public:
     String() {}
-    using std::wstring::operator=;
-    String(const wchar_t* s) : std::wstring(s) {}
+    using ECBase::ECString::operator=;
+    String(const wchar_t* s) : ECBase::ECString(s) {}
     int WideToLong(); float WideToFloat();
 };
 
@@ -30,7 +30,7 @@ public:
 class GraphicsStructures {
 public:
     void ReadXMLJointDistance(XML_Document_Node* xmlNode, Gff4::FlatRef* flatRef);
-    void ParseVector3Text(const std::wstring& text, float* out);
+    void ParseVector3Text(const ECBase::ECString& text, float* out);
 };
 
 // FUNCTION: 0x00599400
@@ -46,25 +46,25 @@ void GraphicsStructures::ReadXMLJointDistance(XML_Document_Node* xmlNode, Gff4::
     vec.x = 0.0f;
     vec.y = 0.0f;
     vec.z = 0.0f;
-    if (text.length == 0) {
+    if (text.length() == 0) {
         vec.simd = Vector3::Zero().simd;
     } else {
         ParseVector3Text(text, &vec.x);
     }
     text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"MinDistance"), g_emptyString);
-    if (text.length == 0) {
+    if (text.length() == 0) {
         minD = 0.0f;
     } else {
         minD = ((String*)&text)->WideToFloat();
     }
     text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"MaxDistance"), g_emptyString);
-    if (text.length == 0) {
+    if (text.length() == 0) {
         maxD = 0.0f;
     } else {
         maxD = ((String*)&text)->WideToFloat();
     }
     text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"DistanceFlags"), g_emptyString);
-    if (text.length == 0) {
+    if (text.length() == 0) {
         flags = 0;
     } else {
         flags = ((String*)&text)->WideToLong();

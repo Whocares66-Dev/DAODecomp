@@ -1,11 +1,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
-#define wstring wstring_real
-#define ECString NativeECString
 #include "ECBase/ECString.h"
-#undef ECString
-#undef wstring
 extern ECBase::ECString g_emptyString;
 
 class String {
@@ -13,11 +9,11 @@ public:
     float WideToFloat();
 };
 
-struct AttributeName : std::wstring {
-    explicit AttributeName(const wchar_t* name) : std::wstring(name) {}
+struct AttributeName : ECBase::ECString {
+    explicit AttributeName(const wchar_t* name) : ECBase::ECString(name) {}
 };
 
-__forceinline const ECBase::ECString& StrRef(const std::wstring& v) { return (const ECBase::ECString&)v; }
+__forceinline const ECBase::ECString& StrRef(const ECBase::ECString& v) { return v; }
 
 namespace Math {
 float __cdecl CapsuleVolume(float length, float radius);

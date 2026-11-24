@@ -2,7 +2,7 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 
 #include "Gff4/FlatRef.h"
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class String {
 public:
@@ -25,14 +25,11 @@ void GraphicsStructures::ReadXMLNodeCrustHierarchy(void* node, void* out)
     Gff4::FlatRef* flat;
     XML_Document_Node* xml;
     {
-        std::wstring name(L"Name");
         xml = (XML_Document_Node*)node;
-        void* text = &xml->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString);
         flat = (Gff4::FlatRef*)out;
-        flat->SetStringField(6000, text);
+        flat->SetStringField(6000, (&xml->GetAttribute(L"Name", g_emptyString)));
     }
-    std::wstring hookName(L"HookID");
-    *(unsigned char*)&node = (unsigned char)((String*)&xml->GetAttribute((const ECBase::ECString&)hookName, (ECBase::ECString&)g_emptyString))->WideToLong();
     int tv[4];
-    flat->SetByteField(((Gff4::TemplateView*)flat->GetTemplateView(tv))->FindFieldById(0x185b), (unsigned char*)&node);
+    flat->SetByteField(((Gff4::TemplateView*)flat->GetTemplateView(tv))->FindFieldById(0x185b),
+        (unsigned char*)&(*(unsigned char*)&node = (unsigned char)((String*)&xml->GetAttribute(L"HookID", g_emptyString))->WideToLong()));
 }

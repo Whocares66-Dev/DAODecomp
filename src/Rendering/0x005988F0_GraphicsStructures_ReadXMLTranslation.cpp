@@ -5,13 +5,13 @@
 struct XMLTextResult {
     wchar_t storage[14];
 
-    __forceinline XMLTextResult(XML_Document_Node* node, const std::wstring*& result) { result = (const std::wstring*)node->GetText(storage); }
-    __forceinline ~XMLTextResult() { ((std::wstring*)storage)->~wstring(); }
+    __forceinline XMLTextResult(XML_Document_Node* node, const ECBase::ECString*& result) { result = (const ECBase::ECString*)node->GetText(storage); }
+    __forceinline ~XMLTextResult() { ((ECBase::ECString*)storage)->~ECString(); }
 };
 
 class GraphicsStructures {
 public:
-    void ParseVector4Text(const std::wstring& text, float* out);
+    void ParseVector4Text(const ECBase::ECString& text, float* out);
     void ReadXMLTranslation(void* xmlNode, void* flatRef);
 };
 
@@ -24,7 +24,7 @@ void GraphicsStructures::ReadXMLTranslation(void* xmlNode, void* flatRef)
     value[1] = 0.0f;
     value[2] = 0.0f;
     value[3] = 1.0f;
-    const std::wstring* text;
+    const ECBase::ECString* text;
     this->ParseVector4Text((XMLTextResult((XML_Document_Node*)xmlNode, text), *text), value);
     Gff4::FlatRef* ref = (Gff4::FlatRef*)flatRef;
     ref->SetVector4Field(((Gff4::TemplateView*)ref->GetTemplateView(tmp))->FindFieldById(0x179f), value);

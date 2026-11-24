@@ -5,12 +5,12 @@
 struct BufferedString;
 class String { public: BufferedString ToLowerAscii(); };
 extern ECBase::ECString g_emptyString;
-struct BufferedString : std::wstring {
+struct BufferedString : ECBase::ECString {
  char buffer[0];
- __forceinline BufferedString(const wchar_t* s) : std::wstring(s) {}
- __forceinline operator const ECBase::ECString&() const { return (const ECBase::ECString&)*(const std::wstring*)this; }
+ __forceinline BufferedString(const wchar_t* s) : ECBase::ECString(s) {}
+ __forceinline operator const ECBase::ECString&() const { return (const ECBase::ECString&)*(const ECBase::ECString*)this; }
 };
-template<class T> class WStringMap { public: T* operator[](const std::wstring&); };
+template<class T> class WStringMap { public: T* operator[](const ECBase::ECString&); };
 class GraphicsStructures { public: char pad0[0xd4]; WStringMap<Gff4::FlatRef> nameMap; static int __cdecl GetExportValueId(const void*); int ParseExportControllerType(void*); void ReadXMLExport(XML_Document_Node*, Gff4::FlatRef*); };
 // FUNCTION: 0x005A2580
 void GraphicsStructures::ReadXMLExport(XML_Document_Node* node, Gff4::FlatRef* out) {

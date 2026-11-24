@@ -3,7 +3,7 @@
 #include "Gff4/FlatRef.h"
 
 // Preserve the attribute-name temporary through the complete field-write expression.
-__forceinline const std::wstring& AttributeName(const std::wstring& name)
+__forceinline const ECBase::ECString& AttributeName(const ECBase::ECString& name)
 {
     return name;
 }
@@ -45,7 +45,7 @@ __forceinline void WriteByte(Gff4::FlatRef* out, unsigned id, const unsigned cha
 
 class GraphicsStructures {
 public:
-    void ParseVector3Text(const std::wstring& text, float* out);
+    void ParseVector3Text(const ECBase::ECString& text, float* out);
     void ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef* out, bool flag);
 };
 
@@ -59,8 +59,7 @@ void GraphicsStructures::ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef
         colour[1] = 0.0;
         colour[2] = 0.0;
         {
-            std::wstring name(L"Color");
-            this->ParseVector3Text(node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString), colour);
+            this->ParseVector3Text(node->GetAttribute(L"Color", g_emptyString), colour);
         }
         float v[4];
         v[0] = colour[0];
@@ -68,13 +67,11 @@ void GraphicsStructures::ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef
         v[2] = colour[2];
         v[3] = 1.0f;
         {
-            std::wstring name(L"Name");
-            out->SetStringField(6000, &node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString));
+            out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
         }
         String* idStr;
         {
-            std::wstring name(L"ID");
-            idStr = (String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString);
+            idStr = (String*)&node->GetAttribute(L"ID", g_emptyString);
         }
         {
             if (idStr->length != 0) {
@@ -85,46 +82,38 @@ void GraphicsStructures::ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef
         WriteDword4(out, 0x1777, v);
     }
     {
-        std::wstring name(L"Radius");
-        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
-        WriteFloat(out, 0x1778, &f);
+        float f;
+        WriteFloat(out, 0x1778, &(f = ((String*)&node->GetAttribute(L"Radius", g_emptyString))->WideToFloat()));
     }
     {
-        std::wstring name(L"IntensityVariation");
-        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
-        WriteFloat(out, 0x1869, &f);
+        float f;
+        WriteFloat(out, 0x1869, &(f = ((String*)&node->GetAttribute(L"IntensityVariation", g_emptyString))->WideToFloat()));
     }
     {
-        std::wstring name(L"IntensityPeriod");
-        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
-        WriteFloat(out, 0x186a, &f);
+        float f;
+        WriteFloat(out, 0x186a, &(f = ((String*)&node->GetAttribute(L"IntensityPeriod", g_emptyString))->WideToFloat()));
     }
     {
-        std::wstring name(L"IntensityPeriodDelta");
-        float f = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToFloat();
-        WriteFloat(out, 0x186b, &f);
+        float f;
+        WriteFloat(out, 0x186b, &(f = ((String*)&node->GetAttribute(L"IntensityPeriodDelta", g_emptyString))->WideToFloat()));
     }
     WriteByte(out, 0x1779,
         &(b = flag ? true : ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(AttributeName(L"IsStatic")), g_emptyString))->WideToLongSigned() != 0));
     {
-        std::wstring name(L"AffectsDomain");
         WriteByte(out, 0x1898,
-            &(b = (unsigned char)((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToLongSigned()));
+            &(b = (unsigned char)((String*)&node->GetAttribute(L"AffectsDomain", g_emptyString))->WideToLongSigned()));
     }
     {
-        std::wstring name(L"UseVariationTint");
         WriteByte(out, 0x18c4,
-            &(b = ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToLongSigned() != 0));
+            &(b = ((String*)&node->GetAttribute(L"UseVariationTint", g_emptyString))->WideToLongSigned() != 0));
     }
     {
-        std::wstring name(L"Version");
         WriteByte(out, 0x18c9,
-            &(b = (unsigned char)((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString))->WideToLongSigned()));
+            &(b = (unsigned char)((String*)&node->GetAttribute(L"Version", g_emptyString))->WideToLongSigned()));
     }
     String* occ;
     {
-        std::wstring name(L"CanBeOccluded");
-        occ = (String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(name), g_emptyString);
+        occ = (String*)&node->GetAttribute(L"CanBeOccluded", g_emptyString);
     }
     if (occ->length == 0) {
         b = 0;

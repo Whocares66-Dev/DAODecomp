@@ -7,15 +7,13 @@ namespace std { using ECStringStd::vector; using ECStringStd::pair; }
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatRef.h"
 // XML_Document_Node carries an older ECString declaration of the same size.
-#define ECString XMLHeaderECString
 // Preserve the auxiliary string's 28-byte layout and expose its character buffer
 // to MSVC's stack protection analysis.
 #define raw :0; wchar_t buffer[10]; typedef int raw
 #include "XML_Document_Node.h"
 #undef raw
-#undef ECString
 
-class String : public std::wstring {
+class String : public ECBase::ECString {
 public:
     float WideToFloat();
     int WideToLong();
@@ -23,22 +21,22 @@ public:
 extern String g_emptyString;
 namespace Gff4 { struct FieldBuf { int a, b, c, d; }; }
 
-typedef ECBase::XMLHeaderECString XMLString;
+typedef ECBase::ECString XMLString;
 
 struct __declspec(align(16)) V4 { float x, y, z, w; };
 
 class GraphicsStructures {
 public:
-    void ParseVector3Text(const std::wstring& text, float* out);
+    void ParseVector3Text(const ECBase::ECString& text, float* out);
     void ReadXMLSpawnVolume(void* xmlNode, void* flatRef);
 };
 
-struct WTmp : std::wstring {
-    WTmp(const wchar_t* s) : std::wstring(s) {}
+struct WTmp : ECBase::ECString {
+    WTmp(const wchar_t* s) : ECBase::ECString(s) {}
 };
 
-struct SpawnVolumeType : std::wstring {
-    SpawnVolumeType(const std::wstring& s) : std::wstring(s) {}
+struct SpawnVolumeType : ECBase::ECString {
+    SpawnVolumeType(const ECBase::ECString& s) : ECBase::ECString(s) {}
     __forceinline char EqualsNoCase(const wchar_t* s) {
         typedef char (ECBase::ECString::*RawCompare)(const wchar_t*);
         return (((ECBase::ECString*)this)->*(RawCompare)(bool (ECBase::ECString::*)(const wchar_t*))&ECBase::ECString::EqualsNoCase)(s);

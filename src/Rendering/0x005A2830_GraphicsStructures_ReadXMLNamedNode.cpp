@@ -13,9 +13,7 @@ public:
 // FUNCTION: 0x005A2830
 void GraphicsStructures::GraphicsStructures::ReadXMLNamedNode(void* node, void* out)
 {
-    std::wstring name(L"Name");
     XML_Document_Node* n = (XML_Document_Node*)node;
-    void* text = &n->GetAttribute((const ECBase::ECString&)name, g_emptyString);
     Gff4::FlatRef* ref = (Gff4::FlatRef*)out;
-    ref->SetStringField(6000, text);
+    ref->SetStringField(6000, (&n->GetAttribute(L"Name", g_emptyString)));
 }

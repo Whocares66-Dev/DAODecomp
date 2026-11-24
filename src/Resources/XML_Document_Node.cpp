@@ -1,3 +1,4 @@
+#include <new>
 #include "../../include/XML_Document_Node.h"
 
 extern wchar_t DAT_00AF029C[];
@@ -9,8 +10,8 @@ void __cdecl _invalid_parameter_noinfo();
 struct AttrNode {
     AttrNode* next;
     AttrNode* prev;
-    std::wstring name;
-    std::wstring value;
+    ECBase::ECString name;
+    ECBase::ECString value;
 };
 
 struct AttrListBase {
@@ -35,7 +36,7 @@ struct AttrIterator {
     AttrListBase* container;
     AttrNode* node;
 
-    __forceinline std::wstring& name()
+    __forceinline ECBase::ECString& name()
     {
         if (!container)
             _invalid_parameter_noinfo();
@@ -44,7 +45,7 @@ struct AttrIterator {
         return node->name;
     }
 
-    __forceinline std::wstring& value()
+    __forceinline ECBase::ECString& value()
     {
         if (!container)
             _invalid_parameter_noinfo();
@@ -79,36 +80,34 @@ typedef char StdOffset0_text[offsetof(StdLayoutClass0, text) == 0x4C ? 1 : -1];
 
 // From src/Resources/0x00596940_XML_Document_Node_GetName.cpp
 // FUNCTION: 0x00596940
-void* XML_Document_Node::GetName(void* result)
+ECBase::ECString XML_Document_Node::GetName()
 {
-    volatile int state;
-    std::wstring* r = (std::wstring*)result;
-    state = 0;
-    r->std::wstring::wstring(this->XML_Document_Node_data);
-    return result;
+    return XML_Document_Node_data;
 }
 
 // From src/Resources/0x00596960_XML_Document_Node_GetText.cpp
 // FUNCTION: 0x00596960
-void* XML_Document_Node::GetText(void* result)
+ECBase::ECString XML_Document_Node::GetText()
 {
-    volatile int state;
-    std::wstring* r = (std::wstring*)result;
-    state = 0;
-    r->std::wstring::wstring(this->text);
-    return result;
+    return text;
 }
 
+// The exe has the pool string's (pointer, count) constructor out of line (0x004C2540).
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
+    const wchar_t* text, ECBase::PoolString::size_type count);
+
 // From src/Resources/0x005B4F70_XML_Document_Node_AppendText.cpp
+// The original appends the separator through an inline helper taking const ECString&: the literal becomes an
+// implicit-conversion temporary there (the exe re-takes its address) and goes through append(const ECString&).
+static __forceinline void AppendSpace(ECBase::ECString& t, const ECBase::ECString& sp) { t.append(sp); }
+
 // FUNCTION: 0x005B4F70
 void XML_Document_Node::AppendText(const wchar_t* src, unsigned int len)
 {
- ECBase::ECString b = ((ECBase::ECString&)std::wstring(src, len)).Trim(DAT_00AF029C);
- if (b.length > 0) {
-  if (text.length != 0) {
-   std::wstring sp(L" ");
-   text.append(sp);
-  }
+ ECBase::ECString b = ECBase::ECString(src, len).Trim(DAT_00AF029C);
+ if (b.length() > 0) {
+  if (text.length() != 0)
+   AppendSpace(text, L" ");
   text.append(b);
  }
 }
@@ -117,8 +116,8 @@ void XML_Document_Node::AppendText(const wchar_t* src, unsigned int len)
 // FUNCTION: 0x005B5270
 ECBase::ECString& XML_Document_Node::GetAttribute(const ECBase::ECString& name, ECBase::ECString& defaultValue)
 {
-    for (std::vector<std::pair<std::wstring, std::wstring> >::iterator it = attributes.begin(); it != attributes.end(); ++it) {
-        if (((ECBase::ECString&)it->first) == name) return (ECBase::ECString&)it->second;
+    for (std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::iterator it = attributes.begin(); it != attributes.end(); ++it) {
+        if ((it->first) == name) return it->second;
     }
     return defaultValue;
 }
@@ -152,7 +151,7 @@ XML_Document_Node::XML_Document_Node()
 // FUNCTION: 0x005B5B10
 void XML_Document_Node::AddAttribute(const void* name, const void* value)
 {
-    ((std::vector<std::pair<std::wstring, std::wstring> >&)attributes).push_back(std::pair<std::wstring, std::wstring>(*(const std::wstring*)name, *(const std::wstring*)value));
+    ((std::vector<std::pair<ECBase::ECString, ECBase::ECString> >&)attributes).push_back(std::pair<ECBase::ECString, ECBase::ECString>(*(const ECBase::ECString*)name, *(const ECBase::ECString*)value));
 }
 
 // From src/Resources/0x005B5B80_XML_Document_Node_ReadAttributes.cpp
@@ -165,8 +164,8 @@ void XML_Document_Node::ReadAttributes(void* attributeList)
         AttrIterator it = { &list->base, FirstNode(&container) };
         do {
             struct Arguments {
-                std::wstring* value;
-                std::wstring* name;
+                ECBase::ECString* value;
+                ECBase::ECString* name;
             };
             Arguments args = { &it.value(), &it.name() };
             AddAttribute(args.name, args.value);
@@ -184,8 +183,7 @@ void* XML_Document_Node::StartChildElement(wchar_t* name, void* attributeList)
 {
     XML_Document_Node* child = new XML_Document_Node();
     {
-        std::wstring tmp(name);
-        child->XML_Document_Node_data = tmp;
+        child->XML_Document_Node_data = name;
     }
     name = (wchar_t*)child;
     if (child != 0) {
