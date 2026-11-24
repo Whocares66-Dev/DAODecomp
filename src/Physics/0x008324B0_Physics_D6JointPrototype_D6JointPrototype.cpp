@@ -1,10 +1,4 @@
-namespace Math {
-class Vector4f {
-public:
-    Vector4f(bool unitW);
-    float x, y, z, w;
-};
-}
+#include "Math/Vector4f.h"
 
 namespace Physics {
 class JointPrototype {

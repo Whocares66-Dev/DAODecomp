@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
 struct __declspec(align(16)) Vector3 {
@@ -11,12 +12,6 @@ struct __declspec(align(16)) Quaternion {
     static Quaternion* __cdecl FromYawPitchRoll(Quaternion* out, float yaw, float pitch, float roll);
 };
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    static void* UnitW();
-};
-}
 
 struct CCObject {
     char pad0[0x120];

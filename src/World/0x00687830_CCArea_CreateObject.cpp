@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <intrin.h>
@@ -43,7 +44,6 @@ public:
     unsigned char GetAvailable();
 };
 
-namespace Math { struct Vector4f { float x,y,z,w; }; }
 class CCObject {
 public:
     void SetPosition(const Math::Vector4f* position, bool force);

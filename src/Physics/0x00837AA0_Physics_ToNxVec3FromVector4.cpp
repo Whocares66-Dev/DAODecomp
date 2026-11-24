@@ -1,17 +1,7 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x00837AA0 Physics::ToNxVec3FromVector4. Check: python tools/daocheck.py <this file>
 
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    void DivideByW();
-};
-
-}
 
 namespace Physics {
 // FUNCTION: 0x00837AA0

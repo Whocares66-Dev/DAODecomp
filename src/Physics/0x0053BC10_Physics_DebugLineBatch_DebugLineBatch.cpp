@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x0053BC10 Physics::DebugLineBatch::DebugLineBatch.
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
@@ -12,9 +13,6 @@ unsigned int __cdecl GetVertexStride(void* elements);
 }
 
 
-namespace Math {
-struct Vector4f { float x, y, z, w; };
-}
 
 namespace std {
 template<class T> class vector {
