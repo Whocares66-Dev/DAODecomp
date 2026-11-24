@@ -19,7 +19,7 @@ public:
  class EntryBC;
  class Entry44 { public: int pad0[0x11]; ~Entry44(); };
  class Entry40 { public: int pad0[0x10]; ~Entry40(); };
- class Node { public: int pad0[0x20]; ~Node(); };
+ class Node;
  class Bucket;
  struct Block;
  unsigned HashName(unsigned short* name);
@@ -53,3 +53,4 @@ public:
 
 #include "NameRegistry/EntryBC.h"
 #include "NameRegistry/Bucket.h"
+#include "NameRegistry/Node.h"
