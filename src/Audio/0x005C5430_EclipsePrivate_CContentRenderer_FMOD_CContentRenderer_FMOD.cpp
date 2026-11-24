@@ -16,7 +16,7 @@ public:
     virtual void* CreateContent();
     virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();
     virtual /*?*/ void SetCategory(/* signature not read: see the disassembly */);
-    virtual bool SetCategoryPaused(int id, bool paused);
+    virtual bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);
     virtual bool SetReverb(void* nameWString, float unused, float time);
     virtual void SetReverbPresets(void* names);
     virtual /*?*/ void GetProjectEventNames(/* signature not read: see the disassembly */);

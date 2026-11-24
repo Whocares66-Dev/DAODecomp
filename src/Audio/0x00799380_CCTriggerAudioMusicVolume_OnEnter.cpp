@@ -1,10 +1,5 @@
+#include "SoundManager.h"
 // Candidate for 0x00799380 CCTriggerAudioMusicVolume::OnEnter.
-
-class SoundManager {
-public:
-    static void* Get();
-    bool SetMusicIntensity(float state, float delay);
-};
 
 class CCTrigger {
 public:

@@ -1,5 +1,6 @@
 #include "SoundDuck.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
+#include "SoundManager.h"
 
 
 
@@ -41,12 +42,6 @@ __declspec(noinline) bool SoundDuck::Update(float dt)
     }
     return false;
 }
-
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool SetCategory(void* name, float* gain, float* volume, float* pitch);
-};
 
 class SoundEventInstance {
 public:

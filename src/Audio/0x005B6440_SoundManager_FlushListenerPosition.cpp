@@ -1,4 +1,5 @@
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
+#include "SoundManager.h"
 struct Vec3 {
     float x, y, z;
 };
@@ -8,14 +9,6 @@ public:
     static bool NotEquals(const Vector3* a, const Vector3* b);
 };
 
-
-class SoundManager {
-public:
-    char pad0[0x90];
-    EclipsePrivate::CContentRenderer* renderer;
-
-    bool FlushListenerPosition();
-};
 
 // FUNCTION: 0x005B6440
 bool SoundManager::FlushListenerPosition()

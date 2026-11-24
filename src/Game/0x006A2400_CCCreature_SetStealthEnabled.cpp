@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "SoundManager.h"
 // Candidate for 0x006A2400 CCCreature::SetStealthEnabled.
 
 
@@ -6,11 +7,6 @@
 class SoundEventInstance {
 public:
     void SetVolume(float db);
-};
-
-class SoundManager {
-public:
-    static void* Get();
 };
 
 class CClientExoApp {

@@ -1,12 +1,5 @@
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
-
-class SoundManager {
-public:
-    char pad0[0x90];
-    EclipsePrivate::CContentRenderer* renderer;
-
-    void* GetOutputHandle();
-};
+#include "SoundManager.h"
 
 // FUNCTION: 0x005B60F0
 void* SoundManager::GetOutputHandle()

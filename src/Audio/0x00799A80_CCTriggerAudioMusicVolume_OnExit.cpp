@@ -1,3 +1,4 @@
+#include "SoundManager.h"
 // Candidate for 0x00799A80 CCTriggerAudioMusicVolume::OnExit.
 
 class CClientExoApp {
@@ -6,12 +7,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class SoundManager {
-public:
-    static void* Get();
-    bool SetMusicIntensity(float state, float delay);
-};
 
 class CCTrigger {
 public:

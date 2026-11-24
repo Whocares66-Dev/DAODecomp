@@ -6,18 +6,13 @@ public:
     ECBase::ECString ToLowerAscii();
 };
 
-class SoundManager {
-public:
-    static void* Get();
-    void PlayOneShot(void* sound, void* ctx, bool flag, unsigned int* p);
-};
-
 extern CRules* g_rules;
 extern wchar_t DAT_00ADEE0C;
 
 #define DAOH_NOUNION
 #define DAOH_HAS_std_wstring
 #include <CCPlaceable.h>
+#include "SoundManager.h"
 
 #pragma inline_depth(0)
 static __forceinline unsigned ImpactMaterialCrc(ECBase::ECString& material)

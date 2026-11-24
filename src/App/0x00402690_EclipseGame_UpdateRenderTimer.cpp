@@ -1,3 +1,4 @@
+#include "SoundManager.h"
 // Candidate for 0x00402690 EclipseGame::UpdateRenderTimer
 
 class Disposable {
@@ -45,12 +46,6 @@ extern GraphicsDevice* g_graphics;
 extern float g_framesPerSecond;
 extern float g_soundCpuUsage;
 extern const double DAT_00ADE210;
-
-class SoundManager {
-public:
-    static void* Get();
-    bool GetCPUUsage(void* dsp, void* stream, void* update, void* total);
-};
 
 class EclipseGame {
 public:

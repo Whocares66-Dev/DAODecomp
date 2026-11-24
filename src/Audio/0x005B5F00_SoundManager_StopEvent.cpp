@@ -1,15 +1,8 @@
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
+#include "SoundManager.h"
 namespace EclipsePrivate {
 
 }
-
-class SoundManager {
-public:
-    char pad0[0x90];
-    EclipsePrivate::CContentRenderer* renderer;
-
-    unsigned char StopEvent(void* event);
-};
 
 // FUNCTION: 0x005B5F00
 unsigned char SoundManager::StopEvent(void* event)

@@ -25,7 +25,8 @@ public:
     virtual void* CreateContent();  /* new slot 10, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateContent */
     virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();  /* new slot 11, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::CreateMusicThemeContent */
     virtual /*?*/ void SetCategory(/* signature not read: see the disassembly */);  /* new slot 12, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetCategory */
-    virtual bool SetCategoryPaused(int id, bool paused);  /* new slot 13, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetCategoryPaused */
+    // SoundManager::SetCategoryPaused 0x005B7540 passes its own category name straight through
+    virtual bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);  // slot 13 (CContentRenderer_FMOD 0x005C1A70)
     virtual bool SetReverb(void* nameWString, float unused, float time);  /* new slot 14, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverb */
     virtual void SetReverbPresets(void* names);  /* new slot 15, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets */
     virtual /*?*/ void GetProjectEventNames(/* signature not read: see the disassembly */);  /* new slot 16, not yet matched, named after EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames */

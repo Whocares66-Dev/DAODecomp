@@ -1,12 +1,5 @@
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
-class SoundManager {
-public:
-    char pad0[0x90];
-    EclipsePrivate::CContentRenderer* renderer;
-
-    void GetMemoryStats(int* current, int* maximum);
-};
-
+#include "SoundManager.h"
 // FUNCTION: 0x005B5EC0
 void SoundManager::GetMemoryStats(int* current, int* maximum)
 {

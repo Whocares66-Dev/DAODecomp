@@ -1,8 +1,4 @@
-class SoundManager {
-public:
-    static void* Get();
-};
-
+#include "SoundManager.h"
 class CCSoundObject {
 public:
     char pad0[0x4A0];

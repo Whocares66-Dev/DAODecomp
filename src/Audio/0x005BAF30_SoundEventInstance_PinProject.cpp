@@ -1,12 +1,7 @@
 #include "ECBase/ECString.h"
+#include "SoundManager.h"
 
 extern wchar_t DAT_00aebf7c[];
-
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool LoadProject(void* name, bool precache);
-};
 
 class SoundEventInstance {
 public:
