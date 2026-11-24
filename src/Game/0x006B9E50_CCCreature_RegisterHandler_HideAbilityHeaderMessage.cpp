@@ -1,40 +1,35 @@
 // Candidate for 0x006B9E50 CCCreature::RegisterHandler_HideAbilityHeaderMessage.
 
-#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
-#include "HideAbilityHeaderMessage.h"
 #include "MessageRegistry.h"
+#include "HideAbilityHeaderMessage.h"
 #include "Messages/Private/MessageHandler.h"
-// The receiver catalog supplies overloads, not the creature's class layout.
-#define CCCreature CCCreatureCallbacks
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCCreature
 
-class CCObject {
-public:
-    virtual void vf0();
-};
+extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 
-class CCCreature : public CCObject, public ItemPossessor {
+namespace Registration {
+class CCCreature : public ::CCCreature {
 public:
     static void* StaticClassInfo();
     bool HandleMessage_HideAbilityHeaderMessage(const HideAbilityHeaderMessage& msg);
     void RegisterHandler_HideAbilityHeaderMessage();
 };
+}
 
-extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature,
-    HideAbilityHeaderMessage, &CCCreature::HandleMessage_HideAbilityHeaderMessage> Handler;
+    HideAbilityHeaderMessage, &CCCreature::HandleMessage> Handler;
 
 template<> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(const HideAbilityHeaderMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &CCCreature::HandleMessage_HideAbilityHeaderMessage;
+    typedef bool (Registration::CCCreature::*Callback)(const HideAbilityHeaderMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCCreature::HandleMessage_HideAbilityHeaderMessage;
 }
 
 // FUNCTION: 0x006B9E50
-void CCCreature::RegisterHandler_HideAbilityHeaderMessage()
+void Registration::CCCreature::RegisterHandler_HideAbilityHeaderMessage()
 {
     Handler* h = (Handler*)::operator new(0x10);
     if (h != 0)

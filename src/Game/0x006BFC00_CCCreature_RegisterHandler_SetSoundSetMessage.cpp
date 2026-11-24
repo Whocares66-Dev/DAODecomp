@@ -1,6 +1,7 @@
 // Candidate for 0x006BFC00 CCCreature::RegisterHandler_SetSoundSetMessage.
 #include "SetSoundSetMessage.h"
 #include "Messages/Private/MessageHandler.h"
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 

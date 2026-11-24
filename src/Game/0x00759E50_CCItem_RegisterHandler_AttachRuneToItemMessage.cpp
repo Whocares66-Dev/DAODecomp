@@ -1,20 +1,14 @@
-#include <string>
-#define DAO_SMARTDATA_ATTRIBUTE_REAL  // the real <string>: CItem.h's legacy std::wstring steps aside
-#include "CItem.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 #include "AttachRuneToItemMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "CCItem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-class CCObject {
-public:
-    int pad0[0x10 / 4];
-};
-
 namespace Registration {
-class CCItem : public CCObject, public CItem {
+class CCItem : public ::CCItem {
 public:
     static void* StaticClassInfo();
-    bool HandleMessage_AttachRuneToItemMessage(void* message);
+    bool HandleMessage_AttachRuneToItemMessage(const AttachRuneToItemMessage& message);
     void RegisterHandler_AttachRuneToItemMessage();
 };
 }
@@ -23,21 +17,21 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 extern unsigned int DAT_00C1D264;
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCItem, AttachRuneToItemMessage,
-    &CCItem::HandleMessage> AttachHandler;
+    &CCItem::HandleMessage> Handler;
 
-template<> inline AttachHandler::MemberFunctionMessageHandler()
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (Registration::CCItem::*Callback)(void*);
+    typedef bool (Registration::CCItem::*Callback)(const AttachRuneToItemMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCItem::HandleMessage_AttachRuneToItemMessage;
 }
 
 // FUNCTION: 0x00759E50
 void Registration::CCItem::RegisterHandler_AttachRuneToItemMessage()
 {
-    AttachHandler* h;
+    Handler* h;
     void* mem = ::operator new(0x10);
     if (mem != 0) {
-        h = new (mem) AttachHandler;
+        h = new (mem) Handler;
     } else {
         h = 0;
     }
