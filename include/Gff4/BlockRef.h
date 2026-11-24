@@ -64,7 +64,7 @@ public:
     float GetFloat(unsigned int fieldId, const float& defaultValue);                     // 0x006315C0
     void* ReadVector3ById(void* out, unsigned int label, void* defaultValue);            // 0x005FF7A0
     void* GetQuaternion(void* out, unsigned int fieldId, void* defaultValue);           // 0x00697C10
-    void* GetStringById(void* out, unsigned int id, void* defaultValue);                 // 0x00479960
+    ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);// 0x00479960
     void* GetWideStringPointer(unsigned int fieldId, void* defaultValue);                // 0x0062A260
     LocString GetTlkString(unsigned int id, const LocString& defaultValue);              // 0x00630880
 
