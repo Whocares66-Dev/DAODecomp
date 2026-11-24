@@ -42,18 +42,15 @@ public:
 
     float* InverseScaled(float* out, float* scale);
     void GetTranslationDivW(float* out);
-    void RotateAxis(float angleDegrees, float x, float y, float z);
-    __declspec(noinline) Matrix4x4f();
-    Matrix4x4f Multiply3x3(const Matrix4x4f& right) const;
-    void RotateX(float degrees);
-    void RotateY(float degrees);
-    void RotateZ(float degrees);
-    // 16 floats, 4-aligned and trivially copyable: RotateX/Y/Z 0x00A56900.. keep a local in an unaligned frame, and
-    // Object::UpdateTransforms copies a local with rep movsd (16 dwords). operator= 0x00451B30 copies with __m128 casts.
+    // 16-aligned, with a trivial default constructor: ObjectNodeCloth::UpdateWorldTransform 0x005637B0 keeps three in
+    // an aligned frame and builds them with no call or store; Object::UpdateTransforms copies one with rep movsd.
+    // operator= 0x00451B30 copies with movaps. The 4-aligned matrix with the (.., 1.1, ..) constructor 0x00A55F00 is the
+    // wind code's Matrix4x4fUA.
+    __forceinline Matrix4x4f() {}
     struct Row { float x, y, z, w; };
     __forceinline float* Floats() { return m; }
     __forceinline const float* Floats() const { return m; }
-    union { struct { Row row0, row1, row2, row3; }; float v[16]; float m[16]; };
+    union { struct { Row row0, row1, row2, row3; }; float v[16]; float m[16]; __m128 r[4]; };
 };
 }
 

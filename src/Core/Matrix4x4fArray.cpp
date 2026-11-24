@@ -4,15 +4,6 @@ namespace Stub {
 void NoOp(void* self);
 }
 
-namespace Math {
-class Matrix4x4f {
-public:
-    int pad[16];
-    Matrix4x4f();
-    ~Matrix4x4f();
-
-};
-}
 
 void __stdcall __ehvec_dtor(void* ptr, unsigned int size, int count, void (*dtor)(void*));
 
@@ -26,7 +17,7 @@ Math::Matrix4x4fArray::Matrix4x4fArray(unsigned int n)
     this->data = 0;
     this->count = n;
     if (n > 0) {
-        this->data = new Math::Matrix4x4f[n];
+        this->data = new Math::Matrix4x4fUA[n];
     }
 }
 
@@ -48,7 +39,7 @@ void Math::Matrix4x4fArray::Clear()
 void Math::Matrix4x4fArray::Resize(unsigned int count)
 {
     if (count > 0) {
-        Math::Matrix4x4f* newData = new Math::Matrix4x4f[count];
+        Math::Matrix4x4fUA* newData = new Math::Matrix4x4fUA[count];
         unsigned int n = this->count;
         if (count < n) {
             n = count;
