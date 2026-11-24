@@ -1,42 +1,36 @@
 #pragma once
+// GraphicsStructures::ObjectNodeBone, 0x200 bytes (GetMemoryFootprint 0x005B5D00 adds 0x200): an ObjectNode with its
+// inverse bind matrix (+0x180, UpdateBindPose 0x005B5DB0) and its skinning matrix (+0x1C0, UpdateWorldTransform 0x005B5D40).
 #include "GraphicsStructures/ObjectNode.h"
-#include "Math/Vector4f.h"
-#include "Graphics/IAnimatableNode.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Physics/ISimulatableNode.h"
+#include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 
-#include "FacialAnimation/IFaceAnimatableNode.h"
-namespace Math {
-struct __declspec(align(16)) Matrix4x4f {
-    union { float m[16]; struct { float m00,m01,m02,m03,m10,m11,m12,m13,m20,m21,m22,m23,m30,m31,m32,m33; }; };
-    static void FromQuaternionTranslation(Matrix4x4f*, const void*, const void*);
-    static Matrix4x4f* Multiply(Matrix4x4f*, const Matrix4x4f*, const Matrix4x4f*);
-    Matrix4x4f* InverseRigid(Matrix4x4f*);
-};
-
-}
-namespace Core { class VectorBase { public: int unk0[4]; void GetVectorRange(void**, void**); }; }
 namespace GraphicsStructures {
+class ObjectNodeBoneBlueprint;
 class ObjectNodeBone : public ObjectNode {
 public:
-    virtual void GetKind();
-    virtual void UpdateWorldTransform(int, int, int);
-    virtual void UpdateBindPose(void*);
+    virtual int GetKind();
+    virtual void UpdateWorldTransform(void*, void*, void*);                 // 0x005B5D40
+    virtual void UpdateBindPose(void*);                                     // 0x005B5DB0
+    virtual void GetMemoryFootprint(int*, int*);                            // 0x005B5D00
+    __forceinline ObjectNodeBone(Object* owner, ObjectNodeBlueprint* blueprint) : ObjectNode(owner, blueprint) {}
+    // The out-of-line constructor 0x005B0920 takes `this` on the stack with its arguments and permits null (an LTCG
+    // convention; caller pops 12 bytes): declared variadic so callers pass it so.
+    ObjectNodeBone(Object* owner, ObjectNodeBoneBlueprint* blueprint, ...) throw();
+    // ObjectNodeBone.cpp writes the same function as a static, until the whole-program build.
+    static void* ConstructAt(void* where, void* owner, void* blueprint);   // 0x005B0920
+    Math::Matrix4x4f bindInverse;   // +0x180
+    Math::Matrix4x4f skinMatrix;    // +0x1C0 (the model-space matrix times bindInverse)
+};
+typedef char ObjectNodeBone_size_check[sizeof(ObjectNodeBone) == 0x200 ? 1 : -1];
 
-    virtual void GetMemoryFootprint(int*, int*);
-    __forceinline ObjectNodeBone(void* owner, void* blueprint) : ObjectNode(owner, blueprint) {}
-    // The checked entry point takes the destination on the stack and permits null.
-    static void* ConstructAt(void* where, void* owner, void* blueprint);
-    union { Math::Matrix4x4f bindInverse; Math::Matrix4x4f unk180; };
-    Math::Matrix4x4f unk1C0;
+// The bone's blueprint: its bone index at +0x130 (Instantiate 0x005B09A0 registers the node under it).
+class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint {
+public:
+    virtual ~ObjectNodeBoneBlueprint();                                       // 0x0058C020
+    virtual void GetMemoryFootprint(int* a, int* b);                          // 0x005B08E0
+    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
+                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x005B09A0
+    int boneIndex;  // +0x130
 };
 }
-
-
-
-
-
-
-
-
