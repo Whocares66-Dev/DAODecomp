@@ -9,10 +9,6 @@ public:
     static void __cdecl DefineSaveStruct(void* templ, void* registry);
 };
 
-struct FieldTypeValue : Gff4::FieldType {
-    FieldTypeValue(unsigned int v) { value = v; }
-    FieldTypeValue(const FieldTypeValue& other) { value = other.value; }
-};
 
 
 
@@ -21,7 +17,7 @@ void __cdecl CCTriggerAreaTransition::DefineSaveStruct(void* templ, void* regist
 {
     CCTrigger::DefineSaveStruct(templ, registry);
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*ConstructedFieldMethod)(unsigned int, FieldTypeValue);
+    typedef void (Gff4::Template::*ConstructedFieldMethod)(unsigned int, Gff4::FieldType);
     AddFieldMethod addField = &Gff4::Template::AddField;
-    (((Gff4::Template*)templ)->*reinterpret_cast<ConstructedFieldMethod>(addField))(0x3eee, FieldTypeValue(5));
+    (((Gff4::Template*)templ)->*reinterpret_cast<ConstructedFieldMethod>(addField))(0x3eee, Gff4::FieldType(5));
 }

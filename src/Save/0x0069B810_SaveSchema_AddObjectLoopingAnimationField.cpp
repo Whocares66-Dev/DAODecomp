@@ -3,10 +3,6 @@
 
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-struct FieldTypeValue : Gff4::FieldType {
-    FieldTypeValue(unsigned int v) { value = v; }
-    FieldTypeValue(const FieldTypeValue& other) { value = other.value; }
-};
 
 
 class SaveSchema {
@@ -19,8 +15,8 @@ void SaveSchema::AddObjectLoopingAnimationField(void* builder)
 {
     // Preserve construction in the argument slot, as in the original ABI.
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddFieldValueMethod)(unsigned int, FieldTypeValue);
+    typedef void (Gff4::Template::*AddFieldValueMethod)(unsigned int, Gff4::FieldType);
     AddFieldValueMethod addField = reinterpret_cast<AddFieldValueMethod>(
         static_cast<AddFieldMethod>(&Gff4::Template::AddField));
-    (((Gff4::Template*)builder)->*addField)(0x3f80, FieldTypeValue(4));
+    (((Gff4::Template*)builder)->*addField)(0x3f80, Gff4::FieldType(4));
 }

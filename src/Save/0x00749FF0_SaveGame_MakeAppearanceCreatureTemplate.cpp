@@ -5,14 +5,8 @@
 #undef vector
 #include <vector>
 // Restore the original inline lifetime operations without changing the layout.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 class SaveGame {
 public:

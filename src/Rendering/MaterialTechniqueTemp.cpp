@@ -1,5 +1,6 @@
 #include <string>
 #include <vector>
+#include <algorithm>
 #include "Graphics/IMemoryFootprint.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {

@@ -5,16 +5,8 @@
 #undef vector
 #include <vector>
 // Supply the inline lifetime operations omitted from the vector specialization.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Z() Z(int) {} Z()
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
 #include "Gff4/Template.h"
-#undef Flag
-#undef Z
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 static __forceinline void AddFieldInline(Gff4::Template* t, unsigned int id, unsigned int v) { t->AddField(id, Gff4::FieldType(v)); }
 class CDataArrays { public: static unsigned int DefineSaveStruct(void* context); };

@@ -7,14 +7,8 @@
 #undef vector
 #include <vector>
 // The verified vector specialization omits its nonthrowing cleanup declaration.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
 #include "Gff4/Template.h"
-#undef end
 
-inline Gff4::Template::Template(unsigned int id) : unkC(unkC), fields((memset(this, 0, 16), 0))
-{
-    templateId = id;
-}
 
 // Both field words occupy one stack word; retain construction of the save
 // format's TypeWord while selecting the verified AddField declaration.

@@ -5,15 +5,8 @@
 #undef vector
 #include <vector>
 // Restore the inline cleanup omitted from the verified specialization.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
 #include "Gff4/Template.h"
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC((memset(&templateId, 0, 16), unkC)), fields(0)
-{
-    templateId = id;
-}
 class SaveSchema {
 public:
     static void __cdecl AddCRP1Fields(void*, void*);

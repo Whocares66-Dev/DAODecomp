@@ -6,12 +6,8 @@
 #include "Gff4/RootedFile.h"
 #undef vector
 // Complete the vector specialization's out-of-line cleanup declaration.
-#define end end; void _Tidy() throw()
 #include "Gff4/Template.h"
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC((memset(&templateId, 0, 16), unkC)), fields(0) { templateId = id; }
 
 struct FieldArgument {
     unsigned int value;
@@ -22,7 +18,6 @@ struct FieldArgument {
 class SaveTemplate : public Gff4::Template {
 public:
     __forceinline SaveTemplate(unsigned int id) : Gff4::Template(id) {}
-    ~SaveTemplate() { fields._Tidy(); }
     __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
         typedef void (Gff4::Template::*Method)(unsigned int, Gff4::FieldType);
         typedef void (Gff4::Template::*AbiMethod)(unsigned int, FieldArgument);

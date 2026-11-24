@@ -1,25 +1,7 @@
 #pragma once
 #include <xutility>
 extern unsigned int DAT_00c348b4;
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    ECDynArray(unsigned int count);
-    void InsertAt(const T* value, unsigned int index);
-    void push_back(const T* value);
-    void RemoveAt(unsigned int index);
-    int pad0; T* first; T* last; int unkC;
-    int Size() const { return first == 0 ? 0 : (int)(last - first); }
-    bool IsEmpty() const { return first == 0 || Size() == 0; }
-    T& operator[](unsigned int i) {
-        if (i < (unsigned int)Size()) {
-            if (!(i < (unsigned int)Size())) _invalid_parameter_noinfo();
-            return first[i];
-        }
-        return DAT_00c348b4;
-    }
-};
-}
+namespace ECBase { template<class T> class ECDynArray; }  // ECBase/ECDynArray.h (HostilityRow holds only a pointer)
 namespace Gff4 {
 class BlockRef {
 public:

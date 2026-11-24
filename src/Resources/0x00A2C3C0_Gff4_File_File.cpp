@@ -2,32 +2,13 @@
 #define wstring CompilerWideString
 #include <vector>
 // Complete cleanup declarations for the recovered pointer-vector specialization.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
-#undef Z
-#undef end
 #undef wstring
 #include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
 #include <functional>
 #include <string.h>
-namespace std {
-template<> class vector<Gff4::Template, allocator<Gff4::Template> > {
-public:
-    vector(unsigned int n);
-    void push_back(const Gff4::Template& v);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    int pad[4];
-};
-template<> class vector<unsigned char, allocator<unsigned char> > {
-public:
-    vector(unsigned int n);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    int pad[4];
-};
-}
+// out of line in the exe
+template<> void std::vector<Gff4::Template>::push_back(const Gff4::Template& value);
 
 namespace stdext {
 template<class K, class C> class hash_compare {
@@ -49,11 +30,6 @@ public:
 
 
 namespace Gff4 {
-inline Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0))
-{
-    if (id != 0) templateId = id;
-}
 
 typedef stdext::hash_map<unsigned int, unsigned int> UIntMap;
 
@@ -70,11 +46,11 @@ public:
     struct {
         int m0, m1, m2, m3, m4, m5, m6;
     } head;
-    std::vector<Gff4::Template> templates;
-    std::vector<unsigned char> bytes2c;
+    ECBase::ECDynArray<Gff4::Template> templates;
+    ECBase::ECDynArray<unsigned char> bytes2c;
     int unk3c;
     HashWrap hashes;
-    std::vector<unsigned char> bytes70;
+    ECBase::ECDynArray<unsigned char> bytes70;
     NamedWStringMap names80;
 };
 }
@@ -87,8 +63,8 @@ Gff4::File::File(unsigned int platform, unsigned int fileType)
     head.m1 = 0x302e3456;
     head.m3 = platform;
     head.m4 = fileType;
-    Gff4::Template value(0);
-    value.unkC.v = -1;
+    Gff4::Template value;
+    value.unkC = -1;
     templates.push_back(value);
     unk3c = 1;
 }

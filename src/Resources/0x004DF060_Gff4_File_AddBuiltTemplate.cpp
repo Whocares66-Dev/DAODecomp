@@ -65,7 +65,7 @@ int Gff4::File::AddBuiltTemplate(const Template* templateByValue)
                     dst->templateId = sorted[0];
                     dst->fieldCount = sorted[1];
                     dst->unk8 = sorted[2];
-                    dst->unkC.v = sorted[3];
+                    dst->unkC = sorted[3];
                     *(std::vector<Template>*)&dst->fields = *(std::vector<Template>*)&fields;
                     ExpandStructTemplates(index);
                     return (int)index;

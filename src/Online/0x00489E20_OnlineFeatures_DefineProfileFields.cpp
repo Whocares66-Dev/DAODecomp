@@ -7,10 +7,6 @@
 class OnlineFeatures;
 
 namespace Gff4 {
-__forceinline Template::Template(unsigned int id)
-    : templateId(0), fieldCount(0), unk8(0), fields(0) {
-    templateId = id;
-}
 
 struct FileArgument { Gff4::RootedFile* file; };
 int __fastcall DefineSaveprofileProfileStruct(OnlineFeatures* context, FileArgument file);
@@ -19,9 +15,6 @@ int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures* context, FileArgumen
 class LocalTemplate : public Template {
 public:
     LocalTemplate(unsigned int id) : Template(id) {}
-    ~LocalTemplate() {
-        reinterpret_cast<RootedFileStd::vector<void*>*>(&fields)->_Tidy();
-    }
 };
 
 static __forceinline void Add(Template& t, unsigned int id, unsigned int type) {

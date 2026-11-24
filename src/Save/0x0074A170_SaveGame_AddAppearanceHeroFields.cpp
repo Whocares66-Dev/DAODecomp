@@ -1,9 +1,5 @@
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-struct FieldTypeValue : Gff4::FieldType {
-    FieldTypeValue(unsigned int word) { value = word; }
-    FieldTypeValue(const FieldTypeValue& other) { value = other.value; }
-};
 
 class SaveGame {
 public:
@@ -16,7 +12,7 @@ void __cdecl SaveGame::AddAppearanceHeroFields(void* tmpl, void* writer)
 {
     AddAppearancePoolFields(tmpl, writer);
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*ConstructedAddFieldMethod)(unsigned int, FieldTypeValue);
+    typedef void (Gff4::Template::*ConstructedAddFieldMethod)(unsigned int, Gff4::FieldType);
     (reinterpret_cast<Gff4::Template*>(tmpl)->*reinterpret_cast<ConstructedAddFieldMethod>(
-        static_cast<AddFieldMethod>(&Gff4::Template::AddField)))(0x3fc8, FieldTypeValue(0xe));
+        static_cast<AddFieldMethod>(&Gff4::Template::AddField)))(0x3fc8, Gff4::FieldType(0xe));
 }
