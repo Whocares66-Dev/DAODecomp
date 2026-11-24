@@ -1,4 +1,5 @@
 #include "../../include/GColor.h"
+#include <math.h>
 
 int __cdecl FUN_0090B0D0(char* dst, unsigned int size, const char* format, ...);
 
@@ -10,7 +11,7 @@ __forceinline float Minimum(float a, float b) { return a < b ? a : b; }
 // FUNCTION: 0x00978290
 void GColor::Format(char* buffer) const
 {
-    FUN_0090B0D0(buffer, 0x200, "RGBA: %d %d %d %d\n", blue, green, red, alpha);
+    FUN_0090B0D0(buffer, 0x200, "RGBA: %d %d %d %d\n", Channels.Red, Channels.Green, Channels.Blue, Channels.Alpha);
 }
 
 // From src/ThirdParty_Scaleform/0x009782C0_GColor_SetHSV.cpp
@@ -39,7 +40,7 @@ void GColor::SetHSV(int hue, int saturation, int value)
    }
   }
  }
- blue = r; green = g; red = b;
+ Channels.Red = r; Channels.Green = g; Channels.Blue = b;
 }
 
 // From src/ThirdParty_Scaleform/0x00978420_GColor_SetHSV.cpp
@@ -66,15 +67,15 @@ void GColor::SetHSV(float hue, float saturation, float value)
    default: r=value; g=p; b=q; break;
   }
  }
- blue = (unsigned char)(int)(r * 255.0);
- green = (unsigned char)(int)(g * 255.0);
- red = (unsigned char)(int)(b * 255.0);
+ Channels.Red = (unsigned char)(int)(r * 255.0);
+ Channels.Green = (unsigned char)(int)(g * 255.0);
+ Channels.Blue = (unsigned char)(int)(b * 255.0);
 }
 
 // From src/ThirdParty_Scaleform/0x009785E0_GColor_GetHSV.cpp
 // FUNCTION: 0x009785E0
 void GColor::GetHSV(int* h, int* s, int* v) const {
- unsigned b = red, r = blue, g = green;
+ unsigned b = Channels.Blue, r = Channels.Red, g = Channels.Green;
  unsigned max = r; int which = 0;
  if (g > max) { max = g; which = 1; }
  if (b > max) { max = b; which = 2; }
@@ -135,19 +136,19 @@ void __stdcall GColor::ConvertHSIToRGB(double h, double s, double i, double* r, 
 GColor __stdcall GColor::Blend(GColor a, GColor b, float t)
 {
     GColor result;
-    result.blue = blend((unsigned char)(a.value >> 16), (unsigned char)(b.value >> 16), t);
-    result.green = blend((unsigned char)(a.value >> 8), (unsigned char)(b.value >> 8), t);
-    result.red = blend((unsigned char)a.value, (unsigned char)b.value, t);
-    result.alpha = blend((unsigned char)(a.value >> 24), (unsigned char)(b.value >> 24), t);
+    result.Channels.Red = blend((unsigned char)(a.Raw >> 16), (unsigned char)(b.Raw >> 16), t);
+    result.Channels.Green = blend((unsigned char)(a.Raw >> 8), (unsigned char)(b.Raw >> 8), t);
+    result.Channels.Blue = blend((unsigned char)a.Raw, (unsigned char)b.Raw, t);
+    result.Channels.Alpha = blend((unsigned char)(a.Raw >> 24), (unsigned char)(b.Raw >> 24), t);
     return result;
 }
 
 // From src/ThirdParty_Scaleform/0x00978AA0_GColor_GetHSV.cpp
 // FUNCTION: 0x00978AA0
 void GColor::GetHSV(float* h, float* s, float* v) const {
- float r = !blue ? 0.0 : blue / 255.0;
- float g = !green ? 0.0 : green / 255.0;
- float b = !red ? 0.0 : red / 255.0;
+ float r = !Channels.Red ? 0.0 : Channels.Red / 255.0;
+ float g = !Channels.Green ? 0.0 : Channels.Green / 255.0;
+ float b = !Channels.Blue ? 0.0 : Channels.Blue / 255.0;
  float min = Minimum(g,b);
  float minimum = r < min ? r : min;
  float max = b < g ? g : b;
@@ -172,9 +173,9 @@ void GColor::SetHSI(float hue, float saturation, float intensity)
 {
     __declspec(align(64)) double unused; double b, g, r;
     ConvertHSIToRGB(hue, saturation, intensity, &r, &g, &b);
-    blue = (unsigned char)((float)r * 255.0);
-    green = (unsigned char)((float)g * 255.0);
-    red = (unsigned char)((float)b * 255.0);
+    Channels.Red = (unsigned char)((float)r * 255.0);
+    Channels.Green = (unsigned char)((float)g * 255.0);
+    Channels.Blue = (unsigned char)((float)b * 255.0);
 }
 
 // From src/ThirdParty_Scaleform/0x00978D60_GColor_ConvertRGBToHSI.cpp
@@ -205,9 +206,9 @@ void GColor::SetHSI(int hue, int saturation, int intensity)
 void GColor::GetHSI(float* hue, float* saturation, float* intensity) const
 {
     __declspec(align(64)) double unused; double h, s, i;
-    float b = !blue ? 0.0 : (float)blue / 255.0;
-    float g = !green ? 0.0 : (float)green / 255.0;
-    float r = !red ? 0.0 : (float)red / 255.0;
+    float b = !Channels.Red ? 0.0 : (float)Channels.Red / 255.0;
+    float g = !Channels.Green ? 0.0 : (float)Channels.Green / 255.0;
+    float r = !Channels.Blue ? 0.0 : (float)Channels.Blue / 255.0;
     ConvertRGBToHSI(b, g, r, &i, &s, &h);
     *hue = (float)i;
     *saturation = (float)s;

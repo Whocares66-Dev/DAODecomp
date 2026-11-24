@@ -22,8 +22,8 @@ extern void FUN_009CEFE0();
 
 // Preserve the nontrivial by-value color argument used by this call site.
 struct ColorArgument : GColor {
-    ColorArgument(const GColor& color) { value = color.value; }
-    ColorArgument(const ColorArgument& color) { value = color.value; }
+    ColorArgument(const GColor& color) { Raw = color.Raw; }
+    ColorArgument(const ColorArgument& color) { Raw = color.Raw; }
 };
 
 __forceinline unsigned char ReadByte(GFxStream* stream) {
@@ -84,8 +84,8 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
         struct ColorPair { GColor start, end; } colors;
         reinterpret_cast<void (__thiscall *)(GFxStream*, unsigned char*)>(FUN_009166C0)(stream, (unsigned char*)&colors.start);
         reinterpret_cast<void (__thiscall *)(GFxStream*, unsigned char*)>(FUN_009166C0)(stream, (unsigned char*)&colors.end);
-        start->color = colors.start.value;
-        end->color = colors.end.value;
+        start->color = colors.start.Raw;
+        end->color = colors.end.Raw;
         FUN_00910540(stream, "morph fill style begin color: ");
         reinterpret_cast<void (__thiscall *)(GFxStream*, ColorArgument)>(FUN_00916700)(stream, colors.start);
         FUN_00910540(stream, "morph fill style end color: ");
