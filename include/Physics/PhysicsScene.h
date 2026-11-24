@@ -98,6 +98,8 @@ public:
     void PushFilterOps(int a, int b, int c);  // 0x0082A150
     void PopFilter();  // 0x0082C930
     void PopFilterOps();  // 0x008248A0
+    void ReleaseNxActor(NxActor* actor);  // 0x00823D20
+    void ReleaseSdkResource(NxTriangleMesh* mesh);  // 0x00823DA0
     void ReleaseStaticActors();  // 0x008245E0
     void ReleaseStaticSecondaryObjects();  // 0x00824650
     void RemoveVariableSetsOfActor(NxActor* actor);  // 0x008246C0

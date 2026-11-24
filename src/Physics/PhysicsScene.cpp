@@ -127,6 +127,22 @@ void Physics::PhysicsScene::FetchResults()
     resultsPending = false;
 }
 
+// FUNCTION: 0x008245E0
+void Physics::PhysicsScene::ReleaseStaticActors()
+{
+    while (!loadedActors.empty()) {
+        ReleaseNxActor(loadedActors[loadedActors.size() - 1]);
+    }
+}
+
+// FUNCTION: 0x00824650
+void Physics::PhysicsScene::ReleaseStaticSecondaryObjects()
+{
+    while (!loadedMeshes.empty()) {
+        ReleaseSdkResource(loadedMeshes[loadedMeshes.size() - 1]);
+    }
+}
+
 // FUNCTION: 0x008283A0
 void Physics::PhysicsScene::RecordLoadedActor(NxActor* actor)
 {
