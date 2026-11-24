@@ -13,7 +13,7 @@
 
 // Each layout header describes its own subset of the VC8 containers.
 // Keep these private views distinct from the SDK containers used below.
-namespace GroupContainers { using std::wstring; }
+namespace GroupContainers { using ECBase::ECString; }
 #define std GroupContainers
 #include "InputModeGroup.h"
 #undef std
@@ -125,7 +125,7 @@ public:
     virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
     virtual void v20();
-    virtual void vf54(const GroupContainers::wstring& value);
+    virtual void vf54(const ECBase::ECString& value);
 };
 }
 
@@ -164,7 +164,7 @@ public:
     char pad3[0x1c8 - 0x1a4];
     Conversation* conversation;
     char pad4[0x1ec - 0x1cc];
-    std::wstring soundProjectName;
+    ECBase::ECString soundProjectName;
     CutscenePlayer* lineCutscene;
     char pad5[0x235 - 0x20c];
     bool wasPaused;
@@ -190,6 +190,14 @@ extern Eclipse::IGraphics* g_graphics;
 extern CClientExoApp* g_clientExoApp;
 extern Core g_screenFrameBufferEffects;
 
+// The mode name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+__forceinline void DeactivateInputMode(int* slot, const ECBase::ECString& name)
+{
+    *slot = 0;
+    ((InputModes*)InputModes::Get())->Deactivate(slot, (void*)&name);
+}
+
 // FUNCTION: 0x006910D0
 void GameModeDialog::Leave(int arg)
 {
@@ -206,10 +214,7 @@ void GameModeDialog::Leave(int arg)
         slot = depthOfFieldEffect;
         g_screenFrameBufferEffects.VectorRemoveValue(slot);
     }
-    {
-        GroupContainers::wstring tmp("");
-        picture.vf54(tmp);
-    }
+    picture.vf54("");
     if (g_clientExoApp != 0 && g_clientExoApp->GetParty() != 0) {
         g_clientExoApp->GetParty()->CatchUpMembers();
     }
@@ -219,11 +224,7 @@ void GameModeDialog::Leave(int arg)
     if (began) {
         began = false;
         ReactivateHostiles();
-        {
-            GroupContainers::wstring name(L"GameModeDialog");
-            slot = 0;
-            ((InputModes*)InputModes::Get())->Deactivate((int*)&slot, &name);
-        }
+        DeactivateInputMode((int*)&slot, L"GameModeDialog");
         cameraRig->ClearBehaviours();
         cameraRig->SetPosition(&savedCameraPosition, 0.0f, 0);
         cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
