@@ -4,13 +4,9 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "Graphics/Texture2D.h"  // verified class header (tools/adopt.py)
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Graphics { class Texture2D; }
 namespace SmartData { class Attribute { public: Graphics::Texture2D* Get(); }; }
-namespace Multithreading {
-
-
-template<class T> class SynchSafePointer { public: T* target; int unk4; SynchSafePointer(void*); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); } void Release(); SmartData::Attribute* GetDword_0x0(); };
-}
 class GraphicsDriver { public:virtual void vf1();
 virtual void vf2();
 virtual void vf3();
@@ -78,14 +74,14 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
  if (flagB) {
   RECT rc; rc.left = 0; rc.top = 0; rc.bottom = height; rc.right = width;
   Graphics::LockedRect lr;
-  Graphics::Texture2D* surf = tmp.GetDword_0x0()->Get();
+  Graphics::Texture2D* surf = ((SmartData::Attribute*)tmp.Get())->Get();
   surf->LockLevel(0,(int*)&rc,&lr,0);
   memset(lr.bits,0,lr.pitch*height);
   surf->UnlockLevel(0);
  }
  int mode = flagA ? 1 : (clear ? 2 : 0);
- void* val = dev->CreateTextureRenderTarget(tmp.GetDword_0x0()->Get(),mode,0x1c);
- tmp.GetDword_0x0()->Get()->nativeTexture = val;
+ void* val = dev->CreateTextureRenderTarget(((SmartData::Attribute*)tmp.Get())->Get(),mode,0x1c);
+ ((SmartData::Attribute*)tmp.Get())->Get()->nativeTexture = val;
  return tmp;
 }
 

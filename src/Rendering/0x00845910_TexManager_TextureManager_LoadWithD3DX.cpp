@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
-#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
 
 namespace Stub {
@@ -10,7 +9,6 @@ public:
     void SetDword_0xC(int v);
 };
 }
-
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {
@@ -47,31 +45,31 @@ public:
 namespace TexManager {
 class TextureManager {
 public:
-    static Multithreading::SynchSafePointer<void> __stdcall LoadWithD3DX(void* data, unsigned int size, void* existing, int flag);
+    static Multithreading::SynchSafePointer<Graphics::Texture> __stdcall LoadWithD3DX(void* data, unsigned int size, void* existing, int flag);
 };
 }
 
 // FUNCTION: 0x00845910
-Multithreading::SynchSafePointer<void> __stdcall TexManager::TextureManager::LoadWithD3DX(void* data, unsigned int size, void* existing, int flag)
+Multithreading::SynchSafePointer<Graphics::Texture> __stdcall TexManager::TextureManager::LoadWithD3DX(void* data, unsigned int size, void* existing, int flag)
 {
     D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     DeviceObj* dev = (DeviceObj*)mgr->vf1C();
-    Multithreading::SynchSafePointer<void> local(0);
+    Multithreading::SynchSafePointer<Graphics::Texture> local(0);
     int one = 1;
     if (existing == 0) {
         int r = dev->vfC0(data, size);
         if (r != 0) {
             Graphics::Texture* tex = new Graphics::Texture();
             ((Stub::Folded*)tex)->SetDword_0xC(r);
-            local = (void*)tex;
+            local = tex;
         } else {
-            return Multithreading::SynchSafePointer<void>(0);
+            return Multithreading::SynchSafePointer<Graphics::Texture>(0);
         }
     } else {
-        ((Graphics::Texture*)((Stub::Folded*)existing)->GetDword_0x0())->ReleaseNative();
+        ((Multithreading::SynchSafePointer<Graphics::Texture>*)existing)->Get()->ReleaseNative();
         int r = dev->vfC0(data, size);
-        ((Stub::Folded*)((Stub::Folded*)existing)->GetDword_0x0())->SetDword_0xC(r);
-        ((ResourceHandle*)&local)->operator=(*(const ResourceHandle*)existing);
+        ((Stub::Folded*)((Multithreading::SynchSafePointer<Graphics::Texture>*)existing)->Get())->SetDword_0xC(r);
+        local = *(Multithreading::SynchSafePointer<Graphics::Texture>*)existing;
     }
     return local;
 }

@@ -1,131 +1,48 @@
-// the old SynchSafePointerList stand-ins until this unit's target-class views leave fake std (dev/2026-11-24-cluster-SP.md)
-#define DAO_SSPL_LEGACY
+#include "TexManager/PendingLoads.h"
 #include "Multithreading/ThreadManager.h"
-#include "Multithreading/Task.h"
-#include <xutility>
-#include <windows.h>
-#include <new>
-// The SDK and VC8 intrinsics disagree on these two unused declarations.
-#define _interlockedbittestandset adopt_interlockedbittestandset
-#define _interlockedbittestandreset adopt_interlockedbittestandreset
-#include <intrin.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#include "Multithreading/Mutex.h"
-#include "Graphics/IMemoryFootprint.h"
-// Keep the headers' private dependency sketches distinct.
-#define std ListStd
-#define SynchSafePointerListBase ListBaseDependency
-#include "Multithreading/SynchSafePointerList.h"
-#undef SynchSafePointerListBase
-#undef std
-class String;
-#include "Resources.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
-#define std PoolStd
-#define ECBase PoolECBase
-#define Mutex PoolMutex
-#include "TexManager/TextureLoadTaskPool.h"
-#undef Mutex
-#undef ECBase
-#undef std
-#define std BaseStd
-#define ECBase BaseECBase
-#define Mutex BaseMutex
-#include "Multithreading/SynchSafePointerListBase.h"
-#undef Mutex
-#undef ECBase
-#undef std
-#define SynchSafePointerListBase TextureListBase
-#define SynchSafePointerList TextureList
-#include "Graphics/Texture.h"
-#undef SynchSafePointerList
-#undef SynchSafePointerListBase
-#include "ResourceHandle.h"
+#include "Stub.h"
 
-class String : public ECBase::ECString { public: ECBase::ECString ToLowerAscii(); };
-namespace QueueABI {
-// Owning handles add lifetime operations to the header's handle payload.
-template<class T> class SynchSafePointer : public ::ResourceHandle {
+// The library names this ECBase::ECString::ToLowerAscii() const (0x004C3970): ECString.h does not declare it yet.
+class String : public ECBase::ECString {
 public:
-    SynchSafePointer(T* object);
-    SynchSafePointer(const SynchSafePointer& other);
-    ~SynchSafePointer() { Release(); }
-    void Release();
+    ECBase::ECString ToLowerAscii();
 };
-class ResourceHandle : public SynchSafePointer<Graphics::Texture> {
-public:
-    ResourceHandle(Graphics::Texture* p) : SynchSafePointer<Graphics::Texture>(p) {}
-    ResourceHandle(const ResourceHandle& p) : SynchSafePointer<Graphics::Texture>(p) {}
-    ResourceHandle& operator=(const ResourceHandle& other);
-};
-class Texture : public Graphics::Texture {
-public: void SetNativeTexture(Graphics::NativeTexture* value);
-};
-}
-class QueuedTextureLoad : public Multithreading::Task {
-public:
-    ECBase::ECString name;
-    QueueABI::ResourceHandle handle;
-    int flag;
-    int unk40;
-    Resources res;
-};
-
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
-    int pad0[3];
-    unsigned count;
-    int pad10[14];
-    V& operator[](const K& key);
-};
-}
-class StringMap : public stdext::hash_map<ECBase::ECString, void*> {};
 
 namespace TexManager {
 class TextureManager {
 public:
     static TextureManager* Get();
     int pad0[0x27];
-    Graphics::NativeTexture* submitResource;
-};
-
-
-
-class PendingLoads : public StringMap {
-public:
-    void WaitAndClear();
-    TextureLoadTaskPool pool;
-    QueueABI::ResourceHandle QueueLoad(String* name, int flag, const Resources& resource);
+    void* submitResource;  // +0x9C
 };
 }
 
+// Out of line in the exe (0x0084A670).
+template<> TexManager::TextureLoadTask*& stdext::hash_map<ECBase::ECString, TexManager::TextureLoadTask*>::operator[](const ECBase::ECString&);
+
 // FUNCTION: 0x0084ACC0
-QueueABI::ResourceHandle TexManager::PendingLoads::QueueLoad(String* name, int flag, const Resources& resource)
+Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::QueueLoad(ECBase::ECString* name, int flag, const Resources& resource)
 {
     Graphics::Texture* tex = 0;
-    ECBase::ECString lowered = name->ToLowerAscii();
+    ECBase::ECString lowered = ((String*)name)->ToLowerAscii();
     tex = new Graphics::Texture();
     if (tex == 0) {
-        return QueueABI::ResourceHandle(0);
+        return Multithreading::SynchSafePointer<Graphics::Texture>(0);
     }
     TexManager::TextureManager* tm = TexManager::TextureManager::Get();
-    ((QueueABI::Texture*)tex)->SetNativeTexture(tm->submitResource);
+    ((Stub*)tex)->SetDword_0xC(tm->submitResource);
     tex->ownsNative = false;
-    QueueABI::ResourceHandle texture(tex);
-    if (this->count >= 0x400) WaitAndClear();
-    QueuedTextureLoad* task = (QueuedTextureLoad*)pool.AllocateTask();
+    Multithreading::SynchSafePointer<Graphics::Texture> texture(tex);
+    if (map.size() >= 0x400) WaitAndClear();
+    TextureLoadTask* task = pool.AllocateTask();
     if (task != 0) {
         task->name = *name;
         if (task->name.find(L'.', 0) == -1) task->name.append(L".dds");
-        task->handle = texture;
+        task->texture = texture;
         task->flag = flag;
         task->res = resource;
-        ((Multithreading::ThreadManager*)Multithreading::ThreadManager::Get())->QueueTask(task, 0);
-        (*this)[lowered] = task;
+        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+        map[lowered] = task;
     }
     return texture;
 }
-
-

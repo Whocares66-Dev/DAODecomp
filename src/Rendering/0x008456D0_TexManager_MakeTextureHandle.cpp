@@ -2,7 +2,6 @@
 
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
-
 #include "Stub.h"
 
 namespace D3DDriver {
@@ -21,12 +20,7 @@ public:
 	static void* __stdcall MakeTextureHandle(void* outHandle, const void* ddsData, int size, void* existingHandle, int flag);
 };
 
-struct Zero {
-	void* p;
-	Zero() : p(0) {}
-};
-
-typedef Multithreading::SynchSafePointer<int> SSP;
+typedef Multithreading::SynchSafePointer<Graphics::Texture> SSP;
 
 // FUNCTION: 0x008456D0
 void* __stdcall TexManager::MakeTextureHandle(void* outHandle, const void* ddsData, int size, void* existingHandle, int flag)
@@ -38,17 +32,17 @@ void* __stdcall TexManager::MakeTextureHandle(void* outHandle, const void* ddsDa
 		void* r = MakeTexture((int*)ddsData, size, (int)device, flag);
 		if (r != 0) {
 			void* target = new Graphics::Texture();
-			local = (int*)target;
-			((Stub*)((Stub*)&local)->GetDword_0x0())->SetDword_0xC((int)r);
+			local = (Graphics::Texture*)target;
+			((Stub*)local.Get())->SetDword_0xC((int)r);
 		}
 		((SSP*)outHandle)->SSP::SynchSafePointer(local);
 		return outHandle;
 	} else {
-		((Graphics::Texture*)((Stub*)existingHandle)->GetDword_0x0())->ReleaseNative();
+		((SSP*)existingHandle)->Get()->ReleaseNative();
 		void* r = MakeTexture((int*)ddsData, size, (int)device, flag);
-		((Stub*)((Stub*)existingHandle)->GetDword_0x0())->SetDword_0xC((int)r);
+		((Stub*)((SSP*)existingHandle)->Get())->SetDword_0xC((int)r);
 		if (r == 0) {
-			*(SSP*)existingHandle = (int*)0;
+			*(SSP*)existingHandle = (Graphics::Texture*)0;
 		}
 		((SSP*)outHandle)->SSP::SynchSafePointer(*(SSP*)existingHandle);
 		return outHandle;

@@ -3,27 +3,11 @@
 #include "Multithreading/SynchSafePointer.h"
 
 
-namespace Graphics {
-
-}
-
-namespace Multithreading {
-}
-
-namespace GraphicsStructures {
-class ResourceHandle : public Multithreading::SynchSafePointer<void> {
-public:
-    ResourceHandle() {}
-    ResourceHandle& operator=(const Multithreading::SynchSafePointer<void>& other);
-    Graphics::Texture* GetDword_0x0();
-};
-}
-
 namespace TexManager {
 class TextureManager {
 public:
     static TextureManager* __cdecl Get();
-    Multithreading::SynchSafePointer<void> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
+    Multithreading::SynchSafePointer<Graphics::Texture> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
 };
 }
 
@@ -32,7 +16,7 @@ class ObjectNodeLightProbeBlueprint {
 public:
     char pad0[0x130];
     ECBase::ECString envMapName;
-    ResourceHandle envMapHandle;
+    Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle;
     void LoadEnvMap(ECBase::ECString* name);
 };
 }
@@ -41,12 +25,10 @@ public:
 void GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadEnvMap(ECBase::ECString* name)
 {
     envMapName = *name;
-    Multithreading::SynchSafePointer<void> h = TexManager::TextureManager::Get()->Load(envMapName, 1, 0);
+    Multithreading::SynchSafePointer<Graphics::Texture> h = TexManager::TextureManager::Get()->Load(envMapName, 1, 0);
     envMapHandle = h;
-    if (envMapHandle.GetDword_0x0()->GetType() != 2) {
-        {
-            ((GraphicsStructures::ResourceHandle&)h) = TexManager::TextureManager::Get()->Load(L"bad_cubemap", 1, 0);
-        }
+    if (envMapHandle.Get()->GetType() != 2) {
+        h = TexManager::TextureManager::Get()->Load(L"bad_cubemap", 1, 0);
         envMapHandle = h;
     }
 }
