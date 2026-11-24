@@ -10,6 +10,9 @@ namespace Math {
 
 struct Float4 {
     float x, y, z, w;
+    // 0x004D4E50 (INFERRED here): a guarded unaligned static (0x00C2C014) built through the (x, y, z, w) constructor
+    // code 0x004D4DD0 (folded with VectorUA4f's), with no atexit, so of a 16-byte unaligned type with no destructor.
+    static const Float4* __cdecl Zero();
 };
 
 }  // namespace Math
