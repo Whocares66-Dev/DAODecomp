@@ -10,7 +10,7 @@ public:
     virtual bool SetTrack(std::wstring* name, bool p2, bool p3);  /* new slot 2, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetTrack */
     virtual void Update(float dt, int mode);  /* new slot 3, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::Update */
     virtual void Restart();  /* new slot 4, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::Restart */
-    virtual void SetPaused(int paused);  /* new slot 5, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetPaused */
+    virtual void SetPaused(bool paused);  /* new slot 5, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetPaused */
     virtual void SetVolume(float volume);  /* new slot 6, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetVolume */
     virtual bool SetMusicState(float value);  /* new slot 7, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::SetMusicState */
     virtual bool GetReturnToMainOnEnd();  /* new slot 8, not yet matched, named after EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd */

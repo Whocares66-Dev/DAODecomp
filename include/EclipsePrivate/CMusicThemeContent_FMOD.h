@@ -3,6 +3,10 @@
 #include "CMusicThemeContent.h"
 #include <vector>
 #include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 
 namespace ECBase {
 class ECString : public std::wstring {
@@ -30,79 +34,6 @@ public:
 };
 }
 
-namespace FMOD {
-class EventParameter;
-class ChannelGroup;
-class Event {
-public:
-    static int __stdcall getState(void* event, unsigned* state);
-static void __stdcall setPaused(void* self, bool paused);
-static void __stdcall stop(void* self, bool immediate);
-static int __stdcall setPaused(Event* ev, int paused);
-static int __stdcall getVolume(void* event, float* volume);
-static int __stdcall setVolume(void* event, float volume);
-static int __stdcall getPitch(void* event, float* pitch, unsigned units);
-static int __stdcall setPitch(void* event, float pitch, unsigned units);
-static int __stdcall getParameter(Event* e, const char* name, EventParameter** out);
-static int __stdcall getState(Event* ev, unsigned int* state);
-static int __stdcall getPaused(Event* ev, bool* out);
-static int __stdcall getChannelGroup(Event* ev, ChannelGroup** out);
-};
-}
-
-namespace FMOD {
-class Event;
-}
-
-namespace FMOD {
-struct EventParameter {
-    void __stdcall setValue(float v);
-static int __stdcall getValue(EventParameter* p, float* out);
-};
-}
-
-namespace FMOD {
-class EventParameter;
-}
-
-namespace FMOD {
-class ChannelGroup;
-}
-
-namespace FMOD {
-class Sound;
-}
-
-namespace FMOD {
-class SyncPoint;
-}
-
-namespace FMOD {
-class Channel {
-public:
-    static int __stdcall getCurrentSound(Channel* self, Sound** out);
-};
-}
-
-namespace FMOD {
-class ChannelGroup {
-public:
-    static int __stdcall getNumChannels(ChannelGroup* self, int* out);
-    static int __stdcall getChannel(ChannelGroup* self, int index, Channel** out);
-    static int __stdcall getNumGroups(ChannelGroup* self, int* out);
-    static int __stdcall getGroup(ChannelGroup* self, int index, ChannelGroup** out);
-};
-}
-
-namespace FMOD {
-class Sound {
-public:
-    static int __stdcall getNumSyncPoints(Sound* self, int* out);
-    static int __stdcall getSyncPoint(Sound* self, int index, SyncPoint** out);
-    static int __stdcall getSyncPointInfo(Sound* self, SyncPoint* point, char* name, int namelen, unsigned int* offset, int offsetType);
-};
-}
-
 namespace EclipsePrivate {
 class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent {
 public:
@@ -111,7 +42,7 @@ public:
     virtual bool SetTrack(std::wstring* name, bool p2, bool p3);  // override slot 2, matched, 0x005BFDF0
     virtual void Update(float dt, int mode);  /* override slot 3, not yet matched */
     virtual void Restart();  // override slot 4, matched, 0x005C4060
-    virtual void SetPaused(int paused);  // override slot 5, matched, 0x005BFF20
+    virtual void SetPaused(bool paused);  // override slot 5, matched, 0x005BFF20
     virtual void SetVolume(float volume);  // override slot 6, matched, 0x005BFFC0
     virtual bool SetMusicState(float value);  // override slot 7, matched, 0x005C0150
     virtual bool GetReturnToMainOnEnd();  // override slot 8, matched, 0x005C3A50
