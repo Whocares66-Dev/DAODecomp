@@ -1,4 +1,5 @@
-#include "../../include/Animation/AnimationTask.h"
+#include "Animation/AnimationTask.h"
+#include "GraphicsStructures/Object.h"
 
 namespace Animation {
 class AnimationManager {
@@ -34,7 +35,7 @@ int Animation::AnimationTask::Execute(float unused)
     GraphicsStructures::Object* o = this->object;
     Animation::AnimationManager* mgr = Animation::AnimationManager::Get();
 
-    double dt = (double)mgr->GetFrameDelta(!o->clockFlag) * o->animationSpeed;
+    double dt = (double)mgr->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed;
     this->object->UpdatePhase(dt, 0x100);
     this->object->UpdatePhase(dt, 1);
     if (this->object->IsVisible() || this->object->TakeNewOrSwappedFlag()) {

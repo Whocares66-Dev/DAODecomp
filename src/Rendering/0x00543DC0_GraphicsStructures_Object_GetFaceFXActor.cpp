@@ -31,15 +31,15 @@ public:
     virtual void GetScene();
     virtual void SetScene();
     virtual void* vfAC();
-    virtual void vfunction1();
+    virtual void* GetFaceFXActor();
 };
 }
 
 // FUNCTION: 0x00543DC0
-void GraphicsStructures::Object::vfunction1()
+void* GraphicsStructures::Object::GetFaceFXActor()
 {
     Object* obj = this;
     Stub* s = (Stub*)obj->vfAC();
     Node* n = s->GetDword_0x0();
-    (void)*(void* volatile*)&n->faceFXActor;
+    return n->faceFXActor;
 }

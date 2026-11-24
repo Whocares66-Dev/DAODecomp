@@ -3,7 +3,7 @@
 extern "C" void* memcpy(void* dst, const void* src, unsigned int count);
 
 // exportCopies (+0x1E4) is an ECDynArray<ExportCopy>; Object.h keeps it as raw storage for now.
-#define EXPORT_COPIES (*reinterpret_cast<ECBase::ECDynArray<ExportCopy>*>(exportCopies))
+#define EXPORT_COPIES exportCopies
 
 // FUNCTION: 0x005476A0
 void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)

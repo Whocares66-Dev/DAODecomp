@@ -9,7 +9,7 @@ class Quaternion;
 namespace ECBase { class ECString; template<class T> class ECDynArray; }
 namespace Multithreading { template<class T> class SynchSafePointer; }
 namespace FacialAnimation { class IFaceAnimatable; }
-namespace GraphicsStructures { class Morph; class Object; class ObjectNode; class ObjectNodeCrust; struct LightmapRecord; }
+namespace GraphicsStructures { class CrustHookMap; class Morph; class Object; class ObjectNode; class ObjectNodeCrust; struct LightmapRecord; }
 
 namespace Graphics {
 class IBaseObject : public IMemoryFootprint {
@@ -39,7 +39,7 @@ public:
     virtual FacialAnimation::IFaceAnimatable* AsFaceAnimatable();           // slot 24, 0x0054F7A0
     virtual void* GetSingleMeshInterface();                                 // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(int kind, ECBase::ECDynArray<unsigned int>* outNodes); // slot 26, 0x0054B6C0
-    virtual int GetCrustMap();                                              // slot 27, 0x0054F800
+    virtual GraphicsStructures::CrustHookMap* GetCrustMap();                // slot 27, 0x0054F800 (crustMap, Object +0x274)
     virtual void FindRenderableNodeByName();                               // slot 28, 0x00545D90 (signature not settled)
     virtual bool HasNodeOfKind(int kind);                                   // slot 29, 0x00545D20
     virtual GraphicsStructures::ObjectNodeCrust* FindCrustHookNodeByName(int hookId, const ECBase::ECString& name); // slot 30, 0x00547D60
@@ -77,8 +77,9 @@ public:
     virtual bool DetachFromNode(GraphicsStructures::ObjectNode* node);      // slot 62, 0x0054A1A0
     virtual void BakeStatic();                                             // slot 63, 0x00545E30
     virtual void TriggerEmitterBurst(const wchar_t* name);                  // slot 64, 0x00549800
+    // MSVC places overloaded virtuals in reverse declaration order: the handle form (slot 66) is declared first.
+    virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString* emitterNodeName, unsigned int targetHandle, const ECBase::ECString* targetNodeName);  // slot 66, 0x00542860 (ret 0xC; the object by handle through GraphicsStructuresManager slot 20; parameter 3 INFERRED)
     virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString* emitterNodeName, GraphicsStructures::Object* targetObject, GraphicsStructures::ObjectNode* targetNode);  // slot 65, 0x00543660 (ret 0xC)
-    virtual void slot66();                                                 // slot 66, 0x00542860 (signature not settled)
     virtual void SetTintColor(void* src);                                   // slot 67, 0x00546920
     virtual void SetTintAlpha(const float* alpha);                          // slot 68, 0x00546970
     virtual void SetVariationTint(const void* tint);                        // slot 69, 0x00546700

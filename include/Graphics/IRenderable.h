@@ -11,7 +11,7 @@ class IRenderableNode;
 class IRenderable {
 public:
     virtual bool UpdateTransforms(ECBase::ECDynArray<IRenderableNode*>** renderableNodesOut) = 0;  // slot 0 (Object 0x00548ED0)
-    virtual void vf04() = 0;
+    virtual ECBase::ECDynArray<IRenderableNode*>* GetRenderableNodes() = 0;  // slot 1 (Object 0x0054F890: &renderableNodes; name INFERRED, the code folded as Stub::GetAddress_0x5C)
     virtual IAnimatable* GetAnimatable() = 0;
     virtual Math::Vector4f GetPlace() = 0;        // slot 3 (Object 0x0054F6F0: by value, hidden return pointer, ret 4)
     virtual Quaternion GetOrientation() = 0;      // slot 4 (Object 0x0054F720: by value)

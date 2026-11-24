@@ -54,12 +54,11 @@ public:
     // 0x008663A0 (<unsigned int>; the library's Core::VectorContains<unsigned int>): __thiscall on the array, a linear
     // search returning a byte the caller tests (ObjectNodeLight::PassesRoomTest 0x0053D210: test al,al; setne al)
     unsigned char VectorContains(const T& value);
-    // 0x004E9640 (<void*>; the library's Core::VectorRemoveValue<void*>): __thiscall on the array, the value passed by
-    // address; out of line per T (Object::RemoveDependency 0x0054A280).
+    // 0x004E9640 (<void*>, one folded body): removes the first element equal to value; __thiscall on the array, the
+    // value passed by address (Object::RemoveDependency 0x0054A280).
     void RemoveValue(const T& value);
     void DeleteAll(bool deleteElements);
     void Remove(const T& value);
-    void RemoveValue(const T& value);  // 0x004E9640 (<void*>, one folded body): removes the first element equal to value
     void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end
     // 0x005D2480 (one folded body for 4-byte elements): *first = &front, *last = &back + 1, or both 0 when empty.
     // Defined below, so every caller's unit sees the body, as the original's template header gave it: EndFrame

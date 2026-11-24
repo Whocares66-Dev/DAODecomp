@@ -1,7 +1,4 @@
-// AnimationTask.h also declares the Object view used by AnimationTask::Execute.
-#define Object AnimationTaskObjectHeaderView
 #include "Animation/AnimationTask.h"
-#undef Object
 
 namespace Graphics {
 class IBaseObject {

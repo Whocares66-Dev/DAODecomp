@@ -45,6 +45,7 @@ struct ExportValue;
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject,
                public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
+    virtual ~Object();                                                                                             // slot  0, 0x0054F230
     // IAnimatable (this at +0): slots 1-40, then Object's own slots 41-63 of the primary table 0x00AF85DC
     virtual void vfunction1(void* array);                                                                          // slot  1, 0x005494F0
     virtual int GetAnimationTask();                                                                                // slot  2, 0x0054F660
@@ -134,7 +135,7 @@ public:
     virtual FacialAnimation::IFaceAnimatable* AsFaceAnimatable();                                                  // slot 24, 0x0054F7A0
     virtual void* GetSingleMeshInterface();                                                                        // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(int kind, ECBase::ECDynArray<unsigned int>* outNodes);                     // slot 26, 0x0054B6C0
-    virtual int GetCrustMap();                                                                                     // slot 27, 0x0054F800
+    virtual CrustHookMap* GetCrustMap();                                                                           // slot 27, 0x0054F800 (crustMap)
     virtual void FindRenderableNodeByName();                                                                       // slot 28, 0x00545D90 (signature not settled)
     virtual bool HasNodeOfKind(int kind);                                                                          // slot 29, 0x00545D20
     virtual ObjectNodeCrust* FindCrustHookNodeByName(int hookId, const ECBase::ECString& name);                    // slot 30, 0x00547D60
@@ -167,8 +168,9 @@ public:
     virtual bool DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName);                          // slot 61, 0x00542810
     virtual bool DetachFromNode(ObjectNode* node);                                                                 // slot 62, 0x0054A1A0
     virtual void TriggerEmitterBurst(const wchar_t* name);                                                         // slot 64, 0x00549800
+    // MSVC places overloaded virtuals in reverse declaration order: the handle form (slot 66) is declared first.
+    virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString* emitterNodeName, unsigned int targetHandle, const ECBase::ECString* targetNodeName);  // slot 66, 0x00542860 (ret 0xC)
     virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString* emitterNodeName, Object* targetObject, ObjectNode* targetNode);  // slot 65, 0x00543660 (ret 0xC)
-    virtual void slot66();                                                                                         // slot 66, 0x00542860 (signature not settled)
     virtual void SetTintColor(void* src);                                                                          // slot 67, 0x00546920
     virtual void SetTintAlpha(const float* alpha);                                                                 // slot 68, 0x00546970
     virtual void SetVariationTint(const void* tint);                                                               // slot 69, 0x00546700
@@ -198,6 +200,7 @@ public:
 
     // IRenderable (this at +4)
     virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut);  // slot 0, 0x00548ED0
+    virtual ECBase::ECDynArray<Graphics::IRenderableNode*>* GetRenderableNodes();     // slot 1, 0x0054F890
     virtual void GetBounds(float* minOut, float* maxOut, bool toWorld);             // slot 5, 0x00549B80
     virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius);     // slot 7, 0x00545540
     void ComputeBoundsFromMeshNodes(float* minOut, float* maxOut);                 // 0x00549140
@@ -211,6 +214,15 @@ public:
     virtual void BakeStatic();                                                       // slot 63, 0x00545E30
     virtual void GetSnapToPointPosition(float* out, unsigned int index);            // slot 72, 0x00547E10
     virtual void ResetRemoteMaterial();                                              // slot 87, 0x00543EB0
+
+    // IMemoryFootprint, through IBaseObject (this at +8)
+    virtual void GetMemoryFootprint(int* total, int* other);                       // slot 1, 0x00548000
+
+    // FacialAnimation::IFaceAnimatable (this at +0x10): Object's table 0x00AF83E4
+    virtual void* GetFaceFXActor();                                                  // slot 1, 0x00543DC0
+    virtual FacialAnimation::FacialAnimationPlayer* GetFacialAnimationPlayer();      // slot 2, 0x0054F840
+    virtual bool SetFacialAnimationPlayer(FacialAnimation::FacialAnimationPlayer* player); // slot 3, 0x0054BCC0
+    virtual bool MarkDirtyIfShown();                                                 // slot 4, 0x00542980
 
     // Physics::ISimulatable (this at +0xC): Object's table 0x00AF83FC
     virtual Graphics::IAnimatable* GetAnimatable();                                  // slot 1, 0x0054F900 (adjustor{8})
@@ -249,17 +261,18 @@ public:
     void EnsureTransformsUpdated();                                                  // 0x00542700
     int FindAnimationTreeIndex(ECBase::ECString* treeName);                          // 0x00548650
     ExportValue* FindExportValueByTarget(const void* target);                        // 0x00547C10
-    int GetFacialAnimationPlayer();                                                  // 0x0054F840
     double GetFrameDelta();                                                          // 0x005502D0
     void* GetRemoteMaterialField(int channel, bool* unused);                         // 0x00542A50
     bool GetSoundMaterial(int* outMaterial);                                         // 0x005429C0
     bool HasAnimationTrees();                                                        // 0x00547910
     bool HasPhysicsNodes();                                                          // 0x0054CD90
     void InvalidateDependencies();                                                   // 0x00548E50
-    bool MarkDirtyIfShown();                                                         // 0x00542980
     void RegisterBoneNode(int index, ObjectNode* node);                              // 0x00546D10
     static void ReleaseContents(void* object);                                              // 0x00568270
     void ReleaseDependencies();                                                      // 0x0054DAC0
+    // 0x0054DCC0: non-virtual, this = the Object (~Object calls it). The address library names it ReleaseDependents,
+    // like slot 57 (0x00549690); one class cannot declare both. NAME: a distinct name is needed upstream.
+    void ReleaseDependentsOfObject();
     void ReleaseNodePhysicsActor(void* actor);                                       // 0x00547880
     void ReleaseTrackRow(unsigned slot);                                             // 0x00546E20
     void RemoveDependency(Dependency* dependency);                                   // 0x0054A280
@@ -277,7 +290,7 @@ public:
     unsigned int groupsMask;                                                         // +0x38
     bool groupsMaskPending;                                                          // +0x3C
     char pad3D[0x40 - 0x3D];
-    General::SafePointer<ObjectBlueprint> blueprint;                                 // +0x40 (~Object 0x0054F230 assigns it through 0x00458420)
+    Multithreading::SynchSafePointer<ObjectBlueprint> blueprint;                     // +0x40, weak byte +0x44 (~Object 0x0054F230 clears it through 0x00458420, then Release)
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > parts;  // +0x48
     ObjectNode* rootNode;                                                            // +0x58
     float scale;                                                                     // +0x5C
@@ -314,9 +327,9 @@ public:
     ECBase::ECDynArray<Physics::PhysicsObject*> physicsObjects;                      // +0x1AC (BakeStatic 0x00545E30 bakes only when it is empty)
     Physics::PhysicsObject* physicsObject;                                           // +0x1BC
     FacialAnimation::FacialAnimationPlayer* facialAnimationPlayer;                   // +0x1C0
-    char pad1C4[0x1D4 - 0x1C4];
+    ECBase::ECDynArray<void*> unk1C4;                                                // +0x1C4 (~Object tears it down with the 4-byte _Tidy 0x0046C760)
     ECBase::ECDynArray<ExportValue> exportValues;                                    // +0x1D4
-    char exportCopies[0x10];                                                         // +0x1E4 (ECDynArray of 12-byte records)
+    ECBase::ECDynArray<ExportCopy> exportCopies;                                     // +0x1E4
     char pad1F4[0x1F8 - 0x1F4];
     ECBase::ECDynArray<Dependency*> dependencies;                                    // +0x1F8
     ECBase::ECDynArray<Animation::BlendNode> blendNodes;                             // +0x208
@@ -326,7 +339,7 @@ public:
     TriggerSubObject* triggerSubObject;                                              // +0x248
     void* simulatableUserData;                                                       // +0x24C
     Object* boundsBox;                                                               // +0x250
-    char pad254[0x258 - 0x254];
+    void* unk254;                                                                    // +0x254 (an object with a virtual destructor; ~Object deletes it; class unknown)
     void* room;                                                                      // +0x258
     Graphics::ISceneInstance* scene;                                                 // +0x25C
     unsigned int flags;                                                              // +0x260 (structs.csv: bits read by SyncUmbraProxyVisibility 0x00543B4E ...)

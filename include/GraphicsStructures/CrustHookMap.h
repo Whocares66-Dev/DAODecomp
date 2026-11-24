@@ -4,9 +4,9 @@
 #include "Map.h"
 #include "ECBase/ECDynArray.h"
 
-class ObjectNodeCrust;
 namespace GraphicsStructures {
 class Object;
+class ObjectNodeCrust;
 class CrustHookMap {
 public:
     typedef ECBase::ECDynArray<ObjectNodeCrust*> NodeList;  // AddNode 0x00563450 news one per hook (0x0040D610)
