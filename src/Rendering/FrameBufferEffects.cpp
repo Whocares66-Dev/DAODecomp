@@ -204,8 +204,8 @@ void Renderer::FrameBufferEffects::TriggerEvent(int event)
     if (event == 2 && g_graphics != 0) {
         Stub* s = (Stub*)g_graphics->vf24();
         if (s != 0) {
-            int node = s->GetDword_0xC0();
-            Renderer::ICameraInternal* cam = (Renderer::ICameraInternal*)Renderer::ResolveCamera((void*)node);
+            void* node = s->GetDword_0xC0();
+            Renderer::ICameraInternal* cam = (Renderer::ICameraInternal*)Renderer::ResolveCamera(node);
             if (cam != 0) {
                 cam->ApplyViewport();
             }

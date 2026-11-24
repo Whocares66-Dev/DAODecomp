@@ -133,7 +133,7 @@ public:
     virtual void vf20(); virtual int vf24();
 };
 }
-class Stub { public: int GetDword_0xC0(); };
+#include "Stub.h"
 class Resources;
 namespace Gff4 {
 struct Field { unsigned unk0; unsigned short type, unk6; unsigned offset; };
