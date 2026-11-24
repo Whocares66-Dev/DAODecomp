@@ -34,6 +34,8 @@ public:
     // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770, <std::wstring*> 0x00A2DAB0; thiscall,
     // ret 4): the element's address when the index is in range (size() tests the null start), else s_default's.
     void* At(unsigned int n);
+    // At's body inline: the callers the exe inlines it in (Console::GetMatchingNames 0x00843AF0, IsObjectBound
+    // 0x007D05B0, ReadRimTreesFromCifs 0x005FF100, ...) match with this, not with At.
     __forceinline T* GetOrDefault(unsigned int n) {
         if (this->_Myfirst != 0 && n < this->size()) return &ElementAt(n);  // the null test is in the exe (0x0060FDA0)
         return &s_default;
@@ -77,7 +79,9 @@ public:
     void Clear(bool release);
     void Resize(unsigned int count);
     void RemoveAt(unsigned int index);
-    int IndexOf(void* item);
+    // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>> 0x0062B140 has the same body with an 8-byte
+    // stride): __thiscall, ret 4, the value passed by address; the index of the first equal element, or -1.
+    int IndexOf(const T& value);
     static void __cdecl Reset(void* vec);
 };
 
