@@ -3,7 +3,7 @@
 // RTTI CCTrigger (typeinfo 0x00C0F520), vftable 0x00B1FEF4 (123 slots: CCObject's 112, then CCTrigger's 112..122).
 // Fields from the constructor 0x0079B0B0 and the address library's structs rows.
 #include <stddef.h>
-#include <vector>
+#include "ECBase/ECDynArray.h"
 #include "CCObject.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
@@ -21,7 +21,7 @@ public:
     virtual ~CCTrigger();                                               // 0x0079ADD0 (deleting: 0x0079B070)
     // CCObject's slots CCTrigger overrides
     virtual void SaveToStruct(void* saveBlock);                         // slot 21, 0x00799E10
-    virtual int ReadFields(void* a1, void* a2, void* a3);               // slot 23, 0x007993C0
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x007993C0
     virtual int LoadFromStruct(void* saveStruct);                       // slot 34, 0x0079A7E0
     virtual void SetLocation(CCArea* area, void* position, int flag);   // slot 62, 0x0079B6B0
     virtual void RemoveFromArea();                                      // slot 63, 0x0079ACF0
@@ -68,7 +68,7 @@ public:
     int unk4A8;
     unsigned short unk4AC;
     unsigned short pad4AE;
-    std::vector<unsigned int> unk4B0;     // +0x4B0
+    ECBase::ECDynArray<unsigned int> unk4B0;  // +0x4B0 (~CCTrigger destroys it through 0x0046C760, ECDynArray's folded destructor)
     float minX, maxX, minY, maxY;         // +0x4C0
     int unk4D0;
     int pad4D4[3];

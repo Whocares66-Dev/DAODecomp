@@ -9,7 +9,7 @@ public:
     CCTriggerAudioVolume();                                  // 0x0079B550
     virtual ~CCTriggerAudioVolume();
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x0079A600
-    virtual int ReadFields(void* a1, void* a2, void* a3);    // slot 23, 0x0079A5D0
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x0079A5D0
     virtual int LoadFromStruct(void* saveStruct);            // slot 34, 0x0079AB40
     virtual void SetLocation(CCArea* area, void* position, int flag);  // slot 62, 0x0079B7D0
     virtual void RemoveFromArea();                           // slot 63, 0x0079AD70

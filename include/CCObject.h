@@ -19,7 +19,7 @@ public:
     virtual void SetId(int id);                                    // slot 1, 0x00694CD0
     virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);  // slot 22, 0x00697B50
     virtual void SaveToStruct(void* saveBlock);                    // slot 21, 0x00697EE0
-    virtual int ReadFields(void* a1, void* a2, void* a3);          // slot 23, 0x0069AAD0
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x0069AAD0
     virtual void GetDebugString(void* outString);                  // slot 24, 0x00694D10
     // SEffectsHolder's slots CCObject overrides (table at +0x70, 0x00B1FDCC)
     virtual void QueueEffectAnimation(CGameEffect* effect);        // 0x006977C0

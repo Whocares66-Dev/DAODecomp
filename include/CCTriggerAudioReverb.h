@@ -8,7 +8,7 @@ public:
     CCTriggerAudioReverb();                                  // 0x0079B340
     virtual ~CCTriggerAudioReverb();                         // 0x0079AF50
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x0079A450
-    virtual int ReadFields(void* a1, void* a2, void* a3);    // slot 23, 0x007999B0
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x007999B0
     virtual int LoadFromStruct(void* saveStruct);            // slot 34, 0x0079A9D0
     virtual int GetDataClass();                              // slot 114, 0x0079B010
     virtual void OnEnter(bool controlled);                   // slot 121, 0x0079B3D0

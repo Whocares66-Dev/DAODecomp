@@ -38,6 +38,7 @@ public:
 }
 #endif
 
+class CResGFF;
 class CGameObject {
 public:
     virtual ~CGameObject();  // slot 0, 0x00689B00
@@ -63,7 +64,7 @@ public:
     virtual void vf50();  /* new slot 20, not yet matched */
     virtual void SaveToStruct(void* saveBlock);  // new slot 21, matched, 0x00A582C0
     virtual unsigned char LoadPlacementFromStruct(void* gff4Struct, int b);  /* new slot 22, not yet matched, named after CCObject::LoadPlacementFromStruct */
-    virtual int ReadFields(void* a1, void* a2, void* a3);  // new slot 23, matched, 0x006042C0
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // new slot 23, matched, 0x006042C0
     virtual void GetDebugString(void* outString);  // new slot 24, matched, 0x00A57F70
     virtual void vf64();  /* new slot 25, not yet matched */
     virtual void vf68();  /* new slot 26, not yet matched */

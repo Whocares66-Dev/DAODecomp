@@ -1,30 +1,15 @@
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CCTriggerTrap.h"
 class CResGFF {
 public:
     unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
 };
 
-class CCTrigger : public CGameObject {
-public:
-    int pad0[(0x484 - sizeof(CGameObject)) / 4];
-    unsigned char cursor;
-    unsigned char padc[3];
-    int pad1[(0x510 - 0x488) / 4];
-    int ReadFields(CResGFF* gff, unsigned int* structHandle, unsigned int flags);
-};
 
-class CCTriggerTrap : public CCTrigger {
-public:
-    int trapDetectable;
-    int trapDisarmable;
-    int trapDetection;
-    int trapDisarm;
-    virtual int ReadFields(void* a1, void* a2, void* a3);
-};
 
 // FUNCTION: 0x007998C0
-int CCTriggerTrap::ReadFields(void* a1, void* a2, void* a3)
+int CCTriggerTrap::ReadFields(CResGFF* a1, unsigned int* a2, unsigned int a3)
 {
     CCTrigger::ReadFields((CResGFF*)a1, (unsigned int*)a2, (unsigned int)a3);
     trapDisarmable = ((CResGFF*)a1)->ReadFieldBYTE((unsigned int*)a2, "TrapDisarmable", (int*)&a3, 0);

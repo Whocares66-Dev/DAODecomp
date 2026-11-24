@@ -15,7 +15,7 @@ public:
     virtual ~CCSoundObject();                                   // 0x007C27A0 (deleting: 0x007C2EC0)
     // CCObject's slots CCSoundObject overrides
     virtual void SaveToStruct(void* saveBlock);                 // slot 21, 0x007C2970
-    virtual int ReadFields(void* a1, void* a2, void* a3);       // slot 23, 0x007C21C0
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x007C21C0
     virtual void OnPositionChanged(void* position, int flag);           // slot 31, 0x007C2010
     virtual void OnOrientationChanged();                        // slot 32, 0x007C2040
     virtual void RemoveFromArea();                              // slot 63, 0x007C2710

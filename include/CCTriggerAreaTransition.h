@@ -7,7 +7,7 @@ public:
     CCTriggerAreaTransition();                               // 0x0079B2C0
     virtual ~CCTriggerAreaTransition();
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x00799F70
-    virtual int ReadFields(void* a1, void* a2, void* a3);    // slot 23, 0x00799970
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x00799970
     virtual int GetDataClass();                              // slot 114, 0x0079B300
     static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B930
     static void __cdecl RegisterSaveStruct(void* registry);  // 0x0079BB60
