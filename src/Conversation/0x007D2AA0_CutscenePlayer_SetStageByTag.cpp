@@ -1,11 +1,8 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "Quaternion.h"
-class CCParty;
-class CCCreature;
-#define GetGameMode() GetGameMode(); CCParty* GetParty(); CCCreature* GetCreatureById(unsigned int id)
 #include "Resources.h"
-#undef GetGameMode
+#include "CClientExoApp.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -22,18 +19,10 @@ public:
     CCArea* Area();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int pad0;
-};
-}
-
 class CCParty {
 public:
     char pad0[0x1e8];
-    SmartData::Attribute leader;
+    SmartData::Attribute<unsigned int> leader;
 };
 
 class CCCreature : public CCObject {};

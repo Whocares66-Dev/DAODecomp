@@ -1,23 +1,9 @@
 #include "Math/Vector4f.h"
-class CCCreature;
-// Extend the header's partial application declaration with the method used here.
-#define GetGameMode() GetGameMode(); CCCreature* GetCreatureById(unsigned int id)
 #include "Resources.h"  // verified class header (tools/adopt.py)
-#undef GetGameMode
+#include "CClientExoApp.h"
+#include "ECBase/ECDynArray.h"
 
 inline Resources::~Resources() { Release(); }
-namespace std {
-template<class T>
-struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    void _Tidy() throw();
-    ~vector() { ((vector<void*>*)this)->_Tidy(); }
-    __forceinline unsigned int size() const { T* p = (T* volatile&)first; return p == 0 ? 0 : (unsigned int)(last - p); }
-};
-}
 
 
 class ConversationFile {
@@ -53,7 +39,6 @@ public:
         unsigned int objectId;
         int pad[4];
     };
-    template<class T> struct VectorAtOrEmpty { static T s_empty; };
     ECBase::ECString name;
     Resources resourceHandle;
     void* dlgData;
@@ -68,8 +53,8 @@ public:
     int startLine;
     int startStrref;
     ECBase::ECString unk44;
-    std::vector<unsigned int> usedLines;
-    std::vector<Participant> participants;
+    ECBase::ECDynArray<unsigned int> usedLines;
+    ECBase::ECDynArray<Participant> participants;
     Math::Vector4f cameraTurnOffset;
     int passedLineCount;
     bool ending;
@@ -92,12 +77,8 @@ Conversation::~Conversation()
         RunAction(f->EndScript(), f->EndScriptParameter(), f->EndPlotGuid(), f->EndPlotFlag(), f->EndPlotTest());
     }
     ReleaseAllParticipants(false);
-    std::vector<Participant>* v = &participants;
-    unsigned int i = 0;
-    for (; i < v->size(); ++i) {
-        Participant* item;
-        if (i < v->size()) item = &((Participant* volatile&)v->first)[i];
-        else item = &VectorAtOrEmpty<Participant>::s_empty;
+    for (unsigned int i = 0; i < participants.size(); ++i) {
+        Participant* item = participants.GetOrDefault(i);
         CCCreature* creature = (CCCreature*)g_clientExoApp->GetCreatureById(item->objectId);
         if (creature) {
             LookAt* look = creature->GetLookAt();
