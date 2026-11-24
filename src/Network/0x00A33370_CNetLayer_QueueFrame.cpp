@@ -1,8 +1,4 @@
-// CNetLayerInternal.h declares this additional member for the same pool.
-// Keep the declaration local until the shared pool header includes it.
-#define GetFirstUsedId(args) GetFirstUsedId(args); unsigned short AllocateId(int noLock)
 #include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
-#undef GetFirstUsedId
 
 class CNetLayerWindow {
 public:
