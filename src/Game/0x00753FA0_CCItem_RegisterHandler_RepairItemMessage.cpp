@@ -1,35 +1,33 @@
 // Candidate for 0x00753FA0 CCItem::RegisterHandler_RepairItemMessage.
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
 #include "RepairItemMessage.h"
-// This unit needs the complete multiple-inheritance receiver declaration below.
-#define CCItem CCItemReceiverDeclaration
+#include "Messages/Private/MessageHandler.h"
+#include "CCItem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef CCItem
 
-class Base1 { public: virtual void Slot0(); };
-class Base2 { public: virtual void Slot0(); };
-class CCItem : public Base1, public Base2 {
+namespace Registration {
+class CCItem : public ::CCItem {
 public:
     static void* StaticClassInfo();
-    bool HandleMessage_RepairItemMessage(const RepairItemMessage&);
+    bool HandleMessage_RepairItemMessage(const RepairItemMessage& msg);
     void RegisterHandler_RepairItemMessage();
 };
+}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace Messages { namespace Private {
-template<> inline MemberFunctionMessageHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage_RepairItemMessage>::MemberFunctionMessageHandler()
+typedef Messages::Private::MemberFunctionMessageHandler<CCItem,
+    RepairItemMessage, &CCItem::HandleMessage> Handler;
+
+template<> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCItem::*Function)(const RepairItemMessage&);
-    *reinterpret_cast<Function*>(&handlerFn) = &CCItem::HandleMessage_RepairItemMessage;
+    typedef bool (Registration::CCItem::*Callback)(const RepairItemMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &Registration::CCItem::HandleMessage_RepairItemMessage;
 }
-}}
 
 // FUNCTION: 0x00753FA0
-void CCItem::RegisterHandler_RepairItemMessage()
+void Registration::CCItem::RegisterHandler_RepairItemMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage_RepairItemMessage> Handler;
     Handler* h = new Handler();
     if ((RepairItemMessage::GetType::s_guard & 1) == 0) {
         RepairItemMessage::GetType::s_guard |= 1;

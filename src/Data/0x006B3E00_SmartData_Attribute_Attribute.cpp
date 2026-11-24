@@ -18,7 +18,6 @@ class IndexedMemberLookup;
 class InternalStorage;
 class ObserverNotification : public Messages::Observable {
 public:
-    ObserverNotification(int) {}
 };
 
 class Storage {
@@ -56,6 +55,6 @@ public:
 
 // FUNCTION: 0x006B3E00
 template<>
-SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value), ObserverNotification((observers = 0, 0))
+SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(void* value) : Storage(value)
 {
 }

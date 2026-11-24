@@ -4,11 +4,11 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include <intrin.h>
-#include "GImage.h"
 // The loader header has independent legacy declarations of the common bases.
 #include "GFxLoaderTask.h"
 #include "GFxLoadProcess.h"
 #include "GFxStream.h"
+#include "gfx/GImage.h"
 
 struct GFile;
 class GFxJpegSupport;
@@ -25,15 +25,10 @@ struct Id {
 };
 
 // Additional operations absent from the published partial interfaces.
-class GFxStreamOperations : public GFxStream {
-public:
-    bool FUN_00915C40(int);
-};
 class GFxLoadProcessOperations : public GFxLoadProcess {
 public:
     void FUN_0091ED20(Id, GImage*);
 };
-void __fastcall FUN_00915D30(int*);
 void __cdecl FUN_009105E0(char*, const char*, ...);
 void __cdecl FUN_00910580(char*, const char*, ...);
 
@@ -42,19 +37,12 @@ void __cdecl FUN_00910580(char*, const char*, ...);
 void __stdcall GFx_DefineBitsJpeg2Loader(GFxLoadProcess* loader, int unused) {
     GFxStream* s = (GFxStream*)loader->unk310;
     if (!s) s = (GFxStream*)&loader->stream;
-    ((unsigned char*)&s->unk14)[1] = 0;
-    if (s->unk2C - s->unk28 < 2) ((GFxStreamOperations*)s)->FUN_00915C40(2);
-    unsigned pos = s->unk28;
-    const unsigned char* buffer = (const unsigned char*)s->unk34;
-    const unsigned char* p = buffer + pos;
-    pos += 2;
-    unsigned short id = (p[1] << 8) | p[0];
-    s->unk28 = pos;
+    unsigned short id = s->ReadU16();
 
     s = (GFxStream*)loader->unk310;
     if (!s) s = (GFxStream*)&loader->stream;
     FUN_009105E0((char*)static_cast<GFxLogBase<GFxLoadProcess>*>(loader), "  GFx_DefineBitsJpeg2Loader: charid = %d pos = 0x%x\n",
-                 id, s->unk30 - s->unk2C + s->unk28);
+                 id, s->Tell());
 
     GFxJpegSupport* jpeg = ((LoaderState*)loader->loadStates.p)->jpeg;
     GImage* image = 0;
@@ -63,12 +51,11 @@ void __stdcall GFx_DefineBitsJpeg2Loader(GFxLoadProcess* loader, int unused) {
     } else {
         s = (GFxStream*)loader->unk310;
         if (!s) s = (GFxStream*)&loader->stream;
-        FUN_00915D30((int*)s);
-        GFile* data = (GFile*)s->unk10;
+        GFile* data = s->GetUnderlyingFile();
         ReadJPEG* table = *(ReadJPEG**)jpeg;
         image = table[3](jpeg, data);
     }
 
     ((GFxLoadProcessOperations*)loader)->FUN_0091ED20(id, image);
-    if (image) image->pRefCountImpl->pRelease(image, 0);
+    if (image) image->Release();
 }

@@ -42,7 +42,6 @@ public:
     static void* InitializeValue(IAttribute* base, void* v) {
         Attribute* self = (Attribute*)base;
         self->value = *(T*)v;
-        self->observers = 0;
         return base;
     }
 };

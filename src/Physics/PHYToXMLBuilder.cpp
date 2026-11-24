@@ -85,6 +85,10 @@ typedef char StdOffset0_str20[offsetof(StdLayoutClass0, str20) == 0x20 ? 1 : -1]
 }
 
 // From src/Physics/0x005ACD50_GraphicsStructures_PHYToXMLBuilder_GetXml.cpp
+// The inline destructor of the builder interface: its out-of-line copy is emitted with the PHYBuilder vftable that the
+// constructor builds.
+// FUNCTION: 0x005ACEC0 GraphicsStructures::PHYBuilder::~PHYBuilder
+
 // FUNCTION: 0x005ACD50
 void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString* outWString)
 {

@@ -1,7 +1,7 @@
 #include "../../include/GuiMovieViewCache.h"
 
 // FUNCTION: 0x00515E40
-GuiMovieViewCache::GuiMovieViewCache(ViewPtr v)
+GuiMovieViewCache::GuiMovieViewCache(GPtr<GFxMovieView> v)
 {
     view = v;
 }

@@ -40,7 +40,7 @@ ATTR(bool,const bool&)
 #undef ATTR
 #define ATTR(T,ARG) template<> class Attribute<T,NoMemberLookup,InternalStorage,ObserverNotification> { public: virtual ~Attribute(); void* obs; void* observers; T value; Attribute(ARG); };
 ATTR(TlkString,const LocString&)
-ATTR(ECBase::ECString,const std::wstring&)
+ATTR(ECBase::ECString,const ECBase::ECString&)
 #undef ATTR
 }
 unsigned int Crc32Wide(void*, int);
@@ -59,8 +59,8 @@ public:
  MapLocation(unsigned int); virtual ~MapLocation(); virtual void SaveToStruct(void*);
 };
 // FUNCTION: 0x007F7AE0
-MapLocation::MapLocation(unsigned int owner) : CGameObject(0x11, -1), ownerMapId(owner), type(0), terrain(0), state(0), lastState(0), x(0.0f), y(0.0f), name(LocString()), tooltip(LocString()), tag(std::wstring()), areaTag(std::wstring()), waypointOverride(std::wstring()), recentlyActivated(false), activatedOnce(0), connections(0) {
-#define ADD(label,member) { std::wstring s(L##label); void* data = s.heap; if (s._Myres < 8) data = s.buffer; unsigned int key = Crc32Wide(data, s._Mysize); ((SmartData::IAttribute*)((char*)this + 0x34))->AddMember(key, &member); ((SmartData::IAttribute*)((char*)this + 0x34))->SetMemberName(&s,key); }
+MapLocation::MapLocation(unsigned int owner) : CGameObject(0x11, -1), ownerMapId(owner), type(0), terrain(0), state(0), lastState(0), x(0.0f), y(0.0f), name(LocString()), tooltip(LocString()), tag(ECBase::ECString()), areaTag(ECBase::ECString()), waypointOverride(ECBase::ECString()), recentlyActivated(false), activatedOnce(0), connections(0) {
+#define ADD(label,member) { ECBase::ECString s(L##label); unsigned int key = Crc32Wide(s.c_str(), (int)s.size()); ((SmartData::IAttribute*)((char*)this + 0x34))->AddMember(key, &member); ((SmartData::IAttribute*)((char*)this + 0x34))->SetMemberName(&s,key); }
  ADD("Type",type) ADD("State",state) ADD("LastState",lastState) ADD("Name",name) ADD("Tooltip",tooltip) ADD("X",x) ADD("Y",y) ADD("Tag",tag) ADD("AreaTag",areaTag) ADD("WaypointOverride",waypointOverride) ADD("RecentlyActivated",recentlyActivated)
 #undef ADD
 }

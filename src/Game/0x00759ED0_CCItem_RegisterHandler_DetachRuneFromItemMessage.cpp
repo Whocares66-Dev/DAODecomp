@@ -1,5 +1,6 @@
 #include "MessageRegistry.h"
 #include "DetachRuneFromItemMessage.h"
+#include "CCItem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

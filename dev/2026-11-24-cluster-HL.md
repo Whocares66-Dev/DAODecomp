@@ -28,3 +28,20 @@
    HandleMessage_<Message>, the stub classes in the header name them HandleMessage (the RTTI of the member-pointer
    template arguments), and the ten CC*::RegisterHandler_* units define their own CCItem/CCCreature receivers
    (one through `#define CCItem`). Replacing the stubs means rewriting those units; not attempted.
+
+## Third pass
+
+- MemberFunctionMessageHandler.h: the stub CCArea / CCCreature / CCItem classes are gone (forward declarations only).
+  The real CCArea.h, CCCreature.h and CCItem.h declare the exe's overloaded `HandleMessage(const <Message>&)` (the name
+  the handler RTTI carries: ...?HandleMessage@1@QAE_NABV2@@Z) beside their HandleMessage_<Message> functions. The twelve
+  CC*::RegisterHandler_* units (and CCArea's OnMinimapScaleChanged) include the real headers and derive Registration::<Class>
+  from them; no #define CCItem / CCCreatureCallbacks, no stub CCObject/ItemPossessor. The catalog unit
+  src/Messaging/MemberFunctionMessageHandler.cpp drops its 17 CCArea/CCCreature/CCItem instantiations (each RegisterHandler
+  unit instantiates its own). Reach 300 units: 315 of 315 functions match before and after.
+- CGameObject.h on the real SmartData/Attribute.h: three Script command units moved onto the real wstring / ECString
+  (SETTAG, SETOBJECTTAG, HANDLEEVENT_STRING; still MATCH on both headers). The remaining ~57 units of the 60 that break
+  (first compile error per unit: private std::wstring / vector / hash_map / ECHashMap / Stub / Core / Attribute-policy
+  stand-ins in the unit or in headers such as AIMaster/LevelList.h and MovementPath.h) are not migrated: GETRESREF x2
+  (0x006594E0, 0x006D73F0) keep a pack(1) frame hack that needs a 24-byte string and score 29 on the real ECString (frame
+  0x8c against 0x94); LoadFromSaveStruct 0x007C2BE0 on the real CCSoundObject/BlockRef scores 701 (the exe passes the
+  address of a zeroed local as the default). CGameObject.h stays on its legacy declaration until those units move.

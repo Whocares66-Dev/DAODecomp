@@ -1,19 +1,7 @@
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count = 0);
-    ~vector();
-private:
-    int pad[4];
-};
-class wstring {
-public:
-    wstring();
-    ~wstring();
-private:
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include <vector>
+
 
 class NxShape;
 class Holder24;
@@ -33,21 +21,21 @@ public:
 private:
     int memFoot;                        // +4
     Holder24* owner;                    // +8
-    std::vector<unsigned int> v0C;      // +0xC
+    ECBase::ECDynArray<unsigned int> v0C;      // +0xC
     IMemoryFootprint* memoryOwner;      // +0x1C
     bool unk20;                         // +0x20
-    std::wstring name;                  // +0x24
+    ECBase::ECString name;                  // +0x24
     int unk40;                          // +0x40
     int unk44;                          // +0x44
     int pad48;                          // +0x48
-    std::vector<NxShape*> v4C;          // +0x4C
-    std::vector<NxShape*> v5C;          // +0x5C
-    std::vector<unsigned int> v6C;      // +0x6C
-    std::vector<unsigned int> v7C;      // +0x7C
-    std::vector<unsigned int> v8C;      // +0x8C
-    std::vector<unsigned int> v9C;      // +0x9C
-    std::vector<unsigned int> vAC;      // +0xAC
-    std::vector<unsigned int> vBC;      // +0xBC
+    ECBase::ECDynArray<NxShape*> v4C;          // +0x4C
+    ECBase::ECDynArray<NxShape*> v5C;          // +0x5C
+    ECBase::ECDynArray<unsigned int> v6C;      // +0x6C
+    ECBase::ECDynArray<unsigned int> v7C;      // +0x7C
+    ECBase::ECDynArray<unsigned int> v8C;      // +0x8C
+    ECBase::ECDynArray<unsigned int> v9C;      // +0x9C
+    ECBase::ECDynArray<unsigned int> vAC;      // +0xAC
+    ECBase::ECDynArray<unsigned int> vBC;      // +0xBC
 };
 }
 
