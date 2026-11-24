@@ -79,7 +79,7 @@ public:
     int pad3[(0x2a8 - 0x260) / 4];
     ECBase::ECHashMap<unsigned int, FollowerInfo> followerStates;
     int pad4[(0x48c - 0x2e0) / 4];
-    std::wstring dogName;
+    ECBase::ECString dogName;
 
     int AddToPool(unsigned int id, int state);
     unsigned int GetHero();
@@ -122,8 +122,8 @@ int CCParty::AddToPool(unsigned int id, int state)
         } else {
             if (creature->name.operator==(L"gen00fl_dog")) {
                 void* txt = ((LocString*)((Stub*)&creature->locName)->GetAddress_0xC())->GetText();
-                std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
-                (this->dogName.*copy)(*(const std::wstring*)txt);
+                ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
+                (this->dogName.*copy)(*(const ECBase::ECString*)txt);
             }
         }
     } else {

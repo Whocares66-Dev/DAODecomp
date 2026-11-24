@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <vector>
 
 #include "Graphics/MaterialStateManager.h"
@@ -14,12 +15,12 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
 {
     if (g_depthPassColorWrite != enable) {
         g_depthPassColorWrite = enable;
-        static std::wstring s_stateNames[3] = {
-            std::wstring(L"DepthPass.sta"),
-            std::wstring(L"ColorDepthPass.sta"),
-            std::wstring(L"ColorDepthPassTwoSided.sta"),
+        static ECBase::ECString s_stateNames[3] = {
+            ECBase::ECString(L"DepthPass.sta"),
+            ECBase::ECString(L"ColorDepthPass.sta"),
+            ECBase::ECString(L"ColorDepthPassTwoSided.sta"),
         };
-        std::wstring* name = s_stateNames;
+        ECBase::ECString* name = s_stateNames;
         for (int i = 3; i != 0; name++, --i) {
             Multithreading::SynchSafePointer<Graphics::MaterialState> local = Graphics::MaterialStateManager::Get()->FindOrLoad((ECBase::ECString*)name);
             if (local.target != 0) {

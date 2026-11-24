@@ -101,9 +101,9 @@ ResourceHandle* GFxLoadProcessOperations::FUN_0091EAD0(ResourceHandle* result, R
         entry->data.value = 0;
         entry->next = 0;
         if (data->iface)
-            data->iface->FUN_009CED30(data->value);
+            data->iface->AddRef(data->value);
         if (entry->data.iface)
-            entry->data.iface->FUN_0095EB50(entry->data.value);
+            entry->data.iface->Release(entry->data.value);
         entry->data = *data;
         entry->index = *reinterpret_cast<unsigned*>(&result->weak);
         if (!unk2D4)
@@ -123,7 +123,7 @@ ResourceHandle* GFxLoadProcessOperations::FUN_0091EAD0(ResourceHandle* result, R
 ResourceHandle GFxLoadProcessOperations::FUN_0091EBA0(ResourceId id, GFxFont* font)
 {
     ResourceHandle result;
-    fontCreator()->FUN_009CED30(font);
+    fontCreator()->AddRef(font);
     ResourceData data;
     data.iface = &DAT_00C17D28;
     data.value = font;
@@ -161,6 +161,6 @@ ResourceHandle GFxLoadProcessOperations::FUN_0091EBA0(ResourceId id, GFxFont* fo
         destination->fontTail = node;
         ++unk2C8;
     }
-    data.iface->FUN_0095EB50(data.value);
+    data.iface->Release(data.value);
     return result;
 }

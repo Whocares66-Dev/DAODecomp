@@ -3,8 +3,6 @@
 #include <Multithreading/Mutex.h>
 #include "RootMotion.h"  // verified class header (tools/adopt.py)
 
-// This translation unit supplies the full AnimBase layout below.
-#define DAO_ANIMBASE_DEFINED
 #include <AnimWeightRequests.h>
 
 namespace std {

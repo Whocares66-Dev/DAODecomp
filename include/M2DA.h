@@ -1,5 +1,6 @@
 #pragma once
 #include "G2DA.h"
+#include "ECBase/ECString.h"
 namespace Gff4 { class StructReader; }
 #include <xutility>
 namespace std {
@@ -39,19 +40,6 @@ template<class T> struct _List_iterator {
 };
 }
 
-
-namespace ECBase {
-class ECString {
-public:
-    int unk0;
-    int data4[4];
-    unsigned unk14;
-    unsigned capacity18;
-    void Assign(void*);
-    void Assign(const wchar_t*);
-    bool PrefixEqualsNoCase(ECString* other, unsigned n);
-};
-}
 
 namespace ECBase {
 template<class T> class ECList {
@@ -94,7 +82,7 @@ public:
     virtual bool GetFloatByRowId(int rowId, unsigned int columnHash, float* out);  // override slot 9, matched, 0x004EBDD0
     virtual bool GetIntByRowId(int rowId, unsigned int columnHash, int* out);  // override slot 10, matched, 0x004EBE20
     virtual bool GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char* out);  // override slot 11, matched, 0x004EBE70
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex, std::wstring* outWString);  // override slot 12, matched, 0x004EC250
+    virtual bool GetStringByIndices(int rowIndex, int columnIndex, void* outWString);  // override slot 12, matched, 0x004EC250
     virtual bool GetFloatByIndices(int rowIndex, int columnIndex, float* out);  // override slot 13, matched, 0x004EC370
     virtual bool GetIntByIndices(int rowIndex, int columnIndex, int* out);  // override slot 14, matched, 0x004EC420
     virtual bool GetBoolByIndices(int rowIndex, int columnIndex, unsigned char* out);  // override slot 15, matched, 0x004EC4D0
@@ -105,8 +93,8 @@ public:
     virtual bool GetCellTypeByRowId(int rowId, unsigned int columnHash, int* out);  // override slot 20, matched, 0x004EBC50
     virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int* out);  // override slot 21, matched, 0x004EC580
     void ClearCounts();
-    M2DA(void* name);
-    M2DA(const std::wstring& nameWString);
+    M2DA(const wchar_t* name);
+    M2DA(const ECBase::ECString& nameWString);
     void Clear();
     int InsertRowForId(int rowId);
     bool MergePart(G2DA* g2da);
@@ -125,7 +113,7 @@ public:
     }
     bool AddPartFromResource(ECBase::ECString* resource, bool reserveRows);
     int AddMatchingParts(ECBase::ECList<ECBase::ECString>* resourceList, bool reserveRows);
-    std::wstring unk4;  // +0x4 own, 6 files; also: ECBase::ECString unk4 (own, 2 files), ? unk4 (own, 1 files)
+    ECBase::ECString unk4;  // +0x4 own, 6 files; also: ECBase::ECString unk4 (own, 2 files), ? unk4 (own, 1 files)
     std::vector<Gff4::StructReader> unk20;  // +0x20 own, 8 files; also: std::vector<void*> unk20 (own, 1 files), ? unk20 (own, 2 files); overlapped by weaker: int unk40 +0x2C
     std::vector<G2DA*> unk30;  // +0x30 own, 7 files; also: std::vector<C2DASource*> unk30 (own, 2 files), ECBase::ECDynArray<ECBase::unk_ptr> unk30 (own, 1 files), std::vector<G2DA*> unk30 (own, 1 files); overlapped by weaker: unsigned char unk48 +0x34
     int unk40;  // +0x40 own, 10 files

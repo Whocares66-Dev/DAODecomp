@@ -10,7 +10,9 @@ namespace Graphics {
 struct MaterialSamplerState {
     int stage, state, value;                  // +0x00
     unsigned char useIndex;                   // +0x0C
+    char pad0D[3];
     unsigned short index;                     // +0x10
+    char pad12[2];
     std::map<int, int> values;                // +0x14 (its key and value types are not settled)
     int unk20, unk24;                         // +0x20
     std::string name;                         // +0x28

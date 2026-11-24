@@ -272,10 +272,15 @@ class GFxResourceData
         public:
         virtual ~DataInterface() { }
 
+#ifdef GFXRESOURCEDATA_OUT_OF_LINE
+        virtual void AddRef(DataHandle hdataArg);   // 0x009CED30, defined in its own unit
+        virtual void Release(DataHandle hdataArg);  // 0x0095EB50, defined in its own unit
+#else
         virtual void AddRef(DataHandle hdataArg)
         { GASSERT(hdataArg); ((GRefCountBaseImpl*)hdataArg)->AddRef(); }
         virtual void Release(DataHandle hdataArg)
         { GASSERT(hdataArg); ((GRefCountBaseImpl*)hdataArg)->Release(); }
+#endif
 
         virtual bool CreateResource(DataHandle hdata, GFxResourceBindData *pbindData,
         GFxLoadStates *plp) const = 0;

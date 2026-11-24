@@ -16,7 +16,7 @@ void CCCreature::OnAttackImpactReactionEvent(void* event)
     bool useMain = true;
     if (event != 0)
     {
-        std::wstring name(*(const wchar_t**)((char*)event + 0x1c));
+        ECBase::ECString name(*(const wchar_t**)((char*)event + 0x1c));
         if (((ECBase::ECString*)&name)->Find(L"Left", 0) != -1)
             useMain = false;
     }

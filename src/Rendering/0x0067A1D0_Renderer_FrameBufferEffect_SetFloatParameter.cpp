@@ -1,10 +1,11 @@
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {
 class FrameBufferEffect {
 public:
-    FrameBufferResource* FindResource(const std::wstring& name);
+    FrameBufferResource* FindResource(const ECBase::ECString& name);
     static void __stdcall SetFloatParameter(FrameBufferEffect* effect, const wchar_t* name, float value);
 private:
     char pad0[0x24];

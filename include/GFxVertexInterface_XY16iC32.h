@@ -1,24 +1,33 @@
 #pragma once
+#include "gfx/GFxVertex.h"
+#include "gfx/GRenderer.h"
 
-struct VertexXY16iC32 { short x, y; unsigned color; };
+class GFxVertexInterface_XY16iC32 : public GFxVertexInterface
+{
+public:
+    typedef GRenderer::VertexXY16iC32 Vertex;
 
-class GFxVertexInterface {
-public:
-    virtual ~GFxVertexInterface() {}
-    virtual void FUN_009E3320(VertexXY16iC32*, float, float, unsigned);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-};
-class GFxVertexInterface_XY16iC32 : public GFxVertexInterface {
-public:
-    virtual ~GFxVertexInterface_XY16iC32() {}
-    virtual void FUN_009E3320(VertexXY16iC32* vertex, float x, float y, unsigned color);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf18();
+    virtual void InitVertex(GFxVertexType* vertexArg, Float xArg, Float yArg, UInt32 colorArg);  // 0x009E3320
+    virtual void SetXY(GFxVertexType* vertexArg, Float xArg, Float yArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        pVar->x = (SInt16)xArg;
+        pVar->y = (SInt16)yArg;
+    }
+    virtual void GetXY(GFxVertexType* vertexArg, Float* pxArg, Float* pyArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        *pxArg = (Float)pVar->x;
+        *pyArg = (Float)pVar->y;
+    }
+    virtual void SetColor(GFxVertexType* vertexArg, UInt32 colorArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        pVar->Color = colorArg;
+    }
+    virtual UInt32 GetColor(GFxVertexType* vertexArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        return pVar->Color;
+    }
 };

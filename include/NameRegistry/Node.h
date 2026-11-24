@@ -1,16 +1,16 @@
 #pragma once
-#include "Resources.h"
+#include "ECBase/ECString.h"
+class Resources;
+#include "../NameRegistry.h"
 
 
 
 
 
-namespace NameRegistry {
-class Node {
+class NameRegistry::Node {
 public:
     ECBase::ECString name;
     Resources* res;
     int pad1[7];
     ~Node();
 };
-}

@@ -1,10 +1,9 @@
 #include "../../include/GraphicsStructures/Font.h"
-#define wstring MaterialManagerWString
 #include "Graphics/MaterialObjectManager.h"
-#undef wstring
-#define wstring FontBuilderWString
 #include "GraphicsStructures/FontBuilderXML2.h"
-#undef wstring
+#include <new>
+#include "VC8StringOperations.h"
+template<> std::wstring& std::wstring::append(const wchar_t*);
 #undef DrawText
 
 
@@ -108,22 +107,6 @@ void GraphicsStructures::Font::Flush(void* context)
     }
 }
 
-// Keeps the definition-name buffer in VC8's protected stack area.
-struct DefinitionNameStorage {
-    wchar_t storage[14];
-    __forceinline DefinitionNameStorage(const std::wstring& value) {
-        ((std::wstring*)storage)->std::wstring::wstring(value);
-    }
-    __forceinline ~DefinitionNameStorage() {
-        ((std::wstring*)storage)->std::wstring::~wstring();
-    }
-    __forceinline void append(const wchar_t* text) {
-        ((std::wstring*)storage)->append(text);
-    }
-    __forceinline std::wstring* operator&() {
-        return (std::wstring*)storage;
-    }
-};
 // Retain the original protected stack buffer while using the verified builder.
 struct FontBuilderStorage {
     int storage[sizeof(GraphicsStructures::FontBuilderXML2) / sizeof(int)];
@@ -138,7 +121,7 @@ struct FontBuilderStorage {
 // FUNCTION: 0x0053C5B0
 void GraphicsStructures::Font::LoadDefinition()
 {
-    DefinitionNameStorage name(s_defaultDefinitionName);
+    ECBase::ECString name(s_defaultDefinitionName);
     name.append(L".xml");
     Resources res = Resources::Find(&name, DAT_00af046c);
     if (res.resource != 0) {
@@ -165,6 +148,13 @@ void GraphicsStructures::Font::DrawText(void* text, int x, int y, unsigned int c
     }
 }
 
+// the device's slot 0xE4 takes the batch's name by pointer; the original passes the temporary built from the text
+static __forceinline GraphicsStructures::FontGlyphBatch* CreateGlyphBatch(void* owner, const ECBase::ECString& name, const int& a, const int& b)
+{
+    typedef void* (__thiscall *CreateBatchFn)(void* self, const void* name, int a, int b, int flags);
+    return (GraphicsStructures::FontGlyphBatch*)((CreateBatchFn)((*(void***)owner)[0xe4 / 4]))(owner, &name, a, b, 0);
+}
+
 // From src/Rendering/0x0053C770_GraphicsStructures_Font_Font.cpp
 // FUNCTION: 0x0053C770
 GraphicsStructures::Font::Font(void* device, int sizeA_, int sizeB_)
@@ -177,12 +167,7 @@ GraphicsStructures::Font::Font(void* device, int sizeA_, int sizeB_)
     if (DAT_00C31920 < 8) {
         s = (wchar_t*)&DAT_00C3190C;
     }
-    {
-        std::wstring name(s);
-        typedef void* (__thiscall *CreateBatchFn)(void* self, void* name, int a, int b, int flags);
-        CreateBatchFn fn = (CreateBatchFn)((*(void***)owner)[0xe4 / 4]);
-        glyphBatch = (FontGlyphBatch*)fn(owner, &name, sizeA, sizeB, 0);
-    }
+    glyphBatch = CreateGlyphBatch(owner, s, sizeA, sizeB);
     CreateMaterialInstance(s_defaultMaterialName);
     LoadDefinition();
 }

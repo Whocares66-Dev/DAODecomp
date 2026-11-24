@@ -18,8 +18,8 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetTextInto(void* out)
 {
-    std::wstring* p = (std::wstring*)((Stub*)this)->GetAddress_0xC();
-    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
-    (((std::wstring*)out)->*copy)(*p);
+    ECBase::ECString* p = (ECBase::ECString*)((Stub*)this)->GetAddress_0xC();
+    ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
+    (((ECBase::ECString*)out)->*copy)(*p);
     return out;
 }

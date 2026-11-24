@@ -11,8 +11,7 @@ class ListReader { public: union { const char* dataPtr; int* listPtr; char* list
 }
 
 // VC8 passes the result string in the first, hidden stack argument.
-typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
-class ECMemory { public:  };
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString&);
 extern unsigned int DAT_00AF046C;
 
 // From src/Resources/0x004ECDD0_G2DA_FreeImage.cpp
@@ -70,7 +69,7 @@ bool G2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int* out)
 
 // From src/Resources/0x004ECED0_G2DA_G2DA.cpp
 // FUNCTION: 0x004ECED0
-G2DA::G2DA(const std::wstring& name)
+G2DA::G2DA(const ECBase::ECString& name)
 {
     imageData = 0;
     FreeImage();
@@ -111,7 +110,7 @@ bool G2DA::Reset()
 bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, void* out)
 {
     if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int*)&columnHash)) {
-        return ((C2DASource*)this)->GetStringByIndices(rowId, (int)columnHash, (std::wstring*)out);
+        return ((C2DASource*)this)->GetStringByIndices(rowId, (int)columnHash, (ECBase::ECString*)out);
     }
     return false;
 }
@@ -255,7 +254,7 @@ bool G2DA::Load()
 
 // From src/Resources/0x004ED4E0_G2DA_GetStringByIndices.cpp
 // FUNCTION: 0x004ED4E0
-bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, std::wstring* out)
+bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, void* out)
 {
     unsigned int listOffset;
     unsigned int fieldOffset;
@@ -280,7 +279,7 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, std::wstring* out)
         list.elemSize = elemSize;
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
-    *out = (row.*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(columnIndex + 0x2715, std::wstring());
+    *static_cast<ECBase::ECString*>(out) = (row.*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(columnIndex + 0x2715, ECBase::ECString());
     return true;
 }
 
@@ -530,3 +529,7 @@ bool G2DA::NumberRows(unsigned int first)
     }
     return true;
 }
+
+// The out-of-line copy of C2DASource's inline destructor: the unwind funclets of the derived constructors jump to it
+// (0x00A7C873, 0x00A7C8C3, 0x00A7C913, 0x00A7C953).
+// FUNCTION: 0x004EBD50 C2DASource::~C2DASource
