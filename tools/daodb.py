@@ -69,7 +69,11 @@ def _table():
         for row in csv.DictReader(f):
             a = row.get('gog-1.05')
             if a:
-                out[int(a, 16)] = dict(id=int(row['id']), kind=row['kind'], name=row['name'], comment=row['comment'])
+                # several IDs can share a GOG address (functions other builds keep apart, folded here); the lowest ID
+                # is the address's primary row (addr-lib-agent, 2026-11-24)
+                addr, rid = int(a, 16), int(row['id'])
+                if addr not in out or rid < out[addr]['id']:
+                    out[addr] = dict(id=rid, kind=row['kind'], name=row['name'], comment=row['comment'])
     return out
 
 
