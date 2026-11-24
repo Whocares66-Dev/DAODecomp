@@ -1,17 +1,5 @@
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
-#define _Tree ECStdTree
-#define _Tree_const_iterator ECStdTreeIterator
-#define wstring ECWString
-#include "ECBase/ECString.h"
-#undef wstring
-#undef _Tree
-#undef _Tree_const_iterator
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#include "../../include/Graphics/MaterialObjectManager.h"
-#undef _Tree
-#undef _Tree_const_iterator
+#include "Graphics/MaterialObjectManager.h"
+#include "General/SafePointer.h"
 #define std BuilderStd
 #define ECBase BuilderECBase
 #define Stub BuilderStub
@@ -26,13 +14,12 @@
 #include "Resources.h"
 #undef Stub
 #undef std
-#include "ResourceHandle.h"
 
-void __cdecl _invalid_parameter_noinfo();
-typedef std::_Tree<int, RefHandle> MaterialTree;
-typedef std::_Tree<ECBase::ECString, RefHandle> FootprintTree;
-struct ReloadState : public std::_Tree_const_iterator<int> { bool flag; };
-struct MaterialIterator { std::_Tree_const_iterator<ECBase::ECString, RefHandle> it; bool flag; };
+inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
+typedef Graphics::MaterialObjectManager::Handle Handle;
+typedef WStringMap<Handle> MaterialMap;
+// the map's operations the exe calls out of line
+template<> Handle& std::map<ECBase::ECString, Handle>::operator[](const ECBase::ECString& key);
 extern int DAT_00c3092c;
 extern int DAT_00AF046C;
 class Resource;
@@ -42,9 +29,6 @@ class XMLParserBase { public: virtual void dummy(); virtual void Parse(); };
 
 namespace XMLParser2 {
 XMLParserBase* CreateXMLParser(void*, unsigned);
-}
-
-namespace XMLParser2 {
 void DestroyXMLParser(XMLParserBase*);
 }
 
@@ -52,20 +36,13 @@ namespace D3DDriver {
 class D3DGraphicsDriverManager { public: virtual ~D3DGraphicsDriverManager(); virtual void AcquireGraphicsDriver(); virtual void ReleaseDriver(); virtual bool Initialize(); virtual void Shutdown(); virtual void vf14(); virtual void DestroyDriver(); virtual void* GetCurrentDriver(); static D3DGraphicsDriverManager* Get(); };
 }
 
-namespace std {
-template<class K, class V> struct map {
-    void* operator[](void* key);
-};
-}
-
 namespace Graphics {
 class MaterialObjectInstance {
 public:
     int pad0[0x38];
-    MaterialObjectInstance(Multithreading::SynchSafePointer<int>* p);
+    MaterialObjectInstance(Handle* p);
 };
 }
-
 
 // From src/Rendering/0x004F6F30_Graphics_MaterialObjectManager_GetDefaultMaterialName.cpp
 // FUNCTION: 0x004F6F30
@@ -79,37 +56,11 @@ int* Graphics::MaterialObjectManager::GetDefaultMaterialName()
 // FUNCTION: 0x004F6F60
 void Graphics::MaterialObjectManager::ReloadAll()
 {
-    MaterialTree* t = &this->IMemoryFootprint_data;
-    ReloadState it;
-    it._Mytree = 0;
-    it._Ptr = 0;
-    if (t->size != 0) {
-        MaterialTree::Node* b = t->head->left;
-        MaterialTree* m = &IMemoryFootprint_data;
-        it._Mytree = m;
-        it._Ptr = b;
-        it.flag = true;
-        for (;;) {
-            RefHandle* p;
-            _ReadWriteBarrier();
-            if (it.flag) {
-                if (m == 0) _invalid_parameter_noinfo();
-                if (b == m->head) _invalid_parameter_noinfo();
-                p = &b->value;
-            } else {
-                p = &this->unk2C;
-            }
-            if (p->target != 0) {
-                p->Get()->Load();
-            }
-            if (!it.flag) break;
-            it._Inc();
-            m = it._Mytree;
-            MaterialTree::Node* end = t->head;
-            if (m == 0 || m != t) _invalid_parameter_noinfo();
-            b = it._Ptr;
-            if (b == end) break;
-            if (!it.flag) break;
+    MaterialMap::Iterator i;
+    for (materials.Begin(i); i.valid; materials.Next(i)) {
+        Handle& h = const_cast<Handle&>(materials.Value(i));
+        if (h.target != 0) {
+            h.Get()->Load();
         }
     }
 }
@@ -118,70 +69,37 @@ void Graphics::MaterialObjectManager::ReloadAll()
 // FUNCTION: 0x004F7020
 void Graphics::MaterialObjectManager::GetMemoryFootprint(int* first, int* second)
 {
-    MaterialObjectManager* self;
     int tmp;
-    int* out = first;
-    FootprintTree* tree;
-    MaterialIterator iter;
-    *out = 0;
+    *first = 0;
     *second = 0;
-    *out += sizeof(*this);
-    *out += DAT_00c3092c * 2;
-    FootprintTree* owner = (FootprintTree*)&IMemoryFootprint_data;
-    self = this;
-    iter.it.container = 0;
-    iter.it.node = 0;
-    if (owner->size != 0) {
-        tree = owner;
-        FootprintTree::Node* node = tree->head->left;
-        bool cur = true;
-        iter.it.container = owner;
-        iter.it.node = node;
-        iter.flag = cur;
-        do {
-            const ECBase::ECString* key;
-            if (cur) {
-                if (!tree) _invalid_parameter_noinfo();
-                if (node == tree->head) _invalid_parameter_noinfo();
-                key = &node->key;
-            } else key = (const ECBase::ECString*)&self->unk10;
-            *out += key->length() * sizeof(wchar_t);
-            const RefHandle* handle;
-            if (cur) {
-                if (!tree) _invalid_parameter_noinfo();
-                if (node == tree->head) _invalid_parameter_noinfo();
-                handle = &node->value;
-            } else handle = &self->unk2C;
-            if (handle->target) {
-                Graphics::MaterialObject* d = handle->Get();
-                int objectBytes;
-                d->GetMemoryFootprint(&objectBytes, &tmp);
-                *out += objectBytes;
-                *second += tmp;
-            }
-            if (!cur) break;
-            iter.it._Inc();
-            std::_Tree_const_iterator<ECBase::ECString, RefHandle> end = ((FootprintTree*)&self->IMemoryFootprint_data)->end();
-            tree = static_cast<FootprintTree* volatile&>(iter.it.container);
-            if (!tree || tree != end.container) _invalid_parameter_noinfo();
-            node = iter.it.node;
-            if (node == end.node) return;
-        } while (cur = static_cast<volatile bool&>(iter.flag));
+    *first += sizeof(*this);
+    *first += DAT_00c3092c * 2;
+    MaterialMap::Iterator i;
+    for (materials.Begin(i); i.valid; materials.Next(i)) {
+        const ECBase::ECString& key = i.valid ? i.it->first : materials.name;
+        *first += key.length() * sizeof(wchar_t);
+        Handle& h = const_cast<Handle&>(materials.Value(i));
+        if (h.target != 0) {
+            int objectBytes;
+            h.Get()->GetMemoryFootprint(&objectBytes, &tmp);
+            *first += objectBytes;
+            *second += tmp;
+        }
     }
 }
 
 // From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
 // FUNCTION: 0x004F7230
-Multithreading::SynchSafePointer<int> Graphics::MaterialObjectManager::Find(void* name)
+Handle Graphics::MaterialObjectManager::Find(void* name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    return Multithreading::SynchSafePointer<int>(((SafePointerNameMap*)&IMemoryFootprint_data)->FindOrDefault(name));
+    return materials.GetOrDefault(*(const ECBase::ECString*)name);
 }
 
 // From src/Rendering/0x004F72D0_Graphics_MaterialObjectManager_Load.cpp
 // FUNCTION: 0x004F72D0
-Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager::Load(const ECBase::ECString* name)
+Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString* name)
 {
     ECBase::ECString a(*name);
     ECBase::ECString b(*name);
@@ -202,13 +120,14 @@ Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager:
         res = Resources::Find(&a, DAT_00AF046C);
     }
     ECBase::ECString name2(*name);
-    Multithreading::SynchSafePointer<int> obj(0);
+    Handle obj(0);
     if (res.resource) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         MaterialObjectBuilderXML2* builder = new MaterialObjectBuilderXML2(
             (XmlSource*)parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         parser->Parse();
-        obj.Assign(builder->TakeMaterialObject());
+        // the exe assigns through the plain SafePointer::Assign (0x00458420)
+        reinterpret_cast<General::SafePointer<MaterialObject>&>(obj) = builder->TakeMaterialObject();
         delete builder;
         XMLParser2::DestroyXMLParser(parser);
     }
@@ -223,18 +142,13 @@ Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager:
 // FUNCTION: 0x004F7680
 void Graphics::MaterialObjectManager::Clear()
 {
-    std::_Tree<int, RefHandle>* t = &IMemoryFootprint_data;
-    t->_Erase(t->head->parent);
-    t->head->parent = t->head;
-    t->size = 0;
-    t->head->left = t->head;
-    t->head->right = t->head;
+    materials.map.clear();
 }
 
 // From src/Rendering/0x004F76B0_Graphics_MaterialObjectManager_MaterialObjectManager.cpp
 // FUNCTION: 0x004F76B0
 Graphics::MaterialObjectManager::MaterialObjectManager()
-    : IMemoryFootprint_data(Multithreading::SynchSafePointer<int>(0)), mutex(true, 0)
+    : materials(Handle(0)), mutex(true, 0)
 {
 }
 
@@ -258,27 +172,26 @@ void Graphics::MaterialObjectManager::Register(void* object)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    void* name = ((Stub*)((Stub*)object)->GetDword_0x0())->GetAddress_0x1C();
-    ResourceHandle* h = (ResourceHandle*)((std::map<int, RefHandle>*)&IMemoryFootprint_data)->operator[](name);
-    h->operator=(*(const ResourceHandle*)object);
-    void* p = ((std::map<int, RefHandle>*)&IMemoryFootprint_data)->operator[](name);
-    ((Multithreading::SynchSafePointer<int>*)p)->MakeWeak();
+    const ECBase::ECString& name = *((Stub*)((Stub*)object)->GetDword_0x0())->GetAddress_0x1C();
+    Handle& h = materials.map[name];
+    h = *(const Handle*)object;
+    materials.map[name].MakeWeak();
 }
 
 // From src/Rendering/0x004F78E0_Graphics_MaterialObjectManager_GetObject.cpp
 // FUNCTION: 0x004F78E0
-Multithreading::SynchSafePointer<int> Graphics::MaterialObjectManager::GetObject(void* name)
+Handle Graphics::MaterialObjectManager::GetObject(void* name)
 {
-    Multithreading::SynchSafePointer<int> result = Find(name);
+    Handle result = Find(name);
     if (result.target == 0) {
-        result.assign(Load(name));
+        result = Load((const ECBase::ECString*)name);
         if (result.target != 0) {
             Register(&result);
         }
         if (result.target == 0) {
             int* other = GetDefaultMaterialName();
             if (!((ECBase::ECString*)name)->EqualsNoCase((ECBase::ECString*)other)) {
-                result.assign(GetObject(other));
+                result = GetObject(other);
             }
             if (result.target == 0) {
                 goto done;
@@ -294,7 +207,7 @@ done:
 // FUNCTION: 0x004F79E0
 void* Graphics::MaterialObjectManager::CreateInstance(void* name)
 {
-    Multithreading::SynchSafePointer<int> local = GetObject(name);
+    Handle local = GetObject(name);
     if (local.target == 0) {
         return 0;
     }

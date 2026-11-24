@@ -19,7 +19,7 @@ namespace Multithreading {
 namespace Graphics {
     struct ResourceHandle {
         int pad0[2];
-        void operator=(const Multithreading::SynchSafePointer<int>& h);
+        void operator=(const Graphics::MaterialObjectManager::Handle& h);
     };
 
 
@@ -42,7 +42,7 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(void* objectHandle)
         void* name = MaterialObjectManager::GetDefaultMaterialName();
         res.operator=(m->GetObject(name));
     } else {
-        res.operator=(*(Multithreading::SynchSafePointer<int>*)objectHandle);
+        res.operator=(*(Graphics::MaterialObjectManager::Handle*)objectHandle);
     }
     int d2 = ((Stub::Stub*)&res)->GetDword_0x0();
     semantic = (void*)((D3DDriver::D3DBatchIndex*)d2)->vfunction8();

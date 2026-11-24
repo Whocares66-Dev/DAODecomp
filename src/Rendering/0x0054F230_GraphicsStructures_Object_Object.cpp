@@ -7,17 +7,9 @@
 #include <intrin.h>
 #include "Math/Vector4f.h"
 #define Object NodeOwner
-#define PhysicsObject NodePhysicsObject
 #include "GraphicsStructures/ObjectNode.h"
-#undef PhysicsObject
 #undef Object
-
-// Physics/PhysicsObject.h still carries private ECBase::ECString/ECDynArray copies (its own cluster): kept apart
-#define ECBase PhysicsObjectBase
-#define Core PhysicsObjectCore
 #include "Physics/PhysicsObject.h"
-#undef Core
-#undef ECBase
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/TriggerSubObject.h"
 #include "ObjectInterfaces.h"

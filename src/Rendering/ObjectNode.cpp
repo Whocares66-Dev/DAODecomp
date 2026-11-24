@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include "../../include/GraphicsStructures/ObjectNode.h"
+#include "Physics/PhysicsObject.h"
 #include "Quaternion.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 inline Graphics::IAnimatableNode::~IAnimatableNode() {}
@@ -204,10 +205,10 @@ void GraphicsStructures::ObjectNode::SetPhysicsActor(void* actor)
 {
     if (physicsActor != 0) {
         owner->ReleaseNodePhysicsActor(physicsActor);
-        physicsActor = (Physics::PhysicsObject*)actor;
+        physicsActor = (Physics::PhysicsActor*)actor;
         return;
     }
-    physicsActor = (Physics::PhysicsObject*)actor;
+    physicsActor = (Physics::PhysicsActor*)actor;
 }
 
 // FUNCTION: 0x0055DBE0
@@ -498,7 +499,7 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(void* arg)
         (*p)->DetachPhysicsActors(arg);
     }
     if (physicsActor != 0) {
-        physicsActor->vf29();
+        physicsActor->vf74();  // PhysicsActor slot 29
     }
 }
 

@@ -1,74 +1,39 @@
 #pragma once
-// Callers that include MaterialManager first already have its shared base and lock.
-#pragma push_macro("IMemoryFootprint")
-#pragma push_macro("Mutex")
-#pragma push_macro("ScopedLock")
-#pragma push_macro("Multithreading")
-#if defined(IMemoryFootprint) && (defined(Mutex) || defined(Multithreading))
-#undef IMemoryFootprint
-#undef Multithreading
-#endif
-#undef Mutex
-#undef ScopedLock
+// Graphics::MaterialObjectManager, from the exe (dev/2026-11-24-cluster-CM.md):
+// - 0x54 bytes deriving from IMemoryFootprint (Get's singleton; GetMemoryFootprint 0x004F7020 adds 0x54).
+// - +0x04: WStringMap<SynchSafePointer<MaterialObject>> (0x30 bytes): the constructor 0x004F76B0 passes
+//   SynchSafePointer(0) (0x00534A70) by value to 0x008100C0, the map's constructor; the destructor 0x004F7730 calls
+//   0x00458A20, the map's destructor. The library's "RefHandle" in those names is this value type.
+// - +0x34: Multithreading::Mutex (0x20 bytes), Mutex(1, 0).
 #include "Graphics/IMemoryFootprint.h"
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
-#pragma push_macro("_interlockedbittestandset")
-#pragma push_macro("_interlockedbittestandreset")
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "Multithreading/Mutex.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#include "dao_vc8_intrin.h"
-#pragma pop_macro("_interlockedbittestandreset")
-#pragma pop_macro("_interlockedbittestandset")
 #include "Multithreading/ScopedLock.h"
-#include "SafePointerNameMap.h"
-namespace Graphics { typedef Multithreading::Mutex MaterialObjectManagerLock; }
-#pragma pop_macro("Multithreading")
-namespace std {
-class wstring { public: unsigned unk0; wchar_t buffer[8]; union { unsigned size; unsigned length; }; unsigned capacity; wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); wstring substr(unsigned, unsigned) const; wstring operator+(const wchar_t*) const; };
-}
-namespace ECBase { class ECString; }
-namespace Graphics { class MaterialObject : public IMemoryFootprint { public: void Load(); }; }
-class RefHandle { public: Graphics::MaterialObject* target; Graphics::MaterialObject* Get() const; };
-namespace General { class SafePointer { public: void* target; unsigned char weak; SafePointer& Assign(void*); }; }
-namespace Multithreading {
-class ResourceHandleBase { public: void* target; char weak; void operator=(const ResourceHandleBase*); };
-template<class T> class SynchSafePointer : public General::SafePointer { public:
- SynchSafePointer(void*); SynchSafePointer(int); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); }
- void Release(); void CommitReference(); void MakeWeak();
- __forceinline void assign(const SynchSafePointer& o) { ((ResourceHandleBase*)this)->operator=((const ResourceHandleBase*)&o); }
-};
-}
-namespace std {
-template<class K, class V> class _Tree_const_iterator;
-template<class K> struct TreeKey { typedef K type; };
-struct IntTreeKey { int data[7]; };
-template<> struct TreeKey<int> { typedef IntTreeKey type; };
-template<class K, class V> class _Tree { public:
- struct Node { Node* left; Node* parent; Node* right; typename TreeKey<K>::type key; V value; };
- _Tree(Multithreading::SynchSafePointer<int>); ~_Tree(); void _Erase(Node*);
- int pad0; Node* head; unsigned size;
- __forceinline _Tree_const_iterator<K,V> end() { _Tree_const_iterator<K,V> r; r.container=this; r.node=head; return r; }
-};
-template<class K, class V=void> class _Tree_const_iterator { public: _Tree<K,V>* container; typename _Tree<K,V>::Node* node; void _Inc(); };
-template<> class _Tree_const_iterator<int,void> { public: _Tree<int,RefHandle>* volatile _Mytree; _Tree<int,RefHandle>::Node* _Ptr; void _Inc(); };
-}
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECString.h"
+#include "WStringMap.h"
+#undef GetObject  // windows.h (through Mutex.h) maps it to GetObjectA/W; the member is GetObject
 
-struct PlainWString { int unk00[5]; unsigned length; unsigned capacity; };
 namespace Graphics {
-class MaterialObjectManager : public IMemoryFootprint { public:
- virtual ~MaterialObjectManager(); virtual void GetMemoryFootprint(int*, int*);
- static int* GetDefaultMaterialName(); void ReloadAll();
- Multithreading::SynchSafePointer<int> Find(void*); static Multithreading::SynchSafePointer<int> __stdcall Load(const ECBase::ECString*);
- void Clear(); MaterialObjectManager(); static MaterialObjectManager* Get(); void Register(void*);
- Multithreading::SynchSafePointer<int> Load(void*); Multithreading::SynchSafePointer<int> GetObject(void*); void* CreateInstance(void*);
- std::_Tree<int,RefHandle> IMemoryFootprint_data;
- PlainWString unk10; RefHandle unk2C; int unk30; MaterialObjectManagerLock mutex;
-}; }
-#pragma pop_macro("Mutex")
-#pragma pop_macro("ScopedLock")
-#pragma pop_macro("IMemoryFootprint")
+// No header of its own yet: what the manager calls (ReloadAll's Load; the footprint through the base).
+class MaterialObject : public IMemoryFootprint { public: void Load(); };
+
+class MaterialObjectManager : public IMemoryFootprint {
+public:
+    typedef Multithreading::SynchSafePointer<MaterialObject> Handle;
+    virtual ~MaterialObjectManager();                        // 0x004F7730
+    virtual void GetMemoryFootprint(int*, int*);             // 0x004F7020
+    static int* GetDefaultMaterialName();                    // 0x004F6F30
+    void ReloadAll();                                        // 0x004F6F60
+    Handle Find(void* name);                                 // 0x004F7230
+    Handle Load(const ECBase::ECString* name);              // 0x004F72D0 (`this` unused; GetObject passes it in ecx)
+    void Clear();                                            // 0x004F7680
+    MaterialObjectManager();                                 // 0x004F76B0
+    static MaterialObjectManager* Get();                     // 0x004F77C0
+    void Register(void* handle);                             // 0x004F7830 (a Handle*)
+    Handle GetObject(void* name);                            // 0x004F78E0
+    void* CreateInstance(void* name);                        // 0x004F79E0 (a new MaterialObjectInstance)
+
+    WStringMap<Handle> materials;                            // +0x04
+    Multithreading::Mutex mutex;                             // +0x34
+};
+}

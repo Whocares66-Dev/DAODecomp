@@ -8,94 +8,68 @@
 #include <NxActor.h>
 #include <vector>
 #include <string>
+#include "ECBase/ECDynArray.h"
 namespace Physics { class PhysicsActor; class PhysicsCloth; class ShapePrototype; }
 namespace PhysicsObjectStorage {
 template<class T> class vector;
 template<> class vector<Physics::ShapePrototype*> {
 public:
- Physics::ShapePrototype** first; Physics::ShapePrototype** last; Physics::ShapePrototype** end; static Physics::ShapePrototype* s_default;
+ Physics::ShapePrototype** first; Physics::ShapePrototype** last; Physics::ShapePrototype** end;
  __forceinline unsigned size() const { if(first==0) return 0; return last-first; }
  __forceinline Physics::ShapePrototype*& at(unsigned i) const { if(!(i<size())) _invalid_parameter_noinfo(); return first[i]; }
- __forceinline Physics::ShapePrototype*& operator[](unsigned i) const { if(i<size()) return at(i); return s_default; }
+ __forceinline Physics::ShapePrototype*& operator[](unsigned i) const { if(i<size()) return at(i); return ECBase::ECDynArray<Physics::ShapePrototype*>::s_default; }
 };
 }
-class Quaternion {
-public:
- float x,y,z,w;
- Quaternion* Conjugate(Quaternion* __restrict out);
- void Normalize();
- static Quaternion Multiply(const Quaternion&,const Quaternion&);
-};
+class Quaternion;  // Quaternion.h (pointers only here)
+namespace ECBase { class ECString; }  // ECBase/ECString.h (references only here)
 #include "Graphics/IMemoryFootprint.h"
-namespace ECBase {
-class ECString {
+namespace PhysicsObjectStorage {
+// the physics object's actor and cloth arrays: ECBase::ECDynArray, with the checked walks PhysicsObject.cpp's
+// functions inline (the exe's code; a derived class reads the vector's protected words)
+template<class T> class vector : public ECBase::ECDynArray<T> {
 public:
- int proxy;
- union { wchar_t buf[8]; wchar_t* ptr; } u;
- unsigned size, cap;
- bool operator==(void*);
- __forceinline const wchar_t* data() const { if (cap >= 8) return u.ptr; return u.buf; }
- __forceinline wchar_t operator[](unsigned i) const { if (i <= size) return data()[i]; return 0; }
-};
-template<class T> class ECDynArray : public std::_Container_base {
-public:
- int proxy; T* _Myfirst; T* _Mylast; T* _Myend;
+ vector(unsigned);
+ void push_back(const T&);
+ bool empty() const;
  typedef std::_Vector_iterator<T, std::allocator<T> > iterator;
- __forceinline iterator begin() { return iterator(_Myfirst,this); }
- __forceinline iterator end() { return iterator(_Mylast,this); }
+ __forceinline iterator begin() { return iterator(this->_Myfirst,this); }
+ __forceinline iterator end() { return iterator(this->_Mylast,this); }
  __forceinline T& front() { return *begin(); }
  __forceinline T& back() { return *(end()-1); }
- static T s_default;
- __forceinline unsigned size() const { return _Myfirst == 0 ? 0 : _Mylast-_Myfirst; }
- __forceinline T& at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return *(_Myfirst+i); }
- __forceinline T& operator[](unsigned i) { if (i < size()) return at(i); return s_default; }
- __forceinline T* GetAt(unsigned i) { return i < size() ? &at(i) : &s_default; }
- void Clear(bool);
+ __forceinline unsigned size() const { return this->_Myfirst == 0 ? 0 : this->_Mylast-this->_Myfirst; }
+ __forceinline T& at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return *(this->_Myfirst+i); }
+ __forceinline T& operator[](unsigned i) { if (i < size()) return at(i); return ECBase::ECDynArray<T>::s_default; }
+ __forceinline T* GetAt(unsigned i) { return i < size() ? &at(i) : &ECBase::ECDynArray<T>::s_default; }
  T* GetData() { return size() ? &front() : 0; }
  T* GetEnd() { return size() ? &back()+1 : 0; }
  struct Iter {
-  ECDynArray* owner; T* ptr;
-  __forceinline Iter(ECDynArray* v,T* p):owner(v),ptr(p) {}
+  vector* owner; T* ptr;
+  __forceinline Iter(vector* v,T* p):owner(v),ptr(p) {}
   __forceinline Iter& operator-=(int n) { if (ptr-n > owner->_Mylast || ptr-n < owner->_Myfirst) _invalid_parameter_noinfo(); ptr-=n; return *this; }
   __forceinline Iter operator-(int n) const { Iter t=*this; t-=n; return t; }
   __forceinline T& operator*() { if(ptr >= owner->_Mylast) _invalid_parameter_noinfo(); return *ptr; }
  };
  struct RangeIterator {
-  ECDynArray* owner; T* ptr;
-  __forceinline RangeIterator(T* p,ECDynArray* a):owner(a),ptr(p) { if (!(a && a->_Myfirst <= p && p <= a->_Mylast)) _invalid_parameter_noinfo(); }
+  vector* owner; T* ptr;
+  __forceinline RangeIterator(T* p,vector* a):owner(a),ptr(p) { if (!(a && a->_Myfirst <= p && p <= a->_Mylast)) _invalid_parameter_noinfo(); }
   __forceinline RangeIterator& operator+=(int n) { if(!owner) _invalid_parameter_noinfo(); if (!(ptr+n <= owner->_Mylast && ptr+n >= owner->_Myfirst)) _invalid_parameter_noinfo(); ptr+=n; return *this; }
   __forceinline RangeIterator& operator-=(int n) { return *this += -n; }
   __forceinline RangeIterator operator-(int n) const { RangeIterator tmp=*this; return tmp-=n; }
   __forceinline T& operator*() const { if(!owner) _invalid_parameter_noinfo(); if(!(ptr < owner->_Mylast)) _invalid_parameter_noinfo(); return *ptr; }
  };
- __forceinline T* firstPtr() { if(size()) return &*RangeIterator(_Myfirst,this); return 0; }
- __forceinline T* endPtr() { return size() ? &*(RangeIterator(_Mylast,this)-1)+1 : 0; }
+ __forceinline T* firstPtr() { if(size()) return &*RangeIterator(this->_Myfirst,this); return 0; }
+ __forceinline T* endPtr() { return size() ? &*(RangeIterator(this->_Mylast,this)-1)+1 : 0; }
  __forceinline T* positionBegin() {
-  T* p=_Myfirst; if(p!=0) { if(size()!=0) { if(p>_Mylast) _invalid_parameter_noinfo(); if(p>=_Mylast) _invalid_parameter_noinfo(); return p; } } return 0;
+  T* p=this->_Myfirst; if(p!=0) { if(size()!=0) { if(p>this->_Mylast) _invalid_parameter_noinfo(); if(p>=this->_Mylast) _invalid_parameter_noinfo(); return p; } } return 0;
  }
  __forceinline T* positionEnd() {
-  T* f=_Myfirst; if(f!=0) { T* l=_Mylast; if(size()!=0) { if(f>l) _invalid_parameter_noinfo(); struct {T* volatile a;T* volatile b;} sv; T* old=l; sv.b=old; if(old-1>_Mylast || old-1<_Myfirst) _invalid_parameter_noinfo(); T* p=l-1; if(p>=_Mylast) _invalid_parameter_noinfo(); return p+1; } } return 0;
+  T* f=this->_Myfirst; if(f!=0) { T* l=this->_Mylast; if(size()!=0) { if(f>l) _invalid_parameter_noinfo(); struct {T* volatile a;T* volatile b;} sv; T* old=l; sv.b=old; if(old-1>this->_Mylast || old-1<this->_Myfirst) _invalid_parameter_noinfo(); T* p=l-1; if(p>=this->_Mylast) _invalid_parameter_noinfo(); return p+1; } } return 0;
  }
- T* orientationBegin() { T* f=_Myfirst; if((f==0?0:(int)(_Mylast-f))!=0) { if(f>_Mylast) _invalid_parameter_noinfo(); if(f>=_Mylast) _invalid_parameter_noinfo(); return f; } return 0; }
- T* orientationEnd(T* volatile& saved) { T* f=_Myfirst; if((f==0?0:(int)(_Mylast-f))!=0) { T* l=_Mylast; if(f>l) _invalid_parameter_noinfo(); saved=l; if(l-1>_Mylast||l-1<_Myfirst) _invalid_parameter_noinfo(); T* p=l-1; if(p>=_Mylast) _invalid_parameter_noinfo(); return p+1; } return 0; }
-};
-}
-namespace PhysicsObjectStorage {
-template<class T> class vector : public ECBase::ECDynArray<T> {
-public:
- vector(unsigned);
- ~vector() { _Tidy(); }
- void _Tidy() throw();
- void push_back(const T&);
- bool empty() const;
+ T* orientationBegin() { T* f=this->_Myfirst; if((f==0?0:(int)(this->_Mylast-f))!=0) { if(f>this->_Mylast) _invalid_parameter_noinfo(); if(f>=this->_Mylast) _invalid_parameter_noinfo(); return f; } return 0; }
+ T* orientationEnd(T* volatile& saved) { T* f=this->_Myfirst; if((f==0?0:(int)(this->_Mylast-f))!=0) { T* l=this->_Mylast; if(f>l) _invalid_parameter_noinfo(); saved=l; if(l-1>this->_Mylast||l-1<this->_Myfirst) _invalid_parameter_noinfo(); T* p=l-1; if(p>=this->_Mylast) _invalid_parameter_noinfo(); return p+1; } return 0; }
 };
 }
 
-namespace Core {
-class VectorRangeBase { public: void GetVectorRange(void**,void**); };
-class Vector { public: template<class T> void VectorRemoveValue(T&); };
-struct VectorStub { void VectorRemoveValue(void* const&); };
-}
 namespace Physics {
 class PhysicsObject;
 #define DAO_PHYSICS_OBJECT_SCENE_DECLARED
@@ -208,7 +182,7 @@ class PhysicsObject : public Physics::IPhysicsObject {
 public:
     virtual ~PhysicsObject();  // slot 0, 0x0082B970
     virtual void GetMemoryFootprint(int* bytes, int* other);  // override slot 1, matched, 0x00839220
-    virtual void vf08();  /* new slot 2, not yet matched */
+    virtual void SetOwner(void* owner);  // slot 2, a folded setter of +0x28 (Stub::SetDword_0x28 0x0054F750); name INFERRED
     virtual Physics::PhysicsActor* CreateActor(Physics::RigidBodyPrototype* desc, int param2, bool flag);  // new slot 3, matched, 0x00839DA0
     virtual Physics::PhysicsActor* FindActorByLooseName(const ECBase::ECString& name);  // new slot 4, matched, 0x008398F0
     virtual void ReleaseActor(void* actor);  // new slot 5, matched, 0x00839BD0
@@ -220,7 +194,7 @@ public:
     virtual void CreateLinkedObjects();  // new slot 11, matched, 0x00839560
     virtual void AttachCloths();  // new slot 12, matched, 0x00839600
     virtual int GetColumnCount();  // new slot 13, matched, 0x004ECF70
-    virtual void vf38();  /* new slot 14, not yet matched */
+    virtual void SetUnk2C(int value);  // slot 14, a folded setter of +0x2C (Stub::SetDword_0x2c 0x005552B0); name INFERRED
     virtual void SetPosition(float* pos);  // new slot 15, matched, 0x008393B0
     virtual void SetOrientation(Quaternion* q, Quaternion* other);  // new slot 16, matched, 0x00839470
     virtual void SetKinematic();  // new slot 17, matched, 0x008396A0
@@ -231,7 +205,7 @@ public:
     virtual void SetGroupsMask(unsigned int mask);  // new slot 22, matched, 0x008398A0
     virtual void CreateTriggerShapes(float radius);  // new slot 23, matched, 0x00839140
     virtual unsigned int GetActorNames(std::vector<std::wstring>* names);  // new slot 24, matched, 0x00839FC0
-    virtual void* FindActorByName(void* name);  // new slot 25, matched, 0x008392B0
+    virtual void* FindActorByName(const ECBase::ECString& name);  // new slot 25, matched, 0x008392B0
     virtual void DisableCollisionsBetweenActors();  // new slot 26, matched, 0x00839AE0
     virtual void SetRoomId(int roomId);  // new slot 27, matched, 0x00839340
     virtual void* FindActorBySimulatableNodeName(void* arg);  // new slot 28, matched, 0x0082B950

@@ -1,50 +1,20 @@
-// ObjectNode.h supplies private substitutes for types also defined by the physics header.
-#include <xmmintrin.h>
-#include <intrin.h>
-#define ECBase ObjectNodeECBase
-#define Core ObjectNodeCore
-#define PhysicsObject ObjectNodePhysicsObject
-#define Object ObjectNodeOwnerView
+#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
-#undef Object
-#undef PhysicsObject
-#undef Core
-#undef ECBase
-
-// This caller supplies the state argument to the partially recovered slot 0x38.
-#define vf38() vf38(int state)
 #include "Physics/PhysicsObject.h"
-#undef vf38
-namespace GraphicsStructures {
-class Object {
-public:
-    virtual ~Object();
-    void CreateNodePhysicsActors();
-    bool HasPhysicsNodes();
-private:
-    int pad0[15];
-    int blueprintRef;
-    int pad1[5];
-    ObjectNode* rootNode;
-    int pad2[88];
-    Physics::PhysicsObject* physicsObject;
-};
-}
 
 namespace Stub {
-void NoOp(int);
+void NoOp(int);  // an empty folded function the engine calls with a code (0x00454BD0-style stub)
 }
 
 // FUNCTION: 0x0054D730
 void GraphicsStructures::Object::CreateNodePhysicsActors()
 {
-    if (blueprintRef != 0 && physicsObject != 0) {
-        physicsObject->vf38(1);
+    if (blueprint.target != 0 && physicsObject != 0) {
+        physicsObject->SetUnk2C(1);
         Stub::NoOp(7);
         rootNode->CreatePhysicsActors(physicsObject);
-        physicsObject->vf38(1);
+        physicsObject->SetUnk2C(1);
         HasPhysicsNodes();
         Stub::NoOp(7);
     }
 }
-

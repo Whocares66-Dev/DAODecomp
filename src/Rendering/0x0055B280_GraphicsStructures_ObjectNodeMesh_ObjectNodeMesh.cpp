@@ -4,15 +4,9 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodeMesh.h"
 
 inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh() {}
-
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    ~SynchSafePointer();
-};
-}
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -36,39 +30,6 @@ public:
     static GraphicsStructuresManager* Get();
     void ReleaseLightState(void* lightState);
 };
-
-namespace Graphics {
-class IRenderableNode {
-public:
-    virtual ~IRenderableNode();
-    char pad[0x2c - 4];
-};
-}
-
-namespace GraphicsStructures {
-class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh {
-public:
-    virtual ~ObjectNodeMesh();
-    virtual void UpdateWorldTransform(void*,void*,void*);
-    virtual bool ApplyMorph(void*,int,int);
-    virtual void BakeWorldPlacement();
-    virtual void CollectResourceFootprint(void*);
-    virtual void GetMemoryFootprint(int*,int*);
-    virtual void* LockVertexBuffer(void**,unsigned int*);
-    virtual void* LockIndexBuffer(unsigned int*,unsigned int*);
-    virtual void UnlockVertexBuffer();
-    virtual void UnlockIndexBuffer();
-    virtual void SetVertexPositions(void*);
-    virtual bool SetColor(void*);
-    virtual void ReplaceMesh();
-    virtual void RebuildRenderMesh();
-    int ptr1B0;
-    unsigned short word1B4;
-    char pad2[0x1bc - 0x1b6];
-    void* lightState1BC;
-    Multithreading::SynchSafePointer<int> sp1C0;
-};
-}
 
 // FUNCTION: 0x0055B280
 GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()

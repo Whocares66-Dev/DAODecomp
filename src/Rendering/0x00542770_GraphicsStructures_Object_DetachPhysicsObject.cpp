@@ -1,33 +1,6 @@
-// Isolate the ObjectNode header's supporting stand-ins from the Physics SDK types.
-#define ECBase ObjectNodeECBase
-#define PhysicsObject ObjectNodePhysicsObject
-#define Vector ObjectNodeVector
-#define Object ObjectNodeOwner
+#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
-#undef Object
-#undef Vector
-#undef PhysicsObject
-#undef ECBase
-
-
-namespace Physics { class PhysicsOwner; }
-// Supply the owner argument for the header's unresolved virtual slot.
-#define vf08() vf08(Physics::PhysicsOwner* owner)
 #include "Physics/PhysicsObject.h"
-#undef vf08
-
-namespace GraphicsStructures {
-class Object {
-public:
-    virtual ~Object();
-    void* DetachPhysicsObject();
-private:
-    int pad0[0x54 / 4];
-    ObjectNode* rootNode;
-    int pad1[0x160 / 4];
-    Physics::PhysicsObject* physicsObject;
-};
-}
 
 // FUNCTION: 0x00542770
 void* GraphicsStructures::Object::DetachPhysicsObject()
@@ -40,8 +13,6 @@ void* GraphicsStructures::Object::DetachPhysicsObject()
     }
     Physics::PhysicsObject* p = physicsObject;
     physicsObject = 0;
-    p->vf08(0);
+    p->SetOwner(0);
     return p;
 }
-
-

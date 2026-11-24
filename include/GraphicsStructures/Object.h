@@ -258,7 +258,7 @@ public:
     void InvalidateDependencies();                                                   // 0x00548E50
     bool MarkDirtyIfShown();                                                         // 0x00542980
     void RegisterBoneNode(int index, ObjectNode* node);                              // 0x00546D10
-    void ReleaseContents(void* object);                                              // 0x00568270
+    static void ReleaseContents(void* object);                                              // 0x00568270
     void ReleaseDependencies();                                                      // 0x0054DAC0
     void ReleaseNodePhysicsActor(void* actor);                                       // 0x00547880
     void ReleaseTrackRow(unsigned slot);                                             // 0x00546E20
