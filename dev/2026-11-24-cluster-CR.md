@@ -83,3 +83,55 @@ Recurring fixes (apply them to the rest):
   - 0x004C3BC0: builds a result string from the characters for which `iswalnum` is true or that equal `_`
     (EH frame, /GS); returns by value: a sanitising copy, name INFERRED (e.g. `ToIdentifier()`).
   Both belong in ECString.h; send to addr-lib after a second look.
+
+## CR2 (second fork, 2026-11-24)
+
+Started from the first fork's branch (c58019ef1, with master 3e7f72e5a). Measured over the whole reach of every header
+CR and CR2 changed (Resources.h, ECBase/ECString.h, the VM headers, FacialAnimationBlueprint.h, ClipEventsEntry.h)
+plus every changed src file: 2,892 units, 4,826 functions, against master 3e7f72e5a checked fresh in a detached
+worktree: **MATCH 4,592 -> 4,596**, 43 functions better, 14 worse (below). No stand-ins added.
+
+Done in CR2:
+- `include/CVirtualMachineStack.h` (new, from structs.csv and the exe: 0x18 bytes, sp/bp/capacity/tags/values/owner,
+  out-of-line members by address); CVirtualMachineScript.h uses it. CVirtualMachineCmdImplementer.h and
+  CClientVirtualMachineCommands.h: the GetGameDefinedStructure(Display)Name virtuals return ECBase::ECString
+  (0x0064DDD0 builds one with ECString(const char*)); CClientVirtualMachineCommands.h's private std::wstring is gone.
+  ASSERT, LoadScript, StackPopCommand (were name-only) MATCH; RunLoadedScript, RunScript, RunScriptSituation,
+  ~CVirtualMachine MATCH again without macro injections or stack copies. RunScript keeps the folded getter
+  0x004621C0 defined in its file (`__declspec(noinline) GetDword_0x0`), as master did: its body there shapes the
+  caller's registers.
+- FacialAnimationBlueprint.h's StringMap is keyed by ECString; ClipEventsEntry.h declares its constructor 0x00A385B0;
+  CacheClipEvents on <map>.
+- On ECString (were name-only or worse, now MATCH): EndEntry (the VO bank as a temporary through a const ECString&
+  helper; a named local adds /GS), DOAREATRANSITION, WorldMapPreTransition, AcceptData (master 12),
+  ReadWeapontrailBlueprint (8), ReadRimTreesFromCifs (CheckedSubstring 0x004C3250), LoadMorph (12),
+  GUICredits::OnShow (20), LoadPathfindExport (no #define wchar_t), LoadModuleIFO (16), ForScript_DoAreaTransition.
+- AnimTbi: the real std::pair; its private map's default key is raw storage because the exe leaves it uninitialised
+  (std::pair's default constructor would zero it).
+- CCModule::CCModule: ECDynArray / WStringMap / LocString / <set> instead of its private std copies (24 -> 4).
+- ECString.h: `operator>(const ECString&) const` 0x004C1240 and `ToIdentifier() const` 0x004C3BC0 (INFERRED names),
+  in one block after operator!=.
+
+Still worse than master (14), by cause:
+- Scene-cluster overlap, left for the combined CR+CS pass as instructed: IAreaLayout.cpp (2 functions),
+  CutscenePlayer::Update, the three ChunkManager units, CCArea::CCArea, FrameBufferEffects.cpp,
+  MaterialObjectManager.cpp.
+- CSAreaList.h (CSAreaList.cpp, SwitchToArrivalArea): its fake std::wstring/vector and private ECDynArray need a
+  whole-header rewrite with its 11 includers. Tried on the real ECDynArray<Entry>/ECDynArray<ECString> (the exe's
+  types: 0x0040D670 builds prcScripts) plus the GFF readers declared on CResGFF: UpdateAreaListSwap (master MATCH)
+  went to 1266, SwitchToArrivalArea 358, IsAnyObjectLoading 17; reverted. Needs its own fork.
+- QueueLoad: TextureLoadTaskPool.h's private vector; moving it to ECDynArray breaks the pool's three units, which
+  rename `std` around it (#define std PoolStd). Needs that cluster done together.
+- LoadMesh: PHYToBlueprintBuilder.h carries its own ECString copy (W2's whole-file rewrite).
+- SoundSetData 0x006B9B30 (MATCH -> 119, from CR1): the exe passes the two empty hash_map comparator/allocator
+  temporaries at one argument-area address; no real-header form found (not re-attempted in CR2).
+
+Names for addr-lib (read in the exe):
+- 0x004C1240 (ID 4516, unnamed): this's (pointer, length) pushed, then other.compare(0, other.size(), ptr, len)
+  (0x00414170), setl, ret 4: true when other < *this. `ECBase::ECString::operator>(const ECBase::ECString&) const`.
+- 0x004C3BC0 (ID 4575, unnamed): __thiscall, returns by value (EH frame, /GS): default ECString, then each character
+  for which iswalnum (0x008E1B6A) is non-zero or that equals '_' (0x5F) is appended. Name INFERRED, e.g.
+  `ECBase::ECString::ToIdentifier() const`.
+- 0x00601BA0 (ID 11094), named std::vector<Gff4::StructReader>::vector: three zero stores, then resize(count)
+  0x006014D0 with a zeroed 16-byte element: `ECBase::ECDynArray<Gff4::StructReader>::ECDynArray(unsigned int)`,
+  a count constructor the 107 batch missed (CCModule::CCModule's last name).
