@@ -4,9 +4,7 @@
 #include "Renderer/FBBackbufferResource.h"
 #include "Renderer/FBEclipseResource.h"
 #include "Renderer/FBTextureResource.h"
-#define SynchSafePointer RenderTargetSynchSafePointer
 #include "Renderer/FBRenderTargetResource.h"
-#undef SynchSafePointer
 
 namespace Renderer {
 void* __cdecl CreateFrameBufferResource(const wchar_t* name, int kind);

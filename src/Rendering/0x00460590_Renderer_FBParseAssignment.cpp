@@ -36,11 +36,9 @@
 #include "Renderer/FBIAssignFloat32.h"
 #undef FrameBufferFilter
 
-#define FBFloat32Resource FloatWriteResource
 #define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
 #include "Renderer/FBIAssignFloat32ToResource.h"
 #undef FBIAssignFloat32ToResource
-#undef FBFloat32Resource
 
 namespace Renderer {
 struct SurfaceResource : FrameBufferResource { unsigned width, height; };
@@ -67,7 +65,7 @@ bool __cdecl FBParseAssignment(wchar_t* lhs, FrameBufferFilter* filter, FrameBuf
     }
     if (resource) {
         if (!isdigit(*token)) return false;
-        FrameBufferInstruction* ins = (FrameBufferInstruction*)new FBIAssignFloat32ToResource((FloatWriteResource*)resource,(float)_wtof(token));
+        FrameBufferInstruction* ins = (FrameBufferInstruction*)new FBIAssignFloat32ToResource((FBFloat32Resource*)resource,(float)_wtof(token));
         if (ins->enabled) { filter->AddInstruction(ins); return true; }
         delete ins;
         return false;

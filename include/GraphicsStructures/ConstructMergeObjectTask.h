@@ -1,29 +1,9 @@
 #pragma once
 #include <string>
 
-namespace ECBase {
-class ECString;
-template<class T> class ECDynArray {
-public:
-    ECDynArray(const ECDynArray&);
-private:
-    int pad[4];
-};
-}
-class QueueOwner;
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task() {}
-    virtual int RunInline();
-    virtual int Execute(float timeout) = 0;
-    virtual Task* RemoveFromQueue(QueueOwner* owner);
-    virtual int GetStageCount();
-private:
-    int pad[5];
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/Task.h"
 namespace GraphicsStructures {
 class ConstructTask : public Multithreading::Task {
 public:

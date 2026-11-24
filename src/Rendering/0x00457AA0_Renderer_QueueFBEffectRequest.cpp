@@ -8,11 +8,11 @@ struct vector {
 
 namespace Renderer {
 extern std::vector<unsigned int>* s_pendingFBEffectRequests;
-void QueueFBEffectRequest(int owner, const std::wstring& file, const std::wstring& effect);
+void QueueFBEffectRequest(int owner, const ECBase::ECString& file, const ECBase::ECString& effect);
 }
 
 // FUNCTION: 0x00457AA0
-void Renderer::QueueFBEffectRequest(int owner, const std::wstring& file, const std::wstring& effect)
+void Renderer::QueueFBEffectRequest(int owner, const ECBase::ECString& file, const ECBase::ECString& effect)
 {
     Renderer::FBEffectRequest* p = new Renderer::FBEffectRequest(owner, file, effect);
     s_pendingFBEffectRequests->push_back((unsigned int)p);
