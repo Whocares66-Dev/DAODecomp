@@ -4,13 +4,9 @@
 // Keep the interface cleanup visible when destroying the embedded caps.
 inline IExternalDeviceCaps::~IExternalDeviceCaps() {}
 
-namespace std {
-template <class T> struct vector {
-    int unk0, unk4, unk8, unkC;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <vector>
+// out of line in the exe (the caps destructor calls it for both vectors)
+template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 namespace Graphics {
 class ExternalDeviceCaps : public IExternalDeviceCaps {
 public:
