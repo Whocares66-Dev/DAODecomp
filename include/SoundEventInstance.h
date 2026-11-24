@@ -1,13 +1,22 @@
 #pragma once
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 namespace EclipsePrivate { class CContent; }
+class SoundDuck;
 
 // One playing (or pending) sound event. Size 0xC8 (operator new in SoundManager::PlayOneShot 0x005BC7F0). Offsets from
-// the address library's structs.csv; members whose string or container type is not settled yet are kept as bytes at
-// their offsets.
+// the address library's structs.csv; the member types from the constructor 0x005BA240: three strings built by the pool
+// string's default constructor (0x004C0D90), the ducks by ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 and the pause
+// categories by ECDynArray<ECBase::ECString>::ECDynArray(unsigned) 0x0040D670.
 class SoundEventInstance {
 public:
     bool ApplyReverbInstance();               // 0x005B69D0
+    bool GetProperty(ECBase::ECString* name, void* out);           // 0x005B6700
+    // the content's event path, with its file part replaced by the sound definition's name when it has one
+    bool GetEventPath(ECBase::ECString* outName);                  // 0x005B6860
+    void SetReverbPresetName(const ECBase::ECString& name);        // 0x005B69A0
+    bool GetCategoryName(ECBase::ECString& outName);               // 0x005B6B30
 
     int unk00;                                // +0x00
     int unk04;                                // +0x04
@@ -23,13 +32,13 @@ public:
     float occlusionDirectApplied;             // +0x2C
     float occlusionReverbApplied;             // +0x30
     float distanceScale;                      // +0x34
-    char projectName[0x1C];                   // +0x38 string (std::wstring or the pool string: not settled)
-    char reverbPreset[0x1C];                  // +0x54 string (not settled)
+    ECBase::ECString projectName;             // +0x38
+    ECBase::ECString reverbPreset;            // +0x54
     EclipsePrivate::CContent* content;        // +0x70
     void* cachedProperties;                   // +0x74
-    char ducks[0x10];                         // +0x78 vector of SoundDuck* (std::vector or ECDynArray: not settled)
-    char pauseCategories[0x10];               // +0x88 vector of strings (not settled)
-    char musicTrack[0x1C];                    // +0x98 string (not settled)
+    ECBase::ECDynArray<SoundDuck*> ducks;     // +0x78
+    ECBase::ECDynArray<ECBase::ECString> pauseCategories;  // +0x88
+    ECBase::ECString musicTrack;              // +0x98
     unsigned char musicReturnToMain;          // +0xB4
     char padB5[3];
     float musicDelay;                         // +0xB8
@@ -42,3 +51,4 @@ public:
     char padC2[2];
     float listenerDistance;                   // +0xC4
 };
+typedef char SoundEventInstance_size_check[sizeof(SoundEventInstance) == 0xC8 ? 1 : -1];

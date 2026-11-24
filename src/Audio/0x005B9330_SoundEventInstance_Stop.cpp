@@ -1,9 +1,10 @@
 // Candidate for 0x005B9330 SoundEventInstance::Stop.
 
+#include "VC8StringOperations.h"
 #include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 class WStringMap {
 public:
-    void* find(void* outResult, void* key);
+    void* Find(void* outResult, void* key);  // 0x00A5E9F0
     void* GetFoundValue(void* findResult);
 };
 
@@ -55,7 +56,7 @@ bool SoundEventInstance::Stop(bool immediate)
         GetCategoryName(&locals.category);
         if (locals.category.size() != 0) {
             SoundEntry e;
-            SoundEntry* found = (SoundEntry*)SoundManager::Get()->nameMap.find(&locals.tmp, &locals.category);
+            SoundEntry* found = (SoundEntry*)SoundManager::Get()->nameMap.Find(&locals.tmp, &locals.category);
             void* ka = found->a;
             void* kb = found->b;
             unsigned char kc = found->c;

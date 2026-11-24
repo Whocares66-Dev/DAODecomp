@@ -1,7 +1,7 @@
 #pragma once
 
 #include <xmmintrin.h>
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 
 
@@ -12,7 +12,7 @@ struct ParamInfo;
 class CContent {
 public:
     virtual ~CContent();  // slot 0, 0x005BDF10
-    virtual bool LoadEvent(const std::wstring* name, unsigned int flag, unsigned char wantsCallback);  // new slot 1, matched, 0x005BDE20
+    virtual bool LoadEvent(const ECBase::ECString* name, unsigned int flag, unsigned char wantsCallback);  // new slot 1, matched, 0x005BDE20
     virtual bool EnsureEventLoaded();  /* new slot 2, not yet matched, named after EclipsePrivate::CContent_FMOD::EnsureEventLoaded */
     virtual bool Play(bool startPaused);  /* new slot 3, not yet matched, named after EclipsePrivate::CContent_FMOD::Play */
     virtual bool IsPlaying(bool needChannels);  /* new slot 4, not yet matched, named after EclipsePrivate::CContent_FMOD::IsPlaying */
@@ -44,23 +44,23 @@ public:
     virtual bool SetParameterByIndex(int index, const void* param);  /* new slot 30, not yet matched, named after EclipsePrivate::CContent_FMOD::SetParameterByIndex */
     virtual bool SetParameter(void* name, float value, bool seek);  /* new slot 31, not yet matched, named after EclipsePrivate::CContent_FMOD::SetParameter */
     virtual int GetParameterIndex(void* name);  /* new slot 32, not yet matched, named after EclipsePrivate::CContent_FMOD::GetParameterIndex */
-    virtual bool GetProperty(std::wstring* name, void* value);  /* new slot 33, not yet matched, named after EclipsePrivate::CContent_FMOD::GetProperty */
+    virtual bool GetProperty(ECBase::ECString* name, void* value);  /* new slot 33, not yet matched, named after EclipsePrivate::CContent_FMOD::GetProperty */
     virtual bool ApplyReverbInstance();  /* new slot 34, not yet matched, named after EclipsePrivate::CContent_FMOD::ApplyReverbInstance */
-    virtual void SetReverbPresetName(const std::wstring& name);  /* new slot 35, not yet matched, named after EclipsePrivate::CContent_FMOD::SetReverbPresetName */
+    virtual void SetReverbPresetName(const ECBase::ECString& name);  /* new slot 35, not yet matched, named after EclipsePrivate::CContent_FMOD::SetReverbPresetName */
     virtual bool GetEventProperties(int* out, bool flag);  /* new slot 36, not yet matched, named after EclipsePrivate::CContent_FMOD::GetEventProperties */
     virtual bool SetEventProperties(const PropArgs* a);  /* new slot 37, not yet matched, named after EclipsePrivate::CContent_FMOD::SetEventProperties */
     virtual bool GetGroupName(void* outName);  /* new slot 38, not yet matched, named after EclipsePrivate::CContent_FMOD::GetGroupName */
-    virtual void GetCategoryName(std::wstring& outName) const;  /* new slot 39, not yet matched, named after EclipsePrivate::CContent_FMOD::GetCategoryName */
+    virtual void GetCategoryName(ECBase::ECString& outName) const;  /* new slot 39, not yet matched, named after EclipsePrivate::CContent_FMOD::GetCategoryName */
     virtual bool ApplyVolumeAndPitch();  /* new slot 40, not yet matched, named after EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch */
-    virtual void SetSoundDefIndex(int index, const std::wstring& name);  /* new slot 41, not yet matched, named after EclipsePrivate::CContent_FMOD::SetSoundDefIndex */
-    virtual void GetSoundDefIndex(int* index, std::wstring& name);  /* new slot 42, not yet matched, named after EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
-    virtual bool IsAmbientVO(std::wstring* param);  /* new slot 43, not yet matched, named after EclipsePrivate::CContent_FMOD::IsAmbientVO */
+    virtual void SetSoundDefIndex(int index, const ECBase::ECString& name);  /* new slot 41, not yet matched, named after EclipsePrivate::CContent_FMOD::SetSoundDefIndex */
+    virtual void GetSoundDefIndex(int* index, ECBase::ECString& name);  /* new slot 42, not yet matched, named after EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
+    virtual bool IsAmbientVO(ECBase::ECString* param);  /* new slot 43, not yet matched, named after EclipsePrivate::CContent_FMOD::IsAmbientVO */
     virtual int GetEvent();  /* new slot 44, not yet matched, named after EclipsePrivate::CContent_FMOD::GetEvent */
     CContent();
     float directOcclusion;  // +0x10 own, 6 files
     float reverbOcclusion;  // +0x14 own, 6 files
     float panLevel;  // +0x18 own, 7 files
-    std::wstring eventPath;  // +0x1C own, 6 files; also: std::wstring unk1C (own, 1 files)
+    ECBase::ECString eventPath;  // +0x1C own, 6 files; also: std::wstring unk1C (own, 1 files)
     char pad_0038[0x8];  // +0x38 unproven
     Math::Vector4f position;  // +0x40 own, 3 files; also: __m128 position (own, 1 files), Vector3 position (used, 1 files)
     Math::Vector4f orientation;  // +0x50 own, 3 files

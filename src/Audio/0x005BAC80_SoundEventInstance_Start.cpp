@@ -2,20 +2,6 @@
 
 #include <string.h>
 #include "EclipsePrivate/CContent.h"
-namespace ECBase {
-class ECString {
-public:
-    int allocator;
-    union { wchar_t buffer[8]; wchar_t* ptr; };
-    int size;
-    int pad1;
-    ECString();
-    ECString(const wchar_t*);
-    __forceinline ~ECString() { reinterpret_cast<std::wstring*>(this)->~basic_string(); }
-    bool FUN_004C0E80(const wchar_t*);
-    int Find(const wchar_t*, unsigned);
-};
-}
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -32,7 +18,7 @@ public:
 template<class T> class WStringMap {
 public:
     T* GetFoundValue(void* found);
-    T* find(void* outResult, void* key);
+    T* Find(void* outResult, void* key);  // 0x00A5E9F0
 };
 
 #pragma pack(push, 1)
@@ -92,6 +78,7 @@ __forceinline bool PlayContent(EclipsePrivate::CContent* c, volatile int& flag)
     return ((PlayFunction)methods[3])(c, flag);
 }
 
+#pragma strict_gs_check(on)
 // FUNCTION: 0x005BAC80
 bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
 {
@@ -99,7 +86,7 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
     if (content != 0) {
         snap = Settings(SoundManager::Get());
         OnStart();
-        if (musicTrack.size != 0) {
+        if (musicTrack.size() != 0) {
             if (SoundManager::Get()->musicController != 0) {
                 MusicController* mc = SoundManager::Get()->musicController;
                 mc->PlayTrack(&musicTrack);
@@ -114,9 +101,9 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
                 if (m == 4 || m == 5) {
                     int idx = ((ECBase::ECString*)&category.name)->Find(L"VO", 0);
                     if (idx < 0 && distanceScale == 1.0f) {
-                        if (category.name.FUN_004C0E80(L"CRambient_ss")) {
-                            if (category.name.FUN_004C0E80(L"dog_main")) {
-                                if (category.name.FUN_004C0E80(L"dog_ambient")) {
+                        if (category.name != L"CRambient_ss") {
+                            if (category.name != L"dog_main") {
+                                if (category.name != L"dog_ambient") {
                                     distanceScale = *(float*)&snap.v1;
                                     ApplyMaxDistanceScale();
                                 }
@@ -136,8 +123,8 @@ bool SoundEventInstance::Start(volatile int startArg, bool cutsceneScale)
                 SoundEventInstance* self = this;
                 ((ECBase::ECDynArray<SoundEventInstance*>*)((char*)SoundManager::Get() + 0xa8))->FindOrAppend(&self);
                 timeSinceStart = 0.0f;
-                if (category.name.size != 0) {
-                    SoundMapValue* __restrict node = (SoundMapValue*)((WStringMap<int>*)((char*)SoundManager::Get() + 0xf4))->find(category.outbuf, &category.name);
+                if (category.name.size() != 0) {
+                    SoundMapValue* __restrict node = (SoundMapValue*)((WStringMap<int>*)((char*)SoundManager::Get() + 0xf4))->Find(category.outbuf, &category.name);
                     SoundMapValue copy = *node;
                     if (copy.c != 0) {
                         int* pv = ((WStringMap<int>*)((char*)SoundManager::Get() + 0xf4))->GetFoundValue(&copy);

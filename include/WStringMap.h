@@ -41,6 +41,9 @@ public:
         bool found;
     };
     FindResult Find(const ECBase::ECString& key);
+    // GetFoundValue (0x005B78D0, ret 4): the found entry's value (node +0x28, through the checked iterator), else the
+    // default; a reference (its callers read through the returned address: CContent_FMOD::ApplyVolumeAndPitch 0x005C3D10).
+    T& GetFoundValue(const FindResult& result);
     // FindValue (0x005B8060, ret 4; INFERRED name upstream): Find, then the found value or 0. For pointer values.
     T FindValue(const ECBase::ECString& key);
     // Contains (0x00569F00, ret 4; INFERRED name upstream): the tree's find (0x00512A10) != end().
