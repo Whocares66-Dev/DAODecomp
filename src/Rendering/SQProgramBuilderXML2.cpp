@@ -1,7 +1,6 @@
 #include "../../include/Renderer/SQProgramBuilderXML2.h"
 #include <stddef.h>
 extern ECBase::ECString g_emptyString;
-inline XMLParser2::IBuilder::~IBuilder() {}
 struct StateKey { StateKey(); int words[3]; };
 template<class T> struct ECStack { T* Top(const void*); };
 namespace Renderer { class ECList { public: template<class T> int ListPopBack(); }; }

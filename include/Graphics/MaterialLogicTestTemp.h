@@ -8,7 +8,9 @@ namespace Graphics {
 // 0xC bytes: constructor 0x0050A2A0.
 class MaterialLogicTestTemp : public MaterialBuilderTemp {
 public:
-    MaterialLogicTestTemp() throw();  // StartElement 0x0050D090 has no cleanup state around its new
+    // 0x0050A2A0. StartElement 0x0050D090 has no cleanup state around its new: the body is in the same source file
+    // (MaterialBuilderXML2.cpp), so the compiler knows it cannot throw
+    MaterialLogicTestTemp();
     virtual void Build();
     virtual void ReadAttributes(const wchar_t** attributes);
     virtual unsigned int GetTestFlags();                    // slot 4 (folded 0x007B51E0)

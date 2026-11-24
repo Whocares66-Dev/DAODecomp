@@ -7,7 +7,9 @@ namespace Graphics {
 // 0x0050AC70.
 class MaterialUnknownTemp : public MaterialBuilderTemp {
 public:
-    MaterialUnknownTemp() throw();  // StartElement 0x0050D090 has no cleanup state around its new
+    // 0x0050AC70. StartElement 0x0050D090 has no cleanup state around its new: the body is in the same source file
+    // (MaterialBuilderXML2.cpp), so the compiler knows it cannot throw
+    MaterialUnknownTemp();
     virtual void Build() {}
     virtual void ReadAttributes(const wchar_t** attributes) {}
 };

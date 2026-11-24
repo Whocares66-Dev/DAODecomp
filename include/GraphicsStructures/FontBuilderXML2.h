@@ -4,7 +4,6 @@
 #include "ECBase/ECString.h"
 template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> std::basic_string<wchar_t>::~basic_string();
-inline XMLParser2::IBuilder::~IBuilder() {}
 namespace GraphicsStructures {
 class FontBuilderXML2 : public XMLParser2::IBuilder {
 public:

@@ -3,6 +3,8 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
 
+namespace XMLParser2 { class IXMLParser; }
+
 namespace Graphics {
 class Material;
 class MaterialBuilderTemp;
@@ -12,10 +14,12 @@ class MaterialBuilderTemp;
 // 0x0050C740; StartElement 0x0050D090, EndElement 0x0050C7E0, TakeResult 0x0050CF00, FindParamSet 0x0050B510.
 class MaterialBuilderXML2 : public XMLParser2::IBuilder {
 public:
+    MaterialBuilderXML2(XMLParser2::IXMLParser* parser);
     virtual ~MaterialBuilderXML2();
     virtual void StartElement(unsigned short* name, unsigned short** attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void CharacterData(const wchar_t* text, int count);
+    virtual void CharacterData(const wchar_t* text, int count);  // slot 3: the folded empty 0x00738C90
+    virtual Multithreading::SynchSafePointer<Material> TakeResult();  // slot 4
     void* FindParamSet(const wchar_t* name);
 
     Multithreading::SynchSafePointer<Material> material;    // +0x04
