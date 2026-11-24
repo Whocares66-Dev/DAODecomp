@@ -101,7 +101,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     }
     // Legacy callers also pass the unused pool receiver in ECX.
     typedef void (__thiscall *ReleaseWithReceiver)(CommandPool*, void*);
-    reinterpret_cast<ReleaseWithReceiver>(&CommandPool::ReleaseCommand)((CommandPool*)this, &cmd);
+    ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&cmd);
     return 0;
 }
 

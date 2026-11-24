@@ -53,6 +53,6 @@ int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)
         return -638;
     // Preserve the original caller's ECX argument; the static callee ignores it.
     typedef void (__thiscall *ReleaseWithContext)(void*, void*);
-    reinterpret_cast<ReleaseWithContext>(&CommandPool::ReleaseCommand)(this, &held);
+    ((CommandPool*)(this))->ReleaseCommand(&held);
     return 0;
 }

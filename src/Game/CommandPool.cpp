@@ -56,7 +56,7 @@ void CommandPool::Release(unsigned int* param_1)
 
 // From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
 // FUNCTION: 0x0066E3A0
-void __stdcall CommandPool::ReleaseCommand(void* command)
+void CommandPool::ReleaseCommand(void* command)
 {
     if (*(int*)command != 0) {
         ServiceHolder* h = g_clientExoApp->holder;

@@ -84,13 +84,6 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
             table->ForScript_SetLocalCommand(&key, cmd, 0, true);
         }
     }
-    // The original caller also supplies its receiver in ECX.
-    typedef void (ScriptCommand::*ReleaseCall)(void*);
-    union {
-        void (__stdcall *entry)(void*);
-        ReleaseCall withReceiver;
-    } release;
-    release.entry = &CommandPool::ReleaseCommand;
-    (this->*release.withReceiver)(&cmd);
+    ((CommandPool*)this)->ReleaseCommand(&cmd);
     return 0;
 }

@@ -8,6 +8,11 @@
 //   +0x10 objects   uint32 list     +0x14 strings string list        +0x18 vectors  +0x1C quaternions (16-byte lists)
 // Members are out of line at the addresses noted; the getters and setters are the signatures the exe's own units compile
 // to the exe's bytes with (src/Game/0x00A5xxxx_CDataArrays_*.cpp).
+// <windows.h> (wingdi.h) renames GetObject to GetObjectA; the exe's member is CDataArrays::GetObject, so the header (and every
+// unit that includes <windows.h> after it) declares and calls it under its own name.
+#ifdef GetObject
+#undef GetObject
+#endif
 namespace Gff4 { class BlockRef; }
 namespace Math { class Vector4f; }
 namespace ECBase { class ECString; }

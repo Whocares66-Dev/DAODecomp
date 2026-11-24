@@ -74,6 +74,6 @@ int ClientScriptCommand::COMMANDMOVETOOBJECT(int commandId, int argumentCount)
         return -0x27e;
     // This call site passes the script implementer in ECX to the shared release routine.
     typedef void (__thiscall *ReleaseCommandFn)(ClientScriptCommand*, void*);
-    reinterpret_cast<ReleaseCommandFn>(&CommandPool::ReleaseCommand)(this, &held);
+    ((CommandPool*)(this))->ReleaseCommand(&held);
     return 0;
 }

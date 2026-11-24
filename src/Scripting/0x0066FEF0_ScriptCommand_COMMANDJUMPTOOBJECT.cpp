@@ -56,6 +56,6 @@ int ScriptCommand::COMMANDJUMPTOOBJECT(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)current.value) == 0)
         return -638;
-    reinterpret_cast<void (__thiscall *)(CommandPool*, void*)>(&CommandPool::ReleaseCommand)((CommandPool*)self, rel);
+    ((CommandPool*)self)->ReleaseCommand(rel);
     return 0;
 }

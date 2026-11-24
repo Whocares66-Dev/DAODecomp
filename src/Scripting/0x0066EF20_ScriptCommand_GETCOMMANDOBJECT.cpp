@@ -38,6 +38,6 @@ int ScriptCommand::GETCOMMANDOBJECT(int, int)
     if (g_pVirtualMachine->StackPushObject(value) == 0)
         return -638;
     typedef void (__thiscall *ReleaseFunction)(CommandPool*, void*);
-    reinterpret_cast<ReleaseFunction>(&CommandPool::ReleaseCommand)(this, &local8);
+    ((CommandPool*)(this))->ReleaseCommand(&local8);
     return 0;
 }

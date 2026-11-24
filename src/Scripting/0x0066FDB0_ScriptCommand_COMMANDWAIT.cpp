@@ -61,9 +61,7 @@ int ScriptCommand::COMMANDWAIT(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)current.value) == 0) return -638;
     {
-        // The original caller also supplied ECX; ReleaseCommand consumes only its stack argument.
-        typedef void (__fastcall *ReleaseCall)(void*, void*, void*);
-        reinterpret_cast<ReleaseCall>(&CommandPool::ReleaseCommand)(this, &saved, &saved);
+        ((CommandPool*)this)->ReleaseCommand(&saved);
         return 0;
     }
     return -638;

@@ -37,6 +37,6 @@ int ScriptCommand::GETCOMMANDFLOAT(int, int)
         result = obj->arrays->GetFloat(index);
     if (g_pVirtualMachine->StackPushFloat(result) == 0)
         return -638;
-    ((void (__thiscall*)(CommandPool*, void*))CommandPool::ReleaseCommand)(this, &obj);
+    ((CommandPool*)(this))->ReleaseCommand(&obj);
     return 0;
 }

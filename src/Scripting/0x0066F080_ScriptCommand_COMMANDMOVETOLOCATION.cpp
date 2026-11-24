@@ -91,6 +91,6 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
         args = 0;
     }
     typedef void (__thiscall *ReleaseCommandMethod)(CommandPool*, void*);
-    reinterpret_cast<ReleaseCommandMethod>(&CommandPool::ReleaseCommand)(self, &held);
+    ((CommandPool*)(self))->ReleaseCommand(&held);
     return 0;
 }

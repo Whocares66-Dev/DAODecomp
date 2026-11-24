@@ -69,7 +69,7 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
         return -638;
     // The original caller also passes its saved this in ecx to this static callee.
     typedef void (__thiscall *ReleaseWithContext)(CommandPool*, void*);
-    reinterpret_cast<ReleaseWithContext>(&CommandPool::ReleaseCommand)(self, &argc);
+    ((CommandPool*)(self))->ReleaseCommand(&argc);
     return 0;
 }
 

@@ -81,8 +81,7 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
         return -638;
     // This caller uses the member-call ABI of the folded release routine.
     typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
-    reinterpret_cast<ReleaseCommandCall>(&CommandPool::ReleaseCommand)(
-        reinterpret_cast<CommandPool*>(this), &holder);
+    ((CommandPool*)(reinterpret_cast<CommandPool*>(this)))->ReleaseCommand(&holder);
     return 0;
 }
 

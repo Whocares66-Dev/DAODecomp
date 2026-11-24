@@ -8,7 +8,6 @@
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();
-    char pad0[0x1c];
     int type;        // 0x20
     unsigned int creator; // 0x24
     char pad28[0x28];
