@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "../../include/GFxFontResource.h"
 #include "GRefCountImpl.h"
 // FUNCTION: 0x0095E960
@@ -13,16 +14,10 @@ GFxFontResource::~GFxFontResource() throw()
     if (unk10) ((Ref*)unk10)->tbl->fn(unk10, 0);
 }
 // FUNCTION: 0x0095EA00
-void GFxFontResource::vfunction2(void* output)
+GFxResourceKey GFxFontResource::GetKey()
 {
-    void** __restrict out = (void**)output;
-    void* resource = unk18.ops;
-    if (resource) {
-        typedef void (__thiscall *Retain)(void*, int);
-        (*(Retain**)resource)[1](resource, unk18.value);
-    }
-    out[0] = unk18.ops;
-    out[1] = (void*)unk18.value;
+    // the key at +0x18 (FontKey), held here as its interface and data words
+    return *(GFxResourceKey*)&unk18;
 }
 // FUNCTION: 0x00960270
 GFxFontResource::GFxFontResource(Font* volatile input, int value) {

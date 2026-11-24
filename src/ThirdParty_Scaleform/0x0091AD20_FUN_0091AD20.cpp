@@ -14,7 +14,7 @@ struct ThisThing { ResultThing* FUN_00918F60(ResultThing*, InputThing*); };
 struct SlotOwner {};
 
 GFxResource* __fastcall FUN_00918190(unsigned*, void*, SlotOwner*);
-struct HashThing { char pad0[0x70]; int unk70; char pad74[0x50]; GLock lock; char padC5[0x17]; ThisThing table; };
+struct HashThing { char pad0[0x70]; int unk70; char pad74[0x50]; GLock lock; char padD8[4]; ThisThing table; };
 struct NodeThing { char pad0[0x1c]; HashThing* unk1C; };
 struct MovieThing { char pad0[0x10]; NodeThing* unk10; char pad14[8]; SlotOwner owner; };
 struct GFxMovieDefImpl { char pad0[0x1c]; MovieThing* unk1C; GFxResource* FUN_0091AD20(const char*); };

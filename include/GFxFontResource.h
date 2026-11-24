@@ -18,8 +18,8 @@ struct ResourceHandle { ResourceHandleOps* ops; int value; };
 class GFxFontResource : public GFxResource {
 public:
     ~GFxFontResource() throw();
-    virtual void vfunction2(void* out);
-    virtual int vf08();
+    virtual GFxResourceKey GetKey();
+    virtual UInt GetResourceTypeCode() const;
     GFxFontResource(Font* volatile, int);
     GFxFontResource(GFxFont*, ResourceHandle*) throw();
     GFxFontResource* vfunction1(unsigned char flags);
