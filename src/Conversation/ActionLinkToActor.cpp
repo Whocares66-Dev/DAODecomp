@@ -1,9 +1,6 @@
 #include "../../include/EC/Cutscene/Actor/ActionLinkToActor.h"
 
 namespace std {
-template<> wstring::basic_string();
-template<> wstring::~basic_string();
-template<> wstring& wstring::operator=(const wstring&);
 template<> void list<void*>::push_back(void* const&);
 }
 
@@ -35,7 +32,7 @@ public:
     virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C();
     virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1C();
     virtual void v20(); virtual void v24();
-    virtual std::wstring* GetName();
+    virtual ECBase::ECString* GetName();
 };
 class Actor::ModelHandle {
 public:
@@ -196,7 +193,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 c->vf10(&p);
                 c->vf14(&q);
                 { Quaternion tmp3;
-                actor->SetModelPlace((Math::Vector4f*)((Vector3*)&tmp3)->FromHomogeneous(Math::Vector4f::AddHomogeneous(&conj, &p, Quaternion::RotateVector4((Math::Float4*)&rotations.rot, &q, (Math::Float4*)&pos))), 1); }
+                actor->SetModelPlace((Math::Vector4f*)((Vector3*)&tmp3)->FromHomogeneous(Math::Vector4f::AddHomogeneous((Math::Vector4f*)&conj, &p, (Math::Vector4f*)Quaternion::RotateVector4((Math::Float4*)&rotations.rot, &q, (Math::Float4*)&pos))), 1); }
                 { Quaternion product;
                 actor->SetOrientation(*Quaternion::Multiply(&product, q, rotations.ori), true); }
                 reinterpret_cast<ActorLinkFields*>(actor)->flag120 = 1;

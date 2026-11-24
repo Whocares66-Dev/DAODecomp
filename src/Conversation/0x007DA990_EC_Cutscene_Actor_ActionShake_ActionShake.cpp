@@ -19,7 +19,7 @@ public:
     float noiseRoughness, rampIn, rampOut;
     ECBase::ECDynArray<float*> noiseTables;
     __forceinline float** CurveTable(unsigned int i) {
-        if (i < noiseTables.size()) return &noiseTables._Myfirst[i];
+        if (i < noiseTables.size()) return &noiseTables.RawFirst()[i];
         return &DAT_00c38e88;
     }
 };

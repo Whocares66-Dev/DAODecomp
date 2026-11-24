@@ -8,9 +8,9 @@ void __cdecl _invalid_parameter_noinfo();
 // FUNCTION: 0x007D32F0
 void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
 {
-    struct { Vec4 in; Vec4 rot; } buffers;
-    Vec4 &in = buffers.in;
-    Vec4 &rot = buffers.rot;
+    struct { Math::Float4 in; Math::Float4 rot; } buffers;
+    Math::Float4 &in = buffers.in;
+    Math::Float4 &rot = buffers.rot;
     struct { float x, y; } values;
     float z;
     values.x = EvalCurve(0, tLocal);
@@ -20,11 +20,11 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     in.y = values.y;
     in.z = z;
     Actor* a = this->actor;
-    Vec4* r = Quaternion::RotateVector(&rot, &a->originOri, &in);
+    Math::Float4* r = (Math::Float4*)Quaternion::RotateVector((Vector3*)&rot, &a->originOri, (Vector3*)&in);
     __m128 s = _mm_load_ps(&r->x);
     s = _mm_add_ps(s, *(__m128*)&a->originPos);
     *(__m128*)&in = s;
-    this->actor->SetStagePlace(&in, 1);
+    this->actor->SetStagePlace((const Math::Vector4f*)&in, 1);
 
     Curve* const& p2 = CurveAt(2);
     Curve* const& p1 = CurveAt(1);

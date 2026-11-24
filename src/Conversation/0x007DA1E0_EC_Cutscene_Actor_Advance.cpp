@@ -1,17 +1,7 @@
 namespace Graphics { class IBaseObject; }
 namespace EC { namespace Cutscene { class Actor; } }
 
-// Supplement the partial declarations with the out-of-line methods used here.
-#define SnapToWalkmesh(arg) SnapToWalkmesh(arg); void Advance(float, float, bool); \
-    void UpdateBetweenCategories(int, int, float); Graphics::IBaseObject* GetModelHandle()
-
-// Action.h carries private math declarations for its stage transform.
-#define Vec4 CutsceneStageVector
-#define Quaternion CutsceneRotationHelper
 #include "EC/Cutscene/Actor/Action.h"  // verified class header (tools/adopt.py)
-#undef Quaternion
-#undef Vec4
-#undef SnapToWalkmesh
 
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
@@ -113,15 +103,7 @@ struct ActionAdvancePredicate {
 
 typedef EC::Cutscene::Actor::Action CutsceneAction;
 
-static __forceinline CutsceneAction*& ActionAt(ECBase::ECDynArray<CutsceneAction*>& actions, unsigned int index)
-{
-    if (index < actions.size()) {
-        if (!(index < actions.size()))
-            _invalid_parameter_noinfo();
-        return actions._Myfirst[index];
-    }
-    return actions.s_default;
-}
+
 
 // FUNCTION: 0x007DA1E0
 void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
@@ -166,26 +148,26 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     }
     unsigned idx = 0;
     for (;;) {
-        Action** p = fields.actions._Myfirst;
+        Action** p = fields.actions.RawFirst();
         if (idx >= fields.actions.size()) {
             UpdateBetweenCategories(curCat, 0x7fffffff, t);
             return;
         }
-        Action* cur = ActionAt(fields.actions, idx);
+        Action* cur = fields.actions[idx];
         int toCat = cur->category;
         UpdateBetweenCategories(curCat, toCat, t);
         curCat = toCat;
-        if (ActionAt(fields.actions, idx)->start <= t + 0.0001) {
-            if (ActionAt(fields.actions, idx)->stop >= t - 0.0001) {
+        if (fields.actions[idx]->start <= t + 0.0001) {
+            if (fields.actions[idx]->stop >= t - 0.0001) {
                 if (!flag) {
                     // Advance tests the low return byte from virtual slot 0x18.
-                    if (reinterpret_cast<ActionAdvancePredicate*>(ActionAt(fields.actions, idx))->SkipsAdvance())
+                    if (reinterpret_cast<ActionAdvancePredicate*>(fields.actions[idx])->SkipsAdvance())
                         goto next;
                 }
-                Action* a = ActionAt(fields.actions, idx);
-                float tLocal = t - ActionAt(fields.actions, idx)->start;
+                Action* a = fields.actions[idx];
+                float tLocal = t - fields.actions[idx]->start;
                 a->Update(dt, tLocal);
-                ActionAt(fields.actions, idx)->firstFrame = false;
+                fields.actions[idx]->firstFrame = false;
             }
         }
     next:

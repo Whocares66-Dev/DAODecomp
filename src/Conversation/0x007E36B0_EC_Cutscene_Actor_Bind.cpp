@@ -18,15 +18,9 @@ namespace SceneContainers { using std::pair; }
 #undef std
 // Bind uses the shared action and its vtable alongside its full actor layout.
 #define Actor ActionOwner
-#define Vec4 ActionVec4
-#define Quaternion ActionQuaternion
 #define CutscenePlayer ActionPlayer
-#define ECBase ActionContainers
 #include "EC/Cutscene/Actor/Action.h"
-#undef ECBase
 #undef CutscenePlayer
-#undef Quaternion
-#undef Vec4
 #undef Actor
 #define Actor ClipRecordTypes
 #define std ClipContainers

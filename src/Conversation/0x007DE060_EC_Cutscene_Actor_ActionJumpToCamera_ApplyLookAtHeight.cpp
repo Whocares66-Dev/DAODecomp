@@ -9,9 +9,9 @@ template<> unsigned int std::vector<ECBase::ECString>::size() const;
 
 static __forceinline ECBase::ECString& PlaceAt(ECBase::ECDynArray<ECBase::ECString>& places, unsigned i)
 {
-    ECBase::ECString* volatile& first = places._Myfirst;
+    ECBase::ECString* volatile& first = const_cast<ECBase::ECString* volatile&>(places.FirstWord());
     ECBase::ECString* begin = first;
-    unsigned count = begin ? (unsigned)(places._Mylast - begin) : 0;
+    unsigned count = begin ? (unsigned)(places.RawLast() - begin) : 0;
     if (i < count) return first[i];
     return places.s_default;
 }
@@ -55,7 +55,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
         avg = total / (float)(unsigned int)count;
     }
     __m128 current = *(__m128*)&field_0x50;
-    __declspec(align(16)) Vec4 delta;
+    __declspec(align(16)) Math::Vector4f delta;
     delta.x = 0.0f;
     delta.y = 0.0f;
     delta.z = avg;

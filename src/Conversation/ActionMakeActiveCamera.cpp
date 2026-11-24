@@ -21,7 +21,7 @@ struct TemplateViewHolder {
 void EC::Cutscene::Actor::ActionMakeActiveCamera::Update(float dt, float tLocal)
 {
     if (this->field_0x28 != -1) {
-        this->actor->player->activeCamera = this->actor->player->FindActorById(this->field_0x28);
+        this->actor->player->cameraActor = this->actor->player->FindActorById(this->field_0x28);
     }
 }
 

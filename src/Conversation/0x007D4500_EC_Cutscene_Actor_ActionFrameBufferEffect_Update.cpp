@@ -110,7 +110,7 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
         addedToScreenList = 1;
     }
     Actor* ac = actor;
-    effect->SetEnabled(ac->master != 0 || ac->player->activeCamera == actor);
+    effect->SetEnabled(ac->master != 0 || ac->player->cameraActor == actor);
 
     unsigned i = 0;
     int off = 0;

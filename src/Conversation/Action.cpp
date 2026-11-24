@@ -26,7 +26,7 @@ float EC::Cutscene::Actor::Action::EvalCurve(int curveIndex, float tLocal)
 // FUNCTION: 0x007D9040
 EC::Cutscene::Actor::Action::~Action()
 {
-    ((ECBase::ECDynArray<void*>*)&curves)->DeleteAll(false);
+    curves.DeleteAll(false);
 }
 
 // From src/Conversation/0x007D90A0_EC_Cutscene_Actor_Action_LoadCurves.cpp
@@ -34,7 +34,7 @@ EC::Cutscene::Actor::Action::~Action()
 void EC::Cutscene::Actor::Action::LoadCurves(void* gffStruct)
 {
     Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;
-    CurveListReader list;
+    ::CurveListReader list;
     struct { int a, b, c, d; } view;
     reader->ReadList(&list, ((Gff4::TemplateView*)reader->GetTemplateView(&view))->FindFieldById(0x14b7));
     curves.resize(list.Count());
@@ -55,12 +55,12 @@ void ConstructCutsceneAction(void* storage, Gff4::StructReader* reader, EC::Cuts
 // FUNCTION: 0x007DC890
 float EC::Cutscene::Actor::Action::GetGroundDelta(void* placePosition)
 {
-    Vec4* sp = &actor->player->stagePosition;
-    Vec4 place;
-    Vec4 rot;
-    void* pp = actor->GetStagePlacePosition(&place, placePosition);
-    Vec4* r = (Vec4*)Quaternion::RotateVector(&rot, &actor->player->stageOrientation, pp);
-    *(__m128*)&place = _mm_add_ps(*(__m128*)r, *(__m128*)sp);
+    Math::Vector4f* sp = &actor->player->stagePosition;
+    AxisVector3 place;
+    AxisVector3 rot;
+    Vector3* pp = (Vector3*)actor->GetStagePlacePosition(&place, placePosition);
+    Math::Vector4f* r = (Math::Vector4f*)Quaternion::RotateVector((Vector3*)&rot, &actor->player->stageOrientation, pp);
+    *(__m128*)&place = _mm_add_ps(r->v, sp->v);
     rot.x = place.x;
     rot.y = place.y;
     rot.z = place.z;

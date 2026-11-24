@@ -1,20 +1,20 @@
 #include "../../include/EC/Cutscene/Actor/ActionSnapToWalkmesh.h"
 
-static __forceinline Vec4 operator+(const Vec4& a, const Vec4& b)
+static __forceinline Math::Vector4f operator+(const Math::Vector4f& a, const Math::Vector4f& b)
 {
-    Vec4 r;
+    Math::Vector4f r;
     *(__m128*)&r = _mm_add_ps(*(const __m128*)&a, *(const __m128*)&b);
     return r;
 }
 
-static __forceinline Vec4 operator-(const Vec4& a, const Vec4& b)
+static __forceinline Math::Vector4f operator-(const Math::Vector4f& a, const Math::Vector4f& b)
 {
-    Vec4 r;
+    Math::Vector4f r;
     *(__m128*)&r = _mm_sub_ps(*(const __m128*)&a, *(const __m128*)&b);
     return r;
 }
 
-static __forceinline void Place(EC::Cutscene::Actor* a, const Vec4& v, int flag)
+static __forceinline void Place(EC::Cutscene::Actor* a, const Math::Vector4f& v, int flag)
 {
     a->SetStagePlace(&v, flag);
 }
@@ -30,9 +30,9 @@ EC::Cutscene::Actor::ActionSnapToWalkmesh::ActionSnapToWalkmesh(void* gffStruct,
 // FUNCTION: 0x007DCD50
 void EC::Cutscene::Actor::ActionSnapToWalkmesh::Update(float dt, float tLocal)
 {
-    Vec4 base, stage, delta;
+    Math::Vector4f base, stage, delta;
     {
-        Vec4 pos = actor->GetPosition();
+        Math::Vector4f pos = actor->GetPosition();
         if (!actor->SnapToWalkmesh(&pos.x))
             return;
 

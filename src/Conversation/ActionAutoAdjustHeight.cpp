@@ -29,9 +29,9 @@ public:
 // FUNCTION: 0x007D1280
 void EC::Cutscene::Actor::ActionAutoAdjustHeight::Update(float dt, float tLocal)
 {
-    Vec4 tmp;
-    Vec4* p = this->actor->GetStageLocalPosition(&tmp);
-    Vec4 r;
+    Math::Vector4f tmp;
+    Math::Vector4f* p = this->actor->GetStageLocalPosition(&tmp);
+    Math::Vector4f r;
     _mm_store_ps(&r.x, _mm_add_ps(*(__m128*)&this->data.field_0x30, *(__m128*)p));
     this->actor->SetStagePlace(&r, 0);
 }
@@ -50,7 +50,7 @@ EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(void* gffStr
             if (c != 0) {
                 typedef float (__thiscall *HeightFn)(void*, int);
                 float h = ((HeightFn)(*(void***)c)[0x1b0 / 4])(c, 0);
-                Vec4 tmp;
+                Math::Vector4f tmp;
                 tmp.x = 0.0f;
                 tmp.y = 0.0f;
                 tmp.z = (float)(h - 1.75);

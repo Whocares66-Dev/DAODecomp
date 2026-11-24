@@ -11,10 +11,9 @@ public:
  bool IsPlaying(int); unsigned char SetPlaybackPositionMs(unsigned long long);
  bool GetParameterInfoByIndex(int, void*); unsigned char SetParameterByIndex(int, const void*); bool Start(int, bool);
 };
-namespace Core { struct InstanceList { void VectorRemoveValue(void* const& value); }; }
 class SoundEmitter {
 public:
- char pad0[0x20]; Core::InstanceList instances;
+ char pad0[0x20]; ECBase::ECDynArray<void*> instances;
  void AttachInstance(SoundEventInstance*);
 };
 typedef SoundEmitter Emitter;
