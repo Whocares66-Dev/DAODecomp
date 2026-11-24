@@ -2,18 +2,7 @@
 
 #include "VC8StringOperations.h"
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task() {}
-    virtual int RunInline();
-    virtual int Execute(float unused) = 0;
-    virtual void RemoveFromQueue();
-    virtual int GetStageCount();
-    int pad0[5];
-};
-}
+#include "Multithreading/Task.h"
 
 class LoadModuleResourcesTask : public Multithreading::Task {
 public:

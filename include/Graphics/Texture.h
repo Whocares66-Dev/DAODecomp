@@ -1,14 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#include "Multithreading/Mutex.h"
 namespace Multithreading {
-class Mutex {
-public:
-    Mutex(bool recursive, int unused);
-    ~Mutex();
-    bool Lock(int timeout);
-    void Unlock();
-    int pad[8];
-};
 class SynchSafePointerListBase {
 public:
     SynchSafePointerListBase();

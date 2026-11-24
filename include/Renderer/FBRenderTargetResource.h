@@ -3,24 +3,7 @@
 #include "Renderer/IFBGenericSurfaceResource.h"
 #pragma auto_inline(off)
 
-class ResourceHandle {
-public:
-    void* target;
-    bool weak;
-    ResourceHandle& operator=(const ResourceHandle&);
-    void operator=(void*);
-};
-
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void*);
-    ~SynchSafePointer() { Release(); }
-    void Release();
-    int raw;
-    int unk4;
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 struct Vec4Field {
     Vec4Field() {
@@ -75,7 +58,7 @@ public:
         int mode = unk3C;
         int height = unk30;
         int width = unk2C;
-        (*(ResourceHandle*)&sync58) = *(ResourceHandle*)&tm->CreateRenderTarget(
+        sync58 = tm->CreateRenderTarget(
             (void*)&n, width, height, 1, mode, fB, fA, 0);
     }
 

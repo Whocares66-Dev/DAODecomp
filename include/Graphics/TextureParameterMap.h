@@ -4,15 +4,7 @@
 #include "ResourceHandle.h"
 #include <map>
 
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-    int pad[2];
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 struct TextureParameterMapResourceHandle {
     Multithreading::SynchSafePointer<int> ptr;

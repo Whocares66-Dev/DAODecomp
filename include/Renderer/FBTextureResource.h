@@ -1,17 +1,7 @@
 #pragma once
 #include "Renderer/FrameBufferResource.h"
 #include <windows.h>
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void*);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-    void operator=(const SynchSafePointer<int>&);
-    void* ptr;
-    int unk4;
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 namespace Renderer {
 class FBTextureResource : public FrameBufferResource {
 public:

@@ -3,10 +3,7 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "Graphics/Texture2D.h"  // verified class header (tools/adopt.py)
-// Isolate helper declarations repeated by the standalone Texture header.
-#define Mutex TextureHeaderMutex
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
-#undef Mutex
 namespace Graphics { class Texture2D; }
 namespace SmartData { class Attribute { public: Graphics::Texture2D* Get(); }; }
 namespace Multithreading {

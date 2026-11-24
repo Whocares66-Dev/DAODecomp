@@ -1,9 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-// Texture.h carries a legacy Mutex declaration; isolate it from the verified Mutex.
-#define Mutex TextureHeaderMutex
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
-#undef Mutex
 namespace Multithreading {
 
 
