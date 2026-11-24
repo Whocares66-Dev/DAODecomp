@@ -1,67 +1,62 @@
-#include "ECBase/ECString.h"
-#include "../../include/Graphics/MaterialLogicTestTemp.h"
+#include "Graphics/MaterialLogicTestTemp.h"
 
+// the address library's String: the engine's text-to-number helpers (0x004C0990 WideToLong), called on an ECString
+class String {
+public:
+    int WideToLong();
+};
+
+int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
+
+// The base constructor's body is visible in this unit (the builder's own file, 0x005095F0) but not inline.
 __declspec(noinline) Graphics::MaterialBuilderTemp::MaterialBuilderTemp(unsigned int kind)
 {
     this->kind = kind;
 }
 
-int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
-int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
-
-// From src/Rendering/0x005095A0_Graphics_MaterialLogicTestTemp_SetShaderModel.cpp
 // FUNCTION: 0x005095A0
-void Graphics::MaterialLogicTestTemp::SetShaderModel(const void* value)
+void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString& value)
 {
-    int r = ((String*)value)->WideToLong();
+    int r = ((String*)&value)->WideToLong();
     if (r == 3) {
-        unk8 = unk8 | 1;
+        testFlags = testFlags | 1;
         return;
     }
     if (r == 2) {
-        unk8 = unk8 | 2;
-        unsigned int v = unk8;
+        testFlags = testFlags | 2;
+        unsigned int v = testFlags;
         if (v & 0x1c) {
-            unk8 = v & 0xffffffe3;
+            testFlags = v & 0xffffffe3;
         }
     }
 }
 
-// From src/Rendering/0x0050A2A0_Graphics_MaterialLogicTestTemp_MaterialLogicTestTemp.cpp
 // FUNCTION: 0x0050A2A0
 Graphics::MaterialLogicTestTemp::MaterialLogicTestTemp()
     : Graphics::MaterialBuilderTemp(0x200)
 {
-    unk8 = 0;
+    testFlags = 0;
 }
 
-// From src/Rendering/0x0050ADA0_Graphics_MaterialLogicTestTemp_SetDetail.cpp
 // FUNCTION: 0x0050ADA0
-void Graphics::MaterialLogicTestTemp::SetDetail(String* value)
+void Graphics::MaterialLogicTestTemp::SetDetail(const ECBase::ECString& value)
 {
-    wchar_t* string1;
-    if (value->res >= 8) {
-        string1 = value->ptr4;
-    } else {
-        string1 = (wchar_t*)((char*)value + 4);
-    }
-    if ((unk8 & 2) == 0) {
+    const wchar_t* string1 = value.c_str();
+    if ((testFlags & 2) == 0) {
         if (_wcsicmp(string1, L"HIGH") == 0) {
-            unk8 = unk8 | 4;
+            testFlags = testFlags | 4;
             return;
         }
         if (_wcsicmp(string1, L"MEDIUM") == 0) {
-            unk8 = unk8 | 8;
+            testFlags = testFlags | 8;
             return;
         }
         if (_wcsicmp(string1, L"LOW") == 0) {
-            unk8 = unk8 | 0x10;
+            testFlags = testFlags | 0x10;
         }
     }
 }
 
-// From src/Rendering/0x0050B1E0_Graphics_MaterialLogicTestTemp_ReadAttributes.cpp
 // FUNCTION: 0x0050B1E0
 void Graphics::MaterialLogicTestTemp::ReadAttributes(const wchar_t** attributes)
 {

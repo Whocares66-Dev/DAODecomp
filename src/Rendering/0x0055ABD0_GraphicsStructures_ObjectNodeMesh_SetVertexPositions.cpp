@@ -1,4 +1,4 @@
-#include <Graphics/Material.h>
+#include "ECBase/ECDynArray.h"
 #include <GraphicsStructures/VertexElement.h>
 
 namespace GraphicsStructures { unsigned int GetVertexStride(VertexElement* elements); }
@@ -38,9 +38,9 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
             if (tri > 0) {
                 for (int j = 0; j < tri; ++j) {
                     float* dst = (float*)(data + offset + j * stride);
-                    dst[0] = *positions->At(j * 3);
-                    dst[1] = *positions->At(j * 3 + 1);
-                    dst[2] = *positions->At(j * 3 + 2);
+                    dst[0] = *positions->GetOrDefault(j * 3);
+                    dst[1] = *positions->GetOrDefault(j * 3 + 1);
+                    dst[2] = *positions->GetOrDefault(j * 3 + 2);
                 }
             }
             result = true;

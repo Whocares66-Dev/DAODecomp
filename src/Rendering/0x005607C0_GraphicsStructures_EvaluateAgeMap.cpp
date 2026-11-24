@@ -1,5 +1,5 @@
 #include <GraphicsStructures/AgeMapKey.h>
-#include <Graphics/Material.h>  // ECBase::ECDynArray
+#include "ECBase/ECDynArray.h"
 
 namespace GraphicsStructures {
     void __stdcall EvaluateAgeMap(Math::Vector4f& outRgba, float* outScaleX, float* outScaleY,
@@ -15,7 +15,7 @@ void __stdcall GraphicsStructures::EvaluateAgeMap(Math::Vector4f& outRgba, float
     unsigned upperIndex = ageMap->size();
     unsigned count = upperIndex;
     for (unsigned i = 0; i < upperIndex; ++i) {
-        AgeMapKey* key = ageMap->At(i);
+        AgeMapKey* key = ageMap->GetOrDefault(i);
         if (t < key->percentLifeElapsed) {
             upperIndex = i;
             break;
@@ -23,8 +23,8 @@ void __stdcall GraphicsStructures::EvaluateAgeMap(Math::Vector4f& outRgba, float
     }
 
     if (upperIndex != 0 && upperIndex != count) {
-        AgeMapKey* upper = ageMap->At(upperIndex);
-        AgeMapKey* lower = ageMap->At(upperIndex - 1);
+        AgeMapKey* upper = ageMap->GetOrDefault(upperIndex);
+        AgeMapKey* lower = ageMap->GetOrDefault(upperIndex - 1);
         float upperWeight = (t - lower->percentLifeElapsed) * upper->inverseGapFromPrevious;
         float lowerWeight = 1.0f - upperWeight;
         float lowerAlpha = lower->color.w;
@@ -42,7 +42,7 @@ void __stdcall GraphicsStructures::EvaluateAgeMap(Math::Vector4f& outRgba, float
     } else {
         if (upperIndex == count)
             --upperIndex;
-        AgeMapKey* key = ageMap->At(upperIndex);
+        AgeMapKey* key = ageMap->GetOrDefault(upperIndex);
         outRgba = key->color;
         *outScaleX = key->scaleX;
         *outScaleY = key->scaleY;
