@@ -470,6 +470,7 @@ unsigned int MeleeRing::WidthInPlaces(float width)
 }
 
 // From src/Game/0x007CBA90_MeleeRing_StandPoint.cpp
+__forceinline Math::Vector4f MakeVector4f(__m128 v) { Math::Vector4f r; r.v = v; return r; }
 // FUNCTION: 0x007CBA90
 bool MeleeRing::StandPoint(Math::Vector4f* out, unsigned int index, unsigned int areaId, float dist, float den, float space, bool nearOK)
 {
@@ -504,11 +505,11 @@ bool MeleeRing::StandPoint(Math::Vector4f* out, unsigned int index, unsigned int
         if (dd < r) {
             do {
                 Vector3 sc2;
-                Math::Vector4f c; c.v = *(__m128*)&centre;
+                Math::Vector4f c = MakeVector4f(*(__m128*)&centre);
                 sc2.x = *(volatile float*)&dir.x * r;
                 sc2.y = *(volatile float*)&dir.y * r;
                 sc2.z = dir.z * r;
-                c.v = _mm_add_ps(*(__m128*)&sc2, c.v);
+                c.v = _mm_add_ps(c.v, *(__m128*)&sc2);
                 *(__m128*)&pt = c.v;
                 if (PointFits((float*)&pt, areaId, space)) {
                     *(__m128*)o = *(__m128*)&pt;

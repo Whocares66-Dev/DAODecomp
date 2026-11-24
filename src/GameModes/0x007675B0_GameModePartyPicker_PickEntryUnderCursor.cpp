@@ -55,7 +55,7 @@ struct PickScratch {
     int pad20[2];
     int out[2];
     Math::Vector4f vB;
-    union { Math::Vector4f vD; Vector3 displacement; };
+    Math::Vector4f vD;  // also read as the Vector3 displacement
     __declspec(align(16)) Vector3 dir;
     World::HitResult hits[32];
     __forceinline PickScratch() : world(g_clientExoApp->world) {}
@@ -134,7 +134,7 @@ GameModePartyPicker::StageEntry* GameModePartyPicker::PickEntryUnderCursor()
     origin.floats = _mm_load_ps(&vA.x);
     end.floats = _mm_load_ps(&vB.x);
     vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
-    Vector3::Normalized(&dir, &query.displacement);
+    Vector3::Normalized(&dir, (const Vector3*)&query.vD);
     void* scene = stageScene->GetPhysicsScene(0);
     World* w = query.world;
     int n = w->Raycast(hits, 0x20, &vA, &dir, 2, 1, scene);

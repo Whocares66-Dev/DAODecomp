@@ -89,7 +89,7 @@ int GameModeFlyCam::UpdateMouseLook()
             __declspec(align(16)) Vector3 dir;
             union __declspec(align(16)) {
                 double rate;
-                Math::Vector4f pos;
+                struct { float x, y, z, w; } pos;  // the new camera position, a Math::Vector4f
             } temp;
         } move;
         move.dir.y = 0.0f;
@@ -105,7 +105,7 @@ int GameModeFlyCam::UpdateMouseLook()
         AlignedVector rotated;
         const Vector3* r = Quaternion::RotateVector(&rotated.xyz, orientation, &move.dir);
         _mm_store_ps(&move.temp.pos.x, _mm_add_ps(_mm_load_ps(&r->x), *reinterpret_cast<const __m128*>(&rig->finalPosition)));
-        cameraRig->SetPosition(&move.temp.pos, 0.0f, 0);
+        cameraRig->SetPosition((Math::Vector4f*)&move.temp.pos, 0.0f, 0);
         ((EclipseGame*)EclipseGame::Get())->GetPlatform()->vf34();
         return 1;
     }

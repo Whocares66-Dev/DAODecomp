@@ -340,13 +340,15 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f* pos, Quaternion* inpu
     work.z = difference.z;
     work.w = difference.w;
 
-    __declspec(align(16)) Math::Vector4f scale;
-    scale.x = offset;
-    scale.y = offset;
-    scale.z = offset;
-    scale.w = 1.0f;
-    _mm_store_ps(&work.x, _mm_mul_ps(_mm_load_ps(&work.x), _mm_load_ps(&scale.x)));
-    CopyVector(goalPos, *Math::Vector4f::SubHomogeneous(&scale, &partnerPos, &work));
+    {
+        __declspec(align(16)) Math::Vector4f scale;
+        scale.x = offset;
+        scale.y = offset;
+        scale.z = offset;
+        scale.w = 1.0f;
+        work.v = _mm_mul_ps(work.v, scale.v);
+        CopyVector(goalPos, *Math::Vector4f::SubHomogeneous(&scale, &partnerPos, &work));
+    }
 
     if (record->atGoal) {
         CopyVector(*outPosition, goalPos);

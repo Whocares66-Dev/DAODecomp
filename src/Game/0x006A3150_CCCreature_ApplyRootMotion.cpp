@@ -99,12 +99,13 @@ void CCCreature::ApplyRootMotion(float dt)
     mo = (ModelObject*)GetModelObject();
     mo->vf0E(&modelB);
     RootMotion* rm = &anim->rootMotion;
-    struct { Quaternion rotation; volatile float absRate; Math::Vector4f adjusted; Math::Vector4f source; } motion;
-    Math::Vector4f& rot=motion.adjusted;
+    // one storage block, laid out as the original frame has it: the two vectors are not 16-aligned in it
+    struct { Quaternion rotation; volatile float absRate; struct { float x, y, z, w; } adjusted, source; } motion;
+    Math::Vector4f& rot=*(Math::Vector4f*)&motion.adjusted;
     rot.x=0.0f; rot.y=0.0f; rot.z=0.0f; rot.w=1.0f;
     Quaternion& qStack58=motion.rotation;
     qStack58.w=1.0f; qStack58.x=0.0f; qStack58.y=0.0f; qStack58.z=0.0f;
-    Math::Vector4f& pos=motion.source;
+    Math::Vector4f& pos=*(Math::Vector4f*)&motion.source;
     pos.x=unk120; pos.y=unk124; pos.z=unk128;
     __declspec(align(16)) Math::Vector4f outRot;
     outRot.x=pos.x; outRot.y=pos.y; outRot.z=pos.z;
