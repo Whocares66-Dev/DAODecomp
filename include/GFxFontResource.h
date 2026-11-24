@@ -20,7 +20,7 @@ public:
     ~GFxFontResource() throw();
     virtual void vfunction2(void* out);
     virtual int vf08();
-    GFxFontResource(Font*, int);
+    GFxFontResource(Font* volatile, int);
     GFxFontResource(GFxFont*, ResourceHandle*) throw();
     GFxFontResource* vfunction1(unsigned char flags);
     __declspec(nothrow) __forceinline void SetFonts(Font* font) {

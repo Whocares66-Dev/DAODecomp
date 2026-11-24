@@ -25,7 +25,7 @@ void GFxFontResource::vfunction2(void* output)
     out[1] = (void*)unk18.value;
 }
 // FUNCTION: 0x00960270
-GFxFontResource::GFxFontResource(Font* input, int value) {
+GFxFontResource::GFxFontResource(Font* volatile input, int value) {
  Font* font = input; (Font* volatile&)unk10=0; unk14=value; unk18.ops=0; unk18.value=0;
  SetFonts(font);
  unk20 = 0; unk24 = 0; unk28 = 0; unk2A = 0;

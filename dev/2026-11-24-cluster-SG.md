@@ -158,3 +158,66 @@ What is left:
   - Master's frame came from its private `GPtr` with a `T* volatile` member: volatile locals keep VC8 from sharing slots.
   - Writing the registrations as plain blocks gives the same result.
   - What in the original kept the slots apart is not found.
+
+## SG3 (2026-11-24): the root GFxResource.h / GFxState.h move, sized; three of the five
+
+Branch `worktree-agent-adfa5dcc3d5de3984`: SG2's branch with master e0aa39c4e merged in.
+
+**Fixed:**
+- **GuiMovie::BindRenderTargetImage 0x0051A5D0** compiles again and matches. Its TextureReference helper (already on
+  master) now decrements GTexture's real `RefCount`.
+- **GFxFontResource constructors 0x00960270 / 0x00960330:** from 19/16 to 16/16. The first constructor's
+  `Font* volatile` parameter (as on master) is back, so pLib's store is early again. Still lost; see below.
+
+**The move itself, sized and not done.**
+
+Trial: root GFxResource.h forwarded to gfx/GFxResource.h, and private SDK-class copies stripped from its includers
+by script. It is kept on branch `sg3-trial-gfxresource-flip` (d7e96090a), not for merge. Over the two headers' reach
+(169 units, 208 functions), **62 functions were lost** after the mechanical pass. They are the bodies of the SDK's
+resource units (GFxResource, GFxResourceLib, GFxResourceWeakLib, GFxImageResource, GFxLoader, ~30 FUN_009xxxxx
+units), written against private layouts:
+- the old slot names vf08/vfunction2 for GetResourceTypeCode/GetKey;
+- the private RefCount and pLib written directly;
+- hand-rolled hash sets standing in for the SDK's GTL hash templates.
+
+Moving the header means re-decompiling those units on the real classes: a cluster of its own, not a header switch.
+
+**The loader layer cannot simply forward to include/gfx.** The exe's `GFxLoader::GFxLoader` 0x0090C7A0 ends
+`ret 0xC`. The copy constructor 0x00517C50 passes three `GPtr` references (file opener, zlib support, jpeg support:
+0x00517D55..0x00517D6C). include/gfx/GFxLoader.h declares `GFxLoader(GFxFileOpener*, UByte)` and has no
+GFxZlibSupport/GFxJpegSupport classes at all. So include/gfx is a different SDK version from the game's for the
+loader layer. Root GFxState.h and the GFxLoader.h family must be settled from the exe; forwarding them to
+gfx/GFxLoader.h would be wrong.
+
+**Still left (measured over the whole reach, 620 units, against master e0aa39c4e's own results):**
+
+| | MATCH | No-compile |
+|---|---|---|
+| Master | 1319 of 1323 | 0 |
+| Branch | 1316 of 1322 | 1 |
+
+Lost 3, worse 1, gained 0. Stand-ins added: 0.
+
+- **ScaleformManager copy constructor 0x00517C50: does not compile.**
+  - Its by-value `GPtr<GFxMovieView>()` argument to GuiMovieViewCache (exe: `push ecx; mov [esp],0` at 0x00517DCB)
+    needs a complete GFxMovieView for the temporary's destructor.
+  - The only real declaration is gfx/GFxPlayer.h. It includes gfx/GFxLoader.h, which conflicts with root GFxState.h
+    and with this unit's GFxFileOpener/GFxZlibSupport/GFxJpegSupport, and has the wrong GFxLoader (above).
+  - Ten other GUI units carry their own private GFxMovieView; this one used master's private GPtr instead.
+  - Blocked by settling the loader/player layer from the exe.
+- **GFxFontResource constructors 0x00960270 / 0x00960330 (16/16, same length).**
+  - The exe stores the derived vftable and pFont=0 (+0, +0xC) before it loads the font argument
+    (0x0096028A, 0x00960290).
+  - On the real `GPtr`, whose default constructor stores a plain 0, both sink below the argument test.
+  - Master kept them in place only with its private GPtr's volatile zero store.
+  - A volatile zero store of pFont in the body is worse (112/173): a double store.
+- **ScaleformManager constructor 0x00517790 (name-only on master, now 903; 989 bytes against 1109).** Two shapes are
+  in play:
+  - The exe destroys the three loader-argument GPtrs with three separate `pRelease` sequences and EH states 8, 9 and
+    10 (0x005178C1..0x0051790D). VC8 now tail-merges two of them and drops state 9. Master kept them apart only
+    through its private GPtr's `T* volatile`.
+  - The four registration names are ECString temporaries (`ECString(const wchar_t*)` 0x004C2480), each in its own
+    slot: +0x2C, +0x68, +0x48, +0x84. The unit's fake std::wstring helpers share one slot. Passing the names as
+    temporaries through `const std::wstring&` helpers did not change the size.
+  - The real fix is the unit on the real ECString and the real ScaleformManager header: an engine-unit rewrite, not
+    a Scaleform one.
