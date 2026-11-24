@@ -1,9 +1,4 @@
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-};
-}
-
+#include "Math/Vector4f.h"
 struct Vector3 {
     float x, y, z;
     struct Zero {

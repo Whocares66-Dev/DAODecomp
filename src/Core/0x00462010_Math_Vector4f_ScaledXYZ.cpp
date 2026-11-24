@@ -1,18 +1,8 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static float* __cdecl ScaledXYZ(float* out, float* v, float s);
-};
-}
-
 // FUNCTION: 0x00462010
-float* __cdecl Math::Vector4f::ScaledXYZ(float* out, float* v, float s) {
+float* __cdecl Math::Vector4f::ScaledXYZ(float* out, const float* v, float s) {
     out[0] = v[0];
     out[1] = v[1];
     out[2] = v[2];

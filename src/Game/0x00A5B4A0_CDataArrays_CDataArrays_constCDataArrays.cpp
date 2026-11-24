@@ -2,6 +2,7 @@
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 // Candidate for 0x00A5B4A0 CDataArrays::CDataArrays(const CDataArrays&). Check: python tools/daocheck.py <this file>
 
+#include "Math/Vector4f.h"
 #include <windows.h>
 
 
@@ -27,10 +28,6 @@ namespace GraphicsStructures {
         ~Array();
         int pad[3];
     };
-}
-
-namespace Math {
-    struct Vector4f { float x, y, z, w; };
 }
 
 namespace ECBase {

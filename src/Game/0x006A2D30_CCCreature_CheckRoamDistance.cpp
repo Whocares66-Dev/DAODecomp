@@ -1,16 +1,10 @@
+#include "Math/Vector4f.h"
 #include <math.h>
 
 namespace SmartData {
 class Attribute {
 public:
     int Get();
-};
-}
-
-namespace Math {
-class Vector4f {
-public:
-    static float __cdecl Distance(void* a, void* b);
 };
 }
 
@@ -44,12 +38,11 @@ public:
     char pad0[4];
     SmartData::Attribute attr;     // 0x004
     char pad1[0x120 - 5];
-    float position[4];             // 0x120
+    Math::Vector4f position;       // 0x120
     char pad2[0x2B8 - 0x130];
     Holder* unk2B8;                // 0x2B8
     char pad3[0xCD0 - 0x2BC];
-    float roamCenter[3];           // 0xCD0
-    char pad4[4];
+    Math::Vector4f roamCenter;     // 0xCD0
     float roamDistance;            // 0xCE0
     bool roamReturnPending;        // 0xCE4
     char pad5[3];

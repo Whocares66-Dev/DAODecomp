@@ -1,15 +1,5 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static float DistanceSquared(const Vector4f* a, const Vector4f* b);
-};
-}
 
 // FUNCTION: 0x0045B080
 float Math::Vector4f::DistanceSquared(const Vector4f* a, const Vector4f* b) {

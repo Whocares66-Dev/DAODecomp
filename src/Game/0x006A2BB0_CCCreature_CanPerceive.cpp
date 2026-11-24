@@ -1,13 +1,7 @@
 // Candidate for 0x006A2BB0 CCCreature::CanPerceive.
 
+#include "Math/Vector4f.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    static float Distance2D(const Vector4f* a, const Vector4f* b);
-};
-}
 __declspec(align(16)) struct AlignedVec4 {
     float x, y, z, w;
 };
@@ -137,7 +131,7 @@ public:
     virtual void ReleaseAnimationState();
     virtual int IsDead();
 
-    int pad0[(0x70 - 4) / 4];
+    int pad0[(0x70 - 0x10) / 4];  // data starts at +0x10: a 16-aligned class pads after its vfptr
     int effects[sizeof(SEffectsHolder) / sizeof(int)]; // abstract subobject at 0x070
     int pad1[(0x120 - 0x70 - sizeof(SEffectsHolder)) / 4];
     Math::Vector4f position;     // 0x120
