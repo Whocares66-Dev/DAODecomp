@@ -1,13 +1,5 @@
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
-}
-
+#include "ECBase/ECString.h"
 namespace Gff4 {
 
 }
@@ -23,7 +15,7 @@ public:
     unsigned int fileSize;
     Gff4::RootedFile* saveFile;
     Gff4::RootedFile* metaFile;
-    std::wstring characterFolderName;
+    ECBase::ECString characterFolderName;
 };
 
 // FUNCTION: 0x00642E50

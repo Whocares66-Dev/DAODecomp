@@ -2,9 +2,7 @@
 #include <vector>
 
 // RootedFile.h supplies a separate single-parameter vector declaration.
-#define vector FileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 
 // Supply the inline field-word constructors and vector cleanup used at this call site.
 #include "Gff4/Template.h"

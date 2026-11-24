@@ -1,10 +1,7 @@
 // Candidate for 0x00486350 OnlineFeatures::Shutdown.
 #include <windows.h>
 #include "HttpManager.h"  // verified class header (tools/adopt.py)
-// The headers describe distinct legacy vector layouts.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef vector
 
 void operator delete(void* p);
 

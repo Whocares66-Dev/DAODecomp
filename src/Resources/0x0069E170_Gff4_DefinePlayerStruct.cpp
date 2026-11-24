@@ -1,11 +1,9 @@
 #include <string.h>
 #include "Gff4/TypeWord.h"
 // Isolate the rooted-file header's older declarations.
-#define vector RootedFileVector
 #define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"
 #undef TypeWord
-#undef vector
 #include <vector>
 // Restore the recovered specialization's inline cleanup.
 #include "Gff4/Template.h"

@@ -4,9 +4,7 @@
 #include "Gff4/Template.h"
 #undef protected
 #undef private
-#define vector rooted_vector
 #include "Gff4/RootedFile.h"
-#undef vector
 namespace std { template<> void vector<int*>::_Tidy() throw(); }
 
 

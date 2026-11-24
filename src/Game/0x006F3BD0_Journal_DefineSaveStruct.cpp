@@ -1,9 +1,6 @@
 #include <string.h>
 #include "Gff4/Template.h"
-// RootedFile's legacy vector declaration is independent of the STL vector.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 
 
 

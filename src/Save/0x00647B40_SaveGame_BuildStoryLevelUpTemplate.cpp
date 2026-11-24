@@ -1,8 +1,5 @@
 #include <string.h>
-// Keep RootedFile's legacy vector separate from the VC8 vector declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Supply cleanup and value construction omitted by the verified declarations.
 #include "Gff4/Template.h"

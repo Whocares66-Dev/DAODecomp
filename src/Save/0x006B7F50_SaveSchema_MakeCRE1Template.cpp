@@ -1,8 +1,6 @@
 #include <string.h>
 // Keep the rooted-file header's minimal vector separate from the STL declaration.
-#define vector RootedVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Restore the inline lifetime operations used by the original caller.
 #include "Gff4/Template.h"

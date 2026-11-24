@@ -1,11 +1,9 @@
 #include <string.h>
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 // Isolate the legacy declarations from the verified standard-library types.
-#define vector RootedFileVector
 #define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 #undef TypeWord
-#undef vector
 #include <vector>
 // Complete the inline operations omitted from the verified declarations.
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)

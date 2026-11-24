@@ -2,9 +2,7 @@
 #include <new>
 #include <vector>
 // Isolate RootedFile's compact vector ABI from the STL template.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 // Complete the vector specialization's out-of-line cleanup declaration.
 #include "Gff4/Template.h"
 

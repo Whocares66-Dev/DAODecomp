@@ -1,9 +1,7 @@
 // Candidate for 0x0074A0E0 SaveGame::MakeAppearancePoolTemplate.
 #include <string.h>
 // Keep RootedFile's minimal vector separate from the standard vector.
-#define vector RootedVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Supply the inline cleanup and initialization operations omitted by the header.
 #include "Gff4/Template.h"

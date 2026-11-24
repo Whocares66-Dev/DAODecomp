@@ -1,8 +1,5 @@
 #include <string.h>
-// Isolate RootedFile's legacy vector declaration from the VC8 standard library.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Supply the inline lifetime operations omitted from the vector specialization.
 #include "Gff4/Template.h"

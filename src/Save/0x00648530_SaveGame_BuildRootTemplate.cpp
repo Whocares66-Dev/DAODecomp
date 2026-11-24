@@ -1,8 +1,6 @@
 #include <string.h>
 // Isolate RootedFile's single-parameter vector declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Restore inline construction and cleanup without changing the header layout.
 #include "Gff4/Template.h"

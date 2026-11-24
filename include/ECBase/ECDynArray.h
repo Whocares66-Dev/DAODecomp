@@ -8,6 +8,7 @@ public:
     ECDynArray(unsigned int count = 0);
     ECDynArray(const ECDynArray& other);
     ECDynArray(const T* items, unsigned int count);
+    ECDynArray& operator=(const ECDynArray& other);
     void ReserveIfAboveSize(unsigned int n);
     void FUN_005198D0(bool releaseMemory);
     ~ECDynArray();
@@ -66,6 +67,14 @@ template<class T> ECDynArray<T>::ECDynArray(unsigned int count)
 template<class T> ECDynArray<T>::ECDynArray(const ECDynArray& other)
 {
     std::vector<T>::operator=(other);
+}
+
+// Out of line, one COMDAT per element type (e.g. ECDynArray<PrereqItem> 0x0049C7E0, <ECBase::ECString> 0x004AC490,
+// <Gff4::Template> 0x004DE3A0; about 30 in the exe): the vector's assignment, then this.
+template<class T> ECDynArray<T>& ECDynArray<T>::operator=(const ECDynArray& other)
+{
+    std::vector<T>::operator=(other);
+    return *this;
 }
 
 // Out of line (e.g. ECDynArray<unsigned int> 0x00634F20, ECDynArray<Math::Float4> 0x00507F00).

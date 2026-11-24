@@ -1,10 +1,8 @@
 #include "../../include/SubAction.h"
 // Isolate legacy declarations that conflict with the Template header's STL.
-#define vector RootedFileVector
 #define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"
 #undef TypeWord
-#undef vector
 #include <vector>
 // The verified vector specialization omits its nonthrowing cleanup declaration.
 #include "Gff4/Template.h"

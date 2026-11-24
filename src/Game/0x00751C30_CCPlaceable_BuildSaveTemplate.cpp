@@ -1,11 +1,9 @@
 #include <string.h>
 #include "Gff4/TypeWord.h"
 // RootedFile carries a legacy one-parameter vector declaration.
-#define std RootedFileStd
 #define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"
 #undef TypeWord
-#undef std
 #include "Gff4/Template.h"
 
 

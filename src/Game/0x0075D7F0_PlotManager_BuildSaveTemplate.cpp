@@ -1,8 +1,6 @@
 #include <string.h>
 // Keep the two verified vector layouts distinct in this translation unit.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include "Gff4/Template.h"
 namespace std { template<> void vector<unsigned int>::_Tidy() throw(); }
 struct VectorCleanup : std::vector<unsigned int> {

@@ -3,7 +3,6 @@
 // Keep RootedFile's vector layout helper separate from the standard vector
 // used by the save-template helpers.
 #pragma push_macro("vector")
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
 #pragma pop_macro("vector")
 

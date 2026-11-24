@@ -1,8 +1,6 @@
 #include <string.h>
 // RootedFile carries a distinct vector declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Supply the cleanup and value constructors omitted by the header.
 #include "Gff4/Template.h"

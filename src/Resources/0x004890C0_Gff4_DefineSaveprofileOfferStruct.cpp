@@ -1,8 +1,5 @@
 #include <string.h>
-// Isolate the rooted-file header's legacy vector from the STL specialization.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Complete the inline lifetime operations without changing either class layout.
 #include "Gff4/Template.h"

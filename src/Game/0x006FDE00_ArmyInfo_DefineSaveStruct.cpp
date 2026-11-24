@@ -1,7 +1,5 @@
 #include <string.h>
-#define vector RootedVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // The verified vector specialization omits the legacy cleanup entry point.
 #include "Gff4/Template.h"

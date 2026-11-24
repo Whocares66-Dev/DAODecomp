@@ -1,8 +1,5 @@
 #pragma once
-namespace Gff4 {
-class FieldType { public: unsigned int value; FieldType(unsigned int v) : value(v) {} FieldType(const FieldType& o) : value(o.value) {} };
-class Template { public: void AddField(unsigned int, FieldType); };
-}
+#include "Gff4/Template.h"
 class CreatureProperty {
 public:
     virtual void vf00() = 0;

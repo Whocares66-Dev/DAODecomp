@@ -1,8 +1,6 @@
 #include <string.h>
 // Keep RootedFile's minimal vector separate from the STL declaration.
-#define vector RootedVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Restore the inline operations used by the original template builder.
 #include "Gff4/Template.h"

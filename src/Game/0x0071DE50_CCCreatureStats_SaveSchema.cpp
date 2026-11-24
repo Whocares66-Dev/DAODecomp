@@ -1,20 +1,5 @@
 #include "Gff4/RootedFile.h"
 
-struct SchemaTag {
-    int tag;
-    int unk04;
-    int unk08;
-    int unk0C;
-};
-
-struct SchemaHolder {
-    SchemaTag t;
-    std::vector<void*> v;
-    SchemaHolder() : t(), v(*(const std::vector<void*>*)0) {
-        t.tag = 0x31535243;
-    }
-};
-
 class CCCreatureStats {
 public:
     static void __cdecl SaveSchema_Fields(void* builder, unsigned char flag);
@@ -24,7 +9,7 @@ public:
 // FUNCTION: 0x0071DE50
 unsigned int __cdecl CCCreatureStats::SaveSchema(void* builder)
 {
-    SchemaHolder h;
-    CCCreatureStats::SaveSchema_Fields(&h.t.tag, (unsigned char)(unsigned int)builder);
-    return ((Gff4::RootedFile*)builder)->AddTemplate(&h.t.tag);
+    Gff4::Template t(0x31535243);
+    CCCreatureStats::SaveSchema_Fields(&t, (unsigned char)(unsigned int)builder);
+    return ((Gff4::RootedFile*)builder)->AddTemplate(&t);
 }

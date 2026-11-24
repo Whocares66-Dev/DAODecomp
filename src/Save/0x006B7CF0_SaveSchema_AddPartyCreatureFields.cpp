@@ -1,8 +1,6 @@
 #include <string.h>
 // RootedFile carries a distinct single-parameter vector declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Supply the inline value constructors and cleanup used by this caller.
 #include "Gff4/Template.h"

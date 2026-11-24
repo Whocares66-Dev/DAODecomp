@@ -4,9 +4,7 @@
 // RootedFile.h supplies a separate single-parameter vector declaration.
 #include "Gff4/TypeWord.h"
 #define TypeWord FileTypeWord
-#define vector FileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #undef TypeWord
 
 // Supply the inline field-word constructors and vector cleanup used at this call site.
