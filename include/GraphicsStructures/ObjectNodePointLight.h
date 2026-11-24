@@ -1,4 +1,5 @@
 #pragma once
+#include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/IAnimatableNode.h"
@@ -16,54 +17,6 @@ class Object;
 class ObjectNodePointLightBlueprint { public: char pad[0x15c]; bool isStatic; };
 struct ColorVec { float g,r,b,w; };
 struct Color4 { float v[4]; Color4() { v[0]=0.0f; v[1]=0.0f; v[2]=0.0f; v[3]=0.0f; } };
-class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
-public:
-    virtual ~ObjectNode();
-    virtual int* GetModelSpaceMatrix();
-    virtual void GetWorldTranslation(float *pos4);
-    virtual void GetWorldRotation(float *quat4);
-    virtual void UpdateAndGetWorldTranslation(float *pos4);
-    virtual void UpdateAndGetWorldRotation(float *quat4);
-    virtual void EnsureTransformsUpdated();
-    virtual int* GetVertexStreamMask();
-    virtual int* GetLocalTranslation();
-    virtual void GetBindMatrices(float *bind16, float *inverseBind16);
-    virtual void *GetName();
-    virtual void GetWorldMatrix(void *outMatrix);
-    virtual int GetPhysicsActor();
-    virtual void* GetOwnerSimulatable();
-    virtual void ClearPhysicsActor();
-    virtual void MarkPhysicsMoved();
-    virtual void SetFaceFXTransform(const float *rotation4, const float *translation4, int unused);
-    virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name);
-    virtual void* SetVector4ArrayParameter(void* name, void* values);
-    virtual void GetMemoryFootprint(int *a, int *b);
-    virtual void GetKind();
-    virtual void *GetExportValue(int id, unsigned char *found);
-    virtual void SetRoom();
-    virtual void vf40();
-    virtual void UpdateWorldTransform();
-    virtual void UpdateBindPose();
-    virtual void ApplyMorph();
-    virtual void BakeWorldPlacement();
-    virtual void CreatePhysicsActors(void *physicsScene);
-    virtual void AttachPhysicsActors(void *physicsScene);
-    virtual void DetachPhysicsActors(void *arg);
-    virtual void IsWorldPlacementBaked();
-    virtual void AttachToObject();
-    virtual void ClearAttachDependency();
-    virtual void DeleteAttachDependency();
-    virtual void CollectResourceFootprint(void *visitor);
-    virtual void GetWorldTranslationXYZ(float *xyz);
-    virtual void CopyLocalTransformFrom(const void *other);
-    virtual void GetSimulatableNode();
-    virtual void SetOwner(void *owner);
-    char pad0[0x154 - 0x10];
-    Object* object154;
-    char pad158[0x174 - 0x158];
-    ObjectNodePointLightBlueprint* blueprint;
-    char pad178[0x180 - 0x178];
-};
 class ILight { public: virtual ~ILight(); virtual void MarkPriority(); virtual void GetPosition(float*); virtual void* GetName(); virtual void vf10(); virtual void Get(); };
 class ObjectNodeLight : public ObjectNode, public ILight {
 public:
