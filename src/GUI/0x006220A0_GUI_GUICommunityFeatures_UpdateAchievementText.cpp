@@ -2,20 +2,10 @@
 
 #include <LocString.h>
 
-namespace ECBase {
-namespace ECString {
-void __cdecl Format(void* dest, unsigned short* format, ...);
-}
-}
-
-
+// The format is the LocString's text, read through ECString::c_str().
 __forceinline unsigned short* FormatOf(void* p)
 {
-    unsigned int* t = (unsigned int*)p;
-    if (t[6] >= 8) {
-        return *(unsigned short**)(t + 1);
-    }
-    return (unsigned short*)(t + 1);
+    return (unsigned short*)((const ECBase::ECString*)p)->c_str();
 }
 
 class AchData {
