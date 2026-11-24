@@ -16,7 +16,7 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
     if (r.found) {
         const Multithreading::SynchSafePointer<ModelAnimation>& v = r.it->second;
         out = v;
-        if (out.target != 0) out.CommitReference();
+        if (out.target != 0) out.MakeStrong();
     }
     lock.Unlock();
     return out;

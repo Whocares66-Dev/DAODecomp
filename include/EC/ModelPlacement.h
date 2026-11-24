@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "ECBase/ECString.h"
 namespace Gff4 { class StructReader; }
 #include <windows.h>
 #include <xmmintrin.h>
@@ -28,7 +29,7 @@ namespace EC {
 class ModelPlacement { public:
  static void* CreateObject(void*); ~ModelPlacement(); ModelPlacement(); void* operator=(void*); ModelPlacement(const ModelPlacement&); void ReadLightmapAtlases(Gff4::StructReader*);
  struct LightmapAtlas { LightmapAtlas(const std::wstring& n,const void* v,const std::wstring& p):name(n),vec(v),path(p) {} std::wstring name; Math::VectorUA4f vec; std::wstring path; };
- Block24 unk0; std::wstring unk24; std::wstring unk40; ModelPlacementOverrides overrides; GraphicsStructures::ObjectParams unkB0; unsigned char unk13c,unk13d;
+ Block24 unk0; ECBase::ECString unk24; ECBase::ECString unk40; ModelPlacementOverrides overrides; GraphicsStructures::ObjectParams unkB0; unsigned char unk13c,unk13d;
 };
 }
 
