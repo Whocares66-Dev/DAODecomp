@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
 
-#include "NamedWStringMap.h"
+#include "WStringMap.h"
 
 namespace Eclipse {
 
@@ -49,7 +49,7 @@ public:
     bool unk60;
     bool windowActive;
     char pad1[2];
-    NamedWStringMap cursors;
+    WStringMap<void*> cursors;
     void* currentCursor;
     int lastMouseX;
     int lastMouseY;
@@ -60,7 +60,7 @@ public:
 // FUNCTION: 0x004169B0
 Eclipse::PlatformWin32::~PlatformWin32()
 {
-    NamedWStringMap::Iterator i;
+    WStringMap<void*>::Iterator i;
     for (cursors.Begin(i); i.valid; cursors.Next(i)) {
         DestroyCursor((HCURSOR)cursors.Value(i));
     }

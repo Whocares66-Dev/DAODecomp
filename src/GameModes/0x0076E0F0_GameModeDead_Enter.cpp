@@ -8,17 +8,13 @@
 #undef __forceinline
 #include "CResARE.h"  // verified class header (tools/adopt.py)
 // The input-mode header's legacy STL declarations require their own namespace.
-#include <utility>
-namespace InputModesStd { using ::std::pair; }
-#define std InputModesStd
 #include "InputModes.h"
-#undef std
 
 #include "ResRef.h"
 
 #pragma pack(push, 1)
 struct __declspec(align(4)) TelemetryLocals {
-    char gap[3]; char copy[sizeof(ResRef)]; std::wstring text;
+    char gap[3]; char copy[sizeof(ResRef)]; ECBase::ECString text;
     inline TelemetryLocals() {}
     inline ~TelemetryLocals() {}
 };
@@ -46,7 +42,7 @@ public:
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned lo, unsigned hi, const std::wstring* buf, int zero);
+    void SendOnlineTelemetry(unsigned lo, unsigned hi, const ECBase::ECString* buf, int zero);
 };
 
 class EclipseGame {
@@ -143,8 +139,8 @@ public:
     CameraRig* cameraRig;
 };
 
-struct GameModeName : std::wstring {
-    inline GameModeName(const wchar_t* s) : std::wstring(s) {}
+struct GameModeName : ECBase::ECString {
+    inline GameModeName(const wchar_t* s) : ECBase::ECString(s) {}
     inline ~GameModeName() {}
 };
 
@@ -178,7 +174,7 @@ void GameModeDead::Enter()
     GameModeName name(L"GameModeDead");
     position.slot = 0;
     static_cast<InputModes*>(InputModes::Get())->Activate(
-        &position.slot, reinterpret_cast<InputModesStd::wstring*>(&name));
+        &position.slot, *reinterpret_cast<ECBase::ECString*>(&name));
 }
 
 

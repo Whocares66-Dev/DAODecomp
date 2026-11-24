@@ -7,6 +7,7 @@
 #include <NxController.h>
 #include <NxControllerManager.h>
 #include <new>
+#include "WStringMap.h"
 
 #include "Physics/PhysicsActorPairFiltering.h"
 #define DAO_PHYSICS_TYPED_CREATE_MATERIAL
@@ -15,9 +16,6 @@
 #include "Multithreading/Mutex.h"
 #define std MaterialStd
 #include "Physics/MaterialPrototype.h"
-#undef std
-#define std NamedStorage
-#include "NamedWStringMap.h"
 #undef std
 
 struct Elem36;
@@ -31,8 +29,6 @@ template<class T> class vector { public: int alloc; T* first; T* last; T* end; v
  __forceinline void push_back(const T& value) { if (size()<capacity()) { T* dest=last; *dest=value; last=dest+1; } else { T* pos=last; if(first>pos) _invalid_parameter_noinfo(); struct { void* a; void* b; } it; insert(&it,this,pos,(void*)&value); } } };
 template<> class vector<bool> { public: int a,b,c,d,e; vector(): a(0),c(0),d(0),e(0) {} ~vector(); };
 }
-namespace std { template<class T> struct _Allocator_base {}; template<class T> struct allocator : _Allocator_base<T> { allocator() throw() {} allocator(const allocator&) throw() {} }; }
-namespace std { template<class A,class B,class R> struct binary_function {}; template<class T> struct less : binary_function<T,T,bool> {}; }
 namespace stdext {
 template<class T> struct hash_compare { std::less<T> comp; hash_compare() : comp() {} };
 template<class K,class V> struct _Hmap_traits { typedef hash_compare<K> key_compare; typedef std::allocator<V> allocator_type; };
@@ -98,7 +94,7 @@ class PhysicsScene : public IPhysicsScene { public:
  virtual void LoadStaticPhysics();
  virtual bool IsStaticPhysicsLoaded();
  virtual void Step();
- Multithreading::Mutex mutex; NxScene* nxScene; NxControllerManager* controllerManager; PhysicsWorld* world; NamedWStringMap map30;
+ Multithreading::Mutex mutex; NxScene* nxScene; NxControllerManager* controllerManager; PhysicsWorld* world; WStringMap<void*> map30;
  stdext::hash_map<unsigned,MaterialPrototype*> idMap; std::vector<NxMaterial*> materials; std::vector<MaterialPrototype*> materialPrototypes; bool unkAC, unkAD; char padAE[2];
  PhysicsContactReport contactReport; PhysicsTriggerReport triggerReport; float unkCC; bool unkD0; char padD1[3];
  std::set<void*> dynamicActors; std::vector<NxActor*> loadedActors;

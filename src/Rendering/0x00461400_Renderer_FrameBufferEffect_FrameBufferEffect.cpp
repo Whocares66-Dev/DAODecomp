@@ -1,7 +1,4 @@
-// The map header provides its own fixed-layout string and tree declarations.
-#define std NamedWStringMapDetails
-#include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
-#undef std
+#include "WStringMap.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
 namespace std {
@@ -21,7 +18,7 @@ private:
     unsigned char enabled;
     ECBase::ECString name;
     std::vector<void*> stages;
-    NamedWStringMap resources;
+    WStringMap<void*> resources;
     std::vector<void*> dependents;
     std::vector<void*> requirements;
     unsigned int layer;

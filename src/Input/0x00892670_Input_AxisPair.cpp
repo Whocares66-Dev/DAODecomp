@@ -39,7 +39,7 @@ public:
 int* InputAxisPair::AxisPair(int* out, int* key)
 {
     int* k = key;
-    if (((InputModes*)InputModes::Get())->AllowsInput(*(const std::wstring*)k)) {
+    if (((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)k)) {
         unsigned int idx = *((std::list<unsigned int>*)map[k])->front();
         InputBinding* b;
         if (idx < BindingCount())

@@ -6,12 +6,12 @@
 
 // The game's narrow-string constructor initializes a wstring in place.
 class CombatInputName {
-    int storage[sizeof(std::wstring) / sizeof(int)];
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
     void FUN_004C4140(const char* text);
 public:
     explicit CombatInputName(const char* text) { FUN_004C4140(text); }
-    ~CombatInputName() { value()->~wstring(); }
-    std::wstring* value() { return reinterpret_cast<std::wstring*>(storage); }
+    ~CombatInputName() { value()->~ECString(); }
+    ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
 #include <GameModeExplore.h>
@@ -27,5 +27,5 @@ void GameModeCombat::Enter()
     GameModeExplore::Enter();
     CombatInputName name("GameModeCombat");
     int slot = 0;
-    ((InputModes*)InputModes::Get())->Activate(&slot, name.value());
+    ((InputModes*)InputModes::Get())->Activate(&slot, *name.value());
 }

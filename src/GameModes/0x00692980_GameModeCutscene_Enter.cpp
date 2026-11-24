@@ -1,9 +1,7 @@
 #include <windows.h>
 // InputModes.h describes the string storage but omits the literal constructor.
 // Supplement its declaration locally, without introducing another string type.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"
-#undef cap
 #include "Quaternion.h"
 #define Vec4 SceneVec4
 #define Quaternion SceneQuaternion
@@ -76,6 +74,29 @@ public:
     void Enter();
 };
 
+// The names and text below are the caller's temporaries too.
+__forceinline void ActivateInputMode(const ECBase::ECString& name)
+{
+    int slot = 0;
+    static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
+}
+
+__forceinline void SetSubtitle(void* subtitleText, const ECBase::ECString& text)
+{
+    ((void (__thiscall*)(void*, const void*))(*(void***)subtitleText)[0x54 / 4])(subtitleText, &text);
+}
+
+// The token's name is the caller's temporary (no /GS buffer cookie, as the original): an inline helper taking it by
+// const reference (AGENTS.md's string rules).
+__forceinline void RegisterCutsceneToken(const ECBase::ECString& token, void* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned crc = Crc32Wide((void*)token.c_str(), token.size());
+    tm->SetObject(crc, object);
+    void** inner = (void**)((char*)tm + 4);
+    ((void (__thiscall*)(void*, const void*, unsigned))(*(void***)inner)[0x14 / 4])(inner, &token, crc);
+}
+
 extern Graphics::IGraphicsInternal* g_graphics;
 extern CClientExoApp* g_clientExoApp;
 
@@ -97,10 +118,7 @@ void GameModeCutscene::Enter()
 
     g_clientExoApp->gameModeController->ShowRoofsForScene(false);
 
-    {
-        std::wstring s(L"");
-        ((FnVArg)(*(void***)&subtitleText)[0x54 / 4])(&subtitleText, &s);
-    }
+    SetSubtitle(&subtitleText, L"");
 
     CCreature* creature = GetControlledCreature();
     if (creature != 0) {
@@ -135,16 +153,7 @@ void GameModeCutscene::Enter()
         player->Start();
     }
 
-    {
-        std::wstring token(L"Cutscene");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        const wchar_t* data = *(const wchar_t**)&token.pad0[1];
-        if (token.cap < 8) data = (const wchar_t*)&token.pad0[1];
-        unsigned crc = Crc32Wide((void*)data, token.len);
-        tm->SetObject(crc, this);
-        void** inner = (void**)((char*)tm + 4);
-        ((void (__thiscall*)(void*, void*, unsigned))(*(void***)inner)[0x14 / 4])(inner, &token, crc);
-    }
+    RegisterCutsceneToken(L"Cutscene", this);
 
     ((FnV)(*(void***)*(void**)((char*)g_clientExoApp + 0x158))[0x88 / 4])(*(void**)((char*)g_clientExoApp + 0x158));
 
@@ -154,9 +163,5 @@ void GameModeCutscene::Enter()
     }
     GameModes::ClearType2EffectVisualsInArea();
 
-    {
-        std::wstring name(L"GameModeCutscene");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Activate(&slot, &name);
-    }
+    ActivateInputMode(L"GameModeCutscene");
 }

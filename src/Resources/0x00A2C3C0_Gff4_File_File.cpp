@@ -4,7 +4,7 @@
 // Complete cleanup declarations for the recovered pointer-vector specialization.
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 #undef wstring
-#include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
+#include "WStringMap.h"
 #include <functional>
 #include <string.h>
 // out of line in the exe
@@ -51,7 +51,7 @@ public:
     int unk3c;
     HashWrap hashes;
     ECBase::ECDynArray<unsigned char> bytes70;
-    NamedWStringMap names80;
+    WStringMap<void*> names80;
 };
 }
 

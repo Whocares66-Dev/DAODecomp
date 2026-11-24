@@ -1,7 +1,5 @@
 // Supply the narrow-string constructor used by both GUI context commands.
-#define cap cap; wstring(const char*)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
 namespace std {
 template <class T>
 class vector {
@@ -13,7 +11,7 @@ public:
 
 class Core {
 public:
-    int VectorIndexOf(std::wstring* name);
+    int VectorIndexOf(ECBase::ECString* name);
 };
 
 class GuiFSCommand {
@@ -22,18 +20,18 @@ public:
     void EraseVectorRange(unsigned int index, int count);
 };
 
-extern std::vector<std::wstring> g_guiContextStack;
-extern std::wstring* DAT_00c315c0;
-extern std::wstring* DAT_00c315c4;
+extern std::vector<ECBase::ECString> g_guiContextStack;
+extern ECBase::ECString* DAT_00c315c0;
+extern ECBase::ECString* DAT_00c315c4;
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x0051FA40
 void GuiFSCommand::PopContext(int unused, const char* text)
 {
-    std::wstring name(text);
+    ECBase::ECString name(text);
     int index;
     {
-        std::wstring key(text);
+        ECBase::ECString key(text);
         index = ((Core*)&g_guiContextStack)->VectorIndexOf(&key);
     }
     if (index >= 0) {
@@ -43,12 +41,12 @@ void GuiFSCommand::PopContext(int unused, const char* text)
             (DAT_00c315c4 - DAT_00c315c0) == 0) {
             char flag[4];
             *(int*)flag = 1;
-            ((InputModes*)InputModes::Get())->Deactivate((int*)flag, &name);
+            ((InputModes*)InputModes::Get())->Deactivate((int*)flag, name);
         } else {
             char flag[4];
             *(int*)flag = 1;
-            std::wstring* top = g_guiContextStack.back();
-            ((InputModes*)InputModes::Get())->Activate((int*)flag, top);
+            ECBase::ECString* top = g_guiContextStack.back();
+            ((InputModes*)InputModes::Get())->Activate((int*)flag, *top);
         }
     }
 }

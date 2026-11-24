@@ -26,7 +26,7 @@ class Input { public:
 };
 // FUNCTION: 0x00892340
 bool Input::IsDown(int* key) {
- if (!((InputModes*)InputModes::Get())->AllowsInput(*(const std::wstring*)key)) return false;
+ if (!((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)key)) return false;
  BindingList* list=(BindingList*)map[key];
  struct Iterator {
    std::pair<std::_Tree_iterator<int>,bool> position;

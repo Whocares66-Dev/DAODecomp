@@ -2,13 +2,13 @@
 
 // The game's narrow-string constructor initializes a wstring in place.
 class ContextName {
-    __declspec(align(4)) char storage[sizeof(std::wstring)];
+    __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
     void FUN_004C4140(const char* text);
 
 public:
     explicit ContextName(const char* text) { FUN_004C4140(text); }
-    ~ContextName() { value()->~wstring(); }
-    std::wstring* value() { return reinterpret_cast<std::wstring*>(storage); }
+    ~ContextName() { value()->~ECString(); }
+    ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
 class GuiFSCommand {

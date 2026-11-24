@@ -1,8 +1,15 @@
 // Supply the wide-string constructor omitted from the shared declaration.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -69,7 +76,7 @@ public:
 class SoundManager {
 public:
     static SoundManager* Get();
-    void SetCategoryPaused(std::wstring* name, bool paused);
+    void SetCategoryPaused(const ECBase::ECString* name, bool paused);
 };
 
 class CCArea {
@@ -151,6 +158,12 @@ public:
     void Leave(int arg);
 };
 
+// The category names are the caller's temporaries too.
+__forceinline void ResumeSoundCategory(const ECBase::ECString& name)
+{
+    SoundManager::Get()->SetCategoryPaused(&name, false);
+}
+
 // FUNCTION: 0x0076BEC0
 void GameModePartyPicker::Leave(int arg)
 {
@@ -181,18 +194,10 @@ void GameModePartyPicker::Leave(int arg)
     v0f4.Clear(0);
     v104.Clear(0);
     v114.Clear(0);
+    ResumeSoundCategory(L"ambient");
+    ResumeSoundCategory(L"vfxamb_combat");
     {
-        std::wstring s(L"ambient");
-        SoundManager::Get()->SetCategoryPaused(&s, false);
-    }
-    {
-        std::wstring s(L"vfxamb_combat");
-        SoundManager::Get()->SetCategoryPaused(&s, false);
-    }
-    {
-        std::wstring name(L"GameModePartyPicker");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, L"GameModePartyPicker");
     }
     GameMode::Leave(arg);
 }

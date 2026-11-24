@@ -1,7 +1,7 @@
 // Candidate for 0x004168F0 Eclipse::PlatformWin32::PlatformWin32.
 
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
-#include "NamedWStringMap.h"  // verified class header (tools/adopt.py)
+#include "WStringMap.h"  // verified class header (tools/adopt.py)
 namespace Eclipse {
 
 }
@@ -51,7 +51,7 @@ public:
     bool unk60;
     bool windowActive;
     char pad1[2];
-    NamedWStringMap cursors;
+    WStringMap<void*> cursors;
     void* currentCursor;
     int lastMouseX;
     int lastMouseY;

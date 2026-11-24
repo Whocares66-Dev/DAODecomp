@@ -1,8 +1,15 @@
 // Supply the literal-constructor overload omitted by the minimal shared string
 // declaration. This adds no data members and leaves its verified layout intact.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputModeIn(int& slot, const ECBase::ECString& name)
+{
+    slot = 0;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 
 namespace GameModeController {
 void RequestCameraReset();
@@ -23,7 +30,5 @@ void GameModeMovie::Leave(int arg)
 {
     GameModeController::RequestCameraReset();
     GameMode::Leave(arg);
-    std::wstring name(L"GameModeMovie");
-    arg = 0;
-    ((InputModes*)InputModes::Get())->Deactivate(&arg, &name);
+    DeactivateInputModeIn(arg, L"GameModeMovie");
 }

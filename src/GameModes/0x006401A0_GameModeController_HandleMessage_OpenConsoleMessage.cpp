@@ -5,8 +5,8 @@ class WStringLiteral {
 public:
     void FUN_004C2480(const wchar_t*);
     __forceinline WStringLiteral(const wchar_t* s) { FUN_004C2480(s); }
-    __forceinline ~WStringLiteral() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
-    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    __forceinline ~WStringLiteral() { reinterpret_cast<ECBase::ECString*>(this)->~ECString(); }
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
 };
 
 class EclipseGame {
@@ -53,7 +53,7 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void* msg) {
     }
     {
         WStringLiteral name(L"Console");
-        static_cast<InputModes*>(InputModes::Get())->Push(reinterpret_cast<std::wstring*>(&name));
+        static_cast<InputModes*>(InputModes::Get())->Push(reinterpret_cast<ECBase::ECString*>(&name));
     }
     FUN_00401F30()->unk1EE = true;
     static_cast<Console::Console*>(Console::Console::Get())->vfC(DAT_00AF02C0);

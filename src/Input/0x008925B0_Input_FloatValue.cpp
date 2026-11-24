@@ -31,7 +31,7 @@ public:
 float Input::FloatValue(int* param_1)
 {
     int* key = param_1;
-    if (!((InputModes*)InputModes::Get())->AllowsInput(*(const std::wstring*)key))
+    if (!((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)key))
         return 0.0f;
     std::list<unsigned int>* lst = (std::list<unsigned int>*)map[key];
     unsigned int idx = *(volatile unsigned int*)lst->front();
