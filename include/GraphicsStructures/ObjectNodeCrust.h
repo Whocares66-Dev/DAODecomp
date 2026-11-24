@@ -9,7 +9,7 @@ namespace GraphicsStructures {
 class AttachDependency;
 class __declspec(align(16)) ObjectNodeCrust : public ObjectNode {
 public:
-    ObjectNodeCrust(void*, void*);
+    ObjectNodeCrust(Object* owner, ObjectNodeBlueprint* blueprint);
     virtual ~ObjectNodeCrust();
     virtual void* GetName();
     virtual void UpdateWorldTransform(void*, void*, void*);
