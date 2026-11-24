@@ -3,7 +3,6 @@
 #include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
 #include <xutility>
-class Stub { public: void NoOp(); };
 #include "ECBase/ECDynArray.h"
 #include <string>
 #include <vector>
@@ -12,7 +11,8 @@ namespace Graphics {
 struct TechniquePassState {
     int data[3];
     TechniquePassState();
-    ~TechniquePassState() { reinterpret_cast<Stub*>(this)->NoOp(); }
+    // out of line: the exe calls an empty body here, folded with every other empty member (0x005BDCF0)
+    ~TechniquePassState();
 };
 class MaterialPass : public IMemoryFootprint { public:
  virtual bool Load(); virtual void Apply(); virtual bool Validate(); virtual void Rebind(); virtual void ApplyParameter(); virtual bool vf1C();

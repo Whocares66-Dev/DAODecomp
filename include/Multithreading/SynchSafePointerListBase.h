@@ -101,6 +101,9 @@ public:
     unsigned int AcquireStrong();
     SynchSafePointerListBase();
     void Remove(unsigned int, bool);
+    // the holder list's size in bytes (Material::GetMemoryFootprint 0x00503410 calls it on its list base). The body
+    // 0x004D7C20 is folded with other byte-size getters (the address library's Stub::GetVectorByteSize_0x8).
+    int GetListByteSize();
     mutable std::vector<void*> list;
     mutable unsigned int strongCount;
     mutable Mutex mutex;
