@@ -1,8 +1,5 @@
 #include "GraphicsStructures/Object.h"
-// RemoteMaterial.h carries a private std::wstring: kept apart from the real one.
-#define wstring RemoteMaterialWString
-#include "GraphicsStructures/RemoteMaterial.h"  // verified class header (tools/adopt.py)
-#undef wstring
+#include "GraphicsStructures/RemoteMaterial.h"
 
 // FUNCTION: 0x00543EB0
 void GraphicsStructures::Object::ResetRemoteMaterial()
