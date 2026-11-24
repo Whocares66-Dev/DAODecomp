@@ -84,7 +84,7 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj* a, unsigned char flags, Trigge
             if (pv != 0) {
                 CClientExoApp* app = g_clientExoApp;
                 CCPlaceable* pl = (CCPlaceable*)app->GetPlaceableById(Physics::GetActorObjectId(b->f10));
-                if (pl != 0 && pl->f638 == 1 && pl->f6b0 == 0) {
+                if (pl != 0 && pl->baseType == 1 && pl->doorMoving == 0) {
                     ((PhysicsCtrlUser*)pv)->vf7C((char*)pv + 0x120, 1);
                 }
             }
