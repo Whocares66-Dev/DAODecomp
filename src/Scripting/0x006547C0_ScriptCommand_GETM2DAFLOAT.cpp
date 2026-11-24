@@ -1,12 +1,9 @@
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
-namespace std { class wstring { public: char pad[28]; wstring(); ~wstring(); }; }
-class String : public std::wstring { public: String ToLowerAscii(); };
-namespace ECBase { class ECString : public String { public: String Trim(const wchar_t*); unsigned Crc32(); }; }
+#include "ECBase/ECString.h"
+#include "CRules.h"
 
-class GdaStore { public: C2DASource* FindTable(unsigned); C2DASource* FindTableByName(void*); };
-class CRules { public: int unk0; GdaStore* gdaStore; };
-class CVirtualMachine { public: int StackPopInteger(int*); int StackPopString(std::wstring*); int StackPushFloat(float); };
+class CVirtualMachine { public: int StackPopInteger(int*); int StackPopString(ECBase::ECString*); int StackPushFloat(float); };
 extern CVirtualMachine* g_pVirtualMachine;
 extern CRules* g_rules;
 extern const wchar_t DAT_00ADEE0C[];
@@ -14,10 +11,10 @@ class ScriptCommand { public: int GETM2DAFLOAT(int, int); };
 // FUNCTION: 0x006547C0
 int ScriptCommand::GETM2DAFLOAT(int, int argc) {
  int tableId = -1;
- std::wstring colName;
+ ECBase::ECString colName;
  float value = 0.0f;
  int rowId = 0;
- std::wstring tableName;
+ ECBase::ECString tableName;
  if (!g_pVirtualMachine->StackPopInteger(&tableId)) return -639;
  if (!g_pVirtualMachine->StackPopString(&colName)) return -639;
  if (!g_pVirtualMachine->StackPopInteger(&rowId)) return -639;
@@ -25,7 +22,7 @@ int ScriptCommand::GETM2DAFLOAT(int, int argc) {
  C2DASource* table;
  if (tableId != -1) table = g_rules->gdaStore->FindTable(tableId);
  else { GdaStore* store = g_rules->gdaStore; table = store->FindTableByName(&tableName); }
- if (table) table->GetFloatByRowId(rowId, ((ECBase::ECString&)((ECBase::ECString&)colName).Trim(DAT_00ADEE0C).ToLowerAscii()).Crc32(), &value);
+ if (table) table->GetFloatByRowId(rowId, colName.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32(), &value);
  if (!g_pVirtualMachine->StackPushFloat(value)) return -638;
  return 0;
 }
