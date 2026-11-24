@@ -1,6 +1,6 @@
 // Candidate for 0x004A2850 OfferManager::ClearAddInItems. Check: python tools/daocheck.py <this file>
 
-#include "AddInItem.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInItemStandIns.h"  // verified class header (tools/adopt.py)
 
 
 void _invalid_parameter_noinfo();

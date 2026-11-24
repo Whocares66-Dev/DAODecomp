@@ -2,7 +2,7 @@
 // Isolate the compact dependency declarations from the verified ECString and VC8 STL.
 #define std AddInItemStd
 #define ECBase AddInItemECBase
-#include "AddInItem.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInItemStandIns.h"  // verified class header (tools/adopt.py)
 #undef ECBase
 #undef std
 extern "C" void __cdecl _invalid_parameter_noinfo();

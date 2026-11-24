@@ -43,7 +43,7 @@ public:
     virtual void SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual void InitializePhysics();
-    virtual void* GetExecutableVersion(void* out);
+    virtual ECBase::ECString GetExecutableVersion();
 
     int pad0[(0x34 - 0x04) / 4 + 0];
     RECT clipRect;

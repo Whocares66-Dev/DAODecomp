@@ -2,7 +2,7 @@
 #define pair AddInPair
 #define vector AddInVector
 #define ECString AddInString
-#include "AddInItem.h"
+#include "Legacy/AddInItemStandIns.h"
 #undef ECString
 #undef vector
 #undef pair

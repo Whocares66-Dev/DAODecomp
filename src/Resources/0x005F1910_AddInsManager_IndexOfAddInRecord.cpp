@@ -1,4 +1,4 @@
-#include "AddInRecord.h"
+#include "Legacy/AddInRecordStandIns.h"
 
 namespace std {
     template<class I, class T> I _Find(I first, I last, const T& value);

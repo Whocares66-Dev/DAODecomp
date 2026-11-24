@@ -1,4 +1,4 @@
-#include "AddInRecord.h"
+#include "Legacy/AddInRecordStandIns.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

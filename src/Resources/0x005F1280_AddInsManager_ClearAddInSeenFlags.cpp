@@ -1,5 +1,5 @@
 // Candidate for 0x005F1280 AddInsManager::ClearAddInSeenFlags.
-#include "AddInRecord.h"
+#include "Legacy/AddInRecordStandIns.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {

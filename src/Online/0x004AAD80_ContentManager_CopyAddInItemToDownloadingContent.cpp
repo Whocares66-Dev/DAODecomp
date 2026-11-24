@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #define std AddInStd
 #define ECBase AddInECBase
-#include "AddInItem.h"
+#include "Legacy/AddInItemStandIns.h"
 #undef ECBase
 #undef std
 #include "ECBase/ECString.h"

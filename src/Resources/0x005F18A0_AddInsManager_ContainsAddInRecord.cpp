@@ -1,5 +1,5 @@
 #include <algorithm>
-#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInRecordStandIns.h"  // verified class header (tools/adopt.py)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 bool operator==(const AddInRecord& a, const AddInRecord& b);

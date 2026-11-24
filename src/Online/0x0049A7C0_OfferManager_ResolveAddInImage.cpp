@@ -10,7 +10,7 @@
 // Isolate the legacy dependency declarations carried by AddInItem's header.
 #define std AddInStd
 #define ECBase AddInECBase
-#include "AddInItem.h"
+#include "Legacy/AddInItemStandIns.h"
 #undef ECBase
 #undef std
 
