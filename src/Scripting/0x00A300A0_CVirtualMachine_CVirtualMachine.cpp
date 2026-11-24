@@ -6,7 +6,6 @@
 
 // Preserve the VM's embedded stack storage and automatic cleanup.
 struct VMStackStorage : CVirtualMachineStack {
-    int pad[6];
     ~VMStackStorage() { Clear(); }
 };
 
