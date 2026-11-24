@@ -12,8 +12,6 @@ public:
     __forceinline String() { FUN_004C0D90(); }
     __forceinline ~String() { text().~ECString(); }
     ECBase::ECString& text() { return *(ECBase::ECString*)storage; }
-    int WideToLong();
-    float WideToFloat();
 };
 
 // This operation is not yet exposed by FlatRef.h.
@@ -50,7 +48,7 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
         if (value.text().length() == 0) {
             heightAxis = 0;
         } else {
-            heightAxis = value.WideToLong();
+            heightAxis = value.text().WideToLong();
         }
         {
             ECBase::ECString name(L"HeightExtent");
@@ -59,7 +57,7 @@ void GraphicsStructures::ReadPHYMeshShape(XML_Document_Node* xml, Gff4::FlatRef*
         if (value.text().length() == 0) {
             heightExtent = 0.0f;
         } else {
-            heightExtent = value.WideToFloat();
+            heightExtent = value.text().WideToFloat();
         }
         meshFlags = 0;
         bool isSSC;

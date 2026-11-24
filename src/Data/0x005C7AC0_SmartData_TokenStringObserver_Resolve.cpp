@@ -1,12 +1,6 @@
-namespace ECBase { template<class T> class ECDynArray; }
-// TokenPath uses the game's out-of-line wide string operations.
-#define wstring VC8WString
-#include "SmartData/IAttribute.h"
-#undef wstring
-#include "SmartData/TokenPath.h"
-
-// Observer's header supplies a separate container stand-in for its private member.
-#include "Messages/Observer.h"
+#include "SmartData/TokenManager.h"
+#include "SmartData/TokenStringReplacer.h"
+#include "ECBase/ECDynArray.h"
 
 namespace SmartData {
 class NullAttribute;
@@ -21,62 +15,11 @@ template<> vector<SmartData::TokenPath>::~vector();
 }
 
 namespace ECBase {
-template<> class ECDynArray<SmartData::IAttribute*> : public std::vector<SmartData::IAttribute*> {
-    typedef SmartData::IAttribute* Element;
-public:
-    explicit ECDynArray(unsigned count) : std::vector<Element>(count) {}
-
-    __forceinline Element& operator[](unsigned index) {
-        if (index < size())
-            return std::vector<Element>::operator[](index);
-        return s_default;
-    }
-
-    static Element s_default;
-};
-
-template<> class ECDynArray<SmartData::TokenPath> : public std::vector<SmartData::TokenPath> {
-    typedef SmartData::TokenPath Element;
-public:
-    explicit ECDynArray(unsigned count) : std::vector<Element>(count) {}
-
-    __forceinline Element& operator[](unsigned index) {
-        if (index < size())
-            return std::vector<Element>::operator[](index);
-        return s_default;
-    }
-
-    static Element s_default;
-};
+template<> ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
+template<> ECDynArray<SmartData::TokenPath>::~ECDynArray();
 }
 
 namespace SmartData {
-class TokenManager {
-public:
-    static TokenManager* Get();
-    IAttribute* ResolvePath(const TokenPath& path, std::vector<IAttribute*>* trail);
-    std::wstring ReplaceTokens(const std::wstring& text, std::vector<TokenPath>* paths);
-};
-
-class TokenStringObserver : public Messages::Observer {
-public:
-    virtual void UpdateValue();
-    virtual void OnNotify(void* attribute);
-    virtual void OnNotifierDestroyed(void* attribute);
-    virtual ~TokenStringObserver();
-
-    void Resolve(Messages::Observable* skipOwner);
-    static bool s_updateEnabled;
-    std::wstring text;
-    bool resolved;
-    bool dirty;
-    bool singlePath;
-    IAttribute* finalAttribute;
-    int unk38;
-    float delay;
-    float elapsed;
-};
-
 __forceinline Messages::Observable* GetObservable(IAttribute* attribute) {
     // The verified IAttribute header still declares slot 0x48 with a void return.
     typedef Messages::Observable* (__thiscall *Accessor)(IAttribute*);

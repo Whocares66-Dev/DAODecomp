@@ -133,7 +133,7 @@ class GFxKey
         BracketRight = 221,
         Quote = 222,
 
-        KeyCount
+        KeyCount = 224  
     };
 };
 

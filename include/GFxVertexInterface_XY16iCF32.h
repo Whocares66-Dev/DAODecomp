@@ -1,26 +1,40 @@
 #pragma once
+#include "gfx/GFxVertex.h"
 
-struct VertexData { int pad[2]; int value; };
-
-class GFxVertexInterface {
+class GFxVertexInterface_XY16iCF32 : public GFxVertexInterface
+{
 public:
-    virtual ~GFxVertexInterface() {}
-    virtual void vfunction2(short*, float, float, unsigned);
-    virtual void vfunction3(short*, float, float);
-    virtual void Get(char*, float*, float*);
-    virtual void unk10();
-    virtual void SetIndex(char*, int);
-    virtual int GetOther(char*);
-    virtual int GetIndex(char*);
-};
+    struct Vertex
+    {
+        SInt16 x;
+        SInt16 y;
+        UInt32 Color;
+        UInt32 Factor;
+    };
 
-class GFxVertexInterface_XY16iCF32 : public GFxVertexInterface {
-public:
-    virtual ~GFxVertexInterface_XY16iCF32() {}
-    virtual void vfunction2(short* out, float x, float y, unsigned value);
-    static void __stdcall FUN_009E3390(GFxVertexInterface_XY16iCF32*, int);
-    static int __stdcall FUN_009E33A0(VertexData*);
-    int unk4;
-    int unk8;
+    virtual void InitVertex(GFxVertexType* vertexArg, Float xArg, Float yArg, UInt32 colorArg);  // 0x009E3350
+    virtual void SetXY(GFxVertexType* vertexArg, Float xArg, Float yArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        pVar->x = (SInt16)xArg;
+        pVar->y = (SInt16)yArg;
+    }
+    virtual void GetXY(GFxVertexType* vertexArg, Float* pxArg, Float* pyArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        *pxArg = (Float)pVar->x;
+        *pyArg = (Float)pVar->y;
+    }
+    virtual void SetColor(GFxVertexType* vertexArg, UInt32 colorArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        pVar->Color = colorArg;
+    }
+    virtual UInt32 GetColor(GFxVertexType* vertexArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        return pVar->Color;
+    }
+    virtual void SetFactor(GFxVertexType* vertexArg, UInt32 factorArg);                          // 0x009E3390
+    virtual UInt32 GetFactor(GFxVertexType* vertexArg);                                          // 0x009E33A0
 };
-

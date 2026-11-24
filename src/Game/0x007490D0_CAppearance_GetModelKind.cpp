@@ -1,15 +1,5 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    char raw[0x1c];
-    wstring();
-    ~wstring();
-};
-}
-
-struct String {
-    std::wstring* ToLowerAscii(void* out);
-};
+#include "ECBase/ECString.h"
 
 
 extern CRules* g_rules;
@@ -23,10 +13,6 @@ public:
     unsigned int GetModelKind(unsigned char original);
 };
 
-struct WStrSlot {
-    int f0, f1, f2, f3, f4, f5, f6;
-};
-
 // FUNCTION: 0x007490D0
 unsigned int CAppearance::GetModelKind(unsigned char original)
 {
@@ -38,22 +24,9 @@ unsigned int CAppearance::GetModelKind(unsigned char original)
     if (type == 0) {
         kind = 1;
     } else {
-        std::wstring name;
+        ECBase::ECString name;
         if (g_rules->GetString(2, type, 0x5d092182, &name)) {
-            String* s = (String*)&name;
-            unsigned short c;
-            {
-                WStrSlot tmp;
-                std::wstring* lower = s->ToLowerAscii(&tmp);
-                unsigned short* p;
-                if (*(unsigned int*)(lower->raw + 0x18) >= 8) {
-                    p = *(unsigned short**)(lower->raw + 4);
-                } else {
-                    p = (unsigned short*)(lower->raw + 4);
-                }
-                c = *p;
-                ((std::wstring*)&tmp)->~wstring();
-            }
+            unsigned short c = *name.ToLowerAscii().c_str();
             switch (c) {
             case 0x73: kind = 1; break;
             case 0x77: kind = 2; break;

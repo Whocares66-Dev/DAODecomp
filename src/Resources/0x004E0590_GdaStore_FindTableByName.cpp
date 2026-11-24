@@ -3,7 +3,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class C2DASource;
-class String;
 
 extern wchar_t DAT_00ADEE0C[];
 
@@ -18,10 +17,6 @@ struct map {
 };
 }
 
-class String : public std::wstring {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 void _invalid_parameter_noinfo();
 
@@ -38,7 +33,7 @@ public:
 void* GdaStore::FindTableByName(void* name)
 {
     if (*(int*)((char*)name + 0x14) != 0) {
-        name = (void*)((ECBase::ECString&)((String&)((ECBase::ECString*)name)->Trim(DAT_00ADEE0C)).ToLowerAscii()).Crc32();
+        name = (void*)((ECBase::ECString*)name)->Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
         std::map<unsigned int, int>* m = &this->nameMap;
         void* head = m->head;
         int iter[2];

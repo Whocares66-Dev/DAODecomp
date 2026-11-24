@@ -1,52 +1,18 @@
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+#include "CRules.h"
 
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopString(std::wstring* out);
-    int StackPushString(std::wstring* s);
+    int StackPopString(ECBase::ECString* out);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern wchar_t DAT_00adee0c[];
-
-namespace ECBase { class ECString; }
-class String : public std::wstring {
-public:
-    ECBase::ECString ToLowerAscii();
-};
-
-namespace ECBase {
-class ECString : public String {
-public:
-    String Trim(const wchar_t* chars);
-    unsigned int Crc32();
-};
-}
-
-
-
-class GdaStore {
-public:
-    C2DASource* FindTable(unsigned int tableId);
-    C2DASource* FindTableByName(std::wstring* name);
-};
-
-class CRules {
-public:
-    int unk0;
-    GdaStore* gdaStore;
-};
 
 extern CRules* g_rules;
 
@@ -60,10 +26,10 @@ public:
 // FUNCTION: 0x00653EF0
 int ScriptCommand::GETM2DASTRING(int, int argc)
 {
-    std::wstring columnName;
-    std::wstring result;
+    ECBase::ECString columnName;
+    ECBase::ECString result;
     int handle = -1;
-    std::wstring tableName;
+    ECBase::ECString tableName;
     int row;
     if (g_pVirtualMachine->StackPopInteger(&handle) == 0)
         return -639;
@@ -85,7 +51,7 @@ int ScriptCommand::GETM2DASTRING(int, int argc)
             table = store->FindTableByName(&tableName);
         }
         if (table != 0) {
-            table->GetStringByRowId(row, ((ECBase::ECString*)&columnName)->Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &result);
+            table->GetStringByRowId(row, columnName.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &result);
         }
     }
     if (g_pVirtualMachine->StackPushString(&result) == 0)

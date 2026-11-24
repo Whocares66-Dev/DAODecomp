@@ -7,28 +7,8 @@
 #undef SpeedTreeModel
 #undef CSpeedTreeRT
 
-extern void* DAT_00C31860;
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int pad;
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned size() { if (!first) return 0; return last - first; }
-    __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T& at(unsigned i) { if (i < size()) return (*this)[i]; return *(T*)&DAT_00C31860; }
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 namespace Graphics {
 class MaterialObjectInstance { public: virtual ~MaterialObjectInstance(); };
@@ -73,7 +53,7 @@ public:
     virtual ~SpeedTreeModel();
 
     int pad0[(0x1c8 - 4) / 4];
-    std::wstring name;
+    ECBase::ECString name;
     int pad1[2];
     KindGeometry branchGeometry;
     KindGeometry frondGeometry;
@@ -81,14 +61,14 @@ public:
     KindGeometry leafMeshGeometry;
     KindGeometry billboardGeometry;
     int pad2[(0xb90 - 0xaac) / 4];
-    std::vector<void*> irradianceParams;
+    ECBase::ECDynArray<void*> irradianceParams;
     int pad3[(0xd28 - 0xba0) / 4];
     Graphics::MaterialObjectInstance* branchMaterial;
     Graphics::MaterialObjectInstance* frondMaterial;
     Graphics::MaterialObjectInstance* leafCardMaterial;
     Graphics::MaterialObjectInstance* leafMeshMaterial;
     void* selectedMaterial;
-    std::vector<void*> indexBufferHandles;
+    ECBase::ECDynArray<void*> indexBufferHandles;
     int pad4[5];
 
     static int s_instanceCount;
@@ -115,7 +95,7 @@ SpeedTreeModel::~SpeedTreeModel()
     Graphics::GraphicsDriver* volatile driver = Graphics::GetSubmitDriver();
     unsigned int count = indexBufferHandles.size();
     for (unsigned int i = 0; i < count; ++i) {
-        void** h = &indexBufferHandles.at(i);
+        void** h = indexBufferHandles.GetOrDefault(i);
         driver->DestroyStream(*h);
     }
 }

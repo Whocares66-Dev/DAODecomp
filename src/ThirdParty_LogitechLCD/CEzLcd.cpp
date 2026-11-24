@@ -13,7 +13,6 @@ __declspec(dllimport) DWORD __stdcall GetTickCount();
 
 struct TimerInit { ~TimerInit() {} operator DWORD() { return GetTickCount(); } };
 
-struct Args { wchar_t* name; int a,b,c,d,e; };
 
 struct Allocation {
     void* ptr;
@@ -170,10 +169,10 @@ void CEzLcd::Update() {
  if (unk300) {
   for (std::vector<CEzLcdPage*>::iterator it=pages.begin(); it!=pages.end(); ++it)
    lcdOutput.AddScreen(*it);
-  lcdOutput.Reset(); lcdOutput.LockScreen(page);
+  ((LogitechLCDState*)&lcdOutput)->Reset(); lcdOutput.LockScreen(page);
   int a,b; if (unk328) { a=unk328->a; b=unk328->b; } else { a=0; b=0; }
-  Args args; args.name=name; args.a=unk32C; args.b=unk330; args.c=a; args.d=b;
-  int result=lcdOutput.FUN_00898C40((int*)&args,0);
+  lgLcdConnectContextW args; args.appFriendlyName=name; args.isPersistent=unk32C; args.isAutostartable=unk330; args.onConfigure.configCallback=(lgLcdOnConfigureCB)a; args.onConfigure.configContext=(void*)b;
+  int result=lcdOutput.Initialize(&args,0);
   unk300=0; unk304=result>=0;
  }
  if (unk304) {
@@ -183,7 +182,7 @@ void CEzLcd::Update() {
    DWORD now=GetTickCount();
    if (now-last>2000) { FUN_00897530(unk338); last=now; }
   }
-  lcdOutput.vf70(GetTickCount()); lcdOutput.vf6c();
+  lcdOutput.Update(GetTickCount()); lcdOutput.Draw();
  }
 }
 
@@ -239,7 +238,7 @@ int CEzLcd::Initialize(const wchar_t* nameIn, int p2, int p3,
     ((LogitechLCDState*)&lcdOutput)->Reset();
     lcdOutput.LockScreen(page);
 
-    Settings s;
+    lgLcdConnectContextExW s;
     int c, d;
     if (unk328) {
         c = unk328->a;
@@ -248,16 +247,16 @@ int CEzLcd::Initialize(const wchar_t* nameIn, int p2, int p3,
         c = 0;
         d = 0;
     }
-    s.name = name;
-    s.a = unk32C;
-    s.b = unk330;
-    s.c = c;
-    s.d = d;
-    s.f = 0;
-    s.g = 0;
-    s.h = 0;
-    s.i = 0;
-    if (((CLCDManager*)&lcdOutput)->FUN_00898D50(&s, 0) < 0) {
+    s.appFriendlyName = name;
+    s.isPersistent = unk32C;
+    s.isAutostartable = unk330;
+    s.onConfigure.configCallback = (lgLcdOnConfigureCB)c;
+    s.onConfigure.configContext = (void*)d;
+    s.dwAppletCapabilitiesSupported = 0;
+    s.dwReserved1 = 0;
+    s.onNotify.notificationCallback = 0;
+    s.onNotify.notifyContext = 0;
+    if (lcdOutput.Initialize(&s, 0) < 0) {
         unk304 = 0;
         return 0x80004005;
     }
