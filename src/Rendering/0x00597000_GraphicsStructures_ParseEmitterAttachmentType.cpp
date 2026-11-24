@@ -1,21 +1,7 @@
 // Candidate for 0x00597000 GraphicsStructures::ParseEmitterAttachmentType.
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    int pad[7];
-};
-}
 
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString* other);
-};
-}
 
 namespace GraphicsStructures {
 class GraphicsStructures {
@@ -24,34 +10,28 @@ public:
 };
 }
 
+// The literal is the caller's temporary (no /GS buffer cookie).
+static __forceinline bool EqualsNoCase(ECBase::ECString* name, const ECBase::ECString& other)
+{
+    return name->EqualsNoCase((ECBase::ECString*)&other);
+}
+
 // FUNCTION: 0x00597000
 int __stdcall GraphicsStructures::GraphicsStructures::ParseEmitterAttachmentType(void* name)
 {
     bool bVar1;
-    {
-        std::wstring s("AllShapes");
-        bVar1 = ((ECBase::ECString*)name)->EqualsNoCase((ECBase::ECString*)&s);
-    }
+    bVar1 = EqualsNoCase((ECBase::ECString*)name, "AllShapes");
     if (bVar1) {
         return 1;
     }
-    {
-        std::wstring s("Node");
-        bVar1 = ((ECBase::ECString*)name)->EqualsNoCase((ECBase::ECString*)&s);
-    }
+    bVar1 = EqualsNoCase((ECBase::ECString*)name, "Node");
     if (bVar1) {
         return 2;
     }
-    {
-        std::wstring s("Shape");
-        bVar1 = ((ECBase::ECString*)name)->EqualsNoCase((ECBase::ECString*)&s);
-    }
+    bVar1 = EqualsNoCase((ECBase::ECString*)name, "Shape");
     if (bVar1) {
         return 3;
     }
-    {
-        std::wstring s("ParentCrust");
-        bVar1 = ((ECBase::ECString*)name)->EqualsNoCase((ECBase::ECString*)&s);
-    }
+    bVar1 = EqualsNoCase((ECBase::ECString*)name, "ParentCrust");
     return bVar1 ? 4 : 1;
 }
