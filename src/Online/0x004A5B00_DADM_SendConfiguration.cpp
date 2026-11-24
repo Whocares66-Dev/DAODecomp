@@ -8,10 +8,10 @@ __declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
 }
 
 // FUNCTION: 0x004A5B00
-bool DADM::SendConfiguration(const std::wstring& idString)
+bool DADM::SendConfiguration(const ECBase::PoolString& idString)
 {
     PacketBuffer* a = new PacketBuffer();
-    unsigned int len = idString.size * 2 + 5;
+    unsigned int len = idString.size() * 2 + 5;
     a->Allocate(len);
     a->WriteByte(0x0c);
     a->WriteWString(idString);

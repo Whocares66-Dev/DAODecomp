@@ -1,5 +1,4 @@
 #include "DADM/PacketBuffer.h"  // verified class header (tools/adopt.py)
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x004A8360
 bool DADM::RequestFullStatus()

@@ -16,10 +16,10 @@ bool DADM::QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool fla
     unsigned int size = total * 2 + 0x12;
     a->Allocate(size);
     a->WriteByte(1);
-    a->WriteWString(*(const std::wstring*)s1);
-    a->WriteWString(*(const std::wstring*)s2);
-    a->WriteWString(*(const std::wstring*)s3);
-    a->WriteWString(*(const std::wstring*)s4);
+    a->WriteWString(*(const ECBase::PoolString*)s1);
+    a->WriteWString(*(const ECBase::PoolString*)s2);
+    a->WriteWString(*(const ECBase::PoolString*)s3);
+    a->WriteWString(*(const ECBase::PoolString*)s4);
     a->WriteByte(flag);
     PacketBuffer* b = new PacketBuffer();
     s3 = b;

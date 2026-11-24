@@ -75,11 +75,11 @@ void DADM::PacketBuffer::WriteDword(unsigned int value) {
 
 // From src/Online/0x004A5750_DADM_PacketBuffer_WriteWString.cpp
 // FUNCTION: 0x004A5750
-void DADM::PacketBuffer::WriteWString(const std::wstring& str)
+void DADM::PacketBuffer::WriteWString(const ECBase::PoolString& str)
 {
-    unsigned int count = str.size;
+    unsigned int count = str.size();
     WriteDword(count * 2);
-    WriteWChars(str.res >= 8 ? str.ptr : (void*)str.buf, count);
+    WriteWChars((void*)str.c_str(), count);
 }
 
 
@@ -142,16 +142,16 @@ DADM::PacketBuffer* DADM::PacketBuffer::Append(void* data, unsigned int length)
 
 // From src/Online/0x004A5660_DADM_PacketBuffer_ReadWString.cpp
 // FUNCTION: 0x004A5660
-std::wstring* DADM::PacketBuffer::ReadWString(std::wstring* out)
+ECBase::PoolString* DADM::PacketBuffer::ReadWString(ECBase::PoolString* out)
 {
-    std::wstring* result = (std::wstring* volatile&)out;
+    ECBase::PoolString* result = (ECBase::PoolString* volatile&)out;
     volatile unsigned int zero = 0;
     unsigned int bytes = ReadDword();
     unsigned int count = bytes >> 1;
     __assume(count <= 0x7fffffffu);
     wchar_t* buffer = new wchar_t[count + 1];
     ReadWChars(buffer, count);
-    result->wstring::wstring(buffer, count);
+    result->basic_string::basic_string(buffer, count);
     delete[] buffer;
     return out;
 }
