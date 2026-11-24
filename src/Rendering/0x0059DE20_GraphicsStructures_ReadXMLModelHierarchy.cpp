@@ -6,8 +6,6 @@
 #include <vector>
 #include <sstream>
 
-// 0x00599C40: the vector's first element, or null when it is empty (out of line in the exe).
-template<class T> T* VectorData(std::vector<T>& v);
 
 class String : public ECBase::ECString {
 public:
@@ -46,6 +44,9 @@ public:
  __forceinline void PopulateNodeIndices(Gff4::FlatRef* out);
  void ParseVector3Text(const ECBase::ECString&, float*);
  int CreateStringList(unsigned, void*);
+ // 0x00599C40: the vector's first element, or null when it is empty (out of line in the exe; a free function
+ // under LTCG, the vector in ecx). GraphicsStructures is a class in this file, so the template is a static member.
+ template<class T> static T* VectorFrontOrNull(std::vector<T>& v);
 };
 extern ECBase::ECString g_emptyString;
 __forceinline int ToLong(ECBase::ECString& s) { return ((String*)&s)->WideToLong(); }
@@ -83,7 +84,7 @@ __forceinline void GraphicsStructures::PopulateNodeIndices(Gff4::FlatRef* out) {
   }
   SetDword(out, 0x1883, index);
 }
-// LTCG: the exe builds the wstringstream through 0x004D2A20 with no arguments, calls 0x00599C40 with the
+// LTCG: the exe builds the wstringstream through 0x004D2A20 with no arguments, calls VectorFrontOrNull 0x00599C40 with the
 // vector in ecx, and leaves the vector's and the stream's destructors out of line (0x004072E0); per file VC8
 // pushes the stream's mode, passes the vector on the stack and inlines both destructors. Otherwise this compiles
 // to the original (checked with a member-form stand-in, not kept). Set aside for the whole-program build.
@@ -99,7 +100,7 @@ void GraphicsStructures::ReadXMLModelHierarchy(XML_Document_Node* node, Gff4::Fl
   while (FUN_004D29D0(&stream) != 1) { ((String*)&word)->FUN_004C4BE0(&stream); meshes.push_back(word); }
   unsigned count = meshes.size();
   GraphicsStructures* file = (GraphicsStructures*)out->file;
-  unsigned list = file->CreateStringList(count, VectorData(meshes));
+  unsigned list = file->CreateStringList(count, VectorFrontOrNull(meshes));
   SetOffset(out, 0x18a2, list);
   out->SetStringField(0x1868, &node->GetAttribute(AttributeString(L"FXActorName"), g_emptyString));
   SetDword(out, 0x1870, unkD0);
