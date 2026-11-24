@@ -64,9 +64,11 @@ def key_of(name, cls, how):
         base = daodb.strip_templates(name)
         if '::' not in base:
             return None, 'soft'                    # free global function
-        k = name.rsplit('::', 1)[0]
+        k, last = name.rsplit('::', 1)
         if '<' in k:
             return None, 'neutral'                 # a template class's member: COMDAT
+        if '<' in last and not last.startswith('operator'):
+            return None, 'neutral'                 # a function template's instantiation: COMDAT, emitted with a user
         return daodb.strip_templates(k), 'key'
     if cls:
         if '<' in cls:
@@ -161,6 +163,19 @@ def build(args):
             code = text[f['a'] - t_lo:f['a'] - t_lo + size]
             if code[:1] in (b'\x8d', b'\x8b', b'\xb8', b'\x6a', b'\xff') and b'\xe9' in code[:0x20]:
                 f['kind'], f['key'], f['funclet'] = 'neutral', None, True
+
+    # 1c. destructor-only classes (interfaces: IAnimatable, IRenderable, GraphicsCapabilitiesDriver...): a class
+    # whose only out-of-line code anywhere is its destructor has an inline virtual destructor in its header, emitted
+    # as a COMDAT beside its first user's vftable. It is not an object's own code (2026-11-24, tu-restore-1).
+    by_key = collections.defaultdict(list)
+    for f in info:
+        if f['kind'] == 'key' and not f['hard']:
+            by_key[f['key']].append(f)
+    for k, fl in by_key.items():
+        last = k.rsplit('::', 1)[-1]
+        if all(re.search(r'::~' + re.escape(last) + r'\b', f['name'] or '') for f in fl):
+            for f in fl:
+                f['kind'], f['key'], f['inline_of'] = 'neutral', None, 'inline virtual destructor'
 
     def fn_index(addr):
         return bisect.bisect_right(addrs, addr) - 1
