@@ -64,7 +64,7 @@ public:
     int unk24;
 
     __forceinline RefOps<GFxASCharacter>* GetOps() {
-        return reinterpret_cast<RefOps<GFxASCharacter>*>(unk8);
+        return reinterpret_cast<RefOps<GFxASCharacter>*>(pRefCountImpl);
     }
 };
 

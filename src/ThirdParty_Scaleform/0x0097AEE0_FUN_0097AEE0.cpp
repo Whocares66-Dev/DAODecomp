@@ -19,7 +19,7 @@ GFxResourceData* FUN_0097AEE0(GFxResourceData* out, int a, int b, int c) {
     iface->FUN_009CED30(p);
     ((ResourceDataLayout*)out)->unk0 = (GFxResourceData::DataInterface*)&DAT_00C19848;
     ((ResourceDataLayout*)out)->unk4 = p;
-    if (p) ((KeyVtable*)p->unk8)->unk4(p,0);
+    if (p) p->Release();
     return out;
 }
 

@@ -20,7 +20,7 @@ __forceinline int compareNames(const GString& left, const GStringData* right)
     return FUN_0090F000(left.data->text, right->text);
 }
 
-class GFxTextHTMLImageTagDesc;
+#include "GFxTextHTMLImageTagDesc.h"
 
 
 class GFxTextFormat : public GRefCountBaseImpl {

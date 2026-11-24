@@ -20,7 +20,7 @@ GASPointProto::GASPointProto(int** context, int arg, int* value) throw() : GASPr
  while (DAT_00B53FC8[i].name) {
   unsigned char flags=6;
   GASCFunctionObject* obj=(GASCFunctionObject*)GMemory::Alloc(0x34);
-  if (obj) { GRefCountBaseImpl::InitNewRefCountMem(obj); obj=::new(obj) GASCFunctionObject(context,arg,DAT_00B53FC8[i].function); } else obj=0;
+  if (obj) { GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)obj); obj=::new(obj) GASCFunctionObject(context,arg,DAT_00B53FC8[i].function); } else obj=0;
   State state; state.FUN_00980BD0(obj,0);
   GASValue v; ((FUN_00982C80*)&v)->Run(&state);
   Entry* entry=Intern((StringManager*)((char*)*context+0x10),DAT_00B53FC8[i].name);
