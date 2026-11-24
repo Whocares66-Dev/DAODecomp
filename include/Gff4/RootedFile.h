@@ -15,6 +15,7 @@ namespace Gff4 { typedef RootedFileWord TypeWord; }
 #include "Gff4/Block.h"
 
 namespace Gff4 {
+class BlockRef;
 class RootedFile : public File {
 public:
     RootedFile();
@@ -24,6 +25,9 @@ public:
     int AddTemplate(void* templateByValue);
     void Reset();
     bool Load(const void* volatile image, unsigned int size);
+    // both read rootBlock (+0x30), past File's 0x2C bytes (addr-lib 5155, 5175)
+    BlockRef GetRootRef();                    // 0x004DAAA0: {rootBlock, 0, the root template's label}, ret 4
+    bool IsRootBlockValid();                  // 0x004DB5B0: IsBlockSizeValid(rootBlock)
     File* pendingTemplates;
     Block* rootBlock;
     __forceinline Block*& TakeRoot(Block** o) {

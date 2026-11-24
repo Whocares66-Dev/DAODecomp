@@ -1,17 +1,9 @@
 // Candidate for 0x006489A0 SaveGame::CreateFile.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-// Isolate the header's minimal vector from ECString's VC8 STL declarations.
-// Complete the nonvirtual File declarations omitted by the verified header.
-#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); void SetFileTypeAndVersion(unsigned int type, unsigned int version); void SetPlatform(unsigned int platform); void GetRootRef(void* out)
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef ReadTemplates
 void* operator new(unsigned int size);
 void operator delete(void* p);
-
-namespace ECBase {
-
-}
 
 namespace Gff4 {
 class BlockRef {
@@ -51,10 +43,9 @@ void SaveGame::CreateFile()
         saveFile->SetPlatform(0x20204350);
         if (BuildRootTemplate(saveFile) != 0) {
             Gff4::BlockRef refField;
-            Gff4::BlockRef rootRef;
             Gff4::BlockRef structField;
             void* handle[3];
-            saveFile->GetRootRef(&rootRef);
+            Gff4::BlockRef rootRef = saveFile->GetRootRef();
             if (rootRef.a != 0) {
                 rootRef.GetStructField(&structField, 0x3e82);
                 if (structField.a != 0) {

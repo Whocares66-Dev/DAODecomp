@@ -72,3 +72,35 @@ None lost, none worse, none gained. 93 private class definitions removed from sr
    and RootedFile::IsRootBlockValid.
 3. Unnamed, names inferred from the bodies: 0x004DC530 Gff4::Block::SetChild, 0x004DC680 Gff4::Block::RemoveChild,
    0x004DC750 Gff4::Block::ResizeData.
+
+## GF2: addr-lib's renames followed (2026-11-24)
+
+addr-lib renamed 0x004DAAA0 Gff4::RootedFile::GetRootRef and 0x004DB5B0 Gff4::RootedFile::IsRootBlockValid (both read
++0x30, RootedFile::rootBlock) and 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear(bool).
+
+- `include/Gff4/RootedFile.h` declares both members (`BlockRef GetRootRef()`, ret 4 with the hidden result;
+  `bool IsRootBlockValid()`); `class BlockRef` is forward-declared there.
+- Their own files define them on the real RootedFile (GetRootRef builds `BlockRef(rootBlock, 0, view.GetLabel())`
+  from a TemplateView); File::Reset is `head.unk14 = 0; head.unk18 = 0; templates.Clear(false);` on the real File.h.
+- 17 callers moved off their `#define ReadTemplates(...)` / `#define File()` declaration injections and private
+  `Gff4::File` classes onto RootedFile.h: the ten SaveGame accessors (GetCampaignStruct, GetPartyListStruct,
+  GetPlayerCharStruct, GetGameStateStruct, GetVersionStruct, GetMetaRootStruct, GetRootStruct, GetStorySoFarStruct,
+  GetPlayerCharCharStruct, CreateFile, plus IsFileValid's IsRootBlockValid) and the seven Online callers.
+  Where the file used the out-pointer form (`GetRootRef(&ref)`), the local is now initialised from the call
+  (`BlockRef ref = file->GetRootRef();`): assigning it to an earlier-declared local adds a copy (CreateFile: 385 vs
+  368 bytes), initialising it constructs in place.
+- Most of these also moved onto the real BlockRef.h (their private BlockRef/Ref copies are gone).
+  Kept private: GetPlayerCharCharStruct's and CreateFile's BlockRef (their GetReferenceField/ResolveReference results
+  are used as BlockRefs, while BlockRef.h returns `Handle` for those: unifying Handle with BlockRef is a BlockRef.h
+  step, reach 136), LoadProfileFile's (GetRawDword's form), LoadProfileOfferList's (the unit's ECDynArray/AddInItem
+  renames keep it off the real headers; its private `File` copy is renamed `RootedFile`, the same stand-in).
+- OnAuthFailed's fake `std::vector` template is gone (the real vector, with push_back declared out of line).
+
+Measured: RootedFile.h's transitive reach (94 units) plus the changed files, 96 units, against an export of master
+08315afee checked the same way: 121 -> 139 of 139 MATCH, 18 better, none worse, all compile. Class definitions in src:
+18 removed, 1 renamed (LoadProfileOfferList's File -> RootedFile).
+
+Still kept from GF's list (causes unchanged): the fake-vector File members, GetTemplateView's two forms, FlatFile's
+private-layout files, Block's children map (IsUnset 0x004DACD0, IsBlockSizeValid 0x004DB100, with WriteBlock and the
+FindChild pair: Block.h's `void* children` would become `Map<unsigned int, Block*>*`, a Block.h step with Map.h's
+iteration forms), ~File's out-of-line copy, ResizeList, SetString, the string and quaternion readers, and the others.

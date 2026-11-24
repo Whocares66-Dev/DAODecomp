@@ -1,3 +1,5 @@
+#include "Gff4/RootedFile.h"
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00480FB0 OnlineFeatures::OnLoginFailed.
 
 namespace GUI {
@@ -43,12 +45,6 @@ struct CClientExoApp {
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace Gff4 {
-class File {
-public:
-    void GetRootRef(void* out);
-};
-}
 
 namespace Fesl {
 class ConnectionListener {
@@ -86,7 +82,7 @@ private:
     char pad1[0x6C6C - 0x6C40];
     int unk6C6C;
     char pad2[0x6F10 - 0x6C70];
-    Gff4::File* file6F10;
+    Gff4::RootedFile* file6F10;
 };
 
 // FUNCTION: 0x00480FB0
@@ -103,10 +99,9 @@ void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
     }
     if (unk6C6C != 0) {
         RemoveCurrentAccountProfile();
-        int ref[3];
-        file6F10->GetRootRef(ref);
-        if (ref[0] != 0) {
-            LoadProfile(ref, &unk6C3C, 1);
+        Gff4::BlockRef ref = file6F10->GetRootRef();
+        if (ref.block != 0) {
+            LoadProfile(&ref, &unk6C3C, 1);
         }
     }
 }

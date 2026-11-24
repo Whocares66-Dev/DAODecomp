@@ -1,8 +1,5 @@
 namespace Gff4 { struct BlockRef; }
-// GetRootRef is supplied by File; augment the verified header's declarations.
-#define File() File(); BlockRef GetRootRef()
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef File
 namespace Gff4 {
 class Block;
 struct BlockRef {

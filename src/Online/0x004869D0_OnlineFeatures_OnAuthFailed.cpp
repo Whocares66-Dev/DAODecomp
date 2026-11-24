@@ -1,3 +1,5 @@
+#include "Gff4/RootedFile.h"
+#include "Gff4/BlockRef.h"
 // Candidate for 0x004869D0 OnlineFeatures::OnAuthFailed.
 
 namespace GUI {
@@ -70,20 +72,8 @@ public:
     virtual void v54(int x);
 };
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad[4];
-    void push_back(const T& v);
-};
-}
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
-namespace Gff4 {
-class File {
-public:
-    void GetRootRef(void* out);
-};
-}
 
 class OnlineFeatures {
 public:
@@ -102,7 +92,7 @@ private:
     char pad4[0x6C6C - 0x6C40];
     int unk6C6C;
     char pad5[0x6F10 - 0x6C70];
-    Gff4::File* file6F10;
+    Gff4::RootedFile* file6F10;
 };
 
 // FUNCTION: 0x004869D0
@@ -125,10 +115,9 @@ void OnlineFeatures::OnAuthFailed(int a, int b, unsigned int c)
     }
     if (unk6C6C != 0) {
         RemoveCurrentAccountProfile();
-        int ref[3];
-        file6F10->GetRootRef(&ref[0]);
-        if (ref[0] != 0) {
-            LoadProfile(&ref[0], &unk6C3C, 1);
+        Gff4::BlockRef ref = file6F10->GetRootRef();
+        if (ref.block != 0) {
+            LoadProfile(&ref, &unk6C3C, 1);
         }
     }
 }

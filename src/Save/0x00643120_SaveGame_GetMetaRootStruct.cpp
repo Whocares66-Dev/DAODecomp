@@ -1,18 +1,5 @@
-// Candidate for 0x00643120 SaveGame::GetMetaRootStruct.
-
-namespace Gff4 {
-struct Ref {
-    void* a;
-    int b;
-    int c;
-};
-}
-
-// File::GetRootRef is declared by its verified implementation but is not yet
-// exposed in RootedFile.h. Add its declaration without changing the layout.
-#define ReadTemplates(...) ReadTemplates(__VA_ARGS__); Ref GetRootRef()
-#include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef ReadTemplates
+#include "Gff4/RootedFile.h"
+#include "Gff4/BlockRef.h"
 
 class SaveGame {
 public:
@@ -26,9 +13,9 @@ public:
 void SaveGame::GetMetaRootStruct(void* outHandle)
 {
     if (metaFile != 0) {
-        Gff4::Ref r = metaFile->GetRootRef();
-        if (r.a != 0) {
-            *(Gff4::Ref*)outHandle = r;
+        Gff4::BlockRef r = metaFile->GetRootRef();
+        if (r.block != 0) {
+            *(Gff4::BlockRef*)outHandle = r;
             return;
         }
     }
@@ -36,4 +23,3 @@ void SaveGame::GetMetaRootStruct(void* outHandle)
     *((int*)outHandle + 1) = 0;
     *((int*)outHandle + 2) = 0;
 }
-
