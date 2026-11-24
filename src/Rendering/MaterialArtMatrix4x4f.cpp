@@ -2,12 +2,11 @@
 
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
-__declspec(noinline) Graphics::MaterialArtParameter::MaterialArtParameter()
-{
-    unk4 = false;
-    unk8 = 0;
-    unkC = true;
-}
+
+// SAMEUNIT: the exe keeps `this` in edx across the call to MaterialArtParameter's constructor 0x0050F250, so its
+// body is visible here: the original compiled 0x0050F070..0x0050F670 (MaterialArtParameter, Float, Matrix4x4f,
+// Texture, Vector4f) as one unit. Until those files are regrouped, this copy keeps it in the unit.
+__declspec(noinline) Graphics::MaterialArtParameter::MaterialArtParameter() : unk4(false), nameId(0), valid(true) {}
 
 namespace std {
 template<class C> struct char_traits {};
@@ -64,7 +63,7 @@ Graphics::MaterialArtMatrix4x4f::MaterialArtMatrix4x4f()
 bool Graphics::MaterialArtMatrix4x4f::Validate()
 {
     bool result = MaterialArtParameter::Validate();
-    unkC = result;
+    valid = result;
     return result;
 }
 

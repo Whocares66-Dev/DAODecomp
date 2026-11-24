@@ -6,14 +6,18 @@ public:
 
 };
 
-__declspec(noinline) Graphics::MaterialArtParameter::MaterialArtParameter() : flag4(false), name(0) {}
+
+// SAMEUNIT: the exe keeps `this` in edx across the call to MaterialArtParameter's constructor 0x0050F250, so its
+// body is visible here: the original compiled 0x0050F070..0x0050F670 (MaterialArtParameter, Float, Matrix4x4f,
+// Texture, Vector4f) as one unit. Until those files are regrouped, this copy keeps it in the unit.
+__declspec(noinline) Graphics::MaterialArtParameter::MaterialArtParameter() : unk4(false), nameId(0), valid(true) {}
 
 // From src/Rendering/0x0050F180_Graphics_MaterialArtFloat_SetDefault.cpp
 // FUNCTION: 0x0050F180
 void Graphics::MaterialArtFloat::SetDefault(void* text)
 {
     unk10 = ((String*)text)->WideToFloat();
-    flag4 = true;
+    unk4 = true;
 }
 
 // From src/Rendering/0x0050F1A0_Graphics_MaterialArtFloat_SetMin.cpp

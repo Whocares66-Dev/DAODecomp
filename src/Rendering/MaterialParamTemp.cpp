@@ -12,12 +12,8 @@ template<class T> __forceinline const VC8WideString& MaterialBuilderName(const T
 #define MaterialArtParameter VectorParameter
 #include "Graphics/MaterialArtVector4f.h"
 #undef MaterialArtParameter
-#define MaterialArtParameter FloatParameter
 #include "Graphics/MaterialArtFloat.h"
-#undef MaterialArtParameter
-#define MaterialArtParameter MatrixParameter
 #include "Graphics/MaterialArtMatrix4x4f.h"
-#undef MaterialArtParameter
 #define MaterialArtParameter PassParameter
 #define wstring PassWstring
 #define vector PassVector
