@@ -1,14 +1,8 @@
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include <vector>
 #include <string.h>
-namespace std {
-template <class T>
-struct vector {
-    vector(unsigned int count = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
-struct wstring { int pad[7]; };
-}
+
 
 struct PlotEntry {
     int a0, a1, a2, a3, a4, a5;
@@ -31,9 +25,9 @@ class PlotManager {
 public:
     PlotManager();
     void* InitMapWithDefault(PlotEntry args);
-    stdext::hash_map<std::wstring, PlotEntry> plots;
+    stdext::hash_map<ECBase::ECString, PlotEntry> plots;
     int pad[0x34 / 4];
-    std::vector<int> resources;
+    ECBase::ECDynArray<int> resources;
 };
 
 template <class K, class V>
