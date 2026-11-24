@@ -10,9 +10,7 @@
 
 #include <intrin.h>
 #include <new>
-#define ClassInfo RimClassInfo
 #include "RIMTreeManager.h"
-#undef ClassInfo
 
 #define vector EffectVector
 #define Stub EffectStub
