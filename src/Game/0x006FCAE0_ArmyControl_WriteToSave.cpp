@@ -1,14 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    void GetStructListField(void* out, unsigned int id);
-    void* GetStructListElement(void* out, unsigned int index);
-    void ResizeList(unsigned int n);
-    void SetUInt16(unsigned int label, unsigned short* value);
-};
 }
 
 namespace SmartData {
@@ -80,7 +71,7 @@ void ArmyControl::WriteToSave(void* saveStruct)
     if (*(int*)this_00 != 0) {
         Gff4::BlockRef list;
         this_00->GetStructListField(&list, 0x41cb);
-        if (list.unk0 != 0) {
+        if (list.block != 0) {
             unsigned int count = armyInfos.size();
             list.ResizeList(count);
             for (unsigned int index = 0; index < count; ++index) {

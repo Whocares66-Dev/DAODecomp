@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00740790 Inventory::Load.
 
 namespace SmartData {
@@ -34,13 +35,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    bool HasField(unsigned int id);
-    void GetStructFieldRef(void* outBlockRef, unsigned int fieldId);
-    unsigned int GetListCount();
-    unsigned int GetListElementDword(int n);
-};
 }
 
 class Stub {

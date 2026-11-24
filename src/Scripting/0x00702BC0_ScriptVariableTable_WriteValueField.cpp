@@ -1,11 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetUInt32(unsigned int fieldId, void* value);
-    void SetFloat(unsigned int fieldId, float* value);
-    void SetStringById(unsigned int id, void* value);
-};
 }
 
 class ScriptVariableTable {

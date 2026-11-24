@@ -1,15 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x0079A620 CCTriggerAudioVolume::LoadSoundListFromSave.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void GetStructListField(void* out, unsigned int id);
-    unsigned int GetListCount();
-    void* GetStructListElement(void* out, unsigned int index);
-    int GetRawDword(unsigned int id, unsigned int* out);
-
-    int pad[3];
-};
 }
 
 template<class T>

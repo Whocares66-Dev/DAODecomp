@@ -1,10 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetUInt8(unsigned int fieldId, void* value);
-    bool HasField(unsigned int id);
-};
 }
 
 namespace EngineServices {

@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x007FEF20 GUI::HasSavedPlayerMorph. Check: python tools/daocheck.py <this file>
 
 class SaveGame {
@@ -6,11 +7,6 @@ public:
 };
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* GetStructFieldRef(void* outBlockRef, unsigned int fieldId);
-    unsigned int GetListCount();
-};
 }
 
 struct CClientExoApp {

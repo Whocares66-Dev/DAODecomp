@@ -1,10 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00797700 Equipment::Save.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt32(unsigned int fieldId, void* value);
-};
 }
 
 namespace SmartData {

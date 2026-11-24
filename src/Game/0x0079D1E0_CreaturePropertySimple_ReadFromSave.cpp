@@ -1,11 +1,8 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x0079D1E0 CreaturePropertySimple::ReadFromSave. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    float GetFloat(unsigned int fieldId, float* value);
-};
 }
 
 class CreaturePropertySimple {
@@ -18,5 +15,5 @@ public:
 // FUNCTION: 0x0079D1E0
 void CreaturePropertySimple::ReadFromSave(void* structReaderOrWriter)
 {
-    base = reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter)->GetFloat(0x3fac, &base);
+    base = reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter)->GetFloat(0x3fac, base);
 }

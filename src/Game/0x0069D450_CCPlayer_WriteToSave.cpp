@@ -1,16 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x0069D450 CCPlayer::WriteToSave.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    unsigned int unk0;
-    int unk4;
-    int unk8;
-    bool HasField(unsigned int id);
-    void SetFloat(unsigned int fieldId, float* value);
-    void SetUInt8(unsigned int fieldId, void* value);
-    void SetInt32(unsigned int fieldId, void* value);
-};
 }
 
 class SaveGame {
@@ -82,9 +73,9 @@ void CCPlayer::WriteToSave()
     Gff4::BlockRef local_18;
     Gff4::BlockRef local_c;
     g_clientExoApp->saveGame->GetPlayerCharStruct(&local_18);
-    if (local_18.unk0 != 0) {
+    if (local_18.block != 0) {
         g_clientExoApp->saveGame->GetPlayerCharCharStruct(&local_c);
-        if (local_c.unk0 != 0) {
+        if (local_c.block != 0) {
             CClientExoApp* app = g_clientExoApp;
             CCParty* party = g_clientExoApp->GetParty();
             unsigned int id = party->GetHero();

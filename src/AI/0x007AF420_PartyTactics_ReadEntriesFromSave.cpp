@@ -1,15 +1,7 @@
+#include "Gff4/BlockRef.h"
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 namespace Gff4 {
-class BlockRef {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    void GetStructListField(void* out, unsigned int id);
-    unsigned int GetListCount();
-    void* GetStructListElement(void* out, unsigned int index);
-};
 }
 
 struct SaveEntry {
@@ -60,7 +52,7 @@ void PartyTactics::ReadEntriesFromSave(void* saveBlock, ECBase::ECDynArray<Party
     SaveEntry elem;
 
     ((Gff4::BlockRef*)saveBlock)->GetStructListField(&list, 0x41b8);
-    if (list.unk0 != 0) {
+    if (list.block != 0) {
         entry.a = 0;
         entry.b = 0;
         entry.c = 0;

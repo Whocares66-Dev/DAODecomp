@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include <windows.h>
 
 struct PortraitOwner;
@@ -16,12 +17,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a; unsigned int unk4; unsigned int offset;
-    bool HasField(unsigned int id);
-    void SetFloat(unsigned int fieldId, float* value);
-};
 }
 
 class SaveGame {
@@ -60,7 +55,7 @@ void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
     if (a->Get() == 0)
         return;
     Gff4::BlockRef local = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
-    if (local.a == 0)
+    if (local.block == 0)
         return;
     if (local.HasField(0x3fcc)) {
         void* q = ((PortraitOwner*)a->Get())->attr598.Get();

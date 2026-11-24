@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "../../include/CreaturePropertyAttribute.h"
 
 bool CreaturePropertySimple::IsModified()
@@ -21,11 +22,6 @@ float __cdecl Clamp(float value, float maximum, float minimum);
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetFloat(unsigned int fieldId, float* value);
-float GetFloat(unsigned int fieldId, float* value);
-};
 }
 
 // From src/Game/0x00795990_CreaturePropertyAttribute_Clone.cpp
@@ -112,7 +108,7 @@ void CreaturePropertyAttribute::WriteToSave(void* structReaderOrWriter)
 void CreaturePropertyAttribute::ReadFromSave(void* structReaderOrWriter)
 {
     CreaturePropertySimple::ReadFromSave(structReaderOrWriter);
-    modifier = reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter)->GetFloat(0x3fad, &modifier);
+    modifier = reinterpret_cast<Gff4::BlockRef*>(structReaderOrWriter)->GetFloat(0x3fad, modifier);
 }
 
 // From src/Game/0x0079D2D0_CreaturePropertyAttribute_DefineSaveStruct.cpp

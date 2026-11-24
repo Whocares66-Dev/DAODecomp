@@ -1,9 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt8(unsigned int fieldId, void* value);
-    void SetInt32(unsigned int fieldId, void* value);
-};
 }
 
 class CCTrigger {

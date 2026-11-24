@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "ECBase/ECString.h"
 #include "Messages/MessageReceiver.h"
 
@@ -74,15 +75,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt8(unsigned int fieldId, void* value);
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetUInt32(unsigned int fieldId, void* value);
-    void SetUInt16(unsigned int label, unsigned short* value);
-    void SetStringById(unsigned int id, void* value);
-    bool HasField(unsigned int id);
-};
 }
 
 class Stub {

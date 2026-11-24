@@ -1,16 +1,7 @@
+#include "Gff4/BlockRef.h"
 #include <xmmintrin.h>
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-    void* GetStructFieldRef(void* outBlockRef, unsigned int fieldId);
-    void ResizeList(int count);
-    void SetListElementVector3(unsigned int index, const float* vec3);
-    int unk0;
-    int unk4;
-    int unk8;
-};
 }
 
 __declspec(align(16)) struct Origin {
@@ -175,7 +166,7 @@ void CCTrigger::SaveToStruct(void* saveStruct)
     ((Gff4::BlockRef*)saveStruct)->SetInt32(0x3ef0, &value);
     Gff4::BlockRef blk;
     ((Gff4::BlockRef*)saveStruct)->GetStructFieldRef(&blk, 0x3ee5);
-    if (blk.unk0 != 0 && this->points != 0) {
+    if (blk.block != 0 && this->points != 0) {
         Origin origin;
         origin.x = this->field120;
         origin.y = this->field124;

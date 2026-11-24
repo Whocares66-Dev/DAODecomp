@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 static __forceinline unsigned int Add2(unsigned int a, unsigned int b) { return a + b; }
@@ -25,13 +26,6 @@ public:
     bool IsUnset(unsigned int offset, TypeWord typeWord);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    bool IsFieldUnset(unsigned int id);
-};
 
 }
 

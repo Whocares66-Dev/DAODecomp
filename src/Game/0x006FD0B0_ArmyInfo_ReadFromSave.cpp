@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x006FD0B0 ArmyInfo::ReadFromSave.
 
 #include "Messages/MessageObserver.h"  // Includes the observer hierarchy.
@@ -5,13 +6,6 @@
 #include <string>
 
 namespace Gff4 {
-class BlockRef {
-public:
-    unsigned short GetUInt16(int fieldId, short* defaultValue);
-    unsigned int GetRawDword(unsigned int fieldId, unsigned int* value);
-    bool HasField(unsigned int id);
-    unsigned char GetUInt8(unsigned int fieldId, unsigned char* defaultValue);
-};
 }
 
 class Stub {

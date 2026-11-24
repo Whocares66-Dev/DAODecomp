@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "../../include/EffectsHolder.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
@@ -80,10 +81,6 @@ public:
 };
 
 namespace Gff4 {
-class BlockRef {
-public:
-    bool HasField(unsigned int id);
-};
 }
 
 

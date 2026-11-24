@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 namespace SmartData {
 class Attribute {
 public:
@@ -28,10 +29,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    unsigned int GetRawDword(unsigned int id, unsigned int* out);
-};
 }
 
 class Money {

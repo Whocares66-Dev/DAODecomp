@@ -1,11 +1,8 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00702490 ScriptVariableTable::SaveStructHasList. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    bool HasField(unsigned int id);
-};
 }
 
 class ScriptVariableTable {

@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
@@ -17,13 +18,6 @@ public:
     bool FindChild(unsigned int offset, void** child);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    void SetListElementFloat(unsigned int index, float* value);
-};
 
 }
 

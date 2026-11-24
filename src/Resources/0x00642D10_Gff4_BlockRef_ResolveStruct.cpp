@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
 
 class Block {
@@ -5,20 +6,7 @@ public:
     bool FindChild(unsigned int offset, Block** child);
 };
 
-struct Handle {
-    Block* block;
-    unsigned int unk4;
-    unsigned int value;
-};
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    unsigned int* ReadDword(unsigned int* out);
-    Handle ResolveStruct();
-};
 
 }
 
@@ -36,12 +24,12 @@ Gff4::Handle Gff4::BlockRef::ResolveStruct()
             *q &= 0xbfffffff;
             r.unk4 = 0;
             r.block = child;
-            r.value = *q;
+            r.typeWord = *q;
             return r;
         }
     }
     r.block = 0;
-    r.value = 0;
+    r.typeWord = 0;
     r.unk4 = 0;
     return r;
 }

@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
@@ -21,13 +22,6 @@ public:
     unsigned char ReadByteChecked(unsigned int offset, FieldSize size);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    unsigned char GetUInt8(unsigned int fieldId, unsigned char* defaultValue);
-};
 
 }
 

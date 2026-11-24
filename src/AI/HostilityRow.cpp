@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "../../include/HostilityRow.h"
 
 void operator delete(void* p);
@@ -42,12 +43,12 @@ int HostilityRow::FindGroupIndex(unsigned int group) {
 // FUNCTION: 0x0064B690
 void HostilityRow::Save(void* saveStruct) {
     Gff4::BlockRef* block = (Gff4::BlockRef*)saveStruct;
-    if (block->a) {
+    if (block->block) {
         Gff4::BlockRef local;
         saveStruct = (void*)unk0;
         block->SetUInt32(0x4043, &saveStruct);
         block->GetStructFieldRef(&local, 0x4044);
-        if (local.a) {
+        if (local.block) {
             unsigned int count = groups ? groups->size() : 0;
             local.ResizeList(count);
             for (unsigned int i = 0; i < count; ++i) {

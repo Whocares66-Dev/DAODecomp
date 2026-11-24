@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"  // verified class header (tools/adopt.py)
 class ItemContainer;
@@ -6,16 +7,6 @@ class CCItem;
 class Stub;
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    int unk4;
-    int unk8;
-    BlockRef* GetStructListField(BlockRef* out, unsigned int id);
-    void* GetStructListElement(void* out, unsigned int index);
-    void ResizeList(unsigned int count);
-    void SetVector3(unsigned int label, void* value);
-};
 }
 
 class Stub {
@@ -123,10 +114,10 @@ void ItemLocation::SaveItemList(void* structBuilder, unsigned int listId)
 {
     PosBuf pos;
     Gff4::BlockRef* sb = (Gff4::BlockRef*)structBuilder;
-    if (sb->a != 0) {
+    if (sb->block != 0) {
         Gff4::BlockRef list;
         sb->GetStructListField(&list, listId);
-        if (list.a != 0) {
+        if (list.block != 0) {
             std::vector<CCItem*> items(0);
             {
                 // iterator

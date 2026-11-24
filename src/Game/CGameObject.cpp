@@ -1,12 +1,9 @@
+#include "Gff4/BlockRef.h"
 #include "../../include/CGameObject.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-};
 }
 
 
