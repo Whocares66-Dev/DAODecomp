@@ -1,3 +1,4 @@
+#include <new>
 #include "Math/Vector4f.h"
 // Candidate for 0x0079A000 CCTriggerAudioVolume::ReadSoundList.
 
@@ -55,7 +56,6 @@ public:
 
 extern unsigned int DAT_00c34aa0;
 
-inline void* operator new(unsigned int, void* p) { return p; }
 
 class CCTriggerAudioVolume : public CCTriggerAudioReverb {
 public:

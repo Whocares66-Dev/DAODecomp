@@ -36,7 +36,7 @@ CCObject* AIMaster::LevelList::NextObject()
 // FUNCTION: 0x0064B210
 int AIMaster::LevelList::Remove(unsigned int objectId)
 {
-    if (Core::VectorContains(&objectId) == true) {
+    if (VectorContains(&objectId) == true) {
         VectorRemoveValue<void*>(&objectId);
     }
     return 1;
@@ -50,7 +50,7 @@ AIMaster::LevelList::LevelList() : objectIds(0), cursor(0) {}
 // FUNCTION: 0x0064B2B0
 int AIMaster::LevelList::AddUnique(unsigned int objectId)
 {
-    if (Core::VectorIndexOf<unsigned int>(&objectId) == -1) {
+    if (VectorIndexOf<unsigned int>(&objectId) == -1) {
         VectorPushBack<void*>(&objectId);
     }
     return 1;

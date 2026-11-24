@@ -1,16 +1,15 @@
 #pragma once
 #include "ECBase/ECDynArray.h"
 #include <vector>
-struct Core {
+class CCObject;
+namespace AIMaster {
+class LevelList {
+public:
+    // The engine's vector helpers: free functions taking the vector in ecx, declared as members (cf. CLAUDE.md).
     template<class T> static bool __stdcall VectorContains(T* value);
     template<class T> void VectorRemoveValue(void* value);
     template<class T> int VectorIndexOf(T* value);
     template<class T> void VectorPushBack(void* value);
-};
-class CCObject;
-namespace AIMaster {
-class LevelList : public Core {
-public:
     LevelList();
     CCObject* NextObject();
     int Remove(unsigned int objectId);

@@ -1,10 +1,12 @@
+#include <string>
 #include <xmmintrin.h>
 #include "SEffectsHolder.h"
 #include "CRules.h"
 #include "CGameObject.h"
 namespace Math { struct Vector4f { union { __m128 value; struct { float x,y,z,w; }; }; Vector4f() : x(0),y(0),z(0) {} }; }
 struct Vector3 { union { __m128 value; struct { float x,y,z,w; }; }; Vector3() : x(0),y(0),z(0) {} };
-namespace std { class __declspec(align(4)) wstring { public: wstring(); ~wstring(); char data[28]; }; }
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
 class CAppearance { public: char pad[0x50]; unsigned char gender; char pad51[7]; unsigned short appearanceType, originalAppearanceType; bool unk5c; unsigned short GetOriginalAppearanceType() const { return originalAppearanceType; } unsigned short GetAppearanceType() const { return appearanceType; } unsigned char GetGender() const { return gender; } unsigned char GetModelKind(unsigned char); static bool __cdecl IsCombatHumanoid(int); void CopyFrom(const void*); };
 class AnimBase { public: char pad[0x160]; void (*callback)(); int callbackArg; bool SetPosition(Math::Vector4f*); bool SetFacingFromDirection(Vector3*,bool); static bool __cdecl LoadAppearanceTree(AnimBase*,int,int,unsigned int,unsigned char,unsigned char,unsigned char); void LoadTransitionMap(void*); };
 namespace SmartData { class SmartObject { public: virtual ~SmartObject(); char pad4[0x54]; }; }
