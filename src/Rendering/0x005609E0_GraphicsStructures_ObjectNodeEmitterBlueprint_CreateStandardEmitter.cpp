@@ -1,16 +1,14 @@
 // Candidate for 0x005609E0 GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter. Check: python tools/daocheck.py <this file>
 #include <xmmintrin.h>
 #include <string.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Math/VectorUA4f.h"
 #include "StdWString.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
 // The two partial headers each carry private string and footprint declarations.
-#define wstring MaterialManagerString
 #include "Graphics/MaterialObjectManager.h"
-#undef wstring
 
 namespace GraphicsStructures {
 class ParticleModel;
@@ -29,7 +27,6 @@ public:
 
 // Supply declarations used by emitter creation that the partial header omits.
 namespace std { typedef wstring EmitterMaterialName; }
-#define ReleaseNodePhysicsActor(p) ReleaseNodePhysicsActor(p); void AddRenderableNode(unsigned); void AddEmitterNode(ObjectNode*)
 #define emitterBlueprint emitterBlueprint; virtual void InitializeEmitter()
 #define flags130 flags130; \
 unsigned char flags131; \
@@ -92,7 +89,6 @@ static void* ConstructMeshNode(void* memory, void* owner, void* blueprint); \
 #include "GraphicsStructures/ObjectNode.h"
 #undef flags130
 #undef emitterBlueprint
-#undef ReleaseNodePhysicsActor
 
 namespace GraphicsStructures {
 struct StandardEmitter : ObjectNodeEmitter {

@@ -1,8 +1,5 @@
-// The verified header has the string layout but omits its literal overload.
-// Extend that declaration without replacing the type or changing its layout.
-#define buffer buffer[8]; wstring(const wchar_t*); typedef wchar_t LiteralBufferExtent
 #include "Graphics/MaterialObjectManager.h"
-#undef buffer
+
 // The VC8 SDK and compiler intrinsic headers disagree on these signatures.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -268,22 +265,15 @@ struct VertexElemEntry {
 };
 }
 
-struct VectorStorage {
-	float x;
-	float y;
-	float z;
-	float w;
-};
 
-__forceinline void* operator new(unsigned int, void* p) { __assume(p != 0); return p; }
 
 
 
 // Integer backing storage retains the original function's non-GS stack frame.
 struct LiteralWString {
-	unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
-	__forceinline LiteralWString(const wchar_t* s) { new (storage) std::wstring(s); }
-	__forceinline ~LiteralWString() { ((std::wstring*)storage)->~wstring(); }
+	unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+	__forceinline LiteralWString(const wchar_t* s) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(s); }
+	__forceinline ~LiteralWString() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
 };
 
 
@@ -366,7 +356,7 @@ bool SelectionBox::CreateGraphics()
 		Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
 		{
 			LiteralWString name(L"ScreenSpace");
-			this->materialInstance = mgr->CreateInstance((std::wstring*)name.storage);
+			this->materialInstance = mgr->CreateInstance((ECBase::ECString*)name.storage);
 		}
 		if (this->materialInstance != 0) {
 			int* ptr = (int*)new VertexElement[3];
@@ -423,9 +413,8 @@ GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g,
 	unsigned char* p = (unsigned char*)&this->vertices[0] + 0x10;
 	int i = 5;
 	do {
-		VectorStorage local;
-		void* src = new (&local) Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f);
-		new (p - 0x10) Math::VectorUA4f(src);
+		// constructed in place without a null test (the exe has none)
+		((Math::VectorUA4f*)(p - 0x10))->Math::VectorUA4f::VectorUA4f((const void*)&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f));
 		p[0] = b;
 		p[1] = g;
 		p[2] = r;

@@ -25,7 +25,7 @@
 
 #include "Math/Matrix4x4f.h"
 
-#include "Physics/PhysicsObject.h"
+namespace Physics { class PhysicsObject; class PhysicsActor; }  // Physics/PhysicsObject.h
 
 // No header yet for these two: kept as on master.
 namespace Graphics {

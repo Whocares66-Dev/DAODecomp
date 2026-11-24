@@ -2,13 +2,11 @@
 
 // These supporting declarations belong to independent, partial header layouts.
 // Keep their names separate from the fuller blueprint and owner declarations below.
-#define wstring ObjectNodeWideString
 #define Object ObjectNodeOwnerLayout
 #define ObjectNodeBlueprint ObjectNodeBlueprintLayout
 #include "GraphicsStructures/ObjectNode.h"
 #undef ObjectNodeBlueprint
 #undef Object
-#undef wstring
 
 namespace Graphics {
 class IRenderableNode {
