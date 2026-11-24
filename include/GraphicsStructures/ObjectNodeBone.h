@@ -1,4 +1,5 @@
 #pragma once
+#include "GraphicsStructures/ObjectNode.h"
 #include "Math/Vector4f.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
@@ -17,28 +18,6 @@ struct __declspec(align(16)) Matrix4x4f {
 }
 namespace Core { class VectorBase { public: int unk0[4]; void GetVectorRange(void**, void**); }; }
 namespace GraphicsStructures {
-class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
-public:
-    ObjectNode(void*, void*);
-    virtual ~ObjectNode();
-    virtual int* GetModelSpaceMatrix(); virtual void GetWorldTranslation(float*); virtual void GetWorldRotation(float*); virtual void UpdateAndGetWorldTranslation(float*);
-    virtual void UpdateAndGetWorldRotation(float*); virtual void EnsureTransformsUpdated(); virtual int* GetVertexStreamMask(); virtual int* GetLocalTranslation();
-    virtual void GetBindMatrices(float*,float*); virtual void* GetName(); virtual void vf2C(); virtual void vf30();
-    virtual void GetKind(); virtual void GetExportValue(); virtual void SetRoom(); virtual void vf40();
-    virtual void UpdateWorldTransform(int, int, int);
-    virtual void UpdateBindPose(void*);
-    virtual void ApplyMorph(); virtual void BakeWorldPlacement(); virtual void CreatePhysicsActors(); virtual void AttachPhysicsActors(); virtual void DetachPhysicsActors(); virtual void IsWorldPlacementBaked(); virtual void AttachToObject(); virtual void vf68(); virtual void vf6C(); virtual void CollectResourceFootprint(); virtual void vf74(); virtual void CopyLocalTransformFrom(); virtual void GetSimulatableNode(); virtual void SetOwner();
-    virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable(); virtual void ClearPhysicsActor(); virtual void MarkPhysicsMoved(); virtual void Update();
-    virtual void SetFaceFXTransform(const float*, const float*, int); virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name); virtual void* SetVector4ArrayParameter(void* name, void* values);
-    virtual void GetMemoryFootprint(int*, int*);
-    Core::VectorBase children;
-    char pad20[0x80];
-    Math::Matrix4x4f modelSpaceMatrix;
-    Math::Vector4f localRotation;
-    char padF0[0x10];
-    Math::Vector4f restTranslation;
-    char pad110[0x70];
-};
 class ObjectNodeBone : public ObjectNode {
 public:
     virtual void GetKind();
