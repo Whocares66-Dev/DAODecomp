@@ -10,12 +10,12 @@ struct KeyData { int pad[4]; KeyBits* bits; unsigned x14, x18, x1c, x20, x24; };
 class GFxMovieDataDefFileKeyInterface : public GFxResourceKey::KeyInterface {
 public:
     virtual ~GFxMovieDataDefFileKeyInterface() {}
-    virtual void AddRef(void*);
-    virtual void Release(void*);
-    virtual int vfunction4(int);
-    virtual unsigned vfunction5(void* handle);
-    virtual unsigned char vfunction6(void* handle, int* pair);
-    static int __stdcall FUN_00917A10(Holder* p);
-    unsigned int FUN_00917A20(int param_2);
+    virtual void AddRef(GFxResourceKey::KeyHandle hdata);
+    virtual void Release(GFxResourceKey::KeyHandle hdata);
+    virtual GFxResourceKey::KeyType GetKeyType(GFxResourceKey::KeyHandle hdata) const;
+    virtual size_t GetHashCode(GFxResourceKey::KeyHandle hdata) const;
+    virtual bool KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey& other);
+    virtual const char* GetFileURL(GFxResourceKey::KeyHandle hdata) const;
+    bool FUN_00917A20(int param_2);
 };
 

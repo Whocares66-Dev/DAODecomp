@@ -3,10 +3,10 @@
 class GFxImageFileKeyInterface : public GFxResourceKey::KeyInterface {
 public:
     virtual ~GFxImageFileKeyInterface() {}
-    virtual void AddRef(void*);
-    virtual void Release(void*);
-    virtual int vfunction4(int);
-    virtual unsigned vfunction5(void* handle);
-    virtual unsigned char vfunction6(void* handle, int* pair);
-    static int __stdcall vfunction7(void* p);
+    virtual void AddRef(GFxResourceKey::KeyHandle hdata);
+    virtual void Release(GFxResourceKey::KeyHandle hdata);
+    virtual GFxResourceKey::KeyType GetKeyType(GFxResourceKey::KeyHandle hdata) const;
+    virtual size_t GetHashCode(GFxResourceKey::KeyHandle hdata) const;
+    virtual bool KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey& other);
+    virtual const char* GetFileURL(GFxResourceKey::KeyHandle hdata) const;
 };
