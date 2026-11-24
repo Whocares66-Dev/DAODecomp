@@ -1,4 +1,5 @@
 // best attempt, score 35 (0 = match), GPT-6.1 Sol (Codex): Score 35, 328 bytes, zero reference problems. Natural ECDynArray size plus Get(index) and operator[] helpers improved prior 286 to 35. Remaining: +0xA prologue and EBX/EDI this/index swap through +0x5B and +0x131; +0x5F pointer LEA plus null-test instead of MOV/LEA/JMP; +0xBF-0xD6 virtual-call scheduling/registers. Direct reference/default access gives correct this/index roles but 324 bytes and score 225; pointer-return helper plus null fallback gives size 328 and score 35. Tried pointer/base merges, iterator wrappers, const/ref/signed indices, declaration and loop shapes, typed position/out references, expression splitting and helper forms; mostly unchanged 35 or worse. Suspect exact ECDynArray accessor inline shape controls register allocation and branch scheduling.
+#include "Math/Vector4f.h"
 #include <windows.h>
 
 class CCCreature;
@@ -45,15 +46,6 @@ template<class T> T ECDynArray<T>::s_default;
 struct Stub {
     char GetByte_0xC();
 };
-
-namespace Math {
-__declspec(align(16)) struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
 
 class CCObject {
 public:
@@ -150,10 +142,7 @@ void CCParty::CatchUpMembers()
                     const Math::Vector4f* position = &c->field120;
                     iVar7 = c->IsStillPerceived(iVar7, 0, 1, c->GetArea(), room, position, out);
                     if (iVar7 == 0) {
-                        Math::Vector4f pos;
-                        pos.x = 0.0f;
-                        pos.y = 0.0f;
-                        pos.z = 0.0f;
+                        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
                         unsigned int ctrl2;
                         if (g_clientExoApp == 0) {
                             ctrl2 = 0xffffffff;
