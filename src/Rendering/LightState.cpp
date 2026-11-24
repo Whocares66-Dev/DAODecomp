@@ -1,3 +1,4 @@
+#include "Math/Float4.h"
 #include "../../include/Renderer/LightState.h"
 #include "GraphicsStructures/ExportValue.h"
 #include <stdlib.h>
@@ -132,7 +133,9 @@ static __forceinline void CopyIrradianceBlock(__m128* d, const __m128* s) {
 static __forceinline void SetVector(Math::Vector4f& v, float x,float y,float z,float w) { v.x=x; v.y=y; v.z=z; v.w=w; }
 static __forceinline void AddVector(Math::Vector4f& v, float x,float y) { v.x+=x; v.y=y+v.y; }
 static __forceinline Math::Vector4f* LightRegister(Math::Vector4f* const& base, int index) { return base+index; }
-extern std::vector<Math::Vector4f> g_lightStateVec4Array13, g_lightStateVec4Array14;
+// resize(unsigned int) 0x0046C420 is a function of its own in the exe (it passes a default Float4 to resize(n, T) 0x0046C2F0).
+namespace std { template<> void vector<Math::Float4>::resize(unsigned int); }
+extern std::vector<Math::Float4> g_lightStateVec4Array13, g_lightStateVec4Array14;
 class OwnerGuard {
 public:
     Renderer::LightState* owner;
@@ -255,8 +258,7 @@ void Renderer::LightState::Fill(void* ambient) {
     GraphicsStructures::ObjectNodePointLight* light;
     unsigned index;
     unsigned dynamicCount;
-    if (!dynamicGroup.slots.first) dynamicCount = 0;
-    else dynamicCount = dynamicGroup.slots.last - dynamicGroup.slots.first;
+    dynamicCount = dynamicGroup.slots.size();
     __declspec(align(16)) struct { float x, y, z, w; } pos;
     pos.x = 0.0;
     pos.y = 0.0;
@@ -300,8 +302,7 @@ void Renderer::LightState::Fill(void* ambient) {
     }
 
     unsigned staticCount;
-    if (!staticGroup.slots.first) staticCount = 0;
-    else staticCount = staticGroup.slots.last - staticGroup.slots.first;
+    staticCount = staticGroup.slots.size();
     for (index = 0; index < staticCount; ++index) {
         LightSlot* slot = staticGroup[index];
         if (slot->light.target) {
@@ -340,8 +341,7 @@ void Renderer::LightState::Fill(void* ambient) {
     }
 
     unsigned probeCount;
-    if (!probeGroup.slots.first) probeCount = 0;
-    else probeCount = probeGroup.slots.last - probeGroup.slots.first;
+    probeCount = probeGroup.slots.size();
     if (probeCount) {
         if (probeGroup[0]->light.IsValid()) {
             GraphicsStructures::ObjectNodeLightProbe* probe = (GraphicsStructures::ObjectNodeLightProbe*)probeGroup[0]->light.Get()->node;
@@ -436,20 +436,20 @@ void Renderer::LightState::ProvideLightProbeIrradiance(void* node, void** outDat
     }
     unsigned int count;
     void** p;
-    if (blocks.first == 0 || (count = blocks.last - blocks.first) == 0) {
+    if (blocks.RawFirst() == 0 || (count = blocks.RawLast() - blocks.RawFirst()) == 0) {
         p = &s_defaultIrradiancePtr;
     } else {
         if (!(count > 0)) {
             _invalid_parameter_noinfo();
         }
-        p = blocks.first;
+        p = blocks.RawFirst();
     }
     CopyIrradianceBlock(s_irradiance, (const __m128*)*p);
 
-    p=&(blocks.size()>1 ? blocks[1] : s_defaultIrradiancePtr);
+    p=&(blocks.size()>1 ? blocks.RawFirst()[1] : s_defaultIrradiancePtr);
     CopyIrradianceBlock(s_irradiance + 4, (const __m128*)*p);
 
-    p=&(blocks.size()>2 ? blocks[2] : s_defaultIrradiancePtr);
+    p=&(blocks.size()>2 ? blocks.RawFirst()[2] : s_defaultIrradiancePtr);
     CopyIrradianceBlock(s_irradiance + 8, (const __m128*)*p);
 
     *outData = s_irradiance;
@@ -460,11 +460,11 @@ void Renderer::LightState::ProvideLightProbeIrradiance(void* node, void** outDat
 // FUNCTION: 0x0046BE70
 void Renderer::LightState::SetShaderControlBooleans(ShaderControlBooleans* booleans, bool asFloat)
 {
-    bool value = !dynamicGroup.slots.empty() && dynamicGroup.slots[0]->fadeState != 0;
+    bool value = !dynamicGroup.slots.empty() && dynamicGroup[0]->fadeState != 0;
     booleans->SetBoolean(0, asFloat, value);
-    value = staticGroup.slots.size() > 1 && staticGroup.slots[1]->fadeState != 0;
+    value = staticGroup.slots.size() > 1 && staticGroup[1]->fadeState != 0;
     booleans->SetBoolean(1, asFloat, value);
-    value = staticGroup.slots.size() > 2 && staticGroup.slots[2]->fadeState != 0;
+    value = staticGroup.slots.size() > 2 && staticGroup[2]->fadeState != 0;
     booleans->SetBoolean(2, asFloat, value);
     value = lightParams[3].w > 0.0f;
     booleans->SetBoolean(3, asFloat, value);
