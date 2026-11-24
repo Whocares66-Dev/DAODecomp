@@ -1,17 +1,8 @@
 #include "../../include/Physics/IPhysicsScene.h"
 
-void __cdecl operator delete(void*);
-
-// From src/Physics/0x00821410_Physics_IPhysicsScene_IPhysicsScene.cpp
+// COMDAT: 0x00821410 is the out-of-line copy of the inline Physics::IPhysicsScene destructor (Physics/IPhysicsScene.h:
+// `mov [ecx], vftable; ret`), and 0x00821420 its scalar deleting destructor; both are emitted with PhysicsScene's unit
+// (src/Physics/PhysicsScene.cpp, the user of IPhysicsScene's vftable 0x00B26E4C) and come from the link, not from a
+// body here.
 // FUNCTION: 0x00821410
-Physics::IPhysicsScene::~IPhysicsScene() {}
-
-// From src/Physics/0x00821420_Physics_IPhysicsScene_scalardeletingdestructor.cpp
 // FUNCTION: 0x00821420
-Physics::IPhysicsScene* Physics::IPhysicsScene::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsScene::~IPhysicsScene();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}

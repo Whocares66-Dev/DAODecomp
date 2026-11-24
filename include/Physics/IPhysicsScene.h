@@ -16,7 +16,9 @@ class PhysicsControllerDesc;
 struct RaycastResult;
 class IPhysicsScene {
 public:
-    virtual __forceinline ~IPhysicsScene();  // slot 0, 0x00821410 (deleting 0x00821420)
+    // slot 0: empty and inline (PhysicsScene's destructor stores this vftable itself at its end); 0x00821410 is its
+    // out-of-line copy and 0x00821420 the deleting destructor, both emitted with PhysicsScene's unit
+    virtual ~IPhysicsScene() {}
     virtual PhysicsObject* CreatePhysicsObject(const float* position, void* owner) = 0;  // slot 1, ret 8 (SpeedTreeInstance::AttachToPhysicsScene passes its position)
     virtual PhysicsTrigger* CreateTrigger(int a, int b) = 0;  // slot 2, ret 8
     virtual PhysicsController* CreateController(PhysicsControllerDesc* desc) = 0;  // slot 3, ret 4

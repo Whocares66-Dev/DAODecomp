@@ -2,7 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 
 #include <Multithreading/Mutex.h>
-#include "Physics/PhysicsScene.h"
+namespace Physics { class PhysicsScene; }  // Physics/PhysicsScene.h: a pointer here; the units that call it include it
 
 
 namespace Physics {
