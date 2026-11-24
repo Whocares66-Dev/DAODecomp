@@ -1,10 +1,11 @@
+#include "ECBase/ECString.h"
 #include "../../include/Renderer/SOFBEffectStage.h"
 
 inline Renderer::ISubmissionOperation::~ISubmissionOperation() {}
 
-class EffectName : public std::wstring {
+class EffectName : public ECBase::ECString {
 public:
-    __forceinline EffectName(const wchar_t* s) : std::wstring(s) {}
+    __forceinline EffectName(const wchar_t* s) : ECBase::ECString(s) {}
 };
 
 // From src/Rendering/0x004716A0_Renderer_SOFBEffectStage_SOFBEffectStage.cpp

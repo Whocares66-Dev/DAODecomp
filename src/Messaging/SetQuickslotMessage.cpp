@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "../../include/SetQuickslotMessage.h"
 
 extern unsigned int DAT_00C1D264;
@@ -103,7 +104,7 @@ void* SetQuickslotMessage::Clone()
 // FUNCTION: 0x0070C2D0
 void* SetQuickslotMessage::GetName()
 {
-    static std::wstring s_name(L"SetQuickslotMessage");
+    static ECBase::ECString s_name(L"SetQuickslotMessage");
     return &s_name;
 }
 

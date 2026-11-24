@@ -44,21 +44,21 @@ void GUI::GUIPaperdoll::SetSkinTone(float value)
     field_0x2AC = value;
     CharGenMorphConfig* cfg = (CharGenMorphConfig*)CharGenMorphConfig::Get();
     unsigned idx = (unsigned)field_0x2AC;
-    std::wstring* src;
+    ECBase::ECString* src;
     if (idx < cfg->morphs.size())
-        src = (std::wstring*)&cfg->morphs.first[idx];
+        src = (ECBase::ECString*)&cfg->morphs.first[idx];
     else
-        src = (std::wstring*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
+        src = (ECBase::ECString*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
 
     SkinToneHolder* vec = (SkinToneHolder*)field_0x1E4;
     ECBase::ECDynArray<ECBase::ECString>* arr = &vec->arr;
-    std::wstring* dst;
+    ECBase::ECString* dst;
     if (!arr->empty())
-        dst = (std::wstring*)&(*arr)[0];
+        dst = (ECBase::ECString*)&(*arr)[0];
     else
-        dst = (std::wstring*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
+        dst = (ECBase::ECString*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
 
-    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+    ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
     (dst->*copy)(*src);
     QueueMorphUpdate();
 }

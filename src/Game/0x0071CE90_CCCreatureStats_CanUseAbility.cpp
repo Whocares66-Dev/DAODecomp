@@ -1,8 +1,5 @@
+#include "ECBase/ECString.h"
 #include <string>
-template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> std::basic_string<wchar_t>::basic_string();
-template<> std::basic_string<wchar_t>::~basic_string();
-template<> std::wstring& std::basic_string<wchar_t>::operator=(const std::wstring&);
 #include "CRules.h"
 #include <vector>
 #include "EffectsHolder.h"
@@ -100,7 +97,7 @@ class CCCreature;
 
 class CreatureAbilities {
 public:
-    bool CanUseItem(int abilityId, CCCreature* creature, std::wstring* tag);
+    bool CanUseItem(int abilityId, CCCreature* creature, ECBase::ECString* tag);
 };
 
 
@@ -137,20 +134,20 @@ public:
     CreatureAbilities* creatureAbilities;
 
     bool ClassHasMana();
-    bool HasAbilitySource(int ability, std::wstring* tag, int itemId);
+    bool HasAbilitySource(int ability, ECBase::ECString* tag, int itemId);
     int ForScript_CanUseConditionedAbility(unsigned int ability, int maxValue, int* out);
-    float ForScript_GetRemainingCooldown(unsigned int ability, std::wstring* tag);
-    int CanUseAbility(unsigned int ability, int* out, std::wstring* name);
+    float ForScript_GetRemainingCooldown(unsigned int ability, ECBase::ECString* tag);
+    int CanUseAbility(unsigned int ability, int* out, ECBase::ECString* name);
 };
 
 // FUNCTION: 0x0071CE90
-int CCCreatureStats::CanUseAbility(unsigned int ability, int* out, std::wstring* name) {
+int CCCreatureStats::CanUseAbility(unsigned int ability, int* out, ECBase::ECString* name) {
     if (ability == 0) {
         goto fail1;
     }
     {
     int type = GetAbilityType(ability, 0);
-    std::wstring s;
+    ECBase::ECString s;
     if (type == 4) {
         if (name != 0) {
             s = *name;

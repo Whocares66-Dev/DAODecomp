@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // These two IAttribute slots have base implementations in the executable.
 // Bind the header's trailing "= 0" to a static constant for each slot.
 #define HasMember(parameters) HasMember(parameters); static const int hasMemberPureSpecifier
@@ -49,7 +50,7 @@ public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virt
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
- GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+ GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
  virtual void OnShow(); virtual void Close(); virtual void Hide();
  virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
  int pad[(0xc0 - sizeof(SmartData::SmartObject)) / 4];
@@ -62,8 +63,6 @@ public:
 }
 
 namespace std {
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
 }
 // FUNCTION: 0x0072DC60
 GUI::GUIChanters::GUIChanters()
