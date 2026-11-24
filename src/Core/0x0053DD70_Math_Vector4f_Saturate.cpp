@@ -1,4 +1,4 @@
-namespace Math { class Vector4f { public: float x,y,z,w; void Saturate(); }; }
+#include "Math/Vector4f.h"
 #define MIN(a,b) ((a)<(b)?(a):(b))
 #define MAX(a,b) ((a)>(b)?(a):(b))
 // FUNCTION: 0x0053DD70

@@ -1,10 +1,5 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-};
-}
 
 // Command.h omits these three CDataArrays member declarations.
 #define GetInteger(index) GetInteger(index); \

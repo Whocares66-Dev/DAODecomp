@@ -1,7 +1,6 @@
 // Candidate for 0x00573200 ECBase::ECDynArray<Math::Vector4f>::ECDynArray(const ECBase::ECDynArray<Math::Vector4f>&). Check: python tools/daocheck.py <this file>
 
-namespace Math { struct Vector4f { float v[4]; }; }
-
+#include "Math/Vector4f.h"
 namespace GraphicsStructures {
 template <class T>
 class Array {

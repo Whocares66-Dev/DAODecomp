@@ -1,11 +1,6 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-class Vector4f {
-public:
-    static void* UnitW();
-};
-}
 
 namespace std {
 template<class T> class vector {

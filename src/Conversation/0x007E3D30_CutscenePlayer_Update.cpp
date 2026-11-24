@@ -14,6 +14,7 @@ using ProjectileDeclarations::CProjectileManager;
 namespace BindingDeclarations {
 #include "CutscenePlayer/BindRecord.h"
 }
+namespace LayoutDeclarations { namespace Math { using ::Math::Vector4f; } }
 namespace LayoutDeclarations {
 #include "IAreaLayout.h"
 }

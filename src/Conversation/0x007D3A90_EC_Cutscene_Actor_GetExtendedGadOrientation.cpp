@@ -1,8 +1,6 @@
 #include <vector>
-// The shared Vector4f declaration omits UnitW, defined in Core.
-#define NormalizedXYZ(...) NormalizedXYZ(__VA_ARGS__); static void* __cdecl UnitW()
+#include "Math/VectorUA4f.h"
 #include "Quaternion.h"
-#undef NormalizedXYZ
 
 template<class T> __forceinline T* VecBegin(std::vector<T>& v)
 {
@@ -37,7 +35,7 @@ public:
 void* EC::Cutscene::Actor::GetExtendedGadOrientation(void* outQuat)
 {
     Quaternion* out = (Quaternion*)outQuat;
-    *out = *(Quaternion*)Math::Vector4f::UnitW();
+    *out = *(Quaternion*)Math::VectorUA4f::UnitW();
     for (BlendGadRecord* it = VecBegin(extendedList); it != VecEnd(extendedList); ++it) {
         if (it->flag && it->time < 0.0f) {
             *out = Quaternion::Multiply(it->orientation, *out);

@@ -1,9 +1,6 @@
+#include "Math/Vector4f.h"
 #include <windows.h>
 #include <dao_x87.h>
-
-namespace Math {
-    __declspec(align(16)) struct Vector4f { float x, y, z, w; };
-}
 
 // Isolate the pool header's legacy auxiliary declarations.
 #define Command CommandPoolHeaderCommand
@@ -55,10 +52,7 @@ int CCCreature::QueueTurnCommand(float angle)
         float rad = (float)(-angle * 0.017453279346227646);
         float s, c;
         DAO_SinCos(rad, &s, &c);
-        Math::Vector4f v;
-        v.x = s;
-        v.y = c;
-        v.z = 0.0f;
+        Math::Vector4f v(s, c, 0.0f);
         CDataArrays* arr = new CDataArrays();
         arr->SetVector(0, &v);
         Command* cmd = reinterpret_cast<Command*>(g_clientExoApp->aiMaster->commandHandler->New());

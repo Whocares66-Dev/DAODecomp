@@ -1,9 +1,8 @@
 // Candidate for 0x006A6FF0 CCCreature::UpdateCoarseSelectionActor. Check: python tools/daocheck.py <this file>
 
+#include "Math/Vector4f.h"
 namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-};
+
 
 struct __declspec(align(16)) Matrix4x4f {
     float m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;
@@ -168,11 +167,7 @@ void CCCreature::UpdateCoarseSelectionActor()
         CreateCoarseSelectionActor();
         return;
     }
-    Math::Vector4f pos;
-    pos.x = position[0];
-    pos.y = position[1];
-    pos.z = position[2];
-    pos.w = 1.0f;
+    Math::Vector4f pos(position[0], position[1], position[2], 1.0f);
     if (IsDead())
     {
         pos.z = pos.z - GetHeight(false);

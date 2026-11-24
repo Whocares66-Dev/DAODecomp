@@ -1,7 +1,7 @@
+#include "Math/Vector4f.h"
 #include <windows.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern void* DAT_00c3185c;
-namespace Math { struct Vector4f { float x,y,z,w; }; }
 namespace std {
 template<class T> struct vector {
     int proxy; T* first; T* last; T* end;

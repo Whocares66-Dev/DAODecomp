@@ -1,10 +1,7 @@
 // Candidate for 0x006CA450 LookAt::GetModelEyePlacement.
 #include <xmmintrin.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-// The shared Vector4f declaration is missing UnitW, defined in Core.
-#define NormalizedXYZ(...) NormalizedXYZ(__VA_ARGS__); static void* __cdecl UnitW()
 #include "Quaternion.h"
-#undef NormalizedXYZ
 struct ObjA {
     virtual void vf0();
     virtual void vf1();
@@ -153,7 +150,7 @@ bool __cdecl LookAt::GetModelEyePlacement(LookAtCfg* cfg, void* model, Quaternio
                         return true;
                     }
                 }
-                void* u = Math::Vector4f::UnitW();
+                const void* u = Math::VectorUA4f::UnitW();
                 outUp->x = ((Quaternion*)u)->x;
                 outUp->y = ((Quaternion*)u)->y;
                 outUp->z = ((Quaternion*)u)->z;

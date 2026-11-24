@@ -1,4 +1,5 @@
 // Candidate for 0x006AF430 CCCreature::RaiseAbilityImpact.
+#include "Math/Vector4f.h"
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>
@@ -29,7 +30,6 @@ public:
         return *(const std::wstring*)storage;
     }
 };
-namespace Math { struct Vector4f { float v[4]; }; }
 // Supplement the partial CDataArrays declaration with the event setters.
 #define GetFlag(indexType) GetFlag(indexType); void SetObject(unsigned, void*); void SetVector(unsigned, Math::Vector4f*)
 // The effects header models its legacy vector separately from the CRT vector.

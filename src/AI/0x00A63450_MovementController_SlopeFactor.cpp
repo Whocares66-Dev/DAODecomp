@@ -1,9 +1,5 @@
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+#include "Math/Vector4f.h"
+using Math::Vector4f;
 
 class MovementController {
 public:

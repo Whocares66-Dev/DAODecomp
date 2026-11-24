@@ -1,6 +1,6 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x00573200 OC3Ent::Face::FxName::FxName. Check: python tools/daocheck.py <this file>
 
-namespace Math { struct Vector4f { float v[4]; }; }
 
 namespace GraphicsStructures {
 template <class T>

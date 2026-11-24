@@ -1,10 +1,6 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-};
-}
 
 namespace GraphicsStructures {
 template<class T> class Array {

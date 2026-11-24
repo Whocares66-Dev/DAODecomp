@@ -2,6 +2,8 @@
 #include <windows.h>
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 // Supplement Vector3's missing nonvirtual copy declaration; its layout is unchanged.
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"  // before the Zero macro below, which is meant for Vector3
 #define LOS_ZERO_0 Zero; void* CopyXYZ(void* src); struct Zero
 #define LOS_ZERO_1 Zero
 #define LOS_ZERO_2 Zero

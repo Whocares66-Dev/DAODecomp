@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
 class AnimBase {
@@ -5,12 +6,6 @@ public:
     void* GetPosition(void* outPosition);
 };
 
-namespace Math {
-class Vector4f {
-public:
-    static float __cdecl Distance(void* a, void* b);
-};
-}
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
@@ -100,7 +95,7 @@ public:
 class LodManager {
 public:
     char pad0[0x10];
-    __m128 origin;
+    Math::Vector4f origin;
     float unk20;
     char pad1[5];
     bool skipDistanceScale;
@@ -120,7 +115,7 @@ float LodManager::BandDistance(LodOwner* obj, bool flag)
         if (anim != 0) {
             Vec4 pos;
             void* b = anim->GetPosition(&pos);
-            result = Math::Vector4f::Distance(&origin, b);
+            result = Math::Vector4f::Distance(origin, *(const Math::Vector4f*)b);
             if (!skipDistanceScale) {
                 result = unk20 * result;
             }

@@ -1,8 +1,5 @@
+#include "Math/Vector4f.h"
 #include <windows.h>
-
-namespace Math {
-struct __declspec(align(16)) Vector4f { float x, y, z, w; };
-}
 
 struct CDataArraysData {
     void* integers;
@@ -40,6 +37,7 @@ struct ClipPlacementBlock {
     float zero;
     float one;
     unsigned char flag;
+    ClipPlacementBlock() : pos(0.0f, 0.0f, 0.0f) {}
 };
 
 class CSSubActionHandler {
@@ -54,9 +52,6 @@ int AddPlayAnimationSubAction(CCObject* self, int param_2, int param_3, int para
         CDataArrays* arr = new CDataArrays();
         if (param_7 != 0) {
             ClipPlacementBlock blk;
-            blk.pos.x = 0.0f;
-            blk.pos.y = 0.0f;
-            blk.pos.z = 0.0f;
             blk.zero = 0.0f;
             blk.placement0 = 0;
             blk.one = 1.0f;

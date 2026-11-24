@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Isolate StructReader's unused legacy string declaration from the native STL type.
 #define wstring StructReaderLegacyWString
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
@@ -10,16 +11,6 @@
 #undef _interlockedbittestandset
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 inline void* operator new(unsigned int, void* p, int) { return p; }
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f(bool unitW);
-};
-}
 
 namespace Gff4 {
 

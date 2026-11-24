@@ -1,8 +1,6 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-struct Vector4f { float v[4]; };
-}
 
 namespace ECBase {
 template<class T> class ECDynArray {
