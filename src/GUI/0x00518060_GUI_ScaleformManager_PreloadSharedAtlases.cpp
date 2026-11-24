@@ -6,16 +6,12 @@
 #undef std
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
 class ResourceHandleBase {
 public:
     void* target;
     char weak;
-};
-template<class T> class SynchSafePointer : public ResourceHandleBase {
-public:
-    void Release();
-    __forceinline ~SynchSafePointer() { Release(); }
 };
 }
 

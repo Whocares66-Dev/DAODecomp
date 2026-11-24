@@ -5,16 +5,12 @@
 // The atlas header owns legacy STL stand-ins; isolate those from ECString's VC8 STL.
 #define std ScaleformAtlasStd
 #include "GUI/ScaleformAtlas.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 #undef std
 namespace Multithreading {
 class ResourceHandleBase {
 public:
     __int64 unk0;
-};
-template<class T> class SynchSafePointer : public ResourceHandleBase {
-public:
-    void Release();
-    __forceinline ~SynchSafePointer() { Release(); }
 };
 }
 
