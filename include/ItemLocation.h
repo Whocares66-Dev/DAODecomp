@@ -3,8 +3,8 @@
 // locations (0x00B1FB8C) and Backpack. sizeof 0x8 (structs.csv: the constructor 0x00761170 writes the vptr and the
 // owner id); the base table 0x00B1CE74 has 26 slots, the pure ones filled by the subclasses.
 #include "ItemLocationKey.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
+// only named here: a file that calls these members includes ItemMove.h (and ECString.h / ECDynArray.h as it needs them)
+namespace ECBase { class ECString; template<class T> class ECDynArray; }
 class ItemMove;
 class CCItem;
 namespace Gff4 { class Template; class RootedFile; }
@@ -46,7 +46,7 @@ public:
     void* GetItemAttributeByIndex(int index);                                // 0x00761280
     ItemLocationKey FindItemLocationOrInvalid(CCItem* item);                   // 0x007612E0
     ItemLocationKey FindLocationForOrInvalid(CCItem* item);                    // 0x00761340
-    void* FindByTag(void* tag);                                              // 0x007613A0
+    CCItem* FindByTag(const ECBase::ECString& tag);                          // 0x007613A0
     void MakeAllItemsDroppable(int unused);                                  // 0x007614B0
     int CountByTag(const ECBase::ECString& tag);                             // 0x007615F0
     void AppendItemsTo(void* outVector);                                     // 0x00761870
@@ -60,11 +60,12 @@ public:
     static ItemMove MoveItemFindingPlace(void* item, ItemLocation* dest);    // 0x00762C40
     static ItemMove MoveItemList(ECBase::ECDynArray<CCItem*>& items, ItemLocation* loc);  // 0x00762D60
     static ItemMove MoveAllItems(ItemLocation* src, ItemLocation* dst);      // 0x00762E90
-    static void* __stdcall RemoveItemFromItsLocation_stdcall(void* out, void* item, int count);  // 0x00763040
-    // The same function as its callers use it: they pass an ItemPossessor in ecx (Store::SellItem 0x007EC378: lea
-    // ecx,[edi+0x440]) and the record comes back by value. The body ignores ecx, so the address library's class
-    // (ItemLocation) is kept here; the exe's callers show a possessor member (listed for the library).
-    ItemMove RemoveItemFromItsLocation_stdcall(void* item, int count);
+    // 0x00763040: the library has it as a static __stdcall (out, item, count); the exe's callers pass an ItemPossessor in
+    // ecx (Store::SellItem 0x007EC378: lea ecx,[edi+0x440]; CSSubActionHandler::DropItem; CCItem::EventHandler), which the
+    // body ignores, and take the record through the out pointer or by value
+    void* RemoveItemFromItsLocation_stdcall(void* out, void* item, int count);
+    // the same function with the record returned by value (the address library's class, ItemLocation, is kept)
+    ItemMove RemoveItemFromItsLocation_stdcall(void* item, int count) throw();
 
     static ItemLocationKey s_invalidLocation;   // 0x00C1CEF8
     unsigned int ownerId;                       // +0x4: the id of the object that owns the location

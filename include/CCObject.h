@@ -57,7 +57,7 @@ public:
     virtual void vfBC();
     virtual void vfC0();
     virtual void * GetObjectById(unsigned int objectId);
-    virtual void EventHandler(int event, int a, void*data, int b, int c);
+    virtual void EventHandler(int event, int a, void* data, int b, int c);
     virtual unsigned char OnAnimEventAnimationDone(void*eventRecord);
     virtual bool FadeOutFinishedAnimation(void*event);
     virtual unsigned char OnAnimEventBlendStart(void*eventRecord);
@@ -119,6 +119,8 @@ public:
     virtual void SetMouseOver(bool value);
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
+    void SetModelRoom();                                           // 0x006951A0
+    int IsEventEnabled(unsigned int key);                          // 0x00698490
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);

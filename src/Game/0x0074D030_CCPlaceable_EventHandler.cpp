@@ -1,4 +1,5 @@
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "ItemMove.h"
 class CClientExoApp {
 public:
     void* GetItemById(unsigned int id);

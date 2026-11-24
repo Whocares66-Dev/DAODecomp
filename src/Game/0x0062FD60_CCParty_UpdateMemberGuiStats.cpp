@@ -103,7 +103,6 @@ public:
 
 class Inventory : public ItemLocation {
 public:
-    unsigned int ownerId;
     SmartData::Attribute<Backpack*> backpack;
     SmartData::Attribute<PlotItems*> plotItems;
     SmartData::Attribute<Money*> money;

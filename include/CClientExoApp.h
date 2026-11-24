@@ -10,6 +10,7 @@ class CCParty;
 class CCCreature;
 class CItem;
 class CCItem;
+class ItemPossessor;
 class CCArea;
 class CCModule;
 class CProjectile;
@@ -40,6 +41,7 @@ public:
     CCParty* GetParty();                       // 0x005D57C0: the player's (+0xD0) +0x58
     CCItem* GetItemById(unsigned int id);      // 0x005D5870 (the item object by id)
     CCCreature* GetCreatureById(unsigned int id);  // 0x005D58C0
+    ItemPossessor* GetItemPossessorById(unsigned int id);  // 0x005D5C20
     CCArea* GetAreaById(unsigned int id);      // 0x005D5960
     CProjectile* GetProjectileById(unsigned int id);  // 0x005D5AF0
     CCObject* GetObjectById(unsigned int id);  // 0x005D5BE0
@@ -66,6 +68,7 @@ public:
     SaveLoadProxy* saveLoadProxy;              // +0x150: 0x006BE295 mov ecx,[eax+0x150] in CCCreature::BuildModel
     char pad154[0x158 - 0x154];
     IGUISystem* guiSystem;                     // +0x158: 0x005D4F25 mov [ecx+0x158],esi in SetGUISystem
+    __forceinline IGUISystem* GetGUISystem() { return guiSystem; }  // inline in the exe's callers
     char pad15C[0x1AC - 0x15C];
     AIMaster* aiMaster;                        // +0x1AC: 0x0079AE27 mov ecx,[eax+0x1ac] in CCTrigger::~CCTrigger
     char pad1B0[0x2F0 - 0x1B0];

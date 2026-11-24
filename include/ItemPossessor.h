@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
-#include "ItemMove.h"
+// ItemMove is only named here (a return type): a file that calls these members includes ItemMove.h
+class ItemMove;
 #include "ItemLocation.h"
 
 class ItemPossessor {

@@ -3,6 +3,7 @@
 #include "SubAction.h"
 #undef GetFlag
 #include "ItemPossessor.h"
+#include "ItemMove.h"
 #undef GetObject
 
 class CClientExoApp {

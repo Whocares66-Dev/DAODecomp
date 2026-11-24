@@ -1,13 +1,8 @@
 #include "../../include/ItemPossessor.h"
+#include "../../include/ItemMove.h"
 #include "../../include/CCItem.h"
 
 extern unsigned int g_inventoryFlags;
-
-class CCObject {
-public:
-    int IsEventEnabled(unsigned int key);
-
-};
 
 class AIMaster {
 public:
@@ -28,22 +23,6 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
-
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-
-};
-}
-
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetObject(int idx, void* obj);
-    void SetInteger(int idx, int value);
-void SetFlag(int idx, int value);
-};
 
 class CScriptEvent : public CDataArrays {
 public:
@@ -103,7 +82,7 @@ void ItemPossessor::RaiseInventoryAddedEvent(void* item)
     CScriptEvent* ev = new CScriptEvent();
     ev->type = 6;
     ev->creator = id;
-    ev->SetObject(0, ((SmartData::Attribute*)((char*)item + 4))->Get());
+    ev->SetObject(0, ((SmartData::Attribute<unsigned int>*)((char*)item + 4))->Get());
     if ((g_inventoryFlags & 0x400) == 0) {
         ev->SetInteger(0, 0);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, ev);
@@ -130,7 +109,7 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void* item)
     CScriptEvent* ev = new CScriptEvent();
     ev->type = 7;
     ev->creator = id;
-    ev->SetObject(0, ((SmartData::Attribute*)((char*)item + 4))->Get());
+    ev->SetObject(0, ((SmartData::Attribute<unsigned int>*)((char*)item + 4))->Get());
     ev->SetFlag(0, (g_inventoryFlags >> 5) & 1);
     if ((g_inventoryFlags & 0x400) == 0) {
         ev->SetInteger(0, 0);

@@ -5,6 +5,7 @@
 #include "SubAction.h"  // verified class header (tools/adopt.py)
 #undef GetFlag
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "ItemMove.h"
 #undef GetObject
 
 typedef void *(__thiscall *VFn)(void *);
