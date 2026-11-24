@@ -1,11 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include <vector>
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void InsertVectorElementAt(const T& val, unsigned int index);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 struct TagIndexEntry {
     wchar_t name[66];
@@ -38,7 +32,7 @@ int CCModule::SetNamedSlot(ECBase::ECString* a, int b)
         ++d;
     } while (c != 0);
     if ((int)index < (int)tagIndex.size()) {
-        tagIndex.InsertVectorElementAt(e, index);
+        tagIndex.InsertAt(e, index);
     } else {
         tagIndex.push_back(e);
     }

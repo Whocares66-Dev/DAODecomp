@@ -313,3 +313,12 @@ void HttpManager::Update() {
         queue.RemoveAt(0);
     }
 }
+
+// This element type's element-or-default access: out of line in the exe, with HttpManager's code (HttpManager.h
+// declares the specialization). Defined after Update, its caller, which calls it rather than inlining it.
+// FUNCTION: 0x0048F780
+template<> __declspec(noinline) Online::HttpRecord& ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n)
+{
+    if (n < this->size()) return CheckedAt(n);
+    return s_default;
+}
