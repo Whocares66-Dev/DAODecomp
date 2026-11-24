@@ -22,6 +22,9 @@
 #include "Physics/ISimulatable.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 
+namespace Animation { class AnimationTree; }
+namespace Graphics { class MaterialObjectInstance; }
+
 namespace Graphics { class IRenderableNode; class ISceneInstance; }
 namespace Physics { class PhysicsObject; }
 namespace FacialAnimation { class FacialAnimationPlayer; }
@@ -41,6 +44,157 @@ struct ExportValue;
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject,
                public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
+    // IAnimatable (this at +0): slots 1-40, then Object's own slots 41-63 of the primary table 0x00AF85DC
+    virtual void vfunction1(void* array);                                                                          // slot  1, 0x005494F0
+    virtual int GetAnimationTask();                                                                                // slot  2, 0x0054F660
+    virtual void UpdateAnimationNow();                                                                             // slot  3, 0x00549600
+    virtual ObjectNode* FindNodeByName(const ECBase::ECString* name);                                              // slot  4, 0x005426A0
+    virtual Animation::ModelAnimationTree* FindAnimationTree(ECBase::ECString* treeName);                          // slot  5, 0x005485E0
+    virtual bool AddAnimationTree(void* animationTree);  /* a SynchSafePointer<AnimationTree> by value, ret 8 */       // slot  6, 0x0054D230
+    virtual bool RemoveAnimationTree(const void* name);                                                            // slot  7, 0x0054D320
+    virtual bool PlayAnimationNode(void* treeName, void* nodeName, float speed, float startTime);                  // slot  8, 0x005486C0
+    virtual bool StopAnimationNode(const void* treeName, const ECBase::ECString& nodeName);                        // slot  9, 0x00546EB0
+    virtual bool SetAnimationNodeSpeed(const void* treeName, const void* nodeName, float speed);                   // slot 10, 0x00546F00
+    virtual void SetAnimationScale(float scale);                                                                   // slot 11, 0x00542680
+    virtual void SetAnimationScaleVector(const Math::Vector4f* scale);                                             // slot 12, 0x0054F7C0
+    virtual int* GetAnimationScaleVector();                                                                        // slot 13, 0x0054F7E0
+    virtual bool SeekAnimationNode(const void* treeName, const void* nodeName, float time, int flag);              // slot 14, 0x00546F40
+    virtual float GetAnimationNodeTime(const void* treeName, const void* nodeName);                                // slot 15, 0x00546F90
+    virtual void PlayAnimationNodes();                                                                             // slot 16, 0x00548730 (signature not settled)
+    virtual bool StopAnimationNodes(const void* treeName, const ECBase::ECDynArray<ECBase::ECString>* nodeNames);  // slot 17, 0x00546FD0
+    virtual bool SetAnimationNodeWeight(const void* treeName, const ECBase::ECString& nodeName, float weight, float second); // slot 18, 0x00547090
+    virtual bool SetAnimationNodeWeightEased(const void* treeName, const void* nodeName, float weight, float second); // slot 19, 0x005470E0
+    virtual bool SetAnimationNodeWeightCurve(const void* treeName, const void* nodeName, unsigned int a, unsigned int b); // slot 20, 0x00547130
+    virtual float GetAnimationNodeWeight(const void* treeName, const ECBase::ECString& nodeName);                  // slot 21, 0x005471C0
+    virtual bool SetAnimationNodeNotifyTime(const void* treeName, const void* nodeName, float time);               // slot 22, 0x00547170
+    virtual void* GetAnimationNodeClipName(void* treeName, void* nodeName);                                        // slot 23, 0x00549D80
+    virtual void RemoveAllAnimationTrees();                                                                        // slot 24, 0x0054D4A0
+    virtual void UpdatePhase(double t, unsigned int phase);                                                        // slot 25, 0x00546B90
+    virtual void slot26();                                                                                          // slot 26, 0x0052AE60 (signature not settled)
+    virtual float GetClipLength(ECBase::ECString* name, const void* param);                                        // slot 27, 0x00547210
+    virtual bool IsAnimationNodeAdditive(const void* clipName, const void* treeName);                              // slot 28, 0x005472E0
+    virtual bool IsAnimationNodeOverride(const void* clipName, const void* treeName);                              // slot 29, 0x005473C0
+    virtual bool IsAnimationNodeLooping(const void* clipName, const void* treeName);                               // slot 30, 0x005474A0
+    virtual void slot31();                                                                                         // slot 31, 0x004431A0 (signature not settled)
+    virtual bool HasAnimationNode(const ECBase::ECString& treeName, const ECBase::ECString& nodeName);             // slot 32, 0x00546C50
+    virtual void AddDependent(unsigned int dependency);                                                            // slot 33, 0x0054DCA0
+    virtual void RemoveDependent(Dependency* dependency);                                                          // slot 34, 0x0054A2B0
+    virtual void SetApplyAnimationTrees(bool value);                                                               // slot 35, 0x0054F6D0
+    virtual void SetAnimationSpeed(double speed);                                                                  // slot 36, 0x0054F830
+    virtual bool IsVisible();                                                                                      // slot 37, 0x0054F6B0
+    virtual bool TakeNewOrSwappedFlag();                                                                           // slot 38, 0x00542A70
+    virtual void ResetHeadBaseNodeToRest();                                                                        // slot 39, 0x00543410 (signature not settled)
+    virtual int CountPlayingAnimationEntries();                                                                    // slot 40, 0x00546A70
+    virtual Graphics::ISceneInstance* GetScene();                                                                                        // slot 41, 0x0054F610
+    virtual void SetScene(Graphics::ISceneInstance* scene);                                                        // slot 42, 0x0054F620
+    virtual void* slot43();                                                                                                // slot 43, 0x00571500 (signature not settled)
+    virtual void FindMaterialInstanceFromRoot(void* argument);                                                     // slot 44, 0x00542660
+    virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void* name);                                     // slot 45, 0x0054CCA0
+    virtual void ShowBoundsBox(bool show, Graphics::ISceneInstance* scene);                                        // slot 46, 0x00545830
+    virtual void GetBoundingShapeObjects();                                                                        // slot 47, 0x0054CE30 (signature not settled)
+    virtual void UpdateControllers(double dt);                                                                     // slot 48, 0x00547580
+    virtual void BuildClipLists(double);                                                                           // slot 49, 0x0054D4B0
+    virtual void UpdateTreeWeights();                                                                              // slot 50, 0x00547640
+    virtual void UpdateAnimationControllers();                                                                     // slot 51, 0x00549E30 (signature not settled)
+    virtual void UpdateBoundsBoxAndExports(double unused);                                                         // slot 52, 0x005476A0
+    virtual void SetByte_0xEF(const unsigned char* value);                                                         // slot 53, 0x0054F6E0
+    virtual void* GetModelNameCopy(void* outName);                                                                 // slot 54, 0x00543440
+    virtual bool GetByte_0xEF();                                                                                   // slot 55, 0x0054F760
+    virtual float GetScale();                                                                                              // slot 56, 0x0054F7B0 (Stub::GetFloat_0x5C, folded)
+    virtual int* GetMorphSafePointer();                                                                            // slot 57, 0x0054F7F0
+    virtual void CacheSoundMaterial();                                                                             // slot 58, 0x00543E70
+    virtual const void* GetHeadBaseNodeName();                                                                     // slot 59, 0x00543DE0
+    virtual const void* GetNeckNodeName();                                                                         // slot 60, 0x00543E00
+    virtual const void* GetMouthBaseNodeName();                                                                    // slot 61, 0x00543DF0
+    virtual bool IntersectTriggerSegment(void* start, void* end, int* index, void* hit, void* tolerance);          // slot 62, 0x00546070
+    virtual Graphics::MaterialObjectInstance* FindMaterialInstanceByNodeName(ObjectNode* node, const ECBase::ECString& nodeName); // slot 63, 0x005469C0
+
+    // IBaseObject (this at +8): the slots not declared above
+    virtual void slot02();                                                                                         // slot  2, 0x00403C70 (signature not settled)
+    virtual const void* GetModelName();                                                                            // slot  3, 0x00542FC0
+    virtual void SetPlaceXYZ(const float* xyz);                                                                    // slot  5, 0x00543590
+    virtual void SetPlaceTeleport(const Math::Vector4f* place);                                                    // slot  6, 0x00547940
+    virtual void SetTextureVariant(ECBase::ECString* variantName);                                                 // slot  8, 0x005459E0
+    virtual bool GetTexturedMeshNames(wchar_t* out, unsigned int capacity);                                        // slot  9, 0x00547AE0
+    virtual void SetLightmapOnMeshNodes(void* textures, const Math::VectorUA4f* offsetScale, const wchar_t* meshName); // slot 10, 0x00545A90
+    virtual void ApplyLightmapRecords(ECBase::ECDynArray<LightmapRecord>* records);                                // slot 11, 0x00548860
+    virtual void vfunction12(int value);                                                                           // slot 12, 0x00545C20
+    virtual void GetPlace();                                                                                       // slot 13, 0x0054F8C0 (adjustor{4} to the IRenderable slot; signature not settled)
+    virtual void GetOrientation();                                                                                 // slot 14, 0x0054F8D0 (adjustor{4} to the IRenderable slot; signature not settled)
+    virtual void slot15();                                                                                         // slot 15, 0x0055CBD0 (signature not settled)
+    virtual void slot16();                                                                                         // slot 16, 0x0054F750 (signature not settled)
+    virtual bool IsInScene(void* scene);                                                                           // slot 17, 0x0054F630
+    virtual void AsAnimatable();                                                                                   // slot 18, 0x0054F790 (signature not settled)
+    virtual void slot19();                                                                                         // slot 19, 0x0054F790 (signature not settled)
+    virtual void AsSimulatable();                                                                                  // slot 20, 0x0054F770 (signature not settled)
+    virtual void slot21();                                                                                         // slot 21, 0x0054F770 (signature not settled)
+    virtual void AsRenderable();                                                                                   // slot 22, 0x0054F780 (signature not settled)
+    virtual void slot23();                                                                                         // slot 23, 0x0054F780 (signature not settled)
+    virtual FacialAnimation::IFaceAnimatable* AsFaceAnimatable();                                                  // slot 24, 0x0054F7A0
+    virtual void* GetSingleMeshInterface();                                                                        // slot 25, 0x00545C90
+    virtual unsigned int GetNodesOfKind(int kind, ECBase::ECDynArray<unsigned int>* outNodes);                     // slot 26, 0x0054B6C0
+    virtual int GetCrustMap();                                                                                     // slot 27, 0x0054F800
+    virtual void FindRenderableNodeByName();                                                                       // slot 28, 0x00545D90 (signature not settled)
+    virtual bool HasNodeOfKind(int kind);                                                                          // slot 29, 0x00545D20
+    virtual ObjectNodeCrust* FindCrustHookNodeByName(int hookId, const ECBase::ECString& name);                    // slot 30, 0x00547D60
+    virtual void* FindCrustHookNode(int hookId);                                                                   // slot 31, 0x00547D20
+    virtual void slot32();                                                                                         // slot 32, 0x0054F810 (signature not settled)
+    virtual void slot33();                                                                                         // slot 33, 0x0054F820 (signature not settled)
+    virtual bool HasTriggerSubObject();                                                                            // slot 34, 0x00542950
+    virtual void SetKinematic();                                                                                   // slot 35, 0x005428B0
+    virtual void SetDynamic();                                                                                     // slot 36, 0x005428D0
+    virtual void SetRoom(void* newRoom);                                                                           // slot 37, 0x00548D50
+    virtual void SetRoomId(int roomId);                                                                            // slot 38, 0x00548DD0
+    virtual void SetRootNodeScale(const void* scale);                                                              // slot 42, 0x00542FE0
+    virtual void SetUniformScale(float scale);                                                                     // slot 43, 0x00545330
+    virtual void GetWorldBoundingBoxCorners();                                                                     // slot 44, 0x0054F930 (adjustor{4} to the IRenderable slot; signature not settled)
+    virtual void slot45();                                                                                         // slot 45, 0x00439320 (signature not settled)
+    virtual void* GetBoundsBoxInterface();                                                                         // slot 46, 0x0054F860
+    virtual void* CreateCopy(void* arg);                                                                           // slot 48, 0x0054FE20
+    virtual bool SetMorph(const Multithreading::SynchSafePointer<int>* morphPointer, int unused);                  // slot 49, 0x0054EB20
+    virtual bool ApplyMorphByName(const void* morphName, int morphArg);                                            // slot 50, 0x0054A2E0
+    virtual bool ClearMorph();                                                                                     // slot 51, 0x0054ECA0
+    virtual bool AddMorphTargets(const ECBase::ECString* name, void* preset);                                      // slot 52, 0x0054EE40
+    virtual void BindEmittersToPhysics();                                                                          // slot 53, 0x0054DD80 (signature not settled)
+    virtual void UnbindEmittersFromPhysics(void* effectInterface);                                                 // slot 54, 0x0054E0C0
+    virtual bool AttachEffectObject(void* effectObject);                                                           // slot 55, 0x00543BD0
+    virtual void DetachEffectObject(void* effectObject);                                                           // slot 56, 0x00543CC0
+    virtual void ReleaseDependents();                                                                              // slot 57, 0x00549690
+    virtual void RebindDependents();                                                                               // slot 58, 0x00549740
+    virtual bool AttachToObjectNodeByHandle(unsigned int handle, const ECBase::ECString* nodeName);                // slot 59, 0x005427B0
+    virtual void AttachToObjectNode();                                                                             // slot 60, 0x0054D860 (signature not settled)
+    virtual bool DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName);                          // slot 61, 0x00542810
+    virtual bool DetachFromNode(ObjectNode* node);                                                                 // slot 62, 0x0054A1A0
+    virtual void TriggerEmitterBurst(const wchar_t* name);                                                         // slot 64, 0x00549800
+    virtual void AttachEmitterTargetToObjectNode();                                                                // slot 65, 0x00543660 (signature not settled)
+    virtual void slot66();                                                                                         // slot 66, 0x00542860 (signature not settled)
+    virtual void SetTintColor(void* src);                                                                          // slot 67, 0x00546920
+    virtual void SetTintAlpha(const float* alpha);                                                                 // slot 68, 0x00546970
+    virtual void SetVariationTint(const void* tint);                                                               // slot 69, 0x00546700
+    virtual void slot70();                                                                                         // slot 70, 0x00455850 (signature not settled)
+    virtual unsigned GetSnapToPointCount();                                                                        // slot 71, 0x0054BAC0
+    virtual void GetSnapToPointRotation(float* out, unsigned int index);                                           // slot 73, 0x00547EF0
+    virtual unsigned int GetUsePointCount();                                                                       // slot 74, 0x0054BBC0
+    virtual void GetUsePointNode();                                                                                // slot 75, 0x00547FA0 (signature not settled)
+    virtual void SetTransformsDirty(bool dirty);                                                                   // slot 76, 0x0054F8A0
+    virtual void SetClothSimulationEnabled(bool enabled);                                                          // slot 77, 0x00543E10
+    virtual void SetUserParametersOnNodes(void* parameters);                                                       // slot 78, 0x005462F0
+    virtual void OnObjectAttached(Graphics::IBaseObject* childInterface);                                          // slot 79, 0x00549970
+    virtual void RemoveRemoteMaterial(void* material);                                                             // slot 80, 0x00546490
+    virtual bool HasRemoteMaterial();                                                                              // slot 81, 0x0054F880
+    virtual void SetEnvModelCutAwayOverride();                                                                     // slot 82, 0x00546650 (signature not settled)
+    virtual void CollectUserParamNames(ECBase::ECDynArray<ECBase::ECString>* outNames);                            // slot 83, 0x0054C170
+    virtual void ClearEmittersOnNextUpdate();                                                                      // slot 84, 0x005482C0
+    virtual void PresimulateEmitters();                                                                            // slot 85, 0x00548320
+    virtual void ReloadEmitterParameters();                                                                        // slot 86, 0x005483B0
+    virtual void SetVfxMeshColorOnNodes();                                                                         // slot 88, 0x005465F0 (signature not settled)
+    virtual void CollectResourceFootprint(void* visitor);                                                          // slot 89, 0x00543E30
+    virtual unsigned int GetRenderableNodeCount();                                                                 // slot 90, 0x0054F940
+    virtual int SumNodeBatchPrimitiveCounts();                                                                     // slot 91, 0x00546210
+    virtual int SumNodeBatchVertexCounts();                                                                        // slot 92, 0x00546280
+    virtual void SetRoomIds(int roomId1, int roomId2);                                                             // slot 93, 0x0054F670
+    virtual void GetRoomIds(int* roomId1, int* roomId2);                                                           // slot 94, 0x0054F690
+
     // IRenderable (this at +4)
     virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut);  // slot 0, 0x00548ED0
     virtual void GetBounds(float* minOut, float* maxOut, bool toWorld);             // slot 5, 0x00549B80
@@ -57,7 +211,44 @@ public:
     virtual void GetSnapToPointPosition(float* out, unsigned int index);            // slot 72, 0x00547E10
     virtual void ResetRemoteMaterial();                                              // slot 87, 0x00543EB0
 
-    char pad14[0x38 - 0x14];
+    // Non-virtual members, at their addresses, with the signatures their matched units compile to
+    void AddCrustNode(void* crustNode);                                              // 0x0054EA50
+    void AddEmitterNode(ObjectNode* node);                                           // 0x0054D7F0
+    void AddLightNode(void* lightInterface);                                         // 0x0054D7C0
+    void AddRenderableNode(unsigned int nodeInterface);                              // 0x0054D790
+    void ApplyRemoteMaterial(void* param);                                           // 0x00546350
+    void ApplyTintColor(const void* tint);                                           // 0x005452C0
+    void ClearAnimationArrays();                                                     // 0x0054CC40
+    void CreateNodePhysicsActors();                                                  // 0x0054D730
+    void* DetachPhysicsObject();                                                     // 0x00542770
+    void EnsureTransformsUpdated();                                                  // 0x00542700
+    int FindAnimationTreeIndex(ECBase::ECString* treeName);                          // 0x00548650
+    ExportValue* FindExportValueByTarget(const void* target);                        // 0x00547C10
+    int GetFacialAnimationPlayer();                                                  // 0x0054F840
+    double GetFrameDelta();                                                          // 0x005502D0
+    void* GetRemoteMaterialField(int channel, bool* unused);                         // 0x00542A50
+    bool GetSoundMaterial(int* outMaterial);                                         // 0x005429C0
+    bool HasAnimationTrees();                                                        // 0x00547910
+    bool HasPhysicsNodes();                                                          // 0x0054CD90
+    void InvalidateDependencies();                                                   // 0x00548E50
+    bool MarkDirtyIfShown();                                                         // 0x00542980
+    void RegisterBoneNode(int index, ObjectNode* node);                              // 0x00546D10
+    void ReleaseContents(void* object);                                              // 0x00568270
+    void ReleaseDependencies();                                                      // 0x0054DAC0
+    void ReleaseNodePhysicsActor(void* actor);                                       // 0x00547880
+    void ReleaseTrackRow(unsigned slot);                                             // 0x00546E20
+    void RemoveDependency(void* dependency);                                         // 0x0054A280
+    void ResetClipKeyCursors(void* clipEntry);                                       // 0x00549580
+    void SetClothSimulationInTree(bool enable, void* node);                          // 0x005429E0
+    void SetCrustFollowedObject(void* target);                                       // 0x00543D70
+    void SetForceUpdate(bool force);                                                 // 0x00542960
+    void SetLightState(void* lightState);                                            // 0x00542AA0
+    void SetPhysicsObject(Physics::PhysicsObject* physicsObject);                    // 0x00542720
+    void SyncUmbraProxyVisibility();                                                 // 0x00543B40
+    void TakeOverFrom(Object* source, bool takePhysics, bool copyMaterials);         // 0x0054E180
+
+    ECBase::ECString modelName;                                                       // +0x14 (Object::Object 0x0054F990 copies its name argument here)
+    char pad30[0x38 - 0x30];
     unsigned int groupsMask;                                                         // +0x38
     bool groupsMaskPending;                                                          // +0x3C
     char pad3D[0x40 - 0x3D];

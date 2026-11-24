@@ -806,7 +806,7 @@ void GraphicsStructures::ObjectNode::AddChild(ObjectNode* child)
 }
 
 // FUNCTION: 0x0055F080
-ECBase::ECDynArray<Math::Float4>* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(const std::wstring& name)
+ECBase::ECDynArray<Math::Float4>* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(const ECBase::ECString& name)
 {
     if (!materialInstance)
         return 0;

@@ -1,11 +1,20 @@
 #pragma once
+// FacialAnimation::IFaceAnimatableNode: GraphicsStructures::ObjectNode's third base (at +8). Its slots, from
+// ObjectNode's table for this base:
+// - GetOrCreateVector4ArrayParameter 0x0055F080: ret 4, one parameter, the parameter name (an engine string); returns
+//   the material instance's ECDynArray<Math::Float4>*, creating it with one zero element.
+// - SetVector4ArrayParameter 0x0055DCB0: ret 8, the name and the values, passed on to MaterialObjectInstance (whose
+//   parameter types are not settled yet: void*); returns the material's array or 0 without a material.
+namespace ECBase { class ECString; template<class T> class ECDynArray; }
+namespace Math { struct Float4; }
 
 namespace FacialAnimation {
 class IFaceAnimatableNode {
 public:
-    virtual ~IFaceAnimatableNode();
+    typedef ECBase::ECDynArray<Math::Float4> Vector4Array;
+    virtual ~IFaceAnimatableNode() {}  // inline; 0x0055DD40 is its out-of-line copy (see IFaceAnimatableNode.cpp)
     virtual void SetFaceFXTransform(const float*, const float*, int) = 0;
-    virtual void GetOrCreateVector4ArrayParameter() = 0;
-    virtual int SetVector4ArrayParameter(void*, const wchar_t*, void*) = 0;
+    virtual Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name) = 0;
+    virtual void* SetVector4ArrayParameter(void* name, void* values) = 0;
 };
 }

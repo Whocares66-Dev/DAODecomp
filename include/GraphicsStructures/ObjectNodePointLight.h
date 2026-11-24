@@ -35,8 +35,8 @@ public:
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float *rotation4, const float *translation4, int unused);
-    virtual void GetOrCreateVector4ArrayParameter();
-    virtual int SetVector4ArrayParameter(void *thisAt8, const wchar_t *name, void *values);
+    virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name);
+    virtual void* SetVector4ArrayParameter(void* name, void* values);
     virtual void GetMemoryFootprint(int *a, int *b);
     virtual void GetKind();
     virtual void *GetExportValue(int id, unsigned char *found);
