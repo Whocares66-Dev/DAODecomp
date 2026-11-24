@@ -1,18 +1,10 @@
 #pragma once
 #include <windows.h>
-#define wstring internal_wstring
 #include <vector>
-#undef wstring
+#include "ECBase/ECString.h"
 #include "Gff4/TemplateView.h"
 #include "GraphicsStructures/XMLBuilder.h"
 
-namespace std {
-struct wstring {
-    wchar_t buf[8]; int size; int res; int extra;
-    wstring(); wstring(const wchar_t*); ~wstring();
-    wstring& operator=(const wstring&);
-};
-}
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "Gff4/FlatRef.h"
 class ChunkElement { public: virtual ~ChunkElement(); };
@@ -36,7 +28,7 @@ public:
     virtual ~MeshChunkXMLBuilder();
     virtual void ReadAttributes(const wchar_t**);
     virtual void Finish();
-    virtual void vf0C(const std::wstring&);
+    virtual void vf0C(const ECBase::ECString&);
     virtual void* TakeMeshChunk();
     virtual void AddStream(ChunkElement*);
     virtual void ReadAttributes(void*);
@@ -48,7 +40,7 @@ public:
     MeshChunkXMLBuilder(void*, Gff4::FlatRef, int, S3);
     void WriteChunkHeader();
     ChunkElement* meshChunk; // +18
-    std::wstring name; // +1C
+    ECBase::ECString name; // +1C
     StreamList streams; // +38
     unsigned int unk4C, unk50;
     int a5Field;

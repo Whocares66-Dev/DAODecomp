@@ -5,11 +5,8 @@
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-namespace std { typedef basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > ECStringWideString; }
-#define wstring ECStringWideString
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/MeshChunk.h"
-#undef wstring
 namespace GraphicsStructures { class MeshChunkXMLBuilder; }
 namespace std {
 template<> class vector<unsigned int, allocator<unsigned int> > { public:
@@ -62,11 +59,11 @@ class GraphicsDriver { public:
 virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15(); virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19(); virtual void vf20();
 virtual void* CreateVertexBuffer(void*,int,int,int,bool,int); virtual void* CreateIndexBuffer(void*,int,int,int);
 };
-class Model { public: char pad0[8]; std::wstring name; int version; GraphicsDriver* driver; void* vertexBuffer; void* indexBuffer; int indexFormat; std::vector<unsigned int> chunks; };
+class Model { public: char pad0[8]; ECBase::ECString name; int version; GraphicsDriver* driver; void* vertexBuffer; void* indexBuffer; int indexFormat; std::vector<unsigned int> chunks; };
 }
 namespace Stub { class Holder { public: Graphics::Model* GetDword_0x0(); }; }
 namespace GraphicsStructures {
-class MeshXMLBuilder : public XMLBuilder { public: std::wstring name; int version; Stub::Holder model; int pad2c; std::vector<MeshChunkXMLBuilder*> chunks; void Finish(); void WriteIndexFormat(); void WriteVertexAndIndexData(int,int,int,int,bool); };
+class MeshXMLBuilder : public XMLBuilder { public: ECBase::ECString name; int version; Stub::Holder model; int pad2c; std::vector<MeshChunkXMLBuilder*> chunks; void Finish(); void WriteIndexFormat(); void WriteVertexAndIndexData(int,int,int,int,bool); };
 }
 // FUNCTION: 0x00581640
 void GraphicsStructures::MeshXMLBuilder::Finish()

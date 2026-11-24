@@ -16,15 +16,6 @@ public:
     char pad0[0xc8];
 };
 
-class ECMemory {
-public:
-};
-
-// SoundPlayParams exposes an opaque string. Reserve the rest of its
-// 0x1c-byte engine storage when constructing parameters on the stack.
-struct PhaseSoundParams : SoundPlayParams {
-    char stringStorage[0x30 - sizeof(SoundPlayParams)];
-};
 
 class SoundManager {
 public:
@@ -136,7 +127,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
             if (*(int*)(e + 0x14) == 0) {
                 return;
             }
-            PhaseSoundParams params;
+            SoundPlayParams params;
             params.volume = GetImpactSoundVolume();
             params.pitch = GetImpactSoundPitch();
             params.unk0 = 3;
@@ -170,7 +161,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
             if (*(int*)(e + 0x14) == 0) {
                 return;
             }
-            PhaseSoundParams params;
+            SoundPlayParams params;
             params.volume = GetCessationSoundVolume();
             params.pitch = GetCessationSoundPitch();
             params.unk0 = 3;

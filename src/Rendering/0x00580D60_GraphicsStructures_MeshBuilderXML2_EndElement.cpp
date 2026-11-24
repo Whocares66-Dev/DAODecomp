@@ -8,21 +8,14 @@
 #undef wstring
 #include "ResourceHandle.h"
 
-#define wstring internal_wstring
 #include <vector>
-#undef wstring
-namespace MeshChunkHeaderStd { using std::vector; }
 // Complete the partial file API without replacing the verified FlatRef.
 #define GetTemplateView(...) GetTemplateView(__VA_ARGS__); __if_not_exists(File::AddDwordArray) { int AddDwordArray(unsigned int, unsigned int, void*); }
 #define AddString(arg) AddString(arg); void* GetRootRef(void*)
 #include "Gff4/FlatRef.h"
 #undef AddString
 #undef GetTemplateView
-#define std MeshChunkHeaderStd
-#define StreamDataXMLBuilder MeshChunkStreamDataDeclaration
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
-#undef StreamDataXMLBuilder
-#undef std
 
 extern int g_meshChunkTemplate;
 

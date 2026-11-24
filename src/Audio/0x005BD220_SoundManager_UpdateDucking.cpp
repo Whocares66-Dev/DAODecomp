@@ -1,57 +1,7 @@
 #include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
-#define wstring VC8WString
-#include <xtree>
-#undef wstring
-void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<> class basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > {
-public:
-    int allocator;
-    wchar_t buffer[8];
-    int length;
-    int capacity;
-    basic_string(const wchar_t*);
-    ~basic_string();
-};
-
-template <class T>
-struct vector {
-    int pad;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& ElementAt(unsigned n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    __forceinline T* GetOrDefault(unsigned n) {
-        if (first != 0) {
-            if (n < size()) return &ElementAt(n);
-        }
-        return &s_default;
-    }
-};
-}
-
-
-void __cdecl _invalid_parameter_noinfo();
-
-struct SoundName {
-    char pad0[0x14];
-    int length;
-};
-
-struct DuckEntry;
-
-struct DuckNode {
-    DuckNode* left;
-    DuckNode* parent;
-    DuckNode* right;
-    char key[0x1c];
-    DuckEntry* value;
-};
+#include <map>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 class SoundEventInstance {
 public:
@@ -70,24 +20,7 @@ public:
     void UpdateDucks();
 };
 
-namespace std {
-template<class Key, class Value, class Compare, class Alloc, bool Multi>
-struct _Tmap_traits : _Container_base {
-    typedef Key key_type;
-    typedef pair<const Key, Value> value_type;
-    typedef Compare key_compare;
-    typedef Alloc allocator_type;
-    typedef value_type* _ITptr;
-    typedef value_type& _IReft;
-    class value_compare;
-    enum { _Multi = Multi };
-    Compare comp;
-};
-template<class Key, class Value, class Compare = less<Key>,
-         class Alloc = allocator<pair<const Key, Value> > >
-class map : public _Tree<_Tmap_traits<Key, Value, Compare, Alloc, false> > {};
-}
-typedef std::map<std::VC8WString, void*> DuckMap;
+typedef std::map<ECBase::ECString, void*> DuckMap;
 struct DuckIter {
     DuckMap::const_iterator pos;
     bool valid;
@@ -95,7 +28,7 @@ struct DuckIter {
 template<class T> class WStringMap {
 public:
     DuckMap map;
-    int pad[7];
+    ECBase::ECString defaultKey;
     T defaultValue;
     __forceinline bool Begin(DuckIter* it) {
         if (map.empty()) return false;
@@ -120,14 +53,14 @@ public:
     int gameMode;
     int previousGameMode;
     char pad1[0xa8 - 0x64];
-    std::vector<SoundEventInstance*> liveInstances;
+    ECBase::ECDynArray<SoundEventInstance*> liveInstances;
     char pad2[0xf4 - 0xb8];
     WStringMap<void*> categoryDuckingEvents;
     MusicController* music;
 
-    bool PlayOneShot(const std::VC8WString& path, void* pos, bool loadProject, SoundPlayParams* params);
+    bool PlayOneShot(const ECBase::ECString& path, void* pos, bool loadProject, SoundPlayParams* params);
     bool SetCategory(void* name, float* gain, float* volume, float* pitch);
-    void StopByPath(const std::VC8WString& path);
+    void StopByPath(const ECBase::ECString& path);
     void UpdateDucking(float dt);
 };
 
@@ -176,7 +109,7 @@ void SoundManager::UpdateDucking(float dt)
             else e->inst->Stop(0);
         } while (categoryDuckingEvents.Next(&it));
     }
-    std::VC8WString empty(L"");
+    ECBase::ECString empty(L"");
     float gain = 1.0f;
     float pitch = 0.0f;
     SetCategory(&empty, &gain, 0, &pitch);
@@ -186,5 +119,3 @@ void SoundManager::UpdateDucking(float dt)
         if (*p) (*p)->UpdateDucks(dt);
     }
 }
-
-
