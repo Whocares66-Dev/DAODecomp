@@ -26,7 +26,7 @@ public:
     virtual void vf40();
     virtual void vf44();
     virtual void vf48();
-    virtual bool FillIds(void* resource, std::vector<GraphicsStructures::Object*>* ids);
+    virtual bool FillIds(void* resource, ECBase::ECDynArray<GraphicsStructures::Object*>* ids);
 };
 }
 
@@ -61,7 +61,7 @@ struct NameStorage {
     ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
     __forceinline ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(bytes); }
     __forceinline NameStorage() { FUN_004C0D90(); }
-    __forceinline ~NameStorage() { get().~wstring(); }
+    __forceinline ~NameStorage() { get().~ECString(); }
 };
 
 typedef Graphics::IBaseObject Model;
@@ -89,7 +89,7 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
     struct Locals {
         int pad[3];
         Quaternion orientation;
-        std::vector<GraphicsStructures::Object*> ids;
+        ECBase::ECDynArray<GraphicsStructures::Object*> ids;
         void* key;
         Vec4 transform;
         Quaternion color;
