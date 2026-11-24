@@ -1,6 +1,6 @@
 #include <intrin.h>
 namespace Physics { struct MemoryReadStream { int pad[2]; void vfunction8(const char*); }; }
-struct Stub { void NoOp_4(const char*); };
+#include "Stub.h"
 struct FeslBase {
  virtual void f();
  int unk04, unk08, unk0C;

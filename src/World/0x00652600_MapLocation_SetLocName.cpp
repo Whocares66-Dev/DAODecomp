@@ -3,10 +3,7 @@
 
 
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 struct LocData {
     unsigned char flag0;

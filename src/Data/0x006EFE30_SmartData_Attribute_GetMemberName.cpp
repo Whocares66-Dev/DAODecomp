@@ -5,9 +5,7 @@ template <class T> class ECDynArray {};
 }
 class PlotTip;
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class IndexedPointerMemberLookup {

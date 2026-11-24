@@ -42,7 +42,7 @@ public:
 };
 }
 class String { public: long WideToLongSigned(); };
-class Stub { public: static void NoOp(int, const void*); };
+#include "Stub.h"
 namespace DirtySDK {
 class LockerApi;
 void* LockerApiGetDirectory(LockerApi*);

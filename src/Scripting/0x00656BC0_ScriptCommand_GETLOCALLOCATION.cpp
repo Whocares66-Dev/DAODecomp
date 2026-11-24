@@ -1,11 +1,7 @@
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
-class Stub {
-public:
-    void* GetDword_0x0();
-    void NoOp();
-};
+#include "Stub.h"
 
 class ScriptVariableTable {
 public:

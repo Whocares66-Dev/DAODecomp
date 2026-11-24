@@ -17,10 +17,7 @@ public:
     virtual void Release(int freeMemory);
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class Attribute {

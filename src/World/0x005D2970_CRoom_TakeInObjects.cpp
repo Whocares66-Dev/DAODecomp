@@ -6,10 +6,7 @@
 
 // Candidate for 0x005D2970 CRoom::TakeInObjects.
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 namespace EC {
 

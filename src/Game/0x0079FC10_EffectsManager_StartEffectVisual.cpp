@@ -10,7 +10,7 @@
 #undef GetDword_0x0
 #undef GetAnimationPriority
 
-struct Stub { void FreeBuffer_0xC(); };
+#include "Stub.h"
 
 struct ScopedVisualEffectParams : VisualEffectParams {
     ScopedVisualEffectParams() { scale = 1.0f; f0 = 0; owner = -1; tint = 0; }

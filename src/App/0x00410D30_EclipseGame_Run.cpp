@@ -25,10 +25,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* AssignWString_0x1C(const void* s);
-};
+#include "Stub.h"
 
 class CClientOptions {
 public:

@@ -1,9 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
-class Stub {
-public:
-    void SetDword_0x4(int value);
-};
+#include "Stub.h"
 
 namespace Physics {
 class PhysicsManager {

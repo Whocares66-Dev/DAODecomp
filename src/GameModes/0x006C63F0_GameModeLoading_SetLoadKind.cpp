@@ -1,11 +1,7 @@
 // Candidate for 0x006C63F0 GameModeLoading::SetLoadKind.
 
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
-struct Stub {
-    void SetDword_0x64(int v);
-    void SetDword_0x70(int v);
-    void SetDword_0x6C(int v);
-};
+#include "Stub.h"
 
 
 

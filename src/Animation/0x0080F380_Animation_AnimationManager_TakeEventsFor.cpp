@@ -13,10 +13,7 @@ template<class T> struct vector {
 };
 }
 
-class Stub {
-public:
-    void* ListFrontOrDefault(void* out);
-};
+#include "Stub.h"
 
 namespace ECBase {
 template<class T> class ECList {

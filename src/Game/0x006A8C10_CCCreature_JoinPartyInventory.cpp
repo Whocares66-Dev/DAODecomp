@@ -5,10 +5,7 @@ class Inventory;
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
 #undef MoveItemFindingPlace
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class Money;
 

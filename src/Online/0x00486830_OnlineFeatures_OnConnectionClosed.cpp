@@ -50,9 +50,7 @@ public:
     static void* GetLog();
 };
 
-struct Stub {
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 struct CClientExoApp {
     char pad0[0x158];

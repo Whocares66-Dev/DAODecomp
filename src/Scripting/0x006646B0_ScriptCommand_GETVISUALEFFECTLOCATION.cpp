@@ -23,10 +23,7 @@ public:
     int StackPushEngineStructure(int a, int b);
 };
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 
 extern CVirtualMachine* g_pVirtualMachine;

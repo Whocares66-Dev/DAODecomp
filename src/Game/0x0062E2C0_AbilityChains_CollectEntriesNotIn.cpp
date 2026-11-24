@@ -12,10 +12,7 @@ public:
 
 typedef std::pair<unsigned int, unsigned int> Entry;
 
-class Stub {
-public:
-    unsigned VectorSize_Shift3();
-};
+#include "Stub.h"
 
 void FreeStorage(void* p);
 extern "C" void __cdecl _invalid_parameter_noinfo();

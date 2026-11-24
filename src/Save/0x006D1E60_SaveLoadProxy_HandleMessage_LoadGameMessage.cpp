@@ -15,10 +15,7 @@ public:
 }
 
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace GUI {
 class GUIManager {

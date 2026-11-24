@@ -2,10 +2,7 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
-class Stub {
-public:
-	void* GetDword_0x0();
-};
+#include "Stub.h"
 
 namespace Animation {
 class ModelAnimationTree {

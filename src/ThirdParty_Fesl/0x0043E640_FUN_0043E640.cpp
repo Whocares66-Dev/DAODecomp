@@ -1,4 +1,4 @@
-class Stub { public: unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct Context { int unk0; char unk4[0x74]; int unk78; };
 struct Reader { Stub* object; int position; bool FUN_004223B0(void*,int,unsigned*); };
 namespace Fesl { class FeslDateTime { public: int unk0[25]; int unk64; int pad68[4]; FeslDateTime* FUN_0043C3A0(const FeslDateTime&); void FUN_00439BC0(); }; }

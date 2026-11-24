@@ -28,11 +28,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    void* CopyPointeeVfunc6Struct24(void* out);
-};
+#include "Stub.h"
 
 __forceinline bool IteratorValid(const ItemIteratorHandle& it) { if (it.handle) { if ((unsigned char)reinterpret_cast<ItemIteratorImpl*>(it.handle)->IsValid()) return true; } return false; }
 __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? reinterpret_cast<ItemIteratorImpl*>(it.handle)->Current() : 0; }

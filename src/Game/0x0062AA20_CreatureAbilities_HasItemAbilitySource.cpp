@@ -1,8 +1,6 @@
 // Candidate for 0x0062AA20 CreatureAbilities::HasItemAbilitySource.
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 struct Attribute {

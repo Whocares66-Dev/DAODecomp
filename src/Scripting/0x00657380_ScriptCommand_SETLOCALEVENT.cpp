@@ -23,10 +23,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 class CClientExoApp {
 public:

@@ -5,7 +5,7 @@ extern CVirtualMachine* g_VirtualMachine;
 extern bool DAT_00B59409;
 typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectAttribute;
 class EquipSlotKey { public: int pad[6]; EquipSlotKey(int*); };
-class Stub { public: unsigned char GetByte_0xC(); };
+#include "Stub.h"
 class Item { public: int pad0; ObjectAttribute attr; char pad1[0x5d0-4-sizeof(ObjectAttribute)]; Stub stub; };
 class ItemLocation { public: Item* GetItemAt(EquipSlotKey*); };
 class Equipment { public: int GetSetCount(); };

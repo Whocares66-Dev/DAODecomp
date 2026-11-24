@@ -15,9 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-struct Stub {
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class ScriptCommand {
 public:

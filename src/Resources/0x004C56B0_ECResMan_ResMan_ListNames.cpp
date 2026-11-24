@@ -16,10 +16,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* ListFrontOrDefault(void* out);
-};
+#include "Stub.h"
 
 class Resource {
 public:

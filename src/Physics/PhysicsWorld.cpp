@@ -12,7 +12,7 @@ class PhysicsManager { public:
 class IPhysicsObject { public: virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(); virtual void Slot4(void*); virtual void slot5(void*); };
 class DebugLineBatch { public: void Clear(); void AddLines(unsigned int, void*, void*); static DebugLineBatch* Get(); };
 }
-class Stub { public: void NoOp(); };
+#include "Stub.h"
 extern float g_physicsGravityZ;
 
 __forceinline void AddScene(std::vector<unsigned int>& v, const unsigned int& value, NxScene* sdk, Physics::PhysicsScene* scene) {

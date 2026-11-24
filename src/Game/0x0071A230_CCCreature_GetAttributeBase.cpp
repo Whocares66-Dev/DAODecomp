@@ -1,5 +1,5 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class Stub { public: void* GetAddress_0xC(); float GetFloat_0xC(); };
+#include "Stub.h"
 class CCreatureAttribute { public: int pad0[0x58/4]; Stub value; };
 namespace ECBase {
 template<class T> class ECDynArray { public:

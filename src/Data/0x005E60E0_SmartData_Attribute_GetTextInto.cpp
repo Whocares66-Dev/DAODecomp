@@ -7,9 +7,7 @@ public:
 };
 }
 
-struct Stub {
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 namespace String {
 void __cdecl FromFloat(float* value, void* textOut);

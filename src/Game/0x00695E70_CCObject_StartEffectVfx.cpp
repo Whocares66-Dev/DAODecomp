@@ -1,10 +1,7 @@
 // Candidate for 0x00695E70 CCObject::StartEffectVfx.
 
 #include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
-class Stub {
-public:
-    void FreeBuffer_0xC();
-};
+#include "Stub.h"
 
 // Retain the original local initialization and scoped cleanup.
 class ScopedVisualEffectParams : public VisualEffectParams {

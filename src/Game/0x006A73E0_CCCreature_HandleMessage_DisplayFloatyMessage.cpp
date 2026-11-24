@@ -33,10 +33,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern CClientOptions* g_ClientOptions;
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 template<class T>

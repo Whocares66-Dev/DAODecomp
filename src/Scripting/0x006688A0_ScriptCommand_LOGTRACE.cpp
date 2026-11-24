@@ -36,10 +36,7 @@ public:
     unsigned int GetGameObjectById(int id);
 };
 
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class EngineServices {
 public:

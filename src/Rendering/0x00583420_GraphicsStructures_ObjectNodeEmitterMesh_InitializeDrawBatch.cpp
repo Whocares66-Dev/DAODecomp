@@ -9,11 +9,7 @@
 #undef SubmissionGroup
 #undef SubmissionStage
 
-class Stub {
-public:
-    void* GetAddress_0x150();
-    unsigned int GetDword_0x2C0();
-};
+#include "Stub.h"
 
 namespace GraphicsStructures {
 class ObjectNodeEmitterBlueprint {

@@ -8,10 +8,7 @@ public:
     void SetObject(int key, int value);
 };
 
-class Stub {
-public:
-    int GetDword_0x34();
-};
+#include "Stub.h"
 
 class CGameEffect {
 public:

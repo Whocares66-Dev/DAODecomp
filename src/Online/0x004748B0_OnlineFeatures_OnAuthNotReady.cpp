@@ -26,10 +26,7 @@ public:
     virtual void vf54(int arg);
 };
 
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class EngineServices {
 public:

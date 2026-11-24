@@ -44,10 +44,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 
 
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 namespace GraphicsStructures {
 class Object {

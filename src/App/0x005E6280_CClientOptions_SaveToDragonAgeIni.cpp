@@ -8,10 +8,7 @@ public:
     ListWithDefault list;
 };
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class SmartObject {

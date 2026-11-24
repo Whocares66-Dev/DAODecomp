@@ -23,9 +23,7 @@ public:
 };
 }
 
-struct Stub {
-    void TailCallVirtual_0xC(void* p);
-};
+#include "Stub.h"
 
 // FUNCTION: 0x0076B7F0
 template <>

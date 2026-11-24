@@ -1,9 +1,7 @@
 // Candidate for 0x00718730 GameModeGUI::IsFinished. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-struct Stub {
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class GameMode {
 public:

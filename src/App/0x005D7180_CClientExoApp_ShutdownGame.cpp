@@ -88,7 +88,7 @@ class ClientAIMaster { public: ~ClientAIMaster(); };
 class AIMaster { public: ~AIMaster(); };
 class GroupHostility { public: ~GroupHostility(); };
 class CVirtualMachine { public: ~CVirtualMachine(); static __forceinline void operator delete(void* p) { ::operator delete(p); } };
-class Stub { public: void NoOp(); };
+#include "Stub.h"
 class ScreenFade { public: void Release(); };
 
 

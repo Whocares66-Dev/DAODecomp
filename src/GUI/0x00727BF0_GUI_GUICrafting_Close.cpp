@@ -1,9 +1,6 @@
 // Candidate for 0x00727BF0 GUI::GUICrafting::Close. Check: python tools/daocheck.py <this file>
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase {
 template<class T>

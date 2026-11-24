@@ -10,11 +10,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetDword_0x0();
-    void SetDword_0x10(void* v);
-};
+#include "Stub.h"
 
 namespace SmartData {
 class Attribute {

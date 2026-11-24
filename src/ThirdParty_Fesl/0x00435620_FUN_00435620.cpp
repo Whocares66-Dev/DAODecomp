@@ -1,5 +1,5 @@
 #include <string.h>
-struct Stub { unsigned int GetDword_0x20(); };
+#include "Stub.h"
 int FUN_0041E7E0(int, int, int);
 unsigned int __fastcall FUN_004346A0(void*, void*, Stub*);
 void __fastcall FUN_004380E0(int*, void*, void (*)(), int, int, int);

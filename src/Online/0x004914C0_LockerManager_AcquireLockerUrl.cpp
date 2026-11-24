@@ -5,11 +5,7 @@ class IC;
 class IB;
 class IA;
 
-class Stub {
-public:
-    unsigned int GetDword_0x20();
-    static void NoOp(int b, void* a);
-};
+#include "Stub.h"
 
 class Result {
 public:

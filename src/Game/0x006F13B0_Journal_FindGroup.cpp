@@ -29,10 +29,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class Journal {
 public:

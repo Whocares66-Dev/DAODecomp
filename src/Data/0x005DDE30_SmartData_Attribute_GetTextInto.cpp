@@ -1,8 +1,6 @@
 #include <LocString.h>
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 
 class TlkString {};

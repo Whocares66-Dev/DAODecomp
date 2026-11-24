@@ -31,10 +31,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 namespace GUI {
 // keeps its own GUIPaperdoll: C2440 'initializing' : cannot convert from 'char *' to 'ECBase::ECDynArray<T> *'

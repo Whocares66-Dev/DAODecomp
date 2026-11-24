@@ -1,5 +1,5 @@
 class AbilityInstance; class AbilityGUIInfo; class QuickslotEntry;
-struct Stub { void* GetAddress_0xC(); };
+#include "Stub.h"
 namespace SmartData {
 struct NoMemberLookup {}; struct IndexedMemberLookup {}; struct IndexedPointerMemberLookup {}; struct PointerMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
 template<class T, class L=NoMemberLookup, class S=InternalStorage, class N=ObserverNotification> class Attribute {

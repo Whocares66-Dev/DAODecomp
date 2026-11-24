@@ -1,4 +1,4 @@
-class Stub { public: bool IsDwordSet_0x20(); unsigned GetDword_0x20(); };
+#include "Stub.h"
 typedef struct { int FUN_00437650(unsigned); } FeslResult;
 typedef struct {
  virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c();

@@ -1,7 +1,4 @@
-class Stub {
-public:
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 class ClientOptions {
 public:

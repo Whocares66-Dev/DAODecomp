@@ -6,9 +6,7 @@ template <class T>
 class ECDynArray {};
 }
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 template <class T>

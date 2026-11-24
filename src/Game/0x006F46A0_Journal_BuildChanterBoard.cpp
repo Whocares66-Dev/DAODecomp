@@ -10,11 +10,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    void GetAddress_0x30();
-};
+#include "Stub.h"
 
 class LocString {
 public:

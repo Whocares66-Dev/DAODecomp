@@ -64,11 +64,7 @@ public:
     virtual GUI::GUILogin* vf60(int arg);
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class EngineServices {
 public:

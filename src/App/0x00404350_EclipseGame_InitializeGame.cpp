@@ -26,11 +26,7 @@ namespace Multithreading {
 
 
 
-class Stub {
-public:
-    static bool ReturnFalse();
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class EngineServices {
 public:

@@ -14,10 +14,7 @@ public:
     unsigned short appearanceType;  // 0x58
 };
 
-class Stub {
-public:
-    void SetFloatPair_0x1C(float minimum, float maximum);
-};
+#include "Stub.h"
 
 #include "CRules.h"
 extern CRules* g_rules;

@@ -1,6 +1,4 @@
-struct Stub {
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 void __cdecl FormatBoolToWString(bool* value, void* out);
 

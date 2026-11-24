@@ -28,10 +28,7 @@ ATTR(bool)
 #undef ATTR
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class CCModule {
 public:

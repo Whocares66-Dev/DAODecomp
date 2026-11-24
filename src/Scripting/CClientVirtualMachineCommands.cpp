@@ -52,9 +52,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-struct Stub {
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 struct EngineServices {
     static void* Get();

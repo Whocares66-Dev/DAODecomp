@@ -11,10 +11,7 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class AddInsManager {
 public:

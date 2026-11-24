@@ -10,10 +10,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    int GetDword_0x3C();
-};
+#include "Stub.h"
 
 class ADSemanticNode {
 public:

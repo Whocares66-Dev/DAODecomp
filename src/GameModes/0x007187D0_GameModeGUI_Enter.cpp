@@ -45,10 +45,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CClientExoApp {
 public:

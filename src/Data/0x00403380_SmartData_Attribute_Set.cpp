@@ -4,9 +4,7 @@ public:
     std::wstring& FUN_004C2AB0(const std::wstring& other);
 };
 
-struct Stub {
-    void TailCallVirtual_0xC(void* p);
-};
+#include "Stub.h"
 
 namespace SmartData {
 class NoMemberLookup {};

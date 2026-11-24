@@ -29,10 +29,7 @@ public:
     static void* GetLog();
 };
 
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class ContentSub {
 public:

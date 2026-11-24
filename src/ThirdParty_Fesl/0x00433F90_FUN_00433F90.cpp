@@ -2,7 +2,7 @@
 struct Fields { void* input; int unk4; };
 bool __fastcall FUN_00421970(Fields*, void*, char*, int*, int);
 int FUN_0041E7E0(int, int, int);
-struct Stub { unsigned GetDword_0x20(); };
+#include "Stub.h"
 typedef void (*Callback)();
 void FUN_00437BA0();
 void __fastcall FUN_004380E0(int*, void*, Callback, int, int, void*);

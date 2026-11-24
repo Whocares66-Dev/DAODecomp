@@ -64,7 +64,7 @@ public:
 };
 }
 
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 
 struct TokenInfo {
     char pad0[8];

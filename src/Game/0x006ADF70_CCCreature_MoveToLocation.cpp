@@ -19,10 +19,7 @@ namespace std {
     };
 }
 
-class Stub {
-public:
-    void* ListFrontOrDefault(void* out);
-};
+#include "Stub.h"
 
 namespace ECBase {
     class ECList {

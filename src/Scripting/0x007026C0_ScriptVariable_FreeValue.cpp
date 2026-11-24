@@ -10,9 +10,7 @@ namespace ECMemory {
     void __cdecl Free(void* p);
 }
 
-struct Stub {
-    void NoOp();
-};
+#include "Stub.h"
 
 
 

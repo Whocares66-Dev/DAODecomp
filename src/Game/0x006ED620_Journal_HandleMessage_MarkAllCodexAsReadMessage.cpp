@@ -1,9 +1,6 @@
 // Candidate for 0x006ED620 Journal::HandleMessage_MarkAllCodexAsReadMessage.
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

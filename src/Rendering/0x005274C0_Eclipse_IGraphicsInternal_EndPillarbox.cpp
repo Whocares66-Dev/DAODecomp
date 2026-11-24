@@ -7,10 +7,7 @@ public:
 
 extern GUI::ScaleformManager* g_scaleformManager;
 
-class Stub {
-public:
-    void* GetDword_0xC0();
-};
+#include "Stub.h"
 
 class RectTarget {
 public:

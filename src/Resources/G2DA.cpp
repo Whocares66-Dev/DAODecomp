@@ -2,7 +2,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
 
-class Stub { public: void* ClearDword_0x0(); };
+#include "Stub.h"
 inline Resources::Resources() { reinterpret_cast<Stub*>(this)->ClearDword_0x0(); }
 
 namespace Gff4 {

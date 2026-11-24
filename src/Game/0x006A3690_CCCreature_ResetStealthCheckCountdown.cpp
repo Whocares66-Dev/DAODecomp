@@ -6,10 +6,7 @@ public:
     int IsInParty(unsigned int id);
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 
 

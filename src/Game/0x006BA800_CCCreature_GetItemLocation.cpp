@@ -1,10 +1,7 @@
 // Candidate for 0x006BA800 CCCreature::GetItemLocation. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class CCCreature {
 public:

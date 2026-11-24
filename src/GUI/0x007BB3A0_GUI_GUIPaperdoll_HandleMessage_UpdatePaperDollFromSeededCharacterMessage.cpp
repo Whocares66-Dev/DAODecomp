@@ -7,12 +7,7 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    float GetFloat_0xC();
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 
 

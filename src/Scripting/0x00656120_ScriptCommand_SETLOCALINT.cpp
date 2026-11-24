@@ -15,10 +15,7 @@ public:
     void ForScript_SetLocalInt(const void* key, int value, int create, bool flag);
 };
 
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 class GameObject {
 public:

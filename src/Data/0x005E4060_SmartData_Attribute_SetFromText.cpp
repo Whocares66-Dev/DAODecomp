@@ -48,9 +48,7 @@ public:
 };
 }
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 // FUNCTION: 0x005E4060
 template <>

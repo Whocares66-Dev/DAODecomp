@@ -45,11 +45,7 @@ class SaveCommand : public Command {
 public:
     ~SaveCommand() { FreeData(); }
 };
-class Stub {
-public:
-    void NoOp();
-    void* GetDword_0xD0();
-};
+#include "Stub.h"
 class __declspec(align(16)) SaveLocation : public CScriptLocation {
 public:
     ~SaveLocation() { reinterpret_cast<Stub*>(this)->NoOp(); }

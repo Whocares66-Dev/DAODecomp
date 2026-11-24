@@ -1,8 +1,6 @@
 // Candidate for 0x0062D380 CreatureAbilities::~CreatureAbilities.
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 struct unk_ptr;
 struct AbilityInstance;

@@ -3,10 +3,7 @@ template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wcha
 template<> std::basic_string<wchar_t>::~basic_string();
 
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class CClientOptions {
 public:

@@ -1,6 +1,4 @@
-struct Stub {
-    void TailCallVirtual_0xC(void* p);
-};
+#include "Stub.h"
 
 class Inner {
 public:

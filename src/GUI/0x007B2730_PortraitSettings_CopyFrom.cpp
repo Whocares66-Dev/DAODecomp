@@ -1,6 +1,4 @@
-struct Stub {
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 struct PortraitSettings {
     int pad0[0x58 / 4];

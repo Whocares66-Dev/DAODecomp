@@ -34,10 +34,7 @@ public:
     virtual EffectList* vf04();
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 struct EffectMatcher {
     void* typeIs;

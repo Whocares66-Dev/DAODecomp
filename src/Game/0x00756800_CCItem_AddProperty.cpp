@@ -31,10 +31,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 template<> class Attribute<ECBase::ECDynArray<SmartIntAttr>, NoMemberLookup, InternalStorage, ObserverNotification> {

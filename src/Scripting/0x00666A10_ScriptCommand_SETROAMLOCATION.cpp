@@ -28,10 +28,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 
 class ScriptCommand {

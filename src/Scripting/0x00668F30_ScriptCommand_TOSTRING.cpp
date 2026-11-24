@@ -3,7 +3,7 @@
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class String { public: void IntToWide(int); void FloatToWide(float); };
-class Stub { public: void ZeroDwords_0_4_8(); };
+#include "Stub.h"
 class CVirtualMachine { public: int StackPopValue(ScriptStackValue*); int StackPushString(ECBase::ECString*); };
 extern CVirtualMachine* g_pVirtualMachine;
 class GameObjectInfo { public: char pad[0xbc]; union { wchar_t data[8]; wchar_t* ptr; }; int size; unsigned capacity; };

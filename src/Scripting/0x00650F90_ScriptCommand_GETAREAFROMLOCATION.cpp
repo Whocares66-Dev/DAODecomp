@@ -8,10 +8,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 struct ECObject {
     char pad0[0x20];

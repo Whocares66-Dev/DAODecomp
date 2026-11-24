@@ -30,10 +30,7 @@ public:
     static T s_empty;
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class LocationsAttr {
 public:

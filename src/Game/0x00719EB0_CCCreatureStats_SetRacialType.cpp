@@ -9,10 +9,7 @@ public:
     LocString& AssignText(const ECBase::ECString& text);
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 
 

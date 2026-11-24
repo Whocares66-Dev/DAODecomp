@@ -22,10 +22,7 @@ struct SlotKey {
     __forceinline SlotKey(const ItemSlot& s) : slot(s) { a = 0; b = 0; c = -1; d = -1; }
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CCCreature {
 public:

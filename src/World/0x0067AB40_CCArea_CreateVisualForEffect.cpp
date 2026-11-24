@@ -2,10 +2,7 @@
 #include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
 struct Vector3;
 
-class Stub {
-public:
-    void FreeBuffer_0xC();
-};
+#include "Stub.h"
 
 struct ScopedVisualEffectParams : VisualEffectParams {
     ScopedVisualEffectParams() { f0 = 0; owner = -1; scale = 1.0f; tint = 0; }

@@ -1,5 +1,5 @@
 namespace Physics { class MemoryReadStream { public: void vfunction8(const void*); }; }
-class Stub { public: void NoOp_4(const char*); };
+#include "Stub.h"
 extern void* DAT_00AE5758;
 struct FeslBuffer { char* begin; char* current; char* end; Physics::MemoryReadStream alloc; void FUN_00433270(const char*, const char*); };
 struct FeslObject { char data[64]; FeslObject(const FeslObject*); };

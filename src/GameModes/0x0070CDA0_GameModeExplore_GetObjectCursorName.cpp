@@ -27,10 +27,7 @@ class CCPlaceable;
 class CCCreature;
 class GameObject;
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CCCreature {
 public:

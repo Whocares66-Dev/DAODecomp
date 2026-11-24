@@ -39,10 +39,7 @@ public:
 
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 // FUNCTION: 0x00523CB0
 void GUI::GUISystem::HideScreen(void* name)

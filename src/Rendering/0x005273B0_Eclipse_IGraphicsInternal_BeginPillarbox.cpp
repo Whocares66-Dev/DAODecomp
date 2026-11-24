@@ -8,10 +8,7 @@ public:
 extern GUI::ScaleformManager* g_scaleformManager;
 extern double g_aspectRatioSixteenByNine;
 
-class Stub {
-public:
-    void* GetDword_0xC0();
-};
+#include "Stub.h"
 
 class RectTarget {
 public:

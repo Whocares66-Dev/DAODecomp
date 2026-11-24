@@ -36,10 +36,7 @@ public:
 
 
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 template<class T> struct StringMap {
     int pad[0x58 / 4];

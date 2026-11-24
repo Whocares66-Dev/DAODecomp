@@ -20,7 +20,7 @@ public:
     void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
-class Stub { public: void* GetDword_0x0(); };
+#include "Stub.h"
 
 class GameObject {
 public:

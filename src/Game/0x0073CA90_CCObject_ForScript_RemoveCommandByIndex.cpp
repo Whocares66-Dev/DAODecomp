@@ -33,10 +33,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    void* ListFrontOrDefault(void* iterator);
-};
+#include "Stub.h"
 
 namespace ECBase {
 template<class T> class ECList {

@@ -40,10 +40,7 @@ public:
     void Add(int amount);
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class Store {
 public:

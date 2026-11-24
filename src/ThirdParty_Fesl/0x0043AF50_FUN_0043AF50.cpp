@@ -1,5 +1,5 @@
 #include <string.h>
-class Stub { public: bool IsDwordSet_0x20(); unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct FeslTagOwner;
 struct FeslIterator { FeslTagOwner* owner; int index; bool flag;  bool FUN_004261B0(struct Achievement*); };
 struct FeslChunkFlag : FeslIterator { FeslChunkFlag(FeslTagOwner*); };

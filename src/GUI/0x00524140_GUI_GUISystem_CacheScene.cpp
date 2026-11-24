@@ -2,10 +2,7 @@
 
 namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace GUI {
     class ScaleformManager {
