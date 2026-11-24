@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
 class MaterialShader;
@@ -22,7 +23,7 @@ void SynchSafePointer<T>::CopyFrom(const SynchSafePointer<T>& other) {
 			int* vbt = *(int**)((char*)target + 0x30);
 			SynchSafePointerListBase* list =
 				(SynchSafePointerListBase*)((char*)target + 0x30 + vbt[1]);
-			list->AddHolder(reinterpret_cast<unsigned int>(this),
+			list->AddHolder(this,
 				*reinterpret_cast<const bool*>(&weak));
 		}
 	}
