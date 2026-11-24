@@ -15,10 +15,10 @@ public:
     int CutCornersInWindow(PathfinderState* state, Path* path, float size, unsigned char* outMore);
 };
 
-static inline int WaypointCount(const std::vector<Vector3>& points) {
-    if (points.first == 0)
+static inline int WaypointCount(const ECBase::ECDynArray<Vector3>& points) {
+    if (points.RawFirst() == 0)
         return 0;
-    return ((int)points.last - (int)points.first) / 12;
+    return ((int)points.RawLast() - (int)points.RawFirst()) / 12;
 }
 
 }

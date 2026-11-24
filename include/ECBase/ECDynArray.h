@@ -92,7 +92,10 @@ public:
     void Clear();
     void Clear(bool release);
     void Resize(unsigned int count);
-    void RemoveAt(unsigned int index);
+    void RemoveAt(unsigned int index);  // 0x00A478E0 (<Vector3>)
+    // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out of line, erases `count` elements from
+    // index (clamped to the end) when the start is set and the index is below the size
+    void RemoveRange(unsigned int index, unsigned int count);
     // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>> 0x0062B140 has the same body with an 8-byte
     // stride): __thiscall, ret 4, the value passed by address; the index of the first equal element, or -1.
     int IndexOf(const T& value);
