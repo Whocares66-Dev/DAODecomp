@@ -1,55 +1,59 @@
 #pragma once
+// Physics::IPhysicsScene: the abstract scene interface. Its own vftable 0x00B26E4C has 38 slots (the destructor and 37
+// pure slots, `_purecall`); PhysicsScene (vftable 0x00B272D4) overrides them all and adds Step as slot 38.
+// Signatures are the library's where it has a `signature` row, else the matched definition of the PhysicsScene override
+// (src/Physics/0x0082xxxx_Physics_PhysicsScene_*.cpp), checked against each override's `ret` size. A point or direction is
+// three floats, passed by address. A `hits` or `out` list is a std::vector the caller owns (declared void* here: the
+// scene's units still carry their own vector views). Slots 14-16 are not decompiled yet: their parameters are unread.
 
+namespace Gff4 { class StructReader; }
 namespace Physics {
 class MaterialPrototype;
+class PhysicsObject;
+class PhysicsTrigger;
+class PhysicsController;
+class PhysicsControllerDesc;
+struct RaycastResult;
 class IPhysicsScene {
 public:
-    virtual __forceinline ~IPhysicsScene();
-    virtual void CreatePhysicsObject() = 0;
-    virtual void CreateTrigger() = 0;
-    virtual void CreateController() = 0;
-    virtual void RaycastClosestSegment() = 0;
-    virtual void RaycastClosestSegmentMasked() = 0;
-    virtual void RaycastAllSegment() = 0;
-    virtual void RaycastClosestRay() = 0;
-    virtual void RaycastAllRay() = 0;
-    virtual void RaycastAnySegment() = 0;
-    virtual void RaycastAnyRay() = 0;
-    virtual void RaycastActor() = 0;
-    virtual void OverlapSphere() = 0;
-    virtual void OverlapCapsule() = 0;
-    virtual void OverlapBox() = 0;
-    virtual void SweepCapsule() = 0;
-    virtual void SweepBox() = 0;
-    // Older standalone scene definitions still override the argumentless
-    // placeholder. Both declarations describe vtable slot 17.
-#ifdef DAO_PHYSICS_TYPED_CREATE_MATERIAL
-    virtual unsigned CreateMaterial(MaterialPrototype*) = 0;
-#else
-    virtual void CreateMaterial() = 0;
-#endif
-    virtual void ReleaseMaterial() = 0;
-    virtual void ReleaseMaterialAndPrototype() = 0;
-    virtual void ReleaseAllMaterials() = 0;
-    virtual void EnableSimulation() = 0;
-    virtual void DisableSimulation() = 0;
-    virtual bool IsSimulationEnabled() = 0;
-    virtual void Pause() = 0;
-    virtual void Resume() = 0;
-    virtual void SetTriggerReport() = 0;
-    virtual bool vfunction28() = 0;
-    virtual void vfunction29(bool value) = 0;
-    virtual void SetMuteActorPoseErrors(bool value) = 0;
-    virtual void GetPromoteStaticToKinematic() = 0;
-    virtual void SetPromoteStaticToKinematic(bool value) = 0;
-    virtual void GetContacts() = 0;
-    virtual void GetFilteredContacts(void* out) = 0;
-    virtual void LoadEnvStatPhys() = 0;
-    virtual void SaveStaticPhysics() = 0;
-    virtual void LoadStaticPhysics() = 0;
-    virtual bool IsStaticPhysicsLoaded() = 0;
+    virtual __forceinline ~IPhysicsScene();  // slot 0, 0x00821410 (deleting 0x00821420)
+    virtual PhysicsObject* CreatePhysicsObject(const float* position, void* owner) = 0;  // slot 1, ret 8 (SpeedTreeInstance::AttachToPhysicsScene passes its position)
+    virtual PhysicsTrigger* CreateTrigger(int a, int b) = 0;  // slot 2, ret 8
+    virtual PhysicsController* CreateController(PhysicsControllerDesc* desc) = 0;  // slot 3, ret 4
+    virtual bool RaycastClosestSegment(RaycastResult* out, const float* origin, const float* end, unsigned filter, bool flag) = 0;  // slot 4, ret 0x14
+    virtual bool RaycastClosestSegmentMasked(void* out, const float* start, const float* end, unsigned mask, unsigned filter, bool masked) = 0;  // slot 5, ret 0x18
+    virtual void RaycastAllSegment(void* hits, const float* origin, const float* end, unsigned mask, int p5, bool p6) = 0;  // slot 6, ret 0x18
+    virtual bool RaycastClosestRay(RaycastResult* out, const float* origin, const float* dir, unsigned hitMask, unsigned flag) = 0;  // slot 7, ret 0x14
+    virtual void RaycastAllRay(void* hits, const float* origin, const float* dir, unsigned mask, int p5) = 0;  // slot 8, ret 0x14
+    virtual bool RaycastAnySegment(const float* origin, const float* end, unsigned int hitMask, bool flag) = 0;  // slot 9, ret 0x10
+    virtual bool RaycastAnyRay(const float* origin, const float* dir, unsigned int hitMask, bool flag) = 0;  // slot 10, ret 0x10
+    virtual bool RaycastActor(RaycastResult* out, void* object, const float* origin, const float* dir, unsigned mask) = 0;  // slot 11, ret 0x14
+    virtual bool OverlapSphere(void* hits, const float* center, float radius, unsigned mask, void* filter) = 0;  // slot 12, ret 0x14
+    virtual bool OverlapCapsule(const float* p0, const float* p1, float radius, unsigned mask, void* hits, void* filter) = 0;  // slot 13, ret 0x18
+    virtual void OverlapBox(/* signature not read: ret 0x1C */) = 0;  // slot 14
+    virtual void SweepCapsule(/* signature not read: ret 0x18 */) = 0;  // slot 15
+    virtual void SweepBox(/* signature not read: ret 0x1C */) = 0;  // slot 16
+    virtual unsigned CreateMaterial(MaterialPrototype* prototype) = 0;  // slot 17, ret 4
+    virtual void ReleaseMaterial(void* name) = 0;  // slot 18, ret 4
+    virtual void ReleaseMaterialAndPrototype(void* name) = 0;  // slot 19, ret 4
+    virtual void ReleaseAllMaterials() = 0;  // slot 20
+    virtual void EnableSimulation() = 0;  // slot 21: +0xAC = 1
+    virtual void DisableSimulation() = 0;  // slot 22: +0xAC = 0
+    virtual bool IsSimulationEnabled() = 0;  // slot 23: +0xAC
+    virtual void Pause() = 0;  // slot 24: +0xAD = 1
+    virtual void Resume() = 0;  // slot 25: +0xAD = 0
+    virtual void SetTriggerReport(int value) = 0;  // slot 26, ret 4
+    virtual bool vfunction28() = 0;  // slot 27: +0x189 == 0
+    virtual void vfunction29(bool value) = 0;  // slot 28: +0x189
+    virtual void SetMuteActorPoseErrors(bool value) = 0;  // slot 29: +0x188
+    virtual bool GetPromoteStaticToKinematic() = 0;  // slot 30: +0x18A
+    virtual void SetPromoteStaticToKinematic(bool value) = 0;  // slot 31: +0x18A
+    virtual void GetContacts(void* filter, void* out) = 0;  // slot 32, ret 8
+    virtual void GetFilteredContacts(void* out) = 0;  // slot 33, ret 4
+    virtual void LoadEnvStatPhys(Gff4::StructReader* in) = 0;  // slot 34, ret 4
+    virtual void SaveStaticPhysics(/* signature not read: ret 0x10 */) = 0;  // slot 35
+    virtual bool LoadStaticPhysics(void* data, bool flag) = 0;  // slot 36, ret 8
+    virtual bool IsStaticPhysicsLoaded() = 0;  // slot 37: +0x18B
     IPhysicsScene* DeletingDestructor(unsigned char flags);
 };
 }
-
-

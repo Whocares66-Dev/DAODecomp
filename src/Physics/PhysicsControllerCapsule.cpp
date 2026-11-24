@@ -276,7 +276,7 @@ void Physics::PhysicsControllerCapsule::Move(float* p, unsigned int a2, float a3
         f.b = 0;
         f.c = 0;
         f.d = 0;
-        scene->PushFilter(1, &f.a, &f.a);
+        scene->PushFilter(true, *reinterpret_cast<const NxGroupsMask*>(&f), *reinterpret_cast<const NxGroupsMask*>(&f));
         scene->PushFilterOps(0, 0, 0);
         shape->vf04(ToNxVec3((float*)&tmp, p), a2, a3, a4, a5, &f.a);
         flag0C = (*a4 >> 2) & 1;

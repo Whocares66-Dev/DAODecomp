@@ -4,10 +4,7 @@
 #include "Physics/IPhysicsScene.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/Mutex.h"
-// The object header carries a thin scene dependency; retain this file's scene layout.
-#define PhysicsScene PhysicsObjectScene
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
-#undef PhysicsScene
 
 namespace Physics {
 class Contact {

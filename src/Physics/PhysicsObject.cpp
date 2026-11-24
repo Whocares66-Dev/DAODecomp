@@ -3,6 +3,7 @@
 #include "Quaternion.h"
 #include "Physics/ShapePrototype.h"
 #include "../../include/Physics/PhysicsCloth.h"
+#include "Physics/PhysicsScene.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl isdigit(int);
 class CClientExoApp { public: int GetCreatureById(unsigned); int GetPlaceableById(unsigned); };
@@ -417,7 +418,7 @@ Physics::PhysicsActor* Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
     PhysicsObject* self = this;
     RigidBodyPrototype* prototype = desc;
     bool skip = false;
-    if (prototype->state == 2 && self->scene->vf78()) {
+    if (prototype->state == 2 && self->scene->GetPromoteStaticToKinematic()) {
         unsigned int n = prototype->shapes.size();
         unsigned int i = 0;
         if (n > 0) {

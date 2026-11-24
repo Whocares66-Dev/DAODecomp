@@ -5,6 +5,7 @@
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 #undef vector
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
+#include "Physics/PhysicsScene.h"
 
 class GraphicsObj {
 public:
@@ -63,9 +64,9 @@ void CClientExoApp::SetWorldClocksStopped(bool paused)
             Physics::PhysicsScene* ps = (Physics::PhysicsScene*)scene->GetPhysicsScene(0);
             if (ps != 0) {
                 if (paused) {
-                    ps->vf60();
+                    ps->Pause();
                 } else {
-                    ps->vf64();
+                    ps->Resume();
                 }
             }
         }

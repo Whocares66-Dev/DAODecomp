@@ -1,9 +1,6 @@
 void __cdecl operator delete(void*) throw();
 #include "Physics/MaterialPrototype.h"  // verified class header (tools/adopt.py)
-// The object header carries a minimal scene view for its object declarations.
-#define PhysicsScene PhysicsObjectSceneView
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
-#undef PhysicsScene
 #ifndef WIN32
 #define WIN32
 #endif
@@ -113,42 +110,42 @@ class PhysicsScene : public IPhysicsScene {
 public:
     virtual void Step();
     virtual ~PhysicsScene();
-    virtual void CreatePhysicsObject();
-    virtual void CreateTrigger();
-    virtual void CreateController();
-    virtual void RaycastClosestSegment();
-    virtual void RaycastClosestSegmentMasked();
-    virtual void RaycastAllSegment();
-    virtual void RaycastClosestRay();
-    virtual void RaycastAllRay();
-    virtual void RaycastAnySegment();
-    virtual void RaycastAnyRay();
-    virtual void RaycastActor();
-    virtual void OverlapSphere();
-    virtual void OverlapCapsule();
+    virtual PhysicsObject* CreatePhysicsObject(const float* position, void* owner);
+    virtual PhysicsTrigger* CreateTrigger(int a, int b);
+    virtual PhysicsController* CreateController(PhysicsControllerDesc* desc);
+    virtual bool RaycastClosestSegment(RaycastResult* out, const float* origin, const float* end, unsigned filter, bool flag);
+    virtual bool RaycastClosestSegmentMasked(void* out, const float* start, const float* end, unsigned mask, unsigned filter, bool masked);
+    virtual void RaycastAllSegment(void* hits, const float* origin, const float* end, unsigned mask, int p5, bool p6);
+    virtual bool RaycastClosestRay(RaycastResult* out, const float* origin, const float* dir, unsigned hitMask, unsigned flag);
+    virtual void RaycastAllRay(void* hits, const float* origin, const float* dir, unsigned mask, int p5);
+    virtual bool RaycastAnySegment(const float* origin, const float* end, unsigned int hitMask, bool flag);
+    virtual bool RaycastAnyRay(const float* origin, const float* dir, unsigned int hitMask, bool flag);
+    virtual bool RaycastActor(RaycastResult* out, void* object, const float* origin, const float* dir, unsigned mask);
+    virtual bool OverlapSphere(void* hits, const float* center, float radius, unsigned mask, void* filter);
+    virtual bool OverlapCapsule(const float* p0, const float* p1, float radius, unsigned mask, void* hits, void* filter);
     virtual void OverlapBox();
     virtual void SweepCapsule();
     virtual void SweepBox();
-    virtual void CreateMaterial();
-    virtual void ReleaseMaterial();
-    virtual void ReleaseMaterialAndPrototype();
+    virtual unsigned CreateMaterial(MaterialPrototype* prototype);
+    virtual void ReleaseMaterial(void* name);
+    virtual void ReleaseMaterialAndPrototype(void* name);
     virtual void ReleaseAllMaterials();
     virtual void EnableSimulation();
     virtual void DisableSimulation();
     virtual bool IsSimulationEnabled();
     virtual void Pause();
     virtual void Resume();
-    virtual void SetTriggerReport();
+    virtual void SetTriggerReport(int value);
     virtual bool vfunction28();
     virtual void vfunction29(bool value);
     virtual void SetMuteActorPoseErrors(bool value);
-    virtual void GetPromoteStaticToKinematic();
+    virtual bool GetPromoteStaticToKinematic();
     virtual void SetPromoteStaticToKinematic(bool value);
-    virtual void GetContacts();
+    virtual void GetContacts(void* filter, void* out);
     virtual void GetFilteredContacts(void* out);
-    virtual void LoadEnvStatPhys();
+    virtual void LoadEnvStatPhys(Gff4::StructReader* in);
     virtual void SaveStaticPhysics();
-    virtual void LoadStaticPhysics();
+    virtual bool LoadStaticPhysics(void* data, bool flag);
     virtual bool IsStaticPhysicsLoaded();
 
     void ProcessQueuedObjectReleases();

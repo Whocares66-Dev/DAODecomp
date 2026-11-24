@@ -1,6 +1,7 @@
 #include <string>
 #include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
 #include "Physics/SphereShapePrototype.h"  // verified class header (tools/adopt.py)
+#include "Physics/PhysicsScene.h"
 namespace std {
 template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }

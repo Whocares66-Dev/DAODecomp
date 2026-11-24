@@ -1,5 +1,6 @@
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 #include "Physics/PhysicsCloth.h"  // verified class header (tools/adopt.py)
+#include "Physics/PhysicsScene.h"
 namespace GraphicsStructures {
 
 class ObjectNodeCloth {

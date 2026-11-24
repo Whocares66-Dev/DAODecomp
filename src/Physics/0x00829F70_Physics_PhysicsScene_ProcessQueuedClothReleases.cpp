@@ -44,6 +44,7 @@ namespace Physics { class PhysicsCloth; }
 // The final nested type consumes the header's remaining union terminator.
 #define nxScene nxScene; }; int pad28[(0x124-0x28)/4]; ECBase::ECDynArray<PhysicsCloth*> clothQueue; void RemoveVariableSetsOfCloth(NxCloth*); void ProcessQueuedClothReleases(); struct SceneDeclarationEnd { typedef int unused
 #include "Physics/PhysicsCloth.h"
+#include "Physics/PhysicsScene.h"
 #undef nxScene
 // FUNCTION: 0x00829F70
 void Physics::PhysicsScene::ProcessQueuedClothReleases() {
