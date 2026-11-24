@@ -13,7 +13,6 @@ struct ClassInfo {
     int id;
     ClassInfo* parent;
 };
-void* operator_new(unsigned int size);
 class IGUISystem {
 public:
     static ClassInfo* StaticClassIdPtr();
@@ -41,7 +40,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowContainerGUIMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<DragonAgeGUISystem,
         ShowContainerGUIMessage, &DragonAgeGUISystem::HandleMessage_ShowContainerGUIMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         typedef bool (DragonAgeGUISystem::*HandlerFn)(const ShowContainerGUIMessage&);
         HandlerFn fp = &DragonAgeGUISystem::HandleMessage_ShowContainerGUIMessage;

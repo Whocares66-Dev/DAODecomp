@@ -1,6 +1,5 @@
 class CVirtualMachine;
 
-void* operator_new(unsigned int size);
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 class CVirtualMachineStack {

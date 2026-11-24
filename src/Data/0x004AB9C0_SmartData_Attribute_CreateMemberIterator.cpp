@@ -2,7 +2,6 @@
 
 #include <new>
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
@@ -40,7 +39,7 @@ template <>
 void* SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent*> > Impl;
-    Impl* p = (Impl*)operator_new(sizeof(Impl));
+    Impl* p = (Impl*)::operator new(sizeof(Impl));
     if (p != 0) {
         new (p) Impl;
         p->view = (ECBase::ECDynArray<PRCInstalledContent*>*)((char*)this + 0xc);

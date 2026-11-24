@@ -1,7 +1,6 @@
 #include "TiXmlString.h"
-void __cdecl operator_delete(void* p);
 inline TiXmlString::~TiXmlString() {
-    if (rep_ != nullrep_) operator_delete(rep_);
+    if (rep_ != nullrep_) ::operator delete(rep_);
 }
 class TiXmlStringAllocation : public TiXmlString {
 public:

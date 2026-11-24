@@ -1,7 +1,6 @@
 // Candidate for 0x00A221E0 Renderer::ThreadedGraphicsDriver::ThreadedGraphicsDriver.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace Graphics {
 class GraphicsDriver {
@@ -26,7 +25,7 @@ public:
 Renderer::ThreadedGraphicsDriver::ThreadedGraphicsDriver(void* wd)
 {
     wrappedDriver = wd;
-    GraphicsCommandRing* r = (GraphicsCommandRing*)operator_new(0x600018);
+    GraphicsCommandRing* r = (GraphicsCommandRing*)::operator new(0x600018);
     if (r != 0) {
         r->writeCursor = r;
         r->readCursor = r;

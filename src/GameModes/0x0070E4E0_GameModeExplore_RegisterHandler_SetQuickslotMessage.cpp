@@ -16,7 +16,6 @@ public:
     static void* StaticClassInfo();
 };
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 namespace Messages {
 class MessageRegistry {
@@ -29,7 +28,7 @@ public:
 void GameModeExplore::RegisterHandler_SetQuickslotMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SetQuickslotMessage, &GameModeExplore::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     Handler* r;
     if (h != 0)
     {

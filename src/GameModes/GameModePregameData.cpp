@@ -3,7 +3,6 @@
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 // From src/GameModes/0x0064D180_GameModePregameData_FreeContents.cpp
@@ -13,7 +12,7 @@ void GameModePregameData::FreeContents()
     PopupData* p = popup;
     if (p != 0) {
         p->~PopupData();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         popup = 0;
     }
 }

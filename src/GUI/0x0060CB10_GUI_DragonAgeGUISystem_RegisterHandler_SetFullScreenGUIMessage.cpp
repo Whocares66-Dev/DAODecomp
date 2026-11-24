@@ -58,7 +58,6 @@ Messages::MessageClassInfo SetFullScreenGUIMessage::s_classInfo;
 unsigned int Messages::GameMessage::GetType::s_guard;
 unsigned int SetFullScreenGUIMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     SetFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage> FullScreenHandler;
 template<> inline FullScreenHandler::MemberFunctionMessageHandler() {}
@@ -73,7 +72,7 @@ __forceinline FullScreenHandler* ConstructHandler(FullScreenHandler* h,
 void GUI::DragonAgeGUISystem::RegisterHandler_SetFullScreenGUIMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SetFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage> Handler;
-    void* memory = operator_new(sizeof(Handler));
+    void* memory = ::operator new(sizeof(Handler));
     Handler* h;
     if (memory) {
         h = ConstructHandler(static_cast<Handler*>(memory), &GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage);

@@ -5,7 +5,6 @@
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 #include "SetItemListFilterMessage.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {
@@ -52,7 +51,7 @@ template<> inline HandlerT::MemberFunctionMessageHandler()
 void GUI::GUIStore::RegisterHandler_SetItemListFilterMessage()
 {
     HandlerT* h;
-    void* p = operator_new(0x10);
+    void* p = ::operator new(0x10);
     if (p != 0) {
         ((HandlerT*)p)->HandlerT::MemberFunctionMessageHandler();
         h = (HandlerT*)p;

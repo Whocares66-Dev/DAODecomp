@@ -1,6 +1,5 @@
 #pragma once
 
-namespace ECMemory { void operator_delete(void* p); }
 namespace std {
 template<class T> struct list {
     list() { head = _Buyheadnode(); size = 0; }
@@ -9,7 +8,7 @@ template<class T> struct list {
     int unk0;
     void* head;
     int size;
-    ~list() { clear(); ECMemory::operator_delete(head); head = 0; }
+    ~list() { clear(); ::operator delete(head); head = 0; }
 };
 struct wstring {
     int pad[7];

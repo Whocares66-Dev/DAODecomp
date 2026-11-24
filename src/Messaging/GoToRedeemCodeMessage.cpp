@@ -1,7 +1,6 @@
 #include "../../include/GoToRedeemCodeMessage.h"
 #include "ECBase/ECString.h"
 
-void* operator_new(unsigned int size);
 
 
 

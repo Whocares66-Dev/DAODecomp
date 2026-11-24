@@ -1,8 +1,7 @@
 #include "ECResMan/ResourceSource.h"
 #include "ECMemory/PoolScope.h"  // verified class header (tools/adopt.py)
 
-void operator_delete(void*);
-inline void __cdecl operator delete[](void* p) { operator_delete(p); }
+inline void __cdecl operator delete[](void* p) { ::operator delete(p); }
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int);
 void __cdecl PopPoolId(unsigned int) throw();
@@ -111,7 +110,7 @@ int ECResMan::RIMSource::Execute(float dt)
         }
 cleanupBuffer:
         if (data->unk10C & 0x10) {
-            operator_delete(data->ptrE8);
+            ::operator delete(data->ptrE8);
             data->ptrE8 = 0;
         }
 cleanupRest:

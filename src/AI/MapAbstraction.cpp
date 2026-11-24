@@ -1,7 +1,6 @@
 #include "../../include/Pathfinding/MapAbstraction.h"
 
 namespace ECMemory {
-void __cdecl operator_delete(void *p);
 }
 
 namespace Pathfinding {
@@ -11,7 +10,7 @@ struct Block3 {
     int* end;
     void Tidy() {
         if (first != 0) {
-            ECMemory::operator_delete(first);
+            ::operator delete(first);
         }
         first = 0;
         last = 0;

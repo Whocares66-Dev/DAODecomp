@@ -9,7 +9,6 @@ extern template std::basic_string<wchar_t>::basic_string();
 extern template std::basic_string<wchar_t>::basic_string(const std::wstring&);
 extern template std::basic_string<wchar_t>::~basic_string();
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace Multithreading {
 struct SynchSafePointer {
@@ -38,7 +37,7 @@ class AnimationTask {
 public:
     int pad[7];
     AnimationTask(GraphicsStructures::Object* object);
-    static void* operator new(unsigned int s) { return operator_new(s); }
+    static void* operator new(unsigned int s) { return ::operator new(s); }
     static void operator delete(void*) {}
 };
 }

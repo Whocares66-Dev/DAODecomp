@@ -2,7 +2,6 @@
 #define NOMINMAX
 #endif
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #ifndef WIN32
@@ -72,7 +71,7 @@ template<> bool Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMa
     if (count <= 1) {
         n = 1;
     }
-    PhysicsNxActorVariableSet<NxMat34>* p = (PhysicsNxActorVariableSet<NxMat34>*)operator_new(n * sizeof(PhysicsNxActorVariableSet<NxMat34>));
+    PhysicsNxActorVariableSet<NxMat34>* p = (PhysicsNxActorVariableSet<NxMat34>*)::operator new(n * sizeof(PhysicsNxActorVariableSet<NxMat34>));
     if (p == 0) {
         return false;
     }

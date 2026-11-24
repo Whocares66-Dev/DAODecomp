@@ -6,7 +6,6 @@
 #undef GUICrafting
 #include "MessageRegistry.h"
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {

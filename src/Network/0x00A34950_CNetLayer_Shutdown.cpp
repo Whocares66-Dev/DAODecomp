@@ -12,7 +12,6 @@ public:
 };
 
 namespace ECMemory {
-    void __cdecl operator_delete(void* p);
 }
 
 #define DAOH_HAS_CNetLayerWindow
@@ -33,12 +32,12 @@ int CNetLayer::Shutdown()
     CNetLayerBufferPool* p = bufferPool;
     if (p != 0) {
         p->~CNetLayerBufferPool();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
     }
     CNetLayerInternal* q = internal;
     if (q != 0) {
         q->~CNetLayerInternal();
-        ECMemory::operator_delete(q);
+        ::operator delete(q);
     }
     initialized = 0;
     return 1;

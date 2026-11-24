@@ -10,7 +10,6 @@ struct wstring {
 };
 }
 
-void* operator_new(unsigned int size);
 
 class Resource {
 public:

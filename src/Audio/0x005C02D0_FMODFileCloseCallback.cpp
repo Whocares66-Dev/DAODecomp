@@ -15,7 +15,6 @@ public:
     Resources unk4;
 };
 
-void operator_delete(void* p);
 
 // FUNCTION: 0x005C02D0
 int __stdcall FMODFileCloseCallback(FMODFileHandle* h, void* userData) {
@@ -28,6 +27,6 @@ int __stdcall FMODFileCloseCallback(FMODFileHandle* h, void* userData) {
         h->unk4.Release();
     }
     h->~FMODFileHandle();
-    operator_delete(h);
+    ::operator delete(h);
     return 0;
 }

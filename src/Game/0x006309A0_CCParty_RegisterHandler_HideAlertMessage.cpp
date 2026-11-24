@@ -7,7 +7,6 @@
 
 #include "MessageRegistry.h"
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 class PartyBaseA {
@@ -42,7 +41,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideAlertMessag
 // FUNCTION: 0x006309A0
 void CCParty::RegisterHandler_HideAlertMessage()
 {
-    HideAlertHandler* h = (HideAlertHandler*)operator_new(0x10);
+    HideAlertHandler* h = (HideAlertHandler*)::operator new(0x10);
     if (h != 0) {
         h->HideAlertHandler::MemberFunctionMessageHandler();
         ((HandlerBinding*)h)->fn = &CCParty::HandleMessage_HideAlertMessage;

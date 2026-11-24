@@ -14,8 +14,6 @@ void PushPoolId(unsigned int id);
 void PopPoolId(unsigned int id);
 }
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 extern unsigned char DAT_00AF0460;
 
@@ -114,31 +112,31 @@ bool ECResMan::RIMSource::ReadBlock()
     file->Seek(DAT_00AF0460, off, 0);
     if (unpackedSize > 0) {
         Stub::NoOp(3);
-        ptrEC = operator_new(unk104);
+        ptrEC = ::operator new(unk104);
         Stub::NoOp(3);
     } else {
         if ((unk10C & 0x10) == 0) {
             if (unk114 != -1) {
                 ECMemory::PushPoolId(unk114);
-                ptrEC = operator_new(unk104);
+                ptrEC = ::operator new(unk104);
                 ECMemory::PopPoolId(unk114);
             } else {
-                ptrEC = operator_new(unk104);
+                ptrEC = ::operator new(unk104);
             }
         } else {
             if (unk118 != -1) {
                 ECMemory::PushPoolId(unk118);
-                ptrEC = operator_new(unk104);
+                ptrEC = ::operator new(unk104);
                 ECMemory::PopPoolId(unk118);
             } else {
-                ptrEC = operator_new(unk104);
+                ptrEC = ::operator new(unk104);
             }
         }
     }
     if (ptrEC != 0) {
         unsigned int r = file->Read(ptrEC, unk104, 1);
         if (r != (unsigned int)unk104) {
-            operator_delete(ptrEC);
+            ::operator delete(ptrEC);
             ptrEC = 0;
             ok = false;
         }

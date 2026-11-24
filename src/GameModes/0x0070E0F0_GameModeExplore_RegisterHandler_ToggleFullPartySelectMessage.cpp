@@ -1,6 +1,5 @@
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 namespace Messages {
 struct ClassInfoT {
     int unk0;
@@ -67,7 +66,7 @@ public:
 void GameModeExplore::RegisterHandler_ToggleFullPartySelectMessage()
 {
     Messages::Private::MemberFunctionMessageHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Messages::Private::MemberFunctionMessageHandler(&GameModeExplore::ForwardMessageToParty);
     } else {

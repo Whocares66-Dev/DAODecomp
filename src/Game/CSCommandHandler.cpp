@@ -70,7 +70,6 @@ int FlyEnd(void* command, void* object);
 
 
 
-void* __cdecl operator_new(unsigned int size);
 
 class Core {
 public:
@@ -182,8 +181,8 @@ CSCommandHandler::CSCommandHandler() : pool(0x20), movingCommandTypes(0), combat
 // FUNCTION: 0x00747480
 void CSCommandHandler::Initialize()
 {
-    startHandlers = (CSEndHandler*)operator_new(0xac);
-    endHandlers = (CSEndHandler*)operator_new(0xac);
+    startHandlers = (CSEndHandler*)::operator new(0xac);
+    endHandlers = (CSEndHandler*)::operator new(0xac);
     int i = 0;
     do {
         *(int*)((char*)startHandlers + i) = 0;

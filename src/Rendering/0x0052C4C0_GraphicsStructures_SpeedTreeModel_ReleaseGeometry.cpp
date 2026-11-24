@@ -1,5 +1,4 @@
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 class CSpeedTreeRT {
@@ -43,15 +42,15 @@ void SpeedTreeModel::ReleaseGeometry(unsigned int kind)
     if ((flags & 0x30000) == 0x30000) {
         ((CSpeedTreeRT*)this)->DeleteLeafGeometry();
         if (field_0xABC != 0) {
-            ECMemory::operator_delete(field_0xABC);
+            ::operator delete(field_0xABC);
             field_0xABC = 0;
         }
         if (field_0xAC0 != 0) {
-            ECMemory::operator_delete(field_0xAC0);
+            ::operator delete(field_0xAC0);
             field_0xAC0 = 0;
         }
         if (lodCounts != 0) {
-            ECMemory::operator_delete(lodCounts);
+            ::operator delete(lodCounts);
             lodCounts = 0;
         }
         p = &flags;

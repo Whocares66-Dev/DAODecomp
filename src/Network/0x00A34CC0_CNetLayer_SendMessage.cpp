@@ -2,8 +2,6 @@
 
 int __cdecl deflate(void* strm, int flush);
 int __cdecl compress2(unsigned char* dest, unsigned long* destLen, const unsigned char* source, unsigned long sourceLen, int level);
-void* operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 class ECMemory {
 public:
@@ -57,7 +55,7 @@ int CNetLayer::SendMessage(int targetId, void* data, unsigned int size, unsigned
     unsigned char* p;
     size = local14;
     if (local14 >= 0x20000)
-        p = (unsigned char*)operator_new(local14);
+        p = (unsigned char*)::operator new(local14);
     else
         p = (unsigned char*)buffer2954;
 
@@ -84,11 +82,11 @@ int CNetLayer::SendMessage(int targetId, void* data, unsigned int size, unsigned
 LAB_end1:
     if (iVar3 != 0) {
         if (local14 >= 0x20000)
-            operator_delete(p);
+            ::operator delete(p);
         local14 = local14 * 2;
         size = local14;
         if (local14 >= 0x20000)
-            p = (unsigned char*)operator_new(local14);
+            p = (unsigned char*)::operator new(local14);
         else
             p = (unsigned char*)buffer2954;
         if (!bVar1) {
@@ -114,6 +112,6 @@ LAB_end1:
 
 LAB_end2:
     if (local14 >= 0x20000)
-        operator_delete(p);
+        ::operator delete(p);
     return local4;
 }

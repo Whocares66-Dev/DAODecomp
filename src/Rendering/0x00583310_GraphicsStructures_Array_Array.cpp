@@ -1,6 +1,5 @@
 namespace Stub { void NoOp(void*); }
 void __stdcall __ehvec_dtor(void* ptr, unsigned int size, int count, void (__thiscall* dtor)(void*));
-void operator_delete(void* p);
 
 namespace GraphicsStructures {
 class Array {
@@ -17,6 +16,6 @@ GraphicsStructures::Array::~Array()
     if (unk0 != 0) {
         char* hdr = (char*)unk0 - 0x10;
         __ehvec_dtor((void*)unk0, 0x60, *(int*)hdr, (void (__thiscall*)(void*))Stub::NoOp);
-        operator_delete(hdr);
+        ::operator delete(hdr);
     }
 }

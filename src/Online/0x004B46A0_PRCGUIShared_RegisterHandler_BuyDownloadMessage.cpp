@@ -8,7 +8,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef PRCGUIShared
 
-void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace SmartData {
@@ -51,7 +50,7 @@ void PRCGUIShared::RegisterHandler_BuyDownloadMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, BuyDownloadMessage,
         &PRCGUIShared::HandleMessage_BuyDownloadMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         *(bool (PRCGUIShared::**)(const BuyDownloadMessage&))(&h->handlerFn) = &PRCGUIShared::HandleMessage_BuyDownloadMessage;

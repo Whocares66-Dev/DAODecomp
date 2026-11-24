@@ -2,7 +2,6 @@
 
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 #include "PerformAbilityMessage.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 typedef Messages::ClassInfo ClassInfo;
 
@@ -39,7 +38,7 @@ extern int DAT_00B171F0;
 // FUNCTION: 0x00718B80
 void GameModeGUI::RegisterHandler_PerformAbilityMessage() {
     PerformAbilityHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeGUI::*pm)(void*) = &GameModeGUI::HandleMessage_PerformAbilityMessage;
         PerformAbilityHandler::Target v;

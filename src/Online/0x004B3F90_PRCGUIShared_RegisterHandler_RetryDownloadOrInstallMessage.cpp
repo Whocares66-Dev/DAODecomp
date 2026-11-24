@@ -36,14 +36,13 @@ public:
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x004B3F90
 void PRCGUIShared::RegisterHandler_RetryDownloadOrInstallMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared,
         RetryDownloadOrInstallMessage, &PRCGUIShared::HandleMessage> RetryHandler;
-    void* mem = operator_new(sizeof(RetryHandler));
+    void* mem = ::operator new(sizeof(RetryHandler));
     RetryHandler* h;
     if (mem != 0) {
         typedef bool (PRCGUIShared::*Handler)(const RetryDownloadOrInstallMessage&);

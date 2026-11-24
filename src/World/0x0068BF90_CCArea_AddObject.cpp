@@ -2,7 +2,6 @@
 
 class CRoom;
 class CCreature;
-void* operator_new(unsigned int size);
 class CCPlayer;
 class AIMaster;
 class CGameObjectArray;

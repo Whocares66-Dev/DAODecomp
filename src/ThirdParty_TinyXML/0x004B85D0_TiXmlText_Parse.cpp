@@ -1,8 +1,7 @@
 #include <string.h>
 #include "TiXmlString.h"  // verified class header (tools/adopt.py)
 #include "TiXmlParsingData.h"  // verified class header (tools/adopt.py)
-void __cdecl operator_delete(void*);
-inline TiXmlString::~TiXmlString() { if (rep_ != nullrep_) operator_delete(rep_); }
+inline TiXmlString::~TiXmlString() { if (rep_ != nullrep_) ::operator delete(rep_); }
 typedef int TiXmlEncoding;
 class TiXmlBase { public:
     static const char* ReadText(const char*, TiXmlString*, bool, const char*, bool, TiXmlEncoding);

@@ -3,7 +3,6 @@
 
 typedef unsigned int ObjectId;
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace std {

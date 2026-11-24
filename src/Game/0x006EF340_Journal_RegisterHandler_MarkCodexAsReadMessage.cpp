@@ -4,7 +4,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef Journal
 
-void* operator_new(unsigned int size);
 class JournalBaseA { public: virtual ~JournalBaseA(); int padA[3]; };
 class JournalBaseB { public: virtual ~JournalBaseB(); int padB[3]; };
 class Journal : public JournalBaseA, public JournalBaseB {
@@ -19,7 +18,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsRead
 // FUNCTION: 0x006EF340
 void Journal::RegisterHandler_MarkCodexAsReadMessage()
 {
-    CodexHandler* h = (CodexHandler*)operator_new(0x10);
+    CodexHandler* h = (CodexHandler*)::operator new(0x10);
     if (h != 0) {
         h->CodexHandler::MemberFunctionMessageHandler();
         typedef bool (Journal::*Member)(const MarkCodexAsReadMessage&);

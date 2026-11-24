@@ -8,7 +8,6 @@ void Free(void* p);
 }
 
 
-void* __cdecl operator_new(unsigned int size);
 
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
@@ -126,7 +125,7 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9* 
         frequencyMode = 2;
     else if (p7 == true)
         frequencyMode = 1;
-    void* dst = operator_new(size);
+    void* dst = ::operator new(size);
     shadowCopy = dst;
     if (init != 0) {
         memcpy(dst, init, size);

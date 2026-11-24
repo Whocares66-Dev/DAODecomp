@@ -1,5 +1,4 @@
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 struct Elem36;

@@ -78,7 +78,6 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int DAT_00B5940C;
 extern unsigned char DAT_00B59409;
-void operator_delete(void* p);
 
 class CCObject : public CGameObject, public SmartData::SmartObject,
                  public SEffectsHolder {
@@ -143,7 +142,7 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
     }
     this->RemoveFromArea();
     if (this->corners != 0) {
-        operator_delete(this->corners);
+        ::operator delete(this->corners);
     }
     g_clientExoApp->aiMaster->ClearAILevel(this);
     CCModule* module = g_clientExoApp->GetModule();

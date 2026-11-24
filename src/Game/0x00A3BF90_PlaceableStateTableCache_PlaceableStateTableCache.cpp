@@ -5,7 +5,6 @@
 
 
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
 class AIEventList : public PooledList {
@@ -28,7 +27,7 @@ PlaceableStateTableCache::~PlaceableStateTableCache()
         PlaceableStateTable* t = GetNodeValue(node);
         if (t != 0) {
             t->~PlaceableStateTable();
-            ECMemory::operator_delete(t);
+            ::operator delete(t);
         }
         StepForward(&node);
     }

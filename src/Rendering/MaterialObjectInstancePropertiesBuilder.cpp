@@ -8,7 +8,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 

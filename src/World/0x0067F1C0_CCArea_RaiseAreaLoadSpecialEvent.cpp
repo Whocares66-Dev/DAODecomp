@@ -1,7 +1,6 @@
 // Candidate for 0x0067F1C0 CCArea::RaiseAreaLoadSpecialEvent.
 
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace SmartData {
 class Attribute {

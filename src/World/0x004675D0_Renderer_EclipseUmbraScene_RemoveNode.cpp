@@ -10,7 +10,6 @@ public:
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Core {
@@ -66,7 +65,7 @@ void Renderer::EclipseUmbraScene::RemoveNode(void* node)
         Umbra::ReferenceCount* rc = b->ref0;
         if (rc != 0) {
             void* p = rc->getUserPointer();
-            ECMemory::operator_delete(p);
+            ::operator delete(p);
             rc->setUserPointer(0);
             rc->release();
         }
@@ -75,7 +74,7 @@ void Renderer::EclipseUmbraScene::RemoveNode(void* node)
         if (r8 != 0) {
             r8->release();
         }
-        ECMemory::operator_delete(*(void**)((char*)node + 0x20));
+        ::operator delete(*(void**)((char*)node + 0x20));
         *(Renderer::UmbraBinding**)((char*)node + 0x20) = 0;
     }
 }

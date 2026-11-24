@@ -3,7 +3,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-void* operator_new(unsigned int size);
 
 namespace Messages {
 class MessageRegistry {
@@ -35,7 +34,7 @@ template<> inline SoundSetHandler::MemberFunctionMessageHandler()
 void Registration::CCCreature::RegisterHandler_SetSoundSetMessage()
 {
     SoundSetHandler* h =
-        (SoundSetHandler*)operator_new(0x10);
+        (SoundSetHandler*)::operator new(0x10);
     if (h != 0)
     {
         new (h) SoundSetHandler();

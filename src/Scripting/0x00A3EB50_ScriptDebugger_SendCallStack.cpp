@@ -1,8 +1,8 @@
+void __cdecl operator delete(void*) throw();
 #include <intrin.h>
 #include "CVirtualMachineCmdImplementer.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace ECMemory { void operator_delete(void* p) throw(); }
 extern "C" void* __cdecl memcpy(void*, const void*, unsigned) throw();
 namespace std {
 class string {
@@ -10,7 +10,7 @@ public:
     int pad;
     union { char buf[16]; char* ptr; } data;
     unsigned size, cap;
-    ~string() throw() { if (cap >= 16) ECMemory::operator_delete(data.ptr); }
+    ~string() throw() { if (cap >= 16) ::operator delete(data.ptr); }
     const char* c_str() const { return cap >= 16 ? data.ptr : data.buf; }
 };
 class wstring {

@@ -10,7 +10,6 @@ struct InternalStorage {};
 struct ObserverNotification {};
 }
 
-void* operator_new(unsigned int size);
 
 class Stub {
 public:

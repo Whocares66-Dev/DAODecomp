@@ -7,7 +7,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 class CCModule {
 public:

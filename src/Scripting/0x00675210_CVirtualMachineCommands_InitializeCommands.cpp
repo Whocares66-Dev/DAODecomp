@@ -1,4 +1,3 @@
-void* operator_new(unsigned int size);
 
 namespace Stub {
 void ReturnZero_8();
@@ -617,7 +616,7 @@ public:
 // FUNCTION: 0x00675210
 void CVirtualMachineCommands::InitializeCommands()
 {
-    commandTable = (void**)operator_new(0xd7c);
+    commandTable = (void**)::operator new(0xd7c);
     for (int i = 0; i < 0xd7c; i += 4) {
         *(int*)((char*)commandTable + i) = 0;
     }

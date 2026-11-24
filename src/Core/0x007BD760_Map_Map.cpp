@@ -5,7 +5,6 @@ struct SynchSafePointer {
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 struct Map;
 
@@ -23,7 +22,7 @@ struct TreeBase {
     TreeIter erase(TreeIter first, TreeIter last);
     ~TreeBase() {
         erase(TreeIter((Map*)this, *(void**)head), TreeIter((Map*)this, head));
-        operator_delete(head);
+        ::operator delete(head);
         head = 0;
         size = 0;
     }

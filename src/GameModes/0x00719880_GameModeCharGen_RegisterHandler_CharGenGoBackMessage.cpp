@@ -9,7 +9,6 @@
 #undef GameModeCharGen
 #undef GameMode
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 using Messages::ClassInfo;
 
@@ -55,7 +54,7 @@ public:
 void GameModeCharGen::RegisterHandler_CharGenGoBackMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, Messages::CharGenGoBackMessage, &GameModeCharGen::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

@@ -39,7 +39,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class ActionBarFloaty {
@@ -59,7 +58,7 @@ template<class T>
 bool FloatyPool<T>::Grow(unsigned int n)
 {
     unsigned int count = n > 1 ? n : 1;
-    T* next = static_cast<T*>(operator_new(count * sizeof(T)));
+    T* next = static_cast<T*>(::operator new(count * sizeof(T)));
     if (!next) {
         return false;
     }

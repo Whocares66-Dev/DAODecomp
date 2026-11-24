@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 namespace std {
 struct wstring {
     int pad[7];
@@ -29,7 +30,6 @@ struct ListAndString {
 };
 }
 
-void __cdecl operator_delete(void* p) throw();
 
 namespace GraphicsStructures {
 struct RawBuf {
@@ -39,7 +39,7 @@ struct RawBuf {
     int pad;
     ~RawBuf() throw() {
         if (first != 0) {
-            operator_delete(first);
+            ::operator delete(first);
         }
         first = 0;
         last = 0;

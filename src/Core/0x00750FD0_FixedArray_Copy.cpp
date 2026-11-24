@@ -1,4 +1,3 @@
-void* __cdecl operator_new(unsigned int size);
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
 struct FixedArray {

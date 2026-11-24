@@ -26,7 +26,6 @@ public:
     void InsertRequest(const Gff4::StructReader& val, int index);
 };
 
-void* __cdecl operator_new(unsigned int size);
 
 
 // From src/Resources/0x004EBB60_M2DA_ClearCounts.cpp

@@ -13,7 +13,6 @@
 
 #include "Physics/PhysicsObject.h"
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace General {
@@ -133,7 +132,7 @@ void GraphicsStructures::Object::ReleaseContents(void* object)
             CrustHookMap* m = o->crustMap;
             if (m != 0) {
                 m->Tidy();
-                ECMemory::operator_delete(m);
+                ::operator delete(m);
                 o->crustMap = 0;
             }
             if (o->physicsObject != 0) {

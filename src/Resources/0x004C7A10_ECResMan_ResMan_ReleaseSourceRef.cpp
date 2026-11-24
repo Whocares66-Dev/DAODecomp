@@ -4,7 +4,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
 #include "ECResMan/DeleteSourceTask.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 class Core {
 public:

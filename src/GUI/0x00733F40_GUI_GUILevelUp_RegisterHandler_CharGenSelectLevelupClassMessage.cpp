@@ -7,7 +7,6 @@
 #undef GUILevelUp
 #include "MessageRegistry.h"
 
-void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // Type initialization guards for the message and its base.
@@ -53,7 +52,7 @@ __forceinline LevelUpHandler* ConstructHandler(LevelUpHandler* h, LevelUpCallbac
 // FUNCTION: 0x00733F40
 void GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
 {
-    void* memory = operator_new(0x10);
+    void* memory = ::operator new(0x10);
     LevelUpHandler* h;
     if (memory) {
         h = ConstructHandler(static_cast<LevelUpHandler*>(memory), &GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage);

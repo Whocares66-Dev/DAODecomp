@@ -1,4 +1,3 @@
-void operator_delete(void* p);
 
 namespace GraphicsStructures {
 class __declspec(align(16)) PhysicsSpriteParticle {

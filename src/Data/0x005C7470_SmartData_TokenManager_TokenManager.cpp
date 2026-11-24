@@ -1,5 +1,4 @@
 #include <intrin.h>
-void __cdecl operator_delete(void* p);
 
 namespace std {
 template<class T> class vector {
@@ -39,7 +38,7 @@ public:
         t2 = 0;
     }
     ~HashTmp() {
-        if (buf) operator_delete(buf);
+        if (buf) ::operator delete(buf);
         buf = 0;
         s1 = 0;
         s2 = 0;

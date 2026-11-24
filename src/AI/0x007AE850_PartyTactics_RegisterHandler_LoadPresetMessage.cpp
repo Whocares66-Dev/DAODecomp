@@ -18,13 +18,12 @@ public:
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007AE850
 void PartyTactics::RegisterHandler_LoadPresetMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, LoadPresetMessage, &PartyTactics::HandleMessage_LoadPresetMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         *(bool (PartyTactics::**)(const LoadPresetMessage&))(&h->handlerFn) = &PartyTactics::HandleMessage_LoadPresetMessage;

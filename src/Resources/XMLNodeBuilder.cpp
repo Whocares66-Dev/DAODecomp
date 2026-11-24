@@ -1,8 +1,6 @@
 #include "../../include/XMLParser3000/XMLNodeBuilder.h"
 
-void* __cdecl operator_new(unsigned int size);
 
-void __cdecl operator_delete(void* p);
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -26,7 +24,7 @@ void XMLParser3000::XMLNodeBuilder::AppendText(void* text, int count)
         XMLNodeBuilder_data.unk0 = cap;
         if (XMLNodeBuilder_data.unk8 != 0) {
             memcpy(dst, XMLNodeBuilder_data.unk8, XMLNodeBuilder_data.unk4 * 2);
-            operator_delete(XMLNodeBuilder_data.unk8);
+            ::operator delete(XMLNodeBuilder_data.unk8);
         }
         XMLNodeBuilder_data.unk8 = dst;
     }

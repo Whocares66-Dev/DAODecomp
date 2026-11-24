@@ -8,7 +8,6 @@
 class NxVec3;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase { template<class T> struct ECDynArray { static T s_default; }; }
-void __cdecl operator_delete(void*);
 namespace std {
 template<class T> struct vector {
     int unk0; T* first; T* last; int unkC;
@@ -44,7 +43,7 @@ template<> VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::~VariableSetPool
     unsigned int i = 0;
     if (items.size() > 0) {
         do {
-            operator_delete((void*)items.At(i));
+            ::operator delete((void*)items.At(i));
             ++i;
         } while (i < items.size());
     }

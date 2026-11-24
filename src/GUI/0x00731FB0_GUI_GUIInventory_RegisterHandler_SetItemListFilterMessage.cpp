@@ -4,7 +4,6 @@
 #undef GUIInventory
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace Messages {
 struct ClassNode {
@@ -50,7 +49,7 @@ __forceinline InventoryHandler* ConstructHandler(InventoryHandler* h,
 // FUNCTION: 0x00731FB0
 void GUI::GUIInventory::RegisterHandler_SetItemListFilterMessage()
 {
-    void* memory = operator_new(sizeof(InventoryHandler));
+    void* memory = ::operator new(sizeof(InventoryHandler));
     InventoryHandler* h;
     if (memory) {
         h = ConstructHandler(static_cast<InventoryHandler*>(memory), &GUIInventory::HandleMessage_SetItemListFilterMessage);

@@ -1,13 +1,11 @@
 #include "../../include/CNetLayerBufferPage.h"
 
-void* operator_new(unsigned int size);
 
 extern unsigned int DAT_00b58df4;
 
 extern unsigned int DAT_00b58e08;
 
 struct ECMemory {
-    static void operator_delete(void* p);
 };
 
 extern unsigned int DAT_00b58dfc;
@@ -32,13 +30,13 @@ CNetLayerBufferPage::CNetLayerBufferPage() {
         ++p;
         --n;
     } while (n != 0);
-    buffers = operator_new(DAT_00b58e08 << 6);
+    buffers = ::operator new(DAT_00b58e08 << 6);
 }
 
 // From src/Network/0x00A42F50_CNetLayerBufferPage_CNetLayerBufferPage.cpp
 // FUNCTION: 0x00A42F50
 CNetLayerBufferPage::~CNetLayerBufferPage() {
-    ECMemory::operator_delete(buffers);
+    ::operator delete(buffers);
 }
 
 // From src/Network/0x00A42F60_CNetLayerBufferPage_GetFirstFreeSlot.cpp

@@ -8,7 +8,6 @@ public:
     static void __cdecl BuildSphereMesh(const SphereVec4* centre, float radius, int slices, float** outVertices, int* outVertexCount, unsigned short** outIndices, int* outIndexCount);
 };
 
-void* __cdecl operator_new(unsigned int size);
 
 __forceinline unsigned int SphereSizeOf(unsigned __int64 v)
 {

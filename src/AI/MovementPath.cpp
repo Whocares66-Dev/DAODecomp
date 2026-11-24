@@ -12,12 +12,9 @@ __declspec(align(16)) struct AlignedVec4 {
 };
 
 namespace ECMemory {
-void __cdecl operator_delete(void *p);
 }
 
-void __cdecl operator_delete(void* p);
 
-void* __cdecl operator_new(unsigned int size);
 
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
@@ -97,7 +94,7 @@ void MovementPath::Free()
     Pathfinding::Path* p = path;
     if (p != 0) {
         p->~Path();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         path = 0;
     }
 }
@@ -180,10 +177,10 @@ void MovementPath::SetRadius(float r, int areaId)
     if ((int)size > (int)(unsigned int)parameters->stampRecordSize) {
         void* p = parameters->stampRecord;
         if (p != 0) {
-            operator_delete(p);
+            ::operator delete(p);
             parameters->stampRecord = 0;
         }
-        p = operator_new(size);
+        p = ::operator new(size);
         parameters->stampRecord = p;
         parameters->stampRecordSize = (unsigned char)size;
         if (parameters->stamped) {

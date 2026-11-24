@@ -8,7 +8,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
 class MessageRegistry {
@@ -48,7 +47,7 @@ template<> inline UploadSelectedScreenshotsHandler::MemberFunctionMessageHandler
 void GUI::GUICommunityFeatures::RegisterHandler_UploadSelectedScreenshotsMessage()
 {
     UploadSelectedScreenshotsHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         ((UploadSelectedScreenshotsHandler*)mem)->UploadSelectedScreenshotsHandler::MemberFunctionMessageHandler();
         h = (UploadSelectedScreenshotsHandler*)mem;

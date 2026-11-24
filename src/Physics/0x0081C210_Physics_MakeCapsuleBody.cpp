@@ -1,7 +1,6 @@
 #include "Physics/CapsuleShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
 
-void* operator_new(unsigned int size);
 
 namespace Eclipse {
 class IGraphicsInternal {

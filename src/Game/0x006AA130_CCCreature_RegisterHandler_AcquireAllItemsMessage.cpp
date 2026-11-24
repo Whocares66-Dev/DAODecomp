@@ -47,12 +47,11 @@ public:
     virtual bool Handle(void* receiver, void* message);
 };
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x006AA130
 void CCCreature::RegisterHandler_AcquireAllItemsMessage()
 {
-    MemberFunctionMessageHandler* h = (MemberFunctionMessageHandler*)operator_new(0x10);
+    MemberFunctionMessageHandler* h = (MemberFunctionMessageHandler*)::operator new(0x10);
     if (h != 0)
     {
         h->MemberFunctionMessageHandler::MemberFunctionMessageHandler(&CCCreature::HandleMessage_AcquireAllItemsMessage);

@@ -1,7 +1,6 @@
 #include "AnimModelLod.h"  // verified class header (tools/adopt.py)
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 class AnimModelLods {
@@ -21,7 +20,7 @@ void AnimModelLods::ReleasePendingLod(unsigned int level)
             bool b = ((m->flags >> 1) & 1) != 0;
             if (!b) {
                 m->~AnimModelLod();
-                ECMemory::operator_delete(m);
+                ::operator delete(m);
                 lodSlots[level] = 0;
                 return;
             }

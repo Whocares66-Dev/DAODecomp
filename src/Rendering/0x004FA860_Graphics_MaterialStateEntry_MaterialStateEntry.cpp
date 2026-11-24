@@ -1,5 +1,4 @@
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace std {
@@ -22,7 +21,7 @@ public:
     __forceinline _Tree_iter end() { return _Tree_iter(this, unk4); }
     __forceinline void _Tidy() {
         erase(begin(), end());
-        ECMemory::operator_delete(unk4);
+        ::operator delete(unk4);
         unk4 = 0;
         unk8 = 0;
     }
@@ -39,7 +38,7 @@ public:
     unsigned _Myres;
     __forceinline void _Tidy() {
         if (_Myres >= 0x10) {
-            ECMemory::operator_delete(_Ptr);
+            ::operator delete(_Ptr);
         }
         _Myres = 0xf;
         _Mysize = 0;

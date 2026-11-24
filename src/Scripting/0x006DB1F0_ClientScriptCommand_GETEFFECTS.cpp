@@ -42,8 +42,6 @@ public:
 
 extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -92,7 +90,7 @@ int ScriptCommand::GETEFFECTS(int effectType, int argc)
             return -638;
         if (arr != 0) {
             arr->~ScriptArray();
-            operator_delete(arr);
+            ::operator delete(arr);
         }
     } else if (effectType == 0x4a) {
         unsigned int n = ((std::vector<unsigned int>*)vec)->size();
@@ -102,7 +100,7 @@ int ScriptCommand::GETEFFECTS(int effectType, int argc)
     }
     if (vec != 0) {
         static_cast<EffectVectorStorage<void*>*>(vec)->_Tidy();
-        operator_delete(vec);
+        ::operator delete(vec);
     }
     return 0;
 }

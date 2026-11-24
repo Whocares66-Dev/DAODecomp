@@ -10,7 +10,6 @@ template<class T> struct vector {
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace GraphicsStructures {
 class CrustHookMap {

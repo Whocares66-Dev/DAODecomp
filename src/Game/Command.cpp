@@ -1,7 +1,6 @@
 #include "../../include/Command.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-void* operator_new(unsigned int size);
 extern CRules* g_rules;
 class CCItem { public: std::wstring GetIconName(); };
 class CClientExoApp { public: CCItem* GetItemById(unsigned int); };

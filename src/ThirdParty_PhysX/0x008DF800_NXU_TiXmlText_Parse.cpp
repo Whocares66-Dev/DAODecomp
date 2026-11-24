@@ -3,7 +3,6 @@
 #include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 #include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 
-void __cdecl operator_delete(void* p);
 extern char DAT_00C3EC58;
 
 namespace NXU {

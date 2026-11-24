@@ -10,14 +10,13 @@ template<class T> class ECDynArray { public:
  void resize(unsigned int n);
  int unk0; T* first; T* last; T* end; static T s_default;
 }; }
-void* __cdecl operator_new(unsigned int);
 namespace GUI {
 class DebugWorldSpaceTextFloaty;
 template<class T> class FloatyPool { public: std::vector<void*> blocks; ECBase::ECDynArray<T*> items; bool Grow(unsigned int count); };
 // FUNCTION: 0x0063DB60
 template<class T> bool FloatyPool<T>::Grow(unsigned int count) {
  if (count <= 1) count = 1;
- T* p = (T*)operator_new(count << 7);
+ T* p = (T*)::operator new(count << 7);
  if (p == 0) return false;
  blocks.push_back((void*)p);
  unsigned int used = items.size();

@@ -24,13 +24,12 @@ public:
 };
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00724B70
 void GUI::GUIPurchaseConfirm::RegisterHandler_CancelPurchaseMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm, CancelPurchaseMessage, &GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         bool (GUI::GUIPurchaseConfirm::*callback)(const CancelPurchaseMessage&) = &GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage;

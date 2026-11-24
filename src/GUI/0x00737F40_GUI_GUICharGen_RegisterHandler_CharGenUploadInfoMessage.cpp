@@ -9,7 +9,6 @@
 #undef GUICharGenBase
 #undef GUICharGen
 
-void* operator_new(unsigned int size);
 namespace GUI {
 class GUIScene {
 public:
@@ -45,7 +44,7 @@ extern int DAT_00c369a8;
 
 // FUNCTION: 0x00737F40
 void GUI::GUICharGen::RegisterHandler_CharGenUploadInfoMessage() {
-    void* memory = operator_new(sizeof(UploadHandler));
+    void* memory = ::operator new(sizeof(UploadHandler));
     UploadHandler* h;
     if (memory) {
         h = ConstructHandler(static_cast<UploadHandler*>(memory), &GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage);

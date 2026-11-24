@@ -16,7 +16,7 @@ public:
     void clear();
     ~list() {
         clear();
-        operator_delete(buf4);
+        ::operator delete(buf4);
         buf4 = 0;
     }
     int unk0;
@@ -25,7 +25,6 @@ public:
 };
 }
 
-void operator_delete(void* p);
 
 namespace ECResMan {
 class NameList {

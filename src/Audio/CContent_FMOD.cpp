@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #include "../../include/EclipsePrivate/CContent_FMOD.h"
 // Word storage preserves the original temporary stack layout and /GS behavior.
 // Construct and destroy the VC8 string at the same address.
@@ -64,7 +65,6 @@ bool __cdecl GetChannelGroupSoundLengthMs(FMOD::ChannelGroup* channelGroup, unsi
 void* __cdecl memset(void* dst, int value, unsigned int count);
 
 
-void __cdecl operator_delete(void* p) throw();
 
 namespace EclipsePrivate {
 class ParamSource {

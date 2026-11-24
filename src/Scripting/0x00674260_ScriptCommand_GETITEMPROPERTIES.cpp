@@ -29,7 +29,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
-void operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -54,7 +53,7 @@ int ScriptCommand::GETITEMPROPERTIES(int, int)
         return -638;
     if (p != 0) {
         p->~ScriptArray();
-        operator_delete(p);
+        ::operator delete(p);
     }
     return 0;
 }

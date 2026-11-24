@@ -10,7 +10,6 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 struct MemFnPtr {
     void* f;
@@ -29,7 +28,7 @@ void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage() {
     typedef bool (GUI::GUIPaperdoll::*HandlerFn)(void*);
     HandlerFn fp = &GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage;
     SeededCharactersHandler* h =
-        (SeededCharactersHandler*)operator_new(0x10);
+        (SeededCharactersHandler*)::operator new(0x10);
     if (h) {
         MemFnPtr mp;
         mp.f = *(void**)&fp;

@@ -1,6 +1,5 @@
 #include <string.h>
 
-void* operator_new(unsigned int size);
 void operator delete(void* p);
 
 class CResGFF {
@@ -44,7 +43,7 @@ void* CResGFF::AllocFieldIndices(int oldOffset, unsigned int oldSize, int newSiz
         if ((unsigned int)endOff >= (unsigned int)unk44) {
             unk44 = unk14 + iVar4 + newSize;
             unk14 = unk14 + unk14;
-            void* dst = operator_new(unk44);
+            void* dst = ::operator new(unk44);
             memcpy(dst, unk40, unk1C[0xb]);
             operator delete(unk40);
             unk40 = (int*)dst;

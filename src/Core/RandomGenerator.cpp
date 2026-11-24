@@ -1,11 +1,10 @@
+void __cdecl operator delete(void*) throw();
 #include "../../include/RandomGenerator.h"
 
 class ECMemory {
 public:
-static void operator_delete(void* p) throw();
 };
 
-void* operator_new(unsigned int size);
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -31,7 +30,7 @@ typedef char StdOffset0_tickCount[offsetof(StdLayoutClass0, tickCount) == 0x90 ?
 RandomGenerator::~RandomGenerator()
 {
     if (entropyBuffer != 0) {
-        ECMemory::operator_delete(entropyBuffer);
+        ::operator delete(entropyBuffer);
         entropyBuffer = 0;
     }
 }
@@ -103,7 +102,7 @@ std::wstring RandomGenerator::GenerateEntropyString(unsigned short count)
     unsigned short count16 = count;
     unsigned short blocks = (unsigned short)(0x80 / (int)count);
     unsigned short rem = (unsigned short)(0x80 % (int)count);
-    char* text = (char*)operator_new(count + 1);
+    char* text = (char*)::operator new(count + 1);
     memcpy(text, entropyBuffer, count);
     for (unsigned short b = 1; b < blocks; ++b) {
         for (unsigned short i = 0; i < count16; ++i) {
@@ -122,7 +121,7 @@ std::wstring RandomGenerator::GenerateEntropyString(unsigned short count)
     text[count] = 0;
     AddEntropy(text, count);
     std::wstring r(text);
-    ECMemory::operator_delete(text);
+    ::operator delete(text);
     return r;
 }
 
@@ -207,7 +206,7 @@ RandomGenerator::RandomGenerator()
     leftShiftMasked[2] = 7;
     leftShiftMasked[3] = 0xf;
     entropyFill = 0;
-    entropyBuffer = operator_new(0x80);
+    entropyBuffer = ::operator new(0x80);
     AddSystemEntropy();
     entropy = GenerateEntropyString(0x10);
     unsigned int w0, w1, w2, w3;

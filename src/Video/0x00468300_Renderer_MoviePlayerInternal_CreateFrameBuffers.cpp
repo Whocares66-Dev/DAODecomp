@@ -4,7 +4,6 @@
 
 extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(void* frameBuffers, void* info);
 
-void* operator_new(unsigned int size);
 extern "C" void* __cdecl memset(void* dst, int value, unsigned int count);
 namespace Graphics {
 void* __cdecl GetDirectDriver();
@@ -53,7 +52,7 @@ void Renderer::MoviePlayerInternal::CreateFrameBuffers()
 {
     Multithreading::ScopedLock lock((void*)mutexBuf, true);
     if (field28 != 0 && field4 != 0 && field2C == 0) {
-        field2C = (int)operator_new(0x98);
+        field2C = (int)::operator new(0x98);
         memset((void*)field2C, 0, 0x98);
         BinkGetFrameBuffersInfo((void*)field28, (void*)(field2C + 0x20));
         if (!BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), (void*)field2C)) {

@@ -20,7 +20,6 @@ template<class T> struct ECDynArray {
 }
 struct unk_ptr;
 
-void operator_delete(void* p);
 
 // stand-in bases of CCObject, at the offsets of their vftables
 struct Base0 { virtual ~Base0(); char pad[0x18 - 4]; };
@@ -64,7 +63,7 @@ CProjectile::~CProjectile()
     SoundEventInstance* sound = (SoundEventInstance*)flyingSound;
     if (sound != 0) {
         sound->~SoundEventInstance();
-        operator_delete(sound);
+        ::operator delete(sound);
         flyingSound = 0;
     }
     if (impactEvent != 0) {

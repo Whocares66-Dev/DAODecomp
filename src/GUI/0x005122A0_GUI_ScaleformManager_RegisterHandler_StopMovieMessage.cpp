@@ -27,14 +27,13 @@ extern int DAT_00C3139C;
 ClassInfo StopMovieMessage::s_classInfo;
 unsigned int StopMovieMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x005122A0
 void GUI::ScaleformManager::RegisterHandler_StopMovieMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager,
         StopMovieMessage, &ScaleformManager::HandleMessage_StopMovieMessage> Handler;
-    Handler* h = static_cast<Handler*>(operator_new(8));
+    Handler* h = static_cast<Handler*>(::operator new(8));
     if (h) {
         h->Handler::MemberFunctionMessageHandler();
         bool (ScaleformManager::*callback)(const StopMovieMessage&) =

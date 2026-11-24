@@ -14,7 +14,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 class GameModeController : public Messages::MessageReceiverStub, public Messages::ObserverStub {
 public:
@@ -36,7 +35,7 @@ extern int DAT_00B06630;
 
 // FUNCTION: 0x006406B0
 void GameModeController::RegisterHandler_PauseMessage() {
-    PauseMessageHandler* h = (PauseMessageHandler*)operator_new(0x10);
+    PauseMessageHandler* h = (PauseMessageHandler*)::operator new(0x10);
     if (h != 0) {
         h->vptr = &DAT_00B06630;
         h->fn = &GameModeController::HandleMessage_PauseMessage;

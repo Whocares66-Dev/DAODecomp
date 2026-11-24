@@ -1,11 +1,9 @@
 #include "../../include/GUI/ScaleformDebugMemoryAllocator.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace ECMemory {
-void* operator_new(unsigned int size);
 }
 
 namespace ECMemory {
@@ -20,14 +18,14 @@ void* AllocateSwapped(int poolId, unsigned int size);
 // FUNCTION: 0x00510F40
 void GUI::ScaleformDebugMemoryAllocator::Free(void* p, int a2, int a3, int a4, int a5)
 {
-    ECMemory::operator_delete(p);
+    ::operator delete(p);
 }
 
 // From src/GUI/0x00510F50_GUI_ScaleformDebugMemoryAllocator_Alloc.cpp
 // FUNCTION: 0x00510F50
 void* GUI::ScaleformDebugMemoryAllocator::Alloc(unsigned int size, int a2, int a3, int a4, int a5)
 {
-    return ECMemory::operator_new(size);
+    return ::operator new(size);
 }
 
 // From src/GUI/0x00510F60_GUI_ScaleformDebugMemoryAllocator_Realloc.cpp

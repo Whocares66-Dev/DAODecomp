@@ -7,7 +7,6 @@
 
 #include "MessageRegistry.h"
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
@@ -51,7 +50,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_SelectScreenshotMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUICommunityFeatures,
         SelectScreenshotMessage, &GUICommunityFeatures::HandleMessage_SelectScreenshotMessage> Handler;
     Handler* h;
-    void* mem = operator_new(sizeof(Handler));
+    void* mem = ::operator new(sizeof(Handler));
     if (mem) {
         h = new (mem) Handler();
     } else {

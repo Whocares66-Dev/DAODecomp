@@ -1,7 +1,6 @@
 #include "../../include/GameModeCutsceneData.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/GameModes/0x00691F10_GameModeCutsceneData_FreeContents.cpp
@@ -11,7 +10,7 @@ void GameModeCutsceneData::FreeContents()
     CutscenePlayer* p = player4;
     if (p) {
         p->~CutscenePlayer();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         player4 = 0;
     }
 }
@@ -23,7 +22,7 @@ void* GameModeCutsceneData::Create(void* name)
     CutscenePlayer* p = new CutscenePlayer(name);
     if (p->unk94 == 6) {
         p->~CutscenePlayer();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         return 0;
     }
     return new GameModeCutsceneData(p);

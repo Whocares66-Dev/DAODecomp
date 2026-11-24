@@ -2,7 +2,6 @@
 
 #include "MessageRegistry.h"
 #include "SelectNextUsableObjectMessage.h"
-void* operator_new(unsigned int size);
 
 // Function-local-static guards are not members exposed by the headers.
 extern int DAT_00C360D0;
@@ -34,7 +33,7 @@ extern int DAT_00B16530;
 // FUNCTION: 0x00710A40
 void GameModeExplore::RegisterHandler_SelectNextUsableObjectMessage() {
     SelectNextHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SelectNextUsableObjectMessage;
         SelectNextHandler::Target v;

@@ -78,7 +78,6 @@ template<class T> class Dummy;
 struct FollowerInfo { int state, substate; bool locked, unk; FollowerInfo() : state(0),substate(0),locked(false),unk(true) {} };
 namespace std { template<class A,class B> struct pair {}; template<class T> class allocator { public: allocator() {} }; }
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 struct Elem36;

@@ -8,7 +8,6 @@
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"  // verified class header (tools/adopt.py)
 #undef D3DGraphicsDriver
 
-void* operator_new(unsigned int size);
 
 namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray() : std::vector<T>(0) {} void Clear(bool); }; }
 
@@ -70,7 +69,7 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int* params, bool windo
     textureLoadHeight = -1;
     umbraRenderer = 0;
     resetables.Clear(false);
-    parameterCopy = operator_new(0x48);
+    parameterCopy = ::operator new(0x48);
     memcpy(parameterCopy, params, 0x48);
     device = 0;
     RECT rc;

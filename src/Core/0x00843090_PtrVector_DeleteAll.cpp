@@ -1,6 +1,5 @@
 #include <vector>
 
-namespace ECMemory { void __cdecl operator_delete(void* p); }
 
 class PtrVector : public std::vector<void*> {
 public:
@@ -14,7 +13,7 @@ void PtrVector::DeleteAll(unsigned char release)
     for (size_t i = 0; i < n; ++i)
     {
         void* p = (*this)[i];
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
     }
     if (release) {
         clear();

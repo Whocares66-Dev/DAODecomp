@@ -18,7 +18,6 @@ public:
     CVirtualMachine* owner;
 };
 
-void __cdecl operator_delete(void* p);
 
 class CVirtualMachine {
 public:
@@ -51,7 +50,7 @@ int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
     CVirtualMachineStack* old = (CVirtualMachineStack*)*savedScript;
     if (old != 0) {
         old->Clear();
-        operator_delete(old);
+        ::operator delete(old);
         *savedScript = 0;
     }
     returnDepth = 0;
@@ -85,10 +84,10 @@ int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
         scripts[nestingLevel].Clear();
         nestingLevel = nestingLevel - 1;
         ((CVirtualMachineScript*)savedScript)->~CVirtualMachineScript();
-        operator_delete(savedScript);
+        ::operator delete(savedScript);
         return r == 0;
     }
     ((CVirtualMachineScript*)savedScript)->~CVirtualMachineScript();
-    operator_delete(savedScript);
+    ::operator delete(savedScript);
     return 0;
 }

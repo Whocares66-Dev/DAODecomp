@@ -15,7 +15,6 @@
 #undef GUIPaperdoll
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, RotatePaperdollCameraMessage, &GUI::GUIPaperdoll::HandleMessage> Handler;
 
@@ -28,7 +27,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x007B3410
 void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage()
 {
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
     } else {

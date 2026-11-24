@@ -16,7 +16,6 @@ public:
     virtual ~SmartObject();
 };
 }
-void* operator_new(unsigned int size);
 class GameMode : public SmartData::SmartObject {
 public:
     static void* StaticClassInfo();

@@ -40,7 +40,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
     ImportHeroMessage, &GUI::GUICharGen::HandleMessage_ImportHeroMessage> Handler;
@@ -56,7 +55,7 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 void GUI::GUICharGen::RegisterHandler_ImportHeroMessage()
 {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = (Handler*)mem;
         h->Handler::MemberFunctionMessageHandler();

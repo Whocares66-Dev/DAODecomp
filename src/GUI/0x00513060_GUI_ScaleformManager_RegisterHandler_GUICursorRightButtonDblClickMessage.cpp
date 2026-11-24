@@ -5,7 +5,6 @@
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 #include "GUICursorRightButtonDblClickMessage.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 extern int DAT_00c31388;
 extern int DAT_00c1d264;
@@ -21,7 +20,7 @@ void __fastcall RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegis
         &GUI::ScaleformManager::HandleMessage> Handler;
     typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorRightButtonDblClickMessage&);
     HandlerFn fp = &GUI::ScaleformManager::HandleMessage;
-    Handler* h = (Handler*)operator_new(8);
+    Handler* h = (Handler*)::operator new(8);
     if (h) {
         h->Handler::MemberFunctionMessageHandler();
         h->scaleformHandlerFn = *(bool (__thiscall **)(void*, void*))&fp;

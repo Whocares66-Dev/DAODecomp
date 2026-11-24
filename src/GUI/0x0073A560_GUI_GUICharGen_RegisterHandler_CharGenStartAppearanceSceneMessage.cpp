@@ -6,7 +6,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -72,7 +71,7 @@ template<> inline AppearanceHandler::MemberFunctionMessageHandler() {
 // FUNCTION: 0x0073A560
 void Registration::GUICharGen::RegisterHandler_CharGenStartAppearanceSceneMessage()
 {
-    AppearanceHandler* p = (AppearanceHandler*)operator_new(0x10);
+    AppearanceHandler* p = (AppearanceHandler*)::operator new(0x10);
     AppearanceHandler* h;
     if (p) {
         new (p) AppearanceHandler();

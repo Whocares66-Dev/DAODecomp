@@ -9,7 +9,6 @@
 
 class GameModeBaseA { public: int unk0; };
 class GameModeBaseB { public: int unk0; };
-void* operator_new(unsigned int size);
 class GameMode { public: static int* StaticClassInfo(); };
 class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
 public:
@@ -33,7 +32,7 @@ __forceinline ActionHandler* InitializeActionHandler(void* mem, bool (GameModeEx
 void GameModeExplore::RegisterHandler_PerformDefaultActionOnTargetMessage()
 {
     ActionHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = InitializeActionHandler(mem, &GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
     } else {

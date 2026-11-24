@@ -9,7 +9,6 @@
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 struct ClassNode {

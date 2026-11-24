@@ -25,7 +25,6 @@ class D3DAdapterInfo {
 public:
     ~D3DAdapterInfo();
 };
-namespace ECMemory { void __cdecl operator_delete(void* p); }
 class CD3DEnumeration {
 public:
     int pad0[0x5c / 4];
@@ -46,7 +45,7 @@ void CD3DEnumeration::ClearAdapterInfoList()
             D3DAdapterInfo* d = v->at(i);
             if (d != 0) {
                 d->~D3DAdapterInfo();
-                ECMemory::operator_delete(d);
+                ::operator delete(d);
             }
             ++i;
         } while (i < count);

@@ -8,7 +8,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUISystem
 #undef DragonAgeGUISystem
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class IGUISystem {

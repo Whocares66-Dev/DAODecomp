@@ -1,6 +1,6 @@
+void __cdecl operator delete(void*) throw();
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
-void operator_delete(void* p) throw();
 
 namespace ECBase {
 template <class K>
@@ -18,7 +18,7 @@ public:
     ~ECHashMap() throw() {
         if (vecFirst != 0)
         {
-            operator_delete(vecFirst);
+            ::operator delete(vecFirst);
         }
         vecFirst = 0;
         vecLast = 0;

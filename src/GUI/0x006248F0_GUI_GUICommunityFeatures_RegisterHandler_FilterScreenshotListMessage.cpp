@@ -37,14 +37,13 @@ ClassNode GUICommunityFeatures::s_classInfo;
 Messages::ClassInfo FilterScreenshotListMessage::s_classInfo;
 unsigned int FilterScreenshotListMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 // FUNCTION: 0x006248F0
 void GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
         FilterScreenshotListMessage, &GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage> Handler;
     typedef bool (GUI::GUICommunityFeatures::*HandlerFn)(const FilterScreenshotListMessage&);
-    void* p = operator_new(16);
+    void* p = ::operator new(16);
     Handler* h;
     if (p) {
         HandlerFn fn = &GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage;

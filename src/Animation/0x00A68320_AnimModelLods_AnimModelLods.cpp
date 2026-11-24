@@ -1,7 +1,6 @@
 // Candidate for 0x00A68320 AnimModelLods::~AnimModelLods
 #include <windows.h>
 
-void operator_delete(void* p);
 
 namespace std {
     class wstring {
@@ -37,7 +36,7 @@ namespace std {
         ~_Tree() {
             _Tree_iter r = FUN_006804E0(_Tree_iter(this, *(void**)head), _Tree_iter(this, head));
             void* p = head;
-            operator_delete(p);
+            ::operator delete(p);
             head = 0;
             size = 0;
         }

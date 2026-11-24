@@ -79,7 +79,6 @@ public:
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 class CClientExoApp {
 public:
@@ -128,7 +127,7 @@ void CClientExoApp::UnloadModule()
     GroupHostility* gh = scriptBackend;
     if (gh != 0) {
         gh->~GroupHostility();
-        operator_delete(gh);
+        ::operator delete(gh);
         scriptBackend = 0;
     }
     if (GetLoadingData() != 0) {
@@ -140,7 +139,7 @@ void CClientExoApp::UnloadModule()
         SaveGame* sg = saveGame;
         if (sg != 0) {
             sg->~SaveGame();
-            operator_delete(sg);
+            ::operator delete(sg);
             saveGame = 0;
         }
     }

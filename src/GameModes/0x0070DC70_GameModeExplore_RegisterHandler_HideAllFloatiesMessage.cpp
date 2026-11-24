@@ -5,7 +5,6 @@ struct ClassInfoRecord {
     ClassInfoRecord* parent;
 };
 
-void* operator_new(unsigned int size);
 
 extern int DAT_00B1656C;
 
@@ -31,7 +30,7 @@ public:
 
 // FUNCTION: 0x0070DC70
 void GameModeExplore::RegisterHandler_HideAllFloatiesMessage() {
-    HideAllFloatiesHandler* p = (HideAllFloatiesHandler*)operator_new(0x10);
+    HideAllFloatiesHandler* p = (HideAllFloatiesHandler*)::operator new(0x10);
     HideAllFloatiesHandler* h;
     if (p != 0) {
         HideAllFloatiesHandler::Target v;

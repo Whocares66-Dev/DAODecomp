@@ -11,7 +11,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 class FilteredGroupedItemView {
 public:

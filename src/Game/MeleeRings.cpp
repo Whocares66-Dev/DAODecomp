@@ -21,7 +21,6 @@ void* operator new(size_t);
 
 
 
-void* operator_new(unsigned int size);
 
 // From src/Game/0x007CBC50_MeleeRings_ClearBody.cpp
 // FUNCTION: 0x007CBC50

@@ -20,7 +20,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 // Two bases: member function pointers of this class are 8 bytes (code + adjustor), as in the original.
 class GameModeController : public MessageStubs::MessageReceiverStub, public MessageStubs::ObserverStub {
@@ -42,7 +41,7 @@ extern int DAT_00B06600;
 
 // FUNCTION: 0x006405D0
 void GameModeController::RegisterHandler_GUIMessage() {
-    GUIMessageHandler* h = (GUIMessageHandler*)operator_new(0x10);
+    GUIMessageHandler* h = (GUIMessageHandler*)::operator new(0x10);
     if (h != 0) {
         h->vptr = &DAT_00B06600;
         h->fn = &GameModeController::HandleMessage_GUIMessage;

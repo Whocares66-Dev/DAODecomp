@@ -1,6 +1,5 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
-void* __cdecl operator_new(unsigned int size);
 
 
 

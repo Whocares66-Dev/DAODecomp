@@ -4,7 +4,6 @@
 #include "CombatAnimPicker.h"
 #undef std
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
 // The unsigned specialization is opaque in SubActionPool.h. Use the
 // unsigned long also represents the four-byte column IDs on this target.
 typedef unsigned long ColumnId;
@@ -132,10 +131,10 @@ __forceinline void CSSubActionHandler::InitializeCombatProgress(ColumnId value)
 // FUNCTION: 0x007AB8D0
 void CSSubActionHandler::Initialize()
 {
-    handlers = static_cast<ActionHandler*>(operator_new(54 * sizeof(ActionHandler)));
+    handlers = static_cast<ActionHandler*>(::operator new(54 * sizeof(ActionHandler)));
     for (int i = 0; i < 54; ++i)
         handlers[i] = 0;
-    commandSteps = static_cast<ActionHandler*>(operator_new(43 * sizeof(ActionHandler)));
+    commandSteps = static_cast<ActionHandler*>(::operator new(43 * sizeof(ActionHandler)));
     for (int i = 0; i < 43; ++i)
         commandSteps[i] = 0;
 

@@ -1,6 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-void operator_delete(void* p);
 
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
@@ -45,7 +44,7 @@ private:
 Physics::PhysicsManager::~PhysicsManager() {
     delete unk30;
     void* p = unk8C;
-    operator_delete(p);
-    operator_delete(unk90);
+    ::operator delete(p);
+    ::operator delete(unk90);
 }
 

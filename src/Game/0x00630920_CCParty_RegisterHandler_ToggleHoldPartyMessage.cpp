@@ -3,7 +3,6 @@ public:
     void Register(int* classInfo, int* messageClassInfo, void* handler);
 };
 
-void* operator_new(unsigned int size);
 
 class PartyBaseA {
 public:
@@ -59,7 +58,7 @@ public:
 void CCParty::RegisterHandler_ToggleHoldPartyMessage()
 {
     Messages::Private::MemberFunctionMessageHandler* h =
-        (Messages::Private::MemberFunctionMessageHandler*)operator_new(0x10);
+        (Messages::Private::MemberFunctionMessageHandler*)::operator new(0x10);
     if (h != 0) {
         h->Messages::Private::MemberFunctionMessageHandler::MemberFunctionMessageHandler();
         h->fn = &CCParty::HandleMessage_ToggleHoldPartyMessage;

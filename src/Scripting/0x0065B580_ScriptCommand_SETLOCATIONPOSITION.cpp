@@ -19,7 +19,6 @@ public:
     void NoOp();
 };
 
-void __cdecl operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -44,7 +43,7 @@ int ScriptCommand::SETLOCATIONPOSITION(int, int)
     if (p != 0) {
         float* q = p;
         ((Stub*)p)->NoOp();
-        operator_delete(q);
+        ::operator delete(q);
     }
     return 0;
 }

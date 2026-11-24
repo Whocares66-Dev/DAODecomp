@@ -21,7 +21,6 @@ public:
     void RegisterHandler_HideAbilityHeaderMessage();
 };
 
-void* operator_new(unsigned int size);
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 __forceinline void* operator new(unsigned int, void* storage) { return storage; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -38,7 +37,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x006B9E50
 void CCCreature::RegisterHandler_HideAbilityHeaderMessage()
 {
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0)
         new (h) Handler();
     else

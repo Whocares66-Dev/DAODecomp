@@ -9,7 +9,6 @@
 
 namespace Stub { void NoOp(int); int ReturnMaxInt(); }
 namespace ECMemory { unsigned int __cdecl GetCurrentPoolId(); }
-void* operator_new(unsigned int size);
 void _invalid_parameter_noinfo();
 
 namespace EC {

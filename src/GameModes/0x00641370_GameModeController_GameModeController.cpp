@@ -16,7 +16,6 @@ class GameMode;
 class CameraRig;
 class CameraControllerExplore;
 
-void* operator_new(unsigned int size);
 
 namespace ECBase {
 template<class T> class ECHashParams;
@@ -121,7 +120,7 @@ GameModeController::GameModeController()
       currentModeAttribute(-1), currentModeObject(0), currentMode(-1), requestedFromMode(-1),
       requestForce(0), clearedAtSwitch(0), previousMode(-1), baseRequest(-1, -1, 0, 0), requestQueue(0)
 {
-    unkAC = (int)operator_new(1);
+    unkAC = (int)::operator new(1);
     roofFade.Zero();
     roofFadeValueCopy = 0.0f;
     roofFadeFlag = false;

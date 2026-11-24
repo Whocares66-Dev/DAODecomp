@@ -5,9 +5,7 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-void __cdecl operator_delete(void* p);
 
-void* __cdecl operator_new(unsigned int size);
 
 // From src/Rendering/0x0079D880_CCVisualEffectPool_Release.cpp
 // FUNCTION: 0x0079D880
@@ -56,7 +54,7 @@ CCVisualEffectPool::~CCVisualEffectPool()
     unsigned int i = 0;
     if (blocks.size() > 0) {
         do {
-            operator_delete(blocks.At(i));
+            ::operator delete(blocks.At(i));
             ++i;
         } while (i < blocks.size());
     }
@@ -66,7 +64,7 @@ CCVisualEffectPool::~CCVisualEffectPool()
 // FUNCTION: 0x0079E1F0
 bool CCVisualEffectPool::Grow(unsigned int n) {
     if (n <= 1) n = 1;
-    CCVisualEffect* p = (CCVisualEffect*)operator_new(n * sizeof(CCVisualEffect));
+    CCVisualEffect* p = (CCVisualEffect*)::operator new(n * sizeof(CCVisualEffect));
     if (!p) return false;
     blocks.push_back(p);
     unsigned int used = slots.size();

@@ -24,7 +24,6 @@
 #undef CreaturePropertySimple
 #undef CreatureProperty
 #undef DerivedFunctionality
-void operator_delete(void* p);
 
 class CCTrigger { public: static int s_saveTemplate; };
 class CCTriggerTrap { public: static int s_saveTemplate; };
@@ -63,7 +62,7 @@ bool SaveGame::PrepareTemplates()
                 Gff4::RootedFile* f = saveFile;
                 if (f != 0) {
                     f->Gff4::RootedFile::~RootedFile();
-                    operator_delete(f);
+                    ::operator delete(f);
                     saveFile = 0;
                 }
                 ok = false;

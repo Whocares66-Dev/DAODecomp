@@ -9,7 +9,6 @@ public:
 };
 
 void FUN_00A1D850(int p);
-void operator_delete(void* p);
 
 class LockerManager {
 public:
@@ -48,7 +47,7 @@ void LockerManager::Disconnect()
         fileAccess28f8 = 0;
     }
     if (unk28fc != 0) {
-        operator_delete((void*)unk28fc);
+        ::operator delete((void*)unk28fc);
         unk28fc = 0;
     }
 }

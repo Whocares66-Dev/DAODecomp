@@ -8,7 +8,6 @@ public:
 }
 
 namespace ECMemory {
-void operator_delete(void *p);
 }
 
 namespace Graphics {
@@ -116,6 +115,6 @@ void Graphics::GraphicsDriver::DestroyFontGlyphBatch(void *batch)
 {
     if (batch != 0) {
         ((GraphicsStructures::FontGlyphBatch *)batch)->~FontGlyphBatch();
-        ECMemory::operator_delete(batch);
+        ::operator delete(batch);
     }
 }

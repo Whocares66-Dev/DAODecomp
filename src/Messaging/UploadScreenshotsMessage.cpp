@@ -1,7 +1,6 @@
 #include "../../include/UploadScreenshotsMessage.h"
 #include "ECBase/ECString.h"
 
-void* operator_new(unsigned int size);
 
 
 

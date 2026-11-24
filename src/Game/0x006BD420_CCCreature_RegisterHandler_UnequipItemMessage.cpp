@@ -36,12 +36,11 @@ public:
     MemberFunctionMessageHandler(HandlerFn f) : fn(f) {}
 };
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x006BD420
 void CCCreature::RegisterHandler_UnequipItemMessage()
 {
-    MemberFunctionMessageHandler* h = (MemberFunctionMessageHandler*)operator_new(0x10);
+    MemberFunctionMessageHandler* h = (MemberFunctionMessageHandler*)::operator new(0x10);
     if (h != 0)
     {
         h->MemberFunctionMessageHandler::MemberFunctionMessageHandler(&CCCreature::HandleMessage_UnequipItemMessage);

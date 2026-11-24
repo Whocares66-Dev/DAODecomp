@@ -7,7 +7,6 @@
 #include "CharGenEndMessage.h"
 #include "MessageRegistry.h"
 
-void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
@@ -37,7 +36,7 @@ inline CharGenEndHandler* ConstructHandler(void* storage, bool (GUI::GUICharGenB
 void GUI::GUICharGenBase::RegisterHandler_CharGenEndMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUICharGenBase, CharGenEndMessage, &GUICharGenBase::HandleMessage_CharGenEndMessage> Handler;
-    void* storage = operator_new(0x10);
+    void* storage = ::operator new(0x10);
     Handler* h;
     if (storage != 0) {
         h = ConstructHandler(storage, &GUICharGenBase::HandleMessage_CharGenEndMessage);

@@ -11,7 +11,6 @@ struct ClientExoApp { char pad0[0x118]; Pathfinding::World* pathfindingWorld; };
 extern ClientExoApp* g_clientExoApp;
 namespace Geometry { bool __cdecl SegmentMeetsCircle(void*,void*,void*,float); char __cdecl PointInTriangle(void*,void*,void*,void*); bool __cdecl WithinRadius2D(const Math::Vector4f*,float,const Centre*,float); }
 class Stub { public: unsigned GetDword_0x8(); };
-void* operator_new(unsigned);
 typedef int (__thiscall *IndexOfUInt)(std::vector<unsigned int>*, unsigned int*);
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0
@@ -272,7 +271,7 @@ void MeleeRing::BuildPlaces()
             tmp.x = vx * r;
             tmp.y = vy * r;
             tmp.z = r * vz;
-            Math::Vector4f* p = (Math::Vector4f*)operator_new(sizeof(Math::Vector4f));
+            Math::Vector4f* p = (Math::Vector4f*)::operator new(sizeof(Math::Vector4f));
             if (p != 0) {
                 p->x = 0.0f;
                 p->y = 0.0f;
@@ -295,7 +294,7 @@ void MeleeRing::BuildPlaces()
     unsigned int last = count - 1;
     if (last != 0) {
         do {
-            MeleeRing::Place* pl = (MeleeRing::Place*)operator_new(0x20);
+            MeleeRing::Place* pl = (MeleeRing::Place*)::operator new(0x20);
             if (pl != 0) {
                 pl->slot.Slot::Slot();
                 pl->lowCorner = j;
@@ -315,7 +314,7 @@ void MeleeRing::BuildPlaces()
             *pp = pl;
         } while (j < last);
     }
-    MeleeRing::Place* __restrict pl = (MeleeRing::Place*)operator_new(0x20);
+    MeleeRing::Place* __restrict pl = (MeleeRing::Place*)::operator new(0x20);
     if (pl != 0) {
         pl->slot.Slot::Slot();
         pl->lowCorner = (volatile unsigned int&)count + pl->slot.id;

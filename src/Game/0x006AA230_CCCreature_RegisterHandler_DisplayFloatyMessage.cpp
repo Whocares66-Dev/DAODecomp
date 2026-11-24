@@ -11,7 +11,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* storage) { return storage; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -27,7 +26,7 @@ template<> inline DisplayFloatyHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x006AA230
 void Registration::CCCreature::RegisterHandler_DisplayFloatyMessage()
 {
-    DisplayFloatyHandler* h = (DisplayFloatyHandler*)operator_new(0x10);
+    DisplayFloatyHandler* h = (DisplayFloatyHandler*)::operator new(0x10);
     if (h != 0) {
         new (h) DisplayFloatyHandler();
     } else {

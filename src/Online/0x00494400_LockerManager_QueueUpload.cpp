@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #include "Multithreading/ScopedLock.h"
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
@@ -17,7 +18,6 @@ public:
 }
 
 struct ECMemory {
-    static void operator_delete(void* p) throw();
 };
 
 class LockerUploadRequest {

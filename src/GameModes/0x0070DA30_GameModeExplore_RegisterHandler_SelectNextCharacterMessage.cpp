@@ -14,7 +14,6 @@
 #undef GameMode
 #undef GameModeExplore
 
-void* operator_new(unsigned int size);
 typedef struct SelectNextCharacterMessage::GetType SelectTypeState;
 typedef struct Messages::GameMessage::GetType GameTypeState;
 class GameMode {
@@ -41,7 +40,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectN
 void GameModeExplore::RegisterHandler_SelectNextCharacterMessage()
 {
     SelectNextHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         SelectNextHandler* p = (SelectNextHandler*)mem;
         p->SelectNextHandler::MemberFunctionMessageHandler();

@@ -3,7 +3,6 @@ namespace Multithreading {
 
 }
 
-void operator_delete(void* p);
 
 namespace ECResMan {
 struct TaskData {
@@ -50,7 +49,7 @@ bool ECResMan::RIMSource::TryBeginRun(unsigned int* status)
             TaskData* p = task;
             if (p != 0) {
                 p->mutex.~Mutex();
-                operator_delete(p);
+                ::operator delete(p);
             }
             task = 0;
             SetLoadPhase(3);

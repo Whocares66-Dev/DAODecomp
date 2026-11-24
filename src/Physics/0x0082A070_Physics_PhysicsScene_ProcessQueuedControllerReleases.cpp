@@ -56,7 +56,6 @@ public:
 };
 }
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 namespace Physics {
@@ -114,7 +113,7 @@ void PhysicsScene::ProcessQueuedControllerReleases()
             void* p = c->getUserData();
             if (p != 0) {
                 ((PhysicsControllerHitReport*)((char*)p + 4))->PhysicsControllerHitReport::~PhysicsControllerHitReport();
-                ECMemory::operator_delete(p);
+                ::operator delete(p);
             }
             controllerManager->releaseController(*c);
         }

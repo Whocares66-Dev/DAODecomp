@@ -5,7 +5,6 @@
 
 namespace ECMemory
 {
-    void operator_delete(void* p);
 }
 
 class CVirtualMachine
@@ -20,6 +19,6 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript* script)
     if (script != 0)
     {
         script->~CVirtualMachineScript();
-        ECMemory::operator_delete(script);
+        ::operator delete(script);
     }
 }

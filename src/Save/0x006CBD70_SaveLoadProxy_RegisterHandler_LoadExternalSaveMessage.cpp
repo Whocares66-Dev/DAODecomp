@@ -8,7 +8,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #undef SaveLoadProxy
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class SaveLoadProxy {
@@ -28,7 +27,7 @@ public:
 // FUNCTION: 0x006CBD70
 void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadExternalSaveMessage, &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         struct MemberPointer { void* fn; int adj; } v;

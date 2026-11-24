@@ -1,8 +1,8 @@
+void __cdecl operator delete(void*) throw();
 #include <xstring>
-void operator_delete(void*) throw();
 namespace std {
 template<> inline basic_string<char>::~basic_string() {
- if (_Myres >= 16) operator_delete(_Bx._Ptr);
+ if (_Myres >= 16) ::operator delete(_Bx._Ptr);
  _Myres = 15;
  _Mysize = 0;
  _Bx._Buf[0] = 0;

@@ -1,7 +1,6 @@
 // Candidate for 0x004D1F80 Core::ListQueue<?>::ExecuteAndDeleteAll.
 
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 namespace Core {
@@ -28,6 +27,6 @@ void Core::ListQueue::ExecuteAndDeleteAll()
     while (this->size != 0) {
         Core::QueueItem* item = this->PopFront();
         item->Execute();
-        ECMemory::operator_delete(item);
+        ::operator delete(item);
     }
 }

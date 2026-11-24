@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "GraphicsStructures/ParticleVertexPool.h"  // verified class header (tools/adopt.py)
 
-void* operator_new(unsigned int size);
 
 namespace GraphicsStructures {
     void __cdecl CreateParticleVertexPools(void);

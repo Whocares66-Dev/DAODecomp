@@ -13,7 +13,6 @@ namespace Gff4 {
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 class SaveGame {
@@ -33,18 +32,18 @@ SaveGame::~SaveGame()
     Gff4::RootedFile* f = saveFile;
     if (f != 0) {
         f->Gff4::RootedFile::~RootedFile();
-        ECMemory::operator_delete(f);
+        ::operator delete(f);
         saveFile = 0;
     }
     Gff4::RootedFile* m = metaFile;
     if (m != 0) {
         m->Gff4::RootedFile::~RootedFile();
-        ECMemory::operator_delete(m);
+        ::operator delete(m);
         metaFile = 0;
     }
     unsigned char* b = fileBuffer;
     if (b != 0) {
-        ECMemory::operator_delete(b);
+        ::operator delete(b);
         fileBuffer = 0;
     }
 }

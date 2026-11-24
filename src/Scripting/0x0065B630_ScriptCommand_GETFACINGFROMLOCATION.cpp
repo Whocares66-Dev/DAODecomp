@@ -18,7 +18,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-namespace ECMemory { void operator_delete(void* p); }
 
 class Stub {
 public:
@@ -54,7 +53,7 @@ int ScriptCommand::GETFACINGFROMLOCATION(int, int)
     if (obj != 0) {
         EngineStructure* p = obj;
         ((Stub*)p)->NoOp();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
     }
     return 0;
 }

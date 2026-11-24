@@ -29,7 +29,6 @@ public:
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 template<class H, class C, class M>
@@ -46,7 +45,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenResetCreatureMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUICharGen,
         CharGenResetCreatureMessage, &GUICharGen::HandleMessage_CharGenResetCreatureMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = ConstructHandler<Handler, GUICharGen, CharGenResetCreatureMessage>(mem, &GUICharGen::HandleMessage_CharGenResetCreatureMessage);
     } else {

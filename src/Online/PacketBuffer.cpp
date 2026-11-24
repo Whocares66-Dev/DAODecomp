@@ -1,12 +1,10 @@
 #include "../../include/DADM/PacketBuffer.h"
 
 namespace ECMemory {
-void __cdecl operator_delete(void *p);
 }
 
 extern "C" void* __cdecl memcpy(void* dst, const void* src, size_t count);
 
-void* __cdecl operator_new(unsigned int size);
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -34,7 +32,7 @@ DADM::PacketBuffer::PacketBuffer() throw()
 void DADM::PacketBuffer::Free()
 {
     if (data != 0) {
-        ECMemory::operator_delete(data);
+        ::operator delete(data);
     }
     data = 0;
 }
@@ -117,7 +115,7 @@ void DADM::PacketBuffer::WriteWChars(void* src, unsigned int count) {
 bool DADM::PacketBuffer::Allocate(unsigned int size)
 {
     Free();
-    void *dst = operator_new(size);
+    void *dst = ::operator new(size);
     data = dst;
     this->size = size;
     unk4 = (int)dst;

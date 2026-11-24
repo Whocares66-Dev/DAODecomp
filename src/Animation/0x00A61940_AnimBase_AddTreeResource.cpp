@@ -31,7 +31,6 @@ namespace Multithreading {
 
 class Stub { public: int* GetDword_0x0(); };
 
-void* operator_new(unsigned int size);
 
 class StringList {
 public:

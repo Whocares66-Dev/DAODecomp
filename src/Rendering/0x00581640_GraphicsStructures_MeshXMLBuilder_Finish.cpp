@@ -10,7 +10,6 @@ namespace std { typedef basic_string<wchar_t, char_traits<wchar_t>, allocator<wc
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/MeshChunk.h"
 #undef wstring
-void* __cdecl operator_new(unsigned int);
 namespace GraphicsStructures { class MeshChunkXMLBuilder; }
 namespace std {
 template<> class vector<unsigned int, allocator<unsigned int> > { public:
@@ -99,10 +98,10 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             submitFlag = (*it)->unk84;
             ++it;
         }
-        storage.vertices = operator_new(vertexBytes);
+        storage.vertices = ::operator new(vertexBytes);
         memset(storage.vertices,0,vertexBytes);
         void* indices = 0;
-        if (indexBytes > 0) { indices = operator_new(indexBytes); memset(indices,0,indexBytes); }
+        if (indexBytes > 0) { indices = ::operator new(indexBytes); memset(indices,0,indexBytes); }
         std::vector<MeshChunkXMLBuilder*>::iterator it2 = chunks.begin();
         while (it2 != chunks.end()) {
             MeshChunkXMLBuilder* chunk = *it2;
@@ -130,7 +129,7 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
                 model.GetDword_0x0()->indexBuffer = 0;
             }
         }
-        operator_delete(storage.vertices); operator_delete(indices);
+        ::operator delete(storage.vertices); ::operator delete(indices);
     }
     WriteIndexFormat();
 }

@@ -17,7 +17,6 @@ struct Core {
     template<class T> int VectorIndexOf(T* value);
 };
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace GUI {
 class StatsFloaty;
@@ -42,7 +41,6 @@ public:
 };
 }
 
-void operator_delete(void* p);
 
 // From src/Game/0x0073C810_SubActionPool_Release.cpp
 // FUNCTION: 0x0073C810
@@ -71,7 +69,7 @@ unsigned char SubActionPool::Grow(unsigned int count)
     if (count <= 1) {
         count = 1;
     }
-    SubAction* p = (SubAction*)operator_new(count << 5);
+    SubAction* p = (SubAction*)::operator new(count << 5);
     if (p == 0) {
         return 0;
     }
@@ -148,7 +146,7 @@ SubActionPool::~SubActionPool()
     unsigned int i = 0;
     if (((std::vector<unsigned int>*)this)->size() > 0) {
         do {
-            operator_delete(blocks.At(i));
+            ::operator delete(blocks.At(i));
             ++i;
         } while (i < ((std::vector<unsigned int>*)this)->size());
     }

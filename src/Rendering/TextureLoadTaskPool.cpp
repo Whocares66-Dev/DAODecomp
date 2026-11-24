@@ -16,9 +16,7 @@ public:
     virtual void Release(int flags);
 };
 
-void operator_delete(void* p);
 
-void* __cdecl operator_new(unsigned int size);
 
 // From src/Rendering/0x00849C80_TexManager_TextureLoadTaskPool_Free.cpp
 // FUNCTION: 0x00849C80
@@ -65,7 +63,7 @@ TexManager::TextureLoadTaskPool::~TextureLoadTaskPool()
     unsigned int i = 0;
     if (blocks.size() > 0) {
         do {
-            operator_delete((void*)blocks.At(i));
+            ::operator delete((void*)blocks.At(i));
             ++i;
         } while (i < blocks.size());
     }
@@ -79,7 +77,7 @@ bool TexManager::TextureLoadTaskPool::AddBlock(unsigned int count)
     if (count <= 1) {
         n = 1;
     }
-    unsigned char* block = (unsigned char*)operator_new(n * 0x48);
+    unsigned char* block = (unsigned char*)::operator new(n * 0x48);
     if (block == 0) {
         return false;
     }

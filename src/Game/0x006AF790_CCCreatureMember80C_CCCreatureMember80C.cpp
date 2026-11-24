@@ -3,7 +3,6 @@
 namespace ECBase {
 template<class T> struct ECDynArray { static T s_default; };
 }
-void operator_delete(void* p);
 
 namespace std {
 template<class T> struct vector {
@@ -44,7 +43,7 @@ CCCreatureMember80C::~CCCreatureMember80C()
     unsigned int i = 0;
     if (list0.size() > 0) {
         do {
-            operator_delete((void*)list0.At(i));
+            ::operator delete((void*)list0.At(i));
             ++i;
         } while (i < list0.size());
     }

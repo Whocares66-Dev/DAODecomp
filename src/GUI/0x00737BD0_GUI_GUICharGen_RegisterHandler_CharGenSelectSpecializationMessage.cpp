@@ -11,7 +11,6 @@
 extern unsigned DAT_00C36A4C;
 extern unsigned DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace GUI {
@@ -47,7 +46,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectSpecializationMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUICharGen,
         CharGenSelectSpecializationMessage, &GUICharGen::HandleMessage_CharGenSelectSpecializationMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         bool (GUICharGen::*callback)(const CharGenSelectSpecializationMessage&) =
             &GUICharGen::HandleMessage_CharGenSelectSpecializationMessage;

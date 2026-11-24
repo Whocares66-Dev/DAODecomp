@@ -1,7 +1,6 @@
 #include <string.h>
 #include "Elem16.h"  // verified class header (tools/adopt.py)
 
-void* operator_new(unsigned int size);
 void operator delete(void* p);
 
 struct Elem12 { int a, b, c; };
@@ -43,7 +42,7 @@ public:
 // FUNCTION: 0x00A36280
 void CResGFF::GrowBuffers()
 {
-    int* n = (int*)operator_new(0x38);
+    int* n = (int*)::operator new(0x38);
     n[2] = 0;
     n[4] = 0;
     n[6] = 0;
@@ -94,15 +93,15 @@ void CResGFF::GrowBuffers()
     if (unk30 != 0) {
         memcpy(dst01, unk30, unk1C[7] * 16);
     }
-    int* dst02 = (int*)operator_new(unk3C);
+    int* dst02 = (int*)::operator new(unk3C);
     if (unk38 != 0) {
         memcpy(dst02, unk38, unk1C[9]);
     }
-    int* dst03 = (int*)operator_new(unk44);
+    int* dst03 = (int*)::operator new(unk44);
     if (unk40 != 0) {
         memcpy(dst03, unk40, unk1C[11]);
     }
-    int* dst04 = (int*)operator_new(unk50);
+    int* dst04 = (int*)::operator new(unk50);
     if (unk4C != 0) {
         memcpy(dst04, unk4C, unk1C[13]);
     }

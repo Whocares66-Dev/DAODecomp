@@ -13,7 +13,6 @@
 extern unsigned int DAT_00C2B418;
 extern void* DAT_00BF3FB8;
 extern char DAT_00BF3FB4[];
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace SmartData {
@@ -60,7 +59,7 @@ void PRCGUIShared::RegisterHandler_UpdateGameMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, UpdateGameMessage,
         &PRCGUIShared::HandleMessage_UpdateGameMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         *(bool (PRCGUIShared::**)(const UpdateGameMessage&))(&h->handlerFn) = &PRCGUIShared::HandleMessage_UpdateGameMessage;

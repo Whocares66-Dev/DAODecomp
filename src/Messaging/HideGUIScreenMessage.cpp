@@ -10,7 +10,6 @@ __forceinline void* Messages::GameMessage::GetType()
     return &s_classInfo;
 }
 
-void* operator_new(unsigned int size);
 
 // From src/Messaging/0x006FFB30_HideGUIScreenMessage_HideGUIScreenMessage_FromName.cpp
 // FUNCTION: 0x006FFB30

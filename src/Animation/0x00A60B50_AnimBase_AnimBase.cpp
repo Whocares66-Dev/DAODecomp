@@ -87,7 +87,6 @@ public:
     char pad[0xC8];
 };
 
-void* operator_new(unsigned int size);
 
 class AnimBase {
 public:

@@ -11,7 +11,6 @@
 #undef DragonAgeGUISystem
 #undef GUISystem
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern unsigned int DAT_00C33200;
 extern unsigned int DAT_00C1D264;
@@ -54,7 +53,7 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 void GUI::DragonAgeGUISystem::RegisterHandler_SelectNextCharacterMessage()
 {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Handler;
     } else {

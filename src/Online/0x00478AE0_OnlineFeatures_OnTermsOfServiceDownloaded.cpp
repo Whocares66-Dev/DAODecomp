@@ -2,8 +2,6 @@ namespace GUI {
 class GUILogin;
 }
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 class Stub {
 public:
@@ -86,7 +84,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void* response, int a)
                 pcVar4 = pcVar4 + 1;
             } while (c != 0);
             int len = (int)pcVar4 - (int)pcVar1;
-            char* text = (char*)operator_new(len + 1);
+            char* text = (char*)::operator new(len + 1);
             local_28->FUN_0041FDE0("tos", text, len);
             text[len] = 0;
             GUI::GUILogin* login = g_clientExoApp->guiSystem->vf60(0x27);
@@ -95,7 +93,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void* response, int a)
                 SaveTermsOfService(text);
             }
             if (text != 0) {
-                operator_delete(text);
+                ::operator delete(text);
             }
         }
     }

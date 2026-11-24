@@ -18,7 +18,6 @@
 #undef DAOH_INFO_1
 #undef DAOH_INFO_2
 
-void* operator_new(unsigned int size);
 
 class GameMode {
 public:
@@ -39,7 +38,7 @@ extern int DAT_00B164D0;
 // FUNCTION: 0x00712030
 void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage() {
     Messages::Private::MessageHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage;
         HandlerBinding binding;

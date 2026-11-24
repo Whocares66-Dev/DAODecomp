@@ -1,5 +1,4 @@
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {class Attribute {
 public:
@@ -17,7 +16,7 @@ void* SmartData::Attribute::CreateMemberIterator()
     int v = value0C;
     if (v != 0)
     {
-        void* p = operator_new(12);
+        void* p = ::operator new(12);
         if (p != 0)
         {
             PointerArrayMemberIteratorImpl<FilteredGroupedItemView>* iterator = (PointerArrayMemberIteratorImpl<FilteredGroupedItemView>*)p;

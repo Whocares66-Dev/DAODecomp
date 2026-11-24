@@ -1,5 +1,4 @@
 #include "AnimationRequest.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -21,7 +20,7 @@ public:
 void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag)
 {
     IsAnimationLooping(animId);
-    AnimationRequest* req = (AnimationRequest*)operator_new(sizeof(AnimationRequest));
+    AnimationRequest* req = (AnimationRequest*)::operator new(sizeof(AnimationRequest));
     if (req)
         req = &req->AnimationRequest::AnimationRequest();
     else

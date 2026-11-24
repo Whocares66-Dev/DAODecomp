@@ -17,7 +17,6 @@ struct SheathCommand {
     CDataArrays* arr;
 };
 
-void* operator_new(unsigned int size);
 
 class Commands {
 public:

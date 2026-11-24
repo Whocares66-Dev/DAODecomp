@@ -6,7 +6,6 @@ namespace Multithreading {
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 class ReadRequest {
@@ -30,6 +29,6 @@ void Resource::FreeReadRequest() {
     req->mutex.Unlock();
     if (req != 0) {
         req->mutex.~Mutex();
-        ECMemory::operator_delete(req);
+        ::operator delete(req);
     }
 }

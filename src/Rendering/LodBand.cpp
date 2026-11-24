@@ -81,7 +81,6 @@ struct Stub {
 };
 
 struct ECMemory {
-    static void operator_delete(void* p);
 };
 
 #include <stddef.h>
@@ -193,7 +192,7 @@ LodBand::~LodBand()
     std::_Tree<LodMapTraits>::iterator f = { t, *t->head };
     std::_Tree<LodMapTraits>::iterator l = { t, t->head };
     t->FUN_006181B0(buf, f, l);
-    ECMemory::operator_delete(t->head);
+    ::operator delete(t->head);
     t->head = 0;
     t->unk8 = 0;
 }

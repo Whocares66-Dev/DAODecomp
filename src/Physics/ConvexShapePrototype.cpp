@@ -1,7 +1,6 @@
 #include "../../include/Physics/ConvexShapePrototype.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Physics {
@@ -11,7 +10,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -19,9 +17,9 @@ void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 // FUNCTION: 0x0081B720
 Physics::ConvexShapePrototype::~ConvexShapePrototype()
 {
-    ECMemory::operator_delete(field_0xF4);
+    ::operator delete(field_0xF4);
     void* q = field_0xF8;
-    ECMemory::operator_delete(q);
+    ::operator delete(q);
     if (field_0xFC) {
         void** vt = *(void***)field_0xFC;
         ((void (__thiscall*)(void*, int))vt[0])(field_0xFC, 1);
@@ -44,11 +42,11 @@ Physics::ConvexShapePrototype* Physics::ConvexShapePrototype::Clone()
         result->field_0xFC = (ShapeSubobject*)field_0xFC->Slot8();
     }
     if ((unsigned)field_0xE8 > 0u && (unsigned)field_0xE0 > 0u) {
-        result->field_0xF4 = operator_new(field_0xE8 * field_0xE0);
+        result->field_0xF4 = ::operator new(field_0xE8 * field_0xE0);
         memcpy(result->field_0xF4, field_0xF4, field_0xE8 * field_0xE0);
     }
     if ((unsigned)field_0xEC > 0u && (unsigned)field_0xE4 > 0u) {
-        result->field_0xF8 = operator_new(field_0xEC * field_0xE4 * 3);
+        result->field_0xF8 = ::operator new(field_0xEC * field_0xE4 * 3);
         memcpy(result->field_0xF8, field_0xF8, field_0xE4 * field_0xEC * 3);
     }
     return result;

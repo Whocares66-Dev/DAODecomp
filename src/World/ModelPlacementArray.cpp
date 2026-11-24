@@ -1,7 +1,6 @@
 #include "../../include/EC/ModelPlacementArray.h"
 
 extern "C" void __stdcall __ehvec_dtor(void*, unsigned int, int, void (__thiscall*)(void*));
-void operator_delete(void*);
 void FUN_005CD610(void*);
 
 // From src/World/0x005380D0_EC_ModelPlacementArray_GetAt.cpp
@@ -19,7 +18,7 @@ EC::ModelPlacementArray::~ModelPlacementArray()
     if (p != 0) {
         int count = *(int*)(p - 0x10);
         __ehvec_dtor(p, 0x140, count, (void (__thiscall*)(void*))FUN_005CD610);
-        operator_delete(p - 0x10);
+        ::operator delete(p - 0x10);
     }
 }
 
@@ -68,7 +67,7 @@ void EC::ModelPlacementArray::SetSize(unsigned int count)
         if (base != 0) {
             void* raw = (char*)base - 0x10;
             __ehvec_dtor(base, 0x140, *(int*)raw, (void (__thiscall *)(void*))&FUN_005CD610);
-            operator_delete(raw);
+            ::operator delete(raw);
             base = 0;
             unk8 = 0;
         }

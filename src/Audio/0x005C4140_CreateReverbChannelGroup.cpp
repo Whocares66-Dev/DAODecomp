@@ -1,8 +1,7 @@
+void __cdecl operator delete(void*) throw();
 // Candidate for 0x005C4140 CreateReverbChannelGroup.
 #include <windows.h>
 
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p) throw();
 
 namespace std {
 struct string {
@@ -12,7 +11,7 @@ struct string {
     unsigned capacity;
     ~string() {
         if (capacity >= 0x10) {
-            operator_delete(*(void**)raw);
+            ::operator delete(*(void**)raw);
         }
     }
     const char* c_str() const {
@@ -29,8 +28,8 @@ class ReverbChannelGroup {
 public:
     ReverbChannelGroup();
     ~ReverbChannelGroup();
-    static void* operator new(unsigned int n) { return operator_new(n); }
-    static void operator delete(void* p) { operator_delete(p); }
+    static void* operator new(unsigned int n) { return ::operator new(n); }
+    static void operator delete(void* p) { ::operator delete(p); }
     bool CreateGroupAndDSP(const char* s, int index, ReverbChannelGroup* parent, bool flag);
     char pad[0x1a4];
 };

@@ -1,6 +1,5 @@
 #include "OpenStoreMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 class Store {
 public:
@@ -25,7 +24,7 @@ struct MemberPtrPair { void* fn; int adj; };
 // FUNCTION: 0x007EBAE0
 void Store::RegisterHandler_OpenStoreMessage()
 {
-    Messages::MemberFunctionMessageHandler* h = (Messages::MemberFunctionMessageHandler*)operator_new(0x10);
+    Messages::MemberFunctionMessageHandler* h = (Messages::MemberFunctionMessageHandler*)::operator new(0x10);
     if (h != 0) {
         MemberPtrPair pmf;
         pmf.fn = (void*)&Store::HandleMessage_OpenStoreMessage;

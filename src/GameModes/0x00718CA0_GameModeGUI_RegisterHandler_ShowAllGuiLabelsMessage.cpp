@@ -3,7 +3,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace Registration {
@@ -27,7 +26,7 @@ extern int DAT_00c1d264;
 void Registration::GameModeGUI::RegisterHandler_ShowAllGuiLabelsMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<::GameModeGUI, ShowAllGuiLabelsMessage, &::GameModeGUI::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

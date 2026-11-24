@@ -13,7 +13,6 @@ template<class T> struct ECDynArray {
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
@@ -61,7 +60,7 @@ VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::~VariableSetPool()
     unsigned int i = 0;
     if (blocks.size() > 0) {
         do {
-            operator_delete((void*)blocks.At(i));
+            ::operator delete((void*)blocks.At(i));
             ++i;
         } while (i < blocks.size());
     }

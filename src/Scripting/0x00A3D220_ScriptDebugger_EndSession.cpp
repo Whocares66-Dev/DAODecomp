@@ -1,7 +1,6 @@
 // Candidate for 0x00A3D220 ScriptDebugger::EndSession. Check: python tools/daocheck.py <this file>
 
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
 class ScriptTransport {
@@ -52,11 +51,11 @@ private:
 void ScriptDebugger::EndSession()
 {
     if (buf08 != 0) {
-        ECMemory::operator_delete(buf08);
+        ::operator delete(buf08);
         buf08 = 0;
     }
     if (buf10 != 0) {
-        ECMemory::operator_delete(buf10);
+        ::operator delete(buf10);
         buf10 = 0;
     }
     owner->transport->EndSessionSlot();

@@ -21,7 +21,6 @@ public:
     bool Start(int startArg, bool cutsceneScale);
 };
 
-void operator_delete(void* p);
 
 class SoundManager {
 public:
@@ -64,7 +63,7 @@ bool SoundManager::PlayOneShot(SoundName* path, void* pos, bool loadProject, Sou
         }
         if (!result && inst != 0) {
             inst->~SoundEventInstance();
-            operator_delete(inst);
+            ::operator delete(inst);
         }
     }
     return result;

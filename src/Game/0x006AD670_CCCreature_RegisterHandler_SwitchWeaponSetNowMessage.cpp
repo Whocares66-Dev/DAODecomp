@@ -12,7 +12,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 struct HandlerThunk {
@@ -34,7 +33,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x006AD670
 void Registration::CCCreature::RegisterHandler_SwitchWeaponSetNowMessage()
 {
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         new (h) Handler();
     } else {

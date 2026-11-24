@@ -1,7 +1,6 @@
 // Candidate for 0x007F5320 SlotItemLocation::~SlotItemLocation.
 
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
 namespace std {
@@ -13,7 +12,7 @@ struct _Tree {
 template <class K, class V> struct map : public _Tree {
     void clear();
     int FUN_006804E0(void* a, void* b, void* c, void* d, void* e);
-    __forceinline void _Freenode(void* p) { ECMemory::operator_delete(p); }
+    __forceinline void _Freenode(void* p) { ::operator delete(p); }
     ~map() {
         int buf[2];
         void* first = *(void**)head;

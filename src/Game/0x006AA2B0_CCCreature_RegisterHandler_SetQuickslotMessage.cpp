@@ -3,7 +3,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-void* operator_new(unsigned int size);
 
 namespace Messages {
 class MessageRegistry {
@@ -35,7 +34,7 @@ template<> inline QuickslotHandler::MemberFunctionMessageHandler()
 void Registration::CCCreature::RegisterHandler_SetQuickslotMessage()
 {
     QuickslotHandler* h =
-        (QuickslotHandler*)operator_new(0x10);
+        (QuickslotHandler*)::operator new(0x10);
     if (h != 0)
     {
         new (h) QuickslotHandler();

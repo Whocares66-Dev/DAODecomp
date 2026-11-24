@@ -17,7 +17,6 @@
 #undef DAOH_INFO_0
 #undef DAOH_INFO_1
 #undef DAOH_INFO_2
-void* operator_new(unsigned int size);
 
 typedef Messages::ClassInfo ClassInfo;
 
@@ -45,7 +44,7 @@ extern int DAT_00B1665C;
 // FUNCTION: 0x0070E690
 void GameModeExplore::RegisterHandler_EnableObjectGlowMessage() {
     EnableObjectGlowHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_EnableObjectGlowMessage;
         EnableObjectGlowHandler::Target v;

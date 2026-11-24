@@ -1,6 +1,5 @@
 // Candidate for 0x004847A0 XMLParser2::XMLAttributes::~XMLAttributes.
 
-void __cdecl operator_delete(void* p);
 
 namespace std {
 struct wstring {
@@ -26,14 +25,14 @@ public:
     int unk1C;
     ~XMLAttributesBase() {
         if (ptr14 != 0) {
-            operator_delete(ptr14);
+            ::operator delete(ptr14);
         }
         ptr14 = 0;
         unk18 = 0;
         unk1C = 0;
         std::list<int>* l = &lst;
         l->clear();
-        operator_delete(l->tail);
+        ::operator delete(l->tail);
         l->tail = 0;
     }
 };

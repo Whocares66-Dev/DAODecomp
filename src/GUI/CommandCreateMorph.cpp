@@ -1,6 +1,5 @@
 #include "../../include/GUI/GUIPaperdoll/CommandCreateMorph.h"
 
-namespace ECMemory { void operator_delete(void* p); }
 
 // FUNCTION: 0x007B16F0
 void GUI::GUIPaperdoll::CommandCreateMorph::Finish()
@@ -25,7 +24,7 @@ GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
         CreateMorphWorker* w = worker;
         if (w != 0) {
             w->mutex.~Mutex();
-            ECMemory::operator_delete(w);
+            ::operator delete(w);
         }
     }
 }

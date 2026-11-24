@@ -11,7 +11,6 @@ public:
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-void* operator_new(unsigned int size);
 
 namespace Renderer {
 
@@ -57,7 +56,7 @@ void Renderer::ThreadedGraphicsDriver::SetGammaRamp(void* red, void* green, void
     ring = commandRing;
     *(unsigned int*)ring->writeCursor = 0x24;
     ring->writeCursor = (char*)ring->writeCursor + 4;
-    char* buf = (char*)operator_new(0x600);
+    char* buf = (char*)::operator new(0x600);
     memcpy(buf, red, 512);
     memcpy(buf + 0x200, red, 512);
     memcpy(buf + 0x400, red, 512);

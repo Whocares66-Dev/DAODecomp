@@ -1,6 +1,5 @@
 #include "../../include/ScriptArray.h"
 
-void* __cdecl operator_new(unsigned int size);
 
 void* operator new(unsigned int size);
 
@@ -19,10 +18,8 @@ struct ScriptElemA { int v; };
 
 struct ScriptElemB { int v; };
 
-void* operator_new(unsigned int size);
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Scripting/0x00A2D010_ScriptArray_ElementType.cpp
@@ -367,7 +364,7 @@ void __stdcall ScriptArray::Delete(ScriptArray* array)
 {
     if (array != 0) {
         array->~ScriptArray();
-        ECMemory::operator_delete(array);
+        ::operator delete(array);
     }
 }
 

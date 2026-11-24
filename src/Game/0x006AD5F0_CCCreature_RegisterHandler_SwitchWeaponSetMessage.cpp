@@ -7,7 +7,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef CCCreature
 
-void* __cdecl operator_new(unsigned int size);
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 
 class CCObjectStub { public: int pad0[0x10]; };
@@ -32,7 +31,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 void CCCreature::RegisterHandler_SwitchWeaponSetMessage()
 {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Handler();
     } else {

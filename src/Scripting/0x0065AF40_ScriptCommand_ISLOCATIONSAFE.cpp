@@ -68,7 +68,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
-void operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -102,7 +101,7 @@ int ScriptCommand::ISLOCATIONSAFE(int, int)
     if (p != 0) {
         Stub* q = p;
         q->NoOp();
-        operator_delete(q);
+        ::operator delete(q);
     }
     return 0;
 }

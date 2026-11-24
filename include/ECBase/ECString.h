@@ -5,7 +5,6 @@
 
 bool __cdecl WideEqualNoCase(const wchar_t*, const wchar_t*, unsigned);
 unsigned int __cdecl Crc32Wide(void*, int);
-void* operator_new(unsigned int);
 
 namespace ECBase {
 

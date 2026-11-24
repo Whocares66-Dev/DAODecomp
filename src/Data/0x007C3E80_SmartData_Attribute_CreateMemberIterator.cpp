@@ -1,5 +1,4 @@
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace SmartData {
 class IndexedPointerMemberLookup {};
@@ -38,7 +37,7 @@ __forceinline void* operator new(unsigned int, void* p) { return p; }
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<CCWayPoint*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    void* p = operator_new(12);
+    void* p = ::operator new(12);
     if (p != 0) {
         typedef PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint*> > Iterator;
         Iterator* iterator = (Iterator*)p;

@@ -23,7 +23,6 @@ __declspec(noinline) void CreaturePropertyAttribute::ClearModified()
     modifierAsCleared = modifier;
 }
 
-void* operator_new(unsigned int size);
 
 namespace Math {
 float __cdecl Clamp(float value, float maximum, float minimum);
@@ -122,7 +121,7 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(void* source, void* stats
 // FUNCTION: 0x0079C830
 void* CreaturePropertyDepletable::Clone(void* stats)
 {
-    void* mem = operator_new(0x7c);
+    void* mem = ::operator new(0x7c);
     if (mem != 0) {
         return &((CreaturePropertyDepletable*)mem)->CreaturePropertyDepletable::CreaturePropertyDepletable((void*)this, stats);
     }

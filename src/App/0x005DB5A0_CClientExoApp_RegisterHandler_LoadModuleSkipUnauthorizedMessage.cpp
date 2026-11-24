@@ -37,7 +37,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x005DB5A0
 void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()

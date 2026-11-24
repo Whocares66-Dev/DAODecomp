@@ -7,7 +7,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 extern unsigned int DAT_00C1D264;
 
@@ -33,7 +32,7 @@ public:
 // FUNCTION: 0x00640550
 void GameModeController::RegisterHandler_ShutDownToStartMenuMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<::GameModeController, ::ShutDownToStartMenuMessage, &::GameModeController::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         bool (GameModeCharGen::*pm)(const ::ShutDownToStartMenuMessage&) = &GameModeCharGen::HandleMessage_ExitToStartMenuMessage;

@@ -1,6 +1,5 @@
 #include "TakeScreenshotMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 extern int DAT_00B06618;
 
@@ -32,7 +31,7 @@ public:
 
 // FUNCTION: 0x00642A50
 void GameModeController::RegisterHandler_TakeScreenshotMessage() {
-    TSHandler* h = (TSHandler*)operator_new(0x10);
+    TSHandler* h = (TSHandler*)::operator new(0x10);
     if (h != 0) {
         h->vptr = &DAT_00B06618;
         h->fn = &GameModeController::HandleMessage_TakeScreenshotMessage;

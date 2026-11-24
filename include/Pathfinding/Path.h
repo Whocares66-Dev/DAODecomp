@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 // Some includers rename vector while including reconstructed headers.
 #pragma push_macro("vector")
@@ -5,7 +6,6 @@
 #include "Pathfinding/PathBase.h"
 #include "Pathfinding/PathFollower.h"
 #include <windows.h>
-void __cdecl operator_delete(void*) throw();
 struct Vector3 { float x,y,z; static void* Zero(); };
 namespace Math { struct Vector4f { float x,y,z,w; Vector4f():x(0),y(0),z(0) {} }; }
 namespace ECBase {

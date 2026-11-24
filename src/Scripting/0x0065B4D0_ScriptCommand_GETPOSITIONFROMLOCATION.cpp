@@ -18,7 +18,6 @@ public:
     void NoOp();
 };
 
-void operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -47,7 +46,7 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
     if (src != 0) {
         Stub* s = (Stub*)src;
         s->NoOp();
-        operator_delete(s);
+        ::operator delete(s);
     }
     return 0;
 }

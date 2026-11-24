@@ -1,8 +1,6 @@
 
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
-__forceinline void* operator new(unsigned int n, int) { return operator_new(n); }
+__forceinline void* operator new(unsigned int n, int) { return ::operator new(n); }
 
 #include <xutility>
 namespace std {
@@ -57,7 +55,7 @@ HostilityRow* GroupHostility::FindOrCreateHostilityRow(unsigned int group)
                 lo = mid;
             } else {
                 row->Clear();
-                operator_delete(row);
+                ::operator delete(row);
                 return e;
             }
         }

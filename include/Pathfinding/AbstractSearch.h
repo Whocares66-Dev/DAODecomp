@@ -1,8 +1,8 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include <xutility>
-namespace ECMemory { void operator_delete(void* p) throw(); }
 #ifndef DAO_PATHFINDING_VECTOR_DEFINED
 #define DAO_PATHFINDING_VECTOR_DEFINED
 namespace std {
@@ -19,7 +19,7 @@ public:
     void resize(unsigned int count, T value);
     unsigned size();
     void _Tidy() throw() {
-        if (first != 0) ECMemory::operator_delete(first);
+        if (first != 0) ::operator delete(first);
         first = 0; last = 0; capacityEnd = 0;
     }
     ~vector() { _Tidy(); }

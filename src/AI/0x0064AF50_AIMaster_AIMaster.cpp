@@ -41,7 +41,6 @@ public:
     int unk10;
 };
 
-void operator_delete(void* p);
 
 class AIMaster {
 public:
@@ -61,7 +60,7 @@ AIMaster::~AIMaster()
     EffectsManager* em = effectsManager;
     if (em != 0) {
         em->~EffectsManager();
-        operator_delete(em);
+        ::operator delete(em);
         effectsManager = 0;
     }
     if (commandHandler != 0) {

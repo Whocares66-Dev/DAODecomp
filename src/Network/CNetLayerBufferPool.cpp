@@ -35,7 +35,6 @@ unsigned int CNetLayerBufferPage::GetRefCount(unsigned char slot) {
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Network/0x00A42E70_CNetLayerBufferPool_Lock.cpp
@@ -285,7 +284,7 @@ CNetLayerBufferPool::~CNetLayerBufferPool() throw() {
         CNetLayerBufferPage* page = *cur;
         if (page != 0) {
             page->~CNetLayerBufferPage();
-            ECMemory::operator_delete(page);
+            ::operator delete(page);
         }
         ++cur;
         --n;

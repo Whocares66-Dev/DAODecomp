@@ -14,12 +14,11 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x006CBDF0
 void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage, &SaveLoadProxy::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         bool (SaveLoadProxy::*pm)(const SaveKeyFrameMessage&) = &SaveLoadProxy::HandleMessage;

@@ -33,7 +33,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {
@@ -146,7 +145,7 @@ GraphicsStructures::Object* GraphicsStructures::ObjectBlueprint::InstantiateAsCr
         ownerObject->remoteMaterial = new RemoteMaterial(ownerObject, &remoteMaterialDecal, &remoteMaterialTint, remoteMaterialFresnelFalloff, remoteMaterialInvertFresnel, remoteMaterialAlpha);
     }
     unsigned treeSize = rootNodeBlueprint->GetTreeSize(crustTarget);
-    void* buf = operator_new(treeSize);
+    void* buf = ::operator new(treeSize);
     ownerObject->exportValues.resize(exportValueCount);
     unsigned count = 0;
     ownerObject->rootNode = rootNodeBlueprint->Instantiate(&buf, &count, ownerObject, crustTarget, this, readerWord);

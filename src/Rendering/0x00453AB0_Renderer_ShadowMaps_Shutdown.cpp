@@ -1,5 +1,4 @@
 void __stdcall __ehvec_dtor(void* ptr, unsigned int size, int count, void (__thiscall *dtor)(void*));
-void __cdecl operator_delete(void* p);
 
 class FrameBufferEffect {
 public:
@@ -38,7 +37,7 @@ void __cdecl Shutdown()
         }
         s_effect = 0;
         s_temporaryTarget = 0;
-        operator_delete(s_partitionDescriptions);
+        ::operator delete(s_partitionDescriptions);
         s_partitionDescriptions = 0;
         ReleaseCommander();
         s_flags = s_flags & 0xfffffffe;

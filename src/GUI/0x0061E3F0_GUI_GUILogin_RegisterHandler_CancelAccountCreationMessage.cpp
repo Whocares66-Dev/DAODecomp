@@ -6,7 +6,6 @@
 #undef GUILogin
 #include "MessageRegistry.h"
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {
@@ -32,7 +31,7 @@ struct MemberFuncPtr { void* fn; int adj; };
 // FUNCTION: 0x0061E3F0
 void GUI::GUILogin::RegisterHandler_CancelAccountCreationMessage() {
     LoginHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         MemberFuncPtr m;
         m.fn = (void*)HandleMessage_CancelAccountCreationMessage;

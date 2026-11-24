@@ -48,7 +48,6 @@ public:
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 typedef bool (GUI::DragonAgeGUISystem::*HandlerFn)(const DisplayContextMenuMessage&);
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     DisplayContextMenuMessage, &GUI::DragonAgeGUISystem::HandleMessage> ContextMenuHandler;
@@ -71,7 +70,7 @@ __forceinline void InitDisplayContextMenuType() {
 // FUNCTION: 0x0060CD20
 void GUI::DragonAgeGUISystem::RegisterHandler_DisplayContextMenuMessage()
 {
-    void* storage = operator_new(sizeof(ContextMenuHandler));
+    void* storage = ::operator new(sizeof(ContextMenuHandler));
     ContextMenuHandler* h;
     if (storage) {
         InitializeHandler((ContextMenuHandler*)storage, &GUI::DragonAgeGUISystem::HandleMessage);

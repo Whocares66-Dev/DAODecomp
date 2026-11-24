@@ -1,5 +1,4 @@
 #include "../../include/Pathfinding/Path.h"
-namespace ECMemory { void __cdecl operator_delete(void*); }
 namespace Pathfinding { void PathFollower::Reset() { unk0=-1; moverRadius=0.0f; unk4=-1; } }
 // From src/AI/0x006A91C0_Pathfinding_Path_GetPointCount.cpp
 // FUNCTION: 0x006A91C0
@@ -114,11 +113,11 @@ void Pathfinding::Path::Free()
     void* extra = waypointExtra;
     if (extra != 0) {
         ((PathFollower*)extra)->~PathFollower();
-        ECMemory::operator_delete(extra);
+        ::operator delete(extra);
         waypointExtra = 0;
     }
     if (barredPosition != 0) {
-        ECMemory::operator_delete(barredPosition);
+        ::operator delete(barredPosition);
         barredPosition = 0;
     }
 }

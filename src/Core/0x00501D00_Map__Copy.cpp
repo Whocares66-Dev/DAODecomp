@@ -12,8 +12,6 @@ namespace Math {
 
 }
 
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 struct Map {
     struct Pair {

@@ -1,8 +1,8 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 
 #include <xmemory>
 
-void __cdecl operator_delete(void*) throw();
 
 namespace ECMemory {
 void* __cdecl AllocateInPool(unsigned int bytes, int poolId, const wchar_t* file, int line);
@@ -22,7 +22,7 @@ public:
     T* allocate(size_t count, const void*) { return allocate(count); }
 
     void deallocate(T* ptr, size_t) {
-        ::operator_delete(ptr);
+        ::operator delete(ptr);
     }
 };
 

@@ -5,7 +5,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIInventory
 
-void* __cdecl operator_new(unsigned int size);
 ClassInfo Messages::Message::s_classInfo;
 ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo;
 
@@ -52,7 +51,7 @@ void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory,
         ForceInventoryRefreshMessage, &GUIInventory::HandleMessage_ForceInventoryRefreshMessage> Handler;
     typedef bool (GUIInventory::*HandlerFn)(const ForceInventoryRefreshMessage&);
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         HandlerFn fn = &GUIInventory::HandleMessage_ForceInventoryRefreshMessage;

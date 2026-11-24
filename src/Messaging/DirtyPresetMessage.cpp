@@ -5,7 +5,6 @@ extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C389DC;
 
-void* operator_new(unsigned int size);
 
 
 

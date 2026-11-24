@@ -10,7 +10,6 @@
 #define GameModeController GameModeControllerHandlerCatalogue
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GameModeController
-void* operator_new(unsigned int size);
 
 class GameModeController {
 public:
@@ -31,7 +30,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 // FUNCTION: 0x006408B0
 void GameModeController::RegisterHandler_LoadGameMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, LoadGameMessage, &GameModeController::HandleMessage_LoadGameMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         bool (GameModeController::*pm)(const LoadGameMessage&) = &GameModeController::HandleMessage_LoadGameMessage;

@@ -1,7 +1,5 @@
 #include <xmmintrin.h>
 
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 namespace Core {
 struct Iter { int pad[3]; };
@@ -33,9 +31,9 @@ void Graphics::MaterialObject::SetMatrixParameter(void* name, void* matrix)
     void** found = (void**)matrixDefaults.TryFind(&it, &id);
     if (*((char*)found + 8) != 0) {
         void* old = matrixDefaults.operator[](&id);
-        operator_delete(old);
+        ::operator delete(old);
     }
-    void* block = operator_new(0x40);
+    void* block = ::operator new(0x40);
     void* p;
     if (block != 0) {
         __m128* src = (__m128*)matrix;

@@ -49,7 +49,6 @@ public:
     unsigned int ReadFieldDWORD(void* structRef, char* label, int* success, unsigned int defaultValue);
 };
 
-void* operator_new(unsigned int size);
 
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer {
 public:

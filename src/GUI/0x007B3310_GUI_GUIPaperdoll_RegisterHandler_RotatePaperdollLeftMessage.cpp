@@ -43,14 +43,13 @@ __forceinline PaperdollHandler* ConstructHandler(PaperdollHandler* h,
     *reinterpret_cast<bool (GUI::GUIPaperdoll::**)(const RotatePaperdollLeftMessage&)>(&h->handlerFn) = callback;
     return h;
 }
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007B3310
 void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollLeftMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll,
         RotatePaperdollLeftMessage, &GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage> Handler;
-    void* memory = operator_new(sizeof(Handler));
+    void* memory = ::operator new(sizeof(Handler));
     Handler* h;
     if (memory) {
         h = ConstructHandler(static_cast<Handler*>(memory), &GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage);

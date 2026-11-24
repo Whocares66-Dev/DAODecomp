@@ -1,7 +1,5 @@
 class CVirtualMachine;
 
-void* operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 class CVirtualMachineStack {
@@ -27,10 +25,10 @@ void CVirtualMachineStack::PushCell(int tag)
             memcpy(dst2, this->tags, this->sp * 4);
         }
         if (this->tags != 0) {
-            operator_delete(this->tags);
+            ::operator delete(this->tags);
         }
         if (this->values != 0) {
-            operator_delete(this->values);
+            ::operator delete(this->values);
         }
         this->values = dst;
         this->tags = dst2;

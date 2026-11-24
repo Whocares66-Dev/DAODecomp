@@ -17,7 +17,6 @@
 #undef GUARD_DECL_1
 #undef GUARD_DECL_2
 #define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard
-void* operator_new(unsigned int size);
 
 class GameMode {
 public:
@@ -49,7 +48,7 @@ extern int DAT_00B165F0;
 void GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage()
 {
     MemberHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage;
         MemberHandler::Target v;

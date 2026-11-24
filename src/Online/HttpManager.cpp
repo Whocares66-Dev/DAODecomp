@@ -3,9 +3,7 @@ namespace DirtySDK { void ProtoHttpAbort(ProtoHttpRef*); ProtoHttpRef* ProtoHttp
 class String {public: long WideToLongSigned();};
 namespace Stub {void NoOp(int,const char*); void NoOp(int,void*); void NoOp(int,const wchar_t*);}
 class OnlineFeatures {public: std::wstring GetResultText(int);}; class EclipseGame {public: static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures();};
-namespace ECMemory {void operator_delete(void*);}
 namespace Online {class HttpRecord {public: HttpRecord(); ~HttpRecord(); unsigned char unk00; int unk04;}; class HttpRequest {public: unsigned char flag0; int unk4; void BuildHeaders(void*); void BuildQueryString(void*);};}
-void* __cdecl operator_new(unsigned);
 __forceinline void LOG(std::wstring& s) {Stub::NoOp(0,s.FUN_004C3AE0().c_str());}
 // From src/Online/0x0048F720_HttpManager_Abort.cpp
 // FUNCTION: 0x0048F720
@@ -211,7 +209,7 @@ HttpManager::HttpManager() : queue(0), records(0)
     }
     strncpy(name, src, 0x20);
     if ((unsigned)tmp[6] >= 0x10) {
-        ECMemory::operator_delete((void*)tmp[1]);
+        ::operator delete((void*)tmp[1]);
     }
 }
 
@@ -271,16 +269,16 @@ void HttpManager::UpdateDownload()
         while (n > 0) {
             char* dst;
             if (unk4c == 0) {
-                dst = (char*)operator_new(n + 1);
+                dst = (char*)::operator new(n + 1);
                 memset(dst, 0, n + 1);
                 strncpy(dst, recv, n);
             } else {
-                dst = (char*)operator_new(unk8 + n + 1);
+                dst = (char*)::operator new(unk8 + n + 1);
                 memset(dst, 0, unk8 + n + 1);
                 strncpy(dst, (char*)unk4c, unk8);
                 strncat(dst + unk8, recv, n);
                 if (unk4c != 0) {
-                    operator_delete((void*)unk4c);
+                    ::operator delete((void*)unk4c);
                     unk4c = 0;
                 }
             }
@@ -319,13 +317,13 @@ void HttpManager::UpdateDownload()
             unk10[3] = 0;
             unk10[2] = 0;
             if (unk10[0] != 0) {
-                operator_delete((void*)unk10[0]);
+                ::operator delete((void*)unk10[0]);
                 unk10[0] = 0;
             }
             unk4 = 0;
             tick = 0;
             if (unk4c != 0) {
-                operator_delete((void*)unk4c);
+                ::operator delete((void*)unk4c);
                 unk4c = 0;
             }
             unk50 = 0;

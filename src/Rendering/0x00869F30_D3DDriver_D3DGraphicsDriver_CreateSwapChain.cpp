@@ -1,7 +1,6 @@
 #include <d3d9.h>
 
 void* __cdecl memset(void* dst, int value, unsigned int count);
-void* __cdecl operator_new(unsigned int size);
 
 namespace D3DDriver {
 

@@ -1,5 +1,4 @@
 #include <hash_map>
-void __cdecl operator_delete(void*);
 namespace ECResMan {
 class Resource { public: ~Resource(); };
 class ResourceMap : public stdext::hash_map<int, Resource*> {
@@ -17,7 +16,7 @@ void ECResMan::ResourceMap::Remove(const int& key)
             erase(it);
             if (p) {
                 p->~Resource();
-                operator_delete(p);
+                ::operator delete(p);
             }
         }
     }

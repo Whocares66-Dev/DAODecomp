@@ -1,7 +1,5 @@
 #include <string.h>
 
-void __cdecl operator_delete(void* p);
-void* __cdecl operator_new(unsigned int size);
 
 struct Label { int a[4]; };
 class CResGFF {
@@ -46,7 +44,7 @@ int CResGFF::AddLabel(char* label)
             
             void* dst = new Label[*(volatile int*)&unk34];
             memcpy(dst, unk30, uVar1 << 4);
-            operator_delete(unk30);
+            ::operator delete(unk30);
             unk30 = (int*)dst;
         }
         unk1C[7] = (int)(uVar1 + 1);

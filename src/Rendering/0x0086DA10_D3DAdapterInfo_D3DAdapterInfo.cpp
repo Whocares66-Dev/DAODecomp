@@ -7,7 +7,6 @@ public:
     ~D3DDeviceInfo();
 };
 
-void __cdecl operator_delete(void* p);
 
 namespace std {
 template<class T>
@@ -78,7 +77,7 @@ D3DAdapterInfo::~D3DAdapterInfo()
             D3DDeviceInfo* d = v->at(i);
             if (d != 0) {
                 d->~D3DDeviceInfo();
-                operator_delete(d);
+                ::operator delete(d);
             }
             ++i;
         } while (i < count);

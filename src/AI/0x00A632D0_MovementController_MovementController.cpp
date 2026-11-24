@@ -10,7 +10,6 @@ namespace Pathfinding {
 class World;
 }
 
-void* operator_new(unsigned int size);
 
 // Restore the scalar construction used by controller vectors.
 struct ControllerGroundNormal : Vector4f {

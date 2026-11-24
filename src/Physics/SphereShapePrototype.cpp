@@ -1,6 +1,5 @@
 #include "../../include/Physics/SphereShapePrototype.h"
 
-void* operator_new(unsigned int size);
 
 // From src/Physics/0x0052D430_Physics_SphereShapePrototype_SphereShapePrototype.cpp
 // FUNCTION: 0x0052D430

@@ -24,7 +24,6 @@ public:
     virtual void Slot9(void* p);
 };
 
-void* operator_new(unsigned int size);
 
 // From src/Messaging/0x005D4110_SaveGameMessage_SaveGameMessage.cpp
 // FUNCTION: 0x005D4110

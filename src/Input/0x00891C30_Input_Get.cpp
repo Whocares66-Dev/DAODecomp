@@ -1,4 +1,3 @@
-void* __cdecl operator_new(unsigned int size);
 
 class Input {
 public:

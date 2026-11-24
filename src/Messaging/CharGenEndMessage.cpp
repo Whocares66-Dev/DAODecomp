@@ -5,7 +5,6 @@ extern unsigned int DAT_00C1D264;
 
 
 
-void* operator_new(unsigned int size);
 
 // From src/Messaging/0x007FC080_CharGenEndMessage_GetType.cpp
 // FUNCTION: 0x007FC080

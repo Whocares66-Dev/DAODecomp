@@ -10,7 +10,6 @@
 #undef GUISystem
 #undef DragonAgeGUISystem
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class IGUISystem {
@@ -65,7 +64,7 @@ template<> __forceinline QuestHandler::MemberFunctionMessageHandler() {
 // FUNCTION: 0x0060D4F0
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToQuestMessage()
 {
-    void* storage = operator_new(0x10);
+    void* storage = ::operator new(0x10);
     QuestHandler* h = storage ? new(storage) QuestHandler : 0;
     if ((GoToQuestMessage::GetType::s_guard & 1) == 0) {
         GoToQuestMessage::GetType::s_guard |= 1;

@@ -1,5 +1,3 @@
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 struct DisplaySettings {
     int v[0x12];
@@ -17,8 +15,8 @@ public:
 // FUNCTION: 0x00869B90
 bool D3DDriver::D3DGraphicsDriver::SetDisplaySettings(const DisplaySettings* settings)
 {
-    operator_delete(parameterCopy);
-    DisplaySettings* p = (DisplaySettings*)operator_new(0x48);
+    ::operator delete(parameterCopy);
+    DisplaySettings* p = (DisplaySettings*)::operator new(0x48);
     parameterCopy = p;
     *p = *settings;
     return true;

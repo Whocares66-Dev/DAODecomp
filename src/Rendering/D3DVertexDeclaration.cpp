@@ -2,7 +2,6 @@
 
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
-void* operator_new(unsigned int size);
 
 namespace D3DDriver {
 struct Entry8 { unsigned char b[8]; };
@@ -13,7 +12,6 @@ struct CreateDeviceDeclarationElement { int stream; int offset; int type; int us
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Rendering/0x00879DC0_D3DDriver_D3DVertexDeclaration_Bind.cpp
@@ -98,5 +96,5 @@ void D3DDriver::D3DVertexDeclaration::OnDeviceLost(int unused)
 D3DDriver::D3DVertexDeclaration::~D3DVertexDeclaration()
 {
     d3dDeclaration->Release();
-    ECMemory::operator_delete(elements);
+    ::operator delete(elements);
 }

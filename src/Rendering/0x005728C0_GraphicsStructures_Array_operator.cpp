@@ -1,5 +1,3 @@
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count) throw();
 
 namespace Math {
@@ -28,7 +26,7 @@ void* GraphicsStructures::Array::operator=(void* src)
     size = s->size;
     capacity = s->capacity;
     if (data != 0) {
-        operator_delete(data);
+        ::operator delete(data);
     }
     memcpy(data = new Math::Vector4f[s->capacity], s->data, size << 4);
     return this;

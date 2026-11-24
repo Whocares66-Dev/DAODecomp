@@ -10,7 +10,6 @@ public:
     static void* StaticClassIdPtr();
 };
 extern ClassInfoNode DAT_00BF0C2C;
-void* operator_new(unsigned int);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace Registration {
 class GUISystem : public GUI::GUISystem {

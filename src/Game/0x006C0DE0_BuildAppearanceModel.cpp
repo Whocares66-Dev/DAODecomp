@@ -18,8 +18,6 @@ class AnimBase { public: void AddLodModelName(void*,unsigned); static bool LoadA
 class Core { public: template<class T> T* VectorAtOrEmpty(unsigned); };
 class CAppearance { public: char pad0[0x58]; unsigned short appearanceType, originalAppearanceType; char pad1[0xcc]; char unk128; char pad2[0xbb]; ResourceHandle morphRef; void* GetHeadMorph(bool); unsigned GetModelKind(unsigned char); ECBase::ECString PartModelName(int,int,bool); void HeadModels(std::vector<ECBase::ECString>*,bool,char); bool BodyModels(std::vector<ECBase::ECString>*,ECBase::ECDynArray<TintBlock>*); static bool SetupHeadParts(CAppearance*,AnimBase*); };
 namespace D3DDriver { class D3DGraphicsDriverManager { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void* GetDriver(); static D3DGraphicsDriverManager* Get(); }; }
-void* operator_new(unsigned);
-void __cdecl operator_delete(void*);
 // FUNCTION: 0x006C0DE0
 bool BuildAppearanceModel(CAppearance* appearance, AnimBase* anim, bool mode, unsigned id) {
  appearance->unk128=0;
@@ -29,12 +27,12 @@ bool BuildAppearanceModel(CAppearance* appearance, AnimBase* anim, bool mode, un
   if(type==original) {
   Gff4::BlockRef list; SaveGame* save=g_clientExoApp->saveGame; Gff4::BlockRef root=save->GetPlayerCharCharStruct();
   if(root.a && (root.GetStructFieldRef(&list,0x4236), list.a) && list.GetListCount()>0) {
-   unsigned count=list.GetListCount(); char* data=(char*)operator_new(count);
+   unsigned count=list.GetListCount(); char* data=(char*)::operator new(count);
    for(unsigned i=0;i<count;++i) data[i]=list.GetListElementByte(i);
    struct { void* data; unsigned size; } input={data,count};
    GraphicsStructures::MorphBuilderXML builder(D3DDriver::D3DGraphicsDriverManager::Get()->GetDriver());
    if(((GraphicsStructures::Morph*)&builder)->Load(&input)) { Multithreading::SynchSafePointer<int> p(builder.TakeMorph()); if(p.target) appearance->morphRef=*(ResourceHandle*)&p; }
-   operator_delete(data);
+   ::operator delete(data);
   }
  }
  }

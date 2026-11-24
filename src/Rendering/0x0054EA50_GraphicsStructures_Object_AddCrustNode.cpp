@@ -1,4 +1,3 @@
-void* operator_new(unsigned int size);
 
 namespace std {
 struct _Tree {

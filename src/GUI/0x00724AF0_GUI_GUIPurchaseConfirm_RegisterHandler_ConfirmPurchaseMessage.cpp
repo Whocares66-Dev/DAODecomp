@@ -32,13 +32,12 @@ template<> inline PurchaseHandler::MemberFunctionMessageHandler() {
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage;
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00724AF0
 void GUI::GUIPurchaseConfirm::RegisterHandler_ConfirmPurchaseMessage() {
     typedef PurchaseHandler Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

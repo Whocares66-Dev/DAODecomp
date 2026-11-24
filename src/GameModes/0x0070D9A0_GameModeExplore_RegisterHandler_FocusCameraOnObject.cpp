@@ -2,7 +2,6 @@
 
 #include "MessageRegistry.h"
 #include "FocusCameraOnObject.h"
-void* operator_new(unsigned int size);
 
 // Function-local initialization guard not exposed by the message header.
 extern int DAT_00C1D264;
@@ -32,7 +31,7 @@ extern int DAT_00B1647C;
 // FUNCTION: 0x0070D9A0
 void GameModeExplore::RegisterHandler_FocusCameraOnObject() {
     FocusCameraHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(FocusCameraOnObjectMessage*) = &GameModeExplore::HandleMessage_FocusCameraOnObject;
         FocusCameraHandler::Target v;

@@ -21,13 +21,12 @@
 #define SaveLoadProxy SaveLoadProxy; __pragma(pop_macro("SaveLoadProxy")) __pragma(pop_macro("HandleMessage")) class SaveLoadProxy
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // FUNCTION: 0x006D1B40
 void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteSaveGameMessage, &SaveLoadProxy::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         typedef bool (SaveLoadProxy::*Method)(const DeleteSaveGameMessage&);

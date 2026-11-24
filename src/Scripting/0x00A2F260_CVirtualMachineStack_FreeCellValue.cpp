@@ -14,7 +14,6 @@ namespace std {
     };
 }
 
-void __cdecl operator_delete(void* p);
 
 
 
@@ -35,7 +34,7 @@ void CVirtualMachineStack::FreeCellValue(int type, void** cell)
         void* p = *cell;
         if (p != 0) {
             ((std::wstring*)p)->~wstring();
-            operator_delete(p);
+            ::operator delete(p);
             *cell = 0;
         }
     }

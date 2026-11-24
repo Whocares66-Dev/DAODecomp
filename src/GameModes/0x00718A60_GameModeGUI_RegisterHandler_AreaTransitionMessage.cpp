@@ -10,7 +10,6 @@
 #undef GameMode
 #include "Messages/Private/MessageHandler.h"
 
-void* operator_new(unsigned int size);
 typedef Messages::ClassInfo ClassInfo;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -42,7 +41,7 @@ public:
 void GameModeGUI::RegisterHandler_AreaTransitionMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, AreaTransitionMessage, &GameModeGUI::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

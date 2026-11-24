@@ -70,7 +70,6 @@ struct MorphSource {
     int size;
 };
 
-void* operator_new(unsigned int size);
 
 void* operator new(unsigned int size);
 

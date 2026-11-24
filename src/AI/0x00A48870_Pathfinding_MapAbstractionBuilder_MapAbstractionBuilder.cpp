@@ -4,7 +4,6 @@ template<class T, class A, class Tag> void _Destroy_range(T first, T last, A& al
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Pathfinding {
@@ -37,7 +36,7 @@ MapAbstractionBuilder::~MapAbstractionBuilder()
     BlockVec* a = &v20;
     if (a->first != 0) {
         std::_Destroy_range(a->first, a->last, *a, tag);
-        ECMemory::operator_delete(a->first);
+        ::operator delete(a->first);
     }
     a->first = (void*)zero;
     a->last = (void*)zero;
@@ -45,13 +44,13 @@ MapAbstractionBuilder::~MapAbstractionBuilder()
     BlockVec* b = &v10;
     if (b->first != 0) {
         std::_Destroy_range(b->first, b->last, *b, tag);
-        ECMemory::operator_delete(b->first);
+        ::operator delete(b->first);
     }
     b->first = (void*)zero;
     b->last = (void*)zero;
     b->end = zero;
     if (ptr04 != 0) {
-        ECMemory::operator_delete(ptr04);
+        ::operator delete(ptr04);
     }
     ptr04 = (void*)zero;
     unk08 = zero;

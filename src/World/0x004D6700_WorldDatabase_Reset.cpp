@@ -1,6 +1,5 @@
 #include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace WorldDatabase {
@@ -22,15 +21,15 @@ void WorldDatabase::Reset(bool recreatePools)
 {
     DeleteAllObjects();
     if (idPoolGroup0 != 0) {
-        ECMemory::operator_delete(idPoolGroup0);
+        ::operator delete(idPoolGroup0);
         idPoolGroup0 = 0;
     }
     if (idPoolGroup1 != 0) {
-        ECMemory::operator_delete(idPoolGroup1);
+        ::operator delete(idPoolGroup1);
         idPoolGroup1 = 0;
     }
     if (idPoolGroup2 != 0) {
-        ECMemory::operator_delete(idPoolGroup2);
+        ::operator delete(idPoolGroup2);
         idPoolGroup2 = 0;
     }
     if (recreatePools) {

@@ -11,7 +11,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GameModeController
 
-void* operator_new(unsigned int size);
 
 using Messages::ClassInfo;
 
@@ -47,7 +46,7 @@ public:
 // FUNCTION: 0x006404F0
 void GameModeController::RegisterHandler_GameMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage, &GameModeController::HandleMessage_GameMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         struct HandlerTarget {

@@ -28,7 +28,6 @@ public:
 }
 }
 
-void* operator_new(unsigned int size);
 
 class GameModeController : public MessageDeclarations::Messages::MessageReceiverStub, public MessageDeclarations::Messages::ObserverStub {
 public:
@@ -48,7 +47,7 @@ extern int DAT_00B0660C;
 
 // FUNCTION: 0x006417F0
 void GameModeController::RegisterHandler_SetGameModeMessage() {
-    GUIMessageHandler* h = (GUIMessageHandler*)operator_new(0x10);
+    GUIMessageHandler* h = (GUIMessageHandler*)::operator new(0x10);
     if (h != 0) {
         h->vptr = &DAT_00B0660C;
         h->fn = &GameModeController::HandleMessage_SetGameModeMessage;

@@ -12,7 +12,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {

@@ -5,7 +5,6 @@
 #undef CCCreature
 #include "MessageRegistry.h"
 
-void* operator_new(unsigned int size);
 
 class CCObject {
 public:
@@ -33,7 +32,7 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 // FUNCTION: 0x006B0E90
 void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
 {
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         new (h) Handler();
     } else {

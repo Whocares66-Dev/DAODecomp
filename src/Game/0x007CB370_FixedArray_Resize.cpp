@@ -4,7 +4,6 @@ struct PointerArray {
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 struct Pair {
     unsigned int first;
@@ -33,7 +32,7 @@ void FixedArray::Resize(unsigned int count)
                 ++i;
             } while (i < n);
         }
-        operator_delete(_Data);
+        ::operator delete(_Data);
         _Data = dst;
         _Count = count;
     } else {

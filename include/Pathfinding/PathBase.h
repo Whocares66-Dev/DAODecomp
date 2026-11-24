@@ -1,6 +1,5 @@
 #pragma once
 
-namespace ECMemory { void operator_delete(void* p); }
 #include <vector>
 
 namespace Pathfinding {

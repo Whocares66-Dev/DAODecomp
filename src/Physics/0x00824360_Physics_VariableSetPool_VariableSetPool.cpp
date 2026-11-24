@@ -12,7 +12,6 @@ template<class T> struct ECDynArray {
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 namespace std {
 template<class T>
@@ -62,7 +61,7 @@ Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::~Variabl
     unsigned int i = 0;
     if (items.size() > 0) {
         do {
-            operator_delete((void*)items.At(i));
+            ::operator delete((void*)items.At(i));
             ++i;
         } while (i < items.size());
     }

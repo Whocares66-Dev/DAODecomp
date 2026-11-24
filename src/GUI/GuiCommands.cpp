@@ -12,13 +12,11 @@ __forceinline unsigned int HashString(const std::string& s, std::wstring* name) 
 
 unsigned int Crc32(const unsigned char*, unsigned int);
 
-void __cdecl operator_delete(void*);
 
 __forceinline unsigned Hash(const std::string& temp, std::wstring* name) { unsigned len = name->length; return Crc32((const unsigned char*)temp.c_str(), len); }
 
 typedef void (*FSCommandFn)();
 
-void operator_delete(void* p);
 
 namespace GuiExternal {
 void AbilityExists();

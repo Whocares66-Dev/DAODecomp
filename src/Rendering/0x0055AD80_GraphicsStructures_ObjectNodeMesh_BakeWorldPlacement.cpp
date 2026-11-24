@@ -6,7 +6,6 @@
 #include <new>
 #include <intrin.h>
 #include <xmmintrin.h>
-void* operator_new(unsigned int size);
 
 
 namespace Math {
@@ -138,7 +137,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
         delete oldSphere;
         boundSphere164 = 0;
     }
-    void* mem = operator_new(0x30);
+    void* mem = ::operator new(0x30);
     Math::Sphere* ns;
     if (mem != 0) {
         ns = (Math::Sphere*)mem;

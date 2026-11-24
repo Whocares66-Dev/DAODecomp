@@ -38,7 +38,6 @@ unsigned GUILevelUp::GetClassInfo::s_guard;
 }
 unsigned Messages::GameMessage::GetType::s_guard;
 unsigned CharGenStartMessage::GetType::s_guard;
-void* __cdecl operator_new(unsigned int size);
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef bool (GUI::GUILevelUp::*LevelUpCallback)(const CharGenStartMessage&);
@@ -51,7 +50,7 @@ template<> inline StartHandler::MemberFunctionMessageHandler() {
 void GUI::GUILevelUp::RegisterHandler_CharGenStartMessage()
 {
     StartHandler* h;
-    void* mem = operator_new(sizeof(StartHandler));
+    void* mem = ::operator new(sizeof(StartHandler));
     if (mem != 0) {
         h = static_cast<StartHandler*>(mem);
         h->StartHandler::MemberFunctionMessageHandler();

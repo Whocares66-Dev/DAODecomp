@@ -13,8 +13,6 @@ struct __declspec(align(16)) V4 {
     float x, y, z, w;
 };
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 class SoundEventInstance {
 public:
@@ -25,8 +23,8 @@ public:
     void SetReverbPresetName(const std::wstring& name);
     bool Resolve(const std::wstring& name, bool loadProject, bool precache, bool mode);
     bool Start(int startArg, bool cutsceneScale);
-    static void* operator new(unsigned size) { return operator_new(size); }
-    static void operator delete(void* p) { operator_delete(p); }
+    static void* operator new(unsigned size) { return ::operator new(size); }
+    static void operator delete(void* p) { ::operator delete(p); }
 };
 
 class SoundEmitter {
@@ -36,8 +34,8 @@ public:
     void SetPosition(const V4* position);
     void SetFromRotation(void* quat);
     void AttachInstance(void* instance);
-    static void* operator new(unsigned size) { return operator_new(size); }
-    static void operator delete(void* p) { operator_delete(p); }
+    static void* operator new(unsigned size) { return ::operator new(size); }
+    static void operator delete(void* p) { ::operator delete(p); }
 };
 
 class SoundManager {

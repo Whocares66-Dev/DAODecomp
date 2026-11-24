@@ -1,7 +1,6 @@
 // Candidate for 0x007DECB0 EC::Cutscene::ActorMember168Core::~ActorMember168Core.
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 struct Elem;
@@ -21,7 +20,7 @@ struct ListHolder {
     std::list<Elem> lst;
     __forceinline void Release() {
         lst.clear();
-        ECMemory::operator_delete(lst.head);
+        ::operator delete(lst.head);
         lst.head = 0;
     }
 };
@@ -44,7 +43,7 @@ public:
 EC::Cutscene::ActorMember168Core::~ActorMember168Core()
 {
     if (unk14 != 0) {
-        ECMemory::operator_delete(unk14);
+        ::operator delete(unk14);
     }
     unk14 = 0;
     unk18 = 0;

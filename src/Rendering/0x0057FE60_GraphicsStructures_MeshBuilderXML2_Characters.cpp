@@ -1,6 +1,4 @@
 #include "GraphicsStructures/StreamDataXMLBuilder.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 void* __cdecl memset(void* dst, int value, unsigned int count);
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -43,7 +41,7 @@ void GraphicsStructures::MeshBuilderXML2::Characters(const wchar_t* text, int le
                 b->unk48 = cap;
                 if (b->unk40 != 0) {
                     memcpy(dst, b->unk40, b->unk44 * 2);
-                    operator_delete(b->unk40);
+                    ::operator delete(b->unk40);
                 }
                 b->unk40 = dst;
             }

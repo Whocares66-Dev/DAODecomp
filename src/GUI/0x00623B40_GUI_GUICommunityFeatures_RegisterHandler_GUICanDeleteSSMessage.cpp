@@ -8,7 +8,6 @@
 #undef GUICommunityFeatures
 #include "GUICanDeleteSSMessage.h"
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {
@@ -43,7 +42,7 @@ extern int DAT_00c34064;
 // FUNCTION: 0x00623B40
 void GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage() {
     Handler* p =
-        (Handler*)operator_new(0x10);
+        (Handler*)::operator new(0x10);
     Handler* h;
     if (p) {
         p->Handler::MemberFunctionMessageHandler();

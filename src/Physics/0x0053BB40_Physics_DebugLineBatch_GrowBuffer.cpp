@@ -1,6 +1,4 @@
 #include <string.h>
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 namespace Physics {
 class DebugLineBatch {
 public:
@@ -19,10 +17,10 @@ void Physics::DebugLineBatch::GrowBuffer(unsigned int count)
 {
     if (count > usedLines) {
         unsigned int bytes = (unsigned int)((float)(vertexStride * count * 2) * 1.4140000343322754);
-        void* dst = operator_new(bytes);
+        void* dst = ::operator new(bytes);
         if (usedLines > 0)
             memcpy(dst, cpuBuffer, vertexStride * usedLines * 2);
-        operator_delete(cpuBuffer);
+        ::operator delete(cpuBuffer);
         bufferBytes = bytes;
         cpuBuffer = dst;
     }

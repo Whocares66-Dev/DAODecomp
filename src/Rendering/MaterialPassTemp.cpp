@@ -1,8 +1,6 @@
 #include "../../include/Graphics/MaterialPassTemp.h"
-void* operator_new(unsigned int size);
 int __cdecl _wcsicmp(const wchar_t*,const wchar_t*);
 struct Stub { void NoOp_4(void*); };
-void operator_delete(void*);
 class Core { public: int unk0; void* begin; void* end; void* capacity; template<class T> __declspec(noinline) unsigned VectorIndexOf(const T& value) { T* last=(T*)end; if(last<(T*)begin) _invalid_parameter_noinfo(); T* first=(T*)begin; if((T*)end<first) _invalid_parameter_noinfo(); T* current=first; while(current!=last) { if(*current==value) break; ++current; } last=(T*)end; if(last<(T*)begin) _invalid_parameter_noinfo(); if(this==0) _invalid_parameter_noinfo(); if(current==last) return -1; first=(T*)begin; if((T*)end<first) _invalid_parameter_noinfo(); if(this==0) _invalid_parameter_noinfo(); return current-first; } };
 #define pad0 ((int*)this + 1)
 #define arrA (*(std::vector<Graphics::MaterialArtParameter*>*)((char*)this+0x94))
@@ -206,7 +204,7 @@ Graphics::MaterialPassTemp::~MaterialPassTemp()
     int retIter[2];
     t->erase(retIter, t, firstNode, t, lastNode);
     void* head = t->head;
-    operator_delete(head);
+    ::operator delete(head);
     t->head = 0;
     t->unk8 = 0;
 }

@@ -59,8 +59,6 @@ public:
 };
 }
 
-void __cdecl operator_delete(void* p);
-void* operator_new(unsigned int size);
 
 class CCArea {
 public:
@@ -93,11 +91,11 @@ void CCArea::LoadStaticPhysicsFile(void* position)
 
                     file.Read(&size, 4, 1);
                     if (size != 0) {
-                        void* buf = operator_new(size);
+                        void* buf = ::operator new(size);
                         if (buf != 0) {
                             file.Read(buf, 1, size);
                             physics->LoadFromBuffer(buf, 0);
-                            operator_delete(buf);
+                            ::operator delete(buf);
                         }
                     }
                 }

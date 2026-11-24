@@ -1,11 +1,10 @@
 #include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
 
-void operator_delete(void* p);
 
 inline NetworkStrings::string::~string()
 {
     if (const_cast<unsigned&>(cap18) >= 16)
-        operator_delete(*(void**)const_cast<char*>(buf));
+        ::operator delete(*(void**)const_cast<char*>(buf));
     const_cast<unsigned&>(cap18) = 15;
     size14 = 0;
     const_cast<char*>(buf)[0] = 0;
@@ -18,8 +17,6 @@ __forceinline const char* StringData(const NetworkStrings::string& text)
         : const_cast<const char*>(text.buf);
 }
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 class CNetLayer {
 public:
@@ -131,13 +128,13 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
             state.list = list;
             state.count = count;
             while (state.count > 0) {
-                unsigned int* outAddress = (unsigned int*)operator_new(0x10);
-                void* unused = operator_new(0x10);
+                unsigned int* outAddress = (unsigned int*)::operator new(0x10);
+                void* unused = ::operator new(0x10);
                 bool failed = internal->ParseAddressString((char*)StringData(state.list->FUN_004C3AE0()), &parsed.outKind, outAddress, unused, &parsed.outPort) == 0;
                 if (!failed) {
                     FindOrAddEndpoint(parsed.outKind, outAddress, (int)unused, parsed.outPort);
-                    operator_delete(outAddress);
-                    operator_delete(unused);
+                    ::operator delete(outAddress);
+                    ::operator delete(unused);
                 }
                 state.list = (NetworkStrings::wstring*)((char*)state.list + 0x1c);
                 --state.count;

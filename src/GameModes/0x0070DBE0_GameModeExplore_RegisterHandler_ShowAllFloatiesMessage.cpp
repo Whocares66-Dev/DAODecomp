@@ -12,7 +12,6 @@
 #include "ShowAllFloatiesMessage.h"
 #undef s_classInfo
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 typedef Messages::ClassInfo ClassInfo;
 #define ShowAllFloatiesMessage_type_guard ShowAllFloatiesMessage::GetType::s_guard
 #define GameMessage_type_guard Messages::GameMessage::GetType::s_guard
@@ -29,7 +28,7 @@ class GameMode { public: static void* StaticClassInfo(); };
 // FUNCTION: 0x0070DBE0
 void GameModeExplore::RegisterHandler_ShowAllFloatiesMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowAllFloatiesMessage, &GameModeExplore::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     Handler* p;
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();

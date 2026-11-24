@@ -5,7 +5,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef CCParty
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern unsigned int DAT_00C33200;
 extern unsigned int DAT_00C1D264;
@@ -38,7 +37,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x006396B0
 void CCParty::RegisterHandler_SelectNextCharacterMessage()
 {
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
     } else {

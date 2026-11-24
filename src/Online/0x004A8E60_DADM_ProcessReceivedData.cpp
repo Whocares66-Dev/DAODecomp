@@ -1,6 +1,5 @@
 #include "DADM/PacketBuffer.h"
 
-void operator_delete(void* p);
 
 // FUNCTION: 0x004A8E60
 void DADM::ProcessReceivedData()
@@ -19,7 +18,7 @@ void DADM::ProcessReceivedData()
             PacketBuffer* q = packet;
             if (q != 0) {
                 q->~PacketBuffer();
-                operator_delete(q);
+                ::operator delete(q);
             }
             packet = 0;
         } else {

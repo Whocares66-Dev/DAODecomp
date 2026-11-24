@@ -32,7 +32,6 @@ Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo Messages::MessageReceiver::s_classInfo;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll,
     UpdatePortraitMessage, &GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage> PortraitHandler;
 __forceinline PortraitHandler* ConstructHandler(PortraitHandler* h,
@@ -46,7 +45,7 @@ __forceinline PortraitHandler* ConstructHandler(PortraitHandler* h,
 // FUNCTION: 0x007BC8E0
 void GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage()
 {
-    PortraitHandler* h = static_cast<PortraitHandler*>(operator_new(0x10));
+    PortraitHandler* h = static_cast<PortraitHandler*>(::operator new(0x10));
     if (h) {
         h = ConstructHandler(h, &GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
     } else {

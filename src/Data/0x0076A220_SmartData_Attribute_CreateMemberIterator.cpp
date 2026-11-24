@@ -1,8 +1,7 @@
 #include "SmartData/ArrayMemberIteratorImpl.h"
-void* operator_new(unsigned int size);
 inline void* operator new(unsigned int size, SmartData::UIntArray* c) throw() {
     SmartData::ArrayMemberIteratorImpl<SmartData::UIntArray>* p =
-        (SmartData::ArrayMemberIteratorImpl<SmartData::UIntArray>*)operator_new(size);
+        (SmartData::ArrayMemberIteratorImpl<SmartData::UIntArray>*)::operator new(size);
     if (p) p->container = c;
     return p;
 }

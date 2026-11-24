@@ -12,7 +12,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -22,7 +21,7 @@ void* SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>, Sma
 {
     typedef ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*> Array;
     typedef SmartData::PointerArrayMemberIteratorImpl<Array> Iter;
-    void* m = operator_new(0xc);
+    void* m = ::operator new(0xc);
     if (m != 0) {
         Iter* it = (Iter*)m;
         it->view = (Array*)((char*)this + 0xc);

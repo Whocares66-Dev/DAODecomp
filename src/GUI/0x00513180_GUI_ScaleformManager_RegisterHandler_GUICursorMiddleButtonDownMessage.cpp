@@ -45,7 +45,6 @@ extern unsigned int DAT_00C3139C; // GUI::ScaleformManager::GetClassInfo::s_guar
 extern ClassNode DAT_00BF620C;    // GUICursorMiddleButtonDownMessage::s_classInfo
 extern ClassNode DAT_00BF64EC;    // GUI::ScaleformManager::s_classInfo
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00513180
 void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage() {

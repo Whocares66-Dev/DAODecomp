@@ -20,7 +20,7 @@ template<int N>
 bool ChunkPool<N>::Grow(unsigned int count)
 {
     unsigned int n = count > 1 ? count : 1;
-    char* chunk = (char*)operator_new(n * N);
+    char* chunk = (char*)::operator new(n * N);
     if (chunk == 0) {
         return false;
     }
@@ -84,7 +84,7 @@ ChunkPool<N>::~ChunkPool()
     if (((std::vector<unsigned int>*)this)->size() > 0) {
         do {
             ECBase::ECDynArray<void*>* b = (ECBase::ECDynArray<void*>*)&chunks;
-            operator_delete(*(void**)b->At(i));
+            ::operator delete(*(void**)b->At(i));
             ++i;
         } while (i < ((std::vector<unsigned int>*)this)->size());
     }
@@ -101,7 +101,7 @@ bool ChunkPool<160>::Grow(unsigned int n)
     if (cnt <= 1) {
         cnt = 1;
     }
-    void* p = operator_new(cnt * 0xa0);
+    void* p = ::operator new(cnt * 0xa0);
     if (p == 0) {
         return false;
     }

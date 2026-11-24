@@ -1,7 +1,6 @@
 #include "../../include/MovementParameters.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/AI/0x00A62590_MovementParameters_MovementParameters.cpp
@@ -9,7 +8,7 @@ void operator_delete(void* p);
 MovementParameters::~MovementParameters()
 {
     if (stampRecord != 0) {
-        ECMemory::operator_delete(stampRecord);
+        ::operator delete(stampRecord);
         stampRecord = 0;
     }
 }

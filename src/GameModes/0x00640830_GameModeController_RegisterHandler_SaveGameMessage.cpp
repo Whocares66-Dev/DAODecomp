@@ -2,7 +2,6 @@
 
 #include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 class GameModeController {
 public:
@@ -26,7 +25,7 @@ extern int DAT_00B06654;
 
 // FUNCTION: 0x00640830
 void GameModeController::RegisterHandler_SaveGameMessage() {
-    SaveGameHandler* h = (SaveGameHandler*)operator_new(0x10);
+    SaveGameHandler* h = (SaveGameHandler*)::operator new(0x10);
     if (h != 0) {
         bool (GameModeController::*pm)(void*) = &GameModeController::HandleMessage_LoadGameMessage;
         SaveGameHandler::Target v;

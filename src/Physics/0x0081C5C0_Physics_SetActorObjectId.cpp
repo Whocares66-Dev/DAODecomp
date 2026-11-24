@@ -1,5 +1,4 @@
 #include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
@@ -48,7 +47,7 @@ void __cdecl Physics::Physics::SetActorObjectId(void* actor, int objectId) {
         ::Physics::ActorBase* a = (::Physics::ActorBase*)actor;
         if (a->GetState58() != 4 && objectId != -1) {
             if (a->userRec == 0) {
-                void* mem = operator_new(0x10);
+                void* mem = ::operator new(0x10);
                 ::Physics::ActorUserRecord* r = (mem != 0) ? new (mem) ::Physics::ActorUserRecord() : 0;
                 r->objectId = objectId;
                 a->userRec = r;

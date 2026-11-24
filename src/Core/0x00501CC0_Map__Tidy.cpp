@@ -16,13 +16,12 @@ struct Map {
     void _Tidy();
 };
 
-void __cdecl operator_delete(void* p);
 
 // FUNCTION: 0x00501CC0
 void Map::_Tidy()
 {
     erase(TreeIter(this, *(void**)head), TreeIter(this, head));
-    operator_delete(head);
+    ::operator delete(head);
     head = 0;
     size = 0;
 }

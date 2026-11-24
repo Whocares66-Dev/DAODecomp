@@ -1,6 +1,5 @@
 #include "../../include/SyncAlign.h"
 
-void* operator_new(unsigned int size);
 
 class CClientExoApp {
 public:

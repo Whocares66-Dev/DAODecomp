@@ -1,7 +1,5 @@
 #include <string.h>
 
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 void* __cdecl memcpy(void* dst, const void* src, size_t count);
 
 struct CResGFFEntry {
@@ -46,7 +44,7 @@ unsigned int CResGFF::AddStruct(unsigned int type)
             unk4 = (int)(old * 2);
             CResGFFEntry* dst = new CResGFFEntry[*(volatile int*)&unk24];
             memcpy(dst, unk20, count * 12);
-            operator_delete(unk20);
+            ::operator delete(unk20);
             unk20 = (int*)dst;
         }
         unk1C[3] = count + 1;

@@ -46,7 +46,7 @@ void EclipseGame::ProcessCommandIni()
     unsigned nl = 0;
     unsigned pos = 0;
     if (f) {
-        char* buf = (char*)operator_new(f->Size() + 1);
+        char* buf = (char*)::operator new(f->Size() + 1);
         if (buf) {
             unsigned n = f->Read(buf, 1, f->Size());
             if (n > 0) {

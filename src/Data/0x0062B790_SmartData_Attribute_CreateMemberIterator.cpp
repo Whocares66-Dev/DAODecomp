@@ -1,6 +1,5 @@
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
 namespace SmartData {
@@ -20,7 +19,7 @@ template <>
 void* SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >* p =
-        (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >*)operator_new(0xc);
+        (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >*)::operator new(0xc);
     if (p != 0) {
         p->view = (ECBase::ECDynArray<AbilityInstance*>*)((char*)this + 0xc);
         new (p) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance*> >;

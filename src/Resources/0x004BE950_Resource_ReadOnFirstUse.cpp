@@ -32,7 +32,6 @@ struct ResourceReadFlags {
     bool read;
 };
 
-void operator_delete(void* p);
 
 // FUNCTION: 0x004BE950
 void Resource::ReadOnFirstUse() {
@@ -60,7 +59,7 @@ void Resource::ReadOnFirstUse() {
                 if (!proc->IsDone()) {
                     if (!flags.borrowed) {
                         void* old = load.bytes;
-                        operator_delete(old);
+                        ::operator delete(old);
                     }
                     load.bytes = o1;
                 }

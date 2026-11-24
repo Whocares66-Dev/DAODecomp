@@ -42,7 +42,6 @@ public:
 };
 
 __declspec(dllimport) NxFoundationSDK* NxGetFoundationSDK();
-void* operator_new(unsigned int size);
 
 namespace Physics {
 class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint {

@@ -49,7 +49,6 @@ public:
     int unk1c;
 };
 
-void* operator_new(unsigned int size);
 
 namespace GraphicsStructures { class Object { public:
 virtual void vf00();

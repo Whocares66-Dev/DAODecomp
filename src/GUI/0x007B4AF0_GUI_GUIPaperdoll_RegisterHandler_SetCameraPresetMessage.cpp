@@ -30,14 +30,13 @@ int GUIPaperdoll::GetClassInfo::s_guard;
 Messages::ClassInfo SetCameraPresetMessage::s_classInfo;
 unsigned int SetCameraPresetMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007B4AF0
 void GUI::GUIPaperdoll::RegisterHandler_SetCameraPresetMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUIPaperdoll,
         SetCameraPresetMessage, &GUIPaperdoll::HandleMessage_SetCameraPresetMessage> Handler;
-    Handler* h = static_cast<Handler*>(operator_new(16));
+    Handler* h = static_cast<Handler*>(::operator new(16));
     if (h) {
         h->Handler::MemberFunctionMessageHandler();
         bool (GUIPaperdoll::*callback)(const SetCameraPresetMessage&) = &GUIPaperdoll::HandleMessage_SetCameraPresetMessage;

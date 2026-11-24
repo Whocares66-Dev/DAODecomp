@@ -8,7 +8,6 @@ namespace std {
 void* _Copy_opt(void* first, void* last, void* dest);
 }
 
-void operator_delete(void* p);
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -61,7 +60,7 @@ template<> void* ECBase::ECDynArray<Math::VectorUA4f>::Assign(const void* other)
         last = uninitialized_copy(mid, src->last, last);
     } else {
         if (first != 0) {
-            operator_delete(first);
+            ::operator delete(first);
         }
         unsigned int m = src->first == 0 ? 0 : (unsigned int)(src->last - src->first);
         if (FUN_00A4ED30(m) != 0) {

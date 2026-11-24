@@ -75,7 +75,6 @@ public:
 };
 
 extern IGraphics* g_graphics;
-void __cdecl operator_delete(void* p);
 
 class ExploredAreaMap {
 public:
@@ -109,7 +108,7 @@ ExploredAreaMap::~ExploredAreaMap()
         refreshOperation = 0;
     }
     if (bits != 0) {
-        operator_delete(bits);
+        ::operator delete(bits);
         bits = 0;
     }
     if (s_current == this) {

@@ -17,7 +17,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-void* operator_new(unsigned int size);
 
 class ScriptCommand {
 public:

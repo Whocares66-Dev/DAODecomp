@@ -207,8 +207,6 @@ public:
     static TokenManager* Get();
 };
 }
-namespace ECMemory { void __cdecl operator_delete(void* p); }
-void* operator_new(unsigned size);
 unsigned Crc32Wide(void* data, int length);
 
 namespace Renderer {

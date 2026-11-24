@@ -1,5 +1,4 @@
 #include "Physics/PhysicsTrigger.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace Physics {
 

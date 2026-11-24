@@ -1,8 +1,8 @@
+void __cdecl operator delete(void*) throw();
 // Candidate for 0x0048B940 OnlineFeatures::Login. Check: python tools/daocheck.py <this file>
 
 #include <windows.h>
 
-void operator_delete(void* p) throw();
 
 namespace std {
 struct wstring {
@@ -14,7 +14,7 @@ struct wstring {
         return cap >= 0x10 ? (const wchar_t*)bx[0] : (const wchar_t*)&bx[0];
     }
     ~wstring() {
-        if (cap >= 0x10) operator_delete((void*)bx[0]);
+        if (cap >= 0x10) ::operator delete((void*)bx[0]);
         cap = 0xf;
         size = 0;
         *(char*)&bx[0] = 0;

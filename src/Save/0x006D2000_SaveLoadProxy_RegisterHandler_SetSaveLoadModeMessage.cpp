@@ -9,7 +9,6 @@
 #undef SaveLoadProxy
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 class SaveLoadProxy {
 public:
@@ -28,7 +27,7 @@ public:
 // FUNCTION: 0x006D2000
 void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SetSaveLoadModeMessage, &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
 

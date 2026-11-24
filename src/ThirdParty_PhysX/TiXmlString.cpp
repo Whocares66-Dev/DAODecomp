@@ -4,7 +4,6 @@ using NXU::TiXmlString;
 
 
 
-void __cdecl operator_delete(void* p);
 
 __declspec(noinline) void TiXmlString::FUN_008D5E60(size_type sz, size_type cap) {
     if (cap) {
@@ -16,7 +15,6 @@ __declspec(noinline) void TiXmlString::FUN_008D5E60(size_type sz, size_type cap)
     } else rep = (char*)DAT_00c3ec58;
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 

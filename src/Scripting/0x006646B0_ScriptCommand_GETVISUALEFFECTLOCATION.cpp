@@ -28,7 +28,6 @@ public:
     void NoOp();
 };
 
-void operator_delete(void* p);
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
@@ -78,7 +77,7 @@ push:
         delete arr;
     if (loc != 0) {
         ((Stub*)loc)->NoOp();
-        operator_delete(loc);
+        ::operator delete(loc);
     }
     return 0;
 }

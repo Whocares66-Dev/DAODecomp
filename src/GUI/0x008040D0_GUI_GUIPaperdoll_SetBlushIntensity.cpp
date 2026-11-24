@@ -3,6 +3,7 @@
 #define __forceinline __declspec(noinline) inline
 #pragma push_macro("throw")
 #define throw(...) ; void LegacyDestructorBody() __pragma(pop_macro("throw"))
+void __cdecl operator delete(void*) throw();
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #pragma pop_macro("__forceinline")
 namespace ECBase {

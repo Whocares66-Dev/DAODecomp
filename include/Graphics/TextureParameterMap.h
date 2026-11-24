@@ -25,7 +25,6 @@ struct TextureParameterMapResourceHandle {
 typedef TextureParameterMapResourceHandle ResourceHandle;
 #endif
 
-void __cdecl operator_delete(void* p);
 struct TreeNode {
     TreeNode* left;
     TreeNode* parent;

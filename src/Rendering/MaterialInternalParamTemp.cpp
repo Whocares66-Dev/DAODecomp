@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #include "../../include/Graphics/MaterialInternalParamTemp.h"
 
 // Bridge the recovered 28-byte string storage to the executable's VC8 string signature.
@@ -11,7 +12,6 @@ public:
 
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
-void __cdecl operator_delete(void* p) throw();
 
 namespace Graphics {
 class MaterialTextureParam;
@@ -34,7 +34,7 @@ struct TmpStr {
     unsigned cap;
     TmpStr() {}
     ~TmpStr() {
-        if (cap >= 16) operator_delete(p);
+        if (cap >= 16) ::operator delete(p);
     }
 };
 

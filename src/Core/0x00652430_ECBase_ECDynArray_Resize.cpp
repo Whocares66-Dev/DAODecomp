@@ -1,7 +1,5 @@
 #include <string.h>
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 void* __cdecl memset(void* dst, int value, size_t count);
 
 namespace Core {
@@ -29,7 +27,7 @@ void ECBase::ECDynArray<float>::Resize(unsigned int count)
         for (unsigned int i = 0; i < n; ++i) {
             dst[i] = first[i];
         }
-        operator_delete(first);
+        ::operator delete(first);
         first = dst;
         last = count;
     } else {

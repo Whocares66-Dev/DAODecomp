@@ -10,10 +10,8 @@ namespace ECBase { class ECString; }
 #include "ECBase/ECString.h"
 
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
-void* operator_new(unsigned int size);
 
 class AIEventList {
 public:

@@ -11,7 +11,6 @@ public:
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace PtrVector_AtOrDefault {
@@ -106,12 +105,12 @@ void EclipseUmbraScene::RemoveObject(void* objectInterface)
         Umbra::ReferenceCount* rc = *(Umbra::ReferenceCount**)binding;
         if (rc != 0) {
             void* p = rc->getUserPointer();
-            ECMemory::operator_delete(p);
+            ::operator delete(p);
             rc->setUserPointer(0);
             rc->release();
         }
         ReleaseUmbraBinding(*(void**)(esi + 0x300));
-        ECMemory::operator_delete(*(void**)(esi + 0x300));
+        ::operator delete(*(void**)(esi + 0x300));
         *(void**)(esi + 0x300) = 0;
         return;
     }

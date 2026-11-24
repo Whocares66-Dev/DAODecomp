@@ -3,7 +3,6 @@
 #include "../../include/Physics/PhysicsCloth.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl isdigit(int);
-void* operator_new(unsigned);
 class CClientExoApp { public: int GetCreatureById(unsigned); int GetPlaceableById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
 __forceinline void Loop(register unsigned n, register Physics::PhysicsObject* self) { for(unsigned i=0;i<n;++i) self->actors[i]->CreateJoints(); }

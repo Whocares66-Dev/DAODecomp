@@ -21,7 +21,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-void operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -50,7 +49,7 @@ int ScriptCommand::SETLOCATIONORIENTATION(int, int)
     if (obj != 0) {
         EngineStructure* p = obj;
         p->NoOp();
-        operator_delete(p);
+        ::operator delete(p);
     }
     return 0;
 }

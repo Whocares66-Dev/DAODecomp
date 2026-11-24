@@ -7,7 +7,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {
@@ -44,7 +43,7 @@ MemberFunctionMessageHandler<GUI::GUILogin, DoCreateAccountMessage, &GUI::GUILog
 // FUNCTION: 0x0061C090
 void GUI::GUILogin::RegisterHandler_DoCreateAccountMessage() {
     AccountHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         AccountHandler* p = (AccountHandler*)mem;
         p->AccountHandler::MemberFunctionMessageHandler();

@@ -1,9 +1,8 @@
+void __cdecl operator delete(void*) throw();
 #include "../../include/D3DDriver/D3DVertexShader.h"
-namespace ECMemory { void __cdecl operator_delete(void*) throw(); }
 class ID3DXConstantTable { public: virtual long __stdcall QueryInterface(void*,void**); virtual unsigned long __stdcall AddRef(); virtual unsigned long __stdcall Release(); };
 long __stdcall D3DXGetShaderConstantTable(const unsigned long*,ID3DXConstantTable**);
 long __stdcall D3DXCompileShaderFromFileW(const wchar_t*,const void*,void*,const char*,const char*,unsigned long,ID3DXBuffer**,ID3DXBuffer**,ID3DXConstantTable**);
-void* operator_new(unsigned int);
 void* __cdecl memcpy(void*,const void*,size_t);
 namespace D3DDriver { class ShaderConstantTable { public: static void __cdecl ReadConstants(ID3DXConstantTable*,std::vector<ShaderConstant>*); void ReadParameters(ID3DXConstantTable*); }; }
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
@@ -122,7 +121,7 @@ D3DDriver::D3DVertexShader::~D3DVertexShader()
         }
     }
     if (bytecodeCopy != 0) {
-        ECMemory::operator_delete(bytecodeCopy);
+        ::operator delete(bytecodeCopy);
         bytecodeCopy = 0;
     }
 }
@@ -164,7 +163,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long* bytecode, IDire
     (table)->Release();
     unsigned int size;
     shader->GetFunction(0, &size);
-    void* dst = operator_new(size);
+    void* dst = ::operator new(size);
     memcpy(dst, bytecode, size);
     bytecodeCopy = dst;
 }

@@ -2,7 +2,6 @@
 
 #include "MessageRegistry.h"
 #include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
-void* operator_new(unsigned int size);
 
 typedef Messages::ClassInfo ClassInfo;
 
@@ -35,7 +34,7 @@ extern int DAT_00B164AC;
 // FUNCTION: 0x00713520
 void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage() {
     SecondaryActionHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage;
         SecondaryActionHandler::Target v;

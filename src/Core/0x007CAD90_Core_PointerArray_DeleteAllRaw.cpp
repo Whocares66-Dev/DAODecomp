@@ -1,5 +1,4 @@
 namespace ECMemory {
-void __cdecl operator_delete(void *p);
 }
 
 namespace Core {
@@ -15,7 +14,7 @@ public:
 void Core::PointerArray::DeleteAllRaw()
 {
     for (unsigned i = 0; i < (unsigned)count; ++i) {
-        ECMemory::operator_delete(((void**)data)[i]);
+        ::operator delete(((void**)data)[i]);
         ((void**)data)[i] = 0;
     }
 }

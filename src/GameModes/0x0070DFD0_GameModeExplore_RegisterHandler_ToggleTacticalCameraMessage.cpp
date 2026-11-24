@@ -1,6 +1,5 @@
 #include "ToggleTacticalCameraMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 struct GameModeClassInfo {
     int unk0;
@@ -30,7 +29,7 @@ extern int DAT_00B165B4;
 
 // FUNCTION: 0x0070DFD0
 void GameModeExplore::RegisterHandler_ToggleTacticalCameraMessage() {
-    ToggleTacticalCameraHandler* h = (ToggleTacticalCameraHandler*)operator_new(0x10);
+    ToggleTacticalCameraHandler* h = (ToggleTacticalCameraHandler*)::operator new(0x10);
     ToggleTacticalCameraHandler* result;
     if (h != 0) {
         h->vptr = &DAT_00B165B4;

@@ -12,7 +12,6 @@ public:
 
 template<> void CurveVector::resize(size_type);
 
-void* operator_new(unsigned int size);
 
 // From src/Conversation/0x007D30B0_EC_Cutscene_Actor_Action_EvalCurve.cpp
 // FUNCTION: 0x007D30B0

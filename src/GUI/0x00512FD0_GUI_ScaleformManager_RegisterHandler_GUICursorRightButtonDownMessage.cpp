@@ -4,7 +4,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/MessageReceiver.h"
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -42,7 +41,7 @@ extern unsigned int DAT_00C1D264;
 
 // FUNCTION: 0x00512FD0
 void Registration::ScaleformManager::RegisterHandler_GUICursorRightButtonDownMessage() {
-    Handler* h = (Handler*)operator_new(8);
+    Handler* h = (Handler*)::operator new(8);
     if (h) {
         h = new (h) Handler();
     } else {

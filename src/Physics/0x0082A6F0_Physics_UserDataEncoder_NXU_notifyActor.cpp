@@ -3,8 +3,6 @@
 #endif
 #include <NxPhysics.h>
 #include <string.h>
-void __cdecl operator_delete(void* p);
-void* operator_new(unsigned int size);
 char* strtok_s(char* str, const char* delim, char** ctx);
 int atoi(const char* s);
 
@@ -57,8 +55,8 @@ void Physics::UserDataEncoder::NXU_notifyActor(NxActor* param_1, char* param_2)
     if (scene44 != 0) {
         int len = strlen(param_2);
         if (unk40 < len) {
-            operator_delete(unk3C);
-            unk3C = (char*)operator_new(len + 1);
+            ::operator delete(unk3C);
+            unk3C = (char*)::operator new(len + 1);
             unk40 = len;
         }
         char* dst = unk3C;

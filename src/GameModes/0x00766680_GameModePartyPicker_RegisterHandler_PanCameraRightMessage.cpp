@@ -2,7 +2,6 @@
 
 #include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
-void* operator_new(unsigned int size);
 
 using Messages::ClassInfo;
 
@@ -50,7 +49,7 @@ extern int DAT_00B1D1E8;
 // FUNCTION: 0x00766680
 void GameModePartyPicker::RegisterHandler_PanCameraRightMessage() {
     PanCameraHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModePartyPicker::*pm)(void*) = &GameModePartyPicker::HandleMessage_PanCameraRightMessage;
         PanCameraHandler::Target v;

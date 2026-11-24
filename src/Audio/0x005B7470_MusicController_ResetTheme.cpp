@@ -1,6 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace ECBase {
@@ -33,7 +32,7 @@ void MusicController::ResetTheme()
     MusicThemeWrapper* t = this->theme;
     if (t != 0) {
         t->~MusicThemeWrapper();
-        ECMemory::operator_delete(t);
+        ::operator delete(t);
         this->theme = 0;
     }
     this->pendingStateDelay = -1.0f;

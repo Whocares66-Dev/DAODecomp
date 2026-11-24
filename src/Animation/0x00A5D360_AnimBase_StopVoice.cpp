@@ -5,7 +5,6 @@ template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(con
 
 
 extern wchar_t g_emptyString[];
-void __cdecl operator_delete(void* p);
 
 class SoundEventInstance {
 public:
@@ -124,14 +123,14 @@ bool AnimBase::StopVoice(bool deleteEmitter, bool cancelFade)
     SoundEventInstance* ev = voiceEvent;
     if (ev != 0) {
         ev->~SoundEventInstance();
-        operator_delete(ev);
+        ::operator delete(ev);
         voiceEvent = 0;
     }
     if (deleteEmitter) {
         SoundEmitter* em = voiceEmitter;
         if (em != 0) {
             em->~SoundEmitter();
-            operator_delete(em);
+            ::operator delete(em);
             voiceEmitter = 0;
         }
     }

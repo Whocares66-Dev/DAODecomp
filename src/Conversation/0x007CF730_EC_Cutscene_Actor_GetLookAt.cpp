@@ -38,7 +38,6 @@ public:
 }
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007CF730
 void* EC::Cutscene::Actor::GetLookAt()
@@ -54,7 +53,7 @@ void* EC::Cutscene::Actor::GetLookAt()
     }
     if (lookAt == 0)
     {
-        LookAt* p = (LookAt*)operator_new(0x170);
+        LookAt* p = (LookAt*)::operator new(0x170);
         LookAtHolder h(p);
         if (p != 0)
         {

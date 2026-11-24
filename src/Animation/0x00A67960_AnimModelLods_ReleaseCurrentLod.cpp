@@ -3,7 +3,6 @@
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 class AnimModelLods {
@@ -26,7 +25,7 @@ void AnimModelLods::ReleaseCurrentLod()
                 if (!keep) {
                     if (*p != 0) {
                         cur->~AnimModelLod();
-                        ECMemory::operator_delete(cur);
+                        ::operator delete(cur);
                     }
                     *p = 0;
                 } else {

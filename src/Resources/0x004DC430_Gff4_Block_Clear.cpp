@@ -1,5 +1,4 @@
 #include <map>
-void __cdecl operator_delete(void*);
 template<class K,class V> class Map {
 public:
  typedef std::map<K,V> Tree;
@@ -35,7 +34,7 @@ void Gff4::Block::Clear() {
     Block** base=(Block**)children;
     if(cur) base=&i.it->second; else base+=4;
     Block* child=*base;
-    if(child) { child->Clear(); operator_delete(child); }
+    if(child) { child->Clear(); ::operator delete(child); }
     std::map<unsigned,Block*>* t=&children->tree;
     if(!cur) break;
     i.it._Inc();
@@ -45,5 +44,5 @@ void Gff4::Block::Clear() {
   delete children;
   children=0;
  }
- operator_delete(buffer); buffer=0; data=0;
+ ::operator delete(buffer); buffer=0; data=0;
 }

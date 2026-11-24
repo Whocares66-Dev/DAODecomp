@@ -9,7 +9,6 @@
 #undef Vector3
 #undef MovementParameters
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 
@@ -36,13 +35,13 @@ MovementController::~MovementController()
     MovementPath* p = primaryPath;
     if (p != 0) {
         p->Free();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         primaryPath = 0;
     }
     MovementPath* a = alternatePath;
     if (a != 0) {
         a->Free();
-        ECMemory::operator_delete(a);
+        ::operator delete(a);
         alternatePath = 0;
     }
     MovementAnimController* c = animationController;

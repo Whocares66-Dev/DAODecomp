@@ -13,7 +13,6 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 using Messages::ClassInfo;
 
@@ -49,7 +48,7 @@ public:
 void GameModeExplore::RegisterHandler_ShowPartyPickerMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Messages::ShowPartyPickerMessage, &GameModeExplore::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

@@ -1,6 +1,5 @@
 #include <vector>
 class RIMTree { public: ~RIMTree(); };
-namespace ECMemory { void __cdecl operator_delete(void* p); }
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<void*> {
 public:
@@ -15,7 +14,7 @@ void ECBase::ECDynArray<RIMTree*>::DeleteAll(bool erase)
         RIMTree* p = (RIMTree*)(*this)[i];
         if (p != 0) {
             p->~RIMTree();
-            ECMemory::operator_delete(p);
+            ::operator delete(p);
         }
     }
     if (erase) {

@@ -30,7 +30,6 @@ public:
     TimeSource* timeSource;
 };
 
-void* operator_new(unsigned int size);
 
 __forceinline double NowFrom(EclipseGame* game)
 {

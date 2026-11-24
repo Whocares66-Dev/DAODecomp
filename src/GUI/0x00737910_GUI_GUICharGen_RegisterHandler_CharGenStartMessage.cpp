@@ -49,14 +49,13 @@ __forceinline CharGenHandler* ConstructHandler(CharGenHandler* h,
     return h;
 }
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x00737910
 void GUI::GUICharGen::RegisterHandler_CharGenStartMessage()
 {
     CharGenHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = ConstructHandler((CharGenHandler*)mem, &GUICharGen::HandleMessage_CharGenStartMessage);
     } else {

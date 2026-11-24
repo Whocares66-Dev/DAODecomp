@@ -9,7 +9,6 @@ public:
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Renderer {
@@ -33,7 +32,7 @@ void __stdcall Renderer::EclipseUmbraScene::ReleaseUmbraBinding(void* binding)
         if (rc != 0) {
             void* p = rc->getUserPointer();
             if (p != 0) {
-                ECMemory::operator_delete(p);
+                ::operator delete(p);
             }
             rc->release();
             b->ref = 0;

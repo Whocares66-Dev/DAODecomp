@@ -6,7 +6,6 @@
 #include "MoveCharacterToLocationMessage.h"
 #undef GameMessage
 #include "MessageRegistry.h"
-void* operator_new(unsigned int size);
 
 class GameMode {
 public:
@@ -32,7 +31,7 @@ extern int DAT_00B1659C;
 // FUNCTION: 0x0070DEB0
 void GameModeExplore::RegisterHandler_MoveCharacterToLocationMessage() {
     MoveCharacterHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_MoveCharacterToLocationMessage;
         MoveCharacterHandler::Target v;

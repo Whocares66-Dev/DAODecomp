@@ -4,10 +4,8 @@
 
 using namespace Gff4;
 
-void operator_delete(void* p);
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Gff4 {
@@ -45,7 +43,7 @@ bool Gff4::RootedFile::CommitRootBlock()
             File* p = pendingTemplates;
             if (p != 0) {
                 p->templates.~vector();
-                operator_delete(p);
+                ::operator delete(p);
             }
             pendingTemplates = 0;
             return ok;
@@ -55,7 +53,7 @@ bool Gff4::RootedFile::CommitRootBlock()
         File* p = pendingTemplates;
         if (p != 0) {
             p->templates.~vector();
-            operator_delete(p);
+            ::operator delete(p);
         }
         pendingTemplates = 0;
         rootBlock = NewBlock(this, 0x40000000, 0, 0);
@@ -90,13 +88,13 @@ void Gff4::RootedFile::Reset()
     File* p = pendingTemplates;
     if (p != 0) {
         p->templates.~vector();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
     }
     Block* b = rootBlock;
     pendingTemplates = 0;
     if (b != 0) {
         b->Clear();
-        ECMemory::operator_delete(b);
+        ::operator delete(b);
     }
     rootBlock = 0;
 }

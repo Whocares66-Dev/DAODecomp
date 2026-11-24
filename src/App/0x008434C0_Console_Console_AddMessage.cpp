@@ -1,6 +1,5 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace std {
 template<class T> class vector {

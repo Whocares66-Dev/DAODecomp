@@ -22,7 +22,6 @@ public:
     static void* StaticClassInfo();
 };
 
-void* operator_new(unsigned int size);
 
 class GameModeDialog : public Messages::MessageReceiverStub, public Messages::ObserverStub {
 public:
@@ -46,7 +45,7 @@ extern int DAT_00B0E468;
 // FUNCTION: 0x0068F1F0
 void GameModeDialog::RegisterHandler_SkipDialogMessage() {
     SkipDialogMessageHandler* h;
-    SkipDialogMessageHandler* p = (SkipDialogMessageHandler*)operator_new(0x10);
+    SkipDialogMessageHandler* p = (SkipDialogMessageHandler*)::operator new(0x10);
     if (p != 0) {
         p->vptr = &DAT_00B0E468;
         p->fn = &GameModeDialog::HandleMessage_SkipDialogMessage;

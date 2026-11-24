@@ -13,7 +13,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x006EF1C0
@@ -21,7 +20,7 @@ template <>
 void* SmartData::Attribute<ECBase::ECDynArray<ConversationRecord*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord*> > Impl;
-    Impl* p = (Impl*)operator_new(0xc);
+    Impl* p = (Impl*)::operator new(0xc);
     if (p != 0) {
         new (p) Impl;
         p->view = (ECBase::ECDynArray<ConversationRecord*>*)((char*)this + 0xc);

@@ -1,7 +1,6 @@
 // Candidate for 0x0079F140 EffectsManager::~EffectsManager.
 
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
 class EffectsManager {
@@ -15,11 +14,11 @@ public:
 EffectsManager::~EffectsManager()
 {
     if (applyHandlers != 0) {
-        ECMemory::operator_delete(applyHandlers);
+        ::operator delete(applyHandlers);
         applyHandlers = 0;
     }
     if (removeHandlers != 0) {
-        ECMemory::operator_delete(removeHandlers);
+        ::operator delete(removeHandlers);
         removeHandlers = 0;
     }
 }

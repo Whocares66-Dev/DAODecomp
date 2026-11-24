@@ -13,8 +13,6 @@ public:
     void* ReturnZero();
 };
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 class CVirtualMachine
 {

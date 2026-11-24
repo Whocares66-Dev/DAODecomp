@@ -107,7 +107,6 @@ public:
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 namespace Multithreading {
 
@@ -146,7 +145,7 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
     unk24 = (unsigned int)dev->unk54(0, this->capacityQuads * this->unk2C * 4, 3, 1, 0, 0);
     unk28 = (unsigned int)dev->unk58(p, bytes, 2, 0);
     unk30 = 0;
-    operator_delete(p);
+    ::operator delete(p);
 }
 
 // From src/Rendering/0x00562440_GraphicsStructures_ParticleVertexPool_ParticleVertexPool.cpp

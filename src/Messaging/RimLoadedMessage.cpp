@@ -21,7 +21,6 @@ __forceinline RimLoadedMessage::NameStorage& RimLoadedMessage::NameStorage::oper
     return *this;
 }
 
-void* operator_new(unsigned int size);
 
 // From src/Messaging/0x004E4230_RimLoadedMessage_GetType.cpp
 // FUNCTION: 0x004E4230

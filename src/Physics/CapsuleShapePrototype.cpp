@@ -10,7 +10,6 @@ public:
 
 class __declspec(align(16)) AlignedQuaternion : public Quaternion {};
 
-void* __cdecl operator_new(unsigned int size);
 
 // From src/Physics/0x0052D380_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
 // FUNCTION: 0x0052D380

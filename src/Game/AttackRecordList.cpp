@@ -1,6 +1,5 @@
 #include "../../include/AttackRecordList.h"
 
-void operator_delete(void*);
 
 namespace ECBase {
 template<class T> struct ECStaticArray { static T s_default; };
@@ -12,7 +11,6 @@ template<class T> T ECStaticArray<T>::s_default;
 
 
 
-void* operator_new(unsigned int size);
 
 // From src/Game/0x006970C0_AttackRecordList_AttackRecordList.cpp
 // FUNCTION: 0x006970C0
@@ -41,7 +39,7 @@ AttackRecordList::~AttackRecordList() {
         AttackRecord** slot = i >= count ? &ECBase::ECStaticArray<AttackRecord*>::s_default : &data[i];
         if (*slot) {
             slot = i >= count ? &ECBase::ECStaticArray<AttackRecord*>::s_default : &data[i];
-            operator_delete(*slot);
+            ::operator delete(*slot);
             slot = i >= count ? &ECBase::ECStaticArray<AttackRecord*>::s_default : &data[i];
             *slot = 0;
         }
@@ -61,7 +59,7 @@ AttackRecord* AttackRecordList::Get(unsigned int index)
     else
         slot = &data[index];
     if (*slot == 0) {
-        AttackRecord* r = (AttackRecord*)operator_new(12);
+        AttackRecord* r = (AttackRecord*)::operator new(12);
         if (r != 0) {
             r->result = 0;
             r->targetId = -1;

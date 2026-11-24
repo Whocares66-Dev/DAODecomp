@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include "XMLParser2/IBuilder.h"
-namespace ECMemory { void __cdecl operator_delete(void*); }
 namespace MaterialStateStorage {
 template<class C> class basic_string {
 public:
@@ -16,7 +15,7 @@ public:
     basic_string(const wchar_t* s) { cap=7; size=0; *(wchar_t*)buf=0; assign(s,wcslen(s)); }
     __forceinline basic_string(wchar_t* s) { cap=7; size=0; *(wchar_t*)buf=0; assign(s,wcslen(s)); }
     __forceinline basic_string(const wchar_t* s,unsigned n) { cap=7; size=0; *(wchar_t*)buf=0; assign(s,n); }
-    __forceinline ~basic_string() { if(cap>=8) ECMemory::operator_delete(*(void**)buf); cap=7; size=0; *(wchar_t*)buf=0; }
+    __forceinline ~basic_string() { if(cap>=8) ::operator delete(*(void**)buf); cap=7; size=0; *(wchar_t*)buf=0; }
     basic_string& assign(const wchar_t*,unsigned);
 };
 class wstring : public basic_string<wchar_t> {

@@ -37,7 +37,6 @@ public:
     virtual void Release(int flags);
 };
 
-void operator_delete(void* p);
 
 class GameModeController {
 public:
@@ -64,6 +63,6 @@ void GameModeController::DestroyModes() {
         }
         i += 4;
     } while (i < 0x34);
-    operator_delete(this->modes);
+    ::operator delete(this->modes);
     this->modes = 0;
 }

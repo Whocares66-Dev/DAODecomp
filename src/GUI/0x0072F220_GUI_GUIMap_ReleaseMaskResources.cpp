@@ -1,7 +1,6 @@
 namespace Graphics {
 void* __cdecl GetSubmitDriver();
 }
-void __cdecl operator_delete(void* p);
 
 class SubmitDriver {
 public:
@@ -71,7 +70,7 @@ void GUI::GUIMap::ReleaseMaskResources()
         unkE0 = 0;
     }
     if (unkE4 != 0) {
-        operator_delete(unkE4);
+        ::operator delete(unkE4);
         unkE4 = 0;
     }
     if (unkDC != 0) {

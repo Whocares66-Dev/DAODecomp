@@ -42,13 +42,12 @@ template<> inline LoginHandler::MemberFunctionMessageHandler() {
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILogin::HandleMessage_DoLoginMessage;
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x0061B830
 void GUI::GUILogin::RegisterHandler_DoLoginMessage() {
     typedef LoginHandler Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

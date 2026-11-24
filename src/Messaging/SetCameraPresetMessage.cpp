@@ -1,7 +1,6 @@
 #include "../../include/SetCameraPresetMessage.h"
 #include "ECBase/ECString.h"
 
-void* operator_new(unsigned int size);
 
 
 

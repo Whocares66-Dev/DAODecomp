@@ -1,10 +1,9 @@
 #include <new>
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
-void* __cdecl operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int size, ECBase::ECDynArray<ClassRank*>* owner) {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank*> > Iterator;
-    Iterator* result = (Iterator*)operator_new(size);
+    Iterator* result = (Iterator*)::operator new(size);
     if (result) result->view = owner;
     return result;
 }

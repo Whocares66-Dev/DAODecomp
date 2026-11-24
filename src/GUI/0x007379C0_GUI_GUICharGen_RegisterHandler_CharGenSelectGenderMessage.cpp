@@ -9,7 +9,6 @@
 #undef GUICharGenBase
 #undef GUICharGen
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 typedef Messages::ClassInfo ClassNode;
 extern unsigned int DAT_00c1d264;
@@ -53,7 +52,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectGenderMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUICharGen, CharGenSelectGenderMessage, &GUICharGen::HandleMessage_CharGenSelectGenderMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         new (mem) Handler();
         h = (Handler*)mem;

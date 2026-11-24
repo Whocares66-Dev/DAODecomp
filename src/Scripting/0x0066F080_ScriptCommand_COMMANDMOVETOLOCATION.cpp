@@ -52,8 +52,6 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-void* operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -107,7 +105,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
     if (args != 0) {
         CScriptLocation* deleting = args;
         reinterpret_cast<Stub*>(deleting)->NoOp();
-        operator_delete(deleting);
+        ::operator delete(deleting);
         args = 0;
     }
     typedef void (__thiscall *ReleaseCommandMethod)(CommandPool*, void*);

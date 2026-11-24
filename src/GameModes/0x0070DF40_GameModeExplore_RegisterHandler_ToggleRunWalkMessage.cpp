@@ -9,7 +9,6 @@
 
 class GameModeBaseA { public: int unk0; };
 class GameModeBaseB { public: int unk0; };
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 class GameMode {
 public:
@@ -36,7 +35,7 @@ __forceinline RunWalkHandler* ConstructHandler(void* mem, bool (GameModeExplore:
 void GameModeExplore::RegisterHandler_ToggleRunWalkMessage()
 {
     RunWalkHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = ConstructHandler(mem, &GameModeExplore::ForwardMessageToParty);
     } else {

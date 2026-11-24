@@ -1,4 +1,3 @@
-void* operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
@@ -24,7 +23,7 @@ public:
 // FUNCTION: 0x0079C9B0
 void* CreaturePropertySimple::Clone(void* stats)
 {
-    void* p = operator_new(0x54);
+    void* p = ::operator new(0x54);
     if (p != 0) {
         return new (p) CreaturePropertySimple(this, stats);
     }

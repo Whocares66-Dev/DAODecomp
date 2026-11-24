@@ -28,7 +28,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 struct TreeIter {
     int spare;

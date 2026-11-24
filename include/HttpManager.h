@@ -1,6 +1,5 @@
 #include <windows.h>
 #include <string.h>
-void __cdecl operator_delete(void*);
 __declspec(nothrow) void __cdecl operator delete(void*);
 #include <xutility>
 namespace std {

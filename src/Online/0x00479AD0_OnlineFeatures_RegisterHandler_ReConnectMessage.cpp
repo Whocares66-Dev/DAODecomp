@@ -23,7 +23,6 @@ public:
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 __forceinline void* operator new(unsigned int, void* p) { return p; }
-void* __cdecl operator_new(unsigned int size);
 typedef Messages::Private::MemberFunctionMessageHandler<::OnlineFeatures, ReConnectMessage,
     &::OnlineFeatures::HandleMessage> ReConnectHandler;
 inline ReConnectHandler* ConstructHandler(void* storage, bool (Registration::OnlineFeatures::*fn)(const ReConnectMessage&))
@@ -37,7 +36,7 @@ inline ReConnectHandler* ConstructHandler(void* storage, bool (Registration::Onl
 // FUNCTION: 0x00479AD0
 void Registration::OnlineFeatures::RegisterHandler_ReConnectMessage()
 {
-    ReConnectHandler* handler = (ReConnectHandler*)operator_new(0x10);
+    ReConnectHandler* handler = (ReConnectHandler*)::operator new(0x10);
     if (handler) {
         handler = ConstructHandler(handler, &Registration::OnlineFeatures::HandleMessage);
     } else {

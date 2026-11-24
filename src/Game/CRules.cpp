@@ -4,7 +4,6 @@ extern CRules* g_rules;
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 void operator delete(void* p);
@@ -37,13 +36,13 @@ CRules::~CRules()
     GdaStore* store = gdaStore;
     if (store) {
         store->~GdaStore();
-        ECMemory::operator_delete(store);
+        ::operator delete(store);
         gdaStore = 0;
     }
     PlaceableStateTableCache* cache = unk8;
     if (cache) {
         cache->~PlaceableStateTableCache();
-        ECMemory::operator_delete(cache);
+        ::operator delete(cache);
         unk8 = 0;
     }
 }

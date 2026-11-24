@@ -91,7 +91,6 @@ public:
     Resources resources;
 };
 
-void __cdecl operator_delete(void* p);
 
 // FUNCTION: 0x006C6330
 GameModeLoading::~GameModeLoading()
@@ -99,7 +98,7 @@ GameModeLoading::~GameModeLoading()
     GameModeLoadingState* s = state;
     if (s != 0) {
         s->~GameModeLoadingState();
-        operator_delete(s);
+        ::operator delete(s);
         state = 0;
     }
 }

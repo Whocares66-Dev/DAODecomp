@@ -67,7 +67,6 @@ public:
     static EclipseGame* Get();
 };
 
-void* operator_new(unsigned int size);
 
 class ContentManager {
 public:

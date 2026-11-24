@@ -2,7 +2,6 @@
 
 #include "MessageRegistry.h"
 #include "SelectNextHostileTargetMessage.h"
-void* operator_new(unsigned int size);
 
 struct ClassInfo {
     int unk0;
@@ -37,7 +36,7 @@ extern int DAT_00B16518;
 // FUNCTION: 0x00710920
 void GameModeExplore::RegisterHandler_SelectNextHostileTargetMessage() {
     HostileTargetHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SelectNextHostileTargetMessage;
         HostileTargetHandler::Target v;

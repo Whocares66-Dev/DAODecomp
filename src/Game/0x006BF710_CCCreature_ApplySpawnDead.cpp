@@ -20,7 +20,6 @@ public:
     void SetFlag(int, int);
 };
 }
-void* operator_new(unsigned int size);
 
 
 

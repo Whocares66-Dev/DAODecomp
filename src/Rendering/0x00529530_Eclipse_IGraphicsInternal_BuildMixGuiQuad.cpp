@@ -6,7 +6,6 @@ namespace GraphicsStructures {
 unsigned int __cdecl GetVertexStride(void* elements);
 }
 
-void* __cdecl operator_new(unsigned int size);
 void* __cdecl operator new[](unsigned int);
 
 namespace std {

@@ -18,7 +18,6 @@ extern ClassInfoStub DAT_00BF0C2C;
 
 extern int DAT_00BF3EC4[1];
 
-void* operator_new(unsigned int size);
 
 
 

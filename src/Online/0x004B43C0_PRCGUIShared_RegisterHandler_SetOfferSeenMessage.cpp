@@ -6,7 +6,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef PRCGUIShared
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class Base1 {
@@ -32,7 +31,7 @@ void PRCGUIShared::RegisterHandler_SetOfferSeenMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, SetOfferSeenMessage,
         &PRCGUIShared::HandleMessage_SetOfferSeenMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         *(bool (PRCGUIShared::**)(const SetOfferSeenMessage&))(&h->handlerFn) = &PRCGUIShared::HandleMessage_SetOfferSeenMessage;

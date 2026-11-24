@@ -97,8 +97,7 @@ public:
 class ClientAIMaster { public: ~ClientAIMaster(); };
 class AIMaster { public: ~AIMaster(); };
 class GroupHostility { public: ~GroupHostility(); };
-void __cdecl operator_delete(void* p);
-class CVirtualMachine { public: ~CVirtualMachine(); static __forceinline void operator delete(void* p) { operator_delete(p); } };
+class CVirtualMachine { public: ~CVirtualMachine(); static __forceinline void operator delete(void* p) { ::operator delete(p); } };
 class Stub { public: void NoOp(); };
 class ScreenFade { public: void Release(); };
 
@@ -132,7 +131,6 @@ extern CRules* g_rules;
 extern CVirtualMachine* g_pVirtualMachine;
 extern int DAT_00c4be88;
 
-void __cdecl operator_delete(void* p);
 
 class CClientExoApp {
 public:
@@ -212,7 +210,7 @@ void CClientExoApp::ShutdownGame()
     if (stubObject != 0) {
         Stub* s = stubObject;
         s->NoOp();
-        operator_delete(s);
+        ::operator delete(s);
         stubObject = 0;
     }
     if (clientVirtualMachineCommands != 0) {
@@ -239,7 +237,7 @@ void CClientExoApp::ShutdownGame()
     if (field10C != 0) {
         Stub* s = field10C;
         s->NoOp();
-        operator_delete(s);
+        ::operator delete(s);
         field10C = 0;
     }
     Pathfinding::World::DestroyInstance();
@@ -261,25 +259,25 @@ void CClientExoApp::ShutdownGame()
     if (field1E0 != 0) {
         NameRegistry* n = field1E0;
         n->~NameRegistry();
-        operator_delete(n);
+        ::operator delete(n);
         field1E0 = 0;
     }
     if (clientAIMaster != 0) {
         ClientAIMaster* c = clientAIMaster;
         c->~ClientAIMaster();
-        operator_delete(c);
+        ::operator delete(c);
         clientAIMaster = 0;
     }
     if (aiMaster != 0) {
         AIMaster* a = aiMaster;
         a->~AIMaster();
-        operator_delete(a);
+        ::operator delete(a);
         aiMaster = 0;
     }
     if (groupHostility != 0) {
         GroupHostility* g = groupHostility;
         g->~GroupHostility();
-        operator_delete(g);
+        ::operator delete(g);
         groupHostility = 0;
     }
     if (saveLoadProxy != 0) {
@@ -298,7 +296,7 @@ void CClientExoApp::ShutdownGame()
         if (screenFade != 0) {
             Stub* s = (Stub*)screenFade;
             s->NoOp();
-            operator_delete(s);
+            ::operator delete(s);
         }
         screenFade = 0;
     }

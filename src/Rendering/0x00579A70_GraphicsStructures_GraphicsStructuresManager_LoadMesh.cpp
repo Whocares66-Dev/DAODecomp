@@ -101,7 +101,6 @@ public:
 }
 
 namespace XMLParser2 { XMLParserBase* CreateXMLParser(void* buffer, unsigned int length); void DestroyXMLParser(XMLParserBase* parser); }
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00579A70
 Multithreading::SynchSafePointer GraphicsStructures::GraphicsStructuresManager::LoadMesh(void* name)

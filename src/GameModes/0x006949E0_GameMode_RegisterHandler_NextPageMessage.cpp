@@ -18,13 +18,12 @@
 #undef GameMode
 
 int Stub_ReturnTrue_4();
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 // FUNCTION: 0x006949E0
 void GameMode::RegisterHandler_NextPageMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameMode, NextPageMessage, &GameMode::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(sizeof(Handler));
+    Handler* h = (Handler*)::operator new(sizeof(Handler));
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         struct HandlerTarget { void* fn; int adj; } v;

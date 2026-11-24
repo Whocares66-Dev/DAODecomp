@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 // Candidate for 0x005A60D0 GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter.
 
 #include "XML_Document_Node.h"
@@ -38,8 +39,6 @@ public:
 };
 }
 
-void __cdecl operator_delete(void* p) throw();
-void* __cdecl operator_new(unsigned int size);
 void __cdecl _invalid_parameter_noinfo();
 
 namespace GraphicsStructures {
@@ -51,7 +50,7 @@ struct RawBuf {
     RawBuf() : first(0), last(0), end(0) {}
     ~RawBuf() {
         if (first != 0) {
-            operator_delete(first);
+            ::operator delete(first);
         }
         first = 0;
         last = 0;
@@ -83,7 +82,7 @@ public:
     RawBuf b60;
     RawBuf b70;
     RawBuf b80;
-    struct Buf90 { void* first; void* last; void* end; Buf90() : first(0), last(0), end(0) {} ~Buf90() { if (first) operator_delete(first); } } b90;
+    struct Buf90 { void* first; void* last; void* end; Buf90() : first(0), last(0), end(0) {} ~Buf90() { if (first) ::operator delete(first); } } b90;
     bool f9c;
     bool f9d;
     int unkA0;

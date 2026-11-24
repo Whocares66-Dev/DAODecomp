@@ -32,12 +32,11 @@ template<> inline Handler::MemberFunctionMessageHandler() {
         &GUI::GUILogin::HandleMessage_AcceptTOSMessage;
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x0061BBB0
 void GUI::GUILogin::RegisterHandler_AcceptTOSMessage() {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

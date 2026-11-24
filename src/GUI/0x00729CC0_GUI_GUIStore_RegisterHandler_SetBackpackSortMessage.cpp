@@ -5,7 +5,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
 #undef HandleMessage
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
 class MessageRegistry {
@@ -35,7 +34,7 @@ void GUI::GUIStore::RegisterHandler_SetBackpackSortMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore,
         ::SetBackpackSortMessage, &GUI::GUIStore::HandleMessage_SetBackpackSortMessage> Handler;
     Handler* h;
-    void* p = operator_new(0x10);
+    void* p = ::operator new(0x10);
     if (p != 0) {
         bool (GUI::GUIStore::*pmf)(const ::SetBackpackSortMessage&) = &GUI::GUIStore::HandleMessage_SetBackpackSortMessage;
         ((Handler*)p)->Handler::MemberFunctionMessageHandler();

@@ -18,7 +18,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x006A4AE0
 template <>
@@ -27,7 +26,7 @@ void* SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, Sm
     Equipment* v = this->value0C;
     if (v != 0)
     {
-        void* p = operator_new(0xc);
+        void* p = ::operator new(0xc);
         if (p != 0)
         {
             PointerArrayMemberIteratorImpl<Equipment>* it = (PointerArrayMemberIteratorImpl<Equipment>*)p;

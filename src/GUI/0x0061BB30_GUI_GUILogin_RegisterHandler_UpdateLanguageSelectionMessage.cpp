@@ -5,7 +5,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {
@@ -40,7 +39,7 @@ void GUI::GUILogin::RegisterHandler_UpdateLanguageSelectionMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GUILogin, UpdateLanguageSelectionMessage,
         &GUILogin::HandleMessage_UpdateLanguageSelectionMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         Handler* p = (Handler*)mem;
         p->Handler::MemberFunctionMessageHandler();

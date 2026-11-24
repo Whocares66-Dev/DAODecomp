@@ -42,7 +42,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-void operator_delete(void* p);
 
 class ClientScriptCommand {
 public:
@@ -70,7 +69,7 @@ int ClientScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCou
         return -0x27e;
     if (arr != 0) {
         arr->~ScriptArray();
-        operator_delete(arr);
+        ::operator delete(arr);
     }
     return 0;
 }

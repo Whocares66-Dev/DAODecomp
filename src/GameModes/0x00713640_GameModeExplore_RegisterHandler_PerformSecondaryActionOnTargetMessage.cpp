@@ -16,7 +16,6 @@
 #undef DAOH_GUARD_2
 #undef DAOH_GUARD_1
 #undef DAOH_GUARD_0
-void* operator_new(unsigned int size);
 
 class GameMode {
 public:
@@ -42,7 +41,7 @@ extern int DAT_00B1650C;
 // FUNCTION: 0x00713640
 void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetMessage() {
     SecondaryActionHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetMessage;
         SecondaryActionHandler::Target v;

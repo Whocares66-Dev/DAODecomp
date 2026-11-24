@@ -1,8 +1,8 @@
+void __cdecl operator delete(void*) throw();
 #include "../../include/Multithreading/SynchSafeDeleteQueue.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
-void __cdecl operator_delete(void* p) throw();
 
 namespace Clock {
 unsigned __int64 __cdecl Microseconds();

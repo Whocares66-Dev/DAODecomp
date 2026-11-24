@@ -23,7 +23,6 @@ public:
 };
 
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 class CVirtualMachine {
@@ -79,7 +78,7 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
     if (local != 0) {
         Stub* p = (Stub*)local;
         p->NoOp();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
     }
     return 0;
 }

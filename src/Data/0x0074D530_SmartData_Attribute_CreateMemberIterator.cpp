@@ -15,7 +15,6 @@ public:
 
 class ItemRepository {};
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x0074D530
 template <>
@@ -24,7 +23,7 @@ void* SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLooku
     void* owner = value0C;
     if (owner != 0)
     {
-        void* mem = operator_new(0xc);
+        void* mem = ::operator new(0xc);
         if (mem != 0)
         {
             ((PointerArrayMemberIteratorImpl<ItemRepository>*)mem)->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl();

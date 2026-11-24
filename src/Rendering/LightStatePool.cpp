@@ -4,9 +4,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class Core { public: template<class T> int VectorIndexOf(T* value); };
 
-void operator_delete(void* p);
 
-void* __cdecl operator_new(unsigned int size);
 
 #include <stddef.h>
 namespace {
@@ -66,7 +64,7 @@ Renderer::LightStatePool::~LightStatePool()
     unsigned int i = 0;
     if (items.size() > 0) {
         do {
-            operator_delete((void*)items.At(i));
+            ::operator delete((void*)items.At(i));
             ++i;
         } while (i < items.size());
     }
@@ -76,7 +74,7 @@ Renderer::LightStatePool::~LightStatePool()
 // FUNCTION: 0x00577FC0
 bool Renderer::LightStatePool::Grow(unsigned int n) {
     if (n <= 1) n = 1;
-    LightState* p = (LightState*)operator_new(n * sizeof(LightState));
+    LightState* p = (LightState*)::operator new(n * sizeof(LightState));
     if (!p) return false;
     items.push_back(p);
     unsigned int used = freeList.inl_size();

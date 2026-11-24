@@ -94,7 +94,6 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 extern CClientExoApp* g_clientExoApp;
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x004063B0
 bool EclipseGame::CreateGUISystem()

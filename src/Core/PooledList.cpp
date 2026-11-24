@@ -1,7 +1,6 @@
 #include "../../include/PooledList.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Core/0x00A2CDA0_PooledList_PooledList.cpp
@@ -10,7 +9,7 @@ PooledList::~PooledList() {
     PooledList* p = list;
     if (p != 0) {
         p->Clear();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
     }
 }
 

@@ -108,7 +108,6 @@ public:
 };
 }
 
-void *operator_new(unsigned int size);
 
 // FUNCTION: 0x0053A970
 void *Graphics::GraphicsDriver::CreateFontGlyphBatch(const std::wstring *name, int sizeA, int sizeB, int zero)

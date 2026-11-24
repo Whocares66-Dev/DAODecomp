@@ -9,8 +9,6 @@ struct ZStream {
 };
 
 extern int DAT_00B588F0;
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 int __cdecl deflateInit_(void* strm, int level, const char* version, int stream_size);
 int __cdecl deflateReset(void* strm);
 int __cdecl inflateInit_(void* strm, const char* version, int stream_size);
@@ -28,33 +26,33 @@ public:
 void CNetLayerWindow::ResetCompressionStreams()
 {
     if (deflStream == 0) {
-        deflStream = (ZStream*)operator_new(0x38);
+        deflStream = (ZStream*)::operator new(0x38);
         deflStream->unk0 = 0;
         deflStream->unk20 = 0;
         deflStream->unk24 = 0;
         if (deflateInit_(deflStream, DAT_00B588F0, "1.2.3", 0x38) != 0) {
-            operator_delete(deflStream);
+            ::operator delete(deflStream);
             deflStream = 0;
         }
     } else {
         if (deflateReset(deflStream) != 0) {
-            operator_delete(deflStream);
+            ::operator delete(deflStream);
             deflStream = 0;
         }
     }
 
     if (inflStream == 0) {
-        inflStream = (ZStream*)operator_new(0x38);
+        inflStream = (ZStream*)::operator new(0x38);
         inflStream->unk0 = 0;
         inflStream->unk20 = 0;
         inflStream->unk24 = 0;
         if (inflateInit_(inflStream, "1.2.3", 0x38) != 0) {
-            operator_delete(inflStream);
+            ::operator delete(inflStream);
             inflStream = 0;
         }
     } else {
         if (inflateReset(inflStream) != 0) {
-            operator_delete(inflStream);
+            ::operator delete(inflStream);
             inflStream = 0;
         }
     }

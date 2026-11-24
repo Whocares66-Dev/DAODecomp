@@ -1,6 +1,5 @@
 #include <d3d9.h>
 
-void* operator_new(unsigned int size);
 
 namespace D3DDriver {
 

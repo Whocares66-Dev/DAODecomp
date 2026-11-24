@@ -3,7 +3,6 @@
 #define WIN32
 #endif
 #include <NxPhysics.h>
-void* __cdecl operator_new(unsigned int size);
 namespace std {
 template<class T> struct vector {
  int head; T* first; T* last; T* end;
@@ -27,7 +26,7 @@ template<> bool Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVe
 {
  unsigned int n = count;
  if (count <= 1) n = 1;
- unsigned char* block = (unsigned char*)operator_new(n * 0x18);
+ unsigned char* block = (unsigned char*)::operator new(n * 0x18);
  if (block == 0) return false;
  reinterpret_cast<void*&>(count) = (void*)block;
  unk00.push_back(reinterpret_cast<void*&>(count));

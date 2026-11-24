@@ -11,7 +11,6 @@ namespace GraphicsStructures {
 unsigned int __cdecl GetVertexStride(void* elements);
 }
 
-void* operator_new(unsigned int size);
 
 namespace Math {
 struct Vector4f { float x, y, z, w; };
@@ -59,7 +58,7 @@ Physics::DebugLineBatch::DebugLineBatch(int dev) : mutex(true, 0)
     FillVertexElements(elems);
     vertexStride = GraphicsStructures::GetVertexStride(elems);
     bufferBytes = vertexStride * 5000;
-    cpuBuffer = operator_new(bufferBytes);
+    cpuBuffer = ::operator new(bufferBytes);
     typedef void* (__thiscall *Fn54)(void*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
     typedef void* (__thiscall *Fn68)(void*, void*, unsigned int, unsigned int, unsigned int, unsigned int, void*, unsigned int);
     vertexBuffer = ((Fn54)(*(void***)dev)[0x54 / 4])((void*)dev, 0, bufferBytes, 3, 1, 0, 0);

@@ -1,7 +1,6 @@
 #include "MessageRegistry.h"
 #include "PerformUseObjectMessage.h"
 
-void* operator_new(unsigned int size);
 typedef Messages::ClassInfo ClassInfo;
 
 // Function-local type-initialization guards (not members of the header classes).
@@ -41,7 +40,7 @@ extern int DAT_00B164E8;
 // FUNCTION: 0x0070DB50
 void GameModeExplore::RegisterHandler_PerformUseObjectMessage() {
     PerformUseObjectHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(UseObjectMessage*) = &GameModeExplore::HandleMessage_PerformUseObjectMessage;
         PerformUseObjectHandler::Target v;

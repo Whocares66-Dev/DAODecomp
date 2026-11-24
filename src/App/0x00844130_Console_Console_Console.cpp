@@ -3,7 +3,6 @@ namespace Multithreading {
 
 }
 
-void __cdecl operator_delete(void* p);
 
 namespace std {
 class wstring {
@@ -41,7 +40,7 @@ public:
     void clear();
     ~map() {
         erase(_Itr(this, *(void**)head), _Itr(this, head));
-        void* p = head; operator_delete(p);
+        void* p = head; ::operator delete(p);
         head = 0;
         size = 0;
     }

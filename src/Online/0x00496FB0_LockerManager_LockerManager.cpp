@@ -2,7 +2,6 @@
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 class OnlineDownload {
@@ -62,13 +61,13 @@ LockerManager::~LockerManager()
     OnlineDownload* p = download2924;
     if (p != 0) {
         p->FUN_004244C0();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         download2924 = 0;
     }
     p = download2928;
     if (p != 0) {
         p->FUN_004244C0();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         download2928 = 0;
     }
 }

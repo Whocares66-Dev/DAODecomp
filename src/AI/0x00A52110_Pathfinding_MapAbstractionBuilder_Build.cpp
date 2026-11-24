@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #include "Pathfinding/MapAbstraction.h"
 namespace Pathfinding {
 class MapAbstractionBuilder {
@@ -20,11 +21,8 @@ public:
 };
 }
 
-namespace ECMemory { void operator_delete(void*) throw(); }
 
 void __cdecl _invalid_parameter_noinfo();
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 int __cdecl memmove_s(void* dst, size_t dstSize, const void* src, size_t count);
 
 using namespace Pathfinding;

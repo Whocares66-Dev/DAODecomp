@@ -3,7 +3,6 @@
 struct IDirect3DDevice9;
 struct IDirect3DSurface9;
 
-void* operator_new(unsigned int size);
 
 namespace D3DDriver {
 

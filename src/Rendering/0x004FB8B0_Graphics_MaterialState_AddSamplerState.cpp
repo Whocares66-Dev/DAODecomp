@@ -1,5 +1,5 @@
+void __cdecl operator delete(void*) throw();
 namespace ECBase { class ECString; }
-namespace ECMemory { void operator_delete(void*) throw(); }
 namespace std {
 struct Node { Node *left, *parent, *right; char pad[9]; char nil; };
 template<class T> struct _Tree {
@@ -10,7 +10,7 @@ template<class T> struct _Tree {
 struct string {
  int pad; char buf[16]; unsigned size, cap;
  string() { cap=15; size=0; buf[0]=0; }
- ~string() throw() { if(cap>=16) ECMemory::operator_delete(*(void**)buf); cap=15; size=0; buf[0]=0; }
+ ~string() throw() { if(cap>=16) ::operator delete(*(void**)buf); cap=15; size=0; buf[0]=0; }
  string& assign(const string&, unsigned, unsigned);
 };
 template<class T> struct vector { int pad; T* first; T* last; T* end; void push_back(const T&); };

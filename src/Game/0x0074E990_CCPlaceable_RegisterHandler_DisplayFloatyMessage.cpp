@@ -8,7 +8,6 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* __cdecl operator_new(unsigned int size);
 
 class CCObjectBase {
 public:
@@ -32,7 +31,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloa
 // FUNCTION: 0x0074E990
 void CCPlaceable::RegisterHandler_DisplayFloatyMessage()
 {
-    DisplayFloatyHandler* h = (DisplayFloatyHandler*)operator_new(0x10);
+    DisplayFloatyHandler* h = (DisplayFloatyHandler*)::operator new(0x10);
     if (h != 0) {
         h->DisplayFloatyHandler::MemberFunctionMessageHandler();
         // Store the receiver's two-word member pointer in the handler payload.

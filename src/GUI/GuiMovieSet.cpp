@@ -33,7 +33,6 @@ namespace std {
 GuiMovieIter* __cdecl find_if(GuiMovieIter* out, GuiMovieIter first, GuiMovieIter last, SameViewPred pred);
 }
 
-void __cdecl operator_delete(void* p);
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -112,7 +111,6 @@ void* __cdecl find(void* out, Iter first, Iter last, ViewRef val);
 }
 
 struct ECMemory {
-    static void operator_delete(void* p);
 };
 
 // From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
@@ -138,7 +136,7 @@ GuiMovieIter* __cdecl GuiMovieSet::FindByView(GuiMovieIter* __restrict out, GuiM
 void GuiMovieSet::DeleteAll() {
     for (iterator it = begin(); it != end(); ++it) {
         GuiMovie* m = *it;
-        if (m) { m->~GuiMovie(); operator_delete(m); }
+        if (m) { m->~GuiMovie(); ::operator delete(m); }
     }
     ((GuiMovieTreeAccess*)this)->_Erase((GuiMovieTreeAccess::NodePointer)head->parent);
     head->parent = head;
@@ -213,7 +211,7 @@ GuiMovieSet::~GuiMovieSet()
 {
     int local[2];
     FUN_00529440(local, Iter(this, head->left), Iter(this, head));
-    ECMemory::operator_delete(head);
+    ::operator delete(head);
     head = 0;
     unk8 = 0;
 }

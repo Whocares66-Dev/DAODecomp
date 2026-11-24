@@ -12,8 +12,6 @@ namespace Math {
 
 }
 
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 struct Map {
     struct Pair {
@@ -40,11 +38,11 @@ struct Map {
 // FUNCTION: 0x005016E0
 Map::Node* Map::_Buynode(Map::Node* left, Map::Node* parent, Map::Node* right, Map::Pair* kv, bool color)
 {
-    Node* node = (Node*)operator_new(0x24);
+    Node* node = (Node*)::operator new(0x24);
     try {
         new (node) Node(left, parent, right, *kv, color);
     } catch (...) {
-        operator_delete(node);
+        ::operator delete(node);
         throw;
     }
     return node;

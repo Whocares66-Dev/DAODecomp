@@ -26,7 +26,6 @@ struct CProjectile {
     Math::Vector4f destination;
 };
 
-void* operator_new(unsigned int size);
 
 struct CCObject {
     char pad0[4];
@@ -71,7 +70,7 @@ unsigned int Controller::FillAttackTargetSlot(AimInfo* aimInfo)
             targetSlots[0] = p->targetId;
             return hook;
         }
-        buf = (Math::Vector4f*)operator_new(0x10);
+        buf = (Math::Vector4f*)::operator new(0x10);
         if (buf != 0) {
             buf->x = p->destination.x;
             buf->y = p->destination.y;

@@ -1,6 +1,5 @@
 // Candidate for 0x006927B0 GameModeCutscene::Clone.
 
-void* operator_new(unsigned int size);
 
 class GameModeCutscene {
 public:

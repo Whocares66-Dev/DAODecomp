@@ -1,7 +1,6 @@
 #include "../../include/D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 
-void* __cdecl operator_new(unsigned int);
 class ID3DXBuffer : public IUnknown { public: virtual void* __stdcall GetBufferPointer() = 0; virtual DWORD __stdcall GetBufferSize() = 0; };
 extern "C" long __stdcall D3DXCompileShaderFromFileW(const wchar_t*, const void*, void*, const char*, const char*, DWORD, ID3DXBuffer**, ID3DXBuffer**, IUnknown**);
 extern "C" long __stdcall D3DXGetShaderConstantTable(const unsigned long*, void**);
@@ -208,7 +207,7 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const void* bytecode, IDirect3DDevice9
 
     d3dResource->GetFunction(0, &size);
 
-    void* copy = operator_new(size);
+    void* copy = ::operator new(size);
     memcpy(copy, bytecode, size);
     bytecodeCopy = copy;
 }

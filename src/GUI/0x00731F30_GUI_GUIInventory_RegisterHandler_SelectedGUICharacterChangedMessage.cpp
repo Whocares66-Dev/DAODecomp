@@ -24,7 +24,6 @@ class MultiBaseStandIn {};
 #undef GUIInventory
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SelectedGUICharacterChangedMessage,
     &GUI::GUIInventory::HandleMessage> InventoryHandler;

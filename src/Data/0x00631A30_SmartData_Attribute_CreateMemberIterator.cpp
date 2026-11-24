@@ -1,4 +1,3 @@
-void* __cdecl operator_new(unsigned int size);
 
 namespace ECBase {
 class ECDynArray {};
@@ -31,7 +30,7 @@ inline void* operator new(unsigned int, void* p) { return p; }
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    void* mem = operator_new(12);
+    void* mem = ::operator new(12);
     if (mem != 0) {
         return new (mem) ObjectIDArrayIteratorImpl((char*)this + 0xc);
     }

@@ -25,7 +25,6 @@ public:
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, TestMessage,
     &GUI::GUIDebugOptions::HandleMessage_TestMessage> TestHandler;
 template<> inline TestHandler::MemberFunctionMessageHandler()
@@ -38,7 +37,7 @@ template<> inline TestHandler::MemberFunctionMessageHandler()
 void GUI::GUIDebugOptions::RegisterHandler_TestMessage() {
     typedef TestHandler Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

@@ -77,7 +77,6 @@ __forceinline void ReleaseModel(DetailModel* p) {
 }
 }
 
-void* operator_new(unsigned int size);
 
 
 

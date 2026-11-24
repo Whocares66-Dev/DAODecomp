@@ -7,7 +7,6 @@ public:
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 class CClientExoApp {
@@ -23,7 +22,7 @@ void CClientExoApp::DeleteSaveGame()
     SaveGame* sg = saveGame;
     if (sg != 0) {
         sg->~SaveGame();
-        ECMemory::operator_delete(sg);
+        ::operator delete(sg);
         saveGame = 0;
     }
 }

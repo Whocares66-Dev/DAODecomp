@@ -1,6 +1,5 @@
 void* operator new[](unsigned int size);
 struct Vtx { float position[3]; float u, v, u2, v2; unsigned color; };
-void __cdecl operator_delete(void* p);
 
 #include "GraphicsStructures/VertexPool.h"
 
@@ -141,5 +140,5 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
     unk44 = 0;
     unk48 = 0;
     unk60 = 0;
-    operator_delete(indices);
+    ::operator delete(indices);
 }

@@ -7,7 +7,6 @@ public:
     int StackPushArray(int* param);
 };
 
-void* operator_new(unsigned int size);
 
 class CCArea {
 public:
@@ -24,7 +23,6 @@ public:
     CCModule* GetModule();
 };
 
-void operator_delete(void* p);
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

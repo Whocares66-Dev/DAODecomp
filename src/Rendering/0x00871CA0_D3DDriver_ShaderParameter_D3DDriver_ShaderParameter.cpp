@@ -10,7 +10,6 @@ struct vector {
 };
 }
 
-void operator_delete(void* p);
 
 namespace D3DDriver {
 class ShaderParameter {
@@ -36,7 +35,7 @@ D3DDriver::ShaderParameter::~ShaderParameter()
     v3c._Tidy();
     v2c._Tidy();
     if (unk18 >= 0x10) {
-        operator_delete(buf4);
+        ::operator delete(buf4);
     }
     unk18 = 0xf;
     unk14 = 0;

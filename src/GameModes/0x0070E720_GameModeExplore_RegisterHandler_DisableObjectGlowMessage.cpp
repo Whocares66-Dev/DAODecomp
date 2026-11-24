@@ -3,7 +3,6 @@
 #include "MessageRegistry.h"
 #include "DisableObjectGlowMessage.h"
 
-void* operator_new(unsigned int size);
 
 // Function-local GetType guards, not exposed by the message declarations.
 extern int DAT_00C36128;
@@ -35,7 +34,7 @@ extern int DAT_00B16668;
 // FUNCTION: 0x0070E720
 void GameModeExplore::RegisterHandler_DisableObjectGlowMessage() {
     DisableGlowHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_DisableObjectGlowMessage;
         DisableGlowHandler::Target v;

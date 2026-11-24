@@ -1,5 +1,4 @@
 #include "Physics/ActorUserRecord.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
 class PhysicsObject {
@@ -41,7 +40,7 @@ void __cdecl Physics::SetActorOwner(PhysicsObject* actor, void* owner)
         Physics::ActorUserRecord* r = (Physics::ActorUserRecord*)actor->userRecord;
         if (r == 0) {
             if (owner != 0) {
-                void* mem = operator_new(sizeof(Physics::ActorUserRecord));
+                void* mem = ::operator new(sizeof(Physics::ActorUserRecord));
                 r = mem != 0 ? new (mem) Physics::ActorUserRecord : 0;
                 r->owner = (int)owner;
                 actor->userRecord = r;

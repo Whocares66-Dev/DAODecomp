@@ -9,7 +9,6 @@
 struct Messages::GameMessage::GetType {
     static unsigned int s_guard;
 };
-void* operator_new(unsigned int size);
 
 struct GameModeClassInfo {
     int unk0;
@@ -39,7 +38,7 @@ extern int DAT_00B16578;
 
 // FUNCTION: 0x0070DD00
 void GameModeExplore::RegisterHandler_CameraZoomInMessage() {
-    CameraZoomInHandler* h = (CameraZoomInHandler*)operator_new(0x10);
+    CameraZoomInHandler* h = (CameraZoomInHandler*)::operator new(0x10);
     CameraZoomInHandler* result;
     if (h != 0) {
         h->vptr = &DAT_00B16578;

@@ -15,7 +15,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef PRCGUIShared
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared,
@@ -31,7 +30,7 @@ inline TechnicalHelpHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B3DD0
 void PRCGUIShared::RegisterHandler_OpenTechnicalHelpMessage()
 {
-    TechnicalHelpHandler* h = (TechnicalHelpHandler*)operator_new(0x10);
+    TechnicalHelpHandler* h = (TechnicalHelpHandler*)::operator new(0x10);
     if (h != 0) {
         h->TechnicalHelpHandler::MemberFunctionMessageHandler();
     } else {

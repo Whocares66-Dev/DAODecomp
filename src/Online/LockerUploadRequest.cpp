@@ -1,7 +1,7 @@
+void __cdecl operator delete(void*) throw();
 #include "../../include/LockerUploadRequest.h"
 
 struct ECMemory {
-    static void operator_delete(void* p) throw();
 };
 
 #include <stddef.h>
@@ -49,7 +49,7 @@ LockerUploadRequest::LockerUploadRequest()
 LockerUploadRequest::~LockerUploadRequest()
 {
     if (unk0 != 0) {
-        ECMemory::operator_delete((void*)unk0);
+        ::operator delete((void*)unk0);
         unk0 = 0;
     }
 }

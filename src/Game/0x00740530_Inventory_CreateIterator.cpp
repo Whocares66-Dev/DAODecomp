@@ -1,5 +1,4 @@
 #include "ListItemIteratorImpl.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 template<> std::vector<void*>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<void*>::_Tidy();

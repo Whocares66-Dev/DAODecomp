@@ -11,7 +11,6 @@
 #undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 class GameMode {
 public:
     static int* StaticClassInfo();
@@ -32,7 +31,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PreMove
 void GameModeExplore::RegisterHandler_PreMoveCharacterToLocationMessage()
 {
     PreMoveHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         PreMoveHandler* p = (PreMoveHandler*)mem;
         p->PreMoveHandler::MemberFunctionMessageHandler();

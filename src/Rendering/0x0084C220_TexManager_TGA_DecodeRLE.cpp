@@ -2,7 +2,6 @@
 
 #include <string.h>
 
-void* __cdecl operator_new(unsigned int size);
 void __cdecl operator delete(void*);
 
 namespace TexManager {
@@ -29,11 +28,11 @@ void* __cdecl TGA::DecodeRLE(const void* pixels, const void* header, const void*
     const TGAFmt* f = (const TGAFmt*)format;
     unsigned size = (unsigned)h->height * (unsigned)h->width * (unsigned)f->dstBpp;
     int pad = f->dstBpp - f->srcBpp;
-    unsigned char* p = (unsigned char*)operator_new(size);
+    unsigned char* p = (unsigned char*)::operator new(size);
     unsigned out = 0;
     if (p != 0) {
     unsigned pos = 0;
-    unsigned char* dst = (unsigned char*)operator_new(f->srcBpp);
+    unsigned char* dst = (unsigned char*)::operator new(f->srcBpp);
     do {
         unsigned char bVar2 = src[pos];
         pos++;

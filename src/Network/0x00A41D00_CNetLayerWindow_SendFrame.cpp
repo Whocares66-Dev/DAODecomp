@@ -4,8 +4,6 @@ struct Header { char pad[7]; unsigned char low:4; unsigned char type:2; unsigned
 extern int DAT_00B58E10;
 extern int DAT_00B58E18;
 extern int DAT_00B58E20;
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 void* memset(void* dst, int value, unsigned int count);
 
 class CNetLayer {
@@ -48,7 +46,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, voi
     if (kind == DAT_00B58E18) {
         layer->bufferPool->GetData((unsigned int)payload, &payload, &size, &aux, (unsigned short*)&type, true);
     } else {
-        payload = operator_new(DAT_00B58E10);
+        payload = ::operator new(DAT_00B58E10);
         if (payload == 0) {
             return;
         }
@@ -77,7 +75,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, voi
             StartSlotTimer(sequence % unk92C);
             return;
         }
-        operator_delete(payload);
+        ::operator delete(payload);
     }
 }
 

@@ -1,6 +1,5 @@
 #include "../../include/MD5.h"
 
-void __cdecl operator_delete(void* p);
 
 // From src/Core/0x004E37B0_MD5_Init.cpp
 // FUNCTION: 0x004E37B0
@@ -190,7 +189,7 @@ void MD5::HashString(WString* s, unsigned char* out)
     Update(data, len);
     if (tmp.cap >= 0x10) {
         unsigned char* p = tmp.ptr;
-        operator_delete(p);
+        ::operator delete(p);
     }
     Final();
     for (unsigned int i = 0; i < 16; i++) {

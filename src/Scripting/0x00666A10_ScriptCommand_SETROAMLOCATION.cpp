@@ -33,7 +33,6 @@ public:
     void NoOp();
 };
 
-void operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -62,7 +61,7 @@ int ScriptCommand::SETROAMLOCATION(int, int)
     if (data != 0) {
         Stub* p = (Stub*)data;
         p->NoOp();
-        operator_delete(p);
+        ::operator delete(p);
     }
     return 0;
 }

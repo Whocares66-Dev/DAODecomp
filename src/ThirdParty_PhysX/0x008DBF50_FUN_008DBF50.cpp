@@ -66,7 +66,6 @@ namespace NXU {
 }
 
 void FUN_008DBF00(Buffer* first, Buffer* second);
-void __cdecl operator_delete(void* p);
 
 // Splits a triangle into three and updates its adjacent triangles.
 // FUNCTION: 0x008DBF50
@@ -100,5 +99,5 @@ void FUN_008DBF50(Buffer* original, int vertex)
         FUN_008DBF00(third, adj2);
 
     DAT_00C3EC30.items[original->id] = 0;
-    operator_delete(original);
+    ::operator delete(original);
 }

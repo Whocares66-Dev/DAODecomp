@@ -5,8 +5,7 @@
 #undef IKDNode
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-void* operator_new(unsigned int size);
-__forceinline void* operator new(unsigned int size, int) { return operator_new(size); }
+__forceinline void* operator new(unsigned int size, int) { return ::operator new(size); }
 
 namespace std {
 template<class T>

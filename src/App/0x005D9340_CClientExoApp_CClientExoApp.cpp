@@ -61,7 +61,6 @@ public:
     ~SaveGame();
 };
 
-void __cdecl operator_delete(void* p);
 
 namespace SmartData {
 class IAttribute;
@@ -124,7 +123,7 @@ CClientExoApp::~CClientExoApp()
     SaveGame* sg = saveGame;
     if (sg != 0) {
         sg->~SaveGame();
-        operator_delete(sg);
+        ::operator delete(sg);
         saveGame = 0;
     }
 }

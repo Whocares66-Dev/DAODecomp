@@ -62,7 +62,6 @@ namespace Renderer {
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 void FreeSubPool(unsigned int id);
 }
 
@@ -136,7 +135,7 @@ IRoomLayout::~IRoomLayout()
     Renderer::FrameBufferEffects* fbe = frameBufferEffects;
     if (fbe != 0) {
         fbe->~FrameBufferEffects();
-        ECMemory::operator_delete(fbe);
+        ::operator delete(fbe);
         frameBufferEffects = 0;
     }
     unsigned int* p = &poolIds[2];

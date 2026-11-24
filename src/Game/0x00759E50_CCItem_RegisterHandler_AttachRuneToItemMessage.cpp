@@ -17,7 +17,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern unsigned int DAT_00C1D264;
@@ -35,7 +34,7 @@ template<> inline AttachHandler::MemberFunctionMessageHandler()
 void Registration::CCItem::RegisterHandler_AttachRuneToItemMessage()
 {
     AttachHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) AttachHandler;
     } else {

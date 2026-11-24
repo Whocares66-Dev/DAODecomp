@@ -4,7 +4,6 @@ inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
 
-void* operator_new(unsigned int size);
 
 namespace ECMemory {
 void Free(void* p);
@@ -25,7 +24,7 @@ D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9* buf
     locked = false;
     indexBuffer = buffer;
     usage = usageFlags;
-    void* dst = operator_new(size);
+    void* dst = ::operator new(size);
     shadowCopy = dst;
     if (initial != 0) {
         memcpy(dst, initial, size);

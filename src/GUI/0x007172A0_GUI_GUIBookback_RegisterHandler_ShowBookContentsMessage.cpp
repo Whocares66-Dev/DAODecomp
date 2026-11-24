@@ -13,7 +13,6 @@ struct ClassInfoRec {
     int unkC;
 };
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
 

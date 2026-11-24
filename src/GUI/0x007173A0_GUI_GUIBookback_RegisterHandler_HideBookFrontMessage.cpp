@@ -6,7 +6,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIBookback
 #include "Messages/Private/MessageHandler.h"
-void* __cdecl operator_new(unsigned int size);
 typedef Messages::ClassInfo ClassInfo;
 namespace Messages {
 class MessageRegistry {
@@ -42,7 +41,7 @@ template<> inline H::MemberFunctionMessageHandler() {
 void GUI::GUIBookback::RegisterHandler_HideBookFrontMessage()
 {
     H* handler;
-    H* h = (H*)operator_new(0x10);
+    H* h = (H*)::operator new(0x10);
     if (h != 0) {
         new (h) H();
         handler = h;

@@ -1,5 +1,4 @@
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 class Backpack;
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -24,7 +23,7 @@ void* SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup, Sma
     void* c = this->container0C;
     if (c != 0)
     {
-        void* p = operator_new(0xc);
+        void* p = ::operator new(0xc);
         if (p != 0)
         {
             PointerArrayMemberIteratorImpl<Backpack>* iterator = static_cast<PointerArrayMemberIteratorImpl<Backpack>*>(p);

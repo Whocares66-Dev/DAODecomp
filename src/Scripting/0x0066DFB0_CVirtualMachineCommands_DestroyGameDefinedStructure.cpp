@@ -7,7 +7,6 @@
 #undef vector
 #undef CommandPool
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 class Stub {
@@ -57,7 +56,7 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void* obj)
     else if (type == 1) {
         if (obj != 0) {
             reinterpret_cast<Stub*>(obj)->NoOp();
-            ECMemory::operator_delete(obj);
+            ::operator delete(obj);
         }
         return;
     }

@@ -16,9 +16,7 @@ public:
     char* unkC8;
 };
 
-void __cdecl operator_delete(void* p);
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {
 template <class T>

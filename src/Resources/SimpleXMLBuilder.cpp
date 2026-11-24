@@ -4,7 +4,6 @@
 #include "ECBase/ECString.h"
 #undef std
 
-void operator_delete(void* p);
 
 namespace XMLParser2 {
 __declspec(noinline) void __cdecl DestroyXMLParser(XMLParserBase* parser)
@@ -34,7 +33,7 @@ bool XMLParser2::SimpleXMLBuilder::Parse()
 XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
 {
     XMLParser2::DestroyXMLParser(unkC);
-    operator_delete(GetUnk4());
+    ::operator delete(GetUnk4());
 }
 
 // From src/Resources/0x00852280_XMLParser2_SimpleXMLBuilder_EndElement.cpp

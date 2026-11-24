@@ -3,7 +3,6 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -30,7 +29,7 @@ namespace Registration {
 void Store::RegisterHandler_SellItemMessage()
 {
     Handler* h;
-    void* mem = operator_new(sizeof(Handler));
+    void* mem = ::operator new(sizeof(Handler));
     if (mem != 0) {
         h = MakeHandler(mem, &Store::HandleMessage_SellItemMessage);
     } else {

@@ -10,7 +10,6 @@ public:
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 class GroupHostility {
@@ -27,7 +26,7 @@ GroupHostility::~GroupHostility()
     std::vector<void*>* v = hostility;
     if (v != 0) {
         v->_Tidy();
-        ECMemory::operator_delete(v);
+        ::operator delete(v);
         hostility = 0;
     }
 }

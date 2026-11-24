@@ -7,7 +7,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {
@@ -43,7 +42,7 @@ MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage, &GUI::GUILog
 // FUNCTION: 0x0061BCB0
 void GUI::GUILogin::RegisterHandler_SetForwardingIdMessage() {
     ForwardingHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         ForwardingHandler* p = (ForwardingHandler*)mem;
         p->Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage, &GUI::GUILogin::HandleMessage_SetForwardingIdMessage>::MemberFunctionMessageHandler();

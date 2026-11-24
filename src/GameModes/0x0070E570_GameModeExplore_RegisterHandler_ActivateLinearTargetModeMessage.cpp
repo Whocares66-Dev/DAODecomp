@@ -11,7 +11,6 @@ struct Messages::GameMessage::GetType {
     static int s_guard;
 };
 
-void* operator_new(unsigned int size);
 
 struct ClassInfo {
     int unk0;
@@ -42,7 +41,7 @@ extern int DAT_00B16644;
 // FUNCTION: 0x0070E570
 void GameModeExplore::RegisterHandler_ActivateLinearTargetModeMessage() {
     LinearTargetHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_ActivateLinearTargetModeMessage;
         LinearTargetHandler::Target v;

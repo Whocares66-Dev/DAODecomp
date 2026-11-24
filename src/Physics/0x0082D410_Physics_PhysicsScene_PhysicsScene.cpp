@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 // Keep the legacy material string declarations separate from the STL strings.
 #define std MaterialStd
 #define ECBase MaterialECBase
@@ -21,7 +22,6 @@
 #include "Physics/IPhysicsScene.h"
 
 namespace Physics { inline IPhysicsScene::~IPhysicsScene() {} }
-void __cdecl operator_delete(void*) throw();
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace SceneStorage {
 
@@ -63,7 +63,7 @@ public:
     unsigned unk0;
     struct WordStorage {
         unsigned proxy; unsigned* first; unsigned* last; unsigned* limit;
-        ~WordStorage() { if(first) operator_delete(first); first=0; last=0; limit=0; }
+        ~WordStorage() { if(first) ::operator delete(first); first=0; last=0; limit=0; }
     } words;
     ~vector() { unk0=0; }
 };
@@ -80,14 +80,14 @@ public:
         ~ListStorage() {
             Node* p=head->next;
             head->next=head; head->prev=head; count=0;
-            while(p!=head) { Node* next=p->next; operator_delete(p); p=next; }
-            operator_delete(head); head=0;
+            while(p!=head) { Node* next=p->next; ::operator delete(p); p=next; }
+            ::operator delete(head); head=0;
         }
     } entries;
     struct BucketStorage {
         int proxy; void* first; void* last; void* limit;
         ~BucketStorage() {
-            if(first) operator_delete(first);
+            if(first) ::operator delete(first);
             first=0; last=0; limit=0;
         }
     } buckets;
@@ -192,7 +192,7 @@ Physics::PhysicsScene::~PhysicsScene() {
     ReleaseAllMaterials();
     for(MaterialPrototype** cur=vec9c.Begin();cur!=vec9c.End();++cur) {
         MaterialPrototype* p=*cur;
-        if(p) { p->~MaterialPrototype(); operator_delete(p); }
+        if(p) { p->~MaterialPrototype(); ::operator delete(p); }
     }
     ProcessQueuedObjectReleases();
     ProcessQueuedClothReleases();

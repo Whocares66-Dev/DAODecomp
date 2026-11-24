@@ -35,7 +35,6 @@ struct Stub {
     void NoOp();
 };
 
-void operator_delete(void* p);
 
 class ClientAIMaster {
 public:
@@ -55,7 +54,7 @@ ClientAIMaster::~ClientAIMaster()
     Stub* t = timer;
     if (t) {
         t->NoOp();
-        operator_delete(t);
+        ::operator delete(t);
         timer = 0;
     }
 }

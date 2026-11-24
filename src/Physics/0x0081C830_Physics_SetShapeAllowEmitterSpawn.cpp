@@ -1,4 +1,3 @@
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 extern float DAT_00AE72F8;
@@ -33,7 +32,7 @@ void __cdecl Physics::SetShapeAllowEmitterSpawn(Shape* shape, unsigned char allo
     if (shape) {
         if (shape->userRecord == 0) {
             if (allow != 1) {
-                ShapeUserRecord* r = (ShapeUserRecord*)operator_new(0xc);
+                ShapeUserRecord* r = (ShapeUserRecord*)::operator new(0xc);
                 ShapeUserRecord* p = r ? (new (r) ShapeUserRecord()) : 0;
                 p->allow8 = allow;
                 shape->userRecord = p;

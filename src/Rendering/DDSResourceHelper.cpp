@@ -2,12 +2,9 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
-void* operator_new(unsigned int size);
 
-void operator_delete(void* p);
 
 namespace Multithreading {
 template<> struct SynchSafePointer<int> : public ResourceHandle {
@@ -29,7 +26,7 @@ extern GraphicsObj* g_graphics;
 void TexManager::DDSResourceHelper::FreeResource(void* holder, unsigned a, unsigned b) {
     if (holder != 0) {
         reinterpret_cast<Multithreading::SynchSafePointer<int>*>(holder)->Release();
-        ECMemory::operator_delete(holder);
+        ::operator delete(holder);
     }
 }
 

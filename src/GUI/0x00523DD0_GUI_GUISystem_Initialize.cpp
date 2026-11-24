@@ -1,5 +1,4 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace SmartData {
 class TokenRegistry {
@@ -26,7 +25,7 @@ class ScaleformManager {
 public:
     int pad0[0x204 / 4];
     ScaleformManager();
-    static __forceinline void* operator new(unsigned int size) { return operator_new(size); }
+    static __forceinline void* operator new(unsigned int size) { return ::operator new(size); }
     void Initialize(void* arg);
 };
 
@@ -56,7 +55,6 @@ public:
 };
 
 unsigned int Crc32Wide(void* data, int length);
-void* operator_new(unsigned int size);
 
 ECBase::ECString GUI::GUISystem::s_name;
 

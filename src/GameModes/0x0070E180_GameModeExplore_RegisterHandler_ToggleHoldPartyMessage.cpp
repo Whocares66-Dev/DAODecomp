@@ -17,7 +17,6 @@
 #undef DAOH_CI_1
 #undef DAOH_CI_0
 
-void* operator_new(unsigned int size);
 
 #define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard
 
@@ -45,7 +44,7 @@ extern int DAT_00B165E4;
 // FUNCTION: 0x0070E180
 void GameModeExplore::RegisterHandler_ToggleHoldPartyMessage() {
     ForwardHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::ForwardMessageToParty;
         ForwardHandler::Target v;

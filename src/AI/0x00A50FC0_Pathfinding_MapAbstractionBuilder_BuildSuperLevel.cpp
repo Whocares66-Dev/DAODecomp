@@ -1,6 +1,6 @@
+void __cdecl operator delete(void*) throw();
 #include "Pathfinding/MapAbstraction.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
-void operator_delete(void*) throw();
 }
 
 namespace Pathfinding {

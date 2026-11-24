@@ -18,7 +18,6 @@
 
 #include "Messages/Observable.h"
 
-void* operator_new(unsigned int size);
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {

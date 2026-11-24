@@ -42,7 +42,6 @@ public:
     ~PoolScope() throw() { ECMemory::PopPoolId(id); }
 };
 
-void* operator_new(unsigned int size);
 
 void operator delete(void* p);
 

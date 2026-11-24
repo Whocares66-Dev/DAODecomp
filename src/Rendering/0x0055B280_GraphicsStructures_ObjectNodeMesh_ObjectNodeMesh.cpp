@@ -23,7 +23,6 @@ public:
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-void __cdecl operator_delete(void* p);
 
 class EclipseGame {
 public:
@@ -80,7 +79,7 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
             gfx->DeferDelete(ptr1B0);
         } else {
             void* p = (void*)ptr1B0;
-            operator_delete(p);
+            ::operator delete(p);
         }
         ptr1B0 = 0;
         word1B4 = 0;

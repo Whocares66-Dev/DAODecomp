@@ -1,7 +1,6 @@
 // best attempt, score 636 (0 = match), Claude Haiku (subscription): Best score 636 (1196 bytes vs 1212; first difference at +0x39). Frame layout is the blocker: the original puts the std::wstring at esp+0x44 (top), the 0x1c std::string temporaries at esp+0x08 (bottom, just above the bool flag), the SynchSafePointer return temp at esp+0x2c; ours has the wstring at esp+0x28 and the string temporaries at esp+0x4c. Changing declaration order of flag/wstring/mgr (3 variants) and the basic_string ctor shape (_Tidy style, res/size/buf order) left the layout and the score unchanged. What did help: SynchSafePointer with a non-trivial dtor (Release) and GetVertexShader/GetPixelShader returning the SynchSafePointer by value (hidden out pointer) gave the EH state stores and operator=/Release shape (1056 -> 636). Also unresolved: in the original, each std::string block pushes its assign arguments (push 8; push lit) before the inline ctor stores (res=0xf, size=0, buf[0]=0), ours does the stores first; and the calls to ECBase::ECString::Assign, Stub::GetDword_0x0/0x34 and SynchSafePointer operator=/Release show without a resolved address in our listing (reference problem). Untested ideas: a helper for the texgen/cmul string blocks, and whether the original's string temporary is a by-value argument rather than a block local. Suspect the compiler's stack-slot allocation for block-scoped objects here depends on more than declaration order; needs a layout experiment on a smaller function with the same shape (two loops, wstring, string blocks).
 // Candidate for 0x00A21860 Renderer::ScaleformRenderer::LoadShaders. Check: python tools/daocheck.py <this file>
 
-void operator_delete(void* p);
 
 namespace std {
 class string {
@@ -17,7 +16,7 @@ public:
         size = newsize;
         ((char*)bx.buf)[size] = 0;
     }
-    ~string() { if (res >= 16) operator_delete(bx.ptr); res = 15; size = 0; ((char*)bx.buf)[0] = 0; }
+    ~string() { if (res >= 16) ::operator delete(bx.ptr); res = 15; size = 0; ((char*)bx.buf)[0] = 0; }
     void* assign(const char* p, unsigned int count);
 };
 class wstring {

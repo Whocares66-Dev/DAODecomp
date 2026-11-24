@@ -4,7 +4,6 @@
 #undef GUIInventory
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* __cdecl operator_new(unsigned int size);
 
 struct ClassNode {
     int unk0;
@@ -56,7 +55,7 @@ void GUI::GUIInventory::RegisterHandler_SetBackpackSortMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUIInventory, SetBackpackSortMessage,
         &GUIInventory::HandleMessage_SetBackpackSortMessage> Handler;
     Handler* h;
-    void* p = operator_new(0x10);
+    void* p = ::operator new(0x10);
     if (p != 0) {
         bool (GUI::GUIInventory::*pmf)(const SetBackpackSortMessage&) = &GUI::GUIInventory::HandleMessage_SetBackpackSortMessage;
         PmfVal v;

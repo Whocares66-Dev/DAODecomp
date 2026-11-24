@@ -15,7 +15,6 @@ namespace EC {
 
 }
 
-void* operator_new(unsigned int size);
 
 class ReceiveUDPTask : public Multithreading::Task {
 public:

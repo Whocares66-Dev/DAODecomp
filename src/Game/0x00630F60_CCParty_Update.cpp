@@ -64,7 +64,6 @@ public:
     }
 };
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00630F60
 void CCParty::Update(float dt)

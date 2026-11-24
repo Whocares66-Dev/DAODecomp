@@ -17,14 +17,13 @@ public:
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00690310
 void ConversationData::RegisterHandler_SelectResponseMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
         &ConversationData::HandleMessage> Handler;
-    Handler* handler = (Handler*)operator_new(sizeof(Handler));
+    Handler* handler = (Handler*)::operator new(sizeof(Handler));
     if (handler) {
         handler->Handler::MemberFunctionMessageHandler();
         typedef bool (ConversationData::*Callback)(const SelectResponseMessage&);

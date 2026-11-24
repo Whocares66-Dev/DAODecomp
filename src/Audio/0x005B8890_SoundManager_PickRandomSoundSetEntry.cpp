@@ -12,7 +12,6 @@ public:
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 struct TreeIter {
     int spare;
@@ -90,6 +89,6 @@ int SoundManager::PickRandomSoundSetEntry(void* name, int key)
     }
     e->sets.FUN_005B8130(&it);
     ((std::vector<void*>*)(void*)list)->_Tidy();
-    operator_delete(list);
+    ::operator delete(list);
     return -1;
 }

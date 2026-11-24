@@ -14,7 +14,6 @@ public:
 };
 }
 
-extern void* operator_new(unsigned int size);
 extern unsigned char DAT_00AF0460;
 
 // FUNCTION: 0x00A39E20
@@ -31,7 +30,7 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(void* keyword, std::wstring* out
             size = (size << 8) + hdr[1];
             size = (size << 8) + hdr[2];
             size = (size << 8) + hdr[3];
-            char* buf = (char*)operator_new(size + 1);
+            char* buf = (char*)::operator new(size + 1);
             Read(buf, size, 1);
             buf[size] = 0;
             keyword = (void*)*(int*)((char*)keyword + 0x14);

@@ -100,7 +100,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int* outCount, unsigned int* outUn
                         ((volatile unsigned*)keyCheck)[3] = h22.data[9];
                         _ReadWriteBarrier();
                         if (cipher != 0) {
-                            operator_delete(cipher);
+                            ::operator delete(cipher);
                             cipher = 0;
                         }
                         unsigned int kind = unk90 & 0xf0;

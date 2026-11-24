@@ -18,7 +18,6 @@ public:
     unsigned int ReadFieldDWORD(void* structRef, const char* label, int* success, unsigned int defaultValue);
 };
 
-void* operator_new(unsigned int size);
 void* operator new(unsigned int size);
 inline void* operator new(unsigned int, void* p) { return p; }
 

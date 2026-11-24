@@ -18,12 +18,11 @@ public:
     void* GetText();
 };
 
-void* operator_new(unsigned int size);
 class GUIISOEntry {
 public:
     int pad[0xa8 / 4];
     GUIISOEntry(void* isoCode, void* text);
-    static void* operator new(unsigned int n) { return operator_new(n); }
+    static void* operator new(unsigned int n) { return ::operator new(n); }
     static void operator delete(void* p);
 };
 
@@ -44,7 +43,6 @@ public:
     std::vector<GUIISOEntry*>* GetAddress_0xC();
 };
 
-void* operator_new(unsigned int size);
 
 __forceinline void AddEntry(Stub& list, GUIISOEntry* entry) { std::vector<GUIISOEntry*>* v = list.GetAddress_0xC(); v->push_back(entry); }
 

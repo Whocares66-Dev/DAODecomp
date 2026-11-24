@@ -5,7 +5,6 @@
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
 #include "RetrieveScreenshotListMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace GUI {
@@ -45,7 +44,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveScreenshotListMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUICommunityFeatures,
         RetrieveScreenshotListMessage, &GUICommunityFeatures::HandleMessage> Handler;
-    void* p = operator_new(16);
+    void* p = ::operator new(16);
     Handler* h;
     if (p) {
         static_cast<Handler*>(p)->Handler::MemberFunctionMessageHandler();

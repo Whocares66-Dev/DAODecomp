@@ -106,7 +106,6 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-void* operator_new(unsigned int size);
 
 inline void* operator new(unsigned int, void* p) { return p; }
 

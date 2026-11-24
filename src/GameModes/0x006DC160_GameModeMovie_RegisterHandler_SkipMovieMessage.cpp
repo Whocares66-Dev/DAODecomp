@@ -10,7 +10,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef HandleMessage
 
-void* operator_new(unsigned int size);
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -37,7 +36,7 @@ public:
 void GameModeMovie::RegisterHandler_SkipMovieMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<::GameModeMovie, SkipMovieMessage, &::GameModeMovie::HandleMessage_SkipMovieMessage> Handler;
     Handler* h;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();
         struct TargetValue { void* fn; int adj; } v;

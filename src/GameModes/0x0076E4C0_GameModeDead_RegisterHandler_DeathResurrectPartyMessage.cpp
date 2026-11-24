@@ -8,7 +8,6 @@
 #undef GameMode
 #include "DeathResurrectPartyMessage.h"
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class GameMode {
@@ -29,7 +28,7 @@ GameModeDead::ClassNode GameModeDead::s_classInfo;
 void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeDeadReceiver, DeathResurrectPartyMessage, &GameModeDeadReceiver::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         struct Target { bool (__stdcall *fn)(void*); int adj; };

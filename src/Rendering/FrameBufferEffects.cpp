@@ -417,7 +417,7 @@ void Renderer::FrameBufferEffects::Shutdown()
                 e->vf0C(1);
             }
         }
-        ECMemory::operator_delete(s_preallocatedResources);
+        ::operator delete(s_preallocatedResources);
         s_preallocatedResources = 0;
     }
     if (s_fullScreenQuad != 0) {
@@ -450,7 +450,7 @@ void Renderer::FrameBufferEffects::Shutdown()
 // FUNCTION: 0x00458850
 void Renderer::FrameBufferEffects::CreatePreallocatedResource()
 {
-    s_preallocatedResources = (FBRenderTargetResource**)operator_new(4);
+    s_preallocatedResources = (FBRenderTargetResource**)::operator new(4);
     int a = g_mainRenderTarget->vf04();
     int b = g_mainRenderTarget->vf08();
     FBRenderTargetResource* r = new FBRenderTargetResource(L"PreallocatedResource");

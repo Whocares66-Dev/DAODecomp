@@ -1,6 +1,5 @@
 #include <string.h>
 
-void* __cdecl operator_new(unsigned int size);
 
 struct TGAHdr {
     int pad0[3];
@@ -31,7 +30,7 @@ void* __cdecl TGA::DecodeUncompressed(const void* pixels, const TGAHdr* header, 
     unsigned size = header->width * header->height * format->dstBpp;
     unsigned pad = format->dstBpp - format->srcBpp;
     bool flip = (header->desc & 0x20) == 0;
-    unsigned char* dst = (unsigned char*)operator_new(size);
+    unsigned char* dst = (unsigned char*)::operator new(size);
     if (pad == 0 && !flip) {
         memcpy(dst, pixels, header->width * header->height * format->srcBpp);
         return dst;

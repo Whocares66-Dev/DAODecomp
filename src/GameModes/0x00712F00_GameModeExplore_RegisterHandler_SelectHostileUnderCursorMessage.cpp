@@ -11,7 +11,6 @@
 
 class GameModeBaseA { public: int unk0; };
 class GameModeBaseB { public: int unk0; };
-void* operator_new(unsigned int size);
 class GameMode { public: static int* StaticClassInfo(); };
 class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
 public:
@@ -31,7 +30,7 @@ struct HandlerTarget { void* fn; int adjust; };
 void GameModeExplore::RegisterHandler_SelectHostileUnderCursorMessage()
 {
     Messages::Private::MessageHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*fn)(void*) = &GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage;
         h = (Messages::Private::MessageHandler*)mem;

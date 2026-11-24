@@ -37,7 +37,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace GUI {
 
@@ -57,7 +56,7 @@ bool FloatyPool<T>::Grow(unsigned int n)
     if (cnt <= 1) {
         cnt = 1;
     }
-    void* p = operator_new(cnt * 0x50);
+    void* p = ::operator new(cnt * 0x50);
     if (p == 0) {
         return false;
     }

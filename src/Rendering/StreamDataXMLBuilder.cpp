@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #include <stdlib.h>
 #include <wchar.h>
 #include <xutility>
@@ -77,7 +78,6 @@ namespace D3DDriver {
 unsigned int __cdecl GetVertexElementTypeSize(int type);
 }
 
-void* operator_new(unsigned int size);
 
 class String {
 public:
@@ -87,7 +87,6 @@ long WideToLongSigned();
 
 bool GraphicsStructures::StreamDataXMLBuilder::s_fullPrecisionPositions;
 
-void operator_delete(void* p) throw();
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -474,8 +473,8 @@ void GraphicsStructures::StreamDataXMLBuilder::SetDword_0x5C(int value)
 // FUNCTION: 0x005873C0
 GraphicsStructures::StreamDataXMLBuilder::~StreamDataXMLBuilder()
 {
-    operator_delete(unk2C);
-    operator_delete(unk40);
+    ::operator delete(unk2C);
+    ::operator delete(unk40);
 }
 
 // From src/Rendering/0x00587440_GraphicsStructures_StreamDataXMLBuilder_ReadAttributes.cpp

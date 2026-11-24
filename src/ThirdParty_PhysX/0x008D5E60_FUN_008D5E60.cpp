@@ -1,4 +1,3 @@
-extern void* __cdecl operator_new(unsigned int size);
 struct Rep { unsigned int size; unsigned int capacity; char str[1]; };
 extern Rep DAT_00C3EC58;
 class FUN_008D5E60 {

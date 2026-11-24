@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 #include <windows.h>
 #include <xmmintrin.h>
@@ -10,13 +11,12 @@
 #include <fmod_event.hpp>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-void __cdecl operator_delete(void*) throw();
 struct StrTemp;
 struct StrTemp {
     int unk0;
     union { wchar_t inl[8]; wchar_t* ptr; } u;
     int size; unsigned cap;
-    ~StrTemp() throw() { if (cap >= 0x10) operator_delete(u.ptr); }
+    ~StrTemp() throw() { if (cap >= 0x10) ::operator delete(u.ptr); }
 };
 struct ParameterString {
     ParameterString() {}

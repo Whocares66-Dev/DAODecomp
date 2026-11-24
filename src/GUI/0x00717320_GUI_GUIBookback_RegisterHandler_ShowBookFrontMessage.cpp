@@ -12,7 +12,6 @@ struct ClassInfoRec {
     int unkC;
 };
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace Messages {
 
@@ -55,7 +54,7 @@ public:
 void GUI::GUIBookback::RegisterHandler_ShowBookFrontMessage()
 {
     MessageRegistry* reg = (MessageRegistry*)(void*)this;
-    void* p = operator_new(0x10);
+    void* p = ::operator new(0x10);
     Messages::MemberFunctionMessageHandler* h;
     if (p != 0) {
         h = new (p) Messages::MemberFunctionMessageHandler(&GUI::GUIBookback::HandleMessage_ShowBookFrontMessage);

@@ -19,8 +19,6 @@ struct z_stream_s {
     unsigned long total_out;
     int unk18[(0x38 - 0x18) / 4];
 };
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 int __cdecl uncompress(unsigned char* dest, unsigned long* decodedLength, const unsigned char* source, unsigned long sourceLen);
 int __cdecl inflate(z_stream_s* strm, int flush);
 
@@ -74,7 +72,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void* frame, unsigned int lengt
     if (size > 0x100000)
         return 0;
     if (size >= 0x20000)
-        out = (unsigned char*)operator_new(size);
+        out = (unsigned char*)::operator new(size);
     else
         out = (unsigned char*)unk22954;
     if (out == 0)
@@ -113,11 +111,11 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void* frame, unsigned int lengt
 decoded:
     if (result != 0) {
         if (size >= 0x20000)
-            operator_delete(out);
+            ::operator delete(out);
         size = size * 2;
         decodedLength = size;
         if (size >= 0x20000)
-            out = (unsigned char*)operator_new(size);
+            out = (unsigned char*)::operator new(size);
         else
             out = (unsigned char*)unk22954;
         if (out != 0) {
@@ -136,13 +134,13 @@ decoded:
             if (result == 0)
                 goto deliver;
             if (size >= 0x20000)
-                operator_delete(out);
+                ::operator delete(out);
         }
         return 0;
     }
 deliver:
     result = owner->DeliverFrame(sender, out, decodedLength, 0);
     if (size >= 0x20000)
-        operator_delete(out);
+        ::operator delete(out);
     return result;
 }

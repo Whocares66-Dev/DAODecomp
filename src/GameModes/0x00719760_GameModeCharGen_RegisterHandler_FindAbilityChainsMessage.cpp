@@ -7,7 +7,6 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 struct ClassInfo {
     int unk0;
@@ -40,7 +39,7 @@ public:
 void GameModeCharGen::RegisterHandler_FindAbilityChainsMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<::GameModeCharGen, ::FindAbilityChainsMessage, &::GameModeCharGen::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

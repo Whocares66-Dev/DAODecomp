@@ -32,13 +32,11 @@ public:
 };
 }
 
-void operator_delete(void* p);
 
 extern int DAT_00C4BF28;
 
 extern "C" void _invalid_parameter_noinfo();
 
-void* operator_new(unsigned int size);
 
 // From src/Core/0x00A37EE0_PooledListNodePool_FreeNode.cpp
 // FUNCTION: 0x00A37EE0
@@ -85,7 +83,7 @@ PooledListNodePool::~PooledListNodePool()
     unsigned int i = 0;
     if (nodes.size() > 0) {
         do {
-            operator_delete((void*)nodes.At(i));
+            ::operator delete((void*)nodes.At(i));
             ++i;
         } while (i < nodes.size());
     }
@@ -99,7 +97,7 @@ bool PooledListNodePool::Grow(unsigned int nodeCount)
     if (count <= 1) {
         count = 1;
     }
-    PooledListNode* block = (PooledListNode*)operator_new(count * sizeof(PooledListNode));
+    PooledListNode* block = (PooledListNode*)::operator new(count * sizeof(PooledListNode));
     if (block == 0) {
         return false;
     }

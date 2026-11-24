@@ -1,6 +1,5 @@
 #include <intrin.h>
 #include "SmartData/MapMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace ECBase {
 template <class K, class V, class P>
@@ -30,7 +29,7 @@ void* SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::Attribute<
 {
     typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> > Map;
     typedef MapMemberIteratorImpl<Map> Iter;
-    Iter* it = (Iter*)operator_new(0x14);
+    Iter* it = (Iter*)::operator new(0x14);
     if (it != 0)
     {
         it->MapMemberIteratorImpl<Map>::MapMemberIteratorImpl();

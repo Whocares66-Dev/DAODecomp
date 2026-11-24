@@ -34,12 +34,11 @@ template<> inline Handler::MemberFunctionMessageHandler() {
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILogin::HandleMessage_ViewTOSMessage;
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x0061E470
 void GUI::GUILogin::RegisterHandler_ViewTOSMessage() {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

@@ -8,7 +8,6 @@
 #include <NxPhysics.h>
 #include <new>
 
-void* __cdecl operator_new(unsigned int size);
 
 struct Vec3 { float x, y, z; };
 struct Vec4i { int a, b, c, d; };
@@ -112,7 +111,7 @@ void* Physics::MakeTriggerBoxShapeDesc(float margin) {
             c = *a;
             ++a;
         } while (c != 0);
-        p->name = (char*)operator_new((unsigned int)(a - e) + 1);
+        p->name = (char*)::operator new((unsigned int)(a - e) + 1);
         if (p->name != 0) {
             const char* src = sdk0->vf74();
             char* d = (char*)p->name;

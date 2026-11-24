@@ -7,7 +7,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-void* __cdecl operator_new(unsigned int size);
 
 // Registration is a thiscall entry point; the receiver declarations come
 // from MemberFunctionMessageHandler.h.
@@ -36,7 +35,7 @@ inline DialogHandler* ConstructHandler(void* storage, bool (Registration::CClien
 void Registration::CClientExoApp::RegisterHandler_GUIDialogResultMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<::CClientExoApp, GUIDialogResultMessage, &::CClientExoApp::HandleMessage> H;
-    H* h = (H*)operator_new(0x10);
+    H* h = (H*)::operator new(0x10);
     if (h != 0) {
         h = ConstructHandler(h, &Registration::CClientExoApp::HandleMessage_GUIDialogResultMessage);
     } else {

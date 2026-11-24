@@ -1,5 +1,4 @@
 namespace ECMemory {
-void __cdecl operator_delete(void *p);
 }
 
 namespace Core {
@@ -14,7 +13,7 @@ public:
 // FUNCTION: 0x005C8650
 void Core::PointerArray::Free()
 {
-    ECMemory::operator_delete(data);
+    ::operator delete(data);
     data = 0;
     count = 0;
 }

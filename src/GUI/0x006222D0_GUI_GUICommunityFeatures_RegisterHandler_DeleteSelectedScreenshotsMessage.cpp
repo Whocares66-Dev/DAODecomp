@@ -3,7 +3,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures
 #include "DeleteSelectedScreenshotsMessage.h"
-void* operator_new(unsigned int size);
 
 namespace Messages {
 class MessageRegistry {
@@ -37,7 +36,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_DeleteSelectedScreenshotsMessage
     Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
         DeleteSelectedScreenshotsMessage, &GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage> Handler;
-    Handler* storage = static_cast<Handler*>(operator_new(sizeof(Handler)));
+    Handler* storage = static_cast<Handler*>(::operator new(sizeof(Handler)));
     Handler* h;
     if (storage) {
         storage->Handler::MemberFunctionMessageHandler();

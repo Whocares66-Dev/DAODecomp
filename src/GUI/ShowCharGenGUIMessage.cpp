@@ -1,7 +1,6 @@
 #include "../../include/GUI/ShowCharGenGUIMessage.h"
 #include "ECBase/ECString.h"
 
-void* operator_new(unsigned int size);
 
 
 

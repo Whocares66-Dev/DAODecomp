@@ -13,7 +13,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 void* memcpy(void* dst, const void* src, unsigned int count);
 
 namespace Animation {
@@ -30,7 +29,7 @@ bool Animation::AnimationTreeBuilder::WriteGff(void** outData, unsigned int* out
     unsigned char* local_c0;
     FillGff(&file);
     file.BuildImage(platform, &local_c0, (int*)outSize);
-    void* dst = operator_new(*outSize);
+    void* dst = ::operator new(*outSize);
     *outData = dst;
     memcpy(dst, local_c0, *outSize);
     return true;

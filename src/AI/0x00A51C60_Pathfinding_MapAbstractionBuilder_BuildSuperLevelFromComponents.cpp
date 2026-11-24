@@ -1,5 +1,5 @@
+void __cdecl operator delete(void*) throw();
 #include "Pathfinding/MapAbstraction.h"
-namespace ECMemory { void __cdecl operator_delete(void*) throw(); }
 
 namespace std {
 template<> vector<unsigned int>::vector(unsigned int, const unsigned int&);

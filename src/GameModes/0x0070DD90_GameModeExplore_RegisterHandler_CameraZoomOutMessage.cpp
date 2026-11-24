@@ -5,7 +5,6 @@
 #define GameMessage(...) struct GetType { static unsigned int s_guard; }; GameMessage(__VA_ARGS__) __pragma(pop_macro("GameMessage"))
 #include <CameraZoomOutMessage.h>
 
-void* operator_new(unsigned int size);
 
 struct GameModeClassInfo {
     int unk0;
@@ -35,7 +34,7 @@ extern int DAT_00B16584;
 
 // FUNCTION: 0x0070DD90
 void GameModeExplore::RegisterHandler_CameraZoomOutMessage() {
-    CameraZoomOutHandler* h = (CameraZoomOutHandler*)operator_new(0x10);
+    CameraZoomOutHandler* h = (CameraZoomOutHandler*)::operator new(0x10);
     CameraZoomOutHandler* result;
     if (h != 0) {
         h->vptr = &DAT_00B16584;

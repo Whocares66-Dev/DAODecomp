@@ -2,7 +2,6 @@
 #include <string.h>
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 
-namespace ECMemory { void operator_delete(void* p); }
 namespace std {
     class string {
     public:
@@ -10,7 +9,7 @@ namespace std {
         union { char data[16]; char* ptr; };
         unsigned int size, capacity;
         ~string() {
-            if (capacity >= 16) ECMemory::operator_delete(ptr);
+            if (capacity >= 16) ::operator delete(ptr);
             capacity = 15;
             size = 0;
             data[0] = 0;

@@ -7,7 +7,6 @@
 #define GameModeController GameModeControllerHandlerCatalog
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GameModeController
-void* operator_new(unsigned int size);
 
 class GameModeController {
 public:
@@ -28,7 +27,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 // FUNCTION: 0x00640A30
 void GameModeController::RegisterHandler_RawInputMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, RawInputMessage, &GameModeController::HandleMessage_RawInputMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         struct TargetWords { void* fn; int adj; } v;

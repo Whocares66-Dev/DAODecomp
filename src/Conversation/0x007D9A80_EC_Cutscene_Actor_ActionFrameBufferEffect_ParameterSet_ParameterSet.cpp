@@ -5,7 +5,6 @@ struct wstring {
 };
 }
 
-void __cdecl operator_delete(void* p);
 
 struct TreeBase;
 
@@ -22,7 +21,7 @@ struct TreeBase {
     TreeIter FUN_007D52E0(TreeIter first, TreeIter last);
     ~TreeBase() {
         FUN_007D52E0(TreeIter(this, *(void**)head), TreeIter(this, head));
-        operator_delete(head);
+        ::operator delete(head);
         head = 0;
         size = 0;
     }

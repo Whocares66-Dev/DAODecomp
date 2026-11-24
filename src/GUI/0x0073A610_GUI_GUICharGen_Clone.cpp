@@ -1,6 +1,5 @@
 // Candidate for 0x0073A610 GUI::GUICharGen::Clone.
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 

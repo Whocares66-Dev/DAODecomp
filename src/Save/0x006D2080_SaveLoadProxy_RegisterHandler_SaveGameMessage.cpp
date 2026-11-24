@@ -20,14 +20,13 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x006D2080
 void SaveLoadProxy::RegisterHandler_SaveGameMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<
         SaveLoadProxy, SaveGameMessage, &SaveLoadProxy::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(sizeof(Handler));
+    Handler* h = (Handler*)::operator new(sizeof(Handler));
     if (h) {
         h->Handler::MemberFunctionMessageHandler();
         bool (SaveLoadProxy::*callback)(const SaveGameMessage&) = &SaveLoadProxy::HandleMessage_SaveGameMessage;

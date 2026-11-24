@@ -1,6 +1,6 @@
+void __cdecl operator delete(void*) throw();
 #include "Pathfinding/MapAbstraction.h"  // verified class header (tools/adopt.py)
 
-void __cdecl operator_delete(void* p) throw();
 
 namespace Pathfinding {
 
@@ -20,7 +20,7 @@ struct EdgeList {
     __forceinline unsigned int size() const { if (!first) return 0; return (unsigned int)(last-first); }
     __forceinline EdgeRef& operator[](unsigned int i) { if (!first || i >= (unsigned int)(last-first)) _invalid_parameter_noinfo(); return first[i]; }
     EdgeList() : first(0), last(0), end(0) {}
-    ~EdgeList() { if (first != 0) operator_delete(first); }
+    ~EdgeList() { if (first != 0) ::operator delete(first); }
 };
 class EntryList {
 public:

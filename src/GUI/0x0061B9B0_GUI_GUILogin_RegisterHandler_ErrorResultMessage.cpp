@@ -32,12 +32,11 @@ template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GUI::GUILogin::*HandlerFn)(const ErrorResultMessage&);
     *reinterpret_cast<HandlerFn*>(&handlerFn) = &GUI::GUILogin::HandleMessage_ErrorResultMessage;
 }
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x0061B9B0
 void GUI::GUILogin::RegisterHandler_ErrorResultMessage() {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

@@ -67,7 +67,6 @@ public:
     void NoOp();
 };
 
-void __cdecl operator_delete(void* p);
 
 class CClientExoApp {
 public:
@@ -101,7 +100,7 @@ int CClientExoApp::UnloadModuleResources()
     AppStub* s = this->stub110;
     if (s != 0) {
         s->NoOp();
-        operator_delete(s);
+        ::operator delete(s);
         this->stub110 = 0;
     }
     CProjectileManager* pm = this->projectileManager;

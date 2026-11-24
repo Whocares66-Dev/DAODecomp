@@ -6,7 +6,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef SaveLoadProxy
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class SaveLoadProxy {
@@ -26,7 +25,7 @@ public:
 // FUNCTION: 0x006D1BC0
 void SaveLoadProxy::RegisterHandler_SelectHeroMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SelectHeroMessage, &SaveLoadProxy::HandleMessage_SelectHeroMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         struct MemberPointer { void* fn; int adj; } v;

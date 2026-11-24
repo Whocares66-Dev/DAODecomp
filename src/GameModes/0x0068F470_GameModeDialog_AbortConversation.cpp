@@ -16,7 +16,6 @@ public:
     static void __cdecl Format(void*, const wchar_t*, ...);
 };
 }
-namespace ECMemory { void __cdecl operator_delete(void*); }
 class CutscenePlayer { public: ~CutscenePlayer(); };
 class CCObject { public: void ResumeEffects(); };
 class CClientExoApp { public: CCObject* GetCreatureById(unsigned); };
@@ -34,7 +33,7 @@ public:
 };
 // FUNCTION: 0x0068F470
 void GameModeDialog::AbortConversation() {
-    if (lineCutscene) { CutscenePlayer* cs = lineCutscene; cs->~CutscenePlayer(); ECMemory::operator_delete(cs); lineCutscene = 0; }
+    if (lineCutscene) { CutscenePlayer* cs = lineCutscene; cs->~CutscenePlayer(); ::operator delete(cs); lineCutscene = 0; }
     CCObject* obj = g_clientExoApp->GetCreatureById(ownerId);
     if (obj) obj->ResumeEffects();
     if (conversation) {
@@ -43,7 +42,7 @@ void GameModeDialog::AbortConversation() {
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x44534b50, &result, 0);
     }
     ResetConversationState();
-    if (lineCutscene) { CutscenePlayer* cs = lineCutscene; cs->~CutscenePlayer(); ECMemory::operator_delete(cs); lineCutscene = 0; }
+    if (lineCutscene) { CutscenePlayer* cs = lineCutscene; cs->~CutscenePlayer(); ::operator delete(cs); lineCutscene = 0; }
     MarkFinished();
 }
 

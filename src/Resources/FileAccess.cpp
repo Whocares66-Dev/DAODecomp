@@ -16,9 +16,7 @@ extern unsigned __int64 g_FileWriteMicroseconds;
 
 using ECFileAccess::FileAccess;
 
-void* operator_new(unsigned int size);
 
-void operator_delete(void* p);
 
 namespace ECFileAccess {
 bool CreateDirectory(const std::wstring& path, bool recursive);
@@ -155,10 +153,10 @@ bool ECFileAccess::FileAccess::BeginDirectoryWatch(unsigned int bufferSize)
     bool result = false;
     if (bufs[0] == 0) {
         this->bufferSize = bufferSize;
-        bufs[0] = operator_new(bufferSize);
+        bufs[0] = ::operator new(bufferSize);
     }
     if (bufs[1] == 0) {
-        bufs[1] = operator_new(this->bufferSize);
+        bufs[1] = ::operator new(this->bufferSize);
     }
     int idx = index;
     BOOL ok = ReadDirectoryChangesW(handle, bufs[idx], this->bufferSize, 0, 0x1b, 0,
@@ -219,10 +217,10 @@ ECFileAccess::FileAccess::~FileAccess()
         handle = (void*)0xffffffff;
     }
     if (p38 != 0) {
-        operator_delete(p38);
+        ::operator delete(p38);
     }
     if (p3c != 0) {
-        operator_delete(p3c);
+        ::operator delete(p3c);
     }
 }
 

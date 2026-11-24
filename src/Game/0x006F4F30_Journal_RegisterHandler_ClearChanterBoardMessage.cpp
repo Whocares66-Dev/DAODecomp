@@ -9,7 +9,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef HandleMessage
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage,
@@ -26,7 +25,7 @@ template<> inline ClearBoardHandler::MemberFunctionMessageHandler()
 void Journal::RegisterHandler_ClearChanterBoardMessage()
 {
     ClearBoardHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) ClearBoardHandler;
     } else {

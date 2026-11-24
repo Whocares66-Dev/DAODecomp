@@ -1,4 +1,3 @@
-void operator_delete(void* p);
 
 namespace std {
 template<class T>
@@ -27,7 +26,7 @@ public:
         }
         ~Str() {
             if (cap >= 0x10) {
-                operator_delete((void*)b0);
+                ::operator delete((void*)b0);
             }
         }
         int b0;

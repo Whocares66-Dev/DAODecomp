@@ -37,7 +37,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-void operator_delete(void* p);
 
 struct Vector4f {
     float v[4];
@@ -121,11 +120,11 @@ CCTrigger::~CCTrigger()
     }
     CCObject::ReleaseAnimation();
     if (this->points != 0) {
-        operator_delete(this->points);
+        ::operator delete(this->points);
         this->points = 0;
     }
     if (this->outlineIndices != 0) {
-        operator_delete(this->outlineIndices);
+        ::operator delete(this->outlineIndices);
         this->outlineIndices = 0;
     }
     g_clientExoApp->aiMaster->ClearAILevel(this);

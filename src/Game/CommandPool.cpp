@@ -38,7 +38,6 @@ struct ClientExoApp {
 
 extern ClientExoApp* g_clientExoApp;
 
-void* operator_new(unsigned int size);
 
 
 struct ListQueue {
@@ -48,7 +47,6 @@ struct ListQueue {
     unsigned int PopFront();
 };
 
-void __cdecl operator_delete(void* p);
 
 void Command::SetSequence(unsigned short s) { sequence = s; }
 
@@ -91,7 +89,7 @@ bool CommandPool::AddBlock(unsigned int count)
     if (n <= 1) {
         n = 1;
     }
-    Command* block = static_cast<Command*>(operator_new(n * sizeof(Command)));
+    Command* block = static_cast<Command*>(::operator new(n * sizeof(Command)));
     if (block == 0) {
         return false;
     }
@@ -183,7 +181,7 @@ CommandPool::~CommandPool()
     if (((std::vector<unsigned int>*)this)->size() > 0) {
         do {
             ECBase::ECDynArray<void*>* b = (ECBase::ECDynArray<void*>*)&blocks;
-            operator_delete(*(void**)b->At(i));
+            ::operator delete(*(void**)b->At(i));
             ++i;
         } while (i < ((std::vector<unsigned int>*)this)->size());
     }

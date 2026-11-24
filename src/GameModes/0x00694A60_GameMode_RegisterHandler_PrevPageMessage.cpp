@@ -11,7 +11,6 @@
 #undef GameMode
 
 int Stub_ReturnTrue_4();
-void* operator_new(unsigned int size);
 class GameMode {
 public:
     bool HandleMessage(const PrevPageMessage& msg);
@@ -24,7 +23,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 // FUNCTION: 0x00694A60
 void GameMode::RegisterHandler_PrevPageMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GameMode, PrevPageMessage, &GameMode::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         struct TargetValue { void* fn; int adj; } v;

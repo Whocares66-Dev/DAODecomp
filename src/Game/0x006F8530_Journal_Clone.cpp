@@ -1,6 +1,5 @@
 // Candidate for 0x006F8530 Journal::Clone. Check: python tools/daocheck.py <this file>
 
-void* operator_new(unsigned int size);
 
 class Journal {
 public:

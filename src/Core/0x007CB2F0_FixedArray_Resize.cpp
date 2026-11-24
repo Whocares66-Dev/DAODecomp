@@ -1,5 +1,3 @@
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 namespace Core {
 struct PointerArray {
@@ -27,7 +25,7 @@ void FixedArray::Resize(unsigned int count)
                 ++i;
             } while (i < n);
         }
-        operator_delete(_Data);
+        ::operator delete(_Data);
         _Data = dst;
         _Count = count;
     } else {

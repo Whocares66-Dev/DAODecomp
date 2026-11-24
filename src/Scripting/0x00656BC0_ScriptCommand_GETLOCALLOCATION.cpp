@@ -44,7 +44,6 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-void operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -89,7 +88,7 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
         return -638;
     if (found != 0) {
         found->NoOp();
-        operator_delete(found);
+        ::operator delete(found);
     }
     return 0;
 }

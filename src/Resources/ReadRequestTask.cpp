@@ -14,9 +14,7 @@ extern int DAT_00AF0458;
 
 extern unsigned char DAT_00AF0460;
 
-void* operator_new(unsigned int size);
 
-void operator_delete(void* p);
 
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int id);
@@ -122,7 +120,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
             if (f->handle != INVALID_HANDLE_VALUE) {
                 if (f->Seek((unsigned char)DAT_00AF0460, r->unk28, 0) != 0xffffffff) {
                     unsigned int size = r->unk2C;
-                    void* buf = operator_new(size);
+                    void* buf = ::operator new(size);
                     r->buffer = buf;
                     if (buf != 0) {
                         if (f->Read(buf, size, 1) == size) status = 3;
@@ -138,7 +136,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         ReadState* s = this->state;
         if (s != 0) {
             s->mutex.~Mutex();
-            operator_delete(s);
+            ::operator delete(s);
         }
     }
     if (this->waiter != 0 && status == 3) {

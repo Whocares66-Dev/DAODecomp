@@ -17,7 +17,6 @@ public:
 void __stdcall __ehvec_dtor(void* ptr, unsigned int size, int count, void (*dtor)(void*));
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Core/0x00A56710_Math_Matrix4x4fArray_Matrix4x4fArray.cpp
@@ -38,7 +37,7 @@ void Math::Matrix4x4fArray::Clear()
     if (this->data != 0) {
         unsigned int* base = (unsigned int*)((char*)this->data - 4);
         __ehvec_dtor(this->data, 0x40, base[0], Stub::NoOp);
-        ECMemory::operator_delete((void*)base);
+        ::operator delete((void*)base);
     }
     this->data = 0;
     this->count = 0;
@@ -60,7 +59,7 @@ void Math::Matrix4x4fArray::Resize(unsigned int count)
         if (this->data != 0) {
             unsigned int* base = (unsigned int*)((char*)this->data - 4);
             __ehvec_dtor(this->data, 0x40, base[0], Stub::NoOp);
-            ECMemory::operator_delete((void*)base);
+            ::operator delete((void*)base);
         }
         this->count = count;
         this->data = newData;

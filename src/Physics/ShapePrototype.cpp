@@ -11,7 +11,6 @@ __forceinline void CopyMatrix(Math::Matrix4x4f* d, const Math::Matrix4x4f* s)
     *(__m128*)&d->r3 = *(const __m128*)&s->r3;
 }
 
-void* operator_new(unsigned int size);
 
 // From src/Physics/0x0052D160_Physics_ShapePrototype_ShapePrototype.cpp
 // FUNCTION: 0x0052D160

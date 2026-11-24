@@ -29,7 +29,6 @@ namespace Multithreading {
 
 }
 
-namespace ECMemory { void __cdecl operator_delete(void* p); }
 
 class NameEntryPool {
 public:
@@ -48,7 +47,7 @@ NameEntryPool::~NameEntryPool()
     unsigned i = 0;
     if (blocks.size() > 0) {
         do {
-            ECMemory::operator_delete(blocks.Get(i));
+            ::operator delete(blocks.Get(i));
             ++i;
         } while (i < blocks.size());
     }

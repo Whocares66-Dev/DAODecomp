@@ -11,7 +11,6 @@ ResMan* __cdecl Manager();
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 
@@ -173,7 +172,7 @@ void RIMTreeManager::Clear()
         RIMTree* t = rootTree;
         if (t != 0) {
             t->~RIMTree();
-            ECMemory::operator_delete(t);
+            ::operator delete(t);
         }
         rootTree = 0;
         ((ECBase::ECDynArray<RIMTree*>&)childTrees).DeleteAll(false);

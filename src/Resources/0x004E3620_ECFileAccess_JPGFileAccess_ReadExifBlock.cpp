@@ -1,6 +1,4 @@
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 namespace ECFileAccess {
 
@@ -18,14 +16,14 @@ public:
 bool ECFileAccess::JPGFileAccess::ReadExifBlock(unsigned int size)
 {
     bool result = false;
-    short* p = (short*)operator_new(size);
+    short* p = (short*)::operator new(size);
     if (p != 0) {
         Read(p, size, 1);
         result = false;
         if (*p == 0x4949) {
             result = ReadExifIfd(p, 8);
         }
-        operator_delete(p);
+        ::operator delete(p);
     }
     return result;
 }

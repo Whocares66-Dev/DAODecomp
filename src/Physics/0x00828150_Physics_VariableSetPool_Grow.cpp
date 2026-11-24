@@ -6,14 +6,13 @@ namespace ECBase { template<class T> class ECDynArray { public:
  void* GetAt(unsigned int index) { if (index < size()) return &(*this)[index]; return &s_default; }
  void resize(unsigned int); int pad0; T* first; T* last; T* end; static T s_default;
 }; }
-void* __cdecl operator_new(unsigned int);
 namespace Physics {
 class PhysicsNxActorVariableSet_Unknown16;
 template<class T> class VariableSetPool { public: unsigned char Grow(unsigned int); std::vector<void*> blocks; ECBase::ECDynArray<T*> records; unsigned int usedCount; };
 // FUNCTION: 0x00828150
 template<> unsigned char VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count) {
  if (count <= 1) count = 1;
- PhysicsNxActorVariableSet_Unknown16* p = (PhysicsNxActorVariableSet_Unknown16*)operator_new(count << 4);
+ PhysicsNxActorVariableSet_Unknown16* p = (PhysicsNxActorVariableSet_Unknown16*)::operator new(count << 4);
  if (p == 0) return 0;
  blocks.push_back((void*)p);
  unsigned int used = records.size();

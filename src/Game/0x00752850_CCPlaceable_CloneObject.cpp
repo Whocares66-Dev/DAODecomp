@@ -1,6 +1,5 @@
 // Candidate for 0x00752850 CCPlaceable::CloneObject. Check: python tools/daocheck.py <this file>
 
-void* operator_new(unsigned int size);
 
 class CCPlaceableBase0 {
 public:

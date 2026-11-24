@@ -5,7 +5,6 @@
 #include "Input/StateAnswer.h"
 #include "Event.h"
 
-namespace ECMemory { void operator_delete(void* p); }
 namespace std {
 template<class T> class vector {
 public:
@@ -65,7 +64,7 @@ public:
     }
     ~map() {
         erase(Begin(), End());
-        ECMemory::operator_delete(head);
+        ::operator delete(head);
         head = 0;
         size = 0;
     }

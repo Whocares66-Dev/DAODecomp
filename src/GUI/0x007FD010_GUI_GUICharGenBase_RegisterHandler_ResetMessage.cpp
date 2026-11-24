@@ -7,7 +7,6 @@
 #undef GUICharGenBase
 #include "MessageRegistry.h"
 
-void* __cdecl operator_new(unsigned int size);
 namespace GUI {
 class GUIScene {
 public:

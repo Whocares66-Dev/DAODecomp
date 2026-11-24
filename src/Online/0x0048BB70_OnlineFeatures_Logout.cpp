@@ -92,7 +92,6 @@ private:
 void* FUN_0041E260();
 void FUN_0042EBD0();
 void FUN_00A1DEE0(int v);
-void __cdecl operator_delete(void* p);
 
 // FUNCTION: 0x0048BB70
 void OnlineFeatures::Logout()
@@ -129,7 +128,7 @@ void OnlineFeatures::Logout()
         LockerManager* lm = lockerManager;
         if (lm != 0) {
             lm->~LockerManager();
-            operator_delete(lm);
+            ::operator delete(lm);
             lockerManager = 0;
         }
         unkE3 = 0;

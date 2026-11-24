@@ -1,8 +1,8 @@
-void operator_delete(void* p) throw();
+void __cdecl operator delete(void*) throw();
 namespace std {
 class wstring { public: int hdr; wchar_t buf[8]; unsigned size, res; wstring() {} ~wstring(); };
 class string { public: int hdr; char buf[16]; unsigned size, res;
- void _Tidy() { if (res >= 16) operator_delete(*(void**)buf); res=15; size=0; buf[0]=0; }
+ void _Tidy() { if (res >= 16) ::operator delete(*(void**)buf); res=15; size=0; buf[0]=0; }
  __forceinline ~string() throw() { _Tidy(); }
  const char* c_str() const { return res >= 16 ? *(const char* const*)buf : buf; }
 };

@@ -25,7 +25,6 @@ private:
     unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];
 };
 
-void* operator_new(unsigned int size);
 unsigned int Crc32Wide(void* data, int length);
 
 namespace SpellRimSlots { void __cdecl Refresh(); }
@@ -91,17 +90,17 @@ public:
     void SetDword_0x0(void* p);
 };
 
-class GameMode { public: static void* operator new(unsigned s) { return ::operator_new(s); } };
+class GameMode { public: static void* operator new(unsigned s) { return ::operator new(s); } };
 class CameraRig {
 public:
-    static void* operator new(unsigned s) { return ::operator_new(s); }
+    static void* operator new(unsigned s) { return ::operator new(s); }
     CameraRig();
     void ClearBehaviours();
     char pad[0x120];
 };
 class CameraControllerExplore {
 public:
-    static void* operator new(unsigned s) { return ::operator_new(s); }
+    static void* operator new(unsigned s) { return ::operator new(s); }
     CameraControllerExplore(CameraRig* r);
     char pad[0x1d0];
 };
@@ -150,7 +149,7 @@ int GameModeController::Initialize(int startMode)
     cameraRig->ClearBehaviours();
     cameraController = new CameraControllerExplore(cameraRig);
     if (modes == 0) {
-        modes = (GameMode**)operator_new(0x34);
+        modes = (GameMode**)::operator new(0x34);
         for (int i = 0; i < 0x34; i += 4)
             *(int*)((char*)modes + i) = 0;
         modes[0] = new GameModeExplore(this, cameraRig);

@@ -22,7 +22,6 @@ public:
 };
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* __cdecl operator_new(unsigned int size);
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAbilityMessage, &GUI::GUICharGenBase::HandleMessage_CharGenAssignAbilityMessage> AbilityHandler;
 template<> inline AbilityHandler::MemberFunctionMessageHandler()

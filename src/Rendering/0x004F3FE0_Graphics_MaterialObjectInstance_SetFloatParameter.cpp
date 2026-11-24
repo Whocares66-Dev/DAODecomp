@@ -1,6 +1,5 @@
 #include <windows.h>
 
-void* operator_new(unsigned int size);
 void __cdecl _invalid_parameter_noinfo();
 
 __forceinline void* operator new(unsigned int, void* p) { return p; }

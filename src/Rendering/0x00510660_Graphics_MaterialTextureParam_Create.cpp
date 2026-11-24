@@ -10,7 +10,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00510660
 Graphics::MaterialTextureParam* Graphics::MaterialTextureParam::Create(void* name, void* samplerName, unsigned short stage)

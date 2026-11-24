@@ -2,7 +2,6 @@
 #include <new>
 #include "Graphics/ExternalDeviceCaps.h"  // verified class header (tools/adopt.py)
 
-void* operator_new(unsigned int size);
 extern "C" void* WINAPI Direct3DCreate9(unsigned int sdkVersion);
 
 namespace Graphics {
@@ -77,7 +76,7 @@ bool D3DGraphicsDriverManager::Initialize()
     if (direct3D9 == 0) {
         return false;
     }
-    D3DGraphicsCapabilitiesDriverManager* m = (D3DGraphicsCapabilitiesDriverManager*)operator_new(8);
+    D3DGraphicsCapabilitiesDriverManager* m = (D3DGraphicsCapabilitiesDriverManager*)::operator new(8);
     D3DGraphicsCapabilitiesDriverManager* p;
     if (m != 0) {
         p = new (m) D3DGraphicsCapabilitiesDriverManager(direct3D9);

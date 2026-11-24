@@ -1,5 +1,4 @@
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
@@ -20,7 +19,7 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    void* p = operator_new(0xc);
+    void* p = ::operator new(0xc);
     if (p != 0) {
         SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo*> >* iterator = (SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo*> >*)p;
         iterator->view = (ECBase::ECDynArray<EffectGUIInfo*>*)((char*)this + 0xc);

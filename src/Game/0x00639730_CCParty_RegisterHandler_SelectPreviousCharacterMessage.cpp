@@ -12,7 +12,6 @@ public:
 };
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 typedef bool (CCParty::*PartyHandler)(const SelectPreviousCharacterMessage&);
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPreviousCharacterMessage, &CCParty::HandleMessage> Handler;
@@ -27,7 +26,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 void CCParty::RegisterHandler_SelectPreviousCharacterMessage()
 {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Handler();
     } else {

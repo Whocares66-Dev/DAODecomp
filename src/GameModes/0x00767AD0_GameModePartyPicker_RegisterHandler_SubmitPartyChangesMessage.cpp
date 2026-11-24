@@ -2,7 +2,6 @@
 
 #include "SubmitPartyChangesMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 struct ClassInfo {
     int unk0;
@@ -40,7 +39,7 @@ extern int DAT_00c1d264; // Messages::GameMessage type initialization guard
 // FUNCTION: 0x00767AD0
 void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage() {
     PartyChangesHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModePartyPicker::*pm)(void*) = &GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage;
         PartyChangesHandler::Target v;

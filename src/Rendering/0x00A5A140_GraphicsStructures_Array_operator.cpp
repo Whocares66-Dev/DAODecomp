@@ -1,6 +1,4 @@
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 namespace Math {
 struct Vector4f {

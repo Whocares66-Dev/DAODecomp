@@ -57,7 +57,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-void __cdecl operator_delete(void* p);
 
 class ScriptCommand {
 public:
@@ -87,7 +86,7 @@ int __stdcall ScriptCommand::GETITEMVFXS(int, int)
         return -638;
     if (param != 0) {
         param->~ScriptArray();
-        operator_delete(param);
+        ::operator delete(param);
     }
     return 0;
 }

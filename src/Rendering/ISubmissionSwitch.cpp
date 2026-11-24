@@ -1,6 +1,5 @@
 #include "../../include/Renderer/ISubmissionSwitch.h"
 
-void* operator_new(unsigned int size);
 
 namespace Renderer {
 class SSShadowsEnabled : public ISubmissionSwitch {

@@ -43,7 +43,6 @@ extern "C" HRESULT WINAPI D3DXSaveTextureToFileW(const wchar_t* name, D3DXIMAGE_
     IDirect3DBaseTexture9* texture, const PALETTEENTRY* palette);
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Rendering/0x00879150_D3DDriver_D3DSaveSurfaceTask_Initialize.cpp
@@ -140,7 +139,7 @@ void D3DDriver::D3DSaveSurfaceTask::ReleaseAndDelete()
     info = imageTextInfo;
     if (info != 0) {
         info->~ImageTextInfo();
-        ECMemory::operator_delete(info);
+        ::operator delete(info);
         imageTextInfo = 0;
     }
     delete this;

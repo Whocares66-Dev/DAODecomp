@@ -6,7 +6,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef SaveLoadProxy
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern int DAT_00c1d264;
 
@@ -27,7 +26,7 @@ public:
 // FUNCTION: 0x006D14B0
 void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesForImportMessage, &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesForImportMessage&);

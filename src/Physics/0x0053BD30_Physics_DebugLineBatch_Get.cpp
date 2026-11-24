@@ -15,7 +15,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 namespace Physics {
 class DebugLineBatch {

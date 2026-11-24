@@ -1,7 +1,7 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include <windows.h>
-namespace ECMemory { void operator_delete(void* p) throw(); }
 void operator delete(void* p) throw();
 namespace Graphics {
 struct SamplerText {
@@ -14,7 +14,7 @@ struct SamplerName {
     int pad[3];
     union { unsigned int size; volatile unsigned int unk28; };
     union { unsigned int res; volatile unsigned int unk2c; };
-    ~SamplerName() { if (res >= 0x10) ECMemory::operator_delete(ptr); res = 0xf; size = 0; buf0 = 0; }
+    ~SamplerName() { if (res >= 0x10) ::operator delete(ptr); res = 0xf; size = 0; buf0 = 0; }
 };
 }
 namespace Graphics {

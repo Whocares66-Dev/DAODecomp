@@ -9,7 +9,6 @@
 #undef Store
 #include "CloseStoreMessage.h"
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class Store : public StoreMessageReceiver {
@@ -25,7 +24,7 @@ struct MemberPtr { void* fn; int adj; };
 // FUNCTION: 0x007ED270
 void Store::RegisterHandler_CloseStoreMessage()
 {
-    CloseStoreHandler* h = (CloseStoreHandler*)operator_new(0x10);
+    CloseStoreHandler* h = (CloseStoreHandler*)::operator new(0x10);
     if (h) {
         union {
             bool (Store::*method)(const CloseStoreMessage&);

@@ -67,17 +67,16 @@ extern unsigned char DAT_00B58DF1;
 
 
 
-__declspec(nothrow) void operator_delete(void* p);
+__declspec(nothrow) 
 
 inline NetworkStrings::string::~string() {
-    if (*(unsigned*)&cap18 >= 0x10) operator_delete(*(void**)buf);
+    if (*(unsigned*)&cap18 >= 0x10) ::operator delete(*(void**)buf);
 }
 
 __forceinline const char* Data(const NetworkStrings::string& value) {
     return *(const unsigned*)&value.cap18 >= 0x10 ? *(const char**)value.buf : (const char*)value.buf;
 }
 
-void __cdecl operator_delete(void* p);
 
 struct NetString {
     union {
@@ -887,7 +886,7 @@ int CNetLayerInternal::ConnectTcpSocket(unsigned int index, void* host, int port
     }
     hostent* he = gethostbyname(name);
     if (tmp.str.cap >= 16) {
-        operator_delete(tmp.str.ptr);
+        ::operator delete(tmp.str.ptr);
     }
     tmp.str.cap = 15;
     tmp.str.size = 0;

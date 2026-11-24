@@ -60,7 +60,6 @@ virtual void slot51();
 virtual Graphics::RenderTarget* CreateBackBufferRenderTarget(int, int);
 }; }
 
-void* operator_new(unsigned int size);
 
 // The renderer owns the two-word, untyped safe-pointer specialization.
 namespace Multithreading {

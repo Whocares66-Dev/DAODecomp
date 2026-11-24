@@ -4,7 +4,6 @@ class AnimClip;
 #ifndef DAO_ANIMBASE_CLASS_DECLARED
 namespace AnimBase { class ClipEventsEntry; }
 #endif
-namespace ECMemory { void operator_delete(void* p); }
 
 namespace std {
 struct _Tree_node {
@@ -34,7 +33,7 @@ struct map {
         void* tmp[2];
         iterator a = {this, l}; iterator b = {this, head}; FUN_006804E0(a,b);
         void* p = head;
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         head = 0;
         size = 0;
     }

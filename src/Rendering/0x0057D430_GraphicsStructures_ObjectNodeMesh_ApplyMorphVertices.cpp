@@ -181,7 +181,6 @@ namespace GraphicsStructures {
 void* GroupVertexElementsByStream(VertexElement* elems, unsigned int count);
 unsigned int GetVertexStride(VertexElement* elements);
 }
-void operator_delete(void* p);
 
 // FUNCTION: 0x0057D430
 void GraphicsStructures::ObjectNodeMesh::ApplyMorphVertices(ObjectNodeMesh* node, Renderer::Obj* indexBuffer, Renderer::Obj* vertexBuffer)
@@ -258,5 +257,5 @@ void GraphicsStructures::ObjectNodeMesh::ApplyMorphVertices(ObjectNodeMesh* node
             node->drawBatch = pGVar8->CreateBatch(list, vertexCount150, chunk14C->unk30, chunk14C->unk40, pvVar4, 0);
         }
     }
-    operator_delete(param3);
+    ::operator delete(param3);
 }

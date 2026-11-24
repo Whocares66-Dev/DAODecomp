@@ -1,7 +1,6 @@
 // Candidate for 0x00A222D0 Renderer::ThreadedGraphicsDriver::~ThreadedGraphicsDriver.
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Graphics {
@@ -26,7 +25,7 @@ public:
 Renderer::ThreadedGraphicsDriver::~ThreadedGraphicsDriver()
 {
     if (commandRing != 0) {
-        ECMemory::operator_delete(commandRing);
+        ::operator delete(commandRing);
     }
     commandRing = 0;
 }

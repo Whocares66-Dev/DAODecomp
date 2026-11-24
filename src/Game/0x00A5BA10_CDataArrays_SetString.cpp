@@ -16,7 +16,6 @@ public:
 }
 
 class Core { public: template<class T> T* VectorAtOrEmpty(unsigned int index); };
-void* operator_new(unsigned int size);
 
 class CDataArrays {
 public:

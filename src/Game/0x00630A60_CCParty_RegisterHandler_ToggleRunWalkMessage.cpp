@@ -14,7 +14,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -32,7 +31,7 @@ template<> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
 void Registration::CCParty::RegisterHandler_ToggleRunWalkMessage()
 {
     ToggleRunWalkHandler* h;
-    void* mem = operator_new(sizeof(ToggleRunWalkHandler));
+    void* mem = ::operator new(sizeof(ToggleRunWalkHandler));
     if (mem != 0) {
         h = new (mem) ToggleRunWalkHandler();
     } else {

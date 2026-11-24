@@ -21,7 +21,6 @@ public:
 ResMan* Manager();
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 class ResourceLoad {
 public:
@@ -66,7 +65,7 @@ void ResourceLoad::StartLoad(int a, int b, bool c) {
                 }
                 r = other->UpdateLoadState();
                 if (r == 2) {
-                    void* dst = operator_new(reinterpret_cast<ResourceLoad*>(other)->length);
+                    void* dst = ::operator new(reinterpret_cast<ResourceLoad*>(other)->length);
                     bytes = dst;
                     if (dst != 0) {
                         memcpy(dst, reinterpret_cast<ResourceLoad*>(other)->bytes, reinterpret_cast<ResourceLoad*>(other)->length);

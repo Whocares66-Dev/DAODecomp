@@ -7,7 +7,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 struct __declspec(align(16)) AlignedVec {
     float x, y, z, w;
@@ -92,7 +91,7 @@ void CCPlaceable::CollectNodePoints()
             PointObj* pt = anim->holder->track->GetPoint(i);
             pt->GetVec(&v);
             float r;
-            AlignedVec* item = (AlignedVec*)operator_new(0x10);
+            AlignedVec* item = (AlignedVec*)::operator new(0x10);
             if (item != 0) {
                 if (v.w != 0.0f)
                     r = 1.0f / v.w;

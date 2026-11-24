@@ -2,8 +2,6 @@
 
 #include "D3DDriver/D3DUmbraRenderer.h"
 
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 namespace D3DDriver {
 

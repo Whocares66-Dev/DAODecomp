@@ -122,7 +122,6 @@ public:
 
 extern int DAT_00af046c;
 extern wchar_t* DAT_00adef14;
-void* operator_new(unsigned int size);
 
 __forceinline void LoadAndAppend(std::vector<unsigned int>* maps, unsigned int value, Resources* res)
 {

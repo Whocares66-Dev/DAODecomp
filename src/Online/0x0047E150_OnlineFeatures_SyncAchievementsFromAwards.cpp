@@ -1,12 +1,11 @@
 #include <time.h>
-void __cdecl operator_delete(void*);
 namespace std {
 class string {
 public:
     int unk0;
     union { char buf[16]; char* ptr; } u;
     unsigned size, res;
-    ~string() { if (res >= 16) operator_delete(u.ptr); res = 15; size = 0; u.buf[0] = 0; }
+    ~string() { if (res >= 16) ::operator delete(u.ptr); res = 15; size = 0; u.buf[0] = 0; }
     const char* c_str() const { return res >= 16 ? u.ptr : u.buf; }
 };
 class wstring {

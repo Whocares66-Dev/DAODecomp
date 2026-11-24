@@ -18,8 +18,6 @@ namespace ECFileAccess { namespace FileAccessStd = ::std; }
 
 
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 namespace Gff4 {
 class BlockRef {
@@ -59,24 +57,24 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess* file, in
     Gff4::RootedFile* old = (Gff4::RootedFile*)file6F10;
     if (old != 0) {
         old->~RootedFile();
-        operator_delete(old);
+        ::operator delete(old);
         file6F10 = 0;
     }
     unsigned int size = file->Size();
     if (!file->Size()) return 0;
-    void* buf = operator_new(size);
+    void* buf = ::operator new(size);
     if (file->Read(buf, 1, size) == size) {
         Gff4::RootedFile* rf = new Gff4::RootedFile();
         file6F10 = rf;
         if (!rf) return 0;
         if (!rf->Load(buf, size)) {
             Gff4::RootedFile* old = (Gff4::RootedFile*)file6F10;
-            if (old) { old->~RootedFile(); operator_delete(old); file6F10 = 0; }
+            if (old) { old->~RootedFile(); ::operator delete(old); file6F10 = 0; }
             return 0;
         }
         if (!file6F10->IsRootBlockValid()) {
             Gff4::RootedFile* old = (Gff4::RootedFile*)file6F10;
-            if (old) { old->~RootedFile(); operator_delete(old); file6F10 = 0; }
+            if (old) { old->~RootedFile(); ::operator delete(old); file6F10 = 0; }
             return 0;
         }
         Gff4::BlockRef ref;
@@ -90,7 +88,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess* file, in
             LoadProfile(&ref, &name, 1);
         }
     }
-    if (buf) operator_delete(buf);
+    if (buf) ::operator delete(buf);
     unk6B90 = 1;
     return 1;
     }

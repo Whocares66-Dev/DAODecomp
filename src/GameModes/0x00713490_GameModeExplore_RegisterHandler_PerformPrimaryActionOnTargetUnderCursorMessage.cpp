@@ -20,7 +20,6 @@ using ::MessageRegistry;
 #undef ADOPT_INFO_0
 #undef ADOPT_INFO_1
 #undef ADOPT_INFO_2
-void* operator_new(unsigned int size);
 
 typedef Messages::ClassInfo ClassInfo;
 
@@ -49,7 +48,7 @@ extern int DAT_00B164A0;
 void GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage()
 {
     PrimaryActionHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage;
         PrimaryActionHandler::Target v;

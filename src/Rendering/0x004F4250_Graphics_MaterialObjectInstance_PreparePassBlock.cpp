@@ -3,7 +3,6 @@
 struct Math_Vector4f { float v[4]; };
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
-void* operator_new(unsigned int size);
 
 namespace Graphics {
     class MaterialParameterBlock;

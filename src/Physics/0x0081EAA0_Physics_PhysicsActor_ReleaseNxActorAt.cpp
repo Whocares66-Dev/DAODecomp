@@ -62,7 +62,6 @@ public:
 };
 }
 
-void __cdecl operator_delete(void* p);
 namespace Physics {
 void __cdecl DestroyActorUserRecord(void* actor);
 void __cdecl DestroyShapeUserRecord(void* shape);
@@ -82,11 +81,11 @@ public:
         for (unsigned int j = 0; j < count; j++) {
             void* mem = shapes[j]->vf74();
             shapes[j]->vf70(0);
-            operator_delete(mem);
+            ::operator delete(mem);
         }
         void* p = actor->vf10();
         actor->vf0C(0);
-        operator_delete(p);
+        ::operator delete(p);
     }
 private:
     int pad0[2];

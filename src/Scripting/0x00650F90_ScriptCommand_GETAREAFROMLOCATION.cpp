@@ -19,7 +19,6 @@ struct ECObject {
 };
 
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
 class ScriptCommand {
@@ -49,6 +48,6 @@ int ScriptCommand::GETAREAFROMLOCATION(int, int)
         return 0;
     Stub* s = (Stub*)obj;
     s->NoOp();
-    ECMemory::operator_delete(s);
+    ::operator delete(s);
     return 0;
 }

@@ -34,7 +34,7 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
     success = GetFileVersionInfoW(modulePath, handle, infoSize, info);
     if (success == 0) {
         if (info != 0) {
-            operator_delete(info);
+            ::operator delete(info);
         }
     } else {
         translation = 0xffffffff;
@@ -63,7 +63,7 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
             s_version.Assign(versionText);
         }
         if (info != 0) {
-            operator_delete(info);
+            ::operator delete(info);
         }
     }
     return s_version;

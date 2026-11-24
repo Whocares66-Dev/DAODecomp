@@ -12,7 +12,6 @@
 
 typedef Messages::ClassInfo ClassInfo;
 
-void* operator_new(unsigned int size);
 
 class IGUISystem {
 public:
@@ -60,7 +59,7 @@ extern int DAT_00c31624;
 
 // FUNCTION: 0x00611600
 void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage() {
-    Handler* raw = (Handler*)operator_new(0x10);
+    Handler* raw = (Handler*)::operator new(0x10);
     Handler* h;
     if (raw) {
         raw->Handler::MemberFunctionMessageHandler();

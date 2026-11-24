@@ -13,14 +13,13 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 // FUNCTION: 0x006EFE50
 template <>
 void* SmartData::Attribute<ECBase::ECDynArray<PlotTip*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip*> > Impl;
-    Impl* p = (Impl*)operator_new(12);
+    Impl* p = (Impl*)::operator new(12);
     if (p != 0) {
         new (p) Impl;
         p->view = (ECBase::ECDynArray<PlotTip*>*)((char*)this + 0xc);

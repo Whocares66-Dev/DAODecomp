@@ -55,7 +55,6 @@ public:
 };
 }
 extern NxShape* DAT_00c319a0;
-void* operator_new(unsigned int);
 // FUNCTION: 0x00820120
 void Physics::PhysicsActor::CreateTriggerShapes(float margin) {
     std::vector<NxShape*>* sh = &v5C;
@@ -71,7 +70,7 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin) {
         NxShape** slot = &v4C[i];
         NxShapeDesc* desc = MakeTriggerBoxShapeDesc(*slot, margin);
         if (desc) {
-            char* name = (char*)operator_new(8);
+            char* name = (char*)::operator new(8);
             desc->name = name;
             if (name)
                 memcpy(name, "Trigger", 8);

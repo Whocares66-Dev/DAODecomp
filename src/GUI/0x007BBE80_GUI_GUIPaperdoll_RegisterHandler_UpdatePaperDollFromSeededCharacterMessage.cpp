@@ -15,7 +15,6 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x007BBE80
 void GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessage()
@@ -23,7 +22,7 @@ void GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessag
     typedef Messages::Private::MemberFunctionMessageHandler<GUIPaperdoll,
         UpdatePaperDollFromSeededCharacterMessage,
         &GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage> Handler;
-    Handler* h = static_cast<Handler*>(operator_new(sizeof(Handler)));
+    Handler* h = static_cast<Handler*>(::operator new(sizeof(Handler)));
     if (h) {
         typedef bool (GUIPaperdoll::*Callback)(const UpdatePaperDollFromSeededCharacterMessage&);
         Callback callback = &GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage;

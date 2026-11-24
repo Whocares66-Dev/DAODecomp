@@ -11,13 +11,12 @@ using ResourceHeader::GFxImageResource;
 #include "GRenderer.h"
 #include "GImageInfo.h"  // verified class header (tools/adopt.py)
 
-void operator_delete(void*);
 namespace std { class string { public:
     int unk0;
     union { char buf[16]; char* ptr; };
     unsigned size;
     unsigned cap;
-    ~string() { if (cap >= 16) operator_delete(ptr); cap = 15; size = 0; buf[0] = 0; }
+    ~string() { if (cap >= 16) ::operator delete(ptr); cap = 15; size = 0; buf[0] = 0; }
     const char* c_str() const { return cap >= 16 ? ptr : buf; }
 }; }
 
@@ -106,7 +105,6 @@ public:
 };
 }
 
-void operator_delete(void* p);
 namespace ECBase { namespace ECString { void __cdecl Format(void* dest, const wchar_t* fmt, ...); } }
 extern Eclipse::IGraphics* g_graphics;
 

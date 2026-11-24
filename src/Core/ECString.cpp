@@ -195,14 +195,14 @@ std::string ECBase::ECString::ToUtf8()
         if (count > 0) {
             int len = WideCharToMultiByte(0xfde9, 0, c_str(), count, NULL, 0, NULL, NULL);
             if (len > 0) {
-                char* buf = (char*)operator_new(len + 1);
+                char* buf = (char*)::operator new(len + 1);
                 if (buf != 0) {
                     memset(buf, 0, len + 1);
                     s = c_str();
                     len = WideCharToMultiByte(0xfde9, 0, s, count, buf, len, NULL, NULL);
                     if (len > 0)
                         tmp.assign(buf);
-                    operator_delete(buf);
+                    ::operator delete(buf);
                 }
             }
         }
@@ -275,7 +275,7 @@ void __cdecl ECBase::ECString::Format(void* dest, unsigned short* format, ...)
     if (r >= 0) {
         self->Assign(out);
         if (out != buf)
-            operator_delete(out);
+            ::operator delete(out);
     }
 }
 

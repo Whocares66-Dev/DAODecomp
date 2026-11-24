@@ -1,6 +1,5 @@
 #include "SmartData/ArrayMemberIteratorImpl.h"
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace SmartData {
 class IndexedMemberLookup;
@@ -17,7 +16,7 @@ public:
 void* SmartData::Attribute<SmartData::ShortArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::ArrayMemberIteratorImpl<SmartData::ShortArray> Iterator;
-    Iterator* iterator = (Iterator*)operator_new(sizeof(Iterator));
+    Iterator* iterator = (Iterator*)::operator new(sizeof(Iterator));
     if (iterator != 0) {
         iterator->Iterator::ArrayMemberIteratorImpl();
         iterator->container = (SmartData::ShortArray*)((char*)this + 0xc);

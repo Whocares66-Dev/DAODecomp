@@ -2,7 +2,6 @@
 #include <new>
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace ECBase {
 class PRCOffer;
@@ -43,7 +42,7 @@ template <>
 void* SmartData::Attribute<ECBase::ECDynArray<ECBase::PRCOffer*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::PRCOffer*> > Impl;
-    Impl* p = (Impl*)operator_new(0xc);
+    Impl* p = (Impl*)::operator new(0xc);
     if (p != 0) {
         new (p) Impl;
         p->view = (ECBase::ECDynArray<ECBase::PRCOffer*>*)((char*)this + 0xc);

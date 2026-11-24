@@ -27,7 +27,6 @@ public:
     static void GetCamera(Vec3* pos, Vec3* dir);
 };
 
-void* operator_new(unsigned int size);
 
 inline void* operator new(unsigned int, void* p) { return p; }
 
@@ -123,7 +122,7 @@ namespace GraphicsStructures {
 // FUNCTION: 0x00536570
 void* SpeedTreeWorld::CreateWindProxy(void* position)
 {
-    void* mem = operator_new(0x30);
+    void* mem = ::operator new(0x30);
     WindProxy* proxy = mem ? new (mem) WindProxy(this, position) : 0;
     position = proxy;
     proxy->UpdateWind();

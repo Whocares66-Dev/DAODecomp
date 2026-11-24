@@ -10,7 +10,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 class CCCreature {
 public:

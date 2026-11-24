@@ -35,13 +35,12 @@ template<> inline PopupHandler::MemberFunctionMessageHandler() {
     typedef bool (GUI::GUIPopupLayer::*Fn)(const ScriptDialogResultMessage&);
     *(Fn*)&handlerFn = &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage;
 }
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00709A00
 void GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer, ScriptDialogResultMessage, &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

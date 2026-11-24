@@ -39,12 +39,11 @@ template<> inline ScreenshotHandler::MemberFunctionMessageHandler()
 }
 Messages::ClassInfo GUI::GUIScreenshots::s_classInfo;
 Messages::ClassInfo SelectNoneAllScreenshotsMessage::s_classInfo;
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x00721460
 void GUI::GUIScreenshots::RegisterHandler_SelectNoneAllScreenshotsMessage()
 {
-    void* mem = operator_new(16);
+    void* mem = ::operator new(16);
     ScreenshotHandler* h;
     if (mem) {
         h = (ScreenshotHandler*)mem;

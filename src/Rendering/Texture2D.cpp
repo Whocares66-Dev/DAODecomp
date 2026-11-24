@@ -1,6 +1,5 @@
 #include "../../include/Graphics/Texture2D.h"
 
-void* operator_new(unsigned int size);
 
 __declspec(noinline) Graphics::TextureInternal::TextureInternal()
     : nativeTexture(0), registeredMemory(0), flag1C(false), mutex(0)
@@ -8,7 +7,6 @@ __declspec(noinline) Graphics::TextureInternal::TextureInternal()
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 __declspec(noinline) Graphics::LockedRect::LockedRect() { pitch = 0; bits = 0; }
@@ -30,7 +28,7 @@ void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 void Graphics::Texture2D::LockSystemCopy(int level, int *rect, int *lockedRect) {
     int size = (int)GetCurrentScene() * vf14() * vf10();
     if (systemCopy == 0) {
-        systemCopy = operator_new(size);
+        systemCopy = ::operator new(size);
     }
     lockedRect[0] = (int)GetCurrentScene() * vf10();
     int t1 = (int)GetCurrentScene() * rect[0] + rect[1] * lockedRect[0];
@@ -59,7 +57,7 @@ Graphics::Texture2D::Texture2D()
 // From src/Rendering/0x005547D0_Graphics_Texture2D_Texture2D.cpp
 // FUNCTION: 0x005547D0
 Graphics::Texture2D::~Texture2D() throw() {
-    ECMemory::operator_delete(systemCopy);
+    ::operator delete(systemCopy);
     systemCopy = 0;
 }
 

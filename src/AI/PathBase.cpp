@@ -1,7 +1,6 @@
 #include "../../include/Pathfinding/PathBase.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Pathfinding {
@@ -11,7 +10,7 @@ struct PathVec {
     void* end;
     __forceinline void Tidy() {
         if (first != 0) {
-            ECMemory::operator_delete(first);
+            ::operator delete(first);
         }
         first = 0;
         last = 0;

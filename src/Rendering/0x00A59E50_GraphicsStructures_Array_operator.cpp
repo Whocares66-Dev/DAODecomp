@@ -1,5 +1,3 @@
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 namespace Math {
@@ -26,7 +24,7 @@ Array<Math::Vector4f>& Array<Math::Vector4f>::operator=(const Array<Math::Vector
     size = other.size;
     capacity = other.capacity;
     if (data != 0) {
-        operator_delete(data);
+        ::operator delete(data);
     }
     Math::Vector4f* p = new Math::Vector4f[other.capacity];
     data = p;

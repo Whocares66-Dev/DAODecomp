@@ -10,7 +10,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 namespace ECBase {
 template <class T>
@@ -58,7 +57,7 @@ bool FloatyPool<T>::Grow(unsigned int n)
     if (n <= 1) {
         count = 1;
     }
-    T* pv = (T*)operator_new(count * sizeof(T));
+    T* pv = (T*)::operator new(count * sizeof(T));
     if (pv == 0) {
         return false;
     }

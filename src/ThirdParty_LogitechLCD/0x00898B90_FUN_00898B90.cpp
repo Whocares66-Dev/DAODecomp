@@ -4,7 +4,6 @@
 struct BadAllocConstructor {
     void FUN_00401040(int);
 };
-void* operator_new(unsigned int);
 extern int DAT_00B93078;
 __declspec(noreturn) void __stdcall _CxxThrowException(void*, void*);
 // Allocates storage for four-byte elements, checking for overflow.
@@ -18,5 +17,5 @@ void* __stdcall FUN_00898B90(unsigned int count)
         _CxxThrowException(reinterpret_cast<std::bad_alloc*>(local), &DAT_00B93078);
     }
     count *= 4;
-    return operator_new(count);
+    return ::operator new(count);
 }

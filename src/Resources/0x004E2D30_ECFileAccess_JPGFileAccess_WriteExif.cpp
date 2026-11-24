@@ -33,8 +33,6 @@ public:
 // Default wstring constructor, with the destination passed in ECX.
 std::wstring __fastcall FUN_004c0d90();
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 // FUNCTION: 0x004E2D30
 bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
@@ -53,14 +51,14 @@ bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
     Seek(DAT_00af0460, 0, 0);
     unsigned char flag = isDragonAgeImage;
     if (flag == 0) {
-        buffer = (unsigned char*)operator_new(fileSize + sz + 0x5e);
+        buffer = (unsigned char*)::operator new(fileSize + sz + 0x5e);
         Read(buffer + sz + 0x5e, fileSize, 1);
     } else {
         unsigned char hdr[6];
         Read(hdr, 6, 1);
         unsigned short len = (unsigned short)((unsigned short)(hdr[4] << 8) + hdr[5]);
         fileSize = fileSize - len;
-        buffer = (unsigned char*)operator_new(fileSize + sz + 0x60);
+        buffer = (unsigned char*)::operator new(fileSize + sz + 0x60);
         __int64 distance = (int)len;
         Seek(DAT_00af0460, (long)distance, (long)((unsigned __int64)distance >> 32));
         Read(buffer + sz + 0x60, fileSize, 1);
@@ -79,7 +77,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(void* arg)
     memcpy(buffer + 0x60, src, sz);
     Seek(DAT_00af0460, 0, 0);
     Write(buffer, writeLen + 0x5e + sz, 1);
-    operator_delete(buffer);
+    ::operator delete(buffer);
     return true;
 }
 

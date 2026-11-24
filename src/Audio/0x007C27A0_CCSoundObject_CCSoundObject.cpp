@@ -91,7 +91,6 @@ public:
 };
 
 void RemoveFromArea();
-void operator_delete(void* p);
 
 class CCSoundObject : public CCObject {
 public:
@@ -122,7 +121,7 @@ CCSoundObject::~CCSoundObject()
         SoundEventInstance* p = eventInstance;
         if (p != 0) {
             p->~SoundEventInstance();
-            operator_delete(p);
+            ::operator delete(p);
             eventInstance = 0;
         }
     }

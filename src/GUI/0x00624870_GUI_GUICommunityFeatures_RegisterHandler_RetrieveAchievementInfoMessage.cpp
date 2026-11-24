@@ -7,7 +7,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICommunityFeatures
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class StubBaseA { public: int unkA; };
@@ -41,7 +40,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementInfoMessage()
     typedef bool (GUI::GUICommunityFeatures::*HandlerFn)(const RetrieveAchievementInfoMessage&);
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
         RetrieveAchievementInfoMessage, &GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage> Handler;
-    void* p = operator_new(0x10);
+    void* p = ::operator new(0x10);
     Handler* h;
     if (p) {
         HandlerFn fp = &GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage;

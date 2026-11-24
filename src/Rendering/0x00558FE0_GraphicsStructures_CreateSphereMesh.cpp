@@ -14,7 +14,6 @@ __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
 
-void operator_delete(void* p);
 
 class GraphicsStructures {
 public:
@@ -41,7 +40,7 @@ Multithreading::SynchSafePointer __cdecl GraphicsStructures::CreateSphereMesh()
     BuildSphereMesh(&centre, 1.0f, g_primitiveSegments, &vertices, &vertexCount, &indices, &indexCount);
     Multithreading::SynchSafePointer result(0);
     result = CreatePrimitiveMesh(0, vertices, vertexCount, indices, indexCount);
-    operator_delete(vertices);
-    operator_delete(indices);
+    ::operator delete(vertices);
+    ::operator delete(indices);
     return result;
 }

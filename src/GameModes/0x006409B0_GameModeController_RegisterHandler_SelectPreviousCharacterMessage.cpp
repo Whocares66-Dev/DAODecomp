@@ -9,7 +9,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GameModeController
 
-void* operator_new(unsigned int size);
 namespace SmartData {
 class SmartObject : public Messages::MessageReceiver, public Messages::Observer {};
 }
@@ -48,7 +47,7 @@ void GameModeController::RegisterHandler_SelectPreviousCharacterMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectNextCharacterMessage, &GameModeController::HandleMessage_SelectNextCharacterMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Handler;
     } else {

@@ -1,5 +1,4 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-void* __cdecl operator_new(unsigned int size);
 
 namespace std {
 class wstring {

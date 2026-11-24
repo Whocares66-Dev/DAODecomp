@@ -2,7 +2,6 @@
 
 #include "ExitPartyPickerMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 struct ClassInfo {
     int unk0;
@@ -39,7 +38,7 @@ extern int DAT_00B1D1D0;
 // FUNCTION: 0x00766570
 void GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage() {
     PanCameraHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModePartyPicker::*pm)(void*) = &GameModePartyPicker::HandleMessage_ExitPartyPickerMessage;
         PanCameraHandler::Target v;

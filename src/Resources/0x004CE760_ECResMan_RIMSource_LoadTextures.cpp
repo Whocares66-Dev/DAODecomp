@@ -5,7 +5,6 @@
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-void __cdecl operator_delete(void*);
 void __cdecl _invalid_parameter_noinfo();
 
 class TexManager {
@@ -86,7 +85,7 @@ void ECResMan::RIMSource::LoadTextures()
                 resources.Advance(it);
             }
         }
-        operator_delete(ptrE8);
+        ::operator delete(ptrE8);
         ptrE8 = 0;
     }
     Unlock();

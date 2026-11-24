@@ -1,7 +1,6 @@
 // Candidate for 0x00718210 GameModeGUI::HandleMessage_GiftItemMessage.
 
 #include "GiftItemMessage.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 class CCParty {
 public:

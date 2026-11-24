@@ -18,7 +18,6 @@ public:
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 // SoundPlayParams exposes an opaque string. Reserve the rest of its
@@ -154,7 +153,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
                 SoundEventInstance* snd = durationSound;
                 if (snd != 0) {
                     snd->~SoundEventInstance();
-                    ECMemory::operator_delete(snd);
+                    ::operator delete(snd);
                     durationSound = 0;
                 }
             }

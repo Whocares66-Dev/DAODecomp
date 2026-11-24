@@ -1,5 +1,4 @@
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 namespace std {
@@ -45,7 +44,7 @@ void Core::MapEraseDeleteVector(int* key)
         std::vector<void*>* vec = (std::vector<void*>*)((int*)node)[4];
         if (vec != 0) {
             vec->_Tidy();
-            ECMemory::operator_delete(vec);
+            ::operator delete(vec);
         }
         this->FUN_00680220(local, head, node);
     }

@@ -189,7 +189,6 @@ public:
 extern Eclipse::IGraphics* g_graphics;
 extern CClientExoApp* g_clientExoApp;
 extern Core g_screenFrameBufferEffects;
-void operator_delete(void* p);
 
 // FUNCTION: 0x006910D0
 void GameModeDialog::Leave(int arg)

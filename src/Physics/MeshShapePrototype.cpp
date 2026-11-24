@@ -1,10 +1,8 @@
 #include "../../include/Physics/MeshShapePrototype.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -63,9 +61,9 @@ Physics::MeshShapePrototype::MeshShapePrototype()
 // FUNCTION: 0x0081B690
 Physics::MeshShapePrototype::~MeshShapePrototype()
 {
-    ECMemory::operator_delete((void*)unkF4);
+    ::operator delete((void*)unkF4);
     void* q = (void*)unkF8;
-    ECMemory::operator_delete(q);
+    ::operator delete(q);
     if (unkFC) {
         void** vt = *(void***)unkFC;
         ((void (__thiscall*)(void*, int))vt[0])(unkFC, 1);
@@ -91,11 +89,11 @@ Physics::MeshShapePrototype* Physics::MeshShapePrototype::Clone()
         p->unkFC = unkFC->Clone();
     }
     if ((unsigned)unkE8 > 0 && (unsigned)unkE0 > 0) {
-        p->unkF4 = operator_new(unkE8 * unkE0);
+        p->unkF4 = ::operator new(unkE8 * unkE0);
         memcpy(p->unkF4, unkF4, unkE8 * unkE0);
     }
     if ((unsigned)unkEC > 0 && (unsigned)unkE4 > 0) {
-        p->unkF8 = operator_new(unkEC * unkE4 * 3);
+        p->unkF8 = ::operator new(unkEC * unkE4 * 3);
         memcpy(p->unkF8, unkF8, unkE4 * unkEC * 3);
     }
     return p;

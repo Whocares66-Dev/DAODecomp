@@ -31,7 +31,6 @@ public:
     CScriptEvent();
 };
 
-void* operator_new(unsigned int size);
 
 class AIMaster {
 public:

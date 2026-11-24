@@ -11,7 +11,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -29,7 +28,7 @@ template<> inline HideUberAlertHandler::MemberFunctionMessageHandler()
 void Registration::CCParty::RegisterHandler_HideUberAlertMessage()
 {
     HideUberAlertHandler* h;
-    void* mem = operator_new(sizeof(HideUberAlertHandler));
+    void* mem = ::operator new(sizeof(HideUberAlertHandler));
     if (mem != 0) {
         h = new (mem) HideUberAlertHandler();
     } else {

@@ -1,3 +1,4 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 #include "ECBase/ECString.h"
 
@@ -6,8 +7,6 @@
 // Verified nonmember dependencies of the matched class functions.
 bool __cdecl WideEqualNoCase(const wchar_t*, const wchar_t*, unsigned);
 unsigned int __cdecl Crc32Wide(void*, int);
-void* operator_new(unsigned int);
-void operator_delete(void*) throw();
 
 namespace ECBase {
 

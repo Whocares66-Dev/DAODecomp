@@ -9,7 +9,6 @@ public:
 }
 __declspec(align(16)) struct Vec4 { float x,y,z,w; };
 extern int g_primitiveSegments;
-void operator_delete(void*);
 class GraphicsStructures {
 public:
  static Multithreading::SynchSafePointer<int> __cdecl CreatePrimitiveMesh(int, float*, int, unsigned short*, int);
@@ -50,8 +49,8 @@ Multithreading::SynchSafePointer<int> __cdecl GraphicsStructures::CreateConeMesh
  } while (i < g_primitiveSegments);
  Multithreading::SynchSafePointer<int> result(0);
  result.ResourceHandle::operator=(CreatePrimitiveMesh(0, vertices, vertexCount, indices, indexCount));
- operator_delete(vertices);
- operator_delete(indices);
+ ::operator delete(vertices);
+ ::operator delete(indices);
  return result;
 }
 

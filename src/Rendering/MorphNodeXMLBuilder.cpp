@@ -14,7 +14,7 @@ inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl _wcsicmp(const wchar_t*,const wchar_t*);
 extern GraphicsStructures::StreamDataXMLBuilder* DAT_00c32358;
 extern std::wstring g_morphNameAttribute;
-void operator_delete(void*); void* operator_new(unsigned int);
+ 
 template<class T> __forceinline T* ECBase::ECDynArray<T>::Lookup(unsigned int i) { if(i<size()) return &(*this)[i]; return (T*)&DAT_00c32358; }
 // From src/Rendering/0x00588410_GraphicsStructures_MorphNodeXMLBuilder_MorphNodeXMLBuilder.cpp
 // FUNCTION: 0x00588410
@@ -100,7 +100,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t* unused)
     nodeInfo.elements[i].stream = -1;
     {
         int bytes = nodeInfo.unk18 * total;
-        void* data = operator_new((unsigned int)bytes);
+        void* data = ::operator new((unsigned int)bytes);
         if (data == 0) {
             list.DeleteAll(false);
             nodeInfo.Release((int)owner);
@@ -123,7 +123,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t* unused)
         }
         nodeInfo.unk10 = owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, 0, 0);
         flag64 = true;
-        operator_delete(data);
+        ::operator delete(data);
         list.DeleteAll(false);
         return;
     }

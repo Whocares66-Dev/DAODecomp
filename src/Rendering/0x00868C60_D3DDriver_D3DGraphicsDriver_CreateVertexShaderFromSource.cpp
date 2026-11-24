@@ -1,5 +1,4 @@
 #include "D3DDriver/D3DVertexShader.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 namespace D3DDriver {
 

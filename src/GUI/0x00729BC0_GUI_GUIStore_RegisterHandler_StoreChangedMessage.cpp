@@ -25,7 +25,6 @@ public __pragma(pop_macro("public"))
 #undef public
 #undef GUIStore
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChangedMessage,
@@ -44,7 +43,7 @@ inline StoreChangedHandler::MemberFunctionMessageHandler()
 void GUI::GUIStore::RegisterHandler_StoreChangedMessage()
 {
     StoreChangedHandler* h;
-    void* p = operator_new(0x10);
+    void* p = ::operator new(0x10);
     if (p != 0) {
         h = new (p) StoreChangedHandler();
     } else {

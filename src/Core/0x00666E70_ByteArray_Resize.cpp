@@ -1,6 +1,4 @@
-void* operator_new(unsigned int size);
 void* __cdecl memset(void* dst, int value, unsigned int count);
-void __cdecl operator_delete(void* p);
 
 namespace Core {
 class PointerArray {
@@ -31,7 +29,7 @@ void ByteArray::Resize(unsigned int count) {
             dst[i] = data[i];
             ++i;
         }
-        operator_delete(data);
+        ::operator delete(data);
         data = dst;
         size = count;
     } else {

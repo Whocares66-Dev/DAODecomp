@@ -70,8 +70,6 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest* request, std::vector<FrameBuf
 extern std::vector<FBEffectRequest*>* s_pendingFBEffectRequests;
 void ProcessFBEffectRequests();
 }
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 // FUNCTION: 0x004578D0
 void Renderer::ProcessFBEffectRequests()
@@ -101,7 +99,7 @@ void Renderer::ProcessFBEffectRequests()
                 delete request;
             }
             pending->_Tidy();
-            operator_delete(pending);
+            ::operator delete(pending);
         }
     }
 }

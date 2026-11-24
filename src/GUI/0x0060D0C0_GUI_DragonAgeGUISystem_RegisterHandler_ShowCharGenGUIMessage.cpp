@@ -6,7 +6,6 @@
 #include "GUI/ShowCharGenGUIMessage.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 namespace Registration {
 class IGUISystem {

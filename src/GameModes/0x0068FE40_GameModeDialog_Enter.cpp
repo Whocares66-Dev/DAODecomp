@@ -34,7 +34,6 @@ public:
 };
 
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
 namespace GameModes {
@@ -91,7 +90,7 @@ void GameModeDialog::Enter()
         CutscenePlayer* p = lineCutscene;
         if (p != 0) {
             p->~CutscenePlayer();
-            ECMemory::operator_delete(p);
+            ::operator delete(p);
             lineCutscene = 0;
         }
         finished = true;

@@ -1,6 +1,5 @@
 #pragma once
 #include "EC/RoomBounds.h"
-void __cdecl operator_delete(void* p);
 #include <map>
 #include "VC8StringOperations.h"
 namespace EC {

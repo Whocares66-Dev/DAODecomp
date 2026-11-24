@@ -3,7 +3,6 @@
 #include "MessageRegistry.h"
 #include "SelectPartyMemberUnderCursorMessage.h"
 
-void* operator_new(unsigned int size);
 typedef Messages::ClassInfo ClassInfo;
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
 
@@ -38,7 +37,7 @@ extern int DAT_00B1D1B8;
 void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
 {
     MemberHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModePartyPicker::*pm)(void*) = &GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage;
         MemberHandler::Target v;

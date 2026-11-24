@@ -1,5 +1,4 @@
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 namespace std {
@@ -36,14 +35,14 @@ public:
     ~hash_map() {
         void* p = bucketFirst;
         if (p != 0) {
-            ECMemory::operator_delete(p);
+            ::operator delete(p);
         }
         bucketFirst = 0;
         bucketLast = 0;
         bucketEnd = 0;
         std::list<std::pair<std::wstring, std::vector<int> > >* l = &listStand;
         l->clear();
-        ECMemory::operator_delete(l->listHead);
+        ::operator delete(l->listHead);
         l->listHead = 0;
     }
 };

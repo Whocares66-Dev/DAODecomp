@@ -10,7 +10,6 @@
 #undef HandleMessage
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared,
     RefreshBalanceAndEntitlementsMessage, &PRCGUIShared::HandleMessage> RefreshBalanceHandler;
@@ -31,7 +30,7 @@ __forceinline RefreshBalanceHandler* ConstructHandler(void* mem)
 void PRCGUIShared::RegisterHandler_RefreshBalanceAndEntitlementsMessage()
 {
     MessageRegistry* reg = (MessageRegistry*)this;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     RefreshBalanceHandler* h;
     if (mem != 0) {
         union {

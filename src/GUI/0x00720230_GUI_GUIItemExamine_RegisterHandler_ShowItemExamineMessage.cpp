@@ -21,7 +21,6 @@ public:
 };
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIItemExamine,
     ShowItemExamineMessage, &GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage> ExamineHandler;
 template<> inline ExamineHandler::MemberFunctionMessageHandler() {}
@@ -37,7 +36,7 @@ void GUI::GUIItemExamine::RegisterHandler_ShowItemExamineMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUIItemExamine,
         ShowItemExamineMessage, &GUIItemExamine::HandleMessage_ShowItemExamineMessage> Handler;
-    void* memory = operator_new(sizeof(Handler));
+    void* memory = ::operator new(sizeof(Handler));
     Handler* h;
     if (memory) {
         h = ConstructHandler(static_cast<Handler*>(memory), &GUIItemExamine::HandleMessage_ShowItemExamineMessage);

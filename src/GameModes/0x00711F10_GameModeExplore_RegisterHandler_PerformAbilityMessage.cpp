@@ -7,7 +7,6 @@
 #include "PerformAbilityMessage.h"
 #undef s_classInfo
 
-void* operator_new(unsigned int size);
 typedef Messages::ClassInfo ClassInfo;
 
 #define PerformAbilityMessage_GetType_guard PerformAbilityMessage::GetType::s_guard
@@ -37,7 +36,7 @@ extern int DAT_00B164B8;
 // FUNCTION: 0x00711F10
 void GameModeExplore::RegisterHandler_PerformAbilityMessage() {
     PerformAbilityHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformAbilityMessage;
         PerformAbilityHandler::Target v;

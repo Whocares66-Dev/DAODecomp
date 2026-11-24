@@ -68,7 +68,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 // From src/Rendering/0x004F6F30_Graphics_MaterialObjectManager_GetDefaultMaterialName.cpp
 // FUNCTION: 0x004F6F30

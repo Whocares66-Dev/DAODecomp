@@ -4,8 +4,6 @@
 namespace NXU { struct NXU_FILE; }
 unsigned int FUN_008C1A20(void*, unsigned int, unsigned int, NXU::NXU_FILE*);
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 namespace NXU {
 
@@ -51,7 +49,7 @@ bool NXU::TiXmlDocument::LoadFile(NXU_FILE* file, int enc)
     }
     TiXmlString data;
     data.reserve(length);
-    char* buf = (char*)operator_new(length + 1);
+    char* buf = (char*)::operator new(length + 1);
     buf[0] = 0;
     if (FUN_008C1A20(buf, length, 1, file) != 1) {
         SetError(2, 0, 0, 0);
@@ -81,7 +79,7 @@ bool NXU::TiXmlDocument::LoadFile(NXU_FILE* file, int enc)
         }
     }
     if (p - lastPos) data.append(lastPos, (unsigned)(p - lastPos));
-    operator_delete(buf);
+    ::operator delete(buf);
     Parse(data.data(), 0, enc);
     if (error) return false;
     return true;

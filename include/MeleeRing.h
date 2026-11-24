@@ -59,11 +59,10 @@ template<class T> struct ECDynArray : std::vector<T> { static T s_default; void 
 }
 namespace Core { template<class T> struct ListQueue { int pad[4]; ListQueue(int); ~ListQueue() throw() { ((std::list<T>*)this)->_Tidy(); } void push_back(const T&); template<class U> void ListRemoveValue(U*); }; class PointerArray { public: void DeleteAllRaw(); void Free(); }; template<class T> int VectorIndexOf(std::vector<T>*,T*); template<class T> void VectorReserveIfLarger(unsigned); }
 template<class T> class FixedArray { public: T* data; unsigned count; FixedArray(unsigned); ~FixedArray() throw() { ((Core::PointerArray*)this)->Free(); } void Resize(unsigned); void DeleteAllRaw() { ((Core::PointerArray*)this)->DeleteAllRaw(); } void Free() { ((Core::PointerArray*)this)->Free(); } unsigned Size() const { return count; } __forceinline unsigned ReloadSize() const { _ReadWriteBarrier(); return count; } T* SlotAt(unsigned i) { return i>=count?&ECBase::ECStaticArray<T>::s_default:data+i; } __forceinline T& operator[](unsigned i) { return i >= count ? ECBase::ECStaticArray<T>::s_default : data[i]; } T At(unsigned i) { return *SlotAt(i); } };
-void* operator_new(unsigned int);
 
 class MeleeRing {
 public:
-    static void* operator new(unsigned int size) { return operator_new(size); }
+    static void* operator new(unsigned int size) { return ::operator new(size); }
     __declspec(noinline) void ClampRadius();
     __declspec(noinline) void ValidateCountIndex();
     void WrapAngle(void* degrees);

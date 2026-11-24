@@ -30,10 +30,8 @@ public:
 };
 }
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace Multithreading {
 class Task { public: Task(int); };
@@ -104,7 +102,7 @@ ECResMan::TaskPool::~TaskPool()
     unsigned i = 0;
     if (unk00.size() > 0) {
         do {
-            ECMemory::operator_delete(*((ECBase::ECDynArray<void*>*)&unk00.first)->At(i));
+            ::operator delete(*((ECBase::ECDynArray<void*>*)&unk00.first)->At(i));
             ++i;
         } while (i < unk00.size());
     }
@@ -118,7 +116,7 @@ bool ECResMan::TaskPool::Grow(unsigned int count)
     if (count <= 1) {
         n = 1;
     }
-    unsigned char* block = (unsigned char*)operator_new(n * 0x48);
+    unsigned char* block = (unsigned char*)::operator new(n * 0x48);
     if (block == 0) {
         return false;
     }

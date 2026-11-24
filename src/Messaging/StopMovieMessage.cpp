@@ -1,6 +1,5 @@
 #include "../../include/StopMovieMessage.h"
 
-void* operator_new(unsigned int size);
 
 // From src/Messaging/0x0051B130_StopMovieMessage_StopMovieMessage.cpp
 // FUNCTION: 0x0051B130

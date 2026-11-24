@@ -9,8 +9,6 @@
 
 #include "CNetLayerSessionListEntry.h"
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 #include <CNetLayer.h>
 

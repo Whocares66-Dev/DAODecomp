@@ -1,7 +1,6 @@
 #pragma once
 #include <windows.h>
 
-void operator_delete(void*);
 typedef void (__thiscall *VirtFn)(void*);
 typedef void (__fastcall *VirtFn2)(void*, int);
 
@@ -34,7 +33,7 @@ template<class K, class V> struct map {
     }
     __forceinline ~map() {
         erase(iterator(this, head->left), iterator(this, head));
-        operator_delete(head);
+        ::operator delete(head);
         head = 0;
         size = 0;
     }

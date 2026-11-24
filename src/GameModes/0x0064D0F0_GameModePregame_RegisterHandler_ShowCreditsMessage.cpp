@@ -12,7 +12,6 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 using Messages::ClassInfo;
 
@@ -61,7 +60,7 @@ public:
 void GameModePregame::RegisterHandler_ShowCreditsMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, Messages::ShowCreditsMessage, &GameModePregame::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

@@ -21,7 +21,6 @@ public:
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 template<class H, class R, class M>
@@ -37,7 +36,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUICommunityFeatures,
         ScreenshotInfoChangedMessage, &GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage> Handler;
     Handler* h = 0;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         h = ConstructHandler<Handler>(mem, &GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage);
     } else {

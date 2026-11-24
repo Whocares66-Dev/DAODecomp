@@ -12,9 +12,8 @@ class ListReader { public: union { const char* dataPtr; int* listPtr; char* list
 
 // VC8 passes the result string in the first, hidden stack argument.
 typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
-class ECMemory { public: static void operator_delete(void*); };
+class ECMemory { public:  };
 extern unsigned int DAT_00AF046C;
-void* operator_new(unsigned int);
 
 // From src/Resources/0x004ECDD0_G2DA_FreeImage.cpp
 // FUNCTION: 0x004ECDD0
@@ -23,7 +22,7 @@ void G2DA::FreeImage()
     void* p = imageData;
     unk4 = 0;
     if (p != 0) {
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
     }
     imageData = 0;
     unk30 = 0;
@@ -36,7 +35,7 @@ void G2DA::Release()
 {
     void* p = imageData;
     if (p != 0) {
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         imageData = 0;
     }
     res24.Release();

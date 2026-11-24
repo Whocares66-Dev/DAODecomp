@@ -1,6 +1,5 @@
 // Candidate for 0x007A1820 EffectsManager::InitHandlerTables.
 
-void* __cdecl operator_new(unsigned int size);
 
 struct Stub {
     static int ReturnZero_8();
@@ -33,8 +32,8 @@ public:
 // FUNCTION: 0x007A1820
 void EffectsManager::InitHandlerTables()
 {
-    applyHandlers = (void**)operator_new(0x30);
-    removeHandlers = (void**)operator_new(0x30);
+    applyHandlers = (void**)::operator new(0x30);
+    removeHandlers = (void**)::operator new(0x30);
     for (int i = 0; i < 0x30; i += 4) {
         *(int*)((char*)applyHandlers + i) = 0;
         *(int*)((char*)removeHandlers + i) = 0;

@@ -44,7 +44,6 @@ public:
 }
 
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 namespace Console {
@@ -63,7 +62,7 @@ void Console::Console::RemoveMessage(int id)
     unsigned index = 0;
     for (; index < msgs.Count(); ++index) {
         if (msgs.At(index)[0]->GetId() != id) continue;
-        ECMemory::operator_delete(*(void**)ids.At(index));
+        ::operator delete(*(void**)ids.At(index));
         ConsoleString** t = msgs.At(index);
         if (*t != 0) {
             delete *t;

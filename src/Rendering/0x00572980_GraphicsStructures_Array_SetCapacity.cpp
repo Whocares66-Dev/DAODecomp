@@ -1,5 +1,4 @@
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p) throw();
+void __cdecl operator delete(void*) throw();
 
 namespace Math {
 struct Vector4f {
@@ -34,7 +33,7 @@ void GraphicsStructures::Array<T>::SetCapacity(unsigned int capacity)
         }
     }
     if (old != 0) {
-        operator_delete(old);
+        ::operator delete(old);
     }
 }
 

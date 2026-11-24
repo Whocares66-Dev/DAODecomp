@@ -6,7 +6,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef SaveLoadProxy
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class SaveLoadProxy : public SaveLoadProxyCallbacks {
@@ -25,7 +24,7 @@ public:
 // FUNCTION: 0x006D1430
 void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxyCallbacks, RefreshHeroesMessage, &SaveLoadProxyCallbacks::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
         typedef bool (SaveLoadProxyCallbacks::*Method)(const RefreshHeroesMessage&);

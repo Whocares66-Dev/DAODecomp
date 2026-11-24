@@ -1,8 +1,6 @@
 // Candidate for 0x007C9580 ExploredAreaMap::Init.
 #include <string.h>
 
-void __cdecl operator_delete(void* p);
-void* __cdecl operator_new(unsigned int size);
 
 class ExploredAreaMap {
 public:
@@ -32,9 +30,9 @@ void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
     height = (int)((p2 - p4) / 6.0);
     bitsSize = (width * height) / 8 + 1;
     if (bits != 0) {
-        operator_delete(bits);
+        ::operator delete(bits);
         bits = 0;
     }
-    bits = (unsigned char*)operator_new(bitsSize);
+    bits = (unsigned char*)::operator new(bitsSize);
     memset(bits, 0, bitsSize);
 }

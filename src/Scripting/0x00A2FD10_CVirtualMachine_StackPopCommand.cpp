@@ -11,7 +11,6 @@ class CVirtualMachine;
 class Stub;
 class CVirtualMachineStack;
 
-void* operator_new(unsigned int size);
 
 class Stub {
 public:
@@ -46,7 +45,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript** out)
     CVirtualMachineScript* t = *(CVirtualMachineScript* volatile*)out;
     t->startAddress = resumeAddress;
     (*out)->savedSp = ((Stub*)&stack)->GetDword_0x0();
-    CVirtualMachineStack* st = (CVirtualMachineStack*)operator_new(0x18);
+    CVirtualMachineStack* st = (CVirtualMachineStack*)::operator new(0x18);
     (*out)->savedStack = st ? (CVirtualMachineStack*)((Stub*)st)->ClearFiveDwords() : 0;
     *(CVirtualMachine**)((char*)(*out)->savedStack + 0x14) = this;
     (*out)->savedStack->SaveStack(&stack, stateLocalsBytes, stateGlobalsBytes);

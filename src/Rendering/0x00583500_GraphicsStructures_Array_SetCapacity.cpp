@@ -1,7 +1,5 @@
 #include <xmmintrin.h>
 
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 namespace GraphicsStructures {
 class MeshParticle {

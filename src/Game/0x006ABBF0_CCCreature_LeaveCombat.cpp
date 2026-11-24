@@ -43,7 +43,6 @@ public:
 };
 
 int rand();
-void* operator_new(unsigned int size);
 
 // FUNCTION: 0x006ABBF0
 void CCCreature::LeaveCombat()

@@ -11,7 +11,6 @@ namespace Graphics { unsigned __int64 ParseMaterialCategories(const wchar_t*); }
 namespace Stub { void* GetDword_0xC0(); }
 struct ListFront { void* ListFrontOrDefault(void*); };
 namespace ECBase { struct ListRaw { void* GetNext_0xC(void*); }; }
-namespace ECMemory { void operator_delete(void*); }
 namespace Graphics {
 class MaterialStateManager {
 public:
@@ -648,7 +647,7 @@ void __cdecl Graphics::ISceneInstance::Destroy(Graphics::ISceneInstance* scene)
 {
     if (scene != 0) {
         scene->~ISceneInstance();
-        ECMemory::operator_delete(scene);
+        ::operator delete(scene);
     }
 }
 

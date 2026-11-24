@@ -49,7 +49,6 @@ public:
 };
 
 int __cdecl RandomSymmetric(int n);
-void* __cdecl operator_new(unsigned int size);
 
 
 class CCArea;

@@ -5,7 +5,6 @@
 #include <xutility>
 void operator delete(void*) throw();
 void* operator new(size_t);
-void* operator_new(unsigned int);
 #include "MeleeRing.h"
 struct TemporaryRings {
     void* unk0; MeleeRing** first; MeleeRing** last; MeleeRing** end;

@@ -1,5 +1,4 @@
 #include <string.h>
-void* operator_new(unsigned int size);
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"

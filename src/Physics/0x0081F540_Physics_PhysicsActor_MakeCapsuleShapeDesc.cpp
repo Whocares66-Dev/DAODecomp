@@ -7,7 +7,6 @@ namespace std { template<> basic_string<char>::~basic_string(); }
 #pragma include_alias("NxMat34.h", "../../Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include <string.h>
-void* operator_new(unsigned int);
 struct ShapeNameBuffer { int unk0; char* ptr; int unk8[3]; int size; unsigned cap;  ShapeNameBuffer* FUN_004C3AE0(void*); };
 namespace std {
 
@@ -28,7 +27,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(std::vector<NxShapeDesc*>* out,
     int raw[12];
     int len = *(int*)((char*)proto + 0x1c);
     if (len > 0) {
-        desc->name = (char*)operator_new(len + 1);
+        desc->name = (char*)::operator new(len + 1);
         if (desc->name) {
 
 

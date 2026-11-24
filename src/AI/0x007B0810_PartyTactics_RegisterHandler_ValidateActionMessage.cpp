@@ -25,7 +25,6 @@ class SmartObject : public Messages::MessageObserver {};
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-void* operator_new(unsigned int size);
 
 typedef Messages::Private::MemberFunctionMessageHandler<
     PartyTactics, ValidateActionMessage,
@@ -35,7 +34,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<
 void PartyTactics::RegisterHandler_ValidateActionMessage()
 {
     ValidateActionHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = (ValidateActionHandler*)mem;
         h->ValidateActionHandler::MemberFunctionMessageHandler();

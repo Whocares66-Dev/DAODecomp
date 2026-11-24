@@ -9,7 +9,6 @@
 __forceinline Math::Sphere::~Sphere() {}
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 
-void* operator_new(unsigned int size);
 inline void* operator new(unsigned int, void* p) { return p; }
 // Word storage avoids treating the header's opaque character padding as a buffer.
 template<class T> struct __declspec(align(16)) InPlace {

@@ -18,7 +18,6 @@ public:
 };
 }
 
-void* __cdecl operator_new(unsigned int size);
 void* __cdecl operator new(unsigned int size);
 inline void* __cdecl operator new(unsigned int, void* p) { return p; }
 

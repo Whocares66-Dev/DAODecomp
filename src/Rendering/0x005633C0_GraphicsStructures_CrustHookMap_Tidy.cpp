@@ -1,5 +1,4 @@
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace GraphicsStructures {
@@ -42,7 +41,7 @@ void GraphicsStructures::CrustHookMap::Tidy()
     Iter first = { this, *lastNode };
     Iter last = { this, lastNode };
     hooks.erase(first, last);
-    ECMemory::operator_delete(hooks.head);
+    ::operator delete(hooks.head);
     hooks.head = 0;
     hooks.size = 0;
 }

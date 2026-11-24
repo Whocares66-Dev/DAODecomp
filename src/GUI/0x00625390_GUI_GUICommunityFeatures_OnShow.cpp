@@ -1,5 +1,4 @@
 #include "ECBase/ECString.h"
-void* operator_new(unsigned int size);
 
 namespace std {
 
@@ -53,7 +52,7 @@ public:
     struct tagFilterData {
         char pad[0x84];
         tagFilterData(ECBase::ECString name, bool (__cdecl* f)(void*));
-        static void* operator new(unsigned int n) { return ::operator_new(n); }
+        static void* operator new(unsigned int n) { return ::operator new(n); }
     };
     char pad1[0x154 - 0x20];
     Stub attr154;

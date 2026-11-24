@@ -15,7 +15,6 @@ struct Stub {
 };
 
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 class ECSetFromTextHolder {
@@ -80,7 +79,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*
     this->vf54(&h);
     if (h.list.first != 0)
     {
-        ECMemory::operator_delete(h.list.first);
+        ::operator delete(h.list.first);
     }
     h.list.first = 0;
     h.list.last = 0;

@@ -71,7 +71,6 @@ public:
     int LoadModuleResources(int a1);
 };
 
-void* operator_new(unsigned int size);
 
 // Retain the legacy out-of-line string lifetime while exposing the verified view.
 template<class T> struct HeaderStringValue {

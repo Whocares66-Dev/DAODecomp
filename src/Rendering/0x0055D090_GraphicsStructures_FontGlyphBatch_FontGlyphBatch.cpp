@@ -14,7 +14,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 class SubmitDriver {
 public:
@@ -87,7 +86,7 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const std::wstring* name, voi
     unk840 = b;
     unk1C = c;
     unk838 = 0;
-    void* buf = operator_new(0xc0000);
+    void* buf = ::operator new(0xc0000);
     unk34 = 0x200;
     unk30 = 0x200;
     unk20 = buf;

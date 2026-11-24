@@ -1,6 +1,5 @@
 // Candidate for 0x007A0840 EffectsManager::RaiseRemoveEffect.
 
-void* operator_new(unsigned int size);
 
 class CScriptEvent {
 public:

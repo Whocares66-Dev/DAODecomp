@@ -27,7 +27,6 @@ namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
 
 // The executable uses an out-of-line instantiation for pointer lookup.
 namespace ECBase { template<> void* ECDynArray<float*>::At(unsigned int index); }
-void operator_delete(void* p);
 
 class AIMaster {
 public:
@@ -111,7 +110,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     if (arr != 0) {
         ScriptArray* old = arr;
         old->~ScriptArray();
-        operator_delete(old);
+        ::operator delete(old);
         arr = 0;
     }
     // Legacy callers also pass the unused pool receiver in ECX.

@@ -10,7 +10,6 @@
 #undef GameModeGUI
 #undef GameMode
 #include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 typedef Messages::ClassInfo ClassInfo;
 
@@ -40,7 +39,7 @@ public:
 void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, FindAbilityChainsMessage, &GameModeGUI::HandleMessage> Handler;
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

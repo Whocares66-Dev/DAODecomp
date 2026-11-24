@@ -1,6 +1,5 @@
 #include "../../include/CLCDGfx.h"
 
-void* operator_new(unsigned int);
 
 // From src/ThirdParty_LogitechLCD/0x0089B7F0_FUN_0089B7F0.cpp
 // FUNCTION: 0x0089B7F0
@@ -13,7 +12,7 @@ HRESULT CLCDGfx::Initialize(int width, int height)
  unk4 = width; unk8 = height;
  unk14 = CreateCompatibleDC(0);
  if (!unk14) { Shutdown(); return E_FAIL; }
- unk10 = (BITMAPINFO*)operator_new(0x42c);
+ unk10 = (BITMAPINFO*)::operator new(0x42c);
  if (!unk10) { Shutdown(); return E_OUTOFMEMORY; }
  memset(unk10, 0, 0x42c);
  unk10->bmiHeader.biSize = 0x28;
@@ -36,7 +35,7 @@ HRESULT CLCDGfx::Initialize(int width, int height)
  }
  unk18 = CreateDIBSection(unk14, unk10, 0, &unk20, 0, 0);
  if (!unk18) { Shutdown(); return E_FAIL; }
- unkC = operator_new(0x1ae4);
+ unkC = ::operator new(0x1ae4);
  if (!unkC) { Shutdown(); return E_OUTOFMEMORY; }
  return 0;
 }

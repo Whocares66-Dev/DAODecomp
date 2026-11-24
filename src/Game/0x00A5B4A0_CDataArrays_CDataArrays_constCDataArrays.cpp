@@ -4,8 +4,6 @@
 
 #include <windows.h>
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 namespace std {
     class wstring {
@@ -89,7 +87,7 @@ CDataArrays::CDataArrays(const CDataArrays& other)
         std::vector<void*>* oldFloats = (std::vector<void*>*)floats;
         if (oldFloats != 0) {
             oldFloats->_Tidy();
-            operator_delete(oldFloats);
+            ::operator delete(oldFloats);
         }
         floats = new std::vector<unsigned int>(*src->floats);
     }
@@ -97,7 +95,7 @@ CDataArrays::CDataArrays(const CDataArrays& other)
         std::vector<void*>* oldFlags = (std::vector<void*>*)flags;
         if (oldFlags != 0) {
             oldFlags->_Tidy();
-            operator_delete(oldFlags);
+            ::operator delete(oldFlags);
         }
         flags = new std::vector<unsigned int>(*src->flags);
     }
@@ -105,7 +103,7 @@ CDataArrays::CDataArrays(const CDataArrays& other)
         std::vector<void*>* oldObjects = objects;
         if (oldObjects != 0) {
             oldObjects->_Tidy();
-            operator_delete(oldObjects);
+            ::operator delete(oldObjects);
         }
         objects = (std::vector<void*>*)new ECBase::ECDynArray<void*>(*(ECBase::ECDynArray<void*>*)src->objects);
     }
@@ -113,7 +111,7 @@ CDataArrays::CDataArrays(const CDataArrays& other)
         std::vector<std::wstring>* oldStrings = strings;
         if (oldStrings != 0) {
             oldStrings->~vector();
-            operator_delete(oldStrings);
+            ::operator delete(oldStrings);
         }
         strings = (std::vector<std::wstring>*)new ECBase::ECDynArray<std::wstring>(*(ECBase::ECDynArray<std::wstring>*)src->strings);
     }
@@ -121,7 +119,7 @@ CDataArrays::CDataArrays(const CDataArrays& other)
         GraphicsStructures::Array<int>* oldVectors = vectors;
         if (oldVectors != 0) {
             oldVectors->~Array();
-            operator_delete(oldVectors);
+            ::operator delete(oldVectors);
         }
         vectors = (GraphicsStructures::Array<int>*)new ECBase::ECDynArray<Math::Vector4f>((void*)src->vectors);
     }
@@ -129,7 +127,7 @@ CDataArrays::CDataArrays(const CDataArrays& other)
         ECBase::ECDynArray<Math::Vector4f>* oldQuat = quaternions;
         if (oldQuat != 0) {
             oldQuat->~ECDynArray();
-            operator_delete(oldQuat);
+            ::operator delete(oldQuat);
         }
         quaternions = new ECBase::ECDynArray<Math::Vector4f>(*src->quaternions);
     }

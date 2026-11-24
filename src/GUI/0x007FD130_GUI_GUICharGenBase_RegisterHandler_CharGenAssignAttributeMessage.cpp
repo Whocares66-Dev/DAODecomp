@@ -4,7 +4,6 @@
 #include "MessageRegistry.h"
 #include "CharGenAssignAttributeMessage.h"
 
-void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace SmartData {

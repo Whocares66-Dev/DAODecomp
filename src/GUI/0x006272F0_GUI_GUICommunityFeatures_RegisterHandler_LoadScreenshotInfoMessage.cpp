@@ -12,7 +12,6 @@
 
 #include "MessageRegistry.h"
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace ClassMetadata {
@@ -58,7 +57,7 @@ __forceinline ScreenshotInfoHandler* ConstructScreenshotInfoHandler(void* mem,
 void GUI::GUICommunityFeatures::RegisterHandler_LoadScreenshotInfoMessage()
 {
     ScreenshotInfoHandler* h;
-    void* mem = operator_new(sizeof(ScreenshotInfoHandler));
+    void* mem = ::operator new(sizeof(ScreenshotInfoHandler));
     if (mem) {
         h = ConstructScreenshotInfoHandler(mem, &GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage);
     } else {

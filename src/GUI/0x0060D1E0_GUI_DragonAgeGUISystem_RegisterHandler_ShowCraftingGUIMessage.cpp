@@ -9,7 +9,6 @@
 #undef GUISystem
 #undef DragonAgeGUISystem
 
-void* operator_new(unsigned int size);
 extern unsigned int DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

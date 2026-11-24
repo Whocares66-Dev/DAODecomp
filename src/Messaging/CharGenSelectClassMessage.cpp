@@ -5,7 +5,6 @@ extern unsigned int DAT_00C1D264;
 
 
 
-void* operator_new(unsigned int size);
 
 // From src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x00734A50

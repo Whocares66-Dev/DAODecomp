@@ -5,7 +5,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUILogin
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class StubBaseA {

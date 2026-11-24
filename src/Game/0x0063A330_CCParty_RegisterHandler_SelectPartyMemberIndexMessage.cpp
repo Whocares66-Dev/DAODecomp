@@ -15,7 +15,6 @@ public:
 };
 
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -33,7 +32,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
 {
     Handler* h;
-    void* mem = operator_new(sizeof(Handler));
+    void* mem = ::operator new(sizeof(Handler));
     if (mem != 0) {
         h = new (mem) Handler();
     } else {

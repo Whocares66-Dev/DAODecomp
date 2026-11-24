@@ -2,9 +2,7 @@
 
 void __cdecl Free(void* p);
 
-void* __cdecl operator_new(unsigned int size);
 
-void __cdecl operator_delete(void* p);
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 

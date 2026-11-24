@@ -8,7 +8,6 @@
 #undef GameModeExplore
 #undef GameMode
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 class GameMode : public GameModeOverloads {
@@ -39,7 +38,7 @@ void GameModeExplore::RegisterHandler_SelectPreviousCharacterMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore,
         SelectPreviousCharacterMessage, &GameModeExplore::HandleMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Handler();
     } else {

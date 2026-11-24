@@ -62,7 +62,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual int IsActive();
     char objectStorage[968]; };
 class SoundEventInstance { public: ~SoundEventInstance(); };
-class ECMemory { public: static void operator_delete(void*); };
+class ECMemory { public:  };
 class CCVisualEffect : public CCObject { public: virtual ~CCVisualEffect(); void UnloadModel(); unsigned char crustBound; int phase; int placement; int row; unsigned int owner; unsigned int crustTarget; SoundEventInstance* durationSound; };
 // FUNCTION: 0x007EA110
 CCVisualEffect::~CCVisualEffect() {
@@ -70,7 +70,7 @@ CCVisualEffect::~CCVisualEffect() {
     SoundEventInstance* snd = durationSound;
     if (snd != 0) {
         snd->~SoundEventInstance();
-        ECMemory::operator_delete(snd);
+        ::operator delete(snd);
         durationSound = 0;
     }
 }

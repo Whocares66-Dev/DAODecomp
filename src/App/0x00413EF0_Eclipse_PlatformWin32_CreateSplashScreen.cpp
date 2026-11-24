@@ -2,7 +2,6 @@
 #include <string.h>
 #include "Eclipse/SplashScreen.h"  // verified class header (tools/adopt.py)
 
-void* __cdecl operator_new(unsigned int size);
 extern HWND g_splashScreen;
 
 namespace Eclipse {
@@ -111,7 +110,7 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 SelectObject(g_splashMemoryDC, g_splashDibSection);
                 g_splashOwner = (HWND)hbm;
                 unsigned int size = height * width * 4;
-                g_splashPixels = operator_new(size);
+                g_splashPixels = ::operator new(size);
                 memset(g_splashPixels, 0xff, size);
                 unsigned int ok = GetDIBits(hdc, hbm, 0, height, g_splashPixels, &bmi, 0);
                 if (ok > 0) {

@@ -1,7 +1,6 @@
 // Candidate for 0x00A207D0 Renderer::ScaleformRenderer::SetVertexData.
 
 extern bool DAT_00C4BDE4;
-void* operator_new(unsigned int size);
 
 namespace Renderer {
 
@@ -92,7 +91,7 @@ void Renderer::ScaleformRenderer::SetVertexData(void* vertices, int count, int f
             if (cd) {
                 int r = unk38->slot21(vertices, size * count, 2, 1, 0, 0);
                 if (r) {
-                    VertexHandle* h = (VertexHandle*)operator_new(0x10);
+                    VertexHandle* h = (VertexHandle*)::operator new(0x10);
                     h->unk8 = 0;
                     h->buffer = r;
                     h->unk4 = 0;

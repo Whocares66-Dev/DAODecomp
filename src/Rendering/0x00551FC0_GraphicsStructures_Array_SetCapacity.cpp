@@ -1,6 +1,5 @@
 #include <xmmintrin.h>
 
-void* __cdecl operator_new(unsigned int size);
 
 class ECMemory {
 public:

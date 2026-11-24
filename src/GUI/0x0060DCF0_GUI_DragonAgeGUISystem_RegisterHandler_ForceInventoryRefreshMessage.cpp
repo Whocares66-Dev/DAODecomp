@@ -7,7 +7,6 @@
 #undef DragonAgeGUISystem
 #include "MessageRegistry.h"
 
-void* __cdecl operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 ClassInfo Messages::Message::s_classInfo;
 ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo;
@@ -81,7 +80,7 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 // FUNCTION: 0x0060DCF0
 void GUI::DragonAgeGUISystem::RegisterHandler_ForceInventoryRefreshMessage()
 {
-    Handler* p = (Handler*)operator_new(0x10);
+    Handler* p = (Handler*)::operator new(0x10);
     Handler* h;
     if (p != 0) {
         p->Handler::MemberFunctionMessageHandler();

@@ -66,7 +66,6 @@ Messages::MessageClassInfo SelectPreviousCharacterMessage::s_classInfo;
 unsigned int Messages::GameMessage::GetType::s_guard;
 unsigned int SelectPreviousCharacterMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-void* operator_new(unsigned int size);
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     SelectPreviousCharacterMessage, &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage> PreviousCharacterHandler;
 template<> inline PreviousCharacterHandler::MemberFunctionMessageHandler() {}
@@ -81,7 +80,7 @@ __forceinline PreviousCharacterHandler* ConstructHandler(PreviousCharacterHandle
 void GUI::DragonAgeGUISystem::RegisterHandler_SelectPreviousCharacterMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SelectPreviousCharacterMessage, &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage> Handler;
-    void* memory = operator_new(sizeof(Handler));
+    void* memory = ::operator new(sizeof(Handler));
     Handler* h;
     if (memory) {
         h = ConstructHandler(static_cast<Handler*>(memory), &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage);

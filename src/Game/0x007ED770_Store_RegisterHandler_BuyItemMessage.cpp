@@ -4,7 +4,6 @@
 #include "BuyItemMessage.h"
 #include "Messages/Private/MessageHandler.h"
 
-void* operator_new(unsigned int size);
 
 class StoreBaseA {
 public:
@@ -34,7 +33,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<Store, BuyItemMessage, &
 // FUNCTION: 0x007ED770
 void Store::RegisterHandler_BuyItemMessage()
 {
-    Messages::Private::MessageHandler* h = (Messages::Private::MessageHandler*)operator_new(0x10);
+    Messages::Private::MessageHandler* h = (Messages::Private::MessageHandler*)::operator new(0x10);
     if (h != 0) {
         ((BuyHandler*)h)->BuyHandler::MemberFunctionMessageHandler();
         // The executable stores the two-word Store member pointer at handlerFn,

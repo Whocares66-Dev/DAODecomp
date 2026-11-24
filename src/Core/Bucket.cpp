@@ -1,7 +1,6 @@
 #include "../../include/NameRegistry/Bucket.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Core/0x00A32360_NameRegistry_Bucket_Bucket.cpp
@@ -12,7 +11,7 @@ NameRegistry::Bucket::~Bucket()
     std::wstring* p = self->text4;
     if (p != 0) {
         p->~basic_string();
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         self->text4 = 0;
     }
 }

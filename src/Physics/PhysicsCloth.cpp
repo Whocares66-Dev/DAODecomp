@@ -35,7 +35,6 @@ struct GroupMaskVector : Math::Vector4f {
 
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 namespace Physics {
@@ -235,13 +234,13 @@ struct ClothDescription {
 void Physics::PhysicsCloth::FreeMeshData()
 {
     if (footprint != 0) {
-        ECMemory::operator_delete(footprint->p0);
-        ECMemory::operator_delete(footprint->p14);
-        ECMemory::operator_delete(footprint->p18);
-        ECMemory::operator_delete(footprint->p24);
-        ECMemory::operator_delete(footprint->p28);
-        ECMemory::operator_delete(footprint->p34);
-        ECMemory::operator_delete(footprint);
+        ::operator delete(footprint->p0);
+        ::operator delete(footprint->p14);
+        ::operator delete(footprint->p18);
+        ::operator delete(footprint->p24);
+        ::operator delete(footprint->p28);
+        ::operator delete(footprint->p34);
+        ::operator delete(footprint);
         footprint = 0;
     }
 }

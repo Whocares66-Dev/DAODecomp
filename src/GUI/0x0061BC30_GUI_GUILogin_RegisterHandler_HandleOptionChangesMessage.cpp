@@ -30,7 +30,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin,
     HandleOptionChangesMessage, &GUI::GUILogin::HandleMessage_HandleOptionChangesMessage> LoginHandler;
@@ -43,7 +42,7 @@ template<> inline LoginHandler::MemberFunctionMessageHandler() {
 void GUI::GUILogin::RegisterHandler_HandleOptionChangesMessage() {
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, HandleOptionChangesMessage, &GUI::GUILogin::HandleMessage_HandleOptionChangesMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

@@ -31,7 +31,6 @@ public:
     void NoOp();
 };
 
-void operator_delete(void* p);
 
 namespace SmartData {
 class Attribute {
@@ -166,7 +165,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
         if (p) {
             Stub* dead = p;
             dead->NoOp();
-            operator_delete(dead);
+            ::operator delete(dead);
             p = 0;
         }
         return 0;

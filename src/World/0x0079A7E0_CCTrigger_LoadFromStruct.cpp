@@ -51,7 +51,6 @@ public:
     int LoadFromStruct(void* saveStruct);
 };
 
-void operator_delete(void* p);
 
 // FUNCTION: 0x0079A7E0
 int CCTrigger::LoadFromStruct(void* saveStruct)
@@ -69,11 +68,11 @@ int CCTrigger::LoadFromStruct(void* saveStruct)
             this->pointCount = local.GetListCount();
             this->outlineCount = this->pointCount;
             if (this->points != 0) {
-                operator_delete(this->points);
+                ::operator delete(this->points);
                 this->points = 0;
             }
             if (this->outlineIndices != 0) {
-                operator_delete(this->outlineIndices);
+                ::operator delete(this->outlineIndices);
                 this->outlineIndices = 0;
             }
             this->points = new Vector3[this->pointCount];

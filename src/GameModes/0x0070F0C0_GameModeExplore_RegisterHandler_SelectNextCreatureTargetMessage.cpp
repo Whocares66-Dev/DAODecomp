@@ -3,7 +3,6 @@
 #include "MessageRegistry.h"
 #include "SelectNextCreatureTargetMessage.h"
 
-void* operator_new(unsigned int size);
 
 class GameMode {
 public:
@@ -35,7 +34,7 @@ extern int DAT_00B16548;
 // FUNCTION: 0x0070F0C0
 void GameModeExplore::RegisterHandler_SelectNextCreatureTargetMessage() {
     SelectNextCreatureHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage;
         SelectNextCreatureHandler::Target v;

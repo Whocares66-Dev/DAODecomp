@@ -2,7 +2,6 @@
 
 #include "ExitToStartMenuMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 struct ClassInfo {
     int unk0;
@@ -51,7 +50,7 @@ extern int DAT_00B171E4;
 // FUNCTION: 0x00718AF0
 void GameModeGUI::RegisterHandler_ExitToStartMenuMessage() {
     ExitToStartMenuHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeCharGen::*pm)(void*) = &GameModeCharGen::HandleMessage_ExitToStartMenuMessage;
         ExitToStartMenuHandler::Target v;

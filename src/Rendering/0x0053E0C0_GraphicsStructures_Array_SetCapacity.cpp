@@ -1,5 +1,3 @@
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 namespace GraphicsStructures {
 struct Elem3 {
@@ -30,6 +28,6 @@ void GraphicsStructures::Array::SetCapacity(unsigned int n)
         d->c = s->c;
     }
     if (old != 0) {
-        operator_delete(old);
+        ::operator delete(old);
     }
 }

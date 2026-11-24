@@ -12,8 +12,6 @@ public:
  void Release(void*); void ReleaseAll(); bool Grow(unsigned int);
 };
 }
-void operator_delete(void*);
-void* __cdecl operator_new(unsigned int);
 // From src/GUI/0x00628650_AlertPool_Release.cpp
 // FUNCTION: 0x00628650
 void AlertPool::Release(void** alert)
@@ -61,7 +59,7 @@ AlertPool::~AlertPool()
     unsigned int i = 0;
     if (items.size() > 0) {
         do {
-            operator_delete(items.At(i));
+            ::operator delete(items.At(i));
             ++i;
         } while (i < items.size());
     }
@@ -75,7 +73,7 @@ bool AlertPool::Grow(unsigned int n)
     if (cnt <= 1) {
         cnt = 1;
     }
-    void* p = operator_new(cnt * 0x180);
+    void* p = ::operator new(cnt * 0x180);
     if (p == 0) {
         return false;
     }

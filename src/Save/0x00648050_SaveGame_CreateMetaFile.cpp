@@ -20,8 +20,6 @@ public:
 };
 #pragma comment(linker, "/alternatename:?SetFileTypeAndVersion@FileSetters@@QAEHHH@Z=?SetFileTypeAndVersion@File@Gff4@@QAEHHH@Z")
 #pragma comment(linker, "/alternatename:?SetPlatform@FileSetters@@QAEHH@Z=?SetPlatform@File@Gff4@@QAEHH@Z")
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 class SaveGame {
 public:
@@ -40,7 +38,7 @@ void SaveGame::CreateMetaFile()
     Gff4::RootedFile* old = metaFile;
     if (old != 0) {
         old->~RootedFile();
-        operator_delete(old);
+        ::operator delete(old);
         metaFile = 0;
     }
     metaFile = new Gff4::RootedFile();

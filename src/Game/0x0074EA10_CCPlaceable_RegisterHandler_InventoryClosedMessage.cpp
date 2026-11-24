@@ -19,7 +19,6 @@ public:
 };
 }
 extern unsigned int DAT_00C1D264; // GameMessage type guard
-void* operator_new(unsigned int size);
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
@@ -33,7 +32,7 @@ template<> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x0074EA10
 void CCPlaceable::RegisterHandler_InventoryClosedMessage()
 {
-    Handler* h = (Handler*)operator_new(0x10);
+    Handler* h = (Handler*)::operator new(0x10);
     if (h != 0) {
         h->Handler::MemberFunctionMessageHandler();
     } else {

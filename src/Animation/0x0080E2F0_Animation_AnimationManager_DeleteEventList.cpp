@@ -1,5 +1,4 @@
 #include <list>
-namespace ECMemory { void __cdecl operator_delete(void*); }
 namespace Animation {
 class AnimationManager {
 public:
@@ -12,7 +11,7 @@ void Animation::AnimationManager::DeleteEventList() throw()
 {
     for (std::list<void*>::iterator it = events.begin(); it != events.end(); ++it) {
         void* p = *it;
-        if (p) ECMemory::operator_delete(p);
+        if (p) ::operator delete(p);
     }
     events.clear();
 }

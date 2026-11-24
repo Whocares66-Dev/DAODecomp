@@ -9,7 +9,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef ScaleformManager
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class __single_inheritance ScaleformManager {
@@ -39,7 +38,7 @@ void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblClickMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManagerHandlerDeclarations,
         GUICursorLeftButtonDblClickMessage,
         &GUI::ScaleformManagerHandlerDeclarations::HandleMessage> Handler;
-    Handler* h = (Handler*)operator_new(8);
+    Handler* h = (Handler*)::operator new(8);
     if (h) {
         h->Handler::MemberFunctionMessageHandler();
         h->scaleformHandlerFn = *reinterpret_cast<bool (__thiscall **)(void*, void*)>(&fp);

@@ -1,8 +1,8 @@
+void __cdecl operator delete(void*) throw();
 #include "../../include/XMLParser2/SimpleXMLBuilderHelper.h"
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
 
 namespace ECMemory {
-void operator_delete(void* p) throw();
 }
 
 extern int DAT_00af046c;
@@ -15,7 +15,6 @@ namespace ECFileAccess {
 
 }
 
-void* __cdecl operator_new(unsigned int size);
 
 namespace XMLParser2 {
 void* __cdecl CreateXMLParser(void* buffer, unsigned int length);
@@ -27,7 +26,7 @@ XMLParser2::SimpleXMLBuilderHelper::~SimpleXMLBuilderHelper()
 {
     void* p = unk4;
     if (p) {
-        ECMemory::operator_delete(p);
+        ::operator delete(p);
         unk4 = 0;
     }
 }
@@ -48,7 +47,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void* name, bool from
         ECFileAccess::FileAccess f(name, DAT_00af0444, DAT_00af0458, 2);
         if (f.handle != (void*)-1) {
             unsigned int sz = f.Size();
-            unk4 = operator_new(sz);
+            unk4 = ::operator new(sz);
             f.Read(unk4, 1, sz);
             if (unk4 != 0 && sz > 0) {
                 unkC = XMLParser2::CreateXMLParser(unk4, sz);

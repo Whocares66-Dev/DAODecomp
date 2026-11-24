@@ -44,14 +44,13 @@ template<> inline Handler::MemberFunctionMessageHandler()
     memcpy(&handlerFn, &method, sizeof(method));
 }
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x00737A70
 void GUI::GUICharGen::RegisterHandler_CharGenSelectRaceMessage()
 {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Handler();
     } else {

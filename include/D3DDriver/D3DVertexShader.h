@@ -1,10 +1,10 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 #include "D3DDriver/D3DResetable.h"
 #include "General/Token.h"
 #include <windows.h>
 #include <wchar.h>
 #include <d3d9.h>
-namespace ECMemory { void __cdecl operator_delete(void*) throw(); }
 void __cdecl operator delete(void*) throw();
 #include <xutility>
 namespace std { class string {
@@ -65,7 +65,7 @@ class ShaderParameter { public: int pad0[7]; int kind; union { unsigned int star
 class ShaderString { public:
  int unk0; union { char buf[16]; char* ptr; }; unsigned size; unsigned capacity;
  ShaderString() { capacity=15; size=0; buf[0]=0; }
- ~ShaderString() throw() { if (capacity>=16) { void* p = ptr; ECMemory::operator_delete(p); } capacity=15; size=0; *(volatile char*)buf=0; }
+ ~ShaderString() throw() { if (capacity>=16) { void* p = ptr; ::operator delete(p); } capacity=15; size=0; *(volatile char*)buf=0; }
  std::string& assign(const std::string& s, unsigned int a, unsigned int b) { return ((std::string*)this)->assign(s,a,b); }
  const char* c_str() const { return capacity>=16 ? ptr : buf; }
 };

@@ -157,7 +157,6 @@ struct S {
 }
 
 extern CClientExoApp* g_clientExoApp;
-void* operator_new(unsigned int size);
 void* __cdecl __RTDynamicCast(void* inptr, long vfDelta, void* srcType, void* targetType, int isReference);
 
 namespace GUI {

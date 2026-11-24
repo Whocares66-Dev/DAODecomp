@@ -1,6 +1,5 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
-    void operator_delete(void* p);
 }
 
 struct NamedEntry;
@@ -21,13 +20,13 @@ class CCCreatureMember9A4Base {
 public:
     ~CCCreatureMember9A4Base() {
         if (unk14 != 0)
-            ECMemory::operator_delete((void*)unk14);
+            ::operator delete((void*)unk14);
         unk14 = 0;
         unk18 = 0;
         unk1C = 0;
         std::list<NamedEntry>* p = &lst04;
         p->clear();
-        ECMemory::operator_delete(p->head);
+        ::operator delete(p->head);
         p->head = 0;
     }
     int unk00;

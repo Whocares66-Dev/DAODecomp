@@ -2,12 +2,10 @@
 #include <string.h>
 #include "TiXmlString.h"  // verified class header (tools/adopt.py)
 
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 
 inline TiXmlString::~TiXmlString() {
     if (rep_ != nullrep_) {
-        operator_delete(rep_);
+        ::operator delete(rep_);
     }
 }
 
@@ -50,10 +48,10 @@ bool TiXmlDocument::LoadFile(FILE* file, int encoding)
     }
     TiXmlString data;
     data.reserve(length);
-    char* buf = (char*)operator_new(length + 1);
+    char* buf = (char*)::operator new(length + 1);
     buf[0] = 0;
     if (fread(buf, length, 1, file) != 1) {
-        operator_delete(buf);
+        ::operator delete(buf);
         SetError(2, 0, 0, 0);
         return false;
     }
@@ -85,7 +83,7 @@ bool TiXmlDocument::LoadFile(FILE* file, int encoding)
     if (p - lastPos) {
         data.append(lastPos, p - lastPos);
     }
-    operator_delete(buf);
+    ::operator delete(buf);
     Parse(data.rep_ + 8, 0, encoding);
     if (error) {
         return false;

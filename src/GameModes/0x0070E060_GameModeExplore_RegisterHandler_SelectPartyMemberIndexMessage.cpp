@@ -25,7 +25,6 @@ public:
 #include "GameModeExplore.h"
 #undef RegisterHandler_SelectPartyMemberIndexMessage
 
-void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 
@@ -46,7 +45,7 @@ void GameModeExplore::RegisterHandler_SelectPartyMemberIndexMessage()
     typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore,
         SelectPartyMemberIndexMessage, &GameModeExplore::HandleMessage> Handler;
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) Handler();
     } else {

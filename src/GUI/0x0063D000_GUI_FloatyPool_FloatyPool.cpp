@@ -7,7 +7,6 @@ template<class T> struct ECDynArray {
 };
 }
 
-void operator_delete(void* p);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
@@ -56,7 +55,7 @@ Renderer::FloatyPool::~FloatyPool()
     unsigned int i = 0;
     if (items.size() > 0) {
         do {
-            operator_delete((void*)items.At(i));
+            ::operator delete((void*)items.At(i));
             ++i;
         } while (i < items.size());
     }

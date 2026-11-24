@@ -28,7 +28,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 
 class GameModeController : public Messages::MessageReceiverStub, public Messages::ObserverStub {
 public:
@@ -48,7 +47,7 @@ extern int DAT_00B06624;
 
 // FUNCTION: 0x00640630
 void GameModeController::RegisterHandler_OpenConsoleMessage() {
-    OpenConsoleHandler* h = (OpenConsoleHandler*)operator_new(0x10);
+    OpenConsoleHandler* h = (OpenConsoleHandler*)::operator new(0x10);
     if (h != 0) {
         h->vptr = &DAT_00B06624;
         h->fn = &GameModeController::HandleMessage_OpenConsoleMessage;

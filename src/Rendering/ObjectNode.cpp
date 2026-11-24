@@ -96,7 +96,6 @@ public:
 }
 
 extern std::wstring g_emptyString;
-void* __cdecl operator_new(unsigned);
 struct StringMap { void* FindOrDefault(void*); };
 struct MorphTmp { float x,y,z,w; };
 __forceinline void CopyMatrix(Math::Matrix4x4f* d,const Math::Matrix4x4f* s) {
@@ -609,7 +608,7 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
         self->boundSphere = 0;
     }
 
-    Math::Sphere* mem = (Math::Sphere*)operator_new(0x30);
+    Math::Sphere* mem = (Math::Sphere*)::operator new(0x30);
     if (mem != 0) {
         mem->Math::Sphere::Sphere(c);
     } else {

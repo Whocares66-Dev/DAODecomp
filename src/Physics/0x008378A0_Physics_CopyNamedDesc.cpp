@@ -1,4 +1,3 @@
-void* operator_new(unsigned int size);
 
 class Physics {
 public:
@@ -37,7 +36,7 @@ void* __cdecl Physics::CopyNamedDesc(void* __restrict dst, const void* src)
             c2 = *str;
             ++str;
         } while (c2 != 0);
-        char* buf = (char*)operator_new((unsigned int)(str - p + 1));
+        char* buf = (char*)::operator new((unsigned int)(str - p + 1));
         d[16] = (int)buf;
         if (buf != 0) {
             const char* q = (const char*)s[15];

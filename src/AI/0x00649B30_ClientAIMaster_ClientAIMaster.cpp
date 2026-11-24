@@ -38,7 +38,6 @@ struct ConstructedObjectTimer : ObjectTimer {
     ConstructedObjectTimer();
 };
 
-void* operator_new(unsigned int size);
 
 class ClientAIMaster {
 public:

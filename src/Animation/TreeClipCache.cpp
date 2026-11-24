@@ -1,7 +1,6 @@
 #include "../../include/AnimBase/TreeClipCache.h"
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 // From src/Animation/0x00A61610_AnimBase_TreeClipCache_TreeClipCache.cpp

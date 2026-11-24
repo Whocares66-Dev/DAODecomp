@@ -6,7 +6,6 @@
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 #include "AnimationRequest.h"  // verified class header (tools/adopt.py)
 
-void operator_delete(void* p);
 class TlkString { public: int pad[13]; };
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -44,13 +43,12 @@ public:
     __forceinline ~set() {
         int* piVar3 = (int*)head;
         erase(iterator(this, (int*)*piVar3), iterator(this, piVar3));
-        operator_delete(head);
+        ::operator delete(head);
         head = 0;
         size = 0;
     }
 };
 }
-void operator_delete(void* p);
 
 namespace ECBase {
 class ECString { public: int pad[2]; };
@@ -174,7 +172,6 @@ public:
     template<class T> void VectorRemoveValue(T value);
 };
 class Stub { public: void NoOp(); };
-void operator_delete(void* p);
 
 template<class T> __forceinline void DeleteAndClear(T*& ptr) { if (ptr) { delete ptr; ptr = 0; } }
 
@@ -257,7 +254,7 @@ CCObject::~CCObject()
         CurrentActionQueue* q = currentActionQueue;
         if (q != 0) {
             q->~CurrentActionQueue();
-            operator_delete(q);
+            ::operator delete(q);
         }
         currentActionQueue = 0;
     }
@@ -300,13 +297,13 @@ CCObject::~CCObject()
         objects->RemoveObject(aid);
     }
     while (animationRequestsOnce.size() != 0) {
-        operator_delete(animationRequestsOnce[animationRequestsOnce.size() - 1]);
+        ::operator delete(animationRequestsOnce[animationRequestsOnce.size() - 1]);
         ((ECBase::ECDynArray<unsigned int>*)&animationRequestsOnce)->RemoveAt(animationRequestsOnce.size() - 1);
     }
     if (objectTimer != 0) {
         ObjectTimer* timer = objectTimer;
         ((Stub*)timer)->NoOp();
-        operator_delete(timer);
+        ::operator delete(timer);
         objectTimer = 0;
     }
     unsigned int id2 = CGameObject_data.Get();

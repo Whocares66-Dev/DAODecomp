@@ -9,7 +9,6 @@ struct vector {
 };
 }
 
-void operator_delete(void* p);
 
 struct Core {
     void ClearMapOfOwnedVectors();
@@ -27,7 +26,7 @@ struct Map {
         It last = { this, head };
         It first = { this, *(void**)head };
         erase(first, last);
-        operator_delete(head);
+        ::operator delete(head);
         head = 0;
         size = 0;
     }

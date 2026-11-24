@@ -32,7 +32,6 @@ public:
 template<class T>
 inline std::vector<T>::~vector() { _Tidy(); }
 
-void* operator_new(unsigned int size);
 
 namespace Math {
 namespace Matrix4x4f {

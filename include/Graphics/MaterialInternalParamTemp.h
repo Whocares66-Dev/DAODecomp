@@ -1,13 +1,13 @@
+void __cdecl operator delete(void*) throw();
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
-void __cdecl operator_delete(void* p) throw();
 namespace std {
 
 #if !defined(DAO_DECL_STRING) || defined(string) || defined(std) || defined(ECBase)
 #if !defined(string) && !defined(std) && !defined(ECBase)
 #define DAO_DECL_STRING
 #endif
-struct string { int x0; void* p; int x8, xc, x10, x14; unsigned cap; ~string() { if (cap >= 16) operator_delete(p); } };
+struct string { int x0; void* p; int x8, xc, x10, x14; unsigned cap; ~string() { if (cap >= 16) ::operator delete(p); } };
 #endif
 
 

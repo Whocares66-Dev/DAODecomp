@@ -1,6 +1,6 @@
 #include "../../include/CTlkTable.h"
 #include "MessageRegistry.h"
-void __cdecl operator_delete(void*); void* operator_new(unsigned);
+ 
 __forceinline static int VecSize(std::vector<CTlkTable::TlkEntry>* v) { CTlkTable::TlkEntry* first=(CTlkTable::TlkEntry* volatile&)v->first; return first==0?0:((char*)(CTlkTable::TlkEntry* volatile&)v->last-(char*)first)/12; }
 namespace ECResMan { class ResMan { public: bool HasResource(const std::wstring&); }; ResMan* __cdecl Manager(); }
 struct ClientOptions { int pad[0x118/4]; Stub langOption; }; extern ClientOptions* g_ClientOptions;
@@ -57,7 +57,7 @@ CTlkTable::~CTlkTable()
         TlkFile* p = (i < VecSize(v) ? ((TlkEntry* volatile&)v->first)[i] : s_defaultEntry).file;
         if (p != 0) {
             p->fileName.~ECString();
-            operator_delete(p);
+            ::operator delete(p);
         }
     }
 }
@@ -90,7 +90,7 @@ void CTlkTable::HandleMessage_RimUnloadedMessage(void* msg)
 void CTlkTable::RegisterHandler_RimUnloadedMessage()
 {
     Messages::Private::MemberFunctionMessageHandler<CTlkTable, RimUnloadedMessage, &CTlkTable::HandleMessage>* h;
-    h = (Messages::Private::MemberFunctionMessageHandler<CTlkTable, RimUnloadedMessage, &CTlkTable::HandleMessage>*)operator_new(0x10);
+    h = (Messages::Private::MemberFunctionMessageHandler<CTlkTable, RimUnloadedMessage, &CTlkTable::HandleMessage>*)::operator new(0x10);
     if (h != 0) {
         h->Messages::Private::MemberFunctionMessageHandler<CTlkTable, RimUnloadedMessage, &CTlkTable::HandleMessage>::MemberFunctionMessageHandler(&CTlkTable::HandleMessage_RimUnloadedMessage);
     } else {
@@ -234,7 +234,7 @@ void CTlkTable::SetGender(bool female)
 // FUNCTION: 0x004E5E40
 void CTlkTable::RegisterHandler_RimLoadedMessage()
 {
-    RimLoadedHandler* h = (RimLoadedHandler*)operator_new(0x10);
+    RimLoadedHandler* h = (RimLoadedHandler*)::operator new(0x10);
     if (h) {
         void (CTlkTable::*f)(void*) = (void (CTlkTable::*)(void*))&CTlkTable::HandleMessage_RimLoadedMessage;
         h->RimLoadedHandler::MemberFunctionMessageHandler(f);

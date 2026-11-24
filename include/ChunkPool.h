@@ -8,8 +8,6 @@
 #pragma intrinsic(_ReadWriteBarrier)
 extern void* DAT_00C355F8;
 extern unsigned int DAT_00c33ae4;
-void* __cdecl operator_new(unsigned int size);
-void __cdecl operator_delete(void* p);
 
 struct Core {
     template<class T> unsigned int VectorIndexOf(T* value);

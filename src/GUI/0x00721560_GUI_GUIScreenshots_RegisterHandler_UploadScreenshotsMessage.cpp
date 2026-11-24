@@ -21,7 +21,6 @@ struct ClassNode {
 class GUIScene;
 }
 
-void* operator_new(unsigned int size);
 
 namespace GUI {
 class GUIScene {
@@ -43,7 +42,7 @@ public:
 // FUNCTION: 0x00721560
 void GUI::GUIScreenshots::RegisterHandler_UploadScreenshotsMessage()
 {
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     typedef Messages::Private::MemberFunctionMessageHandler<GUIScreenshots, UploadScreenshotsMessage, &GUIScreenshots::HandleMessage_UploadScreenshotsMessage> Handler;
     Handler* h;
     if (mem != 0) {

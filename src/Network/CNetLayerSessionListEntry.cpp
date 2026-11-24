@@ -5,7 +5,6 @@ extern int DAT_00B58DF4;
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 // From src/Network/0x00A32BE0_CNetLayerSessionListEntry_CNetLayerSessionListEntry.cpp
@@ -34,7 +33,7 @@ CNetLayerSessionListEntry::~CNetLayerSessionListEntry()
     CNetLayerSessionInfo* info = sessionInfo;
     if (info != 0) {
         info->~CNetLayerSessionInfo();
-        ECMemory::operator_delete(info);
+        ::operator delete(info);
         sessionInfo = 0;
     }
 }

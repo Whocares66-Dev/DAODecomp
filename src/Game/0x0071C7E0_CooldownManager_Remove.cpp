@@ -8,7 +8,6 @@ public:
 }
 
 namespace ECMemory {
-void operator_delete(void* p);
 }
 
 
@@ -35,6 +34,6 @@ void CooldownManager::Remove(int ability, void* tag)
     bool inRunning = running.Contains(&tag);
     if (!inRunning && entry != 0) {
         entry->~CooldownEntry();
-        ECMemory::operator_delete(entry);
+        ::operator delete(entry);
     }
 }

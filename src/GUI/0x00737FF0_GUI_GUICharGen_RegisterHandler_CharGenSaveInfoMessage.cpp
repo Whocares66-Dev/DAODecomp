@@ -41,14 +41,13 @@ inline SaveInfoHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage;
 }
 
-void* __cdecl operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x00737FF0
 void GUI::GUICharGen::RegisterHandler_CharGenSaveInfoMessage()
 {
     SaveInfoHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         h = new (mem) SaveInfoHandler();
     } else {

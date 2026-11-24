@@ -7,7 +7,6 @@ public:
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 class CCObject {
@@ -28,7 +27,7 @@ void CCVisualEffect::ResetVisualState()
     SoundEventInstance* snd = durationSound;
     if (snd != 0) {
         snd->~SoundEventInstance();
-        ECMemory::operator_delete(snd);
+        ::operator delete(snd);
         durationSound = 0;
     }
     CCObject::ResetVisualState();

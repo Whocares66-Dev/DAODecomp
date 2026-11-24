@@ -1,6 +1,5 @@
 #include <stddef.h>
 #include <string.h>
-void* __cdecl operator_new(unsigned int);
 void __cdecl operator delete(void*);
 namespace NXU {
 class MemoryWriteBuffer {
@@ -18,7 +17,7 @@ NXU::MemoryWriteBuffer* NXU::MemoryWriteBuffer::FUN_008D87B0(const void* src, un
 {
     if (unk4 + size > unk8) {
         unk8 = unk4 + size + 0x1000;
-        char* p = (char*)operator_new(unk8);
+        char* p = (char*)::operator new(unk8);
         if (unkC) {
             memcpy(p, unkC, unk4);
             operator delete(unkC);

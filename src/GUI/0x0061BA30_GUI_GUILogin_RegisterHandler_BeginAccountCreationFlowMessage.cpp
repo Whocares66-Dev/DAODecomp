@@ -24,7 +24,6 @@ public:
 };
 }
 
-void* operator_new(unsigned int size);
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef bool (GUI::GUILogin::*LoginCallback)(const BeginAccountCreationFlowMessage&);
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin,
@@ -36,7 +35,7 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 // FUNCTION: 0x0061BA30
 void GUI::GUILogin::RegisterHandler_BeginAccountCreationFlowMessage() {
     Handler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem) {
         ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
         h = (Handler*)mem;

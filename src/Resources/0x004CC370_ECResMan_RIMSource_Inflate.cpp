@@ -1,5 +1,3 @@
-void* operator_new(unsigned int size);
-void operator_delete(void* p);
 namespace Stub {
 void NoOp(int x);
 }
@@ -31,23 +29,23 @@ bool ECResMan::RIMSource::Inflate()
     } else {
     void* dest;
     if ((unk10C & 0x10) == 0) {
-        dest = operator_new(size);
+        dest = ::operator new(size);
     } else {
         Stub::NoOp(3);
-        dest = operator_new(*destLength);
+        dest = ::operator new(*destLength);
         Stub::NoOp(3);
     }
     if (dest != 0) {
         if (Compression::ZlibUncompress(ptrEC, unk104, dest, destLength)) {
             ptrE8 = dest;
         } else {
-            operator_delete(dest);
+            ::operator delete(dest);
             ok = false;
         }
     } else {
         ok = false;
     }
-    operator_delete(ptrEC);
+    ::operator delete(ptrEC);
     }
     ptrEC = 0;
     return ok;

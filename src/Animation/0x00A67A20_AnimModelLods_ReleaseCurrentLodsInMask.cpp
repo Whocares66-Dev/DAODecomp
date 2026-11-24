@@ -5,7 +5,6 @@ __forceinline bool IsFlag2(const AnimModelLod* lod) { return ((lod->flags >> 2) 
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 class AnimModelLods {
@@ -31,7 +30,7 @@ found:
         AnimModelLod* m = *p;
         if (m != 0) {
             m->~AnimModelLod();
-            ECMemory::operator_delete(m);
+            ::operator delete(m);
         }
         *p = 0;
     } else {

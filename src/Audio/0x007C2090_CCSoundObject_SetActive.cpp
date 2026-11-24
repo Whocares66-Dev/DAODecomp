@@ -7,7 +7,6 @@ public:
 
 class ECMemory {
 public:
-    static void operator_delete(void* p);
 };
 
 class CCSoundObject {

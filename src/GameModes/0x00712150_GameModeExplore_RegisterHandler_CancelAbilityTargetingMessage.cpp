@@ -1,6 +1,5 @@
 #include "CancelAbilityTargetingMessage.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-void* operator_new(unsigned int size);
 
 struct ClassInfo {
     int unk0;
@@ -38,7 +37,7 @@ extern int DAT_00B164F4;
 // FUNCTION: 0x00712150
 void GameModeExplore::RegisterHandler_CancelAbilityTargetingMessage() {
     CancelHandler* h;
-    void* mem = operator_new(0x10);
+    void* mem = ::operator new(0x10);
     if (mem != 0) {
         bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_CancelAbilityTargetingMessage;
         CancelHandler::Target v;

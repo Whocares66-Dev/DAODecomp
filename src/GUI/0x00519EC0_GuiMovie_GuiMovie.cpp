@@ -1,4 +1,3 @@
-void __cdecl operator_delete(void* p);
 
 namespace std {
 class wstring {
@@ -34,7 +33,7 @@ public:
         int it[2];
         this->erase(it, this, first, this, node);
         void* p = this->head;
-        operator_delete(p);
+        ::operator delete(p);
         this->head = 0;
         this->size = 0;
     }

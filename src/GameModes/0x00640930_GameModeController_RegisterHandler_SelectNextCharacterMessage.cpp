@@ -5,7 +5,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GameModeController
 
-void* operator_new(unsigned int size);
 class GameModeBaseA {
 public:
     virtual ~GameModeBaseA();
@@ -32,7 +31,7 @@ extern unsigned int DAT_00C1D264;
 // FUNCTION: 0x00640930
 void GameModeController::RegisterHandler_SelectNextCharacterMessage()
 {
-    SelectNextHandler* h = (SelectNextHandler*)operator_new(0x10);
+    SelectNextHandler* h = (SelectNextHandler*)::operator new(0x10);
     if (h != 0) {
         h->SelectNextHandler::MemberFunctionMessageHandler();
         typedef bool (GameModeController::*Method)(const SelectNextCharacterMessage&);

@@ -1,6 +1,5 @@
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {
-void __cdecl operator_delete(void* p);
 }
 
 
@@ -55,7 +54,7 @@ void GdaStore::DeleteIndexedTables()
     while (!node->isNil) {
         t->_Erase(cur->right);
         cur = cur->left;
-        ECMemory::operator_delete(node);
+        ::operator delete(node);
         node = cur;
     }
     t->head->parent = t->head;

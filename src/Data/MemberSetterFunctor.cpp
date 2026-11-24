@@ -1,6 +1,5 @@
 #include "../../include/SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
 
-void* __cdecl operator_new(unsigned int size);
 
 __forceinline void* operator new(unsigned int, void* where) { return where; }
 
@@ -16,7 +15,7 @@ void SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdol
 void* SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(void* object, void* function, int adjust)
 {
     typedef SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll> T;
-    T* p = (T*)operator_new(0x10);
+    T* p = (T*)::operator new(0x10);
     if (p != 0) {
         new (p) T(object, function, adjust);
         return p;

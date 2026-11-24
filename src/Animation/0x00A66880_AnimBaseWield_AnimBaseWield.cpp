@@ -1,6 +1,5 @@
 // Candidate for 0x00A66880 AnimBaseWield::AnimBaseWield.
 
-void* operator_new(unsigned int size);
 
 class AnimModelLods {
 public:
