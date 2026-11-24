@@ -37,7 +37,7 @@ public:
  bool GetWorldBoundingSphere(Math::Vector4f* outCenter,float* outRadius);
 };
 }
-__forceinline float LengthSquared(Math::Vector4f v) { return v.y*v.y+v.x*v.x+v.z*v.z; }
+__forceinline float LengthSquared(const Math::Vector4f& v) { return v.y*v.y+v.x*v.x+v.z*v.z; }
 __forceinline float Midpoint(float a,float b){return a+(b/2.0);}
 // FUNCTION: 0x00545540
 bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f* outCenter,float* outRadius)
@@ -61,10 +61,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f* outCente
   Math::Matrix4x4f& matrix = *(Math::Matrix4x4f*)matrixStorage;
   Math::Matrix4x4f::FromQuaternionTranslationScale(&matrix,&orientation.x,&pos.x,&sc.x);
   Math::Vector4f mid(Midpoint(boundsMin.x,diff.x), Midpoint(boundsMin.y,diff.y), Midpoint(boundsMin.z,diff.z), 1.0f);
-  // The original x86 caller consumes the output pointer left in EAX.
-  typedef float* (__cdecl *MultiplyReturningOutput)(float*,float*,float*);
-  outCenter->NormalizedW(reinterpret_cast<MultiplyReturningOutput>(
-      &Math::Matrix4x4f::MultiplyVector4)(&diff.x,matrix.m,&mid.x));
+  outCenter->NormalizedW(Math::Matrix4x4f::MultiplyVector4(&diff.x,matrix.m,&mid.x));
   if (tracked && trackedNode) {
    diff.x=place.x; diff.y=place.y; diff.z=place.z;
    float d2=Math::Vector4f::DistanceSquared(&diff,outCenter);
@@ -73,7 +70,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f* outCente
    else *radius=Math::FastSqrt(len2)*0.5;
   } else *radius=Math::FastSqrt(len2)*0.5;
   if (flags & 0x10000) {
-   boundingSphereCenter.Set(outCenter->x,outCenter->y,outCenter->z,1.0f);
+   boundingSphereCenter.x=outCenter->x; boundingSphereCenter.y=outCenter->y; boundingSphereCenter.z=outCenter->z; boundingSphereCenter.w=1.0f;
    boundingSphereRadius=*radius;
    base.SetFlagBits(0x20000);
   }

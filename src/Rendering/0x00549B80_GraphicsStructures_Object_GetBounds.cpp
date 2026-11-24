@@ -7,8 +7,6 @@ struct BoundsVector : Math::Vector4f {
 };
 #pragma comment(linker, "/alternatename:?FUN_004D4650@BoundsVector@@QAEPAVVector4f@Math@@XZ=?NormalizeW@Vector4f@Math@@QAEPAV12@XZ")
 
-// This caller consumes the output pointer left in EAX by MultiplyVector4.
-typedef float* (__cdecl *MultiplyVectorReturningOutput)(float*, float*, float*);
 
 #include "GraphicsStructures/Object.h"
 
@@ -53,7 +51,7 @@ void GraphicsStructures::Object::GetBounds(float* minOut, float* maxOut, bool to
         v.z = minOut[2];
         v.w = 1.0f;
         Math::Vector4f res;
-        float* r = reinterpret_cast<MultiplyVectorReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)((float*)&res, (float*)&m, (float*)&v);
+        float* r = Math::Matrix4x4f::MultiplyVector4((float*)&res, (float*)&m, (float*)&v);
         BoundsVector q;
         q.x = r[0];
         q.y = r[1];
@@ -66,7 +64,7 @@ void GraphicsStructures::Object::GetBounds(float* minOut, float* maxOut, bool to
         v.y = maxOut[1];
         v.z = maxOut[2];
         v.w = 1.0f;
-        r = reinterpret_cast<MultiplyVectorReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)((float*)&res, (float*)&m, (float*)&v);
+        r = Math::Matrix4x4f::MultiplyVector4((float*)&res, (float*)&m, (float*)&v);
         q.x = r[0];
         q.y = r[1];
         q.z = r[2];

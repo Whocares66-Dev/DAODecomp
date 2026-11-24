@@ -51,8 +51,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void* a, void* b, 
  float* matrix = sub180.GetWorldMatrix();
  __declspec(align(16)) Math::MatrixRow4f input = {sphere.center.x,sphere.center.y,sphere.center.z,1};
  __declspec(align(16)) Math::MatrixRow4f output;
- typedef float* (__cdecl *MultiplyReturningOutput)(float*,float*,float*);
- float* p = reinterpret_cast<MultiplyReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)(&output.x,matrix,&input.x);
+ float* p = Math::Matrix4x4f::MultiplyVector4(&output.x,matrix,&input.x);
  if (&result.x != p) result = *(Math::MatrixRow4f*)p;
  struct { Math::Vector3f xyz; float padding; } projected;
  Math::Vector3f& center=projected.xyz;

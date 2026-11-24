@@ -8,13 +8,6 @@
 #undef Object
 #include "GraphicsStructures/Object.h"
 
-namespace Math {
-
-namespace Matrix4x4f {
-float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);
-void* __cdecl FromQuaternionTranslationScale(void* out, void* q, void* translation, void* scale);
-}
-}
 
 // 64-byte matrix storage (4 rows), written by FromQuaternionTranslationScale.
 struct Mat4Storage {
@@ -48,7 +41,7 @@ void GraphicsStructures::Object::BakeStatic()
         sc.x = scale;
         sc.y = scale;
         sc.z = scale;
-        Math::Matrix4x4f::FromQuaternionTranslationScale(&mat, &orientation.x, &pos.x, &sc.x);
+        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)&mat, &orientation.x, &pos.x, &sc.x);
         c.x = (diff.x / 2.0) + boundsMin.x;
         c.y = (diff.y / 2.0) + boundsMin.y;
         c.z = (diff.z / 2.0) + boundsMin.z;

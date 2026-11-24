@@ -18,7 +18,6 @@ extern "C" void* FUN_004D47E0(void* out, void* v, float scale);
 #pragma comment(linker, "/alternatename:_FUN_004D47E0=?DivideScalar@Vector3@@SAPAXPAX0M@Z")
 
 // The original caller also consumes the output pointer left in EAX.
-typedef float* (__cdecl *MultiplyVectorReturningOutput)(float*, float*, float*);
 
 namespace GraphicsStructures {
 
@@ -80,7 +79,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float* outPositionAndVelocity,
         s.y = pos.y;
         s.z = pos.z;
         s.w = 1.0;
-        float* r = reinterpret_cast<MultiplyVectorReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)((float*)&work.mat, (float*)&this->matrix60, (float*)&s);
+        float* r = Math::Matrix4x4f::MultiplyVector4((float*)&work.mat, (float*)&this->matrix60, (float*)&s);
         work.tmp.x = r[0]; work.tmp.y = r[1]; work.tmp.z = r[2]; work.tmp.w = r[3];
         work.tmp.FUN_004D4650();
         *(__m128*)&pos = *(__m128*)&work.tmp;
@@ -91,7 +90,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float* outPositionAndVelocity,
         if (directionGiven) {
             *(__m128*)&vel = *(const __m128*)direction;
         } else {
-            float* r = reinterpret_cast<MultiplyVectorReturningOutput>(&Math::Matrix4x4f::MultiplyVector4)((float*)&work.mat, (float*)&this->matrix60, (float*)FUN_0053DD30());
+            float* r = Math::Matrix4x4f::MultiplyVector4((float*)&work.mat, (float*)&this->matrix60, (float*)FUN_0053DD30());
             vel.FUN_00452EF0(r);
         }
     }

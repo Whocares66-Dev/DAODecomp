@@ -25,13 +25,6 @@ struct Elem8 { int a,b; };
 template<> std::vector<Elem8>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template<> __declspec(nothrow) void std::vector<Elem8>::_Tidy();
-__forceinline Math::Matrix4x4f& Math::Matrix4x4f::operator=(const Math::Matrix4x4f& src) {
-    ((__m128*)this)[0]=((const __m128*)&src)[0];
-    ((__m128*)this)[1]=((const __m128*)&src)[1];
-    ((__m128*)this)[2]=((const __m128*)&src)[2];
-    ((__m128*)this)[3]=((const __m128*)&src)[3];
-    return *this;
-}
 
 class Stub {
 public:
