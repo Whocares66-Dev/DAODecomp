@@ -2,10 +2,11 @@
 
 __declspec(noinline) Floaty::Floaty() { }
 
+#include <vector>
 namespace std {
-template<class T> class vector { public: void push_back(const T& value); };
- template<> class vector<void*> { public: void push_back(void* value); };
- template<> class vector<int*> { public: void push_back(int* value); };
+template<> void vector<void*>::push_back(void* const&);
+template<> void vector<int*>::push_back(int* const&);
+template<> void vector<unsigned int>::push_back(const unsigned int&);
 }
 
 extern std::vector<void*> g_floatyBatchCreateIDs;
@@ -27,8 +28,8 @@ __declspec(noinline) void Floaty::Init(bool announce, void* obj, unsigned int id
 
 __declspec(noinline) void Floaty::QueueCreate(int symbolId)
 {
-    g_floatyBatchCreateIDs.push_back((void*)&unk14);
-    g_floatyBatchCreateSymbolIDs.push_back(&symbolId);
+    g_floatyBatchCreateIDs.push_back(reinterpret_cast<void* const&>(unk14));
+    g_floatyBatchCreateSymbolIDs.push_back(reinterpret_cast<int* const&>(symbolId));
 }
 
 class CameraControllerExplore {
@@ -134,7 +135,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
     int a0 = 0;
     obj->GetOffscreenIndicatorPosition((int*)&dt, &a0);
     int gameMode = g_clientExoApp->GetGameMode();
-    char cVar1 = obj->stub4F8.GetByte_0xC();
+    char cVar1 = reinterpret_cast<Stub*>(reinterpret_cast<char*>(obj) + 0x4F8)->GetByte_0xC();
     int a1;
     bool show;
     if (cVar1 != 0) {
@@ -158,7 +159,7 @@ LAB_show:
     }
     unk54 = a0;
     unk50 = *(int*)&dt;
-    g_floatyBatchUpdateOffscreenIDs.push_back((void*)&unk14);
+    g_floatyBatchUpdateOffscreenIDs.push_back(reinterpret_cast<void* const&>(unk14));
     g_floatyBatchUpdateOffscreenTypes.push_back(*(unsigned int*)&a1);
     g_floatyBatchUpdateOffscreenXs.push_back(*(unsigned int*)&dt);
     g_floatyBatchUpdateOffscreenYs.push_back(*(unsigned int*)&a0);

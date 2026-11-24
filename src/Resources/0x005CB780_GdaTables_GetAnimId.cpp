@@ -1,21 +1,8 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring() {}
-    ~wstring();
-    operator void*() { return this; }
-};
-}
-
-class String {
-public:
-    std::wstring ToLowerAscii();
-};
+#include "ECBase/ECString.h"
 
 class StringMap {
 public:
-    int* FindOrDefault(void* key);
+    int* FindOrDefault(const ECBase::ECString& key);
 };
 
 class GdaTables {
@@ -35,6 +22,6 @@ int __cdecl GdaTables::GetAnimId(void* name)
             return 0;
         }
     }
-    int id = *s_animIdByName.FindOrDefault(((String*)name)->ToLowerAscii());
+    int id = *s_animIdByName.FindOrDefault(((ECBase::ECString*)name)->ToLowerAscii());
     return id;
 }

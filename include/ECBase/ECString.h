@@ -103,6 +103,8 @@ public:
     int FUN_004C03F0(const wchar_t* chars, unsigned start, unsigned len);
     int Find(const wchar_t* chars, unsigned start);
     unsigned int Crc32();
+    // 0x005CC6F0 (the address library: String::LowerCaseCrc32): Crc32Wide over ToLowerAscii()'s characters, inlined.
+    unsigned int LowerCaseCrc32();
     void Insert(const wchar_t* value, unsigned position);
     ECString* Assign(const wchar_t* value);
     void AssignUtf8(const char*);

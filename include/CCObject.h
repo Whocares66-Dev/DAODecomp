@@ -28,6 +28,7 @@ public:
     virtual void QueueEffectAnimation(CGameEffect* effect);        // 0x006977C0
     virtual unsigned int Get();                                    // slot 8, 0x00639DA0 (folded: CCParty::GetOwnerId)
     virtual unsigned char GetObjectType();                         // 0x00699F20
+    void GetOffscreenIndicatorPosition(int* outX, int* outY);      // 0x006960C0
     virtual void RunEventScript(int event_id);                     // slot 10, 0x0069A130 (through an adjustor{112} thunk)
     virtual void* GetObjectTimer();                                // 0x0069A0C0
     virtual void PlayAnimation(unsigned int animId);               // 0x00699F30

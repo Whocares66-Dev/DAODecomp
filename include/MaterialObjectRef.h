@@ -1,15 +1,7 @@
 #pragma once
 
+#include "Stub.h"
 class SemanticTable;
-class Stub {
-public:
-    int unk0;
-    Stub* GetDword_0x0();
-    void* GetAddress_0x1C();
-    Stub* GetAddress_0x8();
-    SemanticTable* Get();
-};
-
 class MaterialObjectRef {
 public:
     void* GetName();

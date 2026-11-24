@@ -44,7 +44,7 @@ void* Notifications::GetOrCreateByType(int type)
             reinterpret_cast<std::vector<Alert*>*>(alerts.GetAddress_0xC())->push_back(a);
         }
     } else {
-        result = alerts.GetAddress_0xC()->Get(idx);
+        result = *alerts.GetAddress_0xC()->GetOrDefault(idx);
     }
     return result;
 }

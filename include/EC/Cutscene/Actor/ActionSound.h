@@ -2,20 +2,8 @@
 
 #include "EC/Cutscene/Actor/Action.h"
 
-class SoundEventInstance {
-public:
- char pad[0xc8];
- SoundEventInstance(); ~SoundEventInstance();
- bool Resolve(const std::wstring&, bool, bool, int);
- void PinProject(bool); void Stop(unsigned char); void Pause(); void Resume();
- bool IsPlaying(int); unsigned char SetPlaybackPositionMs(unsigned long long);
- bool GetParameterInfoByIndex(int, void*); unsigned char SetParameterByIndex(int, const void*); bool Start(int, bool);
-};
-class SoundEmitter {
-public:
- char pad0[0x20]; ECBase::ECDynArray<void*> instances;
- void AttachInstance(SoundEventInstance*);
-};
+#include "SoundEventInstance.h"
+#include "SoundEmitter.h"
 typedef SoundEmitter Emitter;
 
 namespace EC { namespace Cutscene {

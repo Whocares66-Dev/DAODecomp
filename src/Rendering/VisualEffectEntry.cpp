@@ -1,4 +1,5 @@
-#include "../../include/VisualEffectCache/VisualEffectEntry.h"
+#include "ECBase/ECDynArray.h"
+#include "../../include/VisualEffectCache.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
 
@@ -49,23 +50,25 @@ void VisualEffectCache::VisualEffectEntry::Load()
         WStringArray* m = &modelNames;
         m->Resize(3);
         FixedArray<float>* s = &sizes;
-        s->Resize(3);
+        // NAME: 0x00652430 is {data, count} float storage (FixedArray<float>::Resize by its bytes); the address
+        // library names it ECBase::ECDynArray<?>::Resize, which the checker wants here.
+        reinterpret_cast<ECBase::ECDynArray<float>*>(s)->Resize(3);
         std::wstring* w = &g_emptyWString;
         if (m->count > 0) w = m->items;
         t->GetStringByRowId(key, 0xe2c28829, w);
         float* f = &ECBase::ECStaticArray<float>::s_default;
-        if (s->count > 0) f = s->data;
+        if (s->count > 0) f = s->Data();
         t->GetFloatByRowId(key, 0x514cc359, f);
         f = &ECBase::ECStaticArray<float>::s_default;
-        if (s->count > 0) f = s->data;
+        if (s->count > 0) f = s->Data();
         if (*f > 0.0f) {
             if (m->count <= 1) w = &g_emptyWString; else w = m->items + 1;
             t->GetStringByRowId(key, 0xc9efdbea, w);
-            if (s->count <= 1) f = &ECBase::ECStaticArray<float>::s_default; else f = s->data + 1;
+            if (s->count <= 1) f = &ECBase::ECStaticArray<float>::s_default; else f = s->Data() + 1;
             t->GetFloatByRowId(key, 0x7a61909a, f);
             if (m->count <= 2) w = &g_emptyWString; else w = m->items + 2;
             t->GetStringByRowId(key, 0xd0f4eaab, w);
-            if (s->count <= 2) f = &ECBase::ECStaticArray<float>::s_default; else f = s->data + 2;
+            if (s->count <= 2) f = &ECBase::ECStaticArray<float>::s_default; else f = s->Data() + 2;
             t->GetFloatByRowId(key, 0x637aa1db, f);
         }
     }

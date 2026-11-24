@@ -10,6 +10,8 @@ public:
     ECDynArray(const T* items, unsigned int count);
     ECDynArray& operator=(const ECDynArray& other);
     void ReserveIfAboveSize(unsigned int n);
+    // 0x0079DE70 (<std::pair<unsigned int,CCVisualEffect*>>): grow the capacity to n when above the current size
+    void Reserve(unsigned int n);
     void FUN_005198D0(bool releaseMemory);
     ~ECDynArray();
     static T s_default;

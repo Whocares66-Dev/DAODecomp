@@ -1,41 +1,39 @@
 #include "CCVisualEffectPool.h"
+#include "ECBase/ECDynArray.h"
+#include <utility>
+
+typedef std::pair<unsigned int, CCVisualEffect*> VfxKept;
 
 namespace ECBase {
-// This element specialization also exposes the out-of-line clear operation.
-template<> struct ECDynArray<std::pair<unsigned int, CCVisualEffect*> > : Core::Core {
-    typedef std::pair<unsigned int, CCVisualEffect*> value_type;
-    int unk0; value_type* first; value_type* last; value_type* end;
-public:
-    void Clear(bool release);
-};
+// out of line in the exe (0x0079E110)
+template<> void ECDynArray<VfxKept>::Clear(bool release);
 }
 
-namespace Core {
-class VectorHolder {
-public:
-    template<class T> void GetVectorRange(void** begin, void** end);
+// The address library names the folded range body 0x00548C40 Core::GetVectorRange<..>, a member of a class named Core
+// that it also calls the array's base; the exe calls it on the array.
+struct Core {
+    template<class T> void GetVectorRange(T** begin, T** end);
 };
-}
 
 class VfxManager {
 public:
     void ReleaseListedEffects();
     char pad0[0x64];
-    ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect*> > kept;
+    ECBase::ECDynArray<VfxKept> kept;
 };
 
 // FUNCTION: 0x0079E460
 void VfxManager::ReleaseListedEffects()
 {
-    void* begin;
-    void* end;
-    ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect*> >* k = &this->kept;
-    ((Core::VectorHolder*)k)->GetVectorRange<int>(&begin, &end);
-    char* p = (char*)begin;
-    char* e = (char*)end;
+    VfxKept* begin;
+    VfxKept* end;
+    ECBase::ECDynArray<VfxKept>* k = &kept;
+    ((Core*)k)->GetVectorRange<VfxKept>(&begin, &end);
+    VfxKept* p = begin;
+    VfxKept* e = end;
     while (p < e) {
-        ((CCVisualEffectPool*)this)->Release(p + 4);
-        p += 8;
+        ((CCVisualEffectPool*)this)->Release(&p->second);
+        ++p;
     }
     k->Clear(false);
 }
