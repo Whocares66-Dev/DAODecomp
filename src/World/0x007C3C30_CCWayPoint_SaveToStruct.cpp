@@ -5,7 +5,7 @@ class BlockRef {
 public:
     void SetUInt8(unsigned int fieldId, void* value);
     void SetUInt32(unsigned int fieldId, void* value);
-    void SetStringById(unsigned int id, void* value);
+    void SetStringById(unsigned int id, const ECBase::ECString& value);
     bool HasField(unsigned int id);
     void SetTlkString(unsigned int fieldId, void* value);
 };
@@ -47,10 +47,9 @@ void CCWayPoint::SaveToStruct(void* saveStruct)
     ((Gff4::BlockRef*)block)->SetUInt32(0x4149, &saveStruct);
     if (((Gff4::BlockRef*)block)->HasField(0x414a)) {
         ((Gff4::BlockRef*)block)->SetTlkString(0x414a, mapNote.GetAddress_0xC());
-        std::wstring s(L"");
-        ((Gff4::BlockRef*)block)->SetStringById(0x4148, &s);
+        ((Gff4::BlockRef*)block)->SetStringById(0x4148, L"");
         return;
     }
     LocString* ls = mapNote.GetAddress_0xC();
-    ((Gff4::BlockRef*)block)->SetStringById(0x4148, ls->GetText());
+    ((Gff4::BlockRef*)block)->SetStringById(0x4148, *(const ECBase::ECString*)ls->GetText());
 }
