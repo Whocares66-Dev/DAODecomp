@@ -19,6 +19,9 @@ public:
     StringMap(T defaultValue = T());
     ~StringMap();                                // 0x0056A2A0
     T* FindOrDefault(const K& key);   // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
+    // 0x0084D460 (<unsigned int>, ret 8; the library's StringMap<unsigned int>::Insert): copies the key, reads *value and
+    // inserts the pair into the hash map; returns the insertion's bool (MoviePlayerInternal::Preload 0x00468E20)
+    bool Insert(const K& key, const T& value);
 
     // the engine maps' cursor walk (ECHashMap's First/GetValue/Next): ~Morph 0x0056EC40 walks its nodes so, the
     // cursor's copy of the iterator keeping every checked-iterator test the exe makes

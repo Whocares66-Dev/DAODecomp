@@ -14,7 +14,12 @@ public:
     // 0x00745230 (<unsigned int>): removes every element equal to *value; ret 4 (CProjectileManager::RemoveProjectile
     // 0x00679B90, TwoDimArrayCache::ReleaseReference 0x004E1210)
     void ListRemoveValue(const T* value);
+    // 0x0080E2F0 (<void*>, the address library's ListQueue<?>::DeleteAll): frees every element with operator delete, then
+    // clears the list; ecx is the queue (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two queues).
+    void DeleteAll() throw();
 };
+
+template<> void ListQueue<void*>::DeleteAll() throw();
 
 // Out of line, its body visible to its callers (0x00745230: cmp [ecx+8],0, then jmp std::list::remove).
 template<class T> void ListQueue<T>::ListRemoveValue(const T* value)
