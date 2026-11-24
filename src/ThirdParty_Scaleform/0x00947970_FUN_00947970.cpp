@@ -1,10 +1,15 @@
 #include <new>
+// VC8 SDK and CRT intrinsic declarations use different signatures.
+#define _interlockedbittestandset sdk_bittestandset
+#define _interlockedbittestandreset sdk_bittestandreset
+#include <windows.h>
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 #include <intrin.h>
 #include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 struct LineStylePlacement {};
 __forceinline void* operator new(size_t, void* p, LineStylePlacement) throw() { return p; }
-namespace GMemory { void __stdcall Free(void*); }
 class GFxArrayData {
 public:
     GFxLineStyle* data;

@@ -109,13 +109,13 @@ void __stdcall FUN_0095CB70(Reader* reader, int version, FillStyle* start, FillS
             return;
         }
         for (unsigned i = 0; i < count; ++i) {
-            static_cast<Output*>(start->gradient->data)[i].FUN_009CE1E0(reader, version);
-            static_cast<Output*>(end->gradient->data)[i].FUN_009CE1E0(reader, version);
+            reinterpret_cast<Output*>(&(*start->gradient)[i])->FUN_009CE1E0(reader, version);
+            reinterpret_cast<Output*>(&(*end->gradient)[i])->FUN_009CE1E0(reader, version);
         }
         FUN_00910540(stream, "morph fsr: numGradients = %d\n", (unsigned)count);
         if (start->type == 0x13) {
-            start->gradient->field_18 = (float)(short)stream->ReadU16() * 0.00390625;
-            end->gradient->field_18 = (float)(short)stream->ReadU16() * 0.00390625;
+            start->gradient->SetFocalRatio((float)(short)stream->ReadU16() * 0.00390625);
+            end->gradient->SetFocalRatio((float)(short)stream->ReadU16() * 0.00390625);
         }
     } else if (start->type & 0x40) {
         unsigned id = stream->ReadU16();
