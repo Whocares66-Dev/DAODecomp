@@ -1,12 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
 
 class GraphicsStructures {
 public:
@@ -14,10 +6,8 @@ public:
     static void __cdecl SetPointSize(void* object8, float size);
 };
 
-// FUNCTION: 0x00555DA0
-void __cdecl GraphicsStructures::SetPointSize(void* object8, float size)
+static __forceinline void SetNamedFloat(const ECBase::ECString& name, void* object8, float value)
 {
-    std::wstring name("pointsize");
     int iVar2;
     if (object8 != 0) {
         iVar2 = (int)object8 - 8;
@@ -25,5 +15,11 @@ void __cdecl GraphicsStructures::SetPointSize(void* object8, float size)
         iVar2 = 0;
     }
     void* node = *(void**)(iVar2 + 0x58);
-    SetNodeTreeFloatParameter(node, &name, size);
+    GraphicsStructures::SetNodeTreeFloatParameter(node, (void*)&name, value);
+}
+
+// FUNCTION: 0x00555DA0
+void __cdecl GraphicsStructures::SetPointSize(void* object8, float size)
+{
+    SetNamedFloat("pointsize", object8, size);
 }

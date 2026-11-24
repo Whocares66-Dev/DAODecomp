@@ -1,11 +1,4 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& other);
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class Stub {
 public:
@@ -34,12 +27,12 @@ public:
 // FUNCTION: 0x006EB4C0
 void* Journal::GetActivePlotName(void* outString) {
     volatile int tmp = 0;
-    std::wstring* out = (std::wstring*)outString;
+    ECBase::ECString* out = (ECBase::ECString*)outString;
     if (activePlot.Get()) {
         void* source = ((Stub*)((char*)activePlot.Get() + 0x58))->GetAddress_0xC();
-        out->std::wstring::wstring(*(std::wstring*)source);
+        out->ECBase::ECString::ECString(*(ECBase::ECString*)source);
         return outString;
     }
-    out->std::wstring::wstring((const char*)"");
+    out->ECBase::ECString::ECString((const char*)"");
     return outString;
 }

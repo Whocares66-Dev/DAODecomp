@@ -1,13 +1,7 @@
 #include <windows.h>
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-    struct wstring {
-        int pad[7];
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
-}
+#include "ECBase/ECString.h"
 
 namespace Multithreading {
     class SynchSafePointer {
@@ -31,16 +25,18 @@ public:
     void SetMorphName(const void* name);
 };
 
+static __forceinline void SetMorphNamed(CAppearance* self, const ECBase::ECString& name)
+{
+    self->SetMorphName(&name);
+}
+
 // FUNCTION: 0x0074BA60
 void CAppearance::ResetHead()
 {
     bool on = true;
     Multithreading::SynchSafePointer local(0);
     morphRef = reinterpret_cast<const ResourceHandle&>(local);
-    {
-        std::wstring s(L"");
-        SetMorphName(&s);
-    }
+    SetMorphNamed(this, L"");
     headPartVariation[0] = on;
     headPartVariation[1] = on;
     headPartVariation[2] = on;
