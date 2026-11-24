@@ -1,5 +1,5 @@
 #include "GRenderer/EventHandler.h"  // verified class header (tools/adopt.py)
-struct GLock { ~GLock(); };
+#include "gfx/GAtomic.h"
 struct Buffer;
 void __fastcall FUN_00972AB0(Buffer*);
 void __fastcall FUN_00972B60(unsigned*);

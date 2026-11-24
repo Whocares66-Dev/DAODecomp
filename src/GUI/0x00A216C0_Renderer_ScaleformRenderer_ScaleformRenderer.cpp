@@ -16,21 +16,6 @@ public:
 template<class T> inline SynchSafePointer<T>::~SynchSafePointer() { Release(); }
 }
 
-class GLock {
-public:
-    void Lock();
-    void Unlock();
-    ~GLock();
-    int pad[0x30 / 4];
-
-    class Locker {
-    public:
-        GLock* pLock;
-        inline Locker(GLock* plock) { pLock = plock; pLock->Lock(); }
-        ~Locker() { pLock->Unlock(); }
-    };
-};
-
 class GArrayDataBase {
 public:
     void Clear();
@@ -78,33 +63,33 @@ public:
         int pad[6];
     };
     virtual ~ScaleformRenderer();
-    virtual void GetRenderCaps(RenderCaps*);
+    virtual bool GetRenderCaps(RenderCaps*);
     virtual GTexture* CreateTexture();
     virtual void BeginFrame();
-    virtual void BeginDisplay(unsigned int, void*, float, float, float, float);
+    virtual void BeginDisplay(GColor backgroundColor, const GViewport& viewport, Float x0, Float x1, Float y0, Float y1);
     virtual void EndDisplay();
-    virtual void SetMatrix(const float*);
-    virtual void SetUserMatrix(const float*);
-    virtual void SetCxform(const float*);
-    virtual void PushBlendMode(int);
+    virtual void SetMatrix(const Matrix& m);
+    virtual void SetUserMatrix(const Matrix& m);
+    virtual void SetCxform(const Cxform& cx);
+    virtual void PushBlendMode(BlendType mode);
     virtual void PopBlendMode();
-    virtual void SetVertexData();
-    virtual void SetIndexData();
-    virtual void ReleaseCachedData();
-    virtual void DrawIndexedTriList(int, int, int, int, int);
-    virtual void DrawLineStrip(int, int);
+    virtual void SetVertexData(const void* pvertices, int numVertices, VertexFormat vf, CacheProvider* pcache);
+    virtual void SetIndexData(const void* pindices, int numIndices, IndexFormat idxf, CacheProvider* pcache);
+    virtual void ReleaseCachedData(CachedData* pdata, CachedDataType type);
+    virtual void DrawIndexedTriList(int baseVertexIndex, int minVertexIndex, int numVertices, int startIndex, int triangleCount);
+    virtual void DrawLineStrip(int baseVertexIndex, int lineCount);
     virtual void LineStyleDisable();
-    virtual void LineStyleColor(unsigned int);
+    virtual void LineStyleColor(GColor color);
     virtual void FillStyleDisable();
-    virtual void FillStyleColor(unsigned int);
-    virtual void FillStyleBitmap(const void*);
-    virtual void FillStyleGouraud(int, void*, void*, void*);
-    virtual void DrawBitmaps();
-    virtual void BeginSubmitMask();
+    virtual void FillStyleColor(GColor color);
+    virtual void FillStyleBitmap(const FillTexture* pfill);
+    virtual void FillStyleGouraud(GouraudFillType fillType, const FillTexture* ptexture0, const FillTexture* ptexture1, const FillTexture* ptexture2);
+    virtual void DrawBitmaps(BitmapDesc* pbitmapList, int listSize, int startIndex, int count, const GTexture* pti, const Matrix& m, CacheProvider* pcache);
+    virtual void BeginSubmitMask(SubmitMaskMode maskMode);
     virtual void EndSubmitMask();
     virtual void DisableMask();
-    virtual void GetRenderStats();
-    virtual void vf78();
+    virtual void GetRenderStats(Stats* pstats, bool resetStats);
+    virtual void ReleaseResources();
 
     __forceinline void ReleaseTextures()
     {
@@ -114,6 +99,7 @@ public:
     }
 
     GLock lock;                 // 0x10
+    char padLock[0x30 - sizeof(GLock)];
     ShaderRecord records0[7];   // 0x40
     int pad1;                   // 0x104
     ShaderRecord32 records1[5]; // 0x108

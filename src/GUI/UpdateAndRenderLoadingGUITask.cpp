@@ -1,5 +1,8 @@
 #include "../../include/Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "GRenderer.h"  // verified class header (tools/adopt.py)
+#ifdef Yield
+#undef Yield
+#endif
 
 namespace Multithreading {
 void Yield();

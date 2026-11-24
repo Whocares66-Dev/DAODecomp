@@ -1,9 +1,8 @@
 #include "gfx/GRefCount.h"
 #include <string.h>
 #include "GRenderer.h"  // verified class header (tools/adopt.py)
-class GMatrix2D { public: char data[24]; void SetIdentity(); };
-class Cxform { public: char data[32]; Cxform(); };
-struct Element { GMatrix2D matrix; Cxform color; unsigned n; char pad[8]; char unk44; char pad45[3]; };
+#include "gfx/GMatrix2D.h"
+struct Element { GMatrix2D matrix; GRenderer::Cxform color; unsigned n; char pad[8]; char unk44; char pad45[3]; };
 class FUN_0096EE80_Context { public: Element* data; unsigned size; unsigned capacity; void FUN_0096EE80(unsigned); void FUN_0096F3B0(unsigned);
  __forceinline void Reserve(unsigned n, unsigned value, unsigned cap) {
  unsigned flags=value>>30;
@@ -25,7 +24,7 @@ void FUN_0096EE80_Context::FUN_0096F3B0(unsigned n) {
   unsigned offset = oldSize * 72; unsigned count = newSize - oldSize;
   do {
    Element* e = (Element*)((char*)data + offset);
-   if (e) { e->matrix.SetIdentity(); e->color.Cxform::Cxform(); e->n = 0x40000; e->unk44 = 0; }
+   if (e) { e->matrix.SetIdentity(); e->color.GRenderer::Cxform::Cxform(); e->n = 0x40000; e->unk44 = 0; }
    offset += 72;
   } while (--count);
  }

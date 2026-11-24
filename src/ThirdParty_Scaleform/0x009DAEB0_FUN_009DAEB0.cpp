@@ -88,7 +88,7 @@ void __fastcall FUN_009DAEB0(int* self, void*, unsigned index) {
                 clipDepth = item->unk68;
                 ++maskCount;
             } else {
-                renderer->PushBlendMode(item->vf10());
+                renderer->PushBlendMode((GRenderer::BlendType)item->vf10());
                 item->vf60(context);
                 renderer->PopBlendMode();
             }

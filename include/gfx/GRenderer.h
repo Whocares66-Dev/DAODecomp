@@ -174,7 +174,7 @@ class GRenderer : public GRefCountBase<GRenderer>
 {
     public:
 
-    virtual ~GRenderer() {}
+    virtual ~GRenderer();
 
     typedef GPointF Point;
     typedef GRectF Rect;
@@ -383,6 +383,10 @@ class GRenderer : public GRefCountBase<GRenderer>
 
     virtual void PopBlendMode() = 0;
 
+    // The game's renderer has two more slots here (0x30, 0x34), with default bodies.
+    virtual void vf30() { }
+    virtual void vf34() { }
+
     virtual void SetVertexData(const void* pvertices, int numVertices,
     VertexFormat vf, CacheProvider *pcache = 0) = 0;
 
@@ -558,6 +562,9 @@ class GRenderer : public GRefCountBase<GRenderer>
 
         virtual void OnEvent(GRenderer* rendererArg, EventType changeTypeArg)
         { GUNUSED2(rendererArg,changeTypeArg); }
+
+        // 0x009724D0: the compiler-made deleting destructor, matched as a function of its own.
+        EventHandler* DeletingDestructor(unsigned char flags);
     };
 
     virtual bool AddEventHandler(EventHandler *handlerArg) { GUNUSED(handlerArg); return 0; }

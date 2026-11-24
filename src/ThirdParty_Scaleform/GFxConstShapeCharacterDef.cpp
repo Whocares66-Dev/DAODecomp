@@ -25,14 +25,10 @@ void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader* loader, Tag* tag)
  ConfigHolder* holder = state->holder;
  Config* config = holder->config;
  if (config) {
-  int storage[11];
-  GFxRenderConfig* rc = (GFxRenderConfig*)storage;
   int flags = config->flag ? 16 : 0;
-  rc->GFxRenderConfig::GFxRenderConfig((void*)flags,-1,-1);
+  GFxRenderConfig rc(flags,-1,-1);
   float value = config->value;
-  shape->vfunction11(value,rc);
-  if (rc->renderer) ((GRendererRefOps*)rc->renderer->pRefCountImpl)->Release(rc->renderer,0);
-  rc->GFxState::~GFxState();
+  shape->vfunction11(value,&rc);
  }
  FUN_009105E0(log,"  bound rect:");
  stream = loader->current ? loader->current : &loader->stream;
