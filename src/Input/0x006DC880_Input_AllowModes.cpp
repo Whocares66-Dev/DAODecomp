@@ -2,6 +2,7 @@
 #include <windows.h>
 // InputModes carries older, self-contained dependency declarations. Keep
 // those separate from the consolidated InputModeGroup and standard types.
+namespace InputModesStd { using ::std::pair; }  // InputModes.h names std::pair; <utility> came in with ECString.h
 #define std InputModesStd
 #define InputModeGroup InputModesGroupLayout
 #include "InputModes.h"  // verified class header (tools/adopt.py)
