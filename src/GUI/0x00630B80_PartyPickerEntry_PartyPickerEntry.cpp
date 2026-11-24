@@ -36,7 +36,6 @@ template<class T, class L, class S, class N, int Size = 0>
 class Attribute {
 public:
     Attribute(const T& value);
-    Attribute(const ECBase::ECString& value);
     Attribute(const LocString& value);
     ~Attribute();
     int pad[Size / 4];
@@ -97,43 +96,21 @@ unsigned int __cdecl Crc32Wide(const wchar_t* data, int length);
 template<> __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification, 0x10>::Attribute(unsigned int const& v) { pad[2]=0; *(unsigned int*)&pad[3]=v; }
 template<> __declspec(noinline) SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification, 0x10>::Attribute(int const& v) { pad[2]=0; *(int*)&pad[3]=v; }
 template<> __declspec(noinline) SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification, 0x10>::Attribute(CCCreature* const& v) { pad[2]=0; *(CCCreature**)&pad[3]=v; }
+// A member registered under its name: the name hashed, the member added, its name recorded. Called with a literal,
+// so the name is a temporary bound to the reference (the original has no /GS buffer cookie for it).
+static __forceinline void AddNamedMember(SmartData::HashPrim* self, const ECBase::ECString& name, void* member)
+{
+    unsigned int crc = Crc32Wide(name.c_str(), name.size());
+    self->AddMember(crc, member);
+    self->SetMemberName((void*)&name, crc);
+}
 // FUNCTION: 0x00630B80
 PartyPickerEntry::PartyPickerEntry()
     : objectId(0), tag(ECBase::ECString()), state(0), name(LocString()), creature((CCCreature*)0)
 {
-    {
-        ECBase::ECString s(L"ObjectID");
-        const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
-        unsigned int crc = Crc32Wide(p, s.size);
-        static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &objectId);
-        static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
-    }
-    {
-        ECBase::ECString s(L"Tag");
-        const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
-        unsigned int crc = Crc32Wide(p, s.size);
-        static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &tag);
-        static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
-    }
-    {
-        ECBase::ECString s(L"State");
-        const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
-        unsigned int crc = Crc32Wide(p, s.size);
-        static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &state);
-        static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
-    }
-    {
-        ECBase::ECString s(L"Name");
-        const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
-        unsigned int crc = Crc32Wide(p, s.size);
-        static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &name);
-        static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
-    }
-    {
-        ECBase::ECString s(L"Creature");
-        const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
-        unsigned int crc = Crc32Wide(p, s.size);
-        static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &creature);
-        static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
-    }
+    AddNamedMember(static_cast<SmartData::HashPrim*>(this), L"ObjectID", &objectId);
+    AddNamedMember(static_cast<SmartData::HashPrim*>(this), L"Tag", &tag);
+    AddNamedMember(static_cast<SmartData::HashPrim*>(this), L"State", &state);
+    AddNamedMember(static_cast<SmartData::HashPrim*>(this), L"Name", &name);
+    AddNamedMember(static_cast<SmartData::HashPrim*>(this), L"Creature", &creature);
 }
