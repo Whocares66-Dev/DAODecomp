@@ -129,7 +129,7 @@ public:
 bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECString* name)
 {
     ECBase::ECString lower;
-    if (name->EndsWith(&s_fxeExtension, s_fxeExtension.length())) {
+    if (name->EndsWithNoCase(s_fxeExtension, s_fxeExtension.length())) {
         int length = name->length() - s_fxeExtension.length();
         ((ECBase::ECString&)name->Left(length)).ToLowerAscii(lower);
     } else {

@@ -102,7 +102,7 @@ public:
     // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address: IndexOf, else the count (null start tested first)
     // and push_back; returns the element's index
     int FindOrAppend(const T& value);
-    static void __cdecl Reset(void* vec);
+    static void __cdecl Reset(int first, void* vec);  // the first argument is unused (0x004ACAC0: vec is read at +0x28 past its own frame)
     // 0x0071D410 (one folded body; the library calls it std::vector<unsigned int>::append): __thiscall, ret 4, the other
     // array by address; appends its elements (ItemLocation::MoveItemList adds a move's displaced items to its own).
     void append(const ECDynArray* other);

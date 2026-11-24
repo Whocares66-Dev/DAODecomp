@@ -1,13 +1,10 @@
 // Candidate for 0x005126F0 GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage.
 
-namespace std {
-template<class T> class vector {
-public:
-    bool empty() const;
-    T* back();
-    int pad[4];
-};
-}
+class GuiMovie;
+#include "ECBase/ECDynArray.h"
+// out of line in the exe
+template<> bool std::vector<GuiMovie*>::empty() const;
+template<> GuiMovie*& ECBase::ECDynArray<GuiMovie*>::Back();
 
 class GuiMovieView;
 typedef void (__fastcall *ReleaseFn)(GuiMovieView* self, int zero);
@@ -89,7 +86,7 @@ public:
     char pad0[0x15];
     bool running;
     char pad1[0x80 - 0x16];
-    std::vector<GuiMovie*> hoveredMovies;
+    ECBase::ECDynArray<GuiMovie*> hoveredMovies;
     static int* MouseToViewport(int* p);
     bool HandleMessage_GUICursorScrollDownMessage(int message);
 };
@@ -99,7 +96,7 @@ public:
 bool GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage(int message) {
     if (running) {
         if (!hoveredMovies.empty()) {
-            GuiMovie* movie = *hoveredMovies.back();
+            GuiMovie* movie = hoveredMovies.Back();
             if (movie != 0) {
                 int pt[2];
                 MouseToViewport(pt);

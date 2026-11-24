@@ -1,23 +1,10 @@
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static void* Zero();
-};
-}
+#include "Math/Float4.h"
 
-__forceinline Math::VectorUA4f MakeZeroVector() throw()
-{
-    return Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f);
-}
+__forceinline Math::Float4 MakeZero() throw() { return Math::Float4(0.0f, 0.0f, 0.0f, 0.0f); }
 
 // FUNCTION: 0x004D4E50
-void* Math::Vector4f::Zero()
+const Math::Float4* __cdecl Math::Float4::Zero()
 {
-    static Math::VectorUA4f s_vector2 = MakeZeroVector();
-    return &s_vector2;
+    static Math::Float4 s_vector = MakeZero();
+    return &s_vector;
 }

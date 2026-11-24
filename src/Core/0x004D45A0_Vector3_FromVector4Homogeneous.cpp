@@ -8,7 +8,7 @@
 void* Vector3::FromVector4Homogeneous(void* v)
 {
     Math::VectorUA4f local(v);
-    ((Math::Vector4f*)&local)->DivideByW();
+    local.DivideByW();
     x = local.x;
     y = local.y;
     z = local.z;
