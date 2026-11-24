@@ -1,0 +1,126 @@
+"""Single-use named locals -> constructed temporaries, the shape the original code had.
+
+With the real string type, VC8's /GS treats a named local holding a string (or a struct with a string member) as a
+buffer and adds a cookie; a temporary constructed for an argument or an assignment gets none (tools/bighdr/gsprobe.py).
+Where the exe has no such cookie, the original passed a temporary: `g(ECString(L"x"))`, `map[k] = Entry(a, b)`.
+The stand-ins hid this (no array in them, no cookie either way), so their files name such values as locals.
+
+to_temporaries(text) -> (new_text, count): `T name(args);` used once afterwards in the same function, as a plain
+argument or right-hand side (`name`, not `&name`), becomes `T(args)` at that use.
+"""
+import re
+
+DECL = re.compile(r'^([ \t]*)((?:const\s+)?(?:[A-Za-z_]\w*::)*[A-Z_]\w*(?:<[^;{}()]*>)?)\s+(\w+)\s*(\(([^;{}]*)\))?\s*;[ \t]*\n',
+                  re.M)
+BUILTIN = {'int', 'unsigned', 'char', 'bool', 'float', 'double', 'long', 'short', 'void', 'return', 'delete', 'else',
+           'goto', 'case', 'new', 'throw', 'typedef', 'using', 'namespace', 'class', 'struct', 'public', 'private'}
+
+
+def function_end(text, pos):
+    """Index of the end of the function body containing pos: the next line that starts with '}'."""
+    m = re.compile(r'^\}', re.M).search(text, pos)
+    return m.start() if m else len(text)
+
+
+FUNC = re.compile(r'^[A-Za-z_][^;{}\n]*\)[ \t]*(?:const)?[ \t]*\n?\{', re.M)
+
+
+def in_function(text, pos):
+    """True when pos is inside a function body (a column-0 definition opened before it and not yet closed)."""
+    start = None
+    for m in FUNC.finditer(text, 0, pos):
+        start = m.end()
+    if start is None:
+        return False
+    return not re.search(r'^\}', text[start:pos], re.M)
+
+
+def call_site(body, at):
+    """(callee name, argument index) of the call whose argument list contains body[at]; None if not a call."""
+    depth, i, idx = 0, at, 0
+    while i > 0:
+        i -= 1
+        c = body[i]
+        if c == ')':
+            depth += 1
+        elif c == '(':
+            if depth == 0:
+                m = re.search(r'(\w+)\s*$', body[:i])
+                return (m.group(1), idx) if m else None
+            depth -= 1
+        elif c == ',' and depth == 0:
+            idx += 1
+        elif c in ';{}' and depth == 0:
+            return None
+    return None
+
+
+def amp_to_ref(text, m, body, u, typ, args, end):
+    site = call_site(body, u.start())
+    if not site:
+        return None
+    callee, idx = site
+    short = typ.split('::')[-1]
+    decls = [d for d in re.finditer(r'\b%s\s*\(([^()]*)\)\s*(?:const\s*)?;' % re.escape(callee), text)
+             if re.search(r'^[ \t]*(?:virtual\s+|static\s+)?[\w:<>]+[\s*&]+(?:__\w+\s+)?$',
+                          text[text.rfind('\n', 0, d.start()) + 1:d.start()])]
+    if len(decls) != 1:
+        return None  # declared in a header, overloaded or unknown: left for review
+    d = decls[0]
+    params = d.group(1).split(',')
+    if idx >= len(params) or not re.search(r'\b%s\s*\*' % re.escape(short), params[idx]):
+        return None
+    params[idx] = re.sub(r'(?:const\s+)?([\w:<>]*%s)\s*\*' % re.escape(short), r'const \1&', params[idx])
+    temp = '%s(%s)' % (typ.replace('const ', ''), (args or '').strip())
+    amp = body.rfind('&', 0, u.start())
+    body = body[:amp] + temp + body[u.end():]
+    # rebuild: text up to the declaration (with the callee's declaration fixed if before it), the body, the rest
+    head = text[:m.start()]
+    tail = text[end:]
+    new_decl = d.group(0).replace(d.group(1), ','.join(params))
+    if d.start() < m.start():
+        head = head[:d.start()] + new_decl + head[d.end():]
+    elif d.start() >= end:
+        off = d.start() - end
+        tail = tail[:off] + new_decl + tail[off + len(d.group(0)):]
+    else:
+        return None
+    return head + body + tail
+
+
+def to_temporaries(text):
+    count = 0
+    pos = 0
+    while True:
+        m = DECL.search(text, pos)
+        if not m:
+            return text, count
+        indent, typ, name, paren, args = m.groups()
+        pos = m.end()
+        if typ.split('::')[-1] in BUILTIN or typ in BUILTIN or not indent or not in_function(text, m.start()):
+            continue
+        end = function_end(text, m.end())
+        body = text[m.end():end]
+        uses = [u for u in re.finditer(r'(?<![\w.>])%s\b' % re.escape(name), body)]
+        if len(uses) != 1:
+            continue
+        u = uses[0]
+        before = body[:u.start()].rstrip()
+        after = body[u.end():].lstrip()
+        if before.endswith('&') and not before.endswith('&&'):
+            # f(..., &name, ...): pass a temporary by const reference, if f is declared in this file with T*
+            new = amp_to_ref(text, m, body, u, typ, args, end)
+            if new is not None:
+                text = new
+                pos = m.start()
+                count += 1
+            continue
+        if after.startswith(('.', '->', '[', '=', '++', '--')) or before.endswith(('.', '->')):
+            continue
+        if not (before.endswith(('(', ',', '= ', '=')) or re.search(r'=\s*$', before)):
+            continue
+        temp = '%s(%s)' % (typ.replace('const ', ''), (args or '').strip())
+        body = body[:u.start()] + temp + body[u.end():]
+        text = text[:m.start()] + text[m.end():m.end()] + body + text[end:]
+        pos = m.start()
+        count += 1
