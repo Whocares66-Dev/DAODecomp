@@ -9,6 +9,9 @@
 class TwoDimArrayCache {
 public:
     class Entry;
+    // inline: g_projectileCache's dynamic initializer 0x00AD3370 builds entryList (ListQueue(0) 0x004C5C60) and
+    // entryMap (the hash 0x00749F20, then its two defaults at +0x40/+0x44 zeroed) itself; entryLimit is left alone
+    TwoDimArrayCache() : entryList(0) {}
     virtual Entry* CreateEntry() = 0;          // slot 0
     virtual ~TwoDimArrayCache();               // slot 1: 0x00749D10
     Entry* GetEntry(unsigned int key);         // 0x004E1140

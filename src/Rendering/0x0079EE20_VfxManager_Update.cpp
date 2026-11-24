@@ -1,6 +1,3 @@
-#define list real_list
-#include <list>
-#undef list
 #include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
 class CCVisualEffect {
 public:

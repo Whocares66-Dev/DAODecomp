@@ -78,3 +78,22 @@ Target: include/CProjectileManager.h with no private copies, its includers on th
 - 0x007E68B0 (CastRecordHolder::Get`adjustor{1160}') is a CProjectile member: add ecx,0x488; jmp 0x006972A0 (the
   records' cast record). Our header calls it CProjectile::GetCastRecord.
 - TwoDimArrayCache's entryMap is an ECHashMap (0x30), so the class is 0x48: structs.csv has it as a 0xC std::map.
+
+## Measured
+
+1148 units: every unit reaching a changed header (CProjectileManager.h, CProjectile.h, TwoDimArrayCache.h,
+Core/ListQueue.h, ECBase/ECDynArray.h, ECBase/ECHashMap.h, CCObject.h, ProjectileLoadTask.h, ProjectileInitTask.h)
+plus every changed or deleted file, checked here and in an export of master 0fe577dc5 (scratch/cp/measure.py).
+
+| | MATCH | no-compile |
+|---|---|---|
+| master | 2310 of 2401 | 0 |
+| branch | 2314 of 2401 | 0 |
+
+Gained 6 (FireProjectile, FIREPROJECTILE, both OnAnimEventProjectileLoads, RemoveProjectile, ProjectileInitTask::
+Execute); lost 2, both byte-identical and failing only on 0x004DF9D0's library name (TwoDimArrayCache::GetEntry
+0x004E1140, ReleaseReference 0x004E1210). No non-matching function scores worse.
+
+TwoDimArrayCache's constructor is inline (g_projectileCache's dynamic initializer 0x00AD3370 builds the list with
+ListQueue(0) and the hash itself), so the caches' vftable-emitting helpers compile again; VfxManager::Update no longer
+renames std::list around <list>.
