@@ -151,3 +151,23 @@ HG3 prerequisite findings (class by class)
 - GASFunctionObject/GASAsFunctionObject (exe vftables 0xB4EBFC / 0xB4ED3C, adjustor at +0x10) and the exe's Call(Args*, Ref*, const char*)
   have no gfx counterpart (gfx has GASAsFunctionDef::Invoke); not started.
 - GASFnCall 0x24, builtin table 0x260, GFxSprite +0x1A8, SuppressActionErrors +0xE8: not started.
+
+HG3 slot map (read from the exe vftables and the matched FUN_ units; gfx names where the behaviour agrees)
+- GASObject primary vtable (0xB49B4C) = gfx's GASObject virtuals exactly: 0 dtor, 1 SetValue(env, value) [NoOp_8], 2 GetValue [0x99AE00 writes
+  type 0], 3 DoesImplement [0x920690, this==p2], 4/5 GetASCharacter const/non-const [ReturnZero]. No change needed.
+- GASObjectInterface (0xB4F704), 23 slots, game order: 0 dtor, 1 GetTextValue, 2 GetObjectType, 3 SetMember(env, GASValue name, ...) [0x99AE10,
+  converts the name with GASValue::ToString and calls slot 4], 4 SetMember(env, GASString,...) [0x99D7D0], 5 GetMember(env, GASValue name, val*)
+  [0x99AE60 -> slot 6], 6 GetMember(GASString) [0x9C7860 in the tables], 7 FindMember [0x99D240], 8 DeleteMember [0x99CD30], 9 SetMemberFlags
+  [0x99D290], 10 VisitMembers [0x99BE70], 11 HasMember [0x99C840], 12 SetMemberRaw [0x99D040], 13 GetMemberRaw [0x99C5A0], 14 ToFunction
+  [0x99ADD0], 15 Set__proto__ [0x920440], 16 Get__constructor__ [0x9203E0], 17 IsSuper, 18 a second no-argument bool (named IsBuiltinPrototype),
+  19 AddInterface [NoOp_12], 20 InstanceOf [0x99B640, ReturnFalse_12 in the base], 21 Watch [0x99DC90], 22 Unwatch [0x99D320].
+  gfx/GFxObject.h now has this order (the three added virtuals); 132 units that include gfx/ headers: 679/682 before and after, nothing moved
+  (scratch/t/measure.py). Signature differences left: the game's Set__proto__ and Get__constructor__ take the environment, gfx's take the
+  string context; the game's Get__constructor__ writes a GASValue.
+- GASFunctionObject / GASAsFunctionObject: the game's GASFunctionObject is abstract with the function-definition virtuals merged in
+  (slot 6 = GetEnvironment(fn, GPtr<character>*), slot 7 = 0x981B70 = Invoke(fn, GASLocalFrame*, const char* methodName), 8 IsCFunction-like
+  ReturnFalse, 9 ReturnFalse_4 ...), and GASAsFunctionObject carries the as-definition members itself (+0x3C action buffer, +0x40 with stack,
+  +0x4C/+0x50 start/length, +0x54/+0x58 arguments, flags +0x68, ExecType +0x6A, register count +0x6B). gfx instead has GASFunctionObject holding a
+  GASFunctionDef* Def with GASAsFunctionDef::Invoke. Reconciling means a GASAsFunctionObject class in gfx on the game's layout plus changing
+  the ~6000 lines of unmatched text in GFxAction_unit.cpp that go through Def: not done.
+- Not started: GASFnCall 0x24, the 0x260 builtin table, GFxSprite +0x1A8, SuppressActionErrors +0xE8, the unit conversions.
