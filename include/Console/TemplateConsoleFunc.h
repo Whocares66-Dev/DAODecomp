@@ -11,7 +11,7 @@ namespace Console {
 template<class T>
 class TemplateConsoleFunc : public ConsoleFunc {
 public:
-    TemplateConsoleFunc(const wchar_t* name, T function, bool flag);
+    TemplateConsoleFunc(const ECBase::ECString& name, T function, bool flag);
     virtual void* ExecuteNoArguments();  // slot 0
     virtual void* Execute(void* args);   // slot 1
     virtual ~TemplateConsoleFunc();      // slot 2

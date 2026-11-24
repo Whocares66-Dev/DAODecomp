@@ -1,14 +1,6 @@
 #include "C2DASource.h"
-#define wstring WideBasicString
 #include "ECBase/ECString.h"
-#undef wstring
-// Isolate the legacy dependency declarations supplied by InputWord.h.
-#define vector InputWordVector
-#define ECBase InputWordECBase
-#include "InputWordLegacyTypes.h"
 #include "InputWord.h"
-#undef ECBase
-#undef vector
 // CRules.h carries its own shorter C2DASource declaration.
 #include "CRules.h"
 struct LocalTextStorage {};
@@ -53,7 +45,7 @@ void Input::ResetKeys() {
         if (table) {
             unsigned crc = g_ClientOptions->unk118.GetAddress_0xC()->Crc32();
             if (table->FindColumn(crc) == -1)
-                crc = ((ECBase::ECString&)std::wstring(L"EN-US")).Crc32();
+                crc = ECBase::ECString(L"EN-US").Crc32();
             for (int row = 0; row < ((int (__thiscall*)(C2DASource*))(*(void***)table)[5])(table); ++row) {
                 LocalText actionStorage;
                 ECBase::ECString& action = actionStorage.get();
@@ -65,7 +57,7 @@ void Input::ResetKeys() {
                     if (action.Left(action.size()-2) == L"TeleportPlayer--DEBUG")
                         continue;
                     InputWord word;
-                    mappings->SetKey(action.Left(action.size()-2), (InputWord*)word.Parse((InputWordECBase::ECString*)&key), !(action.Right(2) == L"_0"), false);
+                    mappings->SetKey(action.Left(action.size()-2), (InputWord*)word.Parse(&key), !(action.Right(2) == L"_0"), false);
                 }
             }
             SetPerformActionKeys();

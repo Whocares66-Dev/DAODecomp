@@ -15,26 +15,14 @@ namespace InputCode {
 bool IsGamepadButton(unsigned int code) { return code <= 31; }
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
-
 class InputNames {
 public:
     static InputNames* Get();
     bool HasName(const ECBase::ECString& name);
     InputWord WordOf(const ECBase::ECString& name);
-std::wstring NameOf(unsigned int* word);
+ECBase::ECString NameOf(unsigned int* word);
 };
 
-__forceinline ECBase::ECString* ElemAt(std::vector<std::wstring>& v, unsigned int i) {
-    return (v.first == 0 || i >= v.size())
-        ? (ECBase::ECString*)&ECBase::ECDynArray<ECBase::ECString>::s_default
-        : (ECBase::ECString*)(v.first + i);
-}
 
 #include <stddef.h>
 namespace {
@@ -130,17 +118,17 @@ copy:
 // FUNCTION: 0x008823C0
 unsigned int* InputWord::Parse(ECBase::ECString* text) {
     value = 0;
-    std::vector<std::wstring> parts(0);
+    ECBase::ECDynArray<ECBase::ECString> parts(0);
     text->Split(L"+", &parts);
     if (parts.size() != 0) {
         unsigned int flags = 0;
         for (unsigned int i = 0; i < parts.size() - 1; ++i) {
-            if (ElemAt(parts, i)->Trim(L" \t").EqualsNoCase(L"shift")) { flags |= 0x100000; } else {
-            if (ElemAt(parts, i)->Trim(L" \t").EqualsNoCase(L"control")) { flags |= 0x200000; } else {
-            if (ElemAt(parts, i)->Trim(L" \t").EqualsNoCase(L"alt")) flags |= 0x400000;
+            if (parts.GetOrDefault(i)->Trim(L" \t").EqualsNoCase(L"shift")) { flags |= 0x100000; } else {
+            if (parts.GetOrDefault(i)->Trim(L" \t").EqualsNoCase(L"control")) { flags |= 0x200000; } else {
+            if (parts.GetOrDefault(i)->Trim(L" \t").EqualsNoCase(L"alt")) flags |= 0x400000;
             }}
         }
-        ECBase::ECString last = ((ECBase::ECString*)parts.back())->Trim(L" \t");
+        ECBase::ECString last = parts.Back().Trim(L" \t");
         if (InputNames::Get()->HasName(last)) {
             value = InputNames::Get()->WordOf(last).value | flags;
         }
@@ -150,11 +138,11 @@ unsigned int* InputWord::Parse(ECBase::ECString* text) {
 
 // From src/Input/0x0088E560_InputWord_ToIniText.cpp
 // FUNCTION: 0x0088E560
-std::wstring InputWord::ToIniText() const {
+ECBase::ECString InputWord::ToIniText() const {
     if (value == 0) {
         return L"";
     }
-    std::wstring text(L"");
+    ECBase::ECString text(L"");
     if (value & 0x100000) text.append(L"Shift + ");
     if (value & 0x400000) text.append(L"Alt + ");
     if (value & 0x200000) text.append(L"Control + ");

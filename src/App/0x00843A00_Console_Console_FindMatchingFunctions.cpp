@@ -1,17 +1,8 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include <map>
-// Keep the ConsoleFunc header's standalone string declaration separate from VC8 STL.
-#define std ConsoleFuncStd
+#include "ECBase/ECDynArray.h"
 #include "Console/ConsoleFunc.h"
-#undef std
-
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool freeMemory);
-};
-}
 
 namespace Console { class Console; }
 struct Iter {
@@ -62,8 +53,7 @@ void Console::Console::FindMatchingFunctions(ECBase::ECString* prefix)
         for (;;) {
             f = w.get(this);
             if (f) {
-                const ConsoleFuncStd::wstring& name = f->vf0C();
-                ECBase::ECString* s = (ECBase::ECString*)&name;
+                ECBase::ECString* s = (ECBase::ECString*)&f->vf0C();
                 if (s->PrefixEqualsNoCase(prefix, n) == true) {
                     unkDC.push_back(f);
                 }

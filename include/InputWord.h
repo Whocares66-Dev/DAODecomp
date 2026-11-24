@@ -1,6 +1,5 @@
 #pragma once
 
-namespace std { class wstring; }
 namespace ECBase { class ECString; }
 
 class InputWord {
@@ -22,6 +21,6 @@ public:
     void CopyDword(const InputWord* src);
     static InputWord* __cdecl Validated(InputWord* out, unsigned int unused, InputWord* word);
     unsigned int* Parse(ECBase::ECString* text);
-    std::wstring ToIniText() const;
+    ECBase::ECString ToIniText() const;
     union { unsigned int value; unsigned int word; unsigned short unk0; };
 };
