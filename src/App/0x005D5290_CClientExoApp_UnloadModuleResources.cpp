@@ -15,17 +15,14 @@
 // These published headers contain independent compatibility declarations.
 namespace TlkStd { using namespace std; }
 #define std TlkStd
-#define ECBase TlkBase
 #define Messages TlkMessages
 #include "CTlkTable.h"
 #undef Messages
-#undef ECBase
 #undef std
 
 // Reuse the message base brought in by CTlkTable's canonical RimLoadedMessage.
 namespace RimMessages { typedef TlkMessages::GameMessage GameMessage; }
 #define std RimStd
-#define ECBase RimBase
 #define Messages RimMessages
 #define RimLoadedMessage TreeRimLoadedMessage
 #define RimUnloadedMessage TreeRimUnloadedMessage
@@ -33,25 +30,22 @@ namespace RimMessages { typedef TlkMessages::GameMessage GameMessage; }
 #undef RimUnloadedMessage
 #undef RimLoadedMessage
 #undef Messages
-#undef ECBase
 #undef std
 
 namespace ProjectileStd { using ::std::pair; }
 #define std ProjectileStd
-#define ECBase ProjectileBase
 #define Core ProjectileCore
 #define CClientExoApp ProjectileClientExoApp
 #define _invalid_parameter_noinfo projectile_invalid_parameter_noinfo
 #include "CProjectileManager.h"
 #undef CClientExoApp
 #undef Core
-#undef ECBase
 #undef std
 
 namespace ECResMan {
 class ResMan {
 public:
-    void ReleaseRim(const std::wstring& name);
+    void ReleaseRim(const ECBase::ECString& name);
 };
 ResMan* __cdecl Manager();
 }
@@ -86,11 +80,11 @@ __forceinline void* operator new(unsigned int, wchar_t* p) { return p; }
 // Backing storage keeps the original stack buffer and string lifetime.
 struct ModuleNameStorage {
     wchar_t buffer[14];
-    __forceinline ModuleNameStorage(const std::wstring& value) {
-        new (buffer) std::wstring(value);
+    __forceinline ModuleNameStorage(const ECBase::ECString& value) {
+        new (buffer) ECBase::ECString(value);
     }
     __forceinline ~ModuleNameStorage() {
-        ((std::wstring*)buffer)->~wstring();
+        ((ECBase::ECString*)buffer)->~ECString();
     }
 };
 
@@ -113,15 +107,15 @@ int CClientExoApp::UnloadModuleResources()
         u->vf3(1);
         this->unk108 = 0;
     }
-    { std::wstring rim(L"moduleglobal.rim"); ECResMan::Manager()->ReleaseRim(rim); }
-    { std::wstring rim(L"extradesignerscripts.rim"); ECResMan::Manager()->ReleaseRim(rim); }
-    RIMTreeManager* manager = this->moduleResourceManager; ModuleNameStorage name(*(std::wstring*)((char*)manager + 0x60));
+    { ECBase::ECString rim(L"moduleglobal.rim"); ECResMan::Manager()->ReleaseRim(rim); }
+    { ECBase::ECString rim(L"extradesignerscripts.rim"); ECResMan::Manager()->ReleaseRim(rim); }
+    RIMTreeManager* manager = this->moduleResourceManager; ModuleNameStorage name(*(ECBase::ECString*)((char*)manager + 0x60));
     {
-        std::wstring empty(L"");
-        std::wstring space(L" ");
+        ECBase::ECString empty(L"");
+        ECBase::ECString space(L" ");
         ((ECBase::ECString*)&name)->ReplaceAll((ECBase::ECString*)&space, (ECBase::ECString*)&empty);
     }
-    g_tlkTable->UnloadFile(*(TlkBase::ECString*)&name);
+    g_tlkTable->UnloadFile(*(ECBase::ECString*)&name);
     return 1;
 }
 

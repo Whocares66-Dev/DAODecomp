@@ -10,16 +10,6 @@ public:
     template<class T> void VectorRemoveValue(T value);
 };
 
-namespace ECBase {
-template<> struct ECDynArray<void*> {
-    std::vector<void*> storage;
-    void InsertAt(void* value, unsigned int index);
-};
-template<> struct ECDynArray<unsigned int> {
-    std::vector<unsigned int> storage;
-    static unsigned int s_default;
-};
-}
 
 namespace SmartData {
 template<class T> class Attribute {
@@ -76,7 +66,7 @@ public:
     int pad0[0x1E8 / 4];
     SmartData::Attribute<unsigned int> leader;
     int pad1[(0x234 - 0x1F8) / 4];
-    ECBase::ECDynArray<void*> activePartyIds;
+    ECBase::ECDynArray<unsigned int> activePartyIds;
     void RebuildSelectedCreatures();
     void RebuildBar();
     void SetLeader(volatile unsigned int id);
@@ -94,19 +84,11 @@ void CCParty::SetLeader(volatile unsigned int id)
             g_tlkTable->SetGender(DAT_00AF1111);
         else
             g_tlkTable->SetGender(DAT_00AF1110);
-        ECBase::ECDynArray<void*>& ids = self->activePartyIds;
-        if (((Core*)&ids.storage)->VectorContains((unsigned int*)&id)) {
-            unsigned int* p = (unsigned int*)ids.storage.first;
-            unsigned int n;
-            if (p == 0 || (n = ((int)ids.storage.last - (int)p) >> 2) == 0) {
-                p = &ECBase::ECDynArray<unsigned int>::s_default;
-            } else {
-                if (!(n > 0)) _invalid_parameter_noinfo();
-                p = (unsigned int*)ids.storage.first;
-            }
-            if (*p != leaderId) {
-                ((Core*)&ids.storage)->VectorRemoveValue<void*>((void*)&id);
-                ids.InsertAt((void*)&id, 0);
+        ECBase::ECDynArray<unsigned int>& ids = self->activePartyIds;
+        if (((Core*)&ids)->VectorContains((unsigned int*)&id)) {
+            if (static_cast<const ECBase::ECDynArray<unsigned int>&>(ids)[0] != leaderId) {
+                ((Core*)&ids)->VectorRemoveValue<void*>((void*)&id);
+                ids.InsertAt(const_cast<unsigned int&>(id), 0);
                 self->RebuildSelectedCreatures();
                 self->RebuildBar();
             }

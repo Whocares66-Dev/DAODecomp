@@ -23,15 +23,7 @@
 #define ECDynArray TlkDynArray
 #define Observer TlkObserver
 #define Stub TlkStub
-namespace TalkTableContainers {
-using std::_Vector_iterator;
-using std::allocator;
-using std::_Container_base;
-using ECBase::ECString;
-}
-#define std TalkTableContainers
 #include "CTlkTable.h"
-#undef std
 #undef Stub
 #undef Observer
 #undef ECDynArray

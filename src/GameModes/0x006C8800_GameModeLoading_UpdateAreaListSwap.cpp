@@ -9,7 +9,12 @@
 #define DAO_AREA_EXTERNAL_WSTRING
 #include "CSAreaList.h"
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
+// CSAreaList.h carries its own vector and ECDynArray: keep the real ones RIMTreeManager.h brings apart.
+#define vector RimVector
+#define ECDynArray RimDynArray
 #include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
+#undef ECDynArray
+#undef vector
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 // The executable calls the scalar find overload out of line. This is only an
 // instantiation declaration; the VC8 implementation remains unchanged.

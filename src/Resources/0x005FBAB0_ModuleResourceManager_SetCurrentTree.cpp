@@ -10,11 +10,11 @@ namespace std {
 
 class ModuleResourceManager : public RIMTreeManager {
 public:
-    std::wstring loadedModuleName;
+    ECBase::ECString loadedModuleName;
     RIMTree* currentTree;
     bool resourcesLoaded;
     bool rulesLoaded;
-    std::vector<std::wstring> packageNames;
+    std::vector<ECBase::ECString> packageNames;
     bool SetCurrentTree(void* name);
 };
 

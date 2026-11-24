@@ -13,15 +13,7 @@
 #undef wstring
 #define Observer TlkObserver
 #define Stub TlkStub
-namespace TalkTableContainers {
-using std::_Vector_iterator;
-using std::allocator;
-using std::_Container_base;
-using ECBase::ECString;
-}
-#define std TalkTableContainers
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
-#undef std
 #undef Stub
 #undef Observer
 #include "NameRegistry.h"  // verified class header (tools/adopt.py)

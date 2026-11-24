@@ -1,8 +1,7 @@
 #include "../../include/CTlkTable.h"
 #include "MessageRegistry.h"
  
-__forceinline static int VecSize(std::vector<CTlkTable::TlkEntry>* v) { CTlkTable::TlkEntry* first=(CTlkTable::TlkEntry* volatile&)v->first; return first==0?0:((char*)(CTlkTable::TlkEntry* volatile&)v->last-(char*)first)/12; }
-namespace ECResMan { class ResMan { public: bool HasResource(const std::wstring&); }; ResMan* __cdecl Manager(); }
+namespace ECResMan { class ResMan { public: bool HasResource(const ECBase::ECString&); }; ResMan* __cdecl Manager(); }
 struct ClientOptions { int pad[0x118/4]; Stub langOption; }; extern ClientOptions* g_ClientOptions;
 ECBase::ECString __cdecl FUN_004C35F0(const wchar_t*,void*); extern unsigned DAT_00AF046C;
 typedef Messages::Private::MemberFunctionMessageHandler<CTlkTable,RimLoadedMessage,&CTlkTable::HandleMessage> RimLoadedHandler;
@@ -12,36 +11,31 @@ class EclipseGame { public: char pad0[0xc8]; UnkC8Object* unkC8; static EclipseG
 // FUNCTION: 0x004E4990
 bool CTlkTable::GetString(unsigned int strref, ECBase::ECString* out, int unused)
 {
-    unsigned int i = 0;
-    int off = 0;
-    while (i < Size()) {
-        unsigned count = Size();
-        TlkEntry* p = i < count ? (TlkEntry*)((int)entries.first + off) : &s_defaultEntry;
-        const wchar_t* pw = (const wchar_t*)p->file->FindString(strref);
+    for (unsigned int i = 0; i < entries.size(); ++i) {
+        const TlkEntry& e = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[i];
+        const wchar_t* pw = (const wchar_t*)e.file->FindString(strref);
         if (pw) { out->Assign(pw); return true; }
-        ++i; off += 12;
     }
     return false;
 }
 
-// From src/Resources/0x004E4B10_CTlkTable_EraseVectorElementAt.cpp
+// From src/Resources/0x004E4B10 (ECDynArray<CTlkTable::TlkEntry>::RemoveAt)
 // FUNCTION: 0x004E4B10
-template<> void __thiscall CTlkTable::EraseVectorElementAt(std::vector<CTlkTable::TlkEntry>& entries, unsigned int index)
+template<> void ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt(unsigned int index)
 {
-    if (index < entries.size()) {
-        entries.erase(entries.begin() + index, entries.begin() + index + 1);
-    }
+    if (this->_Myfirst != 0 && index < this->size())
+        this->erase(this->begin() + index, this->begin() + index + 1);
 }
 
 // From src/Resources/0x004E4BD0_CTlkTable_UnloadFile.cpp
 // FUNCTION: 0x004E4BD0
 bool CTlkTable::UnloadFile(const ECBase::ECString& name)
 {
-    for (unsigned index = 0; index < ((ECBase::ECDynArray<TlkEntry>&)entries).Size(); ++index) {
-        TlkFile* file = ((ECBase::ECDynArray<TlkEntry>&)entries).At(index, s_defaultEntry).file;
+    for (unsigned index = 0; index < entries.size(); ++index) {
+        TlkFile* file = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[index].file;
         if (file && file->fileName == name) {
             delete file;
-            EraseVectorElementAt(entries, index);
+            entries.RemoveAt(index);
             --index;
         }
     }
@@ -52,12 +46,10 @@ bool CTlkTable::UnloadFile(const ECBase::ECString& name)
 // FUNCTION: 0x004E4CA0
 CTlkTable::~CTlkTable()
 {
-    std::vector<TlkEntry>* v = &entries;
-    for (unsigned i = 0; i < VecSize(v); ++i) {
-        TlkFile* p = (i < VecSize(v) ? ((TlkEntry* volatile&)v->first)[i] : s_defaultEntry).file;
+    for (unsigned i = 0; i < entries.size(); ++i) {
+        TlkFile* p = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[i].file;
         if (p != 0) {
-            p->fileName.~ECString();
-            ::operator delete(p);
+            delete p;
         }
     }
 }
@@ -116,38 +108,21 @@ void CTlkTable::RegisterHandler_RimUnloadedMessage()
     reg->Register((unsigned int*)&CTlkTable::s_classInfo, (unsigned int*)&RimUnloadedMessage::s_classInfo, (unsigned int)h);
 }
 
-// From src/Resources/0x004E56E0_CTlkTable_InsertVectorElementAt.cpp
+// From src/Resources/0x004E56E0 (ECDynArray<CTlkTable::TlkEntry>::InsertAt)
 // FUNCTION: 0x004E56E0
-template<class T> void __thiscall CTlkTable::InsertVectorElementAt(std::vector<T>& entries, void* value, unsigned index)
+template<> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTable::TlkEntry& value, unsigned int index)
 {
-    if (index < entries.size()) {
-        T* first = entries.first;
-        T* last = entries.last;
-        if (first > last) {
-            _invalid_parameter_noinfo();
-        }
-        struct Pair {
-            unsigned a;
-            T* b;
-        } local;
-        local.b = first;
-        T* pos = first + index;
-        if (pos > entries.last || pos < entries.first) {
-            _invalid_parameter_noinfo();
-        }
-        entries.insert(&local.a, &entries, pos, value);
-        return;
-    }
-    entries.push_back(value);
+    if (this->_Myfirst != 0 && index < this->size())
+        this->insert(this->begin() + index, value);
+    else
+        this->push_back(value);
 }
-
-template void __thiscall CTlkTable::InsertVectorElementAt(std::vector<TlkEntry>& entries, void* value, unsigned index);
 
 // From src/Resources/0x004E5770_CTlkTable_HandleMessage_RimLoadedMessage.cpp
 // FUNCTION: 0x004E5770
 bool CTlkTable::HandleMessage_RimLoadedMessage(void* msg)
 {
-    TlkFile* f = ((TlkFile*)this)->Create(*(std::wstring*)((char*)msg + 4));
+    TlkFile* f = ((TlkFile*)this)->Create(*(ECBase::ECString*)((char*)msg + 4));
     if (f != 0) {
 
         TlkEntry e; e.file = f; entries.push_back(e);
@@ -157,11 +132,11 @@ bool CTlkTable::HandleMessage_RimLoadedMessage(void* msg)
 
 // From src/Resources/0x004E5810_CTlkTable_LoadFile.cpp
 // FUNCTION: 0x004E5810
-bool CTlkTable::LoadFile(const std::wstring& stem, const std::wstring& name, bool female)
+bool CTlkTable::LoadFile(const ECBase::ECString& stem, const ECBase::ECString& name, bool female)
 {
  const char* text = "_f";
  if (!female) text = "";
- std::wstring path = stem + name + text;
+ ECBase::ECString path = stem + name + text;
  Resources res = Resources::Find(path + ".tlk", DAT_00AF046C);
  if (res.State() == 2) {
   TlkFile* tlk = new TlkFile(stem);
@@ -180,9 +155,9 @@ bool CTlkTable::LoadFile(const std::wstring& stem, const std::wstring& name, boo
 
 // From src/Resources/0x004E5A80_CTlkTable_LoadTables.cpp
 // FUNCTION: 0x004E5A80
-bool CTlkTable::LoadTables(const std::wstring& name)
+bool CTlkTable::LoadTables(const ECBase::ECString& name)
 {
-    std::wstring stem(name);
+    ECBase::ECString stem(name);
     ECBase::ECString lang = FUN_004C35F0(L"_", g_ClientOptions->langOption.GetAddress_0xC());
 
     if (!ECResMan::Manager()->HasResource(stem + lang + ".tlk")) {
@@ -204,29 +179,18 @@ bool CTlkTable::LoadTables(const std::wstring& name)
 // FUNCTION: 0x004E5CF0
 void CTlkTable::SetGender(bool female)
 {
-    unsigned int index = 0;
-    Vec* v = (Vec*)&entries;
-    volatile int offset = 0;
-    for (;;) {
-        if (index >= v->Size())
-            break;
-        TlkEntry* e = index < v->Size() ? (TlkEntry*)(v->first + offset) : &s_defaultEntry;
-        {
-        TlkEntry local = *e;
-        std::wstring* text = &local.file->fileName; std::wstring name(*text);
-        if (local.flag != 0) {
+    for (unsigned int index = 0; index < entries.size(); ++index) {
+        TlkEntry local = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[index];
+        ECBase::ECString* text = &local.file->fileName; ECBase::ECString name(*text);
+        if (local.female) {
             if (female == true) {
-                ((CTlkTable*)v)->EraseVectorElementAt(index);
-                ((CTlkTable*)v)->InsertVectorElementAt(&local, 0);
+                entries.RemoveAt(index);
+                entries.InsertAt(local, 0);
             }
         } else if (!female) {
-            ((CTlkTable*)v)->EraseVectorElementAt(index);
-            ((CTlkTable*)v)->InsertVectorElementAt(&local, 0);
+            entries.RemoveAt(index);
+            entries.InsertAt(local, 0);
         }
-
-        }
-        ++index;
-        offset += 12;
     }
 }
 
@@ -317,7 +281,7 @@ void CTlkTable::CreateGlobal()
 {
     g_tlkTable = new CTlkTable();
     {
-        std::wstring core(L"Core");
+        ECBase::ECString core(L"Core");
         g_tlkTable->LoadTables(&core);
     }
     if (EclipseGame::Get() != 0) {

@@ -10,15 +10,9 @@
 
 #include <intrin.h>
 #include <new>
-#define vector RimVector
-#define wstring RimWString
-#define ECDynArray RimDynArray
 #define ClassInfo RimClassInfo
 #include "RIMTreeManager.h"
 #undef ClassInfo
-#undef ECDynArray
-#undef wstring
-#undef vector
 
 #define vector EffectVector
 #define Stub EffectStub
@@ -27,7 +21,9 @@
 #undef vector
 #include "CGameObject.h"
 
+#define ECDynArray ObserverDynArray
 #include "Messages/Private/ObserverArray.h"
+#undef ECDynArray
 
 namespace ECBase {
 template<class T> class ECHashParams;
