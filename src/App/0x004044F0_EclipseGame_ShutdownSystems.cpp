@@ -1,8 +1,10 @@
-namespace std { class wstring { public: int data[7]; wstring(const wchar_t*); ~wstring(); }; }
+#include "ECBase/ECString.h"
 class CClientExoApp { public: void SendShutdownTelemetry(); }; extern CClientExoApp* g_clientExoApp;
 class AddInsManager { public: void ReleaseAllResources(); };
 class OnlineFeatures { public: void Shutdown(); };
 namespace ECResMan { class ResMan { public: bool ReleaseRim(void*); }; ResMan* Manager(); }
+// ReleaseRim takes the name's address: a literal passed straight to a const ECString& helper (AGENTS.md).
+static __forceinline bool ReleaseRimNamed(const ECBase::ECString& name) { return ECResMan::Manager()->ReleaseRim((void*)&name); }
 namespace Graphics { void SetMultiProcessorMode(bool); }
 namespace EngineServices { int Get(); void* GetLog(); }
 class ECLog { public: static void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
@@ -32,10 +34,10 @@ bool EclipseGame::ShutdownSystems() {
  if (!((Stub*)this)->ReturnTrue()) { LOG(0x7a0,0,"Shutdown of graphics system failed"); failed=true; }
  LOG(0x7a5,0x16,"Shutdown - Input");
  if (!((Stub*)this)->ReturnTrue()) { LOG(0x7a9,0,"Shutdown of input system failed"); failed=true; }
- { std::wstring name(L"globalvfx.rim"); ECResMan::Manager()->ReleaseRim(&name); }
- { std::wstring name(L"guiglobal.rim"); ECResMan::Manager()->ReleaseRim(&name); }
- { std::wstring name(L"designerscripts.rim"); ECResMan::Manager()->ReleaseRim(&name); }
- { std::wstring name(L"global.rim"); ECResMan::Manager()->ReleaseRim(&name); }
+ ReleaseRimNamed(L"globalvfx.rim");
+ ReleaseRimNamed(L"guiglobal.rim");
+ ReleaseRimNamed(L"designerscripts.rim");
+ ReleaseRimNamed(L"global.rim");
  LOG(0x7b6,0x16,"Shutdown - Graphics");
  if (!ShutdownGraphics()) { LOG(0x7ba,0,"Shutdown of graphics system failed"); failed=true; }
  LOG(0x7bf,0x16,"Shutdown - Sound");

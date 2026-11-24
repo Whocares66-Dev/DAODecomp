@@ -1,11 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class MusicThemeWrapper;
 
@@ -27,22 +20,23 @@ public:
     bool SetTrack(void* track, bool flag, bool force);
 };
 
+// The callees take the name's address: a literal passed straight to a const ECString& helper (AGENTS.md).
+static __forceinline bool SetThemeNamed(MusicController* c, const ECBase::ECString& name) { return c->SetTheme((void*)&name, false); }
+static __forceinline bool SetTrackNamed(MusicController* c, const ECBase::ECString& name) { return c->theme->SetTrack((void*)&name, false, false); }
+
 // FUNCTION: 0x005BBA20
 void MusicController::StartCreditsMusic()
 {
     if (endOfGameCredits != 0) {
-        std::wstring track(L"music/_EndOfGameCredits");
-        SetTheme(&track, false);
+        SetThemeNamed(this, L"music/_EndOfGameCredits");
     }
     else {
         if (theme == 0) return;
         if (creditsUseChargenTrack != 0) {
-            std::wstring track(L"chargen");
-            theme->SetTrack(&track, false, false);
+            SetTrackNamed(this, L"chargen");
         }
         else {
-            std::wstring track(L"credits_df");
-            theme->SetTrack(&track, false, false);
+            SetTrackNamed(this, L"credits_df");
         }
     }
 }

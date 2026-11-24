@@ -1,7 +1,5 @@
-namespace ECBase { struct ECString { int v; }; template<class T> class ECHashParams; template<class K,class V,class P> class ECHashMap; }
-namespace std {
-class wstring { public: wstring(const wchar_t*); ~wstring(); int pad0; union { wchar_t buf[8]; wchar_t* ptr; }; unsigned size, capacity; };
-}
+#include "ECBase/ECString.h"
+namespace ECBase { template<class T> class ECHashParams; template<class K,class V,class P> class ECHashMap; }
 unsigned Crc32Wide(void*,int);
 namespace Messages {
 class MessageReceiver { public: virtual void* __cdecl GetClassInfo(); virtual void* Clone()=0; virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
@@ -25,9 +23,13 @@ SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::Inter
 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrInt;
 Response(const void*,int); virtual ~Response();
 };
+// The member names: a literal passed straight to a const ECString& helper (AGENTS.md), hashed and named in place.
+static __forceinline void AddNamedMember(SmartData::ObjectAttribute* self, const ECBase::ECString& s, void* attr) {
+ unsigned key=Crc32Wide((void*)s.c_str(),s.size()); self->AddMember(key,attr); self->SetMemberName((void*)&s,key);
+}
 // FUNCTION: 0x0068D2A0
 Response::Response(const void* text_ecstring,int icon):attrStr(text_ecstring),attrInt(icon) {
-{ std::wstring s(L"Text"); unsigned key=Crc32Wide(s.capacity>=8?(void*)s.ptr:(void*)s.buf,s.size); SmartData::ObjectAttribute* self=this; self->AddMember(key,&attrStr); self->SetMemberName(&s,key); }
-{ std::wstring s(L"Icon"); unsigned key=Crc32Wide(s.capacity>=8?(void*)s.ptr:(void*)s.buf,s.size); SmartData::ObjectAttribute* self=this; self->AddMember(key,&attrInt); self->SetMemberName(&s,key); }
+AddNamedMember(this, L"Text", &attrStr);
+AddNamedMember(this, L"Icon", &attrInt);
 }
 

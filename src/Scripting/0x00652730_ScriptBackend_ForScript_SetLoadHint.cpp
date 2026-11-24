@@ -1,8 +1,4 @@
-namespace std {
-    struct wstring {
-        void operator=(const wstring& other);
-    };
-}
+#include "ECBase/ECString.h"
 
 class Stub {
 public:
@@ -22,8 +18,7 @@ public:
 struct LoadHint {
     unsigned char kind;
     int unk4;
-    std::wstring name;
-    int pad1C[6];
+    ECBase::ECString name;
     unsigned char flag24;
     unsigned char flag25;
     unsigned char flag26;

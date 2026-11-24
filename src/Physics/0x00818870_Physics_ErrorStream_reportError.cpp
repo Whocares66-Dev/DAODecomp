@@ -1,19 +1,6 @@
-extern unsigned char g_physicsReportErrors;
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wchar_t buf[8];
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    wstring(const char* s);
-    ~wstring();
-    void append(const wstring& other);
-    void append(const wchar_t* s);
-    void FUN_004C3700(int v);
-};
-}
+extern unsigned char g_physicsReportErrors;
 
 namespace Physics {
 class ErrorStream {
@@ -26,10 +13,10 @@ public:
 void __stdcall Physics::ErrorStream::reportError(int code, char* param_2, char* param_3, long param_4)
 {
     if (g_physicsReportErrors != 0) {
-        std::wstring msg(L"");
+        ECBase::ECString msg(L"");
         msg.append(param_3);
         msg.append(L" (");
-        msg.FUN_004C3700(param_4);
+        msg.append(param_4);
         msg.append(L") :");
         switch (code) {
         case 1: msg.append(L"Invalid Parameter"); break;

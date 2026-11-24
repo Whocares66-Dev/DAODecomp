@@ -1,20 +1,9 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
 
 class PlotManager {
 public:
-    bool GetPlotGuidByResRef(std::wstring* resRef, std::wstring* guidOut);
+    bool GetPlotGuidByResRef(ECBase::ECString* resRef, ECBase::ECString* guidOut);
 };
 
 class CCParty {
@@ -30,8 +19,8 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* s);
-    int StackPushString(std::wstring* s);
+    int StackPopString(ECBase::ECString* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -45,10 +34,10 @@ public:
 // FUNCTION: 0x0065FE60
 int ScriptCommand::GETPLOTGUID(int, int)
 {
-    std::wstring resRef;
+    ECBase::ECString resRef;
     if (g_pVirtualMachine->StackPopString(&resRef) == 0)
         return -639;
-    std::wstring guid;
+    ECBase::ECString guid;
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0 && party->plotManager != 0) {
         if (!party->plotManager->GetPlotGuidByResRef(&resRef, &guid)) {

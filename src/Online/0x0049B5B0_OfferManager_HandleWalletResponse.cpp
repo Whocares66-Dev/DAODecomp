@@ -1,33 +1,7 @@
 // Candidate for 0x0049B5B0 OfferManager::HandleWalletResponse. Check: python tools/daocheck.py <this file>
 
+#include "ECBase/ECString.h"
 #include "TiXmlString.h"  // verified class header (tools/adopt.py)
-namespace std {
-class string {
-public:
-    int unk0;
-    char* ptr;
-    int pad[4];
-    unsigned cap;
-    const char* c_str() const { return cap >= 16 ? ptr : (const char*)&ptr; }
-    ~string() {
-        if (cap >= 16) {
-            ::operator delete(ptr);
-        }
-    }
-};
-
-class wstring {
-public:
-    int unk0;
-    wchar_t buf[8];
-    int size;
-    int cap;
-    wstring(const char* text);
-    ~wstring();
-    int ForScript_StringToInt();
-    string FUN_004C3AE0();
-};
-}
 
 class TiXmlElement;
 
@@ -114,12 +88,12 @@ public:
 void OfferManager::HandleWalletResponse(void* responseText)
 {
     TiXmlDocument doc("WalletResponse");
-    doc.Parse(((std::wstring*)responseText)->FUN_004C3AE0().c_str(), 0, 0);
+    doc.Parse(((ECBase::ECString*)responseText)->ToNarrow().c_str(), 0, 0);
     TiXmlNode* node = doc.FirstChild("balance");
     int value = -1;
     if (node != 0 && node->ToElement() != 0 && node->ToElement()->GetText() != 0) {
         {
-            std::wstring w(node->ToElement()->GetText());
+            ECBase::ECString w(node->ToElement()->GetText());
             value = ((String*)&w)->WideToLongSigned();
         }
         if (value >= 0) {

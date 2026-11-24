@@ -1,19 +1,6 @@
-extern unsigned char g_physicsReportErrors;
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wchar_t buf[8];
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    wstring(const char* s);
-    ~wstring();
-    void append(const wstring& other);
-    void append(const wchar_t* s);
-    void FUN_004C3700(int v);
-};
-}
+extern unsigned char g_physicsReportErrors;
 
 namespace Physics {
 class ErrorStream {
@@ -26,12 +13,12 @@ public:
 int __stdcall Physics::ErrorStream::reportAssertViolation(char* param_1, char* param_2, int line)
 {
     if (g_physicsReportErrors != 0) {
-        std::wstring msg(L"access violation : ");
+        ECBase::ECString msg(L"access violation : ");
         msg.append(param_1);
         msg.append(L"(");
         msg.append(param_2);
         msg.append(L" line ");
-        msg.FUN_004C3700(line);
+        msg.append((long)line);
         msg.append(L")");
     }
     return 0;

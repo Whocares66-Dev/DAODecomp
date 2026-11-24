@@ -1,16 +1,6 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const char* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
 
 #pragma pack(push, 1)
 struct Blob65 {
@@ -52,7 +42,7 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CClientExoApp* g_clientExoApp;
@@ -67,7 +57,7 @@ public:
 int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
 {
     LowerPair p;
-    std::wstring result;
+    ECBase::ECString result;
     CCObject* obj = (CCObject*)g_clientExoApp->GetControlledCreature();
     if (obj != 0) {
         CCArea* area = obj->Area();

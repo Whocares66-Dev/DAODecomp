@@ -1,20 +1,12 @@
 #include "OnMinimapScaleChangedMessage.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
 
 namespace Messages {
 struct MessageFactoryEntry {
     void* create;
-    std::wstring name;
+    ECBase::ECString name;
     int flags;
-    MessageFactoryEntry(void* c, const std::wstring& n) : create(c), name(n), flags(0) {}
+    MessageFactoryEntry(void* c, const ECBase::ECString& n) : create(c), name(n), flags(0) {}
     ~MessageFactoryEntry();
 };
 }
@@ -33,20 +25,14 @@ unsigned int Crc32Wide(void* data, int length);
 class MessageFactoryRegistry {
 public:
     stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> entries;
-    template<class T> void RegisterMessageFactory(const std::wstring& name);
+    template<class T> void RegisterMessageFactory(const ECBase::ECString& name);
 };
 
 // FUNCTION: 0x006872A0
-template<class T> void MessageFactoryRegistry::RegisterMessageFactory(const std::wstring& name)
+template<class T> void MessageFactoryRegistry::RegisterMessageFactory(const ECBase::ECString& name)
 {
-    int len = *(const int*)((const unsigned char*)&name + 0x14);
-    const void* data = *(const unsigned int*)((const unsigned char*)&name + 0x18) >= 8 ? *(void* const*)((const unsigned char*)&name + 4) : (const void*)((const unsigned char*)&name + 4);
-    unsigned int key = Crc32Wide((void*)data, len);
-    Messages::MessageFactoryEntry entry(T::Create, name);
-    Messages::MessageFactoryEntry& slot = entries[&key];
-    slot.create = entry.create;
-    slot.name = entry.name;
-    slot.flags = entry.flags;
+    unsigned int key = Crc32Wide((void*)name.c_str(), (int)name.length());
+    entries[&key] = Messages::MessageFactoryEntry(T::Create, name);
 }
 
-template void MessageFactoryRegistry::RegisterMessageFactory<OnMinimapScaleChangedMessage>(const std::wstring& name);
+template void MessageFactoryRegistry::RegisterMessageFactory<OnMinimapScaleChangedMessage>(const ECBase::ECString& name);

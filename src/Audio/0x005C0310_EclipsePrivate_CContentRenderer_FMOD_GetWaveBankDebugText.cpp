@@ -1,29 +1,9 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 #ifndef WIN32
 #define WIN32
 #endif
 #include <fmod_event.hpp>
-
-namespace std {
-struct wstring {
-    char unk0[20];
-    unsigned capacity;
-    __forceinline unsigned length() const { return capacity; }
-    int unk18;
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    void append(const wstring& s);
-    void append(const wchar_t* s);
-    void FUN_004C3700(int value);
-};
-}
-
-namespace ECBase {
-class ECString { public:
-static void __cdecl Format(void* dest, unsigned short* format, ...);
-};
-}
 
 extern FMOD::EventSystem* g_fmodEventSystem;
 
@@ -31,24 +11,24 @@ namespace EclipsePrivate {
 
 class CContentRenderer_FMOD {
 public:
-    bool GetWaveBankDebugText(std::wstring* outText, bool streamsOnly);
+    bool GetWaveBankDebugText(ECBase::ECString* outText, bool streamsOnly);
 };
 }
 
-__forceinline bool ShouldAppendNewline(std::wstring* outText, unsigned lines) {
+__forceinline bool ShouldAppendNewline(ECBase::ECString* outText, unsigned lines) {
     return outText->length() / 100 > lines;
 }
 
 __forceinline bool FmodSucceeded(int result) { return result == 0; }
 
 // FUNCTION: 0x005C0310
-bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(std::wstring* outText, bool streamsOnly)
+bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECString* outText, bool streamsOnly)
 {
     if (g_fmodEventSystem == 0) {
         return false;
     }
     int total = 0;
-    std::wstring line;
+    ECBase::ECString line;
     FMOD_EVENT_SYSTEMINFO list;
     memset(&list, 0, sizeof(list));
     FMOD_EVENT_WAVEBANKINFO buffer[0x50];
@@ -81,7 +61,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(std::wstring* o
         } while (idx < list.maxwavebanks);
     }
     outText->append("\nActive streams = ");
-    outText->FUN_004C3700(total);
+    outText->append((long)total);
     return true;
     }
     return false;

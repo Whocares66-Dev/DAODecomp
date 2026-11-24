@@ -1,26 +1,19 @@
 // Candidate for 0x005FBBD0 ModuleResourceManager::GetAreaListName.
-
-namespace std {
-struct wstring {
-    void operator=(void* other);
-};
-}
-
-struct RIMTree;
+#include "RIMTreeManager.h"
 
 class ModuleResourceManager {
 public:
     char pad0[0x7C];
     RIMTree* currentTree;
-    bool GetAreaListName(void* outName);
+    bool GetAreaListName(ECBase::ECString* outName);
 };
 
 // FUNCTION: 0x005FBBD0
-bool ModuleResourceManager::GetAreaListName(void* outName)
+bool ModuleResourceManager::GetAreaListName(ECBase::ECString* outName)
 {
     RIMTree* pRVar1 = currentTree;
     if (pRVar1 != 0) {
-        ((std::wstring*)outName)->operator=(pRVar1);
+        *outName = pRVar1->name;
         return true;
     }
     return false;

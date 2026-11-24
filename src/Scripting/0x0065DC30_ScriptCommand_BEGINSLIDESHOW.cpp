@@ -1,18 +1,6 @@
 #include <windows.h>
 #include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
-#define wstring HeaderWideString
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef wstring
-namespace std {
-class wstring : public basic_string<wchar_t> {
-public:
-    wstring();
-    wstring(const wstring&);
-    ~wstring();
-    unsigned find(wchar_t, unsigned);
-    wstring& operator=(const ECBase::ECString&);
-};
-}
 
 class GameModeController {
 public:
@@ -27,13 +15,11 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPopResource(std::wstring* value);
+    int StackPopResource(ECBase::ECString* value);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
-
-
 
 class ScriptCommand {
 public:
@@ -44,10 +30,10 @@ public:
 // FUNCTION: 0x0065DC30
 int ScriptCommand::BEGINSLIDESHOW(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopResource(&s) == 0)
         return -639;
-    std::wstring name(s);
+    ECBase::ECString name(s);
     name = ((ECBase::ECString*)&name)->Left(name.find(0x2e, 0));
     void* dlg = GameModeDialogData::Create(0xffffffff, 0xffffffff, &name, 1);
     if (dlg != 0)

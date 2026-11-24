@@ -1,9 +1,4 @@
-namespace std {
-struct wstring {
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class CVirtualMachineCommands {
 public:
@@ -23,29 +18,29 @@ void* CVirtualMachineCommands::GetGameDefinedStructureName(void* out, int type)
 {
     volatile int tmp = 0;
     if (type == 0) {
-        ((std::wstring*)out)->std::wstring::wstring("event");
+        ((ECBase::ECString*)out)->ECBase::ECString::ECString("event");
         return out;
     }
     if (type == 1) {
-        ((std::wstring*)out)->std::wstring::wstring("location");
+        ((ECBase::ECString*)out)->ECBase::ECString::ECString("location");
         return out;
     }
     if (type == 2) {
-        ((std::wstring*)out)->std::wstring::wstring("command");
+        ((ECBase::ECString*)out)->ECBase::ECString::ECString("command");
         return out;
     }
     if (type == 3) {
-        ((std::wstring*)out)->std::wstring::wstring("effect");
+        ((ECBase::ECString*)out)->ECBase::ECString::ECString("effect");
         return out;
     }
     if (type == 4) {
-        ((std::wstring*)out)->std::wstring::wstring("itemproperty");
+        ((ECBase::ECString*)out)->ECBase::ECString::ECString("itemproperty");
         return out;
     }
     if (type == 5) {
-        ((std::wstring*)out)->std::wstring::wstring("player");
+        ((ECBase::ECString*)out)->ECBase::ECString::ECString("player");
         return out;
     }
-    ((std::wstring*)out)->std::wstring::wstring("");
+    ((ECBase::ECString*)out)->ECBase::ECString::ECString("");
     return out;
 }

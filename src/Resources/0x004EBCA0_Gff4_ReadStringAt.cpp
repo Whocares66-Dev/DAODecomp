@@ -1,8 +1,4 @@
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s) throw();
-};
-}
+#include "ECBase/ECString.h"
 
 extern wchar_t DAT_00adef14[];
 
@@ -14,13 +10,13 @@ void* ReadStringAt(void* out, void* base, unsigned int offset);
 void* Gff4::ReadStringAt(void* out, void* base, unsigned int offset)
 {
     volatile int z = 0;
-    std::wstring* o = (std::wstring*)out;
+    ECBase::ECString* o = (ECBase::ECString*)out;
     const wchar_t* s;
     if (offset != 0xffffffff) {
         s = (wchar_t*)((char*)base + offset + 4);
     } else {
         s = DAT_00adef14;
     }
-    o->wstring::wstring(s);
+    o->ECBase::ECString::ECString(s);
     return out;
 }
