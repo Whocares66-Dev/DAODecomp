@@ -2,7 +2,6 @@
 
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferStage.h"
-#include "Renderer/FrameBufferEventGroup.h"
 extern unsigned int g_graphicsDetailLevel;
 
 // The exe calls the vector's begin out of line (0x005C91F0, std::vector<?>::begin) and takes the start as a raw pointer.
@@ -31,7 +30,7 @@ void Renderer::FrameBufferEffect::Run(int event) {
             count = ((int)v->RawLast() - (int)first) >> 2;
         }
         for (int i = 0; i < count; ++i) {
-            reinterpret_cast<FrameBufferEventGroup*>(items[i])->Run(event);
+            items[i]->Run(event);
         }
     }
 }

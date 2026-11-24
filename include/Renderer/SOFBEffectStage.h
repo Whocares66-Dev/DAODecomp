@@ -7,7 +7,7 @@
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/FrameBufferEffects.h"
 #pragma inline_depth(1)
-#include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
+#include "Renderer/FrameBufferStage.h"
 
 namespace Renderer {
 class SOFBEffectStage : public Renderer::ISubmissionOperation {
