@@ -1,17 +1,8 @@
 #include <windows.h>
 #include <xmmintrin.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-};
-}
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Physics {
 class JointPrototype {
@@ -28,7 +19,7 @@ public:
     virtual void CreateJoint();
     virtual D6JointPrototype* Clone();
     D6JointPrototype* ScalarDelete(unsigned char flags);
-    D6JointPrototype(const std::wstring& name);
+    D6JointPrototype(const ECBase::ECString& name);
     char pad1[0x1d0 - 0x7c];
 };
 }
@@ -104,10 +95,10 @@ Physics::D6JointPrototype* Physics::D6JointPrototype::Clone()
     *(float*)((char*)dest + 0x1bc) = *(const float*)(s7 + 0x140);
     di[0x1c0/4] = *(const int*)(s7 + 0x144);
     char* d7 = (char*)dest + 0x7c;
-    ((std::wstring*)d7)->operator=(*(const std::wstring*)s7);
-    ((std::wstring*)d7)->operator=(*(const std::wstring*)s7);
-    ((std::wstring*)d7)->operator=(*(const std::wstring*)s7);
-    ((std::wstring*)d7)->operator=(*(const std::wstring*)s7);
+    ((ECBase::ECString*)d7)->operator=(*(const ECBase::ECString*)s7);
+    ((ECBase::ECString*)d7)->operator=(*(const ECBase::ECString*)s7);
+    ((ECBase::ECString*)d7)->operator=(*(const ECBase::ECString*)s7);
+    ((ECBase::ECString*)d7)->operator=(*(const ECBase::ECString*)s7);
     return dest;
 }
 
