@@ -16,7 +16,6 @@ public:
     int size;
     unsigned int capacity;
     String FUN_004C3AE0() const;
-    ECBase::ECString ToLowerAscii() const;
     const char* data() const { return capacity >= 0x10 ? storage.ptr : storage.buf; }
     ~String() {
         if (capacity >= 16) ::operator delete(storage.ptr);
@@ -60,7 +59,7 @@ bool SoundManager::EventExists(void* name)
     int slash = ((ECBase::ECString*)name)->FUN_004C10F0(L"/", 0xffffffff);
     if (slash >= zero) {
         int next = slash + 1;
-        folder = AsString(((ECBase::ECString*)name)->Left(next))->ToLowerAscii();
+        folder = ((ECBase::ECString*)name)->Left(next).ToLowerAscii();
         sub = ((const ECBase::ECString*)name)->CheckedSubstring((unsigned)next, 0xffffffff);
     }
     if (((ECBase::ECString*)&folder)->Find(L"/vo/", 0) > 0) {
