@@ -186,6 +186,97 @@ _OPS = {'0': None, '1': None, '2': 'operator new', '3': 'operator delete', '4': 
         '_G': 'scalar deleting destructor', '_U': 'operator new[]', '_V': 'operator delete[]'}
 
 
+def _skip_number(s, i):
+    """A template non-type number after '$0': '?' negative, one digit 0-9, or hex letters A-P ended by '@'."""
+    if s[i] == '?':
+        i += 1
+    if s[i].isdigit():
+        return i + 1
+    j = s.index('@', i)
+    return j + 1
+
+
+def _skip_type(s, i, back):
+    """Skip one encoded type inside template arguments; returns the index after it. Names met inside are read with
+    a table of their own (MSVC keeps a separate back-reference scope per template argument list)."""
+    c = s[i]
+    if c in 'PQRS':  # pointer, const pointer, volatile pointer, ...: cv char (or '6' for a function) follows
+        if s[i + 1] == '6':
+            return _skip_func(s, i + 2, back)
+        if s[i + 1] == '8':  # pointer to member function: class name, then like a function
+            _, j = _names(s, i + 2, [])
+            return _skip_func(s, j + 1, back)
+        j = i + 2
+        if s[j] == 'E':  # __ptr64 never occurs in x86 symbols; be safe
+            j += 1
+        return _skip_type(s, j, back)
+    if c in 'AB' and s[i + 1] in 'ABCD':  # reference
+        return _skip_type(s, i + 2, back)
+    if c in 'VUTW' or (c == 'W' and s[i + 1].isdigit()):
+        j = i + 1
+        if c == 'W':
+            j += 1  # enum size digit
+        _, j = _names(s, j, [])
+        return j
+    if c == '$' and s.startswith('$$', i):
+        if s[i + 2] in 'QR':  # rvalue reference
+            return _skip_type(s, i + 4, back)
+        if s[i + 2] == 'C':  # cv-qualified type: $$C + cv char + type
+            return _skip_type(s, i + 4, back)
+        if s[i + 2] == 'T':  # nullptr_t
+            return i + 3
+        return _skip_type(s, i + 3, back)
+    if c == '_':
+        return i + 2
+    if c == 'Y':  # array: rank, dimensions, element
+        n = int(s[i + 1]) if s[i + 1].isdigit() else 1
+        j = i + 2
+        for _ in range(n):
+            j = _skip_number(s, j)
+        return _skip_type(s, j, back)
+    if c == '?':  # a modified type: ?A/?B + type
+        return _skip_type(s, i + 2, back)
+    return i + 1  # builtin or back-reference digit
+
+
+def _skip_func(s, i, back):
+    """After 'P6': calling convention, return type, argument types, '@' and 'Z'."""
+    i += 1
+    i = _skip_type(s, i, back)
+    if s[i] == 'X':
+        i += 1
+    else:
+        while s[i] not in '@Z':
+            i = _skip_type(s, i, back)
+        if s[i] == '@':
+            i += 1
+    if s[i] == 'Z':
+        i += 1
+    return i
+
+
+def _skip_targs(s, i):
+    """Template argument list after '?$Name@': types and '$' non-type arguments up to the closing '@'."""
+    back = []
+    while s[i] != '@':
+        if s[i] == '$' and not s.startswith('$$', i):
+            k = s[i + 1]
+            if k == '0':
+                i = _skip_number(s, i + 2)
+            elif k in '12':  # address of a member / function: a mangled name up to '@@' (+ type); crude
+                _, i = _names(s, i + 2 + (1 if s[i + 2] == '?' else 0), [])
+                while s[i] != '@' and s[i] not in 'ABCD0123456789'[:0]:
+                    break
+                i = s.index('@', i) + 1 if s[i] != '@' else i
+            else:
+                i += 3 if k == 'D' else 2  # $D<n>: template parameter index
+                if k == 'D':
+                    i = _skip_number(s, i - 1)
+        else:
+            i = _skip_type(s, i, back)
+    return i + 1
+
+
 def _names(s, i, back):
     """Read name fragments up to '@@' (or a lone '@' end); returns (list innermost-first, index after)."""
     parts = []
@@ -196,16 +287,7 @@ def _names(s, i, back):
         elif s.startswith('?$', i):
             j = s.index('@', i + 2)
             name = s[i + 2:j]
-            # skip template arguments: find the matching terminator crudely by depth of '?$'
-            depth, k = 1, j + 1
-            while k < len(s) and depth:
-                if s.startswith('?$', k):
-                    depth += 1; k += 2; continue
-                if s.startswith('@@', k) or s[k] == '@':
-                    depth -= 1
-                    k += 1
-                    continue
-                k += 1
+            k = _skip_targs(s, j + 1)
             parts.append(name + '<>')
             back.append(name + '<>')
             i = k
