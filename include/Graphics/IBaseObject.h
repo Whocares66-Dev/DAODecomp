@@ -4,15 +4,18 @@
 // library. A slot marked "signature not settled" has a placeholder signature until its function is decompiled.
 #include "Graphics/IMemoryFootprint.h"
 
+namespace Math { class Vector4f; }
+class Quaternion;
+
 namespace Graphics {
 class IBaseObject : public IMemoryFootprint {
 public:
     virtual void slot02();                                                 // slot  2, 0x00403C70 (signature not settled)
     virtual void GetModelName();                                           // slot  3, 0x00542FC0 (signature not settled)
-    virtual void SetPlace();                                               // slot  4, 0x00543470 (signature not settled)
+    virtual void SetPlace(const Math::Vector4f* place);                    // slot  4, 0x00543470
     virtual void SetPlaceXYZ();                                            // slot  5, 0x00543590 (signature not settled)
     virtual void SetPlaceTeleport();                                       // slot  6, 0x00547940 (signature not settled)
-    virtual void SetOrientation();                                         // slot  7, 0x005435D0 (signature not settled)
+    virtual void SetOrientation(const Quaternion* orientation);            // slot  7, 0x005435D0
     virtual void SetTextureVariant();                                      // slot  8, 0x005459E0 (signature not settled)
     virtual void GetTexturedMeshNames();                                   // slot  9, 0x00547AE0 (signature not settled)
     virtual void SetLightmapOnMeshNodes();                                 // slot 10, 0x00545A90 (signature not settled)
@@ -44,9 +47,9 @@ public:
     virtual void SetDynamic();                                             // slot 36, 0x005428D0 (signature not settled)
     virtual void SetRoom();                                                // slot 37, 0x00548D50 (signature not settled)
     virtual void SetRoomId();                                              // slot 38, 0x00548DD0 (signature not settled)
-    virtual void SetFlagBits();                                            // slot 39, 0x00549640 (signature not settled)
-    virtual void ClearFlagBits();                                          // slot 40, 0x00549660 (signature not settled)
-    virtual void GetFlags();                                               // slot 41, 0x0054F850 (signature not settled)
+    virtual void SetFlagBits(unsigned int bits);                           // slot 39, 0x00549640
+    virtual void ClearFlagBits(unsigned int bits);                         // slot 40, 0x00549660
+    virtual unsigned int GetFlags();                                       // slot 41, 0x0054F850
     virtual void SetRootNodeScale();                                       // slot 42, 0x00542FE0 (signature not settled)
     virtual void SetUniformScale();                                        // slot 43, 0x00545330 (signature not settled)
     virtual void slot44();                                                 // slot 44, 0x0054F930 (signature not settled)
@@ -68,7 +71,7 @@ public:
     virtual void AttachToObjectNode();                                     // slot 60, 0x0054D860 (signature not settled)
     virtual void DetachFromObjectNodeByHandle();                           // slot 61, 0x00542810 (signature not settled)
     virtual void DetachFromNode();                                         // slot 62, 0x0054A1A0 (signature not settled)
-    virtual void BakeStatic();                                             // slot 63, 0x00545E30 (signature not settled)
+    virtual void BakeStatic();                                             // slot 63, 0x00545E30
     virtual void TriggerEmitterBurst();                                    // slot 64, 0x00549800 (signature not settled)
     virtual void AttachEmitterTargetToObjectNode();                        // slot 65, 0x00543660 (signature not settled)
     virtual void slot66();                                                 // slot 66, 0x00542860 (signature not settled)

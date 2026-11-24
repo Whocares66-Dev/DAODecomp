@@ -14,6 +14,7 @@
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "Multithreading/SynchSafePointer.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"
@@ -24,7 +25,6 @@ namespace Graphics { class IRenderableNode; class ISceneInstance; }
 namespace Physics { class PhysicsObject; }
 namespace FacialAnimation { class FacialAnimationPlayer; }
 namespace Animation { class ModelAnimationTree; class AnimationTask; struct BlendNode; struct ClipContribution; }
-namespace Multithreading { template<class T> class SynchSafePointer; }
 
 namespace GraphicsStructures {
 class ObjectNode;
@@ -34,20 +34,33 @@ class ILight;
 class Dependency;
 class TriggerSubObject;
 class CrustHookMap;
+class RemoteMaterial;
 struct ExportValue;
 
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject,
                public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
     // IRenderable (this at +4)
+    virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut);  // slot 0, 0x00548ED0
     virtual void GetBounds(float* minOut, float* maxOut, bool toWorld);             // slot 5, 0x00549B80
+    virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius);     // slot 7, 0x00545540
     void ComputeBoundsFromMeshNodes(float* minOut, float* maxOut);                 // 0x00549140
+
+    // IBaseObject (this at +8)
+    virtual void SetPlace(const Math::Vector4f* place);                             // slot 4, 0x00543470
+    virtual void SetOrientation(const Quaternion* orientation);                     // slot 7, 0x005435D0
+    virtual void SetFlagBits(unsigned int bits);                                     // slot 39, 0x00549640
+    virtual void ClearFlagBits(unsigned int bits);                                   // slot 40, 0x00549660
+    virtual unsigned int GetFlags();                                                 // slot 41, 0x0054F850
+    virtual void BakeStatic();                                                       // slot 63, 0x00545E30
+    virtual void GetSnapToPointPosition(float* out, unsigned int index);            // slot 72, 0x00547E10
+    virtual void ResetRemoteMaterial();                                              // slot 87, 0x00543EB0
 
     char pad14[0x38 - 0x14];
     unsigned int groupsMask;                                                         // +0x38
     bool groupsMaskPending;                                                          // +0x3C
     char pad3D[0x40 - 0x3D];
-    char blueprintRef[8];                                                            // +0x40 (a SynchSafePointer)
+    Multithreading::SynchSafePointer<ObjectBlueprint> blueprint;                    // +0x40
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > parts;  // +0x48
     ObjectNode* rootNode;                                                            // +0x58
     float scale;                                                                     // +0x5C
@@ -79,7 +92,8 @@ public:
     Math::Vector4f boundsMax;                                                        // +0x150
     ECBase::ECString textureVariant;                                                 // +0x160
     ECBase::ECDynArray<Animation::ModelAnimationTree*> animationTrees;               // +0x17C
-    char pad18C[0x1BC - 0x18C];
+    char pad18C[0x1AC - 0x18C];
+    ECBase::ECDynArray<Physics::PhysicsObject*> physicsObjects;                      // +0x1AC (BakeStatic 0x00545E30 bakes only when it is empty)
     Physics::PhysicsObject* physicsObject;                                           // +0x1BC
     FacialAnimation::FacialAnimationPlayer* facialAnimationPlayer;                   // +0x1C0
     char pad1C4[0x1D4 - 0x1C4];
@@ -117,7 +131,7 @@ public:
     char pad2E4[0x2E8 - 0x2E4];
     double animationSpeed;                                                           // +0x2E8
     int soundMaterial;                                                               // +0x2F0
-    void* remoteMaterial;                                                            // +0x2F4
+    RemoteMaterial* remoteMaterial;                                                  // +0x2F4
     void* appliedRemoteMaterial;                                                     // +0x2F8
     bool hasAppliedRemoteMaterial;                                                   // +0x2FC
     char pad2FD[0x300 - 0x2FD];

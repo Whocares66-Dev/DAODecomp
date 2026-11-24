@@ -122,8 +122,8 @@ public:
 class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject, public Physics::ISimulatable, public FacialAnimation::IFaceAnimatable {
 public:
     virtual ~Object();
-    virtual void UpdateTransforms(); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
-    virtual void GetOrientation(); virtual void GetBounds(); virtual void GetWorldBoundingBoxCorners(); virtual void GetWorldBoundingSphere();
+    virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
+    virtual void GetOrientation(); virtual void GetBounds(float* minOut, float* maxOut, bool toWorld); virtual void GetWorldBoundingBoxCorners(); virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius);
     virtual void vfunction1();
     virtual void GetAnimationTask();
     virtual void UpdateAnimationNow();
