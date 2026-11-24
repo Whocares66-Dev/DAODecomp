@@ -1,24 +1,11 @@
 #include "Gff4/BlockRef.h"
+#include "CCTriggerAudioMusicVolume.h"
 // Candidate for 0x0079AAA0 CCTriggerAudioMusicVolume::LoadFromStruct.
 
 namespace Gff4 {
 }
 
-class CCTrigger {
-public:
-    int pad[0x510 / 4];
-    bool LoadFromStruct(void* saveStruct);
-};
 
-class CCTriggerAudioMusicVolume : public CCTrigger {
-public:
-    int LoadFromStruct(void* blockRef);
-    int unk510;
-    int unk514;
-    float unk518;
-    float unk51C;
-    unsigned char unk520;
-};
 
 // FUNCTION: 0x0079AAA0
 int CCTriggerAudioMusicVolume::LoadFromStruct(void* blockRef)

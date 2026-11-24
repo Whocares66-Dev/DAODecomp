@@ -25,6 +25,7 @@ class CCTrigger;
 class CCPlaceable;
 namespace Pathfinding { class World; }
 
+class CCSoundObject;
 class CClientExoApp : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
@@ -41,6 +42,7 @@ public:
     CCArea* GetAreaById(unsigned int id);      // 0x005D5960
     CProjectile* GetProjectileById(unsigned int id);  // 0x005D5AF0
     CCObject* GetObjectById(unsigned int id);  // 0x005D5BE0
+    CCSoundObject* GetSoundObjectById(unsigned int id);  // 0x005D59B0
     CGameObject* GetGameObjectById(unsigned int id);  // 0x005D5840
     CCTrigger* GetTriggerById(unsigned int id);       // 0x005D5AA0
     CCPlaceable* GetPlaceableById(unsigned int id);   // 0x005D5B40
