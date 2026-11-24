@@ -12,6 +12,7 @@ public:
     virtual bool Render(void*, void*, void*);
     virtual void VisitResources(void*);
     bool SelectSemantic(void* name);
+    void SetSemanticOverride(void* material, int clearAfterRender);  // 0x004F2810
     bool IsValid() const;
     MaterialSemantic* GetSemantic() const;
     MaterialSemantic* FindSemantic(const ECBase::ECString& name);

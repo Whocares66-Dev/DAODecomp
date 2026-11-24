@@ -17,6 +17,8 @@ __if_not_exists(Graphics::IMemoryFootprint) {
 #include <map>
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialObjectInstance.h"
 namespace Graphics {
 class RenderTarget : public General::Token, public IMemoryFootprint {
 public:
@@ -32,13 +34,6 @@ public:
     unsigned flags14;
     int width;
     int height;
-};
-class MaterialSemantic { public: int GetTechnique(); };
-class MaterialObjectInstance {
-public:
-    virtual void vf00(); virtual void vf04();
-    virtual void vf08(void* surface, void* context, int flag);
-    void SetSemanticOverride(void* material, int clearAfterRender);
 };
 class Driver {
 public:

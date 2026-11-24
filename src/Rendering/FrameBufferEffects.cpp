@@ -68,7 +68,7 @@ void Renderer::FrameBufferEffects::DrawFilterQuad(void* filterP, void* semanticP
                         Renderer::SetEffectPassFlag();
                         set = true;
                     }
-                    filter->material34->vf08(quad, &s_renderContext, 1);
+                    filter->material34->Render(quad, &s_renderContext, reinterpret_cast<void*>(1));
                     if (set) {
                         Renderer::ClearEffectPassFlag();
                     }
