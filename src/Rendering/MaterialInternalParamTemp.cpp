@@ -1,132 +1,109 @@
-void __cdecl operator delete(void*) throw();
-#include "../../include/Graphics/MaterialInternalParamTemp.h"
+#include "Graphics/MaterialInternalParamTemp.h"
+#include "Graphics/MaterialParam.h"
+#include "Graphics/MaterialParamRef.h"
+#include "Graphics/MaterialParamVector4Array.h"
+#include "Graphics/TemplateShaderParam.h"
 
-// Bridge the recovered 28-byte string storage to the executable's VC8 string signature.
-template<class T> __forceinline const ECBase::ECString& MaterialBuilderName(const T& value)
-{ return reinterpret_cast<const ECBase::ECString&>(value); }
+namespace Math { struct Matrix4x4f; struct Vector4f; struct Color4f; }
 
+// the address library's String: the engine's text-to-number helpers (0x004C0A10 WideToLongSigned), called on an ECString
 class String {
 public:
-    int WideToLongSigned();   // called with the argument in ecx, no stack args
+    int WideToLongSigned();
 };
-
 int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
-
 namespace Graphics {
-class MaterialTextureParam;
-}
-
-namespace Graphics {
+// no header of its own yet (its slots are in MaterialParam.h's comments)
 class MaterialTextureParam : public MaterialParam {
 public:
-    static MaterialTextureParam* Create(void* name, void* samplerName, unsigned short stage);
+    static MaterialTextureParam* Create(void* name, void* samplerName, unsigned short stage);  // 0x00510660
 };
 }
 
-struct TmpStr {
-    int x0;
-    void* p;
-    int x8;
-    int xc;
-    int x10;
-    int x14;
-    unsigned cap;
-    TmpStr() {}
-    ~TmpStr() {
-        if (cap >= 16) ::operator delete(p);
-    }
-};
-
-// From src/Rendering/0x00509770_Graphics_MaterialInternalParamTemp_MaterialInternalParamTemp.cpp
 // FUNCTION: 0x00509770
 Graphics::MaterialInternalParamTemp::MaterialInternalParamTemp() : MaterialBuilderTemp(0x40)
 {
     stage = 0xffff;
-    unk60 = 0;
+    param = 0;
 }
 
-// From src/Rendering/0x005097F0_Graphics_MaterialInternalParamTemp_GetParam.cpp
 // FUNCTION: 0x005097F0
 int Graphics::MaterialInternalParamTemp::GetParam()
 {
-    return (int)unk60;
+    return (int)param;
 }
 
-// From src/Rendering/0x00509800_Graphics_MaterialInternalParamTemp_MaterialInternalParamTemp.cpp
 // FUNCTION: 0x00509800
 Graphics::MaterialInternalParamTemp::~MaterialInternalParamTemp()
 {
 }
 
-// From src/Rendering/0x00509870_Graphics_MaterialInternalParamTemp_SetUsage.cpp
 // FUNCTION: 0x00509870
-void Graphics::MaterialInternalParamTemp::SetUsage(ECBase::ECString& value)
+void Graphics::MaterialInternalParamTemp::SetUsage(const ECBase::ECString& value)
 {
-    if (value.EqualsNoCase(L"Projection")) { unk64 = 0x21; return; }
-    if (value.EqualsNoCase(L"ProjectionTrans")) { unk64 = 0x22; return; }
-    if (value.EqualsNoCase(L"View")) { unk64 = 0x23; return; }
-    if (value.EqualsNoCase(L"ViewTrans")) { unk64 = 0x24; return; }
-    if (value.EqualsNoCase(L"ViewInv")) { unk64 = 0x25; return; }
-    if (value.EqualsNoCase(L"ViewInvTrans")) { unk64 = 0x26; return; }
-    if (value.EqualsNoCase(L"Object")) { unk64 = 0x1; return; }
-    if (value.EqualsNoCase(L"ObjectTrans")) { unk64 = 0x2; return; }
-    if (value.EqualsNoCase(L"Part")) { unk64 = 0x3; return; }
-    if (value.EqualsNoCase(L"PartTrans")) { unk64 = 0x4; return; }
-    if (value.EqualsNoCase(L"PartInv")) { unk64 = 0x5; return; }
-    if (value.EqualsNoCase(L"PartInvTrans")) { unk64 = 0x6; return; }
-    if (value.EqualsNoCase(L"ModelViewProjection")) { unk64 = 0x7; return; }
-    if (value.EqualsNoCase(L"ModelViewProjectionTrans")) { unk64 = 0x8; return; }
-    if (value.EqualsNoCase(L"ModelView")) { unk64 = 0x9; return; }
-    if (value.EqualsNoCase(L"ModelViewTrans")) { unk64 = 0xa; return; }
-    if (value.EqualsNoCase(L"ModelViewInv")) { unk64 = 0xb; return; }
-    if (value.EqualsNoCase(L"ModelViewInvTrans")) { unk64 = 0xc; return; }
-    if (value.EqualsNoCase(L"ViewProjection")) { unk64 = 0x27; return; }
-    if (value.EqualsNoCase(L"Billboard")) { unk64 = 0xd; return; }
-    if (value.EqualsNoCase(L"BillboardTrans")) { unk64 = 0xe; return; }
-    if (value.EqualsNoCase(L"ApplicationTime")) { unk64 = 0x29; return; }
-    if (value.EqualsNoCase(L"BonePalette")) { unk64 = 0x12; return; }
-    if (value.EqualsNoCase(L"FocalPlane")) { unk64 = 0x2a; return; }
-    if (value.EqualsNoCase(L"FrameTime")) { unk64 = 0x2b; return; }
-    if (value.EqualsNoCase(L"ExternalColor")) { unk64 = 0x10; return; }
-    if (value.EqualsNoCase(L"FlipbookCoord")) { unk64 = 0xf; return; }
-    if (value.EqualsNoCase(L"HeadBonePositionAndIndex")) { unk64 = 0x1e; return; }
-    if (value.EqualsNoCase(L"SkyParameters")) { unk64 = 0x2c; return; }
-    if (value.EqualsNoCase(L"CloudParameters")) { unk64 = 0x2d; return; }
-    if (value.EqualsNoCase(L"FogParameters")) { unk64 = 0x2e; return; }
-    if (value.EqualsNoCase(L"WaterFogParameters")) { unk64 = 0x2f; return; }
-    if (value.EqualsNoCase(L"LightsArray")) { unk64 = 0x11; return; }
-    if (value.EqualsNoCase(L"IrradianceParams")) { unk64 = 0x1b; return; }
-    if (value.EqualsNoCase(L"SpeedTreeWindMatrices")) { unk64 = 0x1c; return; }
-    if (value.EqualsNoCase(L"SpeedTreeWindLeafAngles")) { unk64 = 0x1d; return; }
-    if (value.EqualsNoCase(L"ShaderControlBooleans")) { unk64 = 0x15; return; }
-    if (value.EqualsNoCase(L"EnvironmentMap")) { unk64 = 0x1a; return; }
-    if (value.EqualsNoCase(L"ShadowPartitionMatrix")) { unk64 = 0x16; return; }
-    if (value.EqualsNoCase(L"ShadowTexture_Primary")) { unk64 = 0x17; return; }
-    if (value.EqualsNoCase(L"ShadowTexture_Secondary")) { unk64 = 0x18; return; }
-    if (value.EqualsNoCase(L"ShadowData")) { unk64 = 0x19; return; }
-    if (value.EqualsNoCase(L"CameraPosition")) { unk64 = 0x28; return; }
-    if (value.EqualsNoCase(L"FBViewportRatios")) { unk64 = 0x30; return; }
-    if (value.EqualsNoCase(L"SceneDepthTexture")) { unk64 = 0x31; return; }
-    if (value.EqualsNoCase(L"ColorCurveTexture")) { unk64 = 0x32; return; }
-    unk64 = value.EqualsNoCase(L"RemoteMaterialParams") ? 0x1f : 0;
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"Projection")) { usage = 0x21; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ProjectionTrans")) { usage = 0x22; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"View")) { usage = 0x23; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ViewTrans")) { usage = 0x24; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ViewInv")) { usage = 0x25; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ViewInvTrans")) { usage = 0x26; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"Object")) { usage = 0x1; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ObjectTrans")) { usage = 0x2; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"Part")) { usage = 0x3; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"PartTrans")) { usage = 0x4; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"PartInv")) { usage = 0x5; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"PartInvTrans")) { usage = 0x6; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ModelViewProjection")) { usage = 0x7; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ModelViewProjectionTrans")) { usage = 0x8; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ModelView")) { usage = 0x9; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ModelViewTrans")) { usage = 0xa; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ModelViewInv")) { usage = 0xb; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ModelViewInvTrans")) { usage = 0xc; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ViewProjection")) { usage = 0x27; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"Billboard")) { usage = 0xd; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"BillboardTrans")) { usage = 0xe; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ApplicationTime")) { usage = 0x29; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"BonePalette")) { usage = 0x12; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"FocalPlane")) { usage = 0x2a; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"FrameTime")) { usage = 0x2b; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ExternalColor")) { usage = 0x10; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"FlipbookCoord")) { usage = 0xf; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"HeadBonePositionAndIndex")) { usage = 0x1e; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"SkyParameters")) { usage = 0x2c; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"CloudParameters")) { usage = 0x2d; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"FogParameters")) { usage = 0x2e; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"WaterFogParameters")) { usage = 0x2f; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"LightsArray")) { usage = 0x11; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"IrradianceParams")) { usage = 0x1b; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"SpeedTreeWindMatrices")) { usage = 0x1c; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"SpeedTreeWindLeafAngles")) { usage = 0x1d; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ShaderControlBooleans")) { usage = 0x15; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"EnvironmentMap")) { usage = 0x1a; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ShadowPartitionMatrix")) { usage = 0x16; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ShadowTexture_Primary")) { usage = 0x17; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ShadowTexture_Secondary")) { usage = 0x18; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ShadowData")) { usage = 0x19; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"CameraPosition")) { usage = 0x28; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"FBViewportRatios")) { usage = 0x30; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"SceneDepthTexture")) { usage = 0x31; return; }
+    if (const_cast<ECBase::ECString&>(value).EqualsNoCase(L"ColorCurveTexture")) { usage = 0x32; return; }
+    usage = const_cast<ECBase::ECString&>(value).EqualsNoCase(L"RemoteMaterialParams") ? 0x1f : 0;
 }
 
 // From src/Rendering/0x00509DA0_Graphics_MaterialInternalParamTemp_SetStage.cpp
 // FUNCTION: 0x00509DA0
-void Graphics::MaterialInternalParamTemp::SetStage(const void* value)
+void Graphics::MaterialInternalParamTemp::SetStage(const ECBase::ECString& value)
 {
-    stage = (unsigned short)reinterpret_cast<String*>(const_cast<void*>(value))->WideToLongSigned();
+    stage = (unsigned short)((String*)&value)->WideToLongSigned();
 }
 
-// From src/Rendering/0x00509DC0_Graphics_MaterialInternalParamTemp_SetSamplerName.cpp
 // FUNCTION: 0x00509DC0
-void Graphics::MaterialInternalParamTemp::SetSamplerName(const std::wstring& value)
+void Graphics::MaterialInternalParamTemp::SetSamplerName(const ECBase::ECString& value)
 {
     samplerName = value;
 }
 
-// From src/Rendering/0x0050A720_Graphics_MaterialInternalParamTemp_ReadAttributes.cpp
 // FUNCTION: 0x0050A720
 void Graphics::MaterialInternalParamTemp::ReadAttributes(const wchar_t** attributes)
 {
@@ -135,43 +112,53 @@ void Graphics::MaterialInternalParamTemp::ReadAttributes(const wchar_t** attribu
         return;
     do {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0) {
-            ((MaterialPassTemp*)this)->SetVertexShader(std::wstring(attributes[i + 1]));
+            SetParamName(ECBase::ECString(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Type") == 0) {
-            SetName(MaterialBuilderName(std::wstring(attributes[i + 1])));
+            SetName(ECBase::ECString(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Stage") == 0) {
-            SetStage(std::wstring(attributes[i + 1]));
+            SetStage(ECBase::ECString(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"SamplerName") == 0) {
-            SetSamplerName(std::wstring(attributes[i + 1]));
+            SetSamplerName(ECBase::ECString(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Usage") == 0) {
-            SetUsage(std::wstring(attributes[i + 1]));
+            SetUsage(ECBase::ECString(attributes[i + 1]));
         }
         i += 2;
     } while (attributes[i] != 0);
 }
 
-// From src/Rendering/0x0050B360_Graphics_MaterialInternalParamTemp_CreateParam.cpp
 // FUNCTION: 0x0050B360
 Graphics::MaterialParam* Graphics::MaterialInternalParamTemp::CreateParam()
 {
-    MaterialParam* pMVar2;
-    if (((ECBase::ECString*)&a)->EqualsNoCase(L"Texture")) {
-        pMVar2 = Graphics::MaterialTextureParam::Create(&b, &samplerName.FUN_004C3AE0(), stage);
+    MaterialParam* r;
+    if (type.EqualsNoCase(L"Texture")) {
+        r = Graphics::MaterialTextureParam::Create(&name, &samplerName.ToNarrow(), stage);
+    } else if (type.EqualsNoCase(L"Matrix4x4f")) {
+        r = Graphics::TemplateShaderParam<Math::Matrix4x4f>::Create(&name);
+    } else if (type.EqualsNoCase(L"InternalDataReference")) {
+        r = (MaterialParam*)Graphics::MaterialParamRef::Create(&name);
+    } else if (type.EqualsNoCase(L"Float")) {
+        r = Graphics::TemplateShaderParam<float>::Create(&name);
+    } else if (type.EqualsNoCase(L"Color4f")) {
+        r = Graphics::TemplateShaderParam<Math::Color4f>::Create(&name);
+    } else if (type.EqualsNoCase(L"Vector4f")) {
+        r = Graphics::TemplateShaderParam<Math::Vector4f>::Create(&name);
+    } else if (type.EqualsNoCase(L"Vector4fArray")) {
+        r = (MaterialParam*)Graphics::MaterialParamVector4Array::Create(&name);
+    } else {
+        r = 0;
     }
-    else { pMVar2 = CreateNonTexture(); }
-    MaterialParam* r = pMVar2;
     if (r != 0) {
-        r->usage = unk64;
+        r->usage = usage;
     }
     return r;
 }
 
-// From src/Rendering/0x0050B4C0_Graphics_MaterialInternalParamTemp_Build.cpp
 // FUNCTION: 0x0050B4C0
 void Graphics::MaterialInternalParamTemp::Build()
 {
-    unk60 = CreateParam();
+    param = CreateParam();
 }

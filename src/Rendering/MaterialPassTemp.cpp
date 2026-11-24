@@ -1,15 +1,23 @@
-#include "../../include/Graphics/MaterialPassTemp.h"
-int __cdecl _wcsicmp(const wchar_t*,const wchar_t*);
-struct Stub { void NoOp_4(void*); };
-class Core { public: int unk0; void* begin; void* end; void* capacity; template<class T> __declspec(noinline) unsigned VectorIndexOf(const T& value) { T* last=(T*)end; if(last<(T*)begin) _invalid_parameter_noinfo(); T* first=(T*)begin; if((T*)end<first) _invalid_parameter_noinfo(); T* current=first; while(current!=last) { if(*current==value) break; ++current; } last=(T*)end; if(last<(T*)begin) _invalid_parameter_noinfo(); if(this==0) _invalid_parameter_noinfo(); if(current==last) return -1; first=(T*)begin; if((T*)end<first) _invalid_parameter_noinfo(); if(this==0) _invalid_parameter_noinfo(); return current-first; } };
-#define pad0 ((int*)this + 1)
-#define arrA (*(std::vector<Graphics::MaterialArtParameter*>*)((char*)this+0x94))
-#define arrB (*(std::vector<Graphics::MaterialParam*>*)((char*)this+0xa4))
-#define requiredStreams unkB4
-#define effectStages unkC4
-#define unk8C (*(int*)((char*)this+0x8c))
-#define unkE8 (*(Graphics::MaterialEffectPass**)((char*)this+0xe8))
-// From src/Rendering/0x00509090_Graphics_MaterialPassTemp_ReadAttributes.cpp
+#include "Graphics/MaterialPassTemp.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialParam.h"
+
+int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
+
+// the exe calls these vector members out of line (one folded body each: 0x0049D170 for 4-byte elements, 0x0040AB40
+// for strings)
+namespace std {
+template<> void vector<unsigned int>::push_back(const unsigned int& value);
+template<> void vector<Graphics::MaterialParam*>::push_back(Graphics::MaterialParam* const& value);
+template<> void vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
+}
+namespace ECBase {
+// 0x0050BA70 (one folded body for 4-byte elements): the last element moves into the removed one's place
+template<> void ECDynArray<void*>::RemoveAt(unsigned int index);
+}
+
 // FUNCTION: 0x00509090
 void Graphics::MaterialPassTemp::ReadAttributes(const wchar_t** attributes)
 {
@@ -18,194 +26,149 @@ void Graphics::MaterialPassTemp::ReadAttributes(const wchar_t** attributes)
         return;
     do {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0) {
-            SetName(std::wstring(attributes[i + 1]));
+            SetName(ECBase::ECString(attributes[i + 1]));
         } else if (_wcsicmp(attributes[i], L"PixelShader") == 0) {
-            SetPixelShader(std::wstring(attributes[i + 1]));
+            SetPixelShader(ECBase::ECString(attributes[i + 1]));
         } else if (_wcsicmp(attributes[i], L"VertexShader") == 0) {
-            SetVertexShader(std::wstring(attributes[i + 1]));
+            SetVertexShader(ECBase::ECString(attributes[i + 1]));
         } else if (_wcsicmp(attributes[i], L"State") == 0) {
-            SetEffectID(std::wstring(attributes[i + 1]));
+            SetState(ECBase::ECString(attributes[i + 1]));
         } else if (_wcsicmp(attributes[i], L"Effect") == 0) {
-            std::wstring effect(attributes[i + 1]);
-            unk78 = effect;
+            effect = ECBase::ECString(attributes[i + 1]);
         }
         i += 2;
     } while (attributes[i] != 0);
 }
 
-// From src/Rendering/0x005093A0_Graphics_MaterialPassTemp_SetPixelShader.cpp
 // FUNCTION: 0x005093A0
-void Graphics::MaterialPassTemp::SetPixelShader(const std::wstring& value)
+void Graphics::MaterialPassTemp::SetPixelShader(const ECBase::ECString& value)
 {
-    unk40 = value;
+    pixelShader = value;
 }
 
-// From src/Rendering/0x00509610_Graphics_MaterialPassTemp_SetVertexShader.cpp
 // FUNCTION: 0x00509610
-void Graphics::MaterialPassTemp::SetVertexShader(const std::wstring& value)
+void Graphics::MaterialPassTemp::SetVertexShader(const ECBase::ECString& value)
 {
     vertexShader = value;
 }
 
-// From src/Rendering/0x0050AF10_Graphics_MaterialPassTemp_BuildPass.cpp
 // FUNCTION: 0x0050AF10
 void Graphics::MaterialPassTemp::BuildPass()
 {
     this->pass = new MaterialPass();
-    Stub* s = (Stub*)this->pass;
-    s->NoOp_4(&pad0[1]);
-    this->pass->SetVertexShaderName(this->vertexShader);
-    this->pass->SetPixelShaderName(this->unk40);
-    this->pass->LoadStateBlock(this->unk5C);
-    this->pass->SetRequiredStreams(this->unkB4);
+    this->pass->SetName(&name);
+    // MaterialPass still declares its strings as std::wstring (the exe's are ECStrings, same layout)
+    this->pass->SetVertexShaderName(reinterpret_cast<const std::wstring&>(vertexShader));
+    this->pass->SetPixelShaderName(reinterpret_cast<const std::wstring&>(pixelShader));
+    this->pass->LoadStateBlock(reinterpret_cast<const std::wstring&>(state));
+    this->pass->SetRequiredStreams(&requiredStreams);
 
-    unsigned count;
-    if (arrA.first == 0)
-        count = 0;
-    else
-        count = (unsigned)(arrA.last - arrA.first);
+    unsigned count = params.Count();
     for (unsigned i = 0; i < count; ++i) {
-        this->pass->AddParameter(arrA[i]);
+        this->pass->AddParameter(params[i]);
     }
 
-    if (arrB.first == 0)
-        count = 0;
-    else
-        count = (unsigned)(arrB.last - arrB.first);
+    count = internalParams.Count();
     for (unsigned i = 0; i < count; ++i) {
-        if (arrB[i]->unk20 != 0) this->pass->AddBinding(arrB[i]);
+        if (internalParams[i]->usage != 0) this->pass->AddBinding(internalParams[i]);
     }
 
-    this->pass->vf10();
+    this->pass->Validate();
 }
 
-// From src/Rendering/0x0050B0C0_Graphics_MaterialPassTemp_BuildEffectPass.cpp
 // FUNCTION: 0x0050B0C0
 void Graphics::MaterialPassTemp::BuildEffectPass()
 {
-    MaterialEffectPass* pass = new MaterialEffectPass();
-    pass->NoOp_4((ECBase::ECString&)unk8);
-    pass->LoadFrameBufferEffect((ECBase::ECString&)unk78);
-    unsigned n = ((ECBase::ECDynArray<ECBase::ECString>&)unkC4).size();
+    MaterialEffectPass* effectPass = new MaterialEffectPass();
+    effectPass->SetName(name);
+    effectPass->LoadFrameBufferEffect(effect);
+    unsigned n = effectStages.size();
     if (n != 0) {
         for (unsigned i = 0; i < n; ++i)
-            pass->AddStage(((ECBase::ECDynArray<ECBase::ECString>&)unkC4)[i]);
+            effectPass->AddStage(effectStages[i]);
     } else {
-        pass->AddAllStages();
+        effectPass->AddAllStages();
     }
-    pass->Load();
-    unkE8 = pass;
+    effectPass->Load();
+    pass = effectPass;
 }
 
-// From src/Rendering/0x0050B2C0_Graphics_MaterialPassTemp_Build.cpp
 // FUNCTION: 0x0050B2C0
 void Graphics::MaterialPassTemp::Build()
 {
-    if (unk8C == 0) {
+    if (effect.empty()) {
         BuildPass();
         return;
     }
     BuildEffectPass();
 }
 
-// From src/Rendering/0x0050BD10_Graphics_MaterialPassTemp_AddRequiredStream.cpp
 // FUNCTION: 0x0050BD10
-void Graphics::MaterialPassTemp::AddRequiredStream(const std::wstring& name)
+void Graphics::MaterialPassTemp::AddRequiredStream(const ECBase::ECString& streamName)
 {
-    requiredStreams.push_back(name);
+    requiredStreams.push_back(streamName);
 }
 
-// From src/Rendering/0x0050BD20_Graphics_MaterialPassTemp_AddParam.cpp
 // FUNCTION: 0x0050BD20
 void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter* parameter, bool fromSet)
 {
     if (parameter != 0) {
         if (fromSet) {
-            TreeIter found;
-            unkD4.Find(&found, parameter->nameId);
-            Ins* ins = (Ins*)&found;
-            ins->key = parameter->nameId;
-            ins->value = parameter;
-            TreeIter out;
-            unkD4.insert(&out, ins);
+            paramsById.TryFind(unsigned(parameter->nameId));
+            paramsById.entries.insert(std::pair<const unsigned int, void*>(parameter->nameId, parameter));
         } else {
-            TreeIter found;
-            unkD4.Find(&found, parameter->nameId);
+            Map<unsigned int, void*>::Iterator found = paramsById.TryFind(unsigned(parameter->nameId));
             if (found.valid) {
-                Graphics::MaterialArtParameter* obj = *(Graphics::MaterialArtParameter**)unkD4.ValueOrDefault(found);
-                unsigned index = ((Core*)&unk94)->VectorIndexOf((const unsigned&)obj);
-                ((ECBase::ECDynArray<void*>*)&unk94)->RemoveAtSwap(index);
-                unkD4.erase(&found, found.tree, found.node);
+                Graphics::MaterialArtParameter* obj = (Graphics::MaterialArtParameter*)paramsById.ValueOrDefault(found);
+                unsigned index = ((ECBase::ECDynArray<unsigned int>*)&params)->IndexOf((const unsigned int&)obj);
+                ((ECBase::ECDynArray<void*>*)&params)->RemoveAt(index);
+                paramsById.entries.erase(*(Map<unsigned int, void*>::Tree::iterator*)&found.it);
                 if (obj != 0) {
                     delete obj;
                 }
             }
         }
-        ((std::vector<unsigned>&)unk94).push_back((const unsigned&)parameter);
+        ((std::vector<unsigned int>&)params).push_back((const unsigned int&)parameter);
     }
 }
 
-// From src/Rendering/0x0050BE00_Graphics_MaterialPassTemp_AddInternalParam.cpp
 // FUNCTION: 0x0050BE00
-void Graphics::MaterialPassTemp::AddInternalParam(Param* parameter, bool fromSet)
+void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam* parameter, bool fromSet)
 {
-    struct { union { FindResult find; ParamPair entry; TreePosition erased; }; InsertResult inserted; } work;
     if (parameter != 0) {
         if (fromSet) {
-            unkD4.TryFind(&work.find,parameter->GetID());
-            work.entry.key = parameter->nameId;
-            work.entry.value = parameter;
-            unkD4.insert(&work.inserted,work.entry);
+            paramsById.TryFind(unsigned(parameter->nameId));
+            paramsById.entries.insert(std::pair<const unsigned int, void*>(parameter->nameId, parameter));
         } else {
-            unkD4.TryFind(&work.find,parameter->GetID());
-            if (work.find.found) {
-                Param* value = *unkD4.ValueOrDefault(work.find);
-                unsigned int idx = ((Core*)&unkA4)->VectorIndexOf(value);
-                ((ECBase::ECDynArray<void*>*)&unkA4)->RemoveAtSwap(idx);
-                unkD4.erase(&work.erased,work.find.it);
+            Map<unsigned int, void*>::Iterator found = paramsById.TryFind(unsigned(parameter->nameId));
+            if (found.valid) {
+                MaterialParam* value = (MaterialParam*)paramsById.ValueOrDefault(found);
+                unsigned int idx = internalParams.IndexOf(value);
+                ((ECBase::ECDynArray<void*>*)&internalParams)->RemoveAt(idx);
+                paramsById.entries.erase(*(Map<unsigned int, void*>::Tree::iterator*)&found.it);
                 if (value != 0) {
                     delete value;
                 }
             }
         }
-        ((std::vector<Param*>&)unkA4).push_back(parameter);
+        internalParams.push_back(parameter);
     }
 }
 
-// From src/Rendering/0x0050BEE0_Graphics_MaterialPassTemp_AddEffectStage.cpp
 // FUNCTION: 0x0050BEE0
-void Graphics::MaterialPassTemp::AddEffectStage(void* id)
+void Graphics::MaterialPassTemp::AddEffectStage(const ECBase::ECString& stage)
 {
-    effectStages.push_back(id);
+    effectStages.push_back(stage);
 }
 
-// From src/Rendering/0x0050C3F0_Graphics_MaterialPassTemp_MaterialPassTemp.cpp
 // FUNCTION: 0x0050C3F0
-Graphics::MaterialPassTemp::MaterialPassTemp() : MaterialBuilderTemp(0x10), unk94(0), unkA4(0), unkB4(0), unkC4(0)
+Graphics::MaterialPassTemp::MaterialPassTemp() : MaterialBuilderTemp(0x10), params(0), internalParams(0),
+    requiredStreams(0), effectStages(0)
 {
-    std::_Tree* t = &unkD4;
-    t->head = t->_Buynode();
-    t->head->isNil = 1;
-    t->head->a4 = t->head;
-    t->head->a0 = t->head;
-    t->head->a8 = t->head;
-    t->size = 0;
-    t->unk10 = 0;
-    unkE8 = 0;
+    pass = 0;
 }
 
-// From src/Rendering/0x0050C510_Graphics_MaterialPassTemp_MaterialPassTemp.cpp
 // FUNCTION: 0x0050C510
 Graphics::MaterialPassTemp::~MaterialPassTemp()
 {
-    std::_Tree* t = &unkD4;
-    void* lastNode = t->head;
-    void* firstNode = *(void**)lastNode;
-    int retIter[2];
-    t->erase(retIter, t, firstNode, t, lastNode);
-    void* head = t->head;
-    ::operator delete(head);
-    t->head = 0;
-    t->unk8 = 0;
 }
-
