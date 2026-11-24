@@ -19,18 +19,17 @@ __forceinline OpaqueItemMove::~OpaqueItemMove()
     reinterpret_cast<ItemMove*>(this)->~ItemMove();
 }
 
-// The callback header describes the embedded string body and its padding separately.
-#define wstring CallbackStringBody
+// GUI/InvokeCallbackMessage.h carries its own copy of the message base classes (to be replaced by the real
+// Messages headers): kept apart from this file's Messages.
 #define Messages CallbackMessageBase
 #include "GUI/InvokeCallbackMessage.h"
 #undef Messages
-#undef wstring
 
 namespace GUI {
 class GUIManager {
 public:
     static GUIManager* Get();
-    void PlayGUISound(int row, void* column);
+    void PlayGUISound(int row, const ECBase::ECString& column);
 };
 }
 
@@ -56,16 +55,16 @@ public:
     bool HandleMessage_AcquireItemMessage(AcquireItemMessage* msg);
 };
 
+// The constructor takes the names by address; the caller passes literals, so each is a temporary bound to the
+// reference (below the message temporary, not a /GS buffer).
+
 // FUNCTION: 0x006A70E0
 bool CCCreature::HandleMessage_AcquireItemMessage(AcquireItemMessage* msg)
 {
     CCItem* item = g_clientExoApp->GetItemById(msg->field_0x4);
     if (item != 0)
     {
-    {
-        std::wstring click(L"Click");
-        GUI::GUIManager::Get()->PlayGUISound(0x12, &click);
-    }
+    GUI::GUIManager::Get()->PlayGUISound(0x12, L"Click");
     InventoryFlagRestore restore(0x424);
     ItemLocation* holder = *reinterpret_cast<ItemLocation**>(reinterpret_cast<char*>(item) + 0x4e8);
     OpaqueItemMove result = GetPossessor()->MoveItemIn(item);
@@ -73,9 +72,7 @@ bool CCCreature::HandleMessage_AcquireItemMessage(AcquireItemMessage* msg)
     if (move.success == 0)
     {
         {
-        std::wstring flashFn(L"Inventory.FlashFullOverlay");
-        std::wstring movie(L"inventory");
-        Messages::Send(&GUI::InvokeCallbackMessage(reinterpret_cast<std::CallbackStringBody*>(&movie), reinterpret_cast<std::CallbackStringBody*>(&flashFn), reinterpret_cast<std::CallbackStringBody*>(move.message.GetText())), g_clientExoApp->guiSystem);
+        Messages::Send(&GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *reinterpret_cast<ECBase::ECString*>(move.message.GetText())), g_clientExoApp->guiSystem);
         }
         if (!reinterpret_cast<std::vector<void*>&>(move.displaced).empty())
         {
