@@ -340,6 +340,15 @@ public:
 };
 
 
+// A member registered under its name: the name hashed, the member added, its name recorded. Called with a literal,
+// so the name is a temporary bound to the reference (the original has no /GS buffer cookie for it).
+static __forceinline void AddNamedMember(SmartData::IAttribute* self, const ECBase::ECString& name, void* member)
+{
+    unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+    self->AddMember(key, member);
+    self->SetMemberName((void*)&name, key);
+}
+
 // FUNCTION: 0x00699670
 CCObject::CCObject(unsigned char type, unsigned int id)
  : CGameObject(type,id), SmartData::SmartObject(), SEffectsHolder(),
@@ -367,13 +376,13 @@ CCObject::CCObject(unsigned char type, unsigned int id)
  commandResult=0x80000000; active=1; alwaysVisible=0; field3D0=0;
  mapNoteVisibleAttribute.vf54(false);
  eventScriptSet=0;
- { ECBase::ECString name(L"ID"); unsigned int key=Crc32Wide(name.c_str(),name.size()); ((SmartData::IAttribute*)this)->AddMember(key,&CGameObject_data); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ AddNamedMember((SmartData::IAttribute*)this, L"ID", &CGameObject_data);
  tagAttribute.storage=&tagText;
- { ECBase::ECString name(L"Tag"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&tagAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { ECBase::ECString name(L"Name"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&nameAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { ECBase::ECString name(L"WorldPositionX"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldPositionX); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { ECBase::ECString name(L"WorldPositionY"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldPositionY); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { ECBase::ECString name(L"WorldOrientationY"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldOrientationY); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { ECBase::ECString name(L"MapNoteVisible"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&mapNoteVisibleAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ AddNamedMember((SmartData::IAttribute*)this, L"Tag", &tagAttribute);
+ AddNamedMember((SmartData::IAttribute*)this, L"Name", &nameAttribute);
+ AddNamedMember((SmartData::IAttribute*)this, L"WorldPositionX", &worldPositionX);
+ AddNamedMember((SmartData::IAttribute*)this, L"WorldPositionY", &worldPositionY);
+ AddNamedMember((SmartData::IAttribute*)this, L"WorldOrientationY", &worldOrientationY);
+ AddNamedMember((SmartData::IAttribute*)this, L"MapNoteVisible", &mapNoteVisibleAttribute);
  manualPlacement=0;
 }
