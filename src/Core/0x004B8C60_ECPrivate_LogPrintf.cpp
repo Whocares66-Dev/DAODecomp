@@ -1,8 +1,9 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <wchar.h>
 
-int __vswprintf(wchar_t* buffer, const wchar_t* format, va_list args);
+
 
 namespace ECPrivate {
 
@@ -14,7 +15,7 @@ void LogPrintf(const wchar_t* fmt, ...)
     if (fmt != 0) {
         va_list args;
         va_start(args, fmt);
-        size_t count = __vswprintf(buf, fmt, args);
+        size_t count = _vswprintf(buf, fmt, args);
         if (s_file != 0 && count > 0) {
             fwrite(buf, 2, count, s_file);
             fflush(s_file);
