@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures { class ObjectBlueprint; }
@@ -13,12 +14,12 @@ public:
 }
 namespace Graphics { class MaterialState; }
 namespace std {
-class wstring { public: int pad[7]; wstring(const char*); ~wstring(); };
+
 template<class T> class vector { public: int pad[4]; vector(unsigned int); void _Tidy(); ~vector() { _Tidy(); } };
 }
 namespace Math {  }
 namespace GraphicsStructures {
-class ObjectBlueprint { public: void* Instantiate(const std::wstring&, int, int, int, const std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> >&); };
+class ObjectBlueprint { public: void* Instantiate(const ECBase::ECString&, int, int, int, const std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> >&); };
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBlueprint(int,int,void*,int,void*,int);
 void __cdecl SetColor(void*, const Math::VectorUA4f&);
 void __cdecl SetPrimitiveMaterial(void*,bool,bool);

@@ -1,17 +1,11 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 struct HoldItem {
     virtual void vf0();
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
-    virtual int vf4(std::wstring* name);
+    virtual int vf4(ECBase::ECString* name);
 };
 
 struct Holder {
@@ -108,6 +102,12 @@ struct CProjectile {
     int GetCasterHoldNode();
 };
 
+// The node name is the caller's temporary, built before the hold item is reached (no /GS buffer cookie).
+static __forceinline int HoldItemNamed(const ECBase::ECString& name, Holder* holder)
+{
+    return holder->vf19()->vf4((ECBase::ECString*)&name);
+}
+
 // FUNCTION: 0x007E6DA0
 int CProjectile::GetCasterHoldNode()
 {
@@ -121,8 +121,7 @@ int CProjectile::GetCasterHoldNode()
                 if (casterHook != 0) {
                     result = holder->vf31(casterHook);
                 } else if (holder->vf19()) {
-                    std::wstring name(L"Prop01");
-                    result = holder->vf19()->vf4(&name);
+                    result = HoldItemNamed(L"Prop01", holder);
                 }
             }
         }

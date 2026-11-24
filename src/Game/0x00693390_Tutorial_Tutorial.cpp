@@ -1,19 +1,10 @@
+#include "ECBase/ECString.h"
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int allocator;
-    union { wchar_t* ptr; int buf[4]; } storage;
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
-namespace ECBase { struct ECString { int v; }; template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
+namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 struct TlkString { int v; };
 
 namespace Messages {
@@ -91,31 +82,23 @@ public:
     virtual ~Tutorial();
 };
 
+// The original hashes each member name through a reference to the caller's temporary: an inline helper
+// called with a literal (AGENTS.md string rules; a named local would get a /GS buffer cookie).
+static __forceinline void RegisterNamedMember(Tutorial* self, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
+    SmartData::NamedAttribute* ia = self;
+    ia->AddMember(h, attr);
+    ia->SetMemberName((ECBase::ECString*)&name, h);
+}
+
 // FUNCTION: 0x00693390
 Tutorial::Tutorial(void* title, void* text, void* codexResRef)
     : attr58(title), attr8c(text), attrC0(codexResRef)
 {
-    {
-        std::wstring s(L"Title");
-        unsigned int h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size);
-        SmartData::NamedAttribute* ia = this;
-        ia->AddMember(h, &attr58);
-        ia->SetMemberName(&s, h);
-    }
-    {
-        std::wstring s(L"Text");
-        unsigned int h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size);
-        SmartData::NamedAttribute* ia = this;
-        ia->AddMember(h, &attr8c);
-        ia->SetMemberName(&s, h);
-    }
-    {
-        std::wstring s(L"CodexResRef");
-        unsigned int h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size);
-        SmartData::NamedAttribute* ia = this;
-        ia->AddMember(h, &attrC0);
-        ia->SetMemberName(&s, h);
-    }
+    RegisterNamedMember(this, L"Title", &attr58);
+    RegisterNamedMember(this, L"Text", &attr8c);
+    RegisterNamedMember(this, L"CodexResRef", &attrC0);
 }
 
 

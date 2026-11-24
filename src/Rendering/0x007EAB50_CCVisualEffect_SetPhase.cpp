@@ -1,13 +1,6 @@
 // Candidate for 0x007EAB50 CCVisualEffect::SetPhase.
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
 
 class AnimBase {
 public:
@@ -86,6 +79,13 @@ public:
     bool SetPhase(int phase);
 };
 
+// The name is the caller's temporary, built before the effects holder is reached (no /GS buffer cookie).
+static __forceinline bool HasAnimationNamed(const ECBase::ECString& arg, CCVisualEffect* self, unsigned short animId)
+{
+    EffectsHolderStub* h = (EffectsHolderStub*)((char*)self + 0x70);
+    return h->GetAnimation()->HasAnimationById(animId, (ECBase::ECString*)&arg);
+}
+
 // FUNCTION: 0x007EAB50
 bool CCVisualEffect::SetPhase(int phase)
 {
@@ -101,11 +101,7 @@ bool CCVisualEffect::SetPhase(int phase)
         }
     } while (i > 0);
     bool ok;
-    {
-        std::wstring arg(L"");
-        EffectsHolderStub* h = (EffectsHolderStub*)((char*)this + 0x70);
-        ok = h->GetAnimation()->HasAnimationById(animId, &arg);
-    }
+    ok = HasAnimationNamed(L"", this, animId);
     if (ok) {
         PlayPhaseSound(phase);
         this->phase = phase;

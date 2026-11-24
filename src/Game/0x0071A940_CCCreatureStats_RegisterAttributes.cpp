@@ -1,11 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -16,7 +9,7 @@ public:
     virtual void Slot2();
     virtual void Register(unsigned int crc, void* attr);
     virtual void Slot4();
-    virtual void Get(std::wstring* name, unsigned int crc);
+    virtual void Get(ECBase::ECString* name, unsigned int crc);
 };
 
 class CCCreatureStats {
@@ -32,47 +25,19 @@ public:
     void RegisterAttributes();
 };
 
+// The original hashes each member name through a reference to the caller's temporary: an inline helper
+// called with a literal (AGENTS.md string rules; a named local would get a /GS buffer cookie).
+static __forceinline void RegisterNamedMember(MemberTable* table, const ECBase::ECString& name, void* attr)
+{
+    unsigned int crc = Crc32Wide((void*)name.c_str(), name.size());
+    table->Register(crc, attr);
+    table->Get((ECBase::ECString*)&name, crc);
+}
+
 // FUNCTION: 0x0071A940
 void CCCreatureStats::RegisterAttributes() {
-    {
-        std::wstring name(L"ClassHasMana");
-        void* data = (void*)name.pad[1];
-        MemberTable* table = &memberTable;
-        if ((unsigned int)name.pad[6] < 8u) {
-            data = (void*)&name.pad[1];
-        }
-        unsigned int crc = Crc32Wide(data, name.pad[5]);
-        table->Register(crc, &classHasMana);
-        table->Get(&name, crc);
-    }
-    {
-        std::wstring name(L"ClassName");
-        void* data = (void*)name.pad[1];
-        if ((unsigned int)name.pad[6] < 8u) {
-            data = (void*)&name.pad[1];
-        }
-        unsigned int crc = Crc32Wide(data, name.pad[5]);
-        memberTable.Register(crc, &className);
-        memberTable.Get(&name, crc);
-    }
-    {
-        std::wstring name(L"RaceName");
-        void* data = (void*)name.pad[1];
-        if ((unsigned int)name.pad[6] < 8u) {
-            data = (void*)&name.pad[1];
-        }
-        unsigned int crc = Crc32Wide(data, name.pad[5]);
-        memberTable.Register(crc, &raceName);
-        memberTable.Get(&name, crc);
-    }
-    {
-        std::wstring name(L"Race");
-        void* data = (void*)name.pad[1];
-        if ((unsigned int)name.pad[6] < 8u) {
-            data = (void*)&name.pad[1];
-        }
-        unsigned int crc = Crc32Wide(data, name.pad[5]);
-        memberTable.Register(crc, &race);
-        memberTable.Get(&name, crc);
-    }
+    RegisterNamedMember(&memberTable, L"ClassHasMana", &classHasMana);
+    RegisterNamedMember(&memberTable, L"ClassName", &className);
+    RegisterNamedMember(&memberTable, L"RaceName", &raceName);
+    RegisterNamedMember(&memberTable, L"Race", &race);
 }

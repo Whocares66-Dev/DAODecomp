@@ -1,12 +1,8 @@
 // Constructs journal attributes, registers their names, and loads enabled codex groups.
+#include "ECBase/ECString.h"
 
 namespace std {
-struct wstring {
-    int pad; union { wchar_t buf[8]; wchar_t* ptr; }; unsigned size, capacity;
-    wstring(); wstring(const wchar_t*);
-    wstring(const wstring& other);
-    ~wstring();
-};
+
 template<class T> struct vector {
     int pad[4];
     vector(unsigned int);
@@ -20,7 +16,7 @@ template<class T> struct vector {
 
 class PlotDestinationMap {
 public:
-    PlotDestinationMap(std::vector<std::wstring>);
+    PlotDestinationMap(std::vector<ECBase::ECString>);
     PlotDestinationMap(const PlotDestinationMap& source);
     ~PlotDestinationMap();
     int pad[0x38 / 4];
@@ -142,7 +138,7 @@ public:
 struct LocString {
     unsigned char resolved;
     unsigned stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -177,14 +173,14 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<PlotTip*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotDestinations;
     SmartData::Attribute<ECBase::ECDynArray<ConversationRecord*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> conversations;
     LocString storyText;
-    std::wstring storyPlot;
+    ECBase::ECString storyPlot;
     int maxConversationRecords;
 };
 
 
 unsigned int __cdecl Crc32Wide(void*, int);
 class SetActiveQuestMessage;
-class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(std::wstring*); };
+class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const ECBase::ECString&); };
 class Stub { public: void* GetAddress_0xC(); };
 class C2DASource { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int GetRowCount(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual bool GetIntByRowIndex(int,unsigned,int*); };
 class GdaStore { public: C2DASource* FindTable(unsigned); };
@@ -197,21 +193,39 @@ public:
 };
 namespace SmartData { class TokenManager { public: static TokenManager* Get(); void SetObject(unsigned,void*); int pad; Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> inner; }; }
 
+// The token name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie).
+static __forceinline void RegisterTokenObject(const ECBase::ECString& name, Journal* object)
+{
+    SmartData::TokenManager* t = SmartData::TokenManager::Get();
+    unsigned key = Crc32Wide((void*)name.c_str(), name.size());
+    t->SetObject(key, object);
+    static_cast<SmartData::IAttribute*>(&t->inner)->SetMemberName((ECBase::ECString*)&name, key);
+}
+
+// The original hashes each member name through a reference to the caller's temporary: an inline helper
+// called with a literal (AGENTS.md string rules; a named local would get a /GS buffer cookie).
+static __forceinline void RegisterNamedMember(Journal* self, const ECBase::ECString& name, void* attr)
+{
+    unsigned h = Crc32Wide((void*)name.c_str(), name.size());
+    static_cast<SmartData::IAttribute*>(self)->AddMember(h, attr);
+    static_cast<SmartData::IAttribute*>(self)->SetMemberName((ECBase::ECString*)&name,h);
+}
+
 // FUNCTION: 0x006F6350
-Journal::Journal() : plotList(std::vector<JournalEntry*>(0)), completedPlots(std::vector<JournalEntry*>(0)), orphans(0), plotGroups(std::vector<PlotGroup*>(0)), codexGroups(std::vector<CodexGroup*>(0)), activePlot((JournalEntry*)0), chanterBoard((ChanterBoard*)0), codexUpdated(false), plotGiverIds(0), plotDestinationMap(std::vector<std::wstring>(0)), plotGivers(std::vector<CCObject*>(0)), plotDestinations(std::vector<PlotTip*>(0)), conversations(std::vector<ConversationRecord*>(0)), maxConversationRecords(25) {
+Journal::Journal() : plotList(std::vector<JournalEntry*>(0)), completedPlots(std::vector<JournalEntry*>(0)), orphans(0), plotGroups(std::vector<PlotGroup*>(0)), codexGroups(std::vector<CodexGroup*>(0)), activePlot((JournalEntry*)0), chanterBoard((ChanterBoard*)0), codexUpdated(false), plotGiverIds(0), plotDestinationMap(std::vector<ECBase::ECString>(0)), plotGivers(std::vector<CCObject*>(0)), plotDestinations(std::vector<PlotTip*>(0)), conversations(std::vector<ConversationRecord*>(0)), maxConversationRecords(25) {
  if (*StaticClassInfo() == -1) { SmartData::SmartObject::RegisterClass(); RegisterMessageHandlers(); }
- { std::wstring name(L"SetActiveQuestMessage"); MessageFactoryRegistry::Get()->RegisterText<SetActiveQuestMessage>(&name); }
- { std::wstring name(L"PlotList"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &plotList); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"CompletedPlots"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &completedPlots); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"PlotGroups"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &plotGroups); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"CodexGroups"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &codexGroups); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"Conversations"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &conversations); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"PlotGivers"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &plotGivers); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"PlotDestinations"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &plotDestinations); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"ActivePlot"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &activePlot); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"ChanterBoard"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &chanterBoard); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"CodexUpdated"); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); static_cast<SmartData::IAttribute*>(this)->AddMember(key, &codexUpdated); static_cast<SmartData::IAttribute*>(this)->SetMemberName(&name,key); }
- { std::wstring name(L"Journal"); SmartData::TokenManager* t = SmartData::TokenManager::Get(); unsigned key = Crc32Wide(name.capacity >= 8 ? name.ptr : (void*)name.buf, name.size); t->SetObject(key,this); static_cast<SmartData::IAttribute*>(&t->inner)->SetMemberName(&name,key); }
+ MessageFactoryRegistry::Get()->RegisterText<SetActiveQuestMessage>(L"SetActiveQuestMessage");
+ RegisterNamedMember(this, L"PlotList", &plotList);
+ RegisterNamedMember(this, L"CompletedPlots", &completedPlots);
+ RegisterNamedMember(this, L"PlotGroups", &plotGroups);
+ RegisterNamedMember(this, L"CodexGroups", &codexGroups);
+ RegisterNamedMember(this, L"Conversations", &conversations);
+ RegisterNamedMember(this, L"PlotGivers", &plotGivers);
+ RegisterNamedMember(this, L"PlotDestinations", &plotDestinations);
+ RegisterNamedMember(this, L"ActivePlot", &activePlot);
+ RegisterNamedMember(this, L"ChanterBoard", &chanterBoard);
+ RegisterNamedMember(this, L"CodexUpdated", &codexUpdated);
+ RegisterTokenObject(L"Journal", this);
  C2DASource* table = g_rules->gdaStore->FindTable(0x6c);
  if (table) {
      std::vector<CodexGroup*>* groups =

@@ -1,12 +1,8 @@
 // Candidate for 0x00A675D0 AnimBaseWield::SetWeaponHeraldryMap. Check: python tools/daocheck.py <this file>
+#include "ECBase/ECString.h"
 
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+
 
 template<class T>
 class vector {
@@ -84,6 +80,17 @@ public:
     bool SetWeaponHeraldryMap(unsigned char slot, void* heraldryMap);
 };
 
+// The parameter name is the caller's temporary, built before the material is reached (no /GS buffer cookie).
+static __forceinline void SetHeraldryTexture(const ECBase::ECString& name, std::vector<void*>& list, unsigned int i,
+                                             void* heraldryMap)
+{
+    void** pp;
+    if (!list.first || i >= list.size()) pp = (void**)&PtrVector_AtOrDefault::s_default;
+    else pp = list.first+i;
+    WieldObj* obj = (WieldObj*)*pp;
+    obj->GetMaterial()->SetTextureParameter(&name, heraldryMap);
+}
+
 // FUNCTION: 0x00A675D0
 bool AnimBaseWield::SetWeaponHeraldryMap(unsigned char slot, void* heraldryMap)
 {
@@ -94,12 +101,7 @@ bool AnimBaseWield::SetWeaponHeraldryMap(unsigned char slot, void* heraldryMap)
             WeaponObj* w = GetWeapon(slot);
             w->GetHeraldryList(1, &list);
             for (unsigned int i = 0; i < list.size(); i++) {
-                std::wstring name(L"mml_tHeraldryMap");
-                void** pp;
-                if (!list.first || i >= list.size()) pp = (void**)&PtrVector_AtOrDefault::s_default;
-                else pp = list.first+i;
-                WieldObj* obj = (WieldObj*)*pp;
-                obj->GetMaterial()->SetTextureParameter(&name, heraldryMap);
+                SetHeraldryTexture(L"mml_tHeraldryMap", list, i, heraldryMap);
             }
         }
     }

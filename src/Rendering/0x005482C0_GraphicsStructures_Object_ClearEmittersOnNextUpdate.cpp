@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace GraphicsStructures {
 class ObjectNodeEmitter {
 public:
@@ -9,38 +10,12 @@ public:
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-namespace std {
-template<class T> struct vector {
-    T* first;
-    T* last;
-    T* cap;
-    static T s_default;
-    __forceinline int count() const { return first == 0 ? 0 : last - first; }
-    __forceinline T& operator[](unsigned int n) {
-        if (!(n < (unsigned int)count())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    __forceinline T* At(unsigned int index) {
-        if (this->first != 0) {
-            if (index < (unsigned int)this->count()) {
-                return &(*this)[index];
-            }
-        }
-        return &s_default;
-    }
-};
-}
 namespace GraphicsStructures {
 class Object {
 public:
     void ClearEmittersOnNextUpdate();
 private:
-    int pad0[0x9c / 4];
+    int pad0[0x98 / 4];
     ECBase::ECDynArray<ObjectNodeEmitter*> emitters;
 };
 }
@@ -48,11 +23,11 @@ private:
 // FUNCTION: 0x005482C0
 void GraphicsStructures::Object::ClearEmittersOnNextUpdate()
 {
-    unsigned int count = emitters.count();
+    unsigned int count = emitters.size();
     unsigned int i = 0;
     if (i < count) {
         do {
-            (*emitters.At(i))->MarkForClear();
+            emitters[i]->MarkForClear();
             ++i;
         } while (i < count);
     }

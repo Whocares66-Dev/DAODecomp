@@ -3,13 +3,13 @@
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
+#include "ECBase/ECDynArray.h"
 
-template<> std::vector<GameModeRequest>::reference std::vector<GameModeRequest>::back();
 
-class RequestQueue : public std::vector<GameModeRequest> {
+class RequestQueue : public ECBase::ECDynArray<GameModeRequest> {
 public:
-    using std::vector<GameModeRequest>::_Myfirst;
-    using std::vector<GameModeRequest>::_Mylast;
+    using ECBase::ECDynArray<GameModeRequest>::_Myfirst;
+    using ECBase::ECDynArray<GameModeRequest>::_Mylast;
     bool VectorEmpty_Shift4();
 };
 
@@ -89,7 +89,7 @@ bool GameModeController::TakeRequest(GameModeRequest* out, bool* taken, bool* fr
             bool empty = queue->VectorEmpty_Shift4();
             *fromQueue = !empty;
             if (*fromQueue) {
-                GameModeRequest* b = &queue->back();
+                GameModeRequest* b = &queue->Back();
                 ((int*)out->unk0)[0] = ((int*)b->unk0)[0];
                 ((int*)out->unk0)[1] = ((int*)b->unk0)[1];
                 ((int*)out->unk0)[2] = ((int*)b->unk0)[2];

@@ -1,19 +1,8 @@
-namespace std {
-class wstring {
-public:
-    int ptr;
-    unsigned int size;
-    unsigned int capacity;
-    wchar_t buf[8];
-    wstring();
-    ~wstring();
-    wstring &operator=(const wstring &other);
-};
-}
+#include "ECBase/ECString.h"
 
 // Supply the two accessor declarations missing from the shared header.
 // This adds no data members and leaves its class layouts unchanged.
-#define GetFlag(index) GetInteger(index); std::wstring *GetString(index); int GetFlag(index)
+#define GetFlag(index) GetInteger(index); ECBase::ECString *GetString(index); int GetFlag(index)
 #include "SubAction.h"
 #undef GetFlag
 
@@ -34,7 +23,7 @@ public:
 // FUNCTION: 0x007A1FC0
 int CSSubActionHandler::SpeakString(void *subAction, void *owner)
 {
-    std::wstring text;
+    ECBase::ECString text;
     SubAction *sa = (SubAction *)subAction;
     CDataArrays *arrays = sa->data;
     text = *arrays->GetString(0);

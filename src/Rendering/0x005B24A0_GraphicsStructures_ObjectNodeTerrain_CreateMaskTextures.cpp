@@ -6,14 +6,6 @@
 #undef wstring
 
 // Keep the out-of-line game entry points on the verified standard string layout.
-namespace std {
-class wstring : public HeaderWideString {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-}
 namespace Multithreading {
 template<class T>
 class SynchSafePointer {
@@ -49,9 +41,9 @@ public:
     char pad0[0x34];
     int unk34;
     int unk38;
-    std::wstring s3c;
-    std::wstring s58;
-    std::wstring s74;
+    ECBase::ECString s3c;
+    ECBase::ECString s58;
+    ECBase::ECString s74;
 };
 }
 
@@ -63,7 +55,7 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
     if (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30) != 0) {
         unk34 = width;
         unk38 = height;
-        std::wstring text;
+        ECBase::ECString text;
         ECBase::ECString::Format(&text, (unsigned short*)L"ObjectNodeTerrain Mask %d V", g_terrainMaskTextureCounter);
         Multithreading::SynchSafePointer<Graphics::Texture> hV = TexManager::TextureManager::Get()->CreateTexture(&text, width, height, 1, 0, 3);
         ECBase::ECString::Format(&text, (unsigned short*)L"ObjectNodeTerrain Mask %d A", g_terrainMaskTextureCounter++);
@@ -73,9 +65,9 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameV, (ResourceHandle*)&hV);
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameA, (ResourceHandle*)&hA);
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameA2, (ResourceHandle*)&hA2);
-        s3c = *(const std::wstring*)nameV;
-        s58 = *(const std::wstring*)nameA;
-        s74 = *(const std::wstring*)nameA2;
+        s3c = *(const ECBase::ECString*)nameV;
+        s58 = *(const ECBase::ECString*)nameA;
+        s74 = *(const ECBase::ECString*)nameA2;
         return true;
     }
     return false;

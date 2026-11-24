@@ -1,30 +1,12 @@
 // Candidate for 0x006ACF60 CCCreature::MeetsItemPropertyCondition.
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union { wchar_t buf[8]; wchar_t* ptr; } bx;
-    unsigned int size;
-    unsigned int res;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wchar_t* c_str() const { return res >= 8 ? bx.ptr : bx.buf; }
-};
-}
 
 
 
 namespace ECBase {
-// ECString carries a std::wstring at offset zero; leave its storage opaque here.
-class ECString {
-public:
-    int storage[7];
-    __forceinline ECString(const wchar_t* s) { ((std::wstring*)this)->std::wstring::wstring(s); }
-    __forceinline ~ECString() { ((std::wstring*)this)->std::wstring::~wstring(); }
-    __forceinline operator const std::wstring&() const { return *(const std::wstring*)this; }
-};
+// ECString carries a ECBase::ECString at offset zero; leave its storage opaque here.
+
 }
 
 class C2DASource {
@@ -37,7 +19,7 @@ public:
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
-    virtual void GetString(int row, unsigned int column, std::wstring* out);
+    virtual void GetString(int row, unsigned int column, ECBase::ECString* out);
 };
 
 class GdaStore {
@@ -94,7 +76,7 @@ class CCObject {
 public:
     int unk0;
     SmartData::Attribute field4;
-    void DeliverEventScript(CScriptEvent** ev, const std::wstring& name);
+    void DeliverEventScript(CScriptEvent** ev, const ECBase::ECString& name);
 };
 class CCItem : public CCObject {
 public:
@@ -122,7 +104,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem* item, volatile unsigned int 
         if (index < count)
         {
             itemConditionResult = 0;
-            std::wstring name;
+            ECBase::ECString name;
             table->GetString(arr->GetAt(index)->Get(), 0x75784cde, &name);
             int ctl = field4.Get();
             CScriptEvent* ev = new CScriptEvent();
@@ -131,7 +113,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem* item, volatile unsigned int 
             ev->SetObject(0, obj->field4.Get());
             ev->SetObject(1, ctl);
             ev->SetInteger(0, arr->GetAt(index)->Get());
-            { const ECBase::ECString script(name.c_str()); DeliverEventScript(&ev, script); }
+            DeliverEventScript(&ev, name.c_str());
             return itemConditionResult == 1;
         }
     }

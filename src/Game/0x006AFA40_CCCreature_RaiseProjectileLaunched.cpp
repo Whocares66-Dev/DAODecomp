@@ -1,16 +1,12 @@
 // Candidate for 0x006AFA40 CCCreature::RaiseProjectileLaunched.
+#include "ECBase/ECString.h"
 
 namespace std {
 template<class T> class list {
 public:
     T* front();
 };
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 }
 
 class LookAt {
@@ -56,7 +52,7 @@ public:
 class CCObject {
 public:
     void* GetProjectileQueue();
-    void DeliverEventScript(CScriptEvent** ev, std::wstring* name);
+    void DeliverEventScript(CScriptEvent** ev, ECBase::ECString* name);
     unsigned char RaiseProjectileLaunched(void* eventRecord);
 };
 
@@ -67,6 +63,12 @@ public:
     LookAt* GetLookAt();
     void RaiseProjectileLaunched(void* eventRecord);
 };
+
+// The script name is the caller's temporary (no /GS buffer cookie).
+static __forceinline void DeliverEventScriptNamed(CCCreature* self, CScriptEvent** ev, const ECBase::ECString& name)
+{
+    self->DeliverEventScript(ev, (ECBase::ECString*)&name);
+}
 
 // FUNCTION: 0x006AFA40
 void CCCreature::RaiseProjectileLaunched(void* eventRecord)
@@ -86,8 +88,7 @@ void CCCreature::RaiseProjectileLaunched(void* eventRecord)
             ev->SetObject(0, (void*)attr->Get());
             ev->SetInteger(0, *rec);
             ev->SetVector(0, rec + 4);
-            std::wstring name(L"ability_core");
-            DeliverEventScript(&ev, &name);
+            DeliverEventScriptNamed(this, &ev, L"ability_core");
         }
     }
     CCObject::RaiseProjectileLaunched(eventRecord);

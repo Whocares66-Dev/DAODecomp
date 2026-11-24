@@ -1,11 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class AnimBase {
 public:
@@ -17,18 +10,15 @@ public:
     void ReapplyCurrentAnimation();
 };
 
+static __forceinline void SetNamedAnimation(AnimBase* self, int animId, float blend, const ECBase::ECString& name, const ECBase::ECString& treeName)
+{
+    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void*)&name, (void*)&treeName, true);
+}
+
 // FUNCTION: 0x00A5FDA0
 void AnimBase::ReapplyCurrentAnimation()
 {
     int animId = currentAnimId;
-    {
-        std::wstring treeName(L"");
-        std::wstring name(L"");
-        SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &name, &treeName, true);
-    }
-    {
-        std::wstring treeName(L"");
-        std::wstring name(L"");
-        SetCurrentAnimation(animId, 1.0f, -1.0f, 0.0f, &name, &treeName, true);
-    }
+    SetNamedAnimation(this, 0, 2.5f, L"", L"");
+    SetNamedAnimation(this, animId, -1.0f, L"", L"");
 }

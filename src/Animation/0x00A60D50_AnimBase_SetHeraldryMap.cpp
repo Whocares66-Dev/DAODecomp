@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
 namespace std {
@@ -13,12 +14,7 @@ public:
     T* end;
 };
 
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 }
 
 namespace Graphics {
@@ -59,6 +55,14 @@ public:
     bool SetHeraldryMap(unsigned char index, void* texture);
 };
 
+// The parameter name is the caller's temporary, built before the material is reached (no /GS buffer cookie).
+static __forceinline void SetHeraldryTexture(const ECBase::ECString& name, std::vector<void*>& list, unsigned int index,
+                                             void* texture)
+{
+    void** p = list.PtrVector_AtOrDefault(index);
+    ((VfObject*)*p)->vf18()->SetTextureParameter(&name, texture);
+}
+
 // FUNCTION: 0x00A60D50
 bool AnimBase::SetHeraldryMap(unsigned char index, void* texture)
 {
@@ -68,9 +72,7 @@ bool AnimBase::SetHeraldryMap(unsigned char index, void* texture)
         ((void (__thiscall*)(void*, int, std::vector<void*>*))(*(void***)model)[26])(model, 1, &local38);
         unsigned int count = local38.first == 0 ? 0 : (unsigned int)(local38.last - local38.first);
         if (index < count) {
-            std::wstring name(L"mml_tHeraldryMap");
-            void** p = local38.PtrVector_AtOrDefault(index);
-            ((VfObject*)*p)->vf18()->SetTextureParameter(&name, texture);
+            SetHeraldryTexture(L"mml_tHeraldryMap", local38, index, texture);
         }
     }
     return true;

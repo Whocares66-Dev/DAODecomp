@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 namespace ECBase { template<class T> class ECDynArray; }
 #define wstring ObserverSDKWString
 #include <vector>
@@ -5,17 +6,6 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include <windows.h>
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    int storage[4];
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 class CCCreature;
 namespace SmartData {
@@ -32,7 +22,7 @@ public:
     virtual void vf08();
     virtual void vf0C();
     virtual void vf10();
-    virtual void Store(std::wstring*, unsigned int);
+    virtual void Store(ECBase::ECString*, unsigned int);
 };
 template<class T> class Attribute {
 public:
@@ -105,20 +95,23 @@ public:
     void RegisterWithTokenManager();
 };
 
+// The token name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie).
+static __forceinline void RegisterTokenObject(SmartData::TokenManager*& tm, const ECBase::ECString& name,
+                                              SmartData::SmartObject* obj)
+{
+    tm = SmartData::TokenManager::Get();
+    unsigned int id = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(id, obj);
+    tm->inner4.Store((ECBase::ECString*)&name, id);
+}
+
 // FUNCTION: 0x006310C0
 void CCParty::RegisterWithTokenManager()
 {
     SmartData::SmartObject* obj = &unk18;
     obj->RegisterClass();
     SmartData::TokenManager* tm;
-    {
-        std::wstring name(L"Party");
-        tm = SmartData::TokenManager::Get();
-        wchar_t* p = name.capacity >= 8 ? (wchar_t*)name.storage[0] : (wchar_t*)&name.storage;
-        unsigned int id = Crc32Wide(p, name.size);
-        tm->SetObject(id, obj);
-        tm->inner4.Store(&name, id);
-    }
+    RegisterTokenObject(tm, L"Party", obj);
     void* observable = selectedCreatures.vf48();
     reinterpret_cast<Messages::Observer*>(observer20)->Observe(observable);
     vf64();

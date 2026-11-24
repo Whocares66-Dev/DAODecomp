@@ -3,56 +3,17 @@
 #include <stdlib.h>
 
 #include "Graphics/GraphicsDriverManager.h"
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "ECBase/ECDynArray.h"
 
 template<class T> struct StackReference { const T& value; StackReference(const T& v) : value(v) {} };
-namespace Core { template<class T> bool __fastcall VectorContains(const std::vector<T>& values, StackReference<T> key); }
+namespace Core { template<class T> bool __fastcall VectorContains(const ECBase::ECDynArray<T>& values, StackReference<T> key); }
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    int pad;
-    T* first;
-    T* last;
-    T& at(unsigned i) { return (first == 0 || (unsigned)(last - first) <= i) ? s_default : first[i]; }
-    unsigned size() { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& ElementAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); T* p = first; return p[i]; }
-    T& operator[](unsigned i) { if (first && i < size()) return ElementAt(i); return s_default; }
-};
-}
 
-namespace std {
-template<> struct vector<D3DDISPLAYMODE> {
-    typedef D3DDISPLAYMODE T;
-    static T s_default;
-    int pad;
-    T* first;
-    T* last;
-    T& at(unsigned i) { return (first == 0 || (unsigned)(last - first) <= i) ? s_default : first[i]; }
-    unsigned size() { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& ElementAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& operator[](unsigned i) { if (first && i < size()) return ElementAt(i); return s_default; }
-};
-}
 
-namespace std {
-template<> struct vector<D3DMULTISAMPLE_TYPE> {
-    typedef D3DMULTISAMPLE_TYPE T;
-    static T s_default;
-    int pad;
-    T* first;
-    T* last;
-    T& at(unsigned i) { return (first == 0 || (unsigned)(last - first) <= i) ? s_default : first[i]; }
-    unsigned size() { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& ElementAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); T* p = first; return p[i]; }
-    T& operator[](unsigned i) { if (first && i < size()) return ElementAt(i); return s_default; }
-};
-}
 
 struct D3DAdapterInfo {
     char pad[0x450];
-    std::vector<D3DDISPLAYMODE> modes;
+    ECBase::ECDynArray<D3DDISPLAYMODE> modes;
 };
 struct D3DDeviceInfo {
     UINT AdapterOrdinal;
@@ -65,11 +26,10 @@ struct D3DDeviceCombo {
     D3DFORMAT backFmt;        // 8
     D3DFORMAT depthFmt;       // 0xc
     int windowed;       // 0x10
-    std::vector<unsigned int> vec14;       // 0x14
-    std::vector<D3DMULTISAMPLE_TYPE> msTypes;  // 0x24
-    int pad30;
+    ECBase::ECDynArray<unsigned int> vec14;       // 0x14
+    ECBase::ECDynArray<D3DMULTISAMPLE_TYPE> msTypes;  // 0x24
     ECBase::ECDynArray<unsigned int> msQuality; // 0x34
-    int pad40[9];
+    int pad44[8];
     D3DAdapterInfo* device; // 0x64
     D3DDeviceInfo* caps;         // 0x68
 };
