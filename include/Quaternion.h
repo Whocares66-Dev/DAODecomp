@@ -6,16 +6,22 @@
 #include <xmmintrin.h>
 
 #include "Math/Vector3.h"
+#include "Math/Float4.h"
+
+// Not an engine type: 16 units still name this global for their locals and members (dev/2026-11-24-cluster-CO4.md
+// lists them); each moves to its real type (Vector4f, Float4, __m128 ...), then this goes.
+struct Vec4 { float x, y, z, w; };
 
 struct __declspec(align(16)) AxisVector3 { float x, y, z; };
 
-struct Vec4 { float x, y, z, w; };
 
 class Quaternion {
 public:
     static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
     static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
-    static Vec4* RotateVector4(Vec4* out, const Quaternion* q, const Vec4* v);
+    // 0x004CB800: x87 member reads, the result built in a local and stored with a plain (integer) copy: a trivially
+    // assigned, 4-aligned 4-float, Math::Float4 (not Vector4f, whose operator= is out of line)
+    static Math::Float4* RotateVector4(Math::Float4* out, const Quaternion* q, const Math::Float4* v);
     Quaternion* FromAxisAngle(const float* axis, float angle);
     Quaternion* Conjugate(Quaternion* __restrict out);
     void GetXAxis(float* out);
