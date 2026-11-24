@@ -45,7 +45,7 @@ public:
     void* GetOrientation(void* outQuat);
     void* GetPosition(void* outPosition);
 
-    char pad0[0x80 - 4];
+    char pad0[0x80 - 0x10];
     RootMotion rootMotion;
 };
 
