@@ -1,7 +1,6 @@
 #include <stddef.h>
 #include "CItem.h"
 // CItem supplies the same 0x1c-byte string used by LocString.
-#define STDWSTRING_H
 // Isolate the incomplete helper declarations belonging to ItemMove.
 #define CCItem ItemMoveCCItem
 #define ItemLocation ItemMoveLocation

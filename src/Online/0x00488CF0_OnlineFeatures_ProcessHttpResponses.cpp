@@ -6,7 +6,6 @@
 #undef ECString
 #undef std  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-#define STDWSTRING_GS_BUFFER
 #define wstring PopupWideString
 #include <PopupData.h>
 #undef wstring

@@ -21,7 +21,6 @@ public:
     bool HandleMessage(const SelectHostileUnderCursorMessage& message);
     bool HandleMessage_SelectHostileUnderCursorMessage(void* message);
 };
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectHostileUnderCursorMessage, &GameModeExplore::HandleMessage> SelectHostileHandler;
 struct HandlerTarget { void* fn; int adjust; };

@@ -96,7 +96,7 @@ public:
     virtual void vf48();
     virtual void vf4c();
     virtual void vf50();
-    virtual void vf54(Standalone::std::wstring* s);
+    virtual void vf54(Standalone::ECBase::ECString* s);
 };
 
 class Panel {
@@ -162,7 +162,7 @@ void GUI::GUISpellsTalents::OnShow()
     CCCreature* creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0) {
         {
-            Standalone::std::wstring s("abilities");
+            Standalone::ECBase::ECString s("abilities");
             this->s74.vf54(&s);
         }
         CCCreatureStats* stats = (CCCreatureStats*)creature->attr7c4.Get();

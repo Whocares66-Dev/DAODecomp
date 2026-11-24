@@ -1,6 +1,5 @@
 #include "ECBase/ECString.h"
 // Use the standard string declaration supplied by ECString.h.
-#define STDWSTRING_H
 #include <LocString.h>
 
 

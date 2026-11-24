@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 
@@ -48,15 +47,15 @@ extern CClientExoApp* g_clientExoApp;
 
 class OnlineFeatures {
 public:
-    std::wstring GetFeslErrorText(int code, int count, void* entries);
+    ECBase::ECString GetFeslErrorText(int code, int count, void* entries);
     void OnTermsOfServiceError(int code);
 };
 
 // FUNCTION: 0x00478D00
 void OnlineFeatures::OnTermsOfServiceError(int code)
 {
-    std::wstring errorText = GetFeslErrorText(code, 0, 0);
-    std::wstring copy(*(std::wstring*)LocString(0x5b691).GetText());
+    ECBase::ECString errorText = GetFeslErrorText(code, 0, 0);
+    ECBase::ECString copy(*(ECBase::ECString*)LocString(0x5b691).GetText());
     if (g_clientExoApp != 0) {
         GuiSystem* gui = g_clientExoApp->guiSystem;
         if (gui != 0) {

@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #define LOCSTRING_GETTEXT_VOID
 #include "LocString.h"
 
@@ -19,7 +18,7 @@ public:
     const wchar_t* GetVOBank();
     LocString GetLineLocString(unsigned int line);
     bool IsLineNoVOIngame(unsigned int lineIndex);
-    static void BuildVoiceOverName(int lineStrref, const std::wstring& bankName, std::wstring* outEventPath, std::wstring* outLineName);
+    static void BuildVoiceOverName(int lineStrref, const ECBase::ECString& bankName, ECBase::ECString* outEventPath, ECBase::ECString* outLineName);
 };
 
 class ConversationLine {
@@ -31,7 +30,7 @@ public:
 class ConversationDebug {
 public:
     static bool ReturnFalse();
-    std::wstring GetString_0x0();
+    ECBase::ECString GetString_0x0();
 };
 
 class EngineServices {
@@ -93,7 +92,7 @@ class AnimBase;
 class CCCreature {
 public:
     int pad0[0x870/4];
-    std::wstring reverbPreset;
+    ECBase::ECString reverbPreset;
     void SetLookAtTarget(int id, int slot);
 };
 
@@ -107,7 +106,7 @@ extern CClientExoApp* g_clientExoApp;
 class AnimBase {
 public:
     bool HasVoice();
-    bool PlayVoice(const std::wstring& faceAnim, const std::wstring& faceGroup, const std::wstring& eventName, bool faceSync, bool keepPrevious, std::wstring* reverbPreset);
+    bool PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset);
 };
 
 class EclipseGame {
@@ -134,7 +133,7 @@ public:
     virtual void vfAC();
     virtual void Play(int anim, float a, float b, bool c);
     int pad18[(0xb8-0x18)/4];
-    std::wstring unkB8;
+    ECBase::ECString unkB8;
 };
 
 class CAmbientDialogManager {
@@ -142,7 +141,7 @@ public:
     bool PlayLine(void* entry);
 };
 
-// the characters of a std::wstring (VC8 layout: buffer at +4, capacity at +0x18)
+// the characters of a ECBase::ECString (VC8 layout: buffer at +4, capacity at +0x18)
 __forceinline const wchar_t* WChars(const void* ws)
 {
     const int* w = (const int*)ws;
@@ -174,16 +173,16 @@ bool CAmbientDialogManager::PlayLine(void* entryArg)
         return true;
     }
     LocString line = entry->conversation->GetLineLocString(entry->line);
-    std::wstring bank(entry->conversation->GetVOBank());
+    ECBase::ECString bank(entry->conversation->GetVOBank());
     if (ConversationDebug::ReturnFalse()) {
         
         ECLog::Log(EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
                    L"RESREF: %ls AMBIENT_STATEMENT (%ls): %ls",
                    WChars(&reinterpret_cast<ConversationDebug*>(entry->conversation)->GetString_0x0()), WChars(&speakerObject->unkB8), WChars(line.GetText()));
     }
-    std::wstring name;
-    std::wstring lineName;
-    std::wstring eventPath;
+    ECBase::ECString name;
+    ECBase::ECString lineName;
+    ECBase::ECString eventPath;
     if (!entry->projectLoaded) {
         SoundManager::Get()->LoadProject(&bank, false);
         entry->projectLoaded = true;

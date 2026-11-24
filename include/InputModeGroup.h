@@ -19,7 +19,7 @@ struct TreeNode {
 
 // VC8 tree sentinel flags follow the key/value payload: +0x15 for integers, +0x2d for text.
 template<class K> struct InputModeTreeNode : TreeNode {};
-template<> struct InputModeTreeNode<std::wstring> {
+template<> struct InputModeTreeNode<ECBase::ECString> {
     InputModeTreeNode* left;
     InputModeTreeNode* parent;
     InputModeTreeNode* right;
@@ -121,8 +121,8 @@ public:
     void SetAllowAllText(bool);
     bool AllowsInput(int*);
     int BarsInput(int*);
-    int AllowsText(const std::wstring&);
-    int BarsText(const std::wstring&);
+    int AllowsText(const ECBase::ECString&);
+    int BarsText(const ECBase::ECString&);
     void AllowInput(unsigned int*);
     void BarInput(unsigned int*);
     void Allow(void*);

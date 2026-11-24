@@ -84,7 +84,7 @@ public:
     Multithreading::Mutex mutex;                 // +0x04
     NxScene* unk24;                         // +0x24
     int pad28[2];
-    std::map<std::wstring, unsigned int> materials;     // +0x30
+    std::map<ECBase::ECString, unsigned int> materials;     // +0x30
     stdext::hash_map<unsigned int, int> handles; // +0x5c
     Core vec8c;                       // +0x8c
 };
@@ -96,8 +96,8 @@ void PhysicsScene::ReleaseMaterial(void* name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    std::map<std::wstring, unsigned int>& m = materials;
-    std::wstring* key = (std::wstring*)(void* volatile&)name;
+    std::map<ECBase::ECString, unsigned int>& m = materials;
+    ECBase::ECString* key = (ECBase::ECString*)(void* volatile&)name;
     unsigned int handle = m[*key];
     name = unk24->getMaterialFromIndex((NxMaterialIndex)handle);
     mutex.Lock(-1);

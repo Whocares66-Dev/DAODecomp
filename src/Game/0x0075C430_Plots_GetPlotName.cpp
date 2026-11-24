@@ -3,7 +3,6 @@ namespace std {
 template<> wstring::~basic_string();
 }
 #include <Gff4/StructReader.h>
-#define STDWSTRING_H
 #include <LocString.h>
 class Plots;
 struct PlotNameResult {

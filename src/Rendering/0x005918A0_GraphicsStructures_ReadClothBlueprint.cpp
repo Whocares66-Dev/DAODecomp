@@ -51,7 +51,7 @@ __forceinline int Label(Gff4::StructReader* reader) {
     return ((Gff4::TemplateView*)reader->GetTemplateView(&view))->GetLabel();
 }
 // The explicit output buffer is the ABI's hidden string return parameter.
-typedef std::wstring (Gff4::StructReader::*StringReader)(unsigned, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*StringReader)(unsigned, const ECBase::ECString&);
 
 class GraphicsStructures {
 public:
@@ -63,8 +63,8 @@ public:
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*) = 0;
         virtual unsigned GetNodeSize() = 0;
         char pad4[0xbc];
-        std::wstring name;
-        std::wstring name2;
+        ECBase::ECString name;
+        ECBase::ECString name2;
         std::vector<ObjectNodeBlueprint*> children;
         char pad108[0x28];
     };
@@ -97,7 +97,7 @@ public:
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*);
         virtual unsigned GetNodeSize();
         
-        std::wstring unk130, unk14C, unk168;
+        ECBase::ECString unk130, unk14C, unk168;
         bool unk184;
         char pad185[3];
         ClothDescription* unk188;
@@ -146,10 +146,10 @@ GraphicsStructures::ReadClothBlueprint(Gff4::StructReader* reader)
     ClothDescription* cloth = new ClothDescription;
     if (!cloth) { delete node; return 0; }
     node->unk188 = cloth;
-    node->name = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
-    node->unk130 = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1774, std::wstring());
-    node->unk14C = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1771, std::wstring());
-    node->unk168 = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1772, std::wstring());
+    node->name = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(6000, ECBase::ECString());
+    node->unk130 = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1774, ECBase::ECString());
+    node->unk14C = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1771, ECBase::ECString());
+    node->unk168 = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1772, ECBase::ECString());
     unsigned char zeroByte;
     unsigned char& b = zeroByte; b = 0;
 

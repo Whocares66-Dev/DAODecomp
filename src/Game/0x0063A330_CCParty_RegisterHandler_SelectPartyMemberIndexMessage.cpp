@@ -15,7 +15,6 @@ public:
 };
 
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

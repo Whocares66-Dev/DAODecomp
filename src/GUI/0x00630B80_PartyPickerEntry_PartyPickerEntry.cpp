@@ -36,7 +36,7 @@ template<class T, class L, class S, class N, int Size = 0>
 class Attribute {
 public:
     Attribute(const T& value);
-    Attribute(const std::wstring& value);
+    Attribute(const ECBase::ECString& value);
     Attribute(const LocString& value);
     ~Attribute();
     int pad[Size / 4];
@@ -99,38 +99,38 @@ template<> __declspec(noinline) SmartData::Attribute<int, SmartData::NoMemberLoo
 template<> __declspec(noinline) SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification, 0x10>::Attribute(CCCreature* const& v) { pad[2]=0; *(CCCreature**)&pad[3]=v; }
 // FUNCTION: 0x00630B80
 PartyPickerEntry::PartyPickerEntry()
-    : objectId(0), tag(std::wstring()), state(0), name(LocString()), creature((CCCreature*)0)
+    : objectId(0), tag(ECBase::ECString()), state(0), name(LocString()), creature((CCCreature*)0)
 {
     {
-        std::wstring s(L"ObjectID");
+        ECBase::ECString s(L"ObjectID");
         const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
         unsigned int crc = Crc32Wide(p, s.size);
         static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &objectId);
         static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
     }
     {
-        std::wstring s(L"Tag");
+        ECBase::ECString s(L"Tag");
         const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
         unsigned int crc = Crc32Wide(p, s.size);
         static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &tag);
         static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
     }
     {
-        std::wstring s(L"State");
+        ECBase::ECString s(L"State");
         const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
         unsigned int crc = Crc32Wide(p, s.size);
         static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &state);
         static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
     }
     {
-        std::wstring s(L"Name");
+        ECBase::ECString s(L"Name");
         const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
         unsigned int crc = Crc32Wide(p, s.size);
         static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &name);
         static_cast<SmartData::HashPrim*>(this)->SetMemberName(&s, crc);
     }
     {
-        std::wstring s(L"Creature");
+        ECBase::ECString s(L"Creature");
         const wchar_t* p = s.cap >= 8 ? s.ptr : (const wchar_t*)&s.ptr;
         unsigned int crc = Crc32Wide(p, s.size);
         static_cast<SmartData::HashPrim*>(this)->AddMember(crc, &creature);

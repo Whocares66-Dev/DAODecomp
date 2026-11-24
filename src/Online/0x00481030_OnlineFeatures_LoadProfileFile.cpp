@@ -1,8 +1,6 @@
 #include <windows.h>
 // Use the shared wide string with the inline buffer visible to VC8 /GS.
-#define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
-#undef STDWSTRING_GS_BUFFER
 
 // FileAccess.h also supplies a partial wide string for standalone users.
 // Keep its FileAccess declarations bound to the shared string above.
@@ -25,7 +23,7 @@ public:
     int a;
     int pad[2];
     void GetRawDword(unsigned int id, unsigned int* out);
-    std::wstring GetStringById(unsigned int id, const std::wstring& defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);
 };
 }
 
@@ -84,7 +82,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess* file, in
                 ((Stub*)EngineServices::GetBuildVersion())->GetDword_0x0();
             unsigned int value = 0;
             ref.GetRawDword(26000, &value);
-            std::wstring name = ref.GetStringById(0x6592, std::wstring());
+            ECBase::ECString name = ref.GetStringById(0x6592, ECBase::ECString());
             LoadProfile(&ref, &name, 1);
         }
     }

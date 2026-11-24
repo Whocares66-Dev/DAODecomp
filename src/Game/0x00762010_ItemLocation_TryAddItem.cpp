@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #define LOCSTRING_DTOR
 
 // Complete the ItemLocation interface in this TU until these declarations

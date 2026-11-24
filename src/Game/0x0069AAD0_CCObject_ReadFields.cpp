@@ -1,4 +1,3 @@
-#define STDWSTRING_H
 #include <map>
 #include <string>
 #include <set>
@@ -38,7 +37,7 @@ class CResRef { public: char data[65]; CResRef() {} CResRef(const char* s) { Fro
 
 class CResGFF { public:
  float ReadFieldFLOAT(unsigned*,const char*,int*,float); int ReadFieldINT(unsigned*,const char*,int*,int); unsigned char ReadFieldBYTE(unsigned*,const char*,int*,unsigned char); unsigned ReadFieldDWORD(unsigned*,const char*,int*,unsigned);
- LocString ReadFieldCExoLocString(unsigned*,const char*,int*,void*); std::wstring ReadFieldCExoString(unsigned*,const char*,int*,const std::wstring&); ResRef ReadFieldCResRef(unsigned*,const char*,int*,const CResRef&);
+ LocString ReadFieldCExoLocString(unsigned*,const char*,int*,void*); ECBase::ECString ReadFieldCExoString(unsigned*,const char*,int*,const ECBase::ECString&); ResRef ReadFieldCResRef(unsigned*,const char*,int*,const CResRef&);
  int GetStruct(unsigned*,unsigned*,const char*); int GetList(void*,unsigned*,const char*); int GetListCount(void*); int GetListElement(unsigned*,void*,unsigned);
 };
 class EventListener { public: int pad[5]; EventListener(); int ReadFromGff3(void*,unsigned*); };
@@ -102,7 +101,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
  virtual void vf148();
  virtual void vf14C();
  virtual void SetAILevel(int);
- char pad078[0xb8-0x78]; std::wstring tagText; SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> nameAttribute; char pad0d8[0x120-0xd8]; Math::Vector4f position; char pad130[0x10]; Quaternion placementRotation; char pad150[0x1cc-0x150]; std::wstring templateName; char pad1e8[0x26c-0x1e8]; std::wstring eventScriptName; unsigned char eventScriptSet; char pad289[3]; std::set<int> disabledEvents; std::vector<unsigned int> eventListeners; char pad2a8[8]; int aiLevel, aiLevelLock; char pad2b8[4]; bool destroyable; char pad2bd[3]; unsigned immortal; bool plot, active; char pad2c6[0x1a]; ScriptVariableTable scriptVariables; char pad2e1[0x3b4-0x2e1]; unsigned lastHostileActor, reactionOverrideSet, reactionOverrideValue, groupId; int teamId, field3c8; float interactionRadius; char pad3d0[8]; CResRef resRef;
+ char pad078[0xb8-0x78]; ECBase::ECString tagText; SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> nameAttribute; char pad0d8[0x120-0xd8]; Math::Vector4f position; char pad130[0x10]; Quaternion placementRotation; char pad150[0x1cc-0x150]; ECBase::ECString templateName; char pad1e8[0x26c-0x1e8]; ECBase::ECString eventScriptName; unsigned char eventScriptSet; char pad289[3]; std::set<int> disabledEvents; std::vector<unsigned int> eventListeners; char pad2a8[8]; int aiLevel, aiLevelLock; char pad2b8[4]; bool destroyable; char pad2bd[3]; unsigned immortal; bool plot, active; char pad2c6[0x1a]; ScriptVariableTable scriptVariables; char pad2e1[0x3b4-0x2e1]; unsigned lastHostileActor, reactionOverrideSet, reactionOverrideValue, groupId; int teamId, field3c8; float interactionRadius; char pad3d0[8]; CResRef resRef;
  void SetPosition(const Math::Vector4f*,bool); void SetOrientation(const __m128*); int ReadFields(CResGFF*,unsigned*,unsigned);
 };
 // FUNCTION: 0x0069AAD0
@@ -117,10 +116,10 @@ int CCObject::ReadFields(CResGFF* gff,unsigned* handle,unsigned flags) {
  placementRotation.w=gff->ReadFieldFLOAT(handle,"WOrientation",&success,1.0f); result &= success;
  { __declspec(align(16)) Math::Vector4f axis; SetOrientation((__m128*)placementRotation.GetYAxis((Vector3*)&axis)); }
  ForScript_SetLocName(gff->ReadFieldCExoLocString(handle,"LocName",&success,nameAttribute.GetAddress_0xC())); result &= success;
- std::wstring tag=gff->ReadFieldCExoString(handle,"Tag",&success,tagText); if(tag.size()) tagText=tag;
+ ECBase::ECString tag=gff->ReadFieldCExoString(handle,"Tag",&success,tagText); if(tag.size()) tagText=tag;
  int a=gff->ReadFieldINT(handle,"Active",&success,0); if(success) active=a!=0;
  ResRef temp=gff->ReadFieldCResRef(handle,"TemplateResRef",&success,CResRef("")); if(success) temp.ToString(&templateName);
- ResRef event=gff->ReadFieldCResRef(handle,"EventScript",&success,CResRef("")); if(success && ((CResRef*)&event)->GetLength()) { std::wstring s; event.ToString(&s); eventScriptName=s; eventScriptSet=0; }
+ ResRef event=gff->ReadFieldCResRef(handle,"EventScript",&success,CResRef("")); if(success && ((CResRef*)&event)->GetLength()) { ECBase::ECString s; event.ToString(&s); eventScriptName=s; eventScriptSet=0; }
  destroyable=gff->ReadFieldBYTE(handle,"IsDestroyable",&success,destroyable)!=0; plot=gff->ReadFieldBYTE(handle,"Plot",&success,plot)!=0; immortal=gff->ReadFieldBYTE(handle,"Immortal",&success,(unsigned char)immortal);
  unsigned es, item; struct { unsigned handle; char label[16]; } list; gff->GetStruct(&es,handle,"EventScripts"); gff->GetList(&list,&es,"EnabledEvents");
  int i=0; while(i<gff->GetListCount(&list)) { gff->GetListElement(&item,&list,i); int id=gff->ReadFieldINT(&item,"EventId",&success,0); std::set<int>::iterator it=disabledEvents.end(); it._Dec(); disabledEvents.insert(it,id); ++i; }

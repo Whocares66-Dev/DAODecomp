@@ -1,5 +1,4 @@
 // ECString supplies the VC8 standard wide-string definition.
-#define STDWSTRING_H
 #include "ECBase/ECString.h"
 #include "PopupData.h"
 namespace GUI {

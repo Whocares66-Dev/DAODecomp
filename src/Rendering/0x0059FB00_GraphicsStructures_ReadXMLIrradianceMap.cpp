@@ -19,7 +19,7 @@ namespace XMLDocumentHeaderStd {
 // FlatRef's auxiliary view declaration overlaps the complete view header.
 #include "Gff4/FlatRef.h"
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 __declspec(align(16)) struct Matrix4Buffer {
     float m[16];
@@ -27,7 +27,7 @@ __declspec(align(16)) struct Matrix4Buffer {
 
 class GraphicsStructures {
 public:
-    void ParseMatrix4Text(std::wstring* text, float* out);
+    void ParseMatrix4Text(ECBase::ECString* text, float* out);
     void ReadXMLIrradianceMap(XML_Document_Node* node, Gff4::FlatRef* out);
 };
 
@@ -36,31 +36,31 @@ void GraphicsStructures::ReadXMLIrradianceMap(XML_Document_Node* node, Gff4::Fla
 {
     Matrix4Buffer mtx;
     {
-        std::wstring name("ResName");
+        ECBase::ECString name("ResName");
         out->SetStringField(0x186d, &node->GetAttribute((const ECBase::ECString&)name, (ECBase::ECString&)g_emptyString));
     }
     {
-        std::wstring zero(L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
-        std::wstring red(L"MatrixRed");
-        ParseMatrix4Text((std::wstring*)&node->GetAttribute((const ECBase::ECString&)red, (ECBase::ECString&)zero), mtx.m);
+        ECBase::ECString zero(L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
+        ECBase::ECString red(L"MatrixRed");
+        ParseMatrix4Text((ECBase::ECString*)&node->GetAttribute((const ECBase::ECString&)red, (ECBase::ECString&)zero), mtx.m);
     }
     {
         Gff4::TemplateView view;
         out->SetFloat16Field((unsigned int)((Gff4::TemplateView*)out->GetTemplateView(&view))->FindFieldById(0x18c0), mtx.m);
     }
     {
-        std::wstring zero(L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
-        std::wstring green(L"MatrixGreen");
-        ParseMatrix4Text((std::wstring*)&node->GetAttribute((const ECBase::ECString&)green, (ECBase::ECString&)zero), mtx.m);
+        ECBase::ECString zero(L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
+        ECBase::ECString green(L"MatrixGreen");
+        ParseMatrix4Text((ECBase::ECString*)&node->GetAttribute((const ECBase::ECString&)green, (ECBase::ECString&)zero), mtx.m);
     }
     {
         Gff4::TemplateView view;
         out->SetFloat16Field((unsigned int)((Gff4::TemplateView*)out->GetTemplateView(&view))->FindFieldById(0x18c1), mtx.m);
     }
     {
-        std::wstring zero(L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
-        std::wstring blue(L"MatrixBlue");
-        ParseMatrix4Text((std::wstring*)&node->GetAttribute((const ECBase::ECString&)blue, (ECBase::ECString&)zero), mtx.m);
+        ECBase::ECString zero(L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0");
+        ECBase::ECString blue(L"MatrixBlue");
+        ParseMatrix4Text((ECBase::ECString*)&node->GetAttribute((const ECBase::ECString&)blue, (ECBase::ECString&)zero), mtx.m);
     }
     {
         Gff4::TemplateView view;

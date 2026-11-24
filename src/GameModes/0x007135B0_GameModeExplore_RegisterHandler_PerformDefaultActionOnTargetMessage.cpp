@@ -20,7 +20,6 @@ public:
     bool HandleMessage_PerformDefaultActionOnTargetMessage(const PerformDefaultActionOnTargetMessage& message);
 };
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformDefaultActionOnTargetMessage, &GameModeExplore::HandleMessage> ActionHandler;
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 __forceinline ActionHandler* InitializeActionHandler(void* mem, bool (GameModeExplore::*pm)(const PerformDefaultActionOnTargetMessage&)) {
     ActionHandler* h = new (mem) ActionHandler;

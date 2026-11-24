@@ -25,7 +25,6 @@ public:
 #include "GameModeExplore.h"
 #undef RegisterHandler_SelectPartyMemberIndexMessage
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

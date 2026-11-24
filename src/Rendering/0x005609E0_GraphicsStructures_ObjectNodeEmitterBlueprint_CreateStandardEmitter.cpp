@@ -213,7 +213,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
         int b202 = unk202;
         int b201 = unk201;
         Math::VectorUA4f vStack((float)b202, (float)b201, (float)((double)b201 * (double)b202), 0.0);
-        std::wstring wStack(L"mml_vContactSheetParams");
+        ECBase::ECString wStack(L"mml_vContactSheetParams");
         node->materialInstance->SetParameter(&wStack, &vStack, 0);
     }
     node->InitializeEmitter();

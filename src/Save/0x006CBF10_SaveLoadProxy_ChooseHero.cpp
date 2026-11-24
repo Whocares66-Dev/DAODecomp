@@ -1,7 +1,7 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "LocString.h"
 
-namespace ECBase { typedef std::wstring ECString; }
+namespace ECBase { typedef ECBase::ECString ECString; }
 
 namespace ECBase {
 template<class T> class ECDynArray {
@@ -144,7 +144,7 @@ void SaveLoadProxy::ChooseHero()
         CClientExoApp* app = g_clientExoApp;
         CCObject* obj = app->GetObjectById(party->GetHero());
         if (obj != 0) {
-            const std::wstring* name = obj->nameAttribute.Get()->GetText();
+            const ECBase::ECString* name = obj->nameAttribute.Get()->GetText();
             strBC.Set(*name);
             strE4.Set(g_clientExoApp->saveGame->characterFolderName);
         }

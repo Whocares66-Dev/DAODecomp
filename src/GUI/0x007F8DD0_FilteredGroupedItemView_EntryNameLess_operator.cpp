@@ -37,9 +37,9 @@ bool FilteredGroupedItemView::EntryNameLess::operator()(void* a, void* b)
 	void* itemB = g_clientExoApp->GetItemById(idB);
 	if (itemA != 0 && itemB != 0) {
 		LocString* la = ((Stub*)((char*)itemA + 0xd4))->GetAddress_0xC();
-		std::wstring* ta = la->GetText();
+		ECBase::ECString* ta = la->GetText();
 		LocString* lb = ((Stub*)((char*)itemB + 0xd4))->GetAddress_0xC();
-		std::wstring* tb = lb->GetText();
+		ECBase::ECString* tb = lb->GetText();
 		unsigned lenB = *(unsigned*)((char*)tb + 0x14);
 		const wchar_t* p;
 		if (*(unsigned*)((char*)tb + 0x18) >= 8)

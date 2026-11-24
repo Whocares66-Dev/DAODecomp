@@ -3,7 +3,6 @@
 #define wstring ECStringWideString
 #include "ECBase/ECString.h"
 #undef wstring
-#define STDWSTRING_GS_BUFFER
 #include "PopupData.h"
 #pragma strict_gs_check(on)
 
@@ -102,8 +101,8 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const AddInEnableM
                 if (Stub::GetEclipseGame() != 0) {
                     if (Stub::GetEclipseGame()->GetAddInManager()->HasPrerequisites(((Stub*)(id + 0xd0))->GetAddress_0xC())) {
                         PopupData popup;
-                        std::wstring tmp(L"PRCContentManager.GUIPRCDialogResult 1 ");
-                        tmp.append(*(const std::wstring*)msg.unk4);
+                        ECBase::ECString tmp(L"PRCContentManager.GUIPRCDialogResult 1 ");
+                        tmp.append(*(const ECBase::ECString*)msg.unk4);
                         popup.first.SetStringId(0x590bc);
                         *(unsigned char*)&popup.pad138 = 0;
                         popup.locs28[0].SetStringId(0x4f76c);

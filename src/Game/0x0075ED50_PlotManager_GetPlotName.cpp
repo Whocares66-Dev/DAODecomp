@@ -1,7 +1,6 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_ASSIGN
 // Resources.h supplies the compatible string layout (including its GS buffer).
-#define STDWSTRING_H
 #include <LocString.h>
 
 void __cdecl _invalid_parameter_noinfo();

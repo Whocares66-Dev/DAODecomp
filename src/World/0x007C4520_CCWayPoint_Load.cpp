@@ -1,11 +1,10 @@
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
-#define STDWSTRING_H
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Keep the standard-allocator string lifetime operations out of line, as in the exe.
 extern template __declspec(noinline) std::basic_string<wchar_t>::basic_string();
-extern template __declspec(noinline) std::basic_string<wchar_t>::basic_string(const std::wstring&);
-extern template __declspec(noinline) std::wstring::~basic_string();
+extern template __declspec(noinline) std::basic_string<wchar_t>::basic_string(const ECBase::ECString&);
+extern template __declspec(noinline) ECBase::ECString::~basic_string();
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
@@ -28,7 +27,7 @@ public:
     bool HasField(unsigned int);
     bool IsFieldUnset(unsigned int);
     LocString GetTlkString(unsigned int, const LocString&);
-    std::wstring GetStringById(unsigned int, void*);
+    ECBase::ECString GetStringById(unsigned int, void*);
 };
 }
 class CCModule { public: int SetNamedSlot(ECBase::ECString*, int); };
@@ -56,7 +55,7 @@ public:
     int mapNoteType;
     int pad44c[0xd];
     IconAttr icon;
-    void SetMapNoteText(std::wstring);
+    void SetMapNoteText(ECBase::ECString);
     void SetMapNoteLocString(LocString);
     void UpdateMapNoteList();
     int Load(CResGFF*, unsigned int*, Gff4::BlockRef*);
@@ -106,7 +105,7 @@ int CCWayPoint::Load(CResGFF* gff3, unsigned int* structId, Gff4::BlockRef* save
                     ls = r->GetTlkString(0x414a, ls);
                     SetMapNoteLocString(ls);
                 } else {
-                    std::wstring s = r->GetStringById(0x4148, &g_emptyString);
+                    ECBase::ECString s = r->GetStringById(0x4148, &g_emptyString);
                     SetMapNoteText(s);
                 }
             }
@@ -118,7 +117,7 @@ int CCWayPoint::Load(CResGFF* gff3, unsigned int* structId, Gff4::BlockRef* save
     ECBase::ECString* tag = &tagText;
     g_clientExoApp->GetModule()->SetNamedSlot(tag, id);
     UpdateMapNoteList();
-    std::wstring str;
+    ECBase::ECString str;
     const wchar_t* p = tag->c_str();
     ECBase::ECString::Format(&str, (unsigned short*)L"(%u)%ls", at->Get(), p);
     // Slot 0x70 accepts a text argument (the shared base header omits it).

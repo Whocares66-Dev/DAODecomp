@@ -15,7 +15,7 @@ void CCPlaceable::SetLocString_0x590(void* record)
     unsigned char* r = (unsigned char*)record;
     locString590.resolved = *(unsigned char*)record;
     locString590.stringId = *(int*)(r + 4);
-    locString590.text = *(std::wstring*)(r + 8);
+    locString590.text = *(ECBase::ECString*)(r + 8);
     locString590.tlkFlag = *(r + 0x24);
     locString590.hasText = *(r + 0x25);
     locString590.isLiteral = *(r + 0x26);

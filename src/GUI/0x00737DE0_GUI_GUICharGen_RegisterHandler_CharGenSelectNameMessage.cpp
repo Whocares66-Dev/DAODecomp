@@ -37,7 +37,6 @@ extern unsigned int DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
     CharGenSelectNameMessage, &GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage> Handler;

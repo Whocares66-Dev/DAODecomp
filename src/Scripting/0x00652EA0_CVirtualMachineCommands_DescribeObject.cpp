@@ -6,7 +6,7 @@ extern unsigned char DAT_00AF1110;
 
 struct GameObjectData {
     char pad[0xb8];
-    std::wstring name;
+    ECBase::ECString name;
 };
 
 class GameObject {
@@ -33,7 +33,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int id, std::wstring* out)
+static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int id, ECBase::ECString* out)
 {
     t->unk1C = flag;
     t->GetString(id, static_cast<ECBase::ECString*>(out), 0);
@@ -51,35 +51,35 @@ static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int
 class CVirtualMachineCommands {
 public:
     int pad0[3];
-    void DescribeObject(unsigned int objectId, int* status, std::wstring** outLabel, std::wstring** outValue);
+    void DescribeObject(unsigned int objectId, int* status, ECBase::ECString** outLabel, ECBase::ECString** outValue);
 };
 
 // FUNCTION: 0x00652EA0
-void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status, std::wstring** outLabel, std::wstring** outValue)
+void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status, ECBase::ECString** outLabel, ECBase::ECString** outValue)
 {
 #define valOut outValue
 #define labOut outLabel
     GameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
-    std::wstring* fourth;
-    std::wstring* third;
-    std::wstring* second = 0;
-    std::wstring* first;
+    ECBase::ECString* fourth;
+    ECBase::ECString* third;
+    ECBase::ECString* second = 0;
+    ECBase::ECString* first;
     if (obj == 0) {
         *status = 0;
         return;
     }
-    first = new std::wstring;
-    second = new std::wstring;
-    third = new std::wstring;
-    fourth = new std::wstring;
-    std::wstring s1;
+    first = new ECBase::ECString;
+    second = new ECBase::ECString;
+    third = new ECBase::ECString;
+    fourth = new ECBase::ECString;
+    ECBase::ECString s1;
     TlkGet(0x3c6, &s1);
     *first = s1;
-    std::wstring s2;
+    ECBase::ECString s2;
     TlkGet(0x1bd3, &s2);
     *third = s2;
     if (obj->vf1C()) {
-        std::wstring t;
+        ECBase::ECString t;
         TlkGet(0xbe9, &t);
         *second = t;
         *status = 1;
@@ -88,7 +88,7 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status,
         delete third;
         delete fourth;
     } else if (obj->vf08()) {
-        std::wstring t;
+        ECBase::ECString t;
         TlkGet(0x1ccd, &t);
         *second = t;
         *status = 1;
@@ -100,31 +100,31 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status,
         *fourth = obj->vf18()->name;
         *status = 2;
         if (obj->vf10()) {
-            std::wstring t;
+            ECBase::ECString t;
             TlkGet(0x1c49, &t);
             *second = t;
         } else if (obj->vf14()) {
-            std::wstring t;
+            ECBase::ECString t;
             TlkGet(0x19ba, &t);
             *second = t;
         } else if (obj->vf30()) {
-            std::wstring t;
+            ECBase::ECString t;
             TlkGet(0x19bc, &t);
             *second = t;
         } else if (obj->vf28()) {
-            std::wstring t;
+            ECBase::ECString t;
             TlkGet(0x1bff, &t);
             *second = t;
         } else if (obj->vf24()) {
-            std::wstring t;
+            ECBase::ECString t;
             TlkGet(0xbea, &t);
             *second = t;
         } else if (obj->vf0C()) {
-            std::wstring t;
+            ECBase::ECString t;
             TlkGet(0xbeb, &t);
             *second = t;
         } else {
-            std::wstring t;
+            ECBase::ECString t;
             TlkGet(0xbec, &t);
             *second = t;
         }
@@ -133,7 +133,7 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status,
         labOut[1] = third;
         valOut[1] = fourth;
     } else {
-        std::wstring t;
+        ECBase::ECString t;
         TlkGet(0xbec, &t);
         *second = t;
         *status = 1;

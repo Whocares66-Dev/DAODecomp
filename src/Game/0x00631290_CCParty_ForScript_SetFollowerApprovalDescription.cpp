@@ -2,7 +2,6 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <intrin.h>
 // Use the VC8 standard string supplied by the verified header.
-#define STDWSTRING_H
 namespace std {
 template<> wstring& wstring::operator=(const wstring&);
 }

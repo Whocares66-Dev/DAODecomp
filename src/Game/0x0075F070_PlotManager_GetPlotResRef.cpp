@@ -1,10 +1,9 @@
-#define STDWSTRING_GS_BUFFER
 #include <StdWString.h>
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-class ECString : public std::wstring {
+class ECString : public ECBase::ECString {
 public:
     void Assign(const wchar_t* s);
 };

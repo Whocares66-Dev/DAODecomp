@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 

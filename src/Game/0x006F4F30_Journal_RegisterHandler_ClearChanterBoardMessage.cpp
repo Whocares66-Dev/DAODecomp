@@ -9,7 +9,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef HandleMessage
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage,
     &Journal::HandleMessage> ClearBoardHandler;

@@ -16,7 +16,6 @@ using LoadingStateDecl::GameModeLoadingState;
 #define wstring ECHeaderWString
 #include "ECBase/ECString.h"
 #undef wstring
-#define STDWSTRING_GS_BUFFER
 #include "PopupData.h"
 
 
@@ -71,7 +70,7 @@ void GameModeLoading::FailLoad(int code)
         stringId = 0x609f8;
         break;
     }
-    std::wstring text;
+    ECBase::ECString text;
     ECBase::ECString& str = *(ECBase::ECString*)&text;
     switch (code) {
     case 0x11: str.Assign(L"COULD NOT LOAD IFO"); break;

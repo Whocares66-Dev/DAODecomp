@@ -23,7 +23,6 @@ public:
 };
 }
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenEndMessage, &GUI::GUICharGenBase::HandleMessage_CharGenEndMessage> CharGenEndHandler;
 inline CharGenEndHandler* ConstructHandler(void* storage, bool (GUI::GUICharGenBase::*fn)(const CharGenEndMessage&))
 {

@@ -1,5 +1,4 @@
 #include <ECBase/ECString.h>
-#define STDWSTRING_H
 #include <PopupData.h>
 
 namespace GUI {

@@ -1,5 +1,4 @@
 #include <intrin.h>
-#define STDWSTRING_GS_BUFFER
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 // ItemMove.h exposes only ItemLocation's static helper. These concrete

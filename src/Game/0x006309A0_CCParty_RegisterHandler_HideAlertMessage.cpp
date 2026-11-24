@@ -7,7 +7,6 @@
 
 #include "MessageRegistry.h"
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 class PartyBaseA {
 public:

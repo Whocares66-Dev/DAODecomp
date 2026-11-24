@@ -8,7 +8,7 @@ public:
     LockerUploadRequest(const LockerUploadRequest&);
     ~LockerUploadRequest();
     int unk0, unk4;
-    std::wstring name8, name24, name40;
+    ECBase::ECString name8, name24, name40;
     int unk5C, unk60;
     unsigned char unk64, unk65, unk66;
 };
@@ -69,14 +69,14 @@ bool GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage(const UploadScr
     for (; i < a->size(); ++i) {
         BoolArray* f = listC.GetAddress_0xC();
         if (f->At(i)->GetByte_0xC() == 1) {
-            req.name8 = *(std::wstring*)a->At(i)->GetAddress_0xC();
+            req.name8 = *(ECBase::ECString*)a->At(i)->GetAddress_0xC();
             req.unk5C = 0xce9;
             req.unk60 = 0;
             StrArray* b = listB.GetAddress_0xC();
-            req.name40 = *(std::wstring*)b->At(i)->GetAddress_0xC();
+            req.name40 = *(ECBase::ECString*)b->At(i)->GetAddress_0xC();
             {
-                std::wstring name(L"SCREENSHOTS");
-                req.name24 = *(const std::wstring*)((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Find(&name);
+                ECBase::ECString name(L"SCREENSHOTS");
+                req.name24 = *(const ECBase::ECString*)((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Find(&name);
             }
             if (EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req) < 0) {
                 PopupDataLocal popup;

@@ -17,7 +17,6 @@ public:
 };
 }
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 extern unsigned int DAT_00C1D264;
 

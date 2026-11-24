@@ -8,7 +8,6 @@
 #pragma pointers_to_members(multiple_inheritance)
 
 void* operator new(unsigned int size);
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Messages {
 class MessageRegistry {

@@ -4,7 +4,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/MessageReceiver.h"
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 #include "MessageRegistry.h"

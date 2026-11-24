@@ -4,7 +4,7 @@
 extern CTlkTable* g_tlkTable;
 extern unsigned char DAT_00AF1110;
 
-__forceinline void GetText(CTlkTable* table, int id, std::wstring* out)
+__forceinline void GetText(CTlkTable* table, int id, ECBase::ECString* out)
 {
     table->unk1C = DAT_00AF1110;
     table->GetString(id, static_cast<ECBase::ECString*>(out), 0);
@@ -20,19 +20,19 @@ public:
     int selfValid;
     unsigned int selfId;
     void** commandTable;
-    std::wstring GetGameDefinedStructureDisplayName(int type);
+    ECBase::ECString GetGameDefinedStructureDisplayName(int type);
 };
 
-__forceinline std::wstring LookupText(int id)
+__forceinline ECBase::ECString LookupText(int id)
 {
-    std::wstring tmp;
+    ECBase::ECString tmp;
     g_tlkTable->unk1C = DAT_00AF1110;
     g_tlkTable->GetString(id, static_cast<ECBase::ECString*>(&tmp), 0);
     return tmp;
 }
 
 // FUNCTION: 0x006D3A50
-std::wstring CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int type)
+ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int type)
 {
     int id = 0;
     if (type == 0) {
@@ -52,8 +52,8 @@ std::wstring CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int typ
     } else if (type == 7) {
         id = 0x1899;
     }
-    std::wstring tmp;
+    ECBase::ECString tmp;
     GetText(g_tlkTable, id, &tmp);
-    std::wstring ret(tmp);
+    ECBase::ECString ret(tmp);
     return ret;
 }

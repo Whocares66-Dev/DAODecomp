@@ -9,7 +9,6 @@
 #undef GUICharGenBase
 #undef GUICharGen
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 typedef Messages::ClassInfo ClassNode;
 extern unsigned int DAT_00c1d264;
 

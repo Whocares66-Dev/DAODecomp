@@ -20,7 +20,6 @@ public:
 };
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage_ToggleFullPartySelectMessage> Handler;
 namespace Messages { namespace Private {

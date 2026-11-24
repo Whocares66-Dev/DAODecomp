@@ -7,7 +7,7 @@ public:
     ~PopupData();
     LocString first;
     LocString locs28[4];
-    std::wstring slots[4];
+    ECBase::ECString slots[4];
     int pad138;
     LocString tail13c;
 };

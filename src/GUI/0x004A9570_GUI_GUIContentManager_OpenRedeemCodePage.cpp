@@ -1,14 +1,13 @@
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 
 class OnlineFeatures;
 
-void __fastcall OpenWebPage(OnlineFeatures* self, std::wstring url);
+void __fastcall OpenWebPage(OnlineFeatures* self, ECBase::ECString url);
 
 class OnlineFeatures {
 public:
-    std::wstring GetOnlineToken();
+    ECBase::ECString GetOnlineToken();
 };
 
 class EclipseGame {
@@ -27,13 +26,13 @@ public:
 // FUNCTION: 0x004A9570
 bool GUI::GUIContentManager::OpenRedeemCodePage()
 {
-    std::wstring title(*LocString(0x5b996).GetText());
-    std::wstring token(L"");
+    ECBase::ECString title(*LocString(0x5b996).GetText());
+    ECBase::ECString token(L"");
     if (EclipseGame::Get()) {
         token = EclipseGame::Get()->GetOnlineFeatures()->GetOnlineToken();
     }
-    if (token.size != 0) {
-        title.append(std::wstring(L"?token=") + token);
+    if (token.size() != 0) {
+        title.append(ECBase::ECString(L"?token=") + token);
     }
     OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), title);
     return true;

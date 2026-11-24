@@ -18,8 +18,8 @@ public:
     char pad[0x38];
     SaveGame();
     ~SaveGame();
-    std::wstring GetCampaignResource();
-    bool LoadFromSlot(std::wstring* character, unsigned int slot, unsigned int kind);
+    ECBase::ECString GetCampaignResource();
+    bool LoadFromSlot(ECBase::ECString* character, unsigned int slot, unsigned int kind);
 };
 
 class CClientExoApp {
@@ -30,25 +30,25 @@ public:
     GUI::DragonAgeGUISystem* guiSystem;
     char pad2[0x218 - 0x15c];
     ECBase::ECString str218;
-    std::wstring str234;
+    ECBase::ECString str234;
     unsigned int field250;
     unsigned int field254;
-    int LoadModule(std::wstring name, unsigned int a8);
-    bool LoadGameFromSlot(std::wstring* path, unsigned int a2, unsigned int a3);
+    int LoadModule(ECBase::ECString name, unsigned int a8);
+    bool LoadGameFromSlot(ECBase::ECString* path, unsigned int a2, unsigned int a3);
 };
 
 extern CClientExoApp* g_clientExoApp;
 
 #pragma strict_gs_check(on)
 // FUNCTION: 0x005DA500
-bool CClientExoApp::LoadGameFromSlot(std::wstring* path, unsigned int a2, unsigned int a3)
+bool CClientExoApp::LoadGameFromSlot(ECBase::ECString* path, unsigned int a2, unsigned int a3)
 {
-    std::wstring slot;
+    ECBase::ECString slot;
     SaveGame* pSave = new SaveGame();
     if (pSave->LoadFromSlot(path, a2, a3) == 1) {
         slot = pSave->GetCampaignResource();
     }
-    if (slot.size != 0) {
+    if (slot.size() != 0) {
         SaveGame* oldSave = this->saveGame;
         this->saveGame = pSave;
         if (LoadModule(slot, 1) == 0) {

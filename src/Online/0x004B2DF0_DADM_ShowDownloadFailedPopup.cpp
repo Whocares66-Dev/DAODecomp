@@ -1,6 +1,5 @@
 #include "ECBase/ECString.h"
-// ECString supplies the VC2005 std::wstring used by PopupData.
-#define STDWSTRING_H
+// ECString supplies the VC2005 ECBase::ECString used by PopupData.
 #include "PopupData.h"
 namespace GUI {
 class DragonAgeGUISystem {

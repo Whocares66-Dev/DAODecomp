@@ -44,7 +44,6 @@ template<> inline Handler::MemberFunctionMessageHandler()
     memcpy(&handlerFn, &method, sizeof(method));
 }
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x00737A70
 void GUI::GUICharGen::RegisterHandler_CharGenSelectRaceMessage()

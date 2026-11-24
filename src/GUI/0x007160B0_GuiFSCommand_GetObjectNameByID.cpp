@@ -1,6 +1,5 @@
 // Candidate for 0x007160B0 GuiFSCommand::GetObjectNameByID.
 
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 namespace std {
 template<class C> struct char_traits {};
@@ -67,7 +66,7 @@ void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
         wchar_t* str;
         int unkC;
     } v;
-    std::wstring tmp(name);
+    ECBase::ECString tmp(name);
     std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > ss;
     char* ssp = (char*)&ss;
     std::ios_base* ios = (std::ios_base*)(ssp + *(int*)(*(char**)ssp + 4));
@@ -77,7 +76,7 @@ void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
     id = 0xffffffff;
     ((std::basic_istream<wchar_t, std::char_traits<wchar_t> >*)ssp)->operator>>(id);
     int obj = g_clientExoApp->GetObjectById(id);
-    std::wstring result(L"");
+    ECBase::ECString result(L"");
     if (obj != 0) {
         void* loc = ((Stub*)(obj + 0xd4))->GetAddress_0xC();
         result = (const wchar_t*)((LocString*)loc)->GetText();

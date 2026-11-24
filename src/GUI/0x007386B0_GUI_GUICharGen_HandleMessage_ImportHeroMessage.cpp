@@ -1,6 +1,5 @@
 #include "ImportHeroMessage.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 namespace Messages {
@@ -27,8 +26,8 @@ public:
     virtual void Slot2();
     virtual void Slot3();
     virtual void Slot4();
-    virtual void Store(const std::wstring& name, unsigned int hash);
-    virtual unsigned int Lookup(const std::wstring& name);
+    virtual void Store(const ECBase::ECString& name, unsigned int hash);
+    virtual unsigned int Lookup(const ECBase::ECString& name);
 };
 
 class TokenManager {
@@ -37,7 +36,7 @@ public:
     TokenObject inner4;
     static TokenManager* Get();
     void ClearObject(unsigned int hash);
-    void RegisterToken(const std::wstring& name, SmartObject* value);
+    void RegisterToken(const ECBase::ECString& name, SmartObject* value);
 };
 
 }
@@ -60,7 +59,7 @@ public:
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int category, unsigned int event, const std::wstring& text, int flags);
+    void SendOnlineTelemetry(unsigned int category, unsigned int event, const ECBase::ECString& text, int flags);
 };
 
 class EclipseGame {
@@ -114,7 +113,7 @@ public:
 bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage& msg)
 {
     {
-        std::wstring key(L"CharGenCreature");
+        ECBase::ECString key(L"CharGenCreature");
         SmartData::TokenManager* manager = SmartData::TokenManager::Get();
         manager->ClearObject(manager->inner4.Lookup(key));
     }
@@ -133,11 +132,11 @@ bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage& m
         paperdoll110->Refresh(hero, false, true);
     }
     {
-        std::wstring key(L"CharGenCreature");
+        ECBase::ECString key(L"CharGenCreature");
         SmartData::TokenManager::Get()->RegisterToken(key, hero);
     }
     if (EclipseGame::Get()) {
-        std::wstring name(*reinterpret_cast<TlkString*>(hero->nameAttribute.Get())->GetText());
+        ECBase::ECString name(*reinterpret_cast<TlkString*>(hero->nameAttribute.Get())->GetText());
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PIMP', name, 0);
     }
     if (g_clientExoApp->gameModeController->GetGameMode() == 11) {

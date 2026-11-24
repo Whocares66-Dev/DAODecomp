@@ -1,13 +1,12 @@
 #include <windows.h>
 
 #define LOCSTRING_ASSIGN
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 
 class PlotManager {
 public:
-    LocString GetPlotName(std::wstring* guid);
+    LocString GetPlotName(ECBase::ECString* guid);
 };
 
 class CCParty {
@@ -25,7 +24,7 @@ extern CClientExoApp* g_clientExoApp;
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
     int StackPushInteger(int value);
 };
 
@@ -39,7 +38,7 @@ public:
 // FUNCTION: 0x00660390
 int ScriptCommand::GETPLOTNAME(int, int)
 {
-    std::wstring name;
+    ECBase::ECString name;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
     LocString result;

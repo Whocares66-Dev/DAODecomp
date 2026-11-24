@@ -5,13 +5,12 @@
 #define LoadEnvironmentTables() LoadEnvironmentTables(); void* FindTableByName(void* name)
 #include "CRules.h"
 #undef LoadEnvironmentTables
-#define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
 
 class CVirtualMachine {
 public:
     int StackPopInteger(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushInteger(int value);
 };
 
@@ -47,7 +46,7 @@ int ClientScriptCommand::GETM2DAROWS(int commandId, int argumentCount)
 {
     int tableId = -1;
     int value = 0;
-    std::wstring name;
+    ECBase::ECString name;
     if (g_VirtualMachine->StackPopInteger(&tableId) == 0)
         return -0x27f;
     if (argumentCount > 1) {

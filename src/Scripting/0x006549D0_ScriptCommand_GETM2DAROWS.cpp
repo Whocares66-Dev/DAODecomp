@@ -4,13 +4,12 @@
 #include "CRules.h"
 #undef LoadEnvironmentTables
 #include "C2DASource.h"
-#define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
 
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
     int StackPushInteger(int value);
 };
 
@@ -29,7 +28,7 @@ int ScriptCommand::GETM2DAROWS(int, int argc)
 {
     int tableId = -1;
     int value = 0;
-    std::wstring name;
+    ECBase::ECString name;
     if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
         return -639;
     if (argc > 1) {

@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #define LOCSTRING_DTOR
 // Supply the nonvirtual removal declarations omitted by the shared interface.
 // No data members or virtual functions are added to the shared class.
