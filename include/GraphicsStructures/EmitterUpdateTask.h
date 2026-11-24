@@ -1,21 +1,12 @@
 #pragma once
-
-namespace Multithreading {
-class Task {
-public:
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(void* unused) = 0;
-    virtual Task* RemoveFromQueue(void* owner);
-    virtual int GetStageCount();
-    int unk04, unk08, unk0C, unk10, unk14;
-};
-}
+#include "Multithreading/Task.h"
 
 namespace GraphicsStructures {
 class EmitterUpdateTask : public Multithreading::Task {
 public:
-    virtual int Execute(void* unused);
+    // Inline: built at 0x005420B4 by Task(1), then the vftable and the emitter at +0x18.
+    EmitterUpdateTask(void* e) : Task(1), emitter(e) {}
+    virtual int Execute(float dt);
     void* emitter;
 };
 }

@@ -19,5 +19,7 @@ public:
     void Clear();                                                                    // 0x00A2F330
     void Truncate(int count);                                                        // 0x00A2F390
     void SaveStack(CVirtualMachineStack* source, int count, int start);              // 0x00A2FB90
+    void CopyValue(int tag, void* source, void* destination);                       // 0x00A2D4E0
+    void FreeCellValue(int type, void** cell);                                       // 0x00A2F260
 };
 typedef char CVirtualMachineStack_size[sizeof(CVirtualMachineStack) == 0x18 ? 1 : -1];

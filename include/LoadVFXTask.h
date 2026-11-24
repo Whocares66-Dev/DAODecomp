@@ -1,16 +1,5 @@
 #pragma once
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task() {}
-    virtual int RunInline();
-    virtual int Execute(float unused) = 0;
-    virtual void RemoveFromQueue();
-    virtual int GetStageCount();
-    int unk04, unk08, unk0C, unk10, unk14; // Task occupies 0x18 bytes.
-};
-}
+#include "Multithreading/Task.h"
 struct VFXParams { int a, b, c, d; };
 struct VFXBuffer { int a, b, c; ~VFXBuffer(); };
 struct VFXData {
@@ -27,7 +16,7 @@ class LoadVFXTask : public Multithreading::Task {
 public:
     LoadVFXTask(unsigned int handle, const VFXParams* params, float scale);
     virtual ~LoadVFXTask();
-    virtual int Execute(float unused);
+    virtual int Execute(float dt);
     VFXData data; // +0x18; total LoadVFXTask size is 0x30.
 };
 class VfxManager {

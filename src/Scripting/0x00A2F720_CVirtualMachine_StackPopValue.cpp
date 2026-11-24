@@ -1,17 +1,8 @@
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 
-struct VMStackStorage : CVirtualMachineStack {
- int sp, unk4, unk8;
- int* tags;
- int* values;
- int unk14;
- __declspec(noinline) int GetDword_0x0();
- void FUN_00A2F390(int count);
-};
 
-int VMStackStorage::GetDword_0x0() { return sp; }
-
-#pragma comment(linker, "/alternatename:?FUN_00A2F390@VMStackStorage@@QAEXH@Z=?Truncate@CVirtualMachineStack@@QAEXH@Z")
+// Same unit: with the getter's body visible, VC8 keeps `this` in edx across the call, as the exe does.
+int CVirtualMachineStack::GetDword_0x0() { return sp; }
 
 // The executable names Init as a constructor. Use its original entry point
 // with the verified member signature and link it to the consolidated method.
@@ -23,7 +14,7 @@ struct StackValueEntry {
 class CVirtualMachine {
 public:
  char pad0[0x1738];
- VMStackStorage stack;
+ CVirtualMachineStack stack;
  int StackPopValue(ScriptStackValue* value);
 };
 // FUNCTION: 0x00A2F720
@@ -33,7 +24,7 @@ int CVirtualMachine::StackPopValue(ScriptStackValue* value) {
   --count;
   typedef void (ScriptStackValue::*InitMethod)(int, void*, CVirtualMachineStack*);
   (value->*reinterpret_cast<InitMethod>(&StackValueEntry::FUN_00A2DB10))(stack.tags[count], &stack.values[count], &stack);
-  stack.FUN_00A2F390(count);
+  stack.Truncate(count);
   return 1;
  }
 }

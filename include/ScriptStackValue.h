@@ -1,10 +1,6 @@
 #pragma once
 
-class CVirtualMachineStack {
-public:
-    void CopyValue(int tag, void* source, void* destination);
-void FreeCellValue(int type, void **cell);
-};
+#include "CVirtualMachineStack.h"
 
 class ScriptStackValue {
 public:
