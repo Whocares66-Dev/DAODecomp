@@ -1,4 +1,5 @@
 #include "ItemMove.h"
+#include "ItemPossessor.h"
 #include "CCItem.h"
 #include "GUI/InvokeCallbackMessage.h"
 
@@ -79,7 +80,7 @@ unsigned char Store::BuyItem(void* creature, void* item, int count)
         if (price <= ((SmartData::Attribute<int>*)(lim + 0x90))->Get()) {
             InventoryFlagGuard guard;
             int stock = ((SmartData::Attribute<int>*)((char*)item + 0x5c0))->Get();
-            ItemMove removed = ((ItemLocation*)((char*)this + 0x440))->RemoveItemFromItsLocation_stdcall(item, count);
+            ItemMove removed = ((ItemPossessor*)((char*)this + 0x440))->RemoveItemFromItsLocation(item, count);
             if (removed.success) {
                 removed.item->infiniteStock.Set(false);
                 if (stock == 2) removed.item->storeFlag.Set(0); else removed.item->storeFlag.Set(1);

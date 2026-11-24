@@ -6,9 +6,9 @@
 #include <dao_x87.h>
 #include <math.h>
 #include "Math/VectorUA4f.h"
-namespace Math { struct Vector3f { float x,y,z; }; struct Vector4f; struct __declspec(align(16)) Matrix4x4f { float m[16]; static void __cdecl FromQuaternionTranslation(Matrix4x4f*,void*,Vector4f*); }; }
-class CInstance; class CInstancePhysicsNode : public Physics::ISimulatableNode { public: virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable(); virtual void ClearPhysicsActor(); CInstancePhysicsNode(CInstance*,const Math::Vector3f&,const void*); char pad[0x5c]; };
-class __declspec(align(16)) Quaternion { public: static Quaternion* FromYawPitchRoll(Quaternion*,float,float,float); static float Yaw(void*); float x,y,z,w; };
+#include "CInstancePhysicsNode.h"
+#include "Quaternion.h"
+class CInstance;
 struct Position : Math::Vector4f { __forceinline Position() { x=0; y=0; z=0; } };
 struct Tint : Math::Vector4f { __forceinline Tint() { x=0; y=0; z=0; w=1; } using Math::Vector4f::operator=; };
 struct Alpha4 { float v[4]; __forceinline Alpha4() { v[0]=1; v[1]=1; } __forceinline operator float*() { return v; } };
@@ -49,7 +49,7 @@ public:
     void CreatePhysicsActor();
     void UpdateRenderTransform();
     void SetPosition(void* position);
-    void SetOrientation(void* quaternion);
+    void SetOrientation(Quaternion* quaternion);
     void SetScale(float scale);
     void BuildBillboardData(void* out, unsigned short id);
     SpeedTreeInstance(SpeedTreeModel* model, int id);

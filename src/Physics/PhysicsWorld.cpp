@@ -95,24 +95,24 @@ void Physics::PhysicsWorld::UpdateDebugLines(void* scene)
 // FUNCTION: 0x00837250
 void Physics::PhysicsWorld::AddImpulseToAllActors(unsigned int index, float* a, float* b)
 {
-    ((ECBase::ECDynArray<PhysicsScene*>*)((char*)&PhysicsWorld_data + 4))->operator[](index)->AddImpulseToAllActors(a, b);
+    scenes[index]->AddImpulseToAllActors(a, b);
 }
 
 // From src/Physics/0x00837300_Physics_PhysicsWorld_ReleaseScene.cpp
 // FUNCTION: 0x00837300
-void Physics::PhysicsWorld::ReleaseScene(IPhysicsWorld* scene)
+void Physics::PhysicsWorld::ReleaseScene(IPhysicsScene* scene)
 {
     if (scene != 0) {
         delete scene;
     }
     void* p = scene;
-    this->PhysicsWorld_data.VectorRemoveValue(&p);
+    scenes.RemoveValue((PhysicsScene*)p);
 }
 
 // From src/Physics/0x00837330_Physics_PhysicsWorld_PhysicsWorld.cpp
 // FUNCTION: 0x00837330
 Physics::PhysicsWorld::PhysicsWorld(void* arg)
-    : PhysicsWorld_data(0)
+    : scenes(0)
 {
     unk20 = (NxPhysicsSDK*)arg;
     unk14 = 0;
@@ -124,7 +124,7 @@ Physics::PhysicsWorld::PhysicsWorld(void* arg)
 // FUNCTION: 0x008373A0
 Physics::PhysicsWorld::~PhysicsWorld()
 {
-    ((ECBase::ECDynArray<void*>*)&PhysicsWorld_data)->DeleteAll(false);
+    ((ECBase::ECDynArray<void*>*)&scenes)->DeleteAll(false);
 }
 
 // From src/Physics/0x00837410_Physics_PhysicsWorld_CreateScene.cpp
@@ -153,7 +153,7 @@ Physics::PhysicsScene* Physics::PhysicsWorld::CreateScene(int flag)
     h->setStaticFriction(0.5f);
     h->setDynamicFriction(0.5f);
 
-    PhysicsScene* scene = new PhysicsScene(sdkScene, this, flag);
-    AddScene((std::vector<unsigned int>&)PhysicsWorld_data, (unsigned int)scene, sdkScene, scene);
+    PhysicsScene* scene = new PhysicsScene(sdkScene, this, (bool&)flag);
+    AddScene((std::vector<unsigned int>&)scenes, (unsigned int)scene, sdkScene, scene);
     return scene;
 }

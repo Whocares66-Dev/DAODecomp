@@ -1,17 +1,10 @@
 #pragma once
 
-// TokenPath declares the game ABI for the out-of-line wide-string operations.
-#define wstring VC8WString
 #include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"
-
-#undef wstring
 #include "SmartData/TokenPath.h"
-
-// Observer uses a separate container declaration for its private array.
-#define std ObserverContainers
 #include "Messages/Observer.h"
-#undef std
+
 namespace SmartData {
 class TokenStringObserver : public Messages::Observer {
 public:
@@ -20,7 +13,10 @@ public:
     virtual void OnNotifierDestroyed(void* attribute);
     virtual ~TokenStringObserver();
     virtual void UpdateValue();
-    std::wstring text;
+    void Refresh();
+    void Resolve(Messages::Observable* skipOwner);
+    static bool s_updateEnabled;
+    ECBase::ECString text;
     bool resolved;
     bool dirty;
     bool singlePath;
@@ -41,5 +37,3 @@ public:
     ECBase::ECString text44;
 };
 }
-
-

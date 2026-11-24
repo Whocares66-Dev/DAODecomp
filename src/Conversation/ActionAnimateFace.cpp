@@ -33,7 +33,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Stop()
 {
     EC::Cutscene::FacialAnimationPlayer* p = actor->GetFacialAnimationPlayer();
     if (p != 0) {
-        p->Slot7(1, 1);
+        p->StopAnimation(1, 1);
     }
     field_0x60 = 0;
 }
@@ -61,7 +61,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
             if (mgr->LoadAnimSet(a)) {
                 EC::Cutscene::FacialAnimationPlayer* pl = actor->GetFacialAnimationPlayer();
                 if (pl != 0) {
-                    pl->Slot11(a, &blk44, (double)tLocal, field_0x64);
+                    pl->SeekAnimation(a, &blk44, (double)tLocal, field_0x64);
                 }
             }
         }
@@ -72,7 +72,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
             void* a = &blk28;
             if (mgr->LoadAnimSet(a)) {
                 EC::Cutscene::FacialAnimationPlayer* pl = actor->GetFacialAnimationPlayer();
-                if (pl != 0 && pl->Slot6(a, &blk44, 0, field_0x64, 0)) {
+                if (pl != 0 && pl->PlayAnimation(static_cast<std::string*>(a), reinterpret_cast<std::string*>(&blk44), 0, field_0x64, false)) {
                     field_0x60 = 1;
                 }
             }
@@ -82,7 +82,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
 LAB_007ceab1:
     {
         EC::Cutscene::FacialAnimationPlayer* pl = actor->GetFacialAnimationPlayer();
-        if (pl != 0 && pl->Slot9()) {
+        if (pl != 0 && pl->IsPlaying()) {
             field_0x60 = 0;
         }
     }
@@ -99,9 +99,9 @@ EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
 {
     EC::Cutscene::FacialAnimationPlayer* p = actor->GetFacialAnimationPlayer();
     if (p != 0) {
-        p->Slot7(0, actor->player->playedThrough == false);
+        p->StopAnimation(0, actor->player->playedThrough == false);
         if (actor->player->skipped != false) {
-            p->Slot8();
+            p->CancelFadeOut();
         }
     }
     FacialAnimation::FacialAnimationManager* m = FacialAnimation::FacialAnimationManager::Get();
@@ -116,8 +116,8 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader* gf
 {
 
     Gff4::StructReader* reader = (Gff4::StructReader*)gffStruct;
-    loc68 = reader->GetLocalisedString(0x16, LocString());
-    { ECBase::ECString* formatted; FaceFormattedString text(loc68.i4, formatted); wsB = *formatted + L"_m"; }
+    reader->GetLocalisedString(0x16, LocString()).CopyTo(&loc68);
+    { ECBase::ECString* formatted; FaceFormattedString text(loc68.stringId, formatted); wsB = *formatted + L"_m"; }
     field_0x60 = 0;
     field_0x64 = 0;
     int view;

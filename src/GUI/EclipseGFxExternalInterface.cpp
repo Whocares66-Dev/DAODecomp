@@ -11,12 +11,11 @@ extern GUI::ScaleformManager* g_scaleformManager;
 
 // From src/GUI/0x00511050_EclipseGFxExternalInterface_Callback.cpp
 // FUNCTION: 0x00511050
-void EclipseGFxExternalInterface::Callback(int a, int b, int c, int d)
+void EclipseGFxExternalInterface::Callback(GFxMovieView* movieView, const char* methodName, const GFxValue* args, UInt argCount)
 {
-    if (a != 0 && g_scaleformManager != 0) {
-        g_scaleformManager->DispatchExternalInterface(a, b, c, d);
+    if (movieView != 0 && g_scaleformManager != 0) {
+        g_scaleformManager->DispatchExternalInterface((int)movieView, (int)methodName, (int)args, (int)argCount);
     }
 }
 
 EclipseGFxExternalInterface* CreateEclipseGFxExternalInterface() { return new EclipseGFxExternalInterface; }
-GFxState* CreateGFxState() { return new GFxState; }
