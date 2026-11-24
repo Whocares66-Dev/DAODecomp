@@ -1,12 +1,5 @@
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace Physics {
 class DebugLineBatch {
@@ -32,6 +25,9 @@ typedef void (__thiscall *DrawFn)(void* self, void* decl, void* context, int fla
 
 extern "C" void* __cdecl memcpy(void* dst, const void* src, unsigned count);
 
+// SelectSemantic takes the name's address: a literal passed straight to a const ECString& helper (AGENTS.md).
+static __forceinline bool SelectSemanticNamed(MaterialObjectRef* m, const ECBase::ECString& name) { return m->SelectSemantic((void*)&name); }
+
 // FUNCTION: 0x0053BA60
 void Physics::DebugLineBatch::Draw(void* materialInstance, void* context)
 {
@@ -41,10 +37,7 @@ void Physics::DebugLineBatch::Draw(void* materialInstance, void* context)
         memcpy(dst, cpuBuffer, count);
         ((UnmapFn)(*(int**)device)[0x15c / 4])(device, vertexBuffer);
         unsigned int lines = usedLines * 2;
-        {
-            std::wstring name(L"Default");
-            ((MaterialObjectRef*)materialInstance)->SelectSemantic(&name);
-        }
+        SelectSemanticNamed((MaterialObjectRef*)materialInstance, L"Default");
         ((SizeFn)(*(int**)vertexDeclaration)[2])(vertexDeclaration, lines);
         ((DrawFn)(*(int**)materialInstance)[2])(materialInstance, vertexDeclaration, context, 1);
     }

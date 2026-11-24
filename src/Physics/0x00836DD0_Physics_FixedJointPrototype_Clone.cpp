@@ -1,15 +1,7 @@
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace Graphics {
 
@@ -19,7 +11,7 @@ namespace Physics {
 class JointPrototype : public Graphics::IMemoryFootprint {
 public:
     int pad0[0x27];
-    JointPrototype(const std::wstring& name);
+    JointPrototype(const ECBase::ECString& name);
     virtual ~JointPrototype();
     virtual void GetMemoryFootprint(int* a, int* b);
     virtual void CreateJoint() = 0;
@@ -29,7 +21,7 @@ public:
 
 class FixedJointPrototype : public JointPrototype {
 public:
-    FixedJointPrototype(const std::wstring& name) : JointPrototype(name) {}
+    FixedJointPrototype(const ECBase::ECString& name) : JointPrototype(name) {}
     FixedJointPrototype();
     virtual ~FixedJointPrototype() {}
     virtual void CreateJoint();
