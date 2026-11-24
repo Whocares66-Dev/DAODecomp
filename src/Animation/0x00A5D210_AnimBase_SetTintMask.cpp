@@ -1,17 +1,12 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00A5D210 AnimBase::SetTintMask.
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Graphics {
 class MaterialObjectInstance {
 public:
-    void SetTextureParameter(std::wstring* name, void* texture);
+    void SetTextureParameter(const ECBase::ECString& name, void* texture);
 };
 }
 
@@ -83,8 +78,7 @@ bool AnimBase::SetTintMask(void* meshName, void* texture)
     if (((TintTexture*)texture)->unk14 != 0) {
         MeshNode* node = modelLods->currentModel->FindMesh(meshName);
         if (node != 0) {
-            std::wstring name(L"mml_tTintMask");
-            node->GetMaterial()->SetTextureParameter(&name, texture);
+            node->GetMaterial()->SetTextureParameter(L"mml_tTintMask", texture);
         }
     }
     return true;

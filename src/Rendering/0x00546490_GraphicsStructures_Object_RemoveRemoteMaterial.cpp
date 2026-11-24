@@ -1,24 +1,17 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class Stub;
 
 namespace Graphics {
 class MaterialObject {
 public:
-    bool HasTextureParameter(const std::wstring& name);
+    bool HasTextureParameter(const ECBase::ECString& name);
 };
 
 class MaterialObjectInstance {
 public:
-    void RemoveTextureParameter(std::wstring* name);
+    void RemoveTextureParameter(const ECBase::ECString& name);
     Stub* GetAddress_0x4();
 };
 }
@@ -88,12 +81,10 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(void* material)
             if (inst != 0) {
                 bool has;
                 {
-                    std::wstring name(L"mml_tRMPDecal");
-                    has = inst->GetAddress_0x4()->GetDword_0x0()->HasTextureParameter(name);
+                    has = inst->GetAddress_0x4()->GetDword_0x0()->HasTextureParameter(L"mml_tRMPDecal");
                 }
                 if (has) {
-                    std::wstring name2(L"mml_tRMPDecal");
-                    inst->RemoveTextureParameter(&name2);
+                    inst->RemoveTextureParameter(L"mml_tRMPDecal");
                 }
             }
         }

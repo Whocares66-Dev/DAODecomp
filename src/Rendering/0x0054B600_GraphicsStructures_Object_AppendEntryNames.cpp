@@ -1,13 +1,8 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0054B600 GraphicsStructures::Object::AppendEntryNames.
 
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    int pad[7];
-};
+
 template<class T> class vector {
 public:
     void push_back(const T& v);
@@ -48,7 +43,7 @@ public:
 namespace GraphicsStructures {
 class Object {
 public:
-    void AppendEntryNames(std::vector<std::wstring>* outNames);
+    void AppendEntryNames(std::vector<ECBase::ECString>* outNames);
 private:
     int pad0[0x180 / 4];
     ECBase::ECDynArray<Animation::ModelAnimationTree*> animationTrees;
@@ -56,7 +51,7 @@ private:
 }
 
 // FUNCTION: 0x0054B600
-void GraphicsStructures::Object::AppendEntryNames(std::vector<std::wstring>* outNames)
+void GraphicsStructures::Object::AppendEntryNames(std::vector<ECBase::ECString>* outNames)
 {
     for (unsigned int i = 0; i < animationTrees.Count(); ++i) {
         Animation::ModelAnimationTree** p;
@@ -64,7 +59,6 @@ void GraphicsStructures::Object::AppendEntryNames(std::vector<std::wstring>* out
             p = animationTrees.first + i;
         else
             p = &ECBase::ECDynArray<Animation::ModelAnimationTree*>::s_default;
-        std::wstring name((*p)->GetTreeName());
-        outNames->push_back(name);
+        outNames->push_back((*p)->GetTreeName());
     }
 }

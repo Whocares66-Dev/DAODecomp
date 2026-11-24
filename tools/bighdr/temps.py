@@ -7,6 +7,12 @@ The stand-ins hid this (no array in them, no cookie either way), so their files 
 
 to_temporaries(text) -> (new_text, count): `T name(args);` used once afterwards in the same function, as a plain
 argument or right-hand side (`name`, not `&name`), becomes `T(args)` at that use.
+
+to_temporaries(text, implicit=True): a single argument is passed as it is (`f(L"x")`), so the compiler converts it
+through T's converting constructor itself. VC8 compiles the two forms differently: after an explicit `T(args)` it
+pushes the constructor's returned `this` (eax); for an implicit conversion it takes the temporary's address again
+(`lea eax, [esp+n]`) and schedules the surrounding loads around that. The exe has the second form at its string
+temporaries (SetTintMask 0x00A5D210: MATCH only with `SetTextureParameter(L"mml_tTintMask", texture)`, 2026-11-23).
 """
 import re
 
@@ -71,7 +77,27 @@ def call_site(body, at):
     return None
 
 
-def amp_to_ref(text, m, body, u, typ, args, end):
+def temporary(typ, args, implicit):
+    """The expression that replaces the local at its one use."""
+    args = (args or '').strip()
+    if implicit and args and top_level_commas(args) == 0:
+        return args
+    return '%s(%s)' % (typ.replace('const ', ''), args)
+
+
+def top_level_commas(args):
+    depth, n = 0, 0
+    for c in args:
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+        elif c == ',' and depth == 0:
+            n += 1
+    return n
+
+
+def amp_to_ref(text, m, body, u, typ, args, end, implicit=False):
     site = call_site(body, u.start())
     if not site:
         return None
@@ -94,7 +120,7 @@ def amp_to_ref(text, m, body, u, typ, args, end):
         params[idx] = ' const %s& %s' % (typ.replace('const ', ''), name) if name else ' const %s&' % typ.replace('const ', '')
     else:
         return None
-    temp = '%s(%s)' % (typ.replace('const ', ''), (args or '').strip())
+    temp = temporary(typ, args, implicit)
     amp = body.rfind('&', 0, u.start())
     body = body[:amp] + temp + body[u.end():]
     # rebuild: text up to the declaration (with the callee's declaration fixed if before it), the body, the rest
@@ -111,7 +137,7 @@ def amp_to_ref(text, m, body, u, typ, args, end):
     return head + body + tail
 
 
-def to_temporaries(text):
+def to_temporaries(text, implicit=False):
     count = 0
     pos = 0
     while True:
@@ -132,7 +158,7 @@ def to_temporaries(text):
         after = body[u.end():].lstrip()
         if before.endswith('&') and not before.endswith('&&'):
             # f(..., &name, ...): pass a temporary by const reference, if f is declared in this file with T*
-            new = amp_to_ref(text, m, body, u, typ, args, end)
+            new = amp_to_ref(text, m, body, u, typ, args, end, implicit)
             if new is not None:
                 text = new
                 pos = m.start()
@@ -142,7 +168,8 @@ def to_temporaries(text):
             continue
         if not (before.endswith(('(', ',', '= ', '=')) or re.search(r'=\s*$', before)):
             continue
-        temp = '%s(%s)' % (typ.replace('const ', ''), (args or '').strip())
+        # a right-hand side (`x = name`) stays an explicit temporary: only an argument converts implicitly
+        temp = temporary(typ, args, implicit and not re.search(r'=\s*$', before))
         body = body[:u.start()] + temp + body[u.end():]
         text = text[:m.start()] + text[m.end():m.end()] + body + text[end:]
         pos = m.start()

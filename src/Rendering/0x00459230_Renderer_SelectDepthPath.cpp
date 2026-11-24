@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class Stub {
 public:
@@ -56,8 +50,8 @@ namespace Renderer {
         void SetEnabled(bool enabled);
     };
 
-    FrameBufferEffect* FindFrameBufferEffect(const std::wstring& name);
-    void QueueFBEffectRequest(FrameBufferEffect* owner, const std::wstring& file, const std::wstring& effect);
+    FrameBufferEffect* FindFrameBufferEffect(const ECBase::ECString& name);
+    void QueueFBEffectRequest(FrameBufferEffect* owner, const ECBase::ECString& file, const ECBase::ECString& effect);
     void ProcessFBEffectRequests();
     void SetDepthPassColorWrite(unsigned char enable);
     void SelectDepthPath();
@@ -67,15 +61,13 @@ namespace Renderer {
 void Renderer::SelectDepthPath()
 {
     Renderer::FrameBufferEffect* fx;
-    { std::wstring name(L"da_depth"); fx = FindFrameBufferEffect(name); }
+    {fx = FindFrameBufferEffect(L"da_depth"); }
     if (fx == 0) {
         {
-            std::wstring a(L"da_depth");
-            std::wstring b(L"da_depth");
-            QueueFBEffectRequest(fx, b, a);
+            QueueFBEffectRequest(fx, L"da_depth", L"da_depth");
         }
         ProcessFBEffectRequests();
-        { std::wstring name(L"da_depth"); fx = FindFrameBufferEffect(name); }
+        {fx = FindFrameBufferEffect(L"da_depth"); }
         if (fx == 0) {
             return;
         }

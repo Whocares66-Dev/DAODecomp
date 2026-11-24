@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class CDataArrays {
 public:
@@ -24,7 +18,7 @@ public:
 
 class CCObject {
 public:
-    void DeliverEventScript(CScriptEvent** ev, std::wstring* name);
+    void DeliverEventScript(CScriptEvent** ev, const ECBase::ECString& name);
 };
 
 class CClientExoApp {
@@ -54,8 +48,7 @@ void TutorialControl::SendEvent(int type, CScriptEvent* ev)
                 ev = new CScriptEvent();
                 ev->type = type;
                 ev->SetInteger(0, i88);
-                std::wstring name(L"genev_tutorial");
-                creature->DeliverEventScript(&ev, &name);
+                creature->DeliverEventScript(&ev, L"genev_tutorial");
             }
         }
     }

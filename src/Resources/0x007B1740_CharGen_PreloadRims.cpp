@@ -1,14 +1,9 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace ECResMan {
 struct ResMan {
-    void LoadRim(void* name, bool async, int a, int b, int offsetOverride, int c, int d);
+    void LoadRim( const ECBase::ECString& name, bool async, int a, int b, int offsetOverride, int c, int d);
 };
 ResMan* Manager();
 }
@@ -24,7 +19,6 @@ public:
 void CharGen::PreloadRims()
 {
     for (unsigned i = 0; i < s_rimCount; ++i) {
-        std::wstring name(s_rimNames[i]);
-        ECResMan::Manager()->LoadRim(&name, false, 0, 0, -1, -1, -1);
+        ECResMan::Manager()->LoadRim(s_rimNames[i], false, 0, 0, -1, -1, -1);
     }
 }

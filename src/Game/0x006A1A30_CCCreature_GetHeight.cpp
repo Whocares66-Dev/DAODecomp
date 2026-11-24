@@ -1,15 +1,9 @@
 // Candidate for 0x006A1A30 CCCreature::GetHeight.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 extern float g_defaultCreatureHeight;
 
@@ -32,7 +26,7 @@ public:
     virtual void vf04();
     virtual void vf08(Vec4f* v);
     virtual void vf0C();
-    virtual SceneNode* vf10(const std::wstring& name);
+    virtual SceneNode* vf10(const ECBase::ECString& name);
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
@@ -196,8 +190,7 @@ float CCCreature::GetHeight(bool useAppearance)
         {
             SceneNode* e;
             {
-                std::wstring name(L"head");
-                e = n->vf4C()->vf10(name);
+                e = n->vf4C()->vf10(L"head");
             }
             if (e != 0)
             {

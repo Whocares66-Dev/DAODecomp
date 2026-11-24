@@ -1,12 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00526430 GUI::RegisterMessageFactories.
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace GUI {
 class PrintToConsoleMessage;
@@ -21,16 +16,16 @@ class SetCursorMessage;
 class MessageFactoryRegistry {
 public:
     static MessageFactoryRegistry* Get();
-    template<class T> void RegisterText(const std::wstring& name);
+    template<class T> void RegisterText(const ECBase::ECString& name);
 };
 
-template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const std::wstring& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>(const std::wstring& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const std::wstring& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const std::wstring& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>(const std::wstring& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const std::wstring& name);
-template<> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const std::wstring& name);
+template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString& name);
+template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>(const ECBase::ECString& name);
+template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const ECBase::ECString& name);
+template<> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const ECBase::ECString& name);
+template<> void MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>(const ECBase::ECString& name);
+template<> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const ECBase::ECString& name);
+template<> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const ECBase::ECString& name);
 
 namespace GUI {
 
@@ -38,32 +33,25 @@ namespace GUI {
 void RegisterMessageFactories()
 {
     {
-        std::wstring name(L"PrintToConsoleMessage");
-        MessageFactoryRegistry::Get()->RegisterText<PrintToConsoleMessage>(name);
+        MessageFactoryRegistry::Get()->RegisterText<PrintToConsoleMessage>(L"PrintToConsoleMessage");
     }
     {
-        std::wstring name(L"PrintToLogMessage");
-        MessageFactoryRegistry::Get()->RegisterText<PrintToLogMessage>(name);
+        MessageFactoryRegistry::Get()->RegisterText<PrintToLogMessage>(L"PrintToLogMessage");
     }
     {
-        std::wstring name(L"PrintToLogWindowMessage");
-        MessageFactoryRegistry::Get()->RegisterText<PrintToLogWindowMessage>(name);
+        MessageFactoryRegistry::Get()->RegisterText<PrintToLogWindowMessage>(L"PrintToLogWindowMessage");
     }
     {
-        std::wstring name(L"RunConsoleCommandMessage");
-        MessageFactoryRegistry::Get()->RegisterText<RunConsoleCommandMessage>(name);
+        MessageFactoryRegistry::Get()->RegisterText<RunConsoleCommandMessage>(L"RunConsoleCommandMessage");
     }
     {
-        std::wstring name(L"RunClientScriptMessage");
-        MessageFactoryRegistry::Get()->RegisterText<RunClientScriptMessage>(name);
+        MessageFactoryRegistry::Get()->RegisterText<RunClientScriptMessage>(L"RunClientScriptMessage");
     }
     {
-        std::wstring name(L"RunScriptMessage");
-        MessageFactoryRegistry::Get()->RegisterText<RunScriptMessage>(name);
+        MessageFactoryRegistry::Get()->RegisterText<RunScriptMessage>(L"RunScriptMessage");
     }
     {
-        std::wstring name(L"SetCursorMessage");
-        MessageFactoryRegistry::Get()->RegisterText<SetCursorMessage>(name);
+        MessageFactoryRegistry::Get()->RegisterText<SetCursorMessage>(L"SetCursorMessage");
     }
 }
 

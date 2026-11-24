@@ -5,15 +5,9 @@
 #undef _interlockedbittestandreset
 #include "ObjectTimer.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Math {
 struct Vector4f { float x, y, z, w; };
@@ -60,7 +54,7 @@ public:
     virtual void vf80();                // slot 32 (+0x80)
     bool SetPosition(Math::Vector4f* position);
     bool SetFacingFromDirection(Math::Vector3* direction, bool useElevation);
-    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, const std::wstring* name, const std::wstring* treeName, bool startRootMotion);
+    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, const ECBase::ECString& name, const ECBase::ECString& treeName, bool startRootMotion);
     void ReapplyCurrentAnimation();
 };
 
@@ -210,9 +204,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject* param_1)
                 if (sendIt) {
                     SendAmbientContinue(creature);
                 } else {
-                    std::wstring a(L"");
-                    std::wstring b(L"");
-                    anim->SetCurrentAnimation(1, 1.0f, 2.5f, 0.0f, &b, &a, true);
+                    anim->SetCurrentAnimation(1, 1.0f, 2.5f, 0.0f, L"", L"", true);
                 }
                 anim->ReapplyCurrentAnimation();
                 AnimBase* ab = (AnimBase*)((SEffectsHolder*)&creature->anim70)->GetAnimation();

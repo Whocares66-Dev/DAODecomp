@@ -1,19 +1,14 @@
 // Candidate for 0x006861F0 CCArea::CreateObjectFromTemplate.
 
 #include "ResRef.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 
 
 class SpellRimSlots {
 public:
-    static void __cdecl WaitForTemplateRim(void* name);
+    static void __cdecl WaitForTemplateRim( const ECBase::ECString& name);
 };
 
 class CCArea;
@@ -93,8 +88,7 @@ CCObject* CCArea::CreateObjectFromTemplate(int type, ResRef* templateRef, const 
         CCCreature* c = new CCCreature(-1, 0, 1);
         if (c) {
             {
-                std::wstring name(templateRef->ToCString());
-                SpellRimSlots::WaitForTemplateRim(&name);
+                SpellRimSlots::WaitForTemplateRim(templateRef->ToCString());
             }
             ok = c->LoadTemplateAndFinish(templateRef, 0, 0);
             r = c->vf6();

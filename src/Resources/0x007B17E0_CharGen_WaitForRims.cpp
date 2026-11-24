@@ -1,14 +1,9 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace ECResMan {
 struct ResMan {
-    int GetRimLoadState(void* name);
+    int GetRimLoadState( const ECBase::ECString& name);
 };
 ResMan* Manager();
 }
@@ -26,8 +21,7 @@ void CharGen::WaitForRims()
     for (unsigned i = 0; i < s_rimCount; ++i) {
         int state;
         do {
-            std::wstring name(s_rimNames[i]);
-            state = ECResMan::Manager()->GetRimLoadState(&name);
+            state = ECResMan::Manager()->GetRimLoadState(s_rimNames[i]);
         } while (state == 1);
     }
 }

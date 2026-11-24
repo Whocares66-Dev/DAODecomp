@@ -1,20 +1,14 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class PlotManager {
 public:
-    void SetPlotFlag(void* guid, int flag, bool value, bool callScript, unsigned int owner);
+    void SetPlotFlag( const ECBase::ECString& guid, int flag, bool value, bool callScript, unsigned int owner);
 };
 
 class CVirtualMachine {
 public:
-    int RunScript(std::wstring* script, unsigned int owner, int flag, int value);
+    int RunScript(const ECBase::ECString& script, unsigned int owner, int flag, int value);
 };
 
 class CCParty {
@@ -60,8 +54,7 @@ bool Conversation::RunAction(const wchar_t* script, int scriptParameter, const w
     g_clientExoApp->conversationAmbient = amb;
     bool result = true;
     if (*script != L'\0') {
-        std::wstring s(script);
-        result = (g_pVirtualMachine->RunScript(&s, ownerId, 1, -1) != 0) & 1;
+        result = (g_pVirtualMachine->RunScript(script, ownerId, 1, -1) != 0) & 1;
     }
     if (*plotGuid != L'\0') {
         CCPlayer* player = g_clientExoApp->player;
@@ -70,8 +63,7 @@ bool Conversation::RunAction(const wchar_t* script, int scriptParameter, const w
             if (party != 0) {
                 PlotManager* pm = party->plotManager;
                 if (pm != 0) {
-                    std::wstring g(plotGuid);
-                    pm->SetPlotFlag(&g, plotFlag, plotValue != false, true, ownerId);
+                    pm->SetPlotFlag(plotGuid, plotFlag, plotValue != false, true, ownerId);
                     return result;
                 }
             }

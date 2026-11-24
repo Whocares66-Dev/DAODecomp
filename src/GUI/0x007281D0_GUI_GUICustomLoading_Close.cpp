@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x007281D0 GUI::GUICustomLoading::Close.
 
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace GUI {
 class Loader {
@@ -33,7 +27,7 @@ public:
     virtual void Slot18();
     virtual void Slot19();
     virtual void Slot20();
-    virtual void GetText(std::wstring* out);
+    virtual void GetText(const ECBase::ECString& out);
 };
 
 class GUIScene {
@@ -59,6 +53,5 @@ public:
 void GUI::GUICustomLoading::Close()
 {
     GUIScene::Close();
-    std::wstring s(L"");
-    loader0C0.GetText(&s);
+    loader0C0.GetText(L"");
 }

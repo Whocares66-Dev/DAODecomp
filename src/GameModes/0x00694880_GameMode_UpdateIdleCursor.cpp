@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00694880 GameMode::UpdateIdleCursor. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+
 
 struct AxisPairResult {
     int x;
@@ -38,7 +32,7 @@ public:
     virtual void vf30();
     virtual void vf34();
     virtual void vf38();
-    virtual void vf3C(const std::wstring& s);
+    virtual void vf3C(const ECBase::ECString& s);
 };
 
 class EclipseGame {
@@ -69,14 +63,12 @@ void GameMode::UpdateIdleCursor(float dt)
     bool changed = (p.x != GetLastX() || p.y != GetLastY());
     if (changed) {
         idleTime = 0.0f;
-        std::wstring s(L"standard");
-        EclipseGame::Get()->GetCursorHost()->vf3C(s);
+        EclipseGame::Get()->GetCursorHost()->vf3C(L"standard");
     } else {
         dt = idleTime + dt;
         idleTime = dt;
         if (dt > 3.0f) {
-            std::wstring s(L"hidden_cursor");
-            EclipseGame::Get()->GetCursorHost()->vf3C(s);
+            EclipseGame::Get()->GetCursorHost()->vf3C(L"hidden_cursor");
         }
     }
     lastAxis = p;

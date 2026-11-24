@@ -1,10 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
+
 template<class T> class vector {
 public:
     void push_back(const T& v);
@@ -49,21 +45,21 @@ public:
     static void __cdecl EndElementCallback(void* userData, void* name);
     static void __cdecl StartElementCallback(void* userData, const char* name, const char** atts);
     std::vector<void*> ptrs0;
-    std::vector<std::wstring> list10[6];
-    std::vector<std::wstring> list70[6];
+    std::vector<ECBase::ECString> list10[6];
+    std::vector<ECBase::ECString> list70[6];
     std::vector<void*> listD0[6];
-    std::vector<std::wstring> list130[6];
-    std::vector<std::wstring> v190;
-    std::vector<std::wstring> v1A0;
-    std::vector<std::wstring> v1B0;
-    std::vector<std::wstring> v1C0;
-    std::vector<std::wstring> v1D0;
-    std::vector<std::wstring> v1E0;
-    std::vector<std::wstring> v1F0;
-    std::vector<std::wstring> v200;
-    std::vector<std::wstring> v210;
-    std::vector<std::wstring> v220;
-    std::vector<std::wstring> v230;
+    std::vector<ECBase::ECString> list130[6];
+    std::vector<ECBase::ECString> v190;
+    std::vector<ECBase::ECString> v1A0;
+    std::vector<ECBase::ECString> v1B0;
+    std::vector<ECBase::ECString> v1C0;
+    std::vector<ECBase::ECString> v1D0;
+    std::vector<ECBase::ECString> v1E0;
+    std::vector<ECBase::ECString> v1F0;
+    std::vector<ECBase::ECString> v200;
+    std::vector<ECBase::ECString> v210;
+    std::vector<ECBase::ECString> v220;
+    std::vector<ECBase::ECString> v230;
 };
 
 struct CharGenMorphUserData {
@@ -72,11 +68,10 @@ struct CharGenMorphUserData {
 };
 }
 
-static __forceinline void EnsureOne(std::vector<std::wstring>& v)
+static __forceinline void EnsureOne(std::vector<ECBase::ECString>& v)
 {
     if (v.size() == 0) {
-        std::wstring s(L"");
-        v.push_back(s);
+        v.push_back(L"");
     }
 }
 

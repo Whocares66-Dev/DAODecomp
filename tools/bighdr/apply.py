@@ -52,9 +52,9 @@ def run(f, base, dry):
     tried = []
     best = None
     for v in VARIANTS:
-        new, note = destandin.transform(text, v.replace('tmp', ''))
-        if new is not None and v.endswith('tmp'):
-            new, n = temps.to_temporaries(new)
+        new, note = destandin.transform(text, v.replace('tmp', '').replace('imp', ''))
+        if new is not None and v.endswith(('tmp', 'imp')):
+            new, n = temps.to_temporaries(new, implicit=v.endswith('imp'))
             if not n:
                 tried.append({'variant': v, 'skip': 'no single-use local to make a temporary'})
                 continue

@@ -1,17 +1,11 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0049B310 OfferManager::Update.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int a, unsigned int b, std::wstring* s, int c);
+    void SendOnlineTelemetry(unsigned int a, unsigned int b, const ECBase::ECString& s, int c);
 };
 
 class EclipseGame {
@@ -68,8 +62,7 @@ void OfferManager::Update()
                 (&p->notifications)->AddOfferAlert();
                 unk91 = 0;
                 if (EclipseGame::Get() != 0) {
-                    std::wstring s("offer");
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504e4f54, &s, 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504e4f54, "offer", 0);
                 }
             }
         }

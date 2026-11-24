@@ -1,12 +1,6 @@
 #include <intrin.h>
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class Stub {
 public:
@@ -17,12 +11,12 @@ public:
 namespace Graphics {
 class MaterialObject {
 public:
-    bool HasTextureParameter(void* name);
+    bool HasTextureParameter( const ECBase::ECString& name);
 };
 
 class MaterialObjectInstance {
 public:
-    void SetTextureParameter(const void* name, const void* resourceName);
+    void SetTextureParameter( const ECBase::ECString& name, const void* resourceName);
 };
 }
 
@@ -81,13 +75,11 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(void* param)
                 if (mi != 0) {
                     bool has;
                     {
-                        std::wstring name(L"mml_tRMPDecal");
-                        has = ((Graphics::MaterialObject*)((Stub*)((Stub*)mi)->GetAddress_0x4())->GetDword_0x0())->HasTextureParameter(&name);
+                        has = ((Graphics::MaterialObject*)((Stub*)((Stub*)mi)->GetAddress_0x4())->GetDword_0x0())->HasTextureParameter(L"mml_tRMPDecal");
                     }
                     if (has) {
                         {
-                            std::wstring name2(L"mml_tRMPDecal");
-                            mi->SetTextureParameter(&name2, (char*)param + 0x10);
+                            mi->SetTextureParameter(L"mml_tRMPDecal", (char*)param + 0x10);
                         }
                         hasAppliedRemoteMaterial = true;
                         appliedRemoteMaterial = param;

@@ -62,7 +62,7 @@ public:
     ECString(const wchar_t* text);
     ECString(const wchar_t* text, unsigned count);
     explicit ECString(const BaseString& text) : BaseString(text) {}
-    explicit ECString(const char* text);
+    ECString(const char* text);
     ECString Right(unsigned n);
     int FUN_004C10F0(const wchar_t*, unsigned);
     int FUN_004C10C0(void* chars, int n);

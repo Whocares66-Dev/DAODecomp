@@ -1,17 +1,11 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x007999B0 CCTriggerAudioReverb::ReadFields.
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class CResGFF {
 public:
-    std::wstring ReadFieldCExoString(void* structRef, const char* label, int* success, const std::wstring& def);
+    ECBase::ECString ReadFieldCExoString(void* structRef, const char* label, int* success, const ECBase::ECString& def);
     int ReadFieldINT(void* structRef, const char* label, int* success, int defaultValue);
 };
 
@@ -23,7 +17,7 @@ public:
 class CCTriggerAudioReverb : public CCTrigger {
 public:
     int pad0[0x510 / 4];
-    std::wstring reverbString;
+    ECBase::ECString reverbString;
     int priority;
     int ReadFields(void* gff, void* gffStruct, int mode);
 };
@@ -33,8 +27,7 @@ int CCTriggerAudioReverb::ReadFields(void* gff, void* gffStruct, int mode)
 {
     int success;
     {
-        std::wstring def(L"");
-        this->reverbString = ((CResGFF*)gff)->ReadFieldCExoString(gffStruct, "ReverbPreset", &success, def);
+        this->reverbString = ((CResGFF*)gff)->ReadFieldCExoString(gffStruct, "ReverbPreset", &success, L"");
     }
     this->priority = ((CResGFF*)gff)->ReadFieldINT(gffStruct, "Priority", &success, 0);
     return CCTrigger::ReadFields(gff, gffStruct, mode);

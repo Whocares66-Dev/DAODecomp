@@ -1,14 +1,8 @@
 // Candidate for 0x006A1EF0 CCCreature::HeadTransform.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class Node {
 public:
@@ -16,7 +10,7 @@ public:
     virtual void vf04();
     virtual void vf08(int a);
     virtual void vf0C();
-    virtual Node* FindChild(std::wstring* name);
+    virtual Node* FindChild(const ECBase::ECString& name);
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
@@ -66,8 +60,7 @@ bool CCCreature::HeadTransform(int param_1)
             {
                 Node* child;
                 {
-                    std::wstring name(L"head");
-                    child = node->GetChildNode()->FindChild(&name);
+                    child = node->GetChildNode()->FindChild(L"head");
                 }
                 if (child != 0)
                 {

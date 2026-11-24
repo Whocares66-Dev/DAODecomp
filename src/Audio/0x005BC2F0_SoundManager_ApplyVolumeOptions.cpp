@@ -1,10 +1,5 @@
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class MusicController {
 public:
@@ -36,8 +31,8 @@ public:
     char pad1[0x120 - 0x74];
     MusicController* music;
 
-    bool SetCategory(const std::wstring& name, float* gain, float* volume, float* pitch);
-    void StopByPath(const std::wstring& path);
+    bool SetCategory(const ECBase::ECString& name, float* gain, float* volume, float* pitch);
+    void StopByPath(const ECBase::ECString& path);
     void ApplyVolumeOptions(const SoundOptions* options);
 };
 
@@ -66,11 +61,10 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions* options)
         gain = ((Audio*)this)->DecibelsToGain(gain);
         p = g_voiceCategoryNames;
         do {
-            std::wstring name(*p);
-            SetCategory(name, 0, &gain, 0);
+            SetCategory(*p, 0, &gain, 0);
         } while ((int)(++p) < (int)(g_voiceCategoryNames + 4));
-        SetCategory(std::wstring(L"CRambient_ss"), 0, &gain, 0);
-        SetCategory(std::wstring(L"hespith_duck"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"CRambient_ss"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"hespith_duck"), 0, &gain, 0);
     }
     if (soundSlider != pvVar3->soundSlider || soundOff != pvVar3->soundOff) {
         gain = ((Audio*)this)->VolumeSliderToDecibels(pvVar3->soundSlider);
@@ -78,18 +72,18 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions* options)
             gain = -60.0f;
         }
         gain = ((Audio*)this)->DecibelsToGain(gain);
-        SetCategory(std::wstring(L"footsteps"), 0, &gain, 0);
-        SetCategory(std::wstring(L"movement"), 0, &gain, 0);
-        SetCategory(std::wstring(L"gui"), 0, &gain, 0);
-        SetCategory(std::wstring(L"combat"), 0, &gain, 0);
-        SetCategory(std::wstring(L"vfx"), 0, &gain, 0);
-        SetCategory(std::wstring(L"placeables"), 0, &gain, 0);
-        SetCategory(std::wstring(L"ambient"), 0, &gain, 0);
-        SetCategory(std::wstring(L"vfxambient"), 0, &gain, 0);
-        SetCategory(std::wstring(L"unducked"), 0, &gain, 0);
-        SetCategory(std::wstring(L"cutscene"), 0, &gain, 0);
-        SetCategory(std::wstring(L"amb_oneshots"), 0, &gain, 0);
-        SetCategory(std::wstring(L"dog_main"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"footsteps"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"movement"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"gui"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"combat"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"vfx"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"placeables"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"ambient"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"vfxambient"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"unducked"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"cutscene"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"amb_oneshots"), 0, &gain, 0);
+        SetCategory(ECBase::ECString(L"dog_main"), 0, &gain, 0);
     }
     if ((musicSlider != pvVar3->musicSlider || musicOff != pvVar3->musicOff) && (pMVar1 = music) != 0) {
         gain = ((Audio*)this)->VolumeSliderToDecibels(pvVar3->musicSlider);
@@ -99,8 +93,8 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions* options)
         pMVar1->optionsVolume = ((Audio*)this)->DecibelsToGain(gain);
         music->SetVolume(music->volume);
         if (gain <= -60.0) {
-            { std::wstring path(L"audio_categories/ducking/OnCombatMusic"); StopByPath(path); }
-            { std::wstring path(L"audio_categories/ducking/OnExploreMusic"); StopByPath(path); }
+            {StopByPath(L"audio_categories/ducking/OnCombatMusic"); }
+            {StopByPath(L"audio_categories/ducking/OnExploreMusic"); }
         }
     }
     *(SoundOptions*)&soundOff = *pvVar3;

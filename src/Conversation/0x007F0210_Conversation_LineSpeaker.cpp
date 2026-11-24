@@ -1,13 +1,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 extern unsigned short DAT_00adef14;
 
@@ -18,7 +12,7 @@ public:
     unsigned int dlgSize;
     unsigned int ownerId;
     Gff4::StructReader* GetLine(void* out, unsigned int index);
-    static int __cdecl ResolveObjectTag(std::wstring* tag, int ownerId, int a3, int index, int a5);
+    static int __cdecl ResolveObjectTag(const ECBase::ECString& tag, int ownerId, int a3, int index, int a5);
     unsigned int LineSpeaker(unsigned int lineIndex);
 };
 
@@ -33,8 +27,7 @@ unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
     const wchar_t* s = (const wchar_t*)reader->ReadStringPtr(field, &defaultValue);
     unsigned int result;
     {
-        std::wstring tag(s);
-        result = (unsigned int)ResolveObjectTag(&tag, ownerId, 0, 0, 0);
+        result = (unsigned int)ResolveObjectTag(s, ownerId, 0, 0, 0);
     }
     if (result == 0xffffffff)
         return ownerId;

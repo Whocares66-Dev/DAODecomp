@@ -3,6 +3,7 @@
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -13,13 +14,7 @@ namespace Multithreading {
 template<class T> class SynchSafePointer { public: int data[2]; void Release(); ~SynchSafePointer() { Release(); } };
 }
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Gff4 {
 
@@ -44,7 +39,7 @@ public:
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
-    virtual ResourceHandle GetAnimation(const std::wstring& name);
+    virtual ResourceHandle GetAnimation(const ECBase::ECString& name);
 };
 }
 
@@ -290,8 +285,7 @@ void Animation::AnimationTree::Load(void* gff)
             ((stdext::hash_map<const wchar_t*, unsigned int>*)&map24)->operator[]((const wchar_t*)GetNodeName(i)) = i;
             const wchar_t* clip = (const wchar_t*)GetNodeClipName(i);
             if (clip != 0) {
-                std::wstring w(clip);
-                AssignAnimation(unk20 + i, mgr->GetAnimation(w));
+                AssignAnimation(unk20 + i, mgr->GetAnimation(clip));
             }
             i = i + 1;
         } while (i < unk1C);

@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x005B73F0 MusicController::ReturnToMainIfFlagged. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class MusicThemeWrapper {
 public:
@@ -18,8 +12,8 @@ class MusicController {
 public:
     int pad0[0x16];
     MusicThemeWrapper* theme;
-    std::wstring returnTheme;
-    bool SetTrack(void* track, bool flag, bool force);
+    ECBase::ECString returnTheme;
+    bool SetTrack( const ECBase::ECString& track, bool flag, bool force);
     void ReturnToMainIfFlagged();
 };
 
@@ -30,8 +24,7 @@ void MusicController::ReturnToMainIfFlagged()
     {
         if (this->theme->GetReturnToMainOnEnd())
         {
-            std::wstring track(L"main");
-            this->SetTrack(&track, false, true);
+            this->SetTrack(L"main", false, true);
         }
     }
 }

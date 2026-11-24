@@ -3,14 +3,8 @@
 #include "LoadGameMessage.h"  // verified class header (tools/adopt.py)
 #undef Messages
 #include "ResumeGameMessage.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace SmartData {
 class NoMemberLookup {};
@@ -33,7 +27,7 @@ namespace GUI {
 class GUIManager {
 public:
     static GUIManager* Get();
-    void PlayGUISound(int row, std::wstring* column);
+    void PlayGUISound(int row, const ECBase::ECString& column);
 };
 }
 
@@ -54,7 +48,7 @@ public:
     Stub stubE4;
     static bool CanSaveOrLoad();
     void ChooseHeroAndRefreshSaves();
-    void HandleMessage_ResumeGameMessage(void* message);
+    void HandleMessage_ResumeGameMessage( const ResumeGameMessage& message);
     void SetMode(int value);
     bool HandleMessage_LoadGameMessage(LoadGameMessage* message);
 };
@@ -64,8 +58,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(LoadGameMessage* message)
 {
     if (CanSaveOrLoad()) {
         {
-            std::wstring click(L"Click");
-            GUI::GUIManager::Get()->PlayGUISound(0x45, &click);
+            GUI::GUIManager::Get()->PlayGUISound(0x45, L"Click");
         }
         if (mode.Get() != 2) {
             ChooseHeroAndRefreshSaves();
@@ -74,8 +67,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(LoadGameMessage* message)
         int value = message->field4;
         if (type == 2) {
             if (value == -1) {
-                ResumeGameMessage msg;
-                HandleMessage_ResumeGameMessage(&msg);
+                HandleMessage_ResumeGameMessage(ResumeGameMessage());
                 return true;
             }
             goto type2;

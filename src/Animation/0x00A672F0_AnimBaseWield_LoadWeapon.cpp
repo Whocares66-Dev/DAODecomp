@@ -1,13 +1,8 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* text);
-    wstring(const char* text);
-    ~wstring();
-    int pad[7];
-};
+
 
 template<class T> class vector {
 public:
@@ -25,7 +20,7 @@ public:
 namespace Graphics {
 class MaterialObjectInstance {
 public:
-    void SetTextureParameter(const void* name, const void* resourceName);
+    void SetTextureParameter( const ECBase::ECString& name, const ECBase::ECString& resourceName);
 };
 }
 
@@ -122,7 +117,7 @@ public:
 
 class AnimModelLods {
 public:
-    bool LoadModel(void* modelNames, void* name, int a, int b, int c, int d);
+    bool LoadModel(void* modelNames, const ECBase::ECString& name, int a, int b, int c, int d);
     char pad0[4];
     Graphics::IBaseObject* currentModel;
 };
@@ -149,8 +144,7 @@ bool AnimBaseWield::LoadWeapon(void* modelNames, unsigned char slot, int a, int 
     if (idx <= 1) {
         unsigned int i;
         {
-            std::wstring tag(L"weapon");
-            loaded = weaponLods[idx]->LoadModel(modelNames, &tag, a, b, c, 0);
+            loaded = weaponLods[idx]->LoadModel(modelNames, L"weapon", a, b, c, 0);
         }
         weaponAttachIndex[idx] = -1;
         if (loaded) {
@@ -171,9 +165,7 @@ bool AnimBaseWield::LoadWeapon(void* modelNames, unsigned char slot, int a, int 
                 Graphics::IRenderableNode* obj = *p;
                 Graphics::MaterialObjectInstance* mo = obj->GetMaterialInstance();
                 if (mo != 0) {
-                    std::wstring gore("Gore_Default");
-                    std::wstring mml(L"mml_tGoreMap");
-                    mo->SetTextureParameter(&mml, &gore);
+                    mo->SetTextureParameter(L"mml_tGoreMap", "Gore_Default");
                 }
             }
             weaponLods[idx]->currentModel->SetTintColor((char*)this + 0x1c);
