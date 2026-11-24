@@ -153,6 +153,9 @@ struct BlueprintDispatch {
     virtual int GetNodeSize();
 };
 }
+// The parameter name is a literal: a temporary bound to the reference, whose address the call takes (no /GS buffer).
+__forceinline ECBase::ECString* ParameterName(const ECBase::ECString& s) { return const_cast<ECBase::ECString*>(&s); }
+
 // FUNCTION: 0x005609E0
 GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6)
 {
@@ -213,15 +216,14 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
         int b202 = unk202;
         int b201 = unk201;
         Math::VectorUA4f vStack((float)b202, (float)b201, (float)((double)b201 * (double)b202), 0.0);
-        ECBase::ECString wStack(L"mml_vContactSheetParams");
-        node->materialInstance->SetParameter(&wStack, &vStack, 0);
+        node->materialInstance->SetParameter(ParameterName(L"mml_vContactSheetParams"), &vStack, 0);
     }
     node->InitializeEmitter();
     ((ObjectNodeBlueprint*)this)->InitNode(*(Object* volatile*)&owner, a2, node, a6);
     ECBase::ECDynArray<ObjectNodeBlueprint*>& children = *reinterpret_cast<ECBase::ECDynArray<ObjectNodeBlueprint*>*>((char*)this + 0xF8);
-    unsigned int count = children.first == 0 ? 0 : children.last - children.first;
+    unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i) {
-        ObjectNodeBlueprint* bp = *(children.first && i < children.size() ? &children.at(i) : &children.s_default);
+        ObjectNodeBlueprint* bp = children[i];
         _ReadWriteBarrier();
         GraphicsStructures::ObjectNode* child = (GraphicsStructures::ObjectNode*)reinterpret_cast<BlueprintDispatch*>(bp)->Instantiate(cursor, a2, owner, a4, a5, a6);
         if (child != 0) {

@@ -1,21 +1,14 @@
 // ObjectNode.h carries partial declarations for its dependencies. Scope those
 // names to the node header so Object and ECString retain their full interfaces.
-#define ECString ObjectNodeStringLayout
 #define Object ObjectNodeOwnerLayout
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
-#undef ECString
 
 #define _interlockedbittestandset _winnt_interlockedbittestandset
 #define _interlockedbittestandreset _winnt_interlockedbittestandreset
 #include "ECBase/ECString.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
-namespace Core {
-template<class T> struct VectorAtOrDefault {
-    static T s_default;
-};
-}
 
 namespace Eclipse {
 class IGraphicsInternal {
@@ -42,11 +35,6 @@ public:
 }
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-static __forceinline void*& AtOrDefault(ECBase::ECDynArray<GraphicsStructures::ObjectNode*>& v, unsigned index, GraphicsStructures::ObjectNode** data)
-{
-    if (index < v.size()) return (void*&)data[index];
-    return Core::VectorAtOrDefault<void*>::s_default;
-}
 namespace GraphicsStructures {
 class Object {
 public:
@@ -148,5 +136,5 @@ void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode* node)
     }
 done:
     if (index != -1 && (unsigned)index < boneNodes.size())
-        AtOrDefault(boneNodes, index, boneNodes.first) = node;
+        boneNodes[index] = node;
 }

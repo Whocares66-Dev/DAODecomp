@@ -171,6 +171,9 @@ public:
 
 }
 
+// The parameter name is a literal: a temporary bound to the reference, whose address the call takes (no /GS buffer).
+__forceinline ECBase::ECString* ParameterName(const ECBase::ECString& s) { return const_cast<ECBase::ECString*>(&s); }
+
 // FUNCTION: 0x00560E10
 GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6)
 {
@@ -235,8 +238,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
         int w = f202;
         int h = f201;
         Math::VectorUA4f vec(w, h, h * w, 0.0f);
-        ECBase::ECString name(L"mml_vContactSheetParams");
-        node->materialInstance->SetParameter(&name, &vec, 0);
+        node->materialInstance->SetParameter(ParameterName(L"mml_vContactSheetParams"), &vec, 0);
     }
     if (f210 > 0.0f) {
         node->splat = new SplatObject((int)&i234, i218, i21C, s_splatGridDimension, &i260);
@@ -244,8 +246,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
             int w = f22A;
             int h = f229;
             Math::VectorUA4f vec(w, h, h * w, 0.0f);
-            ECBase::ECString name(L"mml_vContactSheetParams");
-            static_cast<Graphics::MaterialObjectInstance*>(node->splat->materialInstance)->SetParameter(&name, &vec, 0);
+            static_cast<Graphics::MaterialObjectInstance*>(node->splat->materialInstance)->SetParameter(ParameterName(L"mml_vContactSheetParams"), &vec, 0);
         }
     }
     InitNode(owner, a2, node, a6);

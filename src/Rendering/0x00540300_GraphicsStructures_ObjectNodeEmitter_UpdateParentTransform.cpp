@@ -35,8 +35,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     do {
         ECBase::ECDynArray<Dependency*>* deps = reinterpret_cast<ECBase::ECDynArray<Dependency*>*>(reinterpret_cast<char*>(node) + 0x1f8);
         unsigned i = 0;
-        if (!deps->first) size = 0;
-        else size = deps->last - deps->first;
+        size = deps->size();
         found = false;
         do {
             if (i >= size) break;

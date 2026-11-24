@@ -60,14 +60,10 @@ private:
 }
 
 template<class T>
-__forceinline T* NodeData(const ObjectNodeStorage::Array<T>* nodes)
+__forceinline T* NodeData(const ECBase::ECDynArray<T>* nodes)
 {
-    T* p = nodes->first;
-    if (nodes->size() != 0) {
-        if (p > nodes->last) _invalid_parameter_noinfo();
-        if (p >= nodes->last) _invalid_parameter_noinfo();
-        return p;
-    }
+    // the first element through the vector's checked iterator, or 0 when empty
+    if (nodes->size() != 0) return const_cast<T*>(&*nodes->begin());
     return 0;
 }
 

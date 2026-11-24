@@ -12,15 +12,6 @@ struct BlueprintDispatch {
 
 typedef ECBase::ECDynArray<ObjectNodeBlueprint*> Children;
 
-inline ObjectNodeBlueprint*& childAt(Children& children, unsigned i)
-{
-    ObjectNodeBlueprint** first = children.first;
-    if (i < children.size()) {
-        _ReadWriteBarrier();
-        return first[i];
-    }
-    return Children::s_default;
-}
 
 class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint {
 public:
@@ -60,7 +51,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeAmbientLightBluepr
     Children& children = *reinterpret_cast<Children*>(reinterpret_cast<char*>(this) + 0xf8);
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i) {
-        ObjectNodeBlueprint* blueprint = childAt(children, i);
+        ObjectNodeBlueprint* blueprint = children[i];
         ObjectNode* child = reinterpret_cast<BlueprintDispatch*>(blueprint->unk0)->Instantiate(blueprint, cursor, aux, owner, crustTarget, objectBlueprint, arg6);
         if (child)
             node->AddChild(child);

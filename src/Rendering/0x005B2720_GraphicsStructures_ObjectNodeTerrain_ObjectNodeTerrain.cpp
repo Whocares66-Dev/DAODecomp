@@ -6,7 +6,11 @@
 
 // The light registers and node transforms use different vector declarations.
 #define Vector4f LightRegisterVector4f
+#include <vector>
+// LightState.h still declares its own std::vector; keep it apart from the real one.
+#define vector LightStateVector
 #include "Renderer/LightState.h"
+#undef vector
 #undef Vector4f
 
 // ObjectNode carries partial declarations for its aligned transforms and bounds.
@@ -27,21 +31,13 @@ public:
     char pad[8];
 };
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
-
 namespace Graphics {
 class IRenderableNode {
 public:
     __forceinline IRenderableNode() {
         stub4.ClearDword_0x0();
         stamp = -1;
-        ((std::vector<unsigned int>*)items)->std::vector<unsigned int>::vector(0);
+        ((ECBase::ECDynArray<unsigned int>*)items)->ECBase::ECDynArray<unsigned int>::ECDynArray(0);
         umbraBlock = 0;
         flags = 0x20000;
         field28 = -1;
@@ -82,9 +78,9 @@ public:
     Multithreading::SynchSafePointer<ResourceHandle> synch1ac;
     int unk1b4;
     int unk1b8;
-    std::wstring s1bc;
-    std::wstring s1d8;
-    std::wstring s1f4;
+    ECBase::ECString s1bc;
+    ECBase::ECString s1d8;
+    ECBase::ECString s1f4;
     Math::Sphere sphere210;
     unsigned char flag240;
     char pad240[0xf];

@@ -53,9 +53,9 @@ struct ObjectNodeWeapontrail : public ObjectNode, public Graphics::IRenderableNo
 };
 }
 
-class RenderableNodeList : public ObjectNodeStorage::Array<Graphics::IRenderableNode*> {
+class RenderableNodeList : public ECBase::ECDynArray<Graphics::IRenderableNode*> {
 public:
-    RenderableNodeList(unsigned n) : ObjectNodeStorage::Array<Graphics::IRenderableNode*>(n) {}
+    RenderableNodeList(unsigned n) : ECBase::ECDynArray<Graphics::IRenderableNode*>(n) {}
     void resize(unsigned);
 };
 

@@ -46,9 +46,9 @@ struct VariationTintDispatch {
     virtual unsigned char GetUseVariationTint();
 };
 
-struct RenderableNodeArray : ObjectNodeStorage::Array<Graphics::IRenderableNode*> {
+struct RenderableNodeArray : ECBase::ECDynArray<Graphics::IRenderableNode*> {
     __forceinline Graphics::IRenderableNode** AtOrDefault(unsigned i) {
-        if (i < size()) return &at(i);
+        if (i < size()) return &CheckedAt(i);
         return &PtrVector_AtOrDefault::s_default;
     }
 };
@@ -65,8 +65,8 @@ void GraphicsStructures::Object::SetVariationTint(const void* tint)
     Math::VectorUA4f& variationTint = static_cast<VariationTintObject*>(this)->variationTint;
     RenderableNodeArray& renderableNodes = *reinterpret_cast<RenderableNodeArray*>(&pad30[(0x58 - 0x30) / 4]);
     variationTint.Math::VectorUA4f::VectorUA4f(tint);
-    unsigned int count = renderableNodes.Size();
-    std::wstring name(L"mml_vUserColorMultiplier");
+    unsigned int count = renderableNodes.size();
+    ECBase::ECString name(L"mml_vUserColorMultiplier");
     for (unsigned int i = 0; i < count; ++i) {
         Graphics::IRenderableNode* node = *renderableNodes.AtOrDefault(i);
         if (node != 0) {

@@ -134,26 +134,12 @@ void* GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(void** cursor, v
         *(unsigned char*)((char*)node + 0x3d0) = this->b184;
         node->CreateMaterialInstance(&this->w14C);
         this->InitNode(owner, a2, node, (void*)this->i190);
-        unsigned int i = 0;
-        ObjectNodeBlueprint** first = Children().first;
-        _ReadWriteBarrier();
-        if (first == (ObjectNodeBlueprint**)i) {
-            a6 = 0;
-        } else {
-            a6 = (void*)(Children().last - first);
-        }
-        _ReadWriteBarrier();
-        if (i < (unsigned int)a6) {
-            do {
-                ObjectNodeBlueprint** pp;
-                ObjectNodeBlueprint** f = Children().first;
-                unsigned n = f ? (unsigned)(Children().last-f) : 0; if (i < n) { _ReadWriteBarrier(); pp=f+i; } else pp=&ECBase::ECDynArray<ObjectNodeBlueprint*>::s_default;
-                ObjectNode* child = (ObjectNode*)reinterpret_cast<BlueprintDispatch*>(*pp)->Instantiate(cursor, a2, owner, a4, a5, (void*)this->i190);
-                if (child != 0) {
-                    ((ObjectNode*)(void*)node)->AddChild(child);
-                }
-                ++i;
-            } while (i < (unsigned int)a6);
+        unsigned int count = Children().size();
+        for (unsigned int i = 0; i < count; ++i) {
+            ObjectNode* child = (ObjectNode*)reinterpret_cast<BlueprintDispatch*>(Children()[i])->Instantiate(cursor, a2, owner, a4, a5, (void*)this->i190);
+            if (child != 0) {
+                ((ObjectNode*)(void*)node)->AddChild(child);
+            }
         }
         ((Object*)owner)->AddRenderableNode((unsigned int)((char*)node + 0x180));
         return node;

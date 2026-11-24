@@ -40,45 +40,14 @@ public:
 };
 }
 
-template<class T> class CheckedChildren {
-public:
-    struct Iter {
-        const ObjectNodeStorage::Array<T>* c;
-        T* ptr;
-        __forceinline Iter(T* p, const ObjectNodeStorage::Array<T>* owner) {
-            if (!(owner && owner->first <= p && p <= owner->last)) _invalid_parameter_noinfo();
-            c = owner; ptr = p;
-        }
-        __forceinline Iter operator-(int n) const {
-            Iter tmp = *this;
-            if (!tmp.c) _invalid_parameter_noinfo();
-            if (!(tmp.ptr - n <= tmp.c->last && tmp.ptr - n >= tmp.c->first)) _invalid_parameter_noinfo();
-            tmp.ptr -= n;
-            return tmp;
-        }
-        __forceinline T& operator*() const {
-            if (!c) _invalid_parameter_noinfo();
-            if (!(ptr < c->last)) _invalid_parameter_noinfo();
-            return *ptr;
-        }
-    };
-    __forceinline static T* begin(ObjectNodeStorage::Array<T>& owner) {
-        T* f = owner.first;
-        if (f && owner.size()) {
-            Iter it(f, &owner);
-            return &*it;
-        }
+template<class T> struct CheckedChildren {
+    // the element range through the vector's own checked iterators
+    static __forceinline T* begin(ECBase::ECDynArray<T>& children) {
+        if (children.size()) return &*children.begin();
         return 0;
     }
-    __forceinline static T* end(ObjectNodeStorage::Array<T>& owner) {
-        T* f = owner.first;
-        if (f) {
-            T* l = owner.last;
-            if (owner.size()) {
-                Iter it(l, &owner);
-                return &*(it - 1) + 1;
-            }
-        }
+    static __forceinline T* end(ECBase::ECDynArray<T>& children) {
+        if (children.size()) return &*(children.end() - 1) + 1;
         return 0;
     }
 };
@@ -117,7 +86,7 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
     while (node != 0) {
         const ResourceHandle* s = (const ResourceHandle*)morphPointer;
         result = result & node->ApplyMorph((void*)s->Get(), unused, 0);
-        ObjectNodeStorage::Array<ObjectNode*>& children = node->children;
+        ECBase::ECDynArray<ObjectNode*>& children = node->children;
         for (ObjectNode** cur = CheckedChildren<ObjectNode*>::begin(children); cur != CheckedChildren<ObjectNode*>::end(children); ++cur) {
             pending.push_back(cur);
         }

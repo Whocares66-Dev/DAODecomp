@@ -10,58 +10,21 @@ struct UsePointFields {
     int pad30[(0x50 - 0x30) / 4];
     ObjectNode* rootNode;
     int pad54[(0xc8 - 0x54) / 4];
-    ObjectNodeStorage::Array<unsigned> usePointNodes;
+    ECBase::ECDynArray<unsigned> usePointNodes;
     char padD8[2];
     bool usePointsBuilt;
 };
 
-struct ChildIterator {
-    ObjectNodeStorage::Array<ObjectNode*>* owner;
-    ObjectNode** position;
 
-    ChildIterator(ObjectNode** p, ObjectNodeStorage::Array<ObjectNode*>* v)
-    {
-        if (!v || v->first > p || p > v->last)
-            _invalid_parameter_noinfo();
-        owner = v;
-        position = p;
-    }
-
-    ChildIterator& operator+=(int offset)
-    {
-        if (!owner)
-            _invalid_parameter_noinfo();
-        if (position + offset > owner->last || position + offset < owner->first)
-            _invalid_parameter_noinfo();
-        position += offset;
-        return *this;
-    }
-
-    ChildIterator operator-(int offset) const
-    {
-        ChildIterator result = *this;
-        return result += -offset;
-    }
-
-    ObjectNode*& operator*() const
-    {
-        if (!owner)
-            _invalid_parameter_noinfo();
-        if (position >= owner->last)
-            _invalid_parameter_noinfo();
-        return *position;
-    }
-};
-
-static __forceinline ObjectNode** ChildrenBegin(ObjectNodeStorage::Array<ObjectNode*>& children)
+static __forceinline ObjectNode** ChildrenBegin(ECBase::ECDynArray<ObjectNode*>& children)
 {
-    if (children.size()) return &*ChildIterator(children.first, &children);
+    if (children.size()) return &*children.begin();
     return 0;
 }
 
-static __forceinline ObjectNode** ChildrenEnd(ObjectNodeStorage::Array<ObjectNode*>& children)
+static __forceinline ObjectNode** ChildrenEnd(ECBase::ECDynArray<ObjectNode*>& children)
 {
-    return children.size() ? &*(ChildIterator(children.last, &children) - 1) + 1 : 0;
+    return children.size() ? &*(children.end() - 1) + 1 : 0;
 }
 }
 

@@ -35,8 +35,8 @@ struct ObjectNodeWeapontrail : ObjectNode, Graphics::IRenderableNode {
 struct AnimModelLods { int pad; GraphicsStructures::Object* gfx; };
 struct AnimBase { int pad[6]; AnimModelLods* modelLods; };
 
-struct TrailVector : ObjectNodeStorage::Array<Graphics::IRenderableNode*> {
-    TrailVector(unsigned n) : ObjectNodeStorage::Array<Graphics::IRenderableNode*>(n) {}
+struct TrailVector : ECBase::ECDynArray<Graphics::IRenderableNode*> {
+    TrailVector(unsigned n) : ECBase::ECDynArray<Graphics::IRenderableNode*>(n) {}
     void resize(unsigned n);
 };
 
@@ -59,11 +59,10 @@ void CProjectile::SetWeaponTrailsActive(bool active)
         if (gfx != 0) {
             static TrailVector s_trailObjects(0);
             s_trailObjects.resize(0);
-            typedef void (__thiscall *CollectNodes)(GraphicsStructures::Object*, int, ObjectNodeStorage::Array<Graphics::IRenderableNode*>*);
+            typedef void (__thiscall *CollectNodes)(GraphicsStructures::Object*, int, ECBase::ECDynArray<Graphics::IRenderableNode*>*);
             reinterpret_cast<CollectNodes>((*reinterpret_cast<void***>(gfx))[26])(gfx, 0x15, &s_trailObjects);
             for (unsigned int i = 0; i < s_trailObjects.size(); ++i) {
-                if (!(i < s_trailObjects.size())) _invalid_parameter_noinfo();
-                Graphics::IRenderableNode** p = s_trailObjects.first + i;
+                Graphics::IRenderableNode** p = &s_trailObjects.ElementAt(i);
                 _ReadWriteBarrier();
                 GraphicsStructures::ObjectNodeWeapontrail* trail = static_cast<GraphicsStructures::ObjectNodeWeapontrail*>(*p);
                 trail->SetActive(active);

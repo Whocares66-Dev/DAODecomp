@@ -404,11 +404,7 @@ void* GraphicsStructures::ObjectNode::GetChild(unsigned int index)
 // FUNCTION: 0x0055E140
 int GraphicsStructures::ObjectNode::GetChildCount()
 {
-    int begin = (int)children.first;
-    if (begin == 0) {
-        return 0;
-    }
-    return ((int)children.last - begin) >> 2;
+    return children.size();
 }
 
 // FUNCTION: 0x0055E160
@@ -434,18 +430,13 @@ void GraphicsStructures::ObjectNode::ResetToRestPose()
 // FUNCTION: 0x0055E280
 GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNode::FindNodeByName(const ECBase::ECString* name)
 {
-    if (name->unk14 == 0) {
+    if (name->size() == 0) {
         return 0;
     }
     if (static_cast<ECBase::ECString*>(GetName())->EqualsNoCase((ECBase::ECString*)name)) {
         return this;
     }
-    unsigned count;
-    if (children.first == 0) {
-        count = 0;
-    } else {
-        count = children.last - children.first;
-    }
+    unsigned count = children.size();
     unsigned i = 0;
     if (count > 0) {
         do {
@@ -462,9 +453,9 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNode::FindNodeByName(c
 // FUNCTION: 0x0055E310
 void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
 {
-    int count = children.Size();
+    int count = children.size();
     for (int i = 0; i < count; ++i) {
-        ObjectNode **slot = ((unsigned)i < (unsigned)children.Size()) ? ((ObjectNode **)children.first + i) : &ECBase::ECDynArray<ObjectNode *>::s_default;
+        ObjectNode **slot = &children[i];
         (*slot)->CreatePhysicsActors(physicsScene);
     }
     if (blueprint->physicsDescription != 0) {
@@ -479,14 +470,10 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
 // FUNCTION: 0x0055E3D0
 void GraphicsStructures::ObjectNode::AttachPhysicsActors(void* physicsScene)
 {
-    int count = children.first == 0 ? 0 : children.last - children.first;
+    int count = children.size();
     for (int i = 0; i < count; ++i) {
         ObjectNode** elem;
-        if ((unsigned)i < (unsigned)children.size()) {
-            elem = children.first + i;
-        } else {
-            elem = &ECBase::ECDynArray<ObjectNode*>::s_default;
-        }
+        elem = &children[i];
         (*elem)->AttachPhysicsActors(physicsScene);
     }
     PhysicsDescription* description = blueprint->physicsDescription;
@@ -503,14 +490,10 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(void* physicsScene)
 // FUNCTION: 0x0055E470
 void GraphicsStructures::ObjectNode::DetachPhysicsActors(void* arg)
 {
-    int count = children.Count();
+    int count = children.size();
     for (int i = 0; i < count; ++i) {
         ObjectNode** p;
-        if ((unsigned)i < (unsigned)children.Count()) {
-            p = (ObjectNode**)(children.first + i);
-        } else {
-            p = &ECBase::ECDynArray<ObjectNode*>::s_default;
-        }
+        p = &children[i];
         (*p)->DetachPhysicsActors(arg);
     }
     if (physicsActor != 0) {
@@ -539,7 +522,7 @@ void GraphicsStructures::ObjectNode::CollectResourceFootprint(void* visitor)
         ((VSlots*)materialInstance)->vf0C(visitor);
     }
     v->flags = saved;
-    for (unsigned i = 0; i < children.Size(); ++i) {
+    for (unsigned i = 0; i < children.size(); ++i) {
         ((VSlots*)children[i])->vf70(visitor);
     }
 }
@@ -616,9 +599,9 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
     }
     self->boundSphere = mem;
 
-    int count = self->children.size();
+    int count = children.size();
     for (int i = 0; i < count; ++i) {
-        ObjectNode** slot = ((unsigned)i < (unsigned)self->children.size()) ? ((ObjectNode**)(int)self->children.first + i) : &ECBase::ECDynArray<ObjectNode*>::s_default;
+        ObjectNode** slot = &children[i];
         (*slot)->BakeWorldPlacement();
     }
 
@@ -803,7 +786,7 @@ GraphicsStructures::ObjectNode::~ObjectNode()
         drawBatch = 0;
     }
     unsigned count = children.size();
-    ObjectNode** first = children.data();
+    ObjectNode** first = const_cast<ObjectNode**>(children.GetData());
     for (unsigned i = 0; i < count; ++i) {
         first[i]->~ObjectNode();
     }

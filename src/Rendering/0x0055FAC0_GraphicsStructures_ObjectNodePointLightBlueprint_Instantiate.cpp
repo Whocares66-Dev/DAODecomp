@@ -58,8 +58,8 @@ namespace GraphicsStructures {
 class Object : public NodeOwnerView {
 public:
     void AddLightNode(void* lightInterface);
-    ObjectNodeStorage::Array<unsigned int>& Controllers() {
-        return *reinterpret_cast<ObjectNodeStorage::Array<unsigned int>*>(reinterpret_cast<char*>(this) + 0x1ac);
+    ECBase::ECDynArray<unsigned int>& Controllers() {
+        return *reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(reinterpret_cast<char*>(this) + 0x1ac);
     }
 };
 

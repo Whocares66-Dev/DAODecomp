@@ -37,14 +37,8 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
         *reinterpret_cast<__m128*>(&node->restTranslation) = object->boundsMin;
     }
     if (unkEC == true) {
-        ECBase::ECDynArray<ExportCopy>& copies = object->exportCopies;
-        ExportCopy* volatile& begin = copies.first;
-        for (unsigned i = 0; ; ++i) {
-            ExportCopy* first = begin;
-            if (i >= (first == 0 ? 0u : unsigned(copies.last - first))) break;
-            first = begin;
-            ExportCopy& e = first == 0 || i >= unsigned(copies.last - first)
-                ? copies.s_default : begin[i];
+        for (unsigned i = 0; i < object->exportCopies.size(); ++i) {
+            ExportCopy& e = object->exportCopies[i];
             memcpy(e.destination, e.source, e.size);
         }
     }

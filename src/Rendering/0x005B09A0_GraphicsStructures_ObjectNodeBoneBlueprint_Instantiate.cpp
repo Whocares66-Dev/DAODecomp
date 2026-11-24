@@ -47,11 +47,6 @@ public:
     void InitNode(void* owner, void* a, void* node, void* b);
 };
 
-template<class T> inline T& AtOrDefault(ECBase::ECDynArray<T>& items, unsigned i)
-{
-    if (!items.first || i >= items.size()) return items.s_default;
-    return items.at(i);
-}
 
 class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint {
 public:
@@ -78,7 +73,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeBoneBlueprint::Ins
 
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i) {
-        ObjectNode* child = AtOrDefault(children, i)->Instantiate(cursor, a, own, b, c, d);
+        ObjectNode* child = children[i]->Instantiate(cursor, a, own, b, c, d);
         if (child) node->AddChild(child);
     }
     return node;

@@ -1,4 +1,8 @@
+#include <vector>
+// LightState.h still declares its own std::vector; keep it apart from the real one.
+#define vector LightStateVector
 #include "Renderer/LightState.h"  // verified class header (tools/adopt.py)
+#undef vector
 template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
@@ -64,7 +68,7 @@ private:
     int restMesh;
     bool tearable;
     char pad1[3];
-    ObjectNodeStorage::Array<void*> uvRanges;
+    ECBase::ECDynArray<void*> uvRanges;
     int pad2[(0x450 - 0x3f0) / 4];
     Math::Sphere sphere;
     char spherePadding[0x20];

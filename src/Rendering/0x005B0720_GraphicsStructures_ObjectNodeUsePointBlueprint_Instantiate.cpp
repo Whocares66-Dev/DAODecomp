@@ -9,11 +9,6 @@
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 
 namespace GraphicsStructures {
-template<class T>
-__forceinline T& AtOrDefault(ECBase::ECDynArray<T>& children, unsigned i) {
-    if (!children.first || i >= children.size()) return children.s_default;
-    return children.at(i);
-}
 
 class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint {
 public:
@@ -35,7 +30,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeUsePointBlueprint:
     unsigned i = 0;
     if (count > 0) {
         do {
-            ObjectNodeBlueprint* child = AtOrDefault(children, i);
+            ObjectNodeBlueprint* child = children[i];
             ObjectNode* sub = reinterpret_cast<ObjectNodeUsePointBlueprint*>(child)->Instantiate(arenaCursor, a, owner, b, c, d);
             if (sub != 0) {
                 node->AddChild(sub);

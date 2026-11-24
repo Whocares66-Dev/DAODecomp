@@ -7,6 +7,8 @@
 #include "dao_vc8_intrin.h"
 #include <new>
 #include <xutility>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 namespace std {
 template<class T> class allocator;
@@ -15,48 +17,12 @@ template<class T, class Traits, class Allocator> class basic_string;
 template<class T, class Allocator> class vector;
 }
 namespace GraphicsStructures { class ObjectNode; }
-namespace ECBase { template<class T> class ECDynArray; }
 
 namespace ObjectNodeStorage {
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WideString;
 struct Name {
     unsigned storage[7];
     WideString& value() { return *reinterpret_cast<WideString*>(this); }
-};
-// VC8 checked vectors occupy four words. The node traversal code reads their
-// iterator proxy and storage pointers directly and uses its own fallback on a miss.
-template<class T> class Array {
-    typedef std::vector<T, std::allocator<T> > Native;
-    Native& native() { return *reinterpret_cast<Native*>(storage); }
-public:
-    union {
-        struct { int unk0; T* first; T* last; T* capacity; };
-        void* storage[4];
-    };
-    explicit Array(unsigned n) {
-        typedef char SameSize[sizeof(Native) == sizeof(storage) ? 1 : -1];
-        ::new (storage) Native(n);
-    }
-    ~Array() { native().~Native(); }
-    __forceinline void push_back(const T& item) { native().push_back(item); }
-    __forceinline unsigned Size() const { return size(); }
-    __forceinline int Count() const { return size(); }
-    __forceinline T& operator[](unsigned i) { if(i<size()) return at(i); return ECBase::ECDynArray<T>::s_default; }
-    __forceinline unsigned size() const { return first == 0 ? 0 : unsigned(last-first); }
-    __forceinline T& at(unsigned i) { if (!(i<size())) _invalid_parameter_noinfo(); return *(first+i); }
-    __forceinline T* data() { if (size()==0) return 0; T* p=first; if(p>last) _invalid_parameter_noinfo(); if(p>=last) _invalid_parameter_noinfo(); return p; }
-};
-}
-namespace ECBase {
-class ECString { public: int pad0[5]; unsigned unk14; bool EqualsNoCase(ECString*); };
-template<class T> class ECDynArray : public ObjectNodeStorage::Array<T> {
-public:
-    static T s_default;
-    ECDynArray(unsigned n) : ObjectNodeStorage::Array<T>(n) {}
-    void Clear(bool);
-    __forceinline unsigned Size() const { return size(); }
-    __forceinline int Count() const { return size(); }
-    __forceinline T& operator[](unsigned i) { if(i<size()) return at(i); return s_default; }
 };
 }
 struct Vector3 {
@@ -337,7 +303,7 @@ public:
     void AddChild(ObjectNode*);
     void CollectAttachmentEmitters(std::vector<ObjectNode*, std::allocator<ObjectNode*> >*);
 
-    ObjectNodeStorage::Array<ObjectNode*> children; // +0x10
+    ECBase::ECDynArray<ObjectNode*> children; // +0x10
     Math::Matrix4x4f unk20; // +0x20
     Math::Matrix4x4f worldMatrix; // +0x60
     Math::Matrix4x4f modelSpaceMatrix; // +0xA0

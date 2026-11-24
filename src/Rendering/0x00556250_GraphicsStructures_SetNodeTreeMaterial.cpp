@@ -24,9 +24,7 @@ void __cdecl GraphicsStructures::SetNodeTreeMaterial(void* node, void* materialN
     }
     unsigned int i = 0;
     for (; i < (unsigned int)n->children.size(); ++i) {
-        ObjectNode*& child = (i < (unsigned int)n->children.size())
-            ? n->children.first[i]
-            : ECBase::ECDynArray<ObjectNode*>::s_default;
+        ObjectNode*& child = n->children[i];
         SetNodeTreeMaterial(child, materialName);
     }
 }

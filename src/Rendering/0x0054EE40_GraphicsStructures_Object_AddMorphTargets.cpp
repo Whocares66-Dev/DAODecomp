@@ -28,11 +28,9 @@ template<> std::wstring& std::wstring::operator=(const std::wstring&);
 #undef Core
 #undef std
 
-#define ECString NodeStringLayout
 #define Object NodeOwnerLayout
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
-#undef ECString
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -57,11 +55,11 @@ public:
  virtual void f4(); virtual void f5(); virtual void f6();
  virtual void ApplyMorph(General::SafePointer*,void*,bool);
 };
-template<class T> __forceinline T* Begin(ObjectNodeStorage::Array<T>& storage) {
+template<class T> __forceinline T* Begin(ECBase::ECDynArray<T>& storage) {
  std::vector<T>& v = reinterpret_cast<std::vector<T>&>(storage);
  if (!v.empty()) return &v.front(); return 0;
 }
-template<class T> __forceinline T* End(ObjectNodeStorage::Array<T>& storage) {
+template<class T> __forceinline T* End(ECBase::ECDynArray<T>& storage) {
  std::vector<T>& v = reinterpret_cast<std::vector<T>&>(storage);
  if (!v.empty()) return &v.back()+1; return 0;
 }

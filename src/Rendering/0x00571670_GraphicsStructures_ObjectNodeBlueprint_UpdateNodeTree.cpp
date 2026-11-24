@@ -7,6 +7,14 @@
 namespace ObjectNodeGraphics { using Graphics::IMemoryFootprint; using Graphics::IAnimatableNode; }
 // ObjectNode.h also supplies private dependency layouts. Keep those names
 // local to its declarations when the canonical headers are present.
+#define NOMINMAX
+#define _interlockedbittestandset _sdk_interlockedbittestandset
+#define _interlockedbittestandreset _sdk_interlockedbittestandreset
+#include "ECBase/ECString.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+// ObjectNode.h's string is the real one.
+namespace ObjectNodeECBase { using ::ECBase::ECString; }
 #define ECBase ObjectNodeECBase
 namespace ObjectNodeGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
 namespace ObjectNodePhysics { using ::Physics::ISimulatableNode; }
@@ -27,12 +35,6 @@ namespace ObjectNodePhysics { using ::Physics::ISimulatableNode; }
 #undef Graphics
 #undef ECBase
 
-#define NOMINMAX
-#define _interlockedbittestandset _sdk_interlockedbittestandset
-#define _interlockedbittestandreset _sdk_interlockedbittestandreset
-#include "ECBase/ECString.h"
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 #include "Graphics/IMemoryFootprint.h"
 #include "General/Token.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"

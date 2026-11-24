@@ -2,7 +2,6 @@ namespace ECBase { class ECString; }
 namespace GraphicsStructures { typedef ECBase::ECString NodeLookupName; }
 
 // ObjectNode.h supplies local string and container declarations.
-#define ECString ObjectNodeString
 // The extended Object interface places the lookup in virtual slot 63.
 #define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); \
     virtual void GetMorphSafePointer(); \
@@ -14,7 +13,6 @@ namespace GraphicsStructures { typedef ECBase::ECString NodeLookupName; }
     virtual Graphics::MaterialObjectInstance* FindMaterialInstanceByNodeName(ObjectNode*, const NodeLookupName&)
 #include "GraphicsStructures/ObjectNode.h"
 #undef ReleaseNodePhysicsActor
-#undef ECString
 
 // Keep the SDK intrinsic declarations separate.
 #define _interlockedbittestandset sdk_interlockedbittestandset
