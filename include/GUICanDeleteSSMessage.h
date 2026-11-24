@@ -1,20 +1,6 @@
 #pragma once
 #include <new>
-namespace Messages {
-struct ClassInfo { void* name; ClassInfo* parent; };
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-}
+#include "Messages/Message.h"
 class GUICanDeleteSSMessage : public Messages::Message {
 public:
     GUICanDeleteSSMessage() : Messages::Message() { flag4 = 0; }
@@ -23,8 +9,8 @@ public:
     virtual void* GetName();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void* stream);
+    virtual void InitType();
+    virtual void Read(void* stream);
     unsigned char flag4;
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };

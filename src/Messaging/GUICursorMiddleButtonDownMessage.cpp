@@ -26,7 +26,7 @@ void* GUICursorMiddleButtonDownMessage::GetType()
 
 // From src/Messaging/0x00771DA0_GUICursorMiddleButtonDownMessage_InitType.cpp
 // FUNCTION: 0x00771DA0
-void * GUICursorMiddleButtonDownMessage::InitType()
+void GUICursorMiddleButtonDownMessage::InitType()
 {
     if ((DAT_00C31374 & 1) == 0) {
         DAT_00C31374 = DAT_00C31374 | 1;
@@ -36,11 +36,10 @@ void * GUICursorMiddleButtonDownMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (DAT_00C1D264 & 1) == 0) {
+    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776F80_GUICursorMiddleButtonDownMessage_Create.cpp
