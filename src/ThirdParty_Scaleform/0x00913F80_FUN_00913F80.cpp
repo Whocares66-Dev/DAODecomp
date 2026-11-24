@@ -1,14 +1,12 @@
 #include "GFile.h"
+#include "GFxLog.h"
 typedef void (__thiscall *Fn0)(GFile*);
 typedef void (__fastcall *Fn1)(GFile*, int);
 struct Vt8 { Fn0 f0; Fn1 f1; };
 
 __forceinline void Read32(GFile* source, unsigned& v) { v = 0; source->Read(&v,4); }
 struct Info { char pad[0x14]; int flags; };
-struct Sink { char pad[0x14]; };
 struct GFxZlibState { virtual void vf0(); virtual GFile* Create(GFile*); };
-void FUN_0090C4A0(char*, const char*, ...);
-void FUN_009131F0(Sink*, int, const char*, ...);
 struct GFxStream;
 struct Record { int ptr; int pad4,pad8; unsigned short version; void FUN_00913E50(GFxStream*,int); };
 __forceinline Record* GetRecord(Record* r) { return r->ptr ? r : 0; }
@@ -16,17 +14,17 @@ struct GFxStream {
  virtual ~GFxStream() throw();
  int unk4; Info* info; int unkC; GFile* src; char flag14,flag15; char pad16[0x12];
  int pos,size,offset; unsigned char* buffer; int capacity; char storage[0x200];
- void Set(GFile*, Sink*, Info*);
+ void Set(GFile*, GFxLog*, Info*);
  bool FUN_00915C40(int);
  void FUN_009165C0(float*);
  int FUN_00916220();
  void FUN_00915E80();
  int start,end,length,version; float bounds[4]; float rate; unsigned frames,flags; Record record;
- bool FUN_00913F80(GFile*, Sink*, GFxZlibState*, Info*, bool);
+ bool FUN_00913F80(GFile*, GFxLog*, GFxZlibState*, Info*, bool);
 };
 // Reads an SWF header and initializes the stream.
 // FUNCTION: 0x00913F80
-bool GFxStream::FUN_00913F80(GFile* file, Sink* log, GFxZlibState* zlib, Info* info, bool verbose) {
+bool GFxStream::FUN_00913F80(GFile* file, GFxLog* log, GFxZlibState* zlib, Info* info, bool verbose) {
  GFile* source = file;
  start = source->Tell();
  volatile unsigned hdr;
@@ -43,22 +41,22 @@ bool GFxStream::FUN_00913F80(GFile* file, Sink* log, GFxZlibState* zlib, Info* i
  length = len;
  version = ver;
  if (magic != 0x535746 && magic != 0x535743 && magic != 0x584647 && magic != 0x584643) {
-  if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader read failed - file does not start with a SWF header\n");
+  if (log) log->LogError("Error: GFxLoader read failed - file does not start with a SWF header\n");
   return false;
  }
  if ((header & 0xff0000) == 0x580000) flags = 0x10;
  if (compressed) flags |= 1;
  if (!log || !info || !(info->flags & 1)) verbose = false;
- if (verbose) FUN_009131F0(log, 0x30, "SWF File version = %d, File length = %d\n", ver, len);
+ if (verbose) log->LogMessageByType(GFxLog::Log_Parse, "SWF File version = %d, File length = %d\n", ver, len);
  ((Vt8*)source->pRefCountImpl)->f0(source);
  GFile* stream = source;
  if (compressed) {
   if (!zlib) {
-   if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader - unable to read compressed SWF data; GFxZlibState is not set.\n");
+   if (log) log->LogError("Error: GFxLoader - unable to read compressed SWF data; GFxZlibState is not set.\n");
    ((Vt8*)source->pRefCountImpl)->f1(source,0);
    return false;
   }
-  if (verbose) FUN_009131F0(log, 0x30, "SWF file is compressed.\n");
+  if (verbose) log->LogMessageByType(GFxLog::Log_Parse, "SWF file is compressed.\n");
   stream = zlib->Create(source);
   ((Vt8*)source->pRefCountImpl)->f1(source,0);
   end = length - 8;
@@ -81,13 +79,13 @@ bool GFxStream::FUN_00913F80(GFile* file, Sink* log, GFxZlibState* zlib, Info* i
   if (FUN_00916220() == 1000) {
    record.FUN_00913E50(this, 1000);
    if (((unsigned)GetRecord(&record)->version & 0xffffff00u) != 0x200) {
-    if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader read failed - incompatible GFX file, version 2.x expected\n");
+    if (log) log->LogError("Error: GFxLoader read failed - incompatible GFX file, version 2.x expected\n");
     if (stream) ((Vt8*)stream->pRefCountImpl)->f1(stream,0);
     return false;
    }
    FUN_00915E80();
   } else {
-   if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader read failed - no ExporterInfo tag in GFX file header\n");
+   if (log) log->LogError("Error: GFxLoader read failed - no ExporterInfo tag in GFX file header\n");
    if (stream) ((Vt8*)stream->pRefCountImpl)->f1(stream,0);
    return false;
   }

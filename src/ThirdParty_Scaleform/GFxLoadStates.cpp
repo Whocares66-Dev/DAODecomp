@@ -5,14 +5,14 @@ int** __fastcall FUN_0090F280(int**);
 struct RefOps { void (__thiscall *add)(GRefCountBaseImpl*); void (__fastcall *release)(GRefCountBaseImpl*, int); };
 #define RELEASE(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::pRefCountImpl)->release((p),0)
 #define ADD(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::pRefCountImpl)->add(p)
-#define GET(field,id) { GRefCountBaseImpl* p=bag->GetStateAddRef(id); ADD(p); RELEASE(field); field=p; RELEASE(p); }
+#define GET(field,id) { GRefCountBaseImpl* p=bag->GetStateAddRef((GFxState::StateType)(id)); ADD(p); RELEASE(field); field=p; RELEASE(p); }
 // From src/ThirdParty_Scaleform/0x0091F160_FUN_0091F160.cpp
 // FUNCTION: 0x0091F160
 GFxLoadStates::GFxLoadStates() throw()
 {
     _ReadWriteBarrier();
     *(void* volatile*)&unk10.p = 0;
-    *(void* volatile*)&unk14.p = 0;
+    *(void* volatile*)&pLog.p = 0;
     *(void* volatile*)&unk18.p = 0;
     *(void* volatile*)&unk1C.p = 0;
     *(void* volatile*)&unk20.p = 0;
@@ -36,7 +36,7 @@ GFxLoadStates::GFxLoadStates() throw()
 GFxLoadStates::GFxLoadStates(GFxLoaderImpl* loader, GFxSharedState* bag, GFxMovieDefBindStates* bind) throw() {
  _ReadWriteBarrier();
  *(GRefCountBaseImpl* volatile*)&unk10.p = 0;
- *(GRefCountBaseImpl* volatile*)&unk14.p = 0;
+ *(GFxLog* volatile*)&pLog.p = 0;
  *(GRefCountBaseImpl* volatile*)&unk18.p = 0;
  *(GRefCountBaseImpl* volatile*)&unk1C.p = 0;
  *(GRefCountBaseImpl* volatile*)&unk20.p = 0;
@@ -62,7 +62,7 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl* loader, GFxSharedState* bag, GFxMovi
  else
      b=new GFxMovieDefBindStates((void*)bag);
  RELEASE(unk10.p); unk10.p=b;
- GET(unk14.p,4);
+ { GFxState* p=bag->GetStateAddRef(GFxState::State_Log); ADD(p); RELEASE(pLog.p); pLog.p=static_cast<GFxLog*>(p); RELEASE(p); }
  GET(unk18.p,13);
  GET(unk1C.p,14);
  GET(unk24.p,17);

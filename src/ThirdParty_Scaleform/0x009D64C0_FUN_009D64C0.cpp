@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "GFxLog.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 struct Item;
@@ -101,17 +102,16 @@ struct Item {
  virtual void vf160();
  virtual void call164(int);
  int unk4; RefV* ref; char padC[8]; char unk14[1]; };
-struct Logger { void* pad[3]; Item* (__thiscall *get)(Logger*,int); };
+struct Logger { void* pad[3]; GFxLog* (__thiscall *get)(Logger*,int); };
 struct Context { char pad0[16]; Logger* logger; char pad14[0xadc]; void* (__stdcall *getContext)(void*); int (__stdcall *releaseContext)(void*,void*); char padAF8[4]; int (__stdcall *composition)(void*,int,void*,int); char padB00[12]; int available; int error; Item** FUN_009AE9F0(Item**); int FUN_009D64C0(void*); };
 struct Event { int pad[2]; int kind; unsigned msg; int wparam; int lparam; void* hwnd; };
 extern const int DAT_00ADEF14;
-void FUN_0090C4A0(char*, const char*, int);
 Item** __fastcall FUN_00966F30(Context*,void*,Item**);
 // Handles Korean IME composition messages.
 // FUNCTION: 0x009D64C0
 int Context::FUN_009D64C0(void* p) {
  Event* e=(Event*)p; Item* __restrict item; union { Item* out; unsigned flags; struct { wchar_t first, second; } text; } local; wchar_t buf[20];
- if (!available) { int err=error; if(err) { Item* log=logger->get((Logger*)&logger,4); if(log) { log->ref->release(log,0); FUN_0090C4A0(log->unk14,"Error: IMM32.DLL is not available, error code = 0x%X\n",err); } error=0; } return 0; }
+ if (!available) { int err=error; if(err) { GFxLog* log=logger->get((Logger*)&logger,4); if(log) { log->Release(); log->LogError("Error: IMM32.DLL is not available, error code = 0x%X\n",err); } error=0; } return 0; }
  if(e->kind==1) goto unhandled;
  void* hwnd=e->hwnd;
  if (((unsigned)GetKeyboardLayout(0)&0xffff)!=0x412) return 0;

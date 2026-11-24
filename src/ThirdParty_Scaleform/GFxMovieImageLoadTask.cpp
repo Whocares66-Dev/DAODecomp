@@ -32,7 +32,7 @@ GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBase
 void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
 {
     GRefCountBaseImpl* image = 0;
-    GRefCountBaseImpl* decoded = OpenImage(file, fileType, (Log*)loadStates->unk14.p, (JPEG*)loadStates->unk2C.p, (PNG*)loadStates->unk34.p);
+    GRefCountBaseImpl* decoded = OpenImage(file, fileType, (Log*)loadStates->pLog.p, (JPEG*)loadStates->unk2C.p, (PNG*)loadStates->unk34.p);
     if (decoded) {
         ImageRequest info;
         const GFxLoaderTaskDetail::GPtr<GFxLoadStates>& states = loadStates;

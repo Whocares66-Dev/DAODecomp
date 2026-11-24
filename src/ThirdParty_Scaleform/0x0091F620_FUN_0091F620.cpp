@@ -23,7 +23,7 @@ GFxLoadStates* __fastcall FUN_0091F620(GFxLoadStates* source) {
    if (bind) { GRefCountBaseImplVtable* ops = OPS(bind); _ReadWriteBarrier(); ops->add(bind); }
    if (result->unk10.p) OPS(result->unk10.p)->release(result->unk10.p, 0);
    result->unk10.p = bind;
-   COPY_FIELD(unk3C); COPY_FIELD(unk14); COPY_FIELD(unk1C); COPY_FIELD(unk20); COPY_FIELD(unk24); COPY_FIELD(unk18); COPY_FIELD(unk38); COPY_FIELD(unk2C); COPY_FIELD(unk30); COPY_FIELD(unk34); COPY_FIELD(unk28);
+   COPY_FIELD(unk3C); COPY_FIELD(pLog); COPY_FIELD(unk1C); COPY_FIELD(unk20); COPY_FIELD(unk24); COPY_FIELD(unk18); COPY_FIELD(unk38); COPY_FIELD(unk2C); COPY_FIELD(unk30); COPY_FIELD(unk34); COPY_FIELD(unk28);
   }
  if (bind) OPS(bind)->release(bind, 0);
  return result;

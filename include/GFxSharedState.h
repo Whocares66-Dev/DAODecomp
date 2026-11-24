@@ -1,40 +1,148 @@
-#pragma once
-// GFxSharedState as the game has it (SL, 2026-11-24). RTTI: GFxSharedState, with GFxFileConstants at +4 (after the
-// vptr). Its own vftable 0x00B47F50 has 5 slots:
+#ifndef DAO_ROOT_GFXSHAREDSTATE_H
+#ifndef DAO_GFX_LAYER_ACTIVE
+#include "GFxLoaderLayer.h"
+#else
+#define DAO_ROOT_GFXSHAREDSTATE_H
+// GFxSharedState as the game has it (SL, 2026-11-24; SR4: the SDK's text). RTTI: GFxSharedState, with GFxFileConstants
+// at +4 (after the vptr). Its own vftable 0x00B47F50 has 5 slots:
 //   0 GetSharedImpl    0x004137B0 (returns 0)
 //   1 ~GFxSharedState  0x0090C320 (scalar deleting destructor)
 //   2 SetState         0x0090C2C0
 //   3 GetStateAddRef   0x0090C2E0
 //   4 GetStatesAddRef  0x0090C300
-// GFxLoader's vftable 0x00B47F68 repeats slots 2-4 and adds CheckTagLoader 0x0090C440 (6 slots).
-// The state type is the game's GFxState::StateType; the root GFxState.h does not declare that enum yet (the game's
-// list is longer than the SDK copy's: the zlib support state is 0x1D), so it is an int here.
-// Root GFxLoader.h, GFxLoaderImpl.h, GFxFontManagerStates.h and GFxSharedStateImpl.h still carry their own copies
-// with placeholder slot names; they should include this header instead.
+// GFxLoader's vftable 0x00B47F68 repeats slots 2-4 and adds CheckTagLoader 0x0090C440 (6 slots). The three state
+// functions are out of line in the game (the SDK's are inline); the typed getters and setters are the SDK's, with
+// the game's two extra states (zlib 0x1D, jpeg 0x1C). The inline definitions of those SDK declares elsewhere
+// (SetLog, SetRenderConfig, SetIMEManager ...) live in the headers of their states, as in the SDK.
+#include "GFxLoaderForward.h"
 #include "GFxState.h"
-#include "GFxResource.h"  // GFxFileConstants (the SDK class)
+#include "GFxResource.h"
+#include "GFxTranslator.h"
+#include "GFxImageLoader.h"
+#include "GFxActionControl.h"
+#include "GFxUserEventHandler.h"
+#include "GFxFSCommandHandler.h"
+#include "GFxFileOpener.h"
+#include "GFxURLBuilder.h"
+#include "GFxImageCreator.h"
+#include "GFxParseControl.h"
+#include "GFxProgressHandler.h"
+#include "GFxFontPackParams.h"
+#include "GFxFontCacheManager.h"
+#include "GFxFontProvider.h"
+#include "GFxFontMap.h"
+#include "GFxGradientParams.h"
+#include "GFxPreprocessParams.h"
+#include "GFxTextClipboard.h"
+#include "GFxTextKeyMap.h"
 
-class GFxSharedState : public GFxFileConstants {
-protected:
+class GFxSharedState : public GFxFileConstants
+{
+    protected:
     virtual GFxSharedState* GetSharedImpl() const { return 0; }
 
-public:
-    virtual ~GFxSharedState() {}
-    virtual void SetState(int stateType, GFxState* state);
-    virtual GFxState* GetStateAddRef(int stateType) const;
-    virtual void GetStatesAddRef(GFxState** states, const int* stateTypes, unsigned count) const;
+    public:
+    virtual ~GFxSharedState() { }
 
-    // The typed setters (inline in the SDK; each is SetState with its state type: log 4, image creator 12, font pack
-    // parameters 16, font cache manager 17, text clipboard 23, text key map 24). Declared here and defined where the
-    // state class is complete, as the SDK does for SetLog.
-    inline void SetFileOpener(class GFxFileOpener* popener);
-    inline void SetParseControl(class GFxParseControl* pcontrol);
+    virtual void SetState(GFxState::StateType stateArg, GFxState* statePtrArg);
+
+    virtual GFxState* GetStateAddRef(GFxState::StateType stateArg) const;
+
+    virtual void GetStatesAddRef(GFxState** stateListArg,
+    const GFxState::StateType *statesArg, UInt countArg) const;
+
+    inline void SetRenderConfig(GFxRenderConfig* pri);
+    inline GPtr<GFxRenderConfig> GetRenderConfig() const;
+
+    inline void SetRenderConfig(GRenderer *prenderer, Float maxError = 1.0f, UInt rendererFlags = 0);
+    inline GPtr<GRenderer> GetRenderer() const;
+
+    inline void SetRenderStats(GFxRenderStats* prs);
+    inline GPtr<GFxRenderStats> GetRenderStats() const;
+
+    inline void SetLog(GFxLog *plog);
+    inline GPtr<GFxLog> GetLog() const;
+
+    inline void SetTranslator(GFxTranslator *trArg) { SetState(GFxState::State_Translator, trArg); }
+    inline GPtr<GFxTranslator> GetTranslator() const { return *(GFxTranslator*)GetStateAddRef(GFxState::State_Translator); }
+
+    inline void SetImageLoader(GFxImageLoader* milArg) { SetState(GFxState::State_ImageLoader, milArg); }
+    inline GPtr<GFxImageLoader> GetImageLoader() const { return *(GFxImageLoader*)GetStateAddRef(GFxState::State_ImageLoader); }
+
+    inline GImageInfoBase* LoadMovieImage(const char *urlArg)
+    { GFxImageLoader* pVar = GetImageLoader(); return pVar ? pVar->LoadImage(urlArg) : 0; }
+
+    inline void SetActionControl(GFxActionControl* acArg) { SetState(GFxState::State_ActionControl, acArg); }
+    inline GPtr<GFxActionControl> GetActionControl() const { return *(GFxActionControl*)GetStateAddRef(GFxState::State_ActionControl); }
+
+    inline void SetUserEventHandler(GFxUserEventHandler* riArg) { SetState(GFxState::State_UserEventHandler, riArg); }
+    inline GPtr<GFxUserEventHandler> GetUserEventHandler() const { return *(GFxUserEventHandler*)GetStateAddRef(GFxState::State_UserEventHandler); }
+
+    inline void SetFSCommandHandler(GFxFSCommandHandler* psArg){ SetState(GFxState::State_FSCommandHandler, psArg); }
+    inline GPtr<GFxFSCommandHandler> GetFSCommandHandler() const { return *(GFxFSCommandHandler*)GetStateAddRef(GFxState::State_FSCommandHandler); }
+
+    inline void SetExternalInterface(GFxExternalInterface* p);
+    inline GPtr<GFxExternalInterface> GetExternalInterface() const;
+
+    inline void SetFileOpener(GFxFileOpener *trArg) { SetState(GFxState::State_FileOpener, trArg); }
+    inline GPtr<GFxFileOpener> GetFileOpener() const { return *(GFxFileOpener*)GetStateAddRef(GFxState::State_FileOpener); }
+
+    GFile* OpenFileEx(const char *pfilename, class GFxLog *plog);
+
+    GFile* OpenFile(const char *pfilename);
+
+    inline void SetURLBuilder(GFxURLBuilder *trArg) { SetState(GFxState::State_URLBuilder, trArg); }
+    inline GPtr<GFxURLBuilder> GetURLBuilder() const { return *(GFxURLBuilder*)GetStateAddRef(GFxState::State_URLBuilder); }
+
+    inline void SetImageCreator(GFxImageCreator *trArg) { SetState(GFxState::State_ImageCreator, trArg); }
+    inline GPtr<GFxImageCreator> GetImageCreator() const { return *(GFxImageCreator*)GetStateAddRef(GFxState::State_ImageCreator); }
+
+    GImageInfoBase* CreateImageInfo(const GFxImageCreateInfo& info);
+
+    inline void SetParseControl(GFxParseControl *trArg) { SetState(GFxState::State_ParseControl, trArg); }
+    inline GPtr<GFxParseControl> GetParseControl() const { return *(GFxParseControl*)GetStateAddRef(GFxState::State_ParseControl); }
+
+    inline void SetProgressHandler(GFxProgressHandler *trArg) { SetState(GFxState::State_ProgressHandler, trArg); }
+    inline GPtr<GFxProgressHandler> GetProgressHandler() const { return *(GFxProgressHandler*)GetStateAddRef(GFxState::State_ProgressHandler); }
+
+    inline void SetImportVisitor(GFxImportVisitor *ptr);
+    inline GPtr<GFxImportVisitor> GetImportVisitor() const;
+
+    inline void SetFontPackParams(GFxFontPackParams *trArg) { SetState(GFxState::State_FontPackParams, trArg); }
+    inline GPtr<GFxFontPackParams> GetFontPackParams() const { return *(GFxFontPackParams*) GetStateAddRef(GFxState::State_FontPackParams); }
+
+    inline void SetFontCacheManager(GFxFontCacheManager *trArg) { SetState(GFxState::State_FontCacheManager, trArg); }
+    inline GPtr<GFxFontCacheManager> GetFontCacheManager() const { return *(GFxFontCacheManager*) GetStateAddRef(GFxState::State_FontCacheManager); }
+
+    inline void SetFontLib(GFxFontLib* pfl);
+    inline GPtr<GFxFontLib> GetFontLib() const;
+
+    inline void SetFontProvider(GFxFontProvider *trArg) { SetState(GFxState::State_FontProvider, trArg); }
+    inline GPtr<GFxFontProvider> GetFontProvider() const { return *(GFxFontProvider*) GetStateAddRef(GFxState::State_FontProvider); }
+
+    inline void SetFontMap(GFxFontMap *trArg) { SetState(GFxState::State_FontMap, trArg); }
+    inline GPtr<GFxFontMap> GetFontMap() const { return *(GFxFontMap*) GetStateAddRef(GFxState::State_FontMap); }
+
+    inline void SetGradientParams(GFxGradientParams *trArg) { SetState(GFxState::State_GradientParams, trArg); }
+    inline GPtr<GFxGradientParams> GetGradientParams() const { return *(GFxGradientParams*) GetStateAddRef(GFxState::State_GradientParams); }
+
+    inline void SetPreprocessParams(GFxPreprocessParams *trArg) { SetState(GFxState::State_PreprocessParams, trArg); }
+    inline GPtr<GFxPreprocessParams> GetPreprocessParams() const { return *(GFxPreprocessParams*) GetStateAddRef(GFxState::State_PreprocessParams); }
+
+    inline void SetTaskManager(GFxTaskManager *ptr);
+    inline GPtr<GFxTaskManager> GetTaskManager() const;
+
+    inline void SetTextClipboard(GFxTextClipboard *trArg) { SetState(GFxState::State_TextClipboard, trArg); }
+    inline GPtr<GFxTextClipboard> GetTextClipboard() const { return *(GFxTextClipboard*) GetStateAddRef(GFxState::State_TextClipboard); }
+
+    inline void SetTextKeyMap(GFxTextKeyMap *trArg) { SetState(GFxState::State_TextKeyMap, trArg); }
+    inline GPtr<GFxTextKeyMap> GetTextKeyMap() const { return *(GFxTextKeyMap*) GetStateAddRef(GFxState::State_TextKeyMap); }
+
     inline void SetZlibSupport(class GFxZlibSupportBase* pzlib);
     inline void SetJpegSupport(class GFxJpegSupport* pjpeg);
-    inline void SetLog(class GFxLog* plog);
-    inline void SetImageCreator(class GFxImageCreator* pcreator);
-    inline void SetFontPackParams(class GFxFontPackParams* pparams);
-    inline void SetFontCacheManager(class GFxFontCacheManager* pmanager);
-    inline void SetTextClipboard(class GFxTextClipboard* pclipboard);
-    inline void SetTextKeyMap(class GFxTextKeyMap* pkeymap);
+
+    inline void SetIMEManager(GFxIMEManager *ptr);
+    inline GPtr<GFxIMEManager> GetIMEManager() const;
 };
+#endif
+#endif
