@@ -1,5 +1,4 @@
 #include "../../include/Graphics/MaterialArtVector4f.h"
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
 namespace Math {

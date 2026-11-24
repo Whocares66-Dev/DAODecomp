@@ -6,7 +6,6 @@ template<> __declspec(noalias) void std::vector<Physics::JointPrototype*>::push_
 template<> void std::vector<Physics::RigidBodyPrototype*>::resize(unsigned);
 template<> __declspec(noalias) void std::vector<Physics::RigidBodyPrototype*>::push_back(Physics::RigidBodyPrototype* const&);
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
 // From src/Physics/0x0081B2D0_Physics_RigidBodyPrototype_SetName.cpp

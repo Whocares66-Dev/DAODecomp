@@ -1,7 +1,6 @@
 #include "VC8StringOperations.h"
 #include "../../include/Physics/ShapePrototype.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 __forceinline void CopyMatrix(Math::Matrix4x4f* d, const Math::Matrix4x4f* s)
 {

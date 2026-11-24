@@ -8,7 +8,6 @@ template<> vector<unsigned>::vector(size_type);
 template<> void vector<unsigned>::_Tidy() throw();
 }
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 extern Graphics::IMemoryFootprint* DAT_00c31a98;
 

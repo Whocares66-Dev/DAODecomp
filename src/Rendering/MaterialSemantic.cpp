@@ -8,7 +8,6 @@ template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_s
 
 #include "../../include/Graphics/MaterialSemantic.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {

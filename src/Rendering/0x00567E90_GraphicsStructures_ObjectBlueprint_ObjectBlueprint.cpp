@@ -13,7 +13,6 @@
 #undef Multithreading
 #include "Graphics/IMemoryFootprint.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace std {
 template<class T> struct list { ~list(); int pad[4]; };
 struct wstring {

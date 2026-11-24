@@ -8,7 +8,6 @@ struct wstring {
 };
 }
 namespace Graphics {
-inline IMemoryFootprint::~IMemoryFootprint() {}
 
 class MaterialShader : public Graphics::IMemoryFootprint {
 public:

@@ -1,5 +1,4 @@
 #include "Graphics/IMemoryFootprint.h"
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace std {
 struct wstring { int pad[7]; wstring(); ~wstring(); };
 template<class T> struct allocator { allocator() {} };

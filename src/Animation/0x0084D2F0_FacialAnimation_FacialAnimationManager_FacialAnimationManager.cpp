@@ -2,7 +2,6 @@
 
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace Multithreading {
 
 }

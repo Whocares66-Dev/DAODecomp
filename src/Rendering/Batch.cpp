@@ -1,6 +1,5 @@
 #include "../../include/Graphics/Batch.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 // From src/Rendering/0x00870890_Graphics_Batch_Batch.cpp
 // FUNCTION: 0x00870890

@@ -20,7 +20,6 @@ public:
 }
 
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Animation {
 class Obj90 {

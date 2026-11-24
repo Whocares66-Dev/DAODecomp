@@ -10,7 +10,6 @@ template<> basic_string<wchar_t>::~basic_string();
 template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl _wcsicmp(const wchar_t*,const wchar_t*);
 extern GraphicsStructures::StreamDataXMLBuilder* DAT_00c32358;
 extern std::wstring g_morphNameAttribute;

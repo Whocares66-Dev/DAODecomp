@@ -8,7 +8,6 @@ template<> vector<unsigned>::size_type vector<unsigned>::size() const;
 #include "../../include/Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #undef NxStream
 
 namespace Physics {

@@ -1,6 +1,5 @@
 #include "../../include/D3DDriver/D3DIndexStreamDriver.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
 

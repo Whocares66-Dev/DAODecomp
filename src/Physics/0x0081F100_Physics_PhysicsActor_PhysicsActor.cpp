@@ -32,7 +32,6 @@ public:
 namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: void Clear(bool); }; }
 
 #include "Graphics/IMemoryFootprint.h"
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Physics {
 

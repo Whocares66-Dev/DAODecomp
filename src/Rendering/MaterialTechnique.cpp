@@ -13,7 +13,6 @@ template<> __declspec(noinline) void vector<Graphics::MaterialPass*>::push_back(
 }
 
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Graphics { class MaterialEffectPass { public: bool Validate(); }; }
 

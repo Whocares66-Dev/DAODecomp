@@ -7,7 +7,6 @@ namespace Graphics { class IViewport; }
 #undef vf16
 #include "Renderer/FrameBufferEffects.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace D3DDriver {
 class D3DTexture2D;

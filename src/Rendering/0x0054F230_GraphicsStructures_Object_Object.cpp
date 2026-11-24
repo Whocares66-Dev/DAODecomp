@@ -64,7 +64,6 @@ public:
 // The bases' destructors are empty and inline here (the exe stores each base vftable, no call).
 inline Graphics::IAnimatable::~IAnimatable() {}
 inline Graphics::IRenderable::~IRenderable() {}
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 inline FacialAnimation::IFaceAnimatable::~IFaceAnimatable() {}
 
 // FUNCTION: 0x0054F230

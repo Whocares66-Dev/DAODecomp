@@ -1,6 +1,5 @@
 #include "../../include/Graphics/MaterialArtMatrix4x4f.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
 // SAMEUNIT: the exe keeps `this` in edx across the call to MaterialArtParameter's constructor 0x0050F250, so its

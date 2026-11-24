@@ -26,7 +26,6 @@ template<> struct vector<Graphics::MaterialParameterBlock*> {
     unsigned size() const { return first ? static_cast<unsigned>(last - first) : 0; }
 };
 }
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 struct InstanceHandle : ResourceHandle {
     ~InstanceHandle() { reinterpret_cast<Multithreading::SynchSafePointer<int>*>(this)->Release(); }
 };

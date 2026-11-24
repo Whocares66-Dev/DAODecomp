@@ -47,7 +47,6 @@ public:
 };
 
 namespace Graphics {
-inline IMemoryFootprint::~IMemoryFootprint() {}
 
 class MaterialPass : public Graphics::IMemoryFootprint {
 public:

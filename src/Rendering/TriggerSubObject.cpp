@@ -2,7 +2,6 @@
 #include <string.h>
 #include "../../include/GraphicsStructures/TriggerSubObject.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 inline Math::CollisionObject::~CollisionObject() {}
 

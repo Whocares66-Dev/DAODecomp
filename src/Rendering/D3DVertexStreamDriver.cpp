@@ -1,6 +1,5 @@
 #include "../../include/D3DDriver/D3DVertexStreamDriver.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
 namespace ECMemory {

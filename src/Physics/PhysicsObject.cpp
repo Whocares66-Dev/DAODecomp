@@ -4,7 +4,6 @@
 #include "Physics/ShapePrototype.h"
 #include "../../include/Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" int __cdecl isdigit(int);
 class CClientExoApp { public: int GetCreatureById(unsigned); int GetPlaceableById(unsigned); };
 extern CClientExoApp* g_clientExoApp;

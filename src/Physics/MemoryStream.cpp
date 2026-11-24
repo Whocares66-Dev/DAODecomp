@@ -1,6 +1,5 @@
 #include "../../include/Physics/MemoryStream.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Physics {
 class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint {

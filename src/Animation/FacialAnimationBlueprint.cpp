@@ -1,6 +1,5 @@
 #include "../../include/FacialAnimation/FacialAnimationBlueprint.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 void __cdecl _invalid_parameter_noinfo();
 namespace FacialAnimation {
 struct BoneNode {

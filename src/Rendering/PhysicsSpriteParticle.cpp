@@ -9,7 +9,6 @@ template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_s
 
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Float4.h"
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace Physics {
 class __declspec(align(16)) RigidBodyPrototype : public Graphics::IMemoryFootprint {
 public: RigidBodyPrototype(); virtual ~RigidBodyPrototype(); virtual void GetMemoryFootprint(int*, int*); void AddShape(ShapePrototype*); char pad4[0x50-4]; int unk50; char pad54[0x80-0x54];

@@ -1,21 +1,7 @@
-// Candidate for 0x0050FDD0 Graphics::TemplateShaderParam<Math::Vector4f>::~TemplateShaderParam<Math::Vector4f>.
+#include "Graphics/TemplateShaderParam.h"
+namespace Math { struct Vector4f; }
 
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace Math {
-struct Vector4f;
-}
-
-namespace Graphics {
-template <class T>
-class TemplateShaderParam;
-
-template <>
-class TemplateShaderParam<Math::Vector4f> : public IMemoryFootprint {
-public:
-    virtual ~TemplateShaderParam();
-    virtual void GetMemoryFootprint(int*, int*);
-};
-}
-
+// The destructor stores its own vftable and then calls MaterialParam's out-of-line destructor (0x00815870,
+// one body with the out-of-line copy of IMemoryFootprint's inline destructor).
 // FUNCTION: 0x0050FDD0
-Graphics::TemplateShaderParam<Math::Vector4f>::~TemplateShaderParam() {}
+template<> Graphics::TemplateShaderParam<Math::Vector4f>::~TemplateShaderParam() {}
