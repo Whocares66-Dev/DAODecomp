@@ -1,18 +1,8 @@
-#define wstring VC8WString
-#include "Messages/Observer.h"
-#undef wstring
-#include "../../include/SmartData/TokenStringReplacer.h"
+#include "SmartData/TokenManager.h"
+#include "SmartData/TokenStringReplacer.h"
 
 namespace SmartData {
 extern int g_nullAttribute;
-}
-
-namespace SmartData {
-class TokenManager {
-public:
-    static TokenManager* Get();
-    std::wstring ReplaceTokens(const std::wstring& text, std::vector<TokenPath>* outTokenPaths);
-};
 }
 
 #include <stddef.h>
@@ -57,7 +47,7 @@ void SmartData::TokenStringReplacer::RefreshText()
 // FUNCTION: 0x005C7FC0
 void SmartData::TokenStringReplacer::RefreshEmbeddedText(std::vector<TokenPath>* paths)
 {
-    reinterpret_cast<std::wstring&>(text44) = TokenManager::Get()->ReplaceTokens(text, paths);
+    text44 = TokenManager::Get()->ReplaceTokens(text, paths);
     OnTokenChanged(&text44);
 }
 
