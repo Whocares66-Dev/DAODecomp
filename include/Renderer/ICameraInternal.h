@@ -53,7 +53,7 @@ public:
     virtual void ProjectToScreenInt(float* world, int* x, int* y, char* inFront);  // override slot 18, matched, 0x00465700
     virtual void ProjectToScreen(float* world, float* x, float* y, char* inFront);  // override slot 19, matched, 0x00465BB0
     virtual SubmissionQueue* GetSubmissionQueue(int a0);  // override slot 25, matched, 0x004656F0
-    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
+    virtual void slot27(); virtual void slot28(); virtual bool IsPerspective(); virtual void slot30();  // 29: IGenericMeshFrustumCuller::SetCamera 0x00A242D0 calls [vtable+0x74]
     virtual void SetProjectionMatrix(const Matrix4x4f* matrix);  // new slot 31, matched, 0x004659E0
     virtual void SetViewMatrix(float* matrix);  // new slot 32, matched, 0x00465960
     virtual float GetFieldOfView();
