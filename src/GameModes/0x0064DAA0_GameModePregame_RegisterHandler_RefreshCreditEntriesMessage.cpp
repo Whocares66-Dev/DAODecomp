@@ -37,8 +37,6 @@ template<> inline MemberFunctionMessageHandler<Runtime::GameModePregame, Refresh
 }
 } }
 Messages::ClassInfo RefreshCreditEntriesMessage::s_classInfo;
-Messages::ClassInfo Messages::GameMessage::s_classInfo;
-Messages::ClassInfo Messages::Message::s_classInfo;
 unsigned RefreshCreditEntriesMessage::GetType::s_guard;
 namespace GuardStorage { namespace Messages { struct GameMessage { struct GetType { static unsigned s_guard; }; }; } }
 unsigned GuardStorage::Messages::GameMessage::GetType::s_guard;

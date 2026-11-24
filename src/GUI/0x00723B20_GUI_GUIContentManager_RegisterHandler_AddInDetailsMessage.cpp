@@ -27,7 +27,6 @@ public:
 };
 }
 
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo AddInDetailsMessage::s_classInfo;
 ClassNode GUI::GUIContentManager::s_classInfo;
 unsigned int AddInDetailsMessage::GetType::s_guard;

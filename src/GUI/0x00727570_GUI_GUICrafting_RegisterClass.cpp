@@ -26,7 +26,6 @@ public:
 };
 }
 
-GUI::GUICrafting::ClassNode GUI::GUICrafting::s_classInfo;
 unsigned GUI::GUICrafting::GetClassInfo::s_guard;
 
 // FUNCTION: 0x00727570

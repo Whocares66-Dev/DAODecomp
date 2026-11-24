@@ -39,7 +39,6 @@ inline Handler::MemberFunctionMessageHandler()
     *reinterpret_cast<ScreenshotMethod*>(&handlerFn) = method;
 }
 
-Messages::ClassInfo GUI::GUIScreenshots::s_classInfo;
 Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo;
 
 // FUNCTION: 0x007214E0

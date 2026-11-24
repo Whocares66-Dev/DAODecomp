@@ -1,7 +1,7 @@
 extern unsigned char DAT_00B55070[];
 struct Matrix { float a,b,c,d,e,f; };
 __forceinline void apply(Matrix* m, float* x, float* y) { float a=*x, b=*y; *x=b*m->b+a*m->a+m->c; *y=b*m->e+m->d*a+m->f; }
-struct {
+static struct {
  char pad[0x38]; Matrix first; char pad50[0x18]; float x0,y0,x1,y1; Matrix last;
  // Transforms a point through three affine matrices, selecting the middle matrix by region.
  // FUNCTION: 0x009D42A0

@@ -7,8 +7,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef DragonAgeGUISystem
 #undef GUISystem
-Messages::ClassInfo Messages::GameMessage::s_classInfo;
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo HideContextMenuMessage::s_classInfo;
 
 extern unsigned int DAT_00C331FC; // HideContextMenuMessage::GetType::s_guard
@@ -59,7 +57,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
 
 class DragonAgeGUISystem : public IBase1, public IBase2 {
 public:

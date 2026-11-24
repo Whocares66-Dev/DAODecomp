@@ -1,6 +1,6 @@
 #include <new>
 struct Element { int x,y,x2,y2; unsigned char flag; Element(int a,int b):x(a),y(b),x2(a),y2(b),flag(1) {} };
-struct {
+static struct {
  int pad0[5]; int unk14,unk18;
  struct { Element* data; unsigned size,capacity; void FUN_00947A50(unsigned);
    __forceinline void Append(const Element& e) {

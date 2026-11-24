@@ -2,7 +2,7 @@ struct GASString;
 struct GASValue;
 struct Table { void FUN_009394B0(const GASString&, const GASValue&, bool); };
 
-struct {
+static struct {
     char pad0[0x274];
     Table unk274;
     // Assigns the key and value with a flag derived from the context.

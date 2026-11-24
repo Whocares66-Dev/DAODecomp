@@ -26,7 +26,6 @@ public:
 };
 }
 
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo AddInStatusMessage::s_classInfo;
 unsigned int AddInStatusMessage::GetType::s_guard;
 

@@ -5,8 +5,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIInventory
 
-ClassInfo Messages::Message::s_classInfo;
-ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo;
 
 namespace GUI {
 namespace SmartData {
@@ -33,7 +31,6 @@ public:
     bool HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage& msg);
     void RegisterHandler_ForceInventoryRefreshMessage();
 };
-GUIInventory::ClassNode GUIInventory::s_classInfo;
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 inline void* GUI::ForceInventoryRefreshMessage::GetType() {

@@ -1,7 +1,6 @@
 #include "../../include/LoadGameMessage.h"
 #include "ECBase/ECString.h"
 
-unsigned int Messages::GameMessage::GetType::s_guard;
 
 
 

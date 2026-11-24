@@ -25,7 +25,6 @@ public:
     void RegisterClass();
 };
 
-GUIWorldMap::ClassNode GUIWorldMap::s_classInfo;
 unsigned GUIWorldMap::GetClassInfo::s_guard;
 
 // FUNCTION: 0x0072EF70

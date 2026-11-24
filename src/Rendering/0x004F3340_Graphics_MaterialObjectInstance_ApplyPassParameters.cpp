@@ -9,10 +9,7 @@ public:
 };
 }
 // Keep the out-of-line accessor call while using the verified handle layout.
-__declspec(noinline) void* __fastcall GetResourceTarget(const ResourceHandle* handle)
-{
-    return handle->target;
-}
+__declspec(noinline) void* __fastcall GetResourceTarget(const ResourceHandle* handle);
 class Core {
 public:
     template<class T> __declspec(noalias) void GetVectorRange(T* begin, T* end);

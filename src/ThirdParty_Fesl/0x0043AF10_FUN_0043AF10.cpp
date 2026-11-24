@@ -3,7 +3,7 @@ void FUN_004395E0();
 void FUN_0043A770(Iterator, Iterator, void (*)());
 extern void (*DAT_00BF1E08)();
 void FUN_004373A0();
-struct {
+static struct {
  int pad; int unk4;
  // Sorts the entries using the supplied comparator and resets the callback.
  // FUNCTION: 0x0043AF10

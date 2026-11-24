@@ -10,7 +10,7 @@ struct Contour { unsigned start, count; };
 void FUN_009444F0(float x0, float y0, float x1, float y1, float x2, float y2,
                   float t, float* x, float* y);
 
-struct {
+static struct {
     char pad[0x2c];
     Point** points;
     char pad30[4];

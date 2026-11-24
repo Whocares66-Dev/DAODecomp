@@ -69,7 +69,7 @@ struct Result {
     unsigned unk4, unk8, unkC, first, count, previous;
 };
 
-struct {
+static struct {
     char pad0[0x2c];
     unsigned index;
     PointArray input;

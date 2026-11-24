@@ -29,10 +29,7 @@ public:
     int unkC;
     int Get();
 };
-int Attribute::Get()
-{
-    return unkC;
-}
+
 }
 
 class CCModule {

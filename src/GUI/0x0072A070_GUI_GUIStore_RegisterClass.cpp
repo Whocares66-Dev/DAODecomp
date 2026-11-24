@@ -31,7 +31,6 @@ public:
 };
 }
 
-GUI::GUIStore::ClassNode GUI::GUIStore::s_classInfo;
 
 // FUNCTION: 0x0072A070
 void GUI::GUIStore::RegisterClass()

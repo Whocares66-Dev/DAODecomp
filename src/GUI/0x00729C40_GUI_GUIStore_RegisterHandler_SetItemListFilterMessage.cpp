@@ -26,7 +26,6 @@ public:
 }
 
 Messages::ClassInfo SetItemListFilterMessage::s_classInfo;
-GUI::GUIStore::ClassNode GUI::GUIStore::s_classInfo;
 
 __forceinline void* GUI::GUIStore::GetClassInfo()
 {

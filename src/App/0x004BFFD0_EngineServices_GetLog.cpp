@@ -12,7 +12,6 @@ public:
     static void* GetLog();
 };
 
-EngineServices* g_services;
 
 // FUNCTION: 0x004BFFD0
 void* EngineServices::GetLog()

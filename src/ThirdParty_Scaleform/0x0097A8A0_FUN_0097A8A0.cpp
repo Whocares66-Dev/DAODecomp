@@ -1,5 +1,5 @@
 struct Pair { unsigned* p; unsigned extra; };
-struct {
+static struct {
     void FUN_0097A6E0(Pair* value, unsigned hash);
     // Passes a pointer and associated value with a hash of the pointed-to data.
     // FUNCTION: 0x0097A8A0

@@ -32,7 +32,6 @@ public:
 };
 }
 
-GUI::GUIPartyPicker::ClassNode GUI::GUIPartyPicker::s_classInfo;
 
 // FUNCTION: 0x0072B570
 void GUI::GUIPartyPicker::RegisterClass()

@@ -3,7 +3,7 @@
 struct Buffer { char a; int b, c, d; short e; char f; };
 #pragma pack(pop)
 
-struct {
+static struct {
     virtual void slot0();
     virtual void slot1(int, int, const char*);
     // Formats an integer and forwards it with two arguments to the second virtual method.

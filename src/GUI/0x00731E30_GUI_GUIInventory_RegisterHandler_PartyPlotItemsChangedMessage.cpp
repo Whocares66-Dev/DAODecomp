@@ -32,7 +32,6 @@ public:
 };
 }
 
-GUI::GUIInventory::ClassNode GUI::GUIInventory::s_classInfo;
 unsigned PartyPlotItemsChangedMessage::GetType::s_guard;
 unsigned GUI::GUIInventory::GetClassInfo::s_guard;
 

@@ -25,10 +25,7 @@ public:
 }
 
 Messages::ClassInfo UpdatePortraitMessage::s_classInfo;
-Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo;
 unsigned DAT_00C331BC;
-unsigned GUI::GUIPaperdoll::GetClassInfo::s_guard;
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo Messages::MessageReceiver::s_classInfo;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

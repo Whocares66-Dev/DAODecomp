@@ -28,7 +28,6 @@ public:
 };
 }
 
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo;
 unsigned RotatePaperdollLeftMessage::GetType::s_guard;
 ClassNode GUI::GUIPaperdoll::s_classInfo;

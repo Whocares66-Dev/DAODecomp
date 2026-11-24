@@ -5,7 +5,7 @@ struct Bucket {
     int FUN_00935BE0(unsigned*, unsigned);
     void FUN_009364A0(unsigned*);
 };
-struct {
+static struct {
     char pad0[0xa8];
     Bucket* buckets;
     // Decrements the reference count for a matching hash and removes it when it reaches zero.

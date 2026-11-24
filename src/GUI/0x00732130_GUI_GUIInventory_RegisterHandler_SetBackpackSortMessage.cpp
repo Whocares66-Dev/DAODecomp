@@ -45,7 +45,6 @@ public:
 };
 }
 
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo SetBackpackSortMessage::s_classInfo;
 ClassNode GUI::GUIInventory::s_classInfo;
 

@@ -5,7 +5,7 @@ __forceinline int* init(int* node, int v, int* head, int prev) {
     return node;
 }
 
-struct {
+static struct {
     int* unk0;
     int unk4;
     // Appends a copied value to the circular list, creating its sentinel if necessary.

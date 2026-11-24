@@ -1,4 +1,4 @@
-struct {
+static struct {
  void FUN_009D42A0(float*,float*);
  // Transforms the four corners and computes their bounding rectangle.
  // FUNCTION: 0x009D4EB0

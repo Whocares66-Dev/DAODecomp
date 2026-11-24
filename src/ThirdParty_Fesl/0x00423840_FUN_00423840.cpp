@@ -1,6 +1,6 @@
 #include <windows.h>
 const char* FUN_0041E700();
-struct {
+static struct {
     virtual void slot0();
     virtual void slot1(int, int, const char*);
     void FUN_0041E610(int, int, float);

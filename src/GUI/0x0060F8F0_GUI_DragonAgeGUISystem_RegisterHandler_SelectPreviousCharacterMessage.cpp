@@ -58,13 +58,9 @@ public:
 }
 
 
-Messages::ClassInfo GUI::GUISystem::s_classInfo;
-Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo;
 Messages::MessageClassInfo Messages::Message::s_classInfo;
 Messages::MessageClassInfo Messages::GameMessage::s_classInfo;
 Messages::MessageClassInfo SelectPreviousCharacterMessage::s_classInfo;
-unsigned int Messages::GameMessage::GetType::s_guard;
-unsigned int SelectPreviousCharacterMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     SelectPreviousCharacterMessage, &GUI::DragonAgeGUISystem::HandleMessage_SelectPreviousCharacterMessage> PreviousCharacterHandler;
