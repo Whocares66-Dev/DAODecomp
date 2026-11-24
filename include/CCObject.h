@@ -49,6 +49,7 @@ public:
     virtual unsigned char MeleeRingSpot(int a, float *out, int c, int d, int e);
     virtual float PersonalSpace();
     virtual CCArea* GetArea();                                     // slot 40, 0x00695CD0
+    CCArea* Area();                                                // 0x00695180: the area object for areaId (non-virtual)
     virtual void RequestAILevelUpdate(int ignored);
     virtual unsigned char IsInChunkedArea();
     virtual void UpdateControlledRoom();

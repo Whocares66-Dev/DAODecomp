@@ -12,6 +12,7 @@
 //   an unaligned guarded static built (1, 1, 1, 1) with inline stores and an empty atexit destructor (also used by
 //   RenderContext::RenderContext and SplatObject's constructor 0x00541BD0).
 #include <stddef.h>
+#include <string.h>
 
 namespace Math {
 
@@ -21,6 +22,9 @@ public:
     __forceinline PointUA4f(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
     __forceinline ~PointUA4f() {}
     static __forceinline PointUA4f& GetOrigin() { static PointUA4f s_vector; return s_vector; }  // 0x00456320
+    // Inline memcpy assignment without Vector4f's self check: AgeMapKey::AgeMapKey 0x0053FF80 copies GetOrigin() into
+    // its color so (its last dword move is ordered before the scale stores; member-wise assignment orders them the other way).
+    __forceinline PointUA4f& operator=(const PointUA4f& o) { memcpy(this, &o, sizeof(*this)); return *this; }
     float x, y, z, w;
 };
 

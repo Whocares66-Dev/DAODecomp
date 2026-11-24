@@ -1,12 +1,7 @@
 // Candidate for 0x007CD360 EC::Cutscene::Actor::ActionPlayAnimation::ResetAppliedGad.
 #include <xmmintrin.h>
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    static Vector4f* UnitW();
-};
-}
+#include "Math/VectorUA4f.h"
 
 namespace EC { namespace Cutscene { namespace Actor {
 class ActionPlayAnimation {
@@ -30,7 +25,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ResetAppliedGad()
     zero.y = 0.0f;
     zero.z = 0.0f;
     gad = *(__m128*)&zero;
-    Math::Vector4f* u = Math::Vector4f::UnitW();
+    const Math::VectorUA4f* u = Math::VectorUA4f::UnitW();
     unkA0 = u->x;
     unkA4 = u->y;
     unkA8 = u->z;

@@ -2,14 +2,14 @@
 #include "ECBase/ECDynArray.h"
 
 namespace GraphicsStructures {
-    void __stdcall EvaluateAgeMap(Math::Vector4f& outRgba, float* outScaleX, float* outScaleY,
-        ECBase::ECDynArray<AgeMapKey>* ageMap, float t, const Math::Vector4f& colourMul,
+    void __stdcall EvaluateAgeMap(Math::PointUA4f& outRgba, float* outScaleX, float* outScaleY,
+        ECBase::ECDynArray<AgeMapKey>* ageMap, float t, const Math::PointUA4f& colourMul,
         float mulX, volatile float mulY, float size);
 }
 
 // FUNCTION: 0x005607C0
-void __stdcall GraphicsStructures::EvaluateAgeMap(Math::Vector4f& outRgba, float* outScaleX, float* outScaleY,
-    ECBase::ECDynArray<AgeMapKey>* ageMap, float t, const Math::Vector4f& colourMul,
+void __stdcall GraphicsStructures::EvaluateAgeMap(Math::PointUA4f& outRgba, float* outScaleX, float* outScaleY,
+    ECBase::ECDynArray<AgeMapKey>* ageMap, float t, const Math::PointUA4f& colourMul,
     float mulX, volatile float mulY, float size)
 {
     unsigned upperIndex = ageMap->size();

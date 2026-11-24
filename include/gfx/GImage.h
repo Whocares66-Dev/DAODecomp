@@ -101,7 +101,7 @@ class GImage : public GRefCountBase<GImage>, public GImageBase
     GEXPORT GImage(ImageFormat format, UInt32 width, UInt32 height) throw();
     GEXPORT GImage(const GImageBase &src);
     GEXPORT GImage(const GImage &src);
-    GEXPORT virtual ~GImage();
+    GEXPORT ~GImage();
 
     bool IsEmpty() const
     { GASSERT(pData != 0 || DataSize == 0); return pData == 0; }

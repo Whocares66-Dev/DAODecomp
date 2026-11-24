@@ -7,6 +7,7 @@
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 
 
@@ -56,7 +57,7 @@ public:
     IRenderableNode();
     Stub data;
     int unkC;
-    std::vector<unsigned int> items;
+    ECBase::ECDynArray<unsigned int> items;
     void* umbraBlock;
     unsigned int flags;
     int unk28;
@@ -97,7 +98,7 @@ public:
     virtual bool GetWorldBoundingSphere(void*);
     bool collisionForest, allBillboards, drawDisabled;
     int unk30; bool unk34;
-    std::vector<void*> modelGroups;             // +0x38
+    ECBase::ECDynArray<void*> modelGroups;             // +0x38
     struct ZeroInt { int value; ZeroInt() : value(0) {} } drawFlags;                     // +0x48
     ECBase::ECString name;                          // +0x4C
     ZeroInt lastGroup;                            // +0x68

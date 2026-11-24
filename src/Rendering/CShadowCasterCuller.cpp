@@ -1,11 +1,11 @@
-#include "../../include/Renderer/CShadowCasterCuller.h"
+#include "Renderer/CShadowCasterCuller.h"
+#include "Renderer/ICameraInternal.h"
 #include "Renderer/LightManagerDefault.h"  // verified class header (tools/adopt.py)
 struct PaddingByte { unsigned char value; };
 #define char PaddingByte
 #include "Math/Sphere.h"
 #undef char
 #include "Graphics/ISceneInstance.h"
-#include "Math/Matrix4x4f.h"
 
 __forceinline Math::Sphere::~Sphere() {}
 class IObjectStandIn { public: virtual void vf00(); virtual void vf04(); virtual void* vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual bool vf1C(float*,float*); };
@@ -47,19 +47,6 @@ public:
     virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
     virtual void vf20();
     virtual ISceneInstance* vf24();
-};
-}
-
-namespace Renderer {
-class ICamera {
-public:
-    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
-    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
-    virtual void vf30(); virtual void vf34();
-    virtual void vf38(float* out);
-    virtual void vf3C();
-    virtual float vf40();
 };
 }
 
@@ -154,14 +141,14 @@ bool __stdcall Renderer::CShadowCasterCuller::IsCasterCandidate(void* node)
 // From src/Rendering/0x00A24160_Renderer_CShadowCasterCuller_CShadowCasterCuller.cpp
 // FUNCTION: 0x00A24160
 Renderer::CShadowCasterCuller::CShadowCasterCuller()
-    : Renderer::IGenericMeshFrustumCuller(1)
+    : Renderer::IGenericMeshFrustumCuller(1), sunDirection(0.0f, 0.0f, 0.0f), anchorPosition(0.0f, 0.0f, 0.0f)
 {
     terrainCategoryMask = Graphics::ParseMaterialCategories(L"terrain");
 }
 
 // From src/Rendering/0x00A246D0_Renderer_CShadowCasterCuller_SetCamera.cpp
 // FUNCTION: 0x00A246D0
-void Renderer::CShadowCasterCuller::SetCamera(void* camera)
+void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal* camera)
 {
     IGenericMeshFrustumCuller::SetCamera(camera);
     __declspec(align(16)) Four local;
@@ -181,11 +168,10 @@ void Renderer::CShadowCasterCuller::SetCamera(void* camera)
     sunDirection.x = local.x;
     sunDirection.y = local.y;
     sunDirection.z = local.z;
-    Renderer::ICamera* cam = (Renderer::ICamera*)camera;
-    float t = cam->vf40() * s_farPlaneScale;
+    float t = camera->GetFar() * s_farPlaneScale;
     rangeSquared = t * t;
     sweepLimit = s_defaultCasterDistance;
-    cam->vf38((float*)&anchorPosition);
+    camera->GetPosition((float*)&anchorPosition);
 }
 
 // From src/Rendering/0x00A247F0_Renderer_CShadowCasterCuller_SweepSphereAgainstPlane.cpp
@@ -193,9 +179,9 @@ void Renderer::CShadowCasterCuller::SetCamera(void* camera)
 bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float* outLo, float* outHi, int plane, float* point, float radius)
 {
     static float s_infiniteTime = 1e32f;
-    float dot = Dot(&planeData[plane * 8], sunDirection);
-    float d0 = Dot(&planeData[plane * 8], point);
-    float dist = d0 + planeData[plane * 8 + 3];
+    float dot = Dot((float*)&frustumPlanes[plane].normal, &sunDirection.x);
+    float d0 = Dot((float*)&frustumPlanes[plane].normal, point);
+    float dist = d0 + frustumPlanes[plane].normal.w;
     if (dot == 0.0f) {
         if (dist >= -radius) {
             *outLo = 0.0f;
@@ -225,7 +211,7 @@ bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float* outLo, float*
 // FUNCTION: 0x00A24BB0
 bool Renderer::CShadowCasterCuller::IsSphereReachable(float* center, float radius)
 {
-    __declspec(align(16)) Vec4f d;
+    __declspec(align(16)) struct { float x,y,z,w; } d;
     __m128 a = _mm_load_ps(&anchorPosition.x);
     __m128 c = _mm_load_ps(center);
     __m128 r = _mm_sub_ps(c, a);
@@ -234,7 +220,7 @@ bool Renderer::CShadowCasterCuller::IsSphereReachable(float* center, float radiu
     if (!(dist > rangeSquared)) {
         if (!IGenericMeshFrustumCuller::TestSphere(center, radius)) {
         int plane = 0;
-        Vec3f p;
+        struct { float x,y,z; } p;
         p.x = 0.0f;
         p.y = 0.0f;
         p.z = 0.0f;
@@ -347,10 +333,10 @@ bool Renderer::CShadowCasterCuller::TestNode(IRenderable* node) {
             *(__m128*)&rows.a[4] = *(__m128*)(m+4); v.y = sphere.center.y;
             *(__m128*)&rows.a[8] = *(__m128*)(m+8); v.z = sphere.center.z; v.w = 1.0f;
             *(__m128*)&rows.a[12] = *(__m128*)(m+12);
-            center.NormalizedW(reinterpret_cast<float* (__cdecl *)(float*, float*, float*)>(&Math::Matrix4x4f::MultiplyVector4)((float*)&out,rows.a,(float*)&v));
+            center.NormalizedW(Math::Matrix4x4f::MultiplyVector4((float*)&out,rows.a,(float*)&v));
             radius = sphere.radius;
             char* p = *(char**)((char*)object+0x154);
-            if (!MatchesCategory(p ? p+8 : 0)) {
+            if (!MatchesCategory((IObjectStandIn*)(p ? p+8 : 0))) {
                 merge = true;
                 minv.x=center.x-radius; minv.y=center.y-radius; minv.z=center.z-radius;
                 maxv.x=center.x+radius; maxv.y=center.y+radius; maxv.z=center.z+radius;

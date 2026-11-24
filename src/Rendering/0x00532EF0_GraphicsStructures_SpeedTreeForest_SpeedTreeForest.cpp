@@ -1,4 +1,5 @@
 #include "Renderer/LightState.h"
+#include "ECBase/ECString.h"
 // AABB uses an aligned vector, unlike the light parameter registers.
 #include "Math/AABB.h"
 // Sphere's vector has the same components but different alignment.
@@ -6,14 +7,6 @@
 
 inline Math::CollisionObject::~CollisionObject() {}
 inline Math::Sphere::~Sphere() {}
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[7];
-};
-}
 
 class Culler {
 public:
@@ -65,7 +58,7 @@ public:
     virtual void Render(void*); virtual void* GetMaterialInstance(); virtual bool GetWorldBoundingSphere(void*);
     std::vector<void*> modelGroups;
     unsigned int drawFlags;
-    std::wstring name;
+    ECBase::ECString name;
     int pad0[(0x100 - 0x68) / 4];
     Culler* culler;
     int pad1[(0x110 - 0x104) / 4];

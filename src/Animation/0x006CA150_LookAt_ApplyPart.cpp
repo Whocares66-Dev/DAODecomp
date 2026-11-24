@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "Quaternion.h"
+#include "Math/VectorUA4f.h"
 
 struct PartLookAtController {
     char pad0[0x24];
@@ -27,7 +28,7 @@ void __stdcall LookAt::ApplyPart(PartLookAtController* p, unsigned char flag, fl
         if (!((float)fabs(a) < 0.9999)) {
             return;
         }
-        p->Update(dt, *(Quaternion*)Math::Vector4f::UnitW(), force);
+        p->Update(dt, *(const Quaternion*)Math::VectorUA4f::UnitW(), force);
         RotationTemp c;
         Quaternion product;
         *(Quaternion*)q = *Quaternion::Multiply(&product, *(Quaternion*)q, *p->rotation.Conjugate(&c));

@@ -1,28 +1,20 @@
 #include "../../include/AreaObjectsIterator.h"
+#include <CCArea.h>
+#include <CCObject.h>
+#include <CCCreature.h>
+#include <CClientExoApp.h>
+#include <vector>
+
+// Out of line in the exe (one folded body each).
+template<> bool std::vector<unsigned int>::empty() const;
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template<> void std::vector<CCObject*>::push_back(CCObject* const&);
 
 __declspec(noinline) TargetIterator::TargetIterator(void* searcher) { unk4 = (int)searcher; }
 
 namespace World {
 int __cdecl ObjectScreenX(void* object);
 }
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> T ECDynArray<T>::s_default;
-}
-
-class CCCreature;
-
-class CClientExoApp {
-public:
-    CCCreature* GetControlledCreature();
-    CCObject* GetObjectById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-class CCCreature : public CCObject {};
 
 // From src/World/0x007C4C60_AreaObjectsIterator_AreaObjectsIterator.cpp
 // FUNCTION: 0x007C4C60

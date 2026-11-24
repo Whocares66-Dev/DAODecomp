@@ -1,19 +1,10 @@
+#include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 
-namespace SmartData {
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int pad0[3];
-    void* CreateMemberIterator();
-};
-}
-
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x006CDB60
 template <>

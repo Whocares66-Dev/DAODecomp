@@ -1,17 +1,7 @@
+#include <new>
 #include "SmartData/ArrayMemberIteratorImpl.h"
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
-namespace SmartData {
-class IndexedMemberLookup;
-
-template <class T>
-class Attribute<T, IndexedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    char pad0[0xc];
-    void* CreateMemberIterator();
-};
-}
 
 // FUNCTION: 0x0062BB60
 template <>

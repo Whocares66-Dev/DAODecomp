@@ -3,10 +3,6 @@
 __forceinline bool IsFlag1(const AnimModelLod* lod) { return ((lod->flags >> 1) & 1) != 0; }
 __forceinline bool IsFlag2(const AnimModelLod* lod) { return ((lod->flags >> 2) & 1) != 0; }
 
-class ECMemory {
-public:
-};
-
 class AnimModelLods {
 public:
     char pad0[0xb8];

@@ -4,7 +4,7 @@
 // Creates a colored image from a character pattern and wraps it in image info.
 // FUNCTION: 0x00913AE0
 GImageInfo* FUN_00913AE0() {
- GImage* image = new GImage(GImage::Image_ARGB_8888,0x39,0x24);
+ GImage* image = new GImage(GImageBase::Image_ARGB_8888,0x39,0x24);
  if (image) {
   int y=0;
   const char* pattern = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarr#rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr##rg##gg##g#ggg###g##ggg#gg#g#g#g#gg#ggggbb#bb#b#b#b#bb#b##bbb#bb#b#b#bb###b##by###y#y#y#yyyy#yyyyyyyyyyyyyyy###yyyyycccccccccccccccccccccccccccccccccccccc";

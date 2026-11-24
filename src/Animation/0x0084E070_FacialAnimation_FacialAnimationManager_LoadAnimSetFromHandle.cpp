@@ -71,7 +71,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromHandle(
     lock.Lock(-1);
     LocalAnimSetName normalized;
     ECBase::ECString& lower = normalized.get();
-    if (name->EndsWith(&s_fxeExtension, s_fxeExtension.size())) {
+    if (name->EndsWithNoCase(s_fxeExtension, s_fxeExtension.size())) {
         int length = name->size() - s_fxeExtension.size();
         ((ECBase::ECString*)&name->Left(length))->ToLowerAscii(lower);
     } else {
