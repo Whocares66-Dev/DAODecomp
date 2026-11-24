@@ -3,11 +3,11 @@
 
 // The verified header omits the default-construction entry.
 struct LocalName {
-    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
     void FUN_004C0D90();
     __forceinline LocalName() { FUN_004C0D90(); }
-    __forceinline ~LocalName() { value().~wstring(); }
-    __forceinline std::wstring& value() { return *reinterpret_cast<std::wstring*>(storage); }
+    __forceinline ~LocalName() { value().~ECString(); }
+    __forceinline ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
 class ScriptVariableTable {
@@ -42,7 +42,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopInteger(int* out);
 };
 

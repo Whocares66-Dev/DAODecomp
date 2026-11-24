@@ -1,8 +1,5 @@
 #include <windows.h>
-// The verified string facade omits its default constructor.
-#define pad0 pad0; wstring()
 #include "ScriptVariableKey.h"
-#undef pad0
 
 class ScriptVariableTable {
 public:
@@ -32,7 +29,7 @@ class CVirtualMachine {
 public:
     void* GetDword_0x0();
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushEngineStructure(int a, int b);
 };
 
@@ -58,10 +55,10 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
     int obj;
     struct {
         wchar_t keyStorage[4];
-        std::wstring name;
+        ECBase::ECString name;
     } locals;
     ScriptVariableKey& key = *(ScriptVariableKey*)locals.keyStorage;
-    std::wstring& name = locals.name;
+    ECBase::ECString& name = locals.name;
     ScriptVariableTable* sb = 0;
     int b = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)

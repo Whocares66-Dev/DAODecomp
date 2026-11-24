@@ -1,8 +1,5 @@
 #include <windows.h>
-// Supply the default constructor omitted by the verified string facade.
-#define pad0 pad0; wstring()
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
-#undef pad0
 
 namespace Stub {
 void* GetDword_0x0();
@@ -35,7 +32,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushObject(int value);
     void* GetDword_0x0();
 };
@@ -56,7 +53,7 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     ScriptVariableKey& key = *(ScriptVariableKey*)keyStorage;
     int value;
     int objId;
-    std::wstring name;
+    ECBase::ECString name;
 
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;

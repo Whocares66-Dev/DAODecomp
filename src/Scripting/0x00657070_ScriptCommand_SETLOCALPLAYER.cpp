@@ -1,8 +1,5 @@
 #include <windows.h>
-// Supply the default constructor omitted by the verified string facade.
-#define pad0 pad0; wstring()
 #include "ScriptVariableKey.h"
-#undef pad0
 
 class Stub {
 public:
@@ -36,7 +33,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopEngineStructure(int a, int* out);
 };
 
@@ -54,7 +51,7 @@ public:
 // FUNCTION: 0x00657070
 int ScriptCommand::SETLOCALPLAYER(int, int)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int objectId;
     int* structure;
     unsigned int keyStorage[2];

@@ -5,20 +5,19 @@
 #define ScriptVariableKey(...) ScriptVariableKey(__VA_ARGS__); __forceinline ScriptVariableKey() {}
 #include "ScriptVariableKey.h"
 #undef ScriptVariableKey
-#undef pad0
 struct LocalString {
     char storage[28];
-    __forceinline LocalString() { ((std::wstring*)storage)->std::wstring::wstring(); }
-    __forceinline LocalString(const char* s) { ((std::wstring*)storage)->std::wstring::wstring(s); }
-    __forceinline ~LocalString() { ((std::wstring*)storage)->~wstring(); }
-    __forceinline std::wstring* operator&() { return (std::wstring*)storage; }
-    __forceinline LocalString& operator=(const std::wstring& other) { *(std::wstring*)storage = other; return *this; }
+    __forceinline LocalString() { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(); }
+    __forceinline LocalString(const char* s) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(s); }
+    __forceinline ~LocalString() { ((ECBase::ECString*)storage)->~ECString(); }
+    __forceinline ECBase::ECString* operator&() { return (ECBase::ECString*)storage; }
+    __forceinline LocalString& operator=(const ECBase::ECString& other) { *(ECBase::ECString*)storage = other; return *this; }
 };
 class ScriptVariableTable {
 public:
     int ForScript_GetLocalInt(const void* key);
     float ForScript_GetLocalFloat(const void* key);
-    std::wstring ForScript_GetLocalString(const void* key);
+    ECBase::ECString ForScript_GetLocalString(const void* key);
 };
 class GameObject {
 public:
@@ -41,10 +40,10 @@ class CVirtualMachine {
 public:
     void* GetDword_0x0();
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* s);
+    int StackPopString(ECBase::ECString* s);
     int StackPushInteger(int value);
     int StackPushFloat(float value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;

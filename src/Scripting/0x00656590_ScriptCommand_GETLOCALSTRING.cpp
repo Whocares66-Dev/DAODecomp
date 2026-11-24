@@ -3,19 +3,19 @@
 
 // The VM uses the game's out-of-line default constructor and assignment.
 class LocalString {
-    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 public:
     void FUN_004C0D90();
     __forceinline LocalString() { FUN_004C0D90(); }
-    __forceinline ~LocalString() { value()->~wstring(); }
-    __forceinline std::wstring* value() { return reinterpret_cast<std::wstring*>(storage); }
-    std::wstring& FUN_004C2AB0(const std::wstring&);
+    __forceinline ~LocalString() { value()->~ECString(); }
+    __forceinline ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
+    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
 };
 #pragma comment(linker, "/alternatename:?FUN_004C0D90@LocalString@@QAEXXZ=??0wstring@std@@QAE@XZ")
 #pragma comment(linker, "/alternatename:?FUN_004C2AB0@LocalString@@QAEAAVwstring@std@@ABV23@@Z=??4wstring@std@@QAEAAV01@ABV01@@Z")
 class ScriptVariableTable {
 public:
-    std::wstring ForScript_GetLocalString(const void* key);
+    ECBase::ECString ForScript_GetLocalString(const void* key);
 };
 
 class GameObject {
@@ -41,8 +41,8 @@ class CVirtualMachine {
 public:
     void* GetDword_0x0();
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
-    int StackPushString(std::wstring* s);
+    int StackPopString(ECBase::ECString* out);
+    int StackPushString(ECBase::ECString* s);
 };
 
 class CClientExoApp {

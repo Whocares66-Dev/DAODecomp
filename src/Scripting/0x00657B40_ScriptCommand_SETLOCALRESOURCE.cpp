@@ -8,18 +8,18 @@ class LocalWideString {
 public:
     void FUN_004C0D90();
     __forceinline LocalWideString() { FUN_004C0D90(); }
-    __forceinline ~LocalWideString() { value().~wstring(); }
-    __forceinline std::wstring& value() { return *(std::wstring*)storage; }
+    __forceinline ~LocalWideString() { value().~ECString(); }
+    __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
 private:
-    wchar_t storage[sizeof(std::wstring) / sizeof(wchar_t)];
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 };
 #pragma comment(linker, "/alternatename:?FUN_004C0D90@LocalWideString@@QAEXXZ=??0wstring@std@@QAE@XZ")
 
 class CVirtualMachine {
 public:
     int StackPopObject(int* id);
-    int StackPopString(std::wstring* out);
-    int StackPopResource(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
+    int StackPopResource(ECBase::ECString* out);
 };
 
 class Stub {
@@ -29,7 +29,7 @@ public:
 
 class ScriptVariableTable {
 public:
-    void ForScript_SetLocalResource(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
 class CClientExoApp {

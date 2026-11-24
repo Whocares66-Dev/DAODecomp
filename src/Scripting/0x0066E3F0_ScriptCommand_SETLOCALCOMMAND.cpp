@@ -1,8 +1,5 @@
 #include <windows.h>
-// Declare the string default constructor alongside its header-defined layout.
-#define pad0 pad0; wstring()
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
-#undef pad0
 // The standalone headers have incompatible auxiliary vector declarations.
 #define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
@@ -35,7 +32,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopEngineStructure(int a, int* out);
 };
 
@@ -60,7 +57,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
 {
     Command* cmd;
     int objectId;
-    std::wstring name;
+    ECBase::ECString name;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)

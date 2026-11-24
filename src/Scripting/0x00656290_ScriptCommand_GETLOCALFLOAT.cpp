@@ -1,18 +1,14 @@
 #include <windows.h>
-// Supply the engine's default string constructor, absent from the shared
-// declaration, without changing its verified data layout.
-#define pad0 pad0; wstring()
 #include "ScriptVariableKey.h"
-#undef pad0
 
 // The verified string declaration exposes only its copy constructor.
 // Retain the engine's default-construction entry point for stack strings.
 class DefaultWString {
-    union { std::wstring* alignment; unsigned char storage[sizeof(std::wstring)]; } data;
+    union { ECBase::ECString* alignment; unsigned char storage[sizeof(ECBase::ECString)]; } data;
 public:
-    __forceinline DefaultWString() { reinterpret_cast<std::wstring*>(this)->wstring::wstring(); }
-    __forceinline ~DefaultWString() { reinterpret_cast<std::wstring*>(this)->~wstring(); }
-    __forceinline std::wstring* Get() { return reinterpret_cast<std::wstring*>(this); }
+    __forceinline DefaultWString() { reinterpret_cast<ECBase::ECString*>(this)->ECBase::ECString::ECString(); }
+    __forceinline ~DefaultWString() { reinterpret_cast<ECBase::ECString*>(this)->~ECString(); }
+    __forceinline ECBase::ECString* Get() { return reinterpret_cast<ECBase::ECString*>(this); }
 };
 
 namespace Stub {
@@ -46,7 +42,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushFloat(float value);
     void* GetDword_0x0();
 };

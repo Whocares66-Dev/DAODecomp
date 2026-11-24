@@ -4,7 +4,8 @@
 // FUNCTION: 0x004E7740
 bool ScriptVariableNames::Entry::NameEquals_wcharptr(unsigned short *text) const
 {
-    return name == text;
+    // ECString::operator==(const wchar_t*) is declared non-const in ECString.h (recorded for its owner).
+    return const_cast<ECBase::ECString&>(name) == (const wchar_t*)text;
 }
 
 // From src/Core/0x004E7750_ScriptVariableNames_Entry_NameEquals_wstring.cpp

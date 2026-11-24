@@ -1,22 +1,23 @@
 #include <memory>
-namespace key_std { using ::std::allocator; }
 #include <xutility>
 #include <new>
-#define std key_std
+#include "ECBase/ECString.h"
 #include "ScriptVariableKey.h"
-#undef std
 #include "CScriptLocation.h"
 namespace Gff4 { class GenericRef; }
 #define GetStructField(id) GetStructField(id); \
     BlockRef GetGenericListField(unsigned int field); \
     BlockRef* GetGenericListElement(GenericRef* result, unsigned int index); \
     unsigned int GetListCount(); \
-    std::wstring GetStringById(unsigned int field, const wchar_t* const& fallback); \
+    ECBase::ECString GetStringById(unsigned int field, const wchar_t* const& fallback); \
     unsigned int GetRawDword(unsigned int field, const unsigned int* fallback); \
     __declspec(noalias) float GetFloat(unsigned int field, const float* fallback); \
     BlockRef ResolveStruct(); \
     unsigned int GetStructLabel()
+// Command.h still carries its own std::wstring (CommandWString here); the key and its names are ECBase::ECString.
+#define wstring CommandWString
 #include "Command.h"
+#undef wstring
 #undef GetStructField
 
 namespace Gff4 {
@@ -33,7 +34,7 @@ public:
     virtual ~CScriptEvent();
     int type;
     unsigned creator, target;
-    std::wstring ownScript;
+    ECBase::ECString ownScript;
     void* resourceNames;
     void* attachedPointers;
 };
@@ -56,12 +57,12 @@ public:
     void ReadFromSaveFixedList(Gff4::BlockRef* save, int create, bool flag);
     void ForScript_SetLocalInt(const ScriptVariableKey&, int, int, bool);
     void ForScript_SetLocalFloat(const ScriptVariableKey&, float, int, bool);
-    void ForScript_SetLocalString(const ScriptVariableKey&, const std::wstring&, int, bool);
+    void ForScript_SetLocalString(const ScriptVariableKey&, const ECBase::ECString&, int, bool);
     void ForScript_SetLocalObject(const ScriptVariableKey&, unsigned, int, bool);
-    void ForScript_SetLocalResource(const ScriptVariableKey&, const std::wstring&, int, bool);
+    void ForScript_SetLocalResource(const ScriptVariableKey&, const ECBase::ECString&, int, bool);
 };
 
-__forceinline const std::wstring& AsRef(const std::wstring& s) { return s; }
+__forceinline const ECBase::ECString& AsRef(const ECBase::ECString& s) { return s; }
 
 unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
 {
@@ -92,8 +93,8 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool fl
         SaveLocation location;
         CScriptEvent event;
         SaveCommand command;
-        std::wstring name;
-        std::wstring value;
+        ECBase::ECString name;
+        ECBase::ECString value;
         unsigned count = list.GetListCount();
         for (unsigned i = 0; i < count; ++i) {
             Gff4::GenericRef generic;
@@ -103,7 +104,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool fl
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
             unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
             ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
-            key.ScriptVariableKey_wstring(GetVariableNames(), reinterpret_cast<key_std::wstring*>(&name), 1);
+            key.ScriptVariableKey_wstring(GetVariableNames(), &name, 1);
             switch (type) {
             case 1: {
                 unsigned fallback = 0;
@@ -128,7 +129,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool fl
                 break;
             }
             case 12: {
-                std::wstring resource(AsRef(element.GetStringById(0x426b, 0)));
+                ECBase::ECString resource(AsRef(element.GetStringById(0x426b, 0)));
                 ForScript_SetLocalResource(key, resource, create, flag);
                 break;
             }

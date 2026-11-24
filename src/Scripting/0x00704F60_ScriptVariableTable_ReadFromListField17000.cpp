@@ -1,4 +1,7 @@
+// Command.h still carries its own std::wstring (CommandWString here); the key and its names are ECBase::ECString.
+#define wstring CommandWString
 #include "Command.h"
+#undef wstring
 #include "CScriptLocation.h"
 #include "Gff4/ValueRef.h"
 #include "Gff4/TemplateView.h"
@@ -8,11 +11,9 @@
 
 #include "Gff4/ListReader.h"
 
-#define wstring KeyString
 #define vector KeyVector
 #include "ScriptVariableKey.h"
 #undef vector
-#undef wstring
 
 struct Stub { void NoOp(); };
 struct __declspec(align(16)) ScopedLocation : CScriptLocation {
@@ -24,8 +25,8 @@ struct ScopedCommand : Command {
 struct TypedValue : Gff4::ValueRef { unsigned type; };
 
 // MSVC passes class return values through the leading output argument.
-typedef std::wstring (Gff4::StructReader::*ReadName)(unsigned int, const std::wstring&);
-typedef std::wstring (Gff4::ValueRef::*ReadValueString)();
+typedef ECBase::ECString (Gff4::StructReader::*ReadName)(unsigned int, const ECBase::ECString&);
+typedef ECBase::ECString (Gff4::ValueRef::*ReadValueString)();
 
 class CScriptEvent : public CDataArrays {
 public:
@@ -34,7 +35,7 @@ public:
     int type;
     unsigned creator;
     unsigned target;
-    std::wstring ownScript;
+    ECBase::ECString ownScript;
     void* resourceNames;
     void* attachedPointers;
 };
@@ -47,13 +48,13 @@ public:
     int unkD0;
     void ForScript_SetLocalInt(const void* key, int value, int create, bool flag);
     void ForScript_SetLocalFloat(const void* key, float value, int create, bool flag);
-    void ForScript_SetLocalString(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
     void ForScript_SetLocalObject(void* name, int value, int create, bool flag);
     void ForScript_SetLocalPlayer(void* key, int value, int create, bool flag);
-    void ForScript_SetLocalResource(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
-__forceinline const std::wstring& AsRef(const std::wstring& s) { return s; }
+__forceinline const ECBase::ECString& AsRef(const ECBase::ECString& s) { return s; }
 
 __declspec(noinline) void* ScriptVariableTable::GetDword_0xD0() { return (void*)unkD0; }
 
@@ -68,8 +69,8 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
             ScopedLocation loc;
             CScriptEvent ev;
             ScopedCommand cmd;
-            std::wstring name;
-            std::wstring strVal;
+            ECBase::ECString name;
+            ECBase::ECString strVal;
             unsigned count = list.first ? *list.first : 0;
             unsigned i = 0;
             if (count > 0) {
@@ -77,7 +78,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
                 do {
                     Gff4::StructReader element = list.GetStructElement(i);
                     Gff4::StructReader& e = reinterpret_cast<Gff4::StructReader&>(element);
-                    name = (e.*reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById))(17001, std::wstring());
+                    name = (e.*reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById))(17001, ECBase::ECString());
                     Gff4::TemplateView tv2;
                     Gff4::TemplateView tv1;
                     unsigned int tw;
@@ -91,7 +92,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
                     v.type = ty;
                     int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
                     ScriptVariableKey& key = reinterpret_cast<ScriptVariableKey&>(keyStorage);
-                    key.ScriptVariableKey_wstring(GetDword_0xD0(), reinterpret_cast<std::KeyString*>(&name), 1);
+                    key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
                     switch (kind) {
                     case 1: {
                         unsigned int val = v.ReadDword();
@@ -116,7 +117,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int crea
                         break;
                     }
                     case 12: {
-                        std::wstring res(AsRef((v.*reinterpret_cast<ReadValueString>(&Gff4::ValueRef::ReadString))()));
+                        ECBase::ECString res(AsRef((v.*reinterpret_cast<ReadValueString>(&Gff4::ValueRef::ReadString))()));
                         ForScript_SetLocalResource(&key, &res, create, flag);
                         break;
                     }
