@@ -1,8 +1,9 @@
-#include "GFxVertexInterface_XY16i.h"  // verified class header (tools/adopt.py)
-
+#include "GFxVertexInterface_XY16i.h"
 
 // FUNCTION: 0x009E3260
-void GFxVertexInterface_XY16i::vfunction3(short* out, float x, float y) {
-    out[0] = (short)x;
-    out[1] = (short)y;
+void GFxVertexInterface_XY16i::SetXY(GFxVertexType* vertexArg, Float xArg, Float yArg)
+{
+    Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+    pVar->x = (SInt16)xArg;
+    pVar->y = (SInt16)yArg;
 }
