@@ -263,9 +263,9 @@ class Object : public Graphics::IAnimatable, public Graphics::IRenderable, publi
 public:
     Object(const std::wstring& name, unsigned int a, unsigned int b, unsigned int c, bool flag);
     virtual ~Object();
-    virtual void UpdateTransforms(); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
-    virtual void GetOrientation(); virtual void GetBounds(); virtual void GetWorldBoundingBoxCorners();
-    virtual void GetWorldBoundingSphere();
+    virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
+    virtual void GetOrientation(); virtual void GetBounds(float* minOut, float* maxOut, bool toWorld); virtual void GetWorldBoundingBoxCorners();
+    virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius);
 
     virtual void SetSimulatableUserData(void* value);
     virtual void* GetSimulatableUserData();
