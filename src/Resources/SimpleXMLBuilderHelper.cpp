@@ -17,7 +17,7 @@ namespace ECFileAccess {
 
 
 namespace XMLParser2 {
-void* __cdecl CreateXMLParser(void* buffer, unsigned int length);
+IXMLParser* __cdecl CreateXMLParser(void* buffer, unsigned int length);
 }
 
 // From src/Resources/0x00852030_XMLParser2_SimpleXMLBuilderHelper_SimpleXMLBuilderHelper.cpp

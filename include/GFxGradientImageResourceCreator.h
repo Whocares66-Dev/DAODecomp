@@ -26,8 +26,10 @@ struct CreatorArgs {
 struct Creator { void* FUN_009D0190(void*, int, void*, void*, void*, int); };
 
 #include "GFxResourceData/DataInterface.h"
+class GFxLoadStates;
 
 class GFxGradientImageResourceCreator : public GFxResourceData::DataInterface {
 public:
-    virtual bool vf0C(void*, void*, void*);
+    typedef GFxResourceData::DataHandle DataHandle;
+    virtual bool CreateResource(DataHandle, GFxResourceBindData*, GFxLoadStates*) const;
 };

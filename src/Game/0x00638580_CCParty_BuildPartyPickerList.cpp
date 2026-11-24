@@ -100,10 +100,10 @@ public:
 
 #pragma inline_depth(0)
 struct LocalString {
-    std::wstring text;
+    ECBase::ECString text;
     char tail[];
-    __forceinline std::wstring& value() { return text; }
-    __forceinline LocalString(const std::wstring& s) : text(s) {}
+    __forceinline ECBase::ECString& value() { return text; }
+    __forceinline LocalString(const ECBase::ECString& s) : text(s) {}
     __forceinline LocalString() {}
     __forceinline ~LocalString() {}
 };
@@ -133,12 +133,12 @@ public:
     virtual void vf24();
     virtual void vf28();
     virtual void vf2C();
-    virtual bool GetString(int row, int col, std::wstring* out);
+    virtual bool GetString(int row, int col, ECBase::ECString* out);
 };
 
 class GdaStore {
 public:
-    GdaTable* FindTableByName(std::wstring* name);
+    GdaTable* FindTableByName(ECBase::ECString* name);
 };
 
 struct CRulesData {
@@ -148,7 +148,7 @@ struct CRulesData {
 
 extern CRulesData* g_rules;
 extern CClientExoApp* g_clientExoApp;
-extern std::wstring g_partyPickerName;
+extern ECBase::ECString g_partyPickerName;
 
 struct FollowerInfo { int unk0; };
 
@@ -190,7 +190,7 @@ void CCParty::BuildPartyPickerList()
     }
     LocalString tableName(g_partyPickerName);
     if (g_clientExoApp->GetModule()) {
-        std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+        ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
         (tableName.value().*copy)(g_clientExoApp->GetModule()->GetPartyPicker().value());
     }
     GdaStore* store = g_rules->gdaStore;
@@ -200,7 +200,7 @@ void CCParty::BuildPartyPickerList()
         int count = table->GetRowCount();
         for (row = 0; row < count; row++) {
             LocalString tagBuffer;
-            std::wstring& tag = tagBuffer.value();
+            ECBase::ECString& tag = tagBuffer.value();
             if (table->GetString(row, 2, &tag)) {
                 ECBase::ECDynArray<unsigned int>* pool = this->poolMembers.GetAddress_0xC();
                 unsigned int n = pool->size();

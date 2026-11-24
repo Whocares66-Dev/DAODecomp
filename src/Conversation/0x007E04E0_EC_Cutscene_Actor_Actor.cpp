@@ -4,12 +4,8 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/IMemoryFootprint.h"
 
-// These recovered headers carry distinct partial container and owner definitions.
-namespace AnimationDeclarations {
+#include "AnimBase.h"
 #include "AnimWeightRequests.h"
-}
-using AnimationDeclarations::AnimBase;
-using AnimationDeclarations::AnimWeightRequests;
 namespace ClipDeclarations {
 #include "EC/Cutscene/Actor/ClipRecord.h"
 }
@@ -18,7 +14,7 @@ namespace EffectDeclarations {
 }
 using EffectDeclarations::SEffectsHolder;
 
-namespace AnimationDeclarations { namespace std { template<> class vector<unsigned int> {
+namespace AnimationDeclarations { namespace std { template<class T> class vector; template<> class vector<unsigned int> {
 public:
     vector(const vector&);
     unsigned size() const;

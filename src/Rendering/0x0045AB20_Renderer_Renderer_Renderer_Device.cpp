@@ -1,8 +1,5 @@
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
-// These headers supply incompatible wstring declarations. Font strings are unused here.
-#define wstring FontHeaderWString
 #include "GraphicsStructures/Font.h"  // verified class header (tools/adopt.py)
-#undef wstring
 namespace Renderer { class ShaderParameter; }
 // the element vector's count constructor and _Tidy are out of line, as the exe calls them
 template<> std::vector<Renderer::ShaderParameter>::vector(size_type);

@@ -4,6 +4,8 @@ namespace Math { class Vector4f; }
 namespace Renderer { class SubmissionQueue; }
 namespace Graphics {
 class ISceneInstance;
+// The getters at 11-15 return their out parameter (eax still holds it at ICameraInternal's returns; SceneCamera tail-jumps
+// through them).
 // vftable 0x00AE7C1C: 27 slots, ICamera's own function at 0 (0x004657A0) and the stubs at 6, 7, 22-26. Slots 1-5, 8-21 are
 // pure virtual in the exe; Renderer::ICameraInternal (0x00AE7C8C) overrides all but 3, 17, 20 and 21 (PerspectiveCamera does).
 class ICamera {
@@ -19,11 +21,11 @@ public:
     virtual void SetFloat13C(float value) = 0;
     virtual void SetFloat138(float value) = 0;
     virtual int* GetName() = 0;
-    virtual void GetForward(float* out) = 0;
-    virtual void GetUp(float* out) = 0;
-    virtual void GetRight(float* out) = 0;
-    virtual void GetPosition(float* out) = 0;
-    virtual void GetOrientation(float* outQuat) = 0;
+    virtual void* GetForward(float* out) = 0;
+    virtual void* GetUp(float* out) = 0;
+    virtual void* GetRight(float* out) = 0;
+    virtual void* GetPosition(float* out) = 0;
+    virtual void* GetOrientation(float* outQuat) = 0;
     virtual float GetFar() = 0;
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f* nearPoint, Math::Vector4f* farPoint) = 0;
     virtual void ProjectToScreenInt(float* world, int* x, int* y, char* inFront) = 0;

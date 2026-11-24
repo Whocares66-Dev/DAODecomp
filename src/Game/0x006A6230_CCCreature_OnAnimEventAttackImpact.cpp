@@ -21,7 +21,7 @@ void CCCreature::OnAnimEventAttackImpact(void* event)
     bool useMain = true;
     if (event != 0)
     {
-        std::wstring s(*(const wchar_t**)((char*)event + 0x1c));
+        ECBase::ECString s(*(const wchar_t**)((char*)event + 0x1c));
         if (((ECBase::ECString*)&s)->Find(L"Left", 0) != -1)
             useMain = false;
     }

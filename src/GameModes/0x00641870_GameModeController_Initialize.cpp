@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00641870 GameModeController::Initialize.
 
 #include "Messages/MessageReceiver.h"
@@ -5,13 +6,11 @@
 #include <string>
 
 namespace std {
-template<> __declspec(noinline) basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> __declspec(noinline) basic_string<wchar_t>::~basic_string();
 }
-class InitializationString : public std::wstring {
+class InitializationString : public ECBase::ECString {
 public:
-    InitializationString(const wchar_t* text) : std::wstring(text) {}
-    using std::wstring::_Myptr;
+    InitializationString(const wchar_t* text) : ECBase::ECString(text) {}
+    using ECBase::ECString::_Myptr;
 };
 
 // Keep the original stack storage's alignment and security-cookie behavior,
@@ -22,7 +21,7 @@ public:
     ~StringStorage() { get().~InitializationString(); }
     InitializationString& get() { return *reinterpret_cast<InitializationString*>(words); }
 private:
-    unsigned int words[sizeof(std::wstring) / sizeof(unsigned int)];
+    unsigned int words[sizeof(ECBase::ECString) / sizeof(unsigned int)];
 };
 
 unsigned int Crc32Wide(void* data, int length);
@@ -49,7 +48,7 @@ public:
     virtual void s2();
     virtual void s3();
     virtual void s4();
-    virtual void Register(std::wstring* name, unsigned hash);
+    virtual void Register(ECBase::ECString* name, unsigned hash);
 };
 
 class TokenManager {
@@ -67,7 +66,7 @@ public:
     virtual void s2();
     virtual void AddMember(unsigned hash, void* attr);
     virtual void s4();
-    virtual void SetMemberName(std::wstring* name, unsigned hash);
+    virtual void SetMemberName(ECBase::ECString* name, unsigned hash);
     char pad[0x3c - 4];
 };
 

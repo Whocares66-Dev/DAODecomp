@@ -128,7 +128,7 @@ bool threadedLoadingArg)
             GPtr<GImageInfoBase> imageInfoVar;
 
             if (imageCreatorArg)
-            imageInfoVar = *imageCreatorArg->CreateImage(icreateInfoVar);
+            imageInfoVar = *(GImageInfoBase*)imageCreatorArg->CreateImage(*(GUI::ImageCreateInfo*)&icreateInfoVar);
             else
             {
                 GFC_DEBUG_WARNING(1, "GFxGradientData::CreateImageResource failed - GFxImageCreator not installed");

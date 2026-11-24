@@ -1,5 +1,4 @@
 #pragma once
-#include "GFxLoaderLayer.h"
 #include "gfx/GFxPlayer.h"
 
 class EclipseGFxExternalInterface : public GFxExternalInterface {

@@ -1,6 +1,9 @@
-#define GFXTEXTHTMLIMAGETAGDESC_OUT_OF_LINE
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "../../include/GFxTextHTMLImageTagDesc.h"
 
-// From src/ThirdParty_Scaleform/0x00985990_FUN_00985990.cpp
-// FUNCTION: 0x00985990
-GFxTextHTMLImageTagDesc::GFxTextHTMLImageTagDesc() throw() : VSpace(0), HSpace(0), ParaId(~0u), Alignment(Align_BaseLine) {}
+// The exe has the inline constructor out of line; emitted here as a COMDAT from the header's definition.
+#pragma inline_depth(0)
+GFxTextHTMLImageTagDesc* NewTagDesc() { return new GFxTextHTMLImageTagDesc; }
+#pragma inline_depth()
+
+// FUNCTION: 0x00985990 GFxTextHTMLImageTagDesc::GFxTextHTMLImageTagDesc

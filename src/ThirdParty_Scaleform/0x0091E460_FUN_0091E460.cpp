@@ -1,7 +1,9 @@
 #include "GFxResourceData/DataInterface.h"  // verified class header (tools/adopt.py)
 class GFxImageFileResourceCreator : public GFxResourceData::DataInterface {
 public:
-    virtual bool vf0C(void*, void*, void*);
+    typedef GFxResourceData::DataHandle DataHandle;
+    virtual bool CreateResource(DataHandle, GFxResourceBindData*, GFxLoadStates*) const;
+    typedef GFxResourceData::DataHandle DataHandle;
 };
 struct GFxResourceDataValue {
     GFxResourceData::DataInterface* interfacePtr;
@@ -15,7 +17,7 @@ __forceinline GFxImageFileResourceCreator* GetCreator() {
 // FUNCTION: 0x0091E460
 void FUN_0091E460(GFxResourceDataValue* out, void* key) {
     GFxImageFileResourceCreator* creator = GetCreator();
-    ((GFxResourceData::DataInterface*)(void*)creator)->FUN_009CED30(key);
+    ((GFxResourceData::DataInterface*)(void*)creator)->AddRef(key);
     out->key = key;
     out->interfacePtr = creator;
 }

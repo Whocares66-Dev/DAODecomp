@@ -17,7 +17,7 @@ public:
 void __cdecl Renderer::LoadFBEffectFileByName(void* fileName)
 {
     bool isDefault = ((ECBase::ECString*)fileName)->operator==(g_emptyString);
-    std::wstring copy(isDefault ? (const std::wstring&)std::wstring(L"da_init") : *(const std::wstring*)fileName);
+    ECBase::ECString copy(isDefault ? (const ECBase::ECString&)ECBase::ECString(L"da_init") : *(const ECBase::ECString*)fileName);
     Renderer::QueueFBEffectRequest(0, &copy, &copy);
     Renderer::ProcessFBEffectRequests();
 }

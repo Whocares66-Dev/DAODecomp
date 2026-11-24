@@ -1,5 +1,4 @@
 #pragma once
-#define DAO_GFX_LAYER_DEFER  // GFxState.h must not complete the layer before this class is defined
 #include <windows.h>
 #include <new>
 #include "GFxState.h"
@@ -34,7 +33,3 @@ public:
     bool KeepImageBindData;
 };
 
-// The loader layer is one unit for game code: any of its headers completes the others (GFxLoaderLayer.h).
-#ifndef DAO_GFX_LAYER_ACTIVE
-#include "GFxLoaderLayer.h"
-#endif
