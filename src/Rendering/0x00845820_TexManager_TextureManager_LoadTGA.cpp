@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Stub {
 class Folded {
@@ -10,10 +11,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-};
 template<class T> class SynchSafePointerT {
 public:
     SynchSafePointerT(void* object);
@@ -59,7 +56,7 @@ void* __stdcall TexManager::TextureManager::LoadTGA(void* out, void* data, void*
         ((Graphics::Texture*)((Stub::Folded*)existing)->GetDword_0x0())->ReleaseNative();
         void* r = CreateTextureFromTGA(data, dev);
         ((Stub::Folded*)((Stub::Folded*)existing)->GetDword_0x0())->SetDword_0xC(r);
-        ((Multithreading::SynchSafePointer*)out)->Multithreading::SynchSafePointer::SynchSafePointer(existing);
+        ((Multithreading::SynchSafePointer<void>*)out)->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(existing);
     }
     return out;
 }

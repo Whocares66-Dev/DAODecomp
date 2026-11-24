@@ -69,6 +69,7 @@ class CResGFF { public: CResGFF(const CResGFF&);
  virtual ~CResGFF(); int unk4[0x2c]; };
 class CResARE : public CResGFF { public: virtual ~CResARE(); };
 #include "Messages/Private/ObserverArray.h"
+#include "Multithreading/SynchSafePointer.h"
 template<> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int>&);
 template<> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArray<ECBase::ECString>&);
 
@@ -99,11 +100,6 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 };
 }
 namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
-public:
-    SynchSafePointer(const SynchSafePointer&);
-    ~SynchSafePointer();
-};
 }
 namespace Core {
 template<class T> class ListQueue {

@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "Multithreading/SynchSafePointer.h"
 
 
 namespace Graphics {
@@ -23,14 +24,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* p);
-    ~SynchSafePointer() { Release(); }
-    void Release();
-    void* target;
-    void* unk4;
-};
 }
 
 namespace Stub {
@@ -57,7 +50,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 {
     if (object8 != 0) {
         void* other = ((Graphics::IObjectIface*)((char*)object8 - 8))->vfE4();
-        Multithreading::SynchSafePointer sp(other);
+        Multithreading::SynchSafePointer<void> sp(other);
         if (sp.target == 0) {
         } else {
             if (*(int*)((char*)name + 0x14) != 0) {

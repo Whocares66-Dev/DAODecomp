@@ -1,16 +1,9 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Stub {
 int GetDword_0x0();
 }
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    T* target;
-    int unk4;
-    T* Get();
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace GraphicsStructures {

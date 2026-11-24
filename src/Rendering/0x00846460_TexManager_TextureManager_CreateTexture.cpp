@@ -1,10 +1,10 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
 
 
-template<class T> class SynchSafePointer { public: T* target; int unk4; SynchSafePointer(void*); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); } void Release(); T* GetDword_0x0(); };
 }
 class GraphicsDriver { public:
 virtual void vf1();
@@ -69,7 +69,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
  if (found.target) return Multithreading::SynchSafePointer<Graphics::Texture>(0);
  void* result = dev->CreateTexture2D(width,height,mips,format,usage,1);
  Multithreading::SynchSafePointer<Graphics::Texture> obj(new Graphics::Texture());
- reinterpret_cast<TextureNativeAccess*>(obj.GetDword_0x0())->SetNativeTexture(result);
+ reinterpret_cast<TextureNativeAccess*>(obj.Get())->SetNativeTexture(result);
  if (obj.target) { AddCreatedTexture(name,&obj); return obj; }
  return Multithreading::SynchSafePointer<Graphics::Texture>(0);
 }

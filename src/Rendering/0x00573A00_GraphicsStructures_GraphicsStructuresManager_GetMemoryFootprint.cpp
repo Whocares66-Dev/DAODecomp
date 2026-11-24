@@ -1,14 +1,9 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    T* ptr;
-    int unk4;
-    T* Get();
-};
 }
 namespace GraphicsStructures {
 class ObjectBlueprint : public Graphics::IMemoryFootprint {};
@@ -68,7 +63,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(unsigned 
     {
         int count = list58.GetSize();
         for (int i = 0; i < count; ++i) {
-            if (list58[i].ptr) {
+            if (list58[i].target) {
                 list58[i].Get()->GetMemoryFootprint(&systemBytes, &videoBytes);
                 *a += systemBytes;
                 *b += videoBytes;
@@ -78,7 +73,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(unsigned 
     {
         int count = blueprints.GetSize();
         for (int i = 0; i < count; ++i) {
-            if (blueprints[i].ptr) {
+            if (blueprints[i].target) {
                 blueprints[i].Get()->GetMemoryFootprint(&systemBytes, &videoBytes);
                 *a += systemBytes;
                 *b += videoBytes;
@@ -88,7 +83,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(unsigned 
     {
         int count = list48.GetSize();
         for (int i = 0; i < count; ++i) {
-            if (list48[i].ptr) {
+            if (list48[i].target) {
                 list48[i].Get()->GetMemoryFootprint(&systemBytes, &videoBytes);
                 *a += systemBytes;
                 *b += videoBytes;

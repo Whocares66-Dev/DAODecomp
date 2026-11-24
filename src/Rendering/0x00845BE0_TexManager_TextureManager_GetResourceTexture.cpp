@@ -1,8 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-};
 template <class T>
 class SynchSafePointerT {
 public:
@@ -34,6 +31,6 @@ void* TexManager::TextureManager::GetResourceTexture(void* out, void* resource)
         return out;
     }
     d = ((Resources::Resources*)resource)->Data();
-    ((Multithreading::SynchSafePointer*)out)->Multithreading::SynchSafePointer::SynchSafePointer(d);
+    ((Multithreading::SynchSafePointer<void>*)out)->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(d);
     return out;
 }

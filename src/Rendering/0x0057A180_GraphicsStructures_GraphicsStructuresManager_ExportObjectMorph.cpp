@@ -1,14 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x0057A180 GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* t);
-    ~SynchSafePointer() { Release(); }
-    void* target;
-    int unk4;
-    void Release();
-};
 }
 
 namespace std {
@@ -64,7 +57,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(v
     if (object8 != 0) {
         Graphics::IMorphObject* o = (Graphics::IMorphObject*)((char*)object8 - 8);
         void* other = o->vfE4();
-        Multithreading::SynchSafePointer sp(other);
+        Multithreading::SynchSafePointer<void> sp(other);
         if (sp.target == 0) {
         } else {
             if (*(int*)((char*)name + 0x14) != 0) {

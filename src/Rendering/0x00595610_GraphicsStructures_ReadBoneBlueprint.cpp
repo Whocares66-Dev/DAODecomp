@@ -7,6 +7,7 @@ template<> wstring& wstring::operator=(const wstring&);
 #include <new>
 #include <intrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 #pragma intrinsic(_ReadBarrier)
 typedef std::wstring NameString;
 typedef Gff4::TemplateView TemplateStorage;
@@ -28,11 +29,6 @@ struct GenericRef {
 }
 class ObjectNode;
 namespace Multithreading {
-template<class T> struct SynchSafePointer {
- T* target; unsigned char weak;
- void CopyFrom(const SynchSafePointer&);
- __forceinline SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); }
-};
 }
 class GraphicsStructures {
 public:

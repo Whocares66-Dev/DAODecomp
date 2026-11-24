@@ -1,4 +1,5 @@
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 class wstring {
 public:
@@ -14,7 +15,7 @@ private:
 namespace GraphicsStructures { class Object; }
 
 namespace Stub {
-void* GetDword_0x0();
+void* Get();
 }
 
 namespace Animation {
@@ -28,14 +29,6 @@ public:
 }
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    void Release();
-    void* Get();
-    ~SynchSafePointer() { Release(); }
-    T* ptr;
-    unsigned char flag;
-};
 }
 
 namespace GraphicsStructures {
@@ -58,7 +51,7 @@ private:
 // FUNCTION: 0x0054D230
 bool GraphicsStructures::Object::AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree)
 {
-    if (animationTree.ptr == 0) {
+    if (animationTree.target == 0) {
         return false;
     }
     Animation::AnimationTree* factory = (Animation::AnimationTree*)animationTree.Get();

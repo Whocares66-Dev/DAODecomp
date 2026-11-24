@@ -8,6 +8,7 @@
 #include "Messages/Observer.h"
 
 #include "Messages/Observable.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {
 class NamedMemberLookup {};
@@ -31,11 +32,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    ~SynchSafePointer();
-    int unk0;
-};
 }
 
 namespace GUI {
@@ -64,7 +60,7 @@ public:
     char pad1[0xc0 - 0x58];
     bool maskActive;
     char pad2[7];
-    Multithreading::SynchSafePointer holder;
+    Multithreading::SynchSafePointer<void> holder;
 };
 }
 

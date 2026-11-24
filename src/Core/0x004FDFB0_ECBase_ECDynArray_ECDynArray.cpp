@@ -1,11 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer& other);
-    int unk0;
-    int unk4;
-};
 }
 
 struct Guard {

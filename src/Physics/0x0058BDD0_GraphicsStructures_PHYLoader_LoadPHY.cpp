@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 // best attempt, score 4 (0 = match), GPT-6.1 Sol (Codex): NAME: 0x0058BB90 ReadPHYRoot cannot be right because the call passes PHYLoader this in ECX and a StructReader pointer on the stack (ret 4); the truthful declaration is GraphicsStructures::PHYLoader::ReadPHYRoot. All 299 bytes now match, score 4 is solely this name reference. Solved prior six-byte scheduling mismatch by using a typed SynchSafePointer inline copy constructor forwarding to SynchSafePointer<void> copy constructor; this emits the ESP temporary store before mov ecx,esp. Checks 1 and 3 score 10, check 2 compile error, checks 4-8 score 4 with zero bytes different. Stopping under AGENTS.md explicit zero-byte NAME rule; no fake class or free-function name used.
 // Load a GFF4 physics image after selecting the output builder.
 // Typed SynchSafePointer copy forwards to the void specialization; this also
@@ -10,10 +11,6 @@ public:
     SynchSafePointer(const SynchSafePointer& p);
     int unk0;
     unsigned char weak;
-};
-template<class T> class SynchSafePointer : public SynchSafePointer<void> {
-public:
-    __forceinline SynchSafePointer(const SynchSafePointer& p) : SynchSafePointer<void>(p) {}
 };
 }
 

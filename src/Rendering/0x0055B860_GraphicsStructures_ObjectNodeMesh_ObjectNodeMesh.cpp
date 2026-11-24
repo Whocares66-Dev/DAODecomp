@@ -1,5 +1,6 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "FacialAnimation/IFaceAnimatableNode.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 template<class T> class vector {
 public:
@@ -10,12 +11,6 @@ public:
 }
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    ~SynchSafePointer();
-    int pad[2];
-};
 }
 
 class Stub {

@@ -16,6 +16,7 @@ template<class T> struct vector {
 #include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
 #include <intrin.h>
+#include "Multithreading/SynchSafePointer.h"
 #pragma intrinsic(_WriteBarrier, _ReadBarrier)
 
 namespace Multithreading {
@@ -25,10 +26,6 @@ public:
     void* target;
     unsigned char weak;
     SynchSafePointer(const SynchSafePointer& other);
-};
-template<class T> class SynchSafePointer : public SynchSafePointer<void> {
-public:
-    __forceinline SynchSafePointer(const SynchSafePointer& other) : SynchSafePointer<void>(other) {}
 };
 }
 class ObjectNode;

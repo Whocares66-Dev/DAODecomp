@@ -1,9 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Multithreading {
-    struct SynchSafePointer {
-        int unk0;
-    };
 }
 
 namespace std {
@@ -36,7 +34,7 @@ namespace Graphics {
     class MaterialObjectInstance {
     public:
         int pad0[0x13];
-        std::map<unsigned int, Multithreading::SynchSafePointer> textureParameters;
+        std::map<unsigned int, Multithreading::SynchSafePointer<void>> textureParameters;
         void* GetTextureParameter(void* name);
     };
 }

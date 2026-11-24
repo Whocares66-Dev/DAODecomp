@@ -19,17 +19,10 @@ namespace std {
 namespace Multithreading {
 
 
-    template<class T> class SynchSafePointer {
-    public:
-        int data[2];
-        void CopyFrom(const SynchSafePointer& ref);
-        __forceinline SynchSafePointer(const SynchSafePointer& ref) { CopyFrom(ref); }
-        void Release();
-        ~SynchSafePointer() { Release(); }
-    };
 }
 
 #include "Stub.h"
+#include "Multithreading/SynchSafePointer.h"
 
 
 class StringList {

@@ -1,16 +1,10 @@
 #include "ResourceHandle.h"
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    int pad[2];
-    void Release();
-    void MakeWeak();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 #include "Stub.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace SmartData {
 class Attribute {

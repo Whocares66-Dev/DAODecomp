@@ -20,14 +20,10 @@ public:
 };
 
 #include "ResourceHandle.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
-public:
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
-namespace Stub { class Folded { public: void* GetDword_0x0(); }; }
+namespace Stub { class Folded { public: void* Get(); }; }
 
 namespace GraphicsStructures {
 class ObjectBlueprint {
@@ -123,7 +119,7 @@ void * GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(vo
             if (handle.target == 0) handle = LoadObjectBlueprint(&lowered);
             if (handle.target == 0) return 0;
             {
-                void* bp = ((GraphicsStructures::ObjectBlueprint*)((Stub::Folded*)&handle)->GetDword_0x0())->InstantiateAsCrust(effectName, p, w1, w2, w3);
+                void* bp = ((GraphicsStructures::ObjectBlueprint*)((Stub::Folded*)&handle)->Get())->InstantiateAsCrust(effectName, p, w1, w2, w3);
                 return bp ? (char*)bp + 8 : 0;
             }
         }

@@ -95,17 +95,12 @@ public: SmartObject(); virtual ~SmartObject();
 }
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    ~SynchSafePointer();
-    int pad[2];
-};
 }
 
 #include <Quaternion.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Multithreading/SynchSafePointer.h"
 
 class MorphModel;
 class PaperdollData;

@@ -1,12 +1,8 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
 
 
-template<class T>
-class SynchSafePointer {
-public:
-    void MakeWeak();
-};
 }
 
 namespace std {

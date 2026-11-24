@@ -71,13 +71,10 @@ extern void* DAT_00bf941c;
 extern void* DAT_00bf93a8;
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-};
 }
 
 #include <stddef.h>
+#include "Multithreading/SynchSafePointer.h"
 namespace {
 typedef GraphicsStructures::PHYToXMLBuilder StdLayoutClass0;
 typedef char StdOffset0_obj4[offsetof(StdLayoutClass0, obj4) == 0x4 ? 1 : -1];
@@ -1043,7 +1040,7 @@ void GraphicsStructures::PHYToXMLBuilder::EndJoint()
 void* GraphicsStructures::PHYToXMLBuilder::GetBlueprint(void* outBlueprintPtr)
 {
     volatile int zero = 0;
-    ((Multithreading::SynchSafePointer*)outBlueprintPtr)->Multithreading::SynchSafePointer::SynchSafePointer(0);
+    ((Multithreading::SynchSafePointer<void>*)outBlueprintPtr)->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(0);
     return outBlueprintPtr;
 }
 

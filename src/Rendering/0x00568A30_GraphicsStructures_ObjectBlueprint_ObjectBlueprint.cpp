@@ -1,4 +1,5 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 class wstring {
 public:
@@ -48,10 +49,6 @@ public:
     ~SynchSafePointerList();
 };
 
-template<class T> class SynchSafePointer {
-public:
-    int ptr;
-};
 }
 
 namespace Math {

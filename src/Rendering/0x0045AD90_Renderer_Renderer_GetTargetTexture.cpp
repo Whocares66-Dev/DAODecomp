@@ -1,8 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* p);
-};
 }
 
 namespace Renderer {
@@ -18,7 +15,7 @@ public:
 void* Renderer::Renderer::GetTargetTexture(void* out)
 {
     volatile int dummy = 0;
-    Multithreading::SynchSafePointer* p = (Multithreading::SynchSafePointer*)out;
-    p->Multithreading::SynchSafePointer::SynchSafePointer(&unk14);
+    Multithreading::SynchSafePointer<void>* p = (Multithreading::SynchSafePointer<void>*)out;
+    p->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(&unk14);
     return out;
 }

@@ -1,6 +1,7 @@
 #include <intrin.h>
 #include "Eclipse/IGraphics.h"
 #include "GuiMovieSet.h"
+#include "Multithreading/SynchSafePointer.h"
 
 void __cdecl _invalid_parameter_noinfo();
 class GFxMovieView;
@@ -19,14 +20,6 @@ struct GPtr {
 };
 
 namespace Multithreading {
-template<class T>
-struct SynchSafePointer {
-    T* target;
-    unsigned char weak;
-
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 struct GuiMovieEntry {

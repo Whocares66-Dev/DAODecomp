@@ -2,16 +2,10 @@
 
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "Multithreading/SynchSafePointer.h"
 
 
 namespace Multithreading {
-template<class T>
-struct SynchSafePointer {
-    void* ptr;
-    int unk4;
-    void Release();
-    ~SynchSafePointer();
-};
 }
 
 namespace TexManager {

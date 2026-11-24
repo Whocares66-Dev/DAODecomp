@@ -1,10 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x004D74F0 BinkVideo::ReleaseDrawResources.
 
 namespace Multithreading {
-template <class T>
-struct SynchSafePointer {
-    void operator=(void* p);
-};
 }
 
 namespace Graphics {

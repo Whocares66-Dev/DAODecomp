@@ -1,13 +1,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	void* target;
-	bool weak;
-	SynchSafePointer& operator=(const SynchSafePointer& other);
-};
 }
 
 // FUNCTION: 0x004D74A0

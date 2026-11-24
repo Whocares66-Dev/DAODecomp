@@ -1,4 +1,5 @@
 #include "ResourceHandle.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 class wstring {
 public:
@@ -9,13 +10,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    void* target;
-    unsigned int unk4;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace GraphicsStructures {
@@ -36,17 +30,17 @@ public:
     virtual void vf30();
     virtual void vf34();
     virtual void vf38();
-    virtual Multithreading::SynchSafePointer Load(std::wstring* name);
+    virtual Multithreading::SynchSafePointer<void> Load(std::wstring* name);
     static GraphicsStructuresManager* Get();
 };
-Multithreading::SynchSafePointer CreateWithRenderDevice(std::wstring* name);
+Multithreading::SynchSafePointer<void> CreateWithRenderDevice(std::wstring* name);
 }
 
 class CAppearance {
 public:
     char pad0[0x1C8];
     std::wstring headMorphName;                 // +0x1C8
-    Multithreading::SynchSafePointer morphRef;  // +0x1E4
+    Multithreading::SynchSafePointer<void> morphRef;  // +0x1E4
 
     void* GetHeadMorph(bool loadNow);
 };

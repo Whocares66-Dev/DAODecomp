@@ -1,12 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer() {}
-    SynchSafePointer(const SynchSafePointer& other);
-    ~SynchSafePointer();
-    void* target;
-    int unk4;
-};
 }
 namespace Animation {
 class AnimationManager {
@@ -19,8 +12,8 @@ public:
     virtual void SetPaused(unsigned char);
     virtual void SetTimeScale(double);
     virtual void* GetTree(void*, void*);
-    virtual Multithreading::SynchSafePointer GetAnimation(void* name);
-    virtual Multithreading::SynchSafePointer FindAnimation(void* name);
+    virtual Multithreading::SynchSafePointer<void> GetAnimation(void* name);
+    virtual Multithreading::SynchSafePointer<void> FindAnimation(void* name);
     virtual void* FindTree(void*, void*);
     virtual void* CreateTreeFromXml(void*, void*, unsigned int);
     virtual void ListTreeClips(void*, void*, void*);
@@ -36,13 +29,13 @@ public:
     virtual void PurgeReleased();
     virtual void RegisterAnimation(void*, void*);
     virtual void RegisterTree(void*, void*);
-    virtual Multithreading::SynchSafePointer LoadAnimation(void* name);
+    virtual Multithreading::SynchSafePointer<void> LoadAnimation(void* name);
 };
 }
 // FUNCTION: 0x0080F8B0
-Multithreading::SynchSafePointer Animation::AnimationManager::GetAnimation(void* name)
+Multithreading::SynchSafePointer<void> Animation::AnimationManager::GetAnimation(void* name)
 {
-    Multithreading::SynchSafePointer local = this->FindAnimation(name);
+    Multithreading::SynchSafePointer<void> local = this->FindAnimation(name);
     if (local.target != 0) {
         return local;
     }

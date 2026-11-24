@@ -22,6 +22,7 @@ struct list {
 }
 
 #include <windows.h>
+#include "Multithreading/SynchSafePointer.h"
 
 namespace std {
 struct wstring {
@@ -32,15 +33,6 @@ struct wstring {
 }
 
 namespace Multithreading {
-template<class T>
-struct SynchSafePointer {
-    T* target;
-    unsigned char weak;
-    void CopyFrom(const SynchSafePointer& o);
-    SynchSafePointer(const SynchSafePointer& o) { CopyFrom(o); }
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace EC {

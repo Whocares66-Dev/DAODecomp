@@ -1,5 +1,6 @@
 #include "GraphicsStructures/Mesh.h"
 #include <new>
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 template<> basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> basic_string<wchar_t>::~basic_string();
@@ -31,15 +32,6 @@ public:
 };
 }
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
- SynchSafePointer(void*);
- SynchSafePointer(const SynchSafePointer&);
- void Release();
- ~SynchSafePointer() { Release(); }
- T* Get();
- T* target; unsigned char weak;
-};
 }
 struct VertexBufferBinding { DevBuffer* buffer; unsigned offset; unsigned unk8; unsigned stride; VertexBufferBinding(GraphicsStructures::Mesh* m, unsigned s) : buffer(m->deviceBuffer0), offset(0), unk8(0), stride(s) {} };
 namespace std {

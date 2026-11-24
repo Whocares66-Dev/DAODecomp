@@ -7,6 +7,7 @@
 #define capacity capacity; unsigned find(wchar_t, unsigned) const
 #define ReleaseResource LoadRimTextures(); void ReleaseResource
 #include "Resources.h"
+#include "Multithreading/SynchSafePointer.h"
 #undef ReleaseResource
 #undef capacity
 namespace Renderer { class ScaleformRenderer { public: void RefreshTextureHandles(); }; }
@@ -23,7 +24,6 @@ class NativeTexture { public:
 namespace SmartData { class Attribute { public: Graphics::NativeTexture* Get(); }; }
 class RefHandle { public: SmartData::Attribute* ptr; unsigned char weak; SmartData::Attribute* Get() const; };
 namespace Multithreading {
-template<class T> class SynchSafePointer { public: T* object; unsigned char weak; void Release(); ~SynchSafePointer() { Release(); } };
 }
 namespace Core {
 template<class K, class V> class Map {

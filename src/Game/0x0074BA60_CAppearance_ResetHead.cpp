@@ -2,16 +2,9 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 
 #include "ECBase/ECString.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Multithreading {
-    class SynchSafePointer {
-    public:
-        void* object;
-        int unk4;
-        SynchSafePointer(void* object);
-        void Release();
-        ~SynchSafePointer() { Release(); }
-    };
 }
 
 class CAppearance {
@@ -34,7 +27,7 @@ static __forceinline void SetMorphNamed(CAppearance* self, const ECBase::ECStrin
 void CAppearance::ResetHead()
 {
     bool on = true;
-    Multithreading::SynchSafePointer local(0);
+    Multithreading::SynchSafePointer<void> local(0);
     morphRef = reinterpret_cast<const ResourceHandle&>(local);
     SetMorphNamed(this, L"");
     headPartVariation[0] = on;

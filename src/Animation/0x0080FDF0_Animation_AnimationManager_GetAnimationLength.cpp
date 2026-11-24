@@ -1,23 +1,15 @@
 #include <windows.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
-public:
-    void Release();
-    ~SynchSafePointer() { Release(); }
-    __forceinline SynchSafePointer& operator=(const SynchSafePointer& other) {
-        ResourceHandle::operator=(other);
-        return *this;
-    }
-};
 }
 
 namespace Stub {
 class Folded {
 public:
-    int GetDword_0x0();
+    int Get();
 };
 }
 
@@ -80,7 +72,7 @@ float Animation::AnimationManager::GetAnimationLength(void* name)
         h = LoadAnimation(name);
     }
     if (h.target != 0) {
-        Animation::ModelAnimation* m = (Animation::ModelAnimation*)((Stub::Folded*)&h)->GetDword_0x0();
+        Animation::ModelAnimation* m = (Animation::ModelAnimation*)((Stub::Folded*)&h)->Get();
         m->Load();
         result = m->duration;
     }

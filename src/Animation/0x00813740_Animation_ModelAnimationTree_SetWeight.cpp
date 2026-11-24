@@ -1,4 +1,5 @@
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 void __cdecl _invalid_parameter_noinfo();
 namespace GraphicsStructures {
 class Object;
@@ -20,13 +21,6 @@ public:
 }
 
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	SynchSafePointer(void* object);
-	~SynchSafePointer();
-	int pad0[2];
-};
 }
 
 namespace Animation {

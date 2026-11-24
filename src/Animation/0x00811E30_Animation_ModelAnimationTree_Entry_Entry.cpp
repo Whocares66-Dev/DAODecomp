@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Stub {
 class Guard {
 public:
@@ -6,13 +7,6 @@ public:
 }
 
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	~SynchSafePointer();
-	void Release();
-	int pad0[2];
-};
 }
 
 namespace Animation {

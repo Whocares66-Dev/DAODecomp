@@ -1,12 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x0058B9A0 GraphicsStructures::PHYLoader::~PHYLoader.
 
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace GraphicsStructures {

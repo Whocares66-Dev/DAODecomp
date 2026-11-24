@@ -1,13 +1,10 @@
 // Candidate for 0x00566410 GraphicsStructures::ObjectBlueprint::ExpandObjectBounds.
 #include <xmmintrin.h>
+#include "Multithreading/SynchSafePointer.h"
 
 namespace GraphicsStructures { class Mesh; }
 
 namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    T* target;
-    int unk4;
-};
 }
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
 

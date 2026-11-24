@@ -1,8 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-struct SynchSafePointer {
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 
@@ -29,7 +26,7 @@ struct TreeBase {
 };
 
 struct Map : TreeBase {
-    Multithreading::SynchSafePointer sync;
+    Multithreading::SynchSafePointer<void> sync;
     ~Map();
 };
 

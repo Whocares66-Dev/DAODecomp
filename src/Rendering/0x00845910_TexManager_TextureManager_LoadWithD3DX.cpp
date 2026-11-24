@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Stub {
 class Folded {
@@ -18,15 +19,6 @@ public:
 }
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    void* target;
-    unsigned char weak;
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer&);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace D3DDriver {
