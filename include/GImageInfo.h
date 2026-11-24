@@ -14,8 +14,8 @@ public:
     virtual ~GImageInfo() throw();
 
     // Primary vftable, after the deleting destructor.
-    virtual int vfunction2();
-    virtual int vfunction3();
+    virtual UInt GetWidth() const;
+    virtual UInt GetHeight() const;
     virtual GTexture* FUN_0090D460(GRenderer*);
     virtual void vf10();
 

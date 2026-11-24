@@ -12,8 +12,7 @@
 // Root GFxLoader.h, GFxLoaderImpl.h, GFxFontManagerStates.h and GFxSharedStateImpl.h still carry their own copies
 // with placeholder slot names; they should include this header instead.
 #include "GFxState.h"
-
-class GFxFileConstants {};
+#include "GFxResource.h"  // GFxFileConstants (the SDK class)
 
 class GFxSharedState : public GFxFileConstants {
 protected:

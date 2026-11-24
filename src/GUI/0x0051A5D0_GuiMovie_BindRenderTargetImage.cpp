@@ -43,11 +43,11 @@ public:
 
 __forceinline unsigned int ResourceHeader::GFxImageResource::GetWidth() {
     GImageInfo* p = (GImageInfo*)image.GetPtr();
-    return p ? p->vfunction2() : 0;
+    return p ? p->GetWidth() : 0;
 }
 __forceinline unsigned int ResourceHeader::GFxImageResource::GetHeight() {
     GImageInfo* p = (GImageInfo*)image.GetPtr();
-    return p ? p->vfunction3() : 0;
+    return p ? p->GetHeight() : 0;
 }
 
 #include "Eclipse/IGraphics.h"
@@ -123,7 +123,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
     GFxMovieDef* a = movieView->vf04();
     GFxImageResource* b = a->vf50(imageName->FUN_004C3AE0().c_str());
     if (b != 0) {
-        unsigned int r = b->vfunction3();
+        unsigned int r = b->GetHeight();
         if ((r & 0xff00) == 0x100) {
             if (width == -1) {
                 width = b->GetWidth();
@@ -142,7 +142,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
             int uVar6 = b->GetWidth();
             tex->InitTextureFromResource(&handle, uVar6, uVar5);
             GImageInfo* image = (GImageInfo*)b->image.GetPtr();
-            image->SetTexture(tex, image->vfunction2(), image->vfunction3());
+            image->SetTexture(tex, image->GetWidth(), image->GetHeight());
 
         }
     }

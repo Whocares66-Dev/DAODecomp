@@ -1,31 +1,39 @@
 #pragma once
-#include "GFxResourceKey/KeyInterface.h"
-#include "GRefCountBase.h"
-#include "GRefCountImpl.h"
-class GImageInfoBase;
+// GFxImageResource: the SDK class's layout and members (include/gfx/GFxImageResource.h: GFxResource, then pImageInfo
+// +0xC, Key +0x10, UseType +0x18; constructors 0x00913D70 and 0x0091DE90, GetResourceTypeCode 0x00913E00 = Image
+// type code | use). That header is not included: it pulls in the SDK's GFxLoader.h, an older version than the game's
+// loader layer (dev/2026-11-24-cluster-SG.md, SL). GImageInfoBase is still the root copy (GImageInfoBaseImpl.h).
 #include "GFxResource.h"
-struct Image;
-struct ImageVTable {
-    void (__thiscall *AddRef)(Image*);
-    void (__fastcall *Release)(Image*, int);
-};
-struct Image { int unk0, unk4; ImageVTable* vtable; };
-class GFxImageResource : public GFxResource {
+#include "GImageInfoBaseImpl.h"
+
+class GFxImageResource : public GFxResource
+{
+protected:
+    GPtr<GImageInfoBase> pImageInfo;
+    GFxResourceKey       Key;
+    ResourceUse          UseType;
+
 public:
-    GPtr<GImageInfoBase> image;
-    union { GFxResourceKey key; struct { int unk10, unk14; }; };
-    union { volatile unsigned unk18; unsigned int field18; };
-    virtual ~GFxImageResource() throw();
-    GFxImageResource(Image*, int) throw();
-    GFxImageResource(GImageInfoBase*, const GFxResourceKey&, unsigned) throw();
-    unsigned int GetWidth();
-    unsigned int GetHeight();
-    GFxResourceKey GetPair();
-    unsigned int vfunction3() { return vf08(); }
-    virtual void vfunction2(void*);
-    virtual int vf08();
+    GFxImageResource(GImageInfoBase* imageArg, ResourceUse useArg = Use_Bitmap)
+    {
+        pImageInfo = imageArg;
+        UseType = useArg;
+    }
+    GFxImageResource(GImageInfoBase* imageArg, const GFxResourceKey& keyArg, ResourceUse useArg = Use_Bitmap)
+    {
+        pImageInfo = imageArg;
+        Key = keyArg;
+        UseType = useArg;
+    }
+
+    inline GImageInfoBase* GetImageInfo() const { return pImageInfo.GetPtr(); }
+    inline void SetImageInfo(GImageInfoBase* imageInfoArg) { pImageInfo = imageInfoArg; }
+
+    inline UInt GetWidth() const { return pImageInfo ? pImageInfo->GetWidth() : 0; }
+    inline UInt GetHeight() const { return pImageInfo ? pImageInfo->GetHeight() : 0; }
+
+    const char* GetFileURL() const { return Key.GetFileURL(); }
+
+    virtual GFxResourceKey GetKey() { return Key; }
+    virtual UInt GetResourceTypeCode() const { return MakeTypeCode(RT_Image, UseType); }
 };
-
-
-
-
