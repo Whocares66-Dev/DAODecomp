@@ -16,8 +16,10 @@ using namespace SpeedTree;
 int FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance* a, const GraphicsStructures::SpeedTreeInstance* b)
 {
 	Math::Vector4f point(x, y, z);
-	Math::Vector4f deltaA(_mm_sub_ps(a->position.v, point.v));
-	Math::Vector4f deltaB(_mm_sub_ps(b->position.v, point.v));
+	Math::Vector4f deltaA;
+	deltaA.v = _mm_sub_ps(a->position.v, point.v);
+	Math::Vector4f deltaB;
+	deltaB.v = _mm_sub_ps(b->position.v, point.v);
 	float ay = deltaA.y;
 	float ax = deltaA.x;
 	float az = deltaA.z;

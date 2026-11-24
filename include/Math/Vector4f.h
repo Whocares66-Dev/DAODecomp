@@ -28,8 +28,6 @@ public:
     __forceinline Vector4f() {}
     __forceinline Vector4f(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     __forceinline Vector4f(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
-    // From a register (H2: ComputeStuckPosition; FartherFromPoint, SpeedTreeInstance build results so).
-    __forceinline Vector4f(__m128 m) { v = m; }
     __forceinline Vector4f(const Vector4f& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
     inline Vector4f& operator=(const Vector4f& other) {                     // out of line: 0x00461FA0 (COMDAT)
         if (this != &other) memcpy(this, &other, sizeof(*this));
