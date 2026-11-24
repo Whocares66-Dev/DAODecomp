@@ -1,7 +1,5 @@
+#include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-
-}
 
 __declspec(noinline) Math::VectorUA4f::VectorUA4f()
 {
@@ -11,11 +9,11 @@ __declspec(noinline) Math::VectorUA4f::VectorUA4f()
     w = 0.0f;
 }
 
-struct Vector4f { float x,y,z,w; Vector4f() : x(0.0f), y(0.0f), z(0.0f) {} };
+
 namespace GraphicsStructures {
 class ClothWind {
 public:
-    Vector4f direction;
+    Math::Vector4f direction;
     float channelResponse;
     float channelRateLimit;
     float strength;
@@ -27,7 +25,7 @@ public:
     float gustIntervalMax;
     float gustDirectionChange;
     int pad0[2];
-    Vector4f gustAxisRatio;
+    Math::Vector4f gustAxisRatio;
     bool useWorldWindParameters;
     bool useWorldWindDirection;
     bool scaleStrengthByWorldWind;
@@ -55,7 +53,7 @@ __declspec(noinline) void GraphicsStructures::ClothWind::Reset()
 
 // FUNCTION: 0x005867C0
 GraphicsStructures::ClothWind::ClothWind()
-    : channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f), gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f), gustDirectionChange(0.0f)
+    : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f), gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f), gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f)
 {
     useWorldWindParameters = true;
     useWorldWindDirection = true;

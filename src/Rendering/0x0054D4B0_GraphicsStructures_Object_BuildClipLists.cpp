@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "GraphicsStructures/ExportValue.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 namespace Animation { struct BlendTreeNode { int pad[7]; unsigned firstChild, childCount; float weight; int pad2[2]; }; }
@@ -19,7 +20,6 @@ public:
  T& back();
 };
 }
-namespace Math { struct Vector4f { float x,y,z,w; }; }
 namespace Animation {
 class ModelAnimationTree {
 public:

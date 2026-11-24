@@ -1,13 +1,10 @@
 // Candidate for 0x006ADE40 CCCreature::TurnToAngle.
+#include "Math/Vector4f.h"
 #include <dao_x87.h>
 
 struct Iterator { int a, b; };
 namespace std {
 template<class A, class B> struct pair { pair(); A first; B second; };
-}
-
-namespace Math {
-struct __declspec(align(16)) Vector4f { float x, y, z, w; };
 }
 
 class CDataArrays {
@@ -42,10 +39,7 @@ void CCCreature::TurnToAngle(float angle)
     float rad = (float)(-angle * 0.017453279346227646);
     float s, c;
     DAO_SinCos(rad, &s, &c);
-    Math::Vector4f v;
-    v.x = s;
-    v.y = c;
-    v.z = 0.0f;
+    Math::Vector4f v(s, c, 0.0f);
 
     char* obj = (char*)ptr2dc;
     char* node = *(char**)obj;

@@ -1,5 +1,5 @@
+#include "Math/Vector4f.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace Math { struct Vector4f { float x, y, z, w; }; }
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -70,7 +70,7 @@ public:
     virtual void vfBC();
     virtual void vfC0();
     virtual CCObject* GetObjectById(unsigned int objectId);
-    int pad0[0x41];
+    int pad0[0x3e];  // data starts at +0x10: a 16-aligned class pads after its vfptr
     ECBase::ECDynArray<unsigned int> attachedIds;
     int pad1[0x2];
     Math::Vector4f position;

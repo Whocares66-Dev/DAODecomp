@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "GraphicsStructures/VertexElement.h"
 #include <stddef.h>
 #include "Graphics/MaterialShader.h"  // verified class header (tools/adopt.py)
@@ -10,7 +11,6 @@ struct FUN_004C2480 : std::wstring {
 
 struct ShaderHandleEntry : Graphics::MaterialShader { void* GetDword_0x34(); };
 #pragma comment(linker, "/alternatename:?GetDword_0x34@ShaderHandleEntry@@QAEPAXXZ=?GetDword_0x34@MaterialShader@Graphics@@QAEPAXXZ")
-namespace Math { struct Vector4f { int a,b,c,d; }; }
 namespace D3DDriver { struct D3DStateChange { int a,b,c,d; }; }
 namespace std {
 template<class T> struct vector { void* proxy; T* first; T* last; T* end; vector(unsigned); void resize(unsigned); void _Tidy(); };

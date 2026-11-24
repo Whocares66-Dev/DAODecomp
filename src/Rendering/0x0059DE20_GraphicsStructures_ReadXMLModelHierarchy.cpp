@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "XML_Document_Node.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FlatRef.h"
@@ -67,10 +68,7 @@ __forceinline void SetOffset(Gff4::FlatRef* out, unsigned id, unsigned value) {
 }
 namespace Math {
 struct Vector3f { float x,y,z; int unkC; Vector3f() : x(0.0),y(0.0),z(0.0) {} };
-struct __declspec(align(16)) Vector4f {
- float x,y,z,w;
- Vector4f(float a,float b,float c,float d):x(a),y(b),z(c),w(d) {}
-};
+
 }
 __forceinline void SetVector(Gff4::FlatRef* out, unsigned id, const Math::Vector4f& value) {
  out->SetVector4Field(GetField(out, id), &value.x);

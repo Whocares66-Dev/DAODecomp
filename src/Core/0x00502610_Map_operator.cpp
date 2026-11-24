@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <new>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #include <map>
@@ -15,10 +16,6 @@ template<> struct vector<void*> {
     int pad[4];
 };
 template<class T> inline vector<T>::~vector() throw() { ((vector<void*>*)this)->_Tidy(); }
-}
-namespace Math {
-
-struct Vector4f { float x, y, z, w; };
 }
 namespace ECBase {
 template<class T> struct ECDynArray {

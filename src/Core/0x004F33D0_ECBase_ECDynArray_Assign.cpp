@@ -1,9 +1,5 @@
+#include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace Math {
-struct Vector4f { float x, y, z, w; };
-
-}
-
 namespace std {
 void* _Copy_opt(void* first, void* last, void* dest);
 }

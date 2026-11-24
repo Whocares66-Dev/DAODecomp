@@ -1,10 +1,5 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-};
-}
 
 class Vector3 {
 public:
@@ -55,14 +50,11 @@ public:
 // FUNCTION: 0x00695540
 void CCObject::SetPosition(const Math::Vector4f* pos, bool force)
 {
-    Math::Vector4f old;
     if (!force) {
         if (!Vector3::NotEquals(pos, &position)) return;
     }
-    old.x = position.x;
-    __m128 v = *(const __m128*)pos;
-    old.y = position.y;
-    old.z = position.z;
+    Math::Vector4f old(position.x, position.y, position.z);
+    __m128 v = pos->v;
     _mm_store_ps(&position.x, v);
     groundCacheValid = 0;
     OnPositionChanged((int)&old, 0);

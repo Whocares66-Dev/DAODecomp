@@ -1,9 +1,7 @@
+#include "Math/Vector4f.h"
 #include <windows.h>
 #include "Vec4Vector.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-    struct Vector4f { float x, y, z, w; };
-}
 
 namespace std {
     template<class T> class vector {

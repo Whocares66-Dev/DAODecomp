@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CCCreatureStats;
@@ -34,7 +35,7 @@ public:
     int pad0[0x190/4];
     CreatureProperties properties;
 };
-struct Vector4f { float x,y,z,w; };
+using Math::Vector4f;
 class ThreatTable {
 public:
     void UpdateAndSort(float amount, Vector4f* position);

@@ -1,11 +1,10 @@
+#include "Math/Vector4f.h"
 namespace Math {
 struct Vector3 {
     float x, y, z, w;
     Vector3();
 };
-struct Vector4f {
-    float x, y, z, w;
-};
+
 }
 
 namespace ECBase {

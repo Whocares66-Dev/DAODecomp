@@ -1,13 +1,7 @@
+#include "Math/Vector4f.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
 struct Vec4 { float x, y, z, w; };
-
-namespace Math {
-struct Vector4f {
-    static float* __cdecl ScaledXYZ(float* out, float* v, float s);
-    static void* UnitZW();
-};
-}
 
 namespace SmartData {
 struct Attribute {

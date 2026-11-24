@@ -1,6 +1,6 @@
+#include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 namespace std { struct wstring { int pad[7]; wstring(); ~wstring(); }; }
-namespace Math { class Vector4f { public: static void* Zero(); }; }
 class TintBlock { public: std::wstring name; int colourStorage[40]; TintBlock(); };
 // FUNCTION: 0x00748280
 TintBlock::TintBlock() {

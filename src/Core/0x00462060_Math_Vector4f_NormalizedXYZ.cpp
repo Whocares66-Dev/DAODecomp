@@ -1,28 +1,12 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <math.h>
 
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f* NormalizeW();
-    static float __cdecl Dot4(void* a, void* b);
-    static float* __cdecl NormalizedXYZ(float* out, float* v);
-};
-}
-
 // FUNCTION: 0x00462060
-float* __cdecl Math::Vector4f::NormalizedXYZ(float* out, float* v) {
-    __declspec(align(16)) Math::Vector4f local;
-    local.x = v[0];
-    local.y = v[1];
-    local.z = v[2];
-    local.w = v[3];
+float* __cdecl Math::Vector4f::NormalizedXYZ(float* out, const float* v) {
+    Math::Vector4f local(v[0], v[1], v[2], v[3]);
     local.NormalizeW();
-    float d = Dot4(&local, &local);
+    float d = Dot4(local, local);
     if (d <= 1e-06f) {
         static int s_guard;
         static float s_unitX;

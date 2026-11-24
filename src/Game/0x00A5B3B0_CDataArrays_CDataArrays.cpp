@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 namespace std {
 template<class T> class vector {
 public:
@@ -19,10 +20,6 @@ public:
     ~Array();
     int pad[4];
 };
-}
-
-namespace Math {
-struct Vector4f { float x, y, z, w; };
 }
 
 namespace ECBase {

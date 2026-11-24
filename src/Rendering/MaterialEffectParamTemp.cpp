@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "../../include/Graphics/MaterialEffectParamTemp.h"
 #include "Graphics/MaterialArtParameter.h"  // verified class header (tools/adopt.py)
 // Isolate the standalone header's duplicate dependency declarations.
@@ -74,9 +75,6 @@ public:
     unsigned short WideToLongSigned();
 };
 
-namespace Math {
-struct Vector4f { float v[4]; };
-}
 
 namespace Renderer {
 void* __cdecl FindFrameBufferEffect(void* name);

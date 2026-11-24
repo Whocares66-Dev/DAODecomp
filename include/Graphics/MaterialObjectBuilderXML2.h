@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #pragma once
 #include <wchar.h>
 #include <stdlib.h>
@@ -13,7 +14,6 @@ public:
     ECString* Assign(const wchar_t*);
 };
 }
-namespace Math { class Vector4f { public: float x,y,z,w; }; }
 namespace std {
 class wstring : public ECBase::ECString {
 public:

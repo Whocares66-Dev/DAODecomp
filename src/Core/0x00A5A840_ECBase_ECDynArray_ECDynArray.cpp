@@ -1,9 +1,4 @@
-namespace Math {
-struct Vector4f {
-    int pad[4];
-};
-}
-
+#include "Math/Vector4f.h"
 namespace GraphicsStructures {
 template<class T> struct Array {
     void* operator=(void* other);

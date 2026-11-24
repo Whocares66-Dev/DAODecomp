@@ -1,15 +1,8 @@
 // Candidate for 0x0074CC80 CCPlaceable::GetModelTopHeight.
 
+#include "Math/Vector4f.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-namespace Math {
-__declspec(align(16)) class Vector4f {
-public:
-    Vector4f();
-    float x, y, z, w;
-};
-}
-
 class BoundsNode {
 public:
     virtual void vf00();

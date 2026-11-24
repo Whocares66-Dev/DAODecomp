@@ -1,15 +1,5 @@
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f& operator=(const Vector4f& other);
-};
-}
-
 // FUNCTION: 0x00461FA0
+#include "Math/Vector4f.h"
 Math::Vector4f& Math::Vector4f::operator=(const Vector4f& other) {
     if (this != &other) {
         *(int*)&x = *(const int*)&other.x;

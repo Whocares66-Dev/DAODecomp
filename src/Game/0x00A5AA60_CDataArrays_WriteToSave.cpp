@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -14,11 +15,6 @@ namespace std {
             if(!(i < Size())) _invalid_parameter_noinfo();
             return first[i];
         }
-    };
-}
-namespace Math {
-    struct Vector4f {
-        float x,y,z,w;
     };
 }
 namespace ECBase {

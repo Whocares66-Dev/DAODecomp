@@ -1,16 +1,6 @@
+#include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
-
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static float Distance2D(const Vector4f* a, const Vector4f* b);
-};
-}
 
 // FUNCTION: 0x0067A000
 float Math::Vector4f::Distance2D(const Vector4f* a, const Vector4f* b) {

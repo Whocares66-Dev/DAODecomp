@@ -1,12 +1,6 @@
+#include "Math/Vector4f.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace Math {
-class Vector4f {
-public:
-    Vector4f(bool unitW);
-    float x, y, z, w;
-};
-}
 
 namespace Physics {
 class JointPrototype {

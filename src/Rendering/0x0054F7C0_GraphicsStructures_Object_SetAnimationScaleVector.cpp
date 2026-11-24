@@ -1,12 +1,8 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x0054F7C0 GraphicsStructures::Object::SetAnimationScaleVector. Check: python tools/daocheck.py <this file>
 #include <xmmintrin.h>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-};
-}
 
 namespace GraphicsStructures {
 class Object {

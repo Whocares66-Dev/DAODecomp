@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 namespace std {
 struct wstring {
     int pad[7];
@@ -19,10 +20,6 @@ public:
     hash_map(const hash_map& other);
     ~hash_map();
 };
-}
-
-namespace Math {
-struct Vector4f { float x, y, z, w; };
 }
 
 struct StringMap {

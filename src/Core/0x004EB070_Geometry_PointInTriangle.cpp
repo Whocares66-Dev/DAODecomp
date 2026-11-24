@@ -1,10 +1,5 @@
+#include "Math/Vector4f.h"
 #include <intrin.h>
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float v[4];
-};
-}
 
 class Geometry {
 public:

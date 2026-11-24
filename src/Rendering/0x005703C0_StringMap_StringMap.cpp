@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <functional>
 namespace std {
 struct wstring {
@@ -24,9 +25,6 @@ public:
 };
 }
 
-namespace Math {
-struct Vector4f { float x, y, z, w; };
-}
 
 template<class T> class StringMap {
 public:

@@ -1,9 +1,7 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <string.h>
 
-namespace Math {
-__declspec(align(16)) struct Vector4f { float x, y, z, w; };
-}
 
 namespace EC {
 

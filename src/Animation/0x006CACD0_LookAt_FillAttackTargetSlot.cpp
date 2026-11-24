@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x006CACD0 LookAt::FillAttackTargetSlot.
 #include "LookAt/AimInfo.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
@@ -13,9 +14,6 @@ struct CombatData {
     int attackTargetId;
 };
 
-namespace Math {
-struct Vector4f { float x, y, z, w; };
-}
 
 struct CProjectile {
     char pad0[0x4a8];
