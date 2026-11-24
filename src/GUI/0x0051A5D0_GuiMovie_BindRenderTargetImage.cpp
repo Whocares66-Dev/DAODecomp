@@ -2,12 +2,7 @@
 #include "GRefCountImpl.h"
 #include <windows.h>
 #include "ResourceHandle.h"
-// These independently reconstructed headers contain overlapping dependency classes.
-// Keep the complete image-info hierarchy and its texture-returning renderer interface.
-namespace ResourceHeader {
 #include "GFxImageResource.h"  // verified class header (tools/adopt.py)
-}
-using ResourceHeader::GFxImageResource;
 #include "GRenderer.h"
 #include "GImageInfo.h"  // verified class header (tools/adopt.py)
 
@@ -41,14 +36,6 @@ public:
 }
 
 
-__forceinline unsigned int ResourceHeader::GFxImageResource::GetWidth() {
-    GImageInfo* p = (GImageInfo*)image.GetPtr();
-    return p ? p->GetWidth() : 0;
-}
-__forceinline unsigned int ResourceHeader::GFxImageResource::GetHeight() {
-    GImageInfo* p = (GImageInfo*)image.GetPtr();
-    return p ? p->GetHeight() : 0;
-}
 
 #include "Eclipse/IGraphics.h"
 namespace Renderer {
@@ -123,7 +110,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
     GFxMovieDef* a = movieView->vf04();
     GFxImageResource* b = a->vf50(imageName->FUN_004C3AE0().c_str());
     if (b != 0) {
-        unsigned int r = b->GetHeight();
+        unsigned int r = b->GetResourceTypeCode();
         if ((r & 0xff00) == 0x100) {
             if (width == -1) {
                 width = b->GetWidth();
@@ -141,7 +128,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
             unsigned int uVar5 = b->GetHeight();
             int uVar6 = b->GetWidth();
             tex->InitTextureFromResource(&handle, uVar6, uVar5);
-            GImageInfo* image = (GImageInfo*)b->image.GetPtr();
+            GImageInfo* image = (GImageInfo*)b->GetImageInfo();
             image->SetTexture(tex, image->GetWidth(), image->GetHeight());
 
         }
