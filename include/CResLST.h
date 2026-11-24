@@ -3,6 +3,8 @@
 #include "Resources.h"
 #include "ResRef.h"
 
+class CResRef;
+
 class CResGFF {
 public:
     CResGFF(unsigned short resType, const ECBase::ECString& fileType, ResRef* name);
@@ -16,10 +18,17 @@ public:
     char padA9[3];
     Resources resourceAC;
     int unkB0;
+    // the GFF readers (CResGFF's own members, 0x00A361B0..0x00A37130)
+    int GetRootStruct(unsigned*);
+    int GetList(void*, unsigned*, char*);
+    unsigned GetListCount(void*);
+    int GetListElement(unsigned*, void*, unsigned);
+    unsigned ReadFieldDWORD(void*, char*, int*, unsigned);
+    ResRef ReadFieldCResRef(void*, char*, int*, const CResRef&);
 };
 
 class CResLST : public CResGFF {
 public:
     CResLST(ResRef* arg);
-    virtual ~CResLST();
+    // no destructor of its own: ~CSAreaList calls CResGFF::~CResGFF (0x00A36130) directly
 };
