@@ -5,23 +5,6 @@
 #include "gfx/GContainers.h"
 
 #include <stdlib.h>
-
-GASRecursionGuard::GASRecursionGuard(const GASArrayObject* thisArg) :
-ThisPtr(thisArg)
-{
-    ThisPtr->CallProlog();
-}
-
-GASRecursionGuard::~GASRecursionGuard()
-{
-    ThisPtr->CallEpilog();
-}
-
-int GASRecursionGuard::Count() const
-{
-    return ThisPtr->RecursionCount;
-}
-
 // FUNCTION: 0x009B5D90
 static bool GAS_ParseNumber(const char* strArg, GASNumber* retValArg)
 {
@@ -119,76 +102,6 @@ int GASArraySortFunctor::Compare(const GASValue* aArg, const GASValue* bArg) con
     return 0;
 }
 
-GASArraySortOnFunctor::GASArraySortOnFunctor(GASObjectInterface* pThisArg,
-const GTL::garray_cc<GASString>& fieldArrayArg,
-const GTL::garray<int>& flagsArrayArg,
-GASEnvironment* envArg,
-const GFxLog* logArg) :
-This(pThisArg),
-FieldArray(&fieldArrayArg),
-Env(envArg),
-LogPtr(logArg)
-{
-    FunctorArray.resize(flagsArrayArg.size());
-    unsigned iVar;
-    for(iVar = 0; iVar < FunctorArray.size(); iVar++)
-    {
-        FunctorArray[iVar] = GASArraySortFunctor(pThisArg,
-        flagsArrayArg[iVar],
-        0,
-        envArg,
-        logArg);
-    }
-}
-
-int GASArraySortOnFunctor::Compare(const GASValue* aArg, const GASValue* bArg) const
-{
-    GASValue dummyVar;
-    if(aArg == 0) aArg = &dummyVar;
-    if(bArg == 0) bArg = &dummyVar;
-    int cmpValVar = 0;
-
-    unsigned iVar;
-    GASSERT(Env);
-    GASStringContext *scVar = Env->GetSC();
-
-    for(iVar = 0; iVar < FunctorArray.size(); iVar++)
-    {
-        GASObjectInterface* objAVar = aArg->ToObjectInterface(Env);
-        GASObjectInterface* objBVar = bArg->ToObjectInterface(Env);
-        if(objAVar && objBVar)
-        {
-            GASValue valAVar;
-            GASValue valBVar;
-            const GASString& fieldNameVar = (*FieldArray)[iVar];
-            if(objAVar->GetMemberRaw(scVar, fieldNameVar, &valAVar) &&
-            objBVar->GetMemberRaw(scVar, fieldNameVar, &valBVar))
-            {
-                cmpValVar = FunctorArray[iVar].Compare(&valAVar, &valBVar);
-                if(cmpValVar) return cmpValVar;
-            }
-        }
-    }
-    return 0;
-}
-
-GASArrayObject::GASArrayObject(GASEnvironment* envArg) :
-LogPtr(envArg->GetLog()), Elements(), StringValue(), RecursionCount(0)
-{
-    Set__proto__(envArg->GetSC(), envArg->GetPrototype(GASBuiltin_Array));
-}
-
-GASArrayObject::GASArrayObject(GASStringContext *scArg) :
-LogPtr(0), Elements(), StringValue(), RecursionCount(0)
-{
-    GUNUSED(scArg);
-}
-
-GASArrayObject::~GASArrayObject()
-{
-    Resize(0);
-}
-
 // FUNCTION: 0x009B6520
 bool GASArrayObject::RecursionLimitReached() const
 {
@@ -200,108 +113,10 @@ bool GASArrayObject::RecursionLimitReached() const
     return false;
 }
 
-void GASArrayObject::Resize(int sizeArg)
-{
-    if(sizeArg < 0) sizeArg = 0;
-    UPInt iVar;
-    UPInt newSizeVar = (UPInt)sizeArg;
-    UPInt oldSizeVar = Elements.size();
-    for(iVar = newSizeVar; iVar < oldSizeVar; iVar++)
-    {
-        delete Elements[iVar];
-    }
-    Elements.resize(newSizeVar);
-    for(iVar = oldSizeVar; iVar < newSizeVar; iVar++)
-    {
-        Elements[iVar] = 0;
-    }
-}
-
-void GASArrayObject::ShallowCopyFrom(const GASArrayObject& aoArg)
-{
-    Elements.resize(aoArg.Elements.size());
-    UPInt iVar, nVar;
-    for(iVar = 0, nVar = Elements.size(); iVar < nVar; iVar++)
-    {
-        Elements[iVar] = aoArg.Elements[iVar];
-    }
-}
-
-void GASArrayObject::MakeDeepCopy()
-{
-    unsigned iVar;
-    for(iVar = 0; iVar < Elements.size(); iVar++)
-    {
-        if(Elements[iVar] != 0)
-        {
-            GASValue* newValVar = new GASValue(*Elements[iVar]);
-            Elements[iVar] = newValVar;
-        }
-    }
-}
-
 // FUNCTION: 0x009B6E20
 void GASArrayObject::DetachAll()
 {
     Elements.clear();
-}
-
-const char* GASArrayObject::JoinToString(GASEnvironment* pEnvArg, const char* pDelimiterArg) const
-{
-    StringValue = "";
-    GASValue undefinedVar;
-
-    for(unsigned iVar = 0; iVar < Elements.size(); iVar++)
-    {
-        if (iVar) StringValue += pDelimiterArg;
-
-        if (Elements[iVar] != 0)
-        {
-            GASString sVar(Elements[iVar]->ToString(pEnvArg));
-            StringValue += sVar.ToCStr();
-        }
-        else
-        {
-            GASString sVar(undefinedVar.ToString(pEnvArg));
-            StringValue += sVar.ToCStr();
-        }
-    }
-    return StringValue.ToCStr();
-}
-
-void GASArrayObject::Concat(const GASValue& valArg)
-{
-    GASRecursionGuard rgVar(this);
-    if(RecursionLimitReached()) return;
-
-    GASObject* pObjVar = valArg.ToObject();
-    if(pObjVar && pObjVar->GetObjectType() == GASObjectInterface::Object_Array)
-    {
-        GASArrayObject* pArrayVar = (GASArrayObject*)pObjVar;
-        if(pArrayVar->Elements.size())
-        {
-            UInt oldSizeVar = (UInt)Elements.size();
-            Resize((int)(oldSizeVar + pArrayVar->Elements.size()));
-            for(UPInt iVar = 0; iVar < pArrayVar->Elements.size(); iVar++)
-            {
-                Elements[oldSizeVar + iVar] = new GASValue(*pArrayVar->Elements[iVar]);
-            }
-        }
-    }
-    else
-    {
-        Elements.push_back(new GASValue(valArg));
-    }
-}
-
-void GASArrayObject::PushBack(const GASValue& valArg)
-{
-    Elements.push_back(new GASValue(valArg));
-}
-
-void GASArrayObject::PushBack()
-{
-    Elements.push_back(0);
 }
 
 // FUNCTION: 0x009B68B0
@@ -329,38 +144,6 @@ void GASArrayObject::RemoveElements(int startArg, int countArg)
             Elements[iVar] = 0;
         }
         Elements.resize(Elements.size() - countArg);
-    }
-}
-
-void GASArrayObject::InsertEmpty(int startArg, int countArg)
-{
-    int iVar;
-    int oldSizeVar = (int)Elements.size();
-    Elements.resize(oldSizeVar + countArg);
-    if(oldSizeVar)
-    {
-        for(int iVar = (int)Elements.size() - 1; iVar >= startArg + countArg; --iVar)
-        {
-            Elements[iVar] = Elements[iVar - countArg];
-        }
-    }
-    for(iVar = 0; iVar < countArg; iVar++)
-    {
-        Elements[startArg + iVar] = 0;
-    }
-}
-
-void GASArrayObject::PopFront()
-{
-    if(Elements.size())
-    {
-        delete Elements[0];
-        for(unsigned iVar = 1; iVar < Elements.size(); iVar++)
-        {
-            Elements[iVar-1] = Elements[iVar];
-        }
-        Elements[Elements.size() - 1] = 0;
-        Elements.resize(Elements.size() - 1);
     }
 }
 
@@ -791,15 +574,6 @@ void GAS_ArrayUnshift(const GASFnCall& fnArg)
     fnArg.Result->SetInt(pThisVar->GetSize());
 }
 
-void GAS_ArrayLength(const GASFnCall& fnArg)
-{
-    CHECK_THIS_PTR(fnArg, Array, "Array");
-    GASArrayObject* pThisVar = (GASArrayObject*) fnArg.ThisPtr;
-    GASSERT(pThisVar);
-
-    fnArg.Result->SetInt(pThisVar->GetSize());
-}
-
 void GAS_ArrayValueOf(const GASFnCall& fnArg)
 {
 
@@ -846,122 +620,6 @@ int GASArrayObject::ParseIndex(const GASString& nameArg)
     return atoi(nameArg.ToCStr());
 }
 
-bool GASArrayObject::SetMember(GASEnvironment* envArg, const GASString& nameArg, const GASValue& valArg, const GASPropFlags& flagsArg)
-{
-    int idxVar;
-    if (envArg->GetBuiltin(GASBuiltin_length).CompareBuiltIn_CaseCheck(nameArg, envArg->IsCaseSensitive()))
-    {
-        int nlenVar = (int)valArg.ToNumber(0);
-        Resize((nlenVar < 0) ? 0 : nlenVar);
-        return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
-    }
-    else if((idxVar = ParseIndex(nameArg)) >= 0)
-    {
-        if(idxVar >= (int)Elements.size())
-        {
-            Resize(idxVar + 1);
-        }
-        if(Elements[idxVar] == 0)
-        {
-            Elements[idxVar] = new GASValue();
-        }
-        *Elements[idxVar] = valArg;
-        return true;
-    }
-    else
-    {
-        return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
-    }
-}
-
-bool GASArrayObject::GetMemberRaw(GASStringContext *scArg, const GASString& nameArg, GASValue* valArg)
-{
-    int idxVar;
-    if((idxVar = ParseIndex(nameArg)) >= 0)
-    {
-        if(idxVar >= (int)Elements.size() || Elements[idxVar] == 0)
-        {
-            valArg->SetUndefined();
-            return true;
-        }
-        *valArg = *Elements[idxVar];
-        return true;
-    }
-    else
-
-    if (scArg->GetBuiltin(GASBuiltin_length).CompareBuiltIn_CaseCheck(nameArg, scArg->IsCaseSensitive()))
-    {
-        if (Elements.size() > 0 || !HasMember(scArg, nameArg, false))
-        {
-            valArg->SetInt((int)Elements.size());
-            return true;
-        }
-
-    }
-    return GASObject::GetMemberRaw(scArg, nameArg, valArg);
-}
-
-bool GASArrayObject::DeleteMember(GASStringContext *scArg, const GASString& nameArg)
-{
-
-    if (nameArg.GetSize() > 0 && isdigit (nameArg[0]))
-    {
-        int indexVar;
-        if((indexVar = ParseIndex(nameArg)) >= 0)
-        {
-            SetElement(indexVar, GASValue());
-            return true;
-        }
-        return false;
-    }
-    return GASObject::DeleteMember(scArg, nameArg);
-}
-
-void GASArrayObject::VisitMembers(GASStringContext *scArg, MemberVisitor *visitorArg, UInt visitFlagsArg) const
-{
-
-    GASObject::VisitMembers(scArg, visitorArg, visitFlagsArg);
-
-    UPInt iVar, nVar = Elements.size();
-    UPInt n1Var = (nVar > GASBuiltinConst_DigitMax_) ? (GASBuiltinConst_DigitMax_+1) : nVar;
-    char bufferVar[20];
-
-    for(iVar = 0; iVar < n1Var; ++iVar)
-    {
-        if (!Elements[iVar]) continue;
-        visitorArg->Visit(scArg->GetBuiltin((GASBuiltinType)(GASBuiltin_0 + iVar)), *Elements[iVar], 0);
-    }
-    for(; iVar < nVar; ++iVar)
-    {
-        if (!Elements[iVar]) continue;
-        gfc_sprintf(bufferVar, sizeof (bufferVar), "%d", iVar);
-        visitorArg->Visit(scArg->CreateString(bufferVar), *Elements[iVar], 0);
-    }
-}
-
-const char* GASArrayObject::GetTextValue(GASEnvironment* pEnvArg) const
-{
-    GASRecursionGuard rgVar(this);
-    if (RecursionLimitReached()) return "";
-    return JoinToString(pEnvArg, ",");
-}
-
-GASObjectInterface::ObjectType GASArrayObject::GetObjectType() const
-{
-    return Object_Array;
-}
-
-void GASArrayObject::InitArray(const GASFnCall& fnArg)
-{
-
-    GASValue indexNumberVar;
-    for (int iVar = 0; iVar < fnArg.NArgs; iVar++)
-    {
-        indexNumberVar.SetInt(iVar);
-        SetMember(fnArg.Env, indexNumberVar.ToString(fnArg.Env), fnArg.Arg(iVar));
-    }
-}
-
 // FUNCTION: 0x009B64C0
 bool GASArrayObject::HasMember(GASStringContext *scArg, const GASString& nameArg, bool inclPrototypesArg)
 {
@@ -976,61 +634,3 @@ bool GASArrayObject::HasMember(GASStringContext *scArg, const GASString& nameArg
     return GASObject::HasMember(scArg, nameArg, inclPrototypesArg);
 }
 
-GASArrayProto::GASArrayProto(GASStringContext *scArg, GASObject* prototypeArg, const GASFunctionRef& constructorArg) :
-GASPrototype<GASArrayObject>(scArg, prototypeArg, constructorArg)
-{
-    InitFunctionMembers(scArg, GASArrayFunctionTable, prototypeArg);
-}
-
-void GASArrayProto::GlobalCtor(const GASFnCall& fnArg)
-{
-    GPtr<GASArrayObject> aoVar = *new GASArrayObject(fnArg.Env);
-    aoVar->SetMember(fnArg.Env, fnArg.Env->GetBuiltin(GASBuiltin_length),
-    GASValue(int(0)), GASPropFlags::PropFlag_DontEnum);
-
-    if (fnArg.NArgs == 0)
-    {
-    }
-    else if (fnArg.NArgs == 1 && fnArg.Arg(0).IsNumber())
-    {
-        aoVar->Resize((int)fnArg.Arg(0).ToNumber(fnArg.Env));
-    }
-    else
-    {
-
-        aoVar->InitArray (fnArg);
-    }
-
-    fnArg.Result->SetAsObject(aoVar.GetPtr());
-}
-
-void GASArrayProto::DeclareArray(const GASFnCall& fnArg)
-{
-    GPtr<GASArrayObject> aoVar = *new GASArrayObject(fnArg.Env);
-    aoVar->SetMember(fnArg.Env, fnArg.Env->GetBuiltin(GASBuiltin_length),
-    GASValue(int(0)), GASPropFlags::PropFlag_DontEnum);
-
-    GASFunctionRef ctorVar = fnArg.Env->GetConstructor(GASBuiltin_Array);
-    aoVar->Set_constructor(fnArg.Env->GetSC(), ctorVar);
-
-    if (fnArg.NArgs == 0)
-    {
-    }
-    else
-    {
-
-        aoVar->InitArray (fnArg);
-    }
-
-    fnArg.Result->SetAsObject(aoVar.GetPtr());
-}
-
-GASArrayCtorFunction::GASArrayCtorFunction(GASStringContext *scArg) :
-GASFunctionObject (GASArrayProto::GlobalCtor)
-{
-    for(int iVar = 0; GASArrayConstTable[iVar].Name; iVar++)
-    {
-        SetConstMemberRaw(scArg, GASArrayConstTable[iVar].Name, GASArrayConstTable[iVar].Number,
-        GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
-    }
-}

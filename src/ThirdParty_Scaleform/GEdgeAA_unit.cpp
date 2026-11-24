@@ -5,13 +5,6 @@
 
 const unsigned GEdgeAA::VertexIdx[6] = {0, 1, 2, 0, 1, 2 };
 
-void GEdgeAA::RemoveAll()
-{
-    Vertices.removeAll();
-    Edges.removeAll();
-    MeshTriangles.removeAll();
-}
-
 // FUNCTION: 0x009F3600
 void GEdgeAA::AddVertex(const GPointType& vArg)
 {
@@ -144,106 +137,6 @@ bool GEdgeAA::buildEdgesFan(unsigned triIdxArg)
         lastEdgeVar = FanEdges[lastIdxVar++];
     }
     return false;
-}
-
-void GEdgeAA::calcIntersectionPoint(GCoordType widthArg, GCoordType limArg,
-unsigned startArg, unsigned endArg,
-GCoordType* xArg, GCoordType* yArg) const
-{
-    VertexType v1Var = triangleVertex(FanEdges[startArg], 0);
-    VertexType v2Var = triangleVertex(FanEdges[startArg], 1);
-    VertexType v3Var = triangleVertex(FanEdges[endArg], 0);
-    VertexType v4Var = triangleVertex(FanEdges[endArg], 1);
-    GCoordType vxVar = v2Var.x;
-    GCoordType vyVar = v2Var.y;
-    GCoordType len1Var = GMath2D::CalcDistance(v1Var, v2Var);
-    GCoordType len2Var = GMath2D::CalcDistance(v3Var, v4Var);
-    GCoordType epsilonVar = (len1Var + len2Var) * G_IntersectionEpsilonAA;
-    GCoordType dx1Var = widthArg * (v2Var.y - v1Var.y) / len1Var;
-    GCoordType dy1Var = widthArg * (v1Var.x - v2Var.x) / len1Var;
-    GCoordType dx2Var = widthArg * (v4Var.y - v3Var.y) / len2Var;
-    GCoordType dy2Var = widthArg * (v3Var.x - v4Var.x) / len2Var;
-
-    if(GMath2D::CalcIntersection(v1Var.x + dx1Var, v1Var.y + dy1Var,
-    v2Var.x + dx1Var, v2Var.y + dy1Var,
-    v3Var.x + dx2Var, v3Var.y + dy2Var,
-    v4Var.x + dx2Var, v4Var.y + dy2Var, xArg, yArg, epsilonVar))
-    {
-        GCoordType distVar = GMath2D::CalcDistance(*xArg, *yArg, vxVar, vyVar);
-        if (len1Var < len2Var)
-        len1Var = len2Var;
-        if (limArg > len1Var)
-        limArg = len1Var;
-        if(distVar > limArg)
-        {
-            GCoordType kVar = limArg / distVar;
-            *xArg = vxVar + (*xArg - vxVar) * kVar;
-            *yArg = vyVar + (*yArg - vyVar) * kVar;
-        }
-    }
-    else
-    {
-        if (len1Var > len2Var)
-        {
-            *xArg = v2Var.x + dx1Var;
-            *yArg = v2Var.y + dy1Var;
-        }
-        else
-        {
-            *xArg = v3Var.x + dx2Var;
-            *yArg = v3Var.y + dy2Var;
-        }
-    }
-}
-
-GCoordType GEdgeAA::trianglePerimeterSquare(const MeshTriType& triArg) const
-{
-    const VertexType& v1Var = Vertices[triArg.newVer[0]];
-    const VertexType& v2Var = Vertices[triArg.newVer[1]];
-    const VertexType& v3Var = Vertices[triArg.newVer[2]];
-    GCoordType dx1Var = v1Var.x - v2Var.x;
-    GCoordType dy1Var = v1Var.y - v2Var.y;
-    GCoordType dx2Var = v2Var.x - v3Var.x;
-    GCoordType dy2Var = v2Var.y - v3Var.y;
-    GCoordType dx3Var = v3Var.x - v1Var.x;
-    GCoordType dy3Var = v3Var.y - v1Var.y;
-    return dx1Var * dx1Var + dy1Var * dy1Var +
-    dx2Var * dx2Var + dy2Var * dy2Var +
-    dx3Var * dx3Var + dy3Var * dy3Var;
-}
-
-void GEdgeAA::correctCrossIntersection(const VertexType& iniVerArg,
-const MeshTriType& triArg,
-unsigned triVerIdxArg,
-VertexType* newVerArg,
-GCoordType widthArg) const
-{
-    GUNUSED(widthArg);
-
-    const VertexType& v1Var = Vertices[triArg.newVer[VertexIdx[triVerIdxArg + 1]]];
-    const VertexType& v2Var = Vertices[triArg.newVer[VertexIdx[triVerIdxArg + 2]]];
-
-    if(GMath2D::CrossProduct(*newVerArg, v1Var, v2Var) < -0.1)
-    {
-        return;
-    }
-
-    GCoordType xVar, yVar;
-    GCoordType epsilonVar = (fabsf(iniVerArg.x - newVerArg->x) +
-    fabsf(iniVerArg.y - newVerArg->y) +
-    fabsf(v1Var.x - v2Var.x) +
-    fabsf(v1Var.y - v2Var.y)) * G_IntersectionEpsilonAA;
-    if(GMath2D::CalcIntersection(iniVerArg, *newVerArg,
-    v1Var, v2Var,
-    &xVar, &yVar,
-    epsilonVar))
-    {
-        xVar += (iniVerArg.x - xVar) * (GCoordType)0.25;
-        yVar += (iniVerArg.y - yVar) * (GCoordType)0.25;
-        newVerArg->x = xVar;
-        newVerArg->y = yVar;
-    }
-
 }
 
 // FUNCTION: 0x009F33A0
