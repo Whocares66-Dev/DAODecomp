@@ -147,3 +147,17 @@ Header changes on this branch (uncommitted, combined later):
   functions match.
 - LocString::SetText takes `const ECString&`: the exe assigns through 0x004C2AB0.
 - ECString.h gets `append(long)` at 0x004C3700, `PoolCharString` and `ToNarrow() const` at 0x004C3AE0.
+
+Later on this branch:
+- **LocString::AssignText** is one function: `LocString& AssignText(const ECString&)` at 0x004D1C30 (Reset, SetText,
+  return *this). Its callers pass the string. RefreshActionLabels moved onto the real LocString.h and ECString, so its
+  own std::wstring and LocString are gone (score 24 -> MATCH).
+- **ToNarrow callers** (0x004C3AE0): six files called `ToUtf8()` (0x004C2CC0, the UTF-8 conversion). They now call
+  `ToNarrow()` into an `ECBase::PoolCharString`.
+- **InvokeCallbackMessage callers** on the reference constructor: DISPLAYPORTRAITMESSAGE (20 -> MATCH) and
+  AcquireItemMessage (12 -> MATCH), from helper 2's fixes. HandleLoginState comes from helper 2's ee6f28d0e.
+
+Final measurement, ECString.h's whole reach (2207 units, with this branch's uncommitted headers):
+- MATCH: master 3454 of 3715 functions; this branch 3517.
+- Worse than master: 38 units, all on the helpers' lists (22 helper 1, 16 helper 2).
+- `build/cb/ecs-base.jsonl` holds master's results, `build/cb/ecs-final.jsonl` this branch's.
