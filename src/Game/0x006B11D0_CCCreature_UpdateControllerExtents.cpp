@@ -4,6 +4,7 @@
 #include <math.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #include "Physics/PhysicsControllerCapsule.h"  // verified class header (tools/adopt.py)
+#include "Physics/PhysicsScene.h"
 
 // out of line, as the exe calls them
 namespace std { template<> void vector<void*>::push_back(void* const& value); template<> void vector<void*>::_Tidy() throw(); }

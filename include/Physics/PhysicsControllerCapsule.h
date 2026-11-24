@@ -1,7 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include <Multithreading/Mutex.h>
-#include "Physics/PhysicsScene.h"
+namespace Physics { class PhysicsScene; }  // Physics/PhysicsScene.h: a pointer here; the units that call it include it
 namespace Stub { class Dword4 { public: void SetDword_0x4(void*); void* GetDword_0x4(); }; }
 struct SetMaskArgs {
     unsigned int w0;

@@ -135,12 +135,6 @@ public:
 };
 }
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
 
 struct Elem {
     int type;

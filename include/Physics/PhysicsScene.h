@@ -4,18 +4,44 @@
 // Physics/IPhysicsScene.h for each slot's evidence); slot 38 is Step 0x0082D7F0 (Simulate, then a tail jump to
 // FetchResults). Fields: the mutex at +4 (Multithreading::Mutex, 0x20 bytes: the scope locks of CreateController and
 // Lock), the PhysX scene +0x24, its controller manager +0x28, the owning world +0x2C; the flags are read by the small
-// accessor slots. The containers between +0x30 and +0x188 (a WStringMap, a hash_map, std::vectors and a std::set, in
-// the constructor's order) are not declared yet: the scene's own units still carry their container views.
+// accessor slots. The containers between +0x30 and +0x188, in the constructor's order (cluster PSU, 2026-11-24): the
+// material names (WStringMap<unsigned int>, constructor with the default 0), the prototypes by material index
+// (ECHashMap), the material and prototype lists, the contact and trigger reports, the dynamic-actor set
+// (DefaultSet<PhysicsActor*>; its destructor 0x00827A30 is one folded body with DefaultSet<GuiMovie*>'s), the
+// loaded-actor/mesh lists and the release queues (ECDynArray's count constructor with 0: 0x00827AF0 and the other
+// ECDynArray<T>::ECDynArray(unsigned) copies in this unit), the filter stacks (a std::vector<bool>, two
+// ECDynArray<NxGroupsMask> (0x00827A70), ECDynArray<FilterOps>) and the two scratch buffers the destructor frees
+// with delete[] (+0x190, +0x198) with their counts.
 #include "Physics/IPhysicsScene.h"
 #include "Multithreading/Mutex.h"
+#include "Physics/PhysicsContactReport.h"
+#include "Physics/PhysicsTriggerReport.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashMap.h"
+#include "WStringMap.h"
+#include "DefaultSet.h"
+#include <vector>
 class NxScene;
 class NxCloth;
 class NxControllerManager;
-class NxGroupsMask;
+class NxActor;
+class NxTriangleMesh;
+class NxMaterial;
 namespace Physics {
 class PhysicsActor;
 class PhysicsCloth;
+class PhysicsController;
 class PhysicsWorld;
+class PhysicsActorPairFiltering;
+class MaterialPrototype;
+class IPhysicsVariableSet;
+// one entry of the filter-ops stack: PushFilterOps 0x0082A150 pushes its three NxFilterOp arguments. Its destructor
+// is user-declared and empty: the scene destructor frees its scratch array of them with __ehvec_dtor over the folded
+// no-op (0x005BDCF0) before operator delete
+struct FilterOps {
+    int op0, op1, op2;
+    ~FilterOps() {}
+};
 class PhysicsScene : public IPhysicsScene {
 public:
     virtual ~PhysicsScene();  // slot 0, 0x0082D410 (deleting 0x0082DE90)
@@ -71,21 +97,60 @@ public:
     void PushFilterOps(int a, int b, int c);  // 0x0082A150
     void PopFilter();  // 0x0082C930
     void PopFilterOps();  // 0x008248A0
+    void ReleaseStaticActors();  // 0x008245E0
+    void ReleaseStaticSecondaryObjects();  // 0x00824650
+    void RemoveVariableSetsOfActor(NxActor* actor);  // 0x008246C0
+    void RemoveVariableSetsOfCloth(NxCloth* cloth);  // 0x008247B0
+    void RecordLoadedActor(NxActor* actor);  // 0x008283A0
+    void RecordLoadedTriangleMesh(NxTriangleMesh* mesh);  // 0x008283D0
+    void ProcessQueuedObjectReleases();  // 0x00829E90
+    void ProcessQueuedClothReleases();  // 0x00829F70
+    void ProcessQueuedControllerReleases();  // 0x0082A070
+
+    // the filter every scene installs (its dynamic initialiser registers the destructor), and the timing the
+    // constructor passes to NxScene::setTiming
+    static PhysicsActorPairFiltering s_actorPairFiltering;
+    static float s_maxTimestep;
+    static int s_maxIterations;
+    static bool s_accumulateTimeSteps;
 
     Multithreading::Mutex mutex;  // +0x4
     union { void* sceneObject; NxScene* nxScene; };  // +0x24
     NxControllerManager* controllerManager;  // +0x28
     PhysicsWorld* world;  // +0x2C
-    char pad_0030[0xAC - 0x30];  // +0x30: the material maps and vectors (see above)
+    WStringMap<unsigned int> materialNames;  // +0x30: name -> material index (CreateMaterial 0x0082D0B0)
+    ECBase::ECHashMap<unsigned int, MaterialPrototype*> prototypesByIndex;  // +0x5C
+    ECBase::ECDynArray<NxMaterial*> materials;  // +0x8C
+    ECBase::ECDynArray<MaterialPrototype*> materialPrototypes;  // +0x9C: owned, deleted by the destructor
     bool simulationEnabled;  // +0xAC, slots 21-23
     bool paused;  // +0xAD, slots 24-25
-    char pad_00AE[0xD0 - 0xAE];  // +0xAE: the contact and trigger reports, a float
+    PhysicsContactReport contactReport;  // +0xB0
+    PhysicsTriggerReport triggerReport;  // +0xC4
+    float unkCC;  // +0xCC: 0 after the constructor
     bool resultsPending;  // +0xD0: tested by FetchResults 0x00822E20 before fetching, cleared after under the lock
-    char pad_00D1[0x188 - 0xD1];  // +0xD1: the dynamic-actor set (+0xD4), the actor/mesh/release lists, the filter stacks
+    DefaultSet<PhysicsActor*> dynamicActors;  // +0xD4: AddDynamicActor 0x00826CB0, RemoveDynamicActor 0x00825CA0
+    ECBase::ECDynArray<NxActor*> loadedActors;  // +0xE4: RecordLoadedActor 0x008283A0
+    ECBase::ECDynArray<NxTriangleMesh*> loadedMeshes;  // +0xF4: RecordLoadedTriangleMesh 0x008283D0
+    ECBase::ECDynArray<IPhysicsVariableSet*> variableSets;  // +0x104
+    ECBase::ECDynArray<PhysicsActor*> objectReleaseQueue;  // +0x114: QueueObjectRelease 0x00829C30
+    ECBase::ECDynArray<PhysicsCloth*> clothReleaseQueue;  // +0x124: QueueClothRelease 0x00829D90
+    ECBase::ECDynArray<PhysicsController*> controllerReleaseQueue;  // +0x134: QueueControllerRelease 0x00829E10
+    std::vector<bool> filterValues;  // +0x144: PushFilter 0x0082D900 / PopFilter 0x0082C930
+    ECBase::ECDynArray<NxGroupsMask> filterMasks0;  // +0x158
+    ECBase::ECDynArray<NxGroupsMask> filterMasks1;  // +0x168
+    ECBase::ECDynArray<FilterOps> filterOps;  // +0x178: PushFilterOps 0x0082A150 / PopFilterOps 0x008248A0
     bool muteActorPoseErrors;  // +0x188, slot 29
     bool unk189;  // +0x189, slots 27-28
     bool promoteStaticToKinematic;  // +0x18A, slots 30-31
     bool staticPhysicsLoaded;  // +0x18B, slot 37
-    char pad_018C[0x19C - 0x18C];  // +0x18C: the filter stack tops
+    unsigned int maskBufferCount;  // +0x18C
+    NxGroupsMask* maskBuffer;  // +0x190: delete[] by the destructor
+    unsigned int opsBufferCount;  // +0x194
+    FilterOps* opsBuffer;  // +0x198: delete[] by the destructor
 };
 }
+// layout checks (the constructor's field writes)
+typedef char PhysicsScene_size_check[sizeof(Physics::PhysicsScene) == 0x19C ? 1 : -1];
+typedef char PhysicsScene_dynamicActors_check[offsetof(Physics::PhysicsScene, dynamicActors) == 0xD4 ? 1 : -1];
+typedef char PhysicsScene_filterValues_check[offsetof(Physics::PhysicsScene, filterValues) == 0x144 ? 1 : -1];
+typedef char PhysicsScene_flags_check[offsetof(Physics::PhysicsScene, muteActorPoseErrors) == 0x188 ? 1 : -1];
