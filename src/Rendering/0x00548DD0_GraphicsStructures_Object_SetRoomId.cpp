@@ -1,10 +1,6 @@
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
 // Dependency.h carries local ABI declarations for these types.
-#define std DependencyStd
-#define Object DependencyObjectInterface
 #include "GraphicsStructures/Dependency.h"
-#undef Object
-#undef std  // verified class header (tools/adopt.py)
 namespace Core {
 class DynArray {
 public:
@@ -73,7 +69,7 @@ void GraphicsStructures::Object::SetRoomId(int roomId)
     for (; begin != end; ++begin) {
         typedef char (__thiscall *RoomPredicate)(GraphicsStructures::Dependency*);
         if ((*reinterpret_cast<RoomPredicate**>(*begin))[0x18 / 4](*begin) == 1) {
-            reinterpret_cast<GraphicsStructures::OwnerRoomInterface*>((*begin)->owner)->base.SetRoomId(roomId);
+            reinterpret_cast<GraphicsStructures::OwnerRoomInterface*>(static_cast<GraphicsStructures::ObjectAttachDependency*>(*begin)->follower)->base.SetRoomId(roomId);
         }
     }
     if (self->physicsObject == 0)

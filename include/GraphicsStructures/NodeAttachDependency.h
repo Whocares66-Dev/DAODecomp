@@ -1,34 +1,16 @@
 #pragma once
 #include "GraphicsStructures/ObjectNode.h"
-#include "Graphics/IMemoryFootprint.h"
+#include "GraphicsStructures/Dependency.h"
 
 namespace GraphicsStructures {
-}
-
-namespace GraphicsStructures {
-class Object;
-class Dependency : public Graphics::IMemoryFootprint {
-public:
-    virtual ~Dependency();
-    virtual void RemoveFromFollower() = 0;
-    virtual void SetTarget(void* target);
-    virtual bool Update() = 0;
-    virtual void vf14();
-    virtual void vf18();
-    virtual void OnAttached();
-    virtual void OnDetached();
-    Object* target;
-    ObjectNode* targetNode;
-    char targetNodeName[0x1c];
-    bool appliedThisFrame;
-    char pad29[3];
-};
+// vftable 0x00AF837C, 0x30 bytes (GetMemoryFootprint 0x00568D10 counts 0x30).
 class NodeAttachDependency : public Dependency {
 public:
-    virtual ~NodeAttachDependency();
-    virtual void GetMemoryFootprint(int* total, int* other);
-    virtual void RemoveFromFollower();
-    virtual bool Update();
-    ObjectNode* followerNode;
+    virtual ~NodeAttachDependency();                          // slot 0, 0x00542F40 (scalar deleting)
+    virtual void GetMemoryFootprint(int* total, int* other);  // slot 1, 0x00568D10
+    virtual void RemoveFromFollower();                        // slot 2, 0x00542F20
+    virtual bool Update();                                    // slot 4, 0x00568CF0
+    virtual bool IsAttachment() { return true; }              // slot 5, Stub::ReturnTrue
+    ObjectNode* followerNode;                                 // +0x2C
 };
 }

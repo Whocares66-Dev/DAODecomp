@@ -261,7 +261,7 @@ public:
     void ReleaseDependencies();                                                      // 0x0054DAC0
     void ReleaseNodePhysicsActor(void* actor);                                       // 0x00547880
     void ReleaseTrackRow(unsigned slot);                                             // 0x00546E20
-    void RemoveDependency(void* dependency);                                         // 0x0054A280
+    void RemoveDependency(Dependency* dependency);                                   // 0x0054A280
     void ResetClipKeyCursors(void* clipEntry);                                       // 0x00549580
     void SetClothSimulationInTree(bool enable, void* node);                          // 0x005429E0
     void SetCrustFollowedObject(void* target);                                       // 0x00543D70
