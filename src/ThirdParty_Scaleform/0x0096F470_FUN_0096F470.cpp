@@ -1,5 +1,4 @@
 #include "GFxStream.h"  // verified class header (tools/adopt.py)
-class GMemory { public: static void __stdcall Free(void*); };
 struct Stub;
 void FUN_00910540(Stub*, const char*, ...);
 struct GFxStreamOperations : GFxStream { bool FUN_00915C40(int); };

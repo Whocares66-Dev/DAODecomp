@@ -19,7 +19,6 @@ struct GASEnvironment;
 struct GASValueEx : GASValue { void FUN_00983360(); int* FUN_00983980(GASString*, GASEnvironment*, int) const; GASObject* FUN_00983120(GASEnvironment*); GFxASCharacter* FUN_00982CA0(GASEnvironment*); };
 GASValueEx* __fastcall FUN_00983430(GASFnCall*, void*, unsigned);
 struct FUN_0095B880_t { void FUN_0095B880(const GASString&, FUN_0097B320_t*, GASObject*, const State&); };
-struct GMemory { static void __stdcall Free(void*); };
 FUN_0095B880_t* __fastcall FUN_00930D10(GASEnvironment*);
 void __fastcall FUN_00980BF0(State*);
 // Inserts a value using three arguments and releases temporary references.

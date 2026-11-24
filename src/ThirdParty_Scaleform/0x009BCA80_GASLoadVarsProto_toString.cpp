@@ -8,7 +8,7 @@ namespace EnvironmentDeclarations {
 #include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 }
 struct StringData { unsigned len, cap; volatile LONG refs; char text[1]; };
-struct String { StringData* data; String() throw(); unsigned FUN_0090EEA0() throw(); void FUN_0090FFD0(int,int) throw(); ~String() throw() { StringData* p=data; if (InterlockedExchangeAdd(&p->refs,-1)-1==0) EnvironmentDeclarations::GMemory::Free(p); } };
+struct String { StringData* data; String() throw(); unsigned FUN_0090EEA0() throw(); void FUN_0090FFD0(int,int) throw(); ~String() throw() { StringData* p=data; if (InterlockedExchangeAdd(&p->refs,-1)-1==0) GMemory::Free(p); } };
 struct RefObj { char* text; int a,b,refs; void FUN_009802B0() throw(); };
 struct Slice { const char* text; unsigned len; };
 struct Receiver { RefObj* FUN_009803E0(Slice) throw(); };

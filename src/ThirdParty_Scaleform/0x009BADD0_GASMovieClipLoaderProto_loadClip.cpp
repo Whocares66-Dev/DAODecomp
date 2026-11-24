@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 // These auxiliary declarations differ between the published partial headers.
 #define State GASFnCallState
@@ -19,13 +20,7 @@ class RefObj { public: char* text; int a,b,refs; void FUN_009802B0(); };
 void FUN_00982CA0();
 typedef int (__thiscall *ValueToClipFn)(void*, char*);
 class Clip;
-struct ClipVtable { void (__thiscall *addref)(Clip*); void (__fastcall *release)(Clip*, void*); };
-class Clip { public: int pad[2]; ClipVtable* vtable; };
-template<class T> struct GPtr {
- T* p;
- __forceinline GPtr() throw() : p(0) {}
- __forceinline GPtr& operator=(T* q) throw() { if(q) q->vtable->addref(q); if(p) p->vtable->release(p,0); p=q; return *this; }
-};
+class Clip : public GRefCountBaseImpl {};
 typedef int (__thiscall *GetKindFn)(GASObjectInterface*);
 typedef RefObj** (__thiscall *ValueToStringFn)(const GASValue*, RefObj**, GASEnvironment*, int);
 typedef Clip* (__thiscall *FindClipFn)(GASEnvironment*, RefObj**, int);
@@ -48,7 +43,7 @@ void GASMovieClipLoaderProto::loadClip(GASFnCall* state) {
   RefObj* name;
   reinterpret_cast<ValueToStringFn>(FUN_00983980)((GASValue*)reinterpret_cast<GetArgumentFn>(FUN_00983430)(state,0),&name,((GASEnvironment*)state->unk18),-1);
   GPtr<Clip> holder;
-  Clip*& clip=holder.p;
+  Clip*& clip=holder.GetRawRef();
   if(*reinterpret_cast<GetArgumentFn>(FUN_00983430)(state,1)==7) {
    holder=(Clip*)reinterpret_cast<ValueToClipFn>(FUN_00982CA0)(reinterpret_cast<GetArgumentFn>(FUN_00983430)(state,1),(char*)((GASEnvironment*)state->unk18));
 
@@ -72,7 +67,7 @@ void GASMovieClipLoaderProto::loadClip(GASFnCall* state) {
    obj=locals.temp; --obj->refs; if(!obj->refs) obj->FUN_009802B0();
   }
   result=((GASValue*)state->unk04); result->FUN_00983360(); result->type=2; *(unsigned char*)&result->data0=1;
-  if(clip) clip->vtable->release(clip,0);
+  holder.Clear();
   RefObj* obj=name; --obj->refs; if(!obj->refs) obj->FUN_009802B0();
  }
 }

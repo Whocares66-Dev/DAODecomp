@@ -1,6 +1,7 @@
 #pragma once
 #include "GRefCountBase.h"
 #include "GFxLogBase.h"
+#include "dao_vc8_intrin.h"
 
 class GFxState;
 class GFxSharedStateImpl;

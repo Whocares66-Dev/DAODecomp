@@ -5,7 +5,7 @@
 class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> {
 public:
     virtual ~GFxCharacter() throw();
-    virtual bool vf04();
+    virtual bool IsVerboseActionErrors() const;
 };
 
 // FUNCTION: 0x0097B780

@@ -1,5 +1,6 @@
 #pragma once
 #include "GFxLogBase.h"
+#include "dao_vc8_intrin.h"
 struct GASValue { unsigned char type; char pad[11]; GASValue* FUN_00983020(GASValue*, unsigned int) throw(); };
 struct State {
  int a,b,c;
@@ -20,7 +21,7 @@ public:
  virtual ~GASFnCall();
  GASFnCall(int,int,int,int,int);
  GASFnCall(int,GASValue*,unsigned int,int,int);
- virtual bool vf04();
+ virtual bool IsVerboseActionErrors() const;
 };
 
 

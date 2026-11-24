@@ -16,7 +16,7 @@ GASFnCall::GASFnCall(int a, GASValue* value, unsigned int flags, int d, int e)
 // FUNCTION: 0x00931740
 GASFnCall::~GASFnCall() { unk0C.FUN_00980BF0(); }
 // FUNCTION: 0x00982E10
-bool GASFnCall::vf04()
+bool GASFnCall::IsVerboseActionErrors() const
 {
     typedef bool (__thiscall *Method)(void*);
     void* object = (void*)unk18;

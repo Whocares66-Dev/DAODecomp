@@ -1,5 +1,4 @@
 #include "GFxStream.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 struct Stream : GFxStream { bool FUN_00915C40(int); void FUN_00915E10(int); };
 struct Image { char pad0[8]; void** unk8; char padC[8]; int unk14, unk18; char pad1C[4]; unsigned char* unk20; };
 struct Jpeg { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual Image* f5(void*); };

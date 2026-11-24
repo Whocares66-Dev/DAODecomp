@@ -6,7 +6,6 @@
 void __fastcall FUN_00980BF0(State*) throw();
 void __fastcall FUN_00981020(State*) throw();
 inline GASFnCall::~GASFnCall() { FUN_00980BF0(&unk0C); }
-template<class T> struct GRefCountBase { virtual ~GRefCountBase() throw(); int pad4[3]; };
 struct GASObject : GRefCountBase<GASObject>, GASObjectInterface { int pad18[8]; int unk38; };
 struct GASCFunctionObject {
  char pad0[0x30]; void (__cdecl *unk30)(GASFnCall*) throw();
