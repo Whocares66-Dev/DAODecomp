@@ -789,7 +789,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject* object, void* paren
  *(__m128*)&pos = _mm_add_ps(*(__m128*)r,*(__m128*)&pos);
  Math::Vector4f dest; dest.x=pos.x; dest.y=pos.y; dest.z=pos.z; dest.w=1.0f;
  object->SetPlaceTeleport(&dest);
- object->SetOrientation(&Quaternion::Multiply(rot, *(Quaternion*)(q+4)));  // the exe passes rv as Multiply's out pointer (Quaternion.h has only the by-value form)
+ object->SetOrientation(Quaternion::Multiply((Quaternion*)&rv, rot, *(Quaternion*)(q+4)));  // the exe reuses rv's slot as Multiply's out
  if (q[8]>0.0f) object->SetUniformScale(q[8]);
  bool lacks=ObjectLacksFlag0x100(object,placement); bool has=*(int*)(q+14)!=0;
  if (lacks && !has) object->BakeStatic();

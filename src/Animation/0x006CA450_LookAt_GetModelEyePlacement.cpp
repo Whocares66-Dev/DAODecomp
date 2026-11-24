@@ -141,12 +141,13 @@ bool __cdecl LookAt::GetModelEyePlacement(LookAtCfg* cfg, void* model, Quaternio
                         Quaternion v;
                         v.x = 0.0; v.y = 0.0; v.z = 0.0; v.w = 1.0;
                         p->vf3(&v);
-                        v = Quaternion::Multiply(v, s_modelEyeRotation);
+                        { Quaternion product; v = *Quaternion::Multiply(&product, v, s_modelEyeRotation); }
                         // This caller uses the VC8 hidden result buffer ABI for Conjugate.
                         typedef Quaternion (Quaternion::*ConjugateValue)();
                         ConjugateValue conjugate = reinterpret_cast<ConjugateValue>(&Quaternion::Conjugate);
-                        v = Quaternion::Multiply(v, (cfg->rot.*conjugate)());
-                        ((Math::VectorUA4f*)outUp)->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f*)&Quaternion::Multiply((t0.*conjugate)(), v));
+                        { Quaternion product; v = *Quaternion::Multiply(&product, v, (cfg->rot.*conjugate)()); }
+                        { Quaternion product;
+                        ((Math::VectorUA4f*)outUp)->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f*)Quaternion::Multiply(&product, (t0.*conjugate)(), v)); }
                         return true;
                     }
                 }

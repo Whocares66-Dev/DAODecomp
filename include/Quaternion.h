@@ -17,7 +17,9 @@ struct __declspec(align(16)) AxisVector3 { float x, y, z; };
 
 class Quaternion {
 public:
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
+    // 0x004CB640: cdecl, writes the product through out and returns it (callers chain the result, pass a named
+    // local or another function's dead slot as out); one form in the exe
+    static Quaternion* Multiply(Quaternion* out, const Quaternion& a, const Quaternion& b);
     static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
     // 0x004CB800: x87 member reads, the result built in a local and stored with a plain (integer) copy: a trivially
     // assigned, 4-aligned 4-float, Math::Float4 (not Vector4f, whose operator= is out of line)

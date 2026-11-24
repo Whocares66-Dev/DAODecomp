@@ -64,7 +64,8 @@ void EC::Cutscene::Actor::ApplyExtendedGads() {
             _mm_store_ps((float*)&sum,_mm_add_ps(_mm_load_ps(p),_mm_load_ps((float*)&offset)));
             SetStagePlace(&sum,0);
             Vec4 ori;
-            SetStageLocalOrientation(Quaternion::Multiply(cur->orientation,*(Quaternion*)GetStageLocalOrientation((float*)&ori)),0);
+            Quaternion product;
+            SetStageLocalOrientation(*Quaternion::Multiply(&product,cur->orientation,*(Quaternion*)GetStageLocalOrientation((float*)&ori)),0);
         } else {
             Vec4 pos; pos.x=cur->position.x; pos.y=cur->position.y; pos.z=cur->position.z;
             AddBlendGad(cur->weight,(float*)&pos,(float*)&cur->orientation);

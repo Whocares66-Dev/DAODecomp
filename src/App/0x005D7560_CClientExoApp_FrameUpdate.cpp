@@ -53,7 +53,9 @@ bool CClientExoApp::FrameUpdate() {
  __declspec(align(16)) Quaternion orient;
  orient.x=cam->orientation.x;orient.y=cam->orientation.y;orient.z=cam->orientation.z;orient.w=cam->orientation.w;
  float* shake=cam->GetShakeOffset();
- __declspec(align(16)) Quaternion rotation=Quaternion::Multiply(Quaternion::Multiply(orient,Quaternion::FromYawPitchRoll((float)(shake[0]*50.0),(float)(shake[1]*50.0),0.0f)),Quaternion::FromYawPitchRoll(0.0f,90.0f,0.0f));
+ __declspec(align(16)) Quaternion rotation;
+ { Quaternion shaken;
+ Quaternion::Multiply(&rotation,*Quaternion::Multiply(&shaken,orient,Quaternion::FromYawPitchRoll((float)(shake[0]*50.0),(float)(shake[1]*50.0),0.0f)),Quaternion::FromYawPitchRoll(0.0f,90.0f,0.0f)); }
  // The x86 caller consumes the implicit result pointer returned in eax.
  typedef Quaternion (Quaternion::*ConjugateValue)();
  rotation=(rotation.*reinterpret_cast<ConjugateValue>(&Quaternion::Conjugate))();

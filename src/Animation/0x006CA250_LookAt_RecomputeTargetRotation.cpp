@@ -49,7 +49,8 @@ void LookAt::RecomputeTargetRotation()
             }
             {
                 Quaternion r = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
-                targetRotation = Quaternion::Multiply(eyeOrientation.Conjugate(), r);
+                Quaternion product;
+                targetRotation = *Quaternion::Multiply(&product, eyeOrientation.Conjugate(), r);
             }
             targetRotation.Normalize();
             float yaw2 = Quaternion::Yaw(&targetRotation);

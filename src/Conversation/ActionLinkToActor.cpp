@@ -185,7 +185,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 pos.z = r[2];
                 pos.w = 1.0f;
             }
-            new (&rotations.ori) Quaternion(Quaternion::Multiply(*reinterpret_cast<ActorLinkFields*>(actor)->originOri.Conjugate(&conj), *(Quaternion*)actor->GetStageLocalOrientation(&rotations.rot.x)));
+            Quaternion::Multiply(&rotations.ori, *reinterpret_cast<ActorLinkFields*>(actor)->originOri.Conjugate(&conj), *(Quaternion*)actor->GetStageLocalOrientation(&rotations.rot.x));
             models.self->vfF0(b, c, c->vf28(), &pos, &rotations.ori);
             if (actor->player->state == 5) {
                 b->vf0C();
@@ -197,7 +197,8 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 c->vf14(&q);
                 { Quaternion tmp3;
                 actor->SetModelPlace((Math::Vector4f*)((Vector3*)&tmp3)->FromHomogeneous(Math::Vector4f::AddHomogeneous(&conj, &p, Quaternion::RotateVector4((Math::Float4*)&rotations.rot, &q, (Math::Float4*)&pos))), 1); }
-                actor->SetOrientation(Quaternion::Multiply(q, rotations.ori), true);
+                { Quaternion product;
+                actor->SetOrientation(*Quaternion::Multiply(&product, q, rotations.ori), true); }
                 reinterpret_cast<ActorLinkFields*>(actor)->flag120 = 1;
                 reinterpret_cast<ActorLinkFields*>(actor)->clipTravelPosition.NormalizedW(&p.x);
                 Actor* a = actor;

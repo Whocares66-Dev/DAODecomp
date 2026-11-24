@@ -20,7 +20,8 @@ void __stdcall LookAt::ApplyPart(PartLookAtController* p, unsigned char flag, fl
     if (flag != 0) {
         p->Update(dt, *(Quaternion*)q, force);
         RotationTemp c;
-        *(Quaternion*)q = Quaternion::Multiply(*(Quaternion*)q, *p->rotation.Conjugate(&c));
+        Quaternion product;
+        *(Quaternion*)q = *Quaternion::Multiply(&product, *(Quaternion*)q, *p->rotation.Conjugate(&c));
     } else {
         float a = p->rotation.w;
         if (!((float)fabs(a) < 0.9999)) {
@@ -28,6 +29,7 @@ void __stdcall LookAt::ApplyPart(PartLookAtController* p, unsigned char flag, fl
         }
         p->Update(dt, *(Quaternion*)Math::Vector4f::UnitW(), force);
         RotationTemp c;
-        *(Quaternion*)q = Quaternion::Multiply(*(Quaternion*)q, *p->rotation.Conjugate(&c));
+        Quaternion product;
+        *(Quaternion*)q = *Quaternion::Multiply(&product, *(Quaternion*)q, *p->rotation.Conjugate(&c));
     }
 }

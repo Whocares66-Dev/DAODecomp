@@ -74,12 +74,12 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
     if (motion.yaw != 0.0f) {
         float angle = -motion.yaw * s_turnRate * dt;
         motion.axis.FromAxisAngle(s_yawAxis, angle);
-        motion.orientation = *new ((Quaternion*)&motion.position) Quaternion(Quaternion::Multiply(motion.axis, motion.orientation));
+        motion.orientation = *Quaternion::Multiply((Quaternion*)&motion.position, motion.axis, motion.orientation);
     }
     if (motion.pitch != 0.0f) {
         float angle = motion.pitch * s_turnRate * dt;
         motion.axis.FromAxisAngle(s_pitchAxis, angle);
-        motion.orientation = *new ((Quaternion*)&motion.position) Quaternion(Quaternion::Multiply(motion.orientation, motion.axis));
+        motion.orientation = *Quaternion::Multiply((Quaternion*)&motion.position, motion.orientation, motion.axis);
     }
     if (motion.yaw != 0.0f || motion.pitch != 0.0f) {
         motion.orientationCopy.x = motion.orientation.x; motion.orientationCopy.y = motion.orientation.y; motion.orientationCopy.z = motion.orientation.z; motion.orientationCopy.w = motion.orientation.w;

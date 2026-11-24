@@ -41,7 +41,8 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
         *(__m128*)&local40 = _mm_sub_ps(*(__m128*)pfVar1, gad);
         actor->SetStagePlace((const float*)&local40, 0);
         typedef Quaternion* (Quaternion::*ConjugateWithResult)(Quaternion* __restrict);
-        actor->SetStageLocalOrientation((float*)&Quaternion::Multiply(
+        Quaternion product;
+        actor->SetStageLocalOrientation((float*)Quaternion::Multiply(&product,
             *(Quaternion*)actor->GetStageLocalOrientation((float*)&local40),
             *(((Quaternion*)&unkA0)->*reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate))((Quaternion*)&local30)), 0);
         ResetAppliedGad();

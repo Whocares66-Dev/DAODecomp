@@ -23,5 +23,6 @@ public:
 // FUNCTION: 0x007CF6B0
 void EC::Cutscene::Actor::SetStageLocalOrientation(float* orientation, int storeBase)
 {
-    SetOrientation(&Quaternion::Multiply(player->stageOrientation, *(Quaternion*)orientation), storeBase);
+    Quaternion product;
+    SetOrientation(Quaternion::Multiply(&product, player->stageOrientation, *(Quaternion*)orientation), storeBase);
 }

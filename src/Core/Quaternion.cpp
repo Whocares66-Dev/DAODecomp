@@ -16,14 +16,13 @@ struct __declspec(align(16)) Vec4f {
 
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
 // FUNCTION: 0x004CB640
-Quaternion Quaternion::Multiply(const Quaternion& a, const Quaternion& b)
+Quaternion* Quaternion::Multiply(Quaternion* out, const Quaternion& a, const Quaternion& b)
 {
-    Quaternion r;
-    r.x = a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y;
-    r.y = a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x;
-    r.z = a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w;
-    r.w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
-    return r;
+    out->x = a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y;
+    out->y = a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x;
+    out->z = a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w;
+    out->w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
+    return out;
 }
 
 // From src/Core/0x004CB6D0_Quaternion_RotateVector.cpp
@@ -179,7 +178,7 @@ Quaternion* __cdecl Quaternion::FromDirectionZUp(Quaternion* out, const Math::Ve
     float angle2 = (float)acos((double)d);
     volatile float angle3 = angle2;
     qa->FromAxisAngle(&zaxis.x, angle3);
-    Quaternion* result = new (&diff) Quaternion(Quaternion::Multiply(*qa, *q));
+    Quaternion* result = Quaternion::Multiply((Quaternion*)&diff, *qa, *q);
     q->x = result->x;
     q->y = result->y;
     q->z = result->z;
@@ -244,9 +243,12 @@ Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
     Quaternion qY;
     Quaternion qX;
     Quaternion qZ;
-    return Quaternion::Multiply(
-        Quaternion::Multiply(*qZ.FromAxisAngle(az, yaw), *qX.FromAxisAngle(ax, pitch)),
+    Quaternion zx;
+    Quaternion result;
+    Quaternion::Multiply(&result,
+        *Quaternion::Multiply(&zx, *qZ.FromAxisAngle(az, yaw), *qX.FromAxisAngle(ax, pitch)),
         *qY.FromAxisAngle(ay, roll));
+    return result;
 }
 
 // From src/Core/0x004EE310_Quaternion_Yaw.cpp
@@ -288,8 +290,8 @@ float Quaternion::Pitch(Quaternion* q)
 // From src/Core/0x004EE420_Quaternion_Roll.cpp
 // FUNCTION: 0x004EE420
 float Quaternion::Roll(Quaternion q) {
- q = Multiply(*Quaternion().FromAxisAngle((float*)Vector3::UnitZ(), (float)(-Yaw(&q)*0.017453279346227646)),q);
- q = Multiply(*Quaternion().FromAxisAngle((float*)Vector3::UnitX(), (float)(-Pitch(&q)*0.017453279346227646)),q);
+ { Quaternion product; q = *Multiply(&product, *Quaternion().FromAxisAngle((float*)Vector3::UnitZ(), (float)(-Yaw(&q)*0.017453279346227646)),q); }
+ { Quaternion product; q = *Multiply(&product, *Quaternion().FromAxisAngle((float*)Vector3::UnitX(), (float)(-Pitch(&q)*0.017453279346227646)),q); }
  float r=(float)atan2((double)-q.GetXAxis().z,(double)q.GetXAxis().x);
  return (float)(r*57.29582595825195);
 }
@@ -326,8 +328,9 @@ Quaternion* Quaternion::FromYawPitchRoll(Quaternion* __restrict out, float x, fl
     Quaternion qZ;
     qZ.FromAxisAngle(s_axisZ2, z);
     Quaternion* result = out;
-    *result = Quaternion::Multiply(*result, qY);
-    *result = Quaternion::Multiply(*result, qZ);
+    Quaternion product;
+    *result = *Quaternion::Multiply(&product, *result, qY);
+    *result = *Quaternion::Multiply(&product, *result, qZ);
     return result;
 }
 

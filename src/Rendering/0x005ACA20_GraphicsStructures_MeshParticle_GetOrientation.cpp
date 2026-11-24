@@ -44,9 +44,7 @@ void GraphicsStructures::MeshParticle::GetOrientation(float* outQuat, const floa
     outQuat[2] = pq->z;
     outQuat[3] = pq->w;
     Quaternion* b = q.FromAxisAngle(&spinAxis.x, spinAngle);
-    // MSVC x86 returns this class through a caller-provided result buffer.
-    typedef Quaternion* (__cdecl *MultiplyWithResult)(Quaternion*, const Quaternion&, const Quaternion&);
-    Quaternion* m = reinterpret_cast<MultiplyWithResult>(&Quaternion::Multiply)(&local_10, *(Quaternion*)outQuat, *b);
+    Quaternion* m = Quaternion::Multiply(&local_10, *(Quaternion*)outQuat, *b);
     outQuat[0] = m->x;
     outQuat[1] = m->y;
     outQuat[2] = m->z;

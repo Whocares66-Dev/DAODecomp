@@ -114,7 +114,8 @@ void EC::CExteriorChunk::BuildTreeForests(void* chunkManager)
                         Quaternion rvOut;
                         Vector3* rv = Quaternion::RotateVector((Vector3*)&rvOut, &rot, (Vector3*)rec->pos);
                         *(__m128*)&position = _mm_add_ps(boundsPos, *(__m128*)rv);
-                        orient = Quaternion::Multiply(rec->quat, rot);
+                        Quaternion product;
+                        orient = *Quaternion::Multiply(&product, rec->quat, rot);
                         inst->SetPosition(&position);
                         inst->SetOrientation(&orient);
                         inst->SetScale(rec->scale);

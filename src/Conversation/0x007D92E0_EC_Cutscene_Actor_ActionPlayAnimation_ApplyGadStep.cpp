@@ -68,9 +68,9 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
         Quad pos;
         *(__m128*)&pos = _mm_add_ps(*(__m128*)p, *(__m128*)&vec);
         actor->SetStagePlace((const float*)&pos, 0);
-        actor->SetStageLocalOrientation((float*)new (&pos) Quaternion(Quaternion::Multiply(
+        actor->SetStageLocalOrientation((float*)Quaternion::Multiply((Quaternion*)&pos,
             *(Quaternion*)actor->GetStageLocalOrientation((float*)&tmp),
-            *(Quaternion*)&rot)), 0);
+            *(Quaternion*)&rot), 0);
         _mm_store_ps((float*)&gad, _mm_load_ps((float*)&vec));
         unkA0 = rot.x;
         unkA4 = rot.y;
