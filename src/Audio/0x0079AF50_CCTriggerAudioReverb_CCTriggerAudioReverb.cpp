@@ -30,7 +30,7 @@ public:
 // FUNCTION: 0x0079AF50
 CCTriggerAudioReverb::~CCTriggerAudioReverb()
 {
-    int area = this->GetArea();
+    CCArea* area = this->GetArea();
     if (area != 0) {
         unsigned int v = CGameObject_data.Get();
         ((Core::ListBase<unsigned int>*)((char*)area + 0x12c))->ListRemoveValue(&v);

@@ -26,7 +26,7 @@ void CCTriggerAudioReverb::OnEnter(bool controlled)
         float time = -1.0f;
         float unused = 0.0f;
         ((SoundManager*)SoundManager::Get())->SetReverbPreset(&this->reverbString, unused, time);
-        int area = this->GetArea();
+        CCArea* area = this->GetArea();
         if (area != 0) {
             unsigned int v = this->CGameObject_data.Get();
             ((std::list<unsigned int>*)((char*)area + 0x12c))->push_back(v);
