@@ -1,6 +1,5 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-class String { public: ECBase::ECString ToLowerAscii(); };
 
 
 
@@ -16,9 +15,9 @@ void __stdcall GUI::GUIManager::StopGUISound(int row, ECBase::ECString* column) 
  C2DASource* table = store->FindTable(0x98);
  if (!table) return;
  ECBase::ECString a;
- table->GetStringByRowId(row, ((ECBase::ECString*)&((String*)&((ECBase::ECString*)column)->Trim(DAT_00adee0c))->ToLowerAscii())->Crc32(), &a);
+ table->GetStringByRowId(row, ((ECBase::ECString*)&((ECBase::ECString*)&((ECBase::ECString*)column)->Trim(DAT_00adee0c))->ToLowerAscii())->Crc32(), &a);
  if (a.size() == 0) {
-  table->GetStringByRowId(0, ((ECBase::ECString*)&((String*)&((ECBase::ECString*)column)->Trim(DAT_00adee0c))->ToLowerAscii())->Crc32(), &a);
+  table->GetStringByRowId(0, ((ECBase::ECString*)&((ECBase::ECString*)&((ECBase::ECString*)column)->Trim(DAT_00adee0c))->ToLowerAscii())->Crc32(), &a);
   if (a.size() == 0) return;
  }
  SoundManager::Get()->StopByPath(&a);

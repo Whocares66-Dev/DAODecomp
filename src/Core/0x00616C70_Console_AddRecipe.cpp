@@ -3,10 +3,6 @@
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
-class String {
-public:
-    char FUN_004C0E80(short* p);
-};
 
 class Inventory {
 public:
@@ -35,7 +31,7 @@ unsigned short* __cdecl AddRecipe(unsigned short* args)
     ((ECBase::ECString&)s_result).Assign(L"AddRecipe [recipe ID]");
     ECBase::ECString line((const wchar_t*)args);
     int recipe = ((ECBase::ECString*)&line)->WideToLongSigned();
-    if (((String*)&line)->FUN_004C0E80(0)) {
+    if (line != (const wchar_t*)0) {
         CCParty* party = g_clientExoApp->GetParty();
         if (party != 0 && party->inventory != 0) {
             party->inventory->LearnRecipe(recipe);

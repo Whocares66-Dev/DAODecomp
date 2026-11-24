@@ -1,12 +1,9 @@
+#include "ECBase/ECString.h"
 #include "TexManager/PendingLoads.h"
 #include "Multithreading/ThreadManager.h"
 #include "Stub.h"
 
 // The library names this ECBase::ECString::ToLowerAscii() const (0x004C3970): ECString.h does not declare it yet.
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 namespace TexManager {
 class TextureManager {
@@ -24,7 +21,7 @@ template<> TexManager::TextureLoadTask*& stdext::hash_map<ECBase::ECString, TexM
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::QueueLoad(ECBase::ECString* name, int flag, const Resources& resource)
 {
     Graphics::Texture* tex = 0;
-    ECBase::ECString lowered = ((String*)name)->ToLowerAscii();
+    ECBase::ECString lowered = ((ECBase::ECString*)name)->ToLowerAscii();
     tex = new Graphics::Texture();
     if (tex == 0) {
         return Multithreading::SynchSafePointer<Graphics::Texture>(0);

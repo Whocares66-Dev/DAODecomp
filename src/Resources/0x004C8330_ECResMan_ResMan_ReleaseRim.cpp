@@ -1,19 +1,5 @@
+#include "ECBase/ECString.h"
 void __cdecl _invalid_parameter_noinfo();
-
-namespace std {
-class wstring {
-public:
-    int pad0[1];
-    wchar_t buf[8];
-    int size;
-    int pad1[1];
-    wstring();
-    wstring(const wstring& o);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    wstring operator+(const void* right) const;
-};
-}
 
 namespace stdext {
 template<class K, class V>
@@ -26,10 +12,6 @@ public:
 
 #include "Multithreading/Mutex.h"
 
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
 
 namespace ECResMan {
 struct RimEntry;
@@ -45,7 +27,7 @@ private:
     Multithreading::Mutex lockMutex;
     int mapStorage[4];
     int pad1[1];
-    stdext::hash_map<std::wstring, RimEntry> rimMap;
+    stdext::hash_map<ECBase::ECString, RimEntry> rimMap;
     int pad2[12];
     Multithreading::Mutex rimMutex;
 };
@@ -60,9 +42,9 @@ struct RimFindPair {
 // FUNCTION: 0x004C8330
 bool ECResMan::ResMan::ReleaseRim(void* name) {
     bool flag = false;
-    std::wstring lower;
-    ((String*)name)->ToLowerAscii(&lower);
-    std::wstring result;
+    ECBase::ECString lower;
+    ((ECBase::ECString*)name)->ToLowerAscii(lower);
+    ECBase::ECString result;
     RimFindPair p;
     if (rimMutex.Lock(-1) == 1) {
         rimMap.find_pair(&p, &lower);
@@ -74,19 +56,19 @@ bool ECResMan::ResMan::ReleaseRim(void* name) {
             if (node == ((void**)p.first)[1]) {
                 _invalid_parameter_noinfo();
             }
-            std::wstring* lhs = (std::wstring*)(*(char**)((char*)node + 0x24) + 4);
-            result = *lhs + name;
+            ECBase::ECString* lhs = (ECBase::ECString*)(*(char**)((char*)node + 0x24) + 4);
+            result = *lhs + *(ECBase::ECString*)name;
         } else if (!IsGpuRimName(name)) {
-            std::wstring gpu(*(std::wstring*)name);
+            ECBase::ECString gpu(*(ECBase::ECString*)name);
             GpuRimName(&gpu);
-            if (gpu.size != 0) {
+            if (gpu.size() != 0) {
                 rimMutex.Unlock();
                 return ReleaseRim(&gpu);
             }
         }
         rimMutex.Unlock();
     }
-    if (result.size != 0) {
+    if (result.size() != 0) {
         flag = ReleaseSource(&result);
     }
     return flag;
