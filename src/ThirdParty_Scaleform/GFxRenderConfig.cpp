@@ -6,8 +6,8 @@ GFxRenderConfig::GFxRenderConfig() : GFxState(1) { unk1C=0; unk20=1.2f; unk24=0;
 GFxRenderConfig::GFxRenderConfig(void* a, int b, int c) : GFxState(1) { unk20 = DAT_00AE7540; unk1C = a; unk24 = b; unk28 = c; }
 // FUNCTION: 0x0090E6A0
 void GFxRenderConfig::SetRenderer(GRenderer* r) {
-    if (r) ((GRendererRefOps*)r->referenceOps)->AddRef(r);
-    if (renderer) ((GRendererRefOps*)renderer->referenceOps)->Release(renderer, 0);
+    if (r) r->AddRef();
+    if (renderer) renderer->Release();
     renderer = r;
     if (r) {
         RenderCaps caps;

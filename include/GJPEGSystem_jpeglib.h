@@ -1,8 +1,8 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFile.h"
 #include "GJPEGSystem.h"
 #include <new>
-namespace GMemory { void* __stdcall Alloc(unsigned int); }
 
 class GJPEGInputImpl_jpeglib {
     char pad[0x310];

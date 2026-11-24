@@ -1,8 +1,6 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxResourceWeakLib.h"
 
-namespace GMemory {
-void __stdcall Free(void*);
-}
 
 struct Entry { int key; int unk4; int unk8; Resource* value; };
 
@@ -110,7 +108,7 @@ __forceinline LookupEntry* Find(TableHolder* h, Key* p) {
 // FUNCTION: 0x0090BD30
 GFxResourceWeakLib::GFxResourceWeakLib(int param) throw() : GFxResourceLibBase(), lock(0) {
     unk28 = 0;
-    SetRefCountModeNoThrow(this, 1);
+    SetRefCountMode(1);
     unk10 = param;
 }
 

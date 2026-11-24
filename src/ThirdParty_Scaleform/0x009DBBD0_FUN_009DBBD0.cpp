@@ -1,7 +1,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxLineStyle.h"  // verified class header (tools/adopt.py)
 
-namespace GMemory { void* __stdcall Alloc(unsigned int); }
 struct GFxShapeWithStyles { GFxShapeWithStyles(unsigned int) throw(); void* operator new(unsigned int n) throw() { return GMemory::Alloc(n); } int pad[34]; };
 
 extern unsigned int* __fastcall FUN_0094CA60(unsigned int*);

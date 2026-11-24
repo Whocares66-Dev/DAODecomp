@@ -50,13 +50,12 @@ void GFxMovieRoot::FUN_00959390() {
         GFxLoadStates* s;
         void* memory = GMemory::Alloc(0x54);
         if (memory) {
-            ((unsigned*)memory)[1] = 0x56471e89;
-            ((unsigned*)memory)[2] = 0x9fe1234a;
+            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)memory);
             GFxSharedState* second = unkC0 ? (GFxSharedState*)((char*)unkC0 + 0x10) : 0;
             GFxLoaderImpl* first = (GFxLoaderImpl*)unk28->unk14;
             // Keep both argument loads ahead of constructor argument pushes.
             _ReadWriteBarrier();
-            s = new(memory) GFxLoadStates(first, second, 0);
+            s = ::new(memory) GFxLoadStates(first, second, 0);
         } else {
             s = 0;
         }

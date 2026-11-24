@@ -2,7 +2,6 @@
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 
 
-class GMemory { public: static void __stdcall Free(void*); };
 class GFxTextFormat { public: ~GFxTextFormat() throw(); char pad[0x2c]; };
 struct State { char pad[12]; };
 void __fastcall FUN_00980BF0(State*);

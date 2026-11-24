@@ -1,10 +1,10 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 
 
 
-namespace GMemory { void* __stdcall Alloc(unsigned int) throw(); }
 struct FontData {
     int a, b, c;
     void* operator new(unsigned int size) { return GMemory::Alloc(size); }

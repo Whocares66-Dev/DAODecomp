@@ -6,7 +6,6 @@ extern "C" void _ReadWriteBarrier();
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 __forceinline int ZeroAfterBarrier() { _ReadWriteBarrier(); return 0; }
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 unsigned* __fastcall FUN_009171E0(unsigned*) throw();
 int** __fastcall FUN_0090F280(int**) throw();
 struct Init10 { unsigned x[3]; Init10() { FUN_009171E0(x); } };
@@ -20,7 +19,6 @@ struct Target { char data[12]; Target(unsigned short) throw(); void* operator ne
 struct GFxSpriteDef : GFxResource { char pad[0x28]; GFxSpriteDef(int) throw(); void FUN_0096B000(); void* operator new(unsigned n) { return GMemory::Alloc(n); } };
 struct GFxEditTextCharacterDef : GFxResource { char pad[0x4c]; GFxEditTextCharacterDef() throw(); void FUN_009235F0(); void* operator new(unsigned n) { return GMemory::Alloc(n); } };
 class GFxMovieDataDef { public: class LoadTaskDataBase; class LoadTaskData; };
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 class GFxMovieDataDef::LoadTaskDataBase { public: unsigned unk10[3]; LoadTaskDataBase() { FUN_009171E0(unk10); } };
 class GFxMovieDataDef::LoadTaskData : public GRefCountBaseImpl, public GFxMovieDataDef::LoadTaskDataBase {
 public:

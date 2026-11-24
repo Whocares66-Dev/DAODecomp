@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxLoader.h"  // verified class header (tools/adopt.py)
 // Engine strings use the pool allocator, including copies of movie paths.
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -11,8 +12,7 @@ public:
 };
 #include "GFxResource.h"
 #include "Messages/MessageReceiver.h"
-class GFxMovieDef : public GFxResource { public: __forceinline void AddRef() { reinterpret_cast<GRefCountBaseImpl*>(this)->AddRef(); } };
-template<class T> class GPtr { public: T* p; GPtr(T* v = 0):p(v) {} GPtr(const GPtr& v) { if(v.p) v.p->AddRef(); p = v.p; } ~GPtr() { if(p) p->Release(); } };
+class GFxMovieDef : public GFxResource { };
 #include <map>
 struct MovieDefHolder {
     typedef std::map<ECBase::ECString, GPtr<GFxMovieDef> > Map;
@@ -41,7 +41,7 @@ GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString& nam
         (unsigned char)key.Right(4).FUN_004C0E80(L".gfx"))
         key.FUN_004C36C0(L".swf");
     if (movieDefs.map.find(name) != movieDefs.map.end()) return movieDefs.FUN_006003E0(name);
-    GPtr<GFxMovieDef> created((GFxMovieDef*)loader.CreateMovie((char*)key.FUN_004C3AE0().c_str(), 0));
+    GPtr<GFxMovieDef> created(*(GFxMovieDef*)loader.CreateMovie((char*)key.FUN_004C3AE0().c_str(), 0));
     movieDefs.Insert(name, created);
     return created;
 }

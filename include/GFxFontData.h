@@ -8,7 +8,6 @@ struct Rect { float x1,y1,x2,y2; };
 struct Glyph { float width; short x,y; unsigned short w,h; };
 struct Shape { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void GetBounds(Rect*); };
 class GRefCountedObject { public: void AddRef(); };
-class GMemory { public: static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 struct Node;
 struct NodeOps { void* f0; void (__fastcall *release)(Node*, int); };
 struct Node { int a,b; NodeOps* ops; };

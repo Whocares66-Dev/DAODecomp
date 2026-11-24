@@ -20,13 +20,13 @@ unsigned char GFxShapeNoStyles::PointTestLocal(const float* point, bool test, GF
  GRectF r; r.x1=bounds.x1; r.y1=bounds.y1; r.x2=bounds.x2; r.y2=bounds.y2;
  if (!(flags & 0x10)) vf14(&r);
  if (grid) { GRectF temp; GRectF* p=reinterpret_cast<TransformBounds>(FUN_009D4EB0)(grid, &temp, &r); float y=p->y1, x2=p->x2, y2=p->y2; r.x1=p->x1; r.y1=y; r.x2=x2; r.y2=y2; }
- bool outside = !(point[0] <= r.x2 && point[0] >= r.x1 && point[1] <= r.y2 && !(point[1] < r.y1)); if (outside) { if (grid) reinterpret_cast<ReleaseTable*>(grid->unk8)->release(grid, 0); return 0; }
- if (!test) { if (grid) reinterpret_cast<ReleaseTable*>(grid->unk8)->release(grid, 0); return true; }
+ bool outside = !(point[0] <= r.x2 && point[0] >= r.x1 && point[1] <= r.y2 && !(point[1] < r.y1)); if (outside) { if (grid) grid->Release(); return 0; }
+ if (!test) { if (grid) grid->Release(); return true; }
  if (character && !grid && character->FUN_0097B2A0(point[0],point[1])) return character->cached;
  Target target(this);
  bool result = FUN_0094B2E0(&target,grid,point[0],point[1]);
  if (character) character->FUN_0097B2E0(point[0],point[1],result);
- if (grid) reinterpret_cast<ReleaseTable*>(grid->unk8)->release(grid, 0);
+ if (grid) grid->Release();
  return result;
 }
 

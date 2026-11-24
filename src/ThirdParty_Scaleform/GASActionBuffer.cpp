@@ -6,7 +6,7 @@
 GASActionBuffer::GASActionBuffer(GASStringContext* context, GASActionBufferData* data) throw()
 {
     if (data)
-        data->referenceOps->addRef(data);
+        data->pRefCountImpl->pAddRef(data);
     unk10 = data;
     GASGlobalContext* global = context->global;
     const M10& string = global->m10;

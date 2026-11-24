@@ -1,4 +1,3 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 
@@ -9,7 +8,7 @@ struct MovieData { int pad[4]; GFxResource* resource; };
 class GFxMovieDefImpl { public: int pad[2]; void*** unk8; int padC[4]; MovieData* unk1C; };
 class GFxFontLib : public GFxState { public: PointerArray* fontData; void AddFontsFrom(GFxMovieDefImpl*, bool); };
 __forceinline void AddResource(GFxFontLib* owner, GFxMovieDefImpl* volatile& slot, GFxResource* resource) {
-    if (resource) ((GRefCountBaseImpl*)resource)->AddRef();
+    if (resource) ((GFxResource*)resource)->AddRef();
     slot = (GFxMovieDefImpl*)resource;
     owner->fontData->FUN_0090D8C0((void**)&slot);
     if (resource) resource->Release();

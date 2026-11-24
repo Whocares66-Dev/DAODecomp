@@ -1,7 +1,7 @@
+#include "gfx/GRefCount.h"
 #include "GFxState.h"
 #include "Messages/MessageReceiver.h"
 #include <stddef.h>
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 
 template<class T> class GPtr;
 class GFxFileOpener; class GFxZlibSupport; class GFxJpegSupport;
@@ -60,20 +60,6 @@ public:
     GFxFileOpener() {}
 };
 
-template<class T> class GPtr {
-public:
-    T* volatile p;
-    GPtr(T* x) : p(x) {}
-    GPtr(const GPtr& x) : p(x.p) {}
-    operator void**() { return (void**)&p; }
-    ~GPtr() {
-        T* q=p;
-        if(q) {
-            void** ops = *(void***)((char*)q + 8);
-            ((void (__fastcall*)(T*, int))ops[1])(q, 0);
-        }
-    }
-};
 class GFxResource;
 class GFxMovieView;
 class GuiMovie;
@@ -202,7 +188,7 @@ public:
 extern GUI::ScaleformManager* g_scaleformManager;
 // FUNCTION: 0x00517790
 GUI::ScaleformManager::ScaleformManager()
- : loader(new GFxFileOpener,new GFxZlibSupport,new GFxJpegSupport),
+ : loader(*new GFxFileOpener,*new GFxZlibSupport,*new GFxJpegSupport),
  running(false), running_15(true), unk16(false), movieDefs(SmartPtr<GFxResource>(0)), movieViews(ViewPtr(0)),
  movies(0), hoveredMovies(0), draggedMovies(0), pressedMovie(0), enableDebugMovie(true), platform(std::wstring()), sharedAtlasTextures(0), iconAtlasTextures(0)
 {

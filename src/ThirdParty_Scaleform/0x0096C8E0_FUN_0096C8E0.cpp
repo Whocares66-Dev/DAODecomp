@@ -1,8 +1,8 @@
+#include "gfx/GRefCount.h"
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class GASStringContext;
 class GASObject;
-class GMemory { public: static void __stdcall Free(void*); };
 
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: int pad[6]; GASObject(int) throw(); };
 struct RefVTable { void (__fastcall *unused)(void*, int); void (__fastcall *release)(void*, int); };

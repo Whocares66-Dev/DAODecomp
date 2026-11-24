@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxFont.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -14,19 +15,18 @@ struct RefVtable { void (__thiscall *add)(GFxFont*); void (__fastcall *release)(
 struct ResourceHandleOps { virtual void vf0(); virtual void AddRef(int); virtual void Release(int); };
 struct ResourceHandle { ResourceHandleOps* ops; int value; };
 #include "GFxResource.h"
-template<class T> struct GPtr { T* pObject; __forceinline GPtr() { (T* volatile&)pObject=0; } };
 class GFxFontResource : public GFxResource {
 public:
     ~GFxFontResource() throw();
     virtual void vfunction2(void* out);
     virtual int vf08();
-    GFxFontResource(Font* volatile, int);
+    GFxFontResource(Font*, int);
     GFxFontResource(GFxFont*, ResourceHandle*) throw();
     GFxFontResource* vfunction1(unsigned char flags);
     __declspec(nothrow) __forceinline void SetFonts(Font* font) {
         if (font) font->unk8->add(font);
-        Font* old = (Font* volatile&)unkC.pObject; if (old) old->unk8->release(old, 0);
-        (Font* volatile&)unkC.pObject = font;
+        Font* old = (Font* volatile&)unkC.GetRawRef(); if (old) old->unk8->release(old, 0);
+        (Font* volatile&)unkC.GetRawRef() = font;
         Font* other; if (font) other = font->f1(); else other = 0;
         _ReadWriteBarrier();
         if (other) other->unk8->add(other);

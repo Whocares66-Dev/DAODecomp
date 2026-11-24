@@ -9,9 +9,6 @@ struct EntryIterator {
     __forceinline int* Get() const { return array->data[index]; }
 };
 
-namespace GMemory {
-void __stdcall Free(void*);
-}
 
 
 struct State;

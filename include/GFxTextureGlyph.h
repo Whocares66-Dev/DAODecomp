@@ -21,10 +21,6 @@ public:
     int unk28[2];
 };
 
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
 
 struct ArrayData {
     GFxTextureGlyph* data;

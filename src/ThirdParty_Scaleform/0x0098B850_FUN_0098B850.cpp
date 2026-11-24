@@ -1,5 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 class GFxTextParagraphFormat;
 struct ParagraphFormatOps {
     void (__thiscall *AddRef)(GFxTextParagraphFormat* self);
@@ -41,7 +41,6 @@ public:
     short unk2A;
 };
 
-namespace GMemory { void* __stdcall Alloc(unsigned int size); }
 
 __forceinline int lookup(HashSet* set, GFxTextParagraphFormat* format)
 {
@@ -59,16 +58,16 @@ GFxTextParagraphFormat* __fastcall FUN_0098B850(void* self, void*, GFxTextParagr
     if (idx >= 0) {
         Entry* e = &set->table->entries[idx];
         if (e) {
-            ((ParagraphFormatOps*)e->key.p->unk8)->AddRef(e->key.p);
+            e->key.p->AddRef();
             return e->key.p;
         }
     }
     GFxTextParagraphFormat* n = (GFxTextParagraphFormat*)GMemory::Alloc(0x2c);
     if (n) {
         // Allocation markers, overwritten by the copy constructor.
-        n->unk4 = 0x56471e89;
-        n->unk8 = (int)0x9fe1234a;
-        n = new (n) GFxTextParagraphFormat(*original);
+        n->RefCount = GFC_REFCOUNT_KEY1;
+        n->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2);
+        n = ::new(n) GFxTextParagraphFormat(*original);
     } else {
         n = 0;
     }

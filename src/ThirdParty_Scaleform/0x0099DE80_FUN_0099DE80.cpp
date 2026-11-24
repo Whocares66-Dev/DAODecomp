@@ -1,13 +1,13 @@
 #include <windows.h>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"
 
 struct RefData { int unk0, unk4; LONG unk8; };
 typedef struct {
     int unk0, unk4, unk8;
     RefData* unkC;
     float unk10;
-    GRefCountBaseImpl* unk14;
-    GRefCountBaseImpl* unk18;
+    GFxResource* unk14;
+    GFxResource* unk18;
     void* FUN_0099DE80(const void*);
 } Object;
 // Copies fields and increments the references held by the source object.

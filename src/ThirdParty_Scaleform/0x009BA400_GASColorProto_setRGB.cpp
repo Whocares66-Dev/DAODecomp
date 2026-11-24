@@ -8,7 +8,6 @@ struct RefHolder { int* block; Q* obj; __declspec(noalias) Q** FUN_00980F50(Q**)
 struct Value { double FUN_00983A20(void*); };
 struct FUN_00982E40 { void Run(int,int,int); };
 
-template<class T> class GRefCountBase : public GRefCountBaseImpl {};
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface { public: int pad1C[5]; };
 class GASColorObject : public GASObject {};

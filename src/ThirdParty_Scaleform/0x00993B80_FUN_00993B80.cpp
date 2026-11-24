@@ -7,7 +7,6 @@ void __fastcall FUN_009CEB60(Data*);
 void __fastcall FUN_00948990(RefCountedObject*);
 void __fastcall FUN_00947A50(void*);
 void __fastcall FUN_00991A30(void*);
-namespace GMemory { void __stdcall Free(void*); }
 __forceinline Data::~Data() { FUN_009CEB60(this); }
 struct RefHolder { RefCountedObject* p; __forceinline ~RefHolder() { if (p) FUN_00948990(p); } };
 struct Buffer { void* p; char pad[0x18]; __forceinline ~Buffer() { ((void (__thiscall *)(void*, int))FUN_00947A50)(this, 0); if (p) GMemory::Free(p); } };

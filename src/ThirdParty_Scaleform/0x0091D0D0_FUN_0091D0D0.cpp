@@ -6,7 +6,6 @@
 #undef _interlockedbittestandreset
 #include <intrin.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 struct HashNode { unsigned flags; };
 struct InputThing { HashNode* node; };
 struct HashThing { HashNode* node; unsigned mask; };
@@ -30,7 +29,7 @@ void ThisThing::FUN_0091D0D0(InputThing* input, ResourceValue* value) {
     _ReadWriteBarrier();
     if (result.index <= (*owner)->mask) {
         ResourceValue* target = (ResourceValue*)((char*)*owner + (result.index + 1) * 16);
-        if (value->type == 0 && value->resource) ((GRefCountBaseImpl*)value->resource)->AddRef();
+        if (value->type == 0 && value->resource) ((GFxResource*)value->resource)->AddRef();
         if (target->type == 0 && target->resource) target->resource->Release();
         *target = *value;
         return;

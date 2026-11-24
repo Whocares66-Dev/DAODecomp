@@ -1,6 +1,5 @@
 #include "../../include/GFxFontManager.h"
 #include <string.h>
-class GMemory { public: static void __stdcall Free(void*); };
 int** __fastcall FUN_0090F280(int**);
 
 // From src/ThirdParty_Scaleform/0x0099FE30_FUN_0099FE30.cpp

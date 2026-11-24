@@ -9,7 +9,7 @@ __forceinline void Release(ImageResource* p) { if (InterlockedExchangeAdd(&p->re
 template<class T>
 __forceinline T* ReleaseObject(T* object) {
     if (object) {
-        if (InterlockedExchangeAdd(&object->refCount, -1) - 1)
+        if (InterlockedExchangeAdd((volatile LONG*)&object->RefCount, -1) - 1)
             return 0;
     }
     return object;
@@ -19,7 +19,7 @@ __forceinline T* ReleaseObject(T* object) {
 // FUNCTION: 0x0090D0B0
 GImageInfoBaseImpl::GImageInfoBaseImpl(void* value) throw() {
     GTexture* texture = (GTexture*)value;
-    if (texture) InterlockedExchangeAdd(&texture->refCount, 1);
+    if (texture) InterlockedExchangeAdd((volatile LONG*)&texture->RefCount, 1);
     tex.p = texture;
     if (texture) texture->vf24(this);
 }
@@ -41,11 +41,11 @@ GTexture* GImageInfoBaseImpl::FUN_0090D460(GRenderer* renderer) {
     {
         ImageResource* p = source->unk08();
         ImageResource* old = resource;
-        if (resource) Release(resource);
+        if (resource) ::Release(resource);
         resource = p;
         if (p) {
             if (handler.unk08(source)) { resource->unk24(&handler); }
-            else { old = resource; if (resource) Release(resource); resource = 0; }
+            else { old = resource; if (resource) ::Release(resource); resource = 0; }
         }
     }
     return (GTexture*)resource;

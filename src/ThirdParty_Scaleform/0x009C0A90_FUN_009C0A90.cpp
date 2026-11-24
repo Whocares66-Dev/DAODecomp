@@ -3,7 +3,6 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 class GSysAllocBase { public: virtual void vfn0(); virtual void* Alloc(unsigned); };
 extern GSysAllocBase* g_pGMemoryHeap;
-struct GMemory { static void* __stdcall Alloc(unsigned); };
 
 struct Obj;
 struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); };

@@ -1,5 +1,5 @@
+#include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 struct GMatrix2D { float a,b,c,d,e,f; void SetIdentity(); };
 struct GFxResource;
 struct State { void FUN_009CEE50(int, GFxResource*, const float*); };

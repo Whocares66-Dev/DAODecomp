@@ -1,5 +1,4 @@
 #include <windows.h>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 
@@ -13,7 +12,7 @@ void ResourcePair::FUN_009174D0(const Source& other)
     base.Assign(*other.first);
     int* p = other.pair;
     if (*p == 0 && p[1] != 0)
-        ((GRefCountBaseImpl*)p[1])->AddRef();
+        ((GFxResource*)p[1])->AddRef();
     if (unk4 == 0 && unk8 != 0)
         unk8->Release();
     unk4 = (int*)p[0];

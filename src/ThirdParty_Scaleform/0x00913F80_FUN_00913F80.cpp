@@ -50,17 +50,17 @@ bool GFxStream::FUN_00913F80(GFile* file, Sink* log, GFxZlibState* zlib, Info* i
  if (compressed) flags |= 1;
  if (!log || !info || !(info->flags & 1)) verbose = false;
  if (verbose) FUN_009131F0(log, 0x30, "SWF File version = %d, File length = %d\n", ver, len);
- ((Vt8*)source->referenceOps)->f0(source);
+ ((Vt8*)source->pRefCountImpl)->f0(source);
  GFile* stream = source;
  if (compressed) {
   if (!zlib) {
    if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader - unable to read compressed SWF data; GFxZlibState is not set.\n");
-   ((Vt8*)source->referenceOps)->f1(source,0);
+   ((Vt8*)source->pRefCountImpl)->f1(source,0);
    return false;
   }
   if (verbose) FUN_009131F0(log, 0x30, "SWF file is compressed.\n");
   stream = zlib->Create(source);
-  ((Vt8*)source->referenceOps)->f1(source,0);
+  ((Vt8*)source->pRefCountImpl)->f1(source,0);
   end = length - 8;
  }
  Set(stream, log, info);
@@ -82,16 +82,16 @@ bool GFxStream::FUN_00913F80(GFile* file, Sink* log, GFxZlibState* zlib, Info* i
    record.FUN_00913E50(this, 1000);
    if (((unsigned)GetRecord(&record)->version & 0xffffff00u) != 0x200) {
     if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader read failed - incompatible GFX file, version 2.x expected\n");
-    if (stream) ((Vt8*)stream->referenceOps)->f1(stream,0);
+    if (stream) ((Vt8*)stream->pRefCountImpl)->f1(stream,0);
     return false;
    }
    FUN_00915E80();
   } else {
    if (log) FUN_0090C4A0((char*)log+0x14, "Error: GFxLoader read failed - no ExporterInfo tag in GFX file header\n");
-   if (stream) ((Vt8*)stream->referenceOps)->f1(stream,0);
+   if (stream) ((Vt8*)stream->pRefCountImpl)->f1(stream,0);
    return false;
   }
  }
- if (stream) ((Vt8*)stream->referenceOps)->f1(stream,0);
+ if (stream) ((Vt8*)stream->pRefCountImpl)->f1(stream,0);
  return true;
 }

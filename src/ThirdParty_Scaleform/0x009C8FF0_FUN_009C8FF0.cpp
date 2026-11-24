@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <string.h>
 #include "GASGlobalContext.h"
 // The interface header exposes the environment's first word as a small view.
@@ -6,18 +7,14 @@
 #undef GASEnvironment
 struct InterfaceEnvironmentView { char* unk0; };
 // The environment header's deallocator class is separate from the allocation namespace.
-#define GMemory EnvironmentMemory
 #include "GASEnvironment.h"
-#undef GMemory
 class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual bool vf13(InterfaceEnvironmentView*, char*, GASValue*); virtual void vf15(); void vfunction13(GASEnvironment*, void*, void*, void*); int pad18[6]; };
 namespace GRenderer { class Cxform { int pad[8]; }; }
 class GASColorTransformObject : public GASObject { public: GRenderer::Cxform cxform; };
 template<class T, class U> class GASPrototype : public T { public: int pad50[7]; GASPrototype(U*, GASObject*, int*) throw(); virtual ~GASPrototype() throw(); };
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 class GASCFunctionObject { public: int pad[13]; GASCFunctionObject(GASEnvironment*, int, int*) throw();
  __forceinline static void* operator new(unsigned size) throw() { void* mem=GMemory::Alloc(size); if(mem) { ((int*)mem)[1]=0x56471e89; ((int*)mem)[2]=0x9fe1234a; } return mem; }
 };
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct Unknown980BD0 { int pad[3]; void FUN_00980BD0(int,unsigned char); };
 struct FunctionState { int pad[3]; };
 void __fastcall FUN_00980BF0(FunctionState*);

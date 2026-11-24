@@ -8,7 +8,6 @@ struct Log;
 struct JPEG;
 struct PNG;
 
-namespace GMemory { void* __stdcall Alloc(unsigned size); }
 
 struct File {
     virtual void f0();

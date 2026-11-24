@@ -1,9 +1,9 @@
 #include <windows.h>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"
 
 struct RefData { int pad0[2]; LONG count; };
-struct Pair { int unk0; GRefCountBaseImpl* unk4; };
-struct Result { RefData* unk0; int unk4; GRefCountBaseImpl* unk8; };
+struct Pair { int unk0; GFxResource* unk4; };
+struct Result { RefData* unk0; int unk4; GFxResource* unk8; };
 struct Input { RefData** unk0; Pair* unk4; };
 // Copies a reference and a pair, incrementing their reference counts as needed.
 // FUNCTION: 0x00918110

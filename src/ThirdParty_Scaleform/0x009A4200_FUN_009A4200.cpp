@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 
 struct GASStringContext { GASGlobalContext* global; };
 struct Object;
