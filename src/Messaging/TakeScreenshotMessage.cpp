@@ -1,4 +1,5 @@
 #include "../../include/TakeScreenshotMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 extern unsigned int DAT_00C1D264;
@@ -40,7 +41,7 @@ void* TakeScreenshotMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
@@ -86,7 +87,7 @@ void* TakeScreenshotMessage::Clone()
 // FUNCTION: 0x00658EB0
 void* TakeScreenshotMessage::GetName()
 {
-    static std::wstring s_name(L"TakeScreenshotMessage");
+    static ECBase::ECString s_name(L"TakeScreenshotMessage");
     return &s_name;
 }
 

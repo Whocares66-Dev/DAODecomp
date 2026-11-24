@@ -1,4 +1,5 @@
 #include "../../include/GUI/GoToJournalPRCTabMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/GUI/0x00605A60_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
 // FUNCTION: 0x00605A60
@@ -53,7 +54,7 @@ void GUI::GoToJournalPRCTabMessage::InitType()
 // FUNCTION: 0x00609420
 void* GUI::GoToJournalPRCTabMessage::GetName()
 {
-    static std::wstring s_name(L"GoToJournalPRCTabMessage");
+    static ECBase::ECString s_name(L"GoToJournalPRCTabMessage");
     return &s_name;
 }
 

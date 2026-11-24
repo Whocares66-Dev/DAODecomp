@@ -2,7 +2,7 @@
 
 // From src/Messaging/0x00605DB0_SetFullScreenGUIMessage_SetFullScreenGUIMessage_FromName.cpp
 // FUNCTION: 0x00605DB0
-SetFullScreenGUIMessage::SetFullScreenGUIMessage(const std::wstring& n)
+SetFullScreenGUIMessage::SetFullScreenGUIMessage(const ECBase::ECString& n)
     : Messages::GameMessage(), name(n)
 {
 }
@@ -35,7 +35,7 @@ void * SetFullScreenGUIMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1) {
+    if (s_classInfo.id == -1) {
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
@@ -62,7 +62,7 @@ void * SetFullScreenGUIMessage::Clone()
 // FUNCTION: 0x0060A6F0
 void * SetFullScreenGUIMessage::GetName()
 {
-    static std::wstring s_name(L"SetFullScreenGUIMessage");
+    static ECBase::ECString s_name(L"SetFullScreenGUIMessage");
     return &s_name;
 }
 

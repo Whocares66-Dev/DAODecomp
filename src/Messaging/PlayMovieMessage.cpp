@@ -1,4 +1,5 @@
 #include "../../include/PlayMovieMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp
 // FUNCTION: 0x0051B000
@@ -45,6 +46,6 @@ void * PlayMovieMessage::InitType()
 // FUNCTION: 0x0051C950
 void * PlayMovieMessage::GetName()
 {
-    static std::wstring s_name(L"PlayMovieMessage");
+    static ECBase::ECString s_name(L"PlayMovieMessage");
     return &s_name;
 }

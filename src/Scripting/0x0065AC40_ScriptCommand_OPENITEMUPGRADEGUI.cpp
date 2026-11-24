@@ -1,16 +1,6 @@
 #include <windows.h>
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-__forceinline void* operator new(unsigned int, void* storage, int) { return storage; }
-
-template<class T> class LocalObject {
-    int storage[sizeof(T) / sizeof(int)];
-public:
-    template<class A> __forceinline LocalObject(const A& arg) { new (storage, 0) T(arg); }
-    __forceinline ~LocalObject() { get().T::~T(); }
-    __forceinline T& get() { return *reinterpret_cast<T*>(storage); }
-};
-
 namespace Messages {
     int Send(void* param_1, void* param_2);
 }
@@ -35,7 +25,6 @@ public:
 // FUNCTION: 0x0065AC40
 int ScriptCommand::OPENITEMUPGRADEGUI(int, int)
 {
-    LocalObject<std::wstring> name(L"ItemUpgrade");
-    Messages::Send(&SetFullScreenGUIMessage(name.get()), GuiSystemOf(g_clientExoApp));
+    Messages::Send(&SetFullScreenGUIMessage(L"ItemUpgrade"), GuiSystemOf(g_clientExoApp));
     return 0;
 }

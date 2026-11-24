@@ -1,7 +1,4 @@
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
 
 class CCParty {
 public:
@@ -125,7 +122,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToGuiWithFollowerMessage(void* mes
     int* m = (int*)message;
     if (g_clientExoApp->GetParty()->IsInPartyPool(m[8])) {
         SetFollowerForGui(m[8]);
-        Messages::Send(&SetFullScreenGUIMessage(*(std::wstring*)((char*)message + 4)), this);
+        Messages::Send(&SetFullScreenGUIMessage(*(ECBase::ECString*)((char*)message + 4)), this);
     }
     return true;
 }

@@ -105,7 +105,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage(void* messa
     if (journal != 0) {
         journal->GoToJournalPRCTab((char*)message + 4);
     }
-    LocalObject<std::wstring> name(L"Journal");
+    LocalObject<ECBase::ECString> name(L"Journal");
     {
         Messages::Send(&SetFullScreenGUIMessage(name.get()), this);
     }

@@ -1,4 +1,5 @@
 #include "../../include/GUI/GoToCodexMessage.h"
+#include "ECBase/ECString.h"
 
 class Archive {
 public:
@@ -71,6 +72,6 @@ void GUI::GoToCodexMessage::Read(void* ar)
 // FUNCTION: 0x006092F0
 void* GUI::GoToCodexMessage::GetName()
 {
-    static std::wstring s_name(L"GoToCodexMessage");
+    static ECBase::ECString s_name(L"GoToCodexMessage");
     return &s_name;
 }

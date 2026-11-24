@@ -37,7 +37,7 @@ public:
 // FUNCTION: 0x00663030
 int ScriptCommand::SHOWGENERALSCOREBOARDGUI(int, int)
 {
-    ScopedStorage<std::wstring> name(L"GeneralScoreboard");
+    ScopedStorage<ECBase::ECString> name(L"GeneralScoreboard");
     Messages::Send(&SetFullScreenGUIMessage(name.get()), g_clientExoApp->GetGui());
     return 0;
 }

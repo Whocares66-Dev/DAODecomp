@@ -1,4 +1,5 @@
 #include "../../include/ToggleFullScreenGUIMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x00605F20_ToggleFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F20
@@ -35,7 +36,7 @@ void* ToggleFullScreenGUIMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
@@ -67,7 +68,7 @@ void * ToggleFullScreenGUIMessage::Clone()
 // FUNCTION: 0x0077BA70
 void * ToggleFullScreenGUIMessage::GetName()
 {
-    static std::wstring s_name(L"ToggleFullScreenGUIMessage");
+    static ECBase::ECString s_name(L"ToggleFullScreenGUIMessage");
     return &s_name;
 }
 

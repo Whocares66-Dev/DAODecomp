@@ -1,4 +1,5 @@
 #include "../../include/SetForwardingIdMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x00619270_SetForwardingIdMessage_SetForwardingIdMessage.cpp
 // FUNCTION: 0x00619270
@@ -54,6 +55,6 @@ void* SetForwardingIdMessage::InitType()
 // FUNCTION: 0x0061ABB0
 void * SetForwardingIdMessage::GetName()
 {
-    static std::wstring s_name(L"SetForwardingIdMessage");
+    static ECBase::ECString s_name(L"SetForwardingIdMessage");
     return &s_name;
 }
