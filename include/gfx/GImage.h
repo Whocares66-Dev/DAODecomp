@@ -91,13 +91,9 @@ class GImage : public GRefCountBase<GImage>, public GImageBase
     public:
 
     GEXPORT GImage();
-    GEXPORT GImage(ImageFormat format, UInt32 width, UInt32 height);
-    GEXPORT GImage(const GImageBase &src)
-    : GRefCountBase<GImage>(), GImageBase(src)
-    {}
-    GEXPORT GImage(const GImage &src)
-    : GRefCountBase<GImage>(), GImageBase(src)
-    {}
+    GEXPORT GImage(ImageFormat format, UInt32 width, UInt32 height) throw();
+    GEXPORT GImage(const GImageBase &src);
+    GEXPORT GImage(const GImage &src);
     GEXPORT ~GImage();
 
     bool IsEmpty() const
@@ -107,7 +103,7 @@ class GImage : public GRefCountBase<GImage>, public GImageBase
 
     bool operator == (const GImage &src) const;
 
-    static GImage* GSTDCALL CreateImage(ImageFormat format, UInt32 width, UInt32 height);
+    static GImage* GSTDCALL Create(ImageFormat format, UInt32 width, UInt32 height);
 
     static GImage* GSTDCALL ReadJpeg(const char* pfilename);
     static GImage* GSTDCALL ReadJpeg(GFile* in);

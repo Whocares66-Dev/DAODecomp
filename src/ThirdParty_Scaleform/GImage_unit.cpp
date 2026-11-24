@@ -239,7 +239,7 @@ GImage* GImage::ConvertImage(ImageFormat destFormatArg)
         return this;
     }
 
-    GPtr<GImage> dstImageVar = *GImage::CreateImage(destFormatArg, wVar, hVar);
+    GPtr<GImage> dstImageVar = *GImage::Create(destFormatArg, wVar, hVar);
     GASSERT(dstImageVar);
 
     for (UInt yVar = 0; yVar < hVar; yVar++)
