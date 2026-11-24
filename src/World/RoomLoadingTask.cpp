@@ -15,7 +15,7 @@ RoomLoadingTask::RoomLoadingTask(CRoom* room) : Multithreading::Task(1) {
 
 // From src/World/0x005D2D30_RoomLoadingTask_Execute.cpp
 // FUNCTION: 0x005D2D30
-int RoomLoadingTask::Execute(int arg1)
+int RoomLoadingTask::Execute(float arg1)
 {
     this->roomField->QueueObjectTasks();
     this->roomField->flag371 = 0;

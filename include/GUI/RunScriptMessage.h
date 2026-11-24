@@ -1,7 +1,7 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 #include "VC8StringOperations.h"
 namespace Messages {
-struct ClassInfo { int id; ClassInfo* parent; };
 class Message {
 public:
     Message();

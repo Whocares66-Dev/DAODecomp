@@ -21,6 +21,7 @@ __forceinline OpaqueItemMove::~OpaqueItemMove()
 
 // GUI/InvokeCallbackMessage.h carries its own copy of the message base classes (to be replaced by the real
 // Messages headers): kept apart from this file's Messages.
+namespace CallbackMessageBase { using Messages::ClassInfo; }
 #define Messages CallbackMessageBase
 #include "GUI/InvokeCallbackMessage.h"
 #undef Messages

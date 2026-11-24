@@ -5,9 +5,9 @@
 // private, but bind the actual selection messages to the shared GameMessage.
 #include <windows.h>
 #include "ECBase/ECString.h"
-namespace ClassSelectionMessages { using Messages::GameMessage; }
-namespace RaceSelectionMessages { using Messages::GameMessage; }
-namespace GenderSelectionMessages { using Messages::GameMessage; }
+namespace ClassSelectionMessages { using Messages::GameMessage; using Messages::ClassInfo; }
+namespace RaceSelectionMessages { using Messages::GameMessage; using Messages::ClassInfo; }
+namespace GenderSelectionMessages { using Messages::GameMessage; using Messages::ClassInfo; }
 #define DAO_SELECT_BASE_I(n) DAO_SELECT_BASE_##n
 #define DAO_SELECT_BASE(n) DAO_SELECT_BASE_I(n)
 #define DAO_SELECT_BASE_0 StandaloneGameMessage

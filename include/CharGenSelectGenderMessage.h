@@ -1,6 +1,6 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 namespace Messages {
-struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
 public:
     Message();

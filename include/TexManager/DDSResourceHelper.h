@@ -1,12 +1,5 @@
 #pragma once
-namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    void* target;
-    int unk4;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 namespace EC {
 class PureResourceHelper {
 public:
