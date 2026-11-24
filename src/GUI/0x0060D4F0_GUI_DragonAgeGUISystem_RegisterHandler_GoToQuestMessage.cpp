@@ -33,7 +33,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
 class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer {
 public:
     bool HandleMessage_GoToQuestMessage(const GoToQuestMessage& message);
@@ -49,7 +48,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode DragonAgeGUISystem::s_classInfo;
 }
 Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo;
 unsigned int GUI::GoToQuestMessage::GetType::s_guard;

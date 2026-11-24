@@ -2,7 +2,7 @@ namespace OC3Ent { namespace Face { void __cdecl FxFree(void*, unsigned); } }
 struct Element { float a,b,c,d,e,f,g,h,i; int k,l; bool m; };
 struct Storage { Element* volatile data; volatile unsigned capacity, size; void FUN_00A0BE50(unsigned); void FUN_00A0BED0(const Element&); };
 typedef struct { char pad[0x44]; unsigned count; void FUN_00A0ABB0(int); void FUN_00A0AC30(int); } Target;
-struct {
+static struct {
  char pad[8]; Target* target; char padC[0x2c]; Storage storage;
  // Replaces the target and rebuilds the element array.
  // FUNCTION: 0x00A0C5E0

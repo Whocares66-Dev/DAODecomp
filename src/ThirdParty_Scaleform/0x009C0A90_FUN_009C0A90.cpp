@@ -4,7 +4,7 @@
 class GSysAllocBase { public: virtual void vfn0(); virtual void* Alloc(unsigned); };
 extern GSysAllocBase* g_pGMemoryHeap;
 struct GMemory { static void* __stdcall Alloc(unsigned); };
-void* __stdcall GMemory::Alloc(unsigned n) { return g_pGMemoryHeap->Alloc(n); }
+
 struct Obj;
 struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); };
 struct Obj { int pad[2]; Ops* ops; };

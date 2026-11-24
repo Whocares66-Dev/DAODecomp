@@ -8,22 +8,15 @@
 #include "Gff4/Template.h"
 #undef vector
 
-inline Gff4::Template::Template(unsigned int k) : unkC((memset(&templateId,0,16), unkC)), fields(0) { templateId=k; }
 
 __forceinline Gff4::FieldType MakeFieldType(unsigned int v) { Gff4::FieldType t; t.value=v; return t; }
 
-struct FieldArgument {
-    Gff4::FieldType type;
-    FieldArgument(unsigned int v) { type.value=v; }
-    FieldArgument(const FieldArgument& o) { type.value=o.type.value; }
-};
 struct SaveTemplate : Gff4::Template {
     SaveTemplate(unsigned int k) : Gff4::Template(k) {}
-    ~SaveTemplate() { fields._Tidy(); }
     __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
         typedef void (Gff4::Template::*Method)(unsigned int, Gff4::FieldType);
-        typedef void (Gff4::Template::*AbiMethod)(unsigned int, FieldArgument);
-        (this->*reinterpret_cast<AbiMethod>(static_cast<Method>(&Gff4::Template::AddField)))(id,FieldArgument(v));
+        typedef void (Gff4::Template::*AbiMethod)(unsigned int, Gff4::FieldType);
+        (this->*reinterpret_cast<AbiMethod>(static_cast<Method>(&Gff4::Template::AddField)))(id,Gff4::FieldType(v));
     }
 };
 

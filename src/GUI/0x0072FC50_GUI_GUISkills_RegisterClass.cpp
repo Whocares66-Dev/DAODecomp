@@ -31,7 +31,6 @@ public:
     void RegisterClass();
 };
 
-GUISkills::ClassNode GUISkills::s_classInfo;
 
 // FUNCTION: 0x0072FC50
 void GUISkills::RegisterClass()

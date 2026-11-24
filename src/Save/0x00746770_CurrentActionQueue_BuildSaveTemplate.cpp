@@ -23,17 +23,8 @@
 
 #include <vector>
 // Restore cleanup on the field-vector specialization used by save templates.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } FieldType(unsigned int word) : value(word) {} FieldType(const FieldType& other) : value(other.value) {} bool HeaderFlag()
 #include "Gff4/Template.h"
-#undef Flag
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC((memset(&templateId, 0, 16), unkC)), fields(0)
-{
-    templateId = id;
-}
 
 static __forceinline void AddSaveField(Gff4::Template& tmpl, unsigned int id, unsigned int word)
 {

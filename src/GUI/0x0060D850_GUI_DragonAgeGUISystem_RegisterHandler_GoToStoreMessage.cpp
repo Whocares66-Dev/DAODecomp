@@ -27,7 +27,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
 class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer, public DragonAgeGUISystemCallbacks {
 public:
     bool HandleMessage_GoToStoreMessage(const GoToStoreMessage& message);
@@ -43,7 +42,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode DragonAgeGUISystem::s_classInfo;
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,

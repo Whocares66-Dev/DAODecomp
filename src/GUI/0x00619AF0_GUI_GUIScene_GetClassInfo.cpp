@@ -43,8 +43,6 @@ public:
 }
 
 
-Messages::ClassInfo Messages::MessageObserver::s_classInfo;
-SmartData::SmartObject::ClassNode SmartData::SmartObject::s_classInfo;
 SmartData::SmartObject::ClassNode GUI::GUIScene::s_classInfo;
 
 extern int DAT_00c1d1b8;

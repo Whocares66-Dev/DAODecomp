@@ -32,12 +32,8 @@ public:
     void RegisterHandler_CharGenStartMessage();
 };
 Messages::ClassInfo GUICharGenBase::s_classInfo;
-unsigned GUICharGenBase::GetClassInfo::s_guard;
 Messages::ClassInfo GUILevelUp::s_classInfo;
-unsigned GUILevelUp::GetClassInfo::s_guard;
 }
-unsigned Messages::GameMessage::GetType::s_guard;
-unsigned CharGenStartMessage::GetType::s_guard;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef bool (GUI::GUILevelUp::*LevelUpCallback)(const CharGenStartMessage&);

@@ -7,12 +7,20 @@
 #include <d3d9.h>
 void operator delete(void*) throw();
 #include "D3DStateCache.h"
+#include "D3DDriver/ShaderParameter.h"
 namespace D3DDriver {
 class D3DGraphicsDriver; class ShaderConstant; class D3DStateCache;
-class ShaderParameter { public: int pad0[7]; union { int unk1C; int kind; int type; }; union { unsigned int startRegister; unsigned int unk20; }; union { unsigned int count; unsigned int unk24; }; void* PackData(unsigned int, unsigned int, unsigned int*); };
-class ShaderConstantTable { public: void* FindParameterByName(const char*); static void ReadConstants(D3DGraphicsDriver*, std::vector<ShaderConstant>*); void ReadParameters(D3DGraphicsDriver*); };
+class ShaderConstantTable { public: void* FindParameterByName(const char*); static void ReadConstants(D3DGraphicsDriver*, ECBase::ECDynArray<ShaderConstant>*); void ReadParameters(D3DGraphicsDriver*); };
 
 }
+
+// ShaderConstant (0x2C bytes, no header yet): its array's members the exe keeps out of line
+template<> ECBase::ECDynArray<D3DDriver::ShaderConstant>::ECDynArray(unsigned int count);  // 0x00873160
+// The exe's destructors call the arrays' _Tidy directly (nothrow): ECDynArray's destructor is the inlined _Tidy.
+namespace std { template<> void vector<D3DDriver::ShaderConstant>::_Tidy() throw(); }  // 0x00872510
+template<> inline ECBase::ECDynArray<D3DDriver::ShaderConstant>::~ECDynArray() {}
+namespace std { template<> void vector<D3DDriver::ShaderParameter>::_Tidy() throw(); }  // 0x00873010
+template<> inline ECBase::ECDynArray<D3DDriver::ShaderParameter>::~ECDynArray() {}
 
 namespace Graphics { class Shader : public General::Token { public: int unk4; virtual ~Shader() {} virtual void vf04() = 0; }; class PixelShader : public Shader { public: PixelShader() { unk4 = 1; } virtual ~PixelShader() {} virtual void vf04(); virtual void* GetParameterByName(const char*); virtual void SetParameterData(D3DDriver::ShaderParameter*, const void*, unsigned int); virtual void SetParameterBool(unsigned, bool); virtual void SetParameterMatrix(int,int); virtual void SetParameterVector(unsigned, const float*); virtual void SetParameterVector2(unsigned, float*); virtual void SetParameterScalar(int,int); virtual bool IsValid(); virtual int GetParameterRegisterByName(const char*); virtual void GetMemoryFootprint(int*); virtual int* GetConstants(); }; }
 namespace D3DDriver {
@@ -22,6 +30,6 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable { publ
  virtual ~D3DPixelShader(); virtual void vf04(); virtual void* GetParameterByName(const char*); virtual void SetParameterData(ShaderParameter*,const void*,unsigned int); virtual void SetParameterBool(unsigned,bool); virtual void SetParameterMatrix(int,int); virtual void SetParameterVector(unsigned,const float*); virtual void SetParameterVector2(unsigned,float*); virtual void SetParameterScalar(int,int); virtual bool IsValid(); virtual int GetParameterRegisterByName(const char*); virtual void GetMemoryFootprint(int*); virtual int* GetConstants(); virtual int GetParameterRegister(const D3DPixelShader*); virtual void vf38(); virtual void OnDeviceReset(IDirect3DDevice9*); virtual void OnDeviceLost(int);
  void SetBoolConstant(ShaderParameter*,const void*,unsigned); void SetBoolConstant(unsigned,const bool*,int); void SetFloatConstant(ShaderParameter*,unsigned,unsigned); void SetIntConstant(ShaderParameter*,unsigned,unsigned); void SetFloatConstant(int,int,int); void SetFloatConstant(unsigned,const float*,unsigned);
  int unkC; IDirect3DPixelShader9* d3dResource;
- bool unk1c; IDirect3DDevice9* device; int deviceRef; std::vector<ShaderParameter> parameters; std::string str3c, str58, str74; bool unk8c; void* bytecodeCopy; std::vector<ShaderConstant> constants;
+ bool unk1c; IDirect3DDevice9* device; int deviceRef; ECBase::ECDynArray<ShaderParameter> parameters; std::string str3c, str58, str74; bool unk8c; void* bytecodeCopy; ECBase::ECDynArray<ShaderConstant> constants;
 }; }
 

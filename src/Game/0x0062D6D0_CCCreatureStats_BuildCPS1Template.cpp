@@ -9,15 +9,7 @@
 #undef vector
 namespace std { template<> void vector<int*>::_Tidy() throw(); }
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(unkC), fields((memset(this, 0, 16), 0)) {
-    templateId = id;
-}
 
-struct ScopedTemplate : Gff4::Template {
-    ScopedTemplate(unsigned int id) : Gff4::Template(id) {}
-    ~ScopedTemplate() { ((std::vector<int*>*)&fields)->_Tidy(); }
-};
 
 class CCCreatureStats {
 public:
@@ -27,7 +19,7 @@ public:
 
 // FUNCTION: 0x0062D6D0
 unsigned int CCCreatureStats::BuildCPS1Template(void* file) {
-    ScopedTemplate t(0x31535043);
+    Gff4::Template t(0x31535043);
     CCCreatureStats::DefineCPS1Schema(&t, file);
     return ((Gff4::RootedFile*)file)->AddTemplate(&t);
 }

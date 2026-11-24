@@ -3,7 +3,7 @@
 namespace GMemory { void __stdcall Free(void*); }
 struct Data { unsigned length, capacity; volatile LONG refs; };
 typedef struct { Data* data; void FUN_0090F320(const char*, unsigned); } StringTemp;
-struct {
+static struct {
     void FUN_009ABDD0(int, StringTemp*);
     // Constructs a temporary string and passes it to the wrapped operation.
     // FUNCTION: 0x009ABE90

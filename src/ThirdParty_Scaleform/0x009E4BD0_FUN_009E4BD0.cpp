@@ -1,6 +1,6 @@
 #include <string.h>
 namespace GMemory { void* __stdcall Alloc(unsigned int); void __stdcall Free(void*); }
-struct {
+static struct {
  int unk0; int count; unsigned capacity; void** pages; int growBy;
  // Allocates a page at the requested index, growing the pointer table if needed.
  // FUNCTION: 0x009E4BD0

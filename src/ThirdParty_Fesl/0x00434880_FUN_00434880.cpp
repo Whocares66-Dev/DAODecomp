@@ -5,16 +5,7 @@ struct Context { virtual void v00(); virtual void v04(int, CopyRecord*); char pa
 __forceinline int* dispatch(Context* c) { return c->unk70 ? c->unk70 : c->unk30; }
 typedef void (__thiscall *Callback)(void*, int);
 void __fastcall FUN_00432070(void*, int, int);
-void __fastcall FUN_00438090(int* self, int, Callback callback, int arg)
-{
-    void** end = (void**)self[2];
-    ++self[15];
-    for (void** p = (void**)self[1]; p != end; ++p) {
-        if (*p) callback(*p, arg);
-    }
-    if (self[14]) callback((void*)self[14], arg);
-    --self[15];
-}
+void __fastcall FUN_00438090(int* self, int, Callback callback, int arg);
 
 typedef void (__thiscall *DispatchFn)(int*, Callback, int);
 int FUN_0041E7E0(int,int,int);

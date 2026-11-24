@@ -12,7 +12,6 @@ public:
 };
 }
 
-unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
 // FUNCTION: 0x0084C630
 void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int size)

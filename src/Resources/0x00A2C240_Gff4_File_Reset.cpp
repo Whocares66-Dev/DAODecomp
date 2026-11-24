@@ -140,6 +140,6 @@ int Gff4::File::Reset(void* templateView)
         }
         pTVar4 = templatesFirst;
     }
-    AppendData(pTVar4->unkC.v, align, 0, false, 0);
+    AppendData(pTVar4->unkC, align, 0, false, 0);
     return 0;
 }

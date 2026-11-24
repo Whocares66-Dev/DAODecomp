@@ -1,21 +1,13 @@
 #include <string.h>
 #include <vector>
 // Supply the cleanup and inline construction omitted by the verified header.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef Flag
-#undef end
 #include "CGameObject.h"
 // RootedFile has an independent legacy vector declaration.
 #define vector RootedFileVector
 #include "Gff4/RootedFile.h"
 #undef vector
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value) {
  t.AddField(id, Gff4::FieldType(value));

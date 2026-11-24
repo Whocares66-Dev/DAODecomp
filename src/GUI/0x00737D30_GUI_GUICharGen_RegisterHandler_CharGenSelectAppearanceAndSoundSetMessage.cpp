@@ -35,7 +35,6 @@ public:
     void RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage();
 };
 }
-Messages::ClassInfo Messages::GameMessage::s_classInfo;
 Messages::ClassInfo CharGenSelectAppearanceAndSoundSetMessage::s_classInfo;
 __forceinline void InitAppearanceMessageType() {
     unsigned int& s_guard = CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard;
@@ -49,8 +48,6 @@ __forceinline void InitAppearanceMessageType() {
         CharGenSelectAppearanceAndSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
 }
-unsigned int CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard;
-unsigned int Messages::GameMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage,

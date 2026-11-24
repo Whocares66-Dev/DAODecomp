@@ -36,10 +36,7 @@ public:
     void RegisterClass();
 };
 
-GUICharGenBase::ClassNode GUICharGenBase::s_classInfo;
-unsigned GUICharGenBase::GetClassInfo::s_guard;
 GUICharGenBase::ClassNode GUICharGen::s_classInfo;
-unsigned GUICharGen::GetClassInfo::s_guard;
 
 // FUNCTION: 0x0073B400
 void GUICharGen::RegisterClass()

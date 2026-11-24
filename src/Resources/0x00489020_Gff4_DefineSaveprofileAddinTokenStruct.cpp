@@ -5,14 +5,8 @@
 #undef vector
 #include <vector>
 // Restore the inline cleanup omitted from the recovered specialization.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(this, 0, 16), 0)) { templateId = id; }
 
 namespace Gff4 {
 struct FileArgument { void* file; };

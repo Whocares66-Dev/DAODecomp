@@ -31,7 +31,6 @@ public:
 };
 }
 
-GUI::GUIOptions::ClassNode GUI::GUIOptions::s_classInfo = { -1, 0 };
 
 // FUNCTION: 0x0072EC20
 void GUI::GUIOptions::RegisterClass()

@@ -9,7 +9,7 @@ public:
     GASValue(int* param);
 };
 class GASCFunctionObject { public: GASCFunctionObject(int*); };
-void Unknown980BD0::FUN_00980BD0(int value, unsigned char flag) { unk8 = flag; this->value = value; unk4 = 0; }
+
 // Creates a function object value from the supplied function.
 // FUNCTION: 0x00982C30
 GASValue::GASValue(int* param)

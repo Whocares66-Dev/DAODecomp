@@ -2,12 +2,7 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 // The original constructs the by-value field type in the outgoing argument slot.
-#define Flag() HasFieldFlag() const; \
-    FieldType(unsigned int word) : value(word) {} \
-    FieldType(const FieldType& other) : value(other.value) {} \
-    bool Flag()
 #include "Gff4/Template.h"
-#undef Flag
 
 
 class CCObject {

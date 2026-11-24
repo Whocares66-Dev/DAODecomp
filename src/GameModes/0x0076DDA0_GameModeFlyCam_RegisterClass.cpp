@@ -30,7 +30,6 @@ public:
     void RegisterClass();
 };
 
-GameModeFlyCam::ClassNode GameModeFlyCam::s_classInfo;
 
 // FUNCTION: 0x0076DDA0
 void GameModeFlyCam::RegisterClass()

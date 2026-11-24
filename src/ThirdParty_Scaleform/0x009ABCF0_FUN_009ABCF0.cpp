@@ -3,7 +3,7 @@
 namespace GMemory { void __stdcall Free(void*); }
 struct Data { unsigned length, capacity; volatile LONG refs; char text[1]; };
 struct StringData { Data* data; void* FUN_0090F320(const char*, unsigned); };
-struct {
+static struct {
     int FUN_009ABC60(int, StringData*);
     // Creates a reference-counted string and passes it to the wrapped operation.
     // FUNCTION: 0x009ABCF0

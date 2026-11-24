@@ -23,8 +23,6 @@ public:
 }
 
 
-Messages::ClassInfo Messages::MessageObserver::s_classInfo;
-SmartData::SmartObject::ClassNode SmartData::SmartObject::s_classInfo;
 
 // FUNCTION: 0x004A9C40
 void* SmartData::SmartObject::GetClassInfo()

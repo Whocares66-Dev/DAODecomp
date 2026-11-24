@@ -1,13 +1,4 @@
-// The spherical header omits the construction members used by this factory.
-// Joint.h supplies their ABI, but also defines both base classes independently.
-class NxJoint;
-#include "Physics/IPhysicsJoint.h"
-#define Joint() Joint(); Joint(void* owner); NxJoint* nxJoint
-#define ScalarDelete(flags) ScalarDelete(flags); SphericalJoint(void* joint)
 #include "Physics/SphericalJoint.h"  // verified class header (tools/adopt.py)
-#undef ScalarDelete
-#undef Joint
-inline Physics::SphericalJoint::SphericalJoint(void* joint) : Joint(joint) {}
 #ifndef WIN32
 #define WIN32
 #endif

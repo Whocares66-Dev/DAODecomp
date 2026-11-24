@@ -32,7 +32,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
 
 class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer {
 public:
@@ -49,7 +48,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode DragonAgeGUISystem::s_classInfo;
 
 Messages::ClassInfo ShowDialogBoxMessage::s_classInfo;
 }

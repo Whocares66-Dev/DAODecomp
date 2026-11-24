@@ -17,7 +17,7 @@ __forceinline bool Clip(Rect& q,Rect c) {
 }
 __forceinline float Scale(float* x,float* y,float f) { *x*=f; *y*=f; return f; }
 struct Entry { float x,y,z,w,u,v,s,t; volatile int color; };
-struct { float scale; Entry entries[9]; int count; int value;
+static struct { float scale; Entry entries[9]; int count; int value;
 // Builds transformed and clipped rectangles.
 // FUNCTION: 0x009D5230
 __declspec(noinline) void FUN_009D5230(Input* p, Rect* clip, float factor, int v) {

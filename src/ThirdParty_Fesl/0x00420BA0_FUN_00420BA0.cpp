@@ -1,5 +1,5 @@
 // The declaring class is unknown; keep it unnamed rather than invent a class name.
-struct {
+static struct {
     // Tests whether the indexed byte at offset 0x9c is nonzero.
     // FUNCTION: 0x00420BA0
     int FUN_00420BA0(int index) {

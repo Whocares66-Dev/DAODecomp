@@ -63,18 +63,18 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float* matrix,float* qu
  if(flagA) {
   __declspec(align(16)) volatile Math::Vector4f values;
   unsigned n=size();
-  for(unsigned i=0; i<n; ++i) (&values.x)[i]=TransformBuilder_data.At(i);
+  for(unsigned i=0; i<n; ++i) (&values.x)[i]=TransformBuilder_data[i];
   Math::VectorUA4f q((const void*)&values.x);
   quatOut[0]=q.x; quatOut[1]=q.y; quatOut[2]=q.z; quatOut[3]=q.w;
   __declspec(align(16)) Math::Vector4f m[4];
   Math::Matrix4x4f::FromQuaternion(&m[0].x,&q.x);
   for(unsigned i=0;i<4;++i) for(unsigned j=0;j<3;++j) { if(i==j) matrix[i*4+j]*=(&m[0].x)[i*4+j]; else matrix[i*4+j]=(&m[0].x)[i*4+j]; }
  } else if(flagB) {
-  matrix[0]*=TransformBuilder_data.At(0); (volatile float&)matrix[5]*=TransformBuilder_data.At(0); (volatile float&)matrix[10]*=TransformBuilder_data.At(0);
-  StoreVector(vec,TransformBuilder_data.At(0),TransformBuilder_data.At(0),TransformBuilder_data.At(0));
+  matrix[0]*=TransformBuilder_data[0]; (volatile float&)matrix[5]*=TransformBuilder_data[0]; (volatile float&)matrix[10]*=TransformBuilder_data[0];
+  StoreVector(vec,TransformBuilder_data[0],TransformBuilder_data[0],TransformBuilder_data[0]);
  } else {
-  matrix[3]=TransformBuilder_data.At(0); matrix[7]=TransformBuilder_data.At(1); matrix[11]=TransformBuilder_data.At(2);
-  StoreVector(vec4Out,TransformBuilder_data.At(0),TransformBuilder_data.At(1),TransformBuilder_data.At(2));
+  matrix[3]=TransformBuilder_data[0]; matrix[7]=TransformBuilder_data[1]; matrix[11]=TransformBuilder_data[2];
+  StoreVector(vec4Out,TransformBuilder_data[0],TransformBuilder_data[1],TransformBuilder_data[2]);
  }
 }
 
@@ -86,7 +86,7 @@ GraphicsStructures::TransformBuilder::TransformBuilder(bool a, bool b) : XMLPars
 // From src/Rendering/0x005889F0_GraphicsStructures_TransformBuilder_TransformBuilder.cpp
 // FUNCTION: 0x005889F0
 GraphicsStructures::TransformBuilder::~TransformBuilder() {
-    ((ECBase::ECDynArray<void*>*)&TransformBuilder_data)->Clear(false);
+    TransformBuilder_data.Clear(false);
 }
 
 // From src/Rendering/0x00589440_GraphicsStructures_TransformBuilder_ParseFloatList.cpp

@@ -1,15 +1,7 @@
 #include <string.h>
 #include <vector>
 // The verified specialization omits vector cleanup; supply that missing declaration locally.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef Flag
-#undef end
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 namespace Gff4 {
 struct AlignedDef;
 class FlatFile { public: int AddAlignedTemplate(const AlignedDef*); };

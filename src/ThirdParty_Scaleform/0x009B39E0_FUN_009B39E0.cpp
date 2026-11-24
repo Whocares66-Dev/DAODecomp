@@ -1,5 +1,5 @@
 // Initializes eight words by repeatedly applying a xorshift transform.
-struct {
+static struct {
     unsigned state[8];
     // FUNCTION: 0x009B39E0
     __declspec(noinline) void FUN_009B39E0(unsigned input) {

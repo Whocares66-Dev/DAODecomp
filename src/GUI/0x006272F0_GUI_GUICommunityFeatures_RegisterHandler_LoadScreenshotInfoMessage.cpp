@@ -38,7 +38,6 @@ public:
         return reinterpret_cast<Messages::ClassInfo*>(&s_classInfo);
     }
 };
-ClassNode GUICommunityFeatures::s_classInfo;
 }
 Messages::MessageClassRecord LoadScreenshotInfoMessage::s_classInfo;
 unsigned int LoadScreenshotInfoMessage::GetType::s_guard;

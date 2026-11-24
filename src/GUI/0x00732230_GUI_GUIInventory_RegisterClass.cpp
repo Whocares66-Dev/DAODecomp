@@ -25,8 +25,6 @@ public:
     void RegisterClass();
 };
 
-GUIInventory::ClassNode GUIInventory::s_classInfo;
-unsigned GUIInventory::GetClassInfo::s_guard;
 }
 
 // FUNCTION: 0x00732230

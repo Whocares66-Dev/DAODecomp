@@ -19,17 +19,7 @@ typedef TemplateView FileTemplateView;
 #undef AddString
 
 // The verified template header omits the inline vector cleanup and type-word constructors.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } \
-    FieldType(unsigned int word) : value(word) {} \
-    FieldType(const FieldType& other) : value(other.value) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
-#define fields fields; void AddField(int id, FieldType type, int offset)
 #include "Gff4/Template.h"
-#undef fields
-#undef Z
-#undef Flag
-#undef end
 
 namespace ECBase {
 template<class K, class V> struct ECHashMap {
@@ -38,10 +28,6 @@ template<class K, class V> struct ECHashMap {
 }
 
 namespace Gff4 {
-__forceinline Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) {
-    templateId = id;
-}
 
 __forceinline void AddStructList(Template& schema, unsigned int id, unsigned int index) {
     schema.AddField(id, FieldType(index | 0xc0000000u));
@@ -120,7 +106,7 @@ public:
 // FUNCTION: 0x00817EB0
 bool AnimationTreeBuilder::FillGff(Gff4::FlatFile* flatFile) {
     Gff4::Template node(0);
-    node.unkC.v = 0x1c;
+    node.unkC = 0x1c;
     node.templateId = 0x65646f6e;
     node.AddField(0xfb8, Gff4::FieldType(14), 0);
     node.AddField(0xfb9, Gff4::FieldType(14), 4);

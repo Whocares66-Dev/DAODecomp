@@ -36,9 +36,7 @@ public:
 };
 }
 
-Messages::ClassInfo GUI::GUILogin::s_classInfo;
 Messages::ClassInfo CancelTOSMessage::s_classInfo;
-Messages::ClassInfo Messages::Message::s_classInfo;
 unsigned int CancelTOSMessage::GetType::s_guard;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

@@ -30,7 +30,6 @@ public:
     void RegisterClass();
 };
 
-GUIFloatyLayer::ClassNode GUIFloatyLayer::s_classInfo;
 
 // FUNCTION: 0x00725140
 void GUIFloatyLayer::RegisterClass()

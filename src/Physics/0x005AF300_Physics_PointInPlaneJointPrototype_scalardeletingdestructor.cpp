@@ -27,9 +27,7 @@ public:
 };
 }
 
-Physics::PointInPlaneJointPrototype::PointInPlaneJointPrototype()
-{
-}
+
 
 // FUNCTION: 0x005AF300
 Physics::PointInPlaneJointPrototype* Physics::PointInPlaneJointPrototype::DeletingDtor(unsigned char flags)

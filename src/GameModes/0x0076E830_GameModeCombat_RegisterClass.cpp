@@ -21,10 +21,6 @@ public:
     void RegisterClass();
 };
 
-ClassNode GameModeExplore::s_classInfo;
-ClassNode GameModeCombat::s_classInfo;
-int GameModeExplore::GetClassInfo::s_guard;
-int GameModeCombat::GetClassInfo::s_guard;
 
 // FUNCTION: 0x0076E830
 void GameModeCombat::RegisterClass()

@@ -34,10 +34,6 @@ public:
 
 }
 
-GUI::GUICharGenBase::ClassNode GUI::GUICharGenBase::s_classInfo;
-unsigned GUI::GUICharGenBase::GetClassInfo::s_guard;
-GUI::GUILevelUp::ClassNode GUI::GUILevelUp::s_classInfo;
-unsigned GUI::GUILevelUp::GetClassInfo::s_guard;
 
 // FUNCTION: 0x00734110
 void GUI::GUILevelUp::RegisterClass()

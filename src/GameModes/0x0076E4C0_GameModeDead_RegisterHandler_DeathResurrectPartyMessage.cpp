@@ -22,7 +22,6 @@ public:
     static bool __stdcall HandleMessage_DeathResurrectPartyMessage(void* message);
     void RegisterHandler_DeathResurrectPartyMessage();
 };
-GameModeDead::ClassNode GameModeDead::s_classInfo;
 
 // FUNCTION: 0x0076E4C0
 void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()

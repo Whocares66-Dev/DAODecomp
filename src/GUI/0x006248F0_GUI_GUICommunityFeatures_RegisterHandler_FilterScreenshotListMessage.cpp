@@ -32,7 +32,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUICommunityFeatures::s_classInfo;
 }
 Messages::ClassInfo FilterScreenshotListMessage::s_classInfo;
 unsigned int FilterScreenshotListMessage::GetType::s_guard;

@@ -2,9 +2,7 @@
 
 static volatile int g_sink;
 
-__declspec(noinline) void CVirtualMachineStack::CopyValue(int tag, void* source, void* destination) {
-    g_sink = tag;
-}
+
 
 // From src/Scripting/0x00A2DB10_ScriptStackValue_ScriptStackValue.cpp
 // FUNCTION: 0x00A2DB10

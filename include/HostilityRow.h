@@ -1,44 +1,22 @@
 #pragma once
 #include <xutility>
 extern unsigned int DAT_00c348b4;
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    ECDynArray(unsigned int count);
-    void InsertAt(const T* value, unsigned int index);
-    void push_back(const T* value);
-    void RemoveAt(unsigned int index);
-    int pad0; T* first; T* last; int unkC;
-    int Size() const { return first == 0 ? 0 : (int)(last - first); }
-    bool IsEmpty() const { return first == 0 || Size() == 0; }
-    T& operator[](unsigned int i) {
-        if (i < (unsigned int)Size()) {
-            if (!(i < (unsigned int)Size())) _invalid_parameter_noinfo();
-            return first[i];
-        }
-        return DAT_00c348b4;
-    }
-};
-}
+namespace ECBase { template<class T> class ECDynArray; }  // ECBase/ECDynArray.h (HostilityRow holds only a pointer)
 namespace Gff4 {
+class Template;  // Gff4/Template.h (DefineSaveStruct takes a pointer)
 class BlockRef {
 public:
     void* a; int b, c;
     void SetUInt32(unsigned int fieldId, void* value);
     void* GetStructFieldRef(void* outBlockRef, unsigned int fieldId);
+    void GetStructListField(void* out, unsigned int id);  // 0x004DA040
+    void* GetStructListElement(void* out, unsigned int index);  // 0x004DB2E0
     void ResizeList(unsigned int count);
     void SetListElementDword(int index, int* value);
     unsigned int GetRawDword(unsigned int id, unsigned int* out);
     unsigned int GetListCount();
     unsigned int GetListElementDword(int n);
 };
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-class Template { public: void AddField(unsigned int id, FieldType typeWord); };
 }
 class HostilityRow {
 public:

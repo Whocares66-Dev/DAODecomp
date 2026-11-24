@@ -32,7 +32,6 @@ public:
     void RegisterClass();
 };
 
-GUIMap::ClassNode GUIMap::s_classInfo;
 
 // FUNCTION: 0x0072F3B0
 void GUIMap::RegisterClass()

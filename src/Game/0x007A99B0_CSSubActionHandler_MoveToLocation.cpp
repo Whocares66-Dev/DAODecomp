@@ -92,10 +92,7 @@ bool CSSubActionHandler::HasCreatureAndSubAction(void *creature, void *subAction
 }
 
 // callee body (matched elsewhere): 0x007A2260
-bool __stdcall CSSubActionHandler::HasData(int data, int creature)
-{
-    return data ? true : false;
-}
+
 
 // FUNCTION: 0x007A99B0
 int CSSubActionHandler::MoveToLocation(void *subAction, void *owner)

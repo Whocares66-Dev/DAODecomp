@@ -2,22 +2,11 @@
 
 void operator delete(void* p);
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    T* first;
-    T* last;
-    void _Tidy();
-    int size() { return first == 0 ? 0 : ((int)last - (int)first) >> 2; }
-    bool empty() { return first == 0 || size() == 0; }
-    T& front() {
-        if (first == 0 || size() == 0) return DAT_00c348b4;
-        if (!(0u < (unsigned int)size())) _invalid_parameter_noinfo();
-        return first[0];
-    }
-};
-}
+#include "ECBase/ECDynArray.h"
+#include "Gff4/Template.h"
+
+// out of line in the exe
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 
 
 // From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
@@ -30,11 +19,11 @@ HostilityRow::HostilityRow() {
 // From src/AI/0x0064B5B0_HostilityRow_FindGroupIndex.cpp
 // FUNCTION: 0x0064B5B0
 int HostilityRow::FindGroupIndex(unsigned int group) {
-    if (groups == 0 || groups->IsEmpty()) {
+    if (groups == 0 || groups->empty()) {
         return -1;
     }
     int lo = -1;
-    int hi = groups->Size() - 1;
+    int hi = groups->size() - 1;
     while (hi - lo > 1) {
         int mid = (hi + lo) / 2;
         if (group <= (*groups)[mid]) {
@@ -59,7 +48,7 @@ void HostilityRow::Save(void* saveStruct) {
         block->SetUInt32(0x4043, &saveStruct);
         block->GetStructFieldRef(&local, 0x4044);
         if (local.a) {
-            unsigned int count = groups ? groups->Size() : 0;
+            unsigned int count = groups ? groups->size() : 0;
             local.ResizeList(count);
             for (unsigned int i = 0; i < count; ++i) {
                 saveStruct = (void*)(*groups)[i];
@@ -93,14 +82,10 @@ int HostilityRow::RemoveHostileGroup(unsigned int group) {
 void HostilityRow::Clear()
 {
     if (groups != 0) {
-        while (!((std::vector<unsigned int>*)groups)->empty()) {
-            RemoveHostileGroup(((std::vector<unsigned int>*)groups)->front());
+        while (!groups->empty()) {
+            RemoveHostileGroup((*groups)[0]);
         }
-        std::vector<unsigned int>* v = (std::vector<unsigned int>*)groups;
-        if (v != 0) {
-            v->_Tidy();
-            operator delete(v);
-        }
+        delete groups;
         groups = 0;
     }
 }
@@ -110,18 +95,18 @@ void HostilityRow::Clear()
 int HostilityRow::AddHostileGroup(unsigned int group) {
  unsigned int index = 0;
  if (!groups) groups = new ECBase::ECDynArray<unsigned int>(0);
- if (!groups->Size()) { groups->push_back(&group); return 1; }
+ if (!groups->size()) { groups->push_back(group); return 1; }
  {
   unsigned int value = group;
-  while (index < (unsigned int)groups->Size()) {
+  while (index < (unsigned int)groups->size()) {
    if (value == (*groups)[index]) return 0;
    if (value < (*groups)[index]) {
-    groups->InsertAt(&group,index); return 1;
+    groups->InsertAt(group,index); return 1;
    }
    ++index;
   }
  }
- groups->push_back(&group); return 1;
+ groups->push_back(group); return 1;
 }
 
 // From src/AI/0x0064BD20_HostilityRow_Load.cpp

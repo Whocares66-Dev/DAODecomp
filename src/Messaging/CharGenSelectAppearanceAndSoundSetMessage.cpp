@@ -1,7 +1,6 @@
 #include "../../include/CharGenSelectAppearanceAndSoundSetMessage.h"
 #include "ECBase/ECString.h"
 
-unsigned int Messages::GameMessage::GetType::s_guard;
 
 class Archive {
 public:

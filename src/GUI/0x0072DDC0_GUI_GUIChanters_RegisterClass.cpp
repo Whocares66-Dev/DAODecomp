@@ -21,7 +21,6 @@ public:
     void RegisterClass();
 };
 
-GUIChanters::ClassNode GUIChanters::s_classInfo;
 
 inline void* GUIChanters::GetClassInfo()
 {

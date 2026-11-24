@@ -30,7 +30,6 @@ public:
     void RegisterClass();
 };
 
-GUILoading::ClassNode GUILoading::s_classInfo;
 
 // FUNCTION: 0x00728650
 void GUILoading::RegisterClass()

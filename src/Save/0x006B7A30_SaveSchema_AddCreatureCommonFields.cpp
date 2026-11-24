@@ -5,12 +5,8 @@
 #undef vector
 #include <vector>
 // Supply the vector specialization's inline cleanup.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
 #include "Gff4/Template.h"
-#undef end
 
-struct Header { int templateId, fieldCount, unk8, unkC; Header() { memset(this, 0, 16); } };
-struct LocalTemplate { Header h; std::vector<void*> fields; LocalTemplate(unsigned id) : fields(0) { h.templateId = id; } };
 
 class CCObject {
 public:
@@ -83,7 +79,7 @@ void __cdecl SaveSchema::AddCreatureCommonFields(void* a, void* b)
     AddFieldValue((Gff4::Template*)a, 0x4055, 1);
     Equipment::SaveSchema(a, b);
     Inventory::SaveSchema(a, b);
-    LocalTemplate t(0x31525343);
+    Gff4::Template t(0x31525343);
     AddFieldValue((Gff4::Template*)&t, 0x4051, 4);
     AddFieldValue((Gff4::Template*)&t, 0x4052, 4);
     int r = ((Gff4::RootedFile*)b)->AddTemplate(&t);

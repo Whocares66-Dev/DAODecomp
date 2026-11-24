@@ -8,15 +8,8 @@
 #undef vector
 #include <vector>
 // Restore the recovered specialization's inline cleanup.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
 #include "Gff4/Template.h"
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC((memset(&templateId, 0, 16), unkC)), fields(0)
-{
-    templateId = id;
-}
 
 namespace SaveSchema {
 unsigned int __cdecl MakeCRP1Template(void* file);

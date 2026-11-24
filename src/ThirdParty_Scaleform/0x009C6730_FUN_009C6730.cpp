@@ -1,5 +1,5 @@
 typedef void (__thiscall *Callback)(void*, int*, int*, int*);
-struct {
+static struct {
     int pad0[4];
     void* iface;
     // Calls the embedded interface twice with successive fields and input blocks.

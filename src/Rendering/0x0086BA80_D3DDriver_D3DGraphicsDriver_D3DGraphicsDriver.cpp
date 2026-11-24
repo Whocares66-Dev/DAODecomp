@@ -9,7 +9,6 @@
 #undef D3DGraphicsDriver
 
 
-namespace ECBase { template<class T> class ECDynArray : public std::vector<T> { public: ECDynArray() : std::vector<T>(0) {} void Clear(bool); }; }
 
 namespace Multithreading {
 

@@ -25,7 +25,6 @@ public:
     void RegisterClass();
 };
 
-GUIMain::ClassNode GUIMain::s_classInfo;
 unsigned GUIMain::GetClassInfo::s_guard;
 
 // FUNCTION: 0x00733230

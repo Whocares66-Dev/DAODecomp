@@ -30,7 +30,6 @@ public:
     void RegisterClass();
 };
 
-GUIGeneralScoreboard::ClassNode GUIGeneralScoreboard::s_classInfo;
 
 // FUNCTION: 0x0072D670
 void GUIGeneralScoreboard::RegisterClass()

@@ -9,15 +9,7 @@
 #undef vector
 namespace std { template<> void vector<int*>::_Tidy() throw(); }
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(unkC), fields((memset(this, 0, 16), 0)) {
-    templateId = id;
-}
 
-struct ScopedTemplate : Gff4::Template {
-    ScopedTemplate(unsigned int id) : Gff4::Template(id) {}
-    ~ScopedTemplate() { ((std::vector<int*>*)&fields)->_Tidy(); }
-};
 
 // The binary constructs each four-byte type word directly in the argument slot.
 inline void AddStoryField(Gff4::Template& tmpl, unsigned int id, unsigned int value)
@@ -35,7 +27,7 @@ public:
 // FUNCTION: 0x00647A60
 unsigned int __stdcall SaveGame::BuildStoryEventTemplate(void* file)
 {
-    ScopedTemplate tmpl(0x45465353);
+    Gff4::Template tmpl(0x45465353);
     AddStoryField(tmpl, 0x424b, 4);
     AddStoryField(tmpl, 0x424c, 4);
     AddStoryField(tmpl, 0x424d, 6);

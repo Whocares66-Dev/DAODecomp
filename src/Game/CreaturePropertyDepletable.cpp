@@ -215,17 +215,13 @@ void CreaturePropertyDepletable::ReadFromSave(void* structReaderOrWriter)
 }
 
 namespace {
-struct SaveFieldType : Gff4::FieldType {
-    explicit SaveFieldType(unsigned int word) { value = word; }
-    SaveFieldType(const SaveFieldType& other) { value = other.value; }
-};
 
 __forceinline void AddSaveField(Gff4::Template* schema, unsigned int id, unsigned int word)
 {
     typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddTypedField)(unsigned int, SaveFieldType);
+    typedef void (Gff4::Template::*AddTypedField)(unsigned int, Gff4::FieldType);
     AddField addField = &Gff4::Template::AddField;
-    (schema->*reinterpret_cast<AddTypedField>(addField))(id, SaveFieldType(word));
+    (schema->*reinterpret_cast<AddTypedField>(addField))(id, Gff4::FieldType(word));
 }
 }
 
