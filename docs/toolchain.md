@@ -149,6 +149,27 @@ These versions and builds were confirmed by byte matching. Every build and every
 | TinyXML (the game's own copy) | 2.5.3, without STL, `/O2 /Ob1` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.3/ |
 | TinyXML (inside NxuStream) | 2.4.3, without STL, `/O2 /Ob1` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/ |
 
+## 5. The whole-program build (measuring link)
+
+Which units the game compiled `/GL` is open. Compiling the whole engine `/GL` and linking `/LTCG` breaks about half of the per-file matches (measured 2026-11-23, dev/2026-11-23-ltcg-link.md), so most units were compiled without `/GL`; the custom conventions found in the exe point to a subset. Two tools build and link the whole tree, for measurement:
+
+- `python tools/link/build_objs.py [--set plain|gl|both] [--jobs 12]` compiles every `src` unit with its own flags
+  (the game's, or the unit's `// FLAGS:` line) into `build/link/plain/objs/` (per file, through `daocheck.py --keep`,
+  with the checker's results in `build/link/plain/manifest.json`) and `build/link/gl/objs/` (`/GL`). Incremental: a
+  unit is rebuilt when its flags, its source or any project header it includes changes.
+- `python tools/link/measure_link.py plain|ltcg|report` links them with VC8's linker, the game's CRT (section 2), the
+  third-party builds (section 4), the DirectX and PhysX SDK libraries and import libraries made from the exe's import
+  table, then compares every annotated function in the linked image with the exe.
+  - `plain`: the per-file objects, symbols renamed to the addresses the exe proves (`__dao_<address>`), unknown
+    addresses supplied by an absolute-symbol gap object; `/OPT:NOREF,NOICF`.
+  - `ltcg`: the `/GL` objects linked `/LTCG /OPT:REF,ICF`. Prebuilt middleware (the `src/ThirdParty_*` folders
+    except STL and ATL, which are header templates the engine instantiates) goes in as plain objects. A function is
+    `/INCLUDE`d when the exe shows a caller we don't have or no direct caller, so link-time code generation sees the
+    same visibility the game's build did. Units whose out-of-line definitions collide are left out (fatal under
+    `/LTCG`: LNK1179 duplicate COMDAT).
+  - Both run `/FORCE:MULTIPLE /FORCE:UNRESOLVED`: a missing callee stays opaque, as a DLL import is. The image is a
+    measurement, not a program.
+
 ## Doing it again
 
 `python tools/third_party/fetch_toolchain_extras.py` repeats sections 2 and 3: download, hash check, signature check,
