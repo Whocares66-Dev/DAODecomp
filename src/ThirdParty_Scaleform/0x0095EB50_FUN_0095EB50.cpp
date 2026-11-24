@@ -1,9 +1,8 @@
-#include "GFxResourceData/DataInterface.h"  // verified class header (tools/adopt.py)
+#define GFXRESOURCEDATA_OUT_OF_LINE
+#include "GFxResourceData/DataInterface.h"
 
 // Invokes the second entry in the interface stored at offset 8.
 // FUNCTION: 0x0095EB50
-void GFxResourceData::DataInterface::FUN_0095EB50(void* value) {
-    typedef void (__fastcall *Callback)(void*, int);
-    Callback* table = *(Callback**)((char*)value + 8);
-    table[1](value, 0);
+void GFxResourceData::DataInterface::Release(DataHandle value) {
+    ((GRefCountBaseImpl*)value)->Release();
 }

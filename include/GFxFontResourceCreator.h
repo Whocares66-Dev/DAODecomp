@@ -29,8 +29,10 @@ struct Item { char pad0[0x1c]; Container* container; };
 struct Context { char pad0[0x48]; Item** items; unsigned count; };
 
 #include "GFxResourceData/DataInterface.h"
+class GFxLoadStates;
 class GFxFontResourceCreator : public GFxResourceData::DataInterface {
 public:
-    virtual bool vf0C(void*, void*, void*);
+    typedef GFxResourceData::DataHandle DataHandle;
+    virtual bool CreateResource(DataHandle, GFxResourceBindData*, GFxLoadStates*) const;
 };
 
