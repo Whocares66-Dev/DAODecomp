@@ -30,7 +30,7 @@ public:
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual void Register(std::wstring* name, unsigned hash);
+    virtual void Register(ECBase::ECString* name, unsigned hash);
 };
 
 class TokenManager {
@@ -79,7 +79,7 @@ public:
 class MessageFactoryRegistry {
 public:
     static MessageFactoryRegistry* Get();
-    template<class T> void RegisterText(const std::wstring& name);
+    template<class T> void RegisterText(const ECBase::ECString& name);
 };
 
 class PRCGUIShared : public SmartData::SmartObject {
@@ -104,52 +104,29 @@ public:
     unsigned char flag58;
 };
 
+// The original hashes the object's token name through a reference to the caller's temporary: an inline helper called
+// with a literal (a named ECString local hashed with an inline c_str() gets a /GS buffer cookie the original lacks).
+__forceinline void RegisterTokenObject(const ECBase::ECString& name, void* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned hash = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(hash, object);
+    tm->inner4.Register((ECBase::ECString*)&name, hash);
+}
+
 // FUNCTION: 0x004B4E50
 PRCGUIShared::PRCGUIShared()
 {
-    {
-        std::wstring name(L"PRCGUIShared");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned hash = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        tm->SetObject(hash, this);
-        tm->inner4.Register(&name, hash);
-    }
-    {
-        std::wstring n(L"RefreshBalanceAndEntitlementsMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class RefreshBalanceAndEntitlementsMessage>(n);
-    }
-    {
-        std::wstring n(L"BuyDownloadMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class BuyDownloadMessage>(n);
-    }
-    {
-        std::wstring n(L"InstallContentMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class InstallContentMessage>(n);
-    }
-    {
-        std::wstring n(L"DisplayInformationDialogMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class DisplayInformationDialogMessage>(n);
-    }
-    {
-        std::wstring n(L"RetryDownloadOrInstallMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class RetryDownloadOrInstallMessage>(n);
-    }
-    {
-        std::wstring n(L"OpenTechnicalHelpMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class OpenTechnicalHelpMessage>(n);
-    }
-    {
-        std::wstring n(L"SetOfferSeenMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class SetOfferSeenMessage>(n);
-    }
-    {
-        std::wstring n(L"SetAddInSeenMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class SetAddInSeenMessage>(n);
-    }
-    {
-        std::wstring n(L"UpdateGameMessage");
-        MessageFactoryRegistry::Get()->RegisterText<class UpdateGameMessage>(n);
-    }
+    RegisterTokenObject(L"PRCGUIShared", this);
+    MessageFactoryRegistry::Get()->RegisterText<class RefreshBalanceAndEntitlementsMessage>(L"RefreshBalanceAndEntitlementsMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class BuyDownloadMessage>(L"BuyDownloadMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class InstallContentMessage>(L"InstallContentMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class DisplayInformationDialogMessage>(L"DisplayInformationDialogMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class RetryDownloadOrInstallMessage>(L"RetryDownloadOrInstallMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class OpenTechnicalHelpMessage>(L"OpenTechnicalHelpMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class SetOfferSeenMessage>(L"SetOfferSeenMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class SetAddInSeenMessage>(L"SetAddInSeenMessage");
+    MessageFactoryRegistry::Get()->RegisterText<class UpdateGameMessage>(L"UpdateGameMessage");
     if (*(int*)StaticClassInfo() == -1) {
         this->SmartData::SmartObject::RegisterClass();
         this->PRCGUIShared::RegisterMessageHandlers();

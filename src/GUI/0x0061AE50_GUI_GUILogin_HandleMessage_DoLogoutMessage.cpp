@@ -24,7 +24,7 @@ public:
     virtual void unk18();
     virtual void unk19();
     virtual void unk20();
-    virtual void SetText(const std::wstring& s);
+    virtual void SetText(const ECBase::ECString& s);
 };
 
 class TextPtrSink {
@@ -98,14 +98,8 @@ bool GUI::GUILogin::HandleMessage_DoLogoutMessage(void* message) {
     EclipseGame* game = EclipseGame::Get();
     OnlineFeatures* features = game->GetOnlineFeatures();
     features->LogoutByPlayer();
-    {
-        std::wstring s(L"");
-        sink138.SetText(s);
-    }
-    {
-        std::wstring s(L"");
-        sink160.SetText(s);
-    }
+    sink138.SetText(L"");
+    sink160.SetText(L"");
     sink0e8.SetText(LocString(0x5c60f).GetText());
     if (EclipseGame::Get() != 0) {
         EclipseGame* g = EclipseGame::Get();
