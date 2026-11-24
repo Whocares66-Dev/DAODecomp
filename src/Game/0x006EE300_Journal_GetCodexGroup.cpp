@@ -1,3 +1,4 @@
+#include "Stub.h"
 class CodexGroup;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -43,10 +44,6 @@ public:
     void* FindEntry(void* resRef);
 };
 
-class Stub {
-public:
-    std::vector<unsigned int>* GetAddress_0xC();
-};
 
 class Journal {
 public:
@@ -59,7 +56,7 @@ public:
 int Journal::GetCodexGroup(void* entry)
 {
     int result = 0;
-    std::vector<unsigned int>* v = codexGroups.GetAddress_0xC();
+    std::vector<unsigned int>* v = ((std::vector<unsigned int>*)(codexGroups.GetAddress_0xC()));
     for (unsigned int i = 0; i < (unsigned int)v->size(); ++i) {
         if (v->At(i) != (CodexGroup*)result) {
             if (v->At(i)->FindEntry(entry) != 0) {

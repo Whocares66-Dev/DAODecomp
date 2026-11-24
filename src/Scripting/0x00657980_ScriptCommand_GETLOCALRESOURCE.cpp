@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 // Supply the default constructor and assignment omitted by the verified string facade.
 #define pad0 pad0; wstring(); wstring& operator=(const wstring& other)
@@ -9,10 +10,6 @@ struct LocalString : ECBase::ECString {
     wchar_t gs[0];
 };
 
-class Stub {
-public:
-    static void* GetDword_0x0();
-};
 
 class ScriptVariableTable {
 public:

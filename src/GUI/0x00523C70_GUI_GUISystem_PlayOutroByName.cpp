@@ -1,3 +1,4 @@
+#include "Stub.h"
 namespace GUI {
 
 class ScaleformManager {
@@ -5,10 +6,6 @@ public:
     void PlayOutro(void* name);
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
 
 class GUISystem {
 public:

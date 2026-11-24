@@ -1,3 +1,4 @@
+#include "Stub.h"
 // Candidate for 0x00527B30 Eclipse::IGraphicsInternal::ChangeDisplayMode.
 
 namespace Renderer {
@@ -21,10 +22,6 @@ public:
     virtual void slot2(int a, int b, int c, int d);
 };
 
-class Stub {
-public:
-    GfxObj* GetDword_0xC0();
-};
 
 class ConsoleObj {
 public:
@@ -165,7 +162,7 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(void* hwnd, int height, int w
     }
     bool result = renderer->slot5(hwnd, &width, &height, !fullscreen);
     if (result == true) {
-    GfxObj* g = ((Stub*)obj58)->GetDword_0xC0();
+    GfxObj* g = ((GfxObj*)(((Stub*)obj58)->GetDword_0xC0()));
     g->slot2(0, 0, width, height);
     ((ConsoleObj*)Console::Console::Get())->slot9(height);
     Renderer::Renderer::CreateMainRenderTarget(3);

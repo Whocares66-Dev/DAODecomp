@@ -1,3 +1,4 @@
+#include "Stub.h"
 // Candidate for 0x006316F0 CCParty::IsInPartyPool. Check: python tools/daocheck.py <this file>
 
 class Core {
@@ -6,10 +7,6 @@ public:
     bool VectorContains(T* value);
 };
 
-class Stub {
-public:
-    Core* GetAddress_0xC();
-};
 
 class CCParty {
 public:
@@ -21,6 +18,6 @@ public:
 // FUNCTION: 0x006316F0
 int CCParty::IsInPartyPool(unsigned int value)
 {
-    bool found = pool.GetAddress_0xC()->VectorContains<unsigned int>(&value);
+    bool found = ((Core*)(pool.GetAddress_0xC()))->VectorContains<unsigned int>(&value);
     return found;
 }

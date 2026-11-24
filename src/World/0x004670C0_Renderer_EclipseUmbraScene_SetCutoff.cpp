@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 
 namespace std {
@@ -52,11 +53,6 @@ public:
 };
 }
 
-class Stub {
-public:
-    Stub* GetAddress_0x90();
-    int* ListFrontOrDefault(void* it);
-};
 
 namespace Renderer {
 class EclipseUmbraScene {
@@ -89,7 +85,7 @@ void Renderer::EclipseUmbraScene::SetCutoff(float value, bool force)
     unk48 = value;
     Stub* s = ((Stub*)unk10)->GetAddress_0x90();
     std::pair<int, bool> local;
-    int* p = s->ListFrontOrDefault(&local);
+    int* p = ((int*)(s->ListFrontOrDefault(&local)));
     int* node = (int*)*p;
     while (node != 0) {
         ECBase::ECItem* item = (ECBase::ECItem*)((char*)node + 4);

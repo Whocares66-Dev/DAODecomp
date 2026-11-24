@@ -1,3 +1,4 @@
+#include "Stub.h"
 
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
 #define std DirectoryStd
@@ -22,7 +23,6 @@ __forceinline DirectoryStd::wstring::~wstring() { ((std::wstring*)this)->~wstrin
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false) {}
 __forceinline DirectoryEntryValue::DirectoryEntryValue() {}
 class LocString { public: std::wstring* GetText(); };
-class Stub { public: LocString* GetAddress_0xC(); };
 class CCObject { public: char pad[0xd4]; Stub nameAttribute; };
 class CCParty { public: unsigned GetHero(); };
 class CCPlayer { public: char pad0[0x58]; CCParty* unk58; };
@@ -35,7 +35,7 @@ std::wstring __stdcall SaveGame::MakeNewHeroFolderName() {
  if (!g_clientExoApp->GetControlledCreature()) return std::wstring(L"");
  CClientExoApp* app = g_clientExoApp;
  CCObject* object = app->GetObjectById(g_clientExoApp->GetParty()->GetHero());
- std::wstring hero(*object->nameAttribute.GetAddress_0xC()->GetText());
+ std::wstring hero(*((LocString*)(object->nameAttribute.GetAddress_0xC()))->GetText());
  ((ECBase::ECString*)&hero)->RemoveInvalidCharacters(false,false,false);
  if (!hero.size) ((ECBase::ECString*)&hero)->Assign(L"Hero");
  std::wstring folder = PlayersFolder();

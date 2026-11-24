@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <stddef.h>
 namespace ECMemory { void __cdecl Free(void*); }
 namespace std {
@@ -17,7 +18,6 @@ public:
 };
 }
 namespace ECBase { class ECString : public std::wstring { public: __forceinline ECString(const wchar_t* s) : std::wstring(s) {} void AssignUtf8(const char*); }; }
-class Stub { public: std::wstring* GetAddress_0xC(); };
 class CClientOptions { public: char pad[0x118]; Stub unk118; };
 extern CClientOptions* g_ClientOptions;
 class TiXmlElement;
@@ -33,7 +33,7 @@ ECBase::ECString __stdcall AddInsManager::ReadLocalizedText(TiXmlElement* node)
  ECBase::ECString result(L"");
  std::wstring lang;
  if (g_ClientOptions) {
-  lang = *g_ClientOptions->unk118.GetAddress_0xC();
+  lang = *((std::wstring*)(g_ClientOptions->unk118.GetAddress_0xC()));
   lang = lang.ToLowerAscii();
   if (node) {
    TiXmlElement* child = node->FirstChildElement(lang.FUN_004C3AE0().c_str());

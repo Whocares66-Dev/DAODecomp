@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 
@@ -51,10 +52,6 @@ public:
     virtual Renderable* s25(int x);
 };
 
-class Stub {
-public:
-    Ctx* GetDword_0xC0();
-};
 
 namespace Console {
 class Console {
@@ -80,13 +77,13 @@ public:
 void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
 {
     g_lastAppliedMaterialPass = 0;
-    Ctx* ctx = ((Stub*)unk58)->GetDword_0xC0();
+    Ctx* ctx = ((Ctx*)(((Stub*)unk58)->GetDword_0xC0()));
     Graphics::ISceneInstance* scene = ctx->s22();
     if (scene != 0) {
         Graphics::ICamera* view = (Graphics::ICamera*)((Stub*)scene)->GetDword_0xC0();
         if (scene->SubmitOverlayRenderables(view)) {
             overlay60->s0(view, Renderer::GetViewState());
-            Ctx* ctx2 = ((Stub*)scene)->GetDword_0xC0();
+            Ctx* ctx2 = ((Ctx*)(((Stub*)scene)->GetDword_0xC0()));
             Renderable* r = ctx2->s25(0);
             void** slot = (*(void***)r) + 4;
             void* v = Renderer::GetViewState();

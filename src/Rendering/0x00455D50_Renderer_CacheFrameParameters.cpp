@@ -1,3 +1,4 @@
+#include "Stub.h"
 // Candidate for 0x00455D50 Renderer::CacheFrameParameters.
 
 class Camera {
@@ -9,10 +10,6 @@ public:
     virtual float GetFarPlane();
 };
 
-class Stub {
-public:
-    Camera* GetDword_0xC0();
-};
 
 class GraphicsDevice {
 public:
@@ -37,7 +34,7 @@ public:
 void Renderer::CacheFrameParameters()
 {
     Stub* s = g_graphics->GetSubobject();
-    Camera* cam = s->GetDword_0xC0();
+    Camera* cam = ((Camera*)(s->GetDword_0xC0()));
     if (cam != 0) {
         g_sceneFocalPlane = cam->GetFarPlane();
         g_effectDeltaTime = g_graphics->frameDeltaTime;

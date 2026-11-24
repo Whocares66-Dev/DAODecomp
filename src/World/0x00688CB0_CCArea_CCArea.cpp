@@ -14,9 +14,7 @@
 #include "CPhysicsTriggerReport.h"
 #undef RegisterClass
 #include "ECBase/ECString.h"
-#define Stub ResourceStub
 #include "Resources.h"
-#undef Stub
 #define Stub AttributeStub
 #include "SmartData/IAttribute.h"
 #undef Stub

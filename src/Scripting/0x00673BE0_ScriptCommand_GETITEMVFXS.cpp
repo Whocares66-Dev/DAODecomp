@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
@@ -15,10 +16,6 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 
 // the item's effect list (+0x4 of the property block at the item's +0x158), through the linker-folded address getter
-class Stub {
-public:
-    ECBase::ECDynArray<char*>* GetAddress_0x4();
-};
 
 class CCItem {
 public:
@@ -47,7 +44,7 @@ int __stdcall ScriptCommand::GETITEMVFXS(int, int)
         return -639;
     CCItem* item = g_clientExoApp->GetItemById(id);
     if (item != 0 && item->unk158 != 0) {
-        ECBase::ECDynArray<char*> effects(*item->unk158->GetAddress_0x4());
+        ECBase::ECDynArray<char*> effects(*((ECBase::ECDynArray<char*>*)(item->unk158->GetAddress_0x4())));
         for (unsigned int i = 0; i < effects.Count(); ++i) {
             char* e = effects[i];
             if (e != 0 && *(int*)(e + 0x24) == 4) {

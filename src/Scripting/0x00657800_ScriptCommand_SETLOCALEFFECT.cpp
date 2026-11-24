@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)

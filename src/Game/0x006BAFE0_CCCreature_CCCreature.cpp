@@ -1,3 +1,4 @@
+#include "Stub.h"
 // Full destructor reconstruction: bases, owned resources, and reverse member cleanup.
 #include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
 namespace SmartData { class NoMemberLookup; class InternalStorage; class ObserverNotification; template<class T,class A=NoMemberLookup,class B=InternalStorage,class C=ObserverNotification> class Attribute; }
@@ -313,7 +314,6 @@ namespace GUI { class GUIFloatyLayer { public: void RemoveFloaty(unsigned*); }; 
 class FloatyLayer { public: static GUI::GUIFloatyLayer* Get(); };
 class FormPackage { public: static void ReleaseForCreatureTemplate(CCCreature*); };
 namespace Core { class Vector { public: int pad[4]; template<class T> void VectorRemoveValue(const T*); }; }
-class Stub { public: ECBase::ECDynArray<void*>* GetAddress_0xC(); };
 class CCCreature : public CCObject, public ItemPossessor {
 public:
  virtual ~CCCreature();
@@ -434,11 +434,11 @@ template<class T, class A> __forceinline void DeleteAttribute(SmartData::Attribu
 __forceinline void RemoveNamedMember(SmartData::IAttribute* self, void* name) { self->RemoveMember(self->GetMemberId(name)); }
 // FUNCTION: 0x006BAFE0
 CCCreature::~CCCreature() {
- ((Stub*)&attributes)->GetAddress_0xC()->DestroyAll(false);
- ((Stub*)&classRanks)->GetAddress_0xC()->DestroyAll(false);
- ((Stub*)&heroicStats)->GetAddress_0xC()->DestroyAll(false);
- ((Stub*)&heroicPartyStats)->GetAddress_0xC()->DestroyAll(false);
- ((Stub*)&effectList)->GetAddress_0xC()->DestroyAll(false);
+ ((ECBase::ECDynArray<void*>*)(((Stub*)&attributes)->GetAddress_0xC()))->DestroyAll(false);
+ ((ECBase::ECDynArray<void*>*)(((Stub*)&classRanks)->GetAddress_0xC()))->DestroyAll(false);
+ ((ECBase::ECDynArray<void*>*)(((Stub*)&heroicStats)->GetAddress_0xC()))->DestroyAll(false);
+ ((ECBase::ECDynArray<void*>*)(((Stub*)&heroicPartyStats)->GetAddress_0xC()))->DestroyAll(false);
+ ((ECBase::ECDynArray<void*>*)(((Stub*)&effectList)->GetAddress_0xC()))->DestroyAll(false);
  DeleteAttribute(portraitProperties);
  SetSelectionVfx(0,false);
  unsigned id = CGameObject_data.Get();

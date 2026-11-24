@@ -316,14 +316,14 @@ ECBase::ECString __stdcall Resources::BuildModulePath(const ECBase::ECString& na
   bool a, b, flag;
   mgr->FindAddInFolder(name, &a, &b, &flag);
   if (flag)
-   result = ConcatWString(L"BUILD_ADDINS:", name) + L"\\" + L"Module";
+   result = (L"BUILD_ADDINS:" + name) + L"\\" + L"Module";
   else
-   result = ConcatWString(L"ADDINS:", name) + L"\\" + L"Module";
+   result = (L"ADDINS:" + name) + L"\\" + L"Module";
  } else {
   if (forWrite)
-   result = ConcatWString(L"WRITE_MODULES:", name);
+   result = (L"WRITE_MODULES:" + name);
   else
-   result = ConcatWString(L"MODULES:", name);
+   result = (L"MODULES:" + name);
  }
  return result;
 }

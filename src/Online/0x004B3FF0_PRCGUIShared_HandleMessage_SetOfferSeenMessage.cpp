@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "SetOfferSeenMessage.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
@@ -31,11 +32,6 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    ECBase::ECDynArray<ECBase::AddInItem>* ReturnThis();
-};
 
 class ContentItem {
 public:
@@ -127,7 +123,7 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage& 
             cm->sub.vf24();
         }
         if (offerMgr != 0 && ((const ECBase::ECString*)&name)->size() != 0) {
-            ECBase::ECDynArray<ECBase::AddInItem>* arr2 = offerMgr->ReturnThis();
+            ECBase::ECDynArray<ECBase::AddInItem>* arr2 = ((ECBase::ECDynArray<ECBase::AddInItem>*)(offerMgr->ReturnThis()));
             if (arr2 != 0) {
                 unsigned int n = arr2->GetCount();
                 unsigned int i = 0;

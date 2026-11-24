@@ -1,3 +1,4 @@
+#include "Stub.h"
 // AddInItem's verified header uses its original compact STL declarations.
 // Isolate those dependencies from the full STL used by ECString's header.
 #include <string.h>
@@ -52,10 +53,6 @@ public:
 
 typedef ECBase::ECDynArray<AddInItem> AddInArray;
 
-class Stub {
-public:
-    AddInArray* ReturnThis();
-};
 
 class OnlineFeatures {
 public:
@@ -105,7 +102,7 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString& c
     bool found = false;
     OnlineFeatures* f = EclipseGame::Get()->GetOnlineFeatures();
     if (f->offerMgr != 0) {
-        AddInArray* arr = f->offerMgr->ReturnThis();
+        AddInArray* arr = ((AddInArray*)(f->offerMgr->ReturnThis()));
         if (arr != 0) {
             unsigned count = arr->size();
             unsigned i = 0;

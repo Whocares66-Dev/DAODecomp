@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "ECBase/ECString.h"
 
 
@@ -27,10 +28,6 @@ public:
     unsigned char isLiteral;
 };
 
-class Stub {
-public:
-    LocString* GetAddress_0xC();
-};
 
 class CreatureAbilities {
 public:
@@ -127,7 +124,7 @@ void SaveGame::WriteMetadata(void* saveName)
         CCCreature* creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
         if (root.HasField(0x41a7) && creature != 0) {
             Stub* s = (Stub*)((char*)creature + 0xd4);
-            LocString* name = s->GetAddress_0xC();
+            LocString* name = ((LocString*)(s->GetAddress_0xC()));
             root.SetStringById(0x41a7, name->GetText());
         }
         if (root.HasField(0x41a8)) {

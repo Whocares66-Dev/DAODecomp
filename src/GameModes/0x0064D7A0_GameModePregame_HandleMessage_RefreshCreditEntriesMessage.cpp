@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "ECBase/ECString.h"
 #include <vector>
 
@@ -73,10 +74,6 @@ public:
 ResMan* Manager();
 }
 
-class Stub {
-public:
-    ECBase::ECDynArray<AttrS>* GetAddress_0xC();
-};
 
 class GameModePregame {
 public:
@@ -103,7 +100,7 @@ __forceinline void AppendCreditsFile(ECBase::ECDynArray<ECBase::ECString>* files
 // FUNCTION: 0x0064D7A0
 bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const struct RefreshCreditEntriesMessage& msg)
 {
-    ECBase::ECDynArray<AttrS>* entries = member9C.GetAddress_0xC();
+    ECBase::ECDynArray<AttrS>* entries = ((ECBase::ECDynArray<AttrS>*)(member9C.GetAddress_0xC()));
     entries->Clear(false);
     ECBase::ECDynArray<ECBase::ECString>* files = &memberB8;
     files->Clear(false);

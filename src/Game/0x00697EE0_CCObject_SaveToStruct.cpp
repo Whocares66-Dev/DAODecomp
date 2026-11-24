@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <intrin.h>
 #include "CGameObject.h"
 namespace std {
@@ -57,12 +58,6 @@ class LocString {
     char pad[0x26];
     char isLiteral;
     void* GetText();
-};
-class Stub {
-    public:
-    LocString* GetAddress_0xC();
-    unsigned GetDword_0x8();
-    void ListFrontOrDefault(void*);
 };
 class EffectsHolder {
     public:
@@ -231,7 +226,7 @@ void CCObject::SaveToStruct(void* p) {
         int* field=(int*)out->GetField(0x3f7f);
         if(field) {
             if(field[1]==14) {
-                LocString* s=nameAttribute.GetAddress_0xC();
+                LocString* s=((LocString*)(nameAttribute.GetAddress_0xC()));
                 if(s->isLiteral) out->SetStringById(0x3f7f,s->GetText());
             }
             else out->SetTlkString(0x3f7f,nameAttribute.GetAddress_0xC());

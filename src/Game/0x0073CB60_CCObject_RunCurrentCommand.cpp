@@ -1,14 +1,10 @@
+#include "Stub.h"
 // Candidate for 0x0073CB60 CCObject::RunCurrentCommand.
 
 #include "SubAction.h"  // verified class header (tools/adopt.py)
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
 class CCObject;
 
-class Stub {
-public:
-    void** ListFrontOrDefault(void* pair);
-    void SetDword_0x18(int value);
-};
 
 namespace ECBase {
 template<class T> class ECList {
@@ -75,7 +71,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
     unsigned int elapsed = 0;
     ActionIterator pr;
     Stub* list = (Stub*)&currentActionQueue->subActions;
-    void** p = list->ListFrontOrDefault(&pr);
+    void** p = ((void**)(list->ListFrontOrDefault(&pr)));
     SubAction* sa = (SubAction*)*p;
     if (pr.second != (unsigned char)ret) return ret;
     do {
@@ -113,7 +109,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                 handler->pool.Release((unsigned int*)&tmp);
                 if (ret != 1) return ret;
                 list = (Stub*)&currentActionQueue->subActions;
-                p = list->ListFrontOrDefault(&pr);
+                p = ((void**)(list->ListFrontOrDefault(&pr)));
                 sa = (SubAction*)*p;
                 continue;
             }

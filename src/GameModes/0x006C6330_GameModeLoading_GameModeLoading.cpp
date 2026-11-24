@@ -4,9 +4,7 @@
 // These independently verified headers carry different legacy library views.
 // Keep those auxiliary declarations separate in this translation unit.
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
-#define Stub ResourcesStub
 #include "Resources.h"
-#undef Stub
 #include "ArrivalPoint.h"
 #undef GetClassInfo
 #undef RegisterClass

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CVirtualMachine { public: int StackPopInteger(int*); int StackPopObject(unsigned*); int StackPushObject(int); };

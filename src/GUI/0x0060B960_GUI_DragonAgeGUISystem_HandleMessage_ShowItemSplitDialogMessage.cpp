@@ -1,3 +1,4 @@
+#include "Stub.h"
 namespace GUI {
 class ScaleformManager {
 public:
@@ -9,10 +10,6 @@ public:
     void Invoke(const char* method, void* a, void* b, int c);
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
 
 class ItemSceneBase {
 public:

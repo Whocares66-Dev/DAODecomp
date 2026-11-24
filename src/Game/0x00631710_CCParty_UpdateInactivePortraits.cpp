@@ -1,3 +1,4 @@
+#include "Stub.h"
 // Candidate for 0x00631710 CCParty::UpdateInactivePortraits.
 
 #include <yvals.h>
@@ -29,10 +30,6 @@ public:
 };
 }
 
-class Stub {
-public:
-    ECBase::ECDynArray<unsigned int>* GetAddress_0xC();
-};
 
 class Core {
 public:
@@ -67,7 +64,7 @@ void CCParty::UpdateInactivePortraits()
     int count = GetPartyPoolCount();
     unsigned int i = 0;
     if (count > 0) {
-        ECBase::ECDynArray<unsigned int>* rep = poolMembers.GetAddress_0xC();
+        ECBase::ECDynArray<unsigned int>* rep = ((ECBase::ECDynArray<unsigned int>*)(poolMembers.GetAddress_0xC()));
         Core* active = &activePartyIds;
         do {
             unsigned int id = rep->At(i);

@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
@@ -32,10 +33,6 @@ public:
     char type;
 };
 
-class Stub {
-public:
-    static void* GetDword_0x0();
-};
 
 class CVirtualMachine {
 public:

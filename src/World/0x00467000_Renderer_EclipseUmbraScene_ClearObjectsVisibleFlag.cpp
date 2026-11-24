@@ -1,3 +1,4 @@
+#include "Stub.h"
 namespace std {
 template<class A, class B> struct pair {
     pair();
@@ -10,11 +11,6 @@ public:
     int* GetNext_0xC(void* iter);
 };
 }
-class Stub {
-public:
-    ECBase::ECList<void*>* GetAddress_0x90();
-    int* ListFrontOrDefault(void* iter);
-};
 namespace Renderer {
 class EclipseUmbraScene {
 public:
@@ -36,8 +32,8 @@ public:
 // FUNCTION: 0x00467000
 void Renderer::EclipseUmbraScene::ClearObjectsVisibleFlag()
 {
-    ECBase::ECList<void*>* list = ((Stub*)unk10)->GetAddress_0x90();
+    ECBase::ECList<void*>* list = ((ECBase::ECList<void*>*)(((Stub*)unk10)->GetAddress_0x90()));
     std::pair<int*, bool> it;
-    int* node = ((Stub*)list)->ListFrontOrDefault(&it);
+    int* node = ((int*)(((Stub*)list)->ListFrontOrDefault(&it)));
     ClearList(list,&it,node);
 }

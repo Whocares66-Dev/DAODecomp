@@ -1,3 +1,4 @@
+#include "Stub.h"
 // SyncAlign.h describes the creature data but omits this nonvirtual member.
 // Supplement its declaration locally, without adding storage or a vtable slot.
 #define unk7B0 unk7B0; void SetControllerInteractionCount(unsigned char count)
@@ -24,10 +25,6 @@ public:
     virtual void vf13(int a);            // +0x4c
 };
 
-class Stub {
-public:
-    int* GetDword_0x0();
-};
 
 class CCObject {
 public:
@@ -62,7 +59,7 @@ void Commands::ExecuteEffectEnd(void* command, void* object)
             }
         }
         if (obj->stub158 != 0) {
-            int* p = obj->stub158->GetDword_0x0();
+            int* p = ((int*)(obj->stub158->GetDword_0x0()));
             if (p != 0 && p[9] == 8) {
                 obj->part.vf13(0);
             }

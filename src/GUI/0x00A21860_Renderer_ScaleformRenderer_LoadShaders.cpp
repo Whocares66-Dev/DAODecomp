@@ -1,3 +1,4 @@
+#include "Stub.h"
 // best attempt, score 636 (0 = match), Claude Haiku (subscription): Best score 636 (1196 bytes vs 1212; first difference at +0x39). Frame layout is the blocker: the original puts the std::wstring at esp+0x44 (top), the 0x1c std::string temporaries at esp+0x08 (bottom, just above the bool flag), the SynchSafePointer return temp at esp+0x2c; ours has the wstring at esp+0x28 and the string temporaries at esp+0x4c. Changing declaration order of flag/wstring/mgr (3 variants) and the basic_string ctor shape (_Tidy style, res/size/buf order) left the layout and the score unchanged. What did help: SynchSafePointer with a non-trivial dtor (Release) and GetVertexShader/GetPixelShader returning the SynchSafePointer by value (hidden out pointer) gave the EH state stores and operator=/Release shape (1056 -> 636). Also unresolved: in the original, each std::string block pushes its assign arguments (push 8; push lit) before the inline ctor stores (res=0xf, size=0, buf[0]=0), ours does the stores first; and the calls to ECBase::ECString::Assign, Stub::GetDword_0x0/0x34 and SynchSafePointer operator=/Release show without a resolved address in our listing (reference problem). Untested ideas: a helper for the texgen/cmul string blocks, and whether the original's string temporary is a by-value argument rather than a block local. Suspect the compiler's stack-slot allocation for block-scoped objects here depends on more than declaration order; needs a layout experiment on a smaller function with the same shape (two loops, wstring, string blocks).
 // Candidate for 0x00A21860 Renderer::ScaleformRenderer::LoadShaders. Check: python tools/daocheck.py <this file>
 
@@ -65,11 +66,6 @@ public:
 };
 }
 
-class Stub {
-public:
-    Stub* GetDword_0x0();
-    void* GetDword_0x34();
-};
 
 namespace Renderer {
 class ScaleformRenderer {
@@ -106,8 +102,8 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             flag = false;
             break;
         }
-        Stub* st = ((Stub*)slot)->GetDword_0x0();
-        slot[1].target = st->GetDword_0x34();
+        Stub* st = ((Stub*)(((Stub*)slot)->GetDword_0x0()));
+        slot[1].target = ((void*)(st->GetDword_0x34()));
         {
             std::string s("texgenx0", 8);
             slot[2].target = driver->slot70(slot[1].target, &s);
@@ -141,8 +137,8 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             flag = false;
             break;
         }
-        Stub* st = ((Stub*)slot)->GetDword_0x0();
-        slot[1].target = st->GetDword_0x34();
+        Stub* st = ((Stub*)(((Stub*)slot)->GetDword_0x0()));
+        slot[1].target = ((void*)(st->GetDword_0x34()));
         {
             std::string s("cmul", 4);
             slot[1].weak = driver->slot70(slot[1].target, &s);

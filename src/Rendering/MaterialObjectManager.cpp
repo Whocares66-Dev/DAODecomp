@@ -10,9 +10,7 @@
 #undef ECBase
 #undef std
 #define std ResourceStd
-#define Stub ResourceStub
 #include "Resources.h"
-#undef Stub
 #undef std
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
@@ -22,7 +20,6 @@ template<> Handle& std::map<ECBase::ECString, Handle>::operator[](const ECBase::
 extern int DAT_00c3092c;
 extern int DAT_00AF046C;
 class Resource;
-class Stub { public: Stub* GetDword_0x0(); ECBase::ECString* GetAddress_0x1C(); void AssignWString_0x1C(const ECBase::ECString*); };
 
 class XMLParserBase { public: virtual void dummy(); virtual void Parse(); };
 
@@ -132,8 +129,8 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString* name)
     }
     if (!obj.target)
         return obj;
-    if (*((Stub*)&obj)->GetDword_0x0()->GetAddress_0x1C() != (ECBase::ECString*)&name2)
-        ((Stub*)&obj)->GetDword_0x0()->AssignWString_0x1C(&name2);
+    if (*(ECBase::ECString*)((Stub*)((Stub*)&obj)->GetDword_0x0())->GetAddress_0x1C() != (ECBase::ECString*)&name2)
+        ((Stub*)((Stub*)&obj)->GetDword_0x0())->AssignWString_0x1C(&name2);
     return obj;
 }
 
@@ -171,7 +168,7 @@ void Graphics::MaterialObjectManager::Register(void* object)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    const ECBase::ECString& name = *((Stub*)((Stub*)object)->GetDword_0x0())->GetAddress_0x1C();
+    const ECBase::ECString& name = *(ECBase::ECString*)((Stub*)((Stub*)object)->GetDword_0x0())->GetAddress_0x1C();
     Handle& h = materials.map[name];
     h = *(const Handle*)object;
     materials.map[name].MakeWeak();

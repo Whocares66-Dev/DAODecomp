@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "Gff4/BlockRef.h"
 namespace Gff4 {
 }
@@ -6,10 +7,6 @@ namespace EngineServices {
 int __cdecl GetBuildVersion();
 }
 
-class Stub {
-public:
-    int GetDword_0x0();
-};
 
 class SaveGame {
 public:
@@ -28,7 +25,7 @@ void SaveGame::StampVersion()
     GetVersionStruct(local_c);
     if (local_c[0] != 0) {
         int v = EngineServices::GetBuildVersion();
-        local_10 = ((Stub*)v)->GetDword_0x0();
+        local_10 = ((int)(((Stub*)v)->GetDword_0x0()));
         ((Gff4::BlockRef*)local_c)->SetInt32(0x4182, &local_10);
         local_10 = 1;
         ((Gff4::BlockRef*)local_c)->SetInt32(0x4183, &local_10);
