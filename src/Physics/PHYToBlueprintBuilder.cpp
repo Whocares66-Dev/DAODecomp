@@ -550,7 +550,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointType(int type)
 void GraphicsStructures::PHYToBlueprintBuilder::SetJointTarget(void* wideTarget)
 {
     if (data28)
-        data28->target.Assign(wideTarget);
+        data28->target.Assign((const wchar_t*)wideTarget);
 }
 
 // From src/Physics/0x005AFC50_GraphicsStructures_PHYToBlueprintBuilder_SetJointLocalAnchors.cpp
@@ -732,15 +732,15 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginNode(const ECBase::ECString
             return;
         unsigned count = parent->children.size();
         for (unsigned i = 0; i < count; ++i) {
-            if (parent->children.At(i)->name == name) {
-                list.push_back(parent->children.At(i));
+            if (parent->children[i]->name == name) {
+                list.push_back(parent->children[i]);
                 return;
             }
         }
     }
 
     ObjectNodeMeshBlueprint* node = new ObjectNodeMeshBlueprint();
-    node->name.text = name.text;
+    node->name = name;
     if (parent)
         parent->children.push_back(node);
     list.push_back(node);
@@ -779,12 +779,12 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetBlueprint(Multithreading::Syn
 void GraphicsStructures::PHYToBlueprintBuilder::BeginRoot(void* wideName)
 {
     if (data.ptr != 0) {
-        if (((ECBase::ECString*)((char*)((HandleAccess*)&data)->GetDword_0x0() + 8))->FUN_004C0E80(wideName))
+        if (*((ECBase::ECString*)((char*)((HandleAccess*)&data)->GetDword_0x0() + 8)) != (const wchar_t*)wideName)
             ((General::SafePointer*)&data)->Assign(0);
         if (data.ptr != 0)
             return;
     }
     GraphicsStructures::ObjectBlueprint* bp = new GraphicsStructures::ObjectBlueprint(1);
     ((General::SafePointer*)&data)->Assign(bp);
-    ((ECBase::ECString*)((char*)((HandleAccess*)&data)->GetDword_0x0() + 8))->Assign(wideName);
+    ((ECBase::ECString*)((char*)((HandleAccess*)&data)->GetDword_0x0() + 8))->Assign((const wchar_t*)wideName);
 }

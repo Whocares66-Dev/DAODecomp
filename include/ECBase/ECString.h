@@ -54,6 +54,8 @@ public:
     bool operator==(const ECString& other);
     bool operator==(const wchar_t* text);
     bool operator!=(ECString* other);
+    // 0x004C0E80: compare(0, size, text, wcslen(text)) != 0; a null text compares as empty (0x00C2BDFC)
+    bool operator!=(const wchar_t* text) const;
     // 0x004C1240 (INFERRED name): true when other < *this: other.compare(0, other.size(), this's characters,
     // this's size) < 0, ret 4 (CCModule::LoadModuleIFO 0x00601E40: minVersion > "1.30").
     bool operator>(const ECString& other) const;
