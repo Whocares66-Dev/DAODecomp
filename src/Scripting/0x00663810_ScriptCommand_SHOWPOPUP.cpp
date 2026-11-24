@@ -44,7 +44,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
                 int i = 0;
                 ECBase::ECString* p = popup.slots;
                 do {
-                    ECBase::ECString::Format(&s, (unsigned short*)L"GUIPopupLayer.ScriptDialogResult %d %d %d", args[0], i + 1, args[3]);
+                    ECBase::ECString::Format(&s, L"GUIPopupLayer.ScriptDialogResult %d %d %d", args[0], i + 1, args[3]);
                     *p = s;
                     p = p + 1;
                     ++i;

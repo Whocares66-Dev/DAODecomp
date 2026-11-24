@@ -57,7 +57,7 @@ void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString& ba
                                       ECBase::ECString* outEventPath, ECBase::ECString* outLineName)
 {
     ECBase::ECString base;
-    ECBase::ECString::Format(&base, (unsigned short*)L"%ls/VO/%ld", bankName.c_str(), lineStrref);
+    ECBase::ECString::Format(&base, L"%ls/VO/%ld", bankName.c_str(), lineStrref);
 
     CCCreature* creature;
     bool female = g_clientExoApp &&

@@ -14,7 +14,7 @@ int CNetLayer::FormatSessionEntryString(int index, void* buffer)
             text = entry[0x74 / 4];
         else
             text = (int)entry + 0x74;
-        ECBase::ECString::Format(buffer, (unsigned short*)L"%ls", text);
+        ECBase::ECString::Format(buffer, L"%ls", text);
         return 1;
     }
     return 0;

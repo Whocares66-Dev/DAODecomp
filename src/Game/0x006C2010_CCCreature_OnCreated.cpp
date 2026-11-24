@@ -247,7 +247,7 @@ void CCCreature::OnCreated(int gffStruct)
         AddInteractiveEffect();
     }
     ECBase::ECString label;
-    ECBase::ECString::Format(&label, (unsigned short*)L"(%u)%ls", attr4.Get(), tagText.c_str());
+    ECBase::ECString::Format(&label, L"(%u)%ls", attr4.Get(), tagText.c_str());
     CCCreature* self = this;
     self->SEffectsHolder_OnSyncEffectApplied((CGameEffect*)((std::wstring&)label).c_str());
     self->GetModelLodLevel();

@@ -152,7 +152,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
         return;
     }
 
-    ECBase::ECString::Format(&separator, (unsigned short*)L" (%d) - ", number);
+    ECBase::ECString::Format(&separator, L" (%d) - ", number);
     if (meta.reader().dataPtr) {
         ECBase::ECString area(reinterpret_cast<const ECBase::ECString&>(g_emptyString));
         ReadMetaAreaName(meta.reader(), reinterpret_cast<ECBase::ECString&>(area));
@@ -164,7 +164,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
 
         const wchar_t* title = reinterpret_cast<ECBase::ECString&>(name) != &g_emptyString ? StringData(name) :
                                reinterpret_cast<ECBase::ECString&>(area) != &g_emptyString ? StringData(area) : StringData(reinterpret_cast<const ECBase::ECString&>(fileName));
-        ECBase::ECString::Format(&selected->name.GetRef(), (unsigned short*)L"%ls%ls%ls", StringData(prefix),
+        ECBase::ECString::Format(&selected->name.GetRef(), L"%ls%ls%ls", StringData(prefix),
                                  reinterpret_cast<ECBase::ECString&>(prefix) != &g_emptyString ? StringData(separator) : L"", title);
         ReadMetaTimePlayed(meta.reader(), selected->timePlayed.GetRef());
         if (saveMode.Get() == 2)
@@ -173,7 +173,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
         LocString className;
         ReadMetaClass(meta.reader(), className, selected->classID.GetRef());
     } else {
-        ECBase::ECString::Format(&selected->name.GetRef(), (unsigned short*)L"%ls%ls%ls", StringData(prefix),
+        ECBase::ECString::Format(&selected->name.GetRef(), L"%ls%ls%ls", StringData(prefix),
                                  reinterpret_cast<ECBase::ECString&>(prefix) != &g_emptyString ? StringData(separator) : L"", StringData(reinterpret_cast<const ECBase::ECString&>(fileName)));
     }
 

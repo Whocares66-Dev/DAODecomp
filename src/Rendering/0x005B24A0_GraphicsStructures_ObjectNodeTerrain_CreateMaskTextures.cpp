@@ -56,11 +56,11 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
         unk34 = width;
         unk38 = height;
         ECBase::ECString text;
-        ECBase::ECString::Format(&text, (unsigned short*)L"ObjectNodeTerrain Mask %d V", g_terrainMaskTextureCounter);
+        ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d V", g_terrainMaskTextureCounter);
         Multithreading::SynchSafePointer<Graphics::Texture> hV = TexManager::TextureManager::Get()->CreateTexture(&text, width, height, 1, 0, 3);
-        ECBase::ECString::Format(&text, (unsigned short*)L"ObjectNodeTerrain Mask %d A", g_terrainMaskTextureCounter++);
+        ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A", g_terrainMaskTextureCounter++);
         Multithreading::SynchSafePointer<Graphics::Texture> hA = TexManager::TextureManager::Get()->CreateTexture(&text, width, height, 1, 0, 3);
-        ECBase::ECString::Format(&text, (unsigned short*)L"ObjectNodeTerrain Mask %d A2", g_terrainMaskTextureCounter++);
+        ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A2", g_terrainMaskTextureCounter++);
         Multithreading::SynchSafePointer<Graphics::Texture> hA2 = TexManager::TextureManager::Get()->CreateTexture(&text, width, height, 1, 0, 3);
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameV, (ResourceHandle*)&hV);
         (*(Graphics::MaterialObjectInstance**)((char*)this - 0x30))->SetTextureParameterFromHandle(nameA, (ResourceHandle*)&hA);

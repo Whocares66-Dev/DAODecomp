@@ -52,6 +52,6 @@ int CCSoundObject::LoadFromAreaStruct(void* gff, void* gffStruct)
     } else {
         p = (void*)&slot[1];
     }
-    ECBase::ECString::Format(&text, (unsigned short*)L"(%u)%ls", attr.Get(), p);
+    ECBase::ECString::Format(&text, L"(%u)%ls", attr.Get(), p);
     return r;
 }

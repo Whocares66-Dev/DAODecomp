@@ -211,7 +211,7 @@ int CCTrigger::Load(void* gff, void* gffStruct, void* mode)
     int id = attr->Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
     ECBase::ECString text;
-    ECBase::ECString::Format(&text, (unsigned short*)L"(%u)%ls", attr->Get(), tagText.c_str());
+    ECBase::ECString::Format(&text, L"(%u)%ls", attr->Get(), tagText.c_str());
     vf70((void*)text.c_str());
     vf64();
     return result;

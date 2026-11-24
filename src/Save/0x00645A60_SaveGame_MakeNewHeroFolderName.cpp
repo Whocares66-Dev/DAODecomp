@@ -59,7 +59,7 @@ std::wstring __stdcall SaveGame::MakeNewHeroFolderName() {
    if (!it.second) return name;
   }
   files.clear();
-  ECBase::ECString::Format(&name,(unsigned short*)L"%ls%d",hero.c_str(),counter);
+  ECBase::ECString::Format(&name,L"%ls%d",hero.c_str(),counter);
   ++counter;
   }
  }

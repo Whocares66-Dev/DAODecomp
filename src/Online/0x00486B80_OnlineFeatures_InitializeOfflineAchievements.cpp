@@ -53,10 +53,10 @@ void OnlineFeatures::InitializeOfflineAchievements() {
  C2DASource* table = (C2DASource*)g_rules->gdaStore->FindTable(0x10c);
  if (table) {
   int count=((int (__thiscall*)(C2DASource*))(*(void***)table)[5])(table);
-  if(count>400) { LocalString msg; ECBase::ECString::Format(&msg,(unsigned short*)L"InitializeOfflineAchievements(): Error. Too many achievements! (%d > %d). Skipping additional achievements.",count,400); msg.FUN_004C3AE0(); if(!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(),L".\\OnlineFeatures.cpp",0x13de,0,msg.c_str()); count=400; }
+  if(count>400) { LocalString msg; ECBase::ECString::Format(&msg,L"InitializeOfflineAchievements(): Error. Too many achievements! (%d > %d). Skipping additional achievements.",count,400); msg.FUN_004C3AE0(); if(!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(),L".\\OnlineFeatures.cpp",0x13de,0,msg.c_str()); count=400; }
   int id=-1, maxid=0;
   int scanRow=0; if(count>0) { do { if(table->GetIntByIndices(scanRow,0,&id) && id>maxid) maxid=id; ++scanRow; } while(scanRow<count);
-  if(maxid>=400) { LocalString msg; ECBase::ECString::Format(&msg,(unsigned short*)L"InitializeOfflineAchievements(): Error. Achievement ID is too large! (%d > %d). Skipping additional achievements.",id,400); msg.FUN_004C3AE0(); if(!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(),L".\\OnlineFeatures.cpp",0x13f4,0x2e,msg.c_str()); }
+  if(maxid>=400) { LocalString msg; ECBase::ECString::Format(&msg,L"InitializeOfflineAchievements(): Error. Achievement ID is too large! (%d > %d). Skipping additional achievements.",id,400); msg.FUN_004C3AE0(); if(!Stub::ReturnFalse() && EngineServices::Get()) ECLog::Log(EngineServices::GetLog(),L".\\OnlineFeatures.cpp",0x13f4,0x2e,msg.c_str()); }
   }
   list.Clear(false);
   ECBase::ECDynArray<Achievement>& items=achievements;
@@ -69,8 +69,8 @@ void OnlineFeatures::InitializeOfflineAchievements() {
    table->GetIntByRowId(id,0xa77dbfd8,&a); table->GetIntByRowId(id,0x50a903b6,&b); table->GetIntByRowId(id,0x364dee94,&c); table->GetIntByRowId(id,0xc2ce7b64,&d); table->GetIntByRowId(id,0x04dda99a,&e); table->GetIntByRowId(id,0x6266d022,&f); table->GetStringByRowId(id,0xbcddb871,&extra); table->GetIntByRowId(id,0x40eaea0e,&g); table->GetIntByRowId(id,0xe43d219b,&h); table->GetIntByRowId(id,0x1b551776,&j); table->GetIntByRowId(id,0x931e39a0,&k);
    items[id].id=id; items[id].name.FUN_004C2AB0(name); items[id].group.FUN_004C2AB0(group);
    if(h>=0) {
-   if(id < 0 || id >= 400) { LocalString msg; ECBase::ECString::Format(&msg,(unsigned short*)L"InitializeOfflineAchievements(): There was an Achievement.2da error. The 2da contains an Invalid ID (%d)! Skipping achievement",id); msg.FUN_004C3AE0(); } else {
-      if(name.size()>=32) { LocalString msg; ECBase::ECString::Format(&msg,(unsigned short*)L"InitializeOfflineAchievements(): There was an Achievement.2da error. AchievementID=%d (%s) in the Achievement.2da is too long (>= 32 characters)! Skipping achievement",id,name.c_str()); msg.FUN_004C3AE0(); }
+   if(id < 0 || id >= 400) { LocalString msg; ECBase::ECString::Format(&msg,L"InitializeOfflineAchievements(): There was an Achievement.2da error. The 2da contains an Invalid ID (%d)! Skipping achievement",id); msg.FUN_004C3AE0(); } else {
+      if(name.size()>=32) { LocalString msg; ECBase::ECString::Format(&msg,L"InitializeOfflineAchievements(): There was an Achievement.2da error. AchievementID=%d (%s) in the Achievement.2da is too long (>= 32 characters)! Skipping achievement",id,name.c_str()); msg.FUN_004C3AE0(); }
    else { items.At(id)->row=i; items.At(id)->unk120=k;
    if(group==OfflineTemporaryString("default").value()) items.At(id)->unk38=true;
    items.At(id)->a.FUN_004C2AB0(LocString(a).GetText()); items.At(id)->b.FUN_004C2AB0(LocString(b).GetText()); items.At(id)->c.FUN_004C2AB0(LocString(c).GetText()); items.At(id)->d.FUN_004C2AB0(LocString(d).GetText()); if(e>0) items.At(id)->e.FUN_004C2AB0(LocString(e).GetText());

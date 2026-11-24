@@ -19,7 +19,7 @@ ECBase::ECString __cdecl SaveGame::CharacterSavesFolder(const ECBase::ECString* 
 {
     const ECBase::ECString* folder = characterFolder;
     ECBase::ECString result;
-    ECBase::ECString::Format(&result, (unsigned short*)L"%ls%ls\\Saves",
+    ECBase::ECString::Format(&result, L"%ls%ls\\Saves",
         ECFileAccess::Aliases::Get()->Find(L"PLAYERS")->c_str(), folder->c_str());
     return result;
 }

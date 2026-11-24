@@ -309,7 +309,7 @@ ECBase::ECString ECBase::ECString::Right(unsigned n)
 #pragma strict_gs_check(off)
 // From src/Core/0x004C3310_ECBase_ECString_Trim.cpp
 // FUNCTION: 0x004C3310
-ECBase::ECString ECBase::ECString::Trim(void* chars)
+ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)
 {
 
     unsigned first = FUN_004C10C0(chars, 0);

@@ -81,7 +81,7 @@ int HttpManager::InitiateRequest(Online::HttpRecord* request) {
  int result;
  if (request->isPost) {
  result=DirtySDK::ProtoHttpPost(proto,text.ToNarrow().c_str(),request->body.ToNarrow().c_str(),request->body.length(),0);
- if (result != request->body.length()) { ECBase::ECString msg; ECBase::ECString::Format(&msg,(unsigned short*)L"InitiateRequest(): ProtoHttpPost() returned an error (%d)",result); Stub::NoOp(0,msg.ToNarrow().c_str()); }
+ if (result != request->body.length()) { ECBase::ECString msg; ECBase::ECString::Format(&msg,L"InitiateRequest(): ProtoHttpPost() returned an error (%d)",result); Stub::NoOp(0,msg.ToNarrow().c_str()); }
  } else { text.append(request->body); result=DirtySDK::ProtoHttpGet(proto,text.ToNarrow().c_str(),0); }
  return result;
 }
@@ -98,19 +98,19 @@ int HttpManager::CheckDone(ProtoHttpRef*& ref, const char* label)
     int code = DirtySDK::ProtoHttpStatus(ref, 0x636f6465, 0, 0);
     switch ((code / 100) * 100) {
     case 200:
-        ECBase::ECString::Format(&msg, (unsigned short*)L"%s: success (%d)", label, code);
+        ECBase::ECString::Format(&msg, L"%s: success (%d)", label, code);
         Stub::NoOp(0, msg.ToNarrow().c_str());
         break;
     case 400:
-        ECBase::ECString::Format(&msg, (unsigned short*)L"%s: client error %d", label, code);
+        ECBase::ECString::Format(&msg, L"%s: client error %d", label, code);
         Stub::NoOp(0, msg.ToNarrow().c_str());
         break;
     case 500:
-        ECBase::ECString::Format(&msg, (unsigned short*)L"%s: server error %d", label, code);
+        ECBase::ECString::Format(&msg, L"%s: server error %d", label, code);
         Stub::NoOp(0, msg.ToNarrow().c_str());
         break;
     default:
-        ECBase::ECString::Format(&msg, (unsigned short*)L"%s: unexpected result code %d", label, code);
+        ECBase::ECString::Format(&msg, L"%s: unexpected result code %d", label, code);
         Stub::NoOp(0, msg.ToNarrow().c_str());
         break;
     }
@@ -128,7 +128,7 @@ void HttpManager::UpdateUpload()
             int n = DirtySDK::ProtoHttpSend(proto, data + sent, total - sent);
             if (n > 0) {
                 sent += n;
-                ECBase::ECString::Format(&msg, (unsigned short*)L"%s: uploaded %d bytes", label.c_str(), sent);
+                ECBase::ECString::Format(&msg, L"%s: uploaded %d bytes", label.c_str(), sent);
                 LOG(msg);
             }
         }
@@ -141,23 +141,23 @@ void HttpManager::UpdateUpload()
         int status = DirtySDK::ProtoHttpStatus(proto, 0x696e666f, buf, 0x400);
         if ((status / 100) * 100 == 100) {
             ECBase::ECString hdr(buf);
-            ECBase::ECString::Format(&msg, (unsigned short*)L"http: received %d response header\n----------------------------------\n%s----------------------------------\n", status, hdr.c_str());
+            ECBase::ECString::Format(&msg, L"http: received %d response header\n----------------------------------\n%s----------------------------------\n", status, hdr.c_str());
             LOG(msg);
         }
         int done = CheckDone(proto, name);
         if (done != 0) {
             if (done > 0) {
                 int elapsed = GetTickCount() - tick;
-                ECBase::ECString::Format(&msg, (unsigned short*)L"%s: upload complete (%d bytes)", label.c_str(), sent);
+                ECBase::ECString::Format(&msg, L"%s: upload complete (%d bytes)", label.c_str(), sent);
                 LOG(msg);
                 int bytes = sent;
                 float fe = (float)elapsed;
-                ECBase::ECString::Format(&msg, (unsigned short*)L"pload time: %d bytes in %.2f seconds (%.3f k/sec)", bytes, fe / 1000.0, (bytes * 1000.0) / (fe * 1024.0));
+                ECBase::ECString::Format(&msg, L"pload time: %d bytes in %.2f seconds (%.3f k/sec)", bytes, fe / 1000.0, (bytes * 1000.0) / (fe * 1024.0));
                 LOG(msg);
                 memset(buf, 0, 0x400);
                 if (DirtySDK::ProtoHttpRecv(proto, buf, 1, 0x400) > 0) {
                     ECBase::ECString res(buf);
-                    ECBase::ECString::Format(&msg, (unsigned short*)L"http result:\n%s", res.c_str());
+                    ECBase::ECString::Format(&msg, L"http result:\n%s", res.c_str());
                     Stub::NoOp(0, msg.ToNarrow().c_str());
                 }
             }
@@ -262,7 +262,7 @@ void HttpManager::UpdateDownload()
             }
             unk8 += n;
             unk4c = (int)dst;
-            ECBase::ECString::Format(&text, (unsigned short*)L"%s: http response - length(%d)\n", label.c_str(), n);
+            ECBase::ECString::Format(&text, L"%s: http response - length(%d)\n", label.c_str(), n);
             Stub::NoOp(0, text.ToNarrow().c_str());
             Stub::NoOp(0, recv);
             n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
@@ -270,12 +270,12 @@ void HttpManager::UpdateDownload()
         if (n < 0 && n != -3) {
             int elapsed = (int)(GetTickCount() - tick);
             const wchar_t* labelText = label.c_str();
-            ECBase::ECString::Format(&text, (unsigned short*)L"%s: download complete (%d bytes)", labelText, unk8);
+            ECBase::ECString::Format(&text, L"%s: download complete (%d bytes)", labelText, unk8);
             Stub::NoOp(0, text.ToNarrow().c_str());
             const wchar_t* labelText2 = label.c_str();
             int bytes = unk8;
             float secs = (float)elapsed;
-            ECBase::ECString::Format(&text, (unsigned short*)L"%s: download time: %d bytes in %.2f seconds (%.3f k/sec)",
+            ECBase::ECString::Format(&text, L"%s: download time: %d bytes in %.2f seconds (%.3f k/sec)",
                                      labelText2, bytes, (double)secs / 1000.0,
                                      ((double)bytes * 1000.0) / ((double)secs * 1024.0));
             Stub::NoOp(0, text.ToNarrow().c_str());

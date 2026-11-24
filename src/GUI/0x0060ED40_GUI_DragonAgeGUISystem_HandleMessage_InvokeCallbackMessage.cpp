@@ -12,7 +12,7 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 #include "GUI/InvokeCallbackMessage.h"
 
 
-extern int DAT_00ADEE0C;
+extern const wchar_t DAT_00ADEE0C[];
 
 namespace GUI {
 class GuiMovie {
@@ -42,7 +42,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_InvokeCallbackMessage(InvokeCallback
             __forceinline V() {}
             __forceinline V(const wchar_t* s) : type(5), str(s) {} };
         struct Locals { V result; ECBase::ECString a; };
-        Locals local = { V(), reinterpret_cast<ECBase::ECString&>(message->name3C).Trim(&DAT_00ADEE0C) };
+        Locals local = { V(), reinterpret_cast<ECBase::ECString&>(message->name3C).Trim(DAT_00ADEE0C) };
         local.result.type = 0;
         V args(local.a.c_str());
         movie->Invoke(reinterpret_cast<ECBase::ECString&>(message->name20).ToNarrow().c_str(), &local.result, &args, 1);

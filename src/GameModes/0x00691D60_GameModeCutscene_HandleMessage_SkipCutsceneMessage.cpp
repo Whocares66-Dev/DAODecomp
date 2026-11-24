@@ -42,7 +42,7 @@ bool GameModeCutscene::HandleMessage_SkipCutsceneMessage(void* m)
         if (!skipTelemetrySent) {
             ECBase::ECString text;
             float v = player->progress;
-            ECBase::ECString::Format(&text, (unsigned short*)L"%f", (double)v);
+            ECBase::ECString::Format(&text, L"%f", (double)v);
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d54494d, &text, 0);
             skipTelemetrySent = true;
         }

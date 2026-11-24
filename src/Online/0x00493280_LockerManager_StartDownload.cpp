@@ -64,6 +64,6 @@ bool LockerManager::StartDownload() {
 
   unk0=3; unk28f0=*(int*)(dir+request.state*0x194+0x1ec); unk28f4=GetTickCount(); DirtySDK::LockerApiStartDownload(unk20,request.state);
   ECBase::ECString message, name; ((ECBase::ECString&)name).AssignUtf8(dir+request.state*0x194+0x70);
-  ECBase::ECString::Format(&message,(unsigned short*)L"Downloading file: %s : %d/%d",name.c_str(),unk28ec,unk28f0);
+  ECBase::ECString::Format(&message,L"Downloading file: %s : %d/%d",name.c_str(),unk28ec,unk28f0);
   Stub::NoOp(0,((ECBase::ECString&)message).ToNarrow().c_str()); return true;
  }

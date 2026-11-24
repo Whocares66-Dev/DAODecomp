@@ -54,7 +54,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings* settings, bool flag, 
  if (g_fmodSystem->setOutput(FMOD_OUTPUTTYPE_DSOUND)!=FMOD_OK) output=0;
  result=g_fmodEventSystem->init(settings->unk1C,FMOD_INIT_SOFTWARE_OCCLUSION|FMOD_INIT_VOL0_BECOMES_VIRTUAL,output,FMOD_EVENT_INIT_NORMAL);
  if (result==FMOD_ERR_OUTPUT_ALLOCATED) { g_fmodSystem->setSoftwareFormat(48000,FMOD_SOUND_FORMAT_PCM16,0,0,FMOD_DSP_RESAMPLER_LINEAR); result=g_fmodEventSystem->init(settings->unk1C,FMOD_INIT_SOFTWARE_OCCLUSION,output,FMOD_EVENT_INIT_NORMAL); if (result==FMOD_ERR_OUTPUT_ALLOCATED) { g_fmodSystem->setSpeakerMode(FMOD_SPEAKERMODE_STEREO); unk40=FMOD_SPEAKERMODE_STEREO; result=g_fmodEventSystem->init(settings->unk1C,FMOD_INIT_SOFTWARE_OCCLUSION,output,FMOD_EVENT_INIT_NORMAL); } }
- if (result==FMOD_OK) { void* a=CreateReverbChannelGroup(L"0_master",0,0,false); if (a) { void* b=CreateReverbChannelGroup(L"1_masterDSP",1,a,true); if (b) for (int i=0;i<2;++i) { ECBase::ECString name; ECBase::ECString::Format(&name,(unsigned short*)L"%d_slaveDSP",i); CreateReverbChannelGroup(name,i+2,b,true); } } g_fmodUp=true; }
+ if (result==FMOD_OK) { void* a=CreateReverbChannelGroup(L"0_master",0,0,false); if (a) { void* b=CreateReverbChannelGroup(L"1_masterDSP",1,a,true); if (b) for (int i=0;i<2;++i) { ECBase::ECString name; ECBase::ECString::Format(&name,L"%d_slaveDSP",i); CreateReverbChannelGroup(name,i+2,b,true); } } g_fmodUp=true; }
  g_fmodSystem->setFileSystem(FMODFileOpenCallback,FMODFileCloseCallback,FMODFileReadCallback,FMODFileSeekCallback,-1);
  unk9C=flag; LoadAudioCategories(); s_initThreadId=GetCurrentThreadId(); return true;
 }

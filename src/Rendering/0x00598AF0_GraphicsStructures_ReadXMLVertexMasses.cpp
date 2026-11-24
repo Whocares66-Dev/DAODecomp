@@ -1,7 +1,7 @@
 #include "ECBase/ECString.h"
 #include "XML_Document_Node.h"
 
-extern int DAT_00af029c;
+extern const wchar_t DAT_00af029c[];
 
 class GraphicsStructures {
 public:
@@ -14,7 +14,7 @@ public:
 void GraphicsStructures::ReadXMLVertexMasses(void* xmlNode, void* flatRef)
 {
     ECBase::ECString text;
-    text = ((XML_Document_Node*)xmlNode)->GetText().Trim(&DAT_00af029c);
+    text = ((XML_Document_Node*)xmlNode)->GetText().Trim(DAT_00af029c);
     if (text.length() > 0) {
         ParseFloatListText(&text, (char*)this + 0x7c);
     }

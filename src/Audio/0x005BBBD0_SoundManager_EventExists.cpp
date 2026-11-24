@@ -72,7 +72,7 @@ bool SoundManager::EventExists(void* name)
         unsigned char* pb;
         const wchar_t* const* cur = g_voiceCategoryNames;
         do {
-            ECBase::ECString::Format(&cat, (unsigned short*)L"%s%s", folder.c_str(), *cur);
+            ECBase::ECString::Format(&cat, L"%s%s", folder.c_str(), *cur);
             if (inst.content->LoadEvent(&cat, 0, true)) {
                 if (inst.GetProperty((int)&g_allLinesListName, &pb)) {
                     String d = AsString(sub)->FUN_004C3AE0();

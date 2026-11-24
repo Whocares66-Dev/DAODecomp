@@ -32,7 +32,7 @@ public:
     void ProcessCommandLineOption(ECBase::ECString* key, ECBase::ECString* value, bool applyDirs);
 };
 
-#define TRIM(s) (s).Trim((void*)L"\n\r \t=")
+#define TRIM(s) (s).Trim(L"\n\r \t=")
 
 #pragma strict_gs_check(on)
 #pragma inline_depth(0)

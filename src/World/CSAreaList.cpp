@@ -378,7 +378,7 @@ int CSAreaList::LoadAreas()
     CCArea* area = (CCArea*)g_clientExoApp->GetAreaById(id);
     if (area != 0) {
         std::wstring msg;
-        ECBase::ECString::Format(&msg, (unsigned short*)L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
+        ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
     area = new CCArea(reinterpret_cast<ECBase::ECDynArray<Entry>&>(entries).At(buildCursor)->ref, 0, id);

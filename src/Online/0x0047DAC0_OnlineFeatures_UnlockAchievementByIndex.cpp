@@ -94,7 +94,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             if (sent != 0) {
                 TelemetryText text;
                 ECBase::ECString& w = *(ECBase::ECString*)text.storage;
-                ECBase::ECString::Format(&w, (unsigned short*)L"%d", achievements.At(index)->unk3C);
+                ECBase::ECString::Format(&w, L"%d", achievements.At(index)->unk3C);
                 SendOnlineTelemetry(0x47414d45, 0x41434849, &w, 0);
             }
             return sent;

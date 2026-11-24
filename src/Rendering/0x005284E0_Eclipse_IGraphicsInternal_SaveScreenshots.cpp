@@ -86,7 +86,7 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
         if (screenshotSequence.length() > 0) {
             ECBase::ECString name;
             const wchar_t* src = screenshotSequence.c_str();
-            ECBase::ECString::Format(&name, (unsigned short*)L"%ls%05i.tga", src, screenshotSequenceFrame);
+            ECBase::ECString::Format(&name, L"%ls%05i.tga", src, screenshotSequenceFrame);
             screenshotSequenceFrame = screenshotSequenceFrame + 1;
             Graphics::GraphicsDriver* drv = Graphics::GetCurrentDriver();
             Quad q;

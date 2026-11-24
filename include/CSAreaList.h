@@ -3,7 +3,7 @@
 #define wstring HeaderWideString
 #include <xstring>
 #pragma push_macro("replace")
-#define replace(...) replace(__VA_ARGS__); unsigned rfind(wchar_t); basic_string& operator=(const basic_string&)
+#define replace(...) replace(__VA_ARGS__); basic_string& operator=(const basic_string&)
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
 #ifndef DAO_AREA_USE_STL_VECTOR
 #define vector HeaderVector

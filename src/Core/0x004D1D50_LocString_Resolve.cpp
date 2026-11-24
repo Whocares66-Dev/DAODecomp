@@ -42,7 +42,7 @@ void LocString::Resolve()
                 && (int)stringId != -1 && stringId != 0 && text.size() != 0) {
                 ECBase::ECString copy(text);
                 const wchar_t* p = copy.c_str();
-                ECBase::ECString::Format(&text, (unsigned short*)L"{%u - %ls}", stringId, p);
+                ECBase::ECString::Format(&text, L"{%u - %ls}", stringId, p);
             }
             resolved = 1;
             hasText = 1;

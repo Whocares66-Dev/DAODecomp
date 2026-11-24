@@ -4,7 +4,7 @@
 #include <string>
 
 bool __cdecl WideEqualNoCase(const wchar_t*, const wchar_t*, unsigned);
-unsigned int __cdecl Crc32Wide(void*, int);
+unsigned int __cdecl Crc32Wide(const void*, int);
 
 namespace ECBase {
 
@@ -38,8 +38,16 @@ public:
     size_type find(wchar_t ch, size_type offset) const;
     BaseString& replace(size_type offset, size_type count, const ECString& value);
     unsigned rfind(const wchar_t* text);
+    // 0x004C1070, out of line: rfind(&ch, npos, 1) through 0x004C04C0, one stack argument (ret 4). Non-const, so it is
+    // preferred over the inherited rfind(wchar_t, size_type = npos) const for a non-const string
+    // (ECResMan::GetFileExtension 0x004E6EE0, StripPathAndExtension 0x0052BEC0).
+    unsigned rfind(wchar_t ch);
     unsigned long long ToInt64();
     bool EqualsNoCase(ECString* other);
+    // 0x004C0A50 again: the same function, taking its argument by reference. CCPlaceable::HasLosMask 0x0074D250 passes
+    // a temporary built from a narrow literal (ECString(const char*) 0x004C4140). Transitional: the pointer form above
+    // stays until its callers pass references.
+    bool EqualsNoCase(const ECString& other);
     bool EqualsNoCase(const wchar_t* str);
     bool PrefixEqualsNoCase(ECString* other, unsigned n);
     bool EqualsNoCase(const wchar_t* s, unsigned count);
@@ -50,9 +58,15 @@ public:
     // 0x0062A3B0); the address library lists them as free std::operator+ (reported for reconciliation, 2026-11-23).
     ECString operator+(const ECString& other) const;
     ECString operator+(const wchar_t* text) const;
+    // 0x004BF350: left operand in ecx, result slot and the character pushed (ret 8) (ECLog::OpenLogFile 0x004BF3D0,
+    // AIMaster::AppendCommaText 0x006705F0, CMusicThemeContent_FMOD::Restart 0x005C4060).
+    ECString operator+(wchar_t ch) const;
     int FUN_004C0E80(const wchar_t* value);
     int FUN_004C0BF0(unsigned a, unsigned b, void* c, unsigned d, unsigned e);
     bool EndsWith(void* suffix, unsigned n);
+    // 0x004C0F10 (INFERRED name): EndsWith 0x004C0EC0's case-insensitive sibling: false when either string is shorter
+    // than count, otherwise WideEqualNoCase on the last count characters of both (ret 8).
+    bool EndsWithNoCase(const ECString& suffix, unsigned count) const;
     int FUN_004C03F0(const wchar_t* chars, unsigned start, unsigned len);
     int Find(const wchar_t* chars, unsigned start);
     unsigned int Crc32();
@@ -65,6 +79,9 @@ public:
     bool StartsWith(wchar_t* s, unsigned n);
     int ReplaceFirst(ECString* from, ECString* to, int start);
     void ReplaceAll(ECString* from, ECString* to);
+    // 0x004C3030: the format is a wide string. The unsigned short* form is transitional: its callers still cast their
+    // literals and move to the const wchar_t* form as their files are converted.
+    static void __cdecl Format(void* dest, const wchar_t* format, ...);
     static void __cdecl Format(void* dest, unsigned short* format, ...);
     ~ECString();
     ECString Left(unsigned n);
@@ -76,16 +93,21 @@ public:
     ECString(const char* text);
     ECString Right(unsigned n);
     int FUN_004C10F0(const wchar_t*, unsigned);
-    int FUN_004C10C0(void* chars, int n);
-    int FUN_004C1120(void* chars, int n);
+    int FUN_004C10C0(const wchar_t* chars, int n);
+    int FUN_004C1120(const wchar_t* chars, int n);
     ECString CheckedSubstring(unsigned offset, unsigned count) const;
-    ECString Trim(void* chars);
+    // 0x004C3310: returns the string without the leading and trailing characters of the set (find_first_not_of 0x004C10C0,
+    // find_last_not_of 0x004C1120).
+    ECString Trim(const wchar_t* chars);
     bool RemoveInvalidCharacters(bool lowercase, bool addAtDot, bool addPunctuation);
     ECString(const char* text, unsigned n);
     void Assign(const char* s);
     int FUN_004C1090(void* delims, unsigned pos);
     ECString operator+(long n) const;  // 0x004C3510: *this + ECString(n, 0) (0x004C2770) through operator+(const ECString&) 0x004C3360
     void Split(void* delims, void* out);
+    // 0x004C4BC0 (INFERRED name): writes the string to the stream through std::operator<< 0x004C45A0 and returns it
+    // (string in ecx, the stream pushed, ret 4) (ResetWideStringStream 0x0050F440).
+    std::wostream& WriteTo(std::wostream& stream) const;
     __forceinline unsigned GetLength() const { return (unsigned)length(); }
     __forceinline wchar_t CharAt(unsigned i) const {
         if (i > GetLength()) return 0;

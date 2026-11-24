@@ -119,7 +119,7 @@ void EffectsManager::RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg
                             LocalString message;
                             ECBase::ECString& s = message.get();
                             int count = static_cast<int>(out.size());
-                            ECBase::ECString::Format(&s, (unsigned short*)L"%d", count);
+                            ECBase::ECString::Format(&s, L"%d", count);
                             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43494e4a, &s, 0);
                         }
                     }
