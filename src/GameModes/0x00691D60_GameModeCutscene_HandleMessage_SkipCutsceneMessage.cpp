@@ -33,7 +33,6 @@ public:
     bool HandleMessage_SkipCutsceneMessage(void* m);
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x00691D60
 bool GameModeCutscene::HandleMessage_SkipCutsceneMessage(void* m)

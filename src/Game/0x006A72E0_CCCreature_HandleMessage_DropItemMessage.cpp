@@ -44,7 +44,6 @@ public:
     ~InventoryFlagsScope() throw() { g_inventoryFlags = saved; }
 };
 
-#pragma strict_gs_check(push, on)
 // FUNCTION: 0x006A72E0
 bool CCCreature::HandleMessage_DropItemMessage(unsigned int* msg)
 {
@@ -66,6 +65,5 @@ bool CCCreature::HandleMessage_DropItemMessage(unsigned int* msg)
     }
     return false;
 }
-#pragma strict_gs_check(pop)
 
 

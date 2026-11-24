@@ -1,5 +1,4 @@
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 #define __forceinline __declspec(noinline)
 #define throw(x)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)

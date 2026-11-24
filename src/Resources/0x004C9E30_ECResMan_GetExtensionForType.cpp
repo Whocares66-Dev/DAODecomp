@@ -1,5 +1,4 @@
 #include "ECBase/ECString.h"
-#pragma strict_gs_check(on)
 class ECResMan { public: ECBase::ECString GetExtensionForType(int* type); };
 // FUNCTION: 0x004C9E30
 ECBase::ECString ECResMan::GetExtensionForType(int* type) {

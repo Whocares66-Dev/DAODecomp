@@ -24,7 +24,6 @@ public:
 struct StringOperations {
     std::string FUN_004C3AE0();
 };
-#pragma strict_gs_check(on)
 
 class LocString {
 public:

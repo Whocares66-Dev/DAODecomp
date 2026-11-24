@@ -22,7 +22,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // Inline the public empty() query while keeping the engine calls out of line.
 #pragma inline_depth(1)
 // FUNCTION: 0x00842460

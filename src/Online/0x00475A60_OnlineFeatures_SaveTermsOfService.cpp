@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include "ECFileAccess/FileAccess.h"
 #include "ECBase/ECString.h"
 

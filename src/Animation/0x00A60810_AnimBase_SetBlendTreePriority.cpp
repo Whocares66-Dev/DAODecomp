@@ -62,7 +62,6 @@ public:
 };
 
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00A60810
 void AnimBase::MoveTreeToPosition(void* treeName, int position)
 {

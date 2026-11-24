@@ -20,7 +20,6 @@ public:
     ~LocaleString() { value().~ECString(); }
     ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
 };
-#pragma strict_gs_check(on)
 #include "Stub.h"
 class CClientOptions { public: char pad[0x118]; Stub locale; };
 extern CClientOptions* g_ClientOptions;

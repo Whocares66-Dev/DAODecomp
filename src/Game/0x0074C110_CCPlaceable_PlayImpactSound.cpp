@@ -20,7 +20,6 @@ static __forceinline unsigned ImpactMaterialCrc(ECBase::ECString& material)
     return ((String*)&material.Trim(&DAT_00ADEE0C))->ToLowerAscii().Crc32();
 }
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(1)
 // FUNCTION: 0x0074C110
 void CCPlaceable::PlayImpactSound(int material, int ctx)

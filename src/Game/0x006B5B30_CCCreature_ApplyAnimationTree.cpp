@@ -8,7 +8,6 @@
 
 
 
-#pragma strict_gs_check(on)
 class AnimationTreeName : public ECBase::ECString {
 public:
     __forceinline AnimationTreeName() {}

@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #pragma inline_depth(1)
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRef.h"

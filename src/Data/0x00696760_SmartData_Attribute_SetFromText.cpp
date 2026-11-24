@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #pragma inline_depth(1)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Preserve the original out-of-line operator= and potentially throwing destructor ABI.

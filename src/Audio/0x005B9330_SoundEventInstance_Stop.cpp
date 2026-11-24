@@ -38,7 +38,6 @@ public:
     bool Stop(bool immediate);
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x005B9330
 bool SoundEventInstance::Stop(bool immediate)

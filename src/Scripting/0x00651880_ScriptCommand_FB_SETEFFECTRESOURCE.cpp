@@ -23,7 +23,6 @@ public:
     int mode;
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00651880
 int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)
 {

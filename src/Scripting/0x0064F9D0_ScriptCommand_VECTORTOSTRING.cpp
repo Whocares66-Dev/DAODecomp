@@ -18,7 +18,6 @@ __declspec(align(16)) struct Vec4f {
     float v[3];
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0064F9D0
 int ScriptCommand::VECTORTOSTRING(int, int)
 {

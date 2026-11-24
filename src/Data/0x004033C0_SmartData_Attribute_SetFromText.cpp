@@ -46,7 +46,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(0)
 // FUNCTION: 0x004033C0
 template <>

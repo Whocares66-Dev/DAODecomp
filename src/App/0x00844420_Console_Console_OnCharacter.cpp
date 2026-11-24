@@ -40,7 +40,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00844420
 ECBase::ECString* Console::Console::OnCharacter(unsigned short ch)
 {

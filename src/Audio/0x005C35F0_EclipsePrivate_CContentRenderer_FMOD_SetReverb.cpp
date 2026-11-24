@@ -36,7 +36,6 @@ private:
 
 bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString& name, float unused, float time);
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005C35F0
 bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(void* nameWString, float unused, float time)
 {

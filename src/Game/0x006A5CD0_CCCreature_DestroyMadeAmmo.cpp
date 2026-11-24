@@ -31,7 +31,6 @@ public:
     void DestroyMadeAmmo(int weaponSet);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006A5CD0
 void CCCreature::DestroyMadeAmmo(int weaponSet)
 {

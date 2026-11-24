@@ -4,6 +4,8 @@
 
 namespace Graphics {
 
+class MaterialParam;
+
 // The material builder's <EffectParam>: a parameter fed by a frame-buffer effect's resource. vftable: Build
 // 0x00509FB0, ReadAttributes 0x0050A8C0, slot 4 0x0096CDA0. 0xC0 bytes; the constructor 0x00509DD0 (kind 0x800) presets
 // stage 0xFFFF, param 0, paramKind 0x13, art 0. Its name (+0x24) and effect name (+0x40) setters are folded with
@@ -14,7 +16,7 @@ public:
     virtual ~MaterialEffectParamTemp();
     virtual void Build();
     virtual void ReadAttributes(const wchar_t** attributes);
-    virtual void vf10();
+    virtual MaterialParam* GetParam();  // slot 4, 0x0096CDA0 (mov eax,[ecx+0xB4]; ret): the parameter at +0xB4
     void SetParamName(const ECBase::ECString& value);    // +0x24
     void SetEffectName(const ECBase::ECString& value);   // +0x40
     void SetEffectID(const ECBase::ECString& value);     // 0x00509F60

@@ -47,7 +47,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(0)
 // FUNCTION: 0x005B24A0
 bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int height, void* nameV, void* nameA, void* nameA2)

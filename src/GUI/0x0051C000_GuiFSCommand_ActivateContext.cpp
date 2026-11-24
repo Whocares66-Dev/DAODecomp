@@ -16,7 +16,6 @@ public:
     static void ActivateContext(int unused, const char* text);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0051C000
 void GuiFSCommand::ActivateContext(int unused, const char* text)
 {

@@ -15,7 +15,6 @@ public:
     int FB_SETEFFECTENABLED(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006519B0
 int ScriptCommand::FB_SETEFFECTENABLED(int, int)
 {

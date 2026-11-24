@@ -110,7 +110,6 @@ public:
     }
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006233B0
 bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(void* message)
 {

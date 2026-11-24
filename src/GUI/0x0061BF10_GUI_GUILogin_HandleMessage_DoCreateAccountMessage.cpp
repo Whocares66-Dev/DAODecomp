@@ -1,7 +1,6 @@
 #include "ECBase/ECString.h"
 #define LOCSTRING_GETTEXT_VOID
 #include "PopupData.h"
-#pragma strict_gs_check(on)
 #pragma inline_depth(1)
 
 class OnlineFeatures {

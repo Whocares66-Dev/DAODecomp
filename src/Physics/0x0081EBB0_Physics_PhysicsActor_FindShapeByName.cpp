@@ -35,7 +35,6 @@ class Physics { public:
  class PhysicsActor { public: int pad0[0x4c/4]; ECBase::ECDynArray<NxShape*> v4C; struct ShapeRef { NxShape* ptr; ShapeRef(NxShape* p):ptr(p){} }; ShapeRef FindShapeByName(const ECBase::ECString& name); };
  ECBase::ECString& GetShapeName(ECBase::ECString*);
 };
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0081EBB0
 Physics::PhysicsActor::ShapeRef Physics::PhysicsActor::FindShapeByName(const ECBase::ECString& name) {
  ECBase::ECString s;

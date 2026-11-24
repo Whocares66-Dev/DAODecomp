@@ -106,7 +106,6 @@ public:
     SmartData::ArrayAttribute<IntAttr> properties;
     SmartData::ArrayAttribute<IntAttr> propertyPowers;
 };
-#pragma strict_gs_check(off)
 // FUNCTION: 0x00759190
 void CCItem::ApplyProperty(CCObject* target, CCObject* item, int index)
 {

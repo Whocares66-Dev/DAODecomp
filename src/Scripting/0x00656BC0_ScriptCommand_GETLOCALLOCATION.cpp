@@ -43,7 +43,6 @@ public:
     int GETLOCALLOCATION(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00656BC0
 int ScriptCommand::GETLOCALLOCATION(int, int)
 {

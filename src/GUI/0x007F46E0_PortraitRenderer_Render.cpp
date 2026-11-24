@@ -169,7 +169,6 @@ public:
     unsigned char Render(char refreshClone, char placeCamera, char usePresetPortrait);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x007F46E0
 unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char usePresetPortrait)
 {

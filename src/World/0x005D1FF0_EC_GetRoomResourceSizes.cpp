@@ -22,7 +22,6 @@ ResMan* __cdecl Manager();
 }
 
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 namespace EC {
 // FUNCTION: 0x005D1FF0
 void __cdecl GetRoomResourceSizes(int mode, void* resourceName, bool flag, int* outSize, int* outGpuSize)

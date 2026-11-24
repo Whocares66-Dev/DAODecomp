@@ -1,5 +1,4 @@
 #include "VC8StringOperations.h"
-#pragma strict_gs_check(on)
 #include <windows.h>
 #include "GUI/PrintToLogWindowMessage.h"  // verified class header (tools/adopt.py)
 

@@ -1,7 +1,6 @@
 // Candidate for 0x0074E710 CCPlaceable::HandleEmptiedContainer.
 
 #include "ECBase/ECString.h"
-#pragma strict_gs_check(on)
 class ItemLocation {
 public:
     int GetItemCount();

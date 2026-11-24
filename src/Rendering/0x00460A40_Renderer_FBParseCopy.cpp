@@ -37,7 +37,6 @@ __forceinline FrameBufferResource* ResolveTarget(FrameBufferResource* r) {
 }
 bool __cdecl FBParseCopy(FrameBufferFilter*,FrameBufferEffect*);
 }
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00460A40
 bool __cdecl Renderer::FBParseCopy(FrameBufferFilter* filter, FrameBufferEffect* effect)
 {

@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
 #pragma inline_depth(1)
-#pragma strict_gs_check(on)
 
 class CVirtualMachine {
 public:

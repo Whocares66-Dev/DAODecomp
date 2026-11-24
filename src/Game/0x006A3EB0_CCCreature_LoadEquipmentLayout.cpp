@@ -5,7 +5,6 @@
 // CRules embeds an older, shorter table declaration.
 #include "CRules.h"
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 
 extern CRules* g_rules;
 

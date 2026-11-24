@@ -129,7 +129,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0084E270
 bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECString* name)
 {

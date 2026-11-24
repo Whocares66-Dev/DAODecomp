@@ -44,7 +44,6 @@ private:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00550370
 void GraphicsStructures::ObjectNodeEmitterSprite::RegisterPhysics(void* physicsWorld)
 {

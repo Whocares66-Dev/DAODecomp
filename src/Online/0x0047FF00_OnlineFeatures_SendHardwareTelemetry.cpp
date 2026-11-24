@@ -24,7 +24,6 @@ public:
     __forceinline ~TelemetryText() { FUN_004C0DB0(); }
 };
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 class EngineServices { public: static int GetBuildVersion(); };
 namespace D3DDriver { class D3DGraphicsDriverManager { public:
     virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20(); virtual unsigned GetDword_0x8C();

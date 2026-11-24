@@ -11,7 +11,6 @@ static __forceinline const wchar_t* WideChars(const ECBase::ECString& text)
     return text.c_str();
 }
 
-#pragma strict_gs_check(on)
 class ScriptDebugger {
 public:
     ECBase::ECString FormatVariable(int slot, const ECBase::ECString& name, const ECBase::ECString& type);

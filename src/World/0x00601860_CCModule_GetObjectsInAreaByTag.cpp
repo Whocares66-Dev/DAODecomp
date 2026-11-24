@@ -40,7 +40,6 @@ public:
     void GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out);
 };
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(2)
 // FUNCTION: 0x00601860
 void CCModule::GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out)

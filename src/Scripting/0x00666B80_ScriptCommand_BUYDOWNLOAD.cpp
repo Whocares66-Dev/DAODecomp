@@ -32,7 +32,6 @@ public:
     int mode;
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x00666B80
 int ScriptCommand::BUYDOWNLOAD(int, int)

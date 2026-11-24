@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-#pragma strict_gs_check(on)
 
 class CVirtualMachine {
 public:

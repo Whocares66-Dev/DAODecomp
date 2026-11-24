@@ -19,7 +19,6 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 namespace GUI {
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004B2C00
 void __stdcall ShowDialogBoxOk(unsigned int param_1)
 {

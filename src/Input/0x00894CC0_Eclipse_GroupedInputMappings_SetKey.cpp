@@ -1,6 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 class LocString;
 #include <windows.h>
 

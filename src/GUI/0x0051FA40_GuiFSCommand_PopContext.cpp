@@ -24,7 +24,6 @@ extern std::vector<ECBase::ECString> g_guiContextStack;
 extern ECBase::ECString* DAT_00c315c0;
 extern ECBase::ECString* DAT_00c315c4;
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0051FA40
 void GuiFSCommand::PopContext(int unused, const char* text)
 {

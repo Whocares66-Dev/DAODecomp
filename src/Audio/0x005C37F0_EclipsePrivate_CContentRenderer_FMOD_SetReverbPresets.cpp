@@ -41,7 +41,6 @@ private:
 
 // Keep string destruction out of line and preserve the original stack protection.
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005C37F0
 void EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets(void* namesArg)
 {

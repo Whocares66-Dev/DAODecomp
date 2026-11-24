@@ -23,7 +23,6 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00621DA0
 bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(void* message)
 {

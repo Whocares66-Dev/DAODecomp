@@ -45,7 +45,6 @@ public:
     int GETLOCALOBJECT(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006568D0
 int ScriptCommand::GETLOCALOBJECT(int, int)
 {

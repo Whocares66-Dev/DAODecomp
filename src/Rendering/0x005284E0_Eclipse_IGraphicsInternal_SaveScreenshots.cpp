@@ -68,7 +68,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005284E0
 void Eclipse::IGraphicsInternal::SaveScreenshots()
 {

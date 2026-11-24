@@ -27,7 +27,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-#pragma strict_gs_check(on)
 namespace Console {
 
 // FUNCTION: 0x00616C70

@@ -18,7 +18,6 @@ public:
 
 extern std::vector<ECBase::ECString> g_guiContextStack;
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005205A0
 void GuiFSCommand::PushContext(int unused, const char* text)
 {

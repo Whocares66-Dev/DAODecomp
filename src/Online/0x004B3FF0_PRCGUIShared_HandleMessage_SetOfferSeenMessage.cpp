@@ -2,7 +2,6 @@
 #include "SetOfferSeenMessage.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
-#pragma strict_gs_check(on)
 
 struct OfferNameTraits : std::char_traits<wchar_t> {};
 typedef std::basic_string<wchar_t, OfferNameTraits> OfferName;

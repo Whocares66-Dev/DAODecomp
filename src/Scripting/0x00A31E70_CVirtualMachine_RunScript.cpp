@@ -1,7 +1,6 @@
 // Candidate for 0x00A31E70 CVirtualMachine::RunScript.
 
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
-#pragma strict_gs_check(on)
 class CVirtualMachine;
 
 namespace Stub {

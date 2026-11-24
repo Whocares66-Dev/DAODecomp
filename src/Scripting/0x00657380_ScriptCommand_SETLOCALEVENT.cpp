@@ -38,7 +38,6 @@ public:
     int SETLOCALEVENT(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00657380
 int ScriptCommand::SETLOCALEVENT(int, int)
 {

@@ -16,7 +16,6 @@ public:
 };
 
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x0061FBA0
 bool __cdecl DateTimeLocalization::ReadColumnForTag(void* tag, unsigned int columnHash, void* outString)

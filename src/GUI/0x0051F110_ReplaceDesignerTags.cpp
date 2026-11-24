@@ -18,7 +18,6 @@ ECBase::ECString ExpandDesignerTag(const ECBase::ECString& tag);
 #pragma inline_depth(0)
 __forceinline unsigned FindTagEnd(const ECBase::ECString* s, unsigned i) { return s->find(L'>', i); }
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(8)
 // FUNCTION: 0x0051F110
 void ReplaceDesignerTags(ECBase::ECString* param_1)

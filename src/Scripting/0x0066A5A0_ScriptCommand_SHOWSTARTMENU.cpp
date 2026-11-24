@@ -90,7 +90,6 @@ public:
     int mode;
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x0066A5A0
 int ScriptCommand::SHOWSTARTMENU(int, int argc)

@@ -19,7 +19,6 @@ public:
 
 }
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x008450A0
 int TexManager::TextureManager::GetImageFileType(const ECBase::ECString* wpath)

@@ -48,7 +48,6 @@ struct MovementParameter {
     }
     __forceinline ~MovementParameter() { value().~ECString(); }
 };
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006AA940
 bool CCCreature::PlayMovementSoundInstance(SoundEventInstance* inst, void* name, void** out)
 {

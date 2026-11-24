@@ -91,7 +91,6 @@ public:
 
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00454F60
 void Renderer::ShadowMaps::CreateTargets()
 {

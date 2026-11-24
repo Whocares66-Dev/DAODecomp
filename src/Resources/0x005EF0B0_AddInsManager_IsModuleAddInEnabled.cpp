@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include <windows.h>

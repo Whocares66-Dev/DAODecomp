@@ -17,7 +17,6 @@ public:
     static void ForScript_ClosePrimaryWorldMap();
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006FFFF0
 void ScriptBackend::ForScript_ClosePrimaryWorldMap()
 {

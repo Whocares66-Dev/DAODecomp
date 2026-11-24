@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include <xstring>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 namespace String { void __cdecl StripPathAndExtension(ECBase::ECString* s); }

@@ -35,7 +35,6 @@ public:
     int GETLOCALEVENT(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006571F0
 int ScriptCommand::GETLOCALEVENT(int, int)
 {

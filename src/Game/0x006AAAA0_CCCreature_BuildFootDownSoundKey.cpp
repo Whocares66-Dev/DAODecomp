@@ -31,7 +31,6 @@ public:
     unsigned short GetAppearanceType() { return appearance->appearanceType; }
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006AAAA0
 bool CCCreature::BuildFootDownSoundKey(void* event, void* key)
 {

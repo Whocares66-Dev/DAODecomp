@@ -101,7 +101,6 @@ char pad0[0x61]; bool unk61; char pad62[0xdc-0x62]; bool unkDC; char padDD; bool
 ECBase::ECDynArray<int> unk11C; char pad12c[0x6b80-0x12c]; ECBase::ECDynArray<int> unk6B80; char pad6b90[0x6c90-0x6b90]; Core::VectorOps<unsigned int> unk6C90; char pad6c91[0x6d18-0x6c91]; LockerManager* lockerManager; OfferManager* offerMgr; ContentManager* contentManager; ContentManager* contentManager2; HttpManager* httpManager; DADM dadm; char pad6d4c[0x6ef0-0x6d4c]; ECBase::ECDynArray<ECBase::Achievement> achievements;
 void Update(); void ProcessHttpResponses(); void BeginConnect(); void SetPrcRebootFlag(unsigned char); bool CanShowOnlineScreen(int);
 };
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004896D0
 void OnlineFeatures::Update() {
  FUN_0042EBD0();

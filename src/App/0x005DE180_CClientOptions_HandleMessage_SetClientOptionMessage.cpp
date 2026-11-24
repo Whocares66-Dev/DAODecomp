@@ -33,7 +33,6 @@ public:
     bool HandleMessage_SetClientOptionMessage(SetClientOptionMessage* msg);
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x005DE180
 bool CClientOptions::HandleMessage_SetClientOptionMessage(SetClientOptionMessage* msg)

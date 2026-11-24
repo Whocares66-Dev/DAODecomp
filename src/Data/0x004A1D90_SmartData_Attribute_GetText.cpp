@@ -1,7 +1,5 @@
-#pragma strict_gs_check(on)
 #include <xstring>
 #include "ECBase/ECString.h"
-#pragma strict_gs_check(off)
 
 #include <sstream>
 namespace SmartData {

@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Preserve the original out-of-line string lifetime and assignment entries.
 struct InstallString_FUN_004C0DB0 : std::wstring {

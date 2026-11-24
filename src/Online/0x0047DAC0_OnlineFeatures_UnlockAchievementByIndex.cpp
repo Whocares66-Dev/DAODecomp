@@ -4,7 +4,6 @@ namespace std {
     template<> __declspec(noinline) basic_string<char, char_traits<char>, ECMemory::StringAllocator<char> >::~basic_string();
 }
 #pragma inline_depth(2)
-#pragma strict_gs_check(on)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 

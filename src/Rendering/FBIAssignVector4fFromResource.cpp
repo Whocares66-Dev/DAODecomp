@@ -2,7 +2,6 @@
 
 #include "Renderer/FrameBufferFilter.h"
 
-#pragma strict_gs_check(on)
 
 // From src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0

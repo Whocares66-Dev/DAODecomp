@@ -1,7 +1,6 @@
 #include "SoundManager.h"
 #include "SoundEventInstance.h"
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005BA100
 void SoundManager::StopByPath(ECBase::ECString* path)
 {

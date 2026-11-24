@@ -26,7 +26,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00415490
 void Eclipse::PlatformWin32::SetCursorByName(String* name)
 {

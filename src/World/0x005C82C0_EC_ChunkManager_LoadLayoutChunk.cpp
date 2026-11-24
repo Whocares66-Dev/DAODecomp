@@ -53,7 +53,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005C82C0
 void EC::ChunkManager::LoadLayoutChunk()
 {

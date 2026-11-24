@@ -21,7 +21,6 @@ template<class T> inline const T& ItemListAt(const std::vector<T>& list, unsigne
     return ECBase::ECDynArray<T>::s_default;
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00762D60
 ItemMove ItemLocation_MoveItemList(const std::vector<CCItem*>& list, ItemLocation* dest)
 {
