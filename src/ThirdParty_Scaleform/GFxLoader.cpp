@@ -33,7 +33,7 @@ int GFxLoader::vfunction6(unsigned int value)
 // FUNCTION: 0x0090C470
 int GFxLoader::CreateMovie(char* name, unsigned int flags) {
     if (name != 0 && *name != 0 && impl != 0)
-        return ((GFxFileConstants*)impl)->FUN_00915070(name, flags);
+        return impl->FUN_00915070(name, flags);
     return 0;
 }
 
