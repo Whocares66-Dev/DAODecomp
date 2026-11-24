@@ -1,14 +1,7 @@
 #include <windows.h>
-// These reconstructed headers provide separate vector declarations.
-#define vector RawInputVector
-#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
-#undef vector
+#include "ECInput/RawInputWin32.h"
 
-// Use the verified raw-input interface in DeviceStates while isolating its old declaration.
-namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
-#define ECInput DeviceStatesHeaderInterfaces
-#include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-#undef ECInput
+#include "Input/DeviceStates.h"
 
 namespace Eclipse {
 class PlatformWin32 {

@@ -11,18 +11,17 @@ namespace std {
 template<class T> struct _Tree_iterator { struct Node { int unk0; Node* end; }; Node* owner; Node* node; };
 template<> class pair<_Tree_iterator<int>, bool> { public: pair(); _Tree_iterator<int> first; bool second; };
 }
-namespace ECBase { template<class T> class ECList { public: void ListFrontOrDefault(void*); void* GetNext_0xC(void*); int unk0[3]; int unkC; }; }
 namespace stdext { template<class K,class V> struct hash_map { void* operator[](const int*); }; }
 class InputBinding { public: int* FirstKey(int*); int* SecondKey(int*); char pad[9]; char unk9; };
 class Input { public:
  class Binding { public: int unk0[3]; };
- class BindingList: public ECBase::ECList<int> {};
+ class BindingList: public ECBase::ECList<unsigned int> {};
 #pragma pack(push,4)
  typedef InputHeader::StateAnswer StateAnswer;
 #pragma pack(pop)
  typedef InputHeader::DeviceStates DeviceStates;
  bool IsDown(int*);
- std::vector<Binding> bindings; stdext::hash_map<int,BindingList> map;
+ ECBase::ECDynArray<Binding> bindings; stdext::hash_map<int,BindingList> map;
 };
 // FUNCTION: 0x00892340
 bool Input::IsDown(int* key) {
@@ -45,7 +44,7 @@ bool Input::IsDown(int* key) {
  } iter;
  std::pair<std::_Tree_iterator<int>,bool>& it=iter.position;
  bool result=false;
- list->ListFrontOrDefault(&it);
+ list->GetFirst((BindingList::Cursor*)&it);
  while (bool valid=it.second) {
    unsigned* index=&iter.Get(valid,list);
    InputBinding* b=(InputBinding*)&bindings[*index];
@@ -61,7 +60,7 @@ bool Input::IsDown(int* key) {
        result = result || a.AsBool();
      }
    }
-   list->GetNext_0xC(&it);
+   list->GetNext_0xC((BindingList::Cursor*)&it);
  }
  return result;
 }

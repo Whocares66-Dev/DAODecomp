@@ -4,78 +4,9 @@
 #include "InputWord.h"
 #include "Input/StateAnswer.h"
 #include "Event.h"
+#include "ECBase/ECDynArray.h"
+#include "Map.h"
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    void _Tidy() throw();
-    void _Tidy(bool wipe);
-    ~vector() throw() { _Tidy(); }
-    void reserve(unsigned int count);
-    void FUN_0087EA20(unsigned int count);
-    void push_back(const T& value);
-    void push_back(const T* value);
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-template<class T> class _Tree {
-public:
-    struct Node {
-        Node* left;
-        Node* parent;
-        Node* right;
-        int pad[2];
-        char unk14;
-        char isNil;
-    };
-    struct iterator {
-        void* cont;
-        void* node;
-    };
-    Node* _Buynode();
-    iterator erase(iterator first, iterator last);
-};
-
-template<class K, class V> class map : public _Tree<int> {
-public:
-    map() {
-        head = _Buynode();
-        head->isNil = 1;
-        head->parent = head;
-        head->left = head;
-        head->right = head;
-        size = 0;
-        unk10 = 0;
-    }
-    iterator Begin() {
-        iterator it;
-        it.cont = this;
-        it.node = *(void**)head;
-        return it;
-    }
-    iterator End() {
-        iterator it;
-        it.cont = this;
-        it.node = head;
-        return it;
-    }
-    ~map() {
-        erase(Begin(), End());
-        ::operator delete(head);
-        head = 0;
-        size = 0;
-    }
-    int unk0;
-    Node* head;
-    int size;
-    int unkC;
-    int unk10;
-    __declspec(noalias) V& operator[](const K& key);
-};
-}
 namespace ECInput {
 class IDirectInputDevice8 {
 public:
@@ -124,13 +55,13 @@ public:
     void QueueEvent(unsigned int word, unsigned int state, unsigned int timestamp, unsigned int sequence);
     void ClearTypedInput();
     void ReleaseHeldKeys(void* sink);
-    void ReleaseHeldMouseButtons(std::vector<Event>* events);
+    void ReleaseHeldMouseButtons(ECBase::ECDynArray<Event>* events);
     void EmitKeyReleases(unsigned int mask, void* sink);
     void EmitKeyPresses(unsigned int mask, void* sink);
-    void EmitMouseButtonReleases(unsigned int mask, std::vector<Event>* events);
-    void EmitMouseButtonPresses(unsigned int mask, std::vector<Event>* events);
-    void PollKeyboard(std::vector<Event>* events);
-    void ReadMouse(std::vector<Event>* events);
+    void EmitMouseButtonReleases(unsigned int mask, ECBase::ECDynArray<Event>* events);
+    void EmitMouseButtonPresses(unsigned int mask, ECBase::ECDynArray<Event>* events);
+    void PollKeyboard(ECBase::ECDynArray<Event>* events);
+    void ReadMouse(ECBase::ECDynArray<Event>* events);
 
 
     volatile int cursorX;
@@ -149,9 +80,9 @@ public:
     bool keyboardOk;
     unsigned char keyboardState[0x100];
     char pad13D[3];
-    std::vector<unsigned short> typedCharacters;
-    std::vector<Event> windowKeyEvents;
-    std::map<unsigned int, int> lastPressTime;
+    ECBase::ECDynArray<unsigned short> typedCharacters;   // +0x140
+    ECBase::ECDynArray<Event> windowKeyEvents;            // +0x150
+    Map<unsigned int, unsigned int> lastPressTime;        // +0x160
     int unk174;
     bool cursorInside;
     bool mouseOk;

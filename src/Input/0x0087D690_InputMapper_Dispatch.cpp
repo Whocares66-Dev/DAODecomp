@@ -42,13 +42,6 @@ public:
 };
 }
 
-namespace ECBase {
-template<class T> class ECList;
-template<class T> class ECDynArray {
-public:
-    void DeleteAll(bool freeStorage);
-};
-}
 
 namespace Messages { bool Send(void* msg, void* receiver); }
 
@@ -59,17 +52,17 @@ class Mapper {
 public:
     struct Entry;
     void* receiver;
-    std::vector<Entry> texts;
+    ECBase::ECDynArray<Entry*> texts;
     std::map<KeyWord, std::list<Entry*> > byKeyWithModifiers;
     std::map<KeyWord, std::list<Entry*> > byKeyWithoutModifiers;
     unsigned char remapping;
-    void CollectMessages(ECBase::ECList<unsigned>* entries, std::vector<unsigned>* out);
-    __forceinline void DispatchMapped(std::vector<ECInput::Event>& sink, std::vector<unsigned>& posted);
+    void CollectMessages(ECBase::ECList<unsigned>* entries, ECBase::ECDynArray<unsigned>* out);
+    __forceinline void DispatchMapped(ECBase::ECDynArray<ECInput::Event>& sink, ECBase::ECDynArray<unsigned>& posted);
     void Dispatch();
 };
 }
 
-__forceinline void InputMapper::Mapper::DispatchMapped(std::vector<ECInput::Event>& sink, std::vector<unsigned>& posted)
+__forceinline void InputMapper::Mapper::DispatchMapped(ECBase::ECDynArray<ECInput::Event>& sink, ECBase::ECDynArray<unsigned>& posted)
 {
         for (unsigned i=0; i < sink.size(); ++i) {
             unsigned int keyStorage[2];
@@ -98,9 +91,9 @@ __forceinline void InputMapper::Mapper::DispatchMapped(std::vector<ECInput::Even
 // FUNCTION: 0x0087D690
 void InputMapper::Mapper::Dispatch()
 {
-    std::vector<ECInput::Event> sink(0);
+    ECBase::ECDynArray<ECInput::Event> sink(0);
     static_cast<Input::DeviceStates*>(Input::DeviceStates::Get())->Poll(&sink);
-    std::vector<unsigned> posted(0);
+    ECBase::ECDynArray<unsigned> posted(0);
     if (!remapping) {
         DispatchMapped(sink, posted);
     } else {
