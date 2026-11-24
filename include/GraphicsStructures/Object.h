@@ -155,7 +155,7 @@ public:
     virtual bool ApplyMorphByName(const void* morphName, int morphArg);                                            // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                                                                                     // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString* name, void* preset);                                      // slot 52, 0x0054EE40
-    virtual void BindEmittersToPhysics();                                                                          // slot 53, 0x0054DD80 (signature not settled)
+    virtual void BindEmittersToPhysics(Graphics::IBaseObject* object);                                             // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode passes the attached object as IBaseObject)
     virtual void UnbindEmittersFromPhysics(void* effectInterface);                                                 // slot 54, 0x0054E0C0
     virtual bool AttachEffectObject(void* effectObject);                                                           // slot 55, 0x00543BD0
     virtual void DetachEffectObject(void* effectObject);                                                           // slot 56, 0x00543CC0

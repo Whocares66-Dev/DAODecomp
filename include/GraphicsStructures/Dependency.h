@@ -2,6 +2,8 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
 
+namespace Math { class VectorUA4f; }
+
 namespace GraphicsStructures {
 class Object;
 class ObjectNode;
@@ -51,6 +53,8 @@ public:
     virtual bool IsObjectAttachment() { return true; }        // slot 6, Stub::ReturnTrue
     virtual void OnAttached();                                // slot 7, 0x00568C90
     virtual void OnDetached();                                // slot 8, 0x00568CB0
+    void SetOffsetTranslation(const Math::VectorUA4f* translation);  // 0x00542EA0 (a self-checked 16-byte copy into +0x30)
+    void SetOffsetRotation(Math::VectorUA4f rotation);        // 0x00542ED0 (by value, ret 0x10; stored member-wise at +0x40)
     Object* follower;                  // +0x2C
     float offsetTranslation[4];        // +0x30
     float offsetRotation[4];           // +0x40
