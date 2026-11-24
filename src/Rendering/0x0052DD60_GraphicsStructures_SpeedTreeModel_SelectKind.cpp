@@ -56,7 +56,7 @@ bool SpeedTreeModel::SelectKind(int kind)
         currentGeometry = geo;
         selectedMaterial = mat;
 check:
-    if (!currentGeometry->indices._Count) { currentGeometry = 0; return false; }
+    if (!currentGeometry->indices.count) { currentGeometry = 0; return false; }
     return true;
 
 }

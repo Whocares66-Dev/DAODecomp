@@ -89,6 +89,7 @@ public:
     void Lock(bool wait);  // 0x00819900
     void Simulate();  // 0x0082CCC0
     void FetchResults();  // 0x00822E20
+    void AddImpulseToAllActors(float* a, float* b);  // called by PhysicsWorld::AddImpulseToAllActors 0x00837250
     void SetClothParameter(NxCloth* nxCloth, float value, int parameter);  // 0x0082C860
     void QueueObjectRelease(void* object);  // 0x00829C30
     void QueueObjectRelease(PhysicsActor* actor);
