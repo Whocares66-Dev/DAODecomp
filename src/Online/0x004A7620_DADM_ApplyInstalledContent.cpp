@@ -8,7 +8,7 @@ namespace ECBase { template<class T> class ECDynArray; }
 #define Get() Get(); OnlineFeatures* GetOnlineFeatures(); ECBase::ECDynArray<AddInRecord>* GetAddInManager(); char padCC[0x1bc - 0xcc]; int unk1bc; char pad1C0[0x20]; bool unk1e0
 #pragma push_macro("_Tidy")
 #define _Tidy() push_back(const T& value); void _Tidy() __pragma(pop_macro("_Tidy"))
-#include "AddInRecord.h"
+#include "Legacy/AddInRecordStandIns.h"
 #undef Get
 #undef find
 

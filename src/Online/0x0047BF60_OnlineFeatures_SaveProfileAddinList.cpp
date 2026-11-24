@@ -1,4 +1,4 @@
-#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInRecordStandIns.h"  // verified class header (tools/adopt.py)
 class FUN_004C2480 : public std::wstring {
 public:
     FUN_004C2480(const wchar_t* text);

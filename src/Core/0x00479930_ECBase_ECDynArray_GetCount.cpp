@@ -1,21 +1,11 @@
-#include "AddInItem.h"  // verified class header (tools/adopt.py)
+// ECDynArray<AddInItem>::GetCount: VC8's size() (start tested first, the start returned when it is null), out of
+// line, one COMDAT per element type (e.g. <unsigned char> 0x00474F20, <AddInRecord> 0x00474FB0).
+#include "AddInItem.h"
 
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    unsigned int GetCount();
-    int pad0;
-    int unk4;
-    int unk8;
-};
-}
-
-// FUNCTION: 0x00479930
-unsigned int ECBase::ECDynArray<AddInItem>::GetCount()
+template<class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
-    if (unk4 == 0) {
-        return 0;
-    }
-    return (unk8 - unk4) / 0x1d0;
+    return this->size();
 }
+
+// FUNCTION: 0x00479930 ECBase::ECDynArray<AddInItem>::GetCount
+template unsigned int ECBase::ECDynArray<AddInItem>::GetCount();

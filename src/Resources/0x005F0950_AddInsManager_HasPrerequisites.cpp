@@ -2,7 +2,7 @@
 #include <vector>
 // The record header carries its own legacy STL declarations.
 namespace RecordLayout {
-#include "AddInRecord.h"
+#include "Legacy/AddInRecordStandIns.h"
 }
 using RecordLayout::AddInRecord;
 using RecordLayout::String;

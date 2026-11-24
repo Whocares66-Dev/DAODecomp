@@ -1,6 +1,6 @@
 // AddInItem's legacy dependencies have the same storage layout but distinct declarations.
 #define ECBase AddInECBase
-#include "AddInItem.h"
+#include "Legacy/AddInItemStandIns.h"
 #undef ECBase
 #define std VerifiedStd
 #include "ECBase/ECString.h"

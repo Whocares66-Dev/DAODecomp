@@ -30,7 +30,7 @@ public:
     virtual void SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual void InitializePhysics();
-    virtual void* GetExecutableVersion(void* out);
+    virtual ECBase::ECString GetExecutableVersion();
 
     int pad0[(0x48 - 4) / 4];
     HWND hwnd;

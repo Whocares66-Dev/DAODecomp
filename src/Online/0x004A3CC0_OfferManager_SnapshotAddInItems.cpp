@@ -1,4 +1,4 @@
-#include "AddInItem.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInItemStandIns.h"  // verified class header (tools/adopt.py)
 
 namespace ECBase {
 template <class T>

@@ -1,6 +1,6 @@
 // Candidate for 0x005F1F10 AddInsManager::EraseVectorElementAt<?>, shaped like ECDynArray::RemoveAt (0x007D55F0).
 
-#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInRecordStandIns.h"  // verified class header (tools/adopt.py)
 void __cdecl _invalid_parameter_noinfo();
 
 // The erased elements have a 0x2c-byte stride.

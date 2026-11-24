@@ -6,7 +6,7 @@
 #define vector RecordVector
 #define ECDynArray RecordDynArray
 #define EclipseGame RecordEclipseGame
-#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInRecordStandIns.h"  // verified class header (tools/adopt.py)
 #undef EclipseGame
 #undef ECDynArray
 #undef vector
