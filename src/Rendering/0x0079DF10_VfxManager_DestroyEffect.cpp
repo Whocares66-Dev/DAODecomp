@@ -1,6 +1,8 @@
 // Candidate for 0x0079DF10 VfxManager::DestroyEffect. Check: python tools/daocheck.py <this file>
 
 #include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include <utility>
 extern "C" unsigned long __stdcall GetTickCount();
 struct unk_8byte { unsigned int a; void* b; unk_8byte(unsigned int x, void* y) { b = y; a = x; } };
 typedef unk_8byte Pair;
@@ -12,9 +14,6 @@ public:
     template<class T> bool VectorContains(T* value);
     template<class T> void GetVectorRange(unsigned int** a, unsigned int** b);
 };
-}
-namespace ECBase {
-template<> std::pair<unsigned int, CCVisualEffect*>* ECDynArray<std::pair<unsigned int, CCVisualEffect*> >::At(unsigned int);
 }
 namespace SmartData {
 class Attribute {
@@ -164,10 +163,10 @@ void VfxManager::DestroyEffect(void* effectArg)
             count = count + 1;
         }
         unsigned int n;
-        if (k->first == 0)
+        if (k->RawFirst() == 0)
             n = 0;
         else
-            n = (unsigned int)(((int)k->last - (int)k->first) >> 3);
+            n = (unsigned int)(((int)k->RawLast() - (int)k->RawFirst()) >> 3);
         if (n >= self->keptCap) {
             unsigned int* slot = (unsigned int*)k->At(minIdx);
             self->pool.Release(slot + 1);
