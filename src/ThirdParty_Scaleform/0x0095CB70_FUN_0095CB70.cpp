@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GColor.h"  // verified class header (tools/adopt.py)
 #include "GFxGradientData.h"  // verified class header (tools/adopt.py)
 #include "GFxStream.h"  // verified class header (tools/adopt.py)

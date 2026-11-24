@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxKeyboardState.h"
 #include "GASObjectInterface.h"
 #include <stddef.h>

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxStyledText.h"
 
 struct Entry;

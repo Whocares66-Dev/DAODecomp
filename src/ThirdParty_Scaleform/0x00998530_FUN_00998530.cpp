@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include "GFxTextDocView/DocumentText.h"
 

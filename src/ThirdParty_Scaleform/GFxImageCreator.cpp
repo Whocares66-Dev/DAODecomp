@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxImageCreator.h"
 
 void* FUN_00416D80(unsigned int);

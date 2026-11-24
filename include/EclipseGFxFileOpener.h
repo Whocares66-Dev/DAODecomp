@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxFileOpener.h"
 
 

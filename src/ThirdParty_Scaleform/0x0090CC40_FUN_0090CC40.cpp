@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GImage.h"  // verified class header (tools/adopt.py)
 class GFxJpegSupport {
 public:

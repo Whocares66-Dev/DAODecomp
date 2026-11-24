@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxState.h"
 struct GFileStat { int lo; int hi; int unk8; int unkC; int unk10; int unk14; };
 class GSysFile { char pad[20];

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxResource.h"
 #include "../../include/GFxLoadStates.h"
 #include "../../include/GFxMovieImageLoadTask.h"

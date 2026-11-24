@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
 #include "GFxTextFilter.h"  // verified class header (tools/adopt.py)
 #include "GFxStream.h"  // verified class header (tools/adopt.py)
 typedef unsigned int size_t;

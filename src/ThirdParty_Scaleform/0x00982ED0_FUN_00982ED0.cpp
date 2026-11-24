@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
 // Candidate for 0x00982ED0 FUN_00982ED0. Check: python tools/daocheck.py <this file>
 
 #include "GASValueProperty.h"  // verified class header (tools/adopt.py)

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
 struct GFxEditHost { char pad[0x11c]; GFxTextEditorKit* kit; GFxTextEditorKit* GetKit(); };

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #define _interlockedbittestandset crt_interlockedbittestandset
 #define _interlockedbittestandreset crt_interlockedbittestandreset

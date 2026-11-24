@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <stddef.h>
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 struct RefThing;

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
 #include "GFxScale9GridInfo.h"  // verified class header (tools/adopt.py)
 namespace MatrixOperations {
 class GMatrix2D : public ::GMatrix2D { public: ::GMatrix2D& Append(const ::GMatrix2D&); };

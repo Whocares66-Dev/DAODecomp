@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxImageFileInfoKeyData.h"
 #include "GFxResourceData/DataInterface.h"
 struct ResourceDataLayout {

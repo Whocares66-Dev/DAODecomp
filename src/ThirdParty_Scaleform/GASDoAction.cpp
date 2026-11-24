@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GASDoAction.h"
 
 struct GAS {

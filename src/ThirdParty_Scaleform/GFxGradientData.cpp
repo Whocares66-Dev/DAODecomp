@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
 #include "../../include/GFxGradientData.h"
 
 // FUNCTION: 0x009CE240

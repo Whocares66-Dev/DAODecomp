@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxMovieDataDefFileKeyData.h"  // verified class header (tools/adopt.py)
 #include "GFxResourceData/DataInterface.h"  // verified class header (tools/adopt.py)
 struct GFxResourceDataValue {

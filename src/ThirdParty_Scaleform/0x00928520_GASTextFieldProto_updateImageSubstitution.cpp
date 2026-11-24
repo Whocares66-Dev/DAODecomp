@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include <new>
 #include "GFxTextImageDesc.h"  // verified class header (tools/adopt.py)

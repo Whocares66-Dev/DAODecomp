@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <stddef.h>
 #include "GFxVirtualPathIterator.h"  // verified class header (tools/adopt.py)
 class GFxShapeNoStyles; class GFxPathData;

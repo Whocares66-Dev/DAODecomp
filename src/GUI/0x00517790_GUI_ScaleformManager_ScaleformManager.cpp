@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxState.h"
 #include "Messages/MessageReceiver.h"
 #include <stddef.h>

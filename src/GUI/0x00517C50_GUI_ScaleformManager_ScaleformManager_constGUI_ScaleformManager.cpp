@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxState.h"
 #include <stddef.h>
 extern int DAT_00C3FAE8;

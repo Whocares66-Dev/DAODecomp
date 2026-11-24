@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxZlibSupport.h"
 // The two verified headers publish different reference-count base declarations.
 // Keep the support class's original bases and isolate the file header's bases.

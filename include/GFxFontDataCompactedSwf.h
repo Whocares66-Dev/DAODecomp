@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxFont.h"
 template<class T, int N> class GPodBVector { public: int data[5]; ~GPodBVector() throw(); };
 template<class T> class GFxCompactedFont { public:

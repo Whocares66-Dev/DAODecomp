@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include <new>
 extern "C" void _ReadWriteBarrier();

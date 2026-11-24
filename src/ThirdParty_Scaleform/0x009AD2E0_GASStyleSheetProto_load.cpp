@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include "GFxCSSFileLoaderAndParserImpl.h"  // verified class header (tools/adopt.py)
 class GASStyleSheetProto { public: static void load(void*); };

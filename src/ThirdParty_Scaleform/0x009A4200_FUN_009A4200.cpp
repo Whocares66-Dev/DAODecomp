@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 

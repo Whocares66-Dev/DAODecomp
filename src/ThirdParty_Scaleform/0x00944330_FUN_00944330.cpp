@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 struct Stream { char pad0[0x15]; char unk15; char pad16[0x12]; int unk28, unk2C, unk30; unsigned char* unk34; void FUN_00915C40(int); };
 

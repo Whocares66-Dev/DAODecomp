@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include <GASExecuteTag.h>
 #include "GRenderer.h"
 class GMatrix2D { public: int data[6]; void SetIdentity() throw(); };

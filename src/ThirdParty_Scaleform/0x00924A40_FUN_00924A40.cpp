@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <stddef.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 inline void* operator new(size_t n) { return GMemory::Alloc(n); }

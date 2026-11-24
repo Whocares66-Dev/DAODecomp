@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxTextureGlyph.h"
 #include <new>
 extern "C" void _WriteBarrier(void);

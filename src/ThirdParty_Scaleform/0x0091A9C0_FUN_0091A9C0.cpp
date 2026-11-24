@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #define _interlockedbittestandset vc8_interlockedbittestandset
 #define _interlockedbittestandreset vc8_interlockedbittestandreset

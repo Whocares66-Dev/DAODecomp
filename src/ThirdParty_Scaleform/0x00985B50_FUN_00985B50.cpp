@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxTextImageDesc.h"
 #include "GFxTextHTMLImageTagDesc.h"
 

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #define DAO_GFX_STATE_INLINE_DESTRUCTOR
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 

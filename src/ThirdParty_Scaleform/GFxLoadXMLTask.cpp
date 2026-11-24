@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxLoadXMLTask.h"
 
 __declspec(nothrow) __forceinline void AddRef(RcObj* p) { p->vt->f0(p); }

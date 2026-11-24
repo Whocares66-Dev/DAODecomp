@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxStream.h"  // verified class header (tools/adopt.py)
 #include "GFile.h"  // verified class header (tools/adopt.py)
 struct GFileRefVt {

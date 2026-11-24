@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 // The VC8 SDK and CRT disagree on these two intrinsic declarations.
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 class GASStringContext;

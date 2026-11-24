@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include "GFxLoader.h"  // verified class header (tools/adopt.py)
 struct Ref { int a,b; volatile LONG refs; char data[1]; };

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
 #include "GFxLog.h"  // verified class header (tools/adopt.py)
 struct GFxLogRefOps {
     void (__thiscall *AddRef)(GFxLog*) throw();

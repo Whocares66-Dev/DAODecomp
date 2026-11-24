@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxLoader.h"  // verified class header (tools/adopt.py)
 // Engine strings use the pool allocator, including copies of movie paths.
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)

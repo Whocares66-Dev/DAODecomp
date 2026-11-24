@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include <windows.h>
 // VC8 SDK and CRT disagree on these two intrinsic signatures.

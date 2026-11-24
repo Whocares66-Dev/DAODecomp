@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 __forceinline void releaseEntries(int*& p, unsigned count) {

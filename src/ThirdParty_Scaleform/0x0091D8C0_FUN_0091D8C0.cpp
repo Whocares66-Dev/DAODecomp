@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 class GLock { public: void Lock(); void Unlock(); };
 struct Entry { GFxResource* resource; unsigned value; };

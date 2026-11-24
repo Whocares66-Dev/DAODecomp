@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxResourceLib.h"
 #include "../../include/GFxResourceWeakLib.h"
 

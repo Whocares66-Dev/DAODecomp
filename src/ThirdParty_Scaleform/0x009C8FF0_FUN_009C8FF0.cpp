@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <string.h>
 #include "GASGlobalContext.h"
 // The interface header exposes the environment's first word as a small view.

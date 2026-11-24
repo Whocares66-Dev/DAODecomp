@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxLoadCSSTask.h"
 
 void __fastcall FUN_00983360(GFxString16*) throw();

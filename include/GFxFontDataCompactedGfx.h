@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxFont.h"
 struct UnknownObject;
 struct UnknownInterface { void* unused; void (__fastcall *destroy)(UnknownObject*, int); };

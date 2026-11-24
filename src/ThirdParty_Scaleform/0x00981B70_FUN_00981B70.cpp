@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GASLocalFrame.h"  // verified class header (tools/adopt.py)
 struct State;
 struct Interface;

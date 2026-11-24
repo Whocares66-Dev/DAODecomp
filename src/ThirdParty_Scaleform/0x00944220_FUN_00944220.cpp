@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 struct Entry { void* data; int unk4, unk8, unkC; GFxResource* resource; void FUN_00943320(int); };

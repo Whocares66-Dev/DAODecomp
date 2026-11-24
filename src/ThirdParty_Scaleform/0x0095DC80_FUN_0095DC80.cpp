@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 class RefCountedObject;
 void __fastcall FUN_00948990(RefCountedObject*);

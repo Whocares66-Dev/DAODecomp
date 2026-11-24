@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GASLocalFrame.h"
 struct Array { GASLocalFrame** data; unsigned size; void FUN_00951840(unsigned); };
 struct RefOps { void (__fastcall *add)(GASLocalFrame*); void (__fastcall *release)(GASLocalFrame*, int); };

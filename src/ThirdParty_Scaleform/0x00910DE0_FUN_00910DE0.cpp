@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 

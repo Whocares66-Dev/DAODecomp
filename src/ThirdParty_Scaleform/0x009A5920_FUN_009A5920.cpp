@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #undef LoadBitmap
 extern "C" void _ReadWriteBarrier();

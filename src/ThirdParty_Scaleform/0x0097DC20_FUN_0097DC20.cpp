@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <GRefCountBaseImpl.h>
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 

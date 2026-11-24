@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxSystemFontResourceKey.h"  // verified class header (tools/adopt.py)
 #include "GFxResourceData/DataInterface.h"  // verified class header (tools/adopt.py)
 extern int DAT_00C193A0;

@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxConstShapeCharacterDef.h"
 
 // From src/ThirdParty_Scaleform/0x009117E0_FUN_009117E0.cpp

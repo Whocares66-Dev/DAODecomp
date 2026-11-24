@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <string.h>
 #include "GRenderer.h"  // verified class header (tools/adopt.py)
 class GMatrix2D { public: char data[24]; void SetIdentity(); };
