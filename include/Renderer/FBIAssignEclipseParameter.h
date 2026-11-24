@@ -1,7 +1,6 @@
 #pragma once
 #include "Renderer/FrameBufferInstruction.h"
 #include <windows.h>
-#include "VC8StringFwd.h"
 namespace Renderer {
 struct EclipseSource {
     int pad0[10];

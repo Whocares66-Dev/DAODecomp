@@ -1,7 +1,7 @@
 #pragma once
 #pragma push_macro("std")
 #undef std
-#include "VC8StringFwd.h"
+namespace ECBase { class ECString; }
 #pragma pop_macro("std")
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
@@ -27,7 +27,7 @@ class RimLoadedMessage : public Messages::GameMessage {
 public:
     RimLoadedMessage();
     RimLoadedMessage(const RimLoadedMessage& other);
-    RimLoadedMessage(const VC8WideString& name);
+    RimLoadedMessage(const ECBase::ECString& name);
     virtual void* GetType();
     virtual void* Clone();
     virtual void* InitType();
@@ -45,7 +45,7 @@ public:
         __declspec(align(4)) char storage[0x1c];
         NameStorage();
         NameStorage(const NameStorage& other);
-        NameStorage(const VC8WideString& name);
+        NameStorage(const ECBase::ECString& name);
         ~NameStorage();
         NameStorage& operator=(const NameStorage& other);
     } unk4;

@@ -5,7 +5,7 @@ public:
     static void* Create();
     RimUnloadedMessage();
     RimUnloadedMessage(const RimUnloadedMessage&);
-    RimUnloadedMessage(const VC8WideString&);
+    RimUnloadedMessage(const ECBase::ECString&);
     virtual void* GetName();
     virtual void vf1C();
     virtual void vf20();
@@ -22,7 +22,7 @@ public:
         __declspec(align(4)) char storage[0x1c];
         NameStorage();
         NameStorage(const NameStorage&);
-        NameStorage(const VC8WideString&);
+        NameStorage(const ECBase::ECString&);
         ~NameStorage();
     } name;
 };

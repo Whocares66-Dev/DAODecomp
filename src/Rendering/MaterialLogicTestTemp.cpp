@@ -1,4 +1,4 @@
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 #include "../../include/Graphics/MaterialLogicTestTemp.h"
 
 __declspec(noinline) Graphics::MaterialBuilderTemp::MaterialBuilderTemp(unsigned int kind)
@@ -70,10 +70,10 @@ void Graphics::MaterialLogicTestTemp::ReadAttributes(const wchar_t** attributes)
         return;
     do {
         if (_wcsicmp(attributes[i], L"ShaderModel") == 0) {
-            SetShaderModel(std::wstring(attributes[i + 1]));
+            SetShaderModel(ECBase::ECString(attributes[i + 1]));
         }
         if (_wcsicmp(attributes[i], L"Detail") == 0) {
-            SetDetail(std::wstring(attributes[i + 1]));
+            SetDetail(ECBase::ECString(attributes[i + 1]));
         }
         i += 2;
     } while (attributes[i] != 0);

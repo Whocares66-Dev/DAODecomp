@@ -26,7 +26,7 @@ public:
 #endif
 
 
-#include "VC8StringFwd.h"
+namespace ECBase { class ECString; }
 
 namespace Graphics {
 
@@ -42,8 +42,8 @@ public:
     MaterialLogicTestTemp() throw();
     void SetShaderModel(const void* value);
     void SetDetail(String* value);
-    void SetShaderModel(const VC8WideString& value);
-    void SetDetail(const VC8WideString& value) throw();
+    void SetShaderModel(const ECBase::ECString& value);
+    void SetDetail(const ECBase::ECString& value) throw();
     int unk8;  // +0x8 own, 4 files
 };
 #endif

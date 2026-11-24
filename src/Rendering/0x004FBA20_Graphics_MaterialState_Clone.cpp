@@ -71,7 +71,7 @@ void Graphics::MaterialState::Clone(void* out)
     void* device = mgr->GetDevice();
     MaterialState* copy = new MaterialState(device, 1);
     ((General::SafePointer*)out)->Assign(copy);
-    ((MaterialBuilderTemp*)((Stub*)out)->GetDword_0x0())->SetName(*reinterpret_cast<const VC8WideString*>(nameStorage));
+    ((MaterialBuilderTemp*)((Stub*)out)->GetDword_0x0())->SetName(*reinterpret_cast<const ECBase::ECString*>(nameStorage));
     ((std::vector<std::pair<int,int>>*)((char*)((Stub*)out)->GetDword_0x0() + 0x28))->operator=(deviceStates);
     ((std::vector<MaterialSamplerState>*)((char*)((Stub*)out)->GetDword_0x0() + 0x38))->assign_return_this(samplerStates);
     ((Multithreading::SynchSafePointer<int>*)((char*)((Stub*)out)->GetDword_0x0() + 0x5c))->MakeWeak();

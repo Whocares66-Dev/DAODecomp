@@ -44,7 +44,7 @@ RIMTreeManager::RIMTreeManager() : Messages::Observable(), rootTree(0), unloadTi
 // FUNCTION: 0x00A583F0
 void RIMTreeManager::SendRimLoaded(void* rimName)
 {
-    RimLoadedMessage msg(*static_cast<const VC8WideString*>(rimName));
+    RimLoadedMessage msg(*static_cast<const ECBase::ECString*>(rimName));
     NotifyObservers(&msg);
 }
 
@@ -52,7 +52,7 @@ void RIMTreeManager::SendRimLoaded(void* rimName)
 // FUNCTION: 0x00A58480
 void RIMTreeManager::SendRimUnloaded(const ECBase::ECString& rimName)
 {
-    RimUnloadedMessage msg(reinterpret_cast<const VC8WideString&>(rimName));
+    RimUnloadedMessage msg(rimName);
     this->NotifyObservers(&msg);
 }
 

@@ -1,4 +1,4 @@
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 #include "../../include/Graphics/MaterialBuilderTemp.h"
 
 // From src/Rendering/0x00508D50_Graphics_MaterialBuilderTemp_MaterialBuilderTemp.cpp
@@ -13,7 +13,7 @@ Graphics::MaterialBuilderTemp::MaterialBuilderTemp(unsigned int kind)
 
 // From src/Rendering/0x0050C500_Graphics_MaterialBuilderTemp_SetName.cpp
 // FUNCTION: 0x0050C500
-void Graphics::MaterialBuilderTemp::SetName(const std::wstring& name)
+void Graphics::MaterialBuilderTemp::SetName(const ECBase::ECString& name)
 {
-    *(std::wstring*)((char*)this + 8) = name;
+    *(ECBase::ECString*)((char*)this + 8) = name;
 }

@@ -1,12 +1,10 @@
 
 
-#define DAOH_HAS_std_wstring
 #include <CNetLayer.h>
 
-template<> std::wstring& std::basic_string<wchar_t>::operator=(const wchar_t*);
 
 // FUNCTION: 0x00A33A00
-int CNetLayer::SetPlayerPassword(const wchar_t* password)
+int CNetLayer::SetPlayerPassword(const ECBase::ECString& password)
 {
     if (sessionOpen == 0)
         return 0;

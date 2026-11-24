@@ -1,8 +1,8 @@
 #include "../../include/Graphics/MaterialStateBuilderXML2.h"
 
 // Bridge the recovered 28-byte string storage to the executable's VC8 string signature.
-template<class T> __forceinline const VC8WideString& MaterialBuilderName(const T& value)
-{ return reinterpret_cast<const VC8WideString&>(value); }
+template<class T> __forceinline const ECBase::ECString& MaterialBuilderName(const T& value)
+{ return reinterpret_cast<const ECBase::ECString&>(value); }
 
 inline XMLParser2::IBuilder::~IBuilder() {}
 
