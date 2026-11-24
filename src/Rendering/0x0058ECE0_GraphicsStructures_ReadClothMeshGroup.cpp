@@ -143,7 +143,7 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader,
         v.w = 1.0f;
         __declspec(align(16)) ClothMath::Vector4f out;
         bounds.ReadFloatVector4(&out, FindField(bounds, 8017), &v.x);
-        v = out;
+        v.x = out.x; v.y = out.y; v.z = out.z; v.w = out.w;
         v.NormalizeW();
         *(__m128 *)&box.min = *(__m128 *)&v;
     }
@@ -153,7 +153,7 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader,
         v.w = 1.0f;
         __declspec(align(16)) ClothMath::Vector4f out;
         bounds.ReadFloatVector4(&out, FindField(bounds, 8018), &v.x);
-        v = out;
+        v.x = out.x; v.y = out.y; v.z = out.z; v.w = out.w;
         v.NormalizeW();
         *(__m128 *)&box.max = *(__m128 *)&v;
     }

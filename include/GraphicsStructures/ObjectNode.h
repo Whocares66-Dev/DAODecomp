@@ -25,7 +25,43 @@
 
 #include "Math/Matrix4x4f.h"
 
-namespace Physics { class PhysicsObject; }
+// Physics/PhysicsObject.h carries its own Quaternion and ECString copies (it cascades): this view stays as on master.
+namespace Physics {
+
+class PhysicsObject {
+public:
+    virtual ~PhysicsObject();
+    virtual void GetMemoryFootprint(int*,int*);
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+};
+}
 
 // No header yet for these two: kept as on master.
 namespace Graphics {
@@ -79,7 +115,7 @@ class IFaceAnimatableNode {
 public:
     virtual ~IFaceAnimatableNode() {}
     virtual void SetFaceFXTransform(const float*,const float*,int)=0;
-    virtual std::vector<Math::Float4>* GetOrCreateVector4ArrayParameter(const ObjectNodeStorage::WideString&)=0;
+    virtual ECBase::ECDynArray<Math::Float4>* GetOrCreateVector4ArrayParameter(const std::wstring&)=0;
     virtual void* SetVector4ArrayParameter(void*,void*)=0;
 };
 }
@@ -148,12 +184,15 @@ public:
     virtual void vf55();
     virtual float GetScale();
     OwnerPart part;
-    int pad8[3]; ObjectNodeStorage::Name name;
+    int pad8[3]; ECBase::ECString name;
     int pad30[(0xec-0x30)/4]; bool unkEC,unkED;
     void SetVariationTint(const void* tint);
     void ReleaseNodePhysicsActor(void*);
     void EnsureTransformsUpdated();
 };
+// No headers yet: kept as on master (PhysicsDescription with the blueprint; Mat16 with the matrix question).
+class PhysicsDescription { public: void* GetAddress_0x64(); };
+struct __declspec(align(16)) Mat16 { float m[16]; };
 class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
 public:
     ObjectNode(Object*,ObjectNodeBlueprint*);
@@ -194,7 +233,7 @@ public:
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float*,const float*,int);
-    virtual std::vector<Math::Float4>* GetOrCreateVector4ArrayParameter(const ObjectNodeStorage::WideString&);
+    virtual ECBase::ECDynArray<Math::Float4>* GetOrCreateVector4ArrayParameter(const std::wstring&);
     virtual void* SetVector4ArrayParameter(void*,void*);
     virtual void GetMemoryFootprint(int*,int*);
     void ReleaseDrawBatch();

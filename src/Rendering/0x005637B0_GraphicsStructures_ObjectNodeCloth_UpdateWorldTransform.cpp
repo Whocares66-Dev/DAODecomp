@@ -82,7 +82,6 @@ public:
  bool unk444,unk445,simulateGate,simulationEnabled,unk448;
 };
 }
-static __forceinline int Compare(const void* a,const void* b) { return memcmp(a,b,64); }
 // FUNCTION: 0x005637B0
 void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void* a, void* matrix, void* c)
 {
@@ -94,7 +93,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void* a, void* ma
         reinterpret_cast<GraphicsStructures::SceneObject*>(owner)->vfA4())->GetPhysicsScene(0))->vfunction28()) return;
  }
  Math::Matrix4x4f* wm = (Math::Matrix4x4f*)matrix;
- if (Compare(wm,&matrixA)) {
+ if (memcmp(wm,&matrixA,64)) {
   Math::Matrix4x4f copy;
   Math::Matrix4x4f inv;
   Math::Matrix4x4f res;

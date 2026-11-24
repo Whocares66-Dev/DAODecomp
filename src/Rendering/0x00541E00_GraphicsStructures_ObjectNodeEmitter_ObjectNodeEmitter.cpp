@@ -24,8 +24,8 @@ class ObjectNodeEmitter: public ObjectNode, public Graphics::IRenderableNode { p
  ObjectNodeEmitter(Object*,ObjectNodeBlueprint*); virtual ~ObjectNodeEmitter(); };
 }
 // FUNCTION: 0x00541E00
-GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object* owner,ObjectNodeBlueprint* blueprint): ObjectNode(owner,blueprint), unk310(0), b410(false),unk414(0),unk418(0),b4c0(false),shapes(0),f4d4(0),splatObject(0),b4dc(false),opacity(1),manager(0),index(0),fade(1),direction(0) {
- Math::Vector4f* __restrict lower=&v2f0; Math::Vector4f* upper=&v300; *lower=Vector3(-s_infinity,-s_infinity,-s_infinity); *upper=Vector3(s_infinity,s_infinity,s_infinity); b4ec=false; task=new EmitterUpdateTask(this);
+GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object* owner,ObjectNodeBlueprint* blueprint): ObjectNode(owner,blueprint), v2f0(0.0f,0.0f,0.0f), v300(0.0f,0.0f,0.0f), unk310(0), b410(false),unk414(0),unk418(0),v450(0.0f,0.0f,0.0f),v460(0.0f,0.0f,0.0f),v470(0.0f,0.0f,0.0f),v480(0.0f,0.0f,0.0f),b4c0(false),shapes(0),f4d4(0),splatObject(0),b4dc(false),opacity(1),manager(0),index(0),fade(1),direction(0) {
+ Math::Vector4f* __restrict lower=&v2f0; Math::Vector4f* upper=&v300; { Vector3f t(Vector3(-s_infinity,-s_infinity,-s_infinity)); lower->v=*(const __m128*)&t; } { Vector3f t(Vector3(s_infinity,s_infinity,s_infinity)); upper->v=*(const __m128*)&t; } b4ec=false; task=new EmitterUpdateTask(this);
 }
 
 

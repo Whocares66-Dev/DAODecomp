@@ -10,11 +10,9 @@ extern "C" void _ReadWriteBarrier();
 
 // These two verified headers contain separate declarations for camera implementation details.
 #define ICamera SceneInstanceCamera
-#define Vector3 SceneInstanceVector3
 #define wstring SceneInstanceString
 #include "Graphics/ISceneInstance.h"
 #undef wstring
-#undef Vector3
 #undef ICamera
 
 namespace ECBase {

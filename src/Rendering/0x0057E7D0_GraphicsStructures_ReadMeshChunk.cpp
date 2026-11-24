@@ -125,6 +125,8 @@ __forceinline const wchar_t* ReadName(StructReader& r, unsigned id, const wchar_
     Field* f = r.GetTemplateView().FindFieldById(id);
     return (const wchar_t*)r.ReadStringPtr(f, (void*)&def);
 }
+// the point a homogeneous vector stands for (NormalizeW on a copy)
+static __forceinline Math::Vector4f AsPoint(const Math::Vector4f& v) { Math::Vector4f p(v); p.NormalizeW(); return p; }
 __forceinline Math::Vector4f ReadVector(StructReader& r, unsigned id, const Math::Vector4f& def) {
     return r.ReadFloatVector4(r.GetTemplateView().FindFieldById(id), def);
 }
@@ -176,8 +178,8 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
     StructReader bounds = reader.GetStructField(reader.GetTemplateView().FindFieldById(8020));
     Math::AABB box;
     Math::Sphere sphere;
-    *(Math::Vector4f*)&box.min = ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1)).AsPoint();
-    *(Math::Vector4f*)&box.max = ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1)).AsPoint();
+    box.min.v = AsPoint(ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1))).v;
+    box.max.v = AsPoint(ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1))).v;
     sphere.SetCenterRadius(&ReadVector(bounds, 8019, Math::Vector4f(0, 0, 0, 1)));
     chunk->SetBounds(&sphere, &box);
     unsigned value = ReadUInt(reader, 8034);

@@ -78,7 +78,7 @@ public:
     bool usePointsBuilt;                                                             // +0xE2
     char padE3;
     int headBaseNodeIndex;                                                           // +0xE4
-    void* trackedNode;                                                               // +0xE8
+    ObjectNode* trackedNode;                                                         // +0xE8
     bool placeChanged;                                                               // +0xEC
     bool transformsPending;                                                          // +0xED
     bool forceUpdate;                                                                // +0xEE
