@@ -11,6 +11,7 @@
 namespace std { template<> vector<unsigned int>::size_type vector<unsigned int>::size() const; }
 template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+#include "SoundManager.h"
 // The executable calls the scalar find overload out of line. This is only an
 // instantiation declaration; the VC8 implementation remains unchanged.
 extern template __declspec(noinline) ECBase::PoolString::size_type ECBase::PoolString::find(wchar_t, ECBase::PoolString::size_type) const;
@@ -182,12 +183,6 @@ class CClientExoApp {
 };
 extern CClientExoApp* g_clientExoApp;
 extern Eclipse::IGraphics* g_graphics;
-class SoundManager {
-    public:
-        static SoundManager* Get();
-    void SyncProjects();
-};
-
 #pragma pack(push, 4)
 class GameModeLoading {
     public:

@@ -1,12 +1,5 @@
 #include "EclipsePrivate/CContentRenderer.h"
-
-class SoundManager {
-public:
-    char pad0[0x90];
-    EclipsePrivate::CContentRenderer* renderer;
-
-    bool GetProjectEventNames(void* a, void* b);
-};
+#include "SoundManager.h"
 
 // FUNCTION: 0x005B6B60
 bool SoundManager::GetProjectEventNames(void* a, void* b)

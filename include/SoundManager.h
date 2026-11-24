@@ -10,6 +10,8 @@ class SoundEventInstance;
 class SoundEmitter;
 class MusicController;
 class SoundPlayParams;
+class SoundOptions;
+namespace Math { class Vector4f; }
 
 // A category's ducking event, by category name in SoundManager::categoryDuckingEvents: the event's instance and how many
 // playing instances of that category hold it (LoadCategoryDuckingEvents 0x005BCF60 builds them; SoundEventInstance::Stop
@@ -45,6 +47,41 @@ public:
     void StopByPath(ECBase::ECString* path);                          // 0x005BA100
     bool PlayOneShot(ECBase::ECString* path, void* position, bool loadProject, SoundPlayParams* params);  // 0x005BC7F0
     unsigned char AddSoundSetEntries(const ECBase::ECString& project, int set, ECBase::ECDynArray<int>* entries);  // 0x005B8970
+
+    // the rest of the class's members, with the signatures of their own (matched) files
+    Math::Vector4f* GetListenerPosition(Math::Vector4f* out);        // 0x005B5E70
+    bool GetCPUUsage(float* dsp, float* stream, float* update, float* total);  // 0x005B5EA0
+    void GetMemoryStats(int* current, int* maximum);                  // 0x005B5EC0
+    unsigned char StopEvent(void* event);                             // 0x005B5F00
+    bool LoadSoundSettings();                                         // 0x005B5F20
+    bool GetSpeakerModeName(ECBase::ECString* name);                  // 0x005B60D0
+    void* GetOutputHandle();                                          // 0x005B60F0
+    bool SetCategory(void* name, float* gain, float* volume, float* pitch);  // 0x005B6210
+    bool SetListenerPosition(float* camera, float* player);           // 0x005B6390
+    bool FlushListenerPosition();                                     // 0x005B6440
+    void SetListenerOrientation(const float* forward, const float* up);  // 0x005B64A0
+    void SetListenerOrientationFromQuat(float* quat);                 // 0x005B64C0
+    bool GetProjectEventNames(void* a, void* b);                      // 0x005B6B60
+    void SetReverbPresets(void* names);                               // 0x005B6B80
+    bool SetMusicIntensity(float state, float delay);                 // 0x005B6E80
+    void TestOcclusion(SoundEventInstance* instance, bool atStart);   // 0x005B7220
+    // pauses or resumes the live instances of the category when it is ambient or voice-over, then the renderer's
+    bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);  // 0x005B7540 (callers pass literals)
+    void UnregisterInstance(SoundEventInstance* instance);            // 0x005B7AC0
+    unsigned char UnloadProject(void* name, unsigned char force);     // 0x005B8630
+    void StopAllEmitters();                                           // 0x005BA090
+    unsigned char LoadProject(void* name, unsigned char precache);    // 0x005BA220
+    void SyncProjects();                                              // 0x005BB040
+    bool EventExists(void* name);                                     // 0x005BBBD0
+    void Shutdown();                                                  // 0x005BBF60
+    void UpdatePlaybackLimits();                                      // 0x005BBFF0
+    void ApplyVolumeOptions(const SoundOptions* options);             // 0x005BC2F0
+    bool PlayOnEmitter(void* path, void* emitter, void* params);      // 0x005BC940
+    bool PlayWeaponHitSound(int soundMatType, int surfaceMaterial, Math::Vector4f* position);  // 0x005BCAB0
+    void LoadCategoryDuckingEvents();                                 // 0x005BCF60
+    void UpdateDucking(float dt);                                     // 0x005BD220
+    bool Initialize(unsigned int a, unsigned int b, unsigned int c);  // 0x005BD660
+    void Update(int mode, float dt);                                  // 0x005BD880
 
     char listenerPosition[0x10];                                      // +0x00 (Math::Vector4f)
     char unk10[0x18];                                                 // +0x10

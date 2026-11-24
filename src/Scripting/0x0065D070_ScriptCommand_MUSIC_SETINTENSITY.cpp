@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "SoundManager.h"
 
 class CVirtualMachine {
 public:
@@ -10,11 +11,6 @@ extern CVirtualMachine* g_pVirtualMachine;
 class MusicController {
 public:
     void SetIntensity(float state, float delay);
-};
-
-class SoundManager {
-public:
-    static void* __cdecl Get();
 };
 
 class ScriptCommand {

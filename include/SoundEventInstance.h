@@ -17,6 +17,8 @@ public:
     bool GetEventPath(ECBase::ECString* outName);                  // 0x005B6860
     void SetReverbPresetName(const ECBase::ECString& name);        // 0x005B69A0
     bool GetCategoryName(ECBase::ECString& outName);               // 0x005B6B30
+    bool Pause();                                                  // 0x005B6670
+    bool Resume();                                                 // 0x005B6690
     bool Stop(bool immediate);                                     // 0x005B9330
 
     int unk00;                                // +0x00

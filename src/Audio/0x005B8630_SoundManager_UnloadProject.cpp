@@ -1,12 +1,5 @@
 #include "SoundProjectMap.h"  // verified class header (tools/adopt.py)
-
-class SoundManager {
-public:
-    char pad0[0x94];
-    SoundProjectMap* projects;
-
-    unsigned char UnloadProject(void* name, unsigned char force);
-};
+#include "SoundManager.h"
 
 // FUNCTION: 0x005B8630
 unsigned char SoundManager::UnloadProject(void* name, unsigned char force)

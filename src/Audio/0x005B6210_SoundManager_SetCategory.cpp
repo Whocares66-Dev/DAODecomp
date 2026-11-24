@@ -1,12 +1,5 @@
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
-class SoundManager {
-public:
-    char pad0[0x90];
-    EclipsePrivate::CContentRenderer* renderer;
-
-    bool SetCategory(void* name, float* gain, float* volume, float* pitch);
-};
-
+#include "SoundManager.h"
 // FUNCTION: 0x005B6210
 bool SoundManager::SetCategory(void* name, float* gain, float* volume, float* pitch)
 {

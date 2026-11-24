@@ -35,6 +35,7 @@ public:
 };
 
 #include "Stub.h"
+#include "SoundManager.h"
 
 class IGUISystem {
 public:
@@ -63,13 +64,6 @@ public:
     char pad0[0x94];
     bool unk94;
     __forceinline void SetShowCredits(bool enabled) { unk94 = enabled; }
-};
-
-class SoundManager {
-public:
-    static SoundManager* Get();
-    char pad0[0x120];
-    MusicController* musicController;
 };
 
 class CClientExoApp {
@@ -106,8 +100,8 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
             return -639;
     }
-    if (SoundManager::Get()->musicController != 0) {
-        MusicController* controller = SoundManager::Get()->musicController;
+    if (SoundManager::Get()->music != 0) {
+        MusicController* controller = SoundManager::Get()->music;
         controller->SetShowCredits(flag != 0);
     }
     g_clientExoApp->ReturnToStartMenu(flag != 0);

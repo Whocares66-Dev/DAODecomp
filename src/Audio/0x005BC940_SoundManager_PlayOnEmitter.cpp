@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <new>
 #include "SoundPlayParams.h"  // verified class header (tools/adopt.py)
+#include "SoundManager.h"
 
 
 
@@ -34,11 +35,6 @@ struct SoundName {
     int count;
 };
 
-
-class SoundManager {
-public:
-    bool PlayOnEmitter(void* path, void* emitter, void* params);
-};
 
 // FUNCTION: 0x005BC940
 bool SoundManager::PlayOnEmitter(void* path, void* emitter, void* params)

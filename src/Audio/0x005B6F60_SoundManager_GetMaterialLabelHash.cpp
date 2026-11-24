@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "SoundManager.h"
 
 
 
@@ -10,12 +11,6 @@ public:
 
 
 extern const wchar_t DAT_00adee0c[];
-
-class SoundManager {
-public:
-    bool GetStringByRowId(int tableId, int rowId, int columnId, void* outString);
-    unsigned int GetMaterialLabelHash(int tableId, int row);
-};
 
 // FUNCTION: 0x005B6F60
 unsigned int SoundManager::GetMaterialLabelHash(int tableId, int row)

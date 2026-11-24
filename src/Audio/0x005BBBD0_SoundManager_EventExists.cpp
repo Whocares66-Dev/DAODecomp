@@ -3,6 +3,7 @@
 #include <string.h>
 #include <new>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "SoundManager.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -44,11 +45,6 @@ public:
     SoundContent* content;
     char pad1[0xc8 - 0x74];
     bool GetProperty(int a, void* out);
-};
-
-class SoundManager {
-public:
-    bool EventExists(void* name);
 };
 
 // FUNCTION: 0x005BBBD0

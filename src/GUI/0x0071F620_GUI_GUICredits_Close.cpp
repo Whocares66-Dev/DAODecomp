@@ -1,15 +1,9 @@
 #include "ECBase/ECString.h"
+#include "SoundManager.h"
 
 class MusicController {
 public:
     void EndCreditsMusic();
-};
-
-class SoundManager {
-public:
-    static SoundManager* Get();
-    char pad0[0x120];
-    MusicController* musicController;
 };
 
 namespace GUI {
@@ -35,9 +29,9 @@ static __forceinline void SetWidgetText(void* obj, const ECBase::ECString& text)
 // FUNCTION: 0x0071F620
 void GUI::GUICredits::Close()
 {
-    MusicController* mc = SoundManager::Get()->musicController;
+    MusicController* mc = SoundManager::Get()->music;
     if (mc != 0) {
-        SoundManager::Get()->musicController->EndCreditsMusic();
+        SoundManager::Get()->music->EndCreditsMusic();
     }
     GUIScene::Close();
     SetWidgetText((char*)this + 0xc0, L"");

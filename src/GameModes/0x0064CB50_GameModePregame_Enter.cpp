@@ -2,6 +2,7 @@
 // Supply the two existing string constructor overloads used here; the verified
 // header supplies the string layout and all InputModes declarations.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
+#include "SoundManager.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
 // taking them by const reference (AGENTS.md's string rules).
@@ -60,13 +61,6 @@ namespace GUI {
 class MusicController {
 public:
     bool SetTheme(const void* name, bool oneShot);
-};
-
-class SoundManager {
-public:
-    int pad0[0x120 / 4];
-    MusicController* music;
-    static SoundManager* Get();
 };
 
 class EclipseGame {

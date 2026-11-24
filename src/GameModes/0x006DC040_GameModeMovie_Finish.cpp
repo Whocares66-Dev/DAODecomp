@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "SoundManager.h"
 
 struct NameHolder {
     int pad;
@@ -68,12 +69,6 @@ public:
     virtual void vfB8();
     virtual void vfBC();
     virtual int vfC0();
-};
-
-class SoundManager {
-public:
-    static void* Get();
-    void StopByPath(ECBase::ECString* path);
 };
 
 class CClientExoApp {

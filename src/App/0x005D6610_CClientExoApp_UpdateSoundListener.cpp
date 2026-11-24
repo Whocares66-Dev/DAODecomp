@@ -1,4 +1,5 @@
 #include <xmmintrin.h>
+#include "SoundManager.h"
 
 struct Quat4 {
     float x, y, z, w;
@@ -12,14 +13,6 @@ __declspec(align(16)) struct ListenerFrame {
     Quat4 orient;
     Vec4a vel;
     Vec4a pos;
-};
-
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool SetListenerPosition(float* camera, float* player);
-    bool FlushListenerPosition();
-    void SetListenerOrientationFromQuat(float* quat);
 };
 
 class GameMode {

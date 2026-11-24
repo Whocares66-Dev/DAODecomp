@@ -1,4 +1,5 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "SoundManager.h"
 
 namespace SmartData {
 struct CreditsAttribute {
@@ -10,13 +11,6 @@ struct CreditsAttribute {
 class MusicController {
 public:
     void StartCreditsMusic();
-};
-
-class SoundManager {
-public:
-    static void* Get();
-    char pad0[0x120];
-    MusicController* musicController;
 };
 
 class CClientOptions {
@@ -66,8 +60,8 @@ void GUI::GUICredits::OnShow()
         ((ECBase::ECString*)((SmartData::CreditsAttribute*)((char*)this + 0xc0))->GetAddress_0xC())->operator=(line);
     }
     SoundManager* sm = (SoundManager*)SoundManager::Get();
-    if (sm->musicController != 0) {
-        ((SoundManager*)SoundManager::Get())->musicController->StartCreditsMusic();
+    if (sm->music != 0) {
+        ((SoundManager*)SoundManager::Get())->music->StartCreditsMusic();
     }
     GUIScene::OnShow();
 }

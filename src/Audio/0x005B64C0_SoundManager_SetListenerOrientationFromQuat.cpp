@@ -1,15 +1,7 @@
 // Candidate for 0x005B64C0 SoundManager::SetListenerOrientationFromQuat.
 
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-class SoundManager {
-public:
-    char pad0[0x2C];
-    float conversationDistanceScale;
-
-    void SetListenerOrientation(void* forward, void* up);
-    void SetListenerOrientationFromQuat(float* quat);
-};
-
+#include "SoundManager.h"
 struct __declspec(align(16)) Work {
     float v[3];
     float gap0;

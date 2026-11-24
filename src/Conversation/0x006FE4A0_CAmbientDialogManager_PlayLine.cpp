@@ -43,12 +43,6 @@ public:
     static void Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);
 };
 
-class SoundManager {
-public:
-    static SoundManager* Get();
-    bool LoadProject(void* name, bool precache);
-};
-
 class Resources;
 namespace FacialAnimation {
 class FacialAnimationManager {
@@ -119,6 +113,7 @@ public:
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "AmbientDialogEntry.h"
+#include "SoundManager.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #undef DAO_ADOPT_AREA_LOAD_TYPES

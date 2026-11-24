@@ -1,3 +1,4 @@
+#include "SoundManager.h"
 // Candidate for 0x005D54B0 CClientExoApp::UpdateSound.
 
 __declspec(align(16)) struct Vec3f {
@@ -14,12 +15,6 @@ public:
 class CCModule {
 public:
     CCArea* CurrentArea();
-};
-
-class SoundManager {
-public:
-    static void* Get();
-    void Update(int mode, float dt);
 };
 
 class GameModeController {
