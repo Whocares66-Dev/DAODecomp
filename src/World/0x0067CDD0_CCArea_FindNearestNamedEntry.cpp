@@ -1,13 +1,8 @@
 #include <float.h>
 #include <math.h>
 #include <xmmintrin.h>
-#include "AreaEntry.h"  // verified class header (tools/adopt.py)
-// AreaEntry keeps its verified string storage; give the VC8 library type a distinct name.
-#define wstring vc8_wstring
-#define vector vc8_vector
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef wstring
+#include "AreaEntry.h"
+#include "ECBase/ECDynArray.h"
 
 class __declspec(align(16)) Vector3 {
 public:
@@ -17,21 +12,11 @@ public:
 
 
 
-namespace std {
-template<class T>
-struct vector {
-    T* first;
-    T* last;
-    T* end;
-    int Count() const { return first == 0 ? 0 : (int)(last - first); }
-    static char s_default[0x50];
-};
-}
 
 class CCArea {
 public:
-    char pad0[0x6A4];
-    std::vector<AreaEntry> entries;
+    char pad0[0x6A0];
+    ECBase::ECDynArray<AreaEntry> entries;
 
     void* FindNearestNamedEntry(void* name, float* position);
 };
@@ -48,9 +33,9 @@ void* CCArea::FindNearestNamedEntry(void* name, float* position)
     float sq = 0.0f;
     unsigned off = 0;
     for (;;) {
-        if (!(i < (unsigned)entries.Count()))
+        if (!(i < entries.size()))
             break;
-        char* src = (i < (unsigned)entries.Count()) ? (char*)entries.first + off : std::vector<AreaEntry>::s_default;
+        char* src = (char*)entries.GetOrDefault(i);
         ECBase::ECString* s = (ECBase::ECString*)(src + 0x18);
         if (*s == *(const ECBase::ECString*)nm) {
             Vector3 v;
@@ -68,8 +53,8 @@ void* CCArea::FindNearestNamedEntry(void* name, float* position)
         i++;
         off += 0x50;
     }
-    if ((unsigned)bestIdx < (unsigned)entries.Count()) {
-        return ((unsigned)bestIdx < (unsigned)entries.Count()) ? (char*)entries.first + bestIdx * 0x50 : std::vector<AreaEntry>::s_default;
+    if ((unsigned)bestIdx < entries.size()) {
+        return entries.GetOrDefault(bestIdx);
     }
     return s_noEntry;
 }
