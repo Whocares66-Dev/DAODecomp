@@ -66,6 +66,10 @@ public:
     bool operator<(const ECString& other);
     // 0x004C3BC0 (INFERRED name): a copy keeping only the characters iswalnum accepts and '_' (LoadModuleIFO).
     ECString ToIdentifier() const;
+    // the text-to-number helpers, out of line, __thiscall on the string (capacity +0x18, buffer or pointer +4):
+    long WideToLongSigned() const;  // 0x004C0950
+    int WideToLong() const;         // 0x004C0990: wcstoul
+    float WideToFloat() const;      // 0x004C09D0
     // 0x004C3360 and 0x004C3420: __thiscall with the left operand in ecx and the result buffer pushed (callers such as
     // 0x0062A3B0); the address library lists them as free std::operator+ (reported for reconciliation, 2026-11-23).
     ECString operator+(const ECString& other) const;

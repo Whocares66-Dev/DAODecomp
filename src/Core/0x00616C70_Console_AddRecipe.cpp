@@ -5,7 +5,6 @@
 #undef throw
 class String {
 public:
-    int WideToLongSigned();
     char FUN_004C0E80(short* p);
 };
 
@@ -35,7 +34,7 @@ unsigned short* __cdecl AddRecipe(unsigned short* args)
     static ECBase::ECString s_result;
     ((ECBase::ECString&)s_result).Assign(L"AddRecipe [recipe ID]");
     ECBase::ECString line((const wchar_t*)args);
-    int recipe = ((String*)&line)->WideToLongSigned();
+    int recipe = ((ECBase::ECString*)&line)->WideToLongSigned();
     if (((String*)&line)->FUN_004C0E80(0)) {
         CCParty* party = g_clientExoApp->GetParty();
         if (party != 0 && party->inventory != 0) {

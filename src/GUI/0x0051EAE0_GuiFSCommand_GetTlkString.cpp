@@ -1,9 +1,5 @@
 #include "ECBase/ECString.h"
 
-class String {
-public:
-    int WideToLong();
-};
 
 class LocString {
 public:
@@ -44,7 +40,7 @@ void GuiFSCommand::GetTlkString(GuiMovie* movie, const char* text)
 {
     ECBase::ECString str(text);
     unsigned pos = str.find(L' ', 0);
-    int id = ((String*)&str.CheckedSubstring(0, pos))->WideToLong();
+    int id = ((ECBase::ECString*)&str.CheckedSubstring(0, pos))->WideToLong();
     ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
     LocString loc(id);
     void* t = loc.GetText();

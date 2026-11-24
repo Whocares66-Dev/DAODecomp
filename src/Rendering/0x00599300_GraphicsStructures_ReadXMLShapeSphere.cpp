@@ -1,14 +1,11 @@
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // FlatRef also carries a legacy TemplateView declaration.
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    float WideToFloat();
-};
 
 namespace Math {
 float __cdecl SphereVolume(float radius);
@@ -31,6 +28,6 @@ __forceinline void SetFloat(Gff4::FlatRef* ref, unsigned id, float v)
 void GraphicsStructures::ReadXMLShapeSphere(void* xmlNode, void* flatRef)
 {
     XML_Document_Node* node = (XML_Document_Node*)xmlNode;
-    SetFloat((Gff4::FlatRef*)flatRef, 0x17b8, ((String*)&node->GetAttribute(L"Radius", g_emptyString))->WideToFloat());
-    volume = Math::SphereVolume(((String*)&node->GetAttribute(L"Radius", g_emptyString))->WideToFloat());
+    SetFloat((Gff4::FlatRef*)flatRef, 0x17b8, ((ECBase::ECString*)&node->GetAttribute(L"Radius", g_emptyString))->WideToFloat());
+    volume = Math::SphereVolume(((ECBase::ECString*)&node->GetAttribute(L"Radius", g_emptyString))->WideToFloat());
 }

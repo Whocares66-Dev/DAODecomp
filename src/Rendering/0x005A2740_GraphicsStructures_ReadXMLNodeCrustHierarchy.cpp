@@ -1,13 +1,10 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 
 #include "Gff4/FlatRef.h"
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    int WideToLong();
-};
 
 
 class GraphicsStructures {
@@ -31,5 +28,5 @@ void GraphicsStructures::ReadXMLNodeCrustHierarchy(void* node, void* out)
     }
     int tv[4];
     flat->SetByteField(((Gff4::TemplateView*)flat->GetTemplateView(tv))->FindFieldById(0x185b),
-        (unsigned char*)&(*(unsigned char*)&node = (unsigned char)((String*)&xml->GetAttribute(L"HookID", g_emptyString))->WideToLong()));
+        (unsigned char*)&(*(unsigned char*)&node = (unsigned char)((ECBase::ECString*)&xml->GetAttribute(L"HookID", g_emptyString))->WideToLong()));
 }

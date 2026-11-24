@@ -1,9 +1,5 @@
 #include "ECBase/ECString.h"
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 namespace GUI {
 class GUIManager {
@@ -24,7 +20,7 @@ void GuiFSCommand::StopGUISound(int unused, const char* text)
     ECBase::ECString str(text);
     unsigned pos = str.find(L' ', 0);
     ECBase::ECString first = str.CheckedSubstring(0, pos);
-    int row = ((String*)&first)->WideToLongSigned();
+    int row = ((ECBase::ECString*)&first)->WideToLongSigned();
     ECBase::ECString column = str.CheckedSubstring(pos + 1, 0xffffffff);
     GUI::GUIManager::Get()->StopGUISound(row, &column);
 }

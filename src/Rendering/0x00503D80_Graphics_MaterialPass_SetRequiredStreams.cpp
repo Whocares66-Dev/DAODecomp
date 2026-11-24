@@ -5,10 +5,6 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 namespace ECBase {
 template <class T>
@@ -75,7 +71,7 @@ void Graphics::MaterialPass::SetRequiredStreams(void* names)
                     std::wstring b = ((std::wstring*)s)->substr(5, -1);
                     int v = 0;
                     if (b.size() > 0)
-                        v = ((String*)&b)->WideToLongSigned();
+                        v = ((ECBase::ECString*)&b)->WideToLongSigned();
                     vertexStreamMask.AddColor(v);
                 } else {
                     bool d = ((ECBase::ECString&)((std::wstring*)s)->substr(0, 8)).EqualsNoCase(L"TEXCOORD");
@@ -83,7 +79,7 @@ void Graphics::MaterialPass::SetRequiredStreams(void* names)
                         std::wstring b = ((std::wstring*)s)->substr(8, -1);
                         int v = 0;
                         if (b.size() > 0)
-                            v = ((String*)&b)->WideToLongSigned();
+                            v = ((ECBase::ECString*)&b)->WideToLongSigned();
                         vertexStreamMask.AddTexCoord(v);
                     }
                 }

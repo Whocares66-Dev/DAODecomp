@@ -4,10 +4,6 @@
 #include "ECBase/ECString.h"
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    float WideToFloat();
-};
 
 struct AttributeName : ECBase::ECString {
     explicit AttributeName(const wchar_t* name) : ECBase::ECString(name) {}
@@ -33,11 +29,11 @@ public:
 // FUNCTION: 0x00599130
 void GraphicsStructures::GraphicsStructures::ReadXMLShapeCapsule(void* xmlNode, void* flatRef)
 {
-    SetShapeFloat((Gff4::FlatRef*)flatRef, 0x17b8, ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Radius")), g_emptyString))->WideToFloat());
-    SetShapeFloat((Gff4::FlatRef*)flatRef, 0x17b9, ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Height")), g_emptyString))->WideToFloat());
+    SetShapeFloat((Gff4::FlatRef*)flatRef, 0x17b8, ((ECBase::ECString*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Radius")), g_emptyString))->WideToFloat());
+    SetShapeFloat((Gff4::FlatRef*)flatRef, 0x17b9, ((ECBase::ECString*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Height")), g_emptyString))->WideToFloat());
     volume = Math::CapsuleVolume(
-        ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Height")), g_emptyString))->WideToFloat(),
-        ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Radius")), g_emptyString))->WideToFloat());
+        ((ECBase::ECString*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Height")), g_emptyString))->WideToFloat(),
+        ((ECBase::ECString*)&((XML_Document_Node*)xmlNode)->GetAttribute(StrRef(AttributeName(L"Radius")), g_emptyString))->WideToFloat());
 }
 
 

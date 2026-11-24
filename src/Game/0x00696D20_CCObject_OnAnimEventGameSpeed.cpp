@@ -3,10 +3,6 @@
 
 
 
-class String {
-public:
-    float WideToFloat();
-};
 
 namespace SmartData {
 class Attribute {
@@ -36,7 +32,7 @@ unsigned char CCObject::OnAnimEventGameSpeed(void* eventRecord)
 {
     static const float s_rampSeconds = 0.1f;
     ECBase::ECString name(*(const wchar_t**)((char*)eventRecord + 0x1c));
-    float scale = ((String*)&name)->WideToFloat();
+    float scale = ((ECBase::ECString*)&name)->WideToFloat();
     if (scale > 0.0f) {
         unsigned int id = field_0x4.Get();
         g_clientExoApp->SetTimeScale(scale, s_rampSeconds, id);

@@ -1,4 +1,5 @@
 #include "XML_Document_Node.h"
+#include "ECBase/ECString.h"
 #include "Gff4/FlatRef.h"
 
 extern ECBase::ECString g_emptyString;
@@ -55,19 +56,19 @@ void GraphicsStructures::ReadXMLJointDistance(XML_Document_Node* xmlNode, Gff4::
     if (text.length() == 0) {
         minD = 0.0f;
     } else {
-        minD = ((String*)&text)->WideToFloat();
+        minD = ((ECBase::ECString*)&text)->WideToFloat();
     }
     text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"MaxDistance"), g_emptyString);
     if (text.length() == 0) {
         maxD = 0.0f;
     } else {
-        maxD = ((String*)&text)->WideToFloat();
+        maxD = ((ECBase::ECString*)&text)->WideToFloat();
     }
     text = ((XML_Document_Node*)xmlNode)->GetAttribute((const ECBase::ECString&)String(L"DistanceFlags"), g_emptyString);
     if (text.length() == 0) {
         flags = 0;
     } else {
-        flags = ((String*)&text)->WideToLong();
+        flags = ((ECBase::ECString*)&text)->WideToLong();
     }
     {
         int view[7];

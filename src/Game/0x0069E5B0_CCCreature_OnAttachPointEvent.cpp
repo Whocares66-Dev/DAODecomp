@@ -8,10 +8,6 @@
 
 
 
-class String {
-public:
-    float WideToFloat();
-};
 
 // FUNCTION: 0x0069E5B0
 bool CCCreature::OnAttachPointEvent(void* event)
@@ -23,7 +19,7 @@ bool CCCreature::OnAttachPointEvent(void* event)
         bool flag = *(int*)event == 0x25;
         const wchar_t* str = *(const wchar_t**)((char*)event + 0x1c);
         ECBase::ECString s(str);
-        float f = ((String*)&s)->WideToFloat();
+        float f = ((ECBase::ECString*)&s)->WideToFloat();
         float zero = 0.0f;
         if (f > zero)
         {

@@ -41,15 +41,15 @@ void GraphicsStructures::ReadXMLNodeMesh(XML_Document_Node* node, Gff4::FlatRef*
  out->SetStringField(0x1774, &node->GetAttribute(String(L"ID"), g_emptyString));
  out->SetStringField(0x1771, &node->GetAttribute(String(L"MaterialObject"), g_emptyString));
  out->SetStringField(0x1772, &node->GetAttribute(String(L"MaterialLibrary"), g_emptyString));
- out->SetByteFieldById(0x1820, ((String*)&node->GetAttribute(String(L"CastRuntimeShadow"), String("1")))->WideToLongSigned() != 0);
- out->SetByteFieldById(0x1821, ((String*)&node->GetAttribute(String(L"CastBakedShadow"), String("1")))->WideToLongSigned() != 0);
- out->SetByteFieldById(0x18a0, ((String*)&node->GetAttribute(String(L"ReceiveRuntimeShadow"), String("1")))->WideToLongSigned() != 0);
- out->SetByteFieldById(0x189d, ((String*)&node->GetAttribute(String(L"ReceiveBakedShadow"), String("1")))->WideToLongSigned() != 0);
- out->SetByteFieldById(0x1831, ((String*)&node->GetAttribute(String(L"CutAway"), g_emptyString))->WideToLongSigned() != 0);
- out->SetByteFieldById(0x1832, ((String*)&node->GetAttribute(String(L"PunchThrough"), g_emptyString))->WideToLongSigned() != 0);
- out->SetByteFieldById(0x18c4, ((String*)&node->GetAttribute(String(L"UseVariationTint"), g_emptyString))->WideToLongSigned() != 0);
- out->SetByteFieldById(0x18ca, ((String*)&node->GetAttribute(String(L"DefaultHidden"), g_emptyString))->WideToLongSigned() != 0);
- bool value = ((String*)&node->GetAttribute(String(L"IsVFXMesh"), String(L"0")))->WideToLongSigned() != 0;
+ out->SetByteFieldById(0x1820, ((ECBase::ECString*)&node->GetAttribute(String(L"CastRuntimeShadow"), String("1")))->WideToLongSigned() != 0);
+ out->SetByteFieldById(0x1821, ((ECBase::ECString*)&node->GetAttribute(String(L"CastBakedShadow"), String("1")))->WideToLongSigned() != 0);
+ out->SetByteFieldById(0x18a0, ((ECBase::ECString*)&node->GetAttribute(String(L"ReceiveRuntimeShadow"), String("1")))->WideToLongSigned() != 0);
+ out->SetByteFieldById(0x189d, ((ECBase::ECString*)&node->GetAttribute(String(L"ReceiveBakedShadow"), String("1")))->WideToLongSigned() != 0);
+ out->SetByteFieldById(0x1831, ((ECBase::ECString*)&node->GetAttribute(String(L"CutAway"), g_emptyString))->WideToLongSigned() != 0);
+ out->SetByteFieldById(0x1832, ((ECBase::ECString*)&node->GetAttribute(String(L"PunchThrough"), g_emptyString))->WideToLongSigned() != 0);
+ out->SetByteFieldById(0x18c4, ((ECBase::ECString*)&node->GetAttribute(String(L"UseVariationTint"), g_emptyString))->WideToLongSigned() != 0);
+ out->SetByteFieldById(0x18ca, ((ECBase::ECString*)&node->GetAttribute(String(L"DefaultHidden"), g_emptyString))->WideToLongSigned() != 0);
+ bool value = ((ECBase::ECString*)&node->GetAttribute(String(L"IsVFXMesh"), String(L"0")))->WideToLongSigned() != 0;
  if (value > 0) { float color[4] = {0.0,0.0,0.0,0.0}; ParseVector4Text(node->GetAttribute(String(L"MaterialColor"), String("1 1 1 1")), color); out->SetDword4Field(out->GetTemplateView().FindFieldById(0x18bf), (unsigned*)color); }
  out->SetByteField(out->GetTemplateView().FindFieldById(0x18be), (const unsigned char*)&value);
 }

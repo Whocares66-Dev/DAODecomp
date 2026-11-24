@@ -36,13 +36,13 @@ void GraphicsStructures::ReadXMLNode(XML_Document_Node* node, Gff4::FlatRef* out
         ECBase::ECString* boneAttr = &GetAttribute(node, L"BoneIndex", g_emptyString);
         unsigned int idx;
         if (indexAttr->size() != 0 ? (idx = -1, true) : (idx = -1, false)) {
-            idx = ((String*)indexAttr)->WideToLongSigned();
+            idx = ((ECBase::ECString*)indexAttr)->WideToLongSigned();
             unsigned int n = idx + 1;
             if (n <= unkD0) n = unkD0;
             unkD0 = n;
         }
         if (boneAttr->size() != 0) {
-            idx = ((String*)boneAttr)->WideToLongSigned();
+            idx = ((ECBase::ECString*)boneAttr)->WideToLongSigned();
             unsigned int n = idx + 1;
             if (n <= unkD0) n = unkD0;
             unkD0 = n;

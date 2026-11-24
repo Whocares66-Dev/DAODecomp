@@ -1,13 +1,10 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 #include "XML_Document_Node.h"  // verified class header (tools/adopt.py)
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 class GraphicsStructures {
 public:
@@ -41,6 +38,6 @@ void GraphicsStructures::ReadXMLNodeAmbientLight(void* node, void* out)
     {
         int key2[4];
         ((Gff4::FlatRef*)out)->SetByteField(((Gff4::TemplateView*)((Gff4::FlatRef*)out)->GetTemplateView(key2))->FindFieldById(0x18c4),
-            &(tint = ((String*)&((XML_Document_Node*)node)->GetAttribute(L"UseVariationTint", g_emptyString))->WideToLongSigned() != 0));
+            &(tint = ((ECBase::ECString*)&((XML_Document_Node*)node)->GetAttribute(L"UseVariationTint", g_emptyString))->WideToLongSigned() != 0));
     }
 }

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include "Gff4/TemplateView.h"
 #include "XML_Document_Node.h"
@@ -6,10 +7,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    float WideToFloat();
-};
 
 struct TemplateViewTemporary {
     Gff4::TemplateView view;
@@ -39,13 +36,13 @@ void GraphicsStructures::ReadXMLShapeBox(void* xmlNode, void* flatRef)
     v[2] = 0.0f;
     {
         {
-            v[0] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimX", g_emptyString))->WideToFloat();
+            v[0] = ((ECBase::ECString*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimX", g_emptyString))->WideToFloat();
         }
         {
-            v[1] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimY", g_emptyString))->WideToFloat();
+            v[1] = ((ECBase::ECString*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimY", g_emptyString))->WideToFloat();
         }
         {
-            v[2] = ((String*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimZ", g_emptyString))->WideToFloat();
+            v[2] = ((ECBase::ECString*)&((XML_Document_Node*)xmlNode)->GetAttribute(L"DimZ", g_emptyString))->WideToFloat();
         }
     }
     v[3] = 0.0f;

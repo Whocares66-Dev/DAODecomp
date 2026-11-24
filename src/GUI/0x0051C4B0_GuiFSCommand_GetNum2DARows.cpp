@@ -6,10 +6,6 @@
 
 extern CRules* g_rules;
 
-class String {
-public:
-    unsigned int WideToLongSigned();
-};
 
 struct FSReturnValue {
     int type;
@@ -33,7 +29,7 @@ void GuiFSCommand::GetNum2DARows(GuiMovie* movie, const char* name)
     ECBase::ECString key(name);
     GdaStore* store = g_rules->gdaStore;
     int count = 0;
-    unsigned int tableId = ((String*)&key)->WideToLongSigned();
+    unsigned int tableId = ((ECBase::ECString*)&key)->WideToLongSigned();
     C2DASource* table = reinterpret_cast<C2DASource*>(store->FindTable(tableId));
     if (table) {
         // vf14 returns the signed row count in the game binary.
