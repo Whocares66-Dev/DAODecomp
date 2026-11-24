@@ -3,7 +3,7 @@
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
 };
 
 class OnlineFeatures {
@@ -26,15 +26,14 @@ public:
     int mode;
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x0066C580
 int ScriptCommand::UPLOADSCREENSHOT(int, int)
 {
     int tmp = 0;
-    std::wstring a;
-    std::wstring b;
-    std::wstring c;
+    ECBase::ECString a;
+    ECBase::ECString b;
+    ECBase::ECString c;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&b) == 0)

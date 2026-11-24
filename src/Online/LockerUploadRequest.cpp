@@ -1,9 +1,6 @@
 void __cdecl operator delete(void*) throw();
 #include "../../include/LockerUploadRequest.h"
 
-struct ECMemory {
-};
-
 #include <stddef.h>
 namespace {
 typedef LockerUploadRequest StdLayoutClass0;
