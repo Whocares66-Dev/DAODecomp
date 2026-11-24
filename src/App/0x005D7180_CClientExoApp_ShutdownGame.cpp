@@ -17,7 +17,7 @@ namespace TalkTableContainers {
 using std::_Vector_iterator;
 using std::allocator;
 using std::_Container_base;
-using std::wstring;
+using ECBase::ECString;
 }
 #define std TalkTableContainers
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
@@ -71,7 +71,7 @@ public:
     virtual void v3();
     virtual void v4();
     virtual void v5();
-    virtual unsigned int Hash(std::wstring* name);  // slot 0x18/4 = 6
+    virtual unsigned int Hash(ECBase::ECString* name);  // slot 0x18/4 = 6
 };
 class TokenManager {
 public:
@@ -170,6 +170,24 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+// The file and token names are the caller's temporaries, converted from the literals at the call (no /GS buffer cookie, as the
+// original): inline helpers taking const ECString&.
+__forceinline void RemoveTokenRoot(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->RemoveRoot(tm->inner4.Hash((ECBase::ECString*)&name));
+}
+__forceinline void ClearTokenObject(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->inner4.Hash((ECBase::ECString*)&name));
+}
+
+__forceinline void UnloadTlkFile(const ECBase::ECString& name)
+{
+    g_tlkTable->UnloadFile(name);
+}
+
 // FUNCTION: 0x005D7180
 void CClientExoApp::ShutdownGame()
 {
@@ -182,23 +200,14 @@ void CClientExoApp::ShutdownGame()
     }
     if (g_tlkTable != 0) {
         ((Messages::Observer*)((char*)g_tlkTable + 8))->StopObserving(moduleResourceManager);
-        std::wstring core(L"Core");
-        g_tlkTable->UnloadFile(&core);
+        UnloadTlkFile(L"Core");
     }
     if (gameModeController != 0) {
         gameModeController->Shutdown();
     }
     UnloadModule();
-    {
-        std::wstring objects(L"Objects");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        tm->RemoveRoot(tm->inner4.Hash(&objects));
-    }
-    {
-        std::wstring playerName(L"Player");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        tm->ClearObject(tm->inner4.Hash(&playerName));
-    }
+    RemoveTokenRoot(L"Objects");
+    ClearTokenObject(L"Player");
     if (player != 0) {
         delete player;
         player = 0;
@@ -281,11 +290,7 @@ void CClientExoApp::ShutdownGame()
         groupHostility = 0;
     }
     if (saveLoadProxy != 0) {
-        {
-            std::wstring saveLoad(L"SaveLoad");
-            SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-            tm->ClearObject(tm->inner4.Hash(&saveLoad));
-        }
+        ClearTokenObject(L"SaveLoad");
         if (saveLoadProxy != 0) {
             delete saveLoadProxy;
         }
