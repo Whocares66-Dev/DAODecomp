@@ -225,6 +225,14 @@ public:
     virtual void SetGroupsMask(unsigned int mask);                                   // slot 11, 0x00542920
     virtual unsigned int GetPhysicsDescriptionNames(void* outNames);                 // slot 12, 0x0054DB60
 
+    // An export copy record (12 bytes): UpdateBoundsBoxAndExports 0x005476A0 copies `size` bytes from source to
+    // destination for each one in exportCopies (+0x1E4).
+    struct ExportCopy {
+        unsigned char size;
+        void* source;
+        void* destination;
+    };
+
     // Non-virtual members, at their addresses, with the signatures their matched units compile to
     ObjectNode* FindRootNodeByName(const ECBase::ECString* name);                    // 0x005426E0
     bool CollectNodes(void* filter, std::vector<unsigned int>* outNodes);            // 0x0054B4A0 (the filter's class has no header yet)
