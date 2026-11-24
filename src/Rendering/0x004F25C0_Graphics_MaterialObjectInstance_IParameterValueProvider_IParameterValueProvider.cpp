@@ -1,4 +1,4 @@
-#include "Graphics/MaterialObjectInstance/IParameterValueProvider.h"
+#include "Graphics/MaterialObjectInstance.h"
 
 namespace Math { class VectorUA4f; }
 

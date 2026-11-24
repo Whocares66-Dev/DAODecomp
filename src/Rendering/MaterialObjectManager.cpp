@@ -1,4 +1,5 @@
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialObject.h"
 #define std BuilderStd
 #define ECBase BuilderECBase
 #define Stub BuilderStub

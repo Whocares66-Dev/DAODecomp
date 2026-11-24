@@ -1,9 +1,7 @@
 #pragma once
 #include "Math/Matrix4x4fUA.h"
+#include "ECBase/ECDynArray.h"
 
-namespace ECBase {
-template<class T> struct ECDynArray { T* data; unsigned count; static T s_default; T& At(unsigned i) { return i>=count?s_default:data[i]; } void Resize(unsigned); };
-}
 
 namespace Math {
 class Matrix4x4fArray {
