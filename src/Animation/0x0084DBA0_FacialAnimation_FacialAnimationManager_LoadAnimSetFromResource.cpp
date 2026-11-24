@@ -74,8 +74,8 @@ namespace FacialAnimation {
 class FacialAnimationManager {
 public:
     char pad0[8];
-    stdext::hash_map<ECBase::ECString, void*> unk8;
-    char pad30[0x30];
+    StringMap<unsigned int> unk8;
+    char pad50[0x10];
     ECBase::ECList unk60;
     bool LoadAnimSetFromResource(void* name, Resources* res);
     __forceinline void MountOn(FacialAnimationBlueprint*& bp, OC3Ent::Face::FxAnimSet* set)
@@ -102,7 +102,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(void* name
         set->vf08(1);
         return false;
     }
-    if (!unk8.insert(name, (void**)&res)) {
+    if (!unk8.Insert(*(ECBase::ECString*)name, (unsigned int&)res)) {
         set->vf08(1);
         return false;
     }

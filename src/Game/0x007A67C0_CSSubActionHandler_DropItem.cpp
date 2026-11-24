@@ -5,6 +5,8 @@ struct Vector3;
 // Supply declarations missing from the shared headers without changing layout.
 #include "SubAction.h"
 #include "ItemMove.h"
+#include "ItemPossessor.h"
+#undef GetObject
 
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);
@@ -70,8 +72,8 @@ int CSSubActionHandler::DropItem(void *subAction, void *owner)
             if (item != 0) {
                 RawMove raw;
                 ItemMove *move = (ItemMove *)&raw;
-                ItemLocation *loc = (ItemLocation *)((char *)obj + 0x440);
-                char c = *(char *)loc->RemoveItemFromItsLocation_stdcall(move, item, -1);
+                ItemPossessor *loc = (ItemPossessor *)((char *)obj + 0x440);
+                char c = *(char *)loc->RemoveItemFromItsLocation(move, item, -1);
                 move->~ItemMove();
                 if (c != 0) {
                     void *vt = *(void **)item;

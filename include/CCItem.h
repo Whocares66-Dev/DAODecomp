@@ -43,7 +43,7 @@ public:
     // own slots
     virtual int LoadTemplate(void* resref, bool flag, void* tagInfo);   // slot 112, 0x00755820
     virtual int LoadModel(void* modelName, int unused);             // slot 113, 0x007539B0
-    virtual void ReleaseAnimation();                                // slot 114, 0x00752B80 (the library calls it CCObject::ReleaseAnimation)
+    virtual void ReleaseAnimation();                                // slot 114, 0x00752B80
     virtual void SetStackSize(int size);                            // slot 115, 0x00752BA0
     virtual int ReadEntryFields(CResGFF* gff, unsigned int* structHandle);  // slot 116, 0x00753710
 

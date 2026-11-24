@@ -8,26 +8,9 @@
 #include <NxPhysics.h>
 #include <Multithreading/Mutex.h>
 #include <xutility>
-namespace ECBase {
-template<class T> class ECDynArray { public:
- T* first; T* last; T* end; static T s_default;
- __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
- __forceinline T& at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
- __forceinline T& operator[](unsigned i) { if (i < size()) return at(i); return s_default; }
- void DeleteAll(bool);
-};
-}
-namespace std { template<class T> struct vector {
- int pad[4]; vector(int); void _Tidy() throw(); ~vector() { _Tidy(); }
- void push_back(const T&); void VectorRemoveValue(void**);
-}; }
+#include "ECBase/ECDynArray.h"
+#include "Physics/PhysicsScene.h"
 namespace Physics {
-class PhysicsWorld; class PhysicsScene;
-class PhysicsScene { public:
- int unk0; Multithreading::Mutex mutex; char pad[0x19c - 4 - sizeof(Multithreading::Mutex)];
- PhysicsScene(void*, PhysicsWorld*, int);
- void Simulate(); void FetchResults(); void AddImpulseToAllActors(float*, float*);
-};
 class PhysicsWorld : public IPhysicsWorld { public:
  PhysicsWorld(void*); virtual ~PhysicsWorld();
  virtual void BeginUpdate(); virtual void UpdateScene(void*);
@@ -36,7 +19,7 @@ class PhysicsWorld : public IPhysicsWorld { public:
  virtual void UpdateDebugLines(void*); virtual void AddImpulseToAllActors(unsigned int, float*, float*);
  virtual void AddRadialImpulse();
  void StepScene(PhysicsScene*);
- std::vector<void*> PhysicsWorld_data;
+ ECBase::ECDynArray<PhysicsScene*> scenes;
  int unk14; int unk18; bool unk1C; NxPhysicsSDK* unk20;
 };
 }

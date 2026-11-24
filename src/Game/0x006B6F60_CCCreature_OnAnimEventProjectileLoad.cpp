@@ -65,7 +65,6 @@ class CProjectileManager;
 class AttackRecord;
 class AttackRecordList;
 class CastRecord;
-class CastRecordHolder;
 class LookAt;
 class ScriptVariableTable;
 class SlotItemLocation;
@@ -94,7 +93,7 @@ public:
 extern CRules* g_rules;
 
 
-class CastRecordHolder { public: CastRecord* Get(); };
+
 
 class LookAt {
 public:
@@ -279,7 +278,7 @@ LAB_709f:
         if (state.zz_cmd != 0)
             state.zz_cmd->BuildOnHitEvents((char*)proj + 0x4f8, ar, field_0x4.Get());
     } else if (flags.type == 0x19) {
-        cr = ((CastRecordHolder*)((char*)proj + 0x488))->Get();
+        cr = ((AttackRecordList*)((char*)proj + 0x488))->GetCastRecord();
         cr->operator=(GetCastRecord());
         GetCastRecord()->Reset();
     }

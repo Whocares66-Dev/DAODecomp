@@ -10,13 +10,6 @@ __forceinline const ECBase::ECString& AttributeName(const ECBase::ECString& name
 
 extern ECBase::ECString g_emptyString;
 
-class String {
-public:
-    int WideToLongSigned();
-    float WideToFloat();
-    int pad0[5];
-    int length;
-};
 
 // GetTemplateView writes the four-word view used by the field setters.
 __forceinline void WriteDword(Gff4::FlatRef* out, unsigned id, const unsigned int* value)
@@ -69,12 +62,12 @@ void GraphicsStructures::ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef
         {
             out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
         }
-        String* idStr;
+        ECBase::ECString* idStr;
         {
-            idStr = (String*)&node->GetAttribute(L"ID", g_emptyString);
+            idStr = (ECBase::ECString*)&node->GetAttribute(L"ID", g_emptyString);
         }
         {
-            if (idStr->length != 0) {
+            if (idStr->size() != 0) {
                 unsigned int id = idStr->WideToLongSigned();
                 WriteDword(out, 0x1774, &id);
             }
@@ -83,39 +76,39 @@ void GraphicsStructures::ReadXMLNodeLight(XML_Document_Node* node, Gff4::FlatRef
     }
     {
         float f;
-        WriteFloat(out, 0x1778, &(f = ((String*)&node->GetAttribute(L"Radius", g_emptyString))->WideToFloat()));
+        WriteFloat(out, 0x1778, &(f = ((ECBase::ECString*)&node->GetAttribute(L"Radius", g_emptyString))->WideToFloat()));
     }
     {
         float f;
-        WriteFloat(out, 0x1869, &(f = ((String*)&node->GetAttribute(L"IntensityVariation", g_emptyString))->WideToFloat()));
+        WriteFloat(out, 0x1869, &(f = ((ECBase::ECString*)&node->GetAttribute(L"IntensityVariation", g_emptyString))->WideToFloat()));
     }
     {
         float f;
-        WriteFloat(out, 0x186a, &(f = ((String*)&node->GetAttribute(L"IntensityPeriod", g_emptyString))->WideToFloat()));
+        WriteFloat(out, 0x186a, &(f = ((ECBase::ECString*)&node->GetAttribute(L"IntensityPeriod", g_emptyString))->WideToFloat()));
     }
     {
         float f;
-        WriteFloat(out, 0x186b, &(f = ((String*)&node->GetAttribute(L"IntensityPeriodDelta", g_emptyString))->WideToFloat()));
+        WriteFloat(out, 0x186b, &(f = ((ECBase::ECString*)&node->GetAttribute(L"IntensityPeriodDelta", g_emptyString))->WideToFloat()));
     }
     WriteByte(out, 0x1779,
-        &(b = flag ? true : ((String*)&node->GetAttribute(static_cast<const ECBase::ECString&>(AttributeName(L"IsStatic")), g_emptyString))->WideToLongSigned() != 0));
+        &(b = flag ? true : ((ECBase::ECString*)&node->GetAttribute(static_cast<const ECBase::ECString&>(AttributeName(L"IsStatic")), g_emptyString))->WideToLongSigned() != 0));
     {
         WriteByte(out, 0x1898,
-            &(b = (unsigned char)((String*)&node->GetAttribute(L"AffectsDomain", g_emptyString))->WideToLongSigned()));
+            &(b = (unsigned char)((ECBase::ECString*)&node->GetAttribute(L"AffectsDomain", g_emptyString))->WideToLongSigned()));
     }
     {
         WriteByte(out, 0x18c4,
-            &(b = ((String*)&node->GetAttribute(L"UseVariationTint", g_emptyString))->WideToLongSigned() != 0));
+            &(b = ((ECBase::ECString*)&node->GetAttribute(L"UseVariationTint", g_emptyString))->WideToLongSigned() != 0));
     }
     {
         WriteByte(out, 0x18c9,
-            &(b = (unsigned char)((String*)&node->GetAttribute(L"Version", g_emptyString))->WideToLongSigned()));
+            &(b = (unsigned char)((ECBase::ECString*)&node->GetAttribute(L"Version", g_emptyString))->WideToLongSigned()));
     }
-    String* occ;
+    ECBase::ECString* occ;
     {
-        occ = (String*)&node->GetAttribute(L"CanBeOccluded", g_emptyString);
+        occ = (ECBase::ECString*)&node->GetAttribute(L"CanBeOccluded", g_emptyString);
     }
-    if (occ->length == 0) {
+    if (occ->size() == 0) {
         b = 0;
         WriteByte(out, 0x18c3, &b);
     } else {

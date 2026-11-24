@@ -136,7 +136,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void* instance, void* draw
     int level = 0;
     ((SpeedTreeInstance*)pvVar4)->GetKindLod(kind, &level, &alpha, 0);
     SpeedTreeModelTypes::KindGeometry* geom = currentGeometry;
-    int count = geom->indices._Count;
+    int count = geom->indices.count;
     if (level >= count) {
         level = count - 1;
     }
