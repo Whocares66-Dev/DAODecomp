@@ -1,9 +1,6 @@
 // Candidate for 0x00581550 GraphicsStructures::MeshBuilderXML2::~MeshBuilderXML2
 
-// Keep the standalone interface distinct from the version embedded in XMLBuilderBase.h.
-#define IBuilder StandaloneIBuilder
 #include "XMLParser2/IBuilder.h"  // verified class header (tools/adopt.py)
-#undef IBuilder
 #include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
 
 namespace std {
@@ -48,9 +45,9 @@ public:
     std::vector<void*> unkF0;
     virtual void * TakeResult(void*outResult);
     virtual ~MeshBuilderXML2();
-    virtual void StartElement(void* name, void* attributes);
+    virtual void StartElement(unsigned short* name, unsigned short** attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void Characters(void* text, int length);
+    virtual void CharacterData(const wchar_t* text, int count);
 };
 }
 

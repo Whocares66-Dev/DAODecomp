@@ -33,7 +33,8 @@ Graphics::MaterialObject* Graphics::MaterialObjectBuilderXML2::TakeMaterialObjec
 
 // From src/Rendering/0x005077F0_Graphics_MaterialObjectBuilderXML2_EndElement.cpp
 // FUNCTION: 0x005077F0
-void Graphics::MaterialObjectBuilderXML2::EndElement(const wchar_t* name) {
+void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short* rawName) {
+ const wchar_t* name = (const wchar_t*)rawName;
  if (_wcsicmp(name,L"Meta") == 0) { fEC=0; return; }
  if (!materialObject) { v08.pop_back(); return; }
  ECBase::ECString* p = v08.back();
@@ -58,8 +59,10 @@ Graphics::MaterialObjectBuilderXML2::~MaterialObjectBuilderXML2()
 
 // From src/Rendering/0x00507E00_Graphics_MaterialObjectBuilderXML2_StartElement.cpp
 // FUNCTION: 0x00507E00
-void Graphics::MaterialObjectBuilderXML2::StartElement(const wchar_t* name, const wchar_t** attributes)
+void Graphics::MaterialObjectBuilderXML2::StartElement(unsigned short* rawName, unsigned short** rawAttrs)
 {
+    const wchar_t* name = (const wchar_t*)rawName;
+    const wchar_t** attributes = (const wchar_t**)rawAttrs;
     if (_wcsicmp(name, L"Meta") == 0) {
         fEC = 1;
         return;

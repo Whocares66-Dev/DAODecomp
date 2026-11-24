@@ -45,7 +45,7 @@ struct File {
 namespace GraphicsStructures {
 class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase {
 public:
-    MeshBuilderXML2(void* parser, void* device);
+    MeshBuilderXML2(XMLParser2::IXMLParser* parser, void* device);
     Multithreading::SynchSafePointer<int> unk8;
     void* unk10;
     bool unk14;
@@ -62,9 +62,9 @@ public:
     std::vector<void*> unkF0;
     virtual Multithreading::SynchSafePointer<int> TakeResult();
     virtual ~MeshBuilderXML2();
-    virtual void StartElement(void* name, void* attributes);
+    virtual void StartElement(unsigned short* name, unsigned short** attrs);
     virtual void EndElement(unsigned short* name);
-    virtual void Characters(void* text, int length);
+    virtual void CharacterData(const wchar_t* text, int count);
     void DefineMeshTemplates();
 };
 }

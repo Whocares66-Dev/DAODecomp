@@ -11,12 +11,12 @@ public:
     ECBase::ECDynArray<XMLBuilder*> unk1C;
     bool unk2C;
     int pad30[4];
-    void Characters(const wchar_t* text, int length);
+    void CharacterData(const wchar_t* text, int length);
 };
 }
 
 // FUNCTION: 0x0057FE60
-void GraphicsStructures::MeshBuilderXML2::Characters(const wchar_t* text, int length)
+void GraphicsStructures::MeshBuilderXML2::CharacterData(const wchar_t* text, int length)
 {
     if (!unk2C) {
         if ((unk1C.Back())->unk4 == 4) {

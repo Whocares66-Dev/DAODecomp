@@ -2,12 +2,7 @@
 
 
 namespace XMLParser2 {
-__declspec(noinline) void __cdecl DestroyXMLParser(XMLParserBase* parser)
-{
-    if (parser != 0) {
-        delete parser;
-    }
-}
+void __cdecl DestroyXMLParser(IXMLParser* parser);  // 0x00851640
 }
 
 
@@ -16,8 +11,8 @@ __declspec(noinline) void __cdecl DestroyXMLParser(XMLParserBase* parser)
 // FUNCTION: 0x00852060
 bool XMLParser2::SimpleXMLBuilder::Parse()
 {
-    if (parser != 0) {
-        if (parser->Parse()) {
+    if (unkC != 0) {
+        if (unkC->Parse()) {
             return true;
         }
     }
@@ -47,7 +42,7 @@ void XMLParser2::SimpleXMLBuilder::EndElement(unsigned short* name)
 // From src/Resources/0x008522E0_XMLParser2_SimpleXMLBuilder_SimpleXMLBuilder.cpp
 // FUNCTION: 0x008522E0
 XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(void* arg1, void* arg2, void* arg3)
-    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase((void*)unk0C),
+    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(unkC),
       text(*static_cast<ECBase::ECString*>(arg1)), stack(0) {
 }
 
