@@ -33,13 +33,12 @@ void * RotatePaperdollRightMessage::GetType()
 
 // From src/Messaging/0x00605CC0_RotatePaperdollRightMessage_InitType.cpp
 // FUNCTION: 0x00605CC0
-void * RotatePaperdollRightMessage::InitType()
+void RotatePaperdollRightMessage::InitType()
 {
     if ((DAT_00C331B4 & 1) == 0) {
         DAT_00C331B4 = DAT_00C331B4 | 1;
         DAT_00BFB214.parent = &DAT_00BF0C2C;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x00607A90_RotatePaperdollRightMessage_Create.cpp
@@ -51,7 +50,7 @@ void * RotatePaperdollRightMessage::Create()
 
 // From src/Messaging/0x0060A3E0_RotatePaperdollRightMessage_Clone.cpp
 // FUNCTION: 0x0060A3E0
-void * RotatePaperdollRightMessage::Clone()
+void* RotatePaperdollRightMessage::Clone()
 {
     return new RotatePaperdollRightMessage(*this);
 }

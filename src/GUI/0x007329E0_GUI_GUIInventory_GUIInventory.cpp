@@ -1,39 +1,30 @@
+#include "Messages/Message.h"
 #include "ECBase/ECString.h"
 class FilteredGroupedItemView;
 unsigned int Crc32Wide(const void*, int);
-namespace Messages { class Message { public:
-    Message();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void*);
-    };
-    }
 class PartyBackpackChangedMessage : public Messages::Message { public:
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void*) {} virtual void* GetName();
+    virtual void InitType();
+    virtual void Read(void* stream) {} virtual void* GetName();
     };
 class PartyPlotItemsChangedMessage : public Messages::Message { public:
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void*) {} virtual void* GetName();
+    virtual void InitType();
+    virtual void Read(void* stream) {} virtual void* GetName();
     };
 class ContainerChangedMessage : public Messages::Message { public:
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void*) {} virtual void* GetName();
+    virtual void InitType();
+    virtual void Read(void* stream) {} virtual void* GetName();
     };
 class SelectedGUICharacterChangedMessage : public Messages::Message { public:
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void*) {} virtual void* GetName();
+    virtual void InitType();
+    virtual void Read(void* stream) {} virtual void* GetName();
     };
 class SetItemListFilterMessage;
     class ClearNewlyAcquiredFlagMessage;

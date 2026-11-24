@@ -25,7 +25,7 @@ void* GUI::HideConversationGUIMessage::GetType()
 
 // From src/GUI/0x00608990_GUI_HideConversationGUIMessage_Clone.cpp
 // FUNCTION: 0x00608990
-void * GUI::HideConversationGUIMessage::Clone()
+void* GUI::HideConversationGUIMessage::Clone()
 {
     return new GUI::HideConversationGUIMessage(*this);
 }

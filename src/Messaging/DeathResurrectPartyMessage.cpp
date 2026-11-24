@@ -23,7 +23,7 @@ void* DeathResurrectPartyMessage::GetType()
 
 // From src/Messaging/0x00775610_DeathResurrectPartyMessage_InitType.cpp
 // FUNCTION: 0x00775610
-void * DeathResurrectPartyMessage::InitType()
+void DeathResurrectPartyMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * DeathResurrectPartyMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779140_DeathResurrectPartyMessage_Create.cpp
@@ -49,7 +48,7 @@ void * DeathResurrectPartyMessage::Create()
 
 // From src/Messaging/0x0077F4C0_DeathResurrectPartyMessage_Clone.cpp
 // FUNCTION: 0x0077F4C0
-void * DeathResurrectPartyMessage::Clone()
+void* DeathResurrectPartyMessage::Clone()
 {
     return new DeathResurrectPartyMessage(*this);
 }

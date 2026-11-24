@@ -1,15 +1,10 @@
+#include "Messages/Message.h"
 // Candidate for 0x00766680 GameModePartyPicker::RegisterHandler_PanCameraRightMessage.
 
-#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
 
 using Messages::ClassInfo;
 
-namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-}
 
 struct PanCameraRightMessage {
     static ClassInfo s_classInfo;

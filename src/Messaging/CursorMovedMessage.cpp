@@ -23,7 +23,7 @@ void* CursorMovedMessage::GetType()
 
 // From src/Messaging/0x007719E0_CursorMovedMessage_InitType.cpp
 // FUNCTION: 0x007719E0
-void * CursorMovedMessage::InitType()
+void CursorMovedMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * CursorMovedMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776E00_CursorMovedMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * CursorMovedMessage::Create()
 
 // From src/Messaging/0x0077A090_CursorMovedMessage_Clone.cpp
 // FUNCTION: 0x0077A090
-void * CursorMovedMessage::Clone()
+void* CursorMovedMessage::Clone()
 {
     return new CursorMovedMessage(*this);
 }

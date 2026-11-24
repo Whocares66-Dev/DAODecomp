@@ -1,6 +1,6 @@
+#include "Messages/Message.h"
 #include "ECBase/ECString.h"
 namespace Messages {
-struct ClassInfo { void* unk0; void* parent; };
 class MessageReceiver { public: MessageReceiver(); virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
 class Observer { public: virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; };
 class MessageObserver : public MessageReceiver, public Observer { public: virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); };

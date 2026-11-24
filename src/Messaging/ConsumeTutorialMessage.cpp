@@ -25,7 +25,7 @@ void* ConsumeTutorialMessage::GetType()
 
 // From src/Messaging/0x00772FF0_ConsumeTutorialMessage_InitType.cpp
 // FUNCTION: 0x00772FF0
-void* ConsumeTutorialMessage::InitType()
+void ConsumeTutorialMessage::InitType()
 {
     if ((DAT_00C35034 & 1) == 0) {
         DAT_00C35034 = DAT_00C35034 | 1;
@@ -39,7 +39,6 @@ void* ConsumeTutorialMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007779A0_ConsumeTutorialMessage_Create.cpp

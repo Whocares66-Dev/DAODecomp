@@ -21,7 +21,7 @@ void* DropItemMessage::GetType()
 
 // From src/Messaging/0x007737C0_DropItemMessage_InitType.cpp
 // FUNCTION: 0x007737C0
-void* DropItemMessage::InitType()
+void DropItemMessage::InitType()
 {
     if ((DropItemMessage::GetType::s_guard & 1) == 0) {
         DropItemMessage::GetType::s_guard = DropItemMessage::GetType::s_guard | 1;
@@ -35,7 +35,6 @@ void* DropItemMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778970_DropItemMessage_Create.cpp
@@ -48,7 +47,7 @@ void* DropItemMessage::Create()
 
 // From src/Messaging/0x0077CAB0_DropItemMessage_Clone.cpp
 // FUNCTION: 0x0077CAB0
-void * DropItemMessage::Clone()
+void* DropItemMessage::Clone()
 {
     DropItemMessage* p = new DropItemMessage(*this);
     return p;

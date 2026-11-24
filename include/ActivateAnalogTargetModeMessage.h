@@ -1,28 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void vf14();
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    GameMessage() {}
-    GameMessage(const GameMessage& other) : Message(other) {}
-    static Message* Create();
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
-}
 
 class ActivateAnalogTargetModeMessage : public Messages::GameMessage {
 public:
@@ -30,7 +8,7 @@ public:
     ActivateAnalogTargetModeMessage(const ActivateAnalogTargetModeMessage& other) : Messages::GameMessage(other) {}
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual void* GetName();
     virtual void vf1C();
     virtual void GetClearColor();

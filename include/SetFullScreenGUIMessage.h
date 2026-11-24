@@ -1,25 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message&);
-    static ClassInfo s_classInfo;
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void*);
-};
-class GameMessage : public Message {
-public:
-    struct GetType { static unsigned int s_guard; };
-    static ClassInfo s_classInfo;
-};
-}
 class SetFullScreenGUIMessage : public Messages::GameMessage {
 public:
     SetFullScreenGUIMessage();
@@ -27,9 +8,9 @@ public:
     SetFullScreenGUIMessage(const SetFullScreenGUIMessage&);
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual ~SetFullScreenGUIMessage();
-    virtual void Read_UInt(void*);
+    virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();
     virtual void vf20();

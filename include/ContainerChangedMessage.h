@@ -1,29 +1,15 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-}
 
 class ContainerChangedMessage : public Messages::Message {
 public:
     ContainerChangedMessage() {}
-    virtual void Read_UInt(void* stream) {}
+    virtual void Read(void* stream) {}
     virtual void* GetName();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType {

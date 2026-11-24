@@ -37,7 +37,7 @@ void* CharGenAssignAbilityMessage::GetType()
 
 // From src/Messaging/0x007FC320_CharGenAssignAbilityMessage_InitType.cpp
 // FUNCTION: 0x007FC320
-void* CharGenAssignAbilityMessage::InitType()
+void CharGenAssignAbilityMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -51,7 +51,6 @@ void* CharGenAssignAbilityMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007FC380_CharGenAssignAbilityMessage_Read.cpp

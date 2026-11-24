@@ -23,7 +23,7 @@ void* UsePlotActionMessage::GetType()
 
 // From src/Messaging/0x00773660_UsePlotActionMessage_InitType.cpp
 // FUNCTION: 0x00773660
-void * UsePlotActionMessage::InitType()
+void UsePlotActionMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * UsePlotActionMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778130_UsePlotActionMessage_Create.cpp
@@ -49,7 +48,7 @@ void * UsePlotActionMessage::Create()
 
 // From src/Messaging/0x0077C810_UsePlotActionMessage_Clone.cpp
 // FUNCTION: 0x0077C810
-void * UsePlotActionMessage::Clone()
+void* UsePlotActionMessage::Clone()
 {
     return new UsePlotActionMessage(*this);
 }

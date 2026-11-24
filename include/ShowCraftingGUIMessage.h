@@ -1,34 +1,15 @@
 #pragma once
-#include "Messages/ClassInfo.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    GameMessage() : Message() {}
-    static ClassInfo s_classInfo;
-};
-}
+#include "Messages/GameMessage.h"
 class ShowCraftingGUIMessage : public Messages::GameMessage {
 public:
     ShowCraftingGUIMessage() : Messages::GameMessage() { unk4 = 0; }
     ShowCraftingGUIMessage(const ShowCraftingGUIMessage& other) : Messages::GameMessage(other) { unk4 = other.unk4; }
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual void vf0C();
     virtual ~ShowCraftingGUIMessage();
-    virtual void Read_UInt(void* stream);
+    virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();
     virtual void vf20();

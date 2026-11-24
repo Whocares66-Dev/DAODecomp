@@ -23,7 +23,7 @@ void* SelectHostileUnderCursorMessage::GetType()
 
 // From src/Messaging/0x00774090_SelectHostileUnderCursorMessage_InitType.cpp
 // FUNCTION: 0x00774090
-void * SelectHostileUnderCursorMessage::InitType()
+void SelectHostileUnderCursorMessage::InitType()
 {
     if ((SelectHostileUnderCursorMessage::GetType::s_guard & 1) == 0) {
         SelectHostileUnderCursorMessage::GetType::s_guard = SelectHostileUnderCursorMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * SelectHostileUnderCursorMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776550_SelectHostileUnderCursorMessage_Create.cpp
@@ -49,7 +48,7 @@ void * SelectHostileUnderCursorMessage::Create()
 
 // From src/Messaging/0x0077D700_SelectHostileUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077D700
-void * SelectHostileUnderCursorMessage::Clone()
+void* SelectHostileUnderCursorMessage::Clone()
 {
     return new SelectHostileUnderCursorMessage(*this);
 }

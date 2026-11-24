@@ -23,7 +23,7 @@ void* ToggleFullPartySelectMessage::GetType()
 
 // From src/Messaging/0x00773E90_ToggleFullPartySelectMessage_InitType.cpp
 // FUNCTION: 0x00773E90
-void* ToggleFullPartySelectMessage::InitType()
+void ToggleFullPartySelectMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* ToggleFullPartySelectMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776410_ToggleFullPartySelectMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * ToggleFullPartySelectMessage::Create()
 
 // From src/Messaging/0x0077D460_ToggleFullPartySelectMessage_Clone.cpp
 // FUNCTION: 0x0077D460
-void * ToggleFullPartySelectMessage::Clone()
+void* ToggleFullPartySelectMessage::Clone()
 {
     return new ToggleFullPartySelectMessage(*this);
 }

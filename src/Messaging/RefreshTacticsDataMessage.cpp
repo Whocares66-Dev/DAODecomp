@@ -25,7 +25,7 @@ void* RefreshTacticsDataMessage::GetType()
 
 // From src/Messaging/0x007AC2E0_RefreshTacticsDataMessage_InitType.cpp
 // FUNCTION: 0x007AC2E0
-void * RefreshTacticsDataMessage::InitType()
+void RefreshTacticsDataMessage::InitType()
 {
     if ((RefreshTacticsDataMessage::GetType::s_guard & 1) == 0) {
         RefreshTacticsDataMessage::GetType::s_guard = RefreshTacticsDataMessage::GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void * RefreshTacticsDataMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007AC660_RefreshTacticsDataMessage_Create.cpp
@@ -51,7 +50,7 @@ void * RefreshTacticsDataMessage::Create()
 
 // From src/Messaging/0x007ACAE0_RefreshTacticsDataMessage_Clone.cpp
 // FUNCTION: 0x007ACAE0
-void * RefreshTacticsDataMessage::Clone()
+void* RefreshTacticsDataMessage::Clone()
 {
     return new RefreshTacticsDataMessage(*this);
 }

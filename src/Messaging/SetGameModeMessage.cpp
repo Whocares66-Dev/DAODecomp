@@ -23,7 +23,7 @@ void* SetGameModeMessage::GetType()
 
 // From src/Messaging/0x00771580_SetGameModeMessage_InitType.cpp
 // FUNCTION: 0x00771580
-void* SetGameModeMessage::InitType()
+void SetGameModeMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* SetGameModeMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776750_SetGameModeMessage_Create.cpp

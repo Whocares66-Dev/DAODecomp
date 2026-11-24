@@ -25,7 +25,7 @@ void* UnpauseMessage::GetType()
 
 // From src/Messaging/0x00774840_UnpauseMessage_InitType.cpp
 // FUNCTION: 0x00774840
-void * UnpauseMessage::InitType()
+void UnpauseMessage::InitType()
 {
     if ((DAT_00C34674 & 1) == 0) {
         DAT_00C34674 = DAT_00C34674 | 1;
@@ -39,7 +39,6 @@ void * UnpauseMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007786D0_UnpauseMessage_Create.cpp
@@ -51,7 +50,7 @@ void * UnpauseMessage::Create()
 
 // From src/Messaging/0x0077E0A0_UnpauseMessage_Clone.cpp
 // FUNCTION: 0x0077E0A0
-void * UnpauseMessage::Clone()
+void* UnpauseMessage::Clone()
 {
     return new UnpauseMessage(*this);
 }

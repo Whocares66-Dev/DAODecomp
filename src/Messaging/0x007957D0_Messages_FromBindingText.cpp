@@ -1,3 +1,4 @@
+#include "Messages/Message.h"
 #include "Messages/InputStringDataStream.h"
 
 namespace std {
@@ -8,14 +9,6 @@ template<> __declspec(noinline) basic_string<wchar_t>& basic_string<wchar_t>::op
 
 namespace Messages {
 
-struct Message {
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Read(InputStringDataStream* ds);
-};
 
 class MessageFactory {
 public:

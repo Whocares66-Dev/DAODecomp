@@ -39,7 +39,7 @@ void* FindAbilityChainsMessage::GetType()
 
 // From src/Messaging/0x00717C40_FindAbilityChainsMessage_InitType.cpp
 // FUNCTION: 0x00717C40
-void* FindAbilityChainsMessage::InitType()
+void FindAbilityChainsMessage::InitType()
 {
     if ((DAT_00C36278 & 1) == 0) {
         DAT_00C36278 = DAT_00C36278 | 1;
@@ -53,7 +53,6 @@ void* FindAbilityChainsMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00717CA0_FindAbilityChainsMessage_Read.cpp

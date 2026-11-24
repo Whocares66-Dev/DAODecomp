@@ -1,6 +1,6 @@
+#include "Messages/GameMessage.h"
 // Candidate for 0x0064D0F0 GameModePregame::RegisterHandler_ShowCreditsMessage.
 
-#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
 // The handler header also carries minimal receiver declarations.
 #define GameMode HandlerGameMode
@@ -16,15 +16,6 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 using Messages::ClassInfo;
 
 namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
 struct ShowCreditsMessage {
     static ClassInfo s_classInfo;
     struct GetType {

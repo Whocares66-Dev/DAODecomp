@@ -26,7 +26,7 @@ void* PerformUseObjectMessage::GetType()
 
 // From src/Messaging/0x00773B70_PerformUseObjectMessage_InitType.cpp
 // FUNCTION: 0x00773B70
-void* PerformUseObjectMessage::InitType()
+void PerformUseObjectMessage::InitType()
 {
     if ((DAT_00C360E0 & 1) == 0) {
         DAT_00C360E0 = DAT_00C360E0 | 1;
@@ -40,7 +40,6 @@ void* PerformUseObjectMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778590_PerformUseObjectMessage_Create.cpp
@@ -52,7 +51,7 @@ void* PerformUseObjectMessage::Create()
 
 // From src/Messaging/0x0077CFF0_PerformUseObjectMessage_Clone.cpp
 // FUNCTION: 0x0077CFF0
-void * PerformUseObjectMessage::Clone()
+void* PerformUseObjectMessage::Clone()
 {
     return new PerformUseObjectMessage(*this);
 }

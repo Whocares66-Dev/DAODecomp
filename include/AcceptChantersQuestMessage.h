@@ -1,26 +1,8 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include <new>
 #include <stdlib.h>
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message() {}
-    virtual void vf14(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
 
 class AcceptChantersQuestMessage : public Messages::GameMessage {
 public:
@@ -32,8 +14,8 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf14(void* stream);
+    virtual void InitType();
+    virtual void Read(void* stream);
     static void* Create();
     static Messages::ClassInfo s_classInfo;
     int field4;

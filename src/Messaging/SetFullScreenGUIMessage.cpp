@@ -25,7 +25,7 @@ void* SetFullScreenGUIMessage::GetType()
 
 // From src/Messaging/0x00605E50_SetFullScreenGUIMessage_InitType.cpp
 // FUNCTION: 0x00605E50
-void * SetFullScreenGUIMessage::InitType()
+void SetFullScreenGUIMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -41,7 +41,6 @@ void * SetFullScreenGUIMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00605EB0_SetFullScreenGUIMessage_SetFullScreenGUIMessage_constSetFullScreenGUIMessage.cpp
@@ -53,7 +52,7 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const SetFullScreenGUIMessage& 
 
 // From src/Messaging/0x0060A680_SetFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0060A680
-void * SetFullScreenGUIMessage::Clone()
+void* SetFullScreenGUIMessage::Clone()
 {
     return new SetFullScreenGUIMessage(*this);
 }

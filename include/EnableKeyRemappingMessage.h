@@ -1,26 +1,8 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 
 #include <xstring>
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
 
 class EnableKeyRemappingMessage : public Messages::GameMessage {
 public:
@@ -33,9 +15,9 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual ~EnableKeyRemappingMessage();
-    virtual void Read_UInt(void* stream);
+    virtual void Read(void* stream);
     static Messages::ClassInfo s_classInfo;
     std::wstring name;
     int unk20;

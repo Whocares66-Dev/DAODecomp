@@ -31,13 +31,12 @@ void* UnselectAllScreenshotsMessage::Clone()
 
 // From src/Messaging/0x00621850_UnselectAllScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x00621850
-void* UnselectAllScreenshotsMessage::InitType()
+void UnselectAllScreenshotsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x00621870_UnselectAllScreenshotsMessage_GetName.cpp

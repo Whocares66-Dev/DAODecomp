@@ -24,7 +24,7 @@ void* CharGenSelectNameMessage::GetType()
 
 // From src/Messaging/0x007351E0_CharGenSelectNameMessage_InitType.cpp
 // FUNCTION: 0x007351E0
-void * CharGenSelectNameMessage::InitType()
+void CharGenSelectNameMessage::InitType()
 {
     if ((CharGenSelectNameMessage::GetType::s_guard & 1) == 0) {
         CharGenSelectNameMessage::GetType::s_guard = CharGenSelectNameMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void * CharGenSelectNameMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00735240_CharGenSelectNameMessage_GetName.cpp

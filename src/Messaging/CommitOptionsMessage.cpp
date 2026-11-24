@@ -23,7 +23,7 @@ void* CommitOptionsMessage::GetType()
 
 // From src/Messaging/0x00413E90_CommitOptionsMessage_InitType.cpp
 // FUNCTION: 0x00413E90
-void* CommitOptionsMessage::InitType()
+void CommitOptionsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,12 +37,11 @@ void* CommitOptionsMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x004141E0_CommitOptionsMessage_Clone.cpp
 // FUNCTION: 0x004141E0
-void * CommitOptionsMessage::Clone()
+void* CommitOptionsMessage::Clone()
 {
     return new CommitOptionsMessage(*this);
 }

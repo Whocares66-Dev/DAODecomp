@@ -20,13 +20,12 @@ void * ReConnectMessage::GetType()
 
 // From src/Messaging/0x004744E0_ReConnectMessage_InitType.cpp
 // FUNCTION: 0x004744E0
-void * ReConnectMessage::InitType()
+void ReConnectMessage::InitType()
 {
     if ((ReConnectMessage::GetType::s_guard & 1) == 0) {
         ReConnectMessage::GetType::s_guard = ReConnectMessage::GetType::s_guard | 1;
         ReConnectMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x00475040_ReConnectMessage_Create.cpp
@@ -38,7 +37,7 @@ void * __cdecl ReConnectMessage::Create()
 
 // From src/Messaging/0x00475980_ReConnectMessage_Clone.cpp
 // FUNCTION: 0x00475980
-void * ReConnectMessage::Clone()
+void* ReConnectMessage::Clone()
 {
     return new ReConnectMessage(*this);
 }

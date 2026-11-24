@@ -33,7 +33,7 @@ void* AutoLevelUpMessage::GetType()
 
 // From src/Messaging/0x0064DC90_AutoLevelUpMessage_InitType.cpp
 // FUNCTION: 0x0064DC90
-void* AutoLevelUpMessage::InitType()
+void AutoLevelUpMessage::InitType()
 {
     if ((DAT_00C34A90 & 1) == 0) {
         DAT_00C34A90 = DAT_00C34A90 | 1;
@@ -47,12 +47,11 @@ void* AutoLevelUpMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00652650_AutoLevelUpMessage_Clone.cpp
 // FUNCTION: 0x00652650
-void * AutoLevelUpMessage::Clone()
+void* AutoLevelUpMessage::Clone()
 {
     return new AutoLevelUpMessage(*this);
 }

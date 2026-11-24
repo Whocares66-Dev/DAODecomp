@@ -43,7 +43,7 @@ void * CharGenSelectAppearanceAndSoundSetMessage::GetType()
 
 // From src/Messaging/0x00734FC0_CharGenSelectAppearanceAndSoundSetMessage_InitType.cpp
 // FUNCTION: 0x00734FC0
-void * CharGenSelectAppearanceAndSoundSetMessage::InitType()
+void CharGenSelectAppearanceAndSoundSetMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -57,7 +57,6 @@ void * CharGenSelectAppearanceAndSoundSetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00735020_CharGenSelectAppearanceAndSoundSetMessage_Read.cpp
@@ -93,7 +92,7 @@ void * CharGenSelectAppearanceAndSoundSetMessage::Create()
 
 // From src/Messaging/0x007364A0_CharGenSelectAppearanceAndSoundSetMessage_Clone.cpp
 // FUNCTION: 0x007364A0
-void * CharGenSelectAppearanceAndSoundSetMessage::Clone()
+void* CharGenSelectAppearanceAndSoundSetMessage::Clone()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage(*this);
 }

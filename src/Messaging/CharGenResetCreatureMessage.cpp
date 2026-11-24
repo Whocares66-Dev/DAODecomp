@@ -23,7 +23,7 @@ void* CharGenResetCreatureMessage::GetType()
 
 // From src/Messaging/0x00734720_CharGenResetCreatureMessage_InitType.cpp
 // FUNCTION: 0x00734720
-void * CharGenResetCreatureMessage::InitType()
+void CharGenResetCreatureMessage::InitType()
 {
     if ((CharGenResetCreatureMessage::GetType::s_guard & 1) == 0) {
         CharGenResetCreatureMessage::GetType::s_guard = CharGenResetCreatureMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * CharGenResetCreatureMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00734780_CharGenResetCreatureMessage_GetName.cpp
@@ -57,7 +56,7 @@ void * CharGenResetCreatureMessage::Create()
 
 // From src/Messaging/0x00736140_CharGenResetCreatureMessage_Clone.cpp
 // FUNCTION: 0x00736140
-void * CharGenResetCreatureMessage::Clone()
+void* CharGenResetCreatureMessage::Clone()
 {
     return new CharGenResetCreatureMessage(*this);
 }

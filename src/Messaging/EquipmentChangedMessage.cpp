@@ -16,20 +16,19 @@ void * EquipmentChangedMessage::GetType()
 
 // From src/Messaging/0x007B1E40_EquipmentChangedMessage_Clone.cpp
 // FUNCTION: 0x007B1E40
-void * EquipmentChangedMessage::Clone()
+void* EquipmentChangedMessage::Clone()
 {
     return new EquipmentChangedMessage(*this);
 }
 
 // From src/Messaging/0x007B1EB0_EquipmentChangedMessage_InitType.cpp
 // FUNCTION: 0x007B1EB0
-void * EquipmentChangedMessage::InitType()
+void EquipmentChangedMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)1;
 }
 
 // From src/Messaging/0x007B1ED0_EquipmentChangedMessage_GetName.cpp

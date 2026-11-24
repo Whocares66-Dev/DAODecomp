@@ -1,19 +1,5 @@
 #pragma once
-#include "Messages/ClassInfo.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message&);
-    static ClassInfo s_classInfo;
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-};
-}
+#include "Messages/Message.h"
 namespace GUI {
 class ShowContainerGUIMessage : public Messages::Message {
 public:
@@ -25,7 +11,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    virtual void Read_UInt(void* stream);
+    virtual void Read(void* stream);
     unsigned int container;
     unsigned char canAddItems;
 };

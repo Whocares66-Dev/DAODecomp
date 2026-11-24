@@ -25,7 +25,7 @@ void* CycleFullScreenGUIRightMessage::GetType()
 
 // From src/Messaging/0x007730F0_CycleFullScreenGUIRightMessage_InitType.cpp
 // FUNCTION: 0x007730F0
-void* CycleFullScreenGUIRightMessage::InitType()
+void CycleFullScreenGUIRightMessage::InitType()
 {
     if ((DAT_00C331E8 & 1) == 0) {
         DAT_00C331E8 = DAT_00C331E8 | 1;
@@ -39,7 +39,6 @@ void* CycleFullScreenGUIRightMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777A80_CycleFullScreenGUIRightMessage_Create.cpp

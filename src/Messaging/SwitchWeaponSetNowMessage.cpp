@@ -23,7 +23,7 @@ void* SwitchWeaponSetNowMessage::GetType()
 
 // From src/Messaging/0x00773990_SwitchWeaponSetNowMessage_InitType.cpp
 // FUNCTION: 0x00773990
-void* SwitchWeaponSetNowMessage::InitType()
+void SwitchWeaponSetNowMessage::InitType()
 {
     if ((SwitchWeaponSetNowMessage::GetType::s_guard & 1) == 0) {
         SwitchWeaponSetNowMessage::GetType::s_guard = SwitchWeaponSetNowMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* SwitchWeaponSetNowMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778B70_SwitchWeaponSetNowMessage_Create.cpp

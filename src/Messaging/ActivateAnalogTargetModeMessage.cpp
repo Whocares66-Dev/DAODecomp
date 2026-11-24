@@ -24,7 +24,7 @@ void * ActivateAnalogTargetModeMessage::GetType()
 
 // From src/Messaging/0x007723E0_ActivateAnalogTargetModeMessage_InitType.cpp
 // FUNCTION: 0x007723E0
-void * ActivateAnalogTargetModeMessage::InitType()
+void ActivateAnalogTargetModeMessage::InitType()
 {
     if ((ActivateAnalogTargetModeMessage::GetType::s_guard & 1) == 0) {
         ActivateAnalogTargetModeMessage::GetType::s_guard = ActivateAnalogTargetModeMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void * ActivateAnalogTargetModeMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777340_ActivateAnalogTargetModeMessage_Create.cpp
@@ -50,7 +49,7 @@ Messages::Message * ActivateAnalogTargetModeMessage::Create()
 
 // From src/Messaging/0x0077AE90_ActivateAnalogTargetModeMessage_Clone.cpp
 // FUNCTION: 0x0077AE90
-void * ActivateAnalogTargetModeMessage::Clone()
+void* ActivateAnalogTargetModeMessage::Clone()
 {
     return new ActivateAnalogTargetModeMessage(*this);
 }

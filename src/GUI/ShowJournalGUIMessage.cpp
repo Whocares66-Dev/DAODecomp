@@ -38,20 +38,19 @@ void * GUI::ShowJournalGUIMessage::GetType()
 
 // From src/GUI/0x00608600_GUI_ShowJournalGUIMessage_Clone.cpp
 // FUNCTION: 0x00608600
-void * GUI::ShowJournalGUIMessage::Clone()
+void* GUI::ShowJournalGUIMessage::Clone()
 {
     return new GUI::ShowJournalGUIMessage(*this);
 }
 
 // From src/GUI/0x00608670_GUI_ShowJournalGUIMessage_InitType.cpp
 // FUNCTION: 0x00608670
-void * GUI::ShowJournalGUIMessage::InitType()
+void GUI::ShowJournalGUIMessage::InitType()
 {
     if ((DAT_00C33280 & 1) == 0) {
         DAT_00C33280 = DAT_00C33280 | 1;
         DAT_00BFB4F0.parent = &DAT_00BF0C2C;
     }
-    return (void *)0x1;
 }
 
 // From src/GUI/0x00608690_GUI_ShowJournalGUIMessage_GetName.cpp

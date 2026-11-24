@@ -24,7 +24,7 @@ void* GUI::GoToOnlineProfileMessage::GetType()
 
 // From src/GUI/0x00609AE0_GUI_GoToOnlineProfileMessage_Clone.cpp
 // FUNCTION: 0x00609AE0
-void * GUI::GoToOnlineProfileMessage::Clone()
+void* GUI::GoToOnlineProfileMessage::Clone()
 {
     return new GoToOnlineProfileMessage(*this);
 }

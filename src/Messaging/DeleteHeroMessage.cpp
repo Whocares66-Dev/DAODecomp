@@ -23,7 +23,7 @@ void* DeleteHeroMessage::GetType()
 
 // From src/Messaging/0x00773490_DeleteHeroMessage_InitType.cpp
 // FUNCTION: 0x00773490
-void * DeleteHeroMessage::InitType()
+void DeleteHeroMessage::InitType()
 {
     if ((DeleteHeroMessage::GetType::s_guard & 1) == 0) {
         DeleteHeroMessage::GetType::s_guard = DeleteHeroMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * DeleteHeroMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777F40_DeleteHeroMessage_Create.cpp
@@ -49,7 +48,7 @@ void * DeleteHeroMessage::Create(void)
 
 // From src/Messaging/0x0077C560_DeleteHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C560
-void * DeleteHeroMessage::Clone()
+void* DeleteHeroMessage::Clone()
 {
     return new DeleteHeroMessage(*this);
 }

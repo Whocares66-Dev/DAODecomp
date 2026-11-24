@@ -25,7 +25,7 @@ void* CharGenStartAppearanceSceneMessage::GetType()
 
 // From src/Messaging/0x00734E50_CharGenStartAppearanceSceneMessage_InitType.cpp
 // FUNCTION: 0x00734E50
-void* CharGenStartAppearanceSceneMessage::InitType()
+void CharGenStartAppearanceSceneMessage::InitType()
 {
     if ((DAT_00C36A94 & 1) == 0) {
         DAT_00C36A94 = DAT_00C36A94 | 1;
@@ -41,7 +41,6 @@ void* CharGenStartAppearanceSceneMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00734EB0_CharGenStartAppearanceSceneMessage_GetName.cpp

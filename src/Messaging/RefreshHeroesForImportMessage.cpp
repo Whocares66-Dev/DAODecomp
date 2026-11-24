@@ -23,7 +23,7 @@ void* RefreshHeroesForImportMessage::GetType()
 
 // From src/Messaging/0x00773390_RefreshHeroesForImportMessage_InitType.cpp
 // FUNCTION: 0x00773390
-void * RefreshHeroesForImportMessage::InitType()
+void RefreshHeroesForImportMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * RefreshHeroesForImportMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777E60_RefreshHeroesForImportMessage_Create.cpp
@@ -49,7 +48,7 @@ void * RefreshHeroesForImportMessage::Create()
 
 // From src/Messaging/0x0077C3A0_RefreshHeroesForImportMessage_Clone.cpp
 // FUNCTION: 0x0077C3A0
-void * RefreshHeroesForImportMessage::Clone()
+void* RefreshHeroesForImportMessage::Clone()
 {
     return new RefreshHeroesForImportMessage(*this);
 }

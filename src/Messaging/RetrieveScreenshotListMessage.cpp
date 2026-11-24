@@ -24,20 +24,19 @@ void* RetrieveScreenshotListMessage::GetType()
 
 // From src/Messaging/0x006212F0_RetrieveScreenshotListMessage_Clone.cpp
 // FUNCTION: 0x006212F0
-void * RetrieveScreenshotListMessage::Clone()
+void* RetrieveScreenshotListMessage::Clone()
 {
     return new RetrieveScreenshotListMessage(*this);
 }
 
 // From src/Messaging/0x00621360_RetrieveScreenshotListMessage_InitType.cpp
 // FUNCTION: 0x00621360
-void* RetrieveScreenshotListMessage::InitType()
+void RetrieveScreenshotListMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x00621380_RetrieveScreenshotListMessage_GetName.cpp

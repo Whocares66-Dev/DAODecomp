@@ -1,3 +1,4 @@
+#include "Messages/Message.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // Preserve the receiver layout while importing the template and its overload list.
@@ -31,7 +32,6 @@ ClassNode GUISystem::s_classInfo;
 }
 namespace Messages {
 struct MessageClassNode { int unk0; void* parent; };
-class Message { public: static MessageClassNode s_classInfo; };
 }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

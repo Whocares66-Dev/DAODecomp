@@ -24,7 +24,7 @@ void* ShowCraftingGUIMessage::GetType()
 
 // From src/Messaging/0x00606080_ShowCraftingGUIMessage_InitType.cpp
 // FUNCTION: 0x00606080
-void* ShowCraftingGUIMessage::InitType()
+void ShowCraftingGUIMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* ShowCraftingGUIMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x006072E0_ShowCraftingGUIMessage_Create.cpp

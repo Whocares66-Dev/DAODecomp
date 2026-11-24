@@ -31,13 +31,12 @@ void* AddInEnableMessage::Clone()
 
 // From src/Messaging/0x00722FD0_AddInEnableMessage_InitType.cpp
 // FUNCTION: 0x00722FD0
-void* AddInEnableMessage::InitType()
+void AddInEnableMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x00722FF0_AddInEnableMessage_GetName.cpp

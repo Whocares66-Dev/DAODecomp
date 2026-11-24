@@ -24,7 +24,7 @@ void* ApplyPartyPickerChangesMessage::GetType()
 
 // From src/Messaging/0x00774450_ApplyPartyPickerChangesMessage_InitType.cpp
 // FUNCTION: 0x00774450
-void * ApplyPartyPickerChangesMessage::InitType()
+void ApplyPartyPickerChangesMessage::InitType()
 {
     if ((ApplyPartyPickerChangesMessage::GetType::s_guard & 1) == 0) {
         ApplyPartyPickerChangesMessage::GetType::s_guard = ApplyPartyPickerChangesMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void * ApplyPartyPickerChangesMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007768B0_ApplyPartyPickerChangesMessage_Create.cpp
@@ -50,7 +49,7 @@ void * ApplyPartyPickerChangesMessage::Create()
 
 // From src/Messaging/0x0077DC40_ApplyPartyPickerChangesMessage_Clone.cpp
 // FUNCTION: 0x0077DC40
-void * ApplyPartyPickerChangesMessage::Clone()
+void* ApplyPartyPickerChangesMessage::Clone()
 {
     return new ApplyPartyPickerChangesMessage(*this);
 }

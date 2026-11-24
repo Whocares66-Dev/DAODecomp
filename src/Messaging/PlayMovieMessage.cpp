@@ -26,20 +26,19 @@ void * PlayMovieMessage::GetType()
 
 // From src/Messaging/0x0051C8C0_PlayMovieMessage_Clone.cpp
 // FUNCTION: 0x0051C8C0
-void * PlayMovieMessage::Clone()
+void* PlayMovieMessage::Clone()
 {
     return new PlayMovieMessage(*this);
 }
 
 // From src/Messaging/0x0051C930_PlayMovieMessage_InitType.cpp
 // FUNCTION: 0x0051C930
-void * PlayMovieMessage::InitType()
+void PlayMovieMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x0051C950_PlayMovieMessage_GetName.cpp

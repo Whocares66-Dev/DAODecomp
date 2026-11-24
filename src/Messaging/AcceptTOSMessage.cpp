@@ -23,20 +23,19 @@ void * AcceptTOSMessage::GetType()
 
 // From src/Messaging/0x0061A500_AcceptTOSMessage_Clone.cpp
 // FUNCTION: 0x0061A500
-void * AcceptTOSMessage::Clone()
+void* AcceptTOSMessage::Clone()
 {
     return new AcceptTOSMessage(*this);
 }
 
 // From src/Messaging/0x0061A570_AcceptTOSMessage_InitType.cpp
 // FUNCTION: 0x0061A570
-void * AcceptTOSMessage::InitType()
+void AcceptTOSMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x0061A590_AcceptTOSMessage_GetName.cpp

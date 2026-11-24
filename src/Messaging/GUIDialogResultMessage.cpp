@@ -21,13 +21,12 @@ void * GUIDialogResultMessage::GetType()
 
 // From src/Messaging/0x005D4910_GUIDialogResultMessage_InitType.cpp
 // FUNCTION: 0x005D4910
-void * GUIDialogResultMessage::InitType()
+void GUIDialogResultMessage::InitType()
 {
     if ((GUIDialogResultMessage::GetType::s_guard & 1) == 0) {
         GUIDialogResultMessage::GetType::s_guard = GUIDialogResultMessage::GetType::s_guard | 1;
         GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x005D4930_GUIDialogResultMessage_GUIDialogResultMessage_constGUIDialogResultMessage.cpp
@@ -46,7 +45,7 @@ void * GUIDialogResultMessage::Create()
 
 // From src/Messaging/0x005D6110_GUIDialogResultMessage_Clone.cpp
 // FUNCTION: 0x005D6110
-void * GUIDialogResultMessage::Clone()
+void* GUIDialogResultMessage::Clone()
 {
     return new GUIDialogResultMessage(*this);
 }

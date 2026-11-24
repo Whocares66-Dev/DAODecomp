@@ -26,7 +26,7 @@ void* DirtyPresetMessage::GetType()
 
 // From src/Messaging/0x007AC060_DirtyPresetMessage_InitType.cpp
 // FUNCTION: 0x007AC060
-void * DirtyPresetMessage::InitType()
+void DirtyPresetMessage::InitType()
 {
     if ((DAT_00C389DC & 1) == 0) {
         DAT_00C389DC = DAT_00C389DC | 1;
@@ -40,7 +40,6 @@ void * DirtyPresetMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007AC480_DirtyPresetMessage_Create.cpp
@@ -53,7 +52,7 @@ void * DirtyPresetMessage::Create()
 
 // From src/Messaging/0x007AC760_DirtyPresetMessage_Clone.cpp
 // FUNCTION: 0x007AC760
-void * DirtyPresetMessage::Clone()
+void* DirtyPresetMessage::Clone()
 {
     DirtyPresetMessage* p = new DirtyPresetMessage(*this);
     return p;

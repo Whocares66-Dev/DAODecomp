@@ -23,7 +23,7 @@ void * CharGenUploadInfoMessage::GetType()
 
 // From src/Messaging/0x007352F0_CharGenUploadInfoMessage_InitType.cpp
 // FUNCTION: 0x007352F0
-void * CharGenUploadInfoMessage::InitType()
+void CharGenUploadInfoMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * CharGenUploadInfoMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00735350_CharGenUploadInfoMessage_GetName.cpp
@@ -57,7 +56,7 @@ Messages::Message * CharGenUploadInfoMessage::Create()
 
 // From src/Messaging/0x007365A0_CharGenUploadInfoMessage_Clone.cpp
 // FUNCTION: 0x007365A0
-void * CharGenUploadInfoMessage::Clone()
+void* CharGenUploadInfoMessage::Clone()
 {
     return new CharGenUploadInfoMessage(*this);
 }

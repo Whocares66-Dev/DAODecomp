@@ -24,7 +24,7 @@ void* CharGenEndMessage::GetType()
 
 // From src/Messaging/0x007FC0C0_CharGenEndMessage_InitType.cpp
 // FUNCTION: 0x007FC0C0
-void* CharGenEndMessage::InitType()
+void CharGenEndMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* CharGenEndMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007FC160_CharGenEndMessage_GetName.cpp

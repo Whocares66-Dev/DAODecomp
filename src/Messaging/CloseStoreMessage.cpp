@@ -24,13 +24,12 @@ void* CloseStoreMessage::Clone()
 
 // From src/Messaging/0x00729330_CloseStoreMessage_InitType.cpp
 // FUNCTION: 0x00729330
-void* CloseStoreMessage::InitType()
+void CloseStoreMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x00729350_CloseStoreMessage_GetName.cpp

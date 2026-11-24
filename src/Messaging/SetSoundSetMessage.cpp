@@ -25,7 +25,7 @@ void* SetSoundSetMessage::GetType()
 
 // From src/Messaging/0x00606440_SetSoundSetMessage_InitType.cpp
 // FUNCTION: 0x00606440
-void * SetSoundSetMessage::InitType()
+void SetSoundSetMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void * SetSoundSetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x006064A0_SetSoundSetMessage_SetSoundSetMessage_constSetSoundSetMessage.cpp
@@ -58,7 +57,7 @@ void * SetSoundSetMessage::Create()
 
 // From src/Messaging/0x0060ACA0_SetSoundSetMessage_Clone.cpp
 // FUNCTION: 0x0060ACA0
-void * SetSoundSetMessage::Clone()
+void* SetSoundSetMessage::Clone()
 {
     return new SetSoundSetMessage(*this);
 }

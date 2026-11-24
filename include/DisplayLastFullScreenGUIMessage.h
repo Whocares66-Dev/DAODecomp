@@ -1,31 +1,13 @@
 #pragma once
-#include "Messages/ClassInfo.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
+#include "Messages/GameMessage.h"
 class DisplayLastFullScreenGUIMessage : public Messages::GameMessage {
 public:
     DisplayLastFullScreenGUIMessage() {}
     DisplayLastFullScreenGUIMessage(const DisplayLastFullScreenGUIMessage& other) : Messages::GameMessage(other) {}
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void* stream);
+    virtual void InitType();
+    virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();
     virtual void GetClearColor();

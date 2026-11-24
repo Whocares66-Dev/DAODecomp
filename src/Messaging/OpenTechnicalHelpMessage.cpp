@@ -16,13 +16,12 @@ void * OpenTechnicalHelpMessage::GetType()
 
 // From src/Messaging/0x004B2570_OpenTechnicalHelpMessage_InitType.cpp
 // FUNCTION: 0x004B2570
-void * OpenTechnicalHelpMessage::InitType()
+void OpenTechnicalHelpMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x004B3140_OpenTechnicalHelpMessage_Create.cpp
@@ -34,7 +33,7 @@ void * OpenTechnicalHelpMessage::Create()
 
 // From src/Messaging/0x004B34F0_OpenTechnicalHelpMessage_Clone.cpp
 // FUNCTION: 0x004B34F0
-void * OpenTechnicalHelpMessage::Clone()
+void* OpenTechnicalHelpMessage::Clone()
 {
     return new OpenTechnicalHelpMessage(*this);
 }

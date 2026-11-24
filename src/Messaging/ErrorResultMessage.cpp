@@ -35,20 +35,19 @@ void* ErrorResultMessage::GetType()
 
 // From src/Messaging/0x0061A890_ErrorResultMessage_Clone.cpp
 // FUNCTION: 0x0061A890
-void * ErrorResultMessage::Clone()
+void* ErrorResultMessage::Clone()
 {
     return new ErrorResultMessage(*this);
 }
 
 // From src/Messaging/0x0061A900_ErrorResultMessage_InitType.cpp
 // FUNCTION: 0x0061A900
-void* ErrorResultMessage::InitType()
+void ErrorResultMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x0061A950_ErrorResultMessage_GetName.cpp

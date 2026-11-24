@@ -17,13 +17,12 @@ void * SetOfferSeenMessage::GetType()
 
 // From src/Messaging/0x004B27D0_SetOfferSeenMessage_InitType.cpp
 // FUNCTION: 0x004B27D0
-void * SetOfferSeenMessage::InitType()
+void SetOfferSeenMessage::InitType()
 {
     if ((SetOfferSeenMessage::GetType::s_guard & 1) == 0) {
         SetOfferSeenMessage::GetType::s_guard = SetOfferSeenMessage::GetType::s_guard | 1;
         SetOfferSeenMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x004B31A0_SetOfferSeenMessage_Create.cpp
@@ -35,7 +34,7 @@ void * SetOfferSeenMessage::Create()
 
 // From src/Messaging/0x004B3950_SetOfferSeenMessage_Clone.cpp
 // FUNCTION: 0x004B3950
-void * SetOfferSeenMessage::Clone()
+void* SetOfferSeenMessage::Clone()
 {
     return new SetOfferSeenMessage(*this);
 }

@@ -17,13 +17,12 @@ void * SetAddInSeenMessage::GetType()
 
 // From src/Messaging/0x004B2820_SetAddInSeenMessage_InitType.cpp
 // FUNCTION: 0x004B2820
-void * SetAddInSeenMessage::InitType()
+void SetAddInSeenMessage::InitType()
 {
     if ((SetAddInSeenMessage::GetType::s_guard & 1) == 0) {
         SetAddInSeenMessage::GetType::s_guard = SetAddInSeenMessage::GetType::s_guard | 1;
         SetAddInSeenMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x004B3220_SetAddInSeenMessage_Create.cpp
@@ -35,7 +34,7 @@ void * SetAddInSeenMessage::Create()
 
 // From src/Messaging/0x004B3A30_SetAddInSeenMessage_Clone.cpp
 // FUNCTION: 0x004B3A30
-void * SetAddInSeenMessage::Clone()
+void* SetAddInSeenMessage::Clone()
 {
     return new SetAddInSeenMessage(*this);
 }

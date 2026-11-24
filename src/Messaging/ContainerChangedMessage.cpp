@@ -31,13 +31,12 @@ void* ContainerChangedMessage::Clone()
 
 // From src/Messaging/0x00730BA0_ContainerChangedMessage_InitType.cpp
 // FUNCTION: 0x00730BA0
-void* ContainerChangedMessage::InitType()
+void ContainerChangedMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x00730BC0_ContainerChangedMessage_GetName.cpp

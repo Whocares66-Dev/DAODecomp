@@ -24,7 +24,7 @@ void* SubmitPartyChangesMessage::GetType()
 
 // From src/Messaging/0x00775E90_SubmitPartyChangesMessage_InitType.cpp
 // FUNCTION: 0x00775E90
-void * SubmitPartyChangesMessage::InitType()
+void SubmitPartyChangesMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -40,7 +40,6 @@ void * SubmitPartyChangesMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779770_SubmitPartyChangesMessage_Create.cpp
@@ -52,7 +51,7 @@ Messages::Message * SubmitPartyChangesMessage::Create()
 
 // From src/Messaging/0x0077FE80_SubmitPartyChangesMessage_Clone.cpp
 // FUNCTION: 0x0077FE80
-void * SubmitPartyChangesMessage::Clone()
+void* SubmitPartyChangesMessage::Clone()
 {
     return new SubmitPartyChangesMessage(*this);
 }

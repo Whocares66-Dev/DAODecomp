@@ -35,20 +35,19 @@ void* AddInStatusMessage::GetType()
 
 // From src/Messaging/0x00723310_AddInStatusMessage_Clone.cpp
 // FUNCTION: 0x00723310
-void * AddInStatusMessage::Clone()
+void* AddInStatusMessage::Clone()
 {
     return new AddInStatusMessage(*this);
 }
 
 // From src/Messaging/0x00723380_AddInStatusMessage_InitType.cpp
 // FUNCTION: 0x00723380
-void* AddInStatusMessage::InitType()
+void AddInStatusMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x007233A0_AddInStatusMessage_GetName.cpp

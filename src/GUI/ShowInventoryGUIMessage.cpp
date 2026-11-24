@@ -57,20 +57,19 @@ void * GUI::ShowInventoryGUIMessage::GetType()
 
 // From src/GUI/0x00608350_GUI_ShowInventoryGUIMessage_Clone.cpp
 // FUNCTION: 0x00608350
-void * GUI::ShowInventoryGUIMessage::Clone()
+void* GUI::ShowInventoryGUIMessage::Clone()
 {
     return new GUI::ShowInventoryGUIMessage(*this);
 }
 
 // From src/GUI/0x006083D0_GUI_ShowInventoryGUIMessage_InitType.cpp
 // FUNCTION: 0x006083D0
-void * GUI::ShowInventoryGUIMessage::InitType()
+void GUI::ShowInventoryGUIMessage::InitType()
 {
     if ((DAT_00C33238 & 1) == 0) {
         DAT_00C33238 = DAT_00C33238 | 1;
         DAT_00BFB4E0.parent = &DAT_00BF0C2C;
     }
-    return (void *)0x1;
 }
 
 // From src/GUI/0x006083F0_GUI_ShowInventoryGUIMessage_Read.cpp

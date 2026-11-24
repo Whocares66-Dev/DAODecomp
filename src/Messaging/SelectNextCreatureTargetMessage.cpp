@@ -25,7 +25,7 @@ void* SelectNextCreatureTargetMessage::GetType()
 
 // From src/Messaging/0x00772AC0_SelectNextCreatureTargetMessage_InitType.cpp
 // FUNCTION: 0x00772AC0
-void* SelectNextCreatureTargetMessage::InitType()
+void SelectNextCreatureTargetMessage::InitType()
 {
     if ((DAT_00C360D8 & 1) == 0) {
         DAT_00C360D8 = DAT_00C360D8 | 1;
@@ -39,7 +39,6 @@ void* SelectNextCreatureTargetMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777520_SelectNextCreatureTargetMessage_Create.cpp
@@ -51,7 +50,7 @@ Messages::Message * SelectNextCreatureTargetMessage::Create()
 
 // From src/Messaging/0x0077B840_SelectNextCreatureTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B840
-void * SelectNextCreatureTargetMessage::Clone()
+void* SelectNextCreatureTargetMessage::Clone()
 {
     return new SelectNextCreatureTargetMessage(*this);
 }

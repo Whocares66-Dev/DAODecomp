@@ -23,7 +23,7 @@ void* SelectPreviousUsableObjectMessage::GetType()
 
 // From src/Messaging/0x00772A20_SelectPreviousUsableObjectMessage_InitType.cpp
 // FUNCTION: 0x00772A20
-void * SelectPreviousUsableObjectMessage::InitType()
+void SelectPreviousUsableObjectMessage::InitType()
 {
     if ((SelectPreviousUsableObjectMessage::GetType::s_guard & 1) == 0) {
         SelectPreviousUsableObjectMessage::GetType::s_guard = SelectPreviousUsableObjectMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * SelectPreviousUsableObjectMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007774C0_SelectPreviousUsableObjectMessage_Create.cpp
@@ -49,7 +48,7 @@ void * SelectPreviousUsableObjectMessage::Create()
 
 // From src/Messaging/0x0077B760_SelectPreviousUsableObjectMessage_Clone.cpp
 // FUNCTION: 0x0077B760
-void * SelectPreviousUsableObjectMessage::Clone()
+void* SelectPreviousUsableObjectMessage::Clone()
 {
     return new SelectPreviousUsableObjectMessage(*this);
 }

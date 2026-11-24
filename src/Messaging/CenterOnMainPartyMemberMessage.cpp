@@ -23,7 +23,7 @@ void* CenterOnMainPartyMemberMessage::GetType()
 
 // From src/Messaging/0x007741D0_CenterOnMainPartyMemberMessage_InitType.cpp
 // FUNCTION: 0x007741D0
-void* CenterOnMainPartyMemberMessage::InitType()
+void CenterOnMainPartyMemberMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* CenterOnMainPartyMemberMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776610_CenterOnMainPartyMemberMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message* CenterOnMainPartyMemberMessage::Create()
 
 // From src/Messaging/0x0077D8C0_CenterOnMainPartyMemberMessage_Clone.cpp
 // FUNCTION: 0x0077D8C0
-void * CenterOnMainPartyMemberMessage::Clone()
+void* CenterOnMainPartyMemberMessage::Clone()
 {
     return new CenterOnMainPartyMemberMessage(*this);
 }

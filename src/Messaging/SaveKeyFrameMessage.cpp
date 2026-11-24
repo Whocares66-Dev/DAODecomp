@@ -24,7 +24,7 @@ void* SaveKeyFrameMessage::GetType()
 
 // From src/Messaging/0x007732D0_SaveKeyFrameMessage_InitType.cpp
 // FUNCTION: 0x007732D0
-void * SaveKeyFrameMessage::InitType()
+void SaveKeyFrameMessage::InitType()
 {
     if ((SaveKeyFrameMessage::GetType::s_guard & 1) == 0) {
         SaveKeyFrameMessage::GetType::s_guard = SaveKeyFrameMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void * SaveKeyFrameMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777DA0_SaveKeyFrameMessage_Create.cpp

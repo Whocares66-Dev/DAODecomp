@@ -24,7 +24,7 @@ void* RestoreDefaultsMessage::GetType()
 
 // From src/Messaging/0x007758C0_RestoreDefaultsMessage_InitType.cpp
 // FUNCTION: 0x007758C0
-void* RestoreDefaultsMessage::InitType()
+void RestoreDefaultsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* RestoreDefaultsMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779330_RestoreDefaultsMessage_Create.cpp

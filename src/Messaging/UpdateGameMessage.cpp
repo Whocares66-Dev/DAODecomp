@@ -24,13 +24,12 @@ void * UpdateGameMessage::GetType()
 
 // From src/Messaging/0x004B2870_UpdateGameMessage_InitType.cpp
 // FUNCTION: 0x004B2870
-void * UpdateGameMessage::InitType()
+void UpdateGameMessage::InitType()
 {
     if ((DAT_00C2B418 & 1) == 0) {
         DAT_00C2B418 |= 1;
         DAT_00BF3FB8 = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x004B32A0_UpdateGameMessage_Create.cpp
@@ -42,7 +41,7 @@ void * UpdateGameMessage::Create()
 
 // From src/Messaging/0x004B3B10_UpdateGameMessage_Clone.cpp
 // FUNCTION: 0x004B3B10
-void * UpdateGameMessage::Clone()
+void* UpdateGameMessage::Clone()
 {
     return new UpdateGameMessage(*this);
 }

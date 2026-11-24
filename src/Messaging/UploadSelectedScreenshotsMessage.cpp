@@ -32,13 +32,12 @@ void* UploadSelectedScreenshotsMessage::Clone()
 
 // From src/Messaging/0x006215F0_UploadSelectedScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x006215F0
-void* UploadSelectedScreenshotsMessage::InitType()
+void UploadSelectedScreenshotsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x00621610_UploadSelectedScreenshotsMessage_GetName.cpp

@@ -25,7 +25,7 @@ void* DisplayLastFullScreenGUIMessage::GetType()
 
 // From src/Messaging/0x00772D90_DisplayLastFullScreenGUIMessage_InitType.cpp
 // FUNCTION: 0x00772D90
-void * DisplayLastFullScreenGUIMessage::InitType()
+void DisplayLastFullScreenGUIMessage::InitType()
 {
     if ((DAT_00C331C8 & 1) == 0) {
         DAT_00C331C8 = DAT_00C331C8 | 1;
@@ -39,7 +39,6 @@ void * DisplayLastFullScreenGUIMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777740_DisplayLastFullScreenGUIMessage_Create.cpp
@@ -51,7 +50,7 @@ void * DisplayLastFullScreenGUIMessage::Create()
 
 // From src/Messaging/0x0077BAE0_DisplayLastFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0077BAE0
-void * DisplayLastFullScreenGUIMessage::Clone()
+void* DisplayLastFullScreenGUIMessage::Clone()
 {
     return new DisplayLastFullScreenGUIMessage(*this);
 }

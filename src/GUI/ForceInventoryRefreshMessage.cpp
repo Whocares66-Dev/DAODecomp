@@ -31,13 +31,12 @@ void * GUI::ForceInventoryRefreshMessage::GetType()
 
 // From src/GUI/0x00606EF0_GUI_ForceInventoryRefreshMessage_InitType.cpp
 // FUNCTION: 0x00606EF0
-void * GUI::ForceInventoryRefreshMessage::InitType()
+void GUI::ForceInventoryRefreshMessage::InitType()
 {
     if ((DAT_00C33210 & 1) == 0) {
         DAT_00C33210 = DAT_00C33210 | 1;
         DAT_00BFB478.parent = &DAT_00BF0C2C;
     }
-    return (void *)0x1;
 }
 
 // From src/GUI/0x00607FF0_GUI_ForceInventoryRefreshMessage_CreateDefault.cpp
@@ -49,7 +48,7 @@ void* GUI::ForceInventoryRefreshMessage::Create()
 
 // From src/GUI/0x0060BF40_GUI_ForceInventoryRefreshMessage_Clone.cpp
 // FUNCTION: 0x0060BF40
-void * GUI::ForceInventoryRefreshMessage::Clone()
+void* GUI::ForceInventoryRefreshMessage::Clone()
 {
     return new GUI::ForceInventoryRefreshMessage(*this);
 }

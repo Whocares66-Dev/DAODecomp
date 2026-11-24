@@ -23,7 +23,7 @@ void* ToggleRunWalkMessage::GetType()
 
 // From src/Messaging/0x007718A0_ToggleRunWalkMessage_InitType.cpp
 // FUNCTION: 0x007718A0
-void * ToggleRunWalkMessage::InitType()
+void ToggleRunWalkMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * ToggleRunWalkMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776CC0_ToggleRunWalkMessage_Create.cpp
@@ -49,7 +48,7 @@ void * ToggleRunWalkMessage::Create()
 
 // From src/Messaging/0x00779ED0_ToggleRunWalkMessage_Clone.cpp
 // FUNCTION: 0x00779ED0
-void * ToggleRunWalkMessage::Clone()
+void* ToggleRunWalkMessage::Clone()
 {
     return new ToggleRunWalkMessage(*this);
 }

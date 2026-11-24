@@ -23,7 +23,7 @@ void* SetBehaviourMessage::GetType()
 
 // From src/Messaging/0x007AC240_SetBehaviourMessage_InitType.cpp
 // FUNCTION: 0x007AC240
-void* SetBehaviourMessage::InitType()
+void SetBehaviourMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* SetBehaviourMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007AC5E0_SetBehaviourMessage_Create.cpp

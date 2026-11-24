@@ -68,13 +68,12 @@ void* ShowItemExamineMessage::Clone()
 
 // From src/Messaging/0x0071FF40_ShowItemExamineMessage_InitType.cpp
 // FUNCTION: 0x0071FF40
-void* ShowItemExamineMessage::InitType()
+void ShowItemExamineMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x0071FF60_ShowItemExamineMessage_Read.cpp

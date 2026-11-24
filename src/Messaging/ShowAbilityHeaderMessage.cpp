@@ -24,7 +24,7 @@ void* ShowAbilityHeaderMessage::GetType()
 
 // From src/Messaging/0x00775A90_ShowAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x00775A90
-void* ShowAbilityHeaderMessage::InitType()
+void ShowAbilityHeaderMessage::InitType()
 {
     if ((ShowAbilityHeaderMessage::GetType::s_guard & 1) == 0) {
         ShowAbilityHeaderMessage::GetType::s_guard = ShowAbilityHeaderMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* ShowAbilityHeaderMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779990_ShowAbilityHeaderMessage_Create.cpp
@@ -50,7 +49,7 @@ void* ShowAbilityHeaderMessage::Create()
 
 // From src/Messaging/0x0077FA20_ShowAbilityHeaderMessage_Clone.cpp
 // FUNCTION: 0x0077FA20
-void * ShowAbilityHeaderMessage::Clone()
+void* ShowAbilityHeaderMessage::Clone()
 {
     return new ShowAbilityHeaderMessage(*this);
 }

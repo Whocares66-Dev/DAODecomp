@@ -23,7 +23,7 @@ void* PreMoveCharacterToLocationMessage::GetType()
 
 // From src/Messaging/0x00771760_PreMoveCharacterToLocationMessage_InitType.cpp
 // FUNCTION: 0x00771760
-void * PreMoveCharacterToLocationMessage::InitType()
+void PreMoveCharacterToLocationMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * PreMoveCharacterToLocationMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776C00_PreMoveCharacterToLocationMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * PreMoveCharacterToLocationMessage::Create()
 
 // From src/Messaging/0x00779D10_PreMoveCharacterToLocationMessage_Clone.cpp
 // FUNCTION: 0x00779D10
-void * PreMoveCharacterToLocationMessage::Clone()
+void* PreMoveCharacterToLocationMessage::Clone()
 {
     return new PreMoveCharacterToLocationMessage(*this);
 }

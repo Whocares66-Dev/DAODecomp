@@ -23,7 +23,7 @@ void* ExitPartyPickerMessage::GetType()
 
 // From src/Messaging/0x00765530_ExitPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x00765530
-void * ExitPartyPickerMessage::InitType()
+void ExitPartyPickerMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,12 +37,11 @@ void * ExitPartyPickerMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00765A30_ExitPartyPickerMessage_Clone.cpp
 // FUNCTION: 0x00765A30
-void * ExitPartyPickerMessage::Clone()
+void* ExitPartyPickerMessage::Clone()
 {
     return new ExitPartyPickerMessage(*this);
 }

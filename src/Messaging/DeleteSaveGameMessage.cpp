@@ -23,7 +23,7 @@ void* DeleteSaveGameMessage::GetType()
 
 // From src/Messaging/0x00773230_DeleteSaveGameMessage_InitType.cpp
 // FUNCTION: 0x00773230
-void * DeleteSaveGameMessage::InitType()
+void DeleteSaveGameMessage::InitType()
 {
     if ((DeleteSaveGameMessage::GetType::s_guard & 1) == 0) {
         DeleteSaveGameMessage::GetType::s_guard = DeleteSaveGameMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * DeleteSaveGameMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777D20_DeleteSaveGameMessage_Create.cpp
@@ -49,7 +48,7 @@ void * DeleteSaveGameMessage::Create()
 
 // From src/Messaging/0x0077C100_DeleteSaveGameMessage_Clone.cpp
 // FUNCTION: 0x0077C100
-void * DeleteSaveGameMessage::Clone()
+void* DeleteSaveGameMessage::Clone()
 {
     return new DeleteSaveGameMessage(*this);
 }

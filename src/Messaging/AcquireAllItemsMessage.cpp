@@ -23,7 +23,7 @@ void* AcquireAllItemsMessage::GetType()
 
 // From src/Messaging/0x00773760_AcquireAllItemsMessage_InitType.cpp
 // FUNCTION: 0x00773760
-void* AcquireAllItemsMessage::InitType()
+void AcquireAllItemsMessage::InitType()
 {
     if ((AcquireAllItemsMessage::GetType::s_guard & 1) == 0) {
         AcquireAllItemsMessage::GetType::s_guard = AcquireAllItemsMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* AcquireAllItemsMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007788F0_AcquireAllItemsMessage_Create.cpp
@@ -49,7 +48,7 @@ void* AcquireAllItemsMessage::Create()
 
 // From src/Messaging/0x0077C9D0_AcquireAllItemsMessage_Clone.cpp
 // FUNCTION: 0x0077C9D0
-void * AcquireAllItemsMessage::Clone()
+void* AcquireAllItemsMessage::Clone()
 {
     AcquireAllItemsMessage* p = new AcquireAllItemsMessage(*this);
     return p;

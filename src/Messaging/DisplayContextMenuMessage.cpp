@@ -25,7 +25,7 @@ void* DisplayContextMenuMessage::GetType()
 
 // From src/Messaging/0x00773A30_DisplayContextMenuMessage_InitType.cpp
 // FUNCTION: 0x00773A30
-void * DisplayContextMenuMessage::InitType()
+void DisplayContextMenuMessage::InitType()
 {
     if ((DisplayContextMenuMessage::GetType::s_guard & 1) == 0) {
         DisplayContextMenuMessage::GetType::s_guard = DisplayContextMenuMessage::GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void * DisplayContextMenuMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007784D0_DisplayContextMenuMessage_Create.cpp
@@ -51,7 +50,7 @@ DisplayContextMenuMessage * DisplayContextMenuMessage::Create()
 
 // From src/Messaging/0x0077CE30_DisplayContextMenuMessage_Clone.cpp
 // FUNCTION: 0x0077CE30
-void * DisplayContextMenuMessage::Clone()
+void* DisplayContextMenuMessage::Clone()
 {
     return new DisplayContextMenuMessage(*this);
 }

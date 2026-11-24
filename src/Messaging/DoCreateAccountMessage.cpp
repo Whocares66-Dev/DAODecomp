@@ -30,13 +30,12 @@ void* DoCreateAccountMessage::Clone()
 
 // From src/Messaging/0x0061A0B0_DoCreateAccountMessage_InitType.cpp
 // FUNCTION: 0x0061A0B0
-void* DoCreateAccountMessage::InitType()
+void DoCreateAccountMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x0061A0D0_DoCreateAccountMessage_GetName.cpp

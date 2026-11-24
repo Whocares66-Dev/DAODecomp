@@ -24,20 +24,19 @@ void * GoToRedeemCodeMessage::GetType()
 
 // From src/Messaging/0x00722E30_GoToRedeemCodeMessage_Clone.cpp
 // FUNCTION: 0x00722E30
-void * GoToRedeemCodeMessage::Clone()
+void* GoToRedeemCodeMessage::Clone()
 {
     return new GoToRedeemCodeMessage(*this);
 }
 
 // From src/Messaging/0x00722EA0_GoToRedeemCodeMessage_InitType.cpp
 // FUNCTION: 0x00722EA0
-void * GoToRedeemCodeMessage::InitType()
+void GoToRedeemCodeMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)1;
 }
 
 // From src/Messaging/0x00722EC0_GoToRedeemCodeMessage_GetName.cpp

@@ -33,13 +33,12 @@ void* SetCameraPresetMessage::Clone()
 typedef struct SetCameraPresetMessage::GetType GetTypeGuard;
 // From src/Messaging/0x007B1FE0_SetCameraPresetMessage_InitType.cpp
 // FUNCTION: 0x007B1FE0
-void* SetCameraPresetMessage::InitType()
+void SetCameraPresetMessage::InitType()
 {
     if ((GetTypeGuard::s_guard & 1) == 0) {
         GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x007B2000_SetCameraPresetMessage_GetName.cpp
