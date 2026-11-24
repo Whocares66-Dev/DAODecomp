@@ -1,93 +1,24 @@
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
-
-namespace std {
-
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-
-};
-#endif
-
-}
-
-namespace std {
-template<class T> struct vector;
-}
-
-namespace std {
-
-#if !defined(DAO_DECL_VECTOR_ITERATOR) || defined(vector_iterator) || defined(std) || defined(ECBase)
-#if !defined(vector_iterator) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_VECTOR_ITERATOR
-#endif
-template<class T> struct vector_iterator {
-    vector<T>* container;
-    T* ptr;
-    inline T& operator*() const;
-    inline vector_iterator& operator++();
-    inline bool operator!=(const vector_iterator& o) const;
-};
-#endif
-
-}
-
-namespace std {
-
-#if !defined(DAO_DECL_VECTOR) || defined(vector) || defined(std) || defined(ECBase)
-#if !defined(vector) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_VECTOR
-#endif
-template<class T> struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int proxy;
-    T* first;
-    T* last;
-    T* capEnd;
-    inline unsigned int size() const;
-    inline unsigned int capacity() const;
-    inline vector_iterator<T> begin();
-    inline vector_iterator<T> end();
-    vector_iterator<T> insert(vector_iterator<T> where, const T& v);
-    inline void push_back(const T& v);
-};
-#endif
-
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 namespace Graphics {
-
-
-
-}
-
-namespace Graphics {
-
-#if !defined(DAO_DECL_MATERIALPARAMSETTEMP) || defined(MaterialParamSetTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialParamSetTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALPARAMSETTEMP
-#endif
-class MaterialParamSetTemp : public ::Graphics::MaterialBuilderTemp {
+// The material builder's <ParameterSet> (kind 0x1000): parameters a pass can take by reference (ParameterSetRef).
+// vftable 0x00AF4DD0: Build (the folded empty 0x005BDCF0), ReadAttributes 0x0050A140, GetKind. 0x44 bytes:
+// constructor 0x0050C290, destructor 0x0050C310.
+class MaterialParamSetTemp : public MaterialBuilderTemp {
 public:
-    virtual ~MaterialParamSetTemp();  // slot 0, 0x0050C650
-    virtual void Build();  /* override slot 1, not yet matched, named after Graphics::MaterialEffectParamTemp::Build */
-    virtual void ReadAttributes(const wchar_t** attributes);  // override slot 2, matched, 0x0050A140
     MaterialParamSetTemp();
-    void CreateInternalParams(void* out);
-    void CreateParams(void* out);
-    void AddInternalParam(unsigned int child);
-    std::wstring name;  // +0x8 own, 4 files
-    std::vector<unsigned int> unk24;  // +0x24 own, 4 files
-    std::vector<unsigned int> params;  // +0x34 own, 5 files
-};
-#endif
+    virtual ~MaterialParamSetTemp();
+    virtual void Build();
+    virtual void ReadAttributes(const wchar_t** attributes);
+    void CreateInternalParams(ECBase::ECDynArray<void*>* out);   // 0x0050BEF0
+    void CreateParams(ECBase::ECDynArray<void*>* out);           // 0x0050BFB0
+    void AddInternalParam(unsigned int child);                   // 0x0050C3E0
 
+    ECBase::ECString name;                                       // +0x08
+    ECBase::ECDynArray<MaterialBuilderTemp*> artParams;          // +0x24, MaterialParamTemps
+    ECBase::ECDynArray<MaterialBuilderTemp*> internalParams;     // +0x34, MaterialInternalParamTemps
+};
 }

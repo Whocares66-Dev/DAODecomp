@@ -1,58 +1,30 @@
-void __cdecl operator delete(void*) throw();
 #pragma once
-#include "Graphics/IMemoryFootprint.h"
-#include <windows.h>
-void operator delete(void* p) throw();
-namespace Graphics {
-struct SamplerText {
-    int pad[7];
-    ~SamplerText() throw() { if ((unsigned)pad[6] >= 16) operator delete((void*)pad[1]); }
-};
-struct SamplerName {
-    int alloc;
-    union { void* ptr; char buf0; volatile unsigned char unk18; };
-    int pad[3];
-    union { unsigned int size; volatile unsigned int unk28; };
-    union { unsigned int res; volatile unsigned int unk2c; };
-    ~SamplerName() { if (res >= 0x10) ::operator delete(ptr); res = 0xf; size = 0; buf0 = 0; }
-};
-}
+#include "Graphics/MaterialArtParameter.h"
+#include "ECBase/ECString.h"
+
 namespace Graphics {
 
-class MaterialArtParameter : public IMemoryFootprint {
-public:
-    MaterialArtParameter();
-    virtual ~MaterialArtParameter() {}
-    virtual int GetType();
-    virtual void SetStage(unsigned short);
-    virtual void SetSamplerName(void*);
-    virtual void SetDefault(void*);
-    virtual void SetMin(void*);
-    virtual void SetMax(void*);
-    virtual bool Validate();
-
-    union { bool unk4; bool flag4; };
-    int unk8;
-    bool unkC;
-};
+// vftable 0x00AF5060, 10 slots: GetType is Stub::ReturnZero; slot 9 HasSameStage 0x0050F130. 0x34 bytes
+// (GetMemoryFootprint 0x0050F160). SetSamplerName 0x0050F3B0 assigns ECString::ToNarrow's pool char string through
+// that string's assign 0x004C1670.
 class MaterialArtTexture : public MaterialArtParameter {
 public:
     MaterialArtTexture();
     virtual ~MaterialArtTexture();
-    virtual void GetMemoryFootprint(int*, int*);
+    virtual void GetMemoryFootprint(int* own, int* children);
     virtual int GetType();
-    virtual void SetStage(unsigned short);
-    virtual void SetSamplerName(void*);
-    virtual void SetDefault(void*);
+    virtual void SetStage(unsigned short stage);
+    virtual void SetSamplerName(void* name);
+    virtual void SetDefault(void* textureName);
     virtual bool Validate();
-    virtual int HasSameStage(void*);
+    virtual int HasSameStage(void* other);
     void* GetDefaultName();
     unsigned short GetStage();
-    union { unsigned short stage; unsigned short unk10; };
-    SamplerName samplerName;
-    unsigned int unk30;
+
+    unsigned short stage;                 // +0x10, 0xFFFF when unset
+    ECBase::PoolCharString samplerName;   // +0x14
+    int defaultId;                        // +0x30, MaterialParameterNames id, s_invalidId when unset
     static int s_invalidId;
 };
+
 }
-
-

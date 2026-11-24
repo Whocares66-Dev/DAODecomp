@@ -16,6 +16,7 @@ public:
     virtual void vf18();
     virtual void vf1C();
     virtual void SetValue(const void*, unsigned int, void*);
+    static MaterialTextureParam* Create(void* name, void* samplerName, unsigned short stage);  // 0x00510660
     char pad24[0x24];
 };
 class MaterialTextureParamRef : public MaterialTextureParam {

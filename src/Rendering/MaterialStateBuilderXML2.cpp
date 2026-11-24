@@ -4,7 +4,6 @@
 template<class T> __forceinline const ECBase::ECString& MaterialBuilderName(const T& value)
 { return reinterpret_cast<const ECBase::ECString&>(value); }
 
-inline XMLParser2::IBuilder::~IBuilder() {}
 
 // From src/Rendering/0x0050DDE0_Graphics_MaterialStateBuilderXML2_ReadAttributes.cpp
 // FUNCTION: 0x0050DDE0
