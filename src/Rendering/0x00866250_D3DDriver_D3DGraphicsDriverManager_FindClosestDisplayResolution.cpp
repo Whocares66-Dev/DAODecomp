@@ -2,24 +2,14 @@
 #include <stdlib.h>
 
 #include "Graphics/GraphicsDriverManager.h"
+#include "ECBase/ECDynArray.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace std { template<> struct vector<D3DDISPLAYMODE> {
-    typedef D3DDISPLAYMODE T;
-    int unk0;
-    T* begin;
-    T* end;
-    static T s_default;
-    __forceinline unsigned size() const { return begin == 0 ? 0 : end - begin; }
-    __forceinline T& ElementAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return begin[i]; }
-    __forceinline T& operator[](unsigned i) { if (begin && i < size()) return ElementAt(i); return s_default; }
-}; }
 
 class D3DAdapterInfo {
 public:
     int pad0[0x450 / 4];
-    std::vector<D3DDISPLAYMODE> modes;
+    ECBase::ECDynArray<D3DDISPLAYMODE> modes;
 };
 
 struct D3DDeviceCombo {
@@ -71,7 +61,7 @@ bool D3DGraphicsDriverManager::FindClosestDisplayResolution(D3DDeviceCombo* p, D
 {
     D3DDISPLAYMODE best;
     ZeroMemory(&best, sizeof(best));
-    std::vector<D3DDISPLAYMODE>* v = &p->unk64->modes;
+    ECBase::ECDynArray<D3DDISPLAYMODE>* v = &p->unk64->modes;
     int bestDist = 100000;
     unsigned int count = v->size();
     unsigned int i = 0;

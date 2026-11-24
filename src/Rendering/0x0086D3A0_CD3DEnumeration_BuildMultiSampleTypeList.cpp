@@ -1,23 +1,10 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-template<class T> struct vector {
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    void _Tidy(bool built) throw();
-    __declspec(noalias) void push_back(const T& v);
-    static T s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline T& ElementAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T& operator[](unsigned i) { if (first && i < size()) return ElementAt(i); return s_default; }
-    ~vector() { _Tidy(false); }
-};
 }
 
 #define CINTERFACE
 #include <d3d9.h>
+#include "ECBase/ECDynArray.h"
 
 struct D3DDeviceCombo {
     UINT AdapterOrdinal;
@@ -26,16 +13,16 @@ struct D3DDeviceCombo {
     D3DFORMAT BackBufferFormat;
     BOOL isWindowed10;
     int pad14[4];
-    std::vector<unsigned int> formats24;
-    std::vector<DWORD> list34;
+    ECBase::ECDynArray<unsigned int> formats24;
+    ECBase::ECDynArray<DWORD> list34;
 };
 
 class CD3DEnumeration {
 public:
     IDirect3D9* m_pD3D;
     int unk4;
-    std::vector<D3DFORMAT> formats8;
-    std::vector<D3DMULTISAMPLE_TYPE> list18;
+    ECBase::ECDynArray<D3DFORMAT> formats8;
+    ECBase::ECDynArray<D3DMULTISAMPLE_TYPE> list18;
     int pad28[(0x58 - 0x28) / 4];
     int unk58;
     void BuildMultiSampleTypeList(D3DDeviceCombo* device_combo);

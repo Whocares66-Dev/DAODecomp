@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace GraphicsStructures {
 class ObjectNodeEmitter {
 public:
@@ -6,9 +7,6 @@ public:
 }
 
 namespace std {
-template<class T> struct vector {
-    static T s_default;
-};
 }
 
 namespace GraphicsStructures {
@@ -38,7 +36,7 @@ void GraphicsStructures::Object::ReloadEmitterParameters()
         if (i < emitters.size())
             p = emitters.first + i;
         else
-            p = &std::vector<ObjectNodeEmitter*>::s_default;
+            p = &ECBase::ECDynArray<ObjectNodeEmitter*>::s_default;
         (*p)->LoadLiveParametersFromBlueprint();
     }
 }

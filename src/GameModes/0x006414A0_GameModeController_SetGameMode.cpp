@@ -1,15 +1,7 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
 struct TypeInfo { int unk0; int unk4; };
 #include "GameModeRequest.h"
+#include "ECBase/ECDynArray.h"
 namespace std {
-template<class T> class vector {
-public:
-    int unk0; T* first; T* last; T* end;
-    static T s_default;
-    unsigned size() const { if (!first) return 0; return last-first; }
-    T& at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& operator[](unsigned i) { if (i < size()) return at(i); return s_default; }
-};
 }
 class GameMode {
 public:
@@ -23,7 +15,7 @@ class CClientExoApp { public: char pad0[0x150]; SaveLoadProxy* saveLoadProxy; };
 extern CClientExoApp* g_clientExoApp;
 class GameModeController {
 public:
-    char pad0[0x58]; GameMode** modes; char pad5C[0x30]; GameModeRequest baseRequest; std::vector<GameModeRequest> requestQueue;
+    char pad0[0x58]; GameMode** modes; char pad5C[0x30]; GameModeRequest baseRequest; ECBase::ECDynArray<GameModeRequest> requestQueue;
     int GetGameMode();
     void InsertRequest(GameModeRequest*, int);
     void SetGameMode(int mode, int force, GameModeData* data);

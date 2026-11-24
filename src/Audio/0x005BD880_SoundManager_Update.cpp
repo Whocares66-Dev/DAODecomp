@@ -5,28 +5,11 @@
 #pragma optimize("", on)
 #include "EclipsePrivate/CContentRenderer.h"
 #include "SoundDuck.h"
+#include "ECBase/ECDynArray.h"
 
 
 namespace std {
 // The engine's pointer vectors return a shared default slot for an absent index.
-template<class T> class vector<T*, allocator<T*> > {
-public:
-    int allocator;
-    T** first;
-    T** last;
-    T** end;
-    static T* s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline T*& ElementAt(unsigned index) {
-        if (!(index < size())) _invalid_parameter_noinfo();
-        return *(first + index);
-    }
-    __forceinline T** GetOrDefault(unsigned index) {
-        if (first != 0 && index < size()) return &ElementAt(index);
-        return &s_default;
-    }
-    __forceinline T*& operator[](unsigned index) { return *GetOrDefault(index); }
-};
 }
 
 // Preserve the string local's stack protection without changing its size.
@@ -56,8 +39,8 @@ public:
     char pad24[0x10];
     float distanceScale;
     char pad38[0x40];
-    std::vector<SoundDuck*> ducks;
-    std::vector<ECBase::ECString> pauseCategories;
+    ECBase::ECDynArray<SoundDuck*> ducks;
+    ECBase::ECDynArray<ECBase::ECString> pauseCategories;
     char pad98[0xbe - 0x98];
     bool ownedByManager;
     char padBF[2];
@@ -95,9 +78,9 @@ public:
     char pad64[0x2c];
     EclipsePrivate::CContentRenderer* renderer;
     char pad94[0x14];
-    std::vector<SoundEventInstance*> liveInstances;
+    ECBase::ECDynArray<SoundEventInstance*> liveInstances;
     char padB8[0x2c];
-    std::vector<SoundEmitter*> emitters;
+    ECBase::ECDynArray<SoundEmitter*> emitters;
     char padF4[0x2c];
     MusicController* musicController;
     char pad124[0xc];

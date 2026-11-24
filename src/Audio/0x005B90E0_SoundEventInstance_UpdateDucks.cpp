@@ -1,24 +1,5 @@
 #include "SoundDuck.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> class vector {
-public:
-    int alloc;
-    T* first;
-    T* last;
-    T* end;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline T& ElementAt(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& slot(unsigned i) {
-        if (first != 0 && i < size()) return ElementAt(i);
-        return s_default;
-    }
-    static T s_default;
-};
-}
+#include "ECBase/ECDynArray.h"
 
 
 
@@ -70,7 +51,7 @@ public:
 class SoundEventInstance {
 public:
     char pad1[0x78];
-    std::vector<SoundDuck*> ducks;
+    ECBase::ECDynArray<SoundDuck*> ducks;
 
     unsigned char UpdateDucks(float dt);
 };
@@ -78,11 +59,10 @@ public:
 // FUNCTION: 0x005B90E0
 unsigned char SoundEventInstance::UpdateDucks(float dt)
 {
-    SoundDuck** first = ducks.first;
     unsigned char result = 1;
-    unsigned count = (first == 0) ? 0 : (unsigned)(ducks.last - first);
+    unsigned count = ducks.size();
     for (unsigned i = 0; i < count; ++i) {
-        SoundDuck* d = ducks.slot(i);
+        SoundDuck* d = *ducks.GetOrDefault(i);
         if (d != 0) {
             d->Update(dt);
             if (!SoundManager::Get()->SetCategory(d, &d->gainNow, 0, &d->pitchNow))
