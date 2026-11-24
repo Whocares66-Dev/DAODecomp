@@ -21,14 +21,18 @@ class String;
 #include "Resources.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #define std PoolStd
+#define ECBase PoolECBase
 #define Mutex PoolMutex
 #include "TexManager/TextureLoadTaskPool.h"
 #undef Mutex
+#undef ECBase
 #undef std
 #define std BaseStd
+#define ECBase BaseECBase
 #define Mutex BaseMutex
 #include "Multithreading/SynchSafePointerListBase.h"
 #undef Mutex
+#undef ECBase
 #undef std
 #define SynchSafePointerListBase TextureListBase
 #define SynchSafePointerList TextureList
@@ -37,7 +41,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef SynchSafePointerListBase
 #include "ResourceHandle.h"
 
-class String { public: ECBase::ECString ToLowerAscii(); };
+class String : public ECBase::ECString { public: ECBase::ECString ToLowerAscii(); };
 namespace QueueABI {
 // Owning handles add lifetime operations to the header's handle payload.
 template<class T> class SynchSafePointer : public ::ResourceHandle {
