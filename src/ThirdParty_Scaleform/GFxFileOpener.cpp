@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "../../include/GFxFileOpener.h"
+#include "../../include/GFile.h"
+#include "../../include/GSysFile.h"
 #include "../../include/GFxLog.h"
 
 // From src/ThirdParty_Scaleform/0x0090CF40_FUN_0090CF40.cpp
