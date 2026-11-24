@@ -1,12 +1,6 @@
 // Candidate for 0x00866C30 D3DDriver::D3DGraphicsDriverManager::~D3DGraphicsDriverManager.
 
 #include "Graphics/GraphicsDriverManager.h"  // verified class header (tools/adopt.py)
-// The manager header also declares its embedded caps type. Keep the standalone layout scoped here.
-namespace StandaloneCaps {
-#include "Graphics/ExternalDeviceCaps.h"
-}
-typedef char CapsLayoutSizeCheck[
-    sizeof(Graphics::ExternalDeviceCaps) == sizeof(StandaloneCaps::Graphics::ExternalDeviceCaps) ? 1 : -1];
 
 inline Graphics::GraphicsDriverManager::~GraphicsDriverManager() {}
 

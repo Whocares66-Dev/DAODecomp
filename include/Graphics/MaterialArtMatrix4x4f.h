@@ -1,23 +1,8 @@
 #pragma once
-#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/MaterialArtParameter.h"
 #include <windows.h>
 namespace Graphics {
 
-class MaterialArtParameter : public IMemoryFootprint {
-public:
-    MaterialArtParameter();
-    virtual ~MaterialArtParameter() {}
-    virtual int GetType();
-    virtual void SetStage();
-    virtual void SetSamplerName(void* name);
-    virtual void SetDefault(void* text);
-    virtual void SetMin(void* text);
-    virtual void SetMax(void* text);
-    virtual bool Validate();
-    bool unk4;
-    int unk8;
-    bool unkC;
-};
 class MaterialArtMatrix4x4f : public MaterialArtParameter {
 public:
     MaterialArtMatrix4x4f();

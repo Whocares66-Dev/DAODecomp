@@ -1,15 +1,13 @@
 // IdPool.h supplies the FieldType copy constructor used by AddField's ABI.
 #define vector IdPoolHeaderVector
 #define Template IdPoolHeaderTemplate
+#define FieldType IdPoolHeaderFieldType
 #include "WorldDatabase/IdPool.h"
+#undef FieldType
 #undef Template
 #undef vector
-
-// Isolate Template.h's duplicate FieldType definition. Its subsequent uses
-// of FieldType, including the AddField parameter, refer to the class above.
-#pragma push_macro("FieldType")
-#define FieldType TemplateHeaderFieldType; __pragma(pop_macro("FieldType")) struct TemplateHeaderFieldType
 #include "Gff4/Template.h"
+
 
 namespace WorldDatabase {
 

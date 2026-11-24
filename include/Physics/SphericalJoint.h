@@ -1,19 +1,11 @@
 #pragma once
 
-#include "Physics/IPhysicsJoint.h"  // verified class header (tools/adopt.py)
-
-namespace Physics {
-class Joint : public IPhysicsJoint {
-public:
-    virtual ~Joint();
-    virtual void GetActors(void**, void**);
-    virtual const wchar_t* SetProperty(ECBase::ECString&, const std::wstring&);
-};
-}
+#include "Physics/Joint.h"
 
 namespace Physics {
 class SphericalJoint : public Physics::Joint {
 public:
+    SphericalJoint(void* owner) : Joint(owner) {}
     virtual ~SphericalJoint() {}
     SphericalJoint* ScalarDelete(unsigned char flags);
 };

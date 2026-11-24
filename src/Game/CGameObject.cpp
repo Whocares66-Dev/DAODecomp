@@ -95,18 +95,14 @@ void CGameObject::SaveToStruct(void* saveBlock)
 }
 
 namespace {
-struct SaveFieldType : Gff4::FieldType {
-    explicit SaveFieldType(unsigned int word) { value = word; }
-    SaveFieldType(const SaveFieldType& other) { value = other.value; }
-};
 }
 
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
 void CGameObject::DefineObjectIdField(void* saveTemplate) {
     typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddSaveField)(unsigned int, SaveFieldType);
+    typedef void (Gff4::Template::*AddSaveField)(unsigned int, Gff4::FieldType);
     AddField addField = &Gff4::Template::AddField;
     Gff4::Template* schema = static_cast<Gff4::Template*>(saveTemplate);
-    (schema->*reinterpret_cast<AddSaveField>(addField))(0x17, SaveFieldType(5));
+    (schema->*reinterpret_cast<AddSaveField>(addField))(0x17, Gff4::FieldType(5));
 }

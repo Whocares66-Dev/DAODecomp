@@ -5,16 +5,8 @@
 #undef vector
 #include <vector>
 // Supply the inline value constructors and cleanup used by this caller.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef Flag
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 class CCCreatureStats {
 public:

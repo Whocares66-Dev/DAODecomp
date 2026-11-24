@@ -5,19 +5,8 @@
 #undef vector
 #include <vector>
 // Restore the inline operations needed by this save-schema call site.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } \
-    FieldType(unsigned int word) : value(word) {} \
-    FieldType(const FieldType& word) : value(word.value) {} \
-    bool HeaderFlag()
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef Flag
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)
 {

@@ -5,15 +5,7 @@
 #undef vector
 #include <vector>
 // Complete the verified vector specialization's cleanup declarations.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Flag
-#undef Z
-#undef end
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 __forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsigned int value) {
     Gff4::FieldType typeWord(value);
     local.AddField(id, typeWord);

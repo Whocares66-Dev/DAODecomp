@@ -7,7 +7,7 @@ class MaterialArtParameter : public IMemoryFootprint {
 public:
     MaterialArtParameter();
     virtual ~MaterialArtParameter() {}
-    virtual void GetType() = 0;
+    virtual int GetType() = 0;  // slot 2: ReturnZero/One/Five per subclass
     virtual void SetStage(unsigned short stage);
     virtual void SetSamplerName(void* name);
     virtual void SetDefault(void* textureName);

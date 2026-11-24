@@ -8,9 +8,6 @@ void* __stdcall D3DXMatrixLookAtLH(void*,const void*,const void*,const void*);
 extern IDirect3DVertexShader9* g_umbraSavedVertexShader;
 extern IDirect3DPixelShader9* g_umbraSavedPixelShader;
 struct QIter { QueryHead* cont; QNode* ptr; };
-namespace std {
-template<> vector<unsigned int>::vector(unsigned int count);
-}
 
 namespace std {
 template<> void vector<unsigned int>::_Tidy() throw();
@@ -30,19 +27,6 @@ template<> __forceinline void vector<unsigned int>::push_back(const unsigned int
 }
 }
 
-namespace ECBase {
-template<class T>
-class ECDynArray : public std::vector<T> {
-public:
-    explicit ECDynArray(unsigned int count = 0) : std::vector<T>(count) {}
-
-    __forceinline T& At(unsigned int index) {
-        return index < this->size() ? std::vector<T>::operator[](index) : s_default;
-    }
-
-    static T s_default;
-};
-}
 
 namespace D3DDriver {
 #define V7(n) virtual void n##0(); virtual void n##1(); virtual void n##2(); virtual void n##3(); virtual void n##4(); virtual void n##5(); virtual void n##6();
@@ -279,7 +263,7 @@ void D3DDriver::D3DUmbraRenderer::RecreateQueries(int unused)
         queries.Advance(position);
     }
     for (unsigned int i = 0; i < keys.size(); ++i)
-        CreateQuery(keys.At(i));
+        CreateQuery(keys[i]);
     CreatePositionVertexDeclaration();
 }
 

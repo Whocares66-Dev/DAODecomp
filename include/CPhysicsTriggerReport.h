@@ -10,15 +10,7 @@ struct TriggerObj {
     char pad1[0x10];
 };
 
-class CCPlaceable {
-public:
-    void RaisePlaceableCollisionEvent(unsigned int creatureId);
-    void RaiseTrapTriggeredEvent(unsigned int objectId, void* position);
-    char pad0[0x638];
-    unsigned char f638;
-    char pad1[0x6b0 - 0x639];
-    int f6b0;
-};
+#include "CCPlaceable.h"
 
 class CPhysicsTriggerReport : public Physics::IPhysicsTriggerReport {
 public:

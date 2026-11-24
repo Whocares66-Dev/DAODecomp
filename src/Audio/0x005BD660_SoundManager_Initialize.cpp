@@ -6,20 +6,11 @@
 #undef wstring
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<> vector<wstring>::vector(size_type);
-template<> vector<wstring>::~vector();
-template<> void vector<wstring>::push_back(const wstring&);
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void Clear(bool release);
-};
-}
+// out of line in the exe
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 
 struct Stub {
     bool ReturnTrue();
@@ -97,17 +88,17 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     initialised = 1;
 LAB_end:
     LoadCategoryDuckingEvents();
-    std::vector<std::wstring> v(0);
+    ECBase::ECDynArray<ECBase::ECString> v(0);
     int i = 3;
     do {
-        v.push_back(std::wstring(L"force_generic"));
+        v.push_back(ECBase::ECString(L"force_generic"));
         i = i - 1;
     } while (i != 0);
     ((SoundManager*)Get())->SetReverbPresets(&v);
-    ((ECBase::ECDynArray<std::wstring>*)&v)->Clear(false);
+    v.Clear(false);
     i = 3;
     do {
-        v.push_back(std::wstring(L""));
+        v.push_back(ECBase::ECString(L""));
         i = i - 1;
     } while (i != 0);
     ((SoundManager*)Get())->SetReverbPresets(&v);

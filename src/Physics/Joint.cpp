@@ -1,4 +1,5 @@
 #include "../../include/Physics/Joint.h"
+#include "../../include/WideStringStream.h"
 
 namespace Physics { class PhysicsObject; void* __cdecl GetActorOwner(PhysicsObject* obj); }
 
@@ -54,9 +55,6 @@ void* __cdecl operator new(unsigned int);
 
 void __cdecl operator delete(void*);
 
-unsigned char __fastcall FUN_004D29D0(std::basic_istream<wchar_t>*);
-
-class WideStringStream { public: void* ResetWideStringStream(std::wstring); };
 
 // From src/Physics/0x0083A620_Physics_Joint_GetActors.cpp
 namespace Physics {
@@ -106,30 +104,30 @@ Joint* Joint::ScalarDelete(unsigned char flags)
 // From src/Physics/0x0083A760_Physics_Joint_SetProperty.cpp
 namespace Physics {
 // FUNCTION: 0x0083A760
-const wchar_t* Joint::SetProperty(ECBase::ECString& name, const std::wstring& value) {
+const wchar_t* Joint::SetProperty(ECBase::ECString& name, const ECBase::ECString& value) {
  if (!nxJoint) return L"Joint not initialized";
- std::basic_stringstream<wchar_t> stream;
- ((WideStringStream*)&stream)->ResetWideStringStream(value);
+ WideStringStream stream;
+ stream.ResetWideStringStream(value);
  float f;
  if (nxJoint->is(NX_JOINT_DISTANCE)) {
   NxDistanceJointDesc desc;
   nxJoint->isDistanceJoint()->saveToDesc(desc);
-  if (name == L"dist_min") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; stream >> f; desc.minDistance = f; }
-  else if (name == L"dist_max") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; stream >> f; desc.maxDistance = f; }
+  if (name == L"dist_min") { if (stream.AtEnd() == 1) return L"Wrong arguments"; stream.stream >> f; desc.minDistance = f; }
+  else if (name == L"dist_max") { if (stream.AtEnd() == 1) return L"Wrong arguments"; stream.stream >> f; desc.maxDistance = f; }
   else return L"Wrong property";
   nxJoint->isDistanceJoint()->loadFromDesc(desc);
  } else if (nxJoint->is(NX_JOINT_REVOLUTE)) {
-  if (name == L"angle_min") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; NxJointLimitPairDesc limits; nxJoint->isRevoluteJoint()->getLimits(limits); stream >> f; limits.low.value = f; nxJoint->isRevoluteJoint()->setLimits(limits); }
-  else if (name == L"angle_max") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; NxJointLimitPairDesc limits; nxJoint->isRevoluteJoint()->getLimits(limits); stream >> f; limits.high.value = f; nxJoint->isRevoluteJoint()->setLimits(limits); }
+  if (name == L"angle_min") { if (stream.AtEnd() == 1) return L"Wrong arguments"; NxJointLimitPairDesc limits; nxJoint->isRevoluteJoint()->getLimits(limits); stream.stream >> f; limits.low.value = f; nxJoint->isRevoluteJoint()->setLimits(limits); }
+  else if (name == L"angle_max") { if (stream.AtEnd() == 1) return L"Wrong arguments"; NxJointLimitPairDesc limits; nxJoint->isRevoluteJoint()->getLimits(limits); stream.stream >> f; limits.high.value = f; nxJoint->isRevoluteJoint()->setLimits(limits); }
   else return L"Wrong property";
  } else if (nxJoint->is(NX_JOINT_SPHERICAL)) {
   NxSphericalJointDesc desc;
   nxJoint->isSphericalJoint()->saveToDesc(desc);
-  if (name == L"swing_value") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; stream >> f; desc.swingLimit.value = f; }
-  else if (name == L"swing_restitution") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; stream >> f; desc.swingLimit.restitution = f; }
-  else if (name == L"swing_hardness") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; stream >> f; desc.swingLimit.hardness = f; }
-  else if (name == L"twist_angle_min") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; stream >> f; desc.twistLimit.low.value = f; }
-  else if (name == L"twist_angle_max") { if (FUN_004D29D0(&stream) == 1) return L"Wrong arguments"; float high; stream >> high; desc.twistLimit.high.value = high; }
+  if (name == L"swing_value") { if (stream.AtEnd() == 1) return L"Wrong arguments"; stream.stream >> f; desc.swingLimit.value = f; }
+  else if (name == L"swing_restitution") { if (stream.AtEnd() == 1) return L"Wrong arguments"; stream.stream >> f; desc.swingLimit.restitution = f; }
+  else if (name == L"swing_hardness") { if (stream.AtEnd() == 1) return L"Wrong arguments"; stream.stream >> f; desc.swingLimit.hardness = f; }
+  else if (name == L"twist_angle_min") { if (stream.AtEnd() == 1) return L"Wrong arguments"; stream.stream >> f; desc.twistLimit.low.value = f; }
+  else if (name == L"twist_angle_max") { if (stream.AtEnd() == 1) return L"Wrong arguments"; float high; stream.stream >> high; desc.twistLimit.high.value = high; }
   else return L"Wrong property";
   nxJoint->isSphericalJoint()->loadFromDesc(desc);
  } else return L"Wrong property";

@@ -4,20 +4,12 @@
 #undef vector
 #include <vector>
 // The verified vector specialization omits the legacy cleanup entry point.
-#define end end; void _Tidy() throw()
 #include "Gff4/Template.h"
-#undef end
 
-inline Gff4::Template::Template(unsigned int k)
-    : unkC((memset(&templateId, 0, 16), unkC)), fields(0)
-{
-    templateId = k;
-}
 
 struct SaveTemplate : Gff4::Template {
     Gff4::Template* get() { return this; }
     SaveTemplate(unsigned int k) : Gff4::Template(k) {}
-    ~SaveTemplate() throw() { fields._Tidy(); }
 };
 
 struct FieldArgument {

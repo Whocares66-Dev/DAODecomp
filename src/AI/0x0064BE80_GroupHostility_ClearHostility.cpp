@@ -1,21 +1,17 @@
 #include "HostilityRow.h"  // verified class header (tools/adopt.py)
-namespace std { template<class T> class vector { public:
- int unk0; T* first; T* last; static T s_default;
- void resize(unsigned int);
- __forceinline unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
- __forceinline T& at(unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return *(first + i); }
- __forceinline T& operator[](unsigned int i) { if (i < size()) return at(i); return s_default; }
-}; }
-class GroupHostility { public: std::vector<HostilityRow*>* hostility; void ClearHostility(); };
+#include "ECBase/ECDynArray.h"
+// out of line in the exe
+template<> void std::vector<HostilityRow*>::resize(size_type count);
+class GroupHostility { public: ECBase::ECDynArray<HostilityRow*>* hostility; void ClearHostility(); };
 // FUNCTION: 0x0064BE80
 void GroupHostility::ClearHostility() {
  if (hostility) {
-  int count; if (!hostility->first) count = 0; else count = hostility->last - hostility->first;
+  int count = hostility->size();
   for (int i = count - 1; i >= 0; --i) {
    HostilityRow* row = (*hostility)[i];
    if (row) { row->Clear(); delete row; }
-   ((ECBase::ECDynArray<unsigned int>*)hostility)->RemoveAt(i);
+   hostility->RemoveAt(i);
   }
-  ((std::vector<unsigned int>*)hostility)->resize(0);
+  hostility->resize(0);
  }
 }

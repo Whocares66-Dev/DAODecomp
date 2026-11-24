@@ -23,6 +23,9 @@ public:
     WideStringStream& operator<<(const char* text) { stream.clear(); stream << text; return *this; }
     // 0x004D2660: the stream's text as an ECString (default-constructed, then Assign(stream.str().c_str())).
     ECBase::ECString str() const;
+    // 0x004D29D0 (unnamed upstream; name INFERRED): __thiscall, true when the stream's eof bit is set or the next
+    // character is WEOF (`test [vbase+8],1`, then a peek compared with 0xFFFF); Joint::SetProperty 0x0083A760.
+    bool AtEnd();
 
     std::wstringstream stream;
 };

@@ -2,28 +2,16 @@
 
 __forceinline void* operator new(unsigned int n, int) { return ::operator new(n); }
 
-#include <xutility>
-namespace std {
-template<class T> class vector {
-public:
-    T* operator[](unsigned int index);
-    void push_back(const T& value);
-    static T s_default;
-    int Size() const { return first == 0 ? 0 : ((int)last - (int)first) >> 2; }
-    bool IsEmpty() const { return first == 0 || Size() == 0; }
-    T* At(unsigned i) { if(i < (unsigned)Size()) { if (!(i < (unsigned)Size())) _invalid_parameter_noinfo(); return first+i; } return &s_default; }
-    int pad0;
-    T* first;
-    T* last;
-};
-}
 
 #include "HostilityRow.h"
+#include "ECBase/ECDynArray.h"
+// out of line in the exe
+template<> void std::vector<HostilityRow*>::push_back(HostilityRow* const& value);
 
 class GroupHostility {
 public:
     HostilityRow* FindOrCreateHostilityRow(unsigned int group);
-    std::vector<HostilityRow*>* hostility;
+    ECBase::ECDynArray<HostilityRow*>* hostility;
 };
 
 // FUNCTION: 0x0064BF00
@@ -39,16 +27,16 @@ HostilityRow* GroupHostility::FindOrCreateHostilityRow(unsigned int group)
         return 0;
     }
     row->unk0 = group;
-    if (hostility->IsEmpty()) {
+    if (hostility->empty()) {
         hostility->push_back(elem);
         return row;
     } {
         int lo = -1;
-        int idx = hostility->Size() - 1;
+        int idx = hostility->size() - 1;
         
         while (idx - lo > 1) {
             int mid = (idx + lo) / 2;
-            HostilityRow* e = *hostility->At(mid);
+            HostilityRow* e = (*hostility)[mid];
             if (group < e->unk0) {
                 idx = mid;
             } else if (group > e->unk0) {
@@ -59,11 +47,11 @@ HostilityRow* GroupHostility::FindOrCreateHostilityRow(unsigned int group)
                 return e;
             }
         }
-        HostilityRow* e = *(*hostility)[idx];
+        HostilityRow* e = *(HostilityRow**)hostility->GetAt(idx);
         if (e->unk0 < group) {
             hostility->push_back(elem);
         } else {
-            ((ECBase::ECDynArray<void*>*)hostility)->InsertAt((void**)&elem, idx);
+            hostility->InsertAt(elem, idx);
         }
         return row;
     }

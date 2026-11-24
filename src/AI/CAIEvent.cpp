@@ -11,31 +11,7 @@ public:
     int pad[0x13];
 };
 
-struct SaveFieldType : Gff4::FieldType {
-    SaveFieldType(unsigned int v) { value = v; }
-    SaveFieldType(const SaveFieldType& o) { value = o.value; }
-};
-#define AddSaveField(t, id, type) ((t)->*reinterpret_cast<void (Gff4::Template::*)(unsigned int, SaveFieldType)>(static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField)))(id, type)
-namespace std { template<> __declspec(noinline) void vector<char*>::_Tidy() throw(); }
-struct SaveItems : std::vector<void*> {
-    SaveItems(unsigned int n) : std::vector<void*>(n) {}
-    struct Access : std::vector<char*> { using std::vector<char*>::_Tidy; };
-    ~SaveItems() throw() { reinterpret_cast<Access*>(this)->_Tidy(); }
-};
-
-
-struct SaveTemplateBase {
-    unsigned int id;
-    int a;
-    int b;
-    int c;
-    SaveTemplateBase() { memset(this, 0, sizeof(*this)); }
-};
-
-struct SaveTemplate : SaveTemplateBase {
-    SaveItems items;
-    SaveTemplate(unsigned int tag) : items(0) { id = tag; }
-};
+#define AddSaveField(t, id, type) ((t)->*reinterpret_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField)))(id, type)
 
 // From src/AI/0x0079BDA0_CAIEvent_CAIEvent.cpp
 // FUNCTION: 0x0079BDA0
@@ -194,11 +170,11 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef* saveStruct)
 void CAIEvent::DefineSaveStruct(void* templ, void* registry)
 {
     Gff4::Template* t = (Gff4::Template*)templ;
-    AddSaveField(t, 0x40f7, SaveFieldType(4));
-    AddSaveField(t, 0x40f8, SaveFieldType(4));
-    AddSaveField(t, 0x40f9, SaveFieldType(4));
-    AddSaveField(t, 0x40fa, SaveFieldType(4));
-    AddSaveField(t, 0x40fb, SaveFieldType(4));
+    AddSaveField(t, 0x40f7, Gff4::FieldType(4));
+    AddSaveField(t, 0x40f8, Gff4::FieldType(4));
+    AddSaveField(t, 0x40f9, Gff4::FieldType(4));
+    AddSaveField(t, 0x40fa, Gff4::FieldType(4));
+    AddSaveField(t, 0x40fb, Gff4::FieldType(4));
 }
 
 // From src/AI/0x0079C1B0_CAIEvent_DefineScriptEventSaveStruct.cpp
@@ -206,17 +182,17 @@ void CAIEvent::DefineSaveStruct(void* templ, void* registry)
 void __cdecl CAIEvent::DefineScriptEventSaveStruct(void* templ, void* registry)
 {
     DefineSaveStruct(templ, registry);
-    AddSaveField((Gff4::Template*)templ, 0x410a, SaveFieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
+    AddSaveField((Gff4::Template*)templ, 0x410a, Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
 }
 
 // From src/AI/0x0079C1F0_CAIEvent_RegisterSaveStructs.cpp
 // FUNCTION: 0x0079C1F0
 void CAIEvent::RegisterSaveStructs(Gff4::RootedFile* registry)
 {
-    SaveTemplate a(0x53414245);
+    Gff4::Template a(0x53414245);
     DefineSaveStruct(&a, registry);
     s_saveTemplateBase = registry->AddTemplate(&a);
-    SaveTemplate b(0x52435345);
+    Gff4::Template b(0x52435345);
     DefineScriptEventSaveStruct(&b, registry);
     s_saveTemplateScript = registry->AddTemplate(&b);
 }

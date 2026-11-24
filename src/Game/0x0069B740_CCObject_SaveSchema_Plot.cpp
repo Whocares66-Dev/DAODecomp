@@ -2,9 +2,7 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 // Supply the inline constructors omitted from the verified declaration.
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } FieldType() : value(0) {} FieldType(const FieldType& other) : value(other.value) {} bool HeaderFlag()
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
-#undef Flag
 
 class CCObject {
 public:

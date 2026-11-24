@@ -5,15 +5,7 @@
 #undef vector
 #include <vector>
 // Supply the cleanup and value constructors omitted by the header.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef Flag
-#undef end
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 __forceinline void Add(Gff4::Template& t, unsigned int id, unsigned int v) { t.AddField(id, Gff4::FieldType(v)); }
 class PartyTacticEntry { public: static unsigned int DefineSaveStruct(Gff4::RootedFile* file); };
 class PartyTactics { public: static void DefineSaveStructs(Gff4::Template* builder, Gff4::RootedFile* file); };

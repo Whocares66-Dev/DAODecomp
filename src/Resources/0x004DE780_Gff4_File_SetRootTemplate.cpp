@@ -56,7 +56,7 @@ int Gff4::File::SetRootTemplate(void* templateByValue)
         t->templateId = p[0];
         t->fieldCount = p[1];
         t->unk8 = p[2];
-        t->unkC.v = p[3];
+        t->unkC = p[3];
         *(std::vector<Template>*)&t->fields = *(std::vector<Template>*)(p + 4);
     }
     ExpandStructTemplates(0);

@@ -1,11 +1,5 @@
 #include <vector>
-// Restore the inline constructors used to build FieldType in the argument slot.
-#define union \
-    FieldType(unsigned int word) : value(word) {} \
-    FieldType(const FieldType& other) : value(other.value) {} \
-    union
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
-#undef union
 // RootedFile.h declares its own vector layout with one template parameter.
 #define vector RootedFileVector
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
