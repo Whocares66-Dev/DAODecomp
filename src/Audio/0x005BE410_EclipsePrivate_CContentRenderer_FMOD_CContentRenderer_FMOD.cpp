@@ -1,8 +1,12 @@
 #include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
-extern void* g_fmodSystem;
-extern void* g_fmodEventSystem;
+extern FMOD::System* g_fmodSystem;
+extern FMOD::EventSystem* g_fmodEventSystem;
 
 namespace EclipsePrivate {
 class __declspec(novtable) InitializedRenderer : public CContentRenderer {
@@ -62,8 +66,8 @@ private:
 EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
 {
     int zero = 0;
-    g_fmodSystem = (void*)zero;
-    g_fmodEventSystem = (void*)zero;
+    g_fmodSystem = (FMOD::System*)zero;
+    g_fmodEventSystem = (FMOD::EventSystem*)zero;
     unk44 = zero;
     unk9C = (char)zero;
     unk40 = -1;

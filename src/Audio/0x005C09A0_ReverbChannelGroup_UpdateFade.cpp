@@ -4,11 +4,11 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#include <fmod.hpp>
+#include <fmod_event.hpp>
 
 struct ReverbProps;
 
-extern int* g_fmodEventSystem;
+extern FMOD::EventSystem* g_fmodEventSystem;
 
 struct ReverbBlock31 { int v[31]; };
 
@@ -167,12 +167,10 @@ void ReverbChannelGroup::UpdateFade(float dt)
             ApplyToDSP((ReverbProps*)&unk11C, 0.0f);
             return;
         }
-        int* fs = g_fmodEventSystem;
+        FMOD::EventSystem* fs = g_fmodEventSystem;
         if (fs != 0) {
             unk11C = unk1A0 - 1;
-            void** vt = *(void***)fs;
-            typedef int (__stdcall *Fn)(void*, int*);
-            ((Fn)vt[0x5c / 4])(fs, &unk11C);
+            fs->setReverbProperties((FMOD_REVERB_PROPERTIES*)&unk11C);
         }
     }
 }

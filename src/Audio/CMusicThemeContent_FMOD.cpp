@@ -30,7 +30,7 @@ __forceinline void Normalize(ECBase::ECString& path, const ECBase::ECString& fro
 }
 
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int* positionMs);
-extern int* g_fmodEventSystem;
+extern FMOD::EventSystem* g_fmodEventSystem;
 extern "C" __declspec(noinline) void _invalid_parameter_noinfo();
 
 struct CategoryData {
@@ -426,14 +426,14 @@ EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
 {
     Stop(1);
     unk24 = 0;
-    int* sys = g_fmodEventSystem;
+    FMOD::EventSystem* sys = g_fmodEventSystem;
     if (sys != 0) {
         std::string name = unk4C.FUN_004C3AE0();
         const char* p = name.c_str();
-        int* ev;
-        int r = ((int (__stdcall*)(int*, const char*, int**))((*(int**)sys)[11]))(sys, p, &ev);
-        if (r == 0)
-            ((void (__stdcall*)(int*))(*(int**)ev)[0])(ev);
+        FMOD::EventProject* project;
+        FMOD_RESULT r = sys->getProject(p, &project);
+        if (r == FMOD_OK)
+            project->release();
     }
 }
 
