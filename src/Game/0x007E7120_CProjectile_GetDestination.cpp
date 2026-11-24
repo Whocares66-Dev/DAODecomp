@@ -1,16 +1,6 @@
 // Candidate for 0x007E7120 CProjectile::GetDestination.
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    void* NormalizedW(float* source);
-};
-}
 
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;

@@ -1,7 +1,4 @@
-namespace Math {
-struct Vector4f { float v[4]; };
-}
-
+#include "Math/Vector4f.h"
 namespace ECBase {
 template<class T> class ECDynArray {
 public:

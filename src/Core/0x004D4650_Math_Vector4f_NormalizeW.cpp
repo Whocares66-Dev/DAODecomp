@@ -1,16 +1,6 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <math.h>
-
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f* NormalizeW();
-};
-}
 
 // FUNCTION: 0x004D4650
 Math::Vector4f* Math::Vector4f::NormalizeW() {

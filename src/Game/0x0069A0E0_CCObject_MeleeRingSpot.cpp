@@ -1,11 +1,6 @@
 // Candidate for 0x0069A0E0 CCObject::MeleeRingSpot.
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-};
-}
 
 class CCObject {
 public:

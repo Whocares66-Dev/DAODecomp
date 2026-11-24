@@ -1,16 +1,6 @@
 // Candidate for 0x004D4210 Math::Vector4f::DivideInPlace.
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    void DivideInPlace(float s);
-};
-}
 
 // FUNCTION: 0x004D4210
 void Math::Vector4f::DivideInPlace(float s) {

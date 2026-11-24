@@ -1,5 +1,6 @@
 // Candidate for 0x006B6880 CCCreature::UpdateController.
 
+#include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
 
@@ -9,7 +10,7 @@ __declspec(align(16)) struct Vector3 {
     static Vector3* Scale3(Vector3* out, const Vector3* v, float s);
 };
 namespace Math {
-__declspec(align(16)) struct Vector4f { float x,y,z,w; };
+__declspec(align(16)) 
 struct CollisionOutputParameter;
 }
 

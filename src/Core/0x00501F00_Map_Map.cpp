@@ -1,9 +1,6 @@
+#include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 #pragma pack(push, 4)
-namespace Math {
-
-struct Vector4f { float x, y, z, w; };
-}
 namespace ECBase {
 template<class T> struct ECDynArray {
     void* operator=(void* other);
