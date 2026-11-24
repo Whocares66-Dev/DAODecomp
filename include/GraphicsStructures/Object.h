@@ -211,7 +211,23 @@ public:
     virtual void GetSnapToPointPosition(float* out, unsigned int index);            // slot 72, 0x00547E10
     virtual void ResetRemoteMaterial();                                              // slot 87, 0x00543EB0
 
+    // Physics::ISimulatable (this at +0xC): Object's table 0x00AF83FC
+    virtual Graphics::IAnimatable* GetAnimatable();                                  // slot 1, 0x0054F900 (adjustor{8})
+    virtual void SetSimulatableUserData(void* value);                                // slot 2, 0x0054F5F0
+    virtual void* GetSimulatableUserData();                                          // slot 3, 0x0054F600
+    virtual bool AttachToPhysicsScene(void* scene);                                  // slot 4, 0x0054E880
+    virtual bool DetachFromPhysicsScene(void* scene);                                // slot 5, 0x00547780
+    virtual Physics::ISimulatableNode* FindSimulatableNodeByName(const ECBase::ECString* name); // slot 6, 0x005426C0
+    virtual void vf1C(unsigned int value);                                           // slot 7, 0x0054F750 (Stub::SetDword_0x28, folded)
+    virtual unsigned int vf20();                                                     // slot 8, 0x0055CBD0 (Stub::GetDword_0x28, folded)
+    virtual void AddGroupsMaskBits(unsigned int bits);                               // slot 9, 0x005428F0
+    virtual unsigned int GetColumnCount();                                           // slot 10, 0x004ECF70 (folded with G2DA::GetColumnCount)
+    virtual void SetGroupsMask(unsigned int mask);                                   // slot 11, 0x00542920
+    virtual unsigned int GetPhysicsDescriptionNames(void* outNames);                 // slot 12, 0x0054DB60
+
     // Non-virtual members, at their addresses, with the signatures their matched units compile to
+    ObjectNode* FindRootNodeByName(const ECBase::ECString* name);                    // 0x005426E0
+    bool CollectNodes(void* filter, std::vector<unsigned int>* outNodes);            // 0x0054B4A0 (the filter's class has no header yet)
     void AddCrustNode(void* crustNode);                                              // 0x0054EA50
     void AddEmitterNode(ObjectNode* node);                                           // 0x0054D7F0
     void AddLightNode(void* lightInterface);                                         // 0x0054D7C0
