@@ -10,11 +10,12 @@
 #ifdef DAO_SYNCHSAFEPOINTERLIST_REAL
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
+namespace Multithreading { template<class T> class SynchSafePointer; }
 
 namespace Multithreading {
 
 // The holder list behind every SynchSafePointer target (0x38 bytes; constructor 0x004FA3D0): the vftable at +0, the
-// holders at +4 (an ECDynArray<unsigned int>, built with its count constructor 0x0040D610), the strong count at
+// holders at +4 (an ECDynArray<SynchSafePointer<?>*>: the list nulls the last holder through SynchSafePointer::operator=(T*) 0x00458420; its default 0x00C309B0 is read only by Back 0x004FA180; built with its count constructor 0x0040D610), the strong count at
 // +0x14 and the Mutex at +0x18 (0x20 bytes).
 class SynchSafePointerListBase {
 public:
@@ -32,7 +33,7 @@ public:
     // the holder list's size in bytes (Material::GetMemoryFootprint 0x00503410 calls it on its list base). The body
     // 0x004D7C20 is folded with other byte-size getters (the address library's Stub::GetVectorByteSize_0x8).
     int GetListByteSize();
-    mutable ECBase::ECDynArray<unsigned int> holders;  // +0x04
+    mutable ECBase::ECDynArray<SynchSafePointer<void>*> holders;  // +0x04
     mutable unsigned int strongCount;                  // +0x14
     mutable Mutex mutex;                               // +0x18
 };

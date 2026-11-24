@@ -5,7 +5,7 @@
 
 // the exe calls push_back out of line (0x0049D170: one folded body for 4-byte elements)
 namespace std {
-template<> void vector<unsigned int>::push_back(const unsigned int& value);
+template<> void vector<Multithreading::SynchSafePointer<void>*>::push_back(Multithreading::SynchSafePointer<void>* const& value);
 }
 
 // From src/Core/0x004D7220_Multithreading_SynchSafePointerListBase_RemoveHolder.cpp
@@ -14,11 +14,11 @@ void Multithreading::SynchSafePointerListBase::RemoveHolder(unsigned int id, boo
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int* begin;
-    unsigned int* end;
+    Multithreading::SynchSafePointer<void>** begin;
+    Multithreading::SynchSafePointer<void>** end;
     holders.GetRange(&begin, &end);
-    for (unsigned int* p = begin; p < end; ++p) {
-        if (*p == id) {
+    for (Multithreading::SynchSafePointer<void>** p = begin; p < end; ++p) {
+        if ((unsigned int)*p == id) {
             holders.RemoveAt((unsigned int)(p - begin));
             break;
         }
@@ -42,7 +42,7 @@ void Multithreading::SynchSafePointerListBase::AddHolder(const void* id, bool fl
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    holders.push_back((unsigned int)id);
+    holders.push_back((Multithreading::SynchSafePointer<void>*)id);
     if (strongCount == 0) {
         if (flag) goto done;
         SynchSafeDeleteQueue::Get()->Remove(this);
@@ -60,7 +60,7 @@ void Multithreading::SynchSafePointerListBase::AddHolder(const void* id, bool fl
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    holders.push_back((unsigned int)id);
+    holders.push_back((Multithreading::SynchSafePointer<void>*)id);
     if (strongCount == 0) {
         if (flag) goto done;
         SynchSafeDeleteQueue::Get()->Remove(const_cast<SynchSafePointerListBase*>(this));
@@ -129,11 +129,11 @@ void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int* begin;
-    unsigned int* end;
+    Multithreading::SynchSafePointer<void>** begin;
+    Multithreading::SynchSafePointer<void>** end;
     holders.GetRange(&begin, &end);
-    for (unsigned int* p = begin; p < end; ++p) {
-        if (*p == id) {
+    for (Multithreading::SynchSafePointer<void>** p = begin; p < end; ++p) {
+        if ((unsigned int)*p == id) {
             holders.RemoveAt((unsigned int)(p - begin));
             break;
         }

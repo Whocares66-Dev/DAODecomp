@@ -317,3 +317,23 @@ Names for the address library (exe evidence above):
    0x004FF9A0 / 0x005001D0 erase: the same Float4 correction (`vector4Defaults` +0xB0 is a Map<unsigned int,Float4>).
 4. 0x00500BB0 `ECDynArray<Graphics::MaterialTextureRequest>::ECDynArray(unsigned int)` is
    `ECDynArray<Graphics::MaterialTextureDeclaration>`'s (declaredTextures +0x10C, element 0x40 as structs.csv has it).
+
+## HD: the base's holders are ECDynArray<SynchSafePointer<void>*>
+
+`SynchSafePointerListBase::holders` (+4) was `ECDynArray<unsigned int>`. The address library shows the real element: its
+default 0x00C309B0 is read only by Back 0x004FA180, which every `SynchSafePointerList<T>` destructor calls on its base's
+holders and nulls through `SynchSafePointer::operator=(T*)`. Now `ECDynArray<SynchSafePointer<void>*>` (any family member
+compiles the same; `void` is the neutral one, and names read `ECDynArray<SynchSafePointer<void>*>::Back`).
+
+- `SynchSafePointerListBase.h`: the member type, a forward declaration of `SynchSafePointer`. `RemoveHolder`/`Remove` keep
+  `unsigned int` ids (every caller passes `(unsigned int)this`); they compare `(unsigned int)*p == id`, `AddHolder` pushes
+  the holder as a `SynchSafePointer<void>*`.
+- `0x004FA180` is the `<SynchSafePointer<void>*>` specialization (was `<void*>`, the name of 0x00C2C10C); `SynchSafePointerList.cpp`
+  and `SynchSafePointerListBase.cpp` use the real element (out-of-line `empty`/`push_back` declarations follow).
+- `0x00557590 BuildPrimitiveBlueprint` swaps two instructions when the new vector instantiation comes after the unit's
+  other templates (temporaries shift by ~360); including the list base first restores the match. Noted in the file.
+- Reach: 89 units include the two list headers (transitively); 282 functions, master 276 MATCH, now 276 MATCH, every
+  entry's result identical. Name check: one WRONG gone (0x00823430 `fill_n<unsigned int*...>`). The checker's demangler
+  (`tools/daodb.py` `_names`) cannot read a namespace-qualified template argument, so Back, s_default, push_back, RemoveAt
+  references of these units read `Multithreading::ECDynArray<>::...` and show as "unnamed" instead of "ok" (not WRONG).
+  That is a tool gap, not a naming conflict; left alone while the pipeline uses the tool.
