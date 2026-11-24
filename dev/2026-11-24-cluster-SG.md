@@ -126,3 +126,35 @@ Still lost (4), each with its exe evidence:
 
   All were the same or worse. The likely cause is the root GFxResource.h base constructor, which is not the SDK's (its count store and weak-library store differ), so these wait for GFxResource.h to move.
 - **GUI 0x00517C50 and 0x0051A5D0.** They need the complete GFxMovieView and GImageInfoBase from the SDK player headers. Those conflict with the root GFxResource.h (reach 153 units, included by 17 headers) and GFxState.h (reach 56, 14 headers). Moving those two is the next SG step, too large for this round.
+
+### SG2: the units the first measurement missed
+
+SG's reach script did not resolve `#include "../../include/X.h"`, so 8 SDK units that include their headers that way were never measured. Against master 66c023b3d, 30 more functions in them had stopped compiling. They are fixed on the real types:
+
+| Unit | Fix |
+|---|---|
+| GAllocator.cpp | The real `AllocAligned` and `FreeAligned`. The default allocator instance `static GStandardAllocator` at 0x00C1D430 (its GLock is at +0x550) is now declared. Its atexit destructor 0x00AD52E0 and GAllocator's scalar deleting destructor 0x00419160 come out of that declaration and are annotated by name, so no hand-written member is needed. SDK flags. Both belong to the GMemory unit (0x00419160..0x00419240) when it is restored. |
+| GFile.cpp | `SetRefCountMode(GFC_REFCOUNT_THREADSAFE)`. |
+| GFxFontManager.cpp, GFxFontCacheManager.cpp, GFxTextDocView.cpp | Their private GMemory and placement-new copies are removed. GFxFontCacheManager matches only without /EHsc: the old `throw()` declarations had stood in for that. |
+| GFxResource.cpp | `::new`, because the class operator new hides the global one. |
+| GFxRenderConfig.cpp, GImageInfo.cpp | The real `AddRef` and `Release`, and `RefCount`. |
+| GetMovieDef 0x005146E0, ScaleformManager constructor 0x00517790 | Objects created at count 1 go into the owning `GPtr(C&)`, the SDK's `*new X` / `*loader.CreateMovie(...)`, where the private GPtr had taken the pointer without an AddRef. The movie definition's AddRef is `GFxResource::AddRef`. GetMovieDef is back to master's score: 4, with 0 bytes different. |
+
+Measurement: one pass over the whole reach, 620 units. That is every unit reaching a changed header (including gfx/GTypes.h and gfx/GRefCount.h), plus every changed source. Each was checked in this tree and in an export of master 66c023b3d.
+
+| | MATCH | No-compile |
+|---|---|---|
+| Master | 1319 of 1323 | 0 |
+| Branch | 1315 of 1321 | 2 |
+
+The four GStandardBlockAllocator functions are counted in GStandardAllocator_sys_unit.cpp. **Lost: 4. Worse: 1. Gained: 0.**
+
+What is left:
+
+- **GFxFontResource constructors 0x00960270 and 0x00960330 (scores 19 and 16).** They have the same instructions as the exe; the evidence is above. They wait for GFxResource.h.
+- **GUI 0x00517C50 and 0x0051A5D0 (no longer compile).** They wait for GFxResource.h (153 units) and GFxState.h (56).
+- **ScaleformManager constructor 0x00517790 (score 16 on master with 0 bytes different; now 903).**
+  - In the exe each registration's std::wstring has its own stack slot, so the frame is 0xA4. VC8 now shares one slot between them, so the frame is 0x34. The code is otherwise the same.
+  - Master's frame came from its private `GPtr` with a `T* volatile` member: volatile locals keep VC8 from sharing slots.
+  - Writing the registrations as plain blocks gives the same result.
+  - What in the original kept the slots apart is not found.
