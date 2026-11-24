@@ -194,3 +194,62 @@ What follows once the library has the three names:
 3. RIMTreeManager.h moves off its own `ECString : std::wstring` and ECDynArray in the same change, since
    UnloadModuleResources includes both (12 units reach RIMTreeManager.h, 262 CTlkTable.h).
 Done before the renames, the checker would score every affected function worse on names.
+
+### CTlkTable.h and RIMTreeManager.h on ECDynArray.h (done; uncommitted, waiting on two names)
+
+This applies the change described above, after addr-lib-agent's renames (commit 8352abb). The diff is
+`ctlktable-ecdynarray.patch` in this folder: 19 files against this branch's head. It includes the uncommitted step-2
+state of MemberFunctionMessageHandler.h and UnloadModuleResources.
+
+- **CTlkTable.h**
+  - Includes ECBase/ECDynArray.h; `entries` is an `ECBase::ECDynArray<TlkEntry>`.
+  - The private `std::vector`, its `VCVector` rename and the private ECDynArray are gone, as are `s_defaultEntry` and the
+    `*VectorElementAt` members.
+  - TlkEntry is `{ TlkFile* file; Resources res; bool female; }`. The `union { bool female; unsigned char flag; }`
+    copied the byte twice (SetGender 165 -> 4); the original copies it once.
+- **CTlkTable.cpp**: RemoveAt 0x004E4B10 and InsertAt 0x004E56E0 are defined as ECDynArray<TlkEntry> members. GetString,
+  UnloadFile, ~CTlkTable and SetGender read through ECDynArray's element-or-default `operator[] const`. 17 of 19 match;
+  GetString, UnloadFile, ~CTlkTable, LoadFile, LoadTables and CreateGlobal are better than master.
+- **MemberFunctionMessageHandler.h** no longer includes CTlkTable.h, and no longer has the `std`/`Messages`/
+  `MessageRegistry` renames or the `VCVector` include it needed for it: nothing in it used CTlkTable. It `#undef`s
+  windows.h's `GetClassInfo`/`RegisterClass`, as CTlkTable.h did. MemberFunctionMessageHandler.cpp, the one unit
+  that names CTlkTable, includes CTlkTable.h itself under the `Messages` rename: CTlkTable.h still has its own message
+  hierarchy.
+- **RIMTreeManager.h**
+  - On ECBase/ECString.h and ECBase/ECDynArray.h; its own `std::wstring`, `std::vector`, ECString and ECDynArray and the
+    `DAO_LIST_SWAP_TYPES` switch are gone.
+  - The five tree lists are `ECBase::ECDynArray<RIMTree*>`: their reads fall back to ECDynArray<T>::s_default.
+  - Core::Vector gets `VectorContains`.
+- **RIMTreeManager.cpp**: all 12 functions match. FindNode calls `empty()` out of line in the original; an
+  explicit-specialization declaration `template<> bool std::vector<RIMTree*>::empty() const;` keeps it out of line.
+- **The other units**: RIMTree::Load and UpdateUnload, the three ModuleResourceManager files, both
+  SharedCharacterStage constructors, SetLeader, ShutdownGame and Initialize match.
+  - ModuleResourceManager's `packageNames` is a `std::vector<ECBase::ECString>`.
+  - SharedCharacterStage's `objects` is an `ECDynArray<unsigned int>`.
+  - ReadRimTreesFromCifs and UpdateAreaListSwap are no worse. UnloadModuleResources is 14, master 16.
+  - CSAreaList.h and Messages/Private/ObserverArray.h still define their own ECDynArray, so UpdateAreaListSwap and
+    SharedCharacterStage 0x007070F0 include one side under a rename.
+
+Measured over the union reach (CTlkTable.h, RIMTreeManager.h, MemberFunctionMessageHandler.h: 273 units):
+
+| | MATCH |
+|---|---|
+| master | 285 |
+| this branch before the change | 290 |
+| with the change | 293 |
+
+Worse than before: only CTlkTable's two constructors, 0x004E5EF0 and 0x004E6060, at 4 each. Their bytes are identical;
+the one problem is a name. They call ECDynArray<TlkEntry>'s constructors out of line, at addresses the library names
+as std::vector's:
+- 0x004E5670 (library: `std::vector<CTlkTable::TlkEntry>::vector`) is `ECDynArray<CTlkTable::TlkEntry>::ECDynArray(unsigned)`.
+  Its body is instruction for instruction that of `ECDynArray<General::SafePointer<?>>::ECDynArray` 0x004FDFB0.
+- 0x004E5610 (library: `std::vector<CTlkTable::TlkEntry>::vector(const vector&)`) is
+  `ECDynArray<CTlkTable::TlkEntry>::ECDynArray(const ECDynArray&)`. It is instruction for instruction
+  `ECDynArray<ECBase::ECString>::ECDynArray(const ECDynArray&)` 0x004AC430.
+- The constructor's instruction order agrees: an inline ECDynArray layer computes `lea ecx` before `push 0`; only an
+  out-of-line ECDynArray constructor call gives the original's order. SharedCharacterStage 0x007072E0 matches that way
+  with ECDynArray<unsigned int>.
+
+Worse than master, and unchanged by this: five helper units that did not compile before either (LocString::Resolve,
+SetModuleTalkTable, GUIPRCDialogResultMessage, AttachRuneToItemMessage, SelectPreviousCharacterMessage).
+ECDynArray.h is unchanged (RemoveAt and InsertAt were already declared), so its reach is not touched.

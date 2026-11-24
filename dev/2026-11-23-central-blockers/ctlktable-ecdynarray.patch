@@ -1,0 +1,1101 @@
+diff --git a/include/CTlkTable.h b/include/CTlkTable.h
+index b9fe72ff4..c338a03e8 100644
+--- a/include/CTlkTable.h
++++ b/include/CTlkTable.h
+@@ -1,56 +1,14 @@
+ #pragma once
++#include "ECBase/ECString.h"
+ #include "RimUnloadedMessage.h"
+-#define wstring VCWString
+-#define vector VCVector
+-#include <vector>
+-#undef vector
+-#undef wstring
++#include "ECBase/ECDynArray.h"
+ #include <windows.h>
+ #undef GetClassInfo
+ #undef RegisterClass
+-#define STDWSTRING_GS_BUFFER
+ #include <LocString.h>
+-#include <xutility>
+-namespace std {
+-template<class T> class vector {
+-public:
+-    int proxy;
+-    T* first;
+-    T* last;
+-    T* end;
+-    vector(unsigned);
+-    vector(const vector&);
+-    void _Tidy();
+-    ~vector() { _Tidy(); }
+-    void push_back(const T&);
+-    void push_back(void*);
+-    void insert(volatile void*, vector*, T*, void*);
+-    typedef _Vector_iterator<T, allocator<T> > iterator;
+-    __forceinline iterator begin() { return iterator(first, (const _Container_base*)this); }
+-    iterator erase(iterator firstIter, iterator lastIter) {
+-        if (firstIter != lastIter) {
+-            T* next = stdext::unchecked_copy(lastIter._Myptr, last, firstIter._Myptr);
+-            for (T* p = next; p != last; ++p) p->~T();
+-            last = next;
+-        }
+-        return firstIter;
+-    }
+-    __forceinline unsigned size() const { return first == 0 ? 0 : last - first; }
+-    __forceinline T& operator[](unsigned index) {
+-        if (!(index < size())) _invalid_parameter_noinfo();
+-        return first[index];
+-    }
+-    __forceinline unsigned Size() const { return size(); }
+-    __forceinline T& At(unsigned index, T& fallback) { return index < Size() ? (*this)[index] : fallback; }
+-};
+-}
+-namespace ECBase {
+-class ECString : public std::wstring { public: ECString* Assign(const wchar_t*); bool operator==(const ECString&); };
+-template<class T> struct ECDynArray { ECDynArray(unsigned n):storage(n){} ECDynArray(const ECDynArray& o):storage(o.storage){} std::vector<T> storage; __forceinline unsigned Size() const { return storage.size(); } __forceinline T& At(unsigned i,T& fallback) { return i<Size()?storage[i]:fallback; } };
+-}
+ class Stub { public: Stub(); void ClearDword_0x0(); void* GetAddress_0xC(); };
+-class Resources { public: int value; Resources() { ((Stub*)this)->ClearDword_0x0(); } Resources(const Resources&); ~Resources(){Release();} void Release(); int State(); void* Data(); int Size(); Resources& operator=(const Resources&); static Resources Find(const std::wstring&,unsigned); };
+-class TlkFile { public: void* data; int size; ECBase::ECString fileName; TlkFile(std::wstring); void* FindString(unsigned); TlkFile* Create(std::wstring); };
++class Resources { public: int value; Resources() { ((Stub*)this)->ClearDword_0x0(); } Resources(const Resources&); ~Resources(){Release();} void Release(); int State(); void* Data(); int Size(); Resources& operator=(const Resources&); static Resources Find(const ECBase::ECString&,unsigned); };
++class TlkFile { public: void* data; int size; ECBase::ECString fileName; TlkFile(ECBase::ECString); void* FindString(unsigned); TlkFile* Create(ECBase::ECString); };
+ namespace Messages {
+ struct ClassNode { int unk0; void* parent; };
+ class MessageReceiver { public: virtual void* GetClassInfo(); virtual void* Clone()=0; virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; static ClassNode s_classInfo; };
+@@ -63,16 +21,13 @@ template<class C,class M,bool (C::*F)(const M&)> class MemberFunctionMessageHand
+ }
+ class CTlkTable : public Messages::MessageObserver {
+ public:
+- struct TlkEntry { TlkFile* file; Resources res; union { bool female; unsigned char flag; }; };
+- struct ClassNode { int unk0; void* parent; }; struct GetClassInfo { static int s_guard; }; static ClassNode s_classInfo; static TlkEntry s_defaultEntry;
++ struct TlkEntry { TlkFile* file; Resources res; bool female; };
++ struct ClassNode { int unk0; void* parent; }; struct GetClassInfo { static int s_guard; }; static ClassNode s_classInfo;
+  CTlkTable(); CTlkTable(const CTlkTable&); virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~CTlkTable();
+  bool GetString(unsigned,ECBase::ECString*,int); bool UnloadFile(const ECBase::ECString&); bool UnloadFile(void*);
+  void HandleMessage_RimUnloadedMessage(void*); void RegisterHandler_RimUnloadedMessage(); bool HandleMessage(const RimLoadedMessage&); bool HandleMessage(const RimUnloadedMessage&); bool HandleMessage_RimLoadedMessage(void*); void RegisterHandler_RimLoadedMessage();
+- bool LoadFile(const std::wstring&,const std::wstring&,bool); bool LoadTables(const std::wstring&); bool LoadTables(void*); static void CreateGlobal(); void SetGender(bool);
+- template<class T> static void __thiscall EraseVectorElementAt(std::vector<T>&,unsigned);
+- void EraseVectorElementAt(unsigned); void InsertVectorElementAt(TlkEntry*,unsigned);
+- template<class T> static void __thiscall InsertVectorElementAt(std::vector<T>&,void*,unsigned);
+- struct Vec { int proxy; volatile int first; volatile int last; TlkEntry* end; unsigned Size(){int b=first; if(!b)return 0; int bytes=last-b; return bytes/12;} };
+- unsigned Size(){int b=(int)(TlkEntry* volatile&)entries.first; return b ? ((int)(TlkEntry* volatile&)entries.last-b)/12:0;}
+- char unk1C; int unk20; std::vector<TlkEntry> entries;
++ bool LoadFile(const ECBase::ECString&,const ECBase::ECString&,bool); bool LoadTables(const ECBase::ECString&); bool LoadTables(void*); static void CreateGlobal(); void SetGender(bool);
++ char unk1C; int unk20;
++ // +0x24: RemoveAt 0x004E4B10, InsertAt 0x004E56E0, s_default 0x00C2C0D0 (ECDynArray<TlkEntry>)
++ ECBase::ECDynArray<TlkEntry> entries;
+ };
+diff --git a/include/Messages/Private/MemberFunctionMessageHandler.h b/include/Messages/Private/MemberFunctionMessageHandler.h
+index 30d0c183e..644801291 100644
+--- a/include/Messages/Private/MemberFunctionMessageHandler.h
++++ b/include/Messages/Private/MemberFunctionMessageHandler.h
+@@ -1,66 +1,17 @@
+ #pragma once
++// The engine string from its real header.
++#include "ECBase/ECString.h"
+ #pragma push_macro("HandleMessage")
+ #undef HandleMessage
+-// Registry clients provide their own vector and allocator. Import the VC8
+-// iterator machinery before CTlkTable declares its separate vector layout.
+-#ifndef __PLACEMENT_NEW_INLINE
+-void* __cdecl operator new(unsigned int, void*);
+-#define __PLACEMENT_NEW_INLINE
+-#define CTLKTABLE_RESTORE_PLACEMENT_NEW
+-#endif
+-#ifndef _XMEMORY_
+-#define allocator VCAllocator
+-#define CTLKTABLE_PRIVATE_ALLOCATOR
+-#endif
+-#define wstring VCWString
+-#define vector VCVector
+-#include <vector>
+-#undef vector
+-#undef wstring
+-#undef allocator
+-#ifdef CTLKTABLE_RESTORE_PLACEMENT_NEW
+-#undef __PLACEMENT_NEW_INLINE
+-#undef CTLKTABLE_RESTORE_PLACEMENT_NEW
+-#endif
+ #pragma push_macro("WIN32_LEAN_AND_MEAN")
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN
+ #endif
+ #include <windows.h>
+ #pragma pop_macro("WIN32_LEAN_AND_MEAN")
+-namespace CTlkTableContainers {
+-    using namespace std;
+-    // Observer clients sometimes import the VC8 library under a local name.
+-    __if_exists(ObserverStd::_Container_base) {
+-        using ObserverStd::_Vector_iterator;
+-        using ObserverStd::_Container_base;
+-        using ObserverStd::allocator;
+-    }
+-    __if_exists(ObserverContainers::_Container_base) {
+-        using ObserverContainers::_Vector_iterator;
+-        using ObserverContainers::_Container_base;
+-        using ObserverContainers::allocator;
+-    }
+-}
+-#define std CTlkTableContainers
+-#ifdef CTLKTABLE_PRIVATE_ALLOCATOR
+-#define allocator VCAllocator
+-#undef CTLKTABLE_PRIVATE_ALLOCATOR
+-#endif
+-// CTlkTable supplies its own legacy message hierarchy and registry facade.
+-#pragma push_macro("GameMessage")
+-#pragma push_macro("Message")
+-#undef GameMessage
+-#undef Message
+-#define Messages CTlkTableMessages
+-#define MessageRegistry CTlkTableLegacyRegistry
+-#include <CTlkTable.h>
+-#undef MessageRegistry
+-#undef Messages
+-#pragma pop_macro("Message")
+-#pragma pop_macro("GameMessage")
+-#undef allocator
+-#undef std
++// The engine names these members; <windows.h> maps them to its A/W functions.
++#undef GetClassInfo
++#undef RegisterClass
+ 
+ #pragma pop_macro("HandleMessage")
+ #include <Messages/Private/MessageHandler.h>
+diff --git a/include/RIMTreeManager.h b/include/RIMTreeManager.h
+index 1f7279b16..164eab1ef 100644
+--- a/include/RIMTreeManager.h
++++ b/include/RIMTreeManager.h
+@@ -3,59 +3,17 @@
+ #include "Messages/IObservable.h"
+ namespace Gff4 { class StructReader; }
+ #include "dao_vc8_intrin.h"
+-#include <new>
+-#include <xutility>
++#include "ECBase/ECString.h"
++#include "ECBase/ECDynArray.h"
+ class RIMTree;
+ class RIMTreeManager;
+-namespace ECBase { template<class T> class ECDynArray; }
+-#ifndef DAO_LIST_SWAP_TYPES
+-namespace std {
+-class wstring { public: int proxy; union { wchar_t chars[8]; wchar_t* ptr; } buffer; unsigned size, capacity; wstring(); wstring(const wstring&); ~wstring(); };
+-template<class T> struct vector {
+- int pad; T* first; T* last; T* end;
+- vector(unsigned int count = 0); void _Tidy() throw(); ~vector() { _Tidy(); }
+- bool empty();
+- __forceinline unsigned size() { if (!first) return 0; return last-first; } __forceinline unsigned size() const { if (!first) return 0; return last-first; }
+- __forceinline T& checkedAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
+- __forceinline T& at(unsigned i) { if (i < size()) return checkedAt(i); return ECBase::ECDynArray<T>::s_default; }
+- __forceinline T& operator[](unsigned i) { if (i < size()) return first[i]; return ECBase::ECDynArray<T>::s_default; }
+- void push_back(const T&); void push_back(void*); void DeleteAll(bool); struct iterator { vector* owner; T* ptr; }; iterator insert(iterator, const T&); __forceinline unsigned capacity() const { return first == 0 ? 0 : end-first; } __forceinline T* fill(T* p, const T& v) { *p=v; return p+1; } __forceinline iterator finish() { T* p=last; if(first>p) _invalid_parameter_noinfo(); iterator it={this,p}; return it; } __forceinline void push_back_inline(const T& v) { if(((const vector*)this)->size() < capacity()) last=fill(last,v); else insert(finish(),v); }
+- template<class U> unsigned char VectorContains(U*); void Clear(bool);
+-};
+-}
+-#endif
+-namespace Core { struct Vector { template<class T> void VectorRemoveValue(T*); template<class T> void VectorRemoveValue(T); template<class T> int VectorIndexOf(T*); }; }
++namespace Core { struct Vector { template<class T> bool VectorContains(T*); template<class T> void VectorRemoveValue(T*); template<class T> void VectorRemoveValue(T); template<class T> int VectorIndexOf(T*); }; }
+ namespace Messages {
+ class Observable : public IObservable { public: Observable() { observers=0; } virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); int observers; };
+ }
+-#ifndef DAO_LIST_SWAP_TYPES
+-namespace ECBase {
+-class ECString : public std::wstring { public: bool EqualsNoCase(ECString*); };
+-template<class T> class ECDynArray : public std::vector<T> { public:
+- static T s_default;
+- ECDynArray() : std::vector<T>(0) {}
+- __forceinline unsigned size() const { if (!this->first) return 0; return this->last-this->first; }
+- __forceinline unsigned count() const { return this->first == 0 ? 0 : this->last-this->first; }
+- __forceinline T& checked(unsigned i) { if (!(i < count())) _invalid_parameter_noinfo(); return this->first[i]; }
+- __forceinline T& operator[](unsigned i) { if (i < count()) return checked(i); return s_default; }
+- void Clear(bool); void DeleteAll(bool);
+- template<class U> bool VectorContains(U*);
+- void push_back(void*);
+-};
+-}
+-template<> unsigned std::vector<ECBase::ECString>::size() const;
+-template<> __forceinline unsigned ECBase::ECDynArray<ECBase::ECString>::size() const { return std::vector<ECBase::ECString>::size(); }
+-#endif
+-class RIMTree { public: ECBase::ECString name; char pad1C[0x3c]; RIMTree* parent; char pad5C[0x20]; RIMTree(RIMTreeManager*); ~RIMTree(); RIMTree* FindNode(void*); bool UpdateUnload(); bool Load(); bool AreAllRimsLoaded(); ECBase::ECDynArray<ECBase::ECString>* GetAddress_0x48(); static std::wstring __cdecl MakeRimFileName(const std::wstring&); void CollectDescendants(std::vector<RIMTree*>*); void ReadFromStruct(Gff4::StructReader*, RIMTree*, const std::wstring*); };
++class RIMTree { public: ECBase::ECString name; char pad1C[0x3c]; RIMTree* parent; char pad5C[0x20]; RIMTree(RIMTreeManager*); ~RIMTree(); RIMTree* FindNode(void*); bool UpdateUnload(); bool Load(); bool AreAllRimsLoaded(); ECBase::ECDynArray<ECBase::ECString>* GetAddress_0x48(); static ECBase::ECString __cdecl MakeRimFileName(const ECBase::ECString&); void CollectDescendants(ECBase::ECDynArray<RIMTree*>*); void ReadFromStruct(Gff4::StructReader*, RIMTree*, const ECBase::ECString*); };
+ class RIMTreeManager : public Messages::Observable { public:
+- RIMTreeManager(); virtual ~RIMTreeManager(); void Clear(); void SendRimLoaded(void*); void SendRimUnloaded(const std::wstring&); bool IsLoaded(unsigned); bool IsLoading(unsigned); RIMTree* FindNode(void*); bool Update(float); bool Unload(RIMTree*); void RequestLoad(RIMTree*); bool ReadTree(Gff4::StructReader*,const std::wstring*);
+- __forceinline void RegisterTree(RIMTree* tree, const std::wstring* parentName) { if (!parentName) rootTree=tree; else childTrees.push_back(tree); }
+- RIMTree* rootTree; std::vector<RIMTree*> loadedTrees, loadingTrees, queuedTrees, unloadingTrees; float unloadTimer; std::vector<RIMTree*> childTrees;
++ RIMTreeManager(); virtual ~RIMTreeManager(); void Clear(); void SendRimLoaded(void*); void SendRimUnloaded(const ECBase::ECString&); bool IsLoaded(unsigned); bool IsLoading(unsigned); RIMTree* FindNode(void*); bool Update(float); bool Unload(RIMTree*); void RequestLoad(RIMTree*); bool ReadTree(Gff4::StructReader*,const ECBase::ECString*);
++ __forceinline void RegisterTree(RIMTree* tree, const ECBase::ECString* parentName) { if (!parentName) rootTree=tree; else childTrees.push_back(tree); }
++ RIMTree* rootTree; ECBase::ECDynArray<RIMTree*> loadedTrees, loadingTrees, queuedTrees, unloadingTrees; float unloadTimer; ECBase::ECDynArray<RIMTree*> childTrees;
+ };
+-
+-
+-
+-
+-
+-
+-
+diff --git a/src/App/0x005D5290_CClientExoApp_UnloadModuleResources.cpp b/src/App/0x005D5290_CClientExoApp_UnloadModuleResources.cpp
+index 748280ccb..b09f18168 100644
+--- a/src/App/0x005D5290_CClientExoApp_UnloadModuleResources.cpp
++++ b/src/App/0x005D5290_CClientExoApp_UnloadModuleResources.cpp
+@@ -15,17 +15,14 @@
+ // These published headers contain independent compatibility declarations.
+ namespace TlkStd { using namespace std; }
+ #define std TlkStd
+-#define ECBase TlkBase
+ #define Messages TlkMessages
+ #include "CTlkTable.h"
+ #undef Messages
+-#undef ECBase
+ #undef std
+ 
+ // Reuse the message base brought in by CTlkTable's canonical RimLoadedMessage.
+ namespace RimMessages { typedef TlkMessages::GameMessage GameMessage; }
+ #define std RimStd
+-#define ECBase RimBase
+ #define Messages RimMessages
+ #define RimLoadedMessage TreeRimLoadedMessage
+ #define RimUnloadedMessage TreeRimUnloadedMessage
+@@ -33,25 +30,22 @@ namespace RimMessages { typedef TlkMessages::GameMessage GameMessage; }
+ #undef RimUnloadedMessage
+ #undef RimLoadedMessage
+ #undef Messages
+-#undef ECBase
+ #undef std
+ 
+ namespace ProjectileStd { using ::std::pair; }
+ #define std ProjectileStd
+-#define ECBase ProjectileBase
+ #define Core ProjectileCore
+ #define CClientExoApp ProjectileClientExoApp
+ #define _invalid_parameter_noinfo projectile_invalid_parameter_noinfo
+ #include "CProjectileManager.h"
+ #undef CClientExoApp
+ #undef Core
+-#undef ECBase
+ #undef std
+ 
+ namespace ECResMan {
+ class ResMan {
+ public:
+-    void ReleaseRim(const std::wstring& name);
++    void ReleaseRim(const ECBase::ECString& name);
+ };
+ ResMan* __cdecl Manager();
+ }
+@@ -86,11 +80,11 @@ __forceinline void* operator new(unsigned int, wchar_t* p) { return p; }
+ // Backing storage keeps the original stack buffer and string lifetime.
+ struct ModuleNameStorage {
+     wchar_t buffer[14];
+-    __forceinline ModuleNameStorage(const std::wstring& value) {
+-        new (buffer) std::wstring(value);
++    __forceinline ModuleNameStorage(const ECBase::ECString& value) {
++        new (buffer) ECBase::ECString(value);
+     }
+     __forceinline ~ModuleNameStorage() {
+-        ((std::wstring*)buffer)->~wstring();
++        ((ECBase::ECString*)buffer)->~ECString();
+     }
+ };
+ 
+@@ -113,15 +107,15 @@ int CClientExoApp::UnloadModuleResources()
+         u->vf3(1);
+         this->unk108 = 0;
+     }
+-    { std::wstring rim(L"moduleglobal.rim"); ECResMan::Manager()->ReleaseRim(rim); }
+-    { std::wstring rim(L"extradesignerscripts.rim"); ECResMan::Manager()->ReleaseRim(rim); }
+-    RIMTreeManager* manager = this->moduleResourceManager; ModuleNameStorage name(*(std::wstring*)((char*)manager + 0x60));
++    { ECBase::ECString rim(L"moduleglobal.rim"); ECResMan::Manager()->ReleaseRim(rim); }
++    { ECBase::ECString rim(L"extradesignerscripts.rim"); ECResMan::Manager()->ReleaseRim(rim); }
++    RIMTreeManager* manager = this->moduleResourceManager; ModuleNameStorage name(*(ECBase::ECString*)((char*)manager + 0x60));
+     {
+-        std::wstring empty(L"");
+-        std::wstring space(L" ");
++        ECBase::ECString empty(L"");
++        ECBase::ECString space(L" ");
+         ((ECBase::ECString*)&name)->ReplaceAll((ECBase::ECString*)&space, (ECBase::ECString*)&empty);
+     }
+-    g_tlkTable->UnloadFile(*(TlkBase::ECString*)&name);
++    g_tlkTable->UnloadFile(*(ECBase::ECString*)&name);
+     return 1;
+ }
+ 
+diff --git a/src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp b/src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
+index 9c2863867..0cea881d9 100644
+--- a/src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
++++ b/src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
+@@ -13,15 +13,7 @@
+ #undef wstring
+ #define Observer TlkObserver
+ #define Stub TlkStub
+-namespace TalkTableContainers {
+-using std::_Vector_iterator;
+-using std::allocator;
+-using std::_Container_base;
+-using ECBase::ECString;
+-}
+-#define std TalkTableContainers
+ #include "CTlkTable.h"  // verified class header (tools/adopt.py)
+-#undef std
+ #undef Stub
+ #undef Observer
+ #include "NameRegistry.h"  // verified class header (tools/adopt.py)
+diff --git a/src/App/0x005DB7F0_CClientExoApp_Initialize.cpp b/src/App/0x005DB7F0_CClientExoApp_Initialize.cpp
+index 848b40981..73c0873a7 100644
+--- a/src/App/0x005DB7F0_CClientExoApp_Initialize.cpp
++++ b/src/App/0x005DB7F0_CClientExoApp_Initialize.cpp
+@@ -23,15 +23,7 @@
+ #define ECDynArray TlkDynArray
+ #define Observer TlkObserver
+ #define Stub TlkStub
+-namespace TalkTableContainers {
+-using std::_Vector_iterator;
+-using std::allocator;
+-using std::_Container_base;
+-using ECBase::ECString;
+-}
+-#define std TalkTableContainers
+ #include "CTlkTable.h"
+-#undef std
+ #undef Stub
+ #undef Observer
+ #undef ECDynArray
+diff --git a/src/GUI/0x007070F0_SharedCharacterStage_SharedCharacterStage.cpp b/src/GUI/0x007070F0_SharedCharacterStage_SharedCharacterStage.cpp
+index 32b4eb881..cdcaffb5c 100644
+--- a/src/GUI/0x007070F0_SharedCharacterStage_SharedCharacterStage.cpp
++++ b/src/GUI/0x007070F0_SharedCharacterStage_SharedCharacterStage.cpp
+@@ -10,15 +10,9 @@
+ 
+ #include <intrin.h>
+ #include <new>
+-#define vector RimVector
+-#define wstring RimWString
+-#define ECDynArray RimDynArray
+ #define ClassInfo RimClassInfo
+ #include "RIMTreeManager.h"
+ #undef ClassInfo
+-#undef ECDynArray
+-#undef wstring
+-#undef vector
+ 
+ #define vector EffectVector
+ #define Stub EffectStub
+@@ -27,7 +21,9 @@
+ #undef vector
+ #include "CGameObject.h"
+ 
++#define ECDynArray ObserverDynArray
+ #include "Messages/Private/ObserverArray.h"
++#undef ECDynArray
+ 
+ namespace ECBase {
+ template<class T> class ECHashParams;
+diff --git a/src/GUI/0x007072E0_SharedCharacterStage_SharedCharacterStage.cpp b/src/GUI/0x007072E0_SharedCharacterStage_SharedCharacterStage.cpp
+index d10169bcc..4fafa199b 100644
+--- a/src/GUI/0x007072E0_SharedCharacterStage_SharedCharacterStage.cpp
++++ b/src/GUI/0x007072E0_SharedCharacterStage_SharedCharacterStage.cpp
+@@ -3,29 +3,13 @@
+ #define _HASH_MAP_
+ #include "SmartData/IAttribute.h"
+ 
+-namespace std {
+-    wstring operator+(const wstring& name, const wchar_t* suffix);
+-}
+-
+-typedef std::wstring (std::wstring::*AppendSuffix)(const wchar_t*) const;
+-
+-// LTCG passes the left operand in ECX, like the receiver of a member call.
+-__forceinline AppendSuffix StringAppendOperation()
+-{
+-    union {
+-        std::wstring (*operation)(const std::wstring&, const wchar_t*);
+-        AppendSuffix member;
+-    } call;
+-    call.operation = &std::operator+;
+-    return call.member;
+-}
+ 
+ class __declspec(novtable) CResRef {
+ public:
+-    CResRef(const std::wstring&);
++    CResRef(const ECBase::ECString&);
+     CResRef(const CResRef&);
+     ~CResRef();
+-    void* FromWString(const std::wstring* wstring);
++    void* FromWString(const ECBase::ECString* wstring);
+     int pad[0x11];
+ };
+ 
+@@ -98,7 +82,7 @@ class __declspec(novtable) CCArea : public CGameObject, public CResARE, public S
+ public:
+     CCArea(CResRef res, int a, int b);
+     CCArea(const CCArea&) {}
+-    __forceinline CCArea& Init(const std::wstring& s) { this->CCArea::CCArea(CResRef(s), 1, -1); return *this; }
++    __forceinline CCArea& Init(const ECBase::ECString& s) { this->CCArea::CCArea(CResRef(s), 1, -1); return *this; }
+     virtual ~CCArea();
+     void LoadStaticPhysicsFile(void* position);
+     void Load();
+@@ -119,12 +103,12 @@ public:
+     virtual ~SharedCharacterStage();
+     void GatherWaypoints();
+     int pad1;
+-    std::vector<unsigned int> objects;
++    ECBase::ECDynArray<unsigned int> objects;
+ };
+ 
+ // FUNCTION: 0x007072E0
+ SharedCharacterStage::SharedCharacterStage(void* name)
+-    : CCArea(((CCArea*)this)->Init((static_cast<const std::wstring*>(name)->*StringAppendOperation())(L".are")))
++    : CCArea(((CCArea*)this)->Init(*static_cast<const ECBase::ECString*>(name) + L".are"))
+ {
+     ((char*)this)[0x45c] = 0;
+     ((char*)this)[0x3fc] = 0;
+diff --git a/src/Game/0x00636180_CCParty_SetLeader.cpp b/src/Game/0x00636180_CCParty_SetLeader.cpp
+index c58a24f9e..07ba486f4 100644
+--- a/src/Game/0x00636180_CCParty_SetLeader.cpp
++++ b/src/Game/0x00636180_CCParty_SetLeader.cpp
+@@ -10,16 +10,6 @@ public:
+     template<class T> void VectorRemoveValue(T value);
+ };
+ 
+-namespace ECBase {
+-template<> struct ECDynArray<void*> {
+-    std::vector<void*> storage;
+-    void InsertAt(void* value, unsigned int index);
+-};
+-template<> struct ECDynArray<unsigned int> {
+-    std::vector<unsigned int> storage;
+-    static unsigned int s_default;
+-};
+-}
+ 
+ namespace SmartData {
+ template<class T> class Attribute {
+@@ -76,7 +66,7 @@ public:
+     int pad0[0x1E8 / 4];
+     SmartData::Attribute<unsigned int> leader;
+     int pad1[(0x234 - 0x1F8) / 4];
+-    ECBase::ECDynArray<void*> activePartyIds;
++    ECBase::ECDynArray<unsigned int> activePartyIds;
+     void RebuildSelectedCreatures();
+     void RebuildBar();
+     void SetLeader(volatile unsigned int id);
+@@ -94,19 +84,11 @@ void CCParty::SetLeader(volatile unsigned int id)
+             g_tlkTable->SetGender(DAT_00AF1111);
+         else
+             g_tlkTable->SetGender(DAT_00AF1110);
+-        ECBase::ECDynArray<void*>& ids = self->activePartyIds;
+-        if (((Core*)&ids.storage)->VectorContains((unsigned int*)&id)) {
+-            unsigned int* p = (unsigned int*)ids.storage.first;
+-            unsigned int n;
+-            if (p == 0 || (n = ((int)ids.storage.last - (int)p) >> 2) == 0) {
+-                p = &ECBase::ECDynArray<unsigned int>::s_default;
+-            } else {
+-                if (!(n > 0)) _invalid_parameter_noinfo();
+-                p = (unsigned int*)ids.storage.first;
+-            }
+-            if (*p != leaderId) {
+-                ((Core*)&ids.storage)->VectorRemoveValue<void*>((void*)&id);
+-                ids.InsertAt((void*)&id, 0);
++        ECBase::ECDynArray<unsigned int>& ids = self->activePartyIds;
++        if (((Core*)&ids)->VectorContains((unsigned int*)&id)) {
++            if (static_cast<const ECBase::ECDynArray<unsigned int>&>(ids)[0] != leaderId) {
++                ((Core*)&ids)->VectorRemoveValue<void*>((void*)&id);
++                ids.InsertAt(const_cast<unsigned int&>(id), 0);
+                 self->RebuildSelectedCreatures();
+                 self->RebuildBar();
+             }
+diff --git a/src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp b/src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp
+index 13e5e0912..411a2d3c9 100644
+--- a/src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp
++++ b/src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp
+@@ -9,7 +9,12 @@
+ #define DAO_AREA_EXTERNAL_WSTRING
+ #include "CSAreaList.h"
+ #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
++// CSAreaList.h carries its own vector and ECDynArray: keep the real ones RIMTreeManager.h brings apart.
++#define vector RimVector
++#define ECDynArray RimDynArray
+ #include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
++#undef ECDynArray
++#undef vector
+ #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
+ // The executable calls the scalar find overload out of line. This is only an
+ // instantiation declaration; the VC8 implementation remains unchanged.
+diff --git a/src/Messaging/MemberFunctionMessageHandler.cpp b/src/Messaging/MemberFunctionMessageHandler.cpp
+index 6743cff87..f47fffb11 100644
+--- a/src/Messaging/MemberFunctionMessageHandler.cpp
++++ b/src/Messaging/MemberFunctionMessageHandler.cpp
+@@ -1,4 +1,16 @@
+ #include "../../include/Messages/Private/MemberFunctionMessageHandler.h"
++// CTlkTable.h still declares its own message hierarchy and registry: keep them apart from the real ones.
++#pragma push_macro("GameMessage")
++#pragma push_macro("Message")
++#undef GameMessage
++#undef Message
++#define Messages CTlkTableMessages
++#define MessageRegistry CTlkTableLegacyRegistry
++#include <CTlkTable.h>
++#undef MessageRegistry
++#undef Messages
++#pragma pop_macro("Message")
++#pragma pop_macro("GameMessage")
+ 
+ namespace Messages {
+ namespace Private {
+diff --git a/src/Resources/0x005DB6E0_ModuleResourceManager_ModuleResourceManager.cpp b/src/Resources/0x005DB6E0_ModuleResourceManager_ModuleResourceManager.cpp
+index 8333d0a22..149ef21d0 100644
+--- a/src/Resources/0x005DB6E0_ModuleResourceManager_ModuleResourceManager.cpp
++++ b/src/Resources/0x005DB6E0_ModuleResourceManager_ModuleResourceManager.cpp
+@@ -10,11 +10,11 @@ class RIMTree;
+ 
+ class ModuleResourceManager : public RIMTreeManager {
+ public:
+-    std::wstring loadedModuleName;
++    ECBase::ECString loadedModuleName;
+     RIMTree* currentTree;
+     bool resourcesLoaded;
+     bool rulesLoaded;
+-    std::vector<std::wstring> packageNames;
++    std::vector<ECBase::ECString> packageNames;
+     ModuleResourceManager();
+     virtual ~ModuleResourceManager();
+ };
+diff --git a/src/Resources/0x005DB760_ModuleResourceManager_ModuleResourceManager.cpp b/src/Resources/0x005DB760_ModuleResourceManager_ModuleResourceManager.cpp
+index 88556955b..e2e48725a 100644
+--- a/src/Resources/0x005DB760_ModuleResourceManager_ModuleResourceManager.cpp
++++ b/src/Resources/0x005DB760_ModuleResourceManager_ModuleResourceManager.cpp
+@@ -1,14 +1,14 @@
+ #include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
+ 
+-template<> std::vector<std::wstring>::~vector();
++template<> std::vector<ECBase::ECString>::~vector();
+ 
+ class __declspec(novtable) ModuleResourceManager : public RIMTreeManager {
+ public:
+-    std::wstring loadedModuleName;
++    ECBase::ECString loadedModuleName;
+     RIMTree* currentTree;
+     bool resourcesLoaded;
+     bool rulesLoaded;
+-    std::vector<std::wstring> packageNames;
++    std::vector<ECBase::ECString> packageNames;
+     ~ModuleResourceManager();
+ };
+ 
+diff --git a/src/Resources/0x005FBAB0_ModuleResourceManager_SetCurrentTree.cpp b/src/Resources/0x005FBAB0_ModuleResourceManager_SetCurrentTree.cpp
+index cfed5d1ee..1565921da 100644
+--- a/src/Resources/0x005FBAB0_ModuleResourceManager_SetCurrentTree.cpp
++++ b/src/Resources/0x005FBAB0_ModuleResourceManager_SetCurrentTree.cpp
+@@ -10,11 +10,11 @@ namespace std {
+ 
+ class ModuleResourceManager : public RIMTreeManager {
+ public:
+-    std::wstring loadedModuleName;
++    ECBase::ECString loadedModuleName;
+     RIMTree* currentTree;
+     bool resourcesLoaded;
+     bool rulesLoaded;
+-    std::vector<std::wstring> packageNames;
++    std::vector<ECBase::ECString> packageNames;
+     bool SetCurrentTree(void* name);
+ };
+ 
+diff --git a/src/Resources/0x00A588F0_RIMTree_Load.cpp b/src/Resources/0x00A588F0_RIMTree_Load.cpp
+index ebb6155e1..04d9b7ac2 100644
+--- a/src/Resources/0x00A588F0_RIMTree_Load.cpp
++++ b/src/Resources/0x00A588F0_RIMTree_Load.cpp
+@@ -1,5 +1,5 @@
+ // The shared declaration lacks the member defined in 0x00A58590_RIMTree_GetRimPath.cpp.
+-#define AreAllRimsLoaded() AreAllRimsLoaded(); std::wstring GetRimPath(const std::wstring& name)
++#define AreAllRimsLoaded() AreAllRimsLoaded(); ECBase::ECString GetRimPath(const ECBase::ECString& name)
+ #include "RIMTreeManager.h"
+ #undef AreAllRimsLoaded
+ 
+@@ -13,32 +13,23 @@ public:
+ ResMan* __cdecl Manager();
+ }
+ 
+-__forceinline const std::wstring& ElemName(ECBase::ECDynArray<ECBase::ECString>* names, unsigned i, int off) {
+- unsigned n=names->first ? names->last-names->first : 0;
+- if (i < n) return *(std::wstring*)((char*)*(ECBase::ECString* volatile*)&names->first+off);
+- return ECBase::ECDynArray<ECBase::ECString>::s_default;
+-}
+ // FUNCTION: 0x00A588F0
+ bool RIMTree::Load() {
+     ECBase::ECDynArray<ECBase::ECString>* names = (ECBase::ECDynArray<ECBase::ECString>*)((char*)this + 0x48);
+     bool result = true;
+-    unsigned count;
+-    if (names->first == 0)
+-        count = 0;
+-    else
+-        count = (unsigned)(((int)((char*)names->last - (char*)names->first)) / 28);
++    unsigned count = names->size();
+     unsigned i = 0;
+     if (count > 0) {
+         do {
+-            std::wstring name = MakeRimFileName(ElemName(names, i, i * 28));
++            ECBase::ECString name = MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
+             int st = ECResMan::Manager()->GetRimLoadState(&name);
+             if (st != 2 && st != 1) {
+-                std::wstring path = GetRimPath(ElemName(names, i, i * 28));
++                ECBase::ECString path = GetRimPath((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
+                 ECResMan::Manager()->AddSource(&path, 1, 0x186a7, 0, 0, 0, 0);
+                 result = ECResMan::Manager()->LoadRim(&name, false, 0, 0, -1, -1, -1);
+                 if (!result)
+                     break;
+-                (*(RIMTreeManager**)pad5C)->SendRimLoaded((void*)&ElemName(names, i, i * 28));
++                (*(RIMTreeManager**)pad5C)->SendRimLoaded((void*)&(*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
+             }
+         } while (++i < count);
+     }
+diff --git a/src/Resources/0x00A58B00_RIMTree_UpdateUnload.cpp b/src/Resources/0x00A58B00_RIMTree_UpdateUnload.cpp
+index 86259d899..d1b0bee43 100644
+--- a/src/Resources/0x00A58B00_RIMTree_UpdateUnload.cpp
++++ b/src/Resources/0x00A58B00_RIMTree_UpdateUnload.cpp
+@@ -5,41 +5,34 @@ ResMan* __cdecl Manager();
+ }
+ namespace {
+ struct RimPathMethods : RIMTree {
+- std::wstring GetRimPath(const std::wstring&);
++ ECBase::ECString GetRimPath(const ECBase::ECString&);
+ };
+ struct VectorAccess {
+  template<class T> T* VectorAtOrEmpty(unsigned);
+ };
+ }
+-__forceinline const std::wstring& ElemName(std::vector<std::wstring>* names, unsigned i, int off) {
+- unsigned n=names->first ? names->last-names->first : 0;
+- if (i < n) return *(std::wstring*)((char*)*(std::wstring* volatile*)&names->first+off);
+- return ECBase::ECDynArray<ECBase::ECString>::s_default;
+-}
+ // FUNCTION: 0x00A58B00
+ bool RIMTree::UpdateUnload() {
+  bool result = true;
+- std::vector<std::wstring>* names = reinterpret_cast<std::vector<std::wstring>*>(reinterpret_cast<char*>(this) + 0x48);
+- unsigned count;
+- if (names->first == 0) count = 0;
+- else count = (unsigned)(((int)((char*)names->last - (char*)names->first)) / 28);
++ ECBase::ECDynArray<ECBase::ECString>* names = reinterpret_cast<ECBase::ECDynArray<ECBase::ECString>*>(reinterpret_cast<char*>(this) + 0x48);
++ unsigned count = names->size();
+  unsigned i = 0;
+  if (count > 0) {
+   do {
+-   std::wstring name = MakeRimFileName(ElemName(names, i, i * 28));
++   ECBase::ECString name = MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
+    if (ECResMan::Manager()->IsRimRegistered(&name) == true) {
+     int state = ECResMan::Manager()->GetRimLoadState(&name);
+     if (state == 2 || state == 1) {
+-     (*reinterpret_cast<RIMTreeManager**>(pad5C))->SendRimUnloaded(ElemName(names, i, i * 28));
++     (*reinterpret_cast<RIMTreeManager**>(pad5C))->SendRimUnloaded((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
+      ECResMan::Manager()->ReleaseRim(&name);
+      result = false;
+     } else if (state == 3) result = false;
+     else if (state == 0) {
+-     std::wstring path = static_cast<RimPathMethods*>(this)->GetRimPath(*reinterpret_cast<VectorAccess*>(names)->VectorAtOrEmpty<std::wstring>(i));
++     ECBase::ECString path = static_cast<RimPathMethods*>(this)->GetRimPath(*reinterpret_cast<VectorAccess*>(names)->VectorAtOrEmpty<ECBase::ECString>(i));
+      ECResMan::Manager()->ReleaseSource(&path);
+     }
+    } else {
+-    std::wstring path = static_cast<RimPathMethods*>(this)->GetRimPath(ElemName(names, i, i * 28));
++    ECBase::ECString path = static_cast<RimPathMethods*>(this)->GetRimPath((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[i]);
+     ECResMan::Manager()->ReleaseSource(&path);
+    }
+   } while (++i < count);
+diff --git a/src/Resources/CTlkTable.cpp b/src/Resources/CTlkTable.cpp
+index 9568df924..2b3bd69fb 100644
+--- a/src/Resources/CTlkTable.cpp
++++ b/src/Resources/CTlkTable.cpp
+@@ -1,8 +1,7 @@
+ #include "../../include/CTlkTable.h"
+ #include "MessageRegistry.h"
+  
+-__forceinline static int VecSize(std::vector<CTlkTable::TlkEntry>* v) { CTlkTable::TlkEntry* first=(CTlkTable::TlkEntry* volatile&)v->first; return first==0?0:((char*)(CTlkTable::TlkEntry* volatile&)v->last-(char*)first)/12; }
+-namespace ECResMan { class ResMan { public: bool HasResource(const std::wstring&); }; ResMan* __cdecl Manager(); }
++namespace ECResMan { class ResMan { public: bool HasResource(const ECBase::ECString&); }; ResMan* __cdecl Manager(); }
+ struct ClientOptions { int pad[0x118/4]; Stub langOption; }; extern ClientOptions* g_ClientOptions;
+ ECBase::ECString __cdecl FUN_004C35F0(const wchar_t*,void*); extern unsigned DAT_00AF046C;
+ typedef Messages::Private::MemberFunctionMessageHandler<CTlkTable,RimLoadedMessage,&CTlkTable::HandleMessage> RimLoadedHandler;
+@@ -12,36 +11,31 @@ class EclipseGame { public: char pad0[0xc8]; UnkC8Object* unkC8; static EclipseG
+ // FUNCTION: 0x004E4990
+ bool CTlkTable::GetString(unsigned int strref, ECBase::ECString* out, int unused)
+ {
+-    unsigned int i = 0;
+-    int off = 0;
+-    while (i < Size()) {
+-        unsigned count = Size();
+-        TlkEntry* p = i < count ? (TlkEntry*)((int)entries.first + off) : &s_defaultEntry;
+-        const wchar_t* pw = (const wchar_t*)p->file->FindString(strref);
++    for (unsigned int i = 0; i < entries.size(); ++i) {
++        const TlkEntry& e = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[i];
++        const wchar_t* pw = (const wchar_t*)e.file->FindString(strref);
+         if (pw) { out->Assign(pw); return true; }
+-        ++i; off += 12;
+     }
+     return false;
+ }
+ 
+-// From src/Resources/0x004E4B10_CTlkTable_EraseVectorElementAt.cpp
++// From src/Resources/0x004E4B10 (ECDynArray<CTlkTable::TlkEntry>::RemoveAt)
+ // FUNCTION: 0x004E4B10
+-template<> void __thiscall CTlkTable::EraseVectorElementAt(std::vector<CTlkTable::TlkEntry>& entries, unsigned int index)
++template<> void ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt(unsigned int index)
+ {
+-    if (index < entries.size()) {
+-        entries.erase(entries.begin() + index, entries.begin() + index + 1);
+-    }
++    if (this->_Myfirst != 0 && index < this->size())
++        this->erase(this->begin() + index, this->begin() + index + 1);
+ }
+ 
+ // From src/Resources/0x004E4BD0_CTlkTable_UnloadFile.cpp
+ // FUNCTION: 0x004E4BD0
+ bool CTlkTable::UnloadFile(const ECBase::ECString& name)
+ {
+-    for (unsigned index = 0; index < ((ECBase::ECDynArray<TlkEntry>&)entries).Size(); ++index) {
+-        TlkFile* file = ((ECBase::ECDynArray<TlkEntry>&)entries).At(index, s_defaultEntry).file;
++    for (unsigned index = 0; index < entries.size(); ++index) {
++        TlkFile* file = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[index].file;
+         if (file && file->fileName == name) {
+             delete file;
+-            EraseVectorElementAt(entries, index);
++            entries.RemoveAt(index);
+             --index;
+         }
+     }
+@@ -52,12 +46,10 @@ bool CTlkTable::UnloadFile(const ECBase::ECString& name)
+ // FUNCTION: 0x004E4CA0
+ CTlkTable::~CTlkTable()
+ {
+-    std::vector<TlkEntry>* v = &entries;
+-    for (unsigned i = 0; i < VecSize(v); ++i) {
+-        TlkFile* p = (i < VecSize(v) ? ((TlkEntry* volatile&)v->first)[i] : s_defaultEntry).file;
++    for (unsigned i = 0; i < entries.size(); ++i) {
++        TlkFile* p = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[i].file;
+         if (p != 0) {
+-            p->fileName.~ECString();
+-            ::operator delete(p);
++            delete p;
+         }
+     }
+ }
+@@ -116,38 +108,21 @@ void CTlkTable::RegisterHandler_RimUnloadedMessage()
+     reg->Register((unsigned int*)&CTlkTable::s_classInfo, (unsigned int*)&RimUnloadedMessage::s_classInfo, (unsigned int)h);
+ }
+ 
+-// From src/Resources/0x004E56E0_CTlkTable_InsertVectorElementAt.cpp
++// From src/Resources/0x004E56E0 (ECDynArray<CTlkTable::TlkEntry>::InsertAt)
+ // FUNCTION: 0x004E56E0
+-template<class T> void __thiscall CTlkTable::InsertVectorElementAt(std::vector<T>& entries, void* value, unsigned index)
++template<> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTable::TlkEntry& value, unsigned int index)
+ {
+-    if (index < entries.size()) {
+-        T* first = entries.first;
+-        T* last = entries.last;
+-        if (first > last) {
+-            _invalid_parameter_noinfo();
+-        }
+-        struct Pair {
+-            unsigned a;
+-            T* b;
+-        } local;
+-        local.b = first;
+-        T* pos = first + index;
+-        if (pos > entries.last || pos < entries.first) {
+-            _invalid_parameter_noinfo();
+-        }
+-        entries.insert(&local.a, &entries, pos, value);
+-        return;
+-    }
+-    entries.push_back(value);
++    if (this->_Myfirst != 0 && index < this->size())
++        this->insert(this->begin() + index, value);
++    else
++        this->push_back(value);
+ }
+ 
+-template void __thiscall CTlkTable::InsertVectorElementAt(std::vector<TlkEntry>& entries, void* value, unsigned index);
+-
+ // From src/Resources/0x004E5770_CTlkTable_HandleMessage_RimLoadedMessage.cpp
+ // FUNCTION: 0x004E5770
+ bool CTlkTable::HandleMessage_RimLoadedMessage(void* msg)
+ {
+-    TlkFile* f = ((TlkFile*)this)->Create(*(std::wstring*)((char*)msg + 4));
++    TlkFile* f = ((TlkFile*)this)->Create(*(ECBase::ECString*)((char*)msg + 4));
+     if (f != 0) {
+ 
+         TlkEntry e; e.file = f; entries.push_back(e);
+@@ -157,11 +132,11 @@ bool CTlkTable::HandleMessage_RimLoadedMessage(void* msg)
+ 
+ // From src/Resources/0x004E5810_CTlkTable_LoadFile.cpp
+ // FUNCTION: 0x004E5810
+-bool CTlkTable::LoadFile(const std::wstring& stem, const std::wstring& name, bool female)
++bool CTlkTable::LoadFile(const ECBase::ECString& stem, const ECBase::ECString& name, bool female)
+ {
+  const char* text = "_f";
+  if (!female) text = "";
+- std::wstring path = stem + name + text;
++ ECBase::ECString path = stem + name + text;
+  Resources res = Resources::Find(path + ".tlk", DAT_00AF046C);
+  if (res.State() == 2) {
+   TlkFile* tlk = new TlkFile(stem);
+@@ -180,9 +155,9 @@ bool CTlkTable::LoadFile(const std::wstring& stem, const std::wstring& name, boo
+ 
+ // From src/Resources/0x004E5A80_CTlkTable_LoadTables.cpp
+ // FUNCTION: 0x004E5A80
+-bool CTlkTable::LoadTables(const std::wstring& name)
++bool CTlkTable::LoadTables(const ECBase::ECString& name)
+ {
+-    std::wstring stem(name);
++    ECBase::ECString stem(name);
+     ECBase::ECString lang = FUN_004C35F0(L"_", g_ClientOptions->langOption.GetAddress_0xC());
+ 
+     if (!ECResMan::Manager()->HasResource(stem + lang + ".tlk")) {
+@@ -204,29 +179,18 @@ bool CTlkTable::LoadTables(const std::wstring& name)
+ // FUNCTION: 0x004E5CF0
+ void CTlkTable::SetGender(bool female)
+ {
+-    unsigned int index = 0;
+-    Vec* v = (Vec*)&entries;
+-    volatile int offset = 0;
+-    for (;;) {
+-        if (index >= v->Size())
+-            break;
+-        TlkEntry* e = index < v->Size() ? (TlkEntry*)(v->first + offset) : &s_defaultEntry;
+-        {
+-        TlkEntry local = *e;
+-        std::wstring* text = &local.file->fileName; std::wstring name(*text);
+-        if (local.flag != 0) {
++    for (unsigned int index = 0; index < entries.size(); ++index) {
++        TlkEntry local = static_cast<const ECBase::ECDynArray<TlkEntry>&>(entries)[index];
++        ECBase::ECString* text = &local.file->fileName; ECBase::ECString name(*text);
++        if (local.female) {
+             if (female == true) {
+-                ((CTlkTable*)v)->EraseVectorElementAt(index);
+-                ((CTlkTable*)v)->InsertVectorElementAt(&local, 0);
++                entries.RemoveAt(index);
++                entries.InsertAt(local, 0);
+             }
+         } else if (!female) {
+-            ((CTlkTable*)v)->EraseVectorElementAt(index);
+-            ((CTlkTable*)v)->InsertVectorElementAt(&local, 0);
+-        }
+-
++            entries.RemoveAt(index);
++            entries.InsertAt(local, 0);
+         }
+-        ++index;
+-        offset += 12;
+     }
+ }
+ 
+@@ -317,7 +281,7 @@ void CTlkTable::CreateGlobal()
+ {
+     g_tlkTable = new CTlkTable();
+     {
+-        std::wstring core(L"Core");
++        ECBase::ECString core(L"Core");
+         g_tlkTable->LoadTables(&core);
+     }
+     if (EclipseGame::Get() != 0) {
+diff --git a/src/Resources/RIMTreeManager.cpp b/src/Resources/RIMTreeManager.cpp
+index f308f13dc..ed75693ed 100644
+--- a/src/Resources/RIMTreeManager.cpp
++++ b/src/Resources/RIMTreeManager.cpp
+@@ -50,7 +50,7 @@ void RIMTreeManager::SendRimLoaded(void* rimName)
+ 
+ // From src/Resources/0x00A58480_RIMTreeManager_SendRimUnloaded.cpp
+ // FUNCTION: 0x00A58480
+-void RIMTreeManager::SendRimUnloaded(const std::wstring& rimName)
++void RIMTreeManager::SendRimUnloaded(const ECBase::ECString& rimName)
+ {
+     RimUnloadedMessage msg(reinterpret_cast<const VC8WideString&>(rimName));
+     this->NotifyObservers(&msg);
+@@ -60,27 +60,30 @@ void RIMTreeManager::SendRimUnloaded(const std::wstring& rimName)
+ // FUNCTION: 0x00A58D50
+ bool RIMTreeManager::IsLoaded(unsigned int treeId)
+ {
+-    bool found = ((std::vector<RIMTree*>&)loadedTrees).VectorContains<unsigned int>(&treeId);
+-    return found;
++    bool found = ((Core::Vector*)&loadedTrees)->VectorContains<unsigned int>(&treeId);
++    return found ? true : false;
+ }
+ 
+ // From src/Resources/0x00A58D70_RIMTreeManager_IsLoading.cpp
+ // FUNCTION: 0x00A58D70
+ bool RIMTreeManager::IsLoading(unsigned int treeId) {
+-    bool found = ((ECBase::ECDynArray<RIMTree*>&)loadingTrees).VectorContains<unsigned int>(&treeId);
++    bool found = ((Core::Vector*)&loadingTrees)->VectorContains<unsigned int>(&treeId);
+     return found ? true : false;
+ }
+ 
++// FindNode calls empty() out of line (0x0086BEE0, folded with std::vector<void*>::empty).
++template<> bool std::vector<RIMTree*>::empty() const;
++
+ // From src/Resources/0x00A58F30_RIMTreeManager_FindNode.cpp
+ // FUNCTION: 0x00A58F30
+ RIMTree* RIMTreeManager::FindNode(void* name) {
+     RIMTree* found = rootTree->FindNode(name);
+     if (!found) {
+-        std::vector<RIMTree*>* children = &childTrees;
++        ECBase::ECDynArray<RIMTree*>* children = &childTrees;
+         if (!children->empty()) {
+             unsigned count = children->size();
+             for (unsigned i = 0; i < count && !found; ++i) {
+-                found = children->at(i)->FindNode(name);
++                found = (*static_cast<const ECBase::ECDynArray<RIMTree*>*>(children))[i]->FindNode(name);
+             }
+         }
+     }
+@@ -92,7 +95,7 @@ RIMTree* RIMTreeManager::FindNode(void* name) {
+ bool RIMTreeManager::Update(float seconds) {
+  unsigned i;
+  for (i=0; i<((ECBase::ECDynArray<RIMTree*>&)unloadingTrees).size(); ++i) {
+-  RIMTree* tree=((ECBase::ECDynArray<RIMTree*>&)unloadingTrees)[i];
++  RIMTree* tree=static_cast<const ECBase::ECDynArray<RIMTree*>&>(unloadingTrees)[i];
+   if (tree && tree->UpdateUnload()==true) { ((Core::Vector*)&((ECBase::ECDynArray<RIMTree*>&)unloadingTrees))->VectorRemoveValue<void*>((void**)&tree); --i; }
+  }
+  if (((ECBase::ECDynArray<RIMTree*>&)unloadingTrees).size()) {
+@@ -101,16 +104,16 @@ bool RIMTreeManager::Update(float seconds) {
+   ((ECBase::ECDynArray<RIMTree*>&)unloadingTrees).Clear(false);
+  }
+  unloadTimer=0.0f;
+- for (i=0; i<((ECBase::ECDynArray<RIMTree*>&)queuedTrees).size(); ++i) if (((ECBase::ECDynArray<RIMTree*>&)queuedTrees)[i]->Load()==true) ((ECBase::ECDynArray<RIMTree*>&)loadingTrees).push_back_inline(((ECBase::ECDynArray<RIMTree*>&)queuedTrees)[i]);
++ for (i=0; i<((ECBase::ECDynArray<RIMTree*>&)queuedTrees).size(); ++i) if (static_cast<const ECBase::ECDynArray<RIMTree*>&>(queuedTrees)[i]->Load()==true) loadingTrees.push_back(static_cast<const ECBase::ECDynArray<RIMTree*>&>(queuedTrees)[i]);
+  ((ECBase::ECDynArray<RIMTree*>&)queuedTrees).Clear(false);
+  for (i=0; i<((ECBase::ECDynArray<RIMTree*>&)loadingTrees).size(); ++i) {
+-  if (((ECBase::ECDynArray<RIMTree*>&)loadingTrees)[i]->AreAllRimsLoaded()) {
+-   ((ECBase::ECDynArray<RIMTree*>&)loadedTrees).push_back_inline(((ECBase::ECDynArray<RIMTree*>&)loadingTrees)[i]);
+-   ECBase::ECDynArray<ECBase::ECString>* names=((ECBase::ECDynArray<RIMTree*>&)loadingTrees)[i]->GetAddress_0x48();
++  if (static_cast<const ECBase::ECDynArray<RIMTree*>&>(loadingTrees)[i]->AreAllRimsLoaded()) {
++   loadedTrees.push_back(static_cast<const ECBase::ECDynArray<RIMTree*>&>(loadingTrees)[i]);
++   ECBase::ECDynArray<ECBase::ECString>* names=static_cast<const ECBase::ECDynArray<RIMTree*>&>(loadingTrees)[i]->GetAddress_0x48();
+    for (unsigned j=0; j<names->size(); ++j) {
+-    if (ECResMan::Manager()->GetRimLoadState(&RIMTree::MakeRimFileName((*names)[j])) != 2) SendRimLoaded(&(*names)[j]);
++    if (ECResMan::Manager()->GetRimLoadState(&RIMTree::MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[j])) != 2) SendRimLoaded((void*)&(*static_cast<const ECBase::ECDynArray<ECBase::ECString>*>(names))[j]);
+    }
+-   ((Core::Vector*)&((ECBase::ECDynArray<RIMTree*>&)loadingTrees))->VectorRemoveValue<void*>((void**)&((ECBase::ECDynArray<RIMTree*>&)loadingTrees)[i]); --i;
++   ((Core::Vector*)&loadingTrees)->VectorRemoveValue<void*>((void**)&static_cast<const ECBase::ECDynArray<RIMTree*>&>(loadingTrees)[i]); --i;
+   }
+  }
+  if (i == 0) return true; return false;
+@@ -121,18 +124,18 @@ bool RIMTreeManager::Update(float seconds) {
+ bool RIMTreeManager::Unload(RIMTree* tree)
+ {
+     if (tree != 0) {
+-        std::vector<RIMTree*> descendants(0);
++        ECBase::ECDynArray<RIMTree*> descendants(0);
+         if (IsLoaded((unsigned int)tree) || IsLoading((unsigned int)tree)) {
+             tree->CollectDescendants(&descendants);
+-            unsigned int count = descendants.first == 0 ? 0 : (unsigned int)(descendants.last - descendants.first);
++            unsigned int count = descendants.size();
+             for (unsigned int i = 0; i < count; ++i) {
+-                RIMTree** p = &descendants[i];
++                RIMTree** p = (RIMTree**)&static_cast<const ECBase::ECDynArray<RIMTree*>&>(descendants)[i];
+                 ((Core::Vector*)&loadedTrees)->VectorRemoveValue<void*>(p);
+-                RIMTree** q = &descendants[i];
++                RIMTree** q = (RIMTree**)&static_cast<const ECBase::ECDynArray<RIMTree*>&>(descendants)[i];
+                 (*q)->UpdateUnload();
+-                RIMTree** r = &descendants[i];
++                RIMTree** r = (RIMTree**)&static_cast<const ECBase::ECDynArray<RIMTree*>&>(descendants)[i];
+                 if (((Core::Vector*)&unloadingTrees)->VectorIndexOf((unsigned int*)r) == -1) {
+-                    ((std::vector<RIMTree*>&)unloadingTrees).push_back(*r);
++                    unloadingTrees.push_back(*r);
+                 }
+             }
+             return true;
+@@ -146,14 +149,14 @@ bool RIMTreeManager::Unload(RIMTree* tree)
+ void RIMTreeManager::RequestLoad(RIMTree* tree)
+ {
+     if (tree != 0) {
+-        std::vector<RIMTree*> found(0);
++        ECBase::ECDynArray<RIMTree*> found(0);
+         tree->CollectDescendants(&found);
+-        unsigned int count = found.first == 0 ? 0 : (unsigned int)(found.last - found.first);
++        unsigned int count = found.size();
+         for (unsigned int i = 0; i < count; ++i) {
+             if (!IsLoading((unsigned int)tree) && !IsLoaded((unsigned int)tree)) {
+-                RIMTree** value = &found.at(i);
++                RIMTree** value = (RIMTree**)&static_cast<const ECBase::ECDynArray<RIMTree*>&>(found)[i];
+                 if (((Core::Vector*)&queuedTrees)->VectorIndexOf<unsigned int>((unsigned int*)value) == -1) {
+-                    queuedTrees.push_back(value);
++                    queuedTrees.push_back(*value);
+                 }
+             }
+         }
+@@ -181,17 +184,17 @@ void RIMTreeManager::Clear()
+ 
+ namespace {
+ struct TreeName {
+-    __declspec(align(4)) unsigned char storage[sizeof(std::wstring)];
+-    TreeName(Gff4::StructReader& reader, unsigned int fieldId, const std::wstring& fallback) {
+-        reader.ReadWStringById(storage, fieldId, const_cast<std::wstring*>(&fallback));
++    __declspec(align(4)) unsigned char storage[sizeof(ECBase::ECString)];
++    TreeName(Gff4::StructReader& reader, unsigned int fieldId, const ECBase::ECString& fallback) {
++        reader.ReadWStringById(storage, fieldId, const_cast<ECBase::ECString*>(&fallback));
+     }
+-    ~TreeName() { reinterpret_cast<std::wstring*>(storage)->~wstring(); }
++    ~TreeName() { reinterpret_cast<ECBase::ECString*>(storage)->~ECString(); }
+ };
+ }
+ 
+ // From src/Resources/0x00A59CB0_RIMTreeManager_ReadTree.cpp
+ // FUNCTION: 0x00A59CB0
+-bool RIMTreeManager::ReadTree(Gff4::StructReader* reader, const std::wstring* parentName)
++bool RIMTreeManager::ReadTree(Gff4::StructReader* reader, const ECBase::ECString* parentName)
+ {
+     bool result = true;
+     Gff4::StructReader field = reader->GetStructField(reader->GetTemplateView().FindFieldById(0xcda));
+@@ -199,7 +202,7 @@ bool RIMTreeManager::ReadTree(Gff4::StructReader* reader, const std::wstring* pa
+         return false;
+ 
+     if (rootTree && !parentName) {
+-        TreeName name(field, 0xcdd, std::wstring());
++        TreeName name(field, 0xcdd, ECBase::ECString());
+         RIMTree* loaded = rootTree;
+         ECBase::ECString* loadedName = &loaded->name;
+         if (reinterpret_cast<ECBase::ECString*>(&name)->EqualsNoCase(loadedName) == true)
+diff --git a/src/World/0x005FF100_CCModule_ReadRimTreesFromCifs.cpp b/src/World/0x005FF100_CCModule_ReadRimTreesFromCifs.cpp
+index 08d2b53a2..5c02d2fdf 100644
+--- a/src/World/0x005FF100_CCModule_ReadRimTreesFromCifs.cpp
++++ b/src/World/0x005FF100_CCModule_ReadRimTreesFromCifs.cpp
+@@ -12,17 +12,7 @@
+ #include "ECBase/ECString.h"
+ #undef wstring
+ #include "Gff4/ImageView.h"
+-#define wstring RimWString
+-#define ECString RimECString
+-#define vector RimVector
+-#define StructReader RimStructReader
+-#define TemplateView RimTemplateView
+ #include "RIMTreeManager.h"
+-#undef TemplateView
+-#undef StructReader
+-#undef vector
+-#undef ECString
+-#undef wstring
+ #include "Gff4/StructReader.h"
+ 
+ class ModuleResourceManager : public RIMTreeManager {
+@@ -62,18 +52,18 @@ void CCModule::ReadRimTreesFromCifs(void* reader)
+             notSame = false;
+     }
+     if (notSame)
+-        mrm->ReadTree((Gff4::RimStructReader*)reader, 0);
++        mrm->ReadTree((Gff4::StructReader*)reader, 0);
+     for (unsigned int i = 0; i < cifs.size(); ++i) {
+-        SmallImage v(cifs[i].Data(), cifs[i].Size());
++        SmallImage v(((Resources*)cifs.At(i))->Data(), ((Resources*)cifs.At(i))->Size());
+         if (v.data != 0 && v.size > 0x1c && *(unsigned int*)v.data == 0x20464647 &&
+             ((unsigned int*)v.data)[1] == 0x302e3456) {
+             Gff4::StructReader buf;
+             ((Gff4::ImageView*)&v)->GetRootStructReader(&buf);
+-            std::wstring name = cifs[i].GetSourceName();
++            std::wstring name = ((Resources*)cifs.At(i))->GetSourceName();
+             typedef std::wstring (__thiscall std::NativeWString::*Substring)(unsigned, unsigned) const;
+             Substring substring = reinterpret_cast<Substring>(static_cast<std::NativeWString (std::NativeWString::*)(unsigned, unsigned) const>(&std::NativeWString::substr));
+             name = (((std::NativeWString*)&name)->*substring)(0, ((ECBase::ECString*)&name)->Find(DAT_00ade368, 0));
+-            mrm->ReadTree((Gff4::RimStructReader*)&buf, (const std::RimWString*)&name);
++            mrm->ReadTree((Gff4::StructReader*)&buf, (const ECBase::ECString*)&name);
+         }
+     }
+ }
