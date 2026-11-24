@@ -1,5 +1,6 @@
 #pragma once
 #include "ECFileAccess/FileAccess.h"
+#include "ECBase/ECString.h"
 #pragma push_macro("DAO_ADOPT_AREA_LOAD_TYPES")
 #ifndef DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_ADOPT_AREA_LOAD_TYPES

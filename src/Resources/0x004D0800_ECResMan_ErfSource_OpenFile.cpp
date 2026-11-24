@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <new>
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
 extern int DAT_00AF0444;
 extern int DAT_00AF0458;
@@ -9,7 +10,7 @@ namespace ECFileAccess {
 class Aliases {
 public:
     static Aliases* Get();
-    std::wstring Path(void* src);
+    ECBase::ECString Path(void* src);
 };
 }
 
@@ -17,7 +18,7 @@ namespace ECResMan {
 
 class ResourceSourceData {
 public:
-    bool FUN_004C0F10(std::wstring* ext, int flags);
+    bool FUN_004C0F10(ECBase::ECString* ext, int flags);
 };
 
 class ErfSource {
@@ -41,11 +42,11 @@ int ECResMan::ErfSource::OpenFile()
 {
     flag = false;
     if (nameSize != 0) {
-        std::wstring path = ECFileAccess::Aliases::Get()->Path(reinterpret_cast<char*>(this) + 4);
+        ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(reinterpret_cast<char*>(this) + 4);
         int disp = 1;
         bool ok;
         {
-            std::wstring ext(L".rim");
+            ECBase::ECString ext(L".rim");
             ok = reinterpret_cast<ResourceSourceData*>(reinterpret_cast<char*>(this) + 4)->FUN_004C0F10(&ext, 4);
         }
         if (ok)

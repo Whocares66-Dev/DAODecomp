@@ -6,10 +6,8 @@ namespace std {
 template<> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_string();
 }
 
-// Both reconstructed headers provide their own layout for the library types.
-#define std FileAccessTypes
+// The image-text header still provides its own layout for the library types.
 #include "ECFileAccess/FileAccess.h"
-#undef std
 #define std ImageTextTypes
 #include "ECFileAccess/ImageTextInfo.h"
 #undef std

@@ -1,14 +1,11 @@
-// The shared declaration omits the narrow-text constructor and copy assignment.
-// Add those overloads after the allocator field while retaining the shared layout.
-#define unk0 unk0; wstring(const char* text); wstring& operator=(const wstring& other)
 #include "ECFileAccess/FileAccess.h"
-#undef unk0
+#include "ECBase/ECString.h"
 
 namespace ECFileAccess {
 class PNGFileAccess : public FileAccess {
 public:
     bool FindTextChunk(void* keyString, unsigned int* outOffset);
-    bool ReadTextChunk(void* keyword, std::wstring* out);
+    bool ReadTextChunk(void* keyword, ECBase::ECString* out);
     int pad0[(0x448 - sizeof(FileAccess)) / 4];
     unsigned char descriptionWritten;
 };
@@ -17,7 +14,7 @@ public:
 extern unsigned char DAT_00AF0460;
 
 // FUNCTION: 0x00A39E20
-bool ECFileAccess::PNGFileAccess::ReadTextChunk(void* keyword, std::wstring* out) {
+bool ECFileAccess::PNGFileAccess::ReadTextChunk(void* keyword, ECBase::ECString* out) {
     bool result = false;
     unsigned int savedPos = Tell();
     if (handle != (void*)-1 && descriptionWritten != 0) {
@@ -35,7 +32,7 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(void* keyword, std::wstring* out
             buf[size] = 0;
             keyword = (void*)*(int*)((char*)keyword + 0x14);
             {
-                std::wstring tmp(buf + (int)keyword + 1);
+                ECBase::ECString tmp(buf + (int)keyword + 1);
                 out->operator=(tmp);
             }
             result = true;

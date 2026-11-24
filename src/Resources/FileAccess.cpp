@@ -1,4 +1,5 @@
 #include "../../include/ECFileAccess/FileAccess.h"
+#include "ECBase/ECString.h"
 
 extern void* g_services;
 
@@ -19,7 +20,7 @@ using ECFileAccess::FileAccess;
 
 
 namespace ECFileAccess {
-bool CreateDirectory(const std::wstring& path, bool recursive);
+bool CreateDirectory(const ECBase::ECString& path, bool recursive);
 }
 
 // From src/Resources/0x004C89D0_ECFileAccess_FileAccess_Tell.cpp
@@ -226,7 +227,7 @@ ECFileAccess::FileAccess::~FileAccess()
 
 // From src/Resources/0x004C9170_ECFileAccess_FileAccess_FileAccess.cpp
 // FUNCTION: 0x004C9170
-ECFileAccess::FileAccess::FileAccess(std::wstring& path, unsigned int access, unsigned int disposition, int accessHint)
+ECFileAccess::FileAccess::FileAccess(ECBase::ECString& path, unsigned int access, unsigned int disposition, int accessHint)
 {
     unsigned int flags;
     switch (accessHint) {
@@ -244,7 +245,7 @@ ECFileAccess::FileAccess::FileAccess(std::wstring& path, unsigned int access, un
     unk44 = 0;
     unk38 = 0;
     unk3C = 0;
-    if (path.size <= 0) {
+    if (path.size() <= 0) {
         unk30 = (void*)-1;
         unk34 = (void*)-1;
         handle = (void*)-1;
@@ -253,7 +254,7 @@ ECFileAccess::FileAccess::FileAccess(std::wstring& path, unsigned int access, un
     unk30 = (void*)-1;
     unk34 = (void*)-1;
     if (access == 1) {
-        const wchar_t* name = path.capacity >= 8 ? path.ptr : path.buf;
+        const wchar_t* name = path.c_str();
         handle = CreateFileW(name, 1, 7, 0, 3, 0x42000000, 0);
         unk30 = CreateEventW(0, 1, 0, 0);
         unk34 = CreateEventW(0, 1, 0, 0);
@@ -266,21 +267,21 @@ ECFileAccess::FileAccess::FileAccess(std::wstring& path, unsigned int access, un
         return;
     }
     if (access == 0x80000000) {
-        const wchar_t* name = path.capacity >= 8 ? path.ptr : path.buf;
+        const wchar_t* name = path.c_str();
         handle = CreateFileW(name, 0x80000000, 1, 0, disposition, flags | 0x80, 0);
         return;
     }
     int pos = path.rfind(L"\\");
     if (pos != -1) {
-        ECFileAccess::CreateDirectory(path.substr(0, pos + 1), true);
+        ECFileAccess::CreateDirectory(path.CheckedSubstring(0, pos + 1), true);
     }
-    const wchar_t* name = path.capacity >= 8 ? path.ptr : path.buf;
+    const wchar_t* name = path.c_str();
     handle = CreateFileW(name, access, 3, 0, disposition, 0x80, 0);
 }
 
 // From src/Resources/0x004C9300_ECFileAccess_FileAccess_WriteWString.cpp
 // FUNCTION: 0x004C9300
-unsigned int ECFileAccess::FileAccess::WriteWString(const std::wstring& s, unsigned int count)
+unsigned int ECFileAccess::FileAccess::WriteWString(const ECBase::ECString& s, unsigned int count)
 {
     unsigned int result = 0;
     if (handle != (void*)0xffffffff) {
@@ -289,7 +290,7 @@ unsigned int ECFileAccess::FileAccess::WriteWString(const std::wstring& s, unsig
             start = Clock::Microseconds();
         }
         DWORD written = 0;
-        const wchar_t* p = (s.res >= 8) ? s.ptr : (const wchar_t*)&s.ptr;
+        const wchar_t* p = s.c_str();
         WriteFile(handle, p, count * 2, &written, 0);
         if (start != 0) {
             g_FileWriteMicroseconds += Clock::Microseconds() - start;

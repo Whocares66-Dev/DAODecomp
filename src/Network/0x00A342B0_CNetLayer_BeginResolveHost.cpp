@@ -18,11 +18,11 @@ int CNetLayer::BeginResolveHost(void* host, int seconds)
     resolveFinished = 0;
     resolveResult = 0;
     resolveDeadlineTick = FUN_0041E870() + seconds * 1000;
-    unsigned int pos = ((std::basic_string<unsigned short>*)host)->find(0x3a, 0);
+    unsigned int pos = ((ECBase::ECString*)host)->find(L':', 0);
     if (pos != 0xffffffff) {
-        internal->BeginResolveHost((const NetworkStrings::wstring&)((ECBase::ECString*)host)->Left(pos));
+        internal->BeginResolveHost(((ECBase::ECString*)host)->Left(pos));
     } else {
-        internal->BeginResolveHost(*(NetworkStrings::wstring*)host);
+        internal->BeginResolveHost(*(ECBase::ECString*)host);
     }
     return 1;
 }

@@ -6,10 +6,7 @@
 #define __forceinline __declspec(noinline) inline
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef __forceinline
-// FileAccess supplies an older wide-string declaration; isolate that name.
-#define wstring FileAccessWString
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-#undef wstring
 
 unsigned int FUN_0041E870();
 
@@ -26,8 +23,8 @@ public:
     ECLog();
     ~ECLog();
     void LoadIni();
-    std::wstring logName;
-    std::wstring logFolder;
+    ECBase::ECString logName;
+    ECBase::ECString logFolder;
     ECFileAccess::FileAccess* file;
     unsigned int entryCount;
     unsigned int entryLimit;
@@ -93,7 +90,7 @@ ECLog::ECLog()
         swprintf(buf, L"..\\Logs\\");
     }
     {
-        std::wstring tmp(buf);
+        ECBase::ECString tmp(buf);
         reinterpret_cast<Stub*>(this)->AssignWString_0x1C(&tmp);
     }
     reinterpret_cast<ECBase::ECString*>(this)->Assign(L"DragonAge");

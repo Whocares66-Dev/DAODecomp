@@ -5,9 +5,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include <intrin.h>
-#define wstring FileAccessString
 #include "ECFileAccess/FileAccess.h"
-#undef wstring
 #include "ECBase/ECString.h"
 #include <hash_map>
 
@@ -123,7 +121,7 @@ bool ECResMan::DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString>* skip)
     item = files.GetNext(it);
    }
    if (watchFlag) {
-    child90 = new ECFileAccess::FileAccess((std::FileAccessString&)folder,DAT_00AF044C,DAT_00AF0458,2);
+    child90 = new ECFileAccess::FileAccess((ECBase::ECString&)folder,DAT_00AF044C,DAT_00AF0458,2);
     if (child90) {
      if (child90->handle != (void*)-1) { result = true; child90->BeginDirectoryWatch(0x1000); }
      else { delete child90; child90 = 0; open = false; }

@@ -1,9 +1,6 @@
 #include <windows.h>
-// These headers carry incompatible string stand-ins. Keep the unused FileAccess
-// string overload separate; this file uses its void* path constructor.
-#define wstring FileAccessWString
+// FileAccess is opened through its void* path constructor.
 #include "ECFileAccess/FileAccess.h"
-#undef wstring
 #include "Graphics/ISceneInstance.h"
 
 extern unsigned int DAT_00AF0444;

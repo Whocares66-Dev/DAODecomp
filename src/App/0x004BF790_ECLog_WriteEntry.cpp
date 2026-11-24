@@ -3,18 +3,12 @@
 #include <wchar.h>
 #include <string.h>
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
-
-__forceinline const wchar_t* StringData(const std::wstring& s)
-{
-    const wchar_t* p = s.ptr;
-    if (s.capacity < 8) p = (const wchar_t*)&s.ptr;
-    return p;
-}
+#include "ECBase/ECString.h"
 
 class ECLog {
 public:
     void OpenLogFile();
-    std::wstring GetChannelName(int channel);
+    ECBase::ECString GetChannelName(int channel);
     void WriteEntry(const wchar_t* srcFile, int line, short level, wchar_t* msg, bool flush);
     char pad0[0x38];
     ECFileAccess::FileAccess* file;
@@ -27,7 +21,7 @@ public:
 };
 
 struct EntryPrefix {
-    std::wstring channel;
+    ECBase::ECString channel;
     wchar_t suffix[270];
     __forceinline EntryPrefix(ECLog* log, int level) : channel(log->GetChannelName(level)) {}
 };
@@ -42,10 +36,10 @@ void ECLog::WriteEntry(const wchar_t* srcFile, int line, short level, wchar_t* m
         EntryPrefix prefix(this, level);
         prefix.suffix[0] = 0;
         wchar_t buf[1024];
-        _snwprintf(buf, 0x3ff, L"%ls\t%ls%ls\r\n", StringData(prefix.channel), msg, prefix.suffix);
+        _snwprintf(buf, 0x3ff, L"%ls\t%ls%ls\r\n", prefix.channel.c_str(), msg, prefix.suffix);
         if (!writeWide) {
             unsigned int len = wcslen(buf);
-            std::wstring temp(buf);
+            ECBase::ECString temp(buf);
             file->WriteWString(temp, len);
         } else {
             size_t converted = 0;

@@ -1,13 +1,14 @@
 // Candidate for 0x005C1070 FMODFileOpenCallback.
 
 #include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 extern int DAT_00af0444;
 extern int DAT_00af0458;
 
 namespace ECResMan {
 class ResMan {
 public:
-    bool ResolveFilePath(std::wstring& inOutName);
+    bool ResolveFilePath(ECBase::ECString& inOutName);
 };
 ResMan* Manager();
 }
@@ -16,7 +17,7 @@ namespace ECFileAccess {
 class Aliases {
 public:
     static unsigned int Get();
-    std::wstring Path(const std::wstring& name);
+    ECBase::ECString Path(const ECBase::ECString& name);
 };
 }
 
@@ -39,9 +40,9 @@ int __stdcall FMODFileOpenCallback(const char* name, unsigned int unused, unsign
         FMODFileHandle* h = new FMODFileHandle();
         h->stream0 = 0;
         h->unk8 = 0;
-        std::wstring wname(reinterpret_cast<const wchar_t*>(name));
+        ECBase::ECString wname(name);
         ECResMan::Manager()->ResolveFilePath(wname);
-        std::wstring path = ((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Path(wname);
+        ECBase::ECString path = ((ECFileAccess::Aliases*)ECFileAccess::Aliases::Get())->Path(wname);
         ECFileAccess::FileAccess* fa = new ECFileAccess::FileAccess(path, DAT_00af0444, DAT_00af0458, 2);
         h->stream0 = fa;
         if (h->stream0->handle == INVALID_HANDLE_VALUE) {
