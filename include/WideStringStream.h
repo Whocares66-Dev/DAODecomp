@@ -1,0 +1,23 @@
+#pragma once
+
+// The engine's string-stream wrapper. The class name is INFERRED: nothing in the exe names it; the library's free
+// name ResetWideStringStream (0x0050F440) is its member, taking the object in ecx. Evidence
+// (dev/2026-11-24-widestringstream.md):
+// - 0x004D2A20 is `push 1; push 3; mov esi,ecx; call basic_stringstream(openmode, vbase flag); mov eax,esi; ret`:
+//   an out-of-line default constructor building one std::wstringstream (in|out) as a complete object at +0, with no
+//   virtual base of its own (no flag argument, plain ret), so the stream is a member, not a base.
+// - 0x004D2640 is its destructor (identical code to, and folded with, the stream's `vbase destructor').
+// - Its users keep it 0x88 bytes on the stack and pass it in ecx to 0x0050F440, then by address to the readers.
+#include <sstream>
+#include "ECBase/ECString.h"
+
+class WideStringStream {
+public:
+    WideStringStream();   // 0x004D2A20
+    ~WideStringStream();  // 0x004D2640
+    // 0x0050F440: clears the stream state, writes text into it (through ECString's unnamed member 0x004C4BC0) and
+    // returns this; the string is passed by value (ret 0x1C).
+    WideStringStream* ResetWideStringStream(ECBase::ECString text);
+
+    std::wstringstream stream;
+};
