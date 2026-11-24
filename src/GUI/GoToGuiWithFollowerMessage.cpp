@@ -1,4 +1,5 @@
 #include "../../include/GUI/GoToGuiWithFollowerMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 // FUNCTION: 0x00605B30
@@ -49,7 +50,7 @@ void GUI::GoToGuiWithFollowerMessage::InitType()
 // FUNCTION: 0x006097E0
 void* GUI::GoToGuiWithFollowerMessage::GetName()
 {
-    static std::wstring s_name(L"GoToGuiWithFollowerMessage");
+    static ECBase::ECString s_name(L"GoToGuiWithFollowerMessage");
     return &s_name;
 }
 

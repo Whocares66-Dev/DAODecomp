@@ -1,16 +1,7 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring&);
-    wstring(const wchar_t*);
-    ~wstring();
-    char data[28];
-};
-}
+#include "Messages/ClassInfo.h"
+#include "ECBase/ECString.h"
 namespace Messages {
-struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
 public:
     Message();
@@ -51,7 +42,7 @@ public:
     struct GetType { static unsigned int s_guard; };
     int saveField4;
     int saveField8;
-    std::wstring name;
+    ECBase::ECString name;
 };
 
 

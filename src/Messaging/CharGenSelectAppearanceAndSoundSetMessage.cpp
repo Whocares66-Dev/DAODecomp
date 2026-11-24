@@ -1,4 +1,5 @@
 #include "../../include/CharGenSelectAppearanceAndSoundSetMessage.h"
+#include "ECBase/ECString.h"
 
 unsigned int Messages::GameMessage::GetType::s_guard;
 
@@ -53,7 +54,7 @@ void * CharGenSelectAppearanceAndSoundSetMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
@@ -73,7 +74,7 @@ void CharGenSelectAppearanceAndSoundSetMessage::Read(void *stream)
 // FUNCTION: 0x00735060
 void * CharGenSelectAppearanceAndSoundSetMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectAppearanceAndSoundSetMessage");
+    static ECBase::ECString s_name(L"CharGenSelectAppearanceAndSoundSetMessage");
     return &s_name;
 }
 

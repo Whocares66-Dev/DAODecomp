@@ -1,4 +1,5 @@
 #include "../../include/GUIDialogResultMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 // From src/Messaging/0x005D4880_GUIDialogResultMessage_GUIDialogResultMessage.cpp
@@ -54,6 +55,6 @@ void * GUIDialogResultMessage::Clone()
 // FUNCTION: 0x005D6180
 void * GUIDialogResultMessage::GetName()
 {
-    static std::wstring s_name(L"GUIDialogResultMessage");
+    static ECBase::ECString s_name(L"GUIDialogResultMessage");
     return &s_name;
 }

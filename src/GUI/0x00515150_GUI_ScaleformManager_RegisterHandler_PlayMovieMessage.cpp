@@ -51,8 +51,8 @@ void GUI::ScaleformManager::RegisterHandler_PlayMovieMessage()
         s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
     }
     reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo.name),
-        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo.name),
+        reinterpret_cast<unsigned int*>(&s_classInfo.id),
+        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo.id),
         reinterpret_cast<unsigned int>(h));
 }
 

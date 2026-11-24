@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-__forceinline void ConstructLocal(std::wstring* p, const wchar_t* s) { p->std::wstring::wstring(s); }
+__forceinline void ConstructLocal(ECBase::ECString* p, const wchar_t* s) { p->ECBase::ECString::ECString(s); }
 // Preserve the original integer-aligned local storage without VC8 treating
 // the verified string header's character array as a new /GS buffer.
 template<class T> class LocalObject {
@@ -108,7 +108,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowInventoryGUIMessage(ShowInventor
         if (message->flag4) {
             char* obj = (char*)g_clientExoApp->GetObjectById(message->objectId);
             if (obj != 0) {
-                LocalObject<std::wstring> name(L"Container");
+                LocalObject<ECBase::ECString> name(L"Container");
                 SmartData::TokenManager::Get()->RegisterToken(name.get(), obj + 0x18);
             }
             scene->child22C.vf54(1);
@@ -117,7 +117,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowInventoryGUIMessage(ShowInventor
             scene->child22C.vf54(0);
         }
     }
-    LocalObject<std::wstring> inv(L"Inventory");
+    LocalObject<ECBase::ECString> inv(L"Inventory");
     HandleMessage_SetFullScreenGUIMessage(&SetFullScreenGUIMessage(*inv.get()));
     return true;
 }

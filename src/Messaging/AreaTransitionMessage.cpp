@@ -1,4 +1,5 @@
 #include "../../include/AreaTransitionMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 // From src/Messaging/0x00717D60_AreaTransitionMessage_AreaTransitionMessage.cpp
@@ -30,7 +31,7 @@ void* AreaTransitionMessage::InitType()
         Messages::GameMessage::GetType();
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1) {
+    if (s_classInfo.id == -1) {
         Messages::GameMessage::GetType();
     }
     return &Messages::Message::s_classInfo;
@@ -40,7 +41,7 @@ void* AreaTransitionMessage::InitType()
 // FUNCTION: 0x00717E60
 void * AreaTransitionMessage::GetName()
 {
-    static std::wstring s_name(L"AreaTransitionMessage");
+    static ECBase::ECString s_name(L"AreaTransitionMessage");
     return &s_name;
 }
 

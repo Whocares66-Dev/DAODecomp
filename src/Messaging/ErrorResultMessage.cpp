@@ -1,4 +1,5 @@
 #include "../../include/ErrorResultMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 // From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
@@ -54,6 +55,6 @@ void* ErrorResultMessage::InitType()
 // FUNCTION: 0x0061A950
 void * ErrorResultMessage::GetName()
 {
-    static std::wstring s_name(L"ErrorResultMessage");
+    static ECBase::ECString s_name(L"ErrorResultMessage");
     return &s_name;
 }

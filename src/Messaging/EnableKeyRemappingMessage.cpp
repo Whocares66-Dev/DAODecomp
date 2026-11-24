@@ -1,4 +1,5 @@
 #include "../../include/EnableKeyRemappingMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 
@@ -40,7 +41,7 @@ void * EnableKeyRemappingMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((int)s_classInfo.name == -1 && (DAT_00C1D264 & 1) == 0) {
+    if ((int)s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
@@ -73,7 +74,7 @@ void * EnableKeyRemappingMessage::Clone()
 // FUNCTION: 0x0077FD30
 void * EnableKeyRemappingMessage::GetName()
 {
-    static std::wstring s_name(L"EnableKeyRemappingMessage");
+    static ECBase::ECString s_name(L"EnableKeyRemappingMessage");
     return &s_name;
 }
 

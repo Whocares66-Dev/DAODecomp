@@ -1,13 +1,14 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 #include "PartyBackpackChangedMessage.h"
-namespace std { class wstring { public: wstring(const char*); ~wstring(); int pad[7]; }; }
-namespace std { template<class A, class B> struct pair { A first; B second; ~pair() { if (second) delete second; } }; template<class T> class deque { public: void push_back(const T&); }; }
-std::pair<void*, Messages::Message*> __cdecl FUN_00524BE0(const std::wstring&);
+#include "ECBase/ECString.h"
+#include "Messages/PostedMessage.h"
+#include <deque>
+// out of line in the exe
+template<> void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage&);
+namespace Messages { PostedMessage __cdecl FromCallbackText(const ECBase::ECString& text); }
 class GuiFSCommand { public: static void PostMessage(int, const char*); };
 // FUNCTION: 0x0051B680
 void GuiFSCommand::PostMessage(int unused, const char* text) {
-    std::pair<void*, Messages::Message*> m = FUN_00524BE0(text);
-    reinterpret_cast<std::deque<std::pair<void*, Messages::Message*> >*>(MessageRegistry::Get())->push_back(m);
+    Messages::PostedMessage m = Messages::FromCallbackText(text);
+    reinterpret_cast<std::deque<Messages::PostedMessage>*>(MessageRegistry::Get())->push_back(m);
 }
-
-

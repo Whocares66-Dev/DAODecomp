@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 
-inline void* operator new(unsigned int, void* p) { return p; }
 
 template<class T> class StackObject {
     int storage[(sizeof(T) + sizeof(int) - 1) / sizeof(int)];
@@ -35,7 +34,7 @@ public:
 // FUNCTION: 0x00663170
 int ScriptCommand::SHOWTOURNAMENTSCOREBOARDGUI(int, int)
 {
-    StackObject<std::wstring> name(L"TournamentScoreboard");
+    StackObject<ECBase::ECString> name(L"TournamentScoreboard");
     Messages::Send(&SetFullScreenGUIMessage(name.get()), g_clientExoApp->GetGui());
     return 0;
 }

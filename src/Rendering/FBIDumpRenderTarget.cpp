@@ -25,7 +25,7 @@ Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(void* target, void* path)
 {
     if (target != 0) {
         this->unkC = (int)target;
-        this->name = *(std::wstring*)path;
+        this->name = *(ECBase::ECString*)path;
         this->unk4 = 1;
     }
 }
@@ -47,12 +47,7 @@ void Renderer::FBIDumpRenderTarget::Execute()
         q.b = 0;
         q.c = 0;
         q.d = 0;
-        void* buf;
-        if ((unsigned)this->name.pad[6] >= 8) {
-            buf = (void*)this->name.pad[1];
-        } else {
-            buf = (void*)&this->name.pad[1];
-        }
+        void* buf = (void*)this->name.c_str();
         dev->Slot5(buf, 2, q, 0);
     }
 }

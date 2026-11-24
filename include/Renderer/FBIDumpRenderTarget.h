@@ -1,16 +1,8 @@
 #pragma once
 
 #include "Renderer/FrameBufferInstruction.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
 
 namespace Renderer {
 
@@ -24,6 +16,6 @@ public:
     void setUnk4(char value) { enabled = value; }
     __declspec(property(get=getUnk4, put=setUnk4)) char unk4;
     int unkC;
-    std::wstring name;
+    ECBase::ECString name;
 };
 }

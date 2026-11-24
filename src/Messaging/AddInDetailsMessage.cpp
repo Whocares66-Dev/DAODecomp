@@ -1,4 +1,5 @@
 #include "../../include/AddInDetailsMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x007228A0_AddInDetailsMessage_AddInDetailsMessage.cpp
 // FUNCTION: 0x007228A0
@@ -54,7 +55,7 @@ void * AddInDetailsMessage::InitType()
 // FUNCTION: 0x00723250
 void * AddInDetailsMessage::GetName()
 {
-    static std::wstring s_name(L"AddInDetailsMessage");
+    static ECBase::ECString s_name(L"AddInDetailsMessage");
     return &s_name;
 }
 

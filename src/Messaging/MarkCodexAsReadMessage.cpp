@@ -1,4 +1,5 @@
 #include "../../include/MarkCodexAsReadMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x00774550_MarkCodexAsReadMessage_MarkCodexAsReadMessage.cpp
 // FUNCTION: 0x00774550
@@ -34,7 +35,7 @@ void* MarkCodexAsReadMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
@@ -66,6 +67,6 @@ void * MarkCodexAsReadMessage::Clone()
 // FUNCTION: 0x0077DE70
 void * MarkCodexAsReadMessage::GetName()
 {
-    static std::wstring s_name(L"MarkCodexAsReadMessage");
+    static ECBase::ECString s_name(L"MarkCodexAsReadMessage");
     return &s_name;
 }

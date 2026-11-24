@@ -101,7 +101,7 @@ void GraphicsStructures::Font::Flush(void* context)
 {
     glyphBatch->UnlockVertexBuffer();
     if (glyphBatch->G2DA::GetColumnCount() != 0) {
-        static std::wstring s_defaultSemantic(L"Default");
+        static ECBase::ECString s_defaultSemantic(L"Default");
         material->SelectSemantic(&s_defaultSemantic);
         glyphBatch->GetDword_0x28()->Slot2(glyphBatch->G2DA::GetColumnCount());
         material->Slot2(glyphBatch->GetDword_0x28(), context, 1);

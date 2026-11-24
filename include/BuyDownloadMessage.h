@@ -1,20 +1,7 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    wstring(const wchar_t* s);
-    ~wstring();
-    wchar_t* ptr;
-    unsigned int len;
-    unsigned int cap;
-};
-}
-struct ClassInfo {
-    void* type;
-    ClassInfo* parent;
-};
+#include "Messages/ClassInfo.h"
+using Messages::ClassInfo;
+#include "ECBase/ECString.h"
 namespace Messages {
 class Message {
 public:
@@ -43,6 +30,5 @@ public:
     virtual void Read_UInt(void* stream);
     static ClassInfo s_classInfo;
     static void* Create();
-    std::wstring name;
-    int pad1C[4];
+    ECBase::ECString name;
 };

@@ -1,4 +1,5 @@
 #include "../../include/SetSoundSetMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x006063A0_SetSoundSetMessage_SetSoundSetMessage.cpp
 // FUNCTION: 0x006063A0
@@ -34,7 +35,7 @@ void * SetSoundSetMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && ((Messages::GameMessage::GetType::s_guard & 1) == 0)) {
+    if (s_classInfo.id == -1 && ((Messages::GameMessage::GetType::s_guard & 1) == 0)) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
@@ -66,7 +67,7 @@ void * SetSoundSetMessage::Clone()
 // FUNCTION: 0x0060AD10
 void * SetSoundSetMessage::GetName()
 {
-    static std::wstring s_name(L"SetSoundSetMessage");
+    static ECBase::ECString s_name(L"SetSoundSetMessage");
     return &s_name;
 }
 
