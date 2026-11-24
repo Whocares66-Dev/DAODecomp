@@ -119,8 +119,8 @@ public:
     virtual void SetLightmapOnMeshNodes(void* textures, const Math::VectorUA4f* offsetScale, const wchar_t* meshName); // slot 10, 0x00545A90
     virtual void ApplyLightmapRecords(ECBase::ECDynArray<LightmapRecord>* records);                                // slot 11, 0x00548860
     virtual void vfunction12(int value);                                                                           // slot 12, 0x00545C20
-    virtual void GetPlace();                                                                                       // slot 13, 0x0054F8C0 (adjustor{4} to the IRenderable slot; signature not settled)
-    virtual void GetOrientation();                                                                                 // slot 14, 0x0054F8D0 (adjustor{4} to the IRenderable slot; signature not settled)
+    virtual Math::Vector4f GetPlace();                                                                             // slot 13, 0x0054F8C0 (adjustor{4}; IRenderable slot 3 0x0054F6F0, by value)
+    virtual Quaternion GetOrientation();                                                                           // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4 0x0054F720, by value)
     virtual void slot15();                                                                                         // slot 15, 0x0055CBD0 (signature not settled)
     virtual void slot16();                                                                                         // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void* scene);                                                                           // slot 17, 0x0054F630
@@ -166,7 +166,7 @@ public:
     virtual bool DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName);                          // slot 61, 0x00542810
     virtual bool DetachFromNode(ObjectNode* node);                                                                 // slot 62, 0x0054A1A0
     virtual void TriggerEmitterBurst(const wchar_t* name);                                                         // slot 64, 0x00549800
-    virtual void AttachEmitterTargetToObjectNode();                                                                // slot 65, 0x00543660 (signature not settled)
+    virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString* emitterNodeName, Object* targetObject, ObjectNode* targetNode);  // slot 65, 0x00543660 (ret 0xC)
     virtual void slot66();                                                                                         // slot 66, 0x00542860 (signature not settled)
     virtual void SetTintColor(void* src);                                                                          // slot 67, 0x00546920
     virtual void SetTintAlpha(const float* alpha);                                                                 // slot 68, 0x00546970
@@ -308,7 +308,8 @@ public:
     Math::Vector4f boundsMax;                                                        // +0x150
     ECBase::ECString textureVariant;                                                 // +0x160
     ECBase::ECDynArray<Animation::ModelAnimationTree*> animationTrees;               // +0x17C
-    char pad18C[0x1AC - 0x18C];
+    ECBase::ECDynArray<unsigned __int64> unk18C;                                     // +0x18C (8-byte elements: resize 0x0054C880 in ClearAnimationArrays/TakeOverFrom)
+    ECBase::ECDynArray<void*> unk19C;                                                // +0x19C (resize 0x005AE960, 4-byte elements)
     ECBase::ECDynArray<Physics::PhysicsObject*> physicsObjects;                      // +0x1AC (BakeStatic 0x00545E30 bakes only when it is empty)
     Physics::PhysicsObject* physicsObject;                                           // +0x1BC
     FacialAnimation::FacialAnimationPlayer* facialAnimationPlayer;                   // +0x1C0
@@ -327,7 +328,7 @@ public:
     char pad254[0x258 - 0x254];
     void* room;                                                                      // +0x258
     Graphics::ISceneInstance* scene;                                                 // +0x25C
-    char pad260[0x264 - 0x260];
+    unsigned int flags;                                                              // +0x260 (structs.csv: bits read by SyncUmbraProxyVisibility 0x00543B4E ...)
     ECBase::ECDynArray<Dependency*> dependents;                                      // +0x264
     CrustHookMap* crustMap;                                                          // +0x274
     bool isCrustEffect;                                                              // +0x278

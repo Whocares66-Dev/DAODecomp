@@ -25,8 +25,8 @@ public:
     virtual void SetLightmapOnMeshNodes(void* textures, const Math::VectorUA4f* offsetScale, const wchar_t* meshName); // slot 10, 0x00545A90
     virtual void ApplyLightmapRecords(ECBase::ECDynArray<GraphicsStructures::LightmapRecord>* records); // slot 11, 0x00548860
     virtual void vfunction12(int value);                                    // slot 12, 0x00545C20
-    virtual void GetPlace();                                               // slot 13, 0x0054F8C0 (adjustor{4} to the IRenderable slot; signature not settled)
-    virtual void GetOrientation();                                         // slot 14, 0x0054F8D0 (adjustor{4} to the IRenderable slot; signature not settled)
+    virtual Math::Vector4f GetPlace();                                     // slot 13, 0x0054F8C0 (adjustor{4} to IRenderable slot 3, Object 0x0054F6F0; by value)
+    virtual Quaternion GetOrientation();                                   // slot 14, 0x0054F8D0 (adjustor{4} to IRenderable slot 4, Object 0x0054F720; by value)
     virtual void slot15();                                                 // slot 15, 0x0055CBD0 (signature not settled)
     virtual void slot16();                                                 // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void* scene);                                    // slot 17, 0x0054F630
@@ -77,7 +77,7 @@ public:
     virtual bool DetachFromNode(GraphicsStructures::ObjectNode* node);      // slot 62, 0x0054A1A0
     virtual void BakeStatic();                                             // slot 63, 0x00545E30
     virtual void TriggerEmitterBurst(const wchar_t* name);                  // slot 64, 0x00549800
-    virtual void AttachEmitterTargetToObjectNode();                        // slot 65, 0x00543660 (signature not settled)
+    virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString* emitterNodeName, GraphicsStructures::Object* targetObject, GraphicsStructures::ObjectNode* targetNode);  // slot 65, 0x00543660 (ret 0xC)
     virtual void slot66();                                                 // slot 66, 0x00542860 (signature not settled)
     virtual void SetTintColor(void* src);                                   // slot 67, 0x00546920
     virtual void SetTintAlpha(const float* alpha);                          // slot 68, 0x00546970

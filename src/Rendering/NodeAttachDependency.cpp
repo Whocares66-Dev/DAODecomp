@@ -29,5 +29,5 @@ void GraphicsStructures::NodeAttachDependency::GetMemoryFootprint(int* total, in
 
 GraphicsStructures::NodeAttachDependency* CreateNodeAttachDependencyForVtable()
 {
-    return new GraphicsStructures::NodeAttachDependency;
+    return new GraphicsStructures::NodeAttachDependency(0);
 }
