@@ -27,7 +27,8 @@ struct ImageCreateInfo { int type, mode, unk8; union { ImageData* data; GImage* 
 }
 class GFxImageCreator : public GFxState {
 public:
-    __forceinline GFxImageCreator() throw() : GFxState(GFxState::State_ImageCreator), flag(false) {}
+    __forceinline GFxImageCreator(bool keepImageBindDataArg = false) : GFxState(State_ImageCreator), KeepImageBindData(keepImageBindDataArg) {}
+    bool IsKeepingImageData() const { return KeepImageBindData; }
     virtual void* CreateImage(GUI::ImageCreateInfo& ci);  // new slot 1, matched, 0x0090C8B0
-    bool flag;
+    bool KeepImageBindData;
 };

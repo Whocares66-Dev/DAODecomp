@@ -1,12 +1,6 @@
-typedef struct {
-    virtual void unused();
-    virtual void invoke(int, int, int*);
-} Interface;
+#include "../../include/GFxLog.h"
 
-// Calls the object's second virtual function with the remaining arguments.
-// FUNCTION: 0x0090C4A0
-void FUN_0090C4A0(char* p, int value, int arg)
-{
-    Interface* object = p ? (Interface*)(p - 0x14) : 0;
-    object->invoke(0x10, value, &arg);
-}
+// GFxLogBase<GFxLog>::LogError: forwards the formatted message to the log's LogMessageVarg (second slot). The
+// SDK's template member (GFXLOG_MESSAGE_FUNC); the game has one out-of-line copy, which every caller shares.
+// FUNCTION: 0x0090C4A0 GFxLogBase<GFxLog>::LogError
+template void GFxLogBase<GFxLog>::LogError(const char* pfmt, ...) const;

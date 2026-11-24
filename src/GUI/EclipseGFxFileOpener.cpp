@@ -2,9 +2,9 @@
 
 // From src/GUI/0x005113A0_EclipseGFxFileOpener_OpenFile.cpp
 // FUNCTION: 0x005113A0
-GSysFile* EclipseGFxFileOpener::vfunction2(const char* file)
+GFile* EclipseGFxFileOpener::OpenFile(const char* file)
 {
-    return (GSysFile*)new GUI::ScaleformResourceFile((int)file);
+    return (GFile*)new GUI::ScaleformResourceFile((int)file);
 }
 
 void EclipseGFxFileOpener_EmitRTTI() { EclipseGFxFileOpener obj; }

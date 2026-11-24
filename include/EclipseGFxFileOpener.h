@@ -21,5 +21,5 @@ public:
 
 class EclipseGFxFileOpener : public GFxFileOpener {
 public:
-    virtual GSysFile* vfunction2(const char* file);
+    virtual GFile* OpenFile(const char* file);
 };
