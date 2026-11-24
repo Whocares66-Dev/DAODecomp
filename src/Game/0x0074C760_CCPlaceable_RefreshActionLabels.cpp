@@ -1,32 +1,10 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    wchar_t pad[14];
-};
-}
 
-class LocString {
-public:
-    LocString(unsigned int stringId);
-    std::wstring* GetText();
-    LocString* AssignText(const wchar_t* text);
-    int pad[10];
-    __forceinline ~LocString() { ((std::wstring*)(pad + 2))->~wstring(); }
-};
-
-
-
-
-
-
+#include <LocString.h>
 
 extern CRules* g_rules;
 
-std::wstring ConcatWString(const wchar_t* fmt, const std::wstring& arg);
+ECBase::ECString ConcatWString(const wchar_t* fmt, const ECBase::ECString& arg);
 
 class TlkAttribute {
 public:
@@ -121,9 +99,9 @@ public:
 void CCPlaceable::RefreshActionLabels(bool enabled)
 {
     if (g_rules != 0) {
-    std::wstring primaryText(L"");
+    ECBase::ECString primaryText(L"");
     int labelA = 0;
-    std::wstring secondaryText(L"");
+    ECBase::ECString secondaryText(L"");
     int labelB = 0;
     unsigned short uVar1 = (unsigned short)GetAction(0);
     unsigned short uVar2 = (unsigned short)GetAction(1);
@@ -149,9 +127,9 @@ void CCPlaceable::RefreshActionLabels(bool enabled)
             secondaryText = ConcatWString(L"?", secondaryText);
         }
     }
-    primaryAction.GetAddress_0xC()->AssignText((const wchar_t*)&primaryText);
+    primaryAction.GetAddress_0xC()->AssignText(primaryText);
     primaryAction.NotifyObservers();
-    secondaryAction.GetAddress_0xC()->AssignText((const wchar_t*)&secondaryText);
+    secondaryAction.GetAddress_0xC()->AssignText(secondaryText);
     secondaryAction.NotifyObservers();
     }
 }

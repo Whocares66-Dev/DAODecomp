@@ -1,5 +1,4 @@
 #include "ECBase/ECString.h"
-#define STDWSTRING_H
 #define LOCSTRING_GETTEXT_VOID
 #include "PopupData.h"
 #pragma strict_gs_check(on)
@@ -68,7 +67,7 @@ bool GUI::GUILogin::HandleMessage_DoCreateAccountMessage(void* message) {
     GUI::DragonAgeGUISystem* sys = g_clientExoApp->guiSystem;
     if (sys != 0) {
         PopupData popup;
-        popup.first.AssignText((const wchar_t*)LocString(0x5b68a).GetText());
+        popup.first.AssignText(*(const ECBase::ECString*)LocString(0x5b68a).GetText());
         *(unsigned char*)&popup.pad138 = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         ((ECBase::ECString&)popup.slots[0]).Assign(L"GUILogin.ErrorResult");

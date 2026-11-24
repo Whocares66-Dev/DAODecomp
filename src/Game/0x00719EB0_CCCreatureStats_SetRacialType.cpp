@@ -6,7 +6,7 @@ class LocString {
 public:
     int unk0;
     unsigned stringId;
-    LocString* AssignText(const ECBase::ECString& text);
+    LocString& AssignText(const ECBase::ECString& text);
 };
 
 class Stub {
