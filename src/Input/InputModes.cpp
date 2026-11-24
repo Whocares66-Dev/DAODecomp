@@ -18,7 +18,7 @@ void InputModeGroup::SetAllowAllText(bool value)
 // FUNCTION: 0x0088EC00
 bool InputModeGroup::AllowsInput(unsigned int* key)
 {
-    return p1.map.find(*key) != p1.map.end();
+    return p1.entries.find(*key) != p1.entries.end();
 }
 
 // From src/Input/0x0088EC40_InputModeGroup_BarsInput.cpp
@@ -27,7 +27,7 @@ int InputModeGroup::BarsInput(unsigned int* key)
 {
     if (!unk1 || AllowsInput(key))
     {
-        if (p2.map.find(*key) == p2.map.end())
+        if (p2.entries.find(*key) == p2.entries.end())
         {
             return 0;
         }
@@ -143,9 +143,9 @@ template<> bool WStringMap<unsigned char>::Insert(const ECBase::ECString& key, c
 // FUNCTION: 0x0088F750
 void InputModeGroup::AllowInput(unsigned int* input)
 {
-    if (p1.map.find(*input) == p1.map.end())
+    if (p1.entries.find(*input) == p1.entries.end())
     {
-        p1.map.insert(std::pair<const unsigned int, bool>(*input, true));
+        p1.entries.insert(std::pair<const unsigned int, bool>(*input, true));
     }
 }
 
@@ -153,9 +153,9 @@ void InputModeGroup::AllowInput(unsigned int* input)
 // FUNCTION: 0x0088F7B0
 void InputModeGroup::BarInput(unsigned int* input)
 {
-    if (p2.map.find(*input) == p2.map.end())
+    if (p2.entries.find(*input) == p2.entries.end())
     {
-        p2.map.insert(std::pair<const unsigned int, bool>(*input, true));
+        p2.entries.insert(std::pair<const unsigned int, bool>(*input, true));
     }
 }
 

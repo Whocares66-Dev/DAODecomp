@@ -2,16 +2,12 @@
 #include <xmmintrin.h>
 #include <math.h>
 #include <new>
-namespace std {
-template<class T> struct char_traits;
-template<class T> class allocator;
-template<class T, class Traits, class Allocator> class basic_string;
-}
+#include <xstring>
+#include "Physics/PhysicsScene.h"
 
 
 namespace Physics {
 class RigidBodyPrototype;
-class PhysicsScene { public: void QueueObjectRelease(void*); };
 class PhysicsParticleActor {
 public:
     virtual void Slot0(); virtual void Slot1(); virtual void Slot2(void*); virtual void Slot3(); virtual void Slot4(); virtual void Slot5(); virtual void Slot6(); virtual void Slot7(); virtual void Slot8(void*, int);

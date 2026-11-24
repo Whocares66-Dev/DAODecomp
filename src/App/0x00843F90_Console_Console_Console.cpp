@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
+#include "Map.h"
 
 namespace Online {
 // Online::TextTable has no header of its own yet: what the console needs of it (also in Input/InputNameTable.h).
@@ -35,8 +36,8 @@ public:
     virtual void PrintAt();
     virtual void vfunction14(int value);
     WStringMap<void*> nameMap;
-    UIntMap<int> treeA;
-    UIntMap<int> treeB;
+    Map<unsigned int, int> treeA;
+    Map<unsigned int, int> treeB;
     ECBase::ECDynArray<unsigned int> unk58;
     ECBase::ECDynArray<unsigned int> unk68;
     int pad78[2];

@@ -1,29 +1,8 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "GUI/GUIMessage.h"
 #include <windows.h>
 #include "VC8StringOperations.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    static int s_instanceCount;
-    static ClassInfo s_classInfo;
-};
-}
 namespace GUI {
-class GUIMessage : public Messages::Message {
-public:
-    GUIMessage() {}
-    GUIMessage(const GUIMessage& other) : Messages::Message(other) {}
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
 class PrintToConsoleMessage : public GUIMessage {
 public:
     PrintToConsoleMessage(const std::wstring& text, int kind, float seconds);

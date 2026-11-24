@@ -84,7 +84,7 @@ public:
 namespace Physics {
 class PhysicsSceneSimulation : public PhysicsScene {
 public:
-    Multithreading::Mutex& GetMutex() { return *reinterpret_cast<Multithreading::Mutex*>(pad0 + sizeof(IPhysicsScene)); }
+    Multithreading::Mutex& GetMutex() { return *reinterpret_cast<Multithreading::Mutex*>(pad4); }
 
     NxControllerManager* controllerManager;
     char pad1[0x80];

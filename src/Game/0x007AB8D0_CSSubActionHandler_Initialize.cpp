@@ -1,17 +1,34 @@
 #include <xutility>
 #include "CSubActionController.h"  // verified class header (tools/adopt.py)
-#define std CombatPickerTypes
 #include "CombatAnimPicker.h"
-#undef std
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
-// The unsigned specialization is opaque in SubActionPool.h. Use the
-// unsigned long also represents the four-byte column IDs on this target.
-typedef unsigned long ColumnId;
-typedef std::vector<ColumnId> CombatColumns;
+
+// The progress types and the table's key columns are ECDynArray<unsigned int>s (count constructor 0x0040D610).
+typedef unsigned int ColumnId;
+typedef ECBase::ECDynArray<ColumnId> CombatColumns;
+// out of line in the exe: push_back 0x007A8330 and insert(where, value) 0x004AC010
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
+template<> std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator where, const unsigned int& value);
+// The arrays' destructors are inline: the exe tears them down with the out-of-line _Tidy (0x0046C760).
+template<> void std::vector<unsigned int>::_Tidy() throw();
+template<> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
+
+// The key columns are appended with push_back's body written out (the exe inlines it here, while the progress
+// types' push_back is the out-of-line call).
 class ColumnInsertion : public CombatColumns {
 public:
-    struct iterator { CombatColumns* container; ColumnId* ptr; };
-    iterator insert(iterator where, const ColumnId& value);
+    static __forceinline void Append(CombatColumns& columns, const ColumnId& value) {
+        ColumnInsertion& c = static_cast<ColumnInsertion&>(columns);
+        unsigned int size = c._Myfirst ? (unsigned int)(c._Mylast - c._Myfirst) : 0u;
+        unsigned int capacity = c._Myfirst ? (unsigned int)(c._Myend - c._Myfirst) : 0u;
+        if (size < capacity) {
+            ColumnId* next = c._Mylast;
+            *next++ = value;
+            c._Mylast = next;
+        } else {
+            c.insert(c.end(), value);
+        }
+    }
 };
 
 class Core {
@@ -92,25 +109,6 @@ public:
     int UseAbilityPending(SubAction* action, CCObject* owner);
 };
 
-static __forceinline void AppendColumn(CombatColumns& columns, const ColumnId& value)
-{
-    unsigned int size = columns.first ? (unsigned int)(columns.last - columns.first) : 0u;
-    unsigned int capacity = columns.first ? (unsigned int)(columns.end - columns.first) : 0u;
-    if (size < capacity) {
-        ColumnId* next = columns.last;
-        *next++ = value;
-        columns.last = next;
-    } else {
-        ColumnId* where = columns.last;
-        if (columns.first > where)
-            _invalid_parameter_noinfo();
-        ColumnInsertion::iterator it;
-        it.container = &columns;
-        it.ptr = where;
-        static_cast<ColumnInsertion&>(columns).insert(it, value);
-    }
-}
-
 __forceinline void CSSubActionHandler::InitializeCombatProgress(ColumnId value)
 {
     int idx = ((Core*)&progressTypes)->VectorIndexOf(value);
@@ -122,9 +120,9 @@ __forceinline void CSSubActionHandler::InitializeCombatProgress(ColumnId value)
     CombatColumns firstColumns(0);
     CombatColumns secondColumns(0);
     value = 0xe4d64bce;
-    AppendColumn(secondColumns, value);
+    ColumnInsertion::Append(secondColumns, value);
     value = 0x1de44006;
-    AppendColumn(firstColumns, value);
+    ColumnInsertion::Append(firstColumns, value);
     ((CombatAnimTableLoader*)&combatAnimPicker)->FUN_00A3B240(0x68, firstColumns, secondColumns, thirdColumns);
 }
 

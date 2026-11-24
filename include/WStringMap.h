@@ -71,27 +71,4 @@ public:
     T defaultValue;        // +0x28
 };
 
-// The same shape keyed by an unsigned integer (0x14 bytes for a bool value): a std::map<unsigned, T> at +0, a key at
-// +0xC and the default value at +0x10. Name INFERRED (no function of its own: its members are all inline in the exe,
-// e.g. InputModeGroup's constructor 0x0088FBF0 and copy constructor 0x0088FB30).
-template<class T>
-class UIntMap {
-public:
-    typedef std::map<unsigned int, T> Map;
-    __forceinline UIntMap() : defaultValue() {}
-    // The default given by the owner, assigned in the body: CombatAnimPicker's constructor 0x007AAA50 zeroes two
-    // registers for the std::pair<unsigned, unsigned>() argument before the tree's _Buynode and stores them at
-    // +0x10/+0x14 after it; +0xC is not written.
-    __forceinline explicit UIntMap(const T& value) { defaultValue = value; }
-    __forceinline UIntMap& operator=(const UIntMap& other) {
-        if (this != &other) {
-            map = other.map;
-            key = other.key;
-            defaultValue = other.defaultValue;
-        }
-        return *this;
-    }
-    Map map;               // +0x00
-    unsigned int key;      // +0x0C
-    T defaultValue;        // +0x10
-};
+// The unsigned-keyed form (formerly UIntMap here) is the engine Map<unsigned int, T>: Map.h.

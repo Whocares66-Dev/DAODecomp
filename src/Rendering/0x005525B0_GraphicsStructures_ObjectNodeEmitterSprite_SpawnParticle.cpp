@@ -7,9 +7,7 @@
 #undef gravity
 // The scene header has local declarations for three types also used by the particle header.
 #define wstring SceneWideString
-#define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
-#undef PhysicsScene
 #undef wstring
 
 namespace GraphicsStructures {

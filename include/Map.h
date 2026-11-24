@@ -1,7 +1,7 @@
 #pragma once
 // The engine's ordered map, the address library's Map<K,V>: a std::map<K, V> at +0, a key at +0xC and the default
 // value after it (0x14 bytes for 4-byte keys and values: GraphicsStructures::CrustHookMap's hooks). The same shape as
-// UIntMap and WStringMap (WStringMap.h), keyed by any K. From the exe:
+// WStringMap (WStringMap.h), keyed by any K. From the exe:
 // - TryFind (0x004F2F00 <unsigned int,?>, and Find 0x004FF0E0 <unsigned int,RefHandle>, one body), returned by value
 //   (ret 8: the hidden result and the key): `Iterator result; Tree::iterator found = entries.find(key);
 //   if (found != entries.end()) { result.valid = true; result.it = found; } return result;` (find out of line);
@@ -15,6 +15,21 @@ template<class K, class V>
 class Map {
 public:
     typedef std::map<K, V> Tree;
+    // Constructors and assignment, all inline in the exe (no function of their own; formerly declared here as UIntMap,
+    // the unsigned-keyed form): InputModeGroup's constructor 0x0088FBF0 value-initialises the default and leaves the
+    // key unwritten; CombatAnimPicker's constructor 0x007AAA50 zeroes two registers for the std::pair<unsigned,
+    // unsigned>() argument before the tree's _Buynode and stores them at +0x10/+0x14 after it (the default assigned
+    // in the body); InputModeGroup::operator= 0x0088FA20 has the self check around the whole copy.
+    __forceinline Map() : defaultValue() {}
+    __forceinline explicit Map(const V& value) { defaultValue = value; }
+    __forceinline Map& operator=(const Map& other) {
+        if (this != &other) {
+            entries = other.entries;
+            key = other.key;
+            defaultValue = other.defaultValue;
+        }
+        return *this;
+    }
     struct Iterator {
         typename Tree::const_iterator it;
         bool valid;

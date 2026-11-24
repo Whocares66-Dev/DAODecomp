@@ -2,22 +2,7 @@
 
 #include <string.h>
 
-namespace EC {
-class ITimer {
-public:
-    ITimer();
-    virtual ~ITimer();
-    virtual void Update(int);
-    virtual float GetDeltaSeconds();
-    virtual int GetDeltaMilliseconds();
-    virtual float SinceUpdate();
-    virtual double GetTotalSeconds();
-    unsigned __int64 unk8;
-    float unk10;
-    char pad14[4];
-    double unk18;
-};
-}
+#include "EC/ITimer.h"
 
 namespace Gff4 { class RootedFile; }
 

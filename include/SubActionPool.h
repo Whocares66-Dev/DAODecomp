@@ -3,40 +3,12 @@
 #pragma push_macro("SubAction")
 #undef SubAction
 #include "SubAction.h"
-#include <windows.h>
-#include <new>
-#include <Multithreading/Mutex.h>
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/Mutex.h"
 
-namespace GUI { class StatsFloaty; }
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int n);
-    void* GetAt(unsigned int index) { if (index < size()) return &(*this)[index]; return &s_default; }
-    int unk0; T* first; T* last; T* end;
-    static T s_default;
-};
-template<> class ECDynArray<GUI::StatsFloaty*> {
-public:
-    static GUI::StatsFloaty* s_default;
-    GUI::StatsFloaty** first; GUI::StatsFloaty** last; GUI::StatsFloaty** end;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-};
-}
-namespace std {
-template<class T> class vector : public ECBase::ECDynArray<T> {
-public:
-    explicit vector(unsigned int count);
-    ~vector() { ((vector<void*>*)this)->_Tidy(); }
-    void _Tidy() throw();
-    void resize(unsigned int n);
-    void push_back(const T& value);
-    unsigned int inl_size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline T& At(unsigned int i) { if (i < inl_size()) return (*this)[i]; return *(T*)&ECBase::ECDynArray<void*>::s_default; }
-};
-template<> class vector<unsigned int> { public: unsigned int size(); };
-}
+// The sub-action records: blocks of 0x20-byte SubActions (blocks), the records handed out (records, the first
+// usedCount in use), guarded by a mutex. Both arrays are ECDynArrays: the constructor 0x007A98C0 builds them with
+// ECDynArray(unsigned int) 0x005D27A0, and ReleaseAll 0x007A73F0 falls back to ECDynArray<SubAction*>::s_default.
 class SubActionPool {
 public:
     void Release(unsigned int* record);
@@ -46,9 +18,9 @@ public:
     void* AllocateSubAction();
     void* New();
     void ReleaseAll();
-    std::vector<void*> blocks;
-    std::vector<SubAction*> records;
-    unsigned int usedCount;
-    Multithreading::Mutex mutex;
+    ECBase::ECDynArray<void*> blocks;        // +0x00
+    ECBase::ECDynArray<SubAction*> records;  // +0x10
+    unsigned int usedCount;                  // +0x20
+    Multithreading::Mutex mutex;             // +0x24
 };
 #pragma pop_macro("SubAction")

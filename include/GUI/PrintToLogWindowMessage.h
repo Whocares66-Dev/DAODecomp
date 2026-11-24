@@ -1,14 +1,7 @@
 #pragma once
-#include "Messages/Message.h"
+#include "GUI/GUIMessage.h"
 #include <xstring>
 namespace GUI {
-class GUIMessage : public Messages::Message {
-public:
-    GUIMessage() {}
-    GUIMessage(const GUIMessage& other) : Messages::Message(other) {}
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
 class PrintToLogWindowMessage : public GUIMessage {
 public:
     PrintToLogWindowMessage(const std::wstring& text, const std::wstring& logType, bool flag);

@@ -1,5 +1,5 @@
 #pragma once
-#include <map>
+#include "Map.h"
 
 namespace Pathfinding {
 struct AreaGridBounds { unsigned int v0, v1, v2, v3; };
@@ -16,14 +16,6 @@ public:
     int unk8;
 };
 }
-
-template<class K, class V>
-class Map : public std::map<K, V> {
-public:
-    void* FindValue(K* key);
-    K defaultKey;
-    V defaultValue;
-};
 
 namespace Pathfinding {
 class AreaGridMap : public Map<int, AreaGridEntry*> {

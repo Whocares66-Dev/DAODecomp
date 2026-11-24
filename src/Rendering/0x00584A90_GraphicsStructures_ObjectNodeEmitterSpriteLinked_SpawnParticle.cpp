@@ -4,13 +4,11 @@
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef Object
 #define wstring ParticleWstring
-#define PhysicsScene ParticlePhysicsScene
 #define ObjectNodeEmitter ParticleObjectNodeEmitter
 #define ObjectNodeEmitterBlueprint ParticleObjectNodeEmitterBlueprint
 #include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 #undef ObjectNodeEmitterBlueprint
 #undef ObjectNodeEmitter
-#undef PhysicsScene
 #undef wstring
 
 namespace GraphicsStructures {
@@ -155,7 +153,7 @@ template<class T> void GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::Spa
         unk60.ToQuaternion(local_10, unk154->GetScale());
         if (unk310->flags130 & 1) {
             ParticleObjectNodeEmitter* emitter = reinterpret_cast<ParticleObjectNodeEmitter*>(this);
-            ((PhysicsSpriteParticle*)p)->CreatePhysicsActor(reinterpret_cast<Physics::ParticlePhysicsScene*>(unk154->vf29()->GetPhysicsScene(0)), emitter);
+            ((PhysicsSpriteParticle*)p)->CreatePhysicsActor(reinterpret_cast<Physics::PhysicsScene*>(unk154->vf29()->GetPhysicsScene(0)), emitter);
         }
         unk524 = ring;
     }

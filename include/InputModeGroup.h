@@ -2,6 +2,7 @@
 
 #include "ECBase/ECString.h"
 #include "WStringMap.h"
+#include "Map.h"
 
 // 0x88 bytes. Two inputs-by-id sets and two text sets, each the engine's keyed map with a flag value.
 class InputModeGroup {
@@ -9,7 +10,7 @@ public:
     // The library names the text set InputModeGroup::TextSet (its constructor 0x0088F9A0, copy constructor 0x0088F930
     // and Insert 0x0088F5A0): it is WStringMap<unsigned char>.
     typedef WStringMap<unsigned char> TextSet;
-    typedef UIntMap<bool> InputSet;
+    typedef Map<unsigned int, bool> InputSet;
 
     unsigned char unk0;       // +0x00
     unsigned char unk1;       // +0x01

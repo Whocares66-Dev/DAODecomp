@@ -1,4 +1,4 @@
-#include "../../include/SoundProjectMap.h"
+#include "SoundProjectMap.h"
 
 #include "ECBase/ECString.h"
 
@@ -20,11 +20,6 @@ struct Iter {
         }
         return node->value;
     }
-};
-
-struct FindResult {
-    Iter it;
-    unsigned char found;
 };
 
 class SoundProject {
@@ -92,8 +87,7 @@ unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
             return 0;
         }
     }
-    FindResult r;
-    map.find(&r, name);
+    WStringMap<SoundProject*>::FindResult r = map.Find(*n);
     if (r.found != 0) {
         it.cont = ((volatile Iter&)r.it).cont;
         if (!it.cont) _invalid_parameter_noinfo();
@@ -112,8 +106,7 @@ unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
         delete p;
         return 0;
     }
-    int* slot = map.operator[](name);
-    *slot = (int)p;
+    map.map[*n] = p;
     if (precache != 0) {
         if (!p->vf0C(true)) {
             return 0;
