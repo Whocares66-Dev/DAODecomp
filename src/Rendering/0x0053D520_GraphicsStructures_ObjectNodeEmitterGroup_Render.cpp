@@ -1,12 +1,4 @@
-namespace std {
-template<class T> struct vector {
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace Graphics {
 class IRenderableNode {
@@ -26,26 +18,17 @@ class ObjectNodeEmitter;
 class ObjectNodeEmitterGroup {
 public:
     void Render(void* context);
-    char pad0[0xc4];
-    std::vector<ObjectNodeEmitter*> emitterList;
+    char pad0[0xc0];
+    ECBase::ECDynArray<ObjectNodeEmitter*> emitterList;
 };
 }
 
 // FUNCTION: 0x0053D520
 void GraphicsStructures::ObjectNodeEmitterGroup::Render(void* context)
 {
-    unsigned count;
-    if (emitterList.first == 0)
-        count = 0;
-    else
-        count = emitterList.last - emitterList.first;
+    unsigned count = emitterList.size();
     for (unsigned i = 0; i < count; ++i) {
-        ObjectNodeEmitter** p;
-        if (i < emitterList.size())
-            p = emitterList.first + i;
-        else
-            p = &std::vector<ObjectNodeEmitter*>::s_default;
-        ObjectNodeEmitter* e = *p;
+        ObjectNodeEmitter* e = emitterList[i];
         ((Graphics::IRenderableNode*)((char*)e + 0x180))->vf14(context);
     }
 }

@@ -1,15 +1,5 @@
 #include <intrin.h>
-namespace std {
-template<class T> struct vector {
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    __forceinline T& at2(unsigned i) { T* p = first; if (i < size()) { _ReadWriteBarrier(); return p[i]; } return s_default; }
-    __forceinline T& at(unsigned i) { if (i < size()) return first[i]; return s_default; }
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace Graphics {
 class IRenderableNode {
@@ -65,8 +55,8 @@ class ObjectNodeEmitter;
 class ObjectNodeEmitterGroup {
 public:
     void UpdateBonePalette();
-    char pad0[0xc4];
-    std::vector<ObjectNodeEmitter*> emitterList;
+    char pad0[0xc0];
+    ECBase::ECDynArray<ObjectNodeEmitter*> emitterList;
 };
 }
 
@@ -75,16 +65,11 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
 {
     unsigned count = emitterList.size();
     for (unsigned i = 0; i < count; ++i) {
-        ObjectNodeEmitter** p;
-        if (i < emitterList.size())
-            p = emitterList.first + i;
-        else
-            p = &std::vector<ObjectNodeEmitter*>::s_default;
         Graphics::IRenderableNode* r =
-            ((Graphics::IRenderableNode*)((char*)*p + 0x180))->vf38();
+            ((Graphics::IRenderableNode*)((char*)emitterList[i] + 0x180))->vf38();
         unsigned flags = r->vfA4();
         if (flags & 0x20) {
-            ((Graphics::IRenderableNode*)((char*)emitterList.at2(i) + 0x180))->vf40();
+            ((Graphics::IRenderableNode*)((char*)emitterList[i] + 0x180))->vf40();
         }
     }
 }

@@ -1,26 +1,4 @@
-namespace std {
-template<class T> class vector {
-public:
-    void* proxy;
-    T* first; T* last; T* end;
-    static T s_default;
-    inline T* const& begin() const { return first; }
-    inline unsigned size() const { return first ? (unsigned)(last - first) : 0; }
-    inline T& at(unsigned i) {
-        T* const& b = begin();
-        T* r;
-        if (i < size()) r = b + i;
-        else r = &s_default;
-        return *r;
-    }
-};
-}
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    void Clear(bool freeMemory);
-};
-}
+#include "ECBase/ECDynArray.h"
 class D3DAdapterInfo {
 public:
     ~D3DAdapterInfo();
@@ -34,15 +12,12 @@ public:
 // FUNCTION: 0x0086DC10
 void CD3DEnumeration::ClearAdapterInfoList()
 {
-    D3DAdapterInfo** first = list5c.first;
     ECBase::ECDynArray<D3DAdapterInfo*>* v = &list5c;
-    unsigned count;
-    if (first == 0) count = 0;
-    else count = (unsigned)(v->last - first);
+    unsigned count = v->size();
     unsigned i = 0;
     if (count > 0) {
         do {
-            D3DAdapterInfo* d = v->at(i);
+            D3DAdapterInfo* d = (*v)[i];
             if (d != 0) {
                 d->~D3DAdapterInfo();
                 ::operator delete(d);
