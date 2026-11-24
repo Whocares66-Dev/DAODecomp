@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "ItemMove.h"
 
 class CVirtualMachine {
 public:

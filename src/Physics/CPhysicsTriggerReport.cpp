@@ -1,4 +1,5 @@
 #include "../../include/CPhysicsTriggerReport.h"
+#include "../../include/CCPlaceable.h"
 
 struct PhysicsCtrlUser {
     virtual void vf00();
@@ -35,13 +36,6 @@ struct PhysicsCtrlUser {
     virtual void vf7C(void* p, int n);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
-
 class CClientExoApp {
 public:
     int GetPlaceableById(unsigned int id);
@@ -73,7 +67,7 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj* a, unsigned char flags, Trigge
             if (pl != 0) {
                 void* pv = Physics::GetControllerUser(a->f10);
                 if (pv != 0) {
-                    pl->RaiseTrapTriggeredEvent(((SmartData::Attribute*)((char*)pv + 4))->Get(), (char*)b + 0x20);
+                    pl->RaiseTrapTriggeredEvent(((SmartData::Attribute<unsigned int>*)((char*)pv + 4))->Get(), (char*)b + 0x20);
                 }
             }
             return;
@@ -103,7 +97,7 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj* a, unsigned char flags, Trigge
         if (b->f10 == 0) return;
         void* pv = Physics::GetControllerUser(b->f10);
         if (pv == 0) return;
-        unsigned int id = ((SmartData::Attribute*)((char*)pv + 4))->Get();
+        unsigned int id = ((SmartData::Attribute<unsigned int>*)((char*)pv + 4))->Get();
         pl->RaisePlaceableCollisionEvent(id);
     }
 }

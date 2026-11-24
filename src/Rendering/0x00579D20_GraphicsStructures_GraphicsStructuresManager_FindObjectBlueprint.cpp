@@ -58,7 +58,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
                     ECBase::ECString* s = (ECBase::ECString*)((char*)Elem(i)->Get() + 8);
                     if (s->EqualsNoCase((ECBase::ECString*)name)) {
                         Multithreading::SynchSafePointer<ObjectBlueprint> local(*Elem(i));
-                        local.CommitReference();
+                        local.MakeStrong();
                         return local;
                     }
                 }

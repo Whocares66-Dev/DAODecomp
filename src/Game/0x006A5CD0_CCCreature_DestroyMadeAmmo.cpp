@@ -1,20 +1,16 @@
 // Candidate for 0x006A5CD0 CCCreature::DestroyMadeAmmo.
 
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
-struct SlotKey;
+#include "SmartData/Attribute.h"
 // Complete the ItemLocation method declarations for this translation unit.
-#define MoveItemFindingPlace(...) MoveItemFindingPlace(__VA_ARGS__); \
-    CCItem* GetItemAt(SlotKey* key); \
-    static ItemMove RemoveItemFromItsLocation(CCItem* item, int count)
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
-#undef MoveItemFindingPlace
+#include "ItemMove.h"
+#include "CCItem.h"
 extern int g_inventoryFlags;
 
+// the slot key in the order the exe builds it: the slot first, then the rest of the key
 struct ItemSlot {
     int type, index;
     __forceinline ItemSlot(int t, int i) { type = t; index = i; }
 };
-
 struct SlotKey {
     int a, b;
     ItemSlot slot;
@@ -37,7 +33,7 @@ void CCCreature::DestroyMadeAmmo(int weaponSet)
     if (g_inventoryFlags & 0x200)
         return;
     SlotKey key(ItemSlot(2, weaponSet));
-    CCItem* item = reinterpret_cast<ItemLocation*>(equipment.Get())->GetItemAt(&key);
+    CCItem* item = reinterpret_cast<ItemLocation*>(equipment.Get())->GetItemAt(reinterpret_cast<const ItemLocationKey&>(key));
     if (item != 0 && reinterpret_cast<Stub*>(reinterpret_cast<char*>(item) + 0x5d0)->GetByte_0xC() != 0)
     {
         ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, 1);

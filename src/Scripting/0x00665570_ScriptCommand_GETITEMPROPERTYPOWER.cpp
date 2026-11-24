@@ -1,9 +1,6 @@
+#include "CCItem.h"
 #include <windows.h>
 
-class CCItem {
-public:
-    void SumPropertyPower(int power, int* out, bool flag);
-};
 
 class CClientExoApp {
 public:

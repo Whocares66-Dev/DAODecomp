@@ -39,6 +39,6 @@ int ScriptCommand::REMOVECOMMAND(int, int)
         o->ForScript_RemoveCommand(*cmd);
     CommandPool* pool = (CommandPool*)this;
     typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
-    reinterpret_cast<ReleaseCommandCall>(&CommandPool::ReleaseCommand)(pool, &cmd);
+    ((CommandPool*)(pool))->ReleaseCommand(&cmd);
     return 0;
 }

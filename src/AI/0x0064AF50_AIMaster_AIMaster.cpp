@@ -4,14 +4,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-};
-
-}
+#include "ECBase/ECString.h"
 
 class EffectsManager {
 public:
@@ -51,7 +44,7 @@ public:
     CSCommandHandler* commandHandler;
     CSSubActionHandler* subActionHandler;
     int recordScriptNames;
-    std::wstring scriptNames;
+    ECBase::ECString scriptNames;
 };
 
 // FUNCTION: 0x0064AF50

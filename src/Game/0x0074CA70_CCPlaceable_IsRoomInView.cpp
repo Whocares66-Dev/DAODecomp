@@ -4,6 +4,6 @@
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x0074CA70
-bool CCPlaceable::IsRoomInView() const {
+bool CCPlaceable::IsRoomInView() {
     return roomSeenState == 1 ? true : false;
 }

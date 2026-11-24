@@ -3,11 +3,7 @@
 #include "Command.h"
 // CommandPool's header retains its own opaque command and vector declarations.
 // Isolate these legacy declarations from the full Command definition above.
-#define Command CommandPoolRecord
-#define vector CommandPoolVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
 
 class CommandHolder {
 public:

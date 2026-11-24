@@ -2,13 +2,7 @@
 struct __declspec(align(16)) Vector3 { float x,y,z,w; };
 // Supplement the partial CDataArrays interface in SubAction.h until these
 // nonvirtual accessors are available there. No data or vtable slots are added.
-#define GetFlag(indexDecl) GetFlag(indexDecl); \
-    int GetInteger(unsigned index); \
-    float GetFloat(unsigned index); \
-    Vector3* GetVector(unsigned index); \
-    void SetInteger(unsigned index, int value)
 #include "SubAction.h"
-#undef GetFlag
 class CCCreature;
 class Animation { public: int BlendLength(int,float); };
 class CCObject { public:

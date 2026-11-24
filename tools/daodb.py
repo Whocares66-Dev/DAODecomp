@@ -375,8 +375,9 @@ def names_agree(symbol, address):
     """None: nothing to check (no name at the address, or the symbol is unreadable); True/False otherwise.
     Compares the last two components of the qualified name, template arguments dropped."""
     d = demangle(symbol)
-    if d is None or re.search(r'\$S\d+$', d) or '$S' in symbol:
-        return None  # unreadable, or compiler-made (a static-init guard $S1 has no name in any source)
+    if d is None or re.search(r'\$S\d+$', d) or re.search(r'\?\$S\d+@', symbol):
+        return None  # unreadable, or compiler-made (a static-init guard ?$S1@ has no name in any source; a template whose
+        # name starts with S, like ?$SynchSafePointer, is not one)
     if re.match(r'_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet|catchsym|tryblocktable|unwindtable)\$', symbol) or \
             re.match(r'_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet)\$', d):
         return None  # the compiler's exception tables and handlers for a function: no name of their own, bytes compared

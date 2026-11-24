@@ -1,18 +1,5 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    void IntToWide(unsigned int value);
-};
 
 namespace GUI {
 class GUIScreenshotInfo;
@@ -32,7 +19,7 @@ public:
 // FUNCTION: 0x006249F0
 void* SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIScreenshotInfo*>>::GetMemberName(void* array, unsigned int index)
 {
-    static std::wstring s_name;
-    ((String*)&s_name)->IntToWide(index);
+    static ECBase::ECString s_name;
+    ((ECBase::ECString*)&s_name)->IntToWide(index);
     return &s_name;
 }

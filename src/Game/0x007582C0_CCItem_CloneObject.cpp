@@ -1,5 +1,6 @@
 // Candidate for 0x007582C0 CCItem::CloneObject. Check: python tools/daocheck.py <this file>
 
+#include "CCItem.h"
 #include "CItem.h"
 
 class CCBase {
@@ -8,12 +9,6 @@ public:
     char pad0[0x14];
 };
 
-class CCItem : public CCBase, public CItem {
-public:
-    CCItem(const CCItem& other);
-    void* CloneObject();
-    char pad2[0x700 - 0x18 - 0x68];
-};
 
 // FUNCTION: 0x007582C0
 void* CCItem::CloneObject()

@@ -1,10 +1,6 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CDataArrays {
-public:
-    float GetFloat(unsigned int index);
-};
 
 struct EngineStructure {
     int unk0;
@@ -41,6 +37,6 @@ int ScriptCommand::GETCOMMANDFLOAT(int, int)
         result = obj->arrays->GetFloat(index);
     if (g_pVirtualMachine->StackPushFloat(result) == 0)
         return -638;
-    ((void (__thiscall*)(CommandPool*, void*))CommandPool::ReleaseCommand)(this, &obj);
+    ((CommandPool*)(this))->ReleaseCommand(&obj);
     return 0;
 }

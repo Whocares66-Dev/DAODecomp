@@ -1,6 +1,13 @@
 // Candidate for 0x00753B10 CCItem::EventHandler.
 #include <ItemMove.h>
 
+// the item as this function sees it (include/CCItem.h has the class: on it the compiler keeps `type` in another register)
+#define V(n) virtual void v##n();
+#define V10(n) V(n##0) V(n##1) V(n##2) V(n##3) V(n##4) V(n##5) V(n##6) V(n##7) V(n##8) V(n##9)
+class CCItem { public: V10(0) V10(1) V10(2) V10(3) V10(4) V10(5) V10(6) V10(7) V10(8) V10(9) V(100) V(101) virtual void ForScript_DestroyObject(int); };
+#undef V10
+#undef V
+
 class CClientExoApp {
 public:
     int GetCreatureById(unsigned int id);

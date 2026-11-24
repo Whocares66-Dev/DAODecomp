@@ -12,43 +12,19 @@ namespace std { template<class T> class list { public: void push_back(const T&);
 #undef _interlockedbittestandreset
 
 // These recovered headers carry different subsets of their dependencies.
-#define vector CommandVector
 struct Vector4;
 // Complete the BlockRef declaration with the additional save readers used here.
-#define GetStructField(id) GetStructField(id); void* GetField(unsigned); \
-    AxisVector3 ReadVector3ById(unsigned, const Vector4&); \
-    Quaternion GetQuaternion(unsigned, const Quaternion&); \
-    unsigned GetRawDword(unsigned, unsigned*); \
-    float GetFloat(unsigned, float*); \
-    ECBase::ECString GetStringById(unsigned, const void*); \
-    LocString GetTlkString(unsigned, const LocString&); \
-    BlockRef GetStructListField(unsigned); \
-    BlockRef GetStructListElement(unsigned); \
-    unsigned GetListCount()
 #include "Command.h"
-#undef GetStructField
-#undef vector
-#define Template EffectTemplate
-#define vector EffectVector
 #define Stub EffectStub
 #include "EffectsHolder.h"
 #undef Stub
-#undef vector
-#undef Template
 namespace SavedEffects {
 #include "SEffectsHolder.h"
 }
 using SavedEffects::SEffectsHolder;
 #include "Multithreading/ScopedLock.h"
-#define Command PoolCommand
-#define vector PoolVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
-namespace HandlerTypes {
 #include "CSCommandHandler.h"
-}
-using HandlerTypes::CSCommandHandler;
 
 struct DefaultText : ECBase::ECString {
     DefaultText(const wchar_t* value) : ECBase::ECString(value) {}
@@ -147,9 +123,9 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
 {
     SEffectsHolder& fx = *reinterpret_cast<SEffectsHolder*>(effectsStorage);
     if (s->block) {
-        SetPosition(&s->ReadVector3ById(4, position), false);
+        SetPosition((const AxisVector3*)s->ReadVector3ById(&Quaternion(), 4, &position), false);
         if (s->HasField(5)) {
-            placementRotation = s->GetQuaternion(5, placementRotation);
+            placementRotation = *(Quaternion*)s->GetQuaternion(&Quaternion(), 5, &placementRotation);
             SetOrientation(&placementRotation.GetYAxis());
         }
         if (s->HasField(0x3f80) && fx.GetAnimation()) {
@@ -178,7 +154,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             scriptVariables.ReadFromSave(s, 0, true);
         if (s->HasField(0x3f5d)) {
             int d = 0;
-            ECBase::ECString v = s->GetStringById(0x3f5d, &d);
+            ECBase::ECString v = s->GetStringById(0x3f5d, *(ECBase::ECString*)&d);
             if (!v.empty() && ((ECBase::ECString&)v).operator!=(&eventScriptName)) {
                 (ECBase::ECString&)eventScriptName = v;
                 eventScriptSet = 1;
@@ -188,7 +164,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             int* f = (int*)s->GetField(0x3f7f);
             if (f) {
                 if (f[1] == 14) {
-                    ECBase::ECString v = s->GetStringById(0x3f7f, &DefaultText(L""));
+                    ECBase::ECString v = s->GetStringById(0x3f7f, DefaultText(L""));
                     if (!v.empty())
                         ((Stub*)this)->SetAttribute_0xD4(v);
                 } else {
@@ -201,26 +177,28 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
         ECBase::ECString res;
         if (s->HasField(3)) {
             int d = 0;
-            res = s->GetStringById(3, &d);
+            res = s->GetStringById(3, *(ECBase::ECString*)&d);
         }
         resource = res;
         int d = 0;
-        ECBase::ECString tag = s->GetStringById(0x3f5e, &d);
+        ECBase::ECString tag = s->GetStringById(0x3f5e, *(ECBase::ECString*)&d);
         if (!!tag.empty())
             tag = res;
         if (((ECBase::ECString&)tag).operator!=(&tagText))
             SetTag(&tag);
         teamId = s->GetRawDword(0x4045, &teamId);
         if (s->HasField(0x3f86))
-            interactionRadius = s->GetFloat(0x3f86, &interactionRadius);
+            interactionRadius = s->GetFloat(0x3f86, interactionRadius);
         if (g_clientExoApp->GetLoadingData()->loading) {
             if (s->HasField(0x4151)) {
-                Gff4::BlockRef list = s->GetStructListField(0x4151);
+                Gff4::BlockRef list;
+                s->GetStructListField(&list, 0x4151);
                 if (list.block && list.GetListCount() > 0) {
                     AIMaster* ai = g_clientExoApp->aiMaster;
                     CSCommandHandler* h = ai->commandHandler;
                     for (unsigned i = 0; i < list.GetListCount(); ++i) {
-                        Gff4::BlockRef item = list.GetStructListElement(i);
+                        Gff4::BlockRef item;
+                        list.GetStructListElement(&item, i);
                         if (item.block) {
                             Command* c = reinterpret_cast<Command*>(((CommandPool*)h)->New());
                             if (c->Read(0, 0, item))

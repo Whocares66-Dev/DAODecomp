@@ -1,17 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    void IntToWide(unsigned int value);
-};
-
+#include "ECBase/ECString.h"
 class Backpack;
 
 namespace SmartData {
@@ -24,7 +11,7 @@ public:
 // FUNCTION: 0x0073F870
 void* SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName(void* array, unsigned int index)
 {
-    static std::wstring s_name;
-    ((String*)&s_name)->IntToWide(index);
+    static ECBase::ECString s_name;
+    ((ECBase::ECString*)&s_name)->IntToWide(index);
     return &s_name;
 }

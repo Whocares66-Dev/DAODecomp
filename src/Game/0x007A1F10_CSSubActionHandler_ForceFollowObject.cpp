@@ -2,12 +2,7 @@
 
 // Complete the nonvirtual accessor declarations missing from this version of
 // the shared header, without replacing its CDataArrays definition or layout.
-#define DefineSaveStruct(arg) DefineSaveStruct(arg); \
-    int GetObject(unsigned int index); \
-    float GetFloat(unsigned int index); \
-    int GetInteger(unsigned int index)
 #include "SubAction.h"
-#undef DefineSaveStruct
 
 class CCObject {
 public:

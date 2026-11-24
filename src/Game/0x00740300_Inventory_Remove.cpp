@@ -51,7 +51,7 @@ ItemMove Inventory::Remove(Item* item, int count)
     ItemMove result;
     if (item != 0) {
         if (item->isPlot != 0) {
-            result = (void*)&plotItems.Get()->Remove(item, count);
+            result = plotItems.Get()->Remove(item, count);
         }
         else if (item->GetType() == 0x11) {
             money.Get()->Subtract(count);
@@ -60,7 +60,7 @@ ItemMove Inventory::Remove(Item* item, int count)
             result.itemChanged = 1;
         }
         else {
-            result = (void*)&backpack.Get()->Remove(item, count);
+            result = backpack.Get()->Remove(item, count);
         }
     }
     return result;

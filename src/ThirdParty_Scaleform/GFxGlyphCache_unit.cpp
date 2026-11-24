@@ -25,8 +25,8 @@ void GFxGlyphSlotQueue::RemoveAll()
     GlyphHTable.clear();
     SlotQueue.RemoveAll();
     ActiveSlots.RemoveAll();
-    for (UInt iVar = 0; iVar < NumUsedBands; ++iVar)
-    Bands[iVar].Slots.RemoveAll();
+    for (UInt bandNo = 0; bandNo < NumUsedBands; ++bandNo)
+    Bands[bandNo].Slots.RemoveAll();
 
     Slots.FreeAll();
     Glyphs.FreeAll();
@@ -946,79 +946,79 @@ class GFxImgBlurWrapperY
 };
 
 template<class Img, class SumBuf, class ColorBuf>
-void GFx_RecursiveBlur(Img& img, Float radius, SumBuf& sum, ColorBuf& buf)
+void GFx_RecursiveBlur(Img& pic, Float spread, SumBuf& sumArr, ColorBuf& outArr)
 {
-    if (radius < 0.62f)
-    radius = 0.62f;
+    if (spread < 0.62f)
+    spread = 0.62f;
 
-    int w = img.GetWidth();
-    int h = img.GetHeight();
-    int wb = w + int(ceilf(radius));
-    int x, y;
+    int srcW = pic.GetWidth();
+    int srcH = pic.GetHeight();
+    int padW = srcW + int(ceilf(spread));
+    int col, row;
 
-    if (wb < 3)
+    if (padW < 3)
     return;
 
-    Float s = radius * 0.5f;
-    Float q = (s < 2.5f) ?
-    3.97156f - 4.14554f * sqrtf(1 - 0.26891f * s) :
-    0.98711f * s - 0.96330f;
+    Float sigma = spread * 0.5f;
+    Float qv = (sigma < 2.5f) ?
+    3.97156f - 4.14554f * sqrtf(1 - 0.26891f * sigma) :
+    0.98711f * sigma - 0.96330f;
 
-    Float q2 = q * q;
-    Float q3 = q2 * q;
+    Float qSq = qv * qv;
+    Float qCu = qSq * qv;
 
-    Float b0 = 1.0f / (1.578250f +
-    2.444130f * q +
-    1.428100f * q2 +
-    0.422205f * q3);
+    Float g0 = 1.0f / (1.578250f +
+    2.444130f * qv +
+    1.428100f * qSq +
+    0.422205f * qCu);
 
-    Float b2 = 2.44413f * q +
-    2.85619f * q2 +
-    1.26661f * q3;
+    Float g2 = 2.44413f * qv +
+    2.85619f * qSq +
+    1.26661f * qCu;
 
-    Float b3 = -1.42810f * q2 +
-    -1.26661f * q3;
+    Float g3 = -1.42810f * qSq +
+    -1.26661f * qCu;
 
-    Float b4 = 0.422205f * q3;
+    Float g4 = 0.422205f * qCu;
 
-    Float b1 = 1.0f - (b2 + b3 + b4) * b0;
+    Float g1 = 1.0f - (g2 + g3 + g4) * g0;
 
-    b2 *= b0;
-    b3 *= b0;
-    b4 *= b0;
+    g2 *= g0;
+    g3 *= g0;
+    g4 *= g0;
 
-    sum.allocate(2*wb);
-    buf.allocate(wb);
+    sumArr.allocate(2*padW);
+    outArr.allocate(padW);
 
-    Float* sum1 = &sum[0];
-    Float* sum2 = &sum[wb];
+    Float* fwd = &sumArr[0];
+    Float* bwd = &sumArr[padW];
 
-    for(y = 0; y < h; y++)
+    for(row = 0; row < srcH; row++)
     {
-        UInt8 c;
-        c = img.GetPixel(0, y); sum1[0] = b1*c + b2*c + b3*c + b4*c;
-        c = img.GetPixel(1, y); sum1[1] = b1*c + b2*sum1[0] + b3*sum1[0] + b4*sum1[0];
-        c = img.GetPixel(2, y); sum1[2] = b1*c + b2*sum1[1] + b3*sum1[0] + b4*sum1[0];
+        UInt8 px;
+        px = pic.GetPixel(0, row); fwd[0] = g1*px + g2*px + g3*px + g4*px;
+        px = pic.GetPixel(1, row); fwd[1] = g1*px + g2*fwd[0] + g3*fwd[0] + g4*fwd[0];
+        px = pic.GetPixel(2, row); fwd[2] = g1*px + g2*fwd[1] + g3*fwd[0] + g4*fwd[0];
 
-        for(x = 3; x < wb; ++x)
+        for(col = 3; col < padW; ++col)
         {
-            c = (x < w) ? img.GetPixel(x, y) : 0;
-            sum1[x] = b1*c + b2*sum1[x-1] + b3*sum1[x-2] + b4*sum1[x-3];
+            px = (col < srcW) ? pic.GetPixel(col, row) : 0;
+            fwd[col] = g1*px + g2*fwd[col-1] + g3*fwd[col-2] + g4*fwd[col-3];
         }
 
-        sum2[wb-1] = b1*sum1[wb-1] + b2*sum1[wb-1] + b3*sum1[wb-1] + b4*sum1[wb-1];
-        sum2[wb-2] = b1*sum1[wb-2] + b2*sum2[wb-1] + b3*sum2[wb-1] + b4*sum2[wb-1];
-        sum2[wb-3] = b1*sum1[wb-3] + b2*sum2[wb-2] + b3*sum2[wb-1] + b4*sum2[wb-1];
-        buf [wb-1] = UInt8(sum2[wb-1] + 0.5f);
-        buf [wb-2] = UInt8(sum2[wb-2] + 0.5f);
-        buf [wb-3] = UInt8(sum2[wb-3] + 0.5f);
+        bwd[padW-1] = g1*fwd[padW-1] + g2*fwd[padW-1] + g3*fwd[padW-1] + g4*fwd[padW-1];
+        bwd[padW-2] = g1*fwd[padW-2] + g2*bwd[padW-1] + g3*bwd[padW-1] + g4*bwd[padW-1];
+        bwd[padW-3] = g1*fwd[padW-3] + g2*bwd[padW-2] + g3*bwd[padW-1] + g4*bwd[padW-1];
+        outArr [padW-1] = UInt8(bwd[padW-1] + 0.5f);
+        outArr [padW-2] = UInt8(bwd[padW-2] + 0.5f);
+        outArr [padW-3] = UInt8(bwd[padW-3] + 0.5f);
 
-        for(x = wb-4; x >= 0; --x)
+        for(col = padW-4; col >= 0; --col)
         {
-            sum2[x] = b1*sum1[x] + b2*sum2[x+1] + b3*sum2[x+2] + b4*sum2[x+3];
-            buf [x] = UInt8(sum2[x] + 0.5f);
+            bwd[col] = g1*fwd[col] + g2*bwd[col+1] + g3*bwd[col+2] + g4*bwd[col+3];
+            outArr [col] = UInt8(bwd[col] + 0.5f);
         }
-        img.CopySpanTo(0, y, w, &buf[0]);
+        pic.CopySpanTo(0, row, srcW, &outArr[0]);
     }
 }
 

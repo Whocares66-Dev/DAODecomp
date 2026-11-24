@@ -2,9 +2,7 @@
 #include <xmmintrin.h>
 #include <vector>
 // Complete the partial CDataArrays interface with the accessor from SubAction.h.
-#define GetInteger(index) GetInteger(index); int GetFlag(unsigned int)
 #include "Command.h"
-#undef GetInteger
 
 namespace std {
 template<class T>
@@ -162,11 +160,7 @@ public:
 };
 
 // Isolate the overlapping declarations while retaining the SubAction layout.
-#define CDataArrays SubActionDataArrays
-#define BlockRef SubActionBlockRef
 #include <SubAction.h>
-#undef BlockRef
-#undef CDataArrays
 
 class CurrentActionQueue {
 public:

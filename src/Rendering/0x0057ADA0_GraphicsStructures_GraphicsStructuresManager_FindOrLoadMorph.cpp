@@ -3,23 +3,9 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
 namespace GraphicsStructures { class Morph; }
-namespace Multithreading {
-template<class T> class SynchSafePointer { public:
- SynchSafePointer(void*); SynchSafePointer(const SynchSafePointer&); ~SynchSafePointer() { Release(); }
- void Release(); void MakeWeak(); void CommitReference(); T* GetDword_0x0();
- T* target; int unk4;
-}; }
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
 namespace std { template<> void vector<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::push_back(const Multithreading::SynchSafePointer<GraphicsStructures::Morph>&); }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> { public: static T s_default;
- __forceinline unsigned size() { return this->_Myfirst == 0 ? 0 : this->_Mylast-this->_Myfirst; }
- __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return this->_Myfirst[i]; }
- __forceinline T* at(unsigned i) { if (this->_Myfirst == 0 || i >= size()) return &s_default; return &(*this)[i]; }
-
-}; }
-namespace Core { template<class T> class VectorHelper { public: T* VectorBackOrDefault(); }; }
 namespace GraphicsStructures {
 class Morph { public: char pad0[8]; ECBase::ECString name; };
 typedef Multithreading::SynchSafePointer<Morph> Ptr;
@@ -36,11 +22,11 @@ GraphicsStructures::Ptr GraphicsStructures::GraphicsStructuresManager::FindOrLoa
   lock.Lock(-1);
   unsigned count = list48.size();
   for (unsigned i=0; i<count; ++i) {
-   if (list48.at(i)->target) {
-    ECBase::ECString* str = (ECBase::ECString*)((char*)list48.at(i)->GetDword_0x0() + 8);
+   if (list48.GetOrDefault(i)->target) {
+    ECBase::ECString* str = (ECBase::ECString*)((char*)list48.GetOrDefault(i)->Get() + 8);
     if (str->EqualsNoCase((ECBase::ECString*)name)) {
-    ((ResourceHandle&)result) = (ResourceHandle&)*list48.at(i);
-    result.CommitReference();
+    ((ResourceHandle&)result) = (ResourceHandle&)*list48.GetOrDefault(i);
+    result.MakeStrong();
     return result;
    }
    }
@@ -51,7 +37,7 @@ GraphicsStructures::Ptr GraphicsStructures::GraphicsStructuresManager::FindOrLoa
   Multithreading::ScopedLock lock(&mutex88, false);
   lock.Lock(-1);
   list48.push_back(result);
-  ((Core::VectorHelper<Ptr>*)&list48)->VectorBackOrDefault()->MakeWeak();
+  list48.Back().MakeWeak();
  }
  return result;
 }

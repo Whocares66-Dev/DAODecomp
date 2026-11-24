@@ -1,14 +1,7 @@
 #include <windows.h>
-#include "ItemIteratorHandle.h"
+#include "ItemIteratorHandle.h"  // first: its iterator interface still names the key type ItemLocation
 #include "ItemIteratorImpl.h"
-
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    int unk0[4];
-    T Get();
-};
-}
+#include "CCItem.h"
 
 class Money {
 public:
@@ -28,18 +21,12 @@ public:
     int GetSetCount();
 };
 
-class CCItem {
-public:
-    char pad0[0x4b0];
-    unsigned char unk4B0;
-    static bool CreateItemsFromTemplate(void*, void*, int, void*);
-};
-
 __forceinline bool IteratorValid(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->IsValidBool() : false; }
 __forceinline CCItem* IteratorCurrent(const ItemIteratorHandle& it) { return it.handle ? ((ItemIteratorImpl*)it.handle)->Current() : 0; }
 __forceinline void IteratorNext(const ItemIteratorHandle& it) { if (it.handle) ((ItemIteratorImpl*)it.handle)->Next(); }
 
 #include "ItemPossessor.h"
+#include "ItemMove.h"
 
 class CResRef {
 public:
@@ -47,19 +34,8 @@ public:
     CResRef* FromWideCString(unsigned short* name);
 };
 
-namespace std {
-template<class T> class vector {
-public:
-    int pad0[4];
-    vector(unsigned int count);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-
 extern int g_emptyString;
 
-class CCObject { public: virtual ~CCObject(); char pad4[0x440-4]; };
 class CCPlaceable : public CCObject, public ItemPossessor {
 public:
     char pad444[0x678-0x444];
@@ -95,7 +71,7 @@ void CCCreature::MoveLootToBag(CCPlaceable* bag)
     {
         ItemIteratorHandle it1((ItemContainer*)inventoryAttribute->Get());
         while (IteratorValid(it1)) {
-            if (IteratorCurrent(it1) && IteratorCurrent(it1)->unk4B0) {
+            if (IteratorCurrent(it1) && IteratorCurrent(it1)->droppable) {
                 CCItem* item = IteratorCurrent(it1);
                 ItemLocation* dest = bag->inventory.Get();
                 ItemLocation::MoveItemFindingPlace(item, dest);
@@ -108,7 +84,7 @@ void CCCreature::MoveLootToBag(CCPlaceable* bag)
         struct { int : 32; ItemIteratorHandle iterator; } scope = {(ItemContainer*)equipment.Get()};
         ItemIteratorHandle& it2 = scope.iterator;
         while (IteratorValid(it2)) {
-            if (IteratorCurrent(it2) && IteratorCurrent(it2)->unk4B0) {
+            if (IteratorCurrent(it2) && IteratorCurrent(it2)->droppable) {
                 CCItem* item = IteratorCurrent(it2);
                 ItemLocation* dest = bag->inventory.Get();
                 ItemLocation::MoveItemFindingPlace(item, dest);
@@ -117,7 +93,7 @@ void CCCreature::MoveLootToBag(CCPlaceable* bag)
         }
     }
 
-    std::vector<void*> vec(0);
+    ECBase::ECDynArray<CCItem*> vec(0);
     int total = inventoryAttribute->Get()->money.Get()->total.Get();
     if (total > 0)
     {
