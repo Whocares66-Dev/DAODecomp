@@ -101,9 +101,9 @@ public:
     virtual void vf7C();
     // VC8 starts data at +0x10 for this class with an aligned AABB member.
     int pad0[(0xB0 - 0x10) / 4];
-    std::vector<void*> visibilityList;   // +0xB0
-    std::vector<void*> lightVisList;     // +0xC0
-    std::vector<void*> connectivityList; // +0xD0
+    ECBase::ECDynArray<int> visibilityList;           // +0xB0
+    ECBase::ECDynArray<unsigned int> lightVisList;    // +0xC0
+    ECBase::ECDynArray<int> connectivityList;        // +0xD0
     int pad1[(0x104 - 0xE0) / 4];
     GraphicsStructures::SpeedTreeForest* forest104; // +0x104
     GraphicsStructures::SpeedTreeForest* forest108; // +0x108
@@ -112,7 +112,7 @@ public:
     Renderer::FrameBufferEffects* frameBufferEffects; // +0x260
     int pad3[(0x298 - 0x264) / 4];
     unsigned int poolIds[4];                        // +0x298
-    std::vector<void*> sceneObjects;                // +0x2A8
+    ECBase::ECDynArray<unsigned int> sceneObjects;  // +0x2A8
 };
 
 // FUNCTION: 0x00A290E0
