@@ -123,7 +123,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         } else { *reinterpret_cast<float*>(p->pad20 + 16) = 0.0f; }
         Birth(p, position, direction, flag);
         if (*reinterpret_cast<const unsigned char*>(emitterBlueprint->pad0 + 0x130) & 1) {
-            p->CreatePhysicsActor(static_cast<Physics::PhysicsScene*>(reinterpret_cast<Graphics::ISceneInstance*>((*reinterpret_cast<Object**>(pad0 + 0x154))->vfA4())->GetPhysicsScene(0)), this);
+            p->CreatePhysicsActor(static_cast<Physics::PhysicsScene*>((*reinterpret_cast<Object**>(pad0 + 0x154))->GetScene()->GetPhysicsScene(0)), this);
         }
         p->InitOrientation(updateContext, (char*)this + 0x330, *reinterpret_cast<const float*>(emitterBlueprint->pad0 + 0x19c), *reinterpret_cast<const float*>(emitterBlueprint->pad0 + 0x1a0), &unk490);
     }

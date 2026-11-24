@@ -1,16 +1,6 @@
 #include "Renderer/ObjectNodeLightReference.h"
-// ObjectNodeLight supplies its own vector layout.
-#define std ObjectNodeContainers
 #include "GraphicsStructures/ObjectNodeLight.h"
-#undef std
-
-namespace General {
-template<class T> class SafePointer {
-public:
-    T* value; int unk4;
-    __declspec(noinline) T* Get() { return value; }
-};
-}
+#include "General/SafePointer.h"
 
 namespace Renderer {
 template<class T> class VectorAtOrEmpty { public: static T s_default; };
