@@ -2,12 +2,8 @@
 // CRules.h carries a shorter C2DASource definition; isolate the full interface.
 #include "C2DASource.h"
 #include "CRules.h"
-#define STDWSTRING_GS_BUFFER
 #include <PopupData.h>
 
-namespace ECBase { namespace ECString {
-void __cdecl Format(void* dest, const wchar_t* format, ...);
-} }
 namespace GUI { class DragonAgeGUISystem { public: bool ShowPopup(void*); }; }
 class CClientExoApp { public: int pad0[0x158 / 4]; GUI::DragonAgeGUISystem* guiSystem; };
 class CVirtualMachine { public: int StackPopInteger(int*); int StackPopObject(int*); };
@@ -44,11 +40,11 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
             ok = ok & table->GetIntByRowId(args[0], 0x4e28b067, &out);
             popup.locs28[3].SetStringId(out);
             if (ok) {
-                std::wstring s;
+                ECBase::ECString s;
                 int i = 0;
-                std::wstring* p = popup.slots;
+                ECBase::ECString* p = popup.slots;
                 do {
-                    ECBase::ECString::Format(&s, L"GUIPopupLayer.ScriptDialogResult %d %d %d", args[0], i + 1, args[3]);
+                    ECBase::ECString::Format(&s, (unsigned short*)L"GUIPopupLayer.ScriptDialogResult %d %d %d", args[0], i + 1, args[3]);
                     *p = s;
                     p = p + 1;
                     ++i;
