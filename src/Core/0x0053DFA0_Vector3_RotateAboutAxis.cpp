@@ -1,12 +1,6 @@
 #include <dao_x87.h>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static Vector3* RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x0053DFA0
 Vector3* Vector3::RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle)

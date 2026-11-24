@@ -1,10 +1,4 @@
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static float LengthSquared2D(float* vec);
-};
+#include "Math/Vector3.h"
 
 static __forceinline float Len2(Vector3 v)
 {

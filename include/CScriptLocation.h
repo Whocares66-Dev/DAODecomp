@@ -1,18 +1,13 @@
 #pragma once
 
-class Vector3 {
-public:
-    float x, y, z;
-    Vector3() : x(0), y(0), z(0) {}
-    static bool __cdecl Equals(const Vector3* a, const Vector3* b);
-};
+#include "Math/Vector3f.h"
 
+// position and orientation are 16-aligned, zeroed 3-vectors (Vector3f): the constructor 0x007ABD00 zeroes x, y, z of
+// each and nothing at +0xC/+0x1C; ScriptCommand::GETLOCATION 0x0065B349 and GETEVENTLOCATION copy them with movaps.
 class CScriptLocation {
 public:
-    Vector3 position;
-    int unk0C;
-    Vector3 orientation;
-    int unk1C;
+    Vector3f position;
+    Vector3f orientation;
     int area;
     unsigned int unk24;
     unsigned int unk28;

@@ -1,10 +1,4 @@
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    void* FromHomogeneous(void* v);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004CB4D0
 void* Vector3::FromHomogeneous(void* v)

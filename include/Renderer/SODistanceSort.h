@@ -4,7 +4,7 @@
 #include <xmmintrin.h>
 #include "Renderer/SQObjectVector.h"
 
-struct Vector3 { float x, y, z; };
+#include "Math/Vector3.h"
 
 namespace Graphics { class IRenderableNode; }
 

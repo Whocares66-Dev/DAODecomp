@@ -24,11 +24,34 @@ struct Vector3 {
     static __forceinline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0
 
     static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);  // 0x00451A30 (also 0x0057BEC0)
-    static int Equals(const Vector3* a, const Vector3* b);                 // 0x004D4EB0
+    static bool Equals(const Vector3* a, const Vector3* b);                // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
     static Vector3* NormalizedOrXAxis(Vector3* out, const Vector3* in);    // 0x004EDE50
     static float ToAngle(const Vector3& v);                                // 0x004EE570
     static float Elevation(const Vector3* v);                              // 0x004EE5A0
     void* CopyXYZ(void* src);                                              // 0x004D4580
+    __forceinline float Dot(const Vector3& o) const { return x * o.x + y * o.y + z * o.z; }  // inline (Length2D)
+
+    // Out-of-line members, each with the signature its own file (src/Core/0x..._Vector3_*.cpp) compiles to:
+    static float Magnitude(const Vector3& v);                              // 0x00451990
+    void* FromHomogeneous(void* v);                                        // 0x004CB4D0
+    void* FromVector4Homogeneous(void* v);                                 // 0x004D45A0
+    static void* DivideScalar(void* out, void* v, float s);                // 0x004D47E0
+    static void FromSpherical(void* out, float r, float a, float b);       // 0x004D4990
+    static void* FromSphericalVector(void* out, void* v);                  // 0x004D4A10
+    static Vector3 __cdecl ToSpherical(const Vector3* v);                  // 0x004D4A40
+    static float __cdecl AngleBetweenUnit(void* a, void* b);               // 0x004D4B80
+    static float AngleBetweenUnitDegrees(void* a, void* b);                // 0x004D4BF0
+    static float __cdecl AngleBetweenRadians(const void* a, const void* b);  // 0x004D4C20
+    static float AngleBetween(const Vector3* a, const Vector3* b);         // 0x004D4C90
+    static float SignedAngleBetweenRadians(void* a, void* b);              // 0x004D4CC0
+    static float SignedAngleBetween(void* a, void* b);                     // 0x004D4D10
+    static bool NotEquals(const Vector3* a, const Vector3* b);             // 0x004D4EF0
+    static float LengthSquared2D(float* vec);                              // 0x004EADB0
+    static void FromAngle(float* out, float angle);                        // 0x004EAE30
+    static Vector3* RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle);  // 0x0053DFA0
+    static float* Lerp(float* out, float* a, float* b, float t);           // 0x005B0DB0
+    static float Length2D(float* v);                                       // 0x00679FB0
+    bool NotEquals3(void* other);                                          // 0x00764500
 
     // Inline helpers some callers use to order their stores (no out-of-line copy in the exe):
     __forceinline void SetX(float value) { x = value; }

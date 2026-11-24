@@ -27,8 +27,8 @@ CScriptLocation& CScriptLocation::operator=(const CScriptLocation& src)
 int CScriptLocation::Equals(const CScriptLocation* other) const
 {
     if (area == other->area) {
-        if (Vector3::Equals(&orientation, &other->orientation)) {
-            if (Vector3::Equals(&position, &other->position)) {
+        if (Vector3::Equals((const Vector3*)&orientation, (const Vector3*)&other->orientation)) {
+            if (Vector3::Equals((const Vector3*)&position, (const Vector3*)&other->position)) {
                 return 1;
             }
         }

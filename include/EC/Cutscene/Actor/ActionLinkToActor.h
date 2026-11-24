@@ -5,11 +5,9 @@
 #include "Gff4/StructReader.h"
 // Complete locally used methods without duplicating other sources' supplements.
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#define Equals(a, b) Equals(a, b); void* FromHomogeneous(void* v)
 #define Cross(out, a, b) Cross(out, a, b); void* NormalizedW(float* source); static void* __cdecl AddHomogeneous(void* result, void* lhs, void* rhs)
 #include "Quaternion.h"
 #undef Cross
-#undef Equals
 namespace EC { namespace Cutscene { class Actor; } }
 typedef Quaternion LinkQuaternion;
 #define SnapToWalkmesh(arg) SnapToWalkmesh(arg); class ModelHandle; class HookItem; void* GetModelHandle(); float* GetStageLocalOrientation(float*); void SetModelPlace(Math::Vector4f*, unsigned char); void SetOrientation(const LinkQuaternion&, bool)

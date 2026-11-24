@@ -1,13 +1,7 @@
 // Candidate for 0x004D4580 Vector3::CopyXYZ. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    void* CopyXYZ(void* src);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004D4580
 void* Vector3::CopyXYZ(void* src)

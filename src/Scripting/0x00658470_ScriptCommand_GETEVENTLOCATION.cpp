@@ -3,8 +3,7 @@
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) VectorStorage {
-    Vector3 value;
-    float padding;
+    Vector3f value;
     VectorStorage() {}
     __forceinline VectorStorage& operator=(const VectorStorage& other) { *(__m128*)this = *(__m128*)&other; return *this; }
 };

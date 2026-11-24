@@ -1,10 +1,4 @@
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    bool NotEquals3(void* other);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x00764500
 bool Vector3::NotEquals3(void* other)

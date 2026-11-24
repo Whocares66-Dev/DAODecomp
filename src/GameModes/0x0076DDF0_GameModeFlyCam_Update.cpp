@@ -1,8 +1,6 @@
 #include <xmmintrin.h>
 // Supplement Quaternion.h with the member declared in 0x004D4EF0_Vector3_NotEquals.cpp.
-#define Equals(a, b) Equals(a, b); static bool NotEquals(a, b)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-#undef Equals
 
 struct __declspec(align(16)) Vector4 {
     Vector3 xyz;

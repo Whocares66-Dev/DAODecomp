@@ -1,10 +1,4 @@
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static void* DivideScalar(void* out, void* v, float s);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004D47E0
 void* Vector3::DivideScalar(void* out, void* v, float s)

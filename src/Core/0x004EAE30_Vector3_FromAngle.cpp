@@ -1,12 +1,6 @@
 #include <dao_x87.h>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static void FromAngle(float* out, float angle);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004EAE30
 void Vector3::FromAngle(float* out, float angle)

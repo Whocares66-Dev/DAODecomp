@@ -2,13 +2,7 @@
 
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    void* FromVector4Homogeneous(void* v);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004D45A0
 void* Vector3::FromVector4Homogeneous(void* v)

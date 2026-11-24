@@ -36,7 +36,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
  int filter = 0;
  ECBase::ECDynArray<void*> objects(0);
  ECBase::ECDynArray<int> ids(0);
- __declspec(align(16)) Vector3 position;
+ Vector3f position;
  CScriptLocation* location = 0;
  if (commandId == 0x96 || commandId == 0x95 || commandId == 0x97 || commandId == 0x98) {
   if (!g_VirtualMachine->StackPopObject(&object)) return -0x27f;
@@ -69,7 +69,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
   _mm_store_ps(&position.x, _mm_load_ps(&tmp.x));
   int areaId = location->area;
   CCArea* area = app->GetGameObjectById(areaId);
-  if (area) objects = area->GetNearestObjectsToLocation(&position,mask,count);
+  if (area) objects = area->GetNearestObjectsToLocation((Vector3*)&position,mask,count);
  }
  int n = ClampCount(count, objects.Size(), objects);
  ids.resize(n);

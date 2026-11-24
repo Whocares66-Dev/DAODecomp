@@ -1,13 +1,6 @@
 // Candidate for 0x004D4CC0 Vector3::SignedAngleBetweenRadians. Check: python tools/daocheck.py <this file>
 
-class Vector3 {
-public:
-    float x;
-    float y;
-    float z;
-    static float AngleBetweenUnit(void* a, void* b);
-    static float SignedAngleBetweenRadians(void* a, void* b);
-};
+#include "Math/Vector3.h"
 
 // FUNCTION: 0x004D4CC0
 float Vector3::SignedAngleBetweenRadians(void* a, void* b)
