@@ -1,37 +1,8 @@
 // Candidate for 0x007160B0 GuiFSCommand::GetObjectNameByID.
 
+#include <sstream>
+#define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
-namespace std {
-template<class C> struct char_traits {};
-template<class C> struct allocator {};
-
-class ios_base {
-public:
-    void clear(int state, bool reraise);
-    char unk0[0x28];
-    void* unk28;
-};
-
-
-class wostream {
-public:
-    char pad[4];
-};
-
-template<class C, class T> class basic_istream {
-public:
-    basic_istream<C, T>& operator>>(unsigned int& value);
-};
-
-template<class C, class T, class A> class basic_stringstream {
-public:
-    basic_stringstream();
-    ~basic_stringstream();
-    int pad[0x88 / 4];
-};
-
-wostream& operator<<(wostream& stream, const char* text);
-}
 
 class GuiMovie {
 public:
@@ -56,6 +27,10 @@ public:
     static void GetObjectNameByID(GuiMovie* movie, const char* name);
 };
 
+// LTCG: the exe constructs the wstringstream by calling 0x004D2A20 with no arguments, a whole-program
+// specialization of basic_stringstream(openmode) with the mode and the virtual-base flag folded in; per file VC8
+// pushes both (4 bytes more, which shifts the rest). Otherwise this compiles to the original. Set aside for the
+// whole-program build instead of matching through a fake stream class.
 // FUNCTION: 0x007160B0
 void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
 {
@@ -63,25 +38,22 @@ void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
     struct {
         int type;
         int unk4;
-        wchar_t* str;
+        const wchar_t* str;
         int unkC;
     } v;
     ECBase::ECString tmp(name);
-    std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > ss;
-    char* ssp = (char*)&ss;
-    std::ios_base* ios = (std::ios_base*)(ssp + *(int*)(*(char**)ssp + 4));
-    int state = ios->unk28 ? 0 : 4;
-    ios->clear(state, false);
-    std::operator<<(*(std::wostream*)(ssp + 8), name);
+    std::wstringstream ss;
+    ss.clear();
+    ss << name;
     id = 0xffffffff;
-    ((std::basic_istream<wchar_t, std::char_traits<wchar_t> >*)ssp)->operator>>(id);
+    ss >> id;
     int obj = g_clientExoApp->GetObjectById(id);
     ECBase::ECString result(L"");
     if (obj != 0) {
         void* loc = ((Stub*)(obj + 0xd4))->GetAddress_0xC();
-        result = (const wchar_t*)((LocString*)loc)->GetText();
+        result = ((LocString*)loc)->GetText();
     }
-    wchar_t* s = result.c_str();
+    const wchar_t* s = result.c_str();
     v.type = 5;
     v.str = s;
     movie->SetFSCommandReturnValue((int)&v);

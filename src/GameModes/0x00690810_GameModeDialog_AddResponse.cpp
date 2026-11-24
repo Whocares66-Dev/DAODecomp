@@ -1,3 +1,4 @@
+#include <sstream>
 #include <StdWString.h>
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
@@ -11,50 +12,10 @@ __forceinline LocString& LocString::operator=(const LocString& src) {
     return *this;
 }
 
-namespace std {
-class ios_base {
-public:
-    int* vbtable;
-    int unk4[33];
-    void clear(int state, bool reraise);
-    ~ios_base();
-};
-class wostream {};
-wostream& operator<<(wostream&, const char*);
-template<class T> class char_traits;
-template<class T> class allocator;
-template<class C, class T, class A> class basic_stringstream : public ios_base {
-public:
-    basic_stringstream();
-    wstring FUN_004D2660();
-};
-typedef basic_stringstream<wchar_t,char_traits<wchar_t>,allocator<wchar_t> > wstringstream;
-}
-class WideStringStream {
-public:
-    int* vbtable;
-    WideStringStream* ResetWideStringStream(ECBase::ECString s);
-    __forceinline std::ios_base* ios() { return (std::ios_base*)((char*)this + vbtable[1]); }
-    __forceinline std::wostream& output() { return *(std::wostream*)((char*)this + 8); }
-    __forceinline WideStringStream& prefix() {
-        std::wostream& out = reset();
-        out << "(";
-        return *this;
-    }
-    __forceinline void suffix() {
-        reset();
-        output() << ") ";
-    }
-    __forceinline std::wostream& reset() {
-        std::ios_base* p = ios();
-        int state = *(int*)((char*)p+0x28) ? 0 : 4;
-        p->clear(state, false);
-        return output();
-    }
-};
-__forceinline const wchar_t* StringData(const ECBase::ECString& s) {
-    return s.cap >= 8 ? *(wchar_t* const*)s.buf : s.buf;
-}
+// 0x0050F440: writes the string into the stream and returns it. Under the whole-program build the stream comes in ecx
+// (an LTCG convention, see CLAUDE.md); per file it is a plain argument.
+std::wstringstream* ResetWideStringStream(std::wstringstream* ss, ECBase::ECString s);
+
 class Conversation {
 public:
     LocString GetLineLocString(unsigned line);
@@ -81,30 +42,38 @@ public:
     ECBase::ECString GetReplyIconLabel(int icon);
     void AddResponse(int reply_index);
     __forceinline void WriteReplyIcon(std::wstringstream& ss, int icon) {
-        if (icon > 0)
-            ((WideStringStream*)&ss)->prefix().ResetWideStringStream(GetReplyIconLabel(icon))->suffix();
+        if (icon > 0) {
+            ss.clear();
+            ss << "(";
+            std::wstringstream* out = ResetWideStringStream(&ss, GetReplyIconLabel(icon));
+            out->clear();
+            *out << ") ";
+        }
     }
     __forceinline void LogResponse(std::wstringstream& ss) {
         if (Stub::ReturnFalse())
             ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
-                L"RESREF: %ls REPLY: %ls", StringData(conversation->GetString_0x0()), StringData(ss.FUN_004D2660()));
+                L"RESREF: %ls REPLY: %ls", conversation->GetString_0x0().c_str(), ss.str().c_str());
     }
 };
 __forceinline void CopyReply(Conversation*& conversation, int reply_index, LocString& text) {
     if (reply_index != -1)
         text = conversation->GetLineLocString(reply_index);
 }
+// LTCG: the exe builds the wstringstream with an argument-free call to 0x004D2A20 (a whole-program specialization
+// of the constructor) and passes it to ResetWideStringStream 0x0050F440 in ecx; per file both are ordinary calls.
+// Otherwise written as the original; set aside for the whole-program build instead of matching through fake streams.
 // FUNCTION: 0x00690810
 void GameModeDialog::AddResponse(int reply_index)
 {
     LocString text;
     CopyReply(conversation, reply_index, text);
-    if (text.GetText()->size != 0) {
+    if (text.GetText()->size() != 0) {
         std::wstringstream ss;
         int icon = conversation->GetLineIcon(reply_index);
         WriteReplyIcon(ss, icon);
-        ((WideStringStream*)&ss)->ResetWideStringStream(*text.GetText());
-        conversationData.AddResponse(&ss.FUN_004D2660(), icon);
+        ResetWideStringStream(&ss, *text.GetText());
+        conversationData.AddResponse(&ss.str(), icon);
         LogResponse(ss);
     } else if (continueWaitsForClick) {
         static LocString s_continueText(0x2c3aa);
