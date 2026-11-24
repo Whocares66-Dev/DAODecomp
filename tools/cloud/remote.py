@@ -35,6 +35,14 @@ class RemoteError(RuntimeError):
 _tunnels = {}
 
 
+def _kill_tree(proc):
+    """gcloud.cmd is a cmd wrapper: killing it leaves its python child (the tunnel) running. Kill the whole tree.
+    (2026-11-23: 962 orphaned start-iap-tunnel processes, 18 GB, had piled up since midnight.)"""
+    if proc.poll() is None:
+        subprocess.run(['taskkill', '/T', '/F', '/PID', str(proc.pid)], capture_output=True,
+                       creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+
+
 def tunnel(instance):
     """One IAP tunnel to the VM's port 22 on localhost, started once and restarted if it has died. OpenSSH goes
     through it: gcloud.cmd/plink do not carry a long-lived stdin (2026-11-21)."""
@@ -56,7 +64,7 @@ def tunnel(instance):
                                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                    creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         _tunnels[instance] = port, proc
-        atexit.register(lambda proc=proc: proc.poll() is None and proc.kill())
+        atexit.register(lambda proc=proc: _kill_tree(proc))
         for _ in range(60):
             if proc.poll() is not None:
                 break
@@ -66,7 +74,7 @@ def tunnel(instance):
             except OSError:
                 time.sleep(1)
         else:
-            proc.kill()
+            _kill_tree(proc)
         if time.time() > deadline:
             raise RemoteError('IAP tunnel did not open')
         time.sleep(15)
