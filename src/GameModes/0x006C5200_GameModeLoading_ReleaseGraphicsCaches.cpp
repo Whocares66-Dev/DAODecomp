@@ -2,11 +2,7 @@
 
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 #include "Graphics/MaterialStateManager.h"  // verified class header (tools/adopt.py)
-// MaterialManager's legacy container declarations must not redefine the STL
-// types used by SynchSafeDeleteQueue. Keep those layout stand-ins isolated.
-#define std MaterialManagerLegacyStd
 #include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
-#undef std
 namespace TexManager {
 class TextureManager {
 public:

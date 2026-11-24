@@ -1,61 +1,45 @@
 #pragma once
-#include "Multithreading/Mutex.h"
+// Graphics::MaterialManager, from the exe (dev/2026-11-24-cluster-CO6.md):
+// - 0x34 bytes deriving from IMemoryFootprint (GetMemoryFootprint 0x004F7CA0 adds 0x34; Get's singleton 0x00C30934).
+// - +0x04: ECBase::ECDynArray<SynchSafePointer<Material>> (0x10): the constructor 0x004F7FF0 calls the count
+//   constructor (0x004FC640, folded with MaterialState's), AddMaterial 0x004F80F0 push_back on this+4, PurgeExpired
+//   0x004F7E40 RemoveAt (0x0057AB20), ReleaseAll 0x004F8060 Clear(false) (0x004F7F00).
+// - +0x14: Multithreading::Mutex (0x20), Mutex(true, 0) in the constructor.
 #include "Graphics/IMemoryFootprint.h"
+#include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
-#include "ResourceHandle.h"
-#include <xutility>
-#include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
+
 namespace ECBase { class ECString; }
 namespace Graphics {
+// No header of its own yet: what the manager calls.
 class Material : public IMemoryFootprint {
 public:
- virtual ECBase::ECString* vf08();
- void RebindPasses();
- void SelectTechniques();
+    virtual ECBase::ECString* vf08();  // slot 2: the material's name
+    void RebindPasses();               // 0x005032D0
+    void SelectTechniques();           // 0x005033B0
 };
-}
-namespace Multithreading {
-template<class T> class SynchSafePointer;
-template<> class SynchSafePointer<Graphics::Material> : public ResourceHandle {
-public:
- SynchSafePointer();
- SynchSafePointer(const SynchSafePointer&);
- ~SynchSafePointer() { Release(); }
- Graphics::Material* Get() const;
- void CommitReference();
- void Release();
-};
-}
-namespace Multithreading { template<> class __declspec(align(8)) SynchSafePointer<void> { public: int unk[2]; void Release(); }; }
-namespace std {
-template<class T> struct vector {
- int unk0; T* first; T* last; T* end;
- static T s_default;
- vector(int); ~vector();
- void erase_at(unsigned); void Clear(bool); void push_back(void*);
- __forceinline int size() const { if (first == 0) return 0; return (int)(last-first); }
- __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
- __forceinline T& AtOrDefault(unsigned i) { if (first == 0 || i >= size()) return s_default; return (*this)[i]; }
-};
-class wstring { public: wchar_t buf[8]; int unk10; int size; int unk18; wstring(const wchar_t*); ~wstring(); };
-}
-namespace Graphics {
+
 typedef Multithreading::SynchSafePointer<Material> MaterialHandle;
+
 class MaterialManager : public IMemoryFootprint {
 public:
- std::vector<MaterialHandle> IMemoryFootprint_data;
- Multithreading::Mutex lock;
- MaterialManager(); virtual ~MaterialManager();
- virtual void GetMemoryFootprint(int*, int*); virtual void PurgeExpired();
- void ReloadShaders(); void RebindMaterials(); void ReleaseAll(); static MaterialManager* Get();
- void AddMaterial(MaterialHandle);
- static ECBase::ECString s_defaultMaterialName;
- MaterialHandle LoadMaterial(ECBase::ECString*, void*);
- MaterialHandle GetMaterial(ECBase::ECString*, void*);
- void GetMaterial(Multithreading::SynchSafePointer<void>*, std::wstring*, void*);
- void LoadStandardMaterials();
+    MaterialManager();                                              // 0x004F7FF0
+    virtual ~MaterialManager();                                     // 0x004F7DB0
+    virtual void GetMemoryFootprint(int*, int*);                    // 0x004F7CA0
+    virtual void PurgeExpired();                                    // 0x004F7E40
+    void ReloadShaders();                                           // 0x004F7B20
+    void RebindMaterials();                                         // 0x004F7BF0
+    void ReleaseAll();                                              // 0x004F8060
+    static MaterialManager* Get();                                  // 0x004F8080
+    void AddMaterial(MaterialHandle handle);                        // 0x004F80F0
+    MaterialHandle LoadMaterial(ECBase::ECString* name, void* resourceContext);  // 0x004F8150
+    MaterialHandle GetMaterial(ECBase::ECString* name, void* resourceContext);   // 0x004F8370
+    void LoadStandardMaterials();                                   // 0x004F8500
+    static ECBase::ECString s_defaultMaterialName;
+
+    ECBase::ECDynArray<MaterialHandle> materials;                   // +0x04
+    Multithreading::Mutex lock;                                     // +0x14
 };
 }
-
-

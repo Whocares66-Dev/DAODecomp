@@ -17,32 +17,13 @@ struct Vector4f {
 
 #include "GraphicsStructures/Dependency.h"
 
-namespace GraphicsStructures {
-class ObjectAttachDependency : public GraphicsStructures::Dependency {
-public:
-    ObjectAttachDependency(Object* childObject);
-    virtual ~ObjectAttachDependency();
-    virtual void GetMemoryFootprint(int* a, int* b);
-    virtual void RemoveFromFollower(void*);
-    virtual void SetTarget(void* t);
-    virtual void Update(void*);
-    virtual void vf14();
-    virtual void vf18();
-    virtual void OnAttached(void*);
-    virtual void OnDetached(void*);
-    Math::Vector4f offsetTranslation;
-    float offsetRotation[4];
-};
-}
-
-
 // FUNCTION: 0x00542DD0
 GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object* childObject)
 {
-    owner = childObject;
+    follower = childObject;
     const Math::Vector4f& t = Math::Vector4f::UnitW(0);
-    offsetTranslation.x=t.x; offsetTranslation.y=t.y;
-    offsetTranslation.z=t.z; offsetTranslation.w=t.w;
+    offsetTranslation[0]=t.x; offsetTranslation[1]=t.y;
+    offsetTranslation[2]=t.z; offsetTranslation[3]=t.w;
     float* p = (float*)Math::Vector4f::UnitW();
     offsetRotation[0] = p[0];
     offsetRotation[1] = p[1];

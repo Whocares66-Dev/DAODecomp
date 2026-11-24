@@ -1,63 +1,36 @@
 #pragma once
-#include "Math/Vector4f.h"
-#include "Graphics/IAnimatableNode.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Physics/ISimulatableNode.h"
+// GraphicsStructures::ObjectNodeBone, 0x200 bytes (GetMemoryFootprint 0x005B5D00 adds 0x200): an ObjectNode with its
+// inverse bind matrix (+0x180, UpdateBindPose 0x005B5DB0) and its skinning matrix (+0x1C0, UpdateWorldTransform 0x005B5D40).
+#include "GraphicsStructures/ObjectNode.h"
+#include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 
-#include "FacialAnimation/IFaceAnimatableNode.h"
-namespace Math {
-struct __declspec(align(16)) Matrix4x4f {
-    union { float m[16]; struct { float m00,m01,m02,m03,m10,m11,m12,m13,m20,m21,m22,m23,m30,m31,m32,m33; }; };
-    static void FromQuaternionTranslation(Matrix4x4f*, const void*, const void*);
-    static Matrix4x4f* Multiply(Matrix4x4f*, const Matrix4x4f*, const Matrix4x4f*);
-    Matrix4x4f* InverseRigid(Matrix4x4f*);
-};
-
-}
-namespace Core { class VectorBase { public: int unk0[4]; void GetVectorRange(void**, void**); }; }
 namespace GraphicsStructures {
-class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
-public:
-    ObjectNode(void*, void*);
-    virtual ~ObjectNode();
-    virtual int* GetModelSpaceMatrix(); virtual void GetWorldTranslation(float*); virtual void GetWorldRotation(float*); virtual void UpdateAndGetWorldTranslation(float*);
-    virtual void UpdateAndGetWorldRotation(float*); virtual void EnsureTransformsUpdated(); virtual int* GetVertexStreamMask(); virtual int* GetLocalTranslation();
-    virtual void GetBindMatrices(float*,float*); virtual void* GetName(); virtual void vf2C(); virtual void vf30();
-    virtual void GetKind(); virtual void GetExportValue(); virtual void SetRoom(); virtual void vf40();
-    virtual void UpdateWorldTransform(int, int, int);
-    virtual void UpdateBindPose(void*);
-    virtual void ApplyMorph(); virtual void BakeWorldPlacement(); virtual void CreatePhysicsActors(); virtual void AttachPhysicsActors(); virtual void DetachPhysicsActors(); virtual void IsWorldPlacementBaked(); virtual void AttachToObject(); virtual void vf68(); virtual void vf6C(); virtual void CollectResourceFootprint(); virtual void vf74(); virtual void CopyLocalTransformFrom(); virtual void GetSimulatableNode(); virtual void SetOwner();
-    virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable(); virtual void ClearPhysicsActor(); virtual void MarkPhysicsMoved(); virtual void Update();
-    virtual void SetFaceFXTransform(const float*, const float*, int); virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name); virtual void* SetVector4ArrayParameter(void* name, void* values);
-    virtual void GetMemoryFootprint(int*, int*);
-    Core::VectorBase children;
-    char pad20[0x80];
-    Math::Matrix4x4f modelSpaceMatrix;
-    Math::Vector4f localRotation;
-    char padF0[0x10];
-    Math::Vector4f restTranslation;
-    char pad110[0x70];
-};
+class ObjectNodeBoneBlueprint;
 class ObjectNodeBone : public ObjectNode {
 public:
-    virtual void GetKind();
-    virtual void UpdateWorldTransform(int, int, int);
-    virtual void UpdateBindPose(void*);
+    virtual int GetKind();
+    virtual void UpdateWorldTransform(void*, void*, void*);                 // 0x005B5D40
+    virtual void UpdateBindPose(void*);                                     // 0x005B5DB0
+    virtual void GetMemoryFootprint(int*, int*);                            // 0x005B5D00
+    __forceinline ObjectNodeBone(Object* owner, ObjectNodeBlueprint* blueprint) : ObjectNode(owner, blueprint) {}
+    // The out-of-line constructor 0x005B0920 takes `this` on the stack with its arguments and permits null (an LTCG
+    // convention; caller pops 12 bytes): declared variadic so callers pass it so.
+    ObjectNodeBone(Object* owner, ObjectNodeBoneBlueprint* blueprint, ...) throw();
+    // ObjectNodeBone.cpp writes the same function as a static, until the whole-program build.
+    static void* ConstructAt(void* where, void* owner, void* blueprint);   // 0x005B0920
+    Math::Matrix4x4f bindInverse;   // +0x180
+    Math::Matrix4x4f skinMatrix;    // +0x1C0 (the model-space matrix times bindInverse)
+};
+typedef char ObjectNodeBone_size_check[sizeof(ObjectNodeBone) == 0x200 ? 1 : -1];
 
-    virtual void GetMemoryFootprint(int*, int*);
-    __forceinline ObjectNodeBone(void* owner, void* blueprint) : ObjectNode(owner, blueprint) {}
-    // The checked entry point takes the destination on the stack and permits null.
-    static void* ConstructAt(void* where, void* owner, void* blueprint);
-    union { Math::Matrix4x4f bindInverse; Math::Matrix4x4f unk180; };
-    Math::Matrix4x4f unk1C0;
+// The bone's blueprint: its bone index at +0x130 (Instantiate 0x005B09A0 registers the node under it).
+class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint {
+public:
+    virtual ~ObjectNodeBoneBlueprint();                                       // 0x0058C020
+    virtual void GetMemoryFootprint(int* a, int* b);                          // 0x005B08E0
+    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
+                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x005B09A0
+    int boneIndex;  // +0x130
 };
 }
-
-
-
-
-
-
-
-

@@ -22,8 +22,8 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
         std::wstring* name = s_stateNames;
         for (int i = 3; i != 0; name++, --i) {
             Multithreading::SynchSafePointer<Graphics::MaterialState> local = Graphics::MaterialStateManager::Get()->FindOrLoad((ECBase::ECString*)name);
-            if (local.raw != 0) {
-                Graphics::DeviceStatePair* d = local.GetDword_0x0()->FindDeviceState(0x20);
+            if (local.target != 0) {
+                Graphics::DeviceStatePair* d = local.Get()->FindDeviceState(0x20);
                 if (d != 0) {
                     d->second = g_depthPassColorWrite ? 0xf : 0;
                 }

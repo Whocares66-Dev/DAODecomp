@@ -37,7 +37,7 @@ void GraphicsStructures::ObjectNodeAmbientLight::GetMemoryFootprint(int *nodeByt
 
 // From src/Rendering/0x0053CF70_GraphicsStructures_ObjectNodeAmbientLight_ObjectNodeAmbientLight.cpp
 // FUNCTION: 0x0053CF70
-GraphicsStructures::ObjectNodeAmbientLight::ObjectNodeAmbientLight(void* owner, void* blueprint)
+GraphicsStructures::ObjectNodeAmbientLight::ObjectNodeAmbientLight(Object* owner, ObjectNodeBlueprint* blueprint)
     : GraphicsStructures::ObjectNodeLight(owner, blueprint)
 {
 }
@@ -50,7 +50,7 @@ GraphicsStructures::ObjectNodeAmbientLight::~ObjectNodeAmbientLight()
 
 // From src/Rendering/0x0053D040_GraphicsStructures_ObjectNodeAmbientLight_Score.cpp
 // FUNCTION: 0x0053D040
-void GraphicsStructures::ObjectNodeAmbientLight::Score(void *position, float size, int room, int otherRoom)
+void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f* position, float size, int room, int otherRoom)
 {
     struct { float x, y, z, w; } c;
     c.x = 0.0f;

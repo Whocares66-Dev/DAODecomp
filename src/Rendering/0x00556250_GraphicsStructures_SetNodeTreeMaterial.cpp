@@ -1,10 +1,5 @@
 #include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
-// The independently verified node header also declares these helper types.
-#define wstring ObjectNodeWString
-// Supplement the header's incomplete material API without changing any fields.
-// Both occurrences of unkED remain intact; the added methods are nonvirtual.
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#undef wstring
 
 namespace GraphicsStructures {
 void __cdecl SetNodeTreeMaterial(void* node, void* materialName);
@@ -17,7 +12,7 @@ void __cdecl GraphicsStructures::SetNodeTreeMaterial(void* node, void* materialN
     Graphics::MaterialObjectInstance* mat = n->materialInstance;
     if (mat != 0) {
         Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
-        Multithreading::SynchSafePointer<int> local = mgr->GetObject(materialName);
+        Graphics::MaterialObjectManager::Handle local = mgr->GetObject(materialName);
         n->materialInstance->SetMaterialObject(&local);
     }
     unsigned int i = 0;

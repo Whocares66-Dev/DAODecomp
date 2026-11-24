@@ -63,7 +63,7 @@ void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject* childIn
             Dependency** end;
             dependents.GetVectorRange(&begin, &end);
             while (begin != end) {
-                if ((*reinterpret_cast<DependencyPredicate**>(*begin))[6](*begin) == 1 && (*begin)->owner == reinterpret_cast<DependencyObjectHeaderView*>(obj)) {
+                if ((*reinterpret_cast<DependencyPredicate**>(*begin))[6](*begin) == 1 && static_cast<GraphicsStructures::ObjectAttachDependency*>(*begin)->follower == reinterpret_cast<DependencyObjectHeaderView*>(obj)) {
                     found = true;
                 }
                 ++begin;

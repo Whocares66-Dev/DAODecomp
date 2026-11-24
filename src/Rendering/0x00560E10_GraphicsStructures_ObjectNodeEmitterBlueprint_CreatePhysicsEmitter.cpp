@@ -4,18 +4,14 @@
 #include "Math/VectorUA4f.h"
 
 // These headers carry independent partial definitions of the same interfaces.
-#define wstring MaterialManagerString
 #include "Graphics/MaterialObjectManager.h"
-#undef wstring
 
 // The shared ObjectNode is complete. Its embedded emitter and blueprint
 // declarations only describe the prefix used by ObjectNode's own methods.
 #define ObjectNodeBlueprint ObjectNodeBlueprintPrefix
 #define ObjectNodeEmitterBlueprint ObjectNodeEmitterBlueprintPrefix
 #define ObjectNodeEmitter ObjectNodeEmitterPrefix
-#define ReleaseNodePhysicsActor(p) ReleaseNodePhysicsActor(p); void AddRenderableNode(unsigned); void AddEmitterNode(ObjectNode*)
 #include "GraphicsStructures/ObjectNode.h"
-#undef ReleaseNodePhysicsActor
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint
 #undef ObjectNodeBlueprint

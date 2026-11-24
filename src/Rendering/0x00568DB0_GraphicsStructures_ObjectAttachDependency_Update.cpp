@@ -46,7 +46,7 @@ public:
     char pad1[0x1c];
     bool appliedThisFrame;
     ObjectChild* child;
-    Vec4 offsetTranslation;
+    Math::Float4 offsetTranslation;
     Quaternion offsetRotation;
 };
 }
@@ -61,7 +61,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     if (targetNode == 0) {
         return false;
     }
-    __declspec(align(16)) Vec4 pos = { 0.0f, 0.0f, 0.0f, 1.0f };
+    __declspec(align(16)) Math::Float4 pos; pos.x = 0.0f; pos.y = 0.0f; pos.z = 0.0f; pos.w = 1.0f;
     __declspec(align(16)) Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
     // This caller consumes AL from the slot declared void in ObjectNode.h.
     typedef bool (__thiscall *UpdateTransforms)(ObjectNode*);
@@ -69,7 +69,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     targetNode->GetWorldTranslation(&pos.x);
     targetNode->GetWorldRotation(&rot.x);
     if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (void*)Math::Vector4f::UnitW())) {
-        __declspec(align(16)) Vec4 out;
+        __declspec(align(16)) Math::Float4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, (float*)FUN_004CC020())) {
             reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous((const Math::Vector4f*)Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
         } else {

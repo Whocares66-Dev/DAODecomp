@@ -1,10 +1,5 @@
 void __cdecl operator delete(void*) throw();
-// Keep the legacy material string declarations separate from the STL strings.
-#define std MaterialStd
-#define ECBase MaterialECBase
 #include "Physics/MaterialPrototype.h"  // verified class header (tools/adopt.py)
-#undef ECBase
-#undef std
 // The object header carries a minimal scene view for its object declarations.
 #define PhysicsScene PhysicsObjectSceneView
 #include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
@@ -167,7 +162,7 @@ public:
     NxScene* nxScene; // +24
     NxControllerManager* controllerManager;
     int unk2C;
-    SceneStorage::map<MaterialStd::wstring,void*> map30;
+    SceneStorage::map<ECBase::ECString,void*> map30;
     stdext::hash_map<unsigned,MaterialPrototype*> idMap; // +5c
     SceneStorage::SceneArray<void*> vec8c;
     SceneStorage::SceneArray<MaterialPrototype*> vec9c;

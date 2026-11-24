@@ -1,10 +1,7 @@
 #include <xutility>
 namespace StateOverrideStorage { using ::std::pair; }
-#include <intrin.h>
-#define wstring ManagerMaterialName
-#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
-
-#undef wstring
+#include "dao_vc8_intrin.h"
+#include "Graphics/MaterialObjectManager.h"
 
 // These verified headers carry independent dependency declarations.
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
@@ -114,7 +111,7 @@ bool Graphics::MaterialObjectInstance::Render(void* p1, void* p2, void* p3)
                 if (!(*reinterpret_cast<bool (__thiscall***)(MaterialPass*, void*, void*, void*, MaterialParameterBlock*, int)>(pass))[3](pass, p1, p2, p3, value, local18)) {
                     if (this->unk10 == 1) {
                         MaterialObjectManager* m = MaterialObjectManager::Get();
-                        Multithreading::SynchSafePointer<int> obj = m->GetObject(&s_fallbackMaterialObjectName);
+                        Graphics::MaterialObjectManager::Handle obj = m->GetObject(&s_fallbackMaterialObjectName);
                         this->SetMaterialObject(&obj);
                         this->unk10 = 0;
                     }

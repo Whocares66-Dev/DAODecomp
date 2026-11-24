@@ -26,11 +26,11 @@ class Object {
 public:
     void UpdateControllers(double dt);
 private:
-    int pad0[(0x180 - offsetof(ECBase::ECDynArray<Animation::ModelAnimationTree*>, _Myfirst)) / 4];
+    int pad0[(0x180 - 4) / 4];
     ECBase::ECDynArray<Animation::ModelAnimationTree*> animationTrees;
     int pad1[(0x1B0 - 0x180 - sizeof(ECBase::ECDynArray<Animation::ModelAnimationTree*>)) / 4];
     ECBase::ECDynArray<Controller*> controllers;
-    int pad2[(0x2A0 - 0x1B0 - sizeof(ECBase::ECDynArray<Controller*>) + offsetof(ECBase::ECDynArray<Controller*>, _Myfirst)) / 4];
+    int pad2[(0x2A0 - 0x1B0 - sizeof(ECBase::ECDynArray<Controller*>) + 4) / 4];
     bool applyAnimationTrees;
 };
 }
@@ -40,13 +40,13 @@ void GraphicsStructures::Object::UpdateControllers(double dt)
 {
     for (unsigned int i = 0; i < animationTrees.size(); ++i) {
         Animation::ModelAnimationTree** r = (i < animationTrees.size())
-            ? animationTrees._Myfirst + i
+            ? animationTrees.RawFirst() + i
             : &ECBase::ECDynArray<Animation::ModelAnimationTree*>::s_default;
         (*r)->Advance(dt, applyAnimationTrees);
     }
     for (unsigned int i = 0; i < controllers.size(); ++i) {
         Controller** r = (i < controllers.size())
-            ? controllers._Myfirst + i
+            ? controllers.RawFirst() + i
             : &ECBase::ECDynArray<Controller*>::s_default;
         (*r)->Step(dt);
     }

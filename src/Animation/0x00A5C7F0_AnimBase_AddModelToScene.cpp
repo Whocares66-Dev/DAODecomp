@@ -10,8 +10,8 @@ public:
 void AnimBase::AddModelToScene(void* model)
 {
     if (sceneInstance != 0 && model != 0) {
-        Graphics::IAnimatable* obj = reinterpret_cast<Graphics::IAnimatable*>((char*)model - 8);
-        if (obj->vfA4() == 0) {
+        GraphicsStructures::Object* obj = reinterpret_cast<GraphicsStructures::Object*>((char*)model - 8);
+        if (obj->GetScene() == 0) {
             sceneInstance->AddObject(static_cast<Graphics::IBaseObject*>(model), true);
         }
     }

@@ -1,8 +1,4 @@
-// ObjectNode.h carries private copies of Object, Quaternion and Vector3: kept apart from the real ones.
-#define Object ObjectNodeOwnerView
 #include "GraphicsStructures/ObjectNode.h"
-#undef Object
-#include "GraphicsStructures/Object.h"
 
 // FUNCTION: 0x00547E10
 void GraphicsStructures::Object::GetSnapToPointPosition(float* out, unsigned int index)

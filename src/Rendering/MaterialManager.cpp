@@ -1,13 +1,7 @@
-#include "../../include/Graphics/MaterialManager.h"
+#include "Graphics/MaterialManager.h"
+#include "ECBase/ECString.h"
 
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
-
-namespace ECBase {
-class ECString {
-public:
-    bool EqualsNoCase(ECString*);
-};
-}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -21,11 +15,6 @@ public:
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-class Stub {
-public:
-    Graphics::IMemoryFootprint* GetDword_0x0();
-};
 
 extern int DAT_00C30988;
 
@@ -64,9 +53,9 @@ void Graphics::MaterialManager::ReloadShaders()
     MaterialShaderManager* m = MaterialShaderManager::Get();
     m->ReloadVertexShaders();
     m->ReloadPixelShaders();
-    int n = (int)IMemoryFootprint_data.size();
+    int n = (int)materials.size();
     for (int i = 0; i < n; ++i) {
-        IMemoryFootprint_data.AtOrDefault(i).Get()->RebindPasses();
+        materials.GetOrDefault(i)->Get()->RebindPasses();
     }
 }
 
@@ -75,9 +64,9 @@ void Graphics::MaterialManager::ReloadShaders()
 void Graphics::MaterialManager::RebindMaterials()
 {
     Multithreading::ScopedLock lk(&lock, true);
-    int n = (int)IMemoryFootprint_data.size();
+    int n = (int)materials.size();
     for (int i = 0; i < n; ++i) {
-        IMemoryFootprint_data.AtOrDefault(i).Get()->SelectTechniques();
+        materials.GetOrDefault(i)->Get()->SelectTechniques();
     }
 }
 
@@ -91,10 +80,10 @@ void Graphics::MaterialManager::GetMemoryFootprint(int* main, int* other)
     *other = 0;
     *main = *main + 0x34;
     *main = *main + DAT_00C30988 * 2;
-    int count = (int)IMemoryFootprint_data.size();
+    int count = (int)materials.size();
     for (int i = 0; i < count; ++i) {
-        if (IMemoryFootprint_data.AtOrDefault(i).target != 0) {
-            Graphics::IMemoryFootprint* m = ((Stub*)&IMemoryFootprint_data.AtOrDefault(i))->GetDword_0x0();
+        if (materials.GetOrDefault(i)->IsValid()) {
+            Graphics::IMemoryFootprint* m = materials.GetOrDefault(i)->Get();
             m->GetMemoryFootprint(&a, &b);
             *main = *main + a;
             *other = *other + b;
@@ -114,11 +103,12 @@ void Graphics::MaterialManager::PurgeExpired()
 {
     Multithreading::ScopedLock guard(&lock, false);
     guard.Lock(-1);
-    std::vector<Multithreading::SynchSafePointer<Graphics::Material> >* vec = &this->IMemoryFootprint_data;
+    ECBase::ECDynArray<MaterialHandle>* vec = &this->materials;
     unsigned index = vec->size();
+    _ReadWriteBarrier();
     while (index != 0) {
         --index;
-        if (vec->AtOrDefault(index).target == 0) vec->erase_at(index);
+        if (!vec->GetOrDefault(index)->IsValid()) vec->RemoveAt(index);
     }
     guard.Unlock();
 }
@@ -126,7 +116,7 @@ void Graphics::MaterialManager::PurgeExpired()
 // From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
 // FUNCTION: 0x004F7FF0
 Graphics::MaterialManager::MaterialManager()
-    : IMemoryFootprint_data(0), lock(true, 0)
+    : materials(0), lock(true, 0)
 {
 }
 
@@ -134,7 +124,7 @@ Graphics::MaterialManager::MaterialManager()
 // FUNCTION: 0x004F8060
 void Graphics::MaterialManager::ReleaseAll()
 {
-    IMemoryFootprint_data.Clear(false);
+    materials.Clear(false);
     Graphics::MaterialStateManager* m = Graphics::MaterialStateManager::Get();
     m->Shutdown();
 }
@@ -151,7 +141,7 @@ Graphics::MaterialManager* Graphics::MaterialManager::Get()
 // FUNCTION: 0x004F80F0
 void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
 {
-    IMemoryFootprint_data.push_back(&handle);
+    materials.push_back(handle);
 }
 
 // From src/Rendering/0x004F8370_Graphics_MaterialManager_GetMaterial.cpp
@@ -161,11 +151,11 @@ MaterialHandle MaterialManager::GetMaterial(ECBase::ECString* name, void* resour
 {
     unsigned i = 0;
     Multithreading::ScopedLock guard(&lock, true);
-    unsigned count = IMemoryFootprint_data.size();
+    unsigned count = materials.size();
     _ReadWriteBarrier();
     for (; i < count; ++i) {
-        const MaterialHandle& entry = IMemoryFootprint_data.AtOrDefault(i);
-        if (entry.target) {
+        MaterialHandle& entry = *materials.GetOrDefault(i);
+        if (entry.IsValid()) {
             Material* material = entry.Get();
             if (material->vf08()->EqualsNoCase(name)) {
                 MaterialHandle found(entry);
@@ -176,8 +166,8 @@ MaterialHandle MaterialManager::GetMaterial(ECBase::ECString* name, void* resour
     }
 
     MaterialHandle loaded = LoadMaterial(name, resourceContext);
-    if (!loaded.target && !name->EqualsNoCase(&s_defaultMaterialName))
-        loaded.ResourceHandle::operator=(GetMaterial(&s_defaultMaterialName, resourceContext));
+    if (!loaded.IsValid() && !name->EqualsNoCase(&s_defaultMaterialName))
+        loaded = GetMaterial(&s_defaultMaterialName, resourceContext);
     loaded.CommitReference();
     return loaded;
 }
@@ -192,13 +182,11 @@ void Graphics::MaterialManager::LoadStandardMaterials()
     bool done = false;
     const wchar_t** p = s_standardMaterialNames;
     do {
-        std::wstring name(*p);
-        if (name.size == 0) {
+        ECBase::ECString name(*p);
+        if (name.empty()) {
             done = true;
         } else {
-            Multithreading::SynchSafePointer<void> h;
-            GetMaterial(&h, &name, dev);
-            h.Release();
+            GetMaterial(&name, dev);
             ++p;
         }
     } while (!done);

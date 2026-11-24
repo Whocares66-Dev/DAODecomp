@@ -1,86 +1,55 @@
 #pragma once
+// GraphicsStructures::ObjectNodePointLight, 0x1C0 bytes (structs.csv): its colour, radius, intensity, brightness and
+// flicker after ObjectNodeLight (0x1A0).
+#include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/ExportValue.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Graphics/IAnimatableNode.h"
-#include "Physics/ISimulatableNode.h"
-#include "FacialAnimation/IFaceAnimatableNode.h"
-
-namespace Math { struct Vector4f; }
 #include <math.h>
 #include <xmmintrin.h>
 namespace Math { float FastSqrtNoRefine(float); float ReciprocalNR(float); }
-namespace { struct PositionRef { const Math::Vector4f& point; __forceinline PositionRef(const Math::Vector4f& v):point(v) {} __forceinline PositionRef(const PositionRef& v):point(v.point) {} }; }
 namespace GraphicsStructures {
-class Object;
-
-class ObjectNodePointLightBlueprint { public: char pad[0x15c]; bool isStatic; };
-struct ColorVec { float g,r,b,w; };
-struct Color4 { float v[4]; Color4() { v[0]=0.0f; v[1]=0.0f; v[2]=0.0f; v[3]=0.0f; } };
-class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
+// The point light's blueprint, 0x160 bytes (structs.csv); its fields as Instantiate 0x0055FAC0 copies them to the node.
+class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint {
 public:
-    virtual ~ObjectNode();
-    virtual int* GetModelSpaceMatrix();
-    virtual void GetWorldTranslation(float *pos4);
-    virtual void GetWorldRotation(float *quat4);
-    virtual void UpdateAndGetWorldTranslation(float *pos4);
-    virtual void UpdateAndGetWorldRotation(float *quat4);
-    virtual void EnsureTransformsUpdated();
-    virtual int* GetVertexStreamMask();
-    virtual int* GetLocalTranslation();
-    virtual void GetBindMatrices(float *bind16, float *inverseBind16);
-    virtual void *GetName();
-    virtual void GetWorldMatrix(void *outMatrix);
-    virtual int GetPhysicsActor();
-    virtual void* GetOwnerSimulatable();
-    virtual void ClearPhysicsActor();
-    virtual void MarkPhysicsMoved();
-    virtual void SetFaceFXTransform(const float *rotation4, const float *translation4, int unused);
-    virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name);
-    virtual void* SetVector4ArrayParameter(void* name, void* values);
-    virtual void GetMemoryFootprint(int *a, int *b);
-    virtual void GetKind();
-    virtual void *GetExportValue(int id, unsigned char *found);
-    virtual void SetRoom();
-    virtual void vf40();
-    virtual void UpdateWorldTransform();
-    virtual void UpdateBindPose();
-    virtual void ApplyMorph();
-    virtual void BakeWorldPlacement();
-    virtual void CreatePhysicsActors(void *physicsScene);
-    virtual void AttachPhysicsActors(void *physicsScene);
-    virtual void DetachPhysicsActors(void *arg);
-    virtual void IsWorldPlacementBaked();
-    virtual void AttachToObject();
-    virtual void ClearAttachDependency();
-    virtual void DeleteAttachDependency();
-    virtual void CollectResourceFootprint(void *visitor);
-    virtual void GetWorldTranslationXYZ(float *xyz);
-    virtual void CopyLocalTransformFrom(const void *other);
-    virtual void GetSimulatableNode();
-    virtual void SetOwner(void *owner);
-    char pad0[0x154 - 0x10];
-    Object* object154;
-    char pad158[0x174 - 0x158];
-    ObjectNodePointLightBlueprint* blueprint;
-    char pad178[0x180 - 0x178];
+    ObjectNodePointLightBlueprint();                                          // 0x0055F380
+    virtual ~ObjectNodePointLightBlueprint();                                 // 0x0055F400
+    virtual void GetMemoryFootprint(int* outBytes, int* outSecondBytes);      // 0x0055F1E0
+    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
+                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x0055FAC0
+    virtual unsigned GetNodeSize();                                           // 0x0055F3E0
+    virtual unsigned char GetUseVariationTint();                              // 0x0055F3F0
+    static void* __cdecl ConstructNode(void* memory, void* owner, void* blueprint);  // 0x0055F220
+    float color[4];                // +0x130 (node SetColor)
+    float radius;                  // +0x140 (node radius)
+    int unk144;                    // +0x144
+    float flicker[3];              // +0x148..+0x150 (the flicker controller's arguments; none when [0] <= 0)
+    int mmhId;                     // +0x154
+    int affectDomain;              // +0x158
+    bool isStatic;                 // +0x15C
+    volatile bool version;         // +0x15D (Instantiate reads +0x15E before it)
+    volatile bool canBeOccluded;   // +0x15E
+    bool useVariationTint;         // +0x15F
 };
-class ILight { public: virtual ~ILight(); virtual void MarkPriority(); virtual void GetPosition(float*); virtual void* GetName(); virtual void vf10(); virtual void Get(); };
-class ObjectNodeLight : public ObjectNode, public ILight {
-public:
- ObjectNodeLight(void*,void*); virtual ~ObjectNodeLight();
- virtual void Score(PositionRef, float, int, int); virtual void RefreshBrightness();
- virtual void GetKind(); virtual void* GetExportValue(int, unsigned char*); virtual void SetRoom();
- virtual void GetMemoryFootprint(int*,int*); virtual void MarkPriority(); virtual void GetPosition(float*); virtual void* GetName(); virtual void vf10(); virtual void Get();
- void Color(float*); bool PassesRoomTest(int);
- float score; void* room; int affectDomain; int mmhId; bool priority; bool canBeOccluded; char useVariationTint; unsigned char version;
-};
+typedef char ObjectNodePointLightBlueprint_size_check[sizeof(ObjectNodePointLightBlueprint) == 0x160 ? 1 : -1];
+struct PointLightColor { float v[4]; PointLightColor() { v[0]=0.0f; v[1]=0.0f; v[2]=0.0f; v[3]=0.0f; } };
 class ObjectNodePointLight : public ObjectNodeLight {
 public:
- ObjectNodePointLight(void*,void*); virtual ~ObjectNodePointLight();
- virtual void* GetExportValue(int, unsigned char*); virtual void Score(PositionRef,float,int,int); virtual void RefreshBrightness();
- virtual void GetMemoryFootprint(int*,int*); virtual void vf10();
- float Reach(); void SetIntensity(float); bool IsStatic() const; void SetColor(const float*); void SetRadius(float);
- char pad198[8]; Color4 color; float radius; float intensity; float brightness; float flickerMultiplier;
+    ObjectNodePointLight(Object* owner, ObjectNodeBlueprint* blueprint);  // 0x0053CCA0
+    virtual ~ObjectNodePointLight();                                        // 0x0053CD60
+    virtual void* GetExportValue(int tag, unsigned char* outOwnerValue);    // 0x0053C890
+    virtual void Score(const Math::Vector4f* center, float size, int room, int otherRoom);  // 0x0053D280
+    virtual void RefreshBrightness();                                       // 0x0053CE60
+    virtual void GetMemoryFootprint(int* nodeBytes, int* otherBytes);       // 0x0053C960
+    virtual void vf10();
+    float Reach();                                                          // 0x0053C870
+    void SetIntensity(float intensity);                                     // 0x0053C880
+    bool IsStatic() const;                                                  // 0x0053C8D0
+    void SetColor(const float* colour);                                     // 0x0053CE10
+    void SetRadius(float radius);                                           // 0x0053D0E0
+    PointLightColor color;    // +0x1A0
+    float radius;             // +0x1B0
+    float intensity;          // +0x1B4
+    float brightness;         // +0x1B8
+    float flickerMultiplier;  // +0x1BC
 };
+typedef char ObjectNodePointLight_size_check[sizeof(ObjectNodePointLight) == 0x1C0 ? 1 : -1];
 }
-

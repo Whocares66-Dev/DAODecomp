@@ -19,6 +19,17 @@ public:
     __forceinline bool IsValid() const { return target != 0; }
     SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); }
     SynchSafePointer& operator=(const SynchSafePointer& other);  // 0x004F4710 (the address library: ResourceHandle::operator=)
+    // 0x00458420 (the address library: General::SafePointer::Assign): unregisters from the old target, registers a
+    // strong holder with the new one (Object::ClearMorph 0x0054ECA0 clears morphRef through it)
+    SynchSafePointer& operator=(T* object);
     ~SynchSafePointer() { Release(); }
 };
+}
+
+// Get's body is visible to its callers (defined outside the class, so /Ob1 keeps the call to 0x004621C0): with it,
+// Object::AddMorphTargets 0x0054EE40 allocates its registers as the exe does; declared only, it does not.
+template<class T>
+T* Multithreading::SynchSafePointer<T>::Get()
+{
+    return target;
 }

@@ -6,19 +6,9 @@
 #include <intrin.h>
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
+#include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
-// Isolate helper declarations duplicated by the independently verified headers.
-#define IMemoryFootprint MaterialObjectManagerMemoryFootprint
-#define Mutex MaterialObjectManagerMutex
-#define ScopedLock MaterialObjectManagerScopedLock
-#define wstring MaterialObjectManagerWString
-#define SynchSafePointer MaterialObjectManagerSynchSafePointer
-#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
-#undef SynchSafePointer
-#undef wstring
-#undef ScopedLock
-#undef Mutex
-#undef IMemoryFootprint
+
 namespace Renderer {
 namespace ShadowMaps {
 void __cdecl SetEnabled(unsigned char enabled);

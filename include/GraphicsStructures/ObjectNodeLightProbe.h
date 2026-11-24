@@ -1,48 +1,43 @@
 #pragma once
-#include "Graphics/IMemoryFootprint.h"
+// GraphicsStructures::ObjectNodeLightProbe, 0x1A0 bytes (structs.csv): no members of its own after ObjectNodeLight.
+#include "GraphicsStructures/ObjectNodeLight.h"
 #include <xmmintrin.h>
-#include <Graphics/IAnimatableNode.h>
-#include <Physics/ISimulatableNode.h>
-#include <FacialAnimation/IFaceAnimatableNode.h>
-
 namespace GraphicsStructures {
-class ObjectNode : public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint {
-public:
-    ObjectNode(void*, void*);
-    virtual ~ObjectNode();
-    virtual int* GetModelSpaceMatrix(); virtual void GetWorldTranslation(float*); virtual void GetWorldRotation(float*);
-    virtual void UpdateAndGetWorldTranslation(float*); virtual void UpdateAndGetWorldRotation(float*);
-    virtual void EnsureTransformsUpdated(); virtual int* GetVertexStreamMask(); virtual int* GetLocalTranslation();
-    virtual void GetBindMatrices(float*, float*); virtual void* GetName(); virtual void vf2C(); virtual void vf30();
-    virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable();
-    virtual void ClearPhysicsActor(); virtual void MarkPhysicsMoved(); virtual void Update();
-    virtual void SetFaceFXTransform(const float*, const float*, int); virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name);
-    virtual void* SetVector4ArrayParameter(void* name, void* values);
-    virtual void GetKind(); virtual int GetExportValue(); virtual void SetRoom(); virtual void vf40();
-    virtual void UpdateWorldTransform(); virtual void UpdateBindPose(); virtual void ApplyMorph();
-    virtual void BakeWorldPlacement(); virtual void CreatePhysicsActors(void*); virtual void AttachPhysicsActors(void*);
-    virtual void DetachPhysicsActors(void*); virtual void IsWorldPlacementBaked(); virtual void AttachToObject();
-    virtual void ClearAttachDependency(); virtual void DeleteAttachDependency(); virtual void CollectResourceFootprint(void*);
-    virtual void GetWorldTranslationXYZ(float*); virtual void CopyLocalTransformFrom(const void*);
-    virtual void GetSimulatableNode(); virtual void SetOwner(void*);
-    void GetMemoryFootprint(int*, int*);
-    char pad10[0x164];
-    union { char* envMapBase; char* unk174; };
-    char pad178[8];
-};
-class ILight { public: virtual ~ILight(); virtual void MarkPriority(); virtual void GetPosition(float*); virtual void vfC(); virtual void vf10(); virtual int Get(); };
-class ObjectNodeLight : public ObjectNode, public ILight {
-public:
-    ObjectNodeLight(void*, void*); virtual ~ObjectNodeLight();
-    virtual int GetExportValue(); virtual void Score(float*, int, int, int); virtual void SetRoom(); virtual void RefreshBrightness();
-    bool PassesRoomTest(int);
-    float score; char pad188[0x18];
-};
 class ObjectNodeLightProbe : public ObjectNodeLight {
 public:
-    ObjectNodeLightProbe(void*, void*); virtual ~ObjectNodeLightProbe();
-    virtual int GetExportValue(); virtual void Score(float*, int, int, int);
-    virtual void GetMemoryFootprint(int*, int*); virtual void vf10();
-    void* GetEnvMapHandle(); float* GetIrradianceRed(); float* GetIrradianceGreen(); float* GetIrradianceBlue();
+    ObjectNodeLightProbe(Object* owner, ObjectNodeBlueprint* blueprint);   // 0x0053CEC0
+    virtual ~ObjectNodeLightProbe();                                         // 0x0053CF40
+    virtual void* GetExportValue(int tag, unsigned char* outOwnerValue);     // 0x0053C920
+    virtual void Score(const Math::Vector4f* center, float size, int room, int otherRoom);  // 0x0053D3E0
+    virtual void GetMemoryFootprint(int* nodeBytes, int* otherBytes);        // 0x0053C9A0
+    virtual void vf10();
+    void* GetEnvMapHandle();                                                 // 0x0053C8E0
+    float* GetIrradianceRed();                                               // 0x0053C8F0
+    float* GetIrradianceGreen();                                             // 0x0053C900
+    float* GetIrradianceBlue();                                              // 0x0053C910
 };
+typedef char ObjectNodeLightProbe_size_check[sizeof(ObjectNodeLightProbe) == 0x1A0 ? 1 : -1];
+
+// The light probe's blueprint, 0x220 bytes (structs.csv): its environment map and three irradiance matrices.
+class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint {
+public:
+    ObjectNodeLightProbeBlueprint();                                          // 0x0055FE50
+    virtual ~ObjectNodeLightProbeBlueprint();                                 // 0x0055FA10
+    virtual void GetMemoryFootprint(int* outBytes, int* outSecondBytes);      // 0x0055F790
+    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
+                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x0055F910
+    virtual unsigned GetNodeSize();                                           // 0x0055FA90
+    virtual void CollectResourceFootprint(void* collector);                   // 0x0055F710
+    static void* __cdecl ConstructNode(void* memory, void* owner, void* blueprint);  // 0x0055F2E0
+    void ClearIrradiance();                                                   // 0x0055F460
+    bool LoadIrradianceFile(void* fileName);                                  // 0x0055FCB0
+    void LoadEnvMap(std::wstring* name);                                      // 0x0055FED0
+    std::wstring envMapName;           // +0x130
+    char envMapHandle[8];              // +0x14C (a SynchSafePointer)
+    int unk154[3];                     // +0x154
+    Math::Matrix4x4f irradianceRed;    // +0x160
+    Math::Matrix4x4f irradianceGreen;  // +0x1A0
+    Math::Matrix4x4f irradianceBlue;   // +0x1E0
+};
+typedef char ObjectNodeLightProbeBlueprint_size_check[sizeof(ObjectNodeLightProbeBlueprint) == 0x220 ? 1 : -1];
 }

@@ -8,9 +8,7 @@
 #include "Graphics/ISceneSubManager.h"
 namespace GraphicsStructures { class ObjectNodePointLight; }
 namespace Renderer { class ObjectNodeLightReference; }
-namespace General {
-template<class T> class SafePointer { public: T* target; int unk4; T* Get(); };
-}
+#include "General/SafePointer.h"
 namespace Renderer {
 class LightGroup { public: void* SlotAt(unsigned int index); union { int data[4]; struct { int unk0, begin, end, capacity; }; }; };
 class LightState {

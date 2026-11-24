@@ -115,7 +115,7 @@ void Graphics::MaterialStateManager::BeginState(void* state)
 {
     void* t;
     void* u;
-    if (sp1c.raw != 0) {
+    if (sp1c.target != 0) {
         if (((Stub*)state)->GetDword_0x0()->GetDword_0x4C() == ((Stub*)&sp1c)->GetDword_0x0()->GetDword_0x4C()) {
             if (unk24 == *(unsigned short*)((char*)((Stub*)state)->GetDword_0x0() + 0x50)) {
                 return;
@@ -150,7 +150,7 @@ void Graphics::MaterialStateManager::LoadDefaults()
     unk5E8 = unk468[0];
     unk5EC = unk468[1];
 
-    if (sp14.raw) {
+    if (sp14.target) {
         Console::ConsoleString* defaultObject = (Console::ConsoleString*)sp14.Get();
         typedef std::vector<std::pair<int, int> > RenderStates;
         RenderStates& states = *(RenderStates*)defaultObject->GetColor();
@@ -209,11 +209,11 @@ void Graphics::MaterialStateManager::ApplyState(void* state)
     Multithreading::SynchSafePointer<MaterialState>* statePtr = (Multithreading::SynchSafePointer<MaterialState>*)state;
     MaterialSamplerState* samplerBegin;
     MaterialSamplerState* samplerEnd;
-    statePtr->GetDword_0x0()->FUN_00423DF0()->GetRange((void**)&samplerBegin, (void**)&samplerEnd);
+    statePtr->Get()->FUN_00423DF0()->GetRange((void**)&samplerBegin, (void**)&samplerEnd);
 
     EightByteElement* renderBegin;
     EightByteElement* renderEnd;
-    ((Core*)((Console::ConsoleString*)statePtr->GetDword_0x0())->GetColor())->GetVectorRange(&renderBegin, &renderEnd);
+    ((Core*)((Console::ConsoleString*)statePtr->Get())->GetColor())->GetVectorRange(&renderBegin, &renderEnd);
 
     GraphicsDriver* driver = GetCurrentDriver();
     unk28 = (int)driver;
@@ -223,9 +223,9 @@ void Graphics::MaterialStateManager::ApplyState(void* state)
         unk24 = -1;
     }
 
-    unsigned int id = *(unsigned short*)((char*)statePtr->GetDword_0x0() + 0x50);
-    if (sp1c.raw != 0) {
-        if (statePtr->GetDword_0x0()->GetDword_0x4C() == sp1c.GetDword_0x0()->GetDword_0x4C() && unk24 == id) {
+    unsigned int id = *(unsigned short*)((char*)statePtr->Get() + 0x50);
+    if (sp1c.target != 0) {
+        if (statePtr->Get()->GetDword_0x4C() == sp1c.Get()->GetDword_0x4C() && unk24 == id) {
             return;
         }
     }
@@ -296,14 +296,14 @@ Graphics::MaterialStateManager::~MaterialStateManager()
 // FUNCTION: 0x004FC480
 void Graphics::MaterialStateManager::Shutdown()
 {
-    if (sp14.raw != 0) {
+    if (sp14.target != 0) {
         ((General::SafePointer*)&sp14)->Assign(0);
     }
     int n = IMemoryFootprint_data.Size();
     _ReadWriteBarrier();
     while (n != 0) {
         n = n - 1;
-        if (IMemoryFootprint_data.ElemAt(n)->raw == 0) {
+        if (IMemoryFootprint_data.ElemAt(n)->target == 0) {
             IMemoryFootprint_data.erase_at(n);
         }
     }
@@ -317,7 +317,7 @@ void Graphics::MaterialStateManager::PurgeExpired() {
     _ReadWriteBarrier();
     while (index != 0) {
         --index;
-        if (vec->AtOrDefault(index).ptr == 0) vec->erase_at(index);
+        if (vec->AtOrDefault(index).target == 0) vec->erase_at(index);
     }
 }
 
@@ -337,7 +337,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     unsigned count = IMemoryFootprint_data.size();
     for (unsigned i = 0; i < count; ++i) {
         Multithreading::SynchSafePointer<MaterialState>* e = IMemoryFootprint_data.ElemAt(i);
-        if (e->raw != 0) {
+        if (e->target != 0) {
             if (((Stub*)e)->GetDword_0x0()->GetAddress_0x8()->operator==(*name)) {
                 Multithreading::SynchSafePointer<MaterialState> p(*e);
                 p.CommitReference();
