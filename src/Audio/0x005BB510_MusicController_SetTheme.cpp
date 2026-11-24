@@ -1,53 +1,24 @@
-#include "ECBase/ECString.h"
-
-
-class MusicThemeWrapper {
-public:
-    int unk0;
-    MusicThemeWrapper();
-    bool SetTheme(void* name, int delay);
-};
-
-class MusicController {
-public:
-    std::wstring seenTrack;
-    std::wstring themeName;
-    std::wstring returnTheme;
-    int lastMode;
-    MusicThemeWrapper* theme;
-    char pad0[0x80 - 0x5C];
-    float volume;
-    char pad1[0x90 - 0x84];
-    unsigned char initialised;
-    unsigned char musicDisabled;
-    unsigned char oneShotTheme;
-
-    void StopTheme(int arg);
-    void SetVolume(float volume);
-    bool SetTheme(void* name, bool oneShot);
-};
+#include "MusicController.h"
+#include "MusicThemeWrapper.h"
 
 // FUNCTION: 0x005BB510
-bool MusicController::SetTheme(void* name, bool oneShot)
+bool MusicController::SetTheme(ECBase::ECString& name, bool oneShot)
 {
-    if (!initialised || musicDisabled || *(int*)((char*)name + 0x14) == 0) {
+    if (!initialised || musicDisabled || name.size() == 0) {
         StopTheme(0);
         return false;
     }
     if (theme == 0) {
         theme = new MusicThemeWrapper();
-    } else {
-        if (((ECBase::ECString*)name)->operator==(*(ECBase::ECString*)&themeName)) {
-            return true;
-        }
+    } else if (name == themeName) {
+        return true;
     }
     if (theme->SetTheme(name, 5)) {
         SetVolume(volume);
-        std::wstring& (std::wstring::*assign)(const std::wstring&) = &std::wstring::operator=;
-        (themeName.*assign)(*(std::wstring*)name);
+        themeName = name;
         oneShotTheme = oneShot;
         if (!oneShot) {
-            (returnTheme.*assign)(*(std::wstring*)name);
+            returnTheme = name;
         }
     }
     lastMode = -1;

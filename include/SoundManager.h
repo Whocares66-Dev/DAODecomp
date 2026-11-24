@@ -9,6 +9,7 @@ namespace EclipsePrivate { class CContentRenderer; }
 class SoundEventInstance;
 class SoundEmitter;
 class MusicController;
+class SoundPlayParams;
 
 // A category's ducking event, by category name in SoundManager::categoryDuckingEvents: the event's instance and how many
 // playing instances of that category hold it (LoadCategoryDuckingEvents 0x005BCF60 builds them; SoundEventInstance::Stop
@@ -40,6 +41,9 @@ public:
     int PickRandomSoundSetEntry(const ECBase::ECString& project, int set);  // 0x005B8890
     // A new sound set `set` for the project from `entries`, leaving out the set's last pick; false when the project is
     // not loaded or the set exists.
+    // stops every live instance playing the event at the path
+    void StopByPath(ECBase::ECString* path);                          // 0x005BA100
+    bool PlayOneShot(ECBase::ECString* path, void* position, bool loadProject, SoundPlayParams* params);  // 0x005BC7F0
     unsigned char AddSoundSetEntries(const ECBase::ECString& project, int set, ECBase::ECDynArray<int>* entries);  // 0x005B8970
 
     char listenerPosition[0x10];                                      // +0x00 (Math::Vector4f)

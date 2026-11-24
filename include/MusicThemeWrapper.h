@@ -7,6 +7,7 @@ namespace EclipsePrivate { class CMusicThemeContent; }
 // (0x005B6CF0..0x005B6E10). The content is created through the renderer in the constructor 0x005B9710.
 class MusicThemeWrapper {
 public:
+    MusicThemeWrapper();                                               // 0x005B9710
     ~MusicThemeWrapper();                                              // 0x005B6CF0: deletes the content
     void Restart();                                                    // 0x005B6D10
     bool SetTheme(const ECBase::ECString& name, int delay);            // 0x005B6D20
