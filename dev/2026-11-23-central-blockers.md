@@ -28,3 +28,32 @@ declaration count changes; it is evidence of nothing.
 
 Not done in step 1: SmartData/TokenPath.h. Switching it to ECString breaks all 5 of its units: TokenPath.cpp reads the
 stand-in's `pad` words, GetAbilityAttributes constructs TokenPath from a stand-in string. File rewrites, left.
+
+## Step 2: CTlkTable.h, MemberFunctionMessageHandler.h, StdWString.h (not merged: 90 units still worse)
+
+Reach: every transitive includer of CTlkTable.h, Messages/Private/MemberFunctionMessageHandler.h, StdWString.h,
+LocString.h and the six message headers moved with it: 470 units, baseline 455 MATCH (on the step-1 commit;
+`build/cb/s2x-base.jsonl`).
+
+What was applied, in order (all in `step2-wip.patch` in this folder, against 52131e723):
+1. MemberFunctionMessageHandler.h includes ECString.h before its container renames; CTlkTable.h includes it and drops
+   its own `ECBase::ECString : std::wstring` copy.
+2. 35 registration files lose their own `__forceinline void* operator new(unsigned, void*)` (the real one from <new>
+   now reaches them; `build/cb/fix_placement.py`): all match again.
+3. StopMovieMessage.h, SetClientOptionMessage.h, GUI/InvokeCallbackMessage.h, HideGUIScreenMessage.h,
+   DisplayFloatyMessage.h, LoadExternalSaveMessage.h onto ECString (`tools/bighdr/hdr_to_ec.py`).
+4. StdWString.h onto ECString across its 454-file reach (`tools/bighdr/stdwstring_switch.py`, group A's).
+5. Rename hacks (`#define ECString TlkECString`) removed and stand-in string fields read as members (`.size`, `.cap`)
+   turned into the real calls (`build/cb/fix_round.py`).
+
+Result: 470 units, MATCH 455 -> 435 overall, 34 functions gained, 90 units worse: 66 no longer compile, 24 score
+worse. The list, with each one's first error or differing function, is `step2-worse.txt`. Kinds:
+- headers that define their own ECBase::ECString / std::wstring / ios_base / char_traits besides the real ones
+  (RIMTreeManager.h, PlotManager files, UploadCharacterInfo, GameModeDialog's AddResponse);
+- files that rename `std` around VC8 headers (xstring/xmemory syntax errors, typeinfo's `exception`, cstdlib's div_t);
+- stand-in string internals read directly (`ptr`, `cap`, a `wstring` member of ECString, `CallbackStringBody`);
+- call sites built for the stand-in signatures of the moved message headers (InvokeCallbackMessage,
+  StopMovieMessage, SetClientOptionMessage: pointer vs const reference);
+- 24 functions whose bytes change with the real string (e.g. CClientExoApp ctor, ShutdownGame, LocString::SetText,
+  the message registration and LoadExternalSaveMessage/SetClientOptionMessage class files).
+Each is a file rewrite on the real types; no further script reached them. Kept at master's state until that is done.
