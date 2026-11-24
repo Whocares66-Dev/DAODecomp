@@ -8,7 +8,6 @@
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/IndexedMemberLookup.h"
-#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/ObserverNotification.h"
 namespace SmartData {

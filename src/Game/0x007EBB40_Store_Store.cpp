@@ -1,6 +1,7 @@
 #include <string>
 #include <vector>
 #include "CCObject.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include "EffectVectorStorage.h"

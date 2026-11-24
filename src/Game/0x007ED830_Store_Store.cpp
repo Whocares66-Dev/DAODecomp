@@ -1,6 +1,7 @@
 #include <string>
 #include <vector>
 #include "CCObject.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 // The Windows SDK and VC8 declare the bit-test intrinsics with different signatures.
