@@ -81,7 +81,7 @@ void GraphicsStructures::Object::SetRoom(void* newRoom)
             typedef char (__fastcall *DependencyPredicate)(Dependency*, void*);
             DependencyPredicate* methods = *reinterpret_cast<DependencyPredicate**>(d);
             if (methods[6](d, methods) == 1) {
-                GraphicsStructures::Object* o = reinterpret_cast<Object*>((*p)->owner);
+                GraphicsStructures::Object* o = reinterpret_cast<Object*>(static_cast<GraphicsStructures::ObjectAttachDependency*>(*p)->follower);
                 ((GraphicsStructures::Object*)((char*)o + 8))->SetRoom(r);
             }
         }

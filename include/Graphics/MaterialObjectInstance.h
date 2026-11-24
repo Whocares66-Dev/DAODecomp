@@ -25,6 +25,7 @@ public:
     void SetVector4ArrayParameter(void* name, void* values, bool);
     bool RenderPasses(void*, void*, void*, MaterialParameterBlock*, unsigned);  // 0x004F4AC0
     void SetTextureParameterFromHandle(void*, void*);
+    void CopyParametersFrom(MaterialObjectInstance* source);  // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)
 
 private:
     // The constructor allocates 0xE0 bytes; fields not used here remain untyped.

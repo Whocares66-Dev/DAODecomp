@@ -154,7 +154,8 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void* physicsScene)
         typedef bool (__thiscall *DependencyPredicate)(Dependency*);
         if (((DependencyPredicate)(*(void***)d)[5])(d)) {
             if (((DependencyPredicate)(*(void***)d)[6])(d)) {
-                void* p = d->owner != 0 ? (void*)((char*)d->owner + 8) : 0;
+                DependencyObjectHeaderView* follower = static_cast<GraphicsStructures::ObjectAttachDependency*>(d)->follower;
+                void* p = follower != 0 ? (void*)((char*)follower + 8) : 0;
                 ((Graphics::IBaseObject*)((char*)this - 4))->BindEmittersToPhysics(p);
             }
         }

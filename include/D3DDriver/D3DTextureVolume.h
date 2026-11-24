@@ -1,68 +1,40 @@
 #pragma once
-#include "D3DDriver/D3DResetable.h"
-#include "General/Token.h"
-#include "Graphics/IMemoryFootprint.h"
 #include <d3d9.h>
-namespace D3DDriver { class D3DGraphicsDriver; }
+#include "Graphics/TextureVolume.h"
+#include "D3DDriver/D3DTextureMixIn.h"
+#include "D3DDriver/D3DResetable.h"
 
-namespace Graphics {
-class MemoryFootprintTally { public: void Add(IDirect3DVolumeTexture9*, int); };
-
-class TextureInternal : public General::Token, public IMemoryFootprint {
-public:
- virtual ~TextureInternal();
- virtual void Get();
- virtual void BindToStageIfValid(int) = 0;
- virtual void BindToStage(int) = 0;
- virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24();
- virtual void* GetCurrentScene() = 0;
- virtual void vf2C();
- virtual bool WriteLevel(void*, int, int);
- virtual bool ReadRect(int*, void*, int, int);
- virtual bool WriteRect(int*, void*, int, int);
- virtual void CopyRectFrom();
- virtual bool LockTopLevel(int*, int*, int*, void**);
- virtual bool UnlockTopLevel();
- virtual void vf48();
- virtual void CollectResourceFootprint(MemoryFootprintTally*) = 0;
- virtual bool HasDeviceTexture() = 0;
- void RegisterTextureMemory();
- int levels; int pad0[6];
-};
-class TextureVolume : public TextureInternal {
-public:
- TextureVolume(); virtual ~TextureVolume();
- virtual void Lock(int, void*, void*, unsigned) = 0;
- virtual void Unlock(int) = 0;
- virtual void vf10() = 0; virtual void vf14() = 0; virtual void vf18() = 0;
-};
-}
 namespace D3DDriver {
-class D3DTextureMixIn {
-public:
- D3DTextureMixIn(D3DGraphicsDriver* d) : driver(d), unk2c((int*)((char*)d + 0x1ac)) {}
- virtual void GetTechnique() = 0; virtual void vf04() = 0;
- ~D3DTextureMixIn() {}
- D3DGraphicsDriver* driver; int* unk2c;
-};
+class D3DGraphicsDriver;
 
-class ComReleaser {
+// 0x54 bytes (GetMemoryFootprint reports 0x54). vftable 0x00B2E9AC (23 slots), IMemoryFootprint's at +4 0x00B2E9A0,
+// D3DTextureMixIn's at +0x24 0x00B2E994, D3DResetable's at +0x30 0x00B2E97C; constructor 0x00875140.
+class D3DTextureVolume : public Graphics::TextureVolume, public D3DTextureMixIn, public D3DResetable {
 public:
- IDirect3DVolumeTexture9* p;
- ~ComReleaser() { if (p != 0) p->Release(); }
-};
-class D3DTextureVolume : public Graphics::TextureVolume, private D3DTextureMixIn, private D3DResetable {
-public:
- D3DTextureVolume(IDirect3DVolumeTexture9*, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, D3DGraphicsDriver*);
- virtual ~D3DTextureVolume();
- virtual void BindToStageIfValid(int); virtual void BindToStage(int);
- virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void* GetCurrentScene();
- virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally*); virtual bool HasDeviceTexture();
- virtual void Lock(int, void*, void*, unsigned); virtual void Unlock(int);
- virtual void GetMemoryFootprint(int*, int*);
- virtual void GetTechnique(); virtual void vf04() {}
- virtual void ReleaseForReset(int unused) {} virtual void OnDeviceReset(IDirect3DDevice9*) {} virtual void OnDeviceLost(int);
- int width, height, depth; IDirect3DVolumeTexture9* d3dTexture; int format, bytesPerPixel;
+    D3DTextureVolume(IDirect3DVolumeTexture9* texture, unsigned width, unsigned height, unsigned depth,
+                     unsigned levels, unsigned format, unsigned bytesPerPixel, D3DGraphicsDriver* driver);  // 0x00875140
+    virtual ~D3DTextureVolume();                       // 0x00875240
+    virtual void BindToStageIfValid(int stage);        // slot 2 (folded with the cube map's, 0x00874A60)
+    virtual void BindToStage(int stage);               // slot 3 (folded with the cube map's, 0x00874A00)
+    virtual int GetWidth();                            // slot 4, width (folded 0x004F6A90)
+    virtual int GetHeight();                           // slot 5, height (folded 0x00875210)
+    virtual int GetDepth();                            // slot 6, depth (folded 0x00424040)
+    virtual int GetBytesPerPixel();                    // slot 10, bytesPerPixel (folded 0x00875220)
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally* tally);  // slot 19, 0x00876160
+    virtual bool HasDeviceTexture();                   // slot 20, 0x00875230
+    virtual void Lock(int level, void* box, void* lockedBox, unsigned flags);  // slot 21, 0x00874A90
+    virtual void Unlock(int level);                    // slot 22, 0x00874AF0
+    virtual void GetMemoryFootprint(int* size, int* bytes);  // IMemoryFootprint slot 1, 0x008750A0
+    virtual IDirect3DBaseTexture9* GetBaseTexture();   // D3DTextureMixIn slot 0, d3dTexture (folded 0x004F6A80)
+    virtual void ReleaseForReset(int unused);          // D3DResetable slot 1 (folded no-op 0x00455850; the base's calls OnDeviceLost)
+    virtual void OnDeviceReset(IDirect3DDevice9* device);  // D3DResetable slot 2 (folded no-op 0x00455850)
+    virtual void OnDeviceLost(int unused);             // D3DResetable slot 3, 0x008752E0
+
+    int width;                              // +0x3C
+    int height;                             // +0x40
+    int depth;                              // +0x44
+    IDirect3DVolumeTexture9* d3dTexture;    // +0x48
+    int format;                             // +0x4C, the D3DFORMAT (hides TextureInternal::format)
+    int bytesPerPixel;                      // +0x50
 };
 }
-

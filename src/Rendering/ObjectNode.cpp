@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include "../../include/GraphicsStructures/ObjectNode.h"
+#include "Physics/PhysicsObject.h"
 #include "Quaternion.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 inline Graphics::IAnimatableNode::~IAnimatableNode() {}
@@ -177,7 +178,7 @@ void GraphicsStructures::ObjectNode::GetWorldRotation(float* quat4)
 // FUNCTION: 0x0055DB10
 void GraphicsStructures::ObjectNode::UpdateAndGetWorldRotation(float* quat4)
 {
-    owner->part.Update(0);
+    Object* const o = owner; __assume(o != 0); static_cast<Graphics::IRenderable*>(o)->UpdateTransforms(0);
     worldMatrix.ToQuaternion(quat4, owner->GetScale());
 }
 
@@ -194,8 +195,8 @@ void GraphicsStructures::ObjectNode::EnsureTransformsUpdated()
 // FUNCTION: 0x0055DB70
 void GraphicsStructures::ObjectNode::MarkPhysicsMoved()
 {
-    owner->unkEC = true;
-    owner->unkED = true;
+    owner->placeChanged = true;
+    owner->transformsPending = true;
     dirty = true;
 }
 
@@ -204,10 +205,10 @@ void GraphicsStructures::ObjectNode::SetPhysicsActor(void* actor)
 {
     if (physicsActor != 0) {
         owner->ReleaseNodePhysicsActor(physicsActor);
-        physicsActor = (Physics::PhysicsObject*)actor;
+        physicsActor = (Physics::PhysicsActor*)actor;
         return;
     }
-    physicsActor = (Physics::PhysicsObject*)actor;
+    physicsActor = (Physics::PhysicsActor*)actor;
 }
 
 // FUNCTION: 0x0055DBE0
@@ -306,7 +307,7 @@ void GraphicsStructures::ObjectNode::GetWorldTranslation(float* pos4)
 // FUNCTION: 0x0055DE20
 void GraphicsStructures::ObjectNode::UpdateAndGetWorldTranslation(float* pos4)
 {
-    owner->part.Update(0);
+    Object* const o = owner; __assume(o != 0); static_cast<Graphics::IRenderable*>(o)->UpdateTransforms(0);
     pos4[0] = worldMatrix.m03;
     pos4[1] = worldMatrix.m13;
     pos4[2] = worldMatrix.m23;
@@ -498,7 +499,7 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(void* arg)
         (*p)->DetachPhysicsActors(arg);
     }
     if (physicsActor != 0) {
-        physicsActor->vf29();
+        physicsActor->vf74();  // PhysicsActor slot 29
     }
 }
 
@@ -607,7 +608,7 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
     }
 
     self->baked = 1;
-    self->owner->name = g_emptyString;
+    self->owner->modelName = g_emptyString;
 }
 
 // FUNCTION: 0x0055E8E0

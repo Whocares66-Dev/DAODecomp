@@ -293,7 +293,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing* ring
      tex->LockLevel(level,rect,&dst,flags);
      Graphics::LockedRect src;
      tex->LockMutex();
-     tex->GetDynamicData(0,rect,(int*)&src);
+     tex->GetDynamicData(0,rect,&src);
      memcpy(dst.bits,src.bits,size);
      tex->UnlockMutex();
      tex->UnlockLevel(level);

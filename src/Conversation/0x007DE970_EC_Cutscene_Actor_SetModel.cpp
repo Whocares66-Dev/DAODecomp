@@ -7,27 +7,6 @@ public:
 };
 }
 
-// This light-vector specialization retains the fallback element used by SetModel.
-namespace std {
-template<> class vector<GraphicsStructures::ILight*> {
-public:
-    int unk0;
-    GraphicsStructures::ILight** first;
-    GraphicsStructures::ILight** last;
-    GraphicsStructures::ILight** capacity;
-    static GraphicsStructures::ILight* s_default;
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline GraphicsStructures::ILight*& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline GraphicsStructures::ILight*& At(unsigned i) {
-        if (i < size()) return (*this)[i];
-        return s_default;
-    }
-};
-}
-
 class CutscenePlayer {
 public:
     char pad0[0x1C];
@@ -175,13 +154,13 @@ void EC::Cutscene::Actor::SetModel(Graphics::IBaseObject* newModel, bool borrowe
     model = newModel;
     modelNotOwned = borrowed;
     AddAnimationTree(&player->blendtree);
-    std::vector<GraphicsStructures::ILight*>* lv = (std::vector<GraphicsStructures::ILight*>*)GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight*>* lv = (ECBase::ECDynArray<GraphicsStructures::ILight*>*)GetModelComponents();
     if (lv != 0) {
         unsigned i;
         unsigned count = lv->size();
         i = 0;
         if (i < count) do {
-            lv->At(i)->MarkPriority();
+            (*lv)[i]->MarkPriority();
             ++i;
         } while (i < count);
     }

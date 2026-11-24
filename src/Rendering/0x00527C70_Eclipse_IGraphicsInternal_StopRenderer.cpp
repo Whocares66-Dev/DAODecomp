@@ -13,17 +13,9 @@
 
 // Each recovered header supplies its own partial library declarations.
 // Scope those dependencies to the header that uses their layout.
-#define std MaterialManagerLibrary
 #include "Graphics/MaterialManager.h"
-#undef std
 
-#define std MaterialObjectLibrary
-#define Multithreading MaterialObjectThreading
-#define IMemoryFootprint MaterialObjectMemoryFootprint
 #include "Graphics/MaterialObjectManager.h"
-#undef IMemoryFootprint
-#undef Multithreading
-#undef std
 
 #include <utility>
 namespace SceneLibrary { using ::std::pair; }

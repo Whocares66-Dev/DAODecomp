@@ -304,7 +304,7 @@ create_model:
         else if (assembledEntity) { Graphics::ISceneInstance* scene = player->scene; assembledEntity->AddToScene(scene); }
     }
     if (GetModelHandle()) {
-        GetModelHandle()->vf154();
+        GetModelHandle()->PresimulateEmitters();
         if (modelScale != 1.0f) GetModelHandle()->SetUniformScale(modelScale);
     }
     ECBase::ECDynArray<GraphicsStructures::ILight*>* components = GetModelComponents();

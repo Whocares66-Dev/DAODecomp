@@ -1,11 +1,7 @@
 #include <xstring>
 #include <intrin.h>
 #include "CreaturePropertyAttribute.h"
-// Include the two nonvirtual entry points needed by this TU alongside the
-// shared declarations. Neither addition changes the data layout or vtable.
-#define ReleaseNodePhysicsActor(arg) ReleaseNodePhysicsActor(arg); void AddRenderableNode(unsigned int)
 #include "GraphicsStructures/ObjectNode.h"
-#undef ReleaseNodePhysicsActor
 namespace GraphicsStructures {
 class ObjectNodeCloth;
 

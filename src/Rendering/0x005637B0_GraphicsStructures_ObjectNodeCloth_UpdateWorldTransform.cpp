@@ -10,9 +10,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #define IFaceAnimatableNode NodeFaceAnimatable
-#define PhysicsObject NodePhysicsObject
 #include "GraphicsStructures/ObjectNode.h"
-#undef PhysicsObject
 #undef IFaceAnimatableNode
 
 #include "ECBase/ECString.h"
@@ -32,35 +30,10 @@
 #pragma include_alias(<NxMat34.h>, <C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h>)
 #include <NxPhysics.h>
 #include <NxStream.h>
-#define std ClothContainers
-#define PhysicsScene ClothScene
-#define PhysicsObject ClothPhysicsObject
-#define ShapeRef ClothShapeRef
 #include "Physics/PhysicsCloth.h"
-#undef ShapeRef
-#undef PhysicsObject
-#undef PhysicsScene
-#undef std
-#define PhysicsCloth ObjectPhysicsCloth
-#define Quaternion PhysicsObjectQuaternion
-// Physics/PhysicsObject.h still carries private ECBase/Core copies (its own cluster): kept apart
-#define ECBase PhysicsObjectBase
-#define Core PhysicsObjectCore
-#include "Physics/PhysicsObject.h"
-#undef Core
-#undef ECBase
-#undef Quaternion
-#undef PhysicsCloth
-namespace SceneContainers { using ::std::pair; }
-#define Object SceneObject
-#define Quaternion SceneQuaternion
-#define Vec4 SceneVec4
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
-#undef Vec4
-#undef Quaternion
-#undef Object
 #include "Physics/IPhysicsScene.h"
 
 namespace GraphicsStructures {
@@ -82,8 +55,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void* a, void* ma
  if (!physicsCloth) return;
  if (physicsCloth->IsDynamic() || simulationEnabled) {
   if (static_cast<Physics::IPhysicsScene*>(
-       reinterpret_cast<Graphics::ISceneInstance*>(
-        reinterpret_cast<GraphicsStructures::SceneObject*>(owner)->vfA4())->GetPhysicsScene(0))->vfunction28()) return;
+       owner->GetScene()->GetPhysicsScene(0))->vfunction28()) return;
  }
  Math::Matrix4x4f* wm = (Math::Matrix4x4f*)matrix;
  if (memcmp(wm,&matrixA,64)) {

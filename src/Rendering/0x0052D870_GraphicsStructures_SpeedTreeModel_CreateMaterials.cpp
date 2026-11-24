@@ -3,13 +3,7 @@ namespace StateOverrideStorage { using ::std::pair; }
 // Candidate for 0x0052D870 GraphicsStructures::SpeedTreeModel::CreateMaterials.
 
 // The standalone headers carry different declarations of unused dependencies.
-#define _interlockedbittestandset manager_bittestandset
-#define _interlockedbittestandreset manager_bittestandreset
-#define wstring ManagerWstring
 #include "Graphics/MaterialObjectManager.h"
-#undef wstring
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 
 #define Attribute OverrideAttribute
 #define MaterialPass OverrideMaterialPass

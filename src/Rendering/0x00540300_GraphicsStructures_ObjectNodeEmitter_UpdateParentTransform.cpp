@@ -1,9 +1,5 @@
 // These headers provide different partial declarations of the same support types.
-#define wstring DependencyWideString
-#define Object DependencyObject
 #include "GraphicsStructures/Dependency.h"
-#undef Object
-#undef wstring
 
 // Add the missing member declaration without changing the emitter layout.
 #define emitterBlueprint emitterBlueprint; void UpdateParentTransform()

@@ -7,15 +7,9 @@
 #undef _interlockedbittestandset
 
 // Keep the manager header's private dependency declarations distinct.
-#define Mutex MaterialMutex
-#define ScopedLock MaterialScopedLock
-#define _Tree MaterialTree
-#define wstring MaterialWString
-#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
-#undef wstring
-#undef _Tree
-#undef ScopedLock
-#undef Mutex
+#include "Graphics/MaterialObjectManager.h"
+#include "General/SafePointer.h"
+
 #define SafePointer FrameBufferSafePointer
 #define SynchSafePointer FrameBufferSynchSafePointer
 #include "Renderer/FrameBufferEffects.h"
@@ -159,9 +153,9 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int 
             unk48 |= 4;
             device->SetClearStencil(0x7f);
         }
-        ((General::SafePointer*)&synch14)->Assign(0);
+        *(General::SafePointer<void>*)&synch14 = 0;
         r10 = 0;
-        ((General::SafePointer*)&synch20)->Assign(0);
+        *(General::SafePointer<void>*)&synch20 = 0;
         unk1C = 0;
         flag40 = 1;
         if (device != 0 && a5 == 1) {

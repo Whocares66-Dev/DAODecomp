@@ -1,11 +1,7 @@
 // Candidate for 0x0053A950 Graphics::GraphicsDriver::vfunction91.
+#include "Graphics/Texture2D.h"
 
 namespace Graphics {
-
-class Texture2D {
-public:
-    void GetDynamicData(int level, int *rect, int *lockedRect);
-};
 
 class GraphicsDriver {
 public:
@@ -108,5 +104,5 @@ public:
 // FUNCTION: 0x0053A950
 void Graphics::GraphicsDriver::vfunction91(void *texture, int level, void *box, void *out, int unused)
 {
-    ((Graphics::Texture2D *)texture)->GetDynamicData(level, (int *)box, (int *)out);
+    ((Graphics::Texture2D *)texture)->GetDynamicData(level, (int *)box, (Graphics::LockedRect *)out);
 }

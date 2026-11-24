@@ -125,7 +125,7 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
         Model* n = GraphicsStructures::GraphicsStructuresManager::Get()->vf08(ctx.key, &name.get(), -1, -1, 0, &g_emptyString, &g_emptyString);
         if (n) {
             reinterpret_cast<ModelMethods*>(n)->SetPosition(&pos);
-            n->SetOrientation(col);
+            n->SetOrientation(&col);
             scene->AddObject(n, true);
         }
     }

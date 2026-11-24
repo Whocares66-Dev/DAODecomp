@@ -51,22 +51,19 @@ struct RenderableNodeArray : ECBase::ECDynArray<Graphics::IRenderableNode*> {
     }
 };
 
-struct VariationTintObject : Object {
-    char padF0[0x2cc - 0xf0];
-    Math::VectorUA4f variationTint;
-};
 }
 
 // FUNCTION: 0x00546700
 void GraphicsStructures::Object::SetVariationTint(const void* tint)
 {
-    Math::VectorUA4f& variationTint = static_cast<VariationTintObject*>(this)->variationTint;
-    RenderableNodeArray& renderableNodes = *reinterpret_cast<RenderableNodeArray*>(&pad30[(0x58 - 0x30) / 4]);
-    variationTint.Math::VectorUA4f::VectorUA4f(tint);
-    unsigned int count = renderableNodes.size();
+    // variationTint (+0x2D4) is a Math::VectorUA4f; Object.h keeps it as raw floats for now.
+    Math::VectorUA4f& tintValue = *reinterpret_cast<Math::VectorUA4f*>(variationTint);
+    RenderableNodeArray& nodes = static_cast<RenderableNodeArray&>(renderableNodes);
+    tintValue.Math::VectorUA4f::VectorUA4f(tint);
+    unsigned int count = nodes.size();
     ECBase::ECString name(L"mml_vUserColorMultiplier");
     for (unsigned int i = 0; i < count; ++i) {
-        Graphics::IRenderableNode* node = *renderableNodes.AtOrDefault(i);
+        Graphics::IRenderableNode* node = *nodes.AtOrDefault(i);
         if (node != 0) {
             ObjectNodeMesh* mesh;
             switch (node->GetKind()) {
@@ -89,7 +86,7 @@ void GraphicsStructures::Object::SetVariationTint(const void* tint)
                 if (dispatch->GetUseVariationTint()) {
                     Graphics::MaterialObjectInstance* material = mesh->materialInstance;
                     if (material != 0) {
-                        material->SetParameter(&name, &variationTint, 1);
+                        material->SetParameter(&name, &tintValue, 1);
                     }
                 }
             }

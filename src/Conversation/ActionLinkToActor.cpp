@@ -196,7 +196,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 c->vf10(&p);
                 c->vf14(&q);
                 { Quaternion tmp3;
-                actor->SetModelPlace((Math::Vector4f*)((Vector3*)&tmp3)->FromHomogeneous(Math::Vector4f::AddHomogeneous(&conj, &p, Quaternion::RotateVector4((Vec4*)&rotations.rot, &q, (Vec4*)&pos))), 1); }
+                actor->SetModelPlace((Math::Vector4f*)((Vector3*)&tmp3)->FromHomogeneous(Math::Vector4f::AddHomogeneous(&conj, &p, Quaternion::RotateVector4((Math::Float4*)&rotations.rot, &q, (Math::Float4*)&pos))), 1); }
                 actor->SetOrientation(Quaternion::Multiply(q, rotations.ori), true);
                 reinterpret_cast<ActorLinkFields*>(actor)->flag120 = 1;
                 reinterpret_cast<ActorLinkFields*>(actor)->clipTravelPosition.NormalizedW(&p.x);

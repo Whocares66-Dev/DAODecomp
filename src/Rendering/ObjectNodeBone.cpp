@@ -1,14 +1,12 @@
 #include "../../include/GraphicsStructures/ObjectNodeBone.h"
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
-
-__forceinline void operator delete(void*, void*) {}
+#include <new>
 
 // From src/Rendering/0x005B0920_GraphicsStructures_ObjectNodeBone_ObjectNodeBone.cpp
 // FUNCTION: 0x005B0920
 void* GraphicsStructures::ObjectNodeBone::ConstructAt(void* where, void* owner, void* blueprint)
 {
-    GraphicsStructures::ObjectNodeBone* p = new (where) GraphicsStructures::ObjectNodeBone(owner, blueprint);
+    GraphicsStructures::ObjectNodeBone* p = new (where) GraphicsStructures::ObjectNodeBone((Object*)owner, (ObjectNodeBlueprint*)blueprint);
     return p;
 }
 
@@ -28,15 +26,15 @@ void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int* size, int* shar
 
 // From src/Rendering/0x005B5D40_GraphicsStructures_ObjectNodeBone_UpdateWorldTransform.cpp
 // FUNCTION: 0x005B5D40
-void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(int a, int b, int c)
+void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(void* a, void* b, void* c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
     Math::Matrix4x4f tmp;
-    Math::Matrix4x4f* p = Math::Matrix4x4f::Multiply(&tmp, &this->modelSpaceMatrix, &this->unk180);
-    _mm_store_ps(&this->unk1C0.m00, _mm_load_ps(&p->m00));
-    _mm_store_ps(&this->unk1C0.m10, _mm_load_ps(&p->m10));
-    _mm_store_ps(&this->unk1C0.m20, _mm_load_ps(&p->m20));
-    _mm_store_ps(&this->unk1C0.m30, _mm_load_ps(&p->m30));
+    Math::Matrix4x4f* p = Math::Matrix4x4f::Multiply(&tmp, &this->modelSpaceMatrix, &this->bindInverse);
+    _mm_store_ps(&this->skinMatrix.m00, _mm_load_ps(&p->m00));
+    _mm_store_ps(&this->skinMatrix.m10, _mm_load_ps(&p->m10));
+    _mm_store_ps(&this->skinMatrix.m20, _mm_load_ps(&p->m20));
+    _mm_store_ps(&this->skinMatrix.m30, _mm_load_ps(&p->m30));
 }
 
 // From src/Rendering/0x005B5DB0_GraphicsStructures_ObjectNodeBone_UpdateBindPose.cpp
@@ -46,18 +44,16 @@ void GraphicsStructures::ObjectNodeBone::UpdateBindPose(void* parentBind)
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;
     Math::Matrix4x4f inv;
-    Math::Matrix4x4f::FromQuaternionTranslation(&local90, &localRotation, &restTranslation);
+    Math::Matrix4x4f::FromQuaternionTranslation(local90.m, (float*)&localRotation, (float*)&restTranslation);
     Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f*)parentBind, &local90);
-    Math::Matrix4x4f* r = local50.InverseRigid(&inv);
+    Math::Matrix4x4f* r = (Math::Matrix4x4f*)local50.InverseRigid(inv.m);
     *(__m128*)&bindInverse.m[0] = *(__m128*)&r->m[0];
     *(__m128*)&bindInverse.m[4] = *(__m128*)&r->m[4];
     *(__m128*)&bindInverse.m[8] = *(__m128*)&r->m[8];
     *(__m128*)&bindInverse.m[12] = *(__m128*)&r->m[12];
-    void* begin;
-    void* end;
-    children.GetVectorRange(&begin, &end);
-    ObjectNode** p = (ObjectNode**)begin;
-    ObjectNode** e = (ObjectNode**)end;
+    ObjectNode** p;
+    ObjectNode** e;
+    children.GetRange(&p, &e);
     while (p != e) {
         (*p)->UpdateBindPose(&local50);
         ++p;

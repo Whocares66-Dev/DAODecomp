@@ -212,13 +212,21 @@ bool Graphics::ISceneInstance::ObjectLacksFlag0x100(void* object, void* blueprin
 }
 
 
+// The flags through the Object the interface belongs to (non-null there), as the old view's Object::ReadFlags
+static __forceinline unsigned ReadObjectFlags(Graphics::IBaseObject* objectInterface)
+{
+    GraphicsStructures::Object* o = static_cast<GraphicsStructures::Object*>(objectInterface);
+    __assume(o != 0);
+    return static_cast<Graphics::IBaseObject*>(o)->GetFlags();
+}
+
 // FUNCTION: 0x00537FB0
 void Graphics::ISceneInstance::SetObjectDetached(IBaseObject* objectInterface, int mode)
 {
     if (objectInterface != 0) {
         switch (mode) {
         case 2:
-            if ((static_cast<GraphicsStructures::Object&>(*objectInterface).ReadFlags() & 2) != 0) {
+            if ((ReadObjectFlags(objectInterface) & 2) != 0) {
                 this->HandleObjectEvent(objectInterface, 2);
                 ((IBaseObject*)objectInterface)->ClearFlagBits(2);
                 if (physicsManager != 0) {
@@ -229,7 +237,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject* objectInterface, i
             }
             break;
         case 1:
-            if ((static_cast<GraphicsStructures::Object&>(*objectInterface).ReadFlags() & 2) == 0) {
+            if ((ReadObjectFlags(objectInterface) & 2) == 0) {
                 ((IBaseObject*)objectInterface)->SetFlagBits(2);
                 this->HandleObjectEvent(objectInterface, 1);
             }
@@ -486,7 +494,7 @@ void Graphics::ISceneInstance::RemoveObject(void* param_1, bool flag)
     if (param_1 == 0) {
         return;
     }
-    Graphics::IBaseObject* obj = (Graphics::IBaseObject*)((char*)param_1 - 8);
+    GraphicsStructures::Object* obj = (GraphicsStructures::Object*)((char*)param_1 - 8);
     void* local = obj;
     if (obj == 0) {
         return;
@@ -499,10 +507,10 @@ void Graphics::ISceneInstance::RemoveObject(void* param_1, bool flag)
         ((Core::Vector*)&objects)->ListRemoveValue((unsigned int*)&local);
         this->OnObjectRemoved(iface);
         if (physicsManager != 0 && physicsScene != 0 &&
-            (physicsScene->vf94() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->vf74(10))) {
+            (physicsScene->vf94() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10))) {
             physicsManager->vfunction6(physicsScene, (char*)obj + 0xc);
         }
-        obj->vfA8(0);
+        obj->SetScene(0);
         if (flag) {
             delete ((Graphics::IBaseObject*)param_1);
         }
@@ -639,7 +647,9 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera* target)
                 char* objectBase = (char*)renderable->GetAnimatable();
                 // Object's IBaseObject interface starts at +8.
                 if (((IBaseObject*)(objectBase + 8))->GetFlags() & 1) {
-                    queue->AddAll(((IRenderable*)(objectBase + 4))->vf04());
+                    // IRenderable slot 1 (signature not settled in IRenderable.h) returns the renderable's items
+                    typedef void* (__thiscall *ItemsFn)(IRenderable*);
+                    queue->AddAll(((ItemsFn)(*(void***)(objectBase + 4))[1])((IRenderable*)(objectBase + 4)));
                 }
             }
         }
@@ -697,14 +707,14 @@ void Graphics::ISceneInstance::AddObject(IBaseObject* obj, bool flag)
             OnObjectAdded(orig);
             p->SetScene(this);
             if (flag && physicsManager != 0) {
-                if (!physicsScene->vf94() || (orig->GetFlags() & 0x40) == 0 || orig->vf74(10)) {
+                if (!physicsScene->vf94() || (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10)) {
                     static_cast<IRenderable&>(*p).UpdateTransforms(0);
                     physicsManager->vfunction5(physicsScene, &static_cast<Physics::ISimulatable&>(*p));
                 }
             }
             if ((orig->GetFlags() & 0x40) == 0)
                 updateObjects.push_back(*(GraphicsStructures::Object**)&obj);
-            orig->vf154();
+            orig->PresimulateEmitters();
         }
     }
 }
@@ -777,19 +787,23 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject* object, void* paren
  __declspec(align(16)) Vector3 rv;
  Vector3* r=Quaternion::RotateVector(&rv,&rot,(Vector3*)placement);
  *(__m128*)&pos = _mm_add_ps(*(__m128*)r,*(__m128*)&pos);
- __declspec(align(16)) Vec4 dest; dest.x=pos.x; dest.y=pos.y; dest.z=pos.z; dest.w=1.0f;
+ Math::Vector4f dest; dest.x=pos.x; dest.y=pos.y; dest.z=pos.z; dest.w=1.0f;
  object->SetPlaceTeleport(&dest);
- object->SetOrientation(*Quaternion::Multiply((Quaternion*)&rv,&rot,(Quaternion*)(q+4)));
+ object->SetOrientation(&Quaternion::Multiply(rot, *(Quaternion*)(q+4)));  // the exe passes rv as Multiply's out pointer (Quaternion.h has only the by-value form)
  if (q[8]>0.0f) object->SetUniformScale(q[8]);
  bool lacks=ObjectLacksFlag0x100(object,placement); bool has=*(int*)(q+14)!=0;
  if (lacks && !has) object->BakeStatic();
  else if (has) {
  Animation::AnimationManager* mgr=Animation::AnimationManager::Get();
  Multithreading::SynchSafePointer<int> tree=mgr->GetTree(*(ECBase::ECString*)(q+16)+L".anb");
- if (tree.target && object->AsAnimatable_4C()->SetTree(tree) && object->AsAnimatable_4C()->vf20(*(ECBase::ECString*)(q+16),q+9,1.0f,0.0f)) object->AsAnimatable_4C()->vf48(*(ECBase::ECString*)(q+16),q+9,1.0f,-1.0f);
+ // IBaseObject slot 19 (0x0054F790, Object::AsAnimatable: lea eax,[ecx-8]) is not settled in IBaseObject.h
+ typedef ::IAnimatable* (__thiscall *AsAnimatableFn)(Graphics::IBaseObject*);
+ if (tree.target && ((AsAnimatableFn)(*(void***)object)[19])(object)->SetTree(tree) && ((AsAnimatableFn)(*(void***)object)[19])(object)->vf20(*(ECBase::ECString*)(q+16),q+9,1.0f,0.0f)) ((AsAnimatableFn)(*(void***)object)[19])(object)->vf48(*(ECBase::ECString*)(q+16),q+9,1.0f,-1.0f);
  }
  unsigned char mode=*((unsigned char*)placement+0x13c);
- if (mode==1) object->SetEnvModelCutAwayOverride(false); else if(mode==2) object->SetEnvModelCutAwayOverride(true);
+ // IBaseObject slot 82 (0x00546650, Object::SetEnvModelCutAwayOverride) takes a bool; not settled in IBaseObject.h
+ typedef void (__thiscall *CutAwayFn)(Graphics::IBaseObject*, bool);
+ if (mode==1) ((CutAwayFn)(*(void***)object)[82])(object, false); else if(mode==2) ((CutAwayFn)(*(void***)object)[82])(object, true);
  object->SetUserParametersOnNodes((char*)placement+0x5c); object->SetRoom(parent); AddObject(object,true);
 }
 

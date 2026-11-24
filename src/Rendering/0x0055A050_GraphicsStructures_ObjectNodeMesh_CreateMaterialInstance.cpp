@@ -1,20 +1,19 @@
 // Supply the literal constructor absent from the consolidated string declaration.
-#define buffer buffer[8]; wstring(const wchar_t*); typedef wchar_t LiteralBufferExtent
-#include "Graphics/MaterialObjectManager.h"  // verified class header (tools/adopt.py)
-#undef buffer
+#include "Graphics/MaterialObjectManager.h"
+#include "ECBase/ECString.h"
 
 // Keep the string temporary in word storage, as in the original declaration,
 // so the header's character buffer does not introduce a /GS cookie.
 struct MaterialSemanticName {
-    unsigned storage[sizeof(std::wstring) / sizeof(unsigned)];
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
     __forceinline MaterialSemanticName(const wchar_t* text) {
-        ((std::wstring*)storage)->std::wstring::wstring(text);
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
     }
     __forceinline ~MaterialSemanticName() {
-        ((std::wstring*)storage)->std::wstring::~wstring();
+        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
     }
-    __forceinline operator const std::wstring&() const {
-        return *(const std::wstring*)storage;
+    __forceinline operator const ECBase::ECString&() const {
+        return *(const ECBase::ECString*)storage;
     }
 };
 
@@ -27,7 +26,7 @@ public:
 
 class MaterialObjectRef {
 public:
-    void* FindSemantic(const std::wstring& name);
+    void* FindSemantic(const ECBase::ECString& name);
 };
 
 unsigned long long ParseMaterialCategory(const wchar_t* name);

@@ -1,4 +1,4 @@
-#include <windows.h>
+#include "D3DDriver/D3DTexture2D.h"
 
 namespace D3DDriver {
 
@@ -8,26 +8,12 @@ public:
 };
 
 void* GetScratchTexture(int width, int height, unsigned format, unsigned pool);
-
-class D3DTexture2D {
-public:
-    int pad0[5];
-    int pad1[12];
-    int width;
-    int height;
-    void* deviceTexture;
-    int pad2;
-    unsigned format;
-    int pad3;
-    int poolOrKind;
-    void LockLevel(int level, void* rect, void* out, unsigned mask);
-};
 }
 
 // FUNCTION: 0x00876250
-void D3DDriver::D3DTexture2D::LockLevel(int level, void* rect, void* out, unsigned mask)
+void D3DDriver::D3DTexture2D::LockLevel(int level, int* rect, Graphics::LockedRect* out, unsigned mask)
 {
-    if (poolOrKind == 0) {
+    if (pool == 0) {
         int w = width >> level;
         int h = height >> level;
         if (!((unsigned)w > 0u)) {

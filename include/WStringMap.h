@@ -34,6 +34,17 @@ public:
     }
     T& GetOrDefault(const ECBase::ECString& key);
     bool Insert(const ECBase::ECString& key, const T& value);
+    // Find (0x00A5E9F0, ret 8; the library's std::map<std::wstring,?>::find): the result is cleared, the tree's
+    // find (std::map::find 0x00512A10) runs, and when it is not end() found is set and the iterator stored.
+    struct FindResult {
+        typename Map::iterator it;
+        bool found;
+    };
+    FindResult Find(const ECBase::ECString& key);
+    // ClearAndDeleteValues (0x005B7BC0; 0x005B8120 and 0x005B8330 are jmp thunks to it): deletes every value through
+    // its virtual destructor (`push 1; call [vftable]`), walking a checked const_iterator, then the tree's clear()
+    // (_Erase of the root, head relinked, size 0). For pointer values; ~SoundProjectMap 0x005B8B50 calls it.
+    void ClearAndDeleteValues();
     struct Iterator {
         typename Map::const_iterator it;
         bool valid;
@@ -68,6 +79,10 @@ class UIntMap {
 public:
     typedef std::map<unsigned int, T> Map;
     __forceinline UIntMap() : defaultValue() {}
+    // The default given by the owner, assigned in the body: CombatAnimPicker's constructor 0x007AAA50 zeroes two
+    // registers for the std::pair<unsigned, unsigned>() argument before the tree's _Buynode and stores them at
+    // +0x10/+0x14 after it; +0xC is not written.
+    __forceinline explicit UIntMap(const T& value) { defaultValue = value; }
     __forceinline UIntMap& operator=(const UIntMap& other) {
         if (this != &other) {
             map = other.map;

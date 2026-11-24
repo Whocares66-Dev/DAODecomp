@@ -1,5 +1,4 @@
 #include "Graphics/MaterialManager.h"  // verified class header (tools/adopt.py)
-#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 struct DwordSource {
     virtual void v0();
     virtual void v1();
@@ -16,8 +15,8 @@ struct Stub {
 namespace Graphics {
 struct MaterialObject {
     char pad0[0x8];
-    ResourceHandle handle;
-    char pad1[0x70 - 0x8 - sizeof(ResourceHandle)];
+    MaterialHandle handle;
+    char pad1[0x70 - 0x8 - sizeof(MaterialHandle)];
     unsigned int materialId;
     unsigned int unk74;
     void SetMaterial(void* name);

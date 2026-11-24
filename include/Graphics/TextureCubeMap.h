@@ -1,18 +1,15 @@
 #pragma once
 #include "Graphics/TextureInternal.h"
-#include "General/Token.h"
-#include "Graphics/IMemoryFootprint.h"
-
 
 namespace Graphics {
-class TextureCubeMap : public Graphics::TextureInternal {
+// 0x24 bytes. vftable 0x00AF8AF4 (23 slots), the IMemoryFootprint table at +4 0x00AF8AE4; constructor 0x005546F0.
+class TextureCubeMap : public TextureInternal {
 public:
-    virtual ~TextureCubeMap();  // slot 0, 0x00554D10
-    TextureCubeMap();
-    virtual void LockFace() = 0;
-    virtual void UnlockFace() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf24() = 0;
+    TextureCubeMap();                                  // 0x005546F0
+    virtual ~TextureCubeMap();                         // 0x00554720
+    virtual int GetEdgeLength() = 0;                   // slot 7
+    virtual int GetPool() = 0;                         // slot 9
+    virtual void LockFace(unsigned face, unsigned level, unsigned rect, unsigned locked, unsigned flags) = 0;  // slot 21
+    virtual void UnlockFace(int face, unsigned level) = 0;  // slot 22
 };
 }
-

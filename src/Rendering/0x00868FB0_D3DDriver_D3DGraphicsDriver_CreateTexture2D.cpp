@@ -1,16 +1,9 @@
 #include <d3d9.h>
+#include "D3DDriver/D3DTexture2D.h"
 
 
 namespace D3DDriver {
 
-class D3DGraphicsDriver;
-class D3DTexture2D {
-    char pad0[0x68];
-public:
-    void SetFormat(int format);
-    D3DTexture2D(IDirect3DTexture9* tex, int width, int height, int levels, unsigned flags,
-                 int d3dFormat, unsigned elementSize, int pool, D3DGraphicsDriver* driver);
-};
 
 class D3DGraphicsDriver {
 public:

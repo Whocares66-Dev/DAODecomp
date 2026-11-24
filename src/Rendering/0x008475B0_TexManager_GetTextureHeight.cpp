@@ -34,7 +34,7 @@ int TexManager::GetTextureHeight(void* name)
  } else {
   SmartData::Attribute* a = local.operator->();
   Graphics::TextureInternal* src = a->Get();
-  if (src) return reinterpret_cast<int (__thiscall *)(Graphics::TextureInternal*)>((*reinterpret_cast<void***>(src))[5])(src);
+  if (src) return src->GetHeight();
   return -1;
  }
 }

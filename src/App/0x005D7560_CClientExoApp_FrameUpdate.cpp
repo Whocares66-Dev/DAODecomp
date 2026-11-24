@@ -2,8 +2,6 @@
 #include "EC/WorldTimer.h"
 #undef vector
 #define ICamera SceneICamera
-#define Vec4 SceneVec4
-#define Quaternion SceneQuaternion
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef ICamera
 #undef Vec4
