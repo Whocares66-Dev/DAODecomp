@@ -1,4 +1,4 @@
-#include "../../include/GUI/PrintToConsoleMessage.h"
+#include "GUI/PrintToConsoleMessage.h"
 
 extern std::wstring g_emptyString;
 

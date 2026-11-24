@@ -1,9 +1,6 @@
 #include <windows.h>
 #include "SoundProjectMap.h"  // verified class header (tools/adopt.py)
-// Keep the legacy map key's class tag distinct from the standard string typedef.
-#define wstring SoundManagerStandardWString
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
-#undef wstring
 
 class MusicController {
 public:

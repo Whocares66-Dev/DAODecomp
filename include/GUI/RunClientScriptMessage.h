@@ -1,45 +1,17 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual ClassInfo* GetType();
-    virtual Message* Clone();
-    virtual void InitType();
-    virtual void unk3();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-}
 namespace GUI {
-class GUIMessage : public Messages::Message {
-public:
-    __forceinline Messages::ClassInfo* GetType() {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    struct GetType { static unsigned int s_guard; };
-    virtual ~GUIMessage();
-    static Messages::ClassInfo s_classInfo;
-};
 class RunClientScriptMessage : public GUIMessage {
 public:
     RunClientScriptMessage();
     RunClientScriptMessage(const RunClientScriptMessage& other);
-    virtual Messages::ClassInfo* GetType();
+    virtual void* GetType();
     struct GetType { static unsigned int s_guard; };
-    virtual RunClientScriptMessage* Clone();
+    virtual void* Clone();
     virtual void InitType();
     virtual ~RunClientScriptMessage();
-    virtual void Read_UInt(void* stream);
+    virtual void Read(void* stream);
     static void* Create();
     static Messages::ClassInfo s_classInfo;
     std::wstring name;

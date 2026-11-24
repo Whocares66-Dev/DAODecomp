@@ -1,24 +1,15 @@
 #pragma once
-#include <windows.h>
-namespace ECBase { class ECString; }
-namespace std {
-template<class K, class V> class map {
-public:
-    void* find(void* out, void* key);
-    int* operator[](void* key);
-};
-}
-template<class T> class WStringMap : public std::map<ECBase::ECString, T> {
-public:
-    WStringMap(T default_value);
-    void ClearAndDeleteValues();
-    ~WStringMap();
-    char pad[0x2c];
-};
+// The sound projects by name: a WStringMap of SoundProject pointers (0x2C bytes), its default 0 (0x005B8B40 pushes 0
+// for the map's constructor). The destructor 0x005B8B50 deletes every project through ClearAndDeleteValues
+// (0x005B7BC0, by its thunk 0x005B8330).
+#include "WStringMap.h"
+
+class SoundProject;
+
 class SoundProjectMap {
 public:
     SoundProjectMap();
     ~SoundProjectMap();
-    unsigned char LoadProject(void* name, unsigned char precache);
-    WStringMap<void*> map;
+    unsigned char LoadProject(void* name, unsigned char precache);  // 0x005B9620: an ECString (size read at +0x14)
+    WStringMap<SoundProject*> map;
 };

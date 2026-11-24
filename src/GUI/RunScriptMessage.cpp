@@ -1,4 +1,4 @@
-#include "../../include/GUI/RunScriptMessage.h"
+#include "GUI/RunScriptMessage.h"
 
 // From src/GUI/0x00525370_GUI_RunScriptMessage_RunScriptMessage.cpp
 // FUNCTION: 0x00525370
@@ -27,7 +27,10 @@ void* GUI::RunScriptMessage::GetType()
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
-        GUI::GUIMessage::GetType();
+        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0) {
+            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
+            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
     }
     return &s_classInfo;

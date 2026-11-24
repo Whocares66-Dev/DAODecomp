@@ -1,9 +1,6 @@
 // Candidate for 0x005BD660 SoundManager::Initialize.
 
-// SoundProjectMap uses an opaque string key in its recovered map declaration.
-#define wstring SoundProjectMapStringKey
 #include "SoundProjectMap.h"  // verified class header (tools/adopt.py)
-#undef wstring
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
 #include "ECBase/ECString.h"

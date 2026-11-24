@@ -1,4 +1,4 @@
-#include "../../include/GUI/RunClientScriptMessage.h"
+#include "GUI/RunClientScriptMessage.h"
 
 // From src/GUI/0x005252A0_GUI_RunClientScriptMessage_RunClientScriptMessage.cpp
 // FUNCTION: 0x005252A0
@@ -22,12 +22,15 @@ void* GUI::RunClientScriptMessage::Create()
 
 // From src/GUI/0x00525C10_GUI_RunClientScriptMessage_GetType.cpp
 // FUNCTION: 0x00525C10
-Messages::ClassInfo* GUI::RunClientScriptMessage::GetType()
+void* GUI::RunClientScriptMessage::GetType()
 {
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
-        GUI::GUIMessage::GetType();
+        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0) {
+            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
+            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
     }
     return &s_classInfo;
@@ -35,7 +38,7 @@ Messages::ClassInfo* GUI::RunClientScriptMessage::GetType()
 
 // From src/GUI/0x00525C50_GUI_RunClientScriptMessage_Clone.cpp
 // FUNCTION: 0x00525C50
-GUI::RunClientScriptMessage* GUI::RunClientScriptMessage::Clone()
+void* GUI::RunClientScriptMessage::Clone()
 {
     return new RunClientScriptMessage(*this);
 }
