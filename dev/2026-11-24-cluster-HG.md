@@ -75,6 +75,15 @@ is `CreateResource(DataHandle, GFxResourceBindData*, GFxLoadStates*) const`; bod
    FUN_0094F640 = a task with a GFxResource at +0x2C) needs GFxLoadStates' BuildURL/OpenFile (0x0091DDC0 /
    0x0091DD20) declared and the real GFxMovieRoot (the queue entries read root->unk28->unk14 and call 0x0094E4C0 and
    0x00955E30).
+
+## HG3 (blocked at start)
+
+HG3 needs HG2's gfx/GFxAction.h (GASLocalFrame 0x4C, GASEnvironment 0xE4) as its base. At origin/master d4ee5c55e that work is
+not there: gfx GASLocalFrame is still the 0x20-byte one (Variables, PrevFrame, SuperThis, LocallyDeclaredFuncs) and the
+HG2 notes section is absent. HG2 sits on branch worktree-agent-aef339bd143874227 (commits e32efd47d, dcaadb06e), not yet on
+master. No conversion was started: converting the units (starting with 0x00981B70, which reads GASLocalFrame container/entry/
+a/b by offset) onto layouts that are about to change would be redone. Baseline: 0x00981B70 MATCHes under the current
+private-copy headers. Restart HG3 once HG2 is merged.
 ## HG2 (2026-11-24): ActionScript class layer, first slice
 
 Measured with scratch/hg2/measure.py: every unit reaching a changed gfx header (25) plus the changed files, 10 jobs,
@@ -115,3 +124,14 @@ Left, with causes:
   No unit was converted in this slice; 0x00981B70 (pad-based `GASAsFunctionObject::Call`, includes GASLocalFrame.h) is the
   first one to do, then the GASEnvironment.h users.
 - GASExecuteTag subclasses and the GFxTask chain: not started.
+
+HG3 update (after HG2 merged): 0x00981B70 is not a convert-in-place unit. The exe's function is
+`GASAsFunctionObject::Call(Args*, Ref*, const char* methodName)` on a class with its own members (ByteCode*/action buffer at +0x3C,
+start/length +0x4C/+0x50, parameter array at +0x54/+0x58, Function2 flags +0x5C.., ExecType, register count), reading the
+environment's members by offset (+0x68 locals, +0x74 target, +0x78 string context with builtin strings at +0xE0/+0xE4/+0xF0/
++0xFC/+0x100/+0x104, +0x290 global object, frames at +0xD8) and building GASSuperObject/GASArrayObject (0x48 bytes) itself. gfx has
+GASAsFunctionDef::Invoke(const GASFnCall&, GASLocalFrame*, GASEnvironment*) with a different split (the Scaleform version differs:
+the environment's members are protected, the function object and the 0x48-byte GASObject do not exist in gfx). Converting it, and
+the ~300 units that share its private GASValue/State/Interface copies, first needs gfx classes for the exe's GASFunctionObject /
+GASAsFunctionObject / GASObject (0x48) / GASFnCall (0x24) / builtin table (0x260) written from their constructors; none of that was
+started. No file changed beyond notes.
