@@ -84,3 +84,43 @@ HG2 notes section is absent. HG2 sits on branch worktree-agent-aef339bd143874227
 master. No conversion was started: converting the units (starting with 0x00981B70, which reads GASLocalFrame container/entry/
 a/b by offset) onto layouts that are about to change would be redone. Baseline: 0x00981B70 MATCHes under the current
 private-copy headers. Restart HG3 once HG2 is merged.
+## HG2 (2026-11-24): ActionScript class layer, first slice
+
+Measured with scratch/hg2/measure.py: every unit reaching a changed gfx header (25) plus the changed files, 10 jobs,
+against HEAD 307be16db exported with git archive. No MATCH lost, no new no-compile, 4 addresses moved between files.
+
+Done (gfx/ is now the one definition for these, matching the exe):
+- GASLocalFrame (0x4C): Variables +0x10, GPtr PrevFrame +0x14, SuperThis +0x18 (0x00938D10 stores 0 there at its end),
+  LocallyDeclaredFuncs +0x1C as `ghash_set<GASFunctionObject*>` (12-byte entries, hash of the pointer's four bytes),
+  three words +0x20..+0x28 (copies of the call's Env, NArgs, FirstArgBottomIndex: 0x00981B70 stores args+0x18/0x1C/0x20 there),
+  two GASValue at +0x2C and +0x3C. (The earlier note "no PrevFrame/SuperThis" was wrong: +0x14 is a released pointer,
+  +0x18 is cleared by 0x00938D10.) Destructor 0x00938F40 and GASEnvironment::CreateNewLocalFrame 0x00939360 MATCH in
+  GFxAction_unit.cpp (the root GASLocalFrame.cpp is removed; its two functions live there now).
+- GASEnvironment (0xE4): no `Variables` member (the CallStack paged stack is at +0x84 right after IsInvalidTarget at +0x80),
+  RecursionGuards +0xA8 is `garray<ghash_uncached<const void*, RecursionDescr>>` (16-byte entries), `garray<GASUnknown_00934B50>`
+  (12-byte elements, only the third word cleared) at +0xB4, a GASValue constructed UNSET at +0xC0, volatile int +0xD0,
+  char +0xD4, LocalFrames +0xD8. Constructor 0x0096C750 and destructor 0x0096C7F0 MATCH in GFxAction_unit.cpp (out of line
+  now, virtual destructor, virtual IsVerboseActionErrors). GFxSprite_unit.cpp and GFxAction_unit.cpp no longer call the
+  removed env GetMember/SetMember/DeleteMember/VisitMembers; ForceReleaseLocalFrames walks LocalFrames (no exe evidence).
+- GASValue::IsFunction is `Type == FUNCTION || Type == FUNCTION_11` (0x00938D10 and the GASFnCall constructor test types 8 and 11).
+
+Left, with causes:
+- **GFxSprite size/offsets**: the sprite flag read by GFxSetBackgroundColor (`if (!sprite[0x6A])`, +0x1A8) is Level; with the env
+  at 0xE4 the gfx sprite puts Level at +0x1A4, so one 4-byte member is missing before ASEnvironment (gfx env offset 0xC0, the
+  exe needs 0xC4 if the env is as mapped). Not settled: needs the sprite constructor/destructor from the exe.
+- **GASEnvironment::IsVerboseActionErrors 0x00930CF0** in gfx differs by one byte: GFxMovieRoot::SuppressActionErrors is at
+  +0xE8 in the exe, +0xCC in gfx/GFxPlayerImpl.h (the movie root layout is a separate job). The root GASEnvironment.cpp keeps it.
+- **GASGlobalContext**: the exe's GASStringBuiltinManager base is 0x260 bytes (members m270.. start at +0x270), gfx's is 0x240:
+  eight more builtin strings (GASBuiltinConst_Count_ 139 against 131 if StringManager is the same size). Their positions in the
+  enum decide every GASBuiltin_ constant the one-function units pass, so the table must be read from the exe first. The
+  destructor 0x00939530 order (m298 StandardMemberMap, +0x294 GFxExtensions, +0x290 pGlobal, +0x278, +0x274, +0x270) fits
+  gfx's members plus three more hash members and 0x14 unknown bytes at +0x27C.
+- **GASLocalFrame::ReleaseFramesForLocalFuncs 0x00938D10** is within a few instructions (type test, `get` on the set returns a
+  pointer into the entry at +4 in the exe); left without an annotation.
+- **Root headers (GASLocalFrame.h, GASEnvironment.h, GASGlobalContext.h, GASFnCall.h, GASObjectInterface.h) are still
+  separate definitions**: about 300 one-function units include them and each defines private GASValue/GASObject/State/Value/
+  Entry next to them, so forwarding a root header to gfx breaks every includer at once. They convert only unit by unit onto the
+  real classes (GASObject must match the exe first: private copies show members up to +0x48 on some, gfx's GASObject is 0x30).
+  No unit was converted in this slice; 0x00981B70 (pad-based `GASAsFunctionObject::Call`, includes GASLocalFrame.h) is the
+  first one to do, then the GASEnvironment.h users.
+- GASExecuteTag subclasses and the GFxTask chain: not started.

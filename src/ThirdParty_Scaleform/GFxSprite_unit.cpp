@@ -1759,9 +1759,6 @@ bool GFxSprite::GetMember(GASEnvironment* envArg, GASStringContext *scArg, const
         return true;
     }
 
-    if (ASEnvironment.GetMember(nameArg, valArg))
-    return true;
-
     GFxASCharacter* chVar = DisplayList.GetCharacterByName(ASEnvironment.GetSC(), nameArg);
     if (chVar)
     {
@@ -2126,14 +2123,11 @@ void GFxSprite::VisitMembers(GASStringContext *scArg, MemberVisitor *visitorArg,
     if (visitFlagsArg & VisitMember_ChildClips)
     DisplayList.VisitMembers(visitorArg, visitFlagsArg);
     GFxASCharacter::VisitMembers(scArg, visitorArg, visitFlagsArg);
-    ASEnvironment.VisitMembers(visitorArg, visitFlagsArg);
 }
 
 bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString& nameArg)
 {
-    if (GFxASCharacter::DeleteMember(scArg, nameArg))
-    return true;
-    return ASEnvironment.DeleteMember(nameArg);
+    return GFxASCharacter::DeleteMember(scArg, nameArg);
 }
 
 GASObject* GFxSprite::GetASObject ()

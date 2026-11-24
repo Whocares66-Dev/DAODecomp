@@ -52,7 +52,8 @@ class GASValue
         FUNCTION,
         PROPERTY,
 
-        UNSET
+        UNSET,
+        FUNCTION_11
     };
 
     struct TypeDesc
@@ -174,7 +175,7 @@ class GASValue
     void SetPropFlags(UByte fArg) { T.PropFlags = fArg; }
 
     bool IsObject() const { return T.Type == OBJECT; }
-    bool IsFunction() const { return T.Type == FUNCTION; }
+    bool IsFunction() const { return T.Type == FUNCTION || T.Type == FUNCTION_11; }
     bool IsUndefined() const { return T.Type == UNDEFINED; }
     bool IsCharacter() const { return T.Type == CHARACTER; }
     bool IsString() const { return T.Type == STRING; }
