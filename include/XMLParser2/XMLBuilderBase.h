@@ -1,16 +1,5 @@
 #pragma once
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring&);
-    wstring(const wchar_t*);
-    wstring(const unsigned short*);
-    wstring(const wchar_t*, int);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
 namespace XMLParser2 {
 class IBuilder {
 public:
@@ -26,7 +15,7 @@ public:
     virtual void EndElement(unsigned short* name);
     virtual void Characters(void* text, int length);
     virtual void vf10(void* a, void* b);
-    virtual void vf14(const std::wstring& name);
+    virtual void vf14(const ECBase::ECString& name);
     virtual void vf18(void* a);
     static void __cdecl StartElementCallback(void* userData, void* name, void* attributes);
     static void __cdecl EndElementCallback(void* userData, void* name);

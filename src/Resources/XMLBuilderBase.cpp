@@ -1,8 +1,7 @@
-// The owner header retains its legacy std::wstring declaration. Give the
-// verified header's basic_string typedef a distinct local spelling.
-#define wstring ECStringWideString
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef wstring
+// The exe has the pool string's (pointer, count) constructor out of line (0x004C2540).
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
+    const wchar_t* text, ECBase::PoolString::size_type count);
 #include "../../include/XMLParser2/XMLBuilderBase.h"
 
 void __cdecl XML_SetUserData(void* parser, void* userData);
@@ -26,7 +25,7 @@ namespace std {
 template<> class basic_stringstream<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > : public ios_base {
 public:
     basic_stringstream();
-    void* ResetWideStringStream(wstring s);
+    void* ResetWideStringStream(ECBase::PoolString s);
     int pad[(0x88 - sizeof(ios_base)) / 4];
 };
 }
@@ -41,16 +40,16 @@ public:
 }
 
 namespace Online {
-class NameValueMap : public stdext::hash_map<std::wstring, std::wstring> {
+class NameValueMap : public stdext::hash_map<ECBase::ECString, ECBase::ECString> {
 public:
-    NameValueMap(std::wstring);
+    NameValueMap(ECBase::ECString);
 };
 }
 
 namespace XMLParser2 {
 class XMLAttributes : public Online::NameValueMap {
 public:
-    __forceinline XMLAttributes() : Online::NameValueMap(std::wstring()) {}
+    __forceinline XMLAttributes() : Online::NameValueMap(ECBase::ECString()) {}
     ~XMLAttributes();
 };
 }
@@ -80,7 +79,7 @@ void __cdecl XMLParser2::XMLBuilderBase::StartElementCallback(void* userData, vo
 // FUNCTION: 0x00852410
 void XMLParser2::XMLBuilderBase::EndElement(unsigned short* name)
 {
-    vf14(std::wstring(name));
+    vf14(ECBase::ECString((const wchar_t*)name));
 }
 
 // From src/Resources/0x00852480_XMLParser2_XMLBuilderBase_XMLBuilderBase.cpp
@@ -102,7 +101,7 @@ XMLParser2::XMLBuilderBase::XMLBuilderBase(void* parser) {
 // FUNCTION: 0x00852530
 void XMLParser2::XMLBuilderBase::Characters(void* text, int length) {
     std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > ss;
-    ss.ResetWideStringStream(std::wstring((const wchar_t*)text, length));
+    ss.ResetWideStringStream(ECBase::PoolString((const wchar_t*)text, length));
     this->vf18(&ss);
 }
 
@@ -114,10 +113,10 @@ void XMLParser2::XMLBuilderBase::StartElement(void* name, void* attributes)
     XMLAttributes map;
     unsigned short** attrs = (unsigned short**)attributes;
     for (int i = 0; attrs[i] != 0; i += 2) {
-        std::wstring key((const wchar_t*)attrs[i]);
+        ECBase::ECString key((const wchar_t*)attrs[i]);
         ECBase::ECString* v = (ECBase::ECString*)map.operator[](&key);
         v->Assign((const wchar_t*)attrs[i + 1]);
     }
-    this->vf10(&std::wstring((const wchar_t*)name), &map);
+    this->vf10(&ECBase::ECString((const wchar_t*)name), &map);
 }
 

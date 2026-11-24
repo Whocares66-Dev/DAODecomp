@@ -10,8 +10,8 @@ namespace Animation {
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
 public:
     struct Node {
-        std::wstring name;
-        std::wstring text;
+        ECBase::ECString name;
+        ECBase::ECString text;
         float unk38;
         int unk3C, unk40, unk44, unk48;
     };
@@ -27,7 +27,7 @@ private:
     NodeVector nodesA;
     NodeVector nodesB;
     int ptrs[4];
-    std::wstring text;
+    ECBase::ECString text;
     int unk54;
 };
 }
