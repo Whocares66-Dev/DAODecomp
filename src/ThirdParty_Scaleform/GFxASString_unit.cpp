@@ -6,22 +6,24 @@
 // FUNCTION: 0x0097FCD0
 UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)
 {
-    return (UInt32)GFxString::BernsteinHashFunctionCIS(charArg, lengthArg) & Flag_HashMask;
+    UInt32 hashed = (UInt32)GFxString::BernsteinHashFunctionCIS(charArg, lengthArg);
+    return hashed & Flag_HashMask;
 }
 
 // FUNCTION: 0x009807E0
 void GASString::operator = (const char* strArg)
 {
-    AssignNode(GetManager()->CreateStringNode(strArg, strlen(strArg)));
+    size_t len = strlen(strArg);
+    GASStringNode* made = GetManager()->CreateStringNode(strArg, len);
+    AssignNode(made);
 }
 
 // FUNCTION: 0x009802B0
 void GASStringNode::ReleaseNode()
 {
-    GASSERT(RefCount == 0);
-
-    if ((pLower != this) && pLower)
-    pLower->Release();
+    GASStringNode* lowered = pLower;
+    if (lowered != this && lowered != 0)
+        lowered->Release();
     pManager->StringSet.remove(this);
     pManager->FreeStringNode(this);
 }
@@ -30,63 +32,46 @@ void GASStringNode::ReleaseNode()
 void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
 {
     pLog = logArg;
-    FileName= filenameArg ? filenameArg : "";
+    if (filenameArg == 0)
+        filenameArg = "";
+    FileName = filenameArg;
 }
 
 // FUNCTION: 0x0097FD70
 void GASStringManager::AllocateStringNodes()
 {
-    StringNodePage* pageVar = (StringNodePage*) GALLOC(sizeof(StringNodePage));
+    StringNodePage* page = (StringNodePage*) GALLOC(sizeof(StringNodePage));
+    if (page == 0)
+        return;
 
-    if (pageVar)
+    page->pNext = pStringNodePages;
+    pStringNodePages = page;
+    for (UInt k = 0; k < StringNodePage::StringNodeCount; k++)
     {
-        pageVar->pNext = pStringNodePages;
-        pStringNodePages = pageVar;
-
-        for (UInt iVar=0; iVar < StringNodePage::StringNodeCount; iVar++)
-        {
-            GASStringNode *nodeVar = &pageVar->Nodes[iVar];
-
-            nodeVar->pData = 0;
-
-            nodeVar->pManager = this;
-
-            nodeVar->pNextAlloc = pFreeStringNodes;
-            pFreeStringNodes = nodeVar;
-        }
-    }
-    else
-    {
-
-        GASSERT(1);
+        GASStringNode* fresh = page->Nodes + k;
+        fresh->pData = 0;
+        fresh->pManager = this;
+        fresh->pNextAlloc = pFreeStringNodes;
+        pFreeStringNodes = fresh;
     }
 }
 
 // FUNCTION: 0x0097FDB0
 void GASStringManager::AllocateTextBuffers()
 {
-
-    void* ppVar = GALLOC(sizeof(TextPage) + 8);
-    TextPage* pageVar = (TextPage*) ((((UPInt)ppVar)+7) & ~7);
-
-    if (pageVar)
+    void* raw = GALLOC(sizeof(TextPage) + 8);
+    TextPage* page = (TextPage*) (((UPInt)raw + 7) & ~(UPInt)7);
+    if (page != 0)
     {
-        pageVar->pMem = ppVar;
-
-        pageVar->pNext = pTextBufferPages;
-        pTextBufferPages = pageVar;
-
-        for (UInt iVar=0; iVar < TextPage::BuffCount; iVar++)
+        page->pMem = raw;
+        page->pNext = pTextBufferPages;
+        pTextBufferPages = page;
+        for (UInt k = 0; k < TextPage::BuffCount; k++)
         {
-            TextPage::Entry *peVar = pageVar->Entries + iVar;
-            peVar->pNextAlloc = pFreeTextBuffers;
-            pFreeTextBuffers = peVar;
+            TextPage::Entry* slot = &page->Entries[k];
+            slot->pNextAlloc = pFreeTextBuffers;
+            pFreeTextBuffers = slot;
         }
-    }
-    else
-    {
-
-        GASSERT(1);
     }
 }
 
@@ -95,126 +80,109 @@ char* GASStringManager::AllocTextBuffer(size_t lengthArg)
 {
     if (lengthArg < TextPage::BuffSize)
     {
-        if (!pFreeTextBuffers)
-        AllocateTextBuffers();
-
-        char *buffVar = 0;
-        if (pFreeTextBuffers)
+        if (pFreeTextBuffers == 0)
+            AllocateTextBuffers();
+        char* out = 0;
+        TextPage::Entry* head = pFreeTextBuffers;
+        if (head != 0)
         {
-            buffVar = pFreeTextBuffers->Buff;
-            pFreeTextBuffers = pFreeTextBuffers->pNextAlloc;
+            out = head->Buff;
+            pFreeTextBuffers = head->pNextAlloc;
         }
-        return buffVar;
+        return out;
     }
-
     return (char*)GALLOC(lengthArg + 1);
 }
 
 // FUNCTION: 0x0097FE50
 void GASStringManager::FreeTextBuffer(char* bufferArg, size_t lengthArg)
 {
-
-    GASSERT(bufferArg);
-
     if (lengthArg < TextPage::BuffSize)
     {
-
-        ptrdiff_t deltaVar = &reinterpret_cast<TextPage::Entry*>(0)->Buff[0] - (char*)0;
-        TextPage::Entry* entryVar = reinterpret_cast<TextPage::Entry*>(bufferArg - deltaVar);
-
-        entryVar->pNextAlloc = pFreeTextBuffers;
-        pFreeTextBuffers = entryVar;
+        TextPage::Entry* slot = (TextPage::Entry*)(bufferArg - offsetof(TextPage::Entry, Buff));
+        slot->pNextAlloc = pFreeTextBuffers;
+        pFreeTextBuffers = slot;
         return;
     }
-
     GFREE(bufferArg);
 }
 
 // FUNCTION: 0x0097FE70
 char* GASStringManager::AllocTextBuffer(const char* bufferArg, size_t lengthArg)
 {
-    char *buffVar = AllocTextBuffer(lengthArg);
-    if (buffVar)
+    char* dest = AllocTextBuffer(lengthArg);
+    if (dest != 0)
     {
-        memcpy(buffVar, bufferArg, lengthArg);
-        buffVar[lengthArg] = 0;
+        memcpy(dest, bufferArg, lengthArg);
+        dest[lengthArg] = 0;
     }
-    return buffVar;
+    return dest;
 }
 
 // FUNCTION: 0x0097FEA0
 bool operator == (GASStringNode* nodeArg, const GASStringKey &strArg)
 {
     if (nodeArg->Size != strArg.Length)
-    return 0;
+        return false;
     return strncmp(nodeArg->pData, strArg.pStr, strArg.Length) == 0;
 }
 
 // FUNCTION: 0x00980310
 GASStringNode* GASStringManager::CreateConstStringNode(const char* strArg, size_t lengthArg, UInt32 stringFlagsArg)
 {
-    GASStringNode* nodeVar;
-    GASStringKey keyVar(strArg, GASString::HashFunction(strArg, lengthArg), lengthArg);
-
-    if (StringSet.get_alt(keyVar, &nodeVar))
+    GASStringNode* found;
+    GASStringKey probe(strArg, GASString::HashFunction(strArg, lengthArg), lengthArg);
+    if (StringSet.get_alt(probe, &found))
     {
-
-        nodeVar->HashFlags |= stringFlagsArg;
-        return nodeVar;
+        found->HashFlags |= stringFlagsArg;
+        return found;
     }
 
-    if ((nodeVar = AllocStringNode()) != 0)
+    found = AllocStringNode();
+    if (found != 0)
     {
-        nodeVar->RefCount = 0;
-        nodeVar->Size = (UInt)lengthArg;
-        nodeVar->pData = strArg;
-        nodeVar->HashFlags= (UInt32)(keyVar.HashValue | GASString::Flag_ConstData | stringFlagsArg);
-        nodeVar->pLower = 0;
-
-        StringSet.add(nodeVar);
-        return nodeVar;
+        found->RefCount = 0;
+        found->Size = (UInt)lengthArg;
+        found->pData = strArg;
+        found->HashFlags = (UInt32)(probe.HashValue | GASString::Flag_ConstData | stringFlagsArg);
+        found->pLower = 0;
+        StringSet.add(found);
+        return found;
     }
-
     return &EmptyStringNode;
 }
 
 // FUNCTION: 0x009803E0
 GASStringNode* GASStringManager::CreateStringNode(const char* strArg, size_t lengthArg)
 {
-    GASStringNode* nodeVar;
-    GASStringKey keyVar(strArg, GASString::HashFunction(strArg, lengthArg), lengthArg);
+    GASStringNode* found;
+    GASStringKey probe(strArg, GASString::HashFunction(strArg, lengthArg), lengthArg);
+    if (StringSet.get_alt(probe, &found))
+        return found;
 
-    if (StringSet.get_alt(keyVar, &nodeVar))
-    return nodeVar;
-
-    if ((nodeVar = AllocStringNode()) != 0)
+    found = AllocStringNode();
+    if (found != 0)
     {
-        nodeVar->pData = AllocTextBuffer(strArg, lengthArg);
-
-        if (nodeVar->pData)
+        found->pData = AllocTextBuffer(strArg, lengthArg);
+        if (found->pData != 0)
         {
-            nodeVar->RefCount = 0;
-            nodeVar->Size = (UInt)lengthArg;
-            nodeVar->HashFlags= (UInt32)keyVar.HashValue;
-            nodeVar->pLower = 0;
-
-            StringSet.add(nodeVar);
-            return nodeVar;
+            found->RefCount = 0;
+            found->Size = (UInt)lengthArg;
+            found->HashFlags = (UInt32)probe.HashValue;
+            found->pLower = 0;
+            StringSet.add(found);
+            return found;
         }
-        else
-        {
-            FreeStringNode(nodeVar);
-        }
+        FreeStringNode(found);
     }
-
     return &EmptyStringNode;
 }
 
 // FUNCTION: 0x009804B0
 GASStringNode* GASStringManager::CreateStringNode(const char* strArg)
 {
-    if (!strArg)
-    return &EmptyStringNode;
+    if (strArg == 0)
+        return &EmptyStringNode;
     return CreateStringNode(strArg, strlen(strArg));
 }
 
@@ -222,41 +190,37 @@ GASStringNode* GASStringManager::CreateStringNode(const char* strArg)
 GASStringNode* GASStringManager::CreateStringNode(const char* str1Arg, size_t l1Arg,
 const char* str2Arg, size_t l2Arg)
 {
-    GASStringNode* nodeVar;
-    size_t lengthVar = l1Arg + l2Arg;
-    char* bufferVar = AllocTextBuffer(lengthVar);
-
-    if (bufferVar)
+    size_t total = l1Arg + l2Arg;
+    char* joined = AllocTextBuffer(total);
+    if (joined != 0)
     {
-        if (l1Arg > 0) memcpy(bufferVar, str1Arg, l1Arg);
-        if (l2Arg > 0) memcpy(bufferVar + l1Arg, str2Arg, l2Arg);
-        bufferVar[lengthVar] = 0;
+        GASStringNode* found;
+        if (l1Arg > 0)
+            memcpy(joined, str1Arg, l1Arg);
+        if (l2Arg > 0)
+            memcpy(joined + l1Arg, str2Arg, l2Arg);
+        joined[total] = 0;
 
-        GASStringKey keyVar(bufferVar, GASString::HashFunction(bufferVar, lengthVar), lengthVar);
-
-        if (StringSet.get_alt(keyVar, &nodeVar))
+        GASStringKey probe(joined, GASString::HashFunction(joined, total), total);
+        if (StringSet.get_alt(probe, &found))
         {
-            FreeTextBuffer(bufferVar, lengthVar);
-            return nodeVar;
+            FreeTextBuffer(joined, total);
+            return found;
         }
 
-        if ((nodeVar = AllocStringNode()) != 0)
+        found = AllocStringNode();
+        if (found != 0)
         {
-            nodeVar->RefCount = 0;
-            nodeVar->Size = (UInt)lengthVar;
-            nodeVar->pData = bufferVar;
-            nodeVar->HashFlags= (UInt32)keyVar.HashValue;
-            nodeVar->pLower = 0;
-
-            StringSet.add(nodeVar);
-            return nodeVar;
+            found->RefCount = 0;
+            found->Size = (UInt)total;
+            found->pData = joined;
+            found->HashFlags = (UInt32)probe.HashValue;
+            found->pLower = 0;
+            StringSet.add(found);
+            return found;
         }
-        else
-        {
-            FreeTextBuffer(bufferVar, lengthVar);
-        }
+        FreeTextBuffer(joined, total);
     }
-
     return &EmptyStringNode;
 }
 
