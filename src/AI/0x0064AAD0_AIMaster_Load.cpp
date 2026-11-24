@@ -1,16 +1,4 @@
-// CAIEvent.h declares only the scalar BlockRef accessors. Complete that
-// declaration locally with the layout and list operations used by Load.
-namespace Gff4 { class Block; }
-#define GetRawDword(id, out) GetRawDword(id, out); \
-    Block* block; \
-    unsigned int unk4; \
-    unsigned int offset; \
-    BlockRef* GetGenericListField(BlockRef* result, unsigned int fieldId); \
-    void* GetGenericListElement(void* result, unsigned int index); \
-    unsigned int GetListCount(); \
-    void* ResolveStruct(void* outHandle)
 #include "CAIEvent.h"
-#undef GetRawDword
 
 class AIEventList {
 public:
@@ -29,15 +17,14 @@ int AIMaster::Load(Gff4::BlockRef* save)
 {
     int elem[2];
     int elemOut[2];
-    int handle[3];
+    Gff4::Handle handle;
     Gff4::BlockRef list;
-    int resolveOut[3];
 
     save->GetGenericListField(&list, 0x40f6);
     elem[0] = 0;
-    handle[0] = 0;
-    handle[1] = 0;
-    handle[2] = 0;
+    handle.block = 0;
+    handle.unk4 = 0;
+    handle.typeWord = 0;
     unsigned int count = list.GetListCount();
     unsigned int index = 0;
     if (count > 0) {
@@ -46,13 +33,10 @@ int AIMaster::Load(Gff4::BlockRef* save)
             elem[0] = p[0];
             elem[1] = p[1];
             if (elem[0] != 0) {
-                int* h = (int*)((Gff4::BlockRef*)elem)->ResolveStruct(resolveOut);
-                handle[0] = h[0];
-                handle[1] = h[1];
-                handle[2] = h[2];
-                if (handle[0] != 0) {
+                handle = ((Gff4::BlockRef*)elem)->ResolveStruct();
+                if (handle.block != 0) {
                     CAIEvent* ev = new CAIEvent();
-                    int ok = ev->ReadFromSave((Gff4::BlockRef*)handle);
+                    int ok = ev->ReadFromSave((Gff4::BlockRef*)&handle);
                     if (ok == 0) {
                         delete ev;
                     } else {

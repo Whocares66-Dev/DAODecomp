@@ -1,14 +1,8 @@
 #include "Gff4/BlockRef.h"
+#include "ECBase/ECString.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& o);
-    ~wstring();
-};
-}
 
 namespace Gff4 {
 
@@ -27,23 +21,19 @@ public:
 class Block {
 public:
     File* file;   // +0
-    void* ReadStringChecked(void* out, unsigned int offset, TypeWord typeWord);
+    ECBase::ECString ReadStringChecked(unsigned int offset, TypeWord typeWord);
 };
 
 
 }
 
 // FUNCTION: 0x00479960
-void* Gff4::BlockRef::GetStringById(void* out, unsigned int id, void* defaultValue)
+ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::ECString& defaultValue)
 {
-    volatile int tmp = 0;
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
     Gff4::Field* field = static_cast<Gff4::Field*>(view.FindFieldById(id));
-    if (field != 0) {
-        block->ReadStringChecked(out, unk4 + GetOffset(field), Gff4::ScopedTypeWord(field->typeWord));
-        return out;
-    }
-    ((std::wstring*)out)->std::wstring::wstring(*(const std::wstring*)defaultValue);
-    return out;
+    if (field != 0)
+        return block->ReadStringChecked(unk4 + GetOffset(field), Gff4::ScopedTypeWord(field->typeWord));
+    return defaultValue;
 }

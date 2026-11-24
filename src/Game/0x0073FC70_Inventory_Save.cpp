@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -11,14 +12,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    bool HasField(unsigned int id);
-    void GetStructFieldRef(void* out, unsigned int id);
-    void ResizeList(unsigned count);
-    void SetListElementDword(int index, int* value);
-    int pad[3];
-};
 }
 
 void __cdecl _invalid_parameter_noinfo();
@@ -166,7 +159,7 @@ void Inventory::Save(void* structure)
         return;
     Gff4::BlockRef outRef;
     blk->GetStructFieldRef(&outRef, 0x3f63);
-    if (outRef.pad[0] == 0)
+    if (outRef.block == 0)
         return;
     RecipeArray* rec = &craftingRecipes.GetAddress_0xC();
     SmartData::Attribute<int>* first = rec->begin;
