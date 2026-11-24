@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include "../../include/GraphicsStructures/ObjectNode.h"
+#include "Quaternion.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 inline Graphics::IAnimatableNode::~IAnimatableNode() {}
 inline Physics::ISimulatableNode::~ISimulatableNode() {}
@@ -96,7 +97,7 @@ public:
 };
 }
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 struct StringMap { void* FindOrDefault(void*); };
 struct MorphTmp { float x,y,z,w; };
 __forceinline void CopyMatrix(Math::Matrix4x4f* d,const Math::Matrix4x4f* s) {
@@ -413,8 +414,7 @@ void GraphicsStructures::ObjectNode::ResetToRestPose()
 {
     *(__m128*)&unk120 = *(const __m128*)&Vector3::Zero();
     *(__m128*)&unk130 = *(const __m128*)&Vector3::Zero();
-    struct { int a, b, c, d; } storage;
-    Math::VectorUA4f* local = new (&storage) Math::VectorUA4f(true);
+    Math::VectorUA4f* local = &Math::VectorUA4f(true);
     faceRotation.x = local->x;
     faceRotation.y = local->y;
     faceRotation.z = local->z;
@@ -607,7 +607,7 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
     }
 
     self->baked = 1;
-    self->owner->name.value() = g_emptyString;
+    self->owner->name = g_emptyString;
 }
 
 // FUNCTION: 0x0055E8E0
@@ -630,7 +630,7 @@ void GraphicsStructures::ObjectNode::SetRoom(void* room)
     roomId = id;
     ObjectNode** begin;
     ObjectNode** end;
-    ((Core::Vec*)&children)->GetVectorRange(&begin, &end);
+    children.GetRange(&begin, &end);
     ObjectNode** p = begin;
     ObjectNode** e = end;
     for (; p != e; ++p) {
@@ -643,11 +643,11 @@ void GraphicsStructures::ObjectNode::UpdateBindPose(void* parentMatrix)
 {
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;
-    Math::Matrix4x4f::FromQuaternionTranslation(&local90, &localRotation, &restTranslation);
+    Math::Matrix4x4f::FromQuaternionTranslation(local90.m, &localRotation.x, &restTranslation.x);
     Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f*)parentMatrix, &local90);
     void* begin;
     void* end;
-    ((Core::VectorBase*)&children)->GetVectorRange(&begin, &end);
+    children.GetRange((ObjectNode***)&begin, (ObjectNode***)&end);
     ObjectNode** p = (ObjectNode**)begin;
     ObjectNode** e = (ObjectNode**)end;
     while (p != e) {
@@ -687,8 +687,8 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(void* a1, void* a2, vo
     _mm_store_ps(&localTranslationSum.x,
                  _mm_add_ps(_mm_add_ps(_mm_load_ps(&unk120.x), _mm_load_ps(&restTranslation.x)),
                             _mm_load_ps(&unk130.x)));
-    Math::Matrix4x4f::FromQuaternionTranslation(&rotM, &Quaternion::Multiply(*(Quaternion*)&faceRotation, *(Quaternion*)&localRotation), &localTranslationSum);
-    Math::Matrix4x4f::FromScale(&scaleM, &localScale);
+    Math::Matrix4x4f::FromQuaternionTranslation(rotM.m, (float*)&Quaternion::Multiply(*(Quaternion*)&faceRotation, *(Quaternion*)&localRotation), &localTranslationSum.x);
+    Math::Matrix4x4f::FromScale(scaleM.m, &localScale.x);
     pm = Math::Matrix4x4f::Multiply(&tmpA, (Math::Matrix4x4f*)a1, &rotM);
     CopyMatrix(&local, pm);
     pm = Math::Matrix4x4f::Multiply(&tmpA, &local, &scaleM);
@@ -717,7 +717,7 @@ copyA2:
     {
         ObjectNode** begin;
         ObjectNode** end;
-        ((Core::Vector*)&children)->GetVectorRange(&begin, &end);
+        children.GetRange(&begin, &end);
         if (begin != end) {
             void** it = (void**)begin;
             do {
@@ -766,7 +766,7 @@ GraphicsStructures::ObjectNode::ObjectNode(Object* owner, ObjectNodeBlueprint* b
       materialInstance(0), owner(owner), unk158(1), physicsActor(0), dirty(0),
       boundSphere(0), roomId(-1), drawBatch(0), parent(0), blueprint(blueprint), baked(0)
 {
-    const Math::Matrix4x4f& id = Math::Matrix4x4f::GetIdentity();
+    const Math::Matrix4x4f& id = *(const Math::Matrix4x4f*)Math::Matrix4x4f::GetIdentity();
     worldMatrix.row[0] = id.row[0];
     worldMatrix.row[1] = id.row[1];
     worldMatrix.row[2] = id.row[2];
@@ -806,17 +806,17 @@ void GraphicsStructures::ObjectNode::AddChild(ObjectNode* child)
 }
 
 // FUNCTION: 0x0055F080
-std::vector<Math::Float4>* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(const std::wstring& name)
+ECBase::ECDynArray<Math::Float4>* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(const std::wstring& name)
 {
     if (!materialInstance)
         return 0;
 
     if (!materialInstance->GetVector4ArrayParameter((void*)&name)) {
-        std::vector<Math::Float4> values(0);
-        values.push_back(reinterpret_cast<const Math::Float4&>(*Math::VectorUA4f::Zero()));
+        ECBase::ECDynArray<Math::Float4> values(0);
+        values.push_back(*Math::Float4::Zero());
         materialInstance->SetVector4ArrayParameter((void*)&name, &values, false);
     }
-    return static_cast<std::vector<Math::Float4>*>(materialInstance->GetVector4ArrayParameter((void*)&name));
+    return static_cast<ECBase::ECDynArray<Math::Float4>*>(materialInstance->GetVector4ArrayParameter((void*)&name));
 }
 
 

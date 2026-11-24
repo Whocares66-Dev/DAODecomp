@@ -46,13 +46,13 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void* a, void* b, 
  LocalSphere sphereStorage;
  Math::Sphere& sphere = *(Math::Sphere*)sphereStorage.words;
  LocalBounds box;
- Math::Vector4f result(0,0,0,1);
+ __declspec(align(16)) Math::Matrix4x4f::Row result = {0,0,0,1};
  GetBounds(&sphere,&box);
  float* matrix = sub180.GetWorldMatrix();
- Math::Vector4f input(sphere.center.x,sphere.center.y,sphere.center.z,1);
- Math::Vector4f output;
+ __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x,sphere.center.y,sphere.center.z,1};
+ __declspec(align(16)) Math::Matrix4x4f::Row output;
  float* p = Math::Matrix4x4f::MultiplyVector4(&output.x,matrix,&input.x);
- if (&result.x != p) result = *(Math::Vector4f*)p;
+ if (&result.x != p) result = *(Math::Matrix4x4f::Row*)p;
  struct { Math::Vector3f xyz; float padding; } projected;
  Math::Vector3f& center=projected.xyz;
  float inv = result.w != 0 ? 1.0f/result.w : 1.0f;

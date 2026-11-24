@@ -12,7 +12,6 @@ namespace Math {
 class __declspec(align(16)) Sphere { public:
     virtual ~Sphere() {}
     Sphere();
-    int unk4,unk8,unkC;
     Vector4f center;
     float radius;
     Sphere(const void* c, float r) : center() {
