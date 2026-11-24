@@ -12,6 +12,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "StringMap.h"
+#include "Math/Vector3.h"
 
 namespace Graphics { class MaterialObject; }
 
@@ -19,13 +20,17 @@ namespace GraphicsStructures {
 class Morph : public virtual Multithreading::SynchSafePointerList<Morph> {
 public:
     // 0x24 bytes, vftable 0x00AF9CF0 (IMemoryFootprint's deleting destructor, GetMemoryFootprint). The constructor's
-    // default value (0x0056EB96): the three floats 0, +0x10..+0x18 0, +0x1C 1, +0x20 0.
+    // default value (0x0056EB96): the Vector3 (0, 0, 0), +0x10..+0x18 0, +0x1C 1, +0x20 0.
     class NodeInfo : public Graphics::IMemoryFootprint {
     public:
+        // inline: the Morph constructor builds its default value in place (0x0056EB96: fldz, three float stores after
+        // both vftable stores, which only a class-type member with its own constructor gives: a Vector3)
+        NodeInfo() : unk4(0.0f, 0.0f, 0.0f), unk10(0), unk14(0), unk18(0), unk1C(true), material(0) {}
         virtual void GetMemoryFootprint(int* main, int* other);   // 0x005690B0
         void VisitResources(void* visitor);                        // 0x00569110
         void ApplyMaterialParams(void* material, bool flag);       // 0x005696E0
-        float unk4, unk8, unkC;                                    // +0x04
+        void Release(void* manager);                               // 0x00569500 (~Morph passes its manager)
+        Vector3 unk4;                                              // +0x04
         int unk10;                                                 // +0x10 (ApplyMorph 0x0055B5B7 tests it)
         int unk14, unk18;                                          // +0x14
         bool unk1C;                                                // +0x1C

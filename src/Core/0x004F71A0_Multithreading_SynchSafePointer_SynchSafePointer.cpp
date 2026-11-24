@@ -1,32 +1,7 @@
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class MaterialShader;
-}
+// SynchSafePointer<T>::CopyFrom for the targets whose vbptr is at +4 (one body for the family, folded by the linker);
+// instantiated here on one of them, GraphicsStructures::Morph (vbtable 0x00AF9EF4 at +4).
+#include "GraphicsStructures/Morph.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 
-namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	void CopyFrom(const SynchSafePointer<T>& other);
-	void* target;
-	bool weak;
-};
-
-// FUNCTION: 0x004F71A0
-template <class T>
-void SynchSafePointer<T>::CopyFrom(const SynchSafePointer<T>& other) {
-	if (this != &other) {
-		target = other.target;
-		weak = other.weak;
-		if (target != 0) {
-			int* vbt = *(int**)((char*)target + 0x4);
-			SynchSafePointerListBase* list =
-				(SynchSafePointerListBase*)((char*)target + 0x4 + vbt[1]);
-			list->AddHolder(this, weak);
-		}
-	}
-}
-
-template void SynchSafePointer<Graphics::MaterialShader>::CopyFrom(const SynchSafePointer<Graphics::MaterialShader>& other);
-}
+// FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
+template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(const Multithreading::SynchSafePointer<GraphicsStructures::Morph>&);

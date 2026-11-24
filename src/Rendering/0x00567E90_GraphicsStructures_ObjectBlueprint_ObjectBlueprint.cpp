@@ -1,3 +1,5 @@
+// the old SynchSafePointerList stand-ins until this unit's target-class views leave fake std (dev/2026-11-24-cluster-SP.md)
+#define DAO_SSPL_LEGACY
 // The list header supplies its own minimal vector and base layout.
 // Keep its vector view distinct from the owning vectors used below.
 #define vector ListVector

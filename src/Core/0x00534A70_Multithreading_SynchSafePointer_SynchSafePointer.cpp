@@ -1,23 +1,7 @@
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	SynchSafePointer(void* object);
-	void* target;
-	unsigned char weak;
-};
-}
+// SynchSafePointer<T>::SynchSafePointer for the targets whose vbptr is at +4 (one body for the family, folded by the linker);
+// instantiated here on one of them, GraphicsStructures::Morph (vbtable 0x00AF9EF4 at +4).
+#include "GraphicsStructures/Morph.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 
-// FUNCTION: 0x00534A70
-Multithreading::SynchSafePointer<int>::SynchSafePointer(void* object) {
-	target = object;
-	weak = 0;
-	if (object != 0) {
-		int* vbt = *(int**)((char*)object + 0x4);
-		Multithreading::SynchSafePointerListBase* list =
-			(Multithreading::SynchSafePointerListBase*)((char*)object + 0x4 + vbt[1]);
-		list->AddHolder(this, false);
-	}
-}
+// FUNCTION: 0x00534A70 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer
+template Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer(void*);

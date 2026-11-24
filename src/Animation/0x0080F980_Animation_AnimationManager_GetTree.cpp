@@ -1,3 +1,5 @@
+// the old SynchSafePointerList stand-ins until this unit's target-class views leave fake std (dev/2026-11-24-cluster-SP.md)
+#define DAO_SSPL_LEGACY
 // The SDK and intrin.h declare these intrinsics with different pointer types.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset

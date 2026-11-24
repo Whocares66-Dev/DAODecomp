@@ -1,3 +1,5 @@
+// the old SynchSafePointerList stand-ins until this unit's target-class views leave fake std (dev/2026-11-24-cluster-SP.md)
+#define DAO_SSPL_LEGACY
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 // Isolate incompatible dependency snapshots in the verified list headers.

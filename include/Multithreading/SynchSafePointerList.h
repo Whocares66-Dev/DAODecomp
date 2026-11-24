@@ -1,10 +1,8 @@
 #pragma once
 
-// The real mode of SynchSafePointerListBase.h (after the real <vector>, no legacy renames): the real
-// Multithreading::SynchSafePointer and Mutex, none of the legacy stand-ins below.
-#if defined(_VECTOR_) && !defined(DAO_DECL_VECTOR) && !defined(DAO_DECL_MUTEX) && !defined(vector) && !defined(std) && !defined(ECBase) && !defined(ECDynArray) \
-    && !defined(Mutex) && !defined(Multithreading) && !defined(SynchSafePointerListBase) && !defined(SynchSafePointerList) \
-    && !defined(SafePointer) && !defined(SynchSafePointer) && !defined(Core) && !defined(mutex) && !defined(throw)
+// The real list on the real SynchSafePointerListBase and SynchSafePointer. DAO_SSPL_LEGACY (defined first by the ten
+// units listed in dev/2026-11-24-cluster-SP.md) selects the old stand-ins below; it retires with those units.
+#ifndef DAO_SSPL_LEGACY
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
