@@ -1,40 +1,11 @@
 // Candidate for 0x007BB3A0 GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage.
 
 #include "CharGenSelectBackgroundMessage.h"  // verified class header (tools/adopt.py)
-// Each standalone header repeats its base declarations. Keep those copies
-// private, but bind the actual selection messages to the shared GameMessage.
+#include "CharGenSelectClassMessage.h"
+#include "CharGenSelectRaceMessage.h"
+#include "CharGenSelectGenderMessage.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-namespace ClassSelectionMessages { using Messages::GameMessage; using Messages::ClassInfo; }
-namespace RaceSelectionMessages { using Messages::GameMessage; using Messages::ClassInfo; }
-namespace GenderSelectionMessages { using Messages::GameMessage; using Messages::ClassInfo; }
-#define DAO_SELECT_BASE_I(n) DAO_SELECT_BASE_##n
-#define DAO_SELECT_BASE(n) DAO_SELECT_BASE_I(n)
-#define DAO_SELECT_BASE_0 StandaloneGameMessage
-#define DAO_SELECT_BASE_1 GameMessage
-#define DAO_SELECT_BASE_2 StandaloneGameMessage
-#define DAO_SELECT_BASE_3 GameMessage
-#define DAO_SELECT_BASE_4 StandaloneGameMessage
-#define DAO_SELECT_BASE_5 GameMessage
-#define GameMessage DAO_SELECT_BASE(__COUNTER__)
-#define Messages ClassSelectionMessages
-#include "CharGenSelectClassMessage.h"  // verified class header (tools/adopt.py)
-#undef Messages
-#define Messages RaceSelectionMessages
-#include "CharGenSelectRaceMessage.h"  // verified class header (tools/adopt.py)
-#undef Messages
-#define Messages GenderSelectionMessages
-#include "CharGenSelectGenderMessage.h"  // verified class header (tools/adopt.py)
-#undef Messages
-#undef GameMessage
-#undef DAO_SELECT_BASE
-#undef DAO_SELECT_BASE_I
-#undef DAO_SELECT_BASE_0
-#undef DAO_SELECT_BASE_1
-#undef DAO_SELECT_BASE_2
-#undef DAO_SELECT_BASE_3
-#undef DAO_SELECT_BASE_4
-#undef DAO_SELECT_BASE_5
 
 class Stub {
 public:

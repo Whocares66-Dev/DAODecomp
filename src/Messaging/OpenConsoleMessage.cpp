@@ -24,7 +24,7 @@ void* OpenConsoleMessage::GetType()
 
 // From src/Messaging/0x00775F90_OpenConsoleMessage_InitType.cpp
 // FUNCTION: 0x00775F90
-void * OpenConsoleMessage::InitType()
+void OpenConsoleMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void * OpenConsoleMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779A10_OpenConsoleMessage_Create.cpp

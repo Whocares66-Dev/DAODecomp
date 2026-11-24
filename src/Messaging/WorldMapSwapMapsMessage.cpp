@@ -24,7 +24,7 @@ void* WorldMapSwapMapsMessage::GetType()
 
 // From src/Messaging/0x006FFE20_WorldMapSwapMapsMessage_InitType.cpp
 // FUNCTION: 0x006FFE20
-void* WorldMapSwapMapsMessage::InitType()
+void WorldMapSwapMapsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* WorldMapSwapMapsMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00700410_WorldMapSwapMapsMessage_Clone.cpp

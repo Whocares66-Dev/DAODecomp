@@ -23,7 +23,7 @@ void* ClearChanterBoardMessage::GetType()
 
 // From src/Messaging/0x007743B0_ClearChanterBoardMessage_InitType.cpp
 // FUNCTION: 0x007743B0
-void* ClearChanterBoardMessage::InitType()
+void ClearChanterBoardMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* ClearChanterBoardMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776850_ClearChanterBoardMessage_Create.cpp

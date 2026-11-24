@@ -1,9 +1,5 @@
 #include "MessageRegistry.h"
-// Expose the out-of-line GetType local-static guard without changing
-// the virtual declaration or adding any object storage.
-#define GetType GetType(); struct GetType { static int s_guard; }; typedef void* GetTypeSignature
 #include "PerformAbilityOnSelectedTargetMessage.h"
-#undef GetType
 
 struct ClassInfo {
     int unk0;

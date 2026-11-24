@@ -25,7 +25,7 @@ void* SelectNextCharacterMessage::GetType()
 
 // From src/Messaging/0x00773D50_SelectNextCharacterMessage_InitType.cpp
 // FUNCTION: 0x00773D50
-void * SelectNextCharacterMessage::InitType()
+void SelectNextCharacterMessage::InitType()
 {
     if ((DAT_00C33200 & 1) == 0) {
         DAT_00C33200 = DAT_00C33200 | 1;
@@ -39,7 +39,6 @@ void * SelectNextCharacterMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007762D0_SelectNextCharacterMessage_Create.cpp

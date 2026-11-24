@@ -3,19 +3,7 @@
 #include "MessageRegistry.h"
 // Supply the omitted GameMessage lazy-type guard at its declaration. The
 // other two class-info declarations remain unchanged.
-#define CLASSINFO_0 s_classInfo
-#define CLASSINFO_1 s_classInfo; struct GetType { static unsigned int s_guard; }
-#define CLASSINFO_2 s_classInfo
-#define CLASSINFO_SELECT_INNER(n) CLASSINFO_##n
-#define CLASSINFO_SELECT(n) CLASSINFO_SELECT_INNER(n)
-#define s_classInfo CLASSINFO_SELECT(__COUNTER__)
 #include "OpenConsoleMessage.h"
-#undef s_classInfo
-#undef CLASSINFO_SELECT
-#undef CLASSINFO_SELECT_INNER
-#undef CLASSINFO_2
-#undef CLASSINFO_1
-#undef CLASSINFO_0
 
 namespace Messages {
 class MessageReceiverStub {

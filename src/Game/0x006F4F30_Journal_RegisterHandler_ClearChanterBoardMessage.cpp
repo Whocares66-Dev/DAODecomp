@@ -1,9 +1,6 @@
 #include "MessageRegistry.h"
 
-// Complete the partial declarations locally without changing their layout.
-#define s_classInfo s_classInfo; __if_exists(GameMessage) { __if_not_exists(GetName) { struct GetType { static unsigned int s_guard; }; } }
 #include "ClearChanterBoardMessage.h"
-#undef s_classInfo
 
 #define HandleMessage(arg) HandleMessage(arg); __if_exists(Journal) { __if_not_exists(Journal::StaticClassInfo) { static int* StaticClassInfo(); void RegisterHandler_ClearChanterBoardMessage(); } }
 #include "Messages/Private/MemberFunctionMessageHandler.h"

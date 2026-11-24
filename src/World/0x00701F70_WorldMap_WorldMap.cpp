@@ -1,15 +1,7 @@
 #include "WorldMapSwapMapsMessage.h"  // verified class header (tools/adopt.py)
 // Recovered message headers embed independent versions of their base types.
-#define Message PreTransitionMessageBase
-#define GameMessage PreTransitionGameMessage
 #include "WorldMapPreTransitionMessage.h"
-#undef GameMessage
-#undef Message
-#define Message ClosedMessageBase
-#define GameMessage ClosedGameMessage
 #include "WorldMapClosedMessage.h"
-#undef GameMessage
-#undef Message
 #include "SmartData/IAttribute.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"

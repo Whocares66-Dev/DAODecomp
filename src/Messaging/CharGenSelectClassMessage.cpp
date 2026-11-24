@@ -31,7 +31,7 @@ void* CharGenSelectClassMessage::GetType()
 
 // From src/Messaging/0x00734AB0_CharGenSelectClassMessage_InitType.cpp
 // FUNCTION: 0x00734AB0
-void* CharGenSelectClassMessage::InitType()
+void CharGenSelectClassMessage::InitType()
 {
     if ((CharGenSelectClassMessage::GetType::s_guard & 1) == 0) {
         CharGenSelectClassMessage::GetType::s_guard = CharGenSelectClassMessage::GetType::s_guard | 1;
@@ -45,7 +45,6 @@ void* CharGenSelectClassMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00734B10_CharGenSelectClassMessage_GetName.cpp
