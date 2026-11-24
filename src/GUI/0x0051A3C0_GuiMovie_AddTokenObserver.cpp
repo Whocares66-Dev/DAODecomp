@@ -1,6 +1,4 @@
-#define wstring ObserverSDKWString
 #include <vector>
-#undef wstring
 #include <windows.h>
 #include "GUI/ScaleformTokenObserver.h"
 
@@ -10,11 +8,11 @@ public:
 };
 
 // FUNCTION: 0x0051A3C0
-unsigned int GuiMovie::AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra) {
-    std::wstring* lbl = label;
+unsigned int GuiMovie::AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra) {
+    ECBase::ECString* lbl = label;
     unsigned int result;
     if (HasTokenObserver(lbl)) {
-        void** p = (void**)((StringMap<std::wstring, void*>*)&objects)->FindOrDefault(label);
+        void** p = (void**)((StringMap<ECBase::ECString, void*>*)&objects)->FindOrDefault(label);
         GUI::ScaleformTokenObserver* o = (GUI::ScaleformTokenObserver*)*p;
         result = o->id;
         o->Rebind(*extra);

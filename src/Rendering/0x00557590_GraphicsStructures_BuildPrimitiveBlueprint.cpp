@@ -1,4 +1,3 @@
-#include <math.h>
 #include "dao_vc8_intrin.h"
 #include "ECMemory/StringAllocator.h"
 #include <string>

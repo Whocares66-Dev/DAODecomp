@@ -1,19 +1,7 @@
 #pragma once
+#include "ECBase/ECString.h"
 
 #include "Messages/Observer.h"
-
-namespace std {
-class wstring {
-public:
-    char unk0[0x1c];
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wstring* append(const void* arg);
-    wstring& operator=(const wstring& other);
-};
-}
 
 namespace std {
 template<class K, class V> class map {
@@ -31,16 +19,16 @@ public:
 class GuiMovie {
 public:
     char pad0[0x3c];
-    stdext::hash_map<std::wstring, void*> objects;
-    char pad1[0x84 - 0x3c - sizeof(stdext::hash_map<std::wstring, void*>)];
+    stdext::hash_map<ECBase::ECString, void*> objects;
+    char pad1[0x84 - 0x3c - sizeof(stdext::hash_map<ECBase::ECString, void*>)];
     std::map<unsigned int, void*> observersById;
     char pad2[0x98 - 0x84 - sizeof(std::map<unsigned int, void*>)];
     unsigned int nextObserverId;
     void QueueTokenValue(unsigned int id, void* value);
-    bool HasTokenObserver(std::wstring* label);
+    bool HasTokenObserver(ECBase::ECString* label);
     bool HasTokenObserverWithID(unsigned int id);
-    unsigned int AddTokenObserverWithID(unsigned int id, std::wstring* tokenPath, float delay);
-    unsigned int AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra);
+    unsigned int AddTokenObserverWithID(unsigned int id, ECBase::ECString* tokenPath, float delay);
+    unsigned int AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra);
 };
 
 namespace SmartData {
@@ -51,7 +39,7 @@ public:
     virtual ~TokenStringObserver();
     virtual void UpdateValue();
     void Refresh();
-    std::wstring text;
+    ECBase::ECString text;
     char pad30[0x0C];
     float delay;
     float elapsed;
@@ -69,15 +57,15 @@ public:
 namespace GUI {
 class ScaleformTokenObserver : public SmartData::TokenStringReplacer {
 public:
-    ScaleformTokenObserver(GuiMovie* movie, std::wstring* label, unsigned int id, std::wstring* tokenPath, std::wstring* extra, float delay);
+    ScaleformTokenObserver(GuiMovie* movie, ECBase::ECString* label, unsigned int id, ECBase::ECString* tokenPath, ECBase::ECString* extra, float delay);
     virtual ~ScaleformTokenObserver();
     virtual void OnTokenChanged(void* value);
-    void Rebind(const std::wstring& label);
+    void Rebind(const ECBase::ECString& label);
 
     char pad44[0x1C];
     GuiMovie* movie;
-    std::wstring label;
-    std::wstring other80;
+    ECBase::ECString label;
+    ECBase::ECString other80;
     unsigned int id;
 };
 }

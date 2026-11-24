@@ -1,6 +1,4 @@
-#define wstring ObserverSDKWString
 #include <vector>
-#undef wstring
 #include "../../include/GUI/ScaleformTokenObserver.h"
 
 #include <stddef.h>
@@ -14,7 +12,7 @@ typedef char StdOffset0_id[offsetof(StdLayoutClass0, id) == 0x9C ? 1 : -1];
 
 // From src/GUI/0x00524A80_GUI_ScaleformTokenObserver_ScaleformTokenObserver.cpp
 // FUNCTION: 0x00524A80
-GUI::ScaleformTokenObserver::ScaleformTokenObserver(GuiMovie* movieArg, std::wstring* labelArg, unsigned int idArg, std::wstring* tokenPath, std::wstring* extra, float delay)
+GUI::ScaleformTokenObserver::ScaleformTokenObserver(GuiMovie* movieArg, ECBase::ECString* labelArg, unsigned int idArg, ECBase::ECString* tokenPath, ECBase::ECString* extra, float delay)
     : SmartData::TokenStringReplacer(tokenPath, delay), movie(movieArg), label(*extra), other80(*labelArg), id(idArg)
 {
 }
@@ -27,7 +25,7 @@ GUI::ScaleformTokenObserver::~ScaleformTokenObserver()
 
 // From src/GUI/0x00524B80_GUI_ScaleformTokenObserver_Rebind.cpp
 // FUNCTION: 0x00524B80
-void GUI::ScaleformTokenObserver::Rebind(const std::wstring& label)
+void GUI::ScaleformTokenObserver::Rebind(const ECBase::ECString& label)
 {
     SmartData::TokenStringObserver::Refresh();
     this->label = label;

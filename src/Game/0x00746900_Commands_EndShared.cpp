@@ -1,17 +1,14 @@
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <intrin.h>
-// Isolate the record header's legacy string stand-in from the STL string.
-#define wstring CastRecordString
-#include "CastRecord.h"
-#undef wstring
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#include "AttackRecord.h"
 #include <windows.h>
 #define inline __declspec(noinline) inline
 #include "ECBase/ECString.h"
 #undef inline
+#include "CastRecord.h"
+#include "AttackRecord.h"
 #undef GetObject
 // The effects header's minimal vector predates the standard library declaration.
 #define vector EffectsVector
