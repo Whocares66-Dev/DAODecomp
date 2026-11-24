@@ -1,10 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+
 
 struct Node {
     Node* left;
@@ -39,15 +35,15 @@ struct map {
 namespace Online {
 class TextTable {
 public:
-    std::map<unsigned int, std::wstring> entries;
+    std::map<unsigned int, ECBase::ECString> entries;
     unsigned int unk0C;
-    std::wstring text;
-    TextTable(std::wstring s);
+    ECBase::ECString text;
+    TextTable(ECBase::ECString s);
 };
 }
 
 // FUNCTION: 0x00488930
-Online::TextTable::TextTable(std::wstring s)
+Online::TextTable::TextTable(ECBase::ECString s)
 {
     text = s;
 }

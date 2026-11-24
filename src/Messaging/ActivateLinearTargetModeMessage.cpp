@@ -1,13 +1,9 @@
 #include "../../include/ActivateLinearTargetModeMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772300_ActivateLinearTargetModeMessage_GetType.cpp
 // FUNCTION: 0x00772300
@@ -62,6 +58,6 @@ void* ActivateLinearTargetModeMessage::Clone()
 // FUNCTION: 0x0077AE20
 void * ActivateLinearTargetModeMessage::GetName()
 {
-    static std::wstring s_name(L"ActivateLinearTargetModeMessage");
+    static ECBase::ECString s_name(L"ActivateLinearTargetModeMessage");
     return &s_name;
 }

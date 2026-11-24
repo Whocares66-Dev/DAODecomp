@@ -1,11 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Multithreading {
 class SynchSafePointer {
@@ -49,7 +43,7 @@ namespace GUI {
 class GUIScene : public Stub::SceneBase0, public Stub::SceneBase8, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public Stub::SceneBase20 {
 public:
     GUIScene(const GUIScene& other);
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
     virtual void Hide();
     virtual void OnNotify(void* attribute);
 };

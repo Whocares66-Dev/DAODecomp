@@ -1,13 +1,8 @@
 #include <windows.h>
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 int __cdecl atexit(void (__cdecl* func)(void));
 
@@ -76,7 +71,7 @@ struct TintModel {
 // FUNCTION: 0x006AB170
 void __cdecl ApplyTattooTintParameters(void* model, int part, void* tintBlock)
 {
-    static std::wstring s_tattooParametersParamName(L"mml_vTattooParameters");
+    static ECBase::ECString s_tattooParametersParamName(L"mml_vTattooParameters");
 
     TintModel* obj = *(TintModel**)(*(char**)((char*)model + 0x18) + 4);
     TintSource* piVar2 = obj->GetSource(part);

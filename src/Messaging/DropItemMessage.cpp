@@ -1,13 +1,9 @@
 #include "../../include/DropItemMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
 // FUNCTION: 0x0069E360
@@ -63,6 +59,6 @@ void * DropItemMessage::Clone()
 // FUNCTION: 0x0077CB20
 void * DropItemMessage::GetName()
 {
-    static std::wstring s_name(L"DropItemMessage");
+    static ECBase::ECString s_name(L"DropItemMessage");
     return &s_name;
 }

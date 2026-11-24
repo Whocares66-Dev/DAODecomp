@@ -1,13 +1,9 @@
 #include "../../include/GUICursorRightButtonDownMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771F40_GUICursorRightButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771F40
@@ -62,7 +58,7 @@ void * GUICursorRightButtonDownMessage::Clone()
 // FUNCTION: 0x0077A8E0
 void * GUICursorRightButtonDownMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorRightButtonDownMessage");
+    static ECBase::ECString s_name(L"GUICursorRightButtonDownMessage");
     return &s_name;
 }
 

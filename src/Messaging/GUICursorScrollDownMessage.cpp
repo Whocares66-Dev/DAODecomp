@@ -1,13 +1,9 @@
 #include "../../include/GUICursorScrollDownMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772260_GUICursorScrollDownMessage_GetType.cpp
 // FUNCTION: 0x00772260
@@ -62,7 +58,7 @@ void * GUICursorScrollDownMessage::Clone()
 // FUNCTION: 0x0077AD40
 void * GUICursorScrollDownMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorScrollDownMessage");
+    static ECBase::ECString s_name(L"GUICursorScrollDownMessage");
     return &s_name;
 }
 

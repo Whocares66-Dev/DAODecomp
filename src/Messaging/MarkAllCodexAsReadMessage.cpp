@@ -1,15 +1,11 @@
 #include "../../include/MarkAllCodexAsReadMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35B20;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007746C0_MarkAllCodexAsReadMessage_GetType.cpp
 // FUNCTION: 0x007746C0
@@ -64,6 +60,6 @@ void * MarkAllCodexAsReadMessage::Clone()
 // FUNCTION: 0x0077DF50
 void * MarkAllCodexAsReadMessage::GetName()
 {
-    static std::wstring s_name(L"MarkAllCodexAsReadMessage");
+    static ECBase::ECString s_name(L"MarkAllCodexAsReadMessage");
     return &s_name;
 }

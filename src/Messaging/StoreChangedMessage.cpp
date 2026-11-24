@@ -1,11 +1,7 @@
 #include "../../include/StoreChangedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00729160_StoreChangedMessage_GetType.cpp
 // FUNCTION: 0x00729160
@@ -41,6 +37,6 @@ void* StoreChangedMessage::InitType()
 // FUNCTION: 0x00729220
 void* StoreChangedMessage::GetName()
 {
-    static std::wstring s_name(L"StoreChangedMessage");
+    static ECBase::ECString s_name(L"StoreChangedMessage");
     return &s_name;
 }

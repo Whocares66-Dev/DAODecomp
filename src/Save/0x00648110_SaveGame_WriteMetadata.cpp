@@ -1,15 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int allocator;
-    wchar_t buf[8];
-    int size;
-    int res;
-    wstring() {}
-    ~wstring();
-    void operator=(const wstring& s);
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Gff4 {
 class BlockRef {
@@ -19,7 +9,7 @@ public:
     unsigned int c;
     bool HasField(unsigned int id);
     void SetStringById(unsigned int id, void* value);
-    void SetStringById(unsigned int id, const std::wstring& value);
+    void SetStringById(unsigned int id, const ECBase::ECString& value);
     void SetInt32(unsigned int fieldId, const int& value);
 };
 }
@@ -31,7 +21,7 @@ public:
     unsigned char resolved;
     char pad0[3];
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -44,8 +34,8 @@ public:
 
 class CreatureAbilities {
 public:
-    std::wstring GetModuleListWithCurrent();
-    std::wstring GetModuleOverrideListWithCurrent();
+    ECBase::ECString GetModuleListWithCurrent();
+    ECBase::ECString GetModuleOverrideListWithCurrent();
 };
 
 class CCCreatureStats {

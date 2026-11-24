@@ -1,11 +1,7 @@
 #include "../../include/ClearNewlyAcquiredFlagMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 
 
@@ -54,7 +50,7 @@ void* ClearNewlyAcquiredFlagMessage::InitType()
 // FUNCTION: 0x00731080
 void* ClearNewlyAcquiredFlagMessage::GetName()
 {
-    static std::wstring s_name(L"ClearNewlyAcquiredFlagMessage");
+    static ECBase::ECString s_name(L"ClearNewlyAcquiredFlagMessage");
     return &s_name;
 }
 

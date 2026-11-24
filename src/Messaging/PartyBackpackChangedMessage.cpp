@@ -1,11 +1,7 @@
 #include "../../include/PartyBackpackChangedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00729030_PartyBackpackChangedMessage_GetType.cpp
 // FUNCTION: 0x00729030
@@ -40,7 +36,7 @@ void* PartyBackpackChangedMessage::InitType()
 // FUNCTION: 0x007290F0
 void* PartyBackpackChangedMessage::GetName()
 {
-    static std::wstring s_name(L"PartyBackpackChangedMessage");
+    static ECBase::ECString s_name(L"PartyBackpackChangedMessage");
     return &s_name;
 }
 

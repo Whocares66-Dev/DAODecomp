@@ -1,13 +1,9 @@
 #include "../../include/CharGenGoBackMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00775920_CharGenGoBackMessage_GetType.cpp
 // FUNCTION: 0x00775920
@@ -62,6 +58,6 @@ void * CharGenGoBackMessage::Clone()
 // FUNCTION: 0x0077F8D0
 void * CharGenGoBackMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenGoBackMessage");
+    static ECBase::ECString s_name(L"CharGenGoBackMessage");
     return &s_name;
 }

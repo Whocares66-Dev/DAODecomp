@@ -1,15 +1,11 @@
 #include "../../include/GUICursorLeftButtonDblClickMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C31370;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771CC0_GUICursorLeftButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00771CC0
@@ -64,6 +60,6 @@ void* GUICursorLeftButtonDblClickMessage::Clone()
 // FUNCTION: 0x0077A560
 void* GUICursorLeftButtonDblClickMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorLeftButtonDblClickMessage");
+    static ECBase::ECString s_name(L"GUICursorLeftButtonDblClickMessage");
     return &s_name;
 }

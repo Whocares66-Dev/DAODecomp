@@ -1,13 +1,9 @@
 #include "../../include/ToggleMainInterfaceMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772DF0_ToggleMainInterfaceMessage_GetType.cpp
 // FUNCTION: 0x00772DF0
@@ -62,6 +58,6 @@ void * ToggleMainInterfaceMessage::Clone()
 // FUNCTION: 0x0077BC30
 void * ToggleMainInterfaceMessage::GetName()
 {
-    static std::wstring s_name(L"ToggleMainInterfaceMessage");
+    static ECBase::ECString s_name(L"ToggleMainInterfaceMessage");
     return &s_name;
 }

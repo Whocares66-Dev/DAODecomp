@@ -1,13 +1,9 @@
 #include "../../include/OpenStoreMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
@@ -43,6 +39,6 @@ void* OpenStoreMessage::Clone()
 // FUNCTION: 0x006527F0
 void* OpenStoreMessage::GetName()
 {
-    static std::wstring s_name(L"OpenStoreMessage");
+    static ECBase::ECString s_name(L"OpenStoreMessage");
     return &s_name;
 }

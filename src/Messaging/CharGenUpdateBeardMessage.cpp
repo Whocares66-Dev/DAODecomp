@@ -1,13 +1,9 @@
 #include "../../include/CharGenUpdateBeardMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00734460_CharGenUpdateBeardMessage_GetType.cpp
 // FUNCTION: 0x00734460
@@ -64,7 +60,7 @@ void * CharGenUpdateBeardMessage::Clone()
 // FUNCTION: 0x007357B0
 void * CharGenUpdateBeardMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenUpdateBeardMessage");
+    static ECBase::ECString s_name(L"CharGenUpdateBeardMessage");
     return &s_name;
 }
 

@@ -1,15 +1,11 @@
 #include "../../include/SaveKeyFrameMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773290_SaveKeyFrameMessage_GetType.cpp
 // FUNCTION: 0x00773290
@@ -64,6 +60,6 @@ void* SaveKeyFrameMessage::Clone()
 // FUNCTION: 0x0077C250
 void * SaveKeyFrameMessage::GetName()
 {
-    static std::wstring s_name(L"SaveKeyFrameMessage");
+    static ECBase::ECString s_name(L"SaveKeyFrameMessage");
     return &s_name;
 }

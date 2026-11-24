@@ -1,16 +1,11 @@
 #include "../../include/SelectNextUsableObjectMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C360D0;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    char pad[0x18];
-};
-}
+
 
 // From src/Messaging/0x00772940_SelectNextUsableObjectMessage_GetType.cpp
 // FUNCTION: 0x00772940
@@ -65,6 +60,6 @@ void* SelectNextUsableObjectMessage::Clone()
 // FUNCTION: 0x0077B6F0
 void * SelectNextUsableObjectMessage::GetName()
 {
-    static std::wstring s_name(L"SelectNextUsableObjectMessage");
+    static ECBase::ECString s_name(L"SelectNextUsableObjectMessage");
     return &s_name;
 }

@@ -1,4 +1,5 @@
 #include "../../include/FindAbilityChainsMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -18,12 +19,7 @@ public:
     virtual void Slot9(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00717C00_FindAbilityChainsMessage_GetType.cpp
 // FUNCTION: 0x00717C00
@@ -88,6 +84,6 @@ void* FindAbilityChainsMessage::Clone()
 // FUNCTION: 0x00718480
 void* FindAbilityChainsMessage::GetName()
 {
-    static std::wstring s_name(L"FindAbilityChainsMessage");
+    static ECBase::ECString s_name(L"FindAbilityChainsMessage");
     return &s_name;
 }

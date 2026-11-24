@@ -1,13 +1,9 @@
 #include "../../include/PerformAbilityOnPlayerMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774F40_PerformAbilityOnPlayerMessage_GetType.cpp
 // FUNCTION: 0x00774F40
@@ -62,6 +58,6 @@ void* PerformAbilityOnPlayerMessage::Clone()
 // FUNCTION: 0x0077EB90
 void* PerformAbilityOnPlayerMessage::GetName()
 {
-    static std::wstring s_name(L"PerformAbilityOnPlayerMessage");
+    static ECBase::ECString s_name(L"PerformAbilityOnPlayerMessage");
     return &s_name;
 }

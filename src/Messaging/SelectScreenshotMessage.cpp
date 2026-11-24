@@ -1,4 +1,5 @@
 #include "../../include/SelectScreenshotMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
@@ -20,12 +21,7 @@ public:
     virtual void Slot13(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620B90_SelectScreenshotMessage_Create.cpp
 // FUNCTION: 0x00620B90
@@ -77,6 +73,6 @@ void SelectScreenshotMessage::Read(void* stream)
 // FUNCTION: 0x006214E0
 void* SelectScreenshotMessage::GetName()
 {
-    static std::wstring s_name(L"SelectScreenshotMessage");
+    static ECBase::ECString s_name(L"SelectScreenshotMessage");
     return &s_name;
 }

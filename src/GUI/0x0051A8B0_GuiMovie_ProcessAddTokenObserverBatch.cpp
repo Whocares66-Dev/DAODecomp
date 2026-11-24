@@ -1,11 +1,7 @@
+#include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring(const char* s);
-    ~wstring();
-};
+
 template<class T> class vector {
 public:
     int pad0;
@@ -49,7 +45,7 @@ public:
     char pad0[0xc4];
     std::vector<GFxValue> vec_C4;
     Ptr GetMovieView();
-    unsigned AddTokenObserverWithID(unsigned, std::wstring*, float);
+    unsigned AddTokenObserverWithID(unsigned, ECBase::ECString*, float);
     void ProcessAddTokenObserverBatch();
 };
 __forceinline GFxValue& ValueAt(std::vector<GFxValue>& values, const unsigned& i, GFxValue& fallback) {
@@ -75,7 +71,7 @@ void GuiMovie::ProcessAddTokenObserverBatch() {
         for (unsigned i=0; i<count; ++i) {
             unsigned id = (unsigned)ValueAt(vec_C4,3*i,s_defaultValue).GetNumber();
             if (ValueAt(vec_C4,3*i+1,s_defaultValue).GetType() == 4) {
-                std::wstring label(ValueAt(vec_C4,3*i+1,s_defaultValue).GetString());
+                ECBase::ECString label(ValueAt(vec_C4,3*i+1,s_defaultValue).GetString());
                 AddTokenObserverWithID(id,&label,(float)ValueAt(vec_C4,3*i+2,s_defaultValue).GetNumber());
             }
         }

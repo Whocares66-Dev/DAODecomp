@@ -1,4 +1,5 @@
 #include "../../include/RotatePaperdollLeftMessage.h"
+#include "ECBase/ECString.h"
 
 namespace Messages {
 extern int s_classInfo[1];
@@ -14,12 +15,7 @@ extern ClassInfoStub DAT_00BFB1E0;
 
 extern ClassInfoStub DAT_00BF0C2C;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00605C40_RotatePaperdollLeftMessage_GetType.cpp
 // FUNCTION: 0x00605C40
@@ -61,6 +57,6 @@ void * RotatePaperdollLeftMessage::Clone()
 // FUNCTION: 0x0060A370
 void * RotatePaperdollLeftMessage::GetName()
 {
-    static std::wstring s_name(L"RotatePaperdollLeftMessage");
+    static ECBase::ECString s_name(L"RotatePaperdollLeftMessage");
     return &s_name;
 }

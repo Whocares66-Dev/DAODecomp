@@ -1,13 +1,9 @@
 #include "../../include/CenterOnMainPartyMemberMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774190_CenterOnMainPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00774190
@@ -62,6 +58,6 @@ void * CenterOnMainPartyMemberMessage::Clone()
 // FUNCTION: 0x0077D930
 void * CenterOnMainPartyMemberMessage::GetName()
 {
-    static std::wstring s_name(L"CenterOnMainPartyMemberMessage");
+    static ECBase::ECString s_name(L"CenterOnMainPartyMemberMessage");
     return &s_name;
 }

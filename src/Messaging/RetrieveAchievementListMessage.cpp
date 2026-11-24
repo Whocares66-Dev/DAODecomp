@@ -1,11 +1,7 @@
 #include "../../include/RetrieveAchievementListMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006209D0_RetrieveAchievementListMessage_Create.cpp
 // FUNCTION: 0x006209D0
@@ -49,6 +45,6 @@ void * RetrieveAchievementListMessage::InitType()
 void * RetrieveAchievementListMessage::GetName()
 {
     static unsigned int s_guard;
-    static std::wstring s_name(L"RetrieveAchievementListMessage");
+    static ECBase::ECString s_name(L"RetrieveAchievementListMessage");
     return &s_name;
 }

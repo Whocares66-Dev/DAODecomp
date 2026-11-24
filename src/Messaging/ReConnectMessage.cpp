@@ -1,13 +1,9 @@
 #include "../../include/ReConnectMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 int __cdecl atexit(void (__cdecl *func)(void));
 
@@ -52,7 +48,7 @@ void * ReConnectMessage::Clone()
 // FUNCTION: 0x004759F0
 void * ReConnectMessage::GetName()
 {
-    static std::wstring s_name(L"ReConnectMessage");
+    static ECBase::ECString s_name(L"ReConnectMessage");
     return &s_name;
 }
 

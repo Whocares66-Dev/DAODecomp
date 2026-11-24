@@ -1,11 +1,7 @@
 #include "../../include/PartyPlotItemsChangedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 int __cdecl atexit(void (__cdecl *func)(void));
 
@@ -52,6 +48,6 @@ void* PartyPlotItemsChangedMessage::InitType()
 // FUNCTION: 0x00730A90
 void* PartyPlotItemsChangedMessage::GetName()
 {
-    static std::wstring s_name(L"PartyPlotItemsChangedMessage");
+    static ECBase::ECString s_name(L"PartyPlotItemsChangedMessage");
     return &s_name;
 }

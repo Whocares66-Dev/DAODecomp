@@ -1,13 +1,9 @@
 #include "../../include/CharGenAssignAttributeMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 void* operator_new(unsigned int size);
 
@@ -50,7 +46,7 @@ void* CharGenAssignAttributeMessage::InitType()
 // FUNCTION: 0x007FC270
 void* CharGenAssignAttributeMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenAssignAttributeMessage");
+    static ECBase::ECString s_name(L"CharGenAssignAttributeMessage");
     return &s_name;
 }
 

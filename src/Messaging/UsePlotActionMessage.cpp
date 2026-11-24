@@ -1,13 +1,9 @@
 #include "../../include/UsePlotActionMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773620_UsePlotActionMessage_GetType.cpp
 // FUNCTION: 0x00773620
@@ -62,6 +58,6 @@ void * UsePlotActionMessage::Clone()
 // FUNCTION: 0x0077C880
 void * UsePlotActionMessage::GetName()
 {
-    static std::wstring s_name(L"UsePlotActionMessage");
+    static ECBase::ECString s_name(L"UsePlotActionMessage");
     return &s_name;
 }

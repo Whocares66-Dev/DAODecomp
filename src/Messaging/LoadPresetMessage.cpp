@@ -1,13 +1,9 @@
 #include "../../include/LoadPresetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007AC0C0_LoadPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC0C0
@@ -62,6 +58,6 @@ void* LoadPresetMessage::Clone()
 // FUNCTION: 0x007AC8B0
 void* LoadPresetMessage::GetName()
 {
-    static std::wstring s_name(L"LoadPresetMessage");
+    static ECBase::ECString s_name(L"LoadPresetMessage");
     return &s_name;
 }

@@ -1,12 +1,7 @@
 #include "../../include/ClearPartyPickerMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x00765650
@@ -61,6 +56,6 @@ void * ClearPartyPickerMessage::Clone()
 // FUNCTION: 0x0077FFD0
 void * ClearPartyPickerMessage::GetName()
 {
-    static std::wstring s_name(L"ClearPartyPickerMessage");
+    static ECBase::ECString s_name(L"ClearPartyPickerMessage");
     return &s_name;
 }

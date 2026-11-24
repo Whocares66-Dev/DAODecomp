@@ -1,10 +1,6 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring& s);
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Math {
 
@@ -12,7 +8,7 @@ namespace Math {
 
 class TintBlock {
 public:
-    std::wstring name;
+    ECBase::ECString name;
     Math::VectorUA4f colours[10];
     void* operator=(const void* source);
 };

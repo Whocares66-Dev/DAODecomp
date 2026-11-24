@@ -1,13 +1,9 @@
 #include "../../include/DeathResurrectPartyMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007755D0_DeathResurrectPartyMessage_GetType.cpp
 // FUNCTION: 0x007755D0
@@ -62,6 +58,6 @@ void * DeathResurrectPartyMessage::Clone()
 // FUNCTION: 0x0077F530
 void * DeathResurrectPartyMessage::GetName()
 {
-    static std::wstring s_name(L"DeathResurrectPartyMessage");
+    static ECBase::ECString s_name(L"DeathResurrectPartyMessage");
     return &s_name;
 }

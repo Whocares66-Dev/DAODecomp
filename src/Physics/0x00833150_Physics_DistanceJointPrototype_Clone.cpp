@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Physics {
 class JointPrototype {
@@ -23,7 +17,7 @@ public:
 
 class DistanceJointPrototype : public JointPrototype {
 public:
-    DistanceJointPrototype(const std::wstring& name);
+    DistanceJointPrototype(const ECBase::ECString& name);
     virtual ~DistanceJointPrototype();
     virtual void GetMemoryFootprint(unsigned int* size, unsigned int* other);
     virtual void CreateJoint();

@@ -1,12 +1,7 @@
 #include "../../include/GUI/StartDraggingMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607EA0_GUI_StartDraggingMessage_CreateDefault.cpp
 // FUNCTION: 0x00607EA0
@@ -48,7 +43,7 @@ void GUI::StartDraggingMessage::InitType()
 // FUNCTION: 0x0060A160
 void* GUI::StartDraggingMessage::GetName()
 {
-    static std::wstring s_name(L"StartDraggingMessage");
+    static ECBase::ECString s_name(L"StartDraggingMessage");
     return &s_name;
 }
 

@@ -1,13 +1,9 @@
 #include "../../include/DisplayContextMenuMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 void FUN_00AD8230();
 
@@ -64,6 +60,6 @@ void * DisplayContextMenuMessage::Clone()
 // FUNCTION: 0x0077CEA0
 void * DisplayContextMenuMessage::GetName()
 {
-    static std::wstring s_name(L"DisplayContextMenuMessage");
+    static ECBase::ECString s_name(L"DisplayContextMenuMessage");
     return &s_name;
 }

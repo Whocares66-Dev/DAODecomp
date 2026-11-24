@@ -1,12 +1,7 @@
 #include "../../include/HideFullScreenGUIMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wstring& source);
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 int __cdecl atexit(void (__cdecl *func)(void));
 
@@ -56,7 +51,7 @@ void * HideFullScreenGUIMessage::Clone()
 // FUNCTION: 0x0060A7D0
 void * HideFullScreenGUIMessage::GetName()
 {
-    static std::wstring s_name(L"HideFullScreenGUIMessage");
+    static ECBase::ECString s_name(L"HideFullScreenGUIMessage");
     return &s_name;
 }
 

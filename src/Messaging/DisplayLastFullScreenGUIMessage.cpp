@@ -1,15 +1,11 @@
 #include "../../include/DisplayLastFullScreenGUIMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C331C8;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772D50_DisplayLastFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00772D50
@@ -64,6 +60,6 @@ void * DisplayLastFullScreenGUIMessage::Clone()
 // FUNCTION: 0x0077BB50
 void * DisplayLastFullScreenGUIMessage::GetName()
 {
-    static std::wstring s_name(L"DisplayLastFullScreenGUIMessage");
+    static ECBase::ECString s_name(L"DisplayLastFullScreenGUIMessage");
     return &s_name;
 }

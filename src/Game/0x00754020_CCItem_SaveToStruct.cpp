@@ -1,4 +1,5 @@
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
     template<class T> class vector {
@@ -16,16 +17,7 @@ namespace std {
         }
     };
 }
-namespace std {
-    class wstring {
-        public:
-        wstring();
-        ~wstring();
-        wstring& operator=(const wstring&);
-        wchar_t data[8];
-        int size,capacity,unk18;
-    };
-}
+
 namespace ECBase {
     template<class T> class ECDynArray : public std::vector<T> {
         public:
@@ -91,7 +83,7 @@ class CCObject {
 class CCItem : public CCObject {
     public:
     char pad0[0x1cc];
-    std::wstring name;
+    ECBase::ECString name;
     char pad1[0x46c-0x1e8];
     unsigned char heraldry;
     char pad2[0x4b0-0x46d];
@@ -170,7 +162,7 @@ void CCItem::SaveToStruct(Gff4::BlockRef* block) {
                 i=0;
                 do {
                     {
-                        std::wstring str;
+                        ECBase::ECString str;
                         CCItem* item=g_clientExoApp->GetItemById((*runes)[i]);
                         if (item) str=item->name;
                         list.SetListElementString(i,&str);

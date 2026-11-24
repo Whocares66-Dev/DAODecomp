@@ -1,26 +1,19 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class CDataArrays {
 public:
     virtual ~CDataArrays();
-    std::wstring* GetString(unsigned int index);
+    ECBase::ECString* GetString(unsigned int index);
 };
 
 class CVirtualMachine {
 public:
     int StackPopEngineStructure(int a, CDataArrays** out);
     int StackPopInteger(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -33,7 +26,7 @@ public:
 // FUNCTION: 0x00650AB0
 int ScriptCommand::GETEVENTSTRING(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     CDataArrays* arr;
     int idx;
     if (g_pVirtualMachine->StackPopEngineStructure(0, &arr) == 0)

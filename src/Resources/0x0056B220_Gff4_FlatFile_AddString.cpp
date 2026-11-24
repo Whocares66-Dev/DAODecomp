@@ -1,10 +1,7 @@
 #include <wchar.h>
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    wchar_t pad[14];
-};
+
 
 template <class K, class V>
 struct map {
@@ -39,9 +36,9 @@ int Gff4::FlatFile::AddString(void* name)
     if (s == 0 || *s == L'\0') {
         return -1;
     }
-    std::wstring key(s);
+    ECBase::ECString key(s);
     unsigned int result;
-    std::map<std::wstring, unsigned int>* map = (std::map<std::wstring, unsigned int>*)((char*)this + 0x80);
+    std::map<ECBase::ECString, unsigned int>* map = (std::map<ECBase::ECString, unsigned int>*)((char*)this + 0x80);
     if (map->count(key)) {
         unsigned int* v = map->FUN_006003E0(key);
         return *v;

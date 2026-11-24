@@ -1,11 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x007345D0 GUICharGen::SliderEntry::operator=.
 
-namespace std {
-struct wstring {
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+
 
 namespace GUICharGen {
 class SliderEntry {
@@ -14,7 +10,7 @@ public:
     int unk0;
     unsigned char unk4;
     int unk8;
-    std::wstring name;
+    ECBase::ECString name;
     unsigned char unk28;
     unsigned char unk29;
     unsigned char unk2A;

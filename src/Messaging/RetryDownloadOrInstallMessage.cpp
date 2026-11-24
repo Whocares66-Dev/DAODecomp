@@ -1,11 +1,7 @@
 #include "../../include/RetryDownloadOrInstallMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x004B2750_RetryDownloadOrInstallMessage_GetType.cpp
 // FUNCTION: 0x004B2750
@@ -48,6 +44,6 @@ void * RetryDownloadOrInstallMessage::Clone()
 // FUNCTION: 0x004B38E0
 void * RetryDownloadOrInstallMessage::GetName()
 {
-    static std::wstring s_name(L"RetryDownloadOrInstallMessage");
+    static ECBase::ECString s_name(L"RetryDownloadOrInstallMessage");
     return &s_name;
 }

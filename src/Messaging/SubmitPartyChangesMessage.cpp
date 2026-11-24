@@ -1,15 +1,11 @@
 #include "../../include/SubmitPartyChangesMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007654B0_SubmitPartyChangesMessage_GetType.cpp
 // FUNCTION: 0x007654B0
@@ -66,6 +62,6 @@ void * SubmitPartyChangesMessage::Clone()
 // FUNCTION: 0x0077FEF0
 void * SubmitPartyChangesMessage::GetName()
 {
-    static std::wstring s_name(L"SubmitPartyChangesMessage");
+    static ECBase::ECString s_name(L"SubmitPartyChangesMessage");
     return &s_name;
 }

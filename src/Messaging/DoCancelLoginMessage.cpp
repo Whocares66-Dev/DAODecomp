@@ -1,13 +1,9 @@
 #include "../../include/DoCancelLoginMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00619610_DoCancelLoginMessage_Create.cpp
 // FUNCTION: 0x00619610
@@ -49,7 +45,7 @@ void* DoCancelLoginMessage::InitType()
 // FUNCTION: 0x00619E70
 void * DoCancelLoginMessage::GetName()
 {
-    static std::wstring s_name(L"DoCancelLoginMessage");
+    static ECBase::ECString s_name(L"DoCancelLoginMessage");
     return &s_name;
 }
 

@@ -1,13 +1,9 @@
 #include "../../include/DisplayInformationDialogMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x004B2700_DisplayInformationDialogMessage_GetType.cpp
 // FUNCTION: 0x004B2700
@@ -50,6 +46,6 @@ void * DisplayInformationDialogMessage::Clone()
 // FUNCTION: 0x004B3800
 void * DisplayInformationDialogMessage::GetName()
 {
-    static std::wstring s_name(L"DisplayInformationDialogMessage");
+    static ECBase::ECString s_name(L"DisplayInformationDialogMessage");
     return &s_name;
 }

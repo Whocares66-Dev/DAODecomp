@@ -1,4 +1,5 @@
 #include "../../include/GUI/GoToLevelUpMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
@@ -20,12 +21,7 @@ public:
     virtual void Slot13(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x006076F0_GUI_GoToLevelUpMessage_CreateDefault.cpp
 // FUNCTION: 0x006076F0
@@ -75,7 +71,7 @@ void GUI::GoToLevelUpMessage::Read(void* ar)
 // FUNCTION: 0x006096B0
 void* GUI::GoToLevelUpMessage::GetName()
 {
-    static std::wstring s_name(L"GoToLevelUpMessage");
+    static ECBase::ECString s_name(L"GoToLevelUpMessage");
     return &s_name;
 }
 

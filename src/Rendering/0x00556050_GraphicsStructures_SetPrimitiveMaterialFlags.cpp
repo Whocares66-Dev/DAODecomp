@@ -1,15 +1,8 @@
 #include <windows.h>
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    char pad[0x1c];
-};
-}
+
 
 struct NodeRef {
     int pad[0x11];
@@ -39,7 +32,7 @@ void __cdecl GraphicsStructures::SetPrimitiveMaterialFlags(int wireframe, int fl
 {
     g_primitiveMaterialW = (unsigned char)wireframe;
     g_primitiveMaterialNoD = (unsigned char)flagB;
-    std::wstring name(GetPrimitiveMaterial(wireframe, flagB, 0));
+    ECBase::ECString name(GetPrimitiveMaterial(wireframe, flagB, 0));
     SetNodeTreeMaterialName(GetNode(&g_primitiveBoxMesh)->child, &name);
     SetNodeTreeMaterialName(GetNode(&g_primitiveConeMesh)->child, &name);
     SetNodeTreeMaterialName(GetNode(&g_primitiveCylinderMesh)->child, &name);

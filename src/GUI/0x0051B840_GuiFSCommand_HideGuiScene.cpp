@@ -1,17 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0051B840 GuiFSCommand::HideGuiScene. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+
 
 class GuiSystem {
 public:
@@ -33,7 +23,7 @@ public:
     virtual void unkSlot0F();
     virtual void unkSlot10();
     virtual void unkSlot11();
-    virtual void HideScene(const std::wstring& name);
+    virtual void HideScene(const ECBase::ECString& name);
 };
 
 class CClientExoApp {
@@ -52,6 +42,6 @@ public:
 // FUNCTION: 0x0051B840
 void GuiFSCommand::HideGuiScene(int unused, const char* name)
 {
-    std::wstring label(name);
+    ECBase::ECString label(name);
     g_clientExoApp->guiSystem->HideScene(label);
 }

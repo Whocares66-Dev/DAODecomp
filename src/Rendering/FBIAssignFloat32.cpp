@@ -1,21 +1,13 @@
 #include "../../include/Renderer/FBIAssignFloat32.h"
 
-namespace std {
-struct wstring {
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
-#define std FrameBufferFilterStd
+
 #define ECBase FrameBufferFilterECBase
 #define Graphics FrameBufferFilterGraphics
 #include "Renderer/FrameBufferFilter.h"
 #undef Graphics
 #undef ECBase
-#undef std
+#include "ECBase/ECString.h"
 
 // From src/Rendering/0x0045D400_Renderer_FBIAssignFloat32_FBIAssignFloat32.cpp
 // FUNCTION: 0x0045D400
@@ -23,7 +15,7 @@ Renderer::FBIAssignFloat32::FBIAssignFloat32(Renderer::FrameBufferFilter* filter
     : FrameBufferInstruction(0)
 {
     if (filter != 0) {
-        std::wstring name(param);
+        ECBase::ECString name(param);
         value = v;
         target = filter->GetFloatParameter(&name);
         if (target == 0) {

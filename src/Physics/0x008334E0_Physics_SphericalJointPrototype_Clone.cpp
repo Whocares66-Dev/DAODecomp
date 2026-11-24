@@ -1,14 +1,9 @@
 #include <xmmintrin.h>
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Physics {
 
@@ -21,7 +16,7 @@ public:
 
 class SphericalJointPrototype : public JointPrototype {
 public:
-    SphericalJointPrototype(const std::wstring& name);
+    SphericalJointPrototype(const ECBase::ECString& name);
     SphericalJointPrototype* Clone();
     __m128 unkA0;
     float unkB0;

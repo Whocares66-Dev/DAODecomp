@@ -1,15 +1,11 @@
 #include "../../include/WorldMapPreTransitionMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006FFD40_WorldMapPreTransitionMessage_GetType.cpp
 // FUNCTION: 0x006FFD40
@@ -64,6 +60,6 @@ void* WorldMapPreTransitionMessage::Clone()
 // FUNCTION: 0x007003A0
 void* WorldMapPreTransitionMessage::GetName()
 {
-    static std::wstring s_name(L"WorldMapPreTransitionMessage");
+    static ECBase::ECString s_name(L"WorldMapPreTransitionMessage");
     return &s_name;
 }

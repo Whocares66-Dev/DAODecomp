@@ -1,13 +1,9 @@
 #include "../../include/GUI/ShowConversationGUIMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607140_GUI_ShowConversationGUIMessage_Create.cpp
 // FUNCTION: 0x00607140
@@ -48,6 +44,6 @@ void GUI::ShowConversationGUIMessage::InitType()
 // FUNCTION: 0x006088F0
 void* GUI::ShowConversationGUIMessage::GetName()
 {
-    static std::wstring s_name(L"ShowConversationGUIMessage");
+    static ECBase::ECString s_name(L"ShowConversationGUIMessage");
     return &s_name;
 }

@@ -1,15 +1,8 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    wchar_t buf[14];
-    wstring();
-    wstring(const char* text);
-    ~wstring();
-    unsigned int find(const wstring& sub, unsigned int pos);
-};
-}
+#include "ECBase/ECString.h"
 
-struct Key { std::wstring s; __forceinline Key(const char* x):s(x) {} __forceinline operator const std::wstring&() const { return s; } };
+
+struct Key { ECBase::ECString s; __forceinline Key(const char* x):s(x) {} __forceinline operator const ECBase::ECString&() const { return s; } };
 
 extern CRules* g_rules;
 
@@ -17,7 +10,7 @@ extern CRules* g_rules;
 bool __cdecl IsCombatHumanoid(int aprRow)
 {
     bool found = false;
-    std::wstring rowText;
+    ECBase::ECString rowText;
     if (g_rules != 0) {
         if (g_rules->GetString(2, aprRow, 0xde80b418, &rowText)) {
             bool hit;

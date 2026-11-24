@@ -1,4 +1,5 @@
 #include "../../include/PopGUIScreenMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -12,12 +13,7 @@ __forceinline void* Messages::GameMessage::GetType()
     return &s_classInfo;
 }
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00606000_PopGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x00606000
@@ -68,6 +64,6 @@ void* PopGUIScreenMessage::Clone()
 // FUNCTION: 0x0077BD10
 void * PopGUIScreenMessage::GetName()
 {
-    static std::wstring s_name(L"PopGUIScreenMessage");
+    static ECBase::ECString s_name(L"PopGUIScreenMessage");
     return &s_name;
 }

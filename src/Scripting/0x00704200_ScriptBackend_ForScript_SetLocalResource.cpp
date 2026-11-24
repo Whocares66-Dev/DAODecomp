@@ -1,8 +1,5 @@
-namespace std {
-    struct wstring {
-        wstring& operator=(const wstring& other);
-    };
-}
+#include "ECBase/ECString.h"
+
 
 class ScriptVariableTable {
 public:
@@ -11,17 +8,17 @@ public:
 
 struct ScriptVariable {
     int pad0[3];
-    std::wstring* text;
+    ECBase::ECString* text;
     unsigned char flag;
 };
 
 class ScriptBackend : public ScriptVariableTable {
 public:
-    void ForScript_SetLocalResource(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
 // FUNCTION: 0x00704200
-void ScriptBackend::ForScript_SetLocalResource(void* name, std::wstring* value, int create, bool flag)
+void ScriptBackend::ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag)
 {
     ScriptVariable* v = (ScriptVariable*)FindOrCreateVariable(name, 0xc, create);
     if (v != 0) {

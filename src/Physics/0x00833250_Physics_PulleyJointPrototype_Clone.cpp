@@ -1,14 +1,8 @@
 #include <xmmintrin.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Graphics {
 
@@ -34,7 +28,7 @@ public:
 class PulleyJointPrototype : public Physics::JointPrototype {
 public:
     PulleyJointPrototype();
-    PulleyJointPrototype(const std::wstring& name);
+    PulleyJointPrototype(const ECBase::ECString& name);
     virtual ~PulleyJointPrototype();
     virtual void GetMemoryFootprint(int* a, int* b);
     virtual void CreateJoint();

@@ -1,4 +1,5 @@
 #include "../../include/GUI/GUIPaperdoll/CommandCreateCreature.h"
+#include "ECBase/ECString.h"
 
 class LodManager {
 public:
@@ -14,17 +15,7 @@ namespace Graphics {
 class IBaseObject;
 }
 
-namespace std {
-class wstring {
-        public: wstring();
-        ~wstring();
-        wstring& operator=(const wstring&);
-        int pad;
-        wchar_t buf[8];
-        unsigned size, res;
-    }
-    ;
-}
+
 
 namespace General {
 class SafePointer {
@@ -219,7 +210,7 @@ class CCObject {
     void ResetFade();
     bool CreateAnimBase(int);
     void SetUnavailableLevels(unsigned);
-    std::wstring* GetNameText();
+    ECBase::ECString* GetNameText();
 }
 ;
 
@@ -435,7 +426,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute() {
             GUI::CopyEquipmentToPaperCreature(x,y,((CCCreature*)paperdoll->paperCreature.Get()));
         }
         else {
-            std::wstring name;
+            ECBase::ECString name;
             if(unk200) name=*unk200->GetNameText();
         }
     }

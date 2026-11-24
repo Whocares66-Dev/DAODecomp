@@ -1,15 +1,5 @@
-namespace std {
-class wstring {
-public:
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    } bx;
-    int pad[3];
-    wstring& operator=(const wstring& other);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class Stub {
 public:
@@ -24,7 +14,7 @@ public:
     unsigned char unk2;
     unsigned char unk3;
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -102,7 +92,7 @@ void Journal::AddPlayerConversationLine(unsigned int line_strref)
                 unsigned char* src = (unsigned char*)creature->storyStub.GetAddress_0xC();
                 local.resolved = src[0];
                 local.stringId = *(unsigned int*)(src + 4);
-                local.text.operator=(*(std::wstring*)(src + 8));
+                local.text.operator=(*(ECBase::ECString*)(src + 8));
                 local.tlkFlag = src[0x24];
                 local.hasText = src[0x25];
                 local.isLiteral = src[0x26];

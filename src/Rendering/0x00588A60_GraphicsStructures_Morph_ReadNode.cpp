@@ -4,19 +4,12 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Math/VectorUA4f.h"
+#include "ECBase/ECString.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-struct wstring {
-    int pad0;
-    wchar_t buffer[8];
-    unsigned size;
-    unsigned capacity;
 
-    wstring(const wchar_t*);
-    ~wstring();
-};
 
 template<class T> struct vector {
     int pad0;
@@ -39,10 +32,7 @@ template<class T> struct vector {
 }
 
 namespace ECBase {
-struct ECString {
-    int pad[7];
-    ECString* Assign(const wchar_t*);
-};
+
 template<class T> struct ECDynArray { static T s_default; };
 }
 
@@ -168,10 +158,10 @@ class MaterialObject {
 public:
     char pad[0x158];
     MaterialObject(GraphicsDriver*, int);
-    void SetFloatParameter(const std::wstring*, float);
-    void SetVector4Parameter(const std::wstring*, Math::VectorUA4f*);
-    void SetVector4ArrayParameter(const std::wstring*, std::vector<Math::VectorUA4f>*);
-    void SetTextureParameterByName(const std::wstring*, const std::wstring*);
+    void SetFloatParameter(const ECBase::ECString*, float);
+    void SetVector4Parameter(const ECBase::ECString*, Math::VectorUA4f*);
+    void SetVector4ArrayParameter(const ECBase::ECString*, std::vector<Math::VectorUA4f>*);
+    void SetTextureParameterByName(const ECBase::ECString*, const ECBase::ECString*);
 };
 }
 
@@ -245,13 +235,13 @@ bool GraphicsStructures::Morph::ReadNode(Gff4::StructReader* reader) {
         if (textures.GetCount() > 0 || vectors.GetCount() > 0 || floats.GetCount() > 0) {
             node.material = new Graphics::MaterialObject(manager, 1);
             for (unsigned i = 0; i < floats.GetCount(); ++i) {
-                std::wstring key(floats.GetStructElement(i).StringById(2, 0));
+                ECBase::ECString key(floats.GetStructElement(i).StringById(2, 0));
                 float value = floats.GetStructElement(i).FloatById(0x59df, 0.0f);
                 node.material->SetFloatParameter(&key, value);
             }
 
             for (unsigned i = 0; i < vectors.GetCount(); ++i) {
-                std::wstring key(vectors.GetStructElement(i).StringById(2, 0));
+                ECBase::ECString key(vectors.GetStructElement(i).StringById(2, 0));
                 Gff4::ListPtr data;
                 vectors.GetStructElement(i).MakeListById(&data, 0x11);
                 unsigned* base = data.base;
@@ -278,9 +268,9 @@ bool GraphicsStructures::Morph::ReadNode(Gff4::StructReader* reader) {
             }
 
             for (unsigned i = 0; i < textures.GetCount(); ++i) {
-                std::wstring key(textures.GetStructElement(i).StringById(2, 0));
-                std::wstring text(textures.GetStructElement(i).StringById(0x59db, 0));
-                if (text.size)
+                ECBase::ECString key(textures.GetStructElement(i).StringById(2, 0));
+                ECBase::ECString text(textures.GetStructElement(i).StringById(0x59db, 0));
+                if (text.size())
                     node.material->SetTextureParameterByName(&key, &text);
             }
         }

@@ -1,15 +1,11 @@
 #include "../../include/SavePresetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007AC160_SavePresetMessage_GetType.cpp
 // FUNCTION: 0x007AC160
@@ -64,6 +60,6 @@ void* SavePresetMessage::Clone()
 // FUNCTION: 0x007AC990
 void * SavePresetMessage::GetName()
 {
-    static std::wstring s_name(L"SavePresetMessage");
+    static ECBase::ECString s_name(L"SavePresetMessage");
     return &s_name;
 }

@@ -1,14 +1,9 @@
 #include "../../include/SkipCutsceneMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+
 
 // From src/Messaging/0x00775290_SkipCutsceneMessage_GetType.cpp
 // FUNCTION: 0x00775290
@@ -63,6 +58,6 @@ void * SkipCutsceneMessage::Clone()
 // FUNCTION: 0x0077EFF0
 void* SkipCutsceneMessage::GetName()
 {
-    static std::wstring s_name(L"SkipCutsceneMessage");
+    static ECBase::ECString s_name(L"SkipCutsceneMessage");
     return &s_name;
 }

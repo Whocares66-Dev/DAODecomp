@@ -1,13 +1,9 @@
 #include "../../include/PauseMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774760_PauseMessage_GetType.cpp
 // FUNCTION: 0x00774760
@@ -62,6 +58,6 @@ void * PauseMessage::Clone()
 // FUNCTION: 0x0077E030
 void * PauseMessage::GetName()
 {
-    static std::wstring s_name(L"PauseMessage");
+    static ECBase::ECString s_name(L"PauseMessage");
     return &s_name;
 }

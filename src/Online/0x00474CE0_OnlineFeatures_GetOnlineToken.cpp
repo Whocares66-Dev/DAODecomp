@@ -1,21 +1,9 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00474CE0 OnlineFeatures::GetOnlineToken.
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int len;
-    int cap;
-    int pad;
-    wstring(const wchar_t* s);
-    wstring(const char* s);
-    wstring(const wstring& s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
 
-extern std::wstring g_emptyString;
+
+extern ECBase::ECString g_emptyString;
 void* FUN_0041E260();
 
 class TokenProvider {
@@ -51,7 +39,7 @@ public:
 
 class OnlineFeatures {
 public:
-    std::wstring GetOnlineToken();
+    ECBase::ECString GetOnlineToken();
 private:
     char pad0[0xDC];
     unsigned char unkDC;
@@ -59,13 +47,13 @@ private:
 };
 
 // FUNCTION: 0x00474CE0
-std::wstring OnlineFeatures::GetOnlineToken()
+ECBase::ECString OnlineFeatures::GetOnlineToken()
 {
-    std::wstring tok(L"");
+    ECBase::ECString tok(L"");
     if (unkDD == 0) {
         return g_emptyString;
     }
     TokenProvider* p = (TokenProvider*)FUN_0041E260();
-    tok = std::wstring(p->vf68());
+    tok = ECBase::ECString(p->vf68());
     return tok;
 }

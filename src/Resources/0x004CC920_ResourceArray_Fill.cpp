@@ -1,16 +1,10 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class ResourceArray {
 public:
     struct Entry {
-        std::wstring name;
+        ECBase::ECString name;
         int unk1C;
         int unk20;
         int unk24;

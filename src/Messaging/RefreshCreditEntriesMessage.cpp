@@ -1,13 +1,9 @@
 #include "../../include/RefreshCreditEntriesMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0064CA70_RefreshCreditEntriesMessage_GetType.cpp
 // FUNCTION: 0x0064CA70
@@ -62,6 +58,6 @@ void * RefreshCreditEntriesMessage::Clone()
 // FUNCTION: 0x0077E2D0
 void * RefreshCreditEntriesMessage::GetName()
 {
-    static std::wstring s_name(L"RefreshCreditEntriesMessage");
+    static ECBase::ECString s_name(L"RefreshCreditEntriesMessage");
     return &s_name;
 }

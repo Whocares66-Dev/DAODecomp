@@ -12,16 +12,9 @@
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 #undef Vector4f
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring& operator=(const wstring& other);
-    int pad[7];
-    ~wstring();
-};
-}
+
 
 class Stub {
 public:
@@ -100,7 +93,7 @@ struct Mat4 {
 namespace GraphicsStructures {
 class SpeedTreeForest : public Graphics::IRenderableNode {
 public:
-    SpeedTreeForest(const std::wstring& n, bool collisionForest);
+    SpeedTreeForest(const ECBase::ECString& n, bool collisionForest);
     virtual void vf08();
     virtual void vf0C();
     virtual void vf10();
@@ -112,7 +105,7 @@ public:
     int unk30; bool unk34;
     std::vector<void*> modelGroups;             // +0x38
     struct ZeroInt { int value; ZeroInt() : value(0) {} } drawFlags;                     // +0x48
-    std::wstring name;                          // +0x4C
+    ECBase::ECString name;                          // +0x4C
     ZeroInt lastGroup;                            // +0x68
     int pad6C;                                  // +0x6C
     struct Position { float x,y,z,w; Position() : x(0), y(0), z(0) {} } position;
@@ -136,7 +129,7 @@ public:
 }
 
 // FUNCTION: 0x00535BB0
-GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const std::wstring& n, bool c)
+GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString& n, bool c)
     : collisionForest(c), allBillboards(false), drawDisabled(false), unk30(0), unk34(false), modelGroups(0), name(), bounds(), lightState()
 {
     for (int i = 0; i < 6; ++i) unk5E0[i] = 0;

@@ -1,15 +1,11 @@
 #include "../../include/UnpauseMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C34674;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774800_UnpauseMessage_GetType.cpp
 // FUNCTION: 0x00774800
@@ -64,6 +60,6 @@ void * UnpauseMessage::Clone()
 // FUNCTION: 0x0077E110
 void * UnpauseMessage::GetName()
 {
-    static std::wstring s_name(L"UnpauseMessage");
+    static ECBase::ECString s_name(L"UnpauseMessage");
     return &s_name;
 }

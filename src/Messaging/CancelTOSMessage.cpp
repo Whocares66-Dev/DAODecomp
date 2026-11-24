@@ -1,11 +1,7 @@
 #include "../../include/CancelTOSMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00619960_CancelTOSMessage_Create.cpp
 // FUNCTION: 0x00619960
@@ -48,6 +44,6 @@ void * CancelTOSMessage::InitType()
 // FUNCTION: 0x0061A460
 void * CancelTOSMessage::GetName()
 {
-    static std::wstring s_name(L"CancelTOSMessage");
+    static ECBase::ECString s_name(L"CancelTOSMessage");
     return &s_name;
 }

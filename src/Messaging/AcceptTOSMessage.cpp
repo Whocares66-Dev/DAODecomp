@@ -1,11 +1,7 @@
 #include "../../include/AcceptTOSMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006199C0_AcceptTOSMessage_Create.cpp
 // FUNCTION: 0x006199C0
@@ -47,6 +43,6 @@ void * AcceptTOSMessage::InitType()
 // FUNCTION: 0x0061A590
 void * AcceptTOSMessage::GetName()
 {
-    static std::wstring s_name(L"AcceptTOSMessage");
+    static ECBase::ECString s_name(L"AcceptTOSMessage");
     return &s_name;
 }

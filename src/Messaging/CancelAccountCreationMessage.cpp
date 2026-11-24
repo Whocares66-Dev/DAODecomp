@@ -1,11 +1,7 @@
 #include "../../include/CancelAccountCreationMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006198A0_CancelAccountCreationMessage_Create.cpp
 // FUNCTION: 0x006198A0
@@ -48,6 +44,6 @@ void* CancelAccountCreationMessage::InitType()
 // FUNCTION: 0x0061A200
 void* CancelAccountCreationMessage::GetName()
 {
-    static std::wstring s_name(L"CancelAccountCreationMessage");
+    static ECBase::ECString s_name(L"CancelAccountCreationMessage");
     return &s_name;
 }

@@ -1,15 +1,11 @@
 #include "../../include/WorldMapSwapMapsMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006FFDE0_WorldMapSwapMapsMessage_GetType.cpp
 // FUNCTION: 0x006FFDE0
@@ -57,7 +53,7 @@ void* WorldMapSwapMapsMessage::Clone()
 // FUNCTION: 0x00700480
 void* WorldMapSwapMapsMessage::GetName()
 {
-    static std::wstring s_name(L"WorldMapSwapMapsMessage");
+    static ECBase::ECString s_name(L"WorldMapSwapMapsMessage");
     return &s_name;
 }
 

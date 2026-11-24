@@ -1,12 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    char pad[0x1c];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class GraphicsStructures {
 public:
@@ -23,7 +16,7 @@ extern float g_primitiveAlpha;
 void __cdecl GraphicsStructures::SetPrimitiveMaterial(void* object8, bool wireframe, bool depthFlag)
 {
     static const double s_opaqueAlphaThreshold = 0.9999990000000025;
-    std::wstring name(GraphicsStructures::GetPrimitiveMaterial(wireframe, depthFlag, false));
+    ECBase::ECString name(GraphicsStructures::GetPrimitiveMaterial(wireframe, depthFlag, false));
     int base;
     if (object8 != 0) {
         base = (int)object8 - 8;

@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x005B70C0 MusicController::PlayTrack.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-    ~wstring();
-};
-}
+
 
 class MusicThemeWrapper {
 public:
@@ -15,19 +9,19 @@ public:
 };
 
 struct TrackInfo {
-    std::wstring name;
+    ECBase::ECString name;
     unsigned char returnToMain;
     float delay;
 };
 
 class MusicController {
 public:
-    std::wstring seenTrack;
-    std::wstring themeName;
-    std::wstring returnTheme;
+    ECBase::ECString seenTrack;
+    ECBase::ECString themeName;
+    ECBase::ECString returnTheme;
     int lastMode;
     MusicThemeWrapper* theme;
-    std::wstring pendingTrack;
+    ECBase::ECString pendingTrack;
     unsigned char pendingReturnToMain;
     float pendingTrackDelay;
 

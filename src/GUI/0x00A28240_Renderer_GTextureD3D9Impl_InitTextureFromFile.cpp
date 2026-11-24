@@ -1,13 +1,8 @@
 // Candidate for 0x00A28240 Renderer::GTextureD3D9Impl::InitTextureFromFile. Check: python tools/daocheck.py <this file>
 
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Multithreading {
 template<class T>
@@ -23,7 +18,7 @@ namespace TexManager {
 class TextureManager {
 public:
     static TextureManager* Get();
-    Multithreading::SynchSafePointer<int> Load(const std::wstring& name, int flags, unsigned char allowAsync);
+    Multithreading::SynchSafePointer<int> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
 };
 }
 
@@ -106,7 +101,7 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(char* filename, int targetW
         return true;
     }
     {
-        field_0x38 = *(ResourceHandle*)&TexManager::TextureManager::Get()->Load(std::wstring(filename), 1, 0);
+        field_0x38 = *(ResourceHandle*)&TexManager::TextureManager::Get()->Load(ECBase::ECString(filename), 1, 0);
     }
     if (field_0x38.target != 0) {
         if (((SmartData::Attribute*)GetResourceTarget(&field_0x38))->Get() != 0) {

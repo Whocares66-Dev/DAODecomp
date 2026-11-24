@@ -1,13 +1,9 @@
 #include "../../include/UploadScreenshotsMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00720880_UploadScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00720880
@@ -49,6 +45,6 @@ void * UploadScreenshotsMessage::InitType()
 // FUNCTION: 0x00720B30
 void * UploadScreenshotsMessage::GetName()
 {
-    static std::wstring s_name(L"UploadScreenshotsMessage");
+    static ECBase::ECString s_name(L"UploadScreenshotsMessage");
     return &s_name;
 }

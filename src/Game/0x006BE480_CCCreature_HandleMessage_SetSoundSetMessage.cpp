@@ -1,21 +1,17 @@
-namespace std {
-class wstring {
-public:
-    void operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class CCCreature {
 public:
     int pad0[0x988 / 4];
-    std::wstring soundSetName;  // 0x988
-    void ForScript_SetSoundSet(std::wstring* name, int flag);
+    ECBase::ECString soundSetName;  // 0x988
+    void ForScript_SetSoundSet(ECBase::ECString* name, int flag);
     bool HandleMessage_SetSoundSetMessage(struct SoundSetMessage* msg);
 };
 
 struct SoundSetMessage {
     int header;
-    std::wstring name;  // +4
+    ECBase::ECString name;  // +4
 };
 
 // FUNCTION: 0x006BE480

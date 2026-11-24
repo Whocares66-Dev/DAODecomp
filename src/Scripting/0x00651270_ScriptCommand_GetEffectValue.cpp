@@ -1,15 +1,8 @@
 #include <windows.h>
 #undef GetObject
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class CDataArrays {
 public:
@@ -17,7 +10,7 @@ public:
     int GetInteger(unsigned int index);
     float GetFloat(unsigned int index);
     int GetObject(unsigned int index);
-    std::wstring* GetString(unsigned int index);
+    ECBase::ECString* GetString(unsigned int index);
 };
 
 class CVirtualMachine {
@@ -26,7 +19,7 @@ public:
     int StackPopInteger(int* value);
     int StackPushInteger(int value);
     int StackPushFloat(float value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
     int StackPushObject(int value);
 };
 
@@ -68,9 +61,9 @@ int ScriptCommand::GetEffectValue(int id, int)
         if (g_pVirtualMachine->StackPushObject(v) == 0)
             return -638;
     } else if (id == 0x2b1) {
-        std::wstring s;
+        ECBase::ECString s;
         if (arr) {
-            std::wstring* p = arr->GetString(idx);
+            ECBase::ECString* p = arr->GetString(idx);
             s = *p;
         }
         if (g_pVirtualMachine->StackPushString(&s) == 0)

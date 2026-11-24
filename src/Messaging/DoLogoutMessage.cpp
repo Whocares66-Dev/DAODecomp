@@ -1,11 +1,7 @@
 #include "../../include/DoLogoutMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006195B0_DoLogoutMessage_Create.cpp
 // FUNCTION: 0x006195B0
@@ -48,6 +44,6 @@ void * DoLogoutMessage::InitType()
 // FUNCTION: 0x00619D40
 void * DoLogoutMessage::GetName()
 {
-    static std::wstring s_name(L"DoLogoutMessage");
+    static ECBase::ECString s_name(L"DoLogoutMessage");
     return &s_name;
 }

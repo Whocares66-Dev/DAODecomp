@@ -1,13 +1,9 @@
 #include "../../include/MoveCharacterToLocationMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007717C0_MoveCharacterToLocationMessage_GetType.cpp
 // FUNCTION: 0x007717C0
@@ -62,6 +58,6 @@ void* MoveCharacterToLocationMessage::Clone()
 // FUNCTION: 0x00779E60
 void* MoveCharacterToLocationMessage::GetName()
 {
-    static std::wstring s_name(L"MoveCharacterToLocationMessage");
+    static ECBase::ECString s_name(L"MoveCharacterToLocationMessage");
     return &s_name;
 }

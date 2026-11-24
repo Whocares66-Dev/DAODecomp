@@ -1,13 +1,9 @@
 #include "../../include/ToggleRunWalkMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771860_ToggleRunWalkMessage_GetType.cpp
 // FUNCTION: 0x00771860
@@ -62,6 +58,6 @@ void * ToggleRunWalkMessage::Clone()
 // FUNCTION: 0x00779F40
 void * ToggleRunWalkMessage::GetName()
 {
-    static std::wstring s_name(L"ToggleRunWalkMessage");
+    static ECBase::ECString s_name(L"ToggleRunWalkMessage");
     return &s_name;
 }

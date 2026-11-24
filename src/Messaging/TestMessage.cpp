@@ -1,13 +1,9 @@
 #include "../../include/TestMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0072A2C0_TestMessage_Create.cpp
 // FUNCTION: 0x0072A2C0
@@ -52,6 +48,6 @@ void* TestMessage::InitType()
 // FUNCTION: 0x0072A400
 void* TestMessage::GetName()
 {
-    static std::wstring s_name(L"TestMessage");
+    static ECBase::ECString s_name(L"TestMessage");
     return &s_name;
 }

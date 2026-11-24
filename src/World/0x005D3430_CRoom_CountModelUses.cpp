@@ -1,16 +1,6 @@
 #include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    union { wchar_t buf[8]; int pad0[4]; };
-    int pad1;
-    int size;      // +0x14
-    int pad2;
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace stdext {
 template<class K, class V>
@@ -123,7 +113,7 @@ public:
     virtual void vf00();
     virtual void vf04();
     virtual void vf08();
-    virtual IGraphicsStructure* vf0C(std::wstring* name);
+    virtual IGraphicsStructure* vf0C(ECBase::ECString* name);
 };
 }
 
@@ -178,18 +168,18 @@ void CRoom::CountModelUses(void* counts)
         unsigned char* p = data + 0xb0;
         unsigned int n = arr->count;
         do {
-            std::wstring* name = (std::wstring*)p;
-            if (name->size != 0) {
+            ECBase::ECString* name = (ECBase::ECString*)p;
+            if (name->size() != 0) {
                 IGraphicsStructure* g = GraphicsStructures::GraphicsStructuresManager::Get()->vf0C(name);
                 if (g != 0) {
                     {
-                        std::wstring key;
+                        ECBase::ECString key;
                         key = *name;
                         char vals[8];
                         StoreInt(vals, g->vf168());
                         StoreInt(vals + 4, g->vf16C());
-                        int* c1 = &((stdext::hash_map<std::wstring, int>*)counts)->operator[](key);
-                        int* c2 = &((stdext::hash_map<std::wstring, int>*)counts)->operator[](key);
+                        int* c1 = &((stdext::hash_map<ECBase::ECString, int>*)counts)->operator[](key);
+                        int* c2 = &((stdext::hash_map<ECBase::ECString, int>*)counts)->operator[](key);
                         *c2 = *c1 + 1;
                     }
                     g->vf00(1);

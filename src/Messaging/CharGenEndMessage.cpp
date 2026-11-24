@@ -1,13 +1,9 @@
 #include "../../include/CharGenEndMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 void* operator_new(unsigned int size);
 
@@ -50,7 +46,7 @@ void* CharGenEndMessage::InitType()
 // FUNCTION: 0x007FC160
 void* CharGenEndMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenEndMessage");
+    static ECBase::ECString s_name(L"CharGenEndMessage");
     return &s_name;
 }
 

@@ -2,18 +2,8 @@
 
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wchar_t buf[8];
-    int m10;
-    unsigned int size;
-    int m18;
-};
-}
+#include "ECBase/ECString.h"
+
 
 class CDataArrays {
 public:
@@ -29,7 +19,7 @@ public:
     int type;
     unsigned int creator;
     unsigned int target;
-    std::wstring ownScript;
+    ECBase::ECString ownScript;
     void* resourceNames;
     void* attachedPointers;
 };
@@ -47,7 +37,7 @@ public:
 
 class CCCreature : public CCObject {
 public:
-    void ApplyAnimationTree(int kind, const std::wstring& name, bool flag);
+    void ApplyAnimationTree(int kind, const ECBase::ECString& name, bool flag);
     void SwitchModalAbilityOff(unsigned int abilityId);
 };
 
@@ -56,7 +46,7 @@ struct AnimationBlock {
     int target;
     int kind;
     float speed;
-    std::wstring name;
+    ECBase::ECString name;
     __forceinline AnimationBlock() { speed = 1.0f; }
 };
 
@@ -74,9 +64,9 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
     ev->SetObject(0, GetId());
     ev->SetObject(1, GetId());
     RunEventScript(ev);
-    std::wstring animationName;
+    ECBase::ECString animationName;
     g_rules->GetString(1, abilityId, 0x70f463fa, &animationName);
-    if (animationName.size != 0)
+    if (animationName.size() != 0)
     {
         bool idle = GetCurrentCommandType() == 0;
         if (idle)

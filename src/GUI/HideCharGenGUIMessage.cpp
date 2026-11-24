@@ -1,13 +1,9 @@
 #include "../../include/GUI/HideCharGenGUIMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607280_GUI_HideCharGenGUIMessage_Create.cpp
 // FUNCTION: 0x00607280
@@ -48,6 +44,6 @@ void GUI::HideCharGenGUIMessage::InitType()
 // FUNCTION: 0x00608C80
 void * GUI::HideCharGenGUIMessage::GetName()
 {
-    static std::wstring s_name(L"HideCharGenGUIMessage");
+    static ECBase::ECString s_name(L"HideCharGenGUIMessage");
     return &s_name;
 }

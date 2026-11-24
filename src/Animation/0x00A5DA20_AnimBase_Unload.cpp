@@ -1,8 +1,5 @@
-namespace std {
-struct wstring {
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class AnimModelLods {
 public:
@@ -58,10 +55,10 @@ public:
     void* sceneInstance;
     AnimModelLods* modelLods;
     char pad1[0x1EC - 0x18 - 4];
-    std::wstring currentRootTree;
+    ECBase::ECString currentRootTree;
 };
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x00A5DA20
 void AnimBase::Unload()

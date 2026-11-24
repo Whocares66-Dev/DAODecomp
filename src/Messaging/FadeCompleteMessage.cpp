@@ -1,13 +1,9 @@
 #include "../../include/FadeCompleteMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007282B0_FadeCompleteMessage_GetType.cpp
 // FUNCTION: 0x007282B0
@@ -48,7 +44,7 @@ void * FadeCompleteMessage::InitType()
 // FUNCTION: 0x00728350
 void * FadeCompleteMessage::GetName()
 {
-    static std::wstring s_name(L"FadeCompleteMessage");
+    static ECBase::ECString s_name(L"FadeCompleteMessage");
     return &s_name;
 }
 

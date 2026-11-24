@@ -1,20 +1,12 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class CVirtualMachine {
 public:
     int StackPopObject(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -22,7 +14,7 @@ extern CVirtualMachine* g_pVirtualMachine;
 class Stub {
 public:
     int x;
-    std::wstring* GetAddress_0xC() const;
+    ECBase::ECString* GetAddress_0xC() const;
 };
 
 class Holder {
@@ -73,20 +65,20 @@ public:
 int ScriptCommand::GETTAG(int, int)
 {
     int id;
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(id);
     if (obj != 0) {
-        std::wstring* p;
+        ECBase::ECString* p;
         if (obj->vf18() != 0) {
-            p = (std::wstring*)((char*)obj->vf18() + 0xb8);
+            p = (ECBase::ECString*)((char*)obj->vf18() + 0xb8);
         }
         else if (obj->type == 4) {
-            p = (std::wstring*)((char*)obj->vf08() + 0x180);
+            p = (ECBase::ECString*)((char*)obj->vf08() + 0x180);
         }
         else if (obj->type == 3) {
-            p = (std::wstring*)((char*)obj->vf1C() + 0x24c);
+            p = (ECBase::ECString*)((char*)obj->vf1C() + 0x24c);
         }
         else if (obj->type == 0x11) {
             Holder* h = obj->vf4C();

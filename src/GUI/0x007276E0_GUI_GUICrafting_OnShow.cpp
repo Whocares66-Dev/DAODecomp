@@ -1,19 +1,11 @@
 // Candidate for 0x007276E0 GUI::GUICrafting::OnShow.
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad0;
-    unsigned size;
-    int pad1;
-    wstring();
-    ~wstring();
-    void operator=(const wstring& s);
-};
+
 template<class T> class vector {
 public:
     int pad0;
@@ -28,14 +20,6 @@ public:
         else _Insert_n(last, 1, copy);
     }
     __forceinline void Append(T v) { push_back(v); }
-};
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void operator=(const std::wstring& s) { std::wstring::operator=(s); }
-    ECString Left(int n);
 };
 }
 
@@ -66,13 +50,13 @@ typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::Internal
 class LocString {
 public:
     int pad0[2];
-    std::wstring text;
+    ECBase::ECString text;
     int pad2;
     LocString(unsigned int stringId);
-    std::wstring* GetText();
+    ECBase::ECString* GetText();
 };
 
-std::wstring FUN_004C35F0(const wchar_t* text, void* name);
+ECBase::ECString FUN_004C35F0(const wchar_t* text, void* name);
 
 
 
@@ -112,7 +96,7 @@ namespace GUI {
 class Recipe {
 public:
     int pad[0x18c/4];
-    Recipe(int rowId, int a, int b, const std::wstring& name, const ECBase::ECString& desc);
+    Recipe(int rowId, int a, int b, const ECBase::ECString& name, const ECBase::ECString& desc);
     void AddIngredient(void* a, void* b);
 };
 
@@ -182,7 +166,7 @@ void GUI::GUICrafting::OnShow()
                     table->GetIntByRowId(rowId, 0x8dcc1288, &c4);
                     table->GetStringByRowId(rowId, 0x781ea8e1, &s9c);
                     if (count != 0) {
-                        Recipe* r = new Recipe(rowId, count, vfc, name, ((ECBase::ECString*)&s9c)->Left(s9c.size - 4));
+                        Recipe* r = new Recipe(rowId, count, vfc, name, ((ECBase::ECString*)&s9c)->Left(s9c.size() - 4));
                         if (c1 > 0)
                             r->AddIngredient(&s64, (void*)c1);
                         if (c2 > 0)

@@ -1,4 +1,5 @@
 #include "../../include/UpdateGameMessage.h"
+#include "ECBase/ECString.h"
 
 extern int DAT_00C2B418;
 
@@ -6,12 +7,7 @@ extern void * DAT_00BF3FB8;
 
 extern char DAT_00BF3FB4[];
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 int __cdecl atexit(void (__cdecl *func)(void));
 
@@ -55,6 +51,6 @@ void * UpdateGameMessage::Clone()
 // FUNCTION: 0x004B3B80
 void * UpdateGameMessage::GetName()
 {
-    static std::wstring s_name(L"UpdateGameMessage");
+    static ECBase::ECString s_name(L"UpdateGameMessage");
     return &s_name;
 }

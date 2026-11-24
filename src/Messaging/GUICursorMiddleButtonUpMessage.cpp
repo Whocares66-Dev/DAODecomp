@@ -1,13 +1,9 @@
 #include "../../include/GUICursorMiddleButtonUpMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771E00_GUICursorMiddleButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771E00
@@ -62,7 +58,7 @@ void * GUICursorMiddleButtonUpMessage::Clone()
 // FUNCTION: 0x0077A720
 void * GUICursorMiddleButtonUpMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorMiddleButtonUpMessage");
+    static ECBase::ECString s_name(L"GUICursorMiddleButtonUpMessage");
     return &s_name;
 }
 

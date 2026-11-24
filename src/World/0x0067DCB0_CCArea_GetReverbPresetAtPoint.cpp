@@ -1,18 +1,7 @@
+#include "ECBase/ECString.h"
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-class wstring {
-public:
-    wchar_t* ptr;
-    unsigned int size;
-    unsigned int capacity;
-    wchar_t buf[8];
-    wstring();
-    wstring(const wstring& s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
+
 
 namespace ECBase {
 template<class T> struct ECDynArray {
@@ -171,7 +160,7 @@ public:
 class CCTriggerAudioReverb : public CCTrigger {
 public:
     char pad04[0x510 - 4];
-    std::wstring reverbString;
+    ECBase::ECString reverbString;
 };
 
 class CCArea {
@@ -179,21 +168,21 @@ public:
     char pad0[0x348];
     ECBase::ECDynArray<unsigned int> reverbTriggerIds;
     char pad1[0x424 - 0x358];
-    std::wstring reverbPreset;
+    ECBase::ECString reverbPreset;
 
-    void GetReverbPresetAtPoint(float* point, std::wstring* outName);
+    void GetReverbPresetAtPoint(float* point, ECBase::ECString* outName);
 };
 
 // FUNCTION: 0x0067DCB0
-void CCArea::GetReverbPresetAtPoint(float* point, std::wstring* outName)
+void CCArea::GetReverbPresetAtPoint(float* point, ECBase::ECString* outName)
 {
     float* localPoint = point;
-    std::wstring* localOut = outName;
+    ECBase::ECString* localOut = outName;
     unsigned int i = 0;
     unsigned int n = reverbTriggerIds.size();
     static float s_initialSmallestArea = 9999999.0f;
     float smallest = s_initialSmallestArea;
-    std::wstring best(reverbPreset);
+    ECBase::ECString best(reverbPreset);
     for (; i < n; ++i) {
         unsigned int id = reverbTriggerIds[i];
         CCTrigger* obj = g_clientExoApp->GetTriggerById(id);

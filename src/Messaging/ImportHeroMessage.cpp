@@ -1,13 +1,9 @@
 #include "../../include/ImportHeroMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00734420_ImportHeroMessage_GetType.cpp
 // FUNCTION: 0x00734420
@@ -62,7 +58,7 @@ void * ImportHeroMessage::Clone()
 // FUNCTION: 0x0077C7A0
 void * ImportHeroMessage::GetName()
 {
-    static std::wstring s_name(L"ImportHeroMessage");
+    static ECBase::ECString s_name(L"ImportHeroMessage");
     return &s_name;
 }
 

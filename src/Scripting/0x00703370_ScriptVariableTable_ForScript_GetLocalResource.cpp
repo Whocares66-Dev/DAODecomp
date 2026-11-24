@@ -1,12 +1,5 @@
-namespace std {
-class wstring {
-public:
-    union { wchar_t* ptr; wchar_t buf[8]; } u; unsigned int size, res, extra;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Stub {
 bool ReturnFalse();
@@ -14,24 +7,24 @@ bool ReturnFalse();
 
 struct ScriptVariable {
     int pad0[3];
-    const std::wstring* value;
+    const ECBase::ECString* value;
 };
 
 class ScriptVariableTable {
 public:
     ScriptVariable* FindVariable(const void* key, unsigned char variableType);
-    std::wstring ForScript_GetLocalResource(const void* key);
+    ECBase::ECString ForScript_GetLocalResource(const void* key);
 };
 
 // FUNCTION: 0x00703370
-std::wstring ScriptVariableTable::ForScript_GetLocalResource(const void* key)
+ECBase::ECString ScriptVariableTable::ForScript_GetLocalResource(const void* key)
 {
 
-    std::wstring result;
+    ECBase::ECString result;
 
     ScriptVariable* v = FindVariable(key, 12);
     if (v) {
-        const std::wstring* src = v->value;
+        const ECBase::ECString* src = v->value;
         result = *src;
     } else {
         Stub::ReturnFalse();

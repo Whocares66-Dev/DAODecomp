@@ -1,11 +1,7 @@
 #include "../../include/LoadSeededCharactersMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007FBC10_LoadSeededCharactersMessage_Create.cpp
 // FUNCTION: 0x007FBC10
@@ -47,6 +43,6 @@ void* LoadSeededCharactersMessage::InitType()
 // FUNCTION: 0x007FBDB0
 void * LoadSeededCharactersMessage::GetName()
 {
-    static std::wstring s_name(L"LoadSeededCharactersMessage");
+    static ECBase::ECString s_name(L"LoadSeededCharactersMessage");
     return &s_name;
 }

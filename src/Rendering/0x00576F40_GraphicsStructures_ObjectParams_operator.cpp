@@ -1,12 +1,10 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00576F40 GraphicsStructures::ObjectParams::operator=.
 
 class MeshLightmapRecord;
 
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
+
 
 template <class T>
 struct vector {
@@ -19,13 +17,13 @@ namespace GraphicsStructures {
 class ObjectParams {
 public:
     void* operator=(void* source);
-    std::wstring name0;          // +0x00
-    std::wstring name1;          // +0x1c
+    ECBase::ECString name0;          // +0x00
+    ECBase::ECString name1;          // +0x1c
     int unk38;                   // +0x38
     int unk3C;                   // +0x3c
     int unk40;                   // +0x40
-    std::wstring name44;         // +0x44
-    std::wstring name60;         // +0x60
+    ECBase::ECString name44;         // +0x44
+    ECBase::ECString name60;         // +0x60
     std::vector<MeshLightmapRecord> list7C;  // +0x7c
 };
 }

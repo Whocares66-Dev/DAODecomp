@@ -1,10 +1,5 @@
-namespace std {
-class wstring {
-public:
-    void operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class CScriptEvent {
 public:
@@ -13,7 +8,7 @@ public:
     int type;
     unsigned creator;
     unsigned target;
-    std::wstring ownScript;
+    ECBase::ECString ownScript;
     void* resourceNames;
     void* attachedPointers;
 

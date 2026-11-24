@@ -1,12 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& s);
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace GUI {
 
@@ -54,7 +47,7 @@ public:
 
 class Journal {
 public:
-    std::wstring* GetPlotGroup(void* id);
+    ECBase::ECString* GetPlotGroup(void* id);
     int GetCodexGroup(void* id);
 };
 
@@ -75,14 +68,14 @@ void GUI::GUIJournal::OnShow()
 {
     Journal* j = g_clientExoApp->GetJournal();
     if (j != 0) {
-        std::wstring* p = j->GetPlotGroup(s0c0.GetAddress_0xC());
-        ((std::wstring*)s0e8.GetAddress_0xC())->operator=(*p);
+        ECBase::ECString* p = j->GetPlotGroup(s0c0.GetAddress_0xC());
+        ((ECBase::ECString*)s0e8.GetAddress_0xC())->operator=(*p);
         int c = j->GetCodexGroup(s120.GetAddress_0xC());
         ((String*)s148.GetAddress_0xC())->IntToWide(c);
         p = j->GetPlotGroup(s170.GetAddress_0xC());
-        ((std::wstring*)s198.GetAddress_0xC())->operator=(*p);
+        ((ECBase::ECString*)s198.GetAddress_0xC())->operator=(*p);
         p = j->GetPlotGroup(s1c0.GetAddress_0xC());
-        ((std::wstring*)s1e8.GetAddress_0xC())->operator=(*p);
+        ((ECBase::ECString*)s1e8.GetAddress_0xC())->operator=(*p);
         int v = j->GetCodexGroup(s210.GetAddress_0xC());
         *(int*)s238.GetAddress_0xC() = v;
     }

@@ -1,23 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0047C260 OnlineFeatures::BindDefaultProfileToAccount. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    int pad[6];
-    char buffer[4];
-};
-}
 
-namespace ECBase {
-class ECString {
-public:
-
-    bool EqualsNoCase(const wchar_t* s);
-    std::wstring value;
-};
-}
 
 namespace Gff4 {
 class BlockRef {
@@ -25,7 +9,7 @@ public:
     void* a;
     int pad[2];
     void SetInt32(unsigned int fieldId, void* value);
-    ECBase::ECString GetStringById(unsigned int id, const std::wstring& defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);
     void SetStringById(unsigned int id, void* value);
     void GetStructListField(void* out, unsigned int id);
     unsigned int GetListCount();
@@ -91,7 +75,7 @@ bool OnlineFeatures::BindDefaultProfileToAccount(void* name)
                         Gff4::BlockRef elem;
                         list.GetStructListElement(&elem, index);
                         if (elem.a != 0) {
-                            ECBase::ECString str = elem.GetStringById(0x6594, std::wstring());
+                            ECBase::ECString str = elem.GetStringById(0x6594, ECBase::ECString());
                             if (str.EqualsNoCase(L"default")) {
                                 EclipseGame* game = EclipseGame::Get();
                                 AddInsManager* mgr = (AddInsManager*)game->GetAddInManager();

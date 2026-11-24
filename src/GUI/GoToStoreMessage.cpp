@@ -1,11 +1,7 @@
 #include "../../include/GUI/GoToStoreMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x006077E0_GUI_GoToStoreMessage_CreateDefault.cpp
 // FUNCTION: 0x006077E0
@@ -46,6 +42,6 @@ void GUI::GoToStoreMessage::InitType()
 // FUNCTION: 0x00609910
 void* GUI::GoToStoreMessage::GetName()
 {
-    static std::wstring s_name(L"GoToStoreMessage");
+    static ECBase::ECString s_name(L"GoToStoreMessage");
     return &s_name;
 }

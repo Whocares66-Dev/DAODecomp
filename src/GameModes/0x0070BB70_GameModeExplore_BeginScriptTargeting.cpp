@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0070BB70 GameModeExplore::BeginScriptTargeting. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    int pad[7];
-};
-}
+
 
 class AbilityTargeting {
 public:
@@ -41,7 +35,7 @@ public:
     int scriptArg3;
     int scriptArg4;
     int scriptArg5;
-    std::wstring scriptString;
+    ECBase::ECString scriptString;
 };
 
 class GameModeController {
@@ -91,7 +85,7 @@ public:
     virtual void vf27();
     virtual void UpdateCursorShape(float dt);
 
-    void BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, std::wstring a6);
+    void BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, ECBase::ECString a6);
 
     static AbilityTargeting g_abilityTargeting;
     static int g_abilityTargetShape;
@@ -100,7 +94,7 @@ public:
 };
 
 // FUNCTION: 0x0070BB70
-void GameModeExplore::BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, std::wstring a6)
+void GameModeExplore::BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, ECBase::ECString a6)
 {
     ((GameModeExplore*)&GameModeExplore::g_abilityTargeting)->ResetAbilityTargeting();
     AbilityTargeting* t = &GameModeExplore::g_abilityTargeting;

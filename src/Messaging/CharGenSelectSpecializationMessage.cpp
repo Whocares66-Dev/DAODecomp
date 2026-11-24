@@ -1,14 +1,9 @@
 #include "../../include/CharGenSelectSpecializationMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
 
-};
-}
 
 extern unsigned int DAT_00C36A4C;
 
@@ -51,7 +46,7 @@ void* CharGenSelectSpecializationMessage::InitType()
 // FUNCTION: 0x00734C20
 void* CharGenSelectSpecializationMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectSpecializationMessage");
+    static ECBase::ECString s_name(L"CharGenSelectSpecializationMessage");
     return &s_name;
 }
 

@@ -2,16 +2,9 @@
 // src/Game/0x0079F410_CGameEffect_SetCreatorFromObjectId.cpp.
 // This adds no data or virtual slots to the verified class layout.
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class String {
 public:
@@ -153,7 +146,7 @@ public:
 // FUNCTION: 0x00696DE0
 unsigned char CCObject::OnAnimEventVFXInstant(void* eventRecord)
 {
-    std::wstring s(*(const wchar_t**)((char*)eventRecord + 0x1c));
+    ECBase::ECString s(*(const wchar_t**)((char*)eventRecord + 0x1c));
     int value = ((String*)&s)->WideToLongSigned();
     if (value != 0) {
         if (Lod::IsModelLevelAtMost2(this)) {

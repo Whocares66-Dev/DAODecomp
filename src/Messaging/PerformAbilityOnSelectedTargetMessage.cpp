@@ -1,15 +1,11 @@
 #include "../../include/PerformAbilityOnSelectedTargetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36110;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774EA0_PerformAbilityOnSelectedTargetMessage_GetType.cpp
 // FUNCTION: 0x00774EA0
@@ -64,6 +60,6 @@ void * PerformAbilityOnSelectedTargetMessage::Clone()
 // FUNCTION: 0x0077EAB0
 void * PerformAbilityOnSelectedTargetMessage::GetName()
 {
-    static std::wstring s_name(L"PerformAbilityOnSelectedTargetMessage");
+    static ECBase::ECString s_name(L"PerformAbilityOnSelectedTargetMessage");
     return &s_name;
 }

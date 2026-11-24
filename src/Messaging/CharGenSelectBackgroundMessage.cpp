@@ -1,8 +1,9 @@
 #include "../../include/CharGenSelectBackgroundMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std { struct wstring { wstring(const wchar_t* s); ~wstring(); }; }
+
 
 // From src/Messaging/0x00734C90_CharGenSelectBackgroundMessage_CharGenSelectBackgroundMessage.cpp
 // FUNCTION: 0x00734C90
@@ -53,7 +54,7 @@ void* CharGenSelectBackgroundMessage::InitType()
 // FUNCTION: 0x00734DA0
 void * CharGenSelectBackgroundMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectBackgroundMessage");
+    static ECBase::ECString s_name(L"CharGenSelectBackgroundMessage");
     return &s_name;
 }
 

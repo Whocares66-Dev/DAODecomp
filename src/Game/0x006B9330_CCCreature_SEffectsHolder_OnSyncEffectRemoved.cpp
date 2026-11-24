@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006B9330 CCCreature::SEffectsHolder_OnSyncEffectRemoved.
 
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+
 
 class CCCreature;
 
@@ -135,7 +129,7 @@ void CCCreature::SEffectsHolder_OnSyncEffectRemoved(void* effect)
     {
         effect = (void*)*(unsigned int*)((char*)effect + 0x40);
         CCCreature* c = g_clientExoApp->GetCreatureById((unsigned int)effect);
-        std::wstring name("");
+        ECBase::ECString name("");
         if (c != 0)
         {
             if (c->GetSyncTreeName(&name))

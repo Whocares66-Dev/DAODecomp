@@ -1,13 +1,9 @@
 #include "../../include/SkipMovieMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006DBEB0_SkipMovieMessage_GetType.cpp
 // FUNCTION: 0x006DBEB0
@@ -62,6 +58,6 @@ void * SkipMovieMessage::Clone()
 // FUNCTION: 0x0077F0D0
 void * SkipMovieMessage::GetName()
 {
-    static std::wstring s_name(L"SkipMovieMessage");
+    static ECBase::ECString s_name(L"SkipMovieMessage");
     return &s_name;
 }

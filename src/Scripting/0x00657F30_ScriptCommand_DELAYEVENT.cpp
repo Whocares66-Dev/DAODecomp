@@ -1,23 +1,14 @@
 #include <windows.h>
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t unk0[10];
-    unsigned size;
-    int unk1;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class EngineStructure {
 public:
     virtual void Destroy(int freeMemory);
     int unk4[10];
-    std::wstring name;
+    ECBase::ECString name;
 };
 
 class AIMaster {
@@ -43,7 +34,7 @@ public:
     int StackPopFloat(float* out);
     int StackPopObject(int* out);
     int StackPopEngineStructure(int a, int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -69,7 +60,7 @@ int ScriptCommand::DELAYEVENT(int, int argc)
         return -639;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (int*)&obj) == 0)
         return -639;
-    std::wstring name;
+    ECBase::ECString name;
     if (argc >= 4) {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
             return -639;
@@ -84,7 +75,7 @@ int ScriptCommand::DELAYEVENT(int, int argc)
             obj = 0;
         }
     } else {
-        if (name.size != 0 && obj != 0)
+        if (name.size() != 0 && obj != 0)
             obj->name = name;
         EC::WorldTimer* wt = g_clientExoApp->worldTimer;
         int days = wt->SecondsToDays(seconds);

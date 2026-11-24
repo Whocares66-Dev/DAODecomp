@@ -1,13 +1,9 @@
 #include "../../include/GUICursorRightButtonUpMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771FE0_GUICursorRightButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771FE0
@@ -62,6 +58,6 @@ void * GUICursorRightButtonUpMessage::Clone()
 // FUNCTION: 0x0077A9C0
 void * GUICursorRightButtonUpMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorRightButtonUpMessage");
+    static ECBase::ECString s_name(L"GUICursorRightButtonUpMessage");
     return &s_name;
 }

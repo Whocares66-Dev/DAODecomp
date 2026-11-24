@@ -1,19 +1,12 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+
 
 class CVirtualMachine {
 public:
-    int StackPopResource(std::wstring* value);
-    int StackPushString(std::wstring* s);
+    int StackPopResource(ECBase::ECString* value);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -26,8 +19,8 @@ public:
 // FUNCTION: 0x00655E90
 int ScriptCommand::RESOURCETOSTRING(int, int)
 {
-    std::wstring res;
-    std::wstring str;
+    ECBase::ECString res;
+    ECBase::ECString str;
     if (g_pVirtualMachine->StackPopResource(&res) == 0)
         return -639;
     str = res;

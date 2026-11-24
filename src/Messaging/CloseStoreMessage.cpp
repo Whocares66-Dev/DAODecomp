@@ -1,11 +1,7 @@
 #include "../../include/CloseStoreMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00729290_CloseStoreMessage_GetType.cpp
 // FUNCTION: 0x00729290
@@ -41,7 +37,7 @@ void* CloseStoreMessage::InitType()
 // FUNCTION: 0x00729350
 void* CloseStoreMessage::GetName()
 {
-    static std::wstring s_name(L"CloseStoreMessage");
+    static ECBase::ECString s_name(L"CloseStoreMessage");
     return &s_name;
 }
 

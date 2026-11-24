@@ -4,6 +4,7 @@
 // Each standalone header repeats its base declarations. Keep those copies
 // private, but bind the actual selection messages to the shared GameMessage.
 #include <windows.h>
+#include "ECBase/ECString.h"
 namespace ClassSelectionMessages { using Messages::GameMessage; }
 namespace RaceSelectionMessages { using Messages::GameMessage; }
 namespace GenderSelectionMessages { using Messages::GameMessage; }
@@ -42,14 +43,7 @@ public:
     unsigned char GetByte_0xC();
 };
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+
 
 void* __cdecl __RTDynamicCast(void* inptr, long vfDelta, void* srcType, void* targetType, void* isReference);
 
@@ -78,8 +72,8 @@ public:
 namespace ECResMan {
 class ResMan {
 public:
-    void AddSource(std::wstring* name, unsigned char flag, unsigned int size, unsigned int a, int* p, unsigned int b, unsigned int c);
-    bool ReleaseSource(std::wstring* name);
+    void AddSource(ECBase::ECString* name, unsigned char flag, unsigned int size, unsigned int a, int* p, unsigned int b, unsigned int c);
+    bool ReleaseSource(ECBase::ECString* name);
 };
 ResMan* __cdecl Manager();
 }
@@ -192,7 +186,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
         if (cg != 0 && cg->paperdoll110 != 0) {
             GUIPaperdoll::CharData charData;
             {
-                std::wstring name(L"SEEDEDCHARACTERS:");
+                ECBase::ECString name(L"SEEDEDCHARACTERS:");
                 ECResMan::Manager()->AddSource(&name, 0, 40000, 0, 0, 1, 0);
             }
             GUIPaperdoll::ReadCharFile(((Stub*)&(*seeded->At(((unsigned int*)msg)[1]))->field130)->GetAddress_0xC(), &charData);
@@ -256,7 +250,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
                 this->SavePortraitSettingsToPlayerChar();
             }
             {
-                std::wstring name(L"SEEDEDCHARACTERS:");
+                ECBase::ECString name(L"SEEDEDCHARACTERS:");
                 ECResMan::Manager()->ReleaseSource(&name);
             }
             return true;

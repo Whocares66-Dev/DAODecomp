@@ -1,13 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class CooldownAttr {
 public:
@@ -45,7 +37,7 @@ public:
     int evType;
     int srcId;
     int tgtId;
-    std::wstring name;
+    ECBase::ECString name;
 };
 
 class ArmyControl {
@@ -55,11 +47,11 @@ public:
 
 class ScriptBackend {
 public:
-    void ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int a, int b, int c, std::wstring str);
+    void ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int a, int b, int c, ECBase::ECString str);
 };
 
 // FUNCTION: 0x006FCF40
-void ScriptBackend::ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int a, int b, int c, std::wstring str)
+void ScriptBackend::ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int a, int b, int c, ECBase::ECString str)
 {
     ArmyInfo* info = (ArmyInfo*)((ArmyControl*)this)->FindArmyInfoById(id);
     float zero = 0.0f;

@@ -1,15 +1,11 @@
 #include "../../include/ActivateAnalogTargetModeMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007723A0_ActivateAnalogTargetModeMessage_GetType.cpp
 // FUNCTION: 0x007723A0
@@ -64,6 +60,6 @@ void * ActivateAnalogTargetModeMessage::Clone()
 // FUNCTION: 0x0077AF00
 void * ActivateAnalogTargetModeMessage::GetName()
 {
-    static std::wstring s_name(L"ActivateAnalogTargetModeMessage");
+    static ECBase::ECString s_name(L"ActivateAnalogTargetModeMessage");
     return &s_name;
 }

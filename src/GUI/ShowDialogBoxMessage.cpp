@@ -1,11 +1,7 @@
 #include "../../include/GUI/ShowDialogBoxMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607960_GUI_ShowDialogBoxMessage_CreateDefault.cpp
 // FUNCTION: 0x00607960
@@ -47,6 +43,6 @@ void GUI::ShowDialogBoxMessage::InitType()
 // FUNCTION: 0x00609DD0
 void* GUI::ShowDialogBoxMessage::GetName()
 {
-    static std::wstring s_name(L"ShowDialogBoxMessage");
+    static ECBase::ECString s_name(L"ShowDialogBoxMessage");
     return &s_name;
 }

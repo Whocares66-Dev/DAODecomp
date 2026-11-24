@@ -1,15 +1,11 @@
 #include "../../include/GUI/HideJournalGUIMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00c332a4;
 
 extern ClassInfoNode DAT_00bf0c2c;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x006070E0_GUI_HideJournalGUIMessage_Create.cpp
 // FUNCTION: 0x006070E0
@@ -51,6 +47,6 @@ void GUI::HideJournalGUIMessage::InitType()
 // FUNCTION: 0x006087C0
 void* GUI::HideJournalGUIMessage::GetName()
 {
-    static std::wstring s_name(L"HideJournalGUIMessage");
+    static ECBase::ECString s_name(L"HideJournalGUIMessage");
     return &s_name;
 }

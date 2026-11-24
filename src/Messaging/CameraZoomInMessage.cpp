@@ -1,13 +1,9 @@
 #include "../../include/CameraZoomInMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0070ABF0_CameraZoomInMessage_GetType.cpp
 // FUNCTION: 0x0070ABF0
@@ -63,6 +59,6 @@ void * CameraZoomInMessage::Clone()
 void * CameraZoomInMessage::GetName()
 {
     static unsigned int s_guard;
-    static std::wstring s_name(L"CameraZoomInMessage");
+    static ECBase::ECString s_name(L"CameraZoomInMessage");
     return &s_name;
 }

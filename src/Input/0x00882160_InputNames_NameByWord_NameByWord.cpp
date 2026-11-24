@@ -1,10 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    void operator=(const wstring& s);
-};
+
 template<class K, class V> struct _Tree {
     static void* __cdecl _Buynode();
 };
@@ -39,14 +35,14 @@ public:
 
 class NameByWord {
 public:
-    NameByWord(std::wstring name);
+    NameByWord(ECBase::ECString name);
     NameByWordTree tree;
-    std::wstring text;
+    ECBase::ECString text;
 };
 }
 
 // FUNCTION: 0x00882160
-InputNames::NameByWord::NameByWord(std::wstring name)
+InputNames::NameByWord::NameByWord(ECBase::ECString name)
 {
     text.operator=(name);
 }

@@ -1,11 +1,7 @@
 #include "../../include/BuyItemMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
 // FUNCTION: 0x007EAF60
@@ -48,7 +44,7 @@ void* BuyItemMessage::InitType()
 // FUNCTION: 0x007EB190
 void* BuyItemMessage::GetName()
 {
-    static std::wstring s_name(L"BuyItemMessage");
+    static ECBase::ECString s_name(L"BuyItemMessage");
     return &s_name;
 }
 

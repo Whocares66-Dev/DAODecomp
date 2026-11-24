@@ -1,13 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 struct unk_ptr;
 
@@ -26,14 +18,14 @@ public:
 
 class LocString {
 public:
-    LocString* AssignText(const std::wstring& text);
+    LocString* AssignText(const ECBase::ECString& text);
 };
 
 class ChanterBoard {
 public:
     char pad0[0xd0];
     ChanterBoard();
-    void AddEntry(const std::wstring& plotRef, int visibleFlag, int acceptedFlag, bool accepted);
+    void AddEntry(const ECBase::ECString& plotRef, int visibleFlag, int acceptedFlag, bool accepted);
 };
 
 class C2DASource {
@@ -46,7 +38,7 @@ public:
     virtual unsigned int GetRowCount();
     virtual void vf6();
     virtual void vf7();
-    virtual bool GetStringByRowId(int rowId, unsigned int key, std::wstring* out);
+    virtual bool GetStringByRowId(int rowId, unsigned int key, ECBase::ECString* out);
     virtual void vf9();
     virtual bool GetIntByRowId(int rowId, unsigned int key, int* out);
     virtual void vf11();
@@ -73,7 +65,7 @@ public:
 
 extern CRules* g_rules;
 extern const wchar_t DAT_00AEC7B4[];
-std::wstring FUN_004C35F0(const wchar_t* fmt, const std::wstring& arg);
+ECBase::ECString FUN_004C35F0(const wchar_t* fmt, const ECBase::ECString& arg);
 
 class OnlineFeatures {
 public:
@@ -111,8 +103,8 @@ public:
     char pad0[0xe8];
     SmartData::Attribute chanterBoard;
     void ClearChanterBoard();
-    bool IsInCompletedPlots(const std::wstring& resref);
-    bool IsInPlotList(const std::wstring& resref);
+    bool IsInCompletedPlots(const ECBase::ECString& resref);
+    bool IsInPlotList(const ECBase::ECString& resref);
     void BuildChanterBoard(int requestedBoardId);
 };
 
@@ -127,8 +119,8 @@ void Journal::BuildChanterBoard(int requestedBoardId)
     chanterBoard.vf9();
     C2DASource* table = g_rules->CRules_data.gdaStore->FindTable(0x73);
     if (table != 0) {
-        std::wstring boardName;
-        std::wstring description;
+        ECBase::ECString boardName;
+        ECBase::ECString description;
         int descriptionId;
         descriptionId = 0;
         int row = requestedBoardId;
@@ -147,7 +139,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
             } else {
                 ((LocString*)((Stub*)((char*)chanterBoard.Get() + 0x74))->GetAddress_0xC())->AssignText(FUN_004C35F0(DAT_00AEC7B4, description));
             }
-            ((std::wstring*)((Stub*)((char*)chanterBoard.Get() + 0xA8))->GetAddress_0xC())->operator=(boardName);
+            ((ECBase::ECString*)((Stub*)((char*)chanterBoard.Get() + 0xA8))->GetAddress_0xC())->operator=(boardName);
             ((ECBase::ECDynArray<unk_ptr>*)((Stub*)((char*)chanterBoard.Get() + 0x58))->GetAddress_0xC())->DestroyAll(0);
             if (EclipseGame::Exists()) {
                 OnlineFeatures* f = EclipseGame::Get()->GetOnlineFeatures();
@@ -165,7 +157,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
                     if (table->GetIntByRowId(rowId, 0xe24463ff, &boardId) && boardId == row) {
                         int visibleFlag = 0;
                         int acceptedFlag = 0;
-                        std::wstring plotRef;
+                        ECBase::ECString plotRef;
                         if (table->GetIntByRowId(rowId, 0x9623699d, &visibleFlag)) {
                             if (table->GetIntByRowId(rowId, 0x861798a2, &acceptedFlag)) {
                                 if (table->GetStringByRowId(rowId, 0x67cf4c46, &plotRef)) {

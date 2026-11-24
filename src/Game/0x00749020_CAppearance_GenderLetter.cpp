@@ -1,17 +1,8 @@
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];   // +0x04 storage pointer / inline buffer, +0x18 capacity
-    wstring(const char* text);
-    ~wstring();
-    wchar_t* c_str() {
-        return *(unsigned int*)&pad[0x18] >= 8 ? *(wchar_t**)&pad[4] : (wchar_t*)&pad[4];
-    }
-};
-}
+
 
 
 
@@ -25,7 +16,7 @@ public:
 // FUNCTION: 0x00749020
 wchar_t __stdcall CAppearance::GenderLetter(unsigned char param_1)
 {
-    std::wstring s("m");
+    ECBase::ECString s("m");
     if (g_rules->GetString(0x5c, param_1, 0x57246f5c, &s) == true) {
         return *s.c_str();
     }

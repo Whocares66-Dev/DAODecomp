@@ -1,14 +1,8 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 void* __cdecl operator_new(unsigned int size);
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Graphics {
 
@@ -28,7 +22,7 @@ public:
 class CylindricalJointPrototype : public Physics::JointPrototype {
 public:
     CylindricalJointPrototype();
-    CylindricalJointPrototype(const std::wstring& name);
+    CylindricalJointPrototype(const ECBase::ECString& name);
     virtual ~CylindricalJointPrototype();
     virtual void CreateJoint();
     virtual void* Clone();

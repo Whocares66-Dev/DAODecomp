@@ -1,13 +1,9 @@
 #include "../../include/ViewTOSMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00619900_ViewTOSMessage_Create.cpp
 // FUNCTION: 0x00619900
@@ -50,7 +46,7 @@ void* ViewTOSMessage::InitType()
 // FUNCTION: 0x0061A330
 void * ViewTOSMessage::GetName()
 {
-    static std::wstring s_name(L"ViewTOSMessage");
+    static ECBase::ECString s_name(L"ViewTOSMessage");
     return &s_name;
 }
 

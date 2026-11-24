@@ -1,13 +1,9 @@
 #include "../../include/CommitOptionsMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00413E50_CommitOptionsMessage_GetType.cpp
 // FUNCTION: 0x00413E50
@@ -55,7 +51,7 @@ void * CommitOptionsMessage::Clone()
 // FUNCTION: 0x00414250
 void * CommitOptionsMessage::GetName()
 {
-    static std::wstring s_name(L"CommitOptionsMessage");
+    static ECBase::ECString s_name(L"CommitOptionsMessage");
     return &s_name;
 }
 

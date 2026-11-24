@@ -1,11 +1,7 @@
 #include "../../include/GUIPRCDialogResultMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00722D50_GUIPRCDialogResultMessage_Create.cpp
 // FUNCTION: 0x00722D50
@@ -48,6 +44,6 @@ void* GUIPRCDialogResultMessage::InitType()
 // FUNCTION: 0x007234D0
 void* GUIPRCDialogResultMessage::GetName()
 {
-    static std::wstring s_name(L"GUIPRCDialogResultMessage");
+    static ECBase::ECString s_name(L"GUIPRCDialogResultMessage");
     return &s_name;
 }

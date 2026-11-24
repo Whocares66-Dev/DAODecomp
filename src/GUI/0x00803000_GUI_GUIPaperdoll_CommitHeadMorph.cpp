@@ -1,4 +1,5 @@
 #include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <windows.h>
@@ -46,15 +47,7 @@ public:
 };
 }
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& o);
-    int pad[7];
-};
-}
+
 
 namespace Gff4 {
 class BlockRef {
@@ -168,7 +161,7 @@ namespace GraphicsStructures {
 class Morph {
 public:
     int pad[2];
-    std::wstring name;
+    ECBase::ECString name;
     void Write(unsigned int platformTag, void** outData, unsigned int* outSize);
 };
 }
@@ -234,7 +227,7 @@ void GUI::GUIPaperdoll::GUIPaperdoll::CommitHeadMorph()
         if (sp.target != 0) {
             data.outData = 0;
             {
-                std::wstring name(L"Head_Morph");
+                ECBase::ECString name(L"Head_Morph");
                 GraphicsStructures::Morph* morph = sp.Get();
                 morph->name = name;
             }

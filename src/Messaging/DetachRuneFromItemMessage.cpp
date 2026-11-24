@@ -1,13 +1,9 @@
 #include "../../include/DetachRuneFromItemMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00606300_DetachRuneFromItemMessage_GetType.cpp
 // FUNCTION: 0x00606300
@@ -65,6 +61,6 @@ void* DetachRuneFromItemMessage::Clone()
 // FUNCTION: 0x0060AC30
 void* DetachRuneFromItemMessage::GetName()
 {
-    static std::wstring s_name(L"DetachRuneFromItemMessage");
+    static ECBase::ECString s_name(L"DetachRuneFromItemMessage");
     return &s_name;
 }

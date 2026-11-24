@@ -4,8 +4,9 @@
 // Isolate auxiliary declarations that conflict with the existing view and string.
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadBarrier)
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
+
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };
 }
 namespace Gff4 {
@@ -14,7 +15,7 @@ struct GenericRef { int a,b,c,d; __forceinline GenericRef(int x,int y,int z,int 
 }
 class GraphicsStructures {
 public:
- struct ObjectNodeEmitterGroupBlueprint { char pad[0xc0]; std::wstring name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; std::wstring name2; char pad14c[4]; ObjectNodeEmitterGroupBlueprint(); };
+ struct ObjectNodeEmitterGroupBlueprint { char pad[0xc0]; ECBase::ECString name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; ECBase::ECString name2; char pad14c[4]; ObjectNodeEmitterGroupBlueprint(); };
  char pad0[0x10]; std::vector<unsigned> stack;
  void* ReadEmitterGroupBlueprint(Gff4::StructReader*);
  void* ReadBoneBlueprint(Gff4::StructReader*); void* ReadEmitterTargetBlueprint(Gff4::StructReader*); void* ReadMeshBlueprint(Gff4::StructReader*); void* ReadTerrainBlueprint(Gff4::StructReader*); void* ReadWeapontrailBlueprint(Gff4::StructReader*); void* ReadSnaptoPointBlueprint(Gff4::StructReader*); void* ReadLightProbeBlueprint(Gff4::StructReader*); void* ReadUsePointBlueprint(Gff4::StructReader*); void* ReadAmbientLightBlueprint(Gff4::StructReader*); void* ReadClothBlueprint(Gff4::StructReader*); void* ReadPointLightBlueprint(Gff4::StructReader*); void* ReadCrustBlueprint(Gff4::StructReader*); void* ReadEmitterBlueprint(Gff4::StructReader*);
@@ -22,7 +23,7 @@ public:
 };
 // These value-returning call types express the same x86 hidden-output ABI,
 // while letting the compiler manage the original temporary lifetimes.
-typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned, const ECBase::ECString&);
 typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateValue)();
 struct Entry { unsigned short type; unsigned short pad; int offset; };
 struct List { unsigned* data; int a,b; };
@@ -31,8 +32,8 @@ void* GraphicsStructures::ReadEmitterGroupBlueprint(Gff4::StructReader* reader) 
  std::vector<unsigned>* path; { unsigned tag=29; path = &stack; path->push_back(tag); }
  ObjectNodeEmitterGroupBlueprint* node = new ObjectNodeEmitterGroupBlueprint;
  if (!node) return 0;
- node->name = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
- node->name2 = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(6001, std::wstring());
+ node->name = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(6000, ECBase::ECString());
+ node->name2 = (reader->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(6001, ECBase::ECString());
  void* child=0; List list; { List temporary; reader->GetListPtrById(&temporary,6999); list = temporary; }
  unsigned count = list.data ? *list.data : 0;
  for(unsigned i=0;i<count;++i) {

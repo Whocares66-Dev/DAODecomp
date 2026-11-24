@@ -1,4 +1,5 @@
 #include <sstream>
+#include "ECBase/ECString.h"
 
 // The game uses an out-of-line default constructor for its wide strings.
 namespace std {
@@ -6,14 +7,6 @@ template<> basic_string<wchar_t>::basic_string();
 }
 
 namespace GUI { class DragData; }
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString* Assign(const wchar_t*);
-    static void __cdecl AssignInt(int, ECString*);
-};
-}
 
 namespace SmartData {
 class PointerMemberLookup {};

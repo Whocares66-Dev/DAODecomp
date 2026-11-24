@@ -1,11 +1,7 @@
 #include "../../include/GUI/GoToOnlineProfileMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x006078A0_GUI_GoToOnlineProfileMessage_CreateDefault.cpp
 // FUNCTION: 0x006078A0
@@ -47,6 +43,6 @@ void GUI::GoToOnlineProfileMessage::InitType()
 // FUNCTION: 0x00609B70
 void* GUI::GoToOnlineProfileMessage::GetName()
 {
-    static std::wstring s_name(L"GoToOnlineProfileMessage");
+    static ECBase::ECString s_name(L"GoToOnlineProfileMessage");
     return &s_name;
 }

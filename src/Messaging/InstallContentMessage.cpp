@@ -1,4 +1,5 @@
 #include "../../include/InstallContentMessage.h"
+#include "ECBase/ECString.h"
 
 namespace Messages {
 extern int s_classInfo[1];
@@ -19,12 +20,7 @@ extern int DAT_00BF3EC4[1];
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t *s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x004B26B0_InstallContentMessage_GetType.cpp
 // FUNCTION: 0x004B26B0
@@ -66,6 +62,6 @@ void * InstallContentMessage::Clone()
 // FUNCTION: 0x004B3720
 void * InstallContentMessage::GetName()
 {
-    static std::wstring s_name(L"InstallContentMessage");
+    static ECBase::ECString s_name(L"InstallContentMessage");
     return (void *)&s_name;
 }

@@ -1,13 +1,9 @@
 #include "../../include/RefreshTacticsDataMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 extern "C" int __cdecl atexit(void (__cdecl* func)(void));
 
@@ -64,6 +60,6 @@ void * RefreshTacticsDataMessage::Clone()
 // FUNCTION: 0x007ACB50
 void * RefreshTacticsDataMessage::GetName()
 {
-    static std::wstring s_name(L"RefreshTacticsDataMessage");
+    static ECBase::ECString s_name(L"RefreshTacticsDataMessage");
     return &s_name;
 }

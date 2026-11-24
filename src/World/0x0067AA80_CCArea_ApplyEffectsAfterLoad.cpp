@@ -4,15 +4,8 @@
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 
 #pragma pack(push, 1)
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 struct LocalRes {
     char a;
@@ -38,7 +31,7 @@ int CCArea::ApplyEffectsAfterLoad()
 {
     LocalRes local;
     memcpy(&local.ref, (char*)this + 0x80, 0x41);
-    std::wstring name(((ResRef*)&local.ref)->ToCString());
+    ECBase::ECString name(((ResRef*)&local.ref)->ToCString());
     ((SEffectsHolder*)((char*)this + 0xCC))->ApplyAllEffects(0);
     ((CGameObject*)this)->vf64();
     return 1;

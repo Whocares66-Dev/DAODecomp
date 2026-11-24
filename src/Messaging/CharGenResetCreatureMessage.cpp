@@ -1,13 +1,9 @@
 #include "../../include/CharGenResetCreatureMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007346E0_CharGenResetCreatureMessage_GetType.cpp
 // FUNCTION: 0x007346E0
@@ -48,7 +44,7 @@ void * CharGenResetCreatureMessage::InitType()
 // FUNCTION: 0x00734780
 void * CharGenResetCreatureMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenResetCreatureMessage");
+    static ECBase::ECString s_name(L"CharGenResetCreatureMessage");
     return &s_name;
 }
 

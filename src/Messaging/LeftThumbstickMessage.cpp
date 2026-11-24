@@ -1,15 +1,11 @@
 #include "../../include/LeftThumbstickMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C37AA4;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007753F0_LeftThumbstickMessage_GetType.cpp
 // FUNCTION: 0x007753F0
@@ -64,6 +60,6 @@ void * LeftThumbstickMessage::Clone()
 // FUNCTION: 0x0077F290
 void * LeftThumbstickMessage::GetName()
 {
-    static std::wstring s_name(L"LeftThumbstickMessage");
+    static ECBase::ECString s_name(L"LeftThumbstickMessage");
     return &s_name;
 }

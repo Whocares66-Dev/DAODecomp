@@ -1,11 +1,7 @@
 #include "../../include/SetBackpackSortMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00730950_SetBackpackSortMessage_Create.cpp
 // FUNCTION: 0x00730950
@@ -48,6 +44,6 @@ void* SetBackpackSortMessage::InitType()
 // FUNCTION: 0x00730E20
 void* SetBackpackSortMessage::GetName()
 {
-    static std::wstring s_name(L"SetBackpackSortMessage");
+    static ECBase::ECString s_name(L"SetBackpackSortMessage");
     return &s_name;
 }

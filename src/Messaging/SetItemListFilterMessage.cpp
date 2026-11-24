@@ -1,11 +1,7 @@
 #include "../../include/SetItemListFilterMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00730850_SetItemListFilterMessage_Create.cpp
 // FUNCTION: 0x00730850
@@ -48,7 +44,7 @@ void* SetItemListFilterMessage::InitType()
 // FUNCTION: 0x00730CF0
 void* SetItemListFilterMessage::GetName()
 {
-    static std::wstring s_name(L"SetItemListFilterMessage");
+    static ECBase::ECString s_name(L"SetItemListFilterMessage");
     return &s_name;
 }
 

@@ -1,13 +1,9 @@
 #include "../../include/CycleFullScreenGUILeftMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00606180_CycleFullScreenGUILeftMessage_GetType.cpp
 // FUNCTION: 0x00606180
@@ -62,6 +58,6 @@ void * CycleFullScreenGUILeftMessage::Clone()
 // FUNCTION: 0x0077BED0
 void * CycleFullScreenGUILeftMessage::GetName()
 {
-    static std::wstring s_name(L"CycleFullScreenGUILeftMessage");
+    static ECBase::ECString s_name(L"CycleFullScreenGUILeftMessage");
     return &s_name;
 }

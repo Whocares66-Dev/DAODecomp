@@ -1,16 +1,5 @@
-namespace std {
-class wstring {
-public:
-    union {
-        wchar_t* ptr;
-        wchar_t buf[9];
-    } bx;
-    unsigned int mysize;
-    unsigned int myres;
-    wstring(const char* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class GuiMovieView;
 
@@ -59,7 +48,7 @@ public:
 
 class GuiMovie {
 public:
-    unsigned int AddTokenObserverWithID(unsigned int id, std::wstring* tokenPath, float delay);
+    unsigned int AddTokenObserverWithID(unsigned int id, ECBase::ECString* tokenPath, float delay);
     Ptr GetMovieView();
 };
 
@@ -71,7 +60,7 @@ public:
 // FUNCTION: 0x0051CEA0
 void GuiExternal::AddTokenObserverWithID(GuiMovie* movie, const GFxValue* args, unsigned argc) {
     unsigned int id = (unsigned int)args[0].GetNumber();
-    std::wstring tokenPath(args[1].GetString());
+    ECBase::ECString tokenPath(args[1].GetString());
     float delay = 0.0f;
     if (argc > 2) {
         delay = (float)args[2].GetNumber();

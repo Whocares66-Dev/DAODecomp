@@ -1,8 +1,5 @@
-namespace std {
-struct wstring {
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class Stub {
 public:
@@ -12,7 +9,7 @@ public:
 class ScriptVariable {
 public:
     int pad0[3];
-    std::wstring* text;
+    ECBase::ECString* text;
     unsigned char flag10;
 };
 
@@ -23,11 +20,11 @@ public:
 
 class ScriptBackend {
 public:
-    void ForScript_SetLocalString(void* name, std::wstring* value, int create, bool flag);
+    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
 };
 
 // FUNCTION: 0x00703E30
-void ScriptBackend::ForScript_SetLocalString(void* name, std::wstring* value, int create, bool flag)
+void ScriptBackend::ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag)
 {
     ScriptVariable* var = (ScriptVariable*)reinterpret_cast<ScriptVariableTable*>(this)->FindOrCreateVariable(name, 3, create);
     if (var != 0) {

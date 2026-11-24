@@ -2,19 +2,20 @@
 #include <intrin.h>
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadBarrier)
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
+
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };
 }
 struct Entry { unsigned short type; unsigned short pad; int offset; };
 namespace Gff4 {
 
-struct StructReader { int pad[4]; std::wstring ReadWStringById(unsigned, const std::wstring&); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); };
+struct StructReader { int pad[4]; ECBase::ECString ReadWStringById(unsigned, const ECBase::ECString&); __declspec(noalias) void GetListPtrById(void*, unsigned); TemplateView GetTemplateView(); };
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(const int& x,const int& y,const Entry* entry){ c=entry->offset; a=x; b=y; d=entry->type; } void GetStructReader(StructReader*); };
 }
 class GraphicsStructures {
 public:
- struct ObjectNodeTerrainBlueprint { char pad[0xc0]; std::wstring name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; std::wstring name2,name3,name4; char pad184[0xc]; ObjectNodeTerrainBlueprint(); };
+ struct ObjectNodeTerrainBlueprint { char pad[0xc0]; ECBase::ECString name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; ECBase::ECString name2,name3,name4; char pad184[0xc]; ObjectNodeTerrainBlueprint(); };
  char pad0[0x10]; std::vector<unsigned> stack;
  void* ReadEmitterGroupBlueprint(Gff4::StructReader*);
  void* ReadBoneBlueprint(Gff4::StructReader*); void* ReadEmitterTargetBlueprint(Gff4::StructReader*); void* ReadMeshBlueprint(Gff4::StructReader*); void* ReadTerrainBlueprint(Gff4::StructReader*); void* ReadWeapontrailBlueprint(Gff4::StructReader*); void* ReadSnaptoPointBlueprint(Gff4::StructReader*); void* ReadLightProbeBlueprint(Gff4::StructReader*); void* ReadUsePointBlueprint(Gff4::StructReader*); void* ReadAmbientLightBlueprint(Gff4::StructReader*); void* ReadClothBlueprint(Gff4::StructReader*); void* ReadPointLightBlueprint(Gff4::StructReader*); void* ReadCrustBlueprint(Gff4::StructReader*); void* ReadEmitterBlueprint(Gff4::StructReader*);
@@ -26,10 +27,10 @@ void* GraphicsStructures::ReadTerrainBlueprint(Gff4::StructReader* reader) {
  std::vector<unsigned>* path; { unsigned tag=12; path = &stack; path->push_back(tag); }
  ObjectNodeTerrainBlueprint* node = new ObjectNodeTerrainBlueprint;
  if (!node) return 0;
- node->name = reader->ReadWStringById(6000, std::wstring());
- node->name2 = reader->ReadWStringById(6004, std::wstring());
- node->name3 = reader->ReadWStringById(6001, std::wstring());
- node->name4 = reader->ReadWStringById(6002, std::wstring());
+ node->name = reader->ReadWStringById(6000, ECBase::ECString());
+ node->name2 = reader->ReadWStringById(6004, ECBase::ECString());
+ node->name3 = reader->ReadWStringById(6001, ECBase::ECString());
+ node->name4 = reader->ReadWStringById(6002, ECBase::ECString());
  void* child=0; List list; reader->GetListPtrById(&list,6999);
  unsigned count = list.data ? *list.data : 0;
  for(unsigned i=0;i<count;++i) {

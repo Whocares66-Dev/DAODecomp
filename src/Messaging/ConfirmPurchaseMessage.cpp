@@ -1,11 +1,7 @@
 #include "../../include/ConfirmPurchaseMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00724630_ConfirmPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724630
@@ -48,6 +44,6 @@ void * ConfirmPurchaseMessage::InitType()
 void * ConfirmPurchaseMessage::GetName()
 {
     static unsigned int s_guard;
-    static std::wstring s_name(L"ConfirmPurchaseMessage");
+    static ECBase::ECString s_name(L"ConfirmPurchaseMessage");
     return &s_name;
 }

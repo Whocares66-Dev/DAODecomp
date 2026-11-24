@@ -1,20 +1,9 @@
 // Candidate for 0x00628E10 Notifications::ForScript_ShowSpecUnlockedNotification.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 namespace std {
-class wstring {
-public:
-    int allocator;
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } u;
-    unsigned int size;
-    unsigned int res;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
+
 template<class T> class vector {
 public:
     void push_back(const T& value);
@@ -24,9 +13,9 @@ public:
 class LocString {
 public:
     LocString(unsigned int stringId);
-    std::wstring* GetText();
+    ECBase::ECString* GetText();
     int pad[2];
-    std::wstring text;
+    ECBase::ECString text;
     int padEnd;
     ~LocString() {}
 };
@@ -87,7 +76,7 @@ public:
     virtual void vf18();
     virtual void vf19();
     virtual void vf20();
-    virtual void vf21(std::wstring* s);
+    virtual void vf21(ECBase::ECString* s);
 };
 
 class Alert {
@@ -129,8 +118,8 @@ void Notifications::Setup(Alert* __restrict a, Alert* entry, unsigned int rowId)
 {
     a->part58.vf21(0xb);
     C2DASource* table = g_rules->gdaStore->FindTable(3);
-    std::wstring title;
-    std::wstring text;
+    ECBase::ECString title;
+    ECBase::ECString text;
     int padEnd;
     if (table != 0) {
         int value = 0;

@@ -1,18 +1,8 @@
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a partial declaration of the table interface.
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+#include "ECBase/ECString.h"
+
 
 extern CRules* g_rules;
 
@@ -40,7 +30,7 @@ public:
 // FUNCTION: 0x0051C4B0
 void GuiFSCommand::GetNum2DARows(GuiMovie* movie, const char* name)
 {
-    std::wstring key(name);
+    ECBase::ECString key(name);
     GdaStore* store = g_rules->gdaStore;
     int count = 0;
     unsigned int tableId = ((String*)&key)->WideToLongSigned();

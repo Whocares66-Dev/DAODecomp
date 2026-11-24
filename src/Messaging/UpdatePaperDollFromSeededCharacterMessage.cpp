@@ -1,11 +1,7 @@
 #include "../../include/UpdatePaperDollFromSeededCharacterMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007FBC70_UpdatePaperDollFromSeededCharacterMessage_Create.cpp
 // FUNCTION: 0x007FBC70
@@ -47,6 +43,6 @@ void * UpdatePaperDollFromSeededCharacterMessage::InitType()
 // FUNCTION: 0x007FBF00
 void * UpdatePaperDollFromSeededCharacterMessage::GetName()
 {
-    static std::wstring s_name(L"UpdatePaperDollFromSeededCharacterMessage");
+    static ECBase::ECString s_name(L"UpdatePaperDollFromSeededCharacterMessage");
     return &s_name;
 }

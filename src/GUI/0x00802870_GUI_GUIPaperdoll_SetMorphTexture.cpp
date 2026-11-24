@@ -1,17 +1,9 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    wchar_t* ptr;
-    int len;
-    int res;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
+
 
 template<class T> class vector {
 public:
@@ -32,9 +24,9 @@ public:
 namespace GUI {
 namespace HeadPreset {
 struct Texture {
-    std::wstring a;
-    std::wstring b;
-    std::wstring c;
+    ECBase::ECString a;
+    ECBase::ECString b;
+    ECBase::ECString c;
     Texture();
     ~Texture();
 };
@@ -50,15 +42,15 @@ class GUIPaperdoll {
 public:
     char pad0[0x1e4];
     PaperdollData* field_0x1E4;
-    int FindMorphTexture(const std::wstring& part, const std::wstring& parameter);
-    void SetMorphTexture(const std::wstring& part, const std::wstring& parameter, const std::wstring& texture);
+    int FindMorphTexture(const ECBase::ECString& part, const ECBase::ECString& parameter);
+    void SetMorphTexture(const ECBase::ECString& part, const ECBase::ECString& parameter, const ECBase::ECString& texture);
 };
 }
 
 extern char DAT_00c31c90;
 
 // FUNCTION: 0x00802870
-void GUI::GUIPaperdoll::SetMorphTexture(const std::wstring& part, const std::wstring& parameter, const std::wstring& texture)
+void GUI::GUIPaperdoll::SetMorphTexture(const ECBase::ECString& part, const ECBase::ECString& parameter, const ECBase::ECString& texture)
 {
     int idx = FindMorphTexture(part, parameter);
     if (idx < 0) {

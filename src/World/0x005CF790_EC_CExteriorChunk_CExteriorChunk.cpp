@@ -1,18 +1,10 @@
 // best attempt, score 8 (0 = match), Claude Haiku 5.5: NAME: 0x004C3420 std::operator+ cannot be right because the call passes the name in ecx with a hidden return pointer and L"_0" on the stack (ret 8): a thiscall member wstring::operator+(const wchar_t*), which is what the bytes need (0 bytes differ with that member form). Library names it a free std::operator+, which would take the name as a stack argument. Everything else matches: 0 bytes differ, score 8 from the two operator+ name references only. Needed: IRoomLayout base with virtual dtor/IsLoaded/EnsureFrameBufferEffects (vptr at 0, roomId 0x14) and CExteriorChunk fields at 0x2e0..0x370.
 #include <windows.h>
 #include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
 namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    void operator=(const wstring& other);
-    wstring operator+(const wchar_t* b) const;
-    int pad[7];
-};
+
 
 template<class T> class vector {
 public:
@@ -45,12 +37,12 @@ public:
 namespace EC {
 class CExteriorChunk : public IRoomLayout {
 public:
-    CExteriorChunk(int id, int cellIndex, const std::wstring& name);
+    CExteriorChunk(int id, int cellIndex, const ECBase::ECString& name);
     virtual ~CExteriorChunk();
     int cellIndex;                 // 0x2e0
-    std::wstring name;             // 0x2e4
+    ECBase::ECString name;             // 0x2e4
     int detailRefs[2];             // 0x300
-    std::wstring suffixed[2];      // 0x308
+    ECBase::ECString suffixed[2];      // 0x308
     std::vector<int> list;         // 0x340
     ModelPlacementArray placements;// 0x350
     int unk35c;                    // 0x35c
@@ -60,7 +52,7 @@ public:
 }
 
 // FUNCTION: 0x005CF790
-EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const std::wstring& name)
+EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString& name)
     : name(name), placements(0), list(0)
 {
     fogMin = 1.0f;

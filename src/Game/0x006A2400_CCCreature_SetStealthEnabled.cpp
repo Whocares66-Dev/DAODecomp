@@ -1,14 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006A2400 CCCreature::SetStealthEnabled.
 
-namespace std {
-class wstring {
-public:
-    int pad[3];
-    wchar_t buf[8];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class SoundEventInstance {
 public:
@@ -29,7 +22,7 @@ extern CClientExoApp* g_clientExoApp;
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int a, unsigned int b, std::wstring* c, int d);
+    void SendOnlineTelemetry(unsigned int a, unsigned int b, ECBase::ECString* c, int d);
 };
 
 class EclipseGame {
@@ -84,7 +77,7 @@ void CCCreature::SetStealthEnabled(int enabled)
             {
                 if (EclipseGame::Get() != 0)
                 {
-                    std::wstring s(L"1");
+                    ECBase::ECString s(L"1");
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x47535448, &s, 0);
                 }
             }

@@ -1,4 +1,5 @@
 #include "../../include/SelectPartyMemberIndexMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -20,12 +21,7 @@ public:
     virtual void Serialize2(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0070AA00_SelectPartyMemberIndexMessage_GetType.cpp
 // FUNCTION: 0x0070AA00
@@ -81,7 +77,7 @@ void * SelectPartyMemberIndexMessage::Clone()
 // FUNCTION: 0x0070BD00
 void* SelectPartyMemberIndexMessage::GetName()
 {
-    static std::wstring s_name(L"SelectPartyMemberIndexMessage");
+    static ECBase::ECString s_name(L"SelectPartyMemberIndexMessage");
     return &s_name;
 }
 

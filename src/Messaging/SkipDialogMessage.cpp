@@ -1,13 +1,9 @@
 #include "../../include/SkipDialogMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772440_SkipDialogMessage_GetType.cpp
 // FUNCTION: 0x00772440
@@ -64,6 +60,6 @@ void * SkipDialogMessage::Clone()
 // FUNCTION: 0x0077AFE0
 void * SkipDialogMessage::GetName()
 {
-    static std::wstring s_name(L"SkipDialogMessage");
+    static ECBase::ECString s_name(L"SkipDialogMessage");
     return &s_name;
 }

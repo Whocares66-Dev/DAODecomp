@@ -1,10 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class TlkString {};
 
@@ -16,7 +11,7 @@ class ObserverNotification {};
 struct Rec {
     unsigned char a;
     int b;
-    std::wstring c;
+    ECBase::ECString c;
     unsigned char d;
     unsigned char e;
     unsigned char f;

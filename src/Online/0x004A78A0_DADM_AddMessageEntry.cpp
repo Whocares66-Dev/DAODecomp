@@ -1,11 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring() throw();
-    wstring& operator=(const wstring& other);
-    int unk[7];
-};
+
 
 template<class T>
 class vector {
@@ -15,19 +10,19 @@ public:
 };
 }
 
-class DADM : public std::wstring {
+class DADM : public ECBase::ECString {
 public:
     class MessageEntry {
     public:
         MessageEntry();
         int requestId;       // +0
-        std::wstring s1;     // +4
-        std::wstring s2;     // +0x20
-        std::wstring s3;     // +0x3c
+        ECBase::ECString s1;     // +4
+        ECBase::ECString s2;     // +0x20
+        ECBase::ECString s3;     // +0x3c
         int kind;            // +0x58
     };
 
-    void* AddMessageEntry(int requestId, std::wstring* s1, std::wstring* s2, std::wstring* s3, int kind);
+    void* AddMessageEntry(int requestId, ECBase::ECString* s1, ECBase::ECString* s2, ECBase::ECString* s3, int kind);
     int pad0[(0x19c - 0x1c) / 4];
     std::vector<unsigned> listD;  // +0x19c
 };
@@ -38,7 +33,7 @@ static __forceinline DADM::MessageEntry* NewEntry()
 }
 
 // FUNCTION: 0x004A78A0
-void* DADM::AddMessageEntry(int requestId, std::wstring* s1, std::wstring* s2, std::wstring* s3, int kind)
+void* DADM::AddMessageEntry(int requestId, ECBase::ECString* s1, ECBase::ECString* s2, ECBase::ECString* s3, int kind)
 {
     DADM::MessageEntry* entry;
     {

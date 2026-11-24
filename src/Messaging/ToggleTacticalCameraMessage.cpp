@@ -1,15 +1,11 @@
 #include "../../include/ToggleTacticalCameraMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771900_ToggleTacticalCameraMessage_GetType.cpp
 // FUNCTION: 0x00771900
@@ -64,6 +60,6 @@ void * ToggleTacticalCameraMessage::Clone()
 // FUNCTION: 0x0077A020
 void * ToggleTacticalCameraMessage::GetName()
 {
-    static std::wstring s_name(L"ToggleTacticalCameraMessage");
+    static ECBase::ECString s_name(L"ToggleTacticalCameraMessage");
     return (void*)&s_name;
 }

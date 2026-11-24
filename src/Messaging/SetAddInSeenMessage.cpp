@@ -1,11 +1,7 @@
 #include "../../include/SetAddInSeenMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x004B27F0_SetAddInSeenMessage_GetType.cpp
 // FUNCTION: 0x004B27F0
@@ -48,6 +44,6 @@ void * SetAddInSeenMessage::Clone()
 // FUNCTION: 0x004B3AA0
 void * SetAddInSeenMessage::GetName()
 {
-    static std::wstring s_name(L"SetAddInSeenMessage");
+    static ECBase::ECString s_name(L"SetAddInSeenMessage");
     return &s_name;
 }

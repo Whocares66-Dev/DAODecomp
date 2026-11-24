@@ -1,12 +1,7 @@
 #include "../../include/CharGenSelectRaceMessage.h"
+#include "ECBase/ECString.h"
 extern unsigned int DAT_00C1D264;
-namespace std {
-struct wstring {
-    char pad0[0x1c];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 // From src/Messaging/0x00734920_CharGenSelectRaceMessage_CharGenSelectRaceMessage.cpp
 // FUNCTION: 0x00734920
 inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
@@ -56,7 +51,7 @@ void* CharGenSelectRaceMessage::InitType()
 // FUNCTION: 0x007349E0
 void * CharGenSelectRaceMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectRaceMessage");
+    static ECBase::ECString s_name(L"CharGenSelectRaceMessage");
     return &s_name;
 }
 

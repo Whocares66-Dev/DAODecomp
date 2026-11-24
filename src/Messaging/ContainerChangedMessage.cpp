@@ -1,11 +1,7 @@
 #include "../../include/ContainerChangedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00730790_ContainerChangedMessage_Create.cpp
 // FUNCTION: 0x00730790
@@ -48,6 +44,6 @@ void* ContainerChangedMessage::InitType()
 // FUNCTION: 0x00730BC0
 void* ContainerChangedMessage::GetName()
 {
-    static std::wstring s_name(L"ContainerChangedMessage");
+    static ECBase::ECString s_name(L"ContainerChangedMessage");
     return &s_name;
 }

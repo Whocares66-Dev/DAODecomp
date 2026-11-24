@@ -1,13 +1,9 @@
 #include "../../include/GUI/ShowCharGenGUIMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607200_GUI_ShowCharGenGUIMessage_Create.cpp
 // FUNCTION: 0x00607200
@@ -50,6 +46,6 @@ void GUI::ShowCharGenGUIMessage::InitType()
 void* GUI::ShowCharGenGUIMessage::GetName()
 {
     static unsigned int s_guard;
-    static std::wstring s_name(L"ShowCharGenGUIMessage");
+    static ECBase::ECString s_name(L"ShowCharGenGUIMessage");
     return &s_name;
 }

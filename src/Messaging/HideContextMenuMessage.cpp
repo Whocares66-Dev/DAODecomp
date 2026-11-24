@@ -1,15 +1,11 @@
 #include "../../include/HideContextMenuMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C331FC;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773A90_HideContextMenuMessage_GetType.cpp
 // FUNCTION: 0x00773A90
@@ -64,6 +60,6 @@ void* HideContextMenuMessage::Clone()
 // FUNCTION: 0x0077CF80
 void * HideContextMenuMessage::GetName()
 {
-    static std::wstring s_name(L"HideContextMenuMessage");
+    static ECBase::ECString s_name(L"HideContextMenuMessage");
     return &s_name;
 }

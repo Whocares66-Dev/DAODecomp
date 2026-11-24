@@ -1,11 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Graphics {
 class MaterialObjectInstance {
@@ -24,7 +18,7 @@ public:
 // FUNCTION: 0x0055A970
 bool GraphicsStructures::ObjectNodeMesh::SetTintColor(float* tint)
 {
-    static std::wstring s_tintColorName(L"mml_vTintColor");
+    static ECBase::ECString s_tintColorName(L"mml_vTintColor");
     if (tint[0] >= 1.0f) {
         tint[0] = 0.98f;
     }

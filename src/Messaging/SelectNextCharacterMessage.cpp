@@ -1,15 +1,11 @@
 #include "../../include/SelectNextCharacterMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C33200;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773D10_SelectNextCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773D10
@@ -64,6 +60,6 @@ void * SelectNextCharacterMessage::Clone()
 // FUNCTION: 0x0077D310
 void * SelectNextCharacterMessage::GetName()
 {
-    static std::wstring s_name(L"SelectNextCharacterMessage");
+    static ECBase::ECString s_name(L"SelectNextCharacterMessage");
     return &s_name;
 }

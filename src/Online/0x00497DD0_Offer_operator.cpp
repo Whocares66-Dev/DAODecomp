@@ -1,32 +1,25 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class Offer {
 public:
     Offer();
     ~Offer();
     Offer& operator=(const Offer& other);
-    std::wstring unk00;
-    std::wstring unk1C;
-    std::wstring unk38;
+    ECBase::ECString unk00;
+    ECBase::ECString unk1C;
+    ECBase::ECString unk38;
     int unk54;
-    std::wstring unk58;
-    std::wstring unk74;
-    std::wstring unk90;
-    std::wstring unkAC;
-    std::wstring unkC8;
-    std::wstring unkE4;
-    std::wstring unk100;
-    std::wstring unk11C;
-    std::wstring unk138;
-    std::wstring unk154;
+    ECBase::ECString unk58;
+    ECBase::ECString unk74;
+    ECBase::ECString unk90;
+    ECBase::ECString unkAC;
+    ECBase::ECString unkC8;
+    ECBase::ECString unkE4;
+    ECBase::ECString unk100;
+    ECBase::ECString unk11C;
+    ECBase::ECString unk138;
+    ECBase::ECString unk154;
     unsigned char unk170;
     unsigned char unk171;
     unsigned char unk172;

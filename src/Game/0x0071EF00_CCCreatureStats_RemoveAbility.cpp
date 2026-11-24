@@ -1,14 +1,6 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad[3];
-    wchar_t buf[8];
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace stdext {
 template<class K, class V> class hash_map {
@@ -68,7 +60,7 @@ public:
     char pad0[0x5c];
     CCCreature* creature;
     char pad1[0x108 - 0x60];
-    stdext::hash_map<std::wstring, void*> animationTrees;
+    stdext::hash_map<ECBase::ECString, void*> animationTrees;
     char pad2[0x1b4 - 0x108 - 0x48];
     CreatureAbilities* creatureAbilities;
     int appliedStyleCondition;
@@ -79,13 +71,13 @@ public:
     void ApplyPassive(unsigned int ability, int condition, bool apply);
     void QueueAbilityAcquiredEvent(int ability, int a2, int a3);
     void RemoveQueuedAbilityCommands(int ability);
-    void RemoveAbility(unsigned int ability, int type, std::wstring* tag, int mode);
+    void RemoveAbility(unsigned int ability, int type, ECBase::ECString* tag, int mode);
 };
 
 // FUNCTION: 0x0071EF00
-void CCCreatureStats::RemoveAbility(unsigned int ability, int type, std::wstring* tag, int mode) {
+void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECString* tag, int mode) {
     // Keep the tag saved while temporary strings and animation trees use ebp.
-    std::wstring* volatile tg = tag;
+    ECBase::ECString* volatile tg = tag;
     unsigned int ab = ability;
     int abilityType = GetAbilityType(ab, type);
     if (HasAbility(ab, abilityType)) {
@@ -93,7 +85,7 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, std::wstring
             QueueAbilityAcquiredEvent(ab, -1, -1);
             ApplyPassive(ab, appliedStyleCondition, false);
             {
-                std::wstring s;
+                ECBase::ECString s;
                 if (tag) s = *tag;
                 Cooldowns()->Remove(ab, &s);
                 Core* vec = (Core*)GetAbilityVector(GetAbilityType(ab, abilityType));
@@ -105,7 +97,7 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, std::wstring
                 }
                 unsigned int local4c = 0;
                 g_rules->GetInt(1, ab, 0xde32796d, (int*)&local4c);
-                std::wstring t;
+                ECBase::ECString t;
                 g_rules->GetString(0x6f, local4c, 0x70f463fa, &t);
                 if (animationTrees.count(t)) {
                     *(int*)&animationTrees[t] -= 1;

@@ -1,11 +1,7 @@
 #include "../../include/GUI/ShowItemSplitDialogMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x006079C0_GUI_ShowItemSplitDialogMessage_CreateDefault.cpp
 // FUNCTION: 0x006079C0
@@ -46,6 +42,6 @@ void GUI::ShowItemSplitDialogMessage::InitType()
 // FUNCTION: 0x00609F00
 void * GUI::ShowItemSplitDialogMessage::GetName()
 {
-    static std::wstring s_name(L"ShowItemSplitDialogMessage");
+    static ECBase::ECString s_name(L"ShowItemSplitDialogMessage");
     return &s_name;
 }

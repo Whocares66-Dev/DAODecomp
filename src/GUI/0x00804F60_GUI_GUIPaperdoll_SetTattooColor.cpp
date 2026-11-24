@@ -1,8 +1,7 @@
-namespace std {
-class wstring { public: int pad[7]; wstring& operator=(const wstring&); };
-}
+#include "ECBase/ECString.h"
+
 namespace ECBase {
-typedef std::wstring ECString;
+typedef ECBase::ECString ECString;
 template<class T> class ECDynArray {
 public:
     int unk0; T* first; T* last; T* end;

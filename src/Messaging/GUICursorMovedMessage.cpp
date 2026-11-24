@@ -1,13 +1,9 @@
 #include "../../include/GUICursorMovedMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772120_GUICursorMovedMessage_GetType.cpp
 // FUNCTION: 0x00772120
@@ -62,6 +58,6 @@ void * GUICursorMovedMessage::Clone()
 // FUNCTION: 0x0077AB80
 void * GUICursorMovedMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorMovedMessage");
+    static ECBase::ECString s_name(L"GUICursorMovedMessage");
     return &s_name;
 }

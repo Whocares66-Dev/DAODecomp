@@ -1,11 +1,7 @@
 #include "../../include/HideUberAlertMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EF30
@@ -47,6 +43,6 @@ void* HideUberAlertMessage::Clone()
 // FUNCTION: 0x0062F4F0
 void* HideUberAlertMessage::GetName()
 {
-    static std::wstring s_name(L"HideUberAlertMessage");
+    static ECBase::ECString s_name(L"HideUberAlertMessage");
     return (void*)&s_name;
 }

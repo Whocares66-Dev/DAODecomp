@@ -1,19 +1,13 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006A91E0 CCCreature::ForScript_SpawnBodyBag.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+
 
 class CResRef {
 public:
     char pad[0x44];
     CResRef() {}
-    CResRef(const std::wstring& wstr);
+    CResRef(const ECBase::ECString& wstr);
 };
 
 namespace SmartData {
@@ -224,7 +218,7 @@ void CCCreature::ForScript_SpawnBodyBag(bool flag)
     {
         CResRef resref;
         {
-            std::wstring name(s_bodyBagTemplateResRef);
+            ECBase::ECString name(s_bodyBagTemplateResRef);
             ((CResRef*)&resref)->CResRef::CResRef(name);
         }
         CCPlaceable* obj;

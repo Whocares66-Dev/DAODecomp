@@ -1,13 +1,9 @@
 #include "../../include/CharGenUploadInfoMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007352B0_CharGenUploadInfoMessage_GetType.cpp
 // FUNCTION: 0x007352B0
@@ -48,7 +44,7 @@ void * CharGenUploadInfoMessage::InitType()
 // FUNCTION: 0x00735350
 void * CharGenUploadInfoMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenUploadInfoMessage");
+    static ECBase::ECString s_name(L"CharGenUploadInfoMessage");
     return &s_name;
 }
 

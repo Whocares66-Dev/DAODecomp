@@ -2,23 +2,11 @@
 
 #include <windows.h>
 #include "GameModePregameData.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t* ptr;
-    int size;
-    int cap;
-    wchar_t buf[8];
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& o);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-};
-}
 
-extern std::wstring g_emptyString;
+
+extern ECBase::ECString g_emptyString;
 
 class Stub {
 public:
@@ -36,18 +24,18 @@ public:
 namespace ECResMan {
 class ResMan {
 public:
-    bool HasResource(const std::wstring& name);
+    bool HasResource(const ECBase::ECString& name);
 };
 ResMan* __cdecl Manager();
 }
 
 class CCModule {
 public:
-    std::wstring ForScript_GetName();
+    ECBase::ECString ForScript_GetName();
 };
 
 namespace GameModePregame {
-std::wstring __cdecl MakeCreditsFileName(const std::wstring& name);
+ECBase::ECString __cdecl MakeCreditsFileName(const ECBase::ECString& name);
 }
 
 class __declspec(novtable) PregameDataInit : public GameModePregameData {
@@ -81,7 +69,7 @@ public:
     int v1e8;
     static EclipseGame* Get();
     void* GetOnlineFeatures();
-    std::wstring& StrF0() { return *(std::wstring*)((char*)this + 0xf0); }
+    ECBase::ECString& StrF0() { return *(ECBase::ECString*)((char*)this + 0xf0); }
 };
 
 class IGUISystem {
@@ -126,7 +114,7 @@ public:
     void SetPaused(int a, int b);
     void* GetLoadingData();
     CCModule* GetModule();
-    int LoadModule(std::wstring name, unsigned int a8);
+    int LoadModule(ECBase::ECString name, unsigned int a8);
     void RefreshModuleInfoList(void* list);
     void ReturnToStartMenu(int showCredits);
 };
@@ -153,23 +141,23 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
     if (n104 > 0) {
         EclipseGame* g = EclipseGame::Get();
         void* ld = GetLoadingData();
-        *(std::wstring*)((char*)ld + 0x48) = g->StrF0();
+        *(ECBase::ECString*)((char*)ld + 0x48) = g->StrF0();
         ok = LoadModule(EclipseGame::Get()->StrF0(), 0) == 1;
         EclipseGame::Get()->StrF0() = g_emptyString;
     }
     if (!ok) {
         if (showCredits != 0) {
-            std::wstring a = GameModePregame::MakeCreditsFileName(L"dao");
+            ECBase::ECString a = GameModePregame::MakeCreditsFileName(L"dao");
             CCModule* m = GetModule();
             if (m != 0) {
-                std::wstring b = GameModePregame::MakeCreditsFileName(m->ForScript_GetName());
+                ECBase::ECString b = GameModePregame::MakeCreditsFileName(m->ForScript_GetName());
                 if (ECResMan::Manager()->HasResource(b)) {
                     a = b;
                 }
             }
             void* r = guiSystem->vf60(0x3e);
             if (r != 0) {
-                *(std::wstring*)((char*)r + 0xf8) = a;
+                *(ECBase::ECString*)((char*)r + 0xf8) = a;
             }
         }
         GameModePregameData* p = new PregameDataInit(showCredits);

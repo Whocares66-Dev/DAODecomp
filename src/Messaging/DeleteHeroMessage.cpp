@@ -1,13 +1,9 @@
 #include "../../include/DeleteHeroMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773450_DeleteHeroMessage_GetType.cpp
 // FUNCTION: 0x00773450
@@ -62,6 +58,6 @@ void * DeleteHeroMessage::Clone()
 // FUNCTION: 0x0077C5D0
 void * DeleteHeroMessage::GetName()
 {
-    static std::wstring s_name(L"DeleteHeroMessage");
+    static ECBase::ECString s_name(L"DeleteHeroMessage");
     return &s_name;
 }

@@ -1,14 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00479530 OnlineFeatures::ClearSavedLogin. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+
 
 class ClientOptionsSub {
 public:
@@ -33,7 +26,7 @@ public:
     virtual void vf48();
     virtual void vf4C();
     virtual void vf50();
-    virtual void vf54(std::wstring* out);
+    virtual void vf54(ECBase::ECString* out);
 };
 
 class CClientOptions {
@@ -43,12 +36,12 @@ public:
 };
 
 extern CClientOptions* g_ClientOptions;
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class OnlineFeatures {
 public:
     void ClearSavedLogin();
-    void SetCurrentAccountName(const std::wstring& name);
+    void SetCurrentAccountName(const ECBase::ECString& name);
 private:
     char pad0[0xE4];
     unsigned char unkE4;
@@ -61,11 +54,11 @@ void OnlineFeatures::ClearSavedLogin()
 {
     if (unkE8 == 0 && unkE4 == 0) {
         {
-            std::wstring name(L"");
+            ECBase::ECString name(L"");
             g_ClientOptions->sub208.vf54(&name);
         }
         {
-            std::wstring empty(g_emptyString);
+            ECBase::ECString empty(g_emptyString);
             SetCurrentAccountName(empty);
         }
     }

@@ -1,4 +1,5 @@
 #include "../../include/CharGenAssignAbilityMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -16,12 +17,7 @@ public:
     virtual void Slot9(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007FC2E0_CharGenAssignAbilityMessage_GetType.cpp
 // FUNCTION: 0x007FC2E0
@@ -71,7 +67,7 @@ void CharGenAssignAbilityMessage::Read(void* stream)
 // FUNCTION: 0x007FC3C0
 void* CharGenAssignAbilityMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenAssignAbilityMessage");
+    static ECBase::ECString s_name(L"CharGenAssignAbilityMessage");
     return &s_name;
 }
 

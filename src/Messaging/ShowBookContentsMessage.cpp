@@ -1,11 +1,7 @@
 #include "../../include/ShowBookContentsMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00716A50_ShowBookContentsMessage_Create.cpp
 // FUNCTION: 0x00716A50
@@ -48,6 +44,6 @@ void* ShowBookContentsMessage::InitType()
 // FUNCTION: 0x00716C90
 void* ShowBookContentsMessage::GetName()
 {
-    static std::wstring s_name(L"ShowBookContentsMessage");
+    static ECBase::ECString s_name(L"ShowBookContentsMessage");
     return &s_name;
 }

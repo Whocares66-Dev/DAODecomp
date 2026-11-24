@@ -1,13 +1,9 @@
 #include "../../include/HideAbilityHeaderMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0069ED70_HideAbilityHeaderMessage_GetType.cpp
 // FUNCTION: 0x0069ED70
@@ -62,6 +58,6 @@ void * HideAbilityHeaderMessage::Clone()
 // FUNCTION: 0x0077F9B0
 void * HideAbilityHeaderMessage::GetName()
 {
-    static std::wstring s_name(L"HideAbilityHeaderMessage");
+    static ECBase::ECString s_name(L"HideAbilityHeaderMessage");
     return &s_name;
 }
