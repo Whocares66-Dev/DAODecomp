@@ -1,17 +1,5 @@
-// Supply the template-loading declarations absent from the shared interfaces.
-// The existing virtual slots and ItemMove layout remain defined by ItemMove.h.
-#define ForScript_DestroyObject(arg) ForScript_DestroyObject(arg); \
-    CCItem(int id, int baseItem); \
-    int pad4[0x1BF]; \
-    int LoadFromListEntry(void* gff, void* entry)
-#define MoveItemFindingPlace(a, b) MoveItemFindingPlace(a, b); \
-    virtual ~ItemLocation(); \
-    unsigned int ownerId; \
-    void* AddItemFindingPlace(void* out, void* item); \
-    void LoadItemsFromTemplate(void* gff_struct, int template_index)
 #include "ItemMove.h"
-#undef MoveItemFindingPlace
-#undef ForScript_DestroyObject
+#include "CCItem.h"
 
 class CResGFF {
 public:
@@ -35,12 +23,9 @@ void ItemLocation::LoadItemsFromTemplate(void* gff_struct, int template_index)
                 CCItem* item = new CCItem(-1, 0);
                 if (item != 0) {
                     if (!item->LoadFromListEntry(gff, &elem)) {
-                        typedef void (__thiscall *DeletingDestructor)(CCItem*, unsigned int);
-                        ((DeletingDestructor)(*(void***)item)[0])(item, 1);
+                        delete item;
                     } else {
-                        int moveStore[0x18];
-                        AddItemFindingPlace(moveStore, item);
-                        ((ItemMove*)moveStore)->~ItemMove();
+                        AddItemFindingPlace(item);
                     }
                 }
                 index = index + 1;

@@ -1,23 +1,10 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    void IntToWide(int value);
-};
 
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -31,10 +18,10 @@ public:
 int ScriptCommand::INTTOSTRING(int, int)
 {
     int v;
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return -639;
-    ((String*)&s)->IntToWide(v);
+    ((ECBase::ECString*)&s)->IntToWide(v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return -638;
     return 0;

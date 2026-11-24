@@ -62,21 +62,10 @@ SynchSafePointer<T>& SynchSafePointer<T>::operator=(T* object)
     return *this;
 }
 
-// the address library names this body MakeStrong in the +0x30 family (0x004FD450) and CommitReference in the +4 family
-// (0x00572810); they are the same instructions
+// the address library names this body MakeStrong in the +0x30 family (0x004FD450) and in the +4 family
+// (0x00572810; renamed from CommitReference, the instructions are the same)
 template<class T>
 void SynchSafePointer<T>::MakeStrong()
-{
-    if (weak == true) {
-        T* t = target;
-        weak = false;
-        if (t != 0)
-            t->AcquireStrong();
-    }
-}
-
-template<class T>
-void SynchSafePointer<T>::CommitReference()
 {
     if (weak == true) {
         T* t = target;

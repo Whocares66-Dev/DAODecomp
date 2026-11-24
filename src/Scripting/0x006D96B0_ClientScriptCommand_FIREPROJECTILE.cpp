@@ -3,7 +3,7 @@
 #include "CProjectileManager.h"
 #include "CProjectile.h"
 #include "CClientExoApp.h"
-#include "CItem.h"  // verified class header (tools/adopt.py)
+#include "CCItem.h"
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z;
@@ -65,9 +65,8 @@ int ClientScriptCommand::FIREPROJECTILE(int commandId, int argumentCount)
         p->attachedVfxRow = c;
         p->wideAngle = d != 0;
         p->eventTargetId = e;
-        CItem* item = g_clientExoApp->GetItemById(b);
-        // the item's slot 40 (0x00A61B10 in CItem's table 0x00B59728); CItem.h declares only its first two slots
-        if (item == 0 || ((int (__thiscall *)(CItem*))(*(void***)item)[40])(item) == 0)
+        CCItem* item = g_clientExoApp->GetItemById(b);
+        if (item == 0 || item->GetArea() == 0)
             g_clientExoApp->GetControlledCreatureArea();
         mgr->AddProjectile(p, 0);
         p->state = 2;

@@ -2,7 +2,7 @@
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
-EC::Cutscene::Actor::ClipRecord::ClipRecord(const std::wstring& n, const std::wstring& clipName, float start, float stop, void* action)
+EC::Cutscene::Actor::ClipRecord::ClipRecord(const ECBase::ECString& n, const ECBase::ECString& clipName, float start, float stop, void* action)
     : name(n), desc(clipName)
 {
     f38 = start;

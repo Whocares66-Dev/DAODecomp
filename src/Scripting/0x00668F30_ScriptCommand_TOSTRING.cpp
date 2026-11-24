@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-class String { public: void IntToWide(int); void FloatToWide(float); };
 #include "Stub.h"
 class CVirtualMachine { public: int StackPopValue(ScriptStackValue*); int StackPushString(ECBase::ECString*); };
 extern CVirtualMachine* g_pVirtualMachine;
@@ -14,8 +13,8 @@ class ScriptCommand { public: int TOSTRING(int,int); };
 int ScriptCommand::TOSTRING(int,int) {
  ECBase::ECString s; ECBase::ECString t; ScriptStackValue v = { (((Stub*)&v)->ZeroDwords_0_4_8(), v.tag), v.value, v.owner };
  if (!g_pVirtualMachine->StackPopValue(&v)) return -639;
- if (v.tag == 3) ((String*)&s)->IntToWide((int)v.value);
- else if (v.tag == 4) ((String*)&s)->FloatToWide(*(float*)&v.value);
+ if (v.tag == 3) ((ECBase::ECString*)&s)->IntToWide((int)v.value);
+ else if (v.tag == 4) ((ECBase::ECString*)&s)->FloatToWide(*(float*)&v.value);
  else if (v.tag == 6) {
   GameObject* o = g_clientExoApp->GetGameObjectById((int)v.value);
   if (o) {

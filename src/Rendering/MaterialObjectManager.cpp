@@ -1,4 +1,5 @@
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialObject.h"
 #define std BuilderStd
 #define ECBase BuilderECBase
 #define Stub BuilderStub
@@ -193,7 +194,7 @@ Handle Graphics::MaterialObjectManager::GetObject(void* name)
             }
         }
     }
-    result.CommitReference();
+    result.MakeStrong();
 done:
     return result;
 }

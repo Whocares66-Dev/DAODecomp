@@ -1,15 +1,4 @@
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    CDataArrays(CDataArrays* other);
-    int GetInteger(unsigned int index);
-    void SetInteger(unsigned int index, int value);
-    void* GetVector(unsigned int index);
-    void SetVector(unsigned int index, void* value);
-    int GetFlag(unsigned int index);
-};
 
 class CCCreature;
 
@@ -54,14 +43,14 @@ int Commands::MoveToLocationStart(CCommand* command, CCObject* object)
         a->SetInteger(0, v);
         self->AddSubAction(0x24, (int)a, 0, 0, 0);
 
-        CDataArrays* b = new CDataArrays(command->data);
+        CDataArrays* b = new CDataArrays(*command->data);
         unsigned int mt = command->movementByte;
         int mode = ((CSCommandHandler*)this)->GetMovementMode(self, mt);
         b->SetInteger(2, mode);
         self->AddSubAction(0x0e, (int)b, 0, 0, 0);
 
         CDataArrays* c = new CDataArrays();
-        void* vec = command->data->GetVector(1);
+        Math::Vector4f* vec = command->data->GetVector(1);
         c->SetVector(0, vec);
         self->AddSubAction(0x2a, (int)c, 0, 0, 0);
 

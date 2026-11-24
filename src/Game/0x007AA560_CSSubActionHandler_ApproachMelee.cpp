@@ -8,13 +8,7 @@
 using Math::Vector4f;
 // Supplement declarations absent from the shared headers, without replacing
 // their class definitions or layouts.
-#define DefineSaveStruct DefineSaveStruct(void* templateSet); \
- unsigned GetObject(unsigned); float GetFloat(unsigned); int GetInteger(unsigned); \
- Vector4f* GetVector(unsigned); void SetVector(unsigned,Vector4f*); \
- void SetInteger(unsigned,int); void SetFloat(unsigned,float); \
- static unsigned int __cdecl UnusedSaveStructDeclaration
 #include "SubAction.h"
-#undef DefineSaveStruct
 #define CopyXYZ CopyXYZ(void* src); static float __cdecl LengthSquared2D(float*); void* UnusedCopyXYZDeclaration
 #include "MovementPath.h"
 #undef CopyXYZ

@@ -1,6 +1,5 @@
 #include <new>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#define ITEMMOVE_EXTERNAL_LOCATION_TYPES
 #include <ItemMove.h>
 
 namespace SmartData {
@@ -143,16 +142,6 @@ public:
     char pad600[0x700 - 0x600];
 };
 
-class ItemLocation {
-public:
-    virtual ~ItemLocation();
-    virtual ItemMove Add(CCItem*, const ItemLocationKey&);
-    virtual ItemMove Remove(CCItem*, int);
-    int CountByTag(const ECBase::ECString&);
-    CCItem* FindByTag(const ECBase::ECString&);
-    ItemMove AddItemFindingPlace(CCItem*);
-    unsigned ownerId;
-};
 class Backpack : public ItemLocation {};
 class PlotItems;
 class Money;
@@ -167,6 +156,8 @@ public:
 extern CRules* g_rules;
 typedef SmartData::Attribute<int> IntAttr;
 typedef ECBase::ECDynArray<IntAttr> RecipeArray;
+// the exe calls the array's Contains out of line (0x0073FD60)
+template<> bool ECBase::ECDynArray<IntAttr>::Contains(const IntAttr& value) throw();
 namespace SmartData {
 template<> class Attribute<RecipeArray, IndexedMemberLookup> {
 public:

@@ -1,8 +1,6 @@
 #include <windows.h>
-// Complete the nonvirtual removal API omitted by the shared header.
-#define MoveItemFindingPlace(...) MoveItemFindingPlace(__VA_ARGS__); static ItemMove RemoveItemFromItsLocation(CCItem*, int)
-#include "ItemMove.h"  // verified class header (tools/adopt.py)
-#undef MoveItemFindingPlace
+#include "ItemMove.h"
+#include "CCItem.h"
 
 class CVirtualMachine {
 public:
@@ -14,11 +12,7 @@ extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-};
-
+#include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {

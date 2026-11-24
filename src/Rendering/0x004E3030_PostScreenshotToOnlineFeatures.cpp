@@ -1,10 +1,5 @@
-#define wstring VerifiedWString
 #include "ECBase/ECString.h"
-#undef wstring
-#include <StdWString.h>
-#define std ImageTextStd
 #include "ECFileAccess/ImageTextInfo.h"
-#undef std
 #define std LockerStd
 #include "LockerUploadRequest.h"
 #undef std
@@ -21,13 +16,13 @@ public:
 };
 
 struct FindResult {
-    ImageTextStd::map<ImageTextStd::wstring, ImageTextStd::wstring>* owner;
-    ImageTextStd::TreeNode* node;
+    std::map<ECBase::ECString, ECBase::ECString>* owner;
+    void* node;
     bool found;
 
     __forceinline bool CopyFrom(const FindResult& other) {
-        ImageTextStd::TreeNode* nextNode = other.node;
-        ImageTextStd::map<ImageTextStd::wstring, ImageTextStd::wstring>* nextOwner = other.owner;
+        void* nextNode = other.node;
+        std::map<ECBase::ECString, ECBase::ECString>* nextOwner = other.owner;
         bool success = other.found;
         node = nextNode;
         owner = nextOwner;
@@ -36,15 +31,9 @@ struct FindResult {
     }
 };
 
-// Supply the lookup interface over the verified map layout.
-namespace std {
-template<class K, class V> class map : public ImageTextStd::map<K, V> {
-public:
-    FindResult find_pair(const K& key);
-};
-}
 template<class T> class WStringMap : public std::map<ECBase::ECString, T> {
 public:
+    FindResult find_pair(const ECBase::ECString& key);
     ECBase::ECString* GetFoundValue(const FindResult& result);
 };
 

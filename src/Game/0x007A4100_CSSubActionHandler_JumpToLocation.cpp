@@ -1,9 +1,7 @@
 #include <xmmintrin.h>
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 // Keep the save-only auxiliary arrays interface distinct from its read view.
-#define CDataArrays SubActionDataArrays
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#undef CDataArrays
 // The verified headers carry independent auxiliary vector and creature views.
 #define std MovementPathStd
 #define Vector3 MovementPathVector3
@@ -98,12 +96,6 @@ public:
 };
 
 // Read interface for the arrays; the save interface is carried by SubAction.h.
-class CDataArrays {
-public:
-    Vector4 *GetVector(unsigned int index);
-    int GetObject(unsigned int index);
-    int GetFlag(unsigned int index);
-};
 
 class CSubActionOwner {
 public:

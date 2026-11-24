@@ -2,11 +2,7 @@
 
 #include <string.h>
 #include <stddef.h>
-namespace Gff4 {
-class FieldType { public: unsigned int value; FieldType(unsigned int v) : value(v) {} FieldType(const FieldType& o) : value(o.value) {} };
-class Template { public: void AddField(unsigned int, FieldType); };
-}
-class DerivedFunctionality { public: virtual ~DerivedFunctionality(); int engineLink; void* owner; bool evaluating; };
+namespace Gff4 { class Template; }
 
 // Use the SDK types when another canonical header has already included them.
 #if !defined(_XSTRING_) || defined(wstring)
@@ -53,6 +49,14 @@ public:
     virtual void ClearModified();
     static CreatureProperty* Create(String*, std::wstring*, std::vector<CreatureProperty*>*, void*, int);
     CreatureProperty(void *source);
+    // inline in the constructors of the subclasses (CreaturePropertySimple 0x0079C660): the limits and the name zeroed
+    __forceinline CreatureProperty() {
+        minimum = 0.0f;
+        minimumAsCleared = 0.0f;
+        maximum = 0.0f;
+        maximumAsCleared = 0.0f;
+        memset(name, 0, 20);
+    }
     void SetLimits(float maximum, float minimum);
     void SetLimitsFromRow(void *table, unsigned int row);
     static void DefineSaveStruct(Gff4::Template* templ);

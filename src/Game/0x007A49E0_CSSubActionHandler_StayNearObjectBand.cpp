@@ -2,9 +2,7 @@
 #include "CSubActionController.h"
 // Supplement the partial CDataArrays interface until the two nonvirtual
 // accessors can be declared in SubAction.h. Keep GetFlag's declaration intact.
-#define GetFlag(arg) GetFlag(arg); int GetObject(unsigned int index); float GetFloat(unsigned int index)
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#undef GetFlag
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 // Candidate for 0x007A49E0 CSSubActionHandler::StayNearObjectBand.

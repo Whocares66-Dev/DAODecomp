@@ -9,7 +9,7 @@ ECFileAccess::ImageTextInfo::ImageTextInfo(const ImageTextInfo& other)
 
 // From src/Resources/0x00484B40_ECFileAccess_ImageTextInfo_ImageTextInfo.cpp
 // FUNCTION: 0x00484B40
-ECFileAccess::ImageTextInfo::ImageTextInfo(std::wstring value)
+ECFileAccess::ImageTextInfo::ImageTextInfo(ECBase::ECString value)
 {
     defaultValue = value;
 }

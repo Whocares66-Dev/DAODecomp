@@ -1,12 +1,6 @@
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
 class CCObject;
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays(const CDataArrays& other);
-    void SetInteger(int a, int b);
-};
 
 class CCObject {
 public:

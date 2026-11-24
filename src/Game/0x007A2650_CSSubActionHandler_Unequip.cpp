@@ -3,9 +3,7 @@
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
 // The shared header does not yet list the object-array accessor. Add its
 // declaration to the shared class without replacing its layout or other API.
-#define DefineSaveStruct DefineSaveStruct(void* templateSet); unsigned int GetObject(unsigned int index); static unsigned int __cdecl DefineSaveStructUnused
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#undef DefineSaveStruct
 class CCItem;
 class CCCreature;
 

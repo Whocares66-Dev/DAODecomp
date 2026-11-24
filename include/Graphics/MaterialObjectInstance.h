@@ -6,7 +6,14 @@ class MaterialSemantic;
 class MaterialParameterBlock;
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
-    template<class T> class IParameterValueProvider;
+    template<class T> class IParameterValueProvider {
+    public:
+        virtual ~IParameterValueProvider();
+        virtual void* Get() = 0;
+        virtual void Set(const T* value) = 0;
+        // The executable has a third pure virtual method at vftable offset 0x0C.
+        virtual void unk0C() = 0;
+    };
     virtual ~MaterialObjectInstance();
     virtual void GetMemoryFootprint(int*, int*);
     virtual bool Render(void*, void*, void*);

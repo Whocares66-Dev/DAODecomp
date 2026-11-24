@@ -2,6 +2,7 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
+#include "DerivedFunctionality.h"
 
 
 

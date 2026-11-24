@@ -1,18 +1,19 @@
 #include "../../include/ItemMove.h"
+#include "../../include/CCItem.h"
 
 // From src/Game/0x006B2320_ItemMove_operator.cpp
 // FUNCTION: 0x006B2320
-void* ItemMove::operator=(void* other) {
-    ItemMove* s = (ItemMove*)other;
+ItemMove& ItemMove::operator=(const ItemMove& other) {
+    const ItemMove* s = &other;
     success = s->success;
-    key.head.index = s->key.head.index;
-    key.head.group = s->key.head.group;
-    key.tail.slot = s->key.tail.slot;
-    key.tail.set = s->key.tail.set;
-    key.tail.field10 = s->key.tail.field10;
-    key.tail.field14 = s->key.tail.field14;
+    key.index = s->key.index;
+    key.group = s->key.group;
+    key.slot = s->key.slot;
+    key.set = s->key.set;
+    key.field10 = s->key.field10;
+    key.field14 = s->key.field14;
     item = s->item;
-    displaced.operator=((char*)other + 0x20);
+    displaced = s->displaced;
     itemChanged = s->itemChanged;
     count = s->count;
     message.resolved = s->message.resolved;
@@ -21,7 +22,7 @@ void* ItemMove::operator=(void* other) {
     message.tlkFlag = s->message.tlkFlag;
     message.hasText = s->message.hasText;
     message.isLiteral = s->message.isLiteral;
-    return this;
+    return *this;
 }
 
 // From src/Game/0x006B23B0_ItemMove_ItemMove_constItemMove.cpp
@@ -42,18 +43,18 @@ ItemMove::ItemMove() : success(0), item(0), displaced(0), itemChanged(0), count(
 // From src/Game/0x007621E0_ItemMove_DestroyDisplacedItems.cpp
 // FUNCTION: 0x007621E0
 void ItemMove::DestroyDisplacedItems() {
-    for (unsigned int i = 0; i < displaced.Size(); ++i) {
+    for (unsigned int i = 0; i < displaced.size(); ++i) {
         displaced[i]->ForScript_DestroyObject(0);
     }
-    ((ECBase::ECDynArray<unsigned int>*)&displaced)->Clear(0);
+    displaced.Clear(false);
 }
 
 // From src/Game/0x00762FB0_ItemMove_MoveItemsTo.cpp
 // FUNCTION: 0x00762FB0
 void ItemMove::MoveItemsTo(ItemLocation* holder) {
-    for (unsigned int i = 0; i < displaced.Size(); ++i) {
+    for (unsigned int i = 0; i < displaced.size(); ++i) {
         ItemLocation::MoveItemFindingPlace(displaced[i], holder);
     }
-    ((ECBase::ECDynArray<unsigned int>*)&displaced)->Clear(0);
+    displaced.Clear(false);
 }
 

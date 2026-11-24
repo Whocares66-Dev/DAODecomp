@@ -1,20 +1,10 @@
 #include <windows.h>
-#pragma push_macro("small")
 #undef small
 // Keep the standalone header's auxiliary data-array declaration separate.
-#define CDataArrays CommandHeaderDataArrays
 #include "Command.h"
-#undef CDataArrays
-#pragma pop_macro("small")
 // CommandPool carries its own minimal Command and vector declarations.
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 // This caller uses the instance overload omitted by the standalone header.
-#define ReleaseCommand(args) ReleaseCommand(args); void __thiscall ReleaseCommand(unsigned int* command)
 #include "CommandPool.h"
-#undef ReleaseCommand
-#undef vector
-#undef Command
 
 class CAIMaster {
 public:
@@ -38,13 +28,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetObject(int index, int obj);
-    void SetInteger(int index, int value);
-};
 
 class ScriptCommand {
 public:
@@ -79,7 +62,7 @@ int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
         } else {
             active->SetType(0x1e);
         }
-        active->data = reinterpret_cast<CommandHeaderDataArrays*>(data);
+        active->data = data;
         made = active;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)made) == 0)

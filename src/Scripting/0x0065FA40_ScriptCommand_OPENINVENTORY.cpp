@@ -14,26 +14,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class ItemPossessor;
-
-class CCObject {
-public:
-    virtual ~CCObject();
-    virtual void SetId(int unique);
-    virtual int vf08();
-    virtual int vf0C();
-    virtual int vf10();
-    virtual int vf14();
-    virtual int vf18();
-    virtual int vf1C();
-    virtual int vf20();
-    virtual CCPlaceable* vf24();
-    virtual int vf28();
-    virtual int vf2C();
-    virtual int vf30();
-    virtual ItemPossessor* GetItemContainer();
-};
-
 class CCCreature;
 class CCPlayer;
 namespace GUI { class DragonAgeGUISystem; }
@@ -78,7 +58,7 @@ int ScriptCommand::OPENINVENTORY(int, int argc)
         !g_clientExoApp->player || !obj->GetItemContainer())
         return 0;
 
-    CCPlaceable* placeable = obj->vf24();
+    CCPlaceable* placeable = reinterpret_cast<CCPlaceable*>(obj->vf24());
     if (placeable != 0)
         placeable->cannotAddItems = (canAdd == 0);
 

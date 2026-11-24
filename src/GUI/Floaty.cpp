@@ -71,9 +71,7 @@ void Floaty::Init(bool announce, void* obj, unsigned int id)
     unk21 = false;
     unk22 = false;
     unk24 = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
+    ClearUnk40();
 }
 
 // From src/GUI/0x007647B0_Floaty_QueueCreate.cpp
@@ -182,7 +180,7 @@ visible:
         tmp.y = 0.0f;
         tmp.z = 0.0f;
         piVar4->GetPosition(&tmp);
-        local40.z = Math::Vector4f::Distance(&pos, &tmp);
+        local40.z = Math::Vector4f::Distance(pos, tmp);
         if (local40.NotEquals3(&unk40)) {
             unk40 = local40;
             unk21 = true;

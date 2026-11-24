@@ -1,8 +1,5 @@
 #include "SmartData/IAttribute.h"
-// Isolate the independent message-base declaration in this header.
-#define Messages CanDeleteSSHeaderMessages
 #include "GUICanDeleteSSMessage.h"  // verified class header (tools/adopt.py)
-#undef Messages
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 

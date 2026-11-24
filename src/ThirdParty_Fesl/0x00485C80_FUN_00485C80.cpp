@@ -22,7 +22,7 @@ public:
 namespace Online {
 class __declspec(novtable) DatedRecord : public Fesl::FeslDateTime {
 public:
-    std::wstring unkC, unk28;
+    ECBase::ECString unkC, unk28;
     unsigned char unk44, unk45;
     int unk48, unk4C;
     ECFileAccess::ImageTextInfo unk50;

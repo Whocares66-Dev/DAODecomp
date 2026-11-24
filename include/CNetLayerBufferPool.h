@@ -10,6 +10,7 @@ public:
     int Lock();
     int Unlock();
     unsigned short GetFirstUsedId(int noLock);
+    unsigned short AllocateId(int noLock);  // 0x00A431F0 (not decompiled yet)
     CNetLayerBufferPool();
     int SetData(unsigned short id, const void* data, unsigned int size, unsigned int aux, int locked, int unused);
     int GetData(unsigned int id, void** outData, unsigned int* outSize, unsigned int* outAux, unsigned short* outNextId, int locked);

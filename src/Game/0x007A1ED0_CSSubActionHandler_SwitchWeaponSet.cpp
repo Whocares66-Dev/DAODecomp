@@ -1,9 +1,7 @@
 // Candidate for 0x007A1ED0 CSSubActionHandler::SwitchWeaponSet.
 
 // This accessor is named GetInteger in the verified binary.
-#define GetFlag GetInteger
 #include "SubAction.h"
-#undef GetFlag
 
 class CCCreature {
 public:

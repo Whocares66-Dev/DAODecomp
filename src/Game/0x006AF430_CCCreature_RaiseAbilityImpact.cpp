@@ -30,13 +30,10 @@ public:
         return *(const std::wstring*)storage;
     }
 };
-// Supplement the partial CDataArrays declaration with the event setters.
-#define GetFlag(indexType) GetFlag(indexType); void SetObject(unsigned, void*); void SetVector(unsigned, Math::Vector4f*)
 // The effects header models its legacy vector separately from the CRT vector.
 #define vector EffectsVector
 #include "SEffectsHolder.h"
 #undef vector
-#undef GetFlag
 #include "Abilities.h"
 #include "AnimationEvent.h"
 
@@ -113,11 +110,11 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent* param_1)
         void* pvVar5 = (void*)attr4.Get();
         ev->type20 = 0x1f;
         ev->ptr24 = pvVar5;
-        ev->SetObject(0, pvVar5);
+        ev->SetObject(0, (unsigned int)pvVar5);
         // This call site also passes the creature in ECX.
         typedef bool (__thiscall *SetItemWithContext)(CCCreature*, void*, int, int, int);
         reinterpret_cast<SetItemWithContext>(&Abilities::SetItemObjectForAbility)(this, ev, rec[0], rec[0xf], 1);
-        ev->SetObject(2, (void*)rec[1]);
+        ev->SetObject(2, (unsigned int)rec[1]);
         ev->ptr28 = (void*)rec[1];
         unsigned int val = rec[0];
         ev->SetInteger(0, val);
@@ -132,7 +129,7 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent* param_1)
                 r = 1;
             ev->SetInteger(3, r);
         }
-        ev->SetVector(0, (Math::Vector4f*)(rec + 4));
+        ev->SetVector(0, (void*)(rec + 4));
         {
             EventNameTemporary tmp(L"ability_core");
             ev->name2c = tmp.get();

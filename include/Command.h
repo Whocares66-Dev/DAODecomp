@@ -1,6 +1,8 @@
 #pragma once
 #include "CRules.h"
 #include "Gff4/TypeWord.h"
+#include "CDataArrays.h"
+#include "Gff4/BlockRef.h"
 #include <string.h>
 
 // Strings are declared, not defined, here: the header holds no string members, and its includers take
@@ -8,33 +10,7 @@
 namespace ECBase { class ECString; }
 class LocString;
 class CResGFF;
-namespace Gff4 {
-class Block;
-class BlockRef {
-public:
-    union { Block* block; int unk0; };
-    unsigned int unk4, offset;
-    void SetUInt8(unsigned int fieldId, void* value);
-    void SetUInt16(unsigned int fieldId, unsigned short* value);
-    __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, unsigned char* defaultValue);
-    bool HasField(unsigned int id);
-    BlockRef GetStructField(unsigned int id);
-};
-}
-class CDataArrays {
-public:
-    virtual ~CDataArrays() {}
-    virtual void unk4();
-    virtual int NotEquals(CDataArrays* other);
-    int pad0[7];
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    void ReadFromSave(CResGFF* resGff, unsigned int parentStruct, Gff4::BlockRef* blockRef);
-    void WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef);
-    int GetObject(unsigned int);
-    int GetInteger(unsigned int);
-    static unsigned int __cdecl DefineSaveStruct(void* templateSet);
-};
+namespace Gff4 { class RootedFile; class Template; }  // Gff4/RootedFile.h, Gff4/Template.h: the units that build templates include them
 class CResGFF {
 public:
     int AddStructField(int* outStructIndex, void* structRef, char* label, unsigned int structType);
@@ -44,11 +20,6 @@ public:
     unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);
     unsigned short ReadFieldWORD(unsigned int* structHandle, char* label, int* success, unsigned short defaultValue);
 };
-namespace Gff4 {
-class Template;  // Gff4/Template.h, included by the units that build templates
-// Kept: Gff4/RootedFile.h still carries its own std::vector, so it can't sit beside the real Template.h yet.
-class RootedFile { public: int AddTemplate(void* templateByValue); };
-}
 class Command {
 public:
     Command();

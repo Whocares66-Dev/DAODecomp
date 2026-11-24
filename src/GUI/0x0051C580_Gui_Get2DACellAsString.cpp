@@ -1,10 +1,6 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0051C580 Gui_Get2DACellAsString.
 
-class String {
-public:
-    void IntToWide(int v);
-    void FloatToWide(float v);
-};
 
 class GuiTable {
 public:
@@ -20,11 +16,11 @@ public:
     virtual void vf09();
     virtual void vf0A();
     virtual void vf0B();
-    virtual void vf0C(int row, int column, String* out);
+    virtual void vf0C(int row, int column, ECBase::ECString* out);
     virtual void vf0D(int row, int column, float* v);
     virtual void vf0E(int row, int column, int* v);
     virtual void vf0F(int row, int column, unsigned char* v);
-    virtual void vf10(int row, int column, String* out);
+    virtual void vf10(int row, int column, ECBase::ECString* out);
     virtual void vf11();
     virtual void vf12();
     virtual void vf13();
@@ -33,7 +29,7 @@ public:
 };
 
 // FUNCTION: 0x0051C580
-void Gui_Get2DACellAsString(GuiTable* table, String* out, int row, int column)
+void Gui_Get2DACellAsString(GuiTable* table, ECBase::ECString* out, int row, int column)
 {
     int type = -1;
     table->vf15(row, column, &type);

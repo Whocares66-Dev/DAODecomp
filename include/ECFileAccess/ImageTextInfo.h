@@ -1,56 +1,24 @@
 #pragma once
-#include <windows.h>
-#include <new>
-namespace std {
-struct TreeNode {
-    TreeNode* left;
-    TreeNode* parent;
-    TreeNode* right;
-    char pad[0x45 - 12];
-    char isNil;
-};
-template<class T> struct _Tree { static TreeNode* _Buynode(); };
-struct wstring {
-    int unk0[7];
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-template<class K, class V> struct map {
-    int unk0;
-    TreeNode* head;
-    unsigned size;
-    map(const map& other);
-    map() {
-        head = _Tree<map>::_Buynode();
-        head->isNil = 1;
-        head->parent = head;
-        head->left = head;
-        head->right = head;
-        size = 0;
-    }
-    struct iterator { map* tree; TreeNode* node; };
-    iterator begin() { iterator it; it.tree = this; it.node = head->left; return it; }
-    iterator end() { iterator it; it.tree = this; it.node = head; return it; }
-    iterator erase(iterator first, iterator last);
-    ~map() {
-        erase(begin(), end());
-        ::operator delete(head);
-        head = 0;
-        size = 0;
-    }
-};
-}
+#include <map>
+#include "ECBase/ECString.h"
+
 namespace ECFileAccess {
 class ImageTextInfo {
 public:
     ImageTextInfo(const ImageTextInfo& other);
-    ImageTextInfo(std::wstring value);
+    ImageTextInfo(ECBase::ECString value);
     ~ImageTextInfo();
-    std::map<std::wstring, std::wstring> entries;
-    std::wstring defaultKey;
-    std::wstring defaultValue;
+    // DatedRecord::operator= 0x00485DE0 assigns it member by member behind a self check
+    ImageTextInfo& operator=(const ImageTextInfo& other) {
+        if (this != &other) {
+            entries = other.entries;
+            defaultKey = other.defaultKey;
+            defaultValue = other.defaultValue;
+        }
+        return *this;
+    }
+    std::map<ECBase::ECString, ECBase::ECString> entries;
+    ECBase::ECString defaultKey;
+    ECBase::ECString defaultValue;
 };
 }

@@ -5,17 +5,7 @@
 #include "ScriptVariableKey.h"
 #include "CScriptLocation.h"
 namespace Gff4 { class GenericRef; }
-#define GetStructField(id) GetStructField(id); \
-    BlockRef GetGenericListField(unsigned int field); \
-    BlockRef* GetGenericListElement(GenericRef* result, unsigned int index); \
-    unsigned int GetListCount(); \
-    ECBase::ECString GetStringById(unsigned int field, const wchar_t* const& fallback); \
-    unsigned int GetRawDword(unsigned int field, const unsigned int* fallback); \
-    __declspec(noalias) float GetFloat(unsigned int field, const float* fallback); \
-    BlockRef ResolveStruct(); \
-    unsigned int GetStructLabel()
 #include "Command.h"
-#undef GetStructField
 
 namespace Gff4 {
 class GenericRef {
@@ -59,6 +49,9 @@ public:
     void ForScript_SetLocalResource(const ScriptVariableKey&, const ECBase::ECString&, int, bool);
 };
 
+// The exe passes the default as the address of a null wide-char pointer (a temporary).
+__forceinline const ECBase::ECString& AsString(const wchar_t* const& pointer) { return reinterpret_cast<const ECBase::ECString&>(pointer); }
+
 __forceinline const ECBase::ECString& AsRef(const ECBase::ECString& s) { return s; }
 
 unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
@@ -85,7 +78,8 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool fl
 {
     if (!save->block)
         return;
-    Gff4::BlockRef list = save->GetGenericListField(0x4268);
+    Gff4::BlockRef list;
+    save->GetGenericListField(&list, 0x4268);
     if (list.block) {
         SaveLocation location;
         CScriptEvent event;
@@ -95,9 +89,10 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool fl
         unsigned count = list.GetListCount();
         for (unsigned i = 0; i < count; ++i) {
             Gff4::GenericRef generic;
-            Gff4::BlockRef element = list.GetGenericListElement(&generic, i)->ResolveStruct();
+            Gff4::Handle resolved = ((Gff4::BlockRef*)list.GetGenericListElement(&generic, i))->ResolveStruct();
+            Gff4::BlockRef& element = (Gff4::BlockRef&)resolved;
             
-            name = element.GetStringById(0x4269, 0);
+            name = element.GetStringById(0x4269, AsString((const wchar_t*)0));
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
             unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
             ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
@@ -111,12 +106,12 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool fl
             }
             case 2: {
                 unsigned fallback = 0;
-                float f = element.GetFloat(0x426b, reinterpret_cast<float*>(&fallback));
+                float f = element.GetFloat(0x426b, reinterpret_cast<float&>(fallback));
                 ForScript_SetLocalFloat(key, f, create, flag);
                 break;
             }
             case 3:
-                value = element.GetStringById(0x426b, 0);
+                value = element.GetStringById(0x426b, AsString((const wchar_t*)0));
                 ForScript_SetLocalString(key, value, create, flag);
                 break;
             case 4: {
@@ -126,7 +121,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool fl
                 break;
             }
             case 12: {
-                ECBase::ECString resource(AsRef(element.GetStringById(0x426b, 0)));
+                ECBase::ECString resource(AsRef(element.GetStringById(0x426b, AsString((const wchar_t*)0))));
                 ForScript_SetLocalResource(key, resource, create, flag);
                 break;
             }
