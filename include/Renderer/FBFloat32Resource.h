@@ -1,20 +1,8 @@
 #pragma once
 #include "Renderer/FrameBufferResource.h"
 #include <math.h>
+#include "FloatRamp.h"
 namespace Renderer {
-struct FloatRamp {
-    int pad38[2];
-    float duration;
-    float current;
-    float pad48;
-    float elapsed;
-    float t;
-    bool active;
-    FloatRamp() { t = 0.0f; active = false; elapsed = 0.0f; duration = 0.0f; pad48 = 0.0f; }
-    void Stop() { active = false; t = 0.0f; elapsed = 0.0f; duration = 0.0f; }
-    void Begin(float* from, float* to, float duration);
-    void Advance(float dt);
-};
 class FBFloat32Resource : public FrameBufferResource {
 public:
     FBFloat32Resource(const std::basic_string<wchar_t>& name);
