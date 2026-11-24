@@ -1,7 +1,9 @@
 #include "GraphicsStructures/SceneCamera.h"
 // Isolate the legacy header's opaque wstring from the verified string type.
 #include "ECBase/ECString.h"
-namespace std { template<class T> class list { public: int pad[4]; void push_back(const T&); }; }
+#include "ECBase/ECList.h"
+// out of line, as the exe calls it (std::list<?>::push_back 0x0054B3E0)
+namespace std { template<> void list<void*>::push_back(void* const& value); }
 namespace Eclipse {
 class IGraphicsInternal {
 public:
@@ -18,7 +20,7 @@ void operator delete(void*);
 class EclipseGame {
 public:
  char pad0[0x3c];
- std::list<void*> scenes;
+ ECBase::ECList<void*> scenes;
  Graphics::ISceneInstance* mainScene;
  Graphics::ISceneInstance* guiScene;
  Graphics::ISceneInstance* CreateScene(bool createGuiScene, bool arg2);
@@ -39,7 +41,7 @@ Graphics::ISceneInstance* EclipseGame::CreateScene(bool createGuiScene, bool arg
   camera->SetNearFar(0.15000000596046448f, g_cameraFarClipDistance);
   SetCameraViewport(camera, g_graphics);
  } else {
-  scene->SetCamera(mainScene->GetDword_0xC0(), false, true);
+  scene->SetCamera(mainScene->GetCamera(), false, true);
  }
  scenes.push_back(sceneValue);
  return scene;

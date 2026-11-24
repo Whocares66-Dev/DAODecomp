@@ -23,11 +23,12 @@ struct __declspec(align(16)) Matrix4x4f {
  Matrix4x4f() {} 
  __forceinline Matrix4x4f(const Matrix4x4f& a) { row0=a.row0; row1=a.row1; row2=a.row2; row3=a.row3; }
  __forceinline Matrix4x4f& operator=(const Matrix4x4f& a) { row0=a.row0; row1=a.row1; row2=a.row2; row3=a.row3; return *this; }
- void ToQuaternion(float*, float);
+ float* ToQuaternion(float*, float);  // 0x004D33F0 returns its out parameter
  Matrix4x4f* InverseRigid(Matrix4x4f*); float* InverseRigid(float*);
+ static void OrthoOffCenterLH(float*, float, float, float, float, float, float);
  static Matrix4x4f* Multiply(Matrix4x4f*, Matrix4x4f*, Matrix4x4f*);
  static void FromQuaternion(Matrix4x4f*, float*); static void FromTranslation(Matrix4x4f*, float*);
- static Vector4f* __cdecl MultiplyVector4(float*, float*, float*);
+ static float* __cdecl MultiplyVector4(float*, float*, float*);
 };
 struct __declspec(align(16)) Matrix4x4fBuf { float v[16]; };
 }
@@ -43,11 +44,11 @@ public:
     virtual void SetFloat13C(float value);  // override slot 8, matched, 0x004656C0
     virtual void SetFloat138(float value);  // override slot 9, matched, 0x00465690
     virtual int* GetName();  // override slot 10, matched, 0x004655A0
-    virtual void GetForward(float* out);  // override slot 11, matched, 0x00465A60
-    virtual void GetUp(float* out);  // override slot 12, matched, 0x00465B30
-    virtual void GetRight(float* out);  // override slot 13, matched, 0x00465B70
-    virtual void GetPosition(float* out);  // override slot 14, matched, 0x00465A20
-    virtual void GetOrientation(float* outQuat);  // override slot 15, matched, 0x004656D0
+    virtual void* GetForward(float* out);  // override slot 11, matched, 0x00465A60
+    virtual void* GetUp(float* out);  // override slot 12, matched, 0x00465B30
+    virtual void* GetRight(float* out);  // override slot 13, matched, 0x00465B70
+    virtual void* GetPosition(float* out);  // override slot 14, matched, 0x00465A20
+    virtual void* GetOrientation(float* outQuat);  // override slot 15, matched, 0x004656D0
     virtual float GetFar();  // override slot 16, matched, 0x00465760
     virtual void ProjectToScreenInt(float* world, int* x, int* y, char* inFront);  // override slot 18, matched, 0x00465700
     virtual void ProjectToScreen(float* world, float* x, float* y, char* inFront);  // override slot 19, matched, 0x00465BB0
