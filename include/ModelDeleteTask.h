@@ -1,19 +1,8 @@
 #pragma once
+#include "Multithreading/Task.h"
 
 #include <windows.h>
 
-namespace Multithreading {
-class Task {
-public:
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float unused) = 0;
-    virtual Multithreading::Task * RemoveFromQueue(void* owner);
-    virtual int GetStageCount();
-    int unk4[5];
-    Task(int kind);
-};
-}
 
 class ModelDeleteTask : public Multithreading::Task {
 public:

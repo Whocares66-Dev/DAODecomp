@@ -1,24 +1,15 @@
 #pragma once
+#include "Multithreading/Task.h"
 
 #include "VC8StringOperations.h"
 
 namespace Multithreading {
 class Event;
-class Task {
-public:
-    virtual ~Task() {}
-    virtual int RunInline();
-    virtual int Execute(float timeout) = 0;
-    virtual Task* RemoveFromQueue(void*);
-    virtual int GetStageCount();
-    Task(int kind);
-};
 }
 
 namespace GraphicsStructures {
 class __declspec(novtable) ConstructTask : public Multithreading::Task {
 public:
-    int unk4[5];
     int unk18;
     ConstructTask(int kind) : Multithreading::Task(kind) { unk18 = 0; }
 };

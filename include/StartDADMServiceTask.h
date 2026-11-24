@@ -1,16 +1,6 @@
 #pragma once
+#include "Multithreading/Task.h"
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(int arg) = 0;
-    virtual void RemoveFromQueue();
-    virtual int GetStageCount();
-};
-}
 
 class DADM {
 public:
@@ -20,8 +10,7 @@ public:
 class StartDADMServiceTask : public Multithreading::Task {
 public:
     StartDADMServiceTask(DADM* service);
-    virtual int Execute(int arg);
-    char pad0[0x18 - 4];
+    virtual int Execute(float arg);
     DADM* dadm;
     unsigned char started;
 };

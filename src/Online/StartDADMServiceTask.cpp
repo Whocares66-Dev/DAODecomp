@@ -2,7 +2,7 @@
 
 // From src/Online/0x004A56C0_StartDADMServiceTask_Execute.cpp
 // FUNCTION: 0x004A56C0
-int StartDADMServiceTask::Execute(int arg)
+int StartDADMServiceTask::Execute(float arg)
 {
     if (this->dadm != 0) {
         this->started = this->dadm->StartService();
