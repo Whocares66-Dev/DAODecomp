@@ -1,5 +1,10 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
+#include <fmod_memoryinfo.h>
 #include "EclipsePrivate/CContentBank_FMOD.h"
 #define DAO_ECSTRING_NATIVE_STL
 #include "ECBase/ECString.h"
@@ -40,35 +45,14 @@ private:
 };
 }
 
-struct FmodEvent; struct Event;
-namespace FMOD { struct EventGroup; }
-struct HandleVtbl {
- void (__stdcall *Release)(Handle*);
- void* slot1;
- union { int (__stdcall* slot2)(Handle*, const char*, int, Event**); int (__stdcall *getGroup)(Handle*, const char*, bool, FMOD::EventGroup**); };
- int (__stdcall *GetEventAt)(Handle*, int, int, FmodEvent**);
- int (__stdcall *GetEventCount)(Handle*, int*);
- void* slots5to11[7];
- int (__stdcall *GetMemoryInfo)(Handle*, int, int, unsigned*, int);
-};
-struct Handle { HandleVtbl* vtbl; };
-struct FmodEventVtbl { void* slot0; int (__stdcall *SetMode)(FmodEvent*, unsigned, int); };
-struct FmodEvent { FmodEventVtbl* vtbl; };
-
-struct FmodEventSystem;
-struct FmodEventSystemVtbl { void* slots[9]; int (__stdcall *GetEvent)(FmodEventSystem*, const char*, int, void*); };
-struct FmodEventSystem { FmodEventSystemVtbl* vtbl; };
-extern FmodEventSystem* g_fmodEventSystem;
-struct EventVtbl { void* slot0; int (__stdcall* slot1)(Event*, void*, int); };
-struct Event { EventVtbl* vtbl; };
-namespace FMOD { struct EventGroupVtbl { void* slots[11]; int (__stdcall *getProperty)(EventGroup*, const char*, void*); }; struct EventGroup { EventGroupVtbl* vtbl; }; }
+extern FMOD::EventSystem* g_fmodEventSystem;
 
 // From src/Audio/0x005BF950_EclipsePrivate_CContentBank_FMOD_Unload.cpp
 // FUNCTION: 0x005BF950
 void EclipsePrivate::CContentBank_FMOD::Unload()
 {
     if (handle) {
-        handle->vtbl->Release(handle);
+        handle->release();
         handle = 0;
     }
 }
@@ -79,7 +63,7 @@ unsigned int EclipsePrivate::CContentBank_FMOD::GetMemoryUsedKB()
 {
     if (handle) {
         unsigned int bytes = 0;
-        if (handle->vtbl->GetMemoryInfo(handle, -1, -1, &bytes, 0) == 0) {
+        if (handle->getMemoryInfo(FMOD_MEMBITS_ALL, FMOD_EVENT_MEMBITS_ALL, &bytes, 0) == FMOD_OK) {
             return bytes >> 10;
         }
     }
@@ -101,14 +85,14 @@ bool EclipsePrivate::CContentBank_FMOD::Precache(bool param_1)
         return false;
     }
     int count;
-    if (handle->vtbl->GetEventCount(handle, &count) != 0) {
+    if (handle->getNumGroups(&count) != FMOD_OK) {
         return false;
     }
     int i = 0;
     while (i < count) {
-        FmodEvent* ev;
-        if (handle->vtbl->GetEventAt(handle, i, 0, &ev) == 0) {
-            if ((param_1 ? ev->vtbl->SetMode(ev, 2, 0) : ev->vtbl->SetMode(ev, 0, 0)) == 0) {
+        FMOD::EventGroup* group;
+        if (handle->getGroupByIndex(i, false, &group) == FMOD_OK) {
+            if ((param_1 ? group->loadEventData(FMOD_EVENT_RESOURCE_SAMPLES, FMOD_EVENT_DEFAULT) : group->loadEventData(FMOD_EVENT_RESOURCE_STREAMS_AND_SAMPLES, FMOD_EVENT_DEFAULT)) == FMOD_OK) {
                 ++i;
                 continue;
             }
@@ -129,7 +113,7 @@ bool EclipsePrivate::CContentBank_FMOD::Precache(bool param_1)
 // FUNCTION: 0x005C2050
 bool EclipsePrivate::CContentBank_FMOD::Load()
 {
-    FmodEventSystem* fm = g_fmodEventSystem;
+    FMOD::EventSystem* fm = g_fmodEventSystem;
     if (fm == 0) {
         _ReadWriteBarrier();
         return false;
@@ -144,7 +128,7 @@ bool EclipsePrivate::CContentBank_FMOD::Load()
 
         std::wstring path;
         path = (name.*append)(L".fev");
-        hr = fm->vtbl->GetEvent(fm, (path.*narrow)().c_str(), 0, &handle);
+        hr = fm->load((path.*narrow)().c_str(), 0, &handle);
     }
     if (hr != 0) { _ReadWriteBarrier(); return false; }
     return true;
@@ -158,13 +142,13 @@ bool EclipsePrivate::CContentBank_FMOD::PrecacheGroup(void* param_1, bool param_
         return false;
     }
     NarrowString buf(*static_cast<const std::wstring*>(param_1));
-    Event* ev;
-    int r = handle->vtbl->slot2(handle, buf.c_str(), 0, &ev);
-    if (r == 0) {
-        int rr;
-        if (param_2) rr = ev->vtbl->slot1(ev, (void*)2, 0);
-        else rr = ev->vtbl->slot1(ev, (void*)0, 0);
-        if (rr == 0) {
+    FMOD::EventGroup* group;
+    FMOD_RESULT r = handle->getGroup(buf.c_str(), false, &group);
+    if (r == FMOD_OK) {
+        FMOD_RESULT rr;
+        if (param_2) rr = group->loadEventData(FMOD_EVENT_RESOURCE_SAMPLES, FMOD_EVENT_DEFAULT);
+        else rr = group->loadEventData(FMOD_EVENT_RESOURCE_STREAMS_AND_SAMPLES, FMOD_EVENT_DEFAULT);
+        if (rr == FMOD_OK) {
             return true;
         }
         std::wstring tmp;
@@ -180,12 +164,12 @@ bool EclipsePrivate::CContentBank_FMOD::GetGroupProperty(std::wstring* groupName
     if (handle) {
         NarrowString narrowGroup(*groupName);
         FMOD::EventGroup* group;
-        int result = handle->vtbl->getGroup(handle, narrowGroup.c_str(), false, &group);
-        if (result == 0) {
+        FMOD_RESULT result = handle->getGroup(narrowGroup.c_str(), false, &group);
+        if (result == FMOD_OK) {
             NarrowString narrowProperty(*propertyName);
             int value;
-            result = group->vtbl->getProperty(group, narrowProperty.c_str(), &value);
-            if (result == 0) {
+            result = group->getProperty(narrowProperty.c_str(), &value);
+            if (result == FMOD_OK) {
                 *outValue = value;
                 return true;
             }

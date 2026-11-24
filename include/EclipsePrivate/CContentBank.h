@@ -4,7 +4,7 @@
 #include <map>
 #include <vector>
 
-struct Handle;
+namespace FMOD { class EventProject; }
 
 namespace EclipsePrivate {
 template<class T>
@@ -29,7 +29,7 @@ public:
     int unk20;
     ContentBankMap<std::vector<void*>*> tree1;  // +0x24
     ContentBankMap<int> tree2;                  // +0x38
-    Handle* handle;  // +0x4c, initialized by CContentBank_FMOD
+    FMOD::EventProject* handle;  // +0x4c, the bank's FMOD event project, loaded by CContentBank_FMOD
 };
 
 typedef char CContentBank_size_check[sizeof(CContentBank) == 0x50 ? 1 : -1];
