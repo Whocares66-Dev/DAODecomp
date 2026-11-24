@@ -178,17 +178,17 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int* main, int* other)
     *main = *main + 0x5f4;
     *main = *main + DAT_00C31024 * 2;
     *main = *main + DAT_00C31040 * 2;
-    unsigned count = (IMemoryFootprint_data.first == 0)
+    unsigned count = (IMemoryFootprint_data.RawFirst() == 0)
         ? 0
-        : (unsigned)(((char*)IMemoryFootprint_data.last - (char*)IMemoryFootprint_data.first) >> 3);
+        : (unsigned)(((char*)IMemoryFootprint_data.RawLast() - (char*)IMemoryFootprint_data.RawFirst()) >> 3);
     for (unsigned i = 0; i < count; ++i) {
         int* p;
-        int* first = (int*)IMemoryFootprint_data.first;
-        if (i < (first ? (unsigned)(((char*)IMemoryFootprint_data.last - (char*)first) >> 3) : 0)) {
+        int* first = (int*)IMemoryFootprint_data.RawFirst();
+        if (i < (first ? (unsigned)(((char*)IMemoryFootprint_data.RawLast() - (char*)first) >> 3) : 0)) {
             _ReadWriteBarrier();
             p = first + i * 2;
         } else {
-            p = (int*)&std::vector<Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default;
+            p = (int*)&ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default;
         }
         if (*p != 0) {
             Graphics::IMemoryFootprint* f = (Graphics::IMemoryFootprint*)((Stub*)p)->GetDword_0x0();
@@ -291,6 +291,8 @@ Graphics::MaterialStateManager::~MaterialStateManager()
 {
 }
 
+static __forceinline int StateArraySize(ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >* a) { return a->RawFirst() == 0 ? 0 : (int)(a->RawLast() - a->RawFirst()); }
+
 // From src/Rendering/0x004FC480_Graphics_MaterialStateManager_Shutdown.cpp
 // FUNCTION: 0x004FC480
 void Graphics::MaterialStateManager::Shutdown()
@@ -298,12 +300,12 @@ void Graphics::MaterialStateManager::Shutdown()
     if (sp14.target != 0) {
         ((General::SafePointer*)&sp14)->Assign(0);
     }
-    int n = IMemoryFootprint_data.Size();
+    int n = StateArraySize(&IMemoryFootprint_data);
     _ReadWriteBarrier();
     while (n != 0) {
         n = n - 1;
-        if (IMemoryFootprint_data.ElemAt(n)->target == 0) {
-            IMemoryFootprint_data.erase_at(n);
+        if (IMemoryFootprint_data.GetOrDefault(n)->target == 0) {
+            IMemoryFootprint_data.RemoveAt(n);
         }
     }
 }
@@ -311,12 +313,12 @@ void Graphics::MaterialStateManager::Shutdown()
 // From src/Rendering/0x004FC4F0_Graphics_MaterialStateManager_PurgeExpired.cpp
 // FUNCTION: 0x004FC4F0
 void Graphics::MaterialStateManager::PurgeExpired() {
-    std::vector<Multithreading::SynchSafePointer<MaterialState> >* vec = &IMemoryFootprint_data;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialState> >* vec = &IMemoryFootprint_data;
     unsigned index = vec->size();
     _ReadWriteBarrier();
     while (index != 0) {
         --index;
-        if (vec->AtOrDefault(index).target == 0) vec->erase_at(index);
+        if (vec->GetOrDefault(index)->target == 0) vec->RemoveAt(index);
     }
 }
 
@@ -324,9 +326,8 @@ void Graphics::MaterialStateManager::PurgeExpired() {
 // FUNCTION: 0x004FC6B0
 void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<Graphics::MaterialState> v0)
 {
-    IMemoryFootprint_data.push_back(&v0);
-    Multithreading::SynchSafePointer<Graphics::MaterialState>* p = IMemoryFootprint_data.back();
-    p->MakeWeak();
+    IMemoryFootprint_data.push_back(v0);
+    IMemoryFootprint_data.Back().MakeWeak();
 }
 
 // From src/Rendering/0x004FC960_Graphics_MaterialStateManager_FindOrLoad.cpp
@@ -335,17 +336,17 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
 {
     unsigned count = IMemoryFootprint_data.size();
     for (unsigned i = 0; i < count; ++i) {
-        Multithreading::SynchSafePointer<MaterialState>* e = IMemoryFootprint_data.ElemAt(i);
+        Multithreading::SynchSafePointer<MaterialState>* e = IMemoryFootprint_data.GetOrDefault(i);
         if (e->target != 0) {
             if (((Stub*)e)->GetDword_0x0()->GetAddress_0x8()->operator==(*name)) {
                 Multithreading::SynchSafePointer<MaterialState> p(*e);
-                p.CommitReference();
+                p.MakeStrong();
                 return p;
             }
         }
     }
     Multithreading::SynchSafePointer<MaterialState> q = Load(name, unk28);
-    q.CommitReference();
+    q.MakeStrong();
     return q;
 }
 

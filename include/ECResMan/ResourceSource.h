@@ -7,6 +7,7 @@
 #include <vector>
 #include "ECBase/ECString.h"
 #include "ECBase/ECHashMap.h"
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
 #include "Resource.h"
 
@@ -56,7 +57,7 @@ public:
 
     ECBase::ECString name;                                                     // +0x04
     ResourceMap map;                                                           // +0x20
-    std::vector<ECBase::ECString, ECMemory::StringAllocator<ECBase::ECString> > list;  // +0x50
+    ECBase::ECDynArray<ECBase::ECString> list;  // +0x50
     unsigned int priority;                                                     // +0x60
     int refCount;                                                              // +0x64
     bool closed;                                                               // +0x68

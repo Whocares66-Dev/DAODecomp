@@ -13,8 +13,7 @@ public:
     void CopyFrom(const SynchSafePointer& other);  // 0x004F71A0
     void Release();  // 0x00538F30
     void MakeWeak();  // 0x004FA0E0 (sets the weak byte and releases the strong count)
-    void CommitReference();  // 0x00572810 (a weak pointer becomes strong and acquires the strong count)
-    void MakeStrong();  // 0x004FD450 (the MaterialShader family)
+    void MakeStrong();  // 0x004FD450 (the +0x30 family), 0x00572810 (the +4 family): a weak pointer becomes strong and acquires the strong count
     T* Get();  // 0x004621C0 (folded: mov eax,[ecx])
     bool operator==(const SynchSafePointer& other) const;  // 0x00569130
     __forceinline bool IsValid() const { return target != 0; }

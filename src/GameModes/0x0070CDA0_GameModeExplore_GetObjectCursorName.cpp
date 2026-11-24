@@ -9,7 +9,7 @@ extern "C" void __cdecl _ReadWriteBarrier();
 // The executable's concatenation uses an LTCG result-buffer convention.
 void DestroyString(ECBase::PoolString*);
 typedef void (__thiscall *DestroyStringProc)(ECBase::PoolString*);
-typedef ECBase::PoolString& (__thiscall *AssignStringProc)(ECBase::PoolString*, const ECBase::PoolString&);
+typedef ECBase::ECString& (__thiscall *AssignStringProc)(ECBase::ECString*, const ECBase::PoolString&);
 struct ConcatTemporary {
     char storage[sizeof(ECBase::PoolString)];
     __forceinline ConcatTemporary(const ECBase::PoolString& lhs, const wchar_t* rhs, ECBase::PoolString*& result) {
@@ -215,10 +215,10 @@ void GameModeExplore::GetObjectCursorName(GameObject* volatile obj, ECBase::ECSt
         if (Input::Get()->IsDown((int*)&obj)) {
             ECBase::PoolString* result;
             union {
-                ECBase::PoolString& (ECBase::PoolString::*member)(const ECBase::PoolString&);
+                ECBase::ECString& (ECBase::ECString::*member)(const ECBase::ECString&);
                 AssignStringProc proc;
             } assignment;
-            assignment.member = &ECBase::PoolString::operator=;
+            assignment.member = &ECBase::ECString::operator=;
             assignment.proc(str, ConcatValue(ConcatTemporary(*str, L"_pressed", result), result));
         }
     }

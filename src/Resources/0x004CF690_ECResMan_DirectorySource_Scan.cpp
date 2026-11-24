@@ -17,9 +17,6 @@ typedef basic_string<wchar_t, ResourceTraits<wchar_t>, allocator<wchar_t> > Reso
 #include "ECResMan/ResourceSource.h"
 extern unsigned DAT_00AF044C;
 extern unsigned DAT_00AF0458;
-namespace ECBase {
-template<class T> class ECDynArray { public: static T s_default; int unk0; T* first; T* last; T* end; };
-}
 struct FileInfo;
 namespace std {
 template<> class list<FileInfo> {
@@ -75,7 +72,7 @@ bool ECResMan::DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString>* skip)
  ECBase::ECList<FileInfo> files((FileInfo()));
  ECBase::ECList<FileInfo>::iterator it;
  FileInfo item;
- unsigned count = 0; if (skip) { count = skip->first == 0 ? 0 : skip->last - skip->first; }
+ unsigned count = 0; if (skip) { count = skip->RawFirst() == 0 ? 0 : skip->RawLast() - skip->RawFirst(); }
  if (Lock(false)) {
   if (ECFileAccess::FindAllFiles(&folder, &files, 0)) {
    open = true;
@@ -86,8 +83,8 @@ bool ECResMan::DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString>* skip)
      unsigned dot = item.name.rfind(L'.');
      for (unsigned i=0; i<count && skipped == false; ++i) {
       ECBase::ECString* p;
-      unsigned n = skip->first ? (unsigned)(skip->last - skip->first) : 0;
-      if (i < n) { _ReadBarrier(); p = skip->first + i; }
+      unsigned n = skip->RawFirst() ? (unsigned)(skip->RawLast() - skip->RawFirst()) : 0;
+      if (i < n) { _ReadBarrier(); p = skip->RawFirst() + i; }
       else p = &skip->s_default;
       skipped = item.name.PrefixEqualsNoCase(p, dot);
      }

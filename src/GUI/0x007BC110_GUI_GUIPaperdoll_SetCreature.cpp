@@ -1,11 +1,6 @@
 #include <new>
 #include <ResourceHandle.h>
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-class PaperdollHandle : public Multithreading::SynchSafePointer<int>
-{
-  public:
-    bool operator==(const Multithreading::SynchSafePointer<int>&) const;
-};
 class CCCreature;
 class CAppearance;
 class CCCreatureStats;
@@ -472,7 +467,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature* const source, bool loadHeadPrese
                 void* obj = ((CCCreature*)attr.Get())->GetModelObject();
                 ModelObject* model = obj ? (ModelObject*)((char*)obj - 8) : 0;
                 arg = attr.Get();
-                if (!(*(PaperdollHandle*)g_paperdollHeadMorphByCreature.GetOrDefault(
+                if (!(*(Multithreading::SynchSafePointer<int>*)g_paperdollHeadMorphByCreature.GetOrDefault(
                           (unsigned int*)&arg) == model->model.GetHandle()))
                 {
                     ((CCCreature*)attr.Get())->ResetSomething();

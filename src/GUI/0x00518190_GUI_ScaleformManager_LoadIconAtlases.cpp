@@ -31,11 +31,14 @@ public:
     Multithreading::SynchSafePointer<Texture>* _Myfirst;
     Multithreading::SynchSafePointer<Texture>* _Mylast;
     Multithreading::SynchSafePointer<Texture>* _Myend;
-    void Clear(bool release);
     void push_back(const Multithreading::SynchSafePointer<Texture>& value);
 };
 }
 namespace ECBase {
+template<> class ECDynArray<Multithreading::SynchSafePointer<Texture> > : public std::vector<Multithreading::SynchSafePointer<Texture> > {
+public:
+    void Clear(bool release);  // 0x004F7F00
+};
 template<> class ECDynArray<ECString> : public std::vector<ECString> {
 public:
     static ECString s_default;
@@ -62,7 +65,7 @@ public:
     int pad0[0xd0 / 4];
     ScaleformAtlas atlas;
     int pad1[(0x1f4 - 0xd0 - 0x68) / 4];
-    std::vector<Multithreading::SynchSafePointer<Texture> > iconAtlasTextures;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Texture> > iconAtlasTextures;
     void LoadIconAtlases();
 };
 }

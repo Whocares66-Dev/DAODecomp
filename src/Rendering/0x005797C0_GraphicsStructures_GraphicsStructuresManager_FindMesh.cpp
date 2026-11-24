@@ -24,7 +24,7 @@ MeshElem GraphicsStructures::GraphicsStructuresManager::FindMesh(void* name) {
  if (i<count) { do {
   if (At(i)->target != 0) { if (At(i)->target != 0) {
    if (At(i)->Get()->vf0C()->EqualsNoCase((ECBase::ECString*)name)) {
-    MeshElem local(*At(i)); local.CommitReference(); return local;
+    MeshElem local(*At(i)); local.MakeStrong(); return local;
    }
   } }
   ++i;
