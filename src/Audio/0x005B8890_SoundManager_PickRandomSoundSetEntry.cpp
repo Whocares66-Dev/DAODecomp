@@ -1,94 +1,31 @@
-#include <windows.h>
 #include <stdlib.h>
-
-namespace std {
-template<class K, class V> class map {
-public:
-    V& operator[](const K& key);
-};
-template<class T, class A = int> class vector {
-public:
-    void _Tidy() throw();
-};
-}
-
-
-struct TreeIter {
-    int spare;
-    void* node;
-    char found;
-};
-
-class Map {
-public:
-    char unk0[0x14];
-    void TryFind(TreeIter* out, const int* key);
-    void** ValueOrDefault(const TreeIter& it) const;
-    void FUN_005B8130(TreeIter* it);
-};
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* begin;
-    T* end;
-    T* At(unsigned int index);
-    void RemoveAt(unsigned int index);
-};
-}
-
-typedef ECBase::ECDynArray<unsigned int> SetList;
-
-class ProjectEntry {
-public:
-    char pad0[0x24];
-    Map sets;
-    std::map<int, void*> played;
-};
-
-template<class V> class WStringMap {
-public:
-    V* Find(void* name);
-};
-typedef WStringMap<ProjectEntry> SoundProjectMap;
-
-class SoundManager {
-public:
-    char pad0[0x94];
-    SoundProjectMap* projects;
-
-    int PickRandomSoundSetEntry(void* name, int key);
-};
+#include "SoundManager.h"
+#include "EclipsePrivate/CContentBank.h"
 
 // FUNCTION: 0x005B8890
-int SoundManager::PickRandomSoundSetEntry(void* name, int key)
+int SoundManager::PickRandomSoundSetEntry(const ECBase::ECString& project, int set)
 {
     if (projects == 0) {
         return -1;
     }
-    ProjectEntry* e = projects->Find(name);
-    if (e == 0) {
+    EclipsePrivate::CContentBank* bank = projects->map.FindValue(project);
+    if (bank == 0) {
         return -1;
     }
-    TreeIter it;
-    e->sets.TryFind(&it, &key);
-    if (!it.found) {
+    Map<int, ECBase::ECDynArray<int>*>::Iterator it = bank->soundSets.TryFind(set);
+    if (!it.valid) {
         return -1;
     }
-    SetList* list = (SetList*)*e->sets.ValueOrDefault(it);
-    if (list->begin != 0) {
-        unsigned int count = (unsigned int)(list->end - list->begin);
-        if (count != 0) {
-            unsigned int idx = (unsigned int)rand() % count;
-            unsigned int value = *list->At(idx);
-            list->RemoveAt(idx);
-            e->played[key] = (void*)value;
-            return (int)value;
-        }
+    ECBase::ECDynArray<int>* entries = bank->soundSets.ValueOrDefault(it);
+    unsigned int count = entries->Count();
+    if (count != 0) {
+        unsigned int index = (unsigned int)rand() % count;
+        int entry = *(int*)entries->At(index);
+        entries->RemoveAt(index);
+        bank->lastPlayed.entries[set] = entry;
+        return entry;
     }
-    e->sets.FUN_005B8130(&it);
-    ((std::vector<void*>*)(void*)list)->_Tidy();
-    ::operator delete(list);
+    bank->soundSets.Erase(it);
+    delete entries;
     return -1;
 }

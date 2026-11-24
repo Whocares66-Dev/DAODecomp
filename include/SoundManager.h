@@ -1,6 +1,7 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "SoundProjectMap.h"
 
 namespace EclipsePrivate { class CContentRenderer; }
 class SoundEventInstance;
@@ -11,13 +12,22 @@ class SoundManager {
 public:
     SoundManager();                                                   // 0x005B8DF0
     ~SoundManager();                                                  // 0x005B8F70
-    static void* Get();                                               // 0x005B9020
+    static SoundManager* Get();                                       // 0x005B9020
     bool SetReverbPreset(const ECBase::ECString& name, float unused, float time);  // 0x005B7790
     bool GetStringByRowId(int tableId, int rowId, int columnId, ECBase::ECString* out);  // 0x005B6BA0 (this unused)
     unsigned int GetMaterialLabelHash(int tableId, int row);           // 0x005B6F60
     void AppendTableCellPath(unsigned int table, unsigned int row, unsigned int column,
                              std::vector<ECBase::ECString>* paths);  // 0x005B8BB0
     bool LookupSoundEventPaths(unsigned int id, std::vector<ECBase::ECString>* paths, unsigned int* key);  // 0x005B8C60
+    // The project's content bank property (CContentBank slot 5), or false when the project is not loaded.
+    bool GetProjectGroupProperty(const ECBase::ECString& project, ECBase::ECString* group, ECBase::ECString* property,
+                                 int* out);  // 0x005B80B0
+    // A random entry of the project's sound set `set`, removed from it (and remembered as the set's last pick); when
+    // the set has run out it is erased and freed, and -1 returned.
+    int PickRandomSoundSetEntry(const ECBase::ECString& project, int set);  // 0x005B8890
+    // A new sound set `set` for the project from `entries`, leaving out the set's last pick; false when the project is
+    // not loaded or the set exists.
+    unsigned char AddSoundSetEntries(const ECBase::ECString& project, int set, ECBase::ECDynArray<int>* entries);  // 0x005B8970
 
     char listenerPosition[0x10];                                      // +0x00 (Math::Vector4f)
     char unk10[0x18];                                                 // +0x10
@@ -46,7 +56,7 @@ public:
     float musicSlider;                                                // +0x70
     ECBase::ECString listenerReverbPreset;                            // +0x74 (assigned by ECString::operator= 0x004C2AB0)
     EclipsePrivate::CContentRenderer* renderer;                       // +0x90
-    void* projects;                                                   // +0x94 (SoundProjectMap*)
+    SoundProjectMap* projects;                                        // +0x94
     char tableProjects[0x10];                                         // +0x98 vector of string pairs (not settled)
     ECBase::ECDynArray<SoundEventInstance*> liveInstances;            // +0xA8 (its s_default 0x00C323E8)
     char maxPlaybackGroups[0x2C];                                     // +0xB8 map (not settled)

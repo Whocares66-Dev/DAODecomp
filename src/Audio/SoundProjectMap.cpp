@@ -1,8 +1,9 @@
 #include "SoundProjectMap.h"
+#include "SoundManager.h"
+#include "EclipsePrivate/CContentBank.h"
+#include "EclipsePrivate/CContentRenderer.h"
 
-#include "ECBase/ECString.h"
-
-class SoundProject;
+typedef EclipsePrivate::CContentBank SoundProject;
 
 struct Node { char pad[0x28]; SoundProject* value; };
 
@@ -11,49 +12,6 @@ struct Head { int pad; Node* head; };
 struct Iter {
     Head* cont;
     Node* node;
-    __forceinline SoundProject* get() const {
-        if (cont == 0) {
-            _invalid_parameter_noinfo();
-        }
-        if (node == cont->head) {
-            _invalid_parameter_noinfo();
-        }
-        return node->value;
-    }
-};
-
-class SoundProject {
-public:
-    virtual ~SoundProject();
-    virtual bool vf04();
-    virtual void vf08();
-    virtual bool vf0C(bool precache);
-    ECBase::ECString name;
-    int unk20;
-};
-
-class SoundFactory {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual SoundProject* CreateProject();
-};
-
-class SoundManager {
-public:
-    char pad0[0x56];
-    unsigned char unk56;
-    char pad1[0x90 - 0x57];
-    SoundFactory* factory;
-
-    static SoundManager* Get();
 };
 
 #include <stddef.h>
@@ -87,28 +45,28 @@ unsigned char SoundProjectMap::LoadProject(void* name, unsigned char precache)
             return 0;
         }
     }
-    WStringMap<SoundProject*>::FindResult r = map.Find(*n);
+    WStringMap<EclipsePrivate::CContentBank*>::FindResult r = map.Find(*n);
     if (r.found != 0) {
         it.cont = ((volatile Iter&)r.it).cont;
         if (!it.cont) _invalid_parameter_noinfo();
         it.node = ((volatile Iter&)r.it).node;
         if (it.node == it.cont->head) _invalid_parameter_noinfo();
         SoundProject* o = it.node->value;
-        o->unk20 += 1;
+        o->users += 1;
         return 1;
     }
-    SoundProject* p = SoundManager::Get()->factory->CreateProject();
+    SoundProject* p = SoundManager::Get()->renderer->CreateContentBank();
     if (p == 0) {
         return 0;
     }
     p->name = *n;
-    if (!p->vf04()) {
+    if (!p->Load()) {
         delete p;
         return 0;
     }
     map.map[*n] = p;
     if (precache != 0) {
-        if (!p->vf0C(true)) {
+        if (!p->Precache(true)) {
             return 0;
         }
     }
