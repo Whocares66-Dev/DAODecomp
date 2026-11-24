@@ -44,6 +44,7 @@ HARD_BUCKET = ('ThirdParty:', 'Linker:', 'Compiler:DynamicInit', 'Compiler:Atexi
 INTERLEAVE_RUNS = 6        # a key that comes back within this many runs makes them one object
 INTERLEAVE_BYTES = 0x6000  # ... and within this distance
 SMALL = 2                  # a same-namespace object this small joins its neighbour
+RUN_SMALL = 6          # a member-kind run joins classes of at most this many keyed functions each
 INTERLEAVE_MIN = 2         # ... with at least this many functions of that key on both sides
 INLINE_REACH = 0x10000     # a header-inline COMDAT sits at most this far before its first (foreign) user
 ISOLATION = 0x800          # a same-key function this close means a run of its own, not an inline COMDAT
@@ -354,6 +355,63 @@ def build(args):
             changed = True
             break
 
+    # a run of one member kind across classes of one namespace is one object: several small classes' constructors
+    # (or Update, or ~X) side by side, each class's run split off as its own object (GUI message constructors from
+    # 0x006058C0, the cutscene actions' Update run 0x007D3100..0x007D3600). Merged at medium confidence.
+    def kind_of(f):
+        if f['kind'] != 'key' or not f['name']:
+            return None
+        base = daodb.strip_templates(re.sub(r'\(.*$', '', f['name']))
+        if '::' not in base:
+            return None
+        cls, last = base.rsplit('::', 1)
+        short = cls.rsplit('::', 1)[-1]
+        if last == short:
+            return 'ctor'
+        if last == '~' + short:
+            return 'dtor'
+        return last
+
+    def run_kind(o):
+        ks = {kind_of(f) for f in info[o['lo']:o['hi'] + 1] if f['kind'] == 'key'}
+        ks.discard(None)
+        return next(iter(ks)) if len(ks) == 1 else None
+
+    def space(o):
+        sp = {k.rsplit('::', 1)[0] if '::' in k else '' for k in o['keys']}
+        return next(iter(sp)) if len(sp) == 1 else None
+    def edge(o, tail):
+        # (kind, class namespace) of the keyed functions at one end of o, if the last/first two agree
+        fs = [f for f in info[o['lo']:o['hi'] + 1] if f['kind'] == 'key']
+        fs = fs[-2:] if tail else fs[:2]
+        if len(fs) < 2:
+            return None
+        ks = {kind_of(f) for f in fs}
+        sp = {daodb.strip_templates(re.sub(r'\(.*$', '', f['name'] or '')).rsplit('::', 2)[0] for f in fs}
+        cl = {f['key'] for f in fs}
+        if len(ks) != 1 or None in ks or len(sp) != 1 or len(cl) < 2:
+            return None
+        return next(iter(ks)), next(iter(sp))
+    out = []
+    for o in objs:
+        p = out[-1] if out else None
+        whole = p and p['keys'] and o['keys'] and sum(o['kc'].values()) <= RUN_SMALL \
+            and run_kind(p) and run_kind(p) == run_kind(o) and space(p) is not None and space(p) == space(o)
+        # or a run straddling the boundary: p ends and o begins with the same member kind across classes of one
+        # namespace (the cutscene actions' Update run spans three objects' edges)
+        straddle = p and p['keys'] and o['keys'] and edge(p, True) and edge(p, True) == edge(o, False)
+        if p and not p['hard'] and not o['hard'] and (whole or straddle) \
+                and not set(p['keys']) & set(o['keys']):
+            p['hi'] = o['hi']
+            p['kc'] = keycount(p['lo'], p['hi'])
+            for k in o['keys']:
+                if k not in p['keys']:
+                    p['keys'].append(k)
+            p['why'] |= o['why'] | {'member-kind run'}
+        else:
+            out.append(o)
+    objs = out
+
     # 4. static data. An object's own statics sit in .data in object order. Only data referenced from a single
     # proposed object counts (a global used across the program says nothing); two adjacent objects whose private
     # data interleave (A..B..A..B, not A A B B) are one object.
@@ -421,7 +479,7 @@ def build(args):
         known = sum(1 for f in fl if f['name'] or f['kind'] != 'soft')
         if known < len(fl) / 2 or keyed == 0:
             conf = 'low'
-        elif 'ambiguous' in sides or 'small same-namespace' in o['why']:
+        elif 'ambiguous' in sides or 'small same-namespace' in o['why'] or 'member-kind run' in o['why']:
             conf = 'medium'
         else:
             conf = 'high'
