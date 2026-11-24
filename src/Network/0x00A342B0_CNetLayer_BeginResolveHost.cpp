@@ -3,7 +3,6 @@
 #include <CNetLayerInternal.h>
 #include <ECBase/ECString.h>
 #define DAOH_NOUNION
-#define DAOH_HAS_std_wstring
 #include <CNetLayer.h>
 
 unsigned int FUN_0041E870();

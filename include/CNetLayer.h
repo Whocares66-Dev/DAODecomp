@@ -3,10 +3,7 @@
 #ifndef CNETLAYER_H
 #define CNETLAYER_H
 class CClientExoApp; class CNetLayerBufferPool; class CNetLayerInternal; class CNetLayerSessionInfo; class CNetLayerSessionListEntry; class SessionListEntry; class Stub;
-#include "VC8StringFwd.h"
-#ifdef DAOH_HAS_std_wstring
-#include <xstring>
-#endif
+#include "ECBase/ECString.h"
 class CNetLayer {
 public:
     virtual void vf0();
@@ -18,9 +15,9 @@ public:
     virtual int StartSession(void* name, unsigned int maxPlayers);
     virtual int HasPlayerPassword();
     virtual void* GetPlayerPassword();
-    virtual int SetPlayerPassword(const wchar_t* password);
+    virtual int SetPlayerPassword(const ECBase::ECString& password);
     virtual void* GetGameMasterPassword();
-    virtual int SetGameMasterPassword(const wchar_t* password);
+    virtual int SetGameMasterPassword(const ECBase::ECString& password);
     virtual int EndSession();
     virtual int HasUsedConnection();
     virtual void* GetPlayerInfo(unsigned int index);
@@ -38,7 +35,7 @@ public:
     virtual int HasSessionListEntries();
     virtual int StopSessionListing();
     virtual void ClearSessionList();
-    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, VC8WideString* password, int seconds, int a7, int a8);
+    virtual int JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString* password, int seconds, int a7, int a8);
     virtual int UpdateSessionEntryPing(unsigned int index);
     virtual int RecordSessionEntryPing(unsigned int index);
     virtual int GetLocalAddressCount(int kind);
@@ -50,7 +47,7 @@ public:
     virtual unsigned int GetMaxPlayers();
     virtual void SetMaxPlayers(unsigned int maxPlayers);
     virtual void* GetSessionName();
-    virtual VC8WideString& SetSessionName(const VC8WideString& name);
+    virtual ECBase::ECString& SetSessionName(const ECBase::ECString& name);
     virtual int GetLocalPort();
     virtual int GetSessionEntryPort(unsigned int index);
     virtual int FindOrAddEndpoint(int kind, void* address, int flags, unsigned int port);
@@ -148,24 +145,12 @@ public:
     unsigned int crc32Table[256];  // +0x42954
     char pad_42D54[0x3C0];
     int sessionOpen;  // +0x43114
-#ifdef DAOH_HAS_std_wstring
-    VC8WideString sessionName;  // +0x43118
-    typedef char chk_43118_sessionName[sizeof(VC8WideString) == 0x1C ? 1 : -1];
-#else
-    char slot_43118[0x1C];
-#endif
-#ifdef DAOH_HAS_std_wstring
-    VC8WideString playerPassword;  // +0x43134
-    typedef char chk_43134_playerPassword[sizeof(VC8WideString) == 0x1C ? 1 : -1];
-#else
-    char slot_43134[0x1C];
-#endif
-#ifdef DAOH_HAS_std_wstring
-    VC8WideString gameMasterPassword;  // +0x43150
-    typedef char chk_43150_gameMasterPassword[sizeof(VC8WideString) == 0x1C ? 1 : -1];
-#else
-    char slot_43150[0x1C];
-#endif
+    ECBase::ECString sessionName;  // +0x43118
+    typedef char chk_43118_sessionName[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
+    ECBase::ECString playerPassword;  // +0x43134
+    typedef char chk_43134_playerPassword[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
+    ECBase::ECString gameMasterPassword;  // +0x43150
+    typedef char chk_43150_gameMasterPassword[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
     unsigned int maxPlayers;  // +0x4316C
     int sessionListingActive;  // +0x43170
     int sessionListingMode;  // +0x43174
@@ -183,12 +168,8 @@ public:
     int sessionPageFlags[4];  // +0x431A4
     int hostConnected;  // +0x431B4
     int joinInProgress;  // +0x431B8
-#ifdef DAOH_HAS_std_wstring
-    VC8WideString wstr431bc;  // +0x431BC
-    typedef char chk_431BC_wstr431bc[sizeof(VC8WideString) == 0x1C ? 1 : -1];
-#else
-    char slot_431BC[0x1C];
-#endif
+    ECBase::ECString wstr431bc;  // +0x431BC
+    typedef char chk_431BC_wstr431bc[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
     union {  // +0x431D8
         int unk431d8;
         int joinArg;

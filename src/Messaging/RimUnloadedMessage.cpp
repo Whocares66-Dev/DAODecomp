@@ -1,18 +1,18 @@
 #include "../../include/RimUnloadedMessage.h"
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 
 __forceinline RimUnloadedMessage::NameStorage::NameStorage() {
-    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string();
+    reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString();
 }
 __forceinline RimUnloadedMessage::NameStorage::NameStorage(const NameStorage& other) {
-    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(
-        *reinterpret_cast<const VC8WideString*>(other.storage));
+    reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(
+        *reinterpret_cast<const ECBase::ECString*>(other.storage));
 }
-__forceinline RimUnloadedMessage::NameStorage::NameStorage(const VC8WideString& name) {
-    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(name);
+__forceinline RimUnloadedMessage::NameStorage::NameStorage(const ECBase::ECString& name) {
+    reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(name);
 }
 __forceinline RimUnloadedMessage::NameStorage::~NameStorage() {
-    reinterpret_cast<VC8WideString*>(storage)->~basic_string();
+    reinterpret_cast<ECBase::ECString*>(storage)->~ECString();
 }
 
 // From src/Messaging/0x004E4270_RimUnloadedMessage_GetType.cpp
@@ -80,13 +80,13 @@ void * RimUnloadedMessage::Clone()
 // FUNCTION: 0x0077E570
 void * RimUnloadedMessage::GetName()
 {
-    static std::wstring s_name(L"RimUnloadedMessage");
+    static ECBase::ECString s_name(L"RimUnloadedMessage");
     return &s_name;
 }
 
 // From src/Messaging/0x00A58390_RimUnloadedMessage_RimUnloadedMessage_FromName.cpp
 // FUNCTION: 0x00A58390
-RimUnloadedMessage::RimUnloadedMessage(const VC8WideString& n)
+RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString& n)
     : name(n)
 {
 }

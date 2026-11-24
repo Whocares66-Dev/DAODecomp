@@ -1,23 +1,23 @@
 #include "../../include/RimLoadedMessage.h"
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 #include <new>
 
 __forceinline RimLoadedMessage::NameStorage::NameStorage() {
-    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string();
+    reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString();
 }
 __forceinline RimLoadedMessage::NameStorage::NameStorage(const NameStorage& other) {
-    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(
-        *reinterpret_cast<const VC8WideString*>(other.storage));
+    reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(
+        *reinterpret_cast<const ECBase::ECString*>(other.storage));
 }
-__forceinline RimLoadedMessage::NameStorage::NameStorage(const VC8WideString& name) {
-    reinterpret_cast<VC8WideString*>(storage)->std::basic_string<wchar_t>::basic_string(name);
+__forceinline RimLoadedMessage::NameStorage::NameStorage(const ECBase::ECString& name) {
+    reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(name);
 }
 __forceinline RimLoadedMessage::NameStorage::~NameStorage() {
-    reinterpret_cast<VC8WideString*>(storage)->~basic_string();
+    reinterpret_cast<ECBase::ECString*>(storage)->~ECString();
 }
 
 __forceinline RimLoadedMessage::NameStorage& RimLoadedMessage::NameStorage::operator=(const NameStorage& other) {
-    *reinterpret_cast<VC8WideString*>(storage) = *reinterpret_cast<const VC8WideString*>(other.storage);
+    *reinterpret_cast<ECBase::ECString*>(storage) = *reinterpret_cast<const ECBase::ECString*>(other.storage);
     return *this;
 }
 
@@ -91,13 +91,13 @@ void * RimLoadedMessage::Clone()
 // FUNCTION: 0x0077E490
 void * RimLoadedMessage::GetName()
 {
-    static std::wstring s_name(L"RimLoadedMessage");
+    static ECBase::ECString s_name(L"RimLoadedMessage");
     return &s_name;
 }
 
 // From src/Messaging/0x00A58330_RimLoadedMessage_RimLoadedMessage_FromName.cpp
 // FUNCTION: 0x00A58330
-RimLoadedMessage::RimLoadedMessage(const VC8WideString& name)
+RimLoadedMessage::RimLoadedMessage(const ECBase::ECString& name)
     : Messages::GameMessage(), unk4(name)
 {
 }

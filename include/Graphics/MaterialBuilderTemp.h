@@ -1,5 +1,5 @@
 #pragma once
-#include "VC8StringFwd.h"
+namespace ECBase { class ECString; }
 
 namespace Graphics {
 
@@ -10,7 +10,7 @@ public:
     virtual void Build() = 0;
     virtual void ReadAttributes(const wchar_t** attributes) = 0;
     virtual unsigned GetKind() { return kind; }
-    void SetName(const VC8WideString& name);
+    void SetName(const ECBase::ECString& name);
     unsigned int kind;
 };
 

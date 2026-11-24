@@ -1,10 +1,9 @@
-#include "VC8StringOperations.h"
 
 
-extern std::wstring g_emptyString;
+#include "ECBase/ECString.h"
+extern ECBase::ECString g_emptyString;
 
 #define DAOH_NOUNION
-#define DAOH_HAS_std_wstring
 #include <CNetLayer.h>
 
 // FUNCTION: 0x00A34C20
