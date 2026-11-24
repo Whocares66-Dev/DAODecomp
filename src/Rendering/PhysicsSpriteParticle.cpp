@@ -7,6 +7,7 @@ template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_s
 #include "../../include/GraphicsStructures/PhysicsSpriteParticle.h"
 
 #include "Graphics/IMemoryFootprint.h"
+#include "Math/Float4.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace Physics {
 class __declspec(align(16)) RigidBodyPrototype : public Graphics::IMemoryFootprint {
@@ -16,7 +17,7 @@ public: RigidBodyPrototype(); virtual ~RigidBodyPrototype(); virtual void GetMem
 
 namespace Stub { class Stub { public: void SetDword_0x14(void*); }; }
 class Vector3 { public: float x,y,z; void* CopyXYZ(void*); static void Normalized(Vector3* __restrict, const Vector3*); };
-class __declspec(align(16)) Quaternion { public: float x,y,z,w; Quaternion* FromAxisAngle(const float*, float); static Vec4* RotateVector(Vec4*, const Quaternion*, const Vec4*); };
+class __declspec(align(16)) Quaternion { public: float x,y,z,w; Quaternion* FromAxisAngle(const float*, float); static Math::Float4* RotateVector(Math::Float4*, const Quaternion*, const Math::Float4*); };
 
 // From src/Rendering/0x00553F40_GraphicsStructures_PhysicsSpriteParticle_PhysicsSpriteParticle.cpp
 // FUNCTION: 0x00553F40
@@ -117,15 +118,15 @@ void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(void* updateCo
 void GraphicsStructures::PhysicsSpriteParticle::OnContact(void* contactPoint, void* contactNormal)
 {
     flag75 = 1;
-    Vec4* puVar2 = &B;
-    Vec4* puVar1 = &A;
-    struct { Vector3 c; float pad; Vec4 m; } temps;
+    Math::Float4* puVar2 = (Math::Float4*)&B;
+    Math::Float4* puVar1 = (Math::Float4*)&A;
+    struct __declspec(align(16)) { Vector3 c; float pad; Math::Float4 m; } temps;
 
     temps.c.x = puVar1->y * puVar2->z - puVar1->z * puVar2->y;
-    temps.c.y = ((volatile Vec4*)puVar1)->z * puVar2->x - puVar1->x * puVar2->z;
-    temps.c.z = ((volatile Vec4*)puVar2)->y * puVar1->x - ((volatile Vec4*)puVar1)->y * puVar2->x;
+    temps.c.y = ((volatile Math::Float4*)puVar1)->z * puVar2->x - puVar1->x * puVar2->z;
+    temps.c.z = ((volatile Math::Float4*)puVar2)->y * puVar1->x - ((volatile Math::Float4*)puVar1)->y * puVar2->x;
     float* pn = (float*)((Vector3*)&temps.m)->CopyXYZ(contactNormal);
-    Vec4 nrm;
+    __declspec(align(16)) Math::Float4 nrm;
     nrm.x = -pn[0];
     nrm.y = -pn[1];
     nrm.z = -pn[2];
@@ -133,14 +134,14 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(void* contactPoint, vo
     temps.m.x = temps.c.y * nrm.z - temps.c.z * nrm.y;
     temps.m.y = nrm.x * temps.c.z - temps.c.x * nrm.z;
     temps.m.z = nrm.y * temps.c.x - temps.c.y * nrm.x;
-    Vec4 axis;
+    __declspec(align(16)) Math::Float4 axis;
     Vector3::Normalized((Vector3*)&axis, (Vector3*)&temps.m);
     float d = nrm.y * temps.c.y + nrm.x * temps.c.x + nrm.z * temps.c.z;
     float angle = (float)acos((double)d);
     Quaternion q;
     q.FromAxisAngle(&axis.x, angle);
-    *(__m128*)&rot = *(__m128*)&nrm;
-    Vec4* r = Quaternion::RotateVector(&temps.m, &q, puVar1);
+    rot = *(__m128*)&nrm;
+    Math::Float4* r = Quaternion::RotateVector(&temps.m, &q, puVar1);
     *(__m128*)puVar1 = *(__m128*)r;
     r = Quaternion::RotateVector(&temps.m, &q, puVar2);
     *(__m128*)puVar2 = *(__m128*)r;
@@ -148,7 +149,7 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(void* contactPoint, vo
     temps.m.x = nrm.x * 0.009999999776482582;
     temps.m.y = nrm.y * 0.009999999776482582;
     temps.m.z = nrm.z * 0.009999999776482582;
-    *(__m128*)&pos = _mm_add_ps(*(__m128*)&temps.c, *(__m128*)&temps.m);
+    pos = _mm_add_ps(*(__m128*)&temps.c, *(__m128*)&temps.m);
     if (actor != 0) {
         ReleasePhysicsActor();
     }

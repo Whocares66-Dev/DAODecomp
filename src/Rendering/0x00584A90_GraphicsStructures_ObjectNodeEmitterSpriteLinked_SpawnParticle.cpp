@@ -4,7 +4,6 @@
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef Object
 #define wstring ParticleWstring
-#define Vec4 ParticleVec4
 #define PhysicsScene ParticlePhysicsScene
 #define ObjectNodeEmitter ParticleObjectNodeEmitter
 #define ObjectNodeEmitterBlueprint ParticleObjectNodeEmitterBlueprint
@@ -12,7 +11,6 @@
 #undef ObjectNodeEmitterBlueprint
 #undef ObjectNodeEmitter
 #undef PhysicsScene
-#undef Vec4
 #undef wstring
 
 namespace GraphicsStructures {
