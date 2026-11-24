@@ -8,6 +8,9 @@
 // - GraphicsStructures::Array<Math::PointUA4f> 0x00A5A140 / 0x00A59FB0 build their elements with the eh vector
 //   constructor iterator: the constructor 0x00462180 (folded with Point4f's), the destructor 0x005BDCF0 (a folded
 //   no-op) and a count cookie.
+// - ObjectNodeEmitterBlueprint's +0x1E4 is copy-built (implicit dword copy) from Stub::Vector4One::s_vector 0x00C1E884,
+//   an unaligned guarded static built (1, 1, 1, 1) with inline stores and an empty atexit destructor (also used by
+//   RenderContext::RenderContext and SplatObject's constructor 0x00541BD0).
 #include <stddef.h>
 
 namespace Math {
@@ -15,6 +18,7 @@ namespace Math {
 class PointUA4f {
 public:
     __forceinline PointUA4f() { x = 0.0f; y = 0.0f; z = 0.0f; w = 1.0f; }
+    __forceinline PointUA4f(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
     __forceinline ~PointUA4f() {}
     static __forceinline PointUA4f& GetOrigin() { static PointUA4f s_vector; return s_vector; }  // 0x00456320
     float x, y, z, w;
