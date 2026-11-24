@@ -88,3 +88,36 @@ Callers' idioms that matched:
 - W1-owned units edited minimally because InputModes.h changed under them:
   src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp (its renamed-std include unwrapped; the call passes the string by
   reference; now MATCH). src/Resources/0x00A2C3C0_Gff4_File_File.cpp is untouched (it uses the alias).
+
+## Second pass: the InputMapper units (after master 8ee944e19)
+
+Over CA's reach plus InputMapper/Entry.h, KeyWord.h and ECInput/Event.h (79 units): MATCH 69 -> 101, name-only
+46 -> 16, nothing byte-differing, every unit compiling.
+- Entry.h's text is ECBase::ECString. CollectMessages 0x0087C950 and IsKeyValidForEntry 0x0087B970 MATCH on the real
+  InputModes, ECString and ECDynArray<Entry> (the cursor pair's default constructor 0x005389F0 out of line as an
+  explicit specialization). SetMappingValue and Dispatch stay as on master (name-only): on ECDynArray<Entry>
+  SetMappingValue loads the index one instruction early (score 9; GetOrDefault takes it by value).
+- Still private in the units: the InputMapper class itself (about 14 copies; the library has it as a class with a
+  constructor, 0x0087D280) and their std::list/map/vector blocks: the next step is an InputMapper class header.
+- NamedWStringMap.h is removed (Gff4::File uses WStringMap<void*>).
+- Two copy constructors (InputModeGroup 0x0088FB30, TextSet 0x0088F930) differ only in the name of the maps' copy:
+  our compile calls std::_Tree's copy constructor, the library names the same bytes std::map's implicit copy
+  constructor (0x0088F630, 0x0088F6C0). Declaring an explicit specialization of the implicit copy constructor makes
+  VC8 fail with an internal compiler error (C1001), so it stays.
+
+### The two pointer-map instantiations (0x004F6EB0 and 0x005B8710)
+
+- Different instantiations, for certain: their unwind actions destroy the map through different functions
+  (0x00460330 and 0x005B8650 -> erase 0x00460120 / 0x005B7F20 -> erase(iterator) 0x0045FDE0 / 0x005B7C50). Those are
+  byte-identical, unfolded copies: separate COMDATs, so separately mangled types.
+- 0x004F6EB0's maps (PlatformWin32's cursors, InputModes' pushed groups, Console, PhysicsScene, FrameBufferEffect,
+  InputNameTable, Gff4::File, InputNames) are read through operator[] 0x0051FE10. Most of its 11 callers store
+  integers: InputNameTable::GetId's ids, InputNames::Register/WordOf's words, PhysicsScene's and PhysicsActor's
+  material indices. FrameBufferEffect (resource pointers) and InputModes::Push (group pointers) store pointers, and
+  the library already keys a tree helper of this family 0x004F6B20 as std::map<std::wstring,unsigned int>.
+- 0x005B8710's maps (SoundProjectMap, SoundManager, CContentRenderer_FMOD, CCModule's area lists, RIMTree, AnimBase)
+  hold object pointers: RIMTree children, AnimBase tree records, sound sets (WStringMap<?>::Find 0x005B8060), and
+  WStringMap<?>::ClearAndDeleteValues 0x005B7BC0 calls a function through each value.
+- So the evidence points to 0x004F6EB0 = WStringMap<unsigned int> and 0x005B8710 = WStringMap<pointer>
+  (the library's <void*>). Not decisive: no instruction distinguishes an unsigned int from a pointer value. Our code
+  keeps WStringMap<void*> for 0x004F6EB0's maps until that is settled.
