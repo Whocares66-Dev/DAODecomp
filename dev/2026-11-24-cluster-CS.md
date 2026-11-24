@@ -139,3 +139,55 @@ RaycastAllSegmentWalk` 0x006851D0, `ChunkTile.cpp`; worse: `EndFrame` 0x00528BB0
 Whole reach of every changed header (491 units, scratch/cs/all3.jsonl): 907 MATCH (baseline 840), 51 better. Worse:
 the 13 units that don't compile (8 of mine below, the CR five), EndFrame (4 -> 113) and Actor::Actor (285); the other
 rows are the stale-baseline renames noted above.
+
+## Fourth pass (CS2, 2026-11-24): every non-shared unit compiles; EndFrame and Actor::~Actor MATCH
+
+Branch worktree-agent-a0847fe7d83c63120, from CS's 35ed74688 merged onto master (now with cluster CG).
+
+The 8 units that did not compile, all MATCH now (master's result in brackets):
+- CCArea::RaycastAllSegmentWalk 0x006851D0 [name-only 4]: the hit array is ECDynArray<CollisionOutputParameter>
+  (count constructor 0x005D1DA0); the inline first-hit read keeps its global default; vector::operator[] declared
+  out of line (0x005CFC70). The count is read as `first ? last - first : 0`, which VC8's own size()
+  (`_Myfirst == 0 ? 0 : ...`) does not reproduce (registers swap): a new inline ECDynArray::Count() (INFERRED name;
+  the out-of-line copies with that body are GetCount, e.g. 0x00474F20).
+- EC::CExteriorChunk::Unload 0x005CE4C0 [name-only 20]: chunks is ECDynArray<ChunkTile*>; its private vector class
+  specialization, the ECDynArray<unsigned int> class specialization and the raw-storage RimName are gone (the name is
+  `names[k] + L".rim"`, ECString's member operator+).
+- GameModeCutscene::Enter 0x00692980: master's helper form; the std rename around ISceneInstance.h dropped.
+- GraphicsStructures::Object::~Object 0x0054F230 [MATCH]: vector<void*>::_Tidy declared out of line (0x0046C760);
+  RemoteMaterial's implicit destructor destroys decalName (the explicit ~wstring call is gone); the ECBase/Core
+  renames moved from ObjectNode.h (which no longer needs them) to Physics/PhysicsObject.h (its private ECString and
+  Core::Vector copies: its own cluster).
+- ObjectNodeCloth::UpdateWorldTransform 0x005637B0 [MATCH]: the same rename move; 4 renames removed, 2 added.
+- GUIPaperdoll::UpdateCharGenScreenshot 0x007C0190 [name-only 8]: the real SynchSafePointer (its private
+  ResourceHandle-based copy is gone) and WideStringStream (its private ScreenshotStream is gone).
+- EC::Cutscene::Actor::Bind 0x007E36B0 [name-only 4]: the model components are ECDynArray<ILight*> (its fake
+  std::vector<ILight*> specialization is gone); actions[i] through ECDynArray's operator[]. AnimWeightRequests.h and
+  ClipRecord.h still have their own one-parameter vector: master's renames around them stay.
+- PortraitRenderer::Setup 0x007F3E20 [name-only 24]: ECString::operator+(unsigned long) const 0x004C3580 and the free
+  ECBase::operator+(const wchar_t*, const ECString&) 0x004C35F0 in ECString.h; the camera name passed as a const
+  ECString& temporary (the CameraName helper GUIPaperdoll::Setup already uses).
+
+EndFrame 0x00528BB0 (4 -> 113 on the CS branch): ECDynArray::GetRange (0x005D2480) was declared but not defined. With
+its body in the caller's unit, VC8 lays out EndFrame's loop and frame as the exe does (the same-unit effect): the
+body is now defined in ECDynArray.h, as the original's template header would have had it. MATCH.
+Actor::~Actor 0x007E04E0 (285): its two pointer lists' cleanup is out of line (vector<void*>::_Tidy). MATCH.
+
+ECString.h: operator+(unsigned long) const (0x004C3580: ECString(n, 0) through 0x004C2840, then operator+(const
+ECString&) 0x004C3360; ret 8) and the free ECBase::operator+(const wchar_t*, const ECString&) moved from Command.cpp.
+Its whole reach (2,817 units): 4,579 -> 4,585 MATCH, none worse; BuildPrimitiveBlueprint 0x00557590 still MATCH.
+
+Whole reach of every changed header (3,050 units: Core/ListQueue.h, ECDynArray.h, ECList.h, ECString.h,
+ISceneInstance.h, SceneContainers.h, SceneCamera.h, SpeedTreeWorld.h) against master 48ba7a79e's own results (its
+tree exported and checked the same way): see the final numbers below. The worse rows are the five units shared with
+cluster CR (CutscenePlayer::Update, ChunkManager::Unload, LoadWind, LoadTrees, CCArea::CCArea: they break once
+SceneContainers.h is real, and are done in the combined CR+CS pass) and CCModule::CCModule (24 -> 28, name-only,
+0 bytes differ), which master's own tree also gives today: the library renamed 0x00601BA0 to
+ECDynArray<Gff4::StructReader> during the run, so it is not this branch's.
+
+Final numbers (scratch/cs2/final2-now.jsonl against final-master.jsonl): 3,050 units, 5,184 functions; MATCH
+4,962 (master) -> 4,977 (this branch), 19 functions better. Worse: the five CR-shared units (no longer compile) and
+two name-only drifts that master's own tree gives too since the library renamed their callees during the run
+(CCModule::CCModule 24 -> 28: 0x00601BA0; ECFileAccess::Aliases::Add 0x004CA620: 0x004C1240 is now
+ECString::operator>). No stand-ins added; renaming #defines branch-wide go down (ObjectNodeCloth: 4 removed, 2 added;
+Object::~Object: 2 moved; EndFrame, Enter, Bind, UpdateCharGenScreenshot drop theirs around ISceneInstance.h).

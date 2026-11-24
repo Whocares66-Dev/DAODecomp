@@ -36,13 +36,12 @@ extern CollisionOutputParameter g_collisionOutputParameter;
 // vector::operator[] is out of line in the exe (0x005CFC70)
 namespace std {
 template<> Math::CollisionOutputParameter& vector<Math::CollisionOutputParameter>::operator[](unsigned);
-template<> __forceinline unsigned vector<Math::CollisionOutputParameter>::size() const { return _Myfirst ? _Mylast - _Myfirst : 0; }
 }
 
 // the first hit by pointer when in range, else the global default hit (the exe inlines this; it is not GetOrDefault,
 // whose default is s_default)
 __forceinline CollisionOutputParameter* GetHit(ECBase::ECDynArray<CollisionOutputParameter>& hits, unsigned i) {
-    return hits.RawFirst() && i < hits.size() ? hits.RawFirst() + i : &g_collisionOutputParameter;
+    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i : &g_collisionOutputParameter;
 }
 
 struct Frame {
@@ -82,8 +81,8 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
     Frame frame;
     ECBase::ECDynArray<CollisionOutputParameter>& hits = frame.hits;
     ps->RaycastAll(&hits, a, b, 0x24, 0, 0);
-    if (hits.size() != 0) {
-        unsigned count = hits.size();
+    if (hits.Count() != 0) {
+        unsigned count = hits.Count();
         unsigned idx = count - 1;
         CollisionOutputParameter* p = GetHit(hits, 0);
         Pos3 tmp;

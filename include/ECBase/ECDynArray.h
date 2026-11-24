@@ -17,6 +17,11 @@ public:
     __forceinline T* RawFirst() const { return this->_Myfirst; }
     __forceinline T* RawLast() const { return this->_Mylast; }
     __forceinline T& ElementAt(unsigned int n) { return std::vector<T>::operator[](n); }
+    // The element count as engine code computes it inline: the start is tested, then the end is read into the
+    // result (`first ? last - first : 0`; e.g. CCArea::RaycastAllSegmentWalk 0x006851D0). VC8's own size()
+    // (`_Myfirst == 0 ? 0 : _Mylast - _Myfirst`) allocates the registers the other way round. The name is INFERRED;
+    // the out-of-line copies with this body are GetCount (e.g. <unsigned char> 0x00474F20).
+    __forceinline unsigned int Count() const { return this->_Myfirst ? (unsigned int)(this->_Mylast - this->_Myfirst) : 0; }
     // checked as the exe has it (e.g. GraphicsStructures::SetNodeTreeFloatParameter 0x00555D30): the element by pointer
     // arithmetic when the index is in range (size() tests the null start), else the static default
     __forceinline T& operator[](unsigned int n) { if (n < this->size()) return CheckedAt(n); return s_default; }
