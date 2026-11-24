@@ -1,16 +1,7 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wstring& operator=(const wchar_t* s);
-};
-}
 namespace Math {
 __declspec(align(16)) struct Vector4f {
     float x, y, z, w;
@@ -27,7 +18,7 @@ public:
     int result;
     int impactCounter;
     Math::Vector4f location;
-    std::wstring eventName;
+    ECBase::ECString eventName;
     unsigned int itemId;
     int targetHook;
 };

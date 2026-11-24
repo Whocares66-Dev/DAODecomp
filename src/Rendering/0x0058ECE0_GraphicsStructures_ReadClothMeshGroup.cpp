@@ -1,7 +1,6 @@
+#include "ECBase/ECString.h"
 #include "GraphicsStructures/VertexElement.h"
-#define wstring MeshWString
 #include "GraphicsStructures/MeshChunk.h"
-#undef wstring
 #define Vector4f CastVector4f
 #include "CastRecord.h"
 #undef Vector4f
@@ -101,7 +100,7 @@ __forceinline unsigned ReadUInt(Gff4::StructReader &reader, unsigned id, const u
     return reader.ReadDword(field, const_cast<unsigned*>(&fallback));
 }
 // MSVC passes the string result as the first output argument.
-typedef std::wstring (Gff4::StructReader::*ReadStringResult)(unsigned, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringResult)(unsigned, const ECBase::ECString&);
 template<class T> struct __declspec(align(16)) BoundsStorage {
     unsigned words[sizeof(T)/sizeof(unsigned)];
     __forceinline BoundsStorage() { new (words) T; }
@@ -118,7 +117,7 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader,
         return false;
     blueprint->chunk = mesh;
     const ReadStringResult readName = reinterpret_cast<ReadStringResult>(&Gff4::StructReader::ReadWStringById);
-    reinterpret_cast<std::wstring&>(mesh->name) = (reader->*readName)(6000, std::wstring());
+    reinterpret_cast<ECBase::ECString&>(mesh->name) = (reader->*readName)(6000, ECBase::ECString());
     mesh->vertexSize = ReadUInt(*reader, 8000);
     mesh->vertexCount = mesh->unk28 = ReadUInt(*reader, 8001);
     mesh->indexCount = ReadUInt(*reader, 8002);

@@ -5,11 +5,7 @@
 #include "Quaternion.h"
 // CastRecord's private vector declaration predates the shared math header.
 #define Vector4f CastRecordVector4f
-// Complete the partial std::wstring declaration at the trailing 's' of
-// operator=(const wchar_t* s). The overload adds no data members.
-#define s s); wstring(const wchar_t* s
 #include "CastRecord.h"
-#undef s
 #undef Vector4f
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -53,7 +49,7 @@ public:
     int type;
     unsigned creator;
     int unk28;
-    std::wstring ownScript;
+    ECBase::ECString ownScript;
     char pad3[0x50 - 0x2c - 0x1c];
 };
 
@@ -119,10 +115,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArr
             } while (i < count);
         }
     }
-    {
-        std::wstring tmp(L"ability_core");
-        ev->ownScript = tmp;
-    }
+    ev->ownScript = L"ability_core";
     int a5 = 10;
     (void)a5;
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0,

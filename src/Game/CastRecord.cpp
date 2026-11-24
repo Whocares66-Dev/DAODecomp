@@ -1,12 +1,11 @@
 #include "../../include/CastRecord.h"
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 #define unk0 ability
 #define unk4 targetId
 #define unk8 result
 #define locX location.x
 #define locY location.y
 #define locZ location.z
-#define g_emptyString ((const wchar_t*)&g_emptyString)
 // FUNCTION: 0x00695420
 void CastRecord::Reset()
 {
@@ -27,7 +26,6 @@ void CastRecord::Reset()
 #undef locX
 #undef locY
 #undef locZ
-#undef g_emptyString
 // FUNCTION: 0x00696690
 CastRecord::CastRecord()
 {
