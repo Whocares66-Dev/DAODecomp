@@ -1,10 +1,6 @@
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class Block {
-public:
-    char pad0[0xc];
-    unsigned int size;   // +0x0C
-    unsigned short ReadUInt16Checked(unsigned int offset, unsigned int unused);
-};
+
 
 unsigned short __cdecl ReadUInt16(void* block, unsigned int offset);
 }

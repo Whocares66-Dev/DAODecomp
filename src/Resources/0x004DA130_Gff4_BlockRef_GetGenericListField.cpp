@@ -2,6 +2,7 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
 class File {
@@ -9,10 +10,7 @@ public:
     TemplateView* GetTemplateViewRef(TemplateView* out, unsigned int index);
 };
 
-class Block {
-public:
-    File* file;   // +0
-};
+
 
 struct GenericListRef {
     Block* block;         // +0

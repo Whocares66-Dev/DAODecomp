@@ -1,11 +1,6 @@
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class Block {
-public:
-    char pad0[0xc];
-    unsigned int size;   // +0x0C
-    void* buffer;        // +0x10
-    void* ReadVector3Checked(void* out, unsigned int offset, unsigned int unused);
-};
+
 
 void __cdecl CopyVector3(void* out, void* file, unsigned int offset);
 }

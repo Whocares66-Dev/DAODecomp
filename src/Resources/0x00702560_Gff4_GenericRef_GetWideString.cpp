@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
 public:
@@ -8,10 +9,7 @@ public:
 
 namespace Gff4 {
 
-class Block {
-public:
-    bool FindChild(unsigned int offset, void **child);
-};
+
 
 class GenericRef {
 public:

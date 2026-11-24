@@ -1,12 +1,6 @@
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class Block {
-public:
-    char pad0[0x8];
-    void* data;          // +0x08
-    unsigned int size;   // +0x0C
-    bool FindChild(unsigned int offset, void** child);
-    static void* __cdecl GetBlockData(void* file, unsigned int offset);
-};
+
 }
 
 // FUNCTION: 0x0062A060
