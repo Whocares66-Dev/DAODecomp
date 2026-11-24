@@ -9,7 +9,7 @@ public:
     float& operator[](int i) { return values[i]; }
 };
 }
-struct GMatrix2D { int pad[8]; void SetIdentity(); };
+#include "gfx/GMatrix2D.h"
 struct Mat {
     int a; float b,c,d,e,f,g; int h,i;
     Mat& operator=(const Mat& o) { a=o.a; b=o.b; c=o.c; d=o.d; e=o.e; f=o.f; g=o.g; h=o.h; i=o.i; return *this; }
