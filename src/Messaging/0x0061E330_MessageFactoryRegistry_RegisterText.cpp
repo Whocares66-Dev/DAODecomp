@@ -1,8 +1,5 @@
 #include "SetForwardingIdMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x0061E330
-template<> void MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, SetForwardingIdMessage::Create, name);
-}
+// FUNCTION: 0x0061E330 MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>
+template void MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>(const ECBase::ECString& name);

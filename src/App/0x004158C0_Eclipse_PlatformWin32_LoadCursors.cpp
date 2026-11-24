@@ -1,76 +1,75 @@
-namespace std { class wstring { public: int data[7]; wstring(const char*); ~wstring(); }; }
-typedef std::wstring String;
-namespace Eclipse { class PlatformWin32 { public: void LoadCursors(); void LoadCursorFile(String*); }; }
+#include "ECBase/ECString.h"
+namespace Eclipse { class PlatformWin32 { public: void LoadCursors(); void LoadCursorFile(const ECBase::ECString& name); }; }
 // FUNCTION: 0x004158C0
 void Eclipse::PlatformWin32::LoadCursors() {
-    { std::wstring name("area_transition.cur"); LoadCursorFile(&name); }
-    { std::wstring name("area_transition_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("attack.cur"); LoadCursorFile(&name); }
-    { std::wstring name("attack_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("chest.cur"); LoadCursorFile(&name); }
-    { std::wstring name("chest_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("close.cur"); LoadCursorFile(&name); }
-    { std::wstring name("close_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("converse.cur"); LoadCursorFile(&name); }
-    { std::wstring name("converse_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("destroy.cur"); LoadCursorFile(&name); }
-    { std::wstring name("destroy_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("dialog.cur"); LoadCursorFile(&name); }
-    { std::wstring name("dialog_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("disabled_unlock.cur"); LoadCursorFile(&name); }
-    { std::wstring name("disabled_unlock_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("disarm.cur"); LoadCursorFile(&name); }
-    { std::wstring name("disarm_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("door.cur"); LoadCursorFile(&name); }
-    { std::wstring name("door_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("dragging.cur"); LoadCursorFile(&name); }
-    { std::wstring name("examine.cur"); LoadCursorFile(&name); }
-    { std::wstring name("examine_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("flip_cover.cur"); LoadCursorFile(&name); }
-    { std::wstring name("flip_cover_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("hand.cur"); LoadCursorFile(&name); }
-    { std::wstring name("hand2.cur"); LoadCursorFile(&name); }
-    { std::wstring name("ibeam.cur"); LoadCursorFile(&name); }
-    { std::wstring name("ibeam_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("invalid.cur"); LoadCursorFile(&name); }
-    { std::wstring name("invalid_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("invalid_move.cur"); LoadCursorFile(&name); }
-    { std::wstring name("open.cur"); LoadCursorFile(&name); }
-    { std::wstring name("open_inventory.cur"); LoadCursorFile(&name); }
-    { std::wstring name("open_inventory_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("open_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("panning.cur"); LoadCursorFile(&name); }
-    { std::wstring name("panning1.cur"); LoadCursorFile(&name); }
-    { std::wstring name("panning1_h.cur"); LoadCursorFile(&name); }
-    { std::wstring name("panning1_v.cur"); LoadCursorFile(&name); }
-    { std::wstring name("panning_h.cur"); LoadCursorFile(&name); }
-    { std::wstring name("panning_v.cur"); LoadCursorFile(&name); }
-    { std::wstring name("party_member.cur"); LoadCursorFile(&name); }
-    { std::wstring name("standard.cur"); LoadCursorFile(&name); }
-    { std::wstring name("standard_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("standard_targeting.cur"); LoadCursorFile(&name); }
-    { std::wstring name("standard_targeting_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_circle.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_circle_invalid.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_circle_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_cone.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_cone_invalid.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_cone_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_creature.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_creatureLock.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_creatureLock_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_creature_invalid.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_creature_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_inactive.cur"); LoadCursorFile(&name); }
-    { std::wstring name("target_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("topple.cur"); LoadCursorFile(&name); }
-    { std::wstring name("topple_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("trigger_trap.cur"); LoadCursorFile(&name); }
-    { std::wstring name("trigger_trap_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("unlock.cur"); LoadCursorFile(&name); }
-    { std::wstring name("unlock_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("use.cur"); LoadCursorFile(&name); }
-    { std::wstring name("use_pressed.cur"); LoadCursorFile(&name); }
-    { std::wstring name("hidden_cursor.cur"); LoadCursorFile(&name); }
+    LoadCursorFile("area_transition.cur");
+    LoadCursorFile("area_transition_pressed.cur");
+    LoadCursorFile("attack.cur");
+    LoadCursorFile("attack_pressed.cur");
+    LoadCursorFile("chest.cur");
+    LoadCursorFile("chest_pressed.cur");
+    LoadCursorFile("close.cur");
+    LoadCursorFile("close_pressed.cur");
+    LoadCursorFile("converse.cur");
+    LoadCursorFile("converse_pressed.cur");
+    LoadCursorFile("destroy.cur");
+    LoadCursorFile("destroy_pressed.cur");
+    LoadCursorFile("dialog.cur");
+    LoadCursorFile("dialog_pressed.cur");
+    LoadCursorFile("disabled_unlock.cur");
+    LoadCursorFile("disabled_unlock_pressed.cur");
+    LoadCursorFile("disarm.cur");
+    LoadCursorFile("disarm_pressed.cur");
+    LoadCursorFile("door.cur");
+    LoadCursorFile("door_pressed.cur");
+    LoadCursorFile("dragging.cur");
+    LoadCursorFile("examine.cur");
+    LoadCursorFile("examine_pressed.cur");
+    LoadCursorFile("flip_cover.cur");
+    LoadCursorFile("flip_cover_pressed.cur");
+    LoadCursorFile("hand.cur");
+    LoadCursorFile("hand2.cur");
+    LoadCursorFile("ibeam.cur");
+    LoadCursorFile("ibeam_pressed.cur");
+    LoadCursorFile("invalid.cur");
+    LoadCursorFile("invalid_pressed.cur");
+    LoadCursorFile("invalid_move.cur");
+    LoadCursorFile("open.cur");
+    LoadCursorFile("open_inventory.cur");
+    LoadCursorFile("open_inventory_pressed.cur");
+    LoadCursorFile("open_pressed.cur");
+    LoadCursorFile("panning.cur");
+    LoadCursorFile("panning1.cur");
+    LoadCursorFile("panning1_h.cur");
+    LoadCursorFile("panning1_v.cur");
+    LoadCursorFile("panning_h.cur");
+    LoadCursorFile("panning_v.cur");
+    LoadCursorFile("party_member.cur");
+    LoadCursorFile("standard.cur");
+    LoadCursorFile("standard_pressed.cur");
+    LoadCursorFile("standard_targeting.cur");
+    LoadCursorFile("standard_targeting_pressed.cur");
+    LoadCursorFile("target_circle.cur");
+    LoadCursorFile("target_circle_invalid.cur");
+    LoadCursorFile("target_circle_pressed.cur");
+    LoadCursorFile("target_cone.cur");
+    LoadCursorFile("target_cone_invalid.cur");
+    LoadCursorFile("target_cone_pressed.cur");
+    LoadCursorFile("target_creature.cur");
+    LoadCursorFile("target_creatureLock.cur");
+    LoadCursorFile("target_creatureLock_pressed.cur");
+    LoadCursorFile("target_creature_invalid.cur");
+    LoadCursorFile("target_creature_pressed.cur");
+    LoadCursorFile("target_inactive.cur");
+    LoadCursorFile("target_pressed.cur");
+    LoadCursorFile("topple.cur");
+    LoadCursorFile("topple_pressed.cur");
+    LoadCursorFile("trigger_trap.cur");
+    LoadCursorFile("trigger_trap_pressed.cur");
+    LoadCursorFile("unlock.cur");
+    LoadCursorFile("unlock_pressed.cur");
+    LoadCursorFile("use.cur");
+    LoadCursorFile("use_pressed.cur");
+    LoadCursorFile("hidden_cursor.cur");
 }
 

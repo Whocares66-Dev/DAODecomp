@@ -224,3 +224,36 @@ with a string member as a local because the stand-in decomposed an assignment (e
 RegisterText 0x00489290: `MessageFactoryEntry entry(T::Create, name); slot.create = entry.create; slot.name =
 entry.name; ...` where the original assigned a temporary, `entries[key] = MessageFactoryEntry(T::Create, name)`).
 Those need the assignment written back by hand (or per-pattern scripts), file by file.
+
+
+## The remaining /GS files by pattern (2026-11-23)
+
+Of the 351 /GS files the temporaries rule could not take, 315 are one template family: the message-registration
+templates MessageFactoryRegistry::RegisterText<T> and Messages::BindingTextRegistry::RegisterBindingText<T> (431 files
+in all with the family's other members). Each file carried private copies of the registry classes with a stand-in
+string, and the original's one assignment split into member copies through a named local.
+
+include/Messages/MessageFactoryRegistry.h now holds the classes on the real ECString and the template bodies as the
+original wrote them: `entries[Crc32Wide(name.c_str(), name.length())] = MessageFactoryEntry(creator, name)`, the
+hash_map (0x00488AC0) and map (0x006114F0) operator[] out of line as the exe has them. Each family file is its message
+class header plus one explicit instantiation under its annotation (tools/bighdr/registry_text.py, kept only where no
+function got worse): 393 files, 393 MATCH (31 before). The message headers disagree on Create's return type (void* in
+most, Message* or the class in others); the header's CreatorOf<T>() casts any of them, no code.
+
+Left in the family:
+- 23 whose message class names its factory CreateDefault in the address library (PrintToLogMessage 0x00525590 and
+  others): a template calls one name, and 316 others are Create, so either these are misnamed or there is a second
+  template; for addr-lib-agent.
+- 15 whose message header defines a stand-in std::wstring (the header must move first).
+
+Outside the family (36), done: Eclipse::PlatformWin32::LoadCursors (69 cursor names passed as narrow literals).
+Left, by cause:
+- ECString.h members declared with ECString* where the original passed a const ECString& built by implicit
+  conversion: EqualsNoCase(ECString*) (0x004C0A50; ParseEmitterAttachmentType 0x00597000 re-takes the temporary's
+  address after the constructor, the implicit-conversion form). Changing the member is an ECString.h change for all
+  its includers.
+- Shared class headers declaring string parameters as void* (GUIPaperdoll::SetMorphMaterialFloat, 93 includers).
+- Hand-coded vtable-slot calls on classes with no header (GuiSystem slot 68 in GameMode::UpdateCursorShape/Enter,
+  CCreatureStats::UnregisterAttributes 36 slots): the class header first.
+- Stand-in maps and pairs in the same file (CharGenBase, RegisterMessageFactory x2, PRCContent).
+- The rest: large constructors (CCCreature 490 lines, PRCInstalledContent, GUICrafting) with several stand-ins each.

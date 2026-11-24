@@ -1,8 +1,5 @@
 #include "SetQuickslotMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x007133D0
-template<> void MessageFactoryRegistry::RegisterText<SetQuickslotMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, SetQuickslotMessage::Create, name);
-}
+// FUNCTION: 0x007133D0 MessageFactoryRegistry::RegisterText<SetQuickslotMessage>
+template void MessageFactoryRegistry::RegisterText<SetQuickslotMessage>(const ECBase::ECString& name);

@@ -1,8 +1,5 @@
 #include "PushGUIScreenMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00785CA0
-template<> void Messages::BindingTextRegistry::RegisterBindingText<PushGUIScreenMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, PushGUIScreenMessage::Create, name);
-}
+// FUNCTION: 0x00785CA0 Messages::BindingTextRegistry::RegisterBindingText<PushGUIScreenMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<PushGUIScreenMessage>(const ECBase::ECString& name);

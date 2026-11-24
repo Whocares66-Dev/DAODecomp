@@ -1,8 +1,5 @@
 #include "SetActiveQuestMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x006F4CD0
-template<> void MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, SetActiveQuestMessage::Create, name);
-}
+// FUNCTION: 0x006F4CD0 MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>
+template void MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>(const ECBase::ECString& name);

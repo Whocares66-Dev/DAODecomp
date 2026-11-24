@@ -1,8 +1,5 @@
 #include "RimLoadedMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x0078A860
-template<> void Messages::BindingTextRegistry::RegisterBindingText<RimLoadedMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, RimLoadedMessage::Create, name);
-}
+// FUNCTION: 0x0078A860 Messages::BindingTextRegistry::RegisterBindingText<RimLoadedMessage>
+template void Messages::BindingTextRegistry::RegisterBindingText<RimLoadedMessage>(const ECBase::ECString& name);

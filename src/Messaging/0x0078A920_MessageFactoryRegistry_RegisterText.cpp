@@ -1,8 +1,5 @@
 #include "RimUnloadedMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x0078A920
-template<> void MessageFactoryRegistry::RegisterText<RimUnloadedMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, RimUnloadedMessage::Create, name);
-}
+// FUNCTION: 0x0078A920 MessageFactoryRegistry::RegisterText<RimUnloadedMessage>
+template void MessageFactoryRegistry::RegisterText<RimUnloadedMessage>(const ECBase::ECString& name);

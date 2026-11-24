@@ -1,8 +1,5 @@
 #include "AddInStatusMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00724180
-template<> void MessageFactoryRegistry::RegisterText<AddInStatusMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, AddInStatusMessage::Create, name);
-}
+// FUNCTION: 0x00724180 MessageFactoryRegistry::RegisterText<AddInStatusMessage>
+template void MessageFactoryRegistry::RegisterText<AddInStatusMessage>(const ECBase::ECString& name);
