@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 #include <xmmintrin.h>
 #include <string.h>
 using Math::Vector4f;
@@ -115,14 +116,14 @@ public:
     int holdState;  // +0x18 own, 6 files; also: ? p6 (used, 1 files)
     int p7;  // +0x1C used, 1 files [type?] [thin]
     Vector4f heldWaypoint;  // +0x20 own, 2 files; also: Vec4 heldWaypoint (own, 1 files), Pathfinding::Vector4f heldWaypoint (own, 1 files), ? p8 (used, 1 files); overlapped by weaker: ? p9 +0x24, ? p10 +0x28, ? p11 +0x2C
-    Vector4f goalPosition;  // +0x30 own, 4 files; also: AlignedVec4 goalPosition (own, 2 files), Math::Vector4f goalPosition (own, 2 files), ? p12 (used, 1 files); overlapped by weaker: int p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15 +0x3C, ? p13 +0x34, ? p14 +0x38
-    Vector4f goalDirection;  // +0x40 own, 3 files; also: Math::Vector4f goalDirection (own, 1 files), ? p16 (used, 1 files); overlapped by weaker: ? p17 +0x44, ? p18 +0x48, ? p19 +0x4C
+    Pathfinding::Vector4f goalPosition;  // +0x30 own, 4 files; also: AlignedVec4 goalPosition (own, 2 files), Math::Vector4f goalPosition (own, 2 files), ? p12 (used, 1 files); overlapped by weaker: int p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15 +0x3C, ? p13 +0x34, ? p14 +0x38
+    Pathfinding::Vector4f goalDirection;  // +0x40 own, 3 files; also: Math::Vector4f goalDirection (own, 1 files), ? p16 (used, 1 files); overlapped by weaker: ? p17 +0x44, ? p18 +0x48, ? p19 +0x4C
     int goalAreaId;  // +0x50 own, 4 files; also: ? p20 (used, 1 files)
     int p21;  // +0x54 used, 1 files [type?] [thin]
     int p22;  // +0x58 used, 1 files [type?] [thin]
     int p23;  // +0x5C used, 1 files [type?] [thin]
-    Vector4f startPosition;  // +0x60 own, 4 files; also: Math::Vector4f startPosition (own, 2 files), AlignedVec4 startPosition (own, 1 files), ? p24 (used, 1 files); overlapped by weaker: ? p25 +0x64, ? p26 +0x68, ? p27 +0x6C
-    Vector4f startFacing;  // +0x70 own, 3 files; also: Math::Vector4f startFacing (own, 1 files), ? p28 (used, 1 files); overlapped by weaker: int p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30, p31 +0x7C, ? p29 +0x74, ? p30 +0x78
+    Pathfinding::Vector4f startPosition;  // +0x60 own, 4 files; also: Math::Vector4f startPosition (own, 2 files), AlignedVec4 startPosition (own, 1 files), ? p24 (used, 1 files); overlapped by weaker: ? p25 +0x64, ? p26 +0x68, ? p27 +0x6C
+    Pathfinding::Vector4f startFacing;  // +0x70 own, 3 files; also: Math::Vector4f startFacing (own, 1 files), ? p28 (used, 1 files); overlapped by weaker: int p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30, p31 +0x7C, ? p29 +0x74, ? p30 +0x78
     int startAreaId;  // +0x80 own, 6 files; also: ? p32 (used, 1 files)
     int p33;  // +0x84 used, 1 files [type?] [thin]
     int p34;  // +0x88 used, 1 files [type?] [thin]

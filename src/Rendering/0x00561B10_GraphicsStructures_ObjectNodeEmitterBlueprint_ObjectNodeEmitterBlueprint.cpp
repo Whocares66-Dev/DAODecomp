@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "GraphicsStructures/EmitterFlipbook.h"
+#include "Math/PointUA4f.h"
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
 namespace std {
@@ -33,14 +34,10 @@ public:
 };
 }
 
-// Preserve the lazily constructed unit vector using the verified vector layout.
-struct EmitterUnitVector : Math::Vector4f {
-    __forceinline EmitterUnitVector() { x=1.0f; y=1.0f; z=1.0f; w=1.0f; }
-    __forceinline ~EmitterUnitVector() {}
-};
-__forceinline Math::Vector4f& EmitterVectorOne() {
-    static EmitterUnitVector s;
-    return s;
+// Stub::Vector4One::s_vector 0x00C1E884: an unaligned (1, 1, 1, 1) static with an empty destructor (Math::PointUA4f).
+__forceinline Math::PointUA4f& Vector4One() {
+    static Math::PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
+    return s_vector;
 }
 
 namespace Vector3 {
@@ -98,7 +95,7 @@ public:
     int pad1BC;
     float f1C0, f1C4, f1C8, f1CC, f1D0;
     ECBase::ECDynArray dynA1D4;
-    Math::Vector4f vec1E4;
+    Math::PointUA4f vec1E4;
     volatile float f1F4; float f1F8;
     SpawnVolume* spawnVolume;
     EmitterFlipbook flip;
@@ -127,7 +124,7 @@ public:
 
 // FUNCTION: 0x00561B10
 GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
-    : field16C(0), field170(0), f178(0), f17C(0), f180(0), f184((field174=0xff,0)), f188(0), f18C(0), f190(0), f194(0), f198(0), f19C(0), f1A0(0), f1A4(0), f1A8(0), f1AC(0), f1B0(0), f1B4(0), f1B8(0), f1C0(0), f1C4(0), f1C8(0), f1CC(0), f1D0(0), dynA1D4(0), vec1E4(EmitterVectorOne()), f1F4(1), f1F8(1), spawnVolume(0), physicsBindRules(0), f280(0), f284(-1), f2A4(0), f2A8(0), f2B0(0), b2B4(0), f2B8(0), b2BC(0), meshParticleModel(0), vec2D0(Math::Vector3f::UnitZ()), vec2E0(Math::Vector3f::UnitX())
+    : field16C(0), field170(0), f178(0), f17C(0), f180(0), f184((field174=0xff,0)), f188(0), f18C(0), f190(0), f194(0), f198(0), f19C(0), f1A0(0), f1A4(0), f1A8(0), f1AC(0), f1B0(0), f1B4(0), f1B8(0), f1C0(0), f1C4(0), f1C8(0), f1CC(0), f1D0(0), dynA1D4(0), vec1E4(Vector4One()), f1F4(1), f1F8(1), spawnVolume(0), physicsBindRules(0), f280(0), f284(-1), f2A4(0), f2A8(0), f2B0(0), b2B4(0), f2B8(0), b2BC(0), meshParticleModel(0), vec2D0(Math::Vector3f::UnitZ()), vec2E0(Math::Vector3f::UnitX())
 {
     Math::Matrix4x4f* id = (Math::Matrix4x4f*)Math::Matrix4x4f::GetIdentity();
     *(__m128*)&this->bindMatrix.row0 = *(__m128*)&id->row0;
