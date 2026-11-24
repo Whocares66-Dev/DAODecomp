@@ -171,3 +171,23 @@ HG3 slot map (read from the exe vftables and the matched FUN_ units; gfx names w
   GASFunctionDef* Def with GASAsFunctionDef::Invoke. Reconciling means a GASAsFunctionObject class in gfx on the game's layout plus changing
   the ~6000 lines of unmatched text in GFxAction_unit.cpp that go through Def: not done.
 - Not started: GASFnCall 0x24, the 0x260 builtin table, GFxSprite +0x1A8, SuppressActionErrors +0xE8, the unit conversions.
+
+HG3 function-object layouts from the exe (read from the matched constructors/destructors; nothing in gfx/ changed for them yet)
+- GASFunctionObject is abstract and adds no members: size 0x30 (a GASObject), destructor 0x981810 is GASObject's. Added virtuals, game order
+  (primary vtable 0xB4EBFC, slots after GASObject's six): 6 GetEnvironment(fn, GPtr<character>*) pure, 7 Invoke(fn, GASLocalFrame*, const char* methodName) pure
+  (0x981B70 for the as-function), 8 IsNull pure (CFunction 0x9206B0, As ReturnFalse), 9 operator==(const GASFunctionObject&) pure (CFunction 0x980B70, As
+  ReturnFalse_4), 10 IsCFunction (default ReturnFalse), 11 IsAsFunction (default ReturnFalse), 12 CreateNewObject(psc) const (default ReturnZero_4; As
+  0x981AA0 allocates a 0x30 GASObject), 13 GetNumArgs pure (CFunction ReturnMinusOne, As returns the argument count at +0x58).
+  gfx's GASFunctionObject instead holds `GASFunctionDef* Def` at +0x30 and has Invoke(fn, frame) const, four operator==/!= virtuals and ToFunction on the
+  object: it is the same design one release later, so its unchecked users (GFxAction_unit.cpp 17 mentions, GFxValue_unit.cpp, 30 one-function units)
+  go through Def and cannot coexist with the game's class.
+- GASCFunctionObject: GASFunctionObject + native function pointer at +0x30 (size 0x34); ctor 0x981860/0x981890/0x981920, Invoke 0x981090 (a
+  call whose target is an object with interface slot 17 true gets a fresh GASFnCall with the object's +0x38 as `this`).
+- GASAsFunctionObject (size 0x6C, ctor 0x981970, dtor 0x981AE0): +0x30 string data (reference count at +0, freed with GMemory::Free: the older
+  string buffer layout, not gfx's DataDesc with RefCount at +8), +0x34 object pointer, +0x38 counted pair, +0x3C action-buffer pointer (released
+  through its vtable), +0x40 with-stack array (12 bytes), +0x4C start, +0x50 length, +0x54 argument array (12 bytes: ptr/size/cap, size at +0x58),
+  +0x60 word, +0x64 string node (count at +0xC), +0x68 Function2Flags, +0x6A ExecType, +0x6B register count.
+- Also different from gfx: GFxString's buffer (RefCount first in the game, third in gfx). Anything converted onto gfx's GFxString/GFxASString needs
+  that settled too.
+Conclusion: HG3 as briefed is a layer-by-layer rewrite (function objects, strings, GASFnCall, environment members) of gfx/ plus deletion of the
+unchecked text that goes through the old shapes; stopped here after the interface step.
