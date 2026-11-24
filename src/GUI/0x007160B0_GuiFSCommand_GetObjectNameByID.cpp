@@ -40,8 +40,7 @@ void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
     } v;
     ECBase::ECString tmp(name);
     WideStringStream ss;
-    ss.stream.clear();
-    ss.stream << name;
+    ss << name;
     id = 0xffffffff;
     ss.stream >> id;
     int obj = g_clientExoApp->GetObjectById(id);

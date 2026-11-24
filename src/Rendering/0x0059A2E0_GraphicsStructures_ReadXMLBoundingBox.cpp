@@ -1,20 +1,7 @@
-#define wstring internal_wstring
 #include "Gff4/FlatRef.h"
-#undef wstring
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-};
-class ios_base {
-public:
-    int pad0[0x21];
-    ~ios_base();
-};
-}
+#include "XML_Document_Node.h"
+#include "WideStringStream.h"
 
 namespace Gff4 {
 
@@ -22,17 +9,6 @@ struct FieldBuf {
     int a, b, c, d;
 };
 }
-
-class XML_Document_Node {
-public:
-    std::wstring GetText();
-};
-
-class WideStringStream : public std::ios_base {
-public:
-    WideStringStream();
-    void* ResetWideStringStream(std::wstring s);
-};
 
 struct Vec4 {
     float x, y, z, w;

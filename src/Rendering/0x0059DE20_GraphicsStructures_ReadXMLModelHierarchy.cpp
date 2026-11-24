@@ -4,8 +4,8 @@
 #include "Gff4/FlatRef.h"
 #include "Gff4/TemplateView.h"
 #include <map>
-#include <vector>
-#include <sstream>
+#include "ECBase/ECDynArray.h"
+#include "WideStringStream.h"
 
 
 class String : public ECBase::ECString {
@@ -20,7 +20,6 @@ public:
  __forceinline AttributeString(const char* s) : String(s) {}
  __forceinline operator ECBase::ECString&() { return *(ECBase::ECString*)this; }
 };
-class WideStringStream { public: void* ResetWideStringStream(ECBase::ECString); };
 unsigned char __fastcall FUN_004D29D0(void*);
 __forceinline void* GetField(Gff4::FlatRef* out, unsigned id) {
  Gff4::TemplateView view;
@@ -47,7 +46,7 @@ public:
  int CreateStringList(unsigned, void*);
  // 0x00599C40: the vector's first element, or null when it is empty (out of line in the exe; a free function
  // under LTCG, the vector in ecx). GraphicsStructures is a class in this file, so the template is a static member.
- template<class T> static T* VectorFrontOrNull(std::vector<T>& v);
+ template<class T> static T* VectorFrontOrNull(ECBase::ECDynArray<T>& v);
 };
 extern ECBase::ECString g_emptyString;
 __forceinline int ToLong(ECBase::ECString& s) { return ((String*)&s)->WideToLong(); }
@@ -91,10 +90,10 @@ void GraphicsStructures::ReadXMLModelHierarchy(XML_Document_Node* node, Gff4::Fl
  out->SetStringField(6000, &node->GetAttribute(AttributeString(L"Name"), g_emptyString));
  if (flag) {
   out->SetStringField(0x1775, &node->GetAttribute(AttributeString(L"ModelDataName"), g_emptyString));
-  std::vector<ECBase::ECString> meshes(0);
-  std::wstringstream stream;
+  ECBase::ECDynArray<ECBase::ECString> meshes(0);
+  WideStringStream stream;
   ECBase::ECString word;
-  ((WideStringStream*)&stream)->ResetWideStringStream(node->GetAttribute(AttributeString(L"ReferencedMeshes"), g_emptyString));
+  stream.ResetWideStringStream(node->GetAttribute(AttributeString(L"ReferencedMeshes"), g_emptyString));
   while (FUN_004D29D0(&stream) != 1) { ((String*)&word)->FUN_004C4BE0(&stream); meshes.push_back(word); }
   unsigned count = meshes.size();
   GraphicsStructures* file = (GraphicsStructures*)out->file;

@@ -18,6 +18,11 @@ public:
     // 0x0050F440: clears the stream state, writes text into it (through ECString's unnamed member 0x004C4BC0) and
     // returns this; the string is passed by value (ret 0x1C).
     WideStringStream* ResetWideStringStream(ECBase::ECString text);
+    // Inline in the exe: clears the stream state and writes the text (GameModeDialog::AddResponse 0x00690810 builds
+    // its "(" and ") " this way, around the out-of-line ResetWideStringStream, in one chained expression).
+    WideStringStream& operator<<(const char* text) { stream.clear(); stream << text; return *this; }
+    // 0x004D2660: the stream's text as an ECString (default-constructed, then Assign(stream.str().c_str())).
+    ECBase::ECString str() const;
 
     std::wstringstream stream;
 };
