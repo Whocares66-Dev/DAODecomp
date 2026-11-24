@@ -8,18 +8,6 @@ public:
 
 void operator delete(void* p);
 
-// From src/Game/0x005B6BA0_CRules_GetStringByRowId.cpp
-// FUNCTION: 0x005B6BA0
-bool __stdcall CRules::GetStringByRowId(int tableId, int rowId, int columnId, void* outString)
-{
-    GdaStore* store = g_rules->gdaStore;
-    C2DASource* table = store->FindTable(tableId);
-    if (table && rowId >= 0) {
-        return table->GetStringByRowId(rowId, columnId, outString);
-    }
-    return false;
-}
-
 // From src/Game/0x00A2CB60_CRules_PurgeUnused.cpp
 // FUNCTION: 0x00A2CB60
 void CRules::PurgeUnused()
