@@ -45,7 +45,7 @@ void GASTextFieldProto::updateImageSubstitution(Args* args) {
         if (shape) shape = new(shape) GFxShapeWithStyles(0x1fe2); else shape = 0;
         shape->FUN_0094CF30(resource,true);
         if (shape) shape->AddRef();
-        GFxShapeWithStyles*& descShape = reinterpret_cast<GFxShapeWithStyles*&>(const_cast<int&>(desc->unk10));
+        GFxShapeWithStyles*& descShape = reinterpret_cast<GFxShapeWithStyles*&>(desc->pImageShape);
         if (descShape) FUN_00948990((RefCountedObject*)descShape);
         descShape = shape; FUN_0091FE10(field);
         if (shape) FUN_00948990((RefCountedObject*)shape);

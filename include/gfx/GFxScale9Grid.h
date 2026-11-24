@@ -42,7 +42,7 @@ struct GFxScale9GridInfo : public GRefCountBase<GFxScale9GridInfo>
     GFxScale9GridInfo() {}
     GFxScale9GridInfo(const GFxScale9Grid* gr,
     const GMatrix2D& s9gMtx, const GMatrix2D& shapeMtx,
-    Float pixelScale, const GRectF& bounds);
+    Float pixelScale, const GRectF& bounds) throw();
 
     void Compute();
     void Transform(Float* x, Float* y) const;
