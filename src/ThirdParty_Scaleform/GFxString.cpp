@@ -5,7 +5,7 @@
 #include "GFxString.h"
 #include "GStd.h"
 
-#define SINGLE_BYTE_FLAG (UPInt(1) << GFxString::SingleByteFlagShift)
+#define SINGLE_BYTE_FLAG (UPInt(1) << GFxString::Flag_LengthIsSizeShift)
 
 GFxString::DataDesc GFxString::NullData = {UPInt(1) << 31, 0, 1, {0}};
 
@@ -285,7 +285,7 @@ void GFxString::Resize(UPInt byteCount)
     else
     {
         DataDesc* copy = AllocNewNode(RoundUp(byteCount), 1, byteCount, false);
-        CopyTerminated(copy->Data, pData->Data, byteCount);
+        this->copy(copy->Data, pData->Data, byteCount);
         pData->Release();
         pData = copy;
     }
@@ -308,13 +308,13 @@ void GFxString::AppendChar(UInt32 codePoint)
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, false);
-        CopyTerminated(pData->Data + oldSize, encoded, added);
+        this->copy(pData->Data + oldSize, encoded, added);
     }
     else
     {
         DataDesc* copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        CopyTerminated(copy->Data, pData->Data, GetSize());
-        CopyTerminated(copy->Data + GetSize(), encoded, added);
+        this->copy(copy->Data, pData->Data, GetSize());
+        this->copy(copy->Data + GetSize(), encoded, added);
         pData->Release();
         pData = copy;
     }
@@ -339,7 +339,7 @@ void GFxString::AppendString(const wchar_t* wide, SPInt charCount)
     else
     {
         DataDesc* copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        CopyTerminated(copy->Data, pData->Data, oldSize);
+        this->copy(copy->Data, pData->Data, oldSize);
         GUTF8Util::EncodeString(copy->Data + oldSize, wide, charCount);
         pData->Release();
         pData = copy;
@@ -361,13 +361,13 @@ void GFxString::AppendString(const char* text, SPInt byteCount)
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, false);
-        CopyTerminated(pData->Data + oldSize, text, byteCount);
+        this->copy(pData->Data + oldSize, text, byteCount);
     }
     else
     {
         DataDesc* copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        CopyTerminated(copy->Data, pData->Data, oldSize);
-        CopyTerminated(copy->Data + oldSize, text, byteCount);
+        this->copy(copy->Data, pData->Data, oldSize);
+        this->copy(copy->Data + oldSize, text, byteCount);
         pData->Release();
         pData = copy;
     }
@@ -388,7 +388,7 @@ void GFxString::operator=(const char* text)
     else
     {
         DataDesc* fresh = AllocNewNode(RoundUp(byteCount), 1, byteCount, false);
-        CopyTerminated(fresh->Data, text, byteCount);
+        this->copy(fresh->Data, text, byteCount);
         pData->Release();
         pData = fresh;
     }
@@ -436,13 +436,13 @@ void GFxString::operator+=(const GFxString& other)
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, singleByteChars);
-        CopyTerminated(pData->Data + oldSize, other.pData->Data, addedBytes);
+        this->copy(pData->Data + oldSize, other.pData->Data, addedBytes);
     }
     else
     {
         DataDesc* copy = AllocNewNode(RoundUp(newSize), 1, newSize, singleByteChars);
-        CopyTerminated(copy->Data, pData->Data, oldSize);
-        CopyTerminated(copy->Data + oldSize, other.pData->Data, other.GetSize());
+        this->copy(copy->Data, pData->Data, oldSize);
+        this->copy(copy->Data + oldSize, other.pData->Data, other.GetSize());
         pData->Release();
         pData = copy;
     }
@@ -460,13 +460,13 @@ void GFxString::operator+=(const char* text)
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, false);
-        CopyTerminated(pData->Data + oldSize, text, addedBytes);
+        this->copy(pData->Data + oldSize, text, addedBytes);
     }
     else
     {
         DataDesc* copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        CopyTerminated(copy->Data, pData->Data, oldSize);
-        CopyTerminated(copy->Data + oldSize, text, addedBytes);
+        this->copy(copy->Data, pData->Data, oldSize);
+        this->copy(copy->Data + oldSize, text, addedBytes);
         pData->Release();
         pData = copy;
     }
@@ -601,7 +601,7 @@ GFxString& GFxString::Insert(const char* text, UPInt charIndex, SPInt byteCount)
     else
     {
         DataDesc* copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        CopyTerminated(copy->Data, pData->Data, GetSize());
+        this->copy(copy->Data, pData->Data, GetSize());
         char* buffer = copy->Data;
         memmove(buffer + at + addedBytes, buffer + at, oldSize - at + 1);
         memcpy(buffer + at, text, addedBytes);
@@ -695,7 +695,7 @@ void GFxString::Remove(UPInt charIndex, SPInt charCount)
     UPInt bytes = GetSize();
     UPInt capacity = pData->BuffSize;
     DataDesc* copy = AllocNewNode(capacity, 1, bytes, singleByteChars);
-    CopyTerminated(copy->Data, pData->Data, GetSize());
+    this->copy(copy->Data, pData->Data, GetSize());
     pData->Release();
     pData = copy;
     InternalRemove(charIndex, charCount);
