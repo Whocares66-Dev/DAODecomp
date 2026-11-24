@@ -57,7 +57,6 @@ struct RCPtr {
 
 RCPtr* __fastcall FUN_0090F280(RCPtr*);
 int __cdecl FUN_0090B0D0(char*, size_t, const char*, ...);
-void __cdecl FUN_0090C4A0(char*, const char*, const char*);
 
 __forceinline GFxMovieDefImpl* CheckImport(GFxMovieBindProcess* process,
     GFxMovieDefImpl* movie, GFxLoadStates* states, unsigned flags, Node* stack)
@@ -82,7 +81,7 @@ __forceinline GFxMovieDefImpl* CheckImport(GFxMovieBindProcess* process,
 recursiveImport:
     if (!entry->next)
         goto success;
-    if (states->unk14.p) {
+    if (states->pLog.p) {
         RCPtr trace;
         FUN_0090F280(&trace);
         char line[128] = {0};
@@ -93,8 +92,7 @@ recursiveImport:
         } while (stack);
         FUN_0090B0D0(line, sizeof(line), "%s\n", movie->vf2C());
         trace.FUN_0090F970(line);
-        FUN_0090C4A0(reinterpret_cast<char*>(states->unk14.p) + 0x14,
-            "Error: Recursive import detected. Import stack:\n%s", trace.data->text);
+        states->pLog.p->LogError("Error: Recursive import detected. Import stack:\n%s", trace.data->text);
 
         Buffer* data = trace.data;
         if (InterlockedExchangeAdd(&data->refs, -1) - 1 == 0) {

@@ -15,7 +15,8 @@ public:
  GFxLoadStates(GFxLoaderImpl*,GFxSharedState*,GFxMovieDefBindStates*) throw();
  virtual ~GFxLoadStates() throw();
  LoadStatesPtr<GFxMovieDefBindStates> unk10;
- LoadStatesPtr<GRefCountBaseImpl> unk14,unk18,unk1C,unk20,unk24,unk28,unk2C,unk30,unk34,unk38;
+ LoadStatesPtr<GFxLog> pLog;  // state 4 (the SDK's pLog)
+ LoadStatesPtr<GRefCountBaseImpl> unk18,unk1C,unk20,unk24,unk28,unk2C,unk30,unk34,unk38;
  LoadStatesPtr<GFxLoaderImpl> unk3C;
  BlockPtr unk40;
  volatile unsigned char unk44;

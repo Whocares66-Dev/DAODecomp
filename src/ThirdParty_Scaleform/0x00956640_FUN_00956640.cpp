@@ -29,7 +29,7 @@ void __fastcall FUN_00956640(void* self, void*, Node* node, GFxLoader* loader, R
         FUN_0090F280((int**)&node);
         FUN_0091DDC0(loader, &node, &node, &args);
         char* filename = (char*)node + 12;
-        int object = loader->CreateMovie(filename, 0);
+        int object = (int)loader->CreateMovie(filename, 0);
         if (object) {
             if (original->value.type == 6) {
                 if (!FUN_0094EFC0(object, &result, &tag)) original->value.FUN_00983360();
