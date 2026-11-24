@@ -21,10 +21,10 @@ bool TexManager::FillTGADataOp::Execute()
     rect.top = 0;
     rect.left = 0;
     rect.right = ((unsigned short*)this->header)[6];
-    this->texture->Slot21(0, &rect, &lr, 0);
+    this->texture->LockLevel(0, (int*)&rect, &lr, 0);
     unsigned size = (unsigned)((unsigned short*)this->header)[7] * (unsigned)((unsigned short*)this->header)[6] * *(unsigned*)((char*)this->format + 4);
     memcpy(lr.bits, pvVar2, size);
-    this->texture->Slot22(0);
+    this->texture->UnlockLevel(0);
     operator delete(pvVar2);
     return true;
 }

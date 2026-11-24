@@ -1,12 +1,4 @@
-// IdPool.h supplies the FieldType copy constructor used by AddField's ABI.
-#define vector IdPoolHeaderVector
-#define Template IdPoolHeaderTemplate
-#define FieldType IdPoolHeaderFieldType
 #include "WorldDatabase/IdPool.h"
-#undef FieldType
-#undef Template
-#undef vector
-#include "Gff4/Template.h"
 
 
 namespace WorldDatabase {

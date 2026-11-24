@@ -1,4 +1,5 @@
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
+#include "DerivedFunctionality.h"
 
 
 

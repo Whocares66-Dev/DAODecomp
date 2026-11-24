@@ -30,6 +30,7 @@ public:
     virtual ~MaterialObject();                                  // 0x00502430
     virtual void GetMemoryFootprint(int*, int*);                // 0x004FF470
     virtual void CollectResourceFootprint(void*);               // 0x004FEFD0
+    void Load();                                                // 0x00502CD0
     void ClearParameters();                                     // 0x00501A50
     int GetResourceContext();                                   // 0x004FE900
     ECBase::ECDynArray<MaterialTextureDeclaration>* GetDeclaredTextures();  // 0x004FE910

@@ -8,8 +8,8 @@ class FeslDateTime : public FeslDate { public: ~FeslDateTime() {} };
 namespace Online {
 class __declspec(novtable) DatedRecord : public Fesl::FeslDateTime {
 public:
- std::wstring first;
- std::wstring second;
+ ECBase::ECString first;
+ ECBase::ECString second;
  int pad44[3];
  ECFileAccess::ImageTextInfo image;
  ~DatedRecord();

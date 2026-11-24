@@ -14,9 +14,7 @@
 #undef GetObject  // windows.h (through Mutex.h) maps it to GetObjectA/W; the member is GetObject
 
 namespace Graphics {
-// No header of its own yet: what the manager calls (ReloadAll's Load; the footprint through the base).
-class MaterialObject : public IMemoryFootprint { public: void Load(); };
-
+class MaterialObject;
 class MaterialObjectManager : public IMemoryFootprint {
 public:
     typedef Multithreading::SynchSafePointer<MaterialObject> Handle;

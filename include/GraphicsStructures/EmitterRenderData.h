@@ -1,17 +1,12 @@
 #pragma once
+#include "ECBase/ECDynArray.h"
 
 class RenderObj {
 public:
     virtual ~RenderObj();
 };
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    ~ECDynArray();
-};
-}
+template<> ECBase::ECDynArray<int>::~ECDynArray();  // out of line in the exe
 
 namespace GraphicsStructures {
 class EmitterRenderData {

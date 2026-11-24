@@ -10,17 +10,11 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Graphics/Material.h"
 
 namespace ECBase { class ECString; }
 namespace Graphics {
-// No header of its own yet: what the manager calls.
-class Material : public IMemoryFootprint {
-public:
-    virtual ECBase::ECString* vf08();  // slot 2: the material's name
-    void RebindPasses();               // 0x005032D0
-    void SelectTechniques();           // 0x005033B0
-};
-
 typedef Multithreading::SynchSafePointer<Material> MaterialHandle;
 
 class MaterialManager : public IMemoryFootprint {

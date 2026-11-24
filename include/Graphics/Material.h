@@ -16,7 +16,7 @@ public:
     Material();
     virtual ~Material();
     virtual void GetMemoryFootprint(int* systemBytes, int* otherBytes);  // slot 1, 0x00503410
-    virtual void vf08();
+    virtual ECBase::ECString* vf08();                                   // slot 2: the name of the material
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
