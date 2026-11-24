@@ -6,16 +6,10 @@
 #undef CScriptLocation
 
 // The pool header carries private layout declarations for Command and vector.
-#define Command PoolCommandLayout
-#define vector PoolVectorLayout
 #include "CommandPool.h"
-#undef vector
-#undef Command
 
 // Keep the handler header's embedded pool layout separate from the full API.
-namespace HandlerLayout {
 #include "CSCommandHandler.h"
-}
 using HandlerLayout::CSCommandHandler;
 class CScriptEvent {
 public:

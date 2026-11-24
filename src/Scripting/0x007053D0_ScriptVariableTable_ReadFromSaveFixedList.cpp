@@ -8,14 +8,7 @@
 #include "CScriptLocation.h"
 // Command.h supplies the BlockRef layout. Add the list accessors used by this reader.
 namespace Gff4 { class GenericRef; }
-#define GetStructField(id) GetStructField(id); \
-    BlockRef GetStructListField(unsigned int idValue); \
-    GenericRef GetGenericRefField(unsigned int idValue); \
-    unsigned int GetListCount(); \
-    BlockRef GetStructListElement(unsigned int index); \
-    ECBase::ECString GetStringById(unsigned int idValue, void* defaultValue)
 #include "Command.h"
-#undef GetStructField
 
 namespace Gff4 {
 class GenericRef {

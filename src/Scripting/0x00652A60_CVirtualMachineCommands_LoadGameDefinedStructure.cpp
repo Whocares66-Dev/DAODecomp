@@ -2,15 +2,9 @@
 #include "CScriptLocation.h"
 #include "CVirtualMachineCmdImplementer.h"
 // Retain the verified GFF layout while supplementing its reader interface below.
-#define CResGFF CResGFFBase
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef CResGFF
 // Keep CommandPool's older dependency declarations separate from Command.h.
-#define Command CommandPoolCommand
-#define vector CommandPoolVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Command
 
 class CScriptEvent {
 public:

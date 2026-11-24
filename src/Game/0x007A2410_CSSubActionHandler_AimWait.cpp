@@ -1,12 +1,8 @@
 #include <windows.h>
 #include <xmmintrin.h>
-#undef GetObject
 class Vector3;
 // Supplement accessors absent from the shared CDataArrays declaration.
-#define DefineSaveStruct(...) DefineSaveStruct(__VA_ARGS__); int GetObject(unsigned int index); Vector3 *GetVector(unsigned int index)
 #include "SubAction.h"
-#undef DefineSaveStruct
-#undef GetObject
 
 class __declspec(align(16)) Vector3 {
 public:

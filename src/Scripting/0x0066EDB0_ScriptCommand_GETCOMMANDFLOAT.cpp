@@ -1,10 +1,6 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CDataArrays {
-public:
-    float GetFloat(unsigned int index);
-};
 
 struct EngineStructure {
     int unk0;

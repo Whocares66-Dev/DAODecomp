@@ -1,17 +1,9 @@
 #include <windows.h>
-#pragma push_macro("small")
 #undef small
 // Isolate auxiliary declarations that conflict between standalone headers.
-#define CDataArrays CommandHeaderDataArrays
 #include "Command.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
-#undef CDataArrays
-#pragma pop_macro("small")
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Command
 
 class AIMaster {
 public:
@@ -25,13 +17,6 @@ public:
     AIMaster* aiMaster;
 };
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays();
-    void SetObject(int index, int value);
-    void SetString(int index, ECBase::ECString* s);
-};
 
 class CVirtualMachine {
 public:
@@ -70,7 +55,7 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
         arr->SetObject(0, obj);
         arr->SetString(0, &s);
         cmd->SetType(0x12);
-        cmd->data = reinterpret_cast<CommandHeaderDataArrays*>(arr);
+        cmd->data = arr;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)cmd) == 0)
         return -638;

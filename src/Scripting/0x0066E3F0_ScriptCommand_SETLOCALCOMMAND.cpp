@@ -1,9 +1,7 @@
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 // The standalone headers have incompatible auxiliary vector declarations.
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
 
 #include "Stub.h"
 

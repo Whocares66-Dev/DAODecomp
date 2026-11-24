@@ -71,21 +71,10 @@ int FlyEnd(void* command, void* object);
 
 
 
-class Core {
-public:
-    template<class T> int VectorIndexOf(T* value);
-};
-
 extern CRules* g_rules;
 
-__forceinline void AppendColumn(std::vector<unsigned long>& v, const unsigned int& value)
-{
-    if (v.size() < v.capacity()) {
-        v.last = v.fill_one(v.last, value);
-    } else {
-        v.insert(v.finish(), value);
-    }
-}
+// Out of line in the exe (0x0040D610): the count constructor of the vectors Initialize builds the combat table's columns in.
+template<> std::vector<unsigned int>::vector(size_type n);
 
 #include <stddef.h>
 namespace {
@@ -142,7 +131,7 @@ int CSCommandHandler::Start(void* object, void* command)
 int CSCommandHandler::GetMovementMode(void* creature, unsigned int commandType)
 {
     int mode = 0;
-    if (movingCommandTypes.VectorContains(&commandType)) {
+    if (movingCommandTypes.VectorContains(commandType)) {
         CCCreature* c = (CCCreature*)creature;
         if (c->IsInCombat()) {
             mode = 1;
@@ -272,22 +261,22 @@ void CSCommandHandler::Initialize()
 
     unsigned int type;
     type = 0x12;
-    if (((Core*)&movingCommandTypes)->VectorIndexOf<unsigned int>(&type) == -1)
+    if (movingCommandTypes.IndexOf(type) == -1)
         movingCommandTypes.push_back(type);
     type = 0x14;
-    if (((Core*)&movingCommandTypes)->VectorIndexOf<unsigned int>(&type) == -1)
+    if (movingCommandTypes.IndexOf(type) == -1)
         movingCommandTypes.push_back(type);
     type = 0x16;
-    if (((Core*)&movingCommandTypes)->VectorIndexOf<unsigned int>(&type) == -1)
+    if (movingCommandTypes.IndexOf(type) == -1)
         movingCommandTypes.push_back(type);
     type = 0x15;
-    if (((Core*)&movingCommandTypes)->VectorIndexOf<unsigned int>(&type) == -1)
+    if (movingCommandTypes.IndexOf(type) == -1)
         movingCommandTypes.push_back(type);
     type = 0x1f;
-    if (((Core*)&movingCommandTypes)->VectorIndexOf<unsigned int>(&type) == -1)
+    if (movingCommandTypes.IndexOf(type) == -1)
         movingCommandTypes.push_back(type);
     type = 0x21;
-    if (((Core*)&movingCommandTypes)->VectorIndexOf<unsigned int>(&type) == -1)
+    if (movingCommandTypes.IndexOf(type) == -1)
         movingCommandTypes.push_back(type);
 
     C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(0x5e));
@@ -295,18 +284,18 @@ void CSCommandHandler::Initialize()
     unsigned char flag;
     for (int row = 0; row < 0x2b; ++row)
         table->GetBoolByIndices(row, column, &flag);
-    std::vector<unsigned long> third(0);
-    std::vector<unsigned long> first(0);
-    std::vector<unsigned long> second(0);
+    ECBase::ECDynArray<unsigned int> third(0);
+    ECBase::ECDynArray<unsigned int> first(0);
+    ECBase::ECDynArray<unsigned int> second(0);
     type = 0x79d3e5b1;
-    AppendColumn(third, type);
+    third.push_back(type);
     type = 0x0868dfa9;
-    AppendColumn(second, type);
+    second.push_back(type);
     type = 0x052bea01;
-    AppendColumn(second, type);
+    second.push_back(type);
     type = 0x1de44006;
-    AppendColumn(second, type);
+    second.push_back(type);
     type = 0x97f088c1;
-    AppendColumn(first, type);
+    first.push_back(type);
     combatAnimTable.Load(0x66, &first, &second, &third);
 }

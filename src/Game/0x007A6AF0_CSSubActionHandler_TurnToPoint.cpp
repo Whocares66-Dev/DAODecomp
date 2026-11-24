@@ -3,9 +3,7 @@
 class Vector3;
 // Supplement the incomplete CDataArrays interface for this TU only.
 // Both functions are nonvirtual; this adds no storage or vtable entry.
-#define GetFlag(indexDecl) GetFlag(indexDecl); Vector3 *GetVector(unsigned int index)
 #include "SubAction.h"
-#undef GetFlag
 
 class Vector3 {
 public:

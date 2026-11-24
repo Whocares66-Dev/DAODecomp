@@ -1,29 +1,14 @@
 #include <windows.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
-#pragma push_macro("small")
 #undef small
 // Keep the auxiliary data-array declaration separate from this header.
-#define CDataArrays CommandHeaderDataArrays
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef CDataArrays
-#pragma pop_macro("small")
 // Isolate the standalone pool header's auxiliary declarations.
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Command
 
 namespace Math { __declspec(align(16)) struct Vector4f { float x, y, z, w; }; }
 using Math::Vector4f;
 
-class CDataArrays {
-public:
-    int pad[8];
-    CDataArrays();
-    void SetFlag(unsigned int index, int value);
-    void SetVector(unsigned int index, Vector4f* value);
-};
 
 class AIMaster {
 public:
@@ -95,7 +80,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
         v2.z = args->orientation.z;
         arr->SetVector(1, &v2);
         cmd->SetType(0x14);
-        cmd->data = reinterpret_cast<CommandHeaderDataArrays*>(arr);
+        cmd->data = arr;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return -638;

@@ -1,12 +1,6 @@
 // The adopted headers carry different partial declarations of shared helper types.
-#define BlockRef SubActionBlockRef
-#define CDataArrays SubActionDataArrays
 #include "SubAction.h"
-#undef CDataArrays
-#undef BlockRef
-#define BlockRef CommandBlockRef
 #include "Command.h"
-#undef BlockRef
 namespace std {
 template<class A, class B> struct pair { pair(); A first; B second; };
 }

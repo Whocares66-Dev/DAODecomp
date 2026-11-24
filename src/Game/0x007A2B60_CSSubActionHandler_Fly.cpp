@@ -29,12 +29,7 @@ struct CDataArraysData {
     void* vectors;
     void* quaternions;
 };
-#define GetFlag(index) GetFlag(index); CDataArrays(); \
-    Vector3* GetVector(unsigned); void SetVector(unsigned, Math::Vector4f*); \
-    void SetInteger(unsigned, int); void SetFloat(unsigned, float); \
-    CDataArraysData CDataArrays_data
 #include "SubAction.h"
-#undef GetFlag
 class AnimBase {
 public:
     class ClipEventsEntry;

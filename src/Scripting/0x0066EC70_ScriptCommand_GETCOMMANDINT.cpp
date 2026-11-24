@@ -1,10 +1,6 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
 
 class CVirtualMachine {
 public:

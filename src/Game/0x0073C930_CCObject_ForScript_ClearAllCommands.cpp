@@ -1,10 +1,6 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 // Isolate the older embedded pool/vector declarations in this header.
-#define CommandPool CSCommandHandlerPoolLayout
-#define vector CSCommandHandlerVector
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef CommandPool
 namespace std {
 template<class T> struct _Tree_iterator { void* owner; void* node; };
 template<class A, class B> struct pair {

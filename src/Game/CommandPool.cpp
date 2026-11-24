@@ -1,25 +1,9 @@
-#include "../../include/CommandPool.h"
-#include <xutility>
-
-template<class T>
-inline T& ECBase::ECDynArray<T>::operator[](unsigned int n) {
-    if (!(n < size())) _invalid_parameter_noinfo();
-    return *(T*)(reinterpret_cast<int>(first) + n * 4);
-}
-
-template<class T>
-__forceinline T* ECBase::ECDynArray<T>::GetAt(unsigned int index) {
-    if (index < static_cast<unsigned int>(size())) {
-        if (!(index < static_cast<unsigned int>(size()))) _invalid_parameter_noinfo();
-        return reinterpret_cast<T*>(reinterpret_cast<unsigned int>(first) + index * sizeof(T));
-    }
-    return &s_default;
-}
-
-
-struct Core {
-    template<class T> int VectorIndexOf(T* value);
-};
+#include "CommandPool.h"
+// Called out of line in the exe: the pointer vector's push_back 0x006F1340.
+template<> void std::vector<void*>::push_back(void* const& value);
+template<> void std::vector<Command*>::resize(size_type n);  // 0x0063D330
+// ~CommandPool reads the blocks' count through the unsigned vector's size 0x0067D390 (one body for every element type).
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 struct PoolOwner {
     int unk0;
@@ -56,7 +40,7 @@ void CommandPool::Release(unsigned int* param_1)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = (unsigned int)((Core*)&records)->VectorIndexOf(param_1);
+    unsigned int idx = records.IndexOf(*(Command**)param_1);
     if (idx == 0xffffffff) {
         return;
     }
@@ -65,8 +49,8 @@ void CommandPool::Release(unsigned int* param_1)
     }
     ((Command*)*param_1)->FreeData();
     usedCount = usedCount - 1;
-    *(Command**)((ECBase::ECDynArray<Command*>*)&records)->At(idx) = *(Command**)((ECBase::ECDynArray<Command*>*)&records)->At(usedCount);
-    *(Command**)((ECBase::ECDynArray<Command*>*)&records)->At(usedCount) = (Command*)*param_1;
+    *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
+    *records.GetOrDefault(usedCount) = (Command*)*param_1;
     *param_1 = 0;
 }
 
@@ -94,11 +78,11 @@ bool CommandPool::AddBlock(unsigned int count)
         return false;
     }
     blocks.push_back(static_cast<void*>(block));
-    ECBase::ECDynArray<Command*>* list = (ECBase::ECDynArray<Command*>*)&records;
+    ECBase::ECDynArray<Command*>* list = &records;
     int used = list->size();
     list->resize(used + n);
     for (unsigned int i = 0; i < n; ++i) {
-        *list->GetAt(used + i) = block + i;
+        *list->GetOrDefault(used + i) = block + i;
     }
     return true;
 }
@@ -110,11 +94,11 @@ void* CommandPool::TakeFreeCommand()
     Command* result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1)) {
-        unsigned int count = ((ECBase::ECDynArray<Command*>*)&records)->size();
+        unsigned int count = records.size();
         unsigned int idx = usedCount;
         if (idx < count) {
             usedCount = idx + 1;
-            result = *(Command**)((ECBase::ECDynArray<Command*>*)&records)->At(idx);
+            result = *records.GetOrDefault(idx);
         } else {
             if (count <= 1) {
                 count = 1;
@@ -122,7 +106,7 @@ void* CommandPool::TakeFreeCommand()
             if (AddBlock(count)) {
                 idx = usedCount;
                 usedCount = idx + 1;
-                result = *(Command**)((ECBase::ECDynArray<Command*>*)&records)->At(idx);
+                result = *(Command**)records.At(idx);
             }
         }
         lock.Unlock();
@@ -160,8 +144,8 @@ void CommandPool::ReleaseAll()
     if (usedCount > 0) {
         do {
             Command** ref;
-            if (i < ((ECBase::ECDynArray<Command*>*)&records)->size()) {
-                ref = (Command**)records.first + i;
+            if (i < records.Count()) {
+                ref = records.RawFirst() + i;
             } else {
                 ref = &ECBase::ECDynArray<Command*>::s_default;
             }
@@ -180,8 +164,7 @@ CommandPool::~CommandPool()
     unsigned int i = 0;
     if (((std::vector<unsigned int>*)this)->size() > 0) {
         do {
-            ECBase::ECDynArray<void*>* b = (ECBase::ECDynArray<void*>*)&blocks;
-            ::operator delete(*(void**)b->At(i));
+            ::operator delete(blocks[i]);
             ++i;
         } while (i < ((std::vector<unsigned int>*)this)->size());
     }

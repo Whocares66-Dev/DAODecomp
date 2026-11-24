@@ -1,11 +1,8 @@
 // Candidate for 0x007A68F0 CSSubActionHandler::PickUpItem.
 
 // Supply the non-layout object accessor omitted from the shared header.
-#define GetFlag GetObject(unsigned int index); int GetFlag
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#undef GetFlag
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
-#undef GetObject
 
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);

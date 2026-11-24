@@ -4,9 +4,7 @@
 #include <C2DASource.h>
 // The two verified headers carry incompatible CommandPool/vector declarations.
 // Keep the handler's complete layout isolated, and use the pool API below.
-namespace HandlerLayout {
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-}
 using HandlerLayout::CSCommandHandler;
 namespace std {
 template<class A, class B> struct pair {

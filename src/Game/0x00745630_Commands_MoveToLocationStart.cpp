@@ -1,15 +1,4 @@
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    CDataArrays(CDataArrays* other);
-    int GetInteger(unsigned int index);
-    void SetInteger(unsigned int index, int value);
-    void* GetVector(unsigned int index);
-    void SetVector(unsigned int index, void* value);
-    int GetFlag(unsigned int index);
-};
 
 class CCCreature;
 

@@ -3,15 +3,7 @@
 #include <string.h>
 
 #include "Gff4/BlockRef.h"
-
-class CDataArrays {
-public:
-    virtual ~CDataArrays() {}
-    int GetFlag(unsigned int index);
-    void WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef);
-    void SetFlag(unsigned int index, int value);
-static unsigned int __cdecl DefineSaveStruct(void* templateSet);
-};
+#include "CDataArrays.h"
 
 class SubAction {
 public:

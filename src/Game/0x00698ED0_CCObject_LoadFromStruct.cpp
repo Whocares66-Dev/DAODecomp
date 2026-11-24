@@ -12,42 +12,19 @@ namespace std { template<class T> class list { public: void push_back(const T&);
 #undef _interlockedbittestandreset
 
 // These recovered headers carry different subsets of their dependencies.
-#define vector CommandVector
 struct Vector4;
 // Complete the BlockRef declaration with the additional save readers used here.
-#define GetStructField(id) GetStructField(id); void* GetField(unsigned); \
-    AxisVector3 ReadVector3ById(unsigned, const Vector4&); \
-    Quaternion GetQuaternion(unsigned, const Quaternion&); \
-    unsigned GetRawDword(unsigned, unsigned*); \
-    float GetFloat(unsigned, float*); \
-    ECBase::ECString GetStringById(unsigned, const void*); \
-    LocString GetTlkString(unsigned, const LocString&); \
-    BlockRef GetStructListField(unsigned); \
-    BlockRef GetStructListElement(unsigned); \
-    unsigned GetListCount()
 #include "Command.h"
-#undef GetStructField
-#undef vector
-#define Template EffectTemplate
-#define vector EffectVector
 #define Stub EffectStub
 #include "EffectsHolder.h"
 #undef Stub
-#undef vector
-#undef Template
 namespace SavedEffects {
 #include "SEffectsHolder.h"
 }
 using SavedEffects::SEffectsHolder;
 #include "Multithreading/ScopedLock.h"
-#define Command PoolCommand
-#define vector PoolVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
-namespace HandlerTypes {
 #include "CSCommandHandler.h"
-}
 using HandlerTypes::CSCommandHandler;
 
 struct DefaultText : ECBase::ECString {

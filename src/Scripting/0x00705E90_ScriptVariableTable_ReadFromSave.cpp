@@ -5,17 +5,7 @@
 #include "ScriptVariableKey.h"
 #include "CScriptLocation.h"
 namespace Gff4 { class GenericRef; }
-#define GetStructField(id) GetStructField(id); \
-    BlockRef GetGenericListField(unsigned int field); \
-    BlockRef* GetGenericListElement(GenericRef* result, unsigned int index); \
-    unsigned int GetListCount(); \
-    ECBase::ECString GetStringById(unsigned int field, const wchar_t* const& fallback); \
-    unsigned int GetRawDword(unsigned int field, const unsigned int* fallback); \
-    __declspec(noalias) float GetFloat(unsigned int field, const float* fallback); \
-    BlockRef ResolveStruct(); \
-    unsigned int GetStructLabel()
 #include "Command.h"
-#undef GetStructField
 
 namespace Gff4 {
 class GenericRef {

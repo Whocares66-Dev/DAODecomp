@@ -2,15 +2,9 @@
 // The Windows SDK defines small; the verified string layout uses that name.
 #undef small
 // Supplement the missing nonvirtual setter without changing CDataArrays layout.
-#define DefineSaveStruct(args) DefineSaveStruct(args); void SetInteger(unsigned int index, int value)
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef DefineSaveStruct
 // Isolate the pool header's auxiliary copies; use Command.h for the real command.
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Command
 class CVirtualMachine {
 public:
     int StackPushEngineStructure(int a, Command* b);

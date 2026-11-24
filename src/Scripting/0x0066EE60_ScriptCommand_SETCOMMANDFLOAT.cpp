@@ -1,11 +1,6 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetFloat(int, float);
-};
 
 class EngineStructure {
 public:

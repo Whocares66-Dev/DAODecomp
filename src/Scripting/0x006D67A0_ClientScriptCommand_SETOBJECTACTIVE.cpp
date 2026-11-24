@@ -9,16 +9,10 @@
 #include <intrin.h>
 #include "Gff4/TypeWord.h"
 #include <string.h>
-#define CDataArrays CommandDataArrays
 #include "Command.h"
-#undef CDataArrays
 #include "SEffectsHolder.h"
 #include "EffectsHolder.h"
-#define Command PoolCommand
-#define vector PoolVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
 
 
 class CCommand;
@@ -133,7 +127,7 @@ int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs) {
     int length=object->AnimationLength(animation);
     int delay=length-object->BlendLength(length,-2.0f);
     CDataArrays* data=new CDataArrays;
-    data->SetInteger(0,delay); command->SetType(13); command->data=reinterpret_cast<CommandDataArrays*>(data); command->isStatic=1;
+    data->SetInteger(0,delay); command->SetType(13); command->data=data; command->isStatic=1;
     object->AddCommand((CCommand*)command,1,-1);
    }
   } else {
@@ -141,7 +135,7 @@ int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs) {
     ClientAIMaster* ai = g_clientExoApp->aiMaster;
     Command* command = reinterpret_cast<Command*>(ai->commandHandler->New());
     CDataArrays* data=new CDataArrays;
-    data->SetInteger(0,animation); command->SetType(14); command->data=reinterpret_cast<CommandDataArrays*>(data); command->isStatic=1;
+    data->SetInteger(0,animation); command->SetType(14); command->data=data; command->isStatic=1;
     object->AddCommand((CCommand*)command,1,-1);
     object->deactivationPending=1; object->SetObjectInteractive(0);
    } else object->SetActive(0);

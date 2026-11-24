@@ -1,23 +1,10 @@
 #include <windows.h>
-#pragma push_macro("small")
 #undef small
 // Supply the matched CDataArrays setters missing from this header.
-#define GetInteger(index) GetInteger(index); \
-    void SetObject(unsigned int index_, unsigned int value); \
-    void SetFlag(unsigned int index_, int value); \
-    void SetFloat(unsigned int index_, float value)
 #include "Command.h"
-#undef GetInteger
-#pragma pop_macro("small")
 
 // Restore the full Command type before the declaration of CommandPool::New.
-#pragma push_macro("Command")
-#define Command CommandPoolHeaderCommand
-#define SetSequence __pragma(pop_macro("Command")) SetSequence
-#define vector CommandPoolHeaderVector
 #include <CommandPool.h>
-#undef vector
-#undef SetSequence
 
 class ClientAIMaster {
 public:

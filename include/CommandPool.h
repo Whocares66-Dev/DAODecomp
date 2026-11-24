@@ -1,66 +1,13 @@
 #pragma once
+#include "Command.h"
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
-#include <Multithreading/ScopedLock.h>
+#include "Multithreading/ScopedLock.h"
 #include <new>
 
-namespace std {
-template<class T> struct vector;
-template<> struct vector<void*> {
-    int pad0;
-    void** first;
-    void** last;
-    void** end;
-    vector(unsigned int count);
-    unsigned int size();
-    void push_back(void* const& value);
-    void resize(unsigned int size);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-template<> struct vector<unsigned int> {
-    int pad0;
-    unsigned int* first;
-    unsigned int* last;
-    unsigned int* end;
-    vector(unsigned int count);
-    unsigned int size();
-    void push_back(const unsigned int& value);
-    void resize(unsigned int size);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
-#if defined(Command) || defined(vector)
-// Legacy includers isolate their layout declarations with these aliases.
-// Leave the complete Command declaration to their own include of Command.h.
-#if defined(Command) && defined(SetSequence)
-#pragma pop_macro("Command")
-#endif
-class Command;
-#else
-#pragma push_macro("small")
-#undef small
-// Some pool users supply their own data-array and 2DA interfaces.
-#define CDataArrays CommandHeaderDataArrays
-#define C2DASource CommandHeader2DASource
-#include "Command.h"
-#undef C2DASource
-#undef CDataArrays
-#pragma pop_macro("small")
-#endif
-namespace ECBase {
-template<class T> struct ECDynArray : std::vector<void*> {
-    ECDynArray(unsigned int count) : std::vector<void*>(count) {}
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)((reinterpret_cast<int>(last) - reinterpret_cast<int>(first)) >> 2); }
-    T& operator[](unsigned int n);
-    void* At(unsigned int index) {
-        if (index < size()) return &(*this)[index];
-        return &s_default;
-    }
-    __forceinline T* GetAt(unsigned int index);
-};
-}
+// The command records: blocks of 0x14-byte Commands (blocks), the records handed out (records, the first
+// usedCount in use), guarded by a mutex; 0x44 bytes (structs.csv). The constructor 0x00746490 builds both arrays with
+// ECDynArray(unsigned int) 0x005D27A0 and AddBlock 0x006744E0 files each new block of count * 0x14 bytes in blocks.
 class CommandPool {
 public:
     void Release(unsigned int* param_1);
@@ -74,11 +21,8 @@ public:
     ~CommandPool();
     CommandPool(unsigned int initialBlocks);
     Command* New();
-    std::vector<void*> blocks;
-    std::vector<void*> records;
-    unsigned int usedCount;
-    Multithreading::Mutex mutex;
+    ECBase::ECDynArray<void*> blocks;      // +0x00
+    ECBase::ECDynArray<Command*> records;  // +0x10
+    unsigned int usedCount;                // +0x20
+    Multithreading::Mutex mutex;           // +0x24
 };
-
-
-

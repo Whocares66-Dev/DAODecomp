@@ -1,20 +1,10 @@
 #include <windows.h>
 // The standalone Command header omits the setters used below.
-#pragma push_macro("small")
 #undef small
-#define CDataArrays CommandHeaderDataArrays
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef CDataArrays
-#pragma pop_macro("small")
 // Isolate the pool header's abbreviated auxiliary declarations.
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 // The pool also has a thiscall ReleaseCommand overload for a command slot.
-#define New() New(); void ReleaseCommand(unsigned int*)
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef New
-#undef vector
-#undef Command
 
 __declspec(align(16)) struct Vec3f {
     float x;
@@ -37,14 +27,6 @@ public:
     void NoOp();
 };
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetVector(unsigned int index, Vec3f* value);
-    void SetFlag(int index, int flag);
-    void SetObject(int index, int value);
-};
 
 class CVirtualMachine {
 public:
@@ -108,7 +90,7 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
         arrays->SetFlag(0, 1);
         arrays->SetObject(0, params->c);
         cmd->SetType(10);
-        cmd->data = reinterpret_cast<CommandHeaderDataArrays*>(arrays);
+        cmd->data = arrays;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return -638;

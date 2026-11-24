@@ -3,21 +3,13 @@
 namespace Math { struct __declspec(align(16)) Vector4f { float x, y, z, w; }; }
 
 // Isolate incompatible auxiliary declarations in the standalone headers.
-#define Command CommandPoolHeaderCommand
-#define GetAt GetAt(unsigned int index); void DeleteAll(bool freeStorage); __forceinline T* UnusedGetAt
 #include "CommandPool.h"
-#undef GetAt
-#undef Command
 
 #include "ScriptArray.h"
 
-#pragma push_macro("small")
 #undef small
 // Supplement methods absent from this header without replacing its class layout.
-#define DefineSaveStruct DefineSaveStruct(void* templateSet); void SetVector(unsigned int index, Math::Vector4f* value); void SetInteger(unsigned int index, int value); void SetFlag(unsigned int index, int value); static unsigned int __cdecl UnusedDefineSaveStruct
 #include "Command.h"
-#undef DefineSaveStruct
-#pragma pop_macro("small")
 
 // The executable uses an out-of-line instantiation for pointer lookup.
 namespace ECBase { template<> void* ECDynArray<float*>::At(unsigned int index); }

@@ -2,9 +2,7 @@
 
 // Supply the two accessor declarations missing from the shared header.
 // This adds no data members and leaves its class layouts unchanged.
-#define GetFlag(index) GetInteger(index); ECBase::ECString *GetString(index); int GetFlag(index)
 #include "SubAction.h"
-#undef GetFlag
 
 class OwnerObj {
 public:

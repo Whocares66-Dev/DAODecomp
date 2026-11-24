@@ -1,25 +1,11 @@
 #include <windows.h>
 #include <new>
-#pragma push_macro("small")
 #undef small
 // Keep the header's auxiliary data-array declaration separate from its setter interface.
-#define CDataArrays CommandHeaderDataArrays
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef CDataArrays
-#pragma pop_macro("small")
 // CommandPool carries older auxiliary declarations; isolate them from Command.h.
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Command
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays();
-    void SetInteger(int index, int value);
-};
 
 class CAIMaster {
 public:
@@ -71,7 +57,7 @@ int ScriptCommand::COMMANDWAIT(int, int)
         int ms = (int)(f * 1000.0);
         data->SetInteger(0, ms);
         current.value->SetType(13);
-        current.value->data = reinterpret_cast<CommandHeaderDataArrays*>(data);
+        current.value->data = data;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, (int)current.value) == 0) return -638;
     {

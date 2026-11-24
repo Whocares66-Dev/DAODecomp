@@ -6,9 +6,7 @@ struct Vector3 {
 
 // Supplement the partial CDataArrays declaration until its header exposes GetVector.
 // Both accessors are nonvirtual; this adds no data or vtable entries.
-#define GetFlag(indexDecl) GetFlag(indexDecl); Vector3* GetVector(unsigned int index)
 #include "SubAction.h"
-#undef GetFlag
 
 class CCObject {
 public:

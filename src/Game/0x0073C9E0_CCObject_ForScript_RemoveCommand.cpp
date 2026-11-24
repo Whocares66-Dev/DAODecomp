@@ -7,16 +7,8 @@
 #include "CRules.h"
 #undef C2DASource
 #include "Command.h"
-#define Command PoolCommand
-#define vector PoolVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
-#define CommandPool HandlerCommandPool
-#define vector HandlerVector
 #include "CSCommandHandler.h"
-#undef vector
-#undef CommandPool
 
 namespace std {
 template<class A, class B> struct pair {

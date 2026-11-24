@@ -1,20 +1,7 @@
 // Isolate auxiliary declarations shared by the standalone verified headers.
-#define CDataArrays CommandHeaderDataArrays
 #include "Command.h"  // verified class header (tools/adopt.py)
-#undef CDataArrays
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef Command
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    void SetInteger(unsigned int index, int value);
-    void SetFlag(unsigned int index, int value);
-};
 
 class CAIMaster {
 public:
@@ -88,7 +75,7 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
         data->SetInteger(7, flag);
         data->SetFlag(4, animationFlag);
         command.value->SetType(0x0e);
-        command.value->data = reinterpret_cast<CommandHeaderDataArrays*>(data);
+        command.value->data = data;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, command.value) == 0)
         return -638;

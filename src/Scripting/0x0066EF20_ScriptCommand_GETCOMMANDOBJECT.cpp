@@ -1,18 +1,6 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-#undef GetObject  // wingdi.h macro (GetObjectA); the game's method is CDataArrays::GetObject
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4;
-    int unk8;
-    int unkC;
-    int* objects;
-    int GetObject(unsigned int index);
-};
 
 class CVirtualMachine {
 public:
