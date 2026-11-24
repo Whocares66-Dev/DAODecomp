@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <xstring>
 #include <intrin.h>
 #include "CreaturePropertyAttribute.h"
@@ -17,12 +18,6 @@ public:
     void Reset();
 };
 
-class Stub {
-public:
-    void SetFloatPair_0x10(float a, float b);
-    void SetFloatPair_0x1C(float a, float b);
-    void SetFloat2_0x24(float a, float b);
-};
 
 class ClothDescription {
 public:

@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <xmmintrin.h>
 #include "Graphics/IMemoryFootprint.h"
 namespace std { class wstring; template<class T> class vector { public: unsigned size(); }; }
@@ -41,7 +42,6 @@ public:
  std::wstring* GetAddress_0xC0();
 };
 }
-class Stub { public: GraphicsStructures::Morph* GetDword_0x0(); };
 // FUNCTION: 0x00572290
 void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void* morphHandle, const void* weights, char apply)
 {
@@ -49,11 +49,11 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void* morphHandle, cons
  Vector3 acc;
  acc.x=0.0f; acc.y=0.0f; acc.z=0.0f;
  std::wstring* key = GetAddress_0xC0();
- bool has = ((Stub*)morphHandle)->GetDword_0x0()->HasNode(key);
+ bool has = ((GraphicsStructures::Morph*)(((Stub*)morphHandle)->GetDword_0x0()))->HasNode(key);
  const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>* w = (const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>*)weights;
  for (unsigned i=0; i<((std::vector<GUI::HeadPreset::ModelWeight>*)weights)->size(); ++i) {
    if (has || w->At(i).weight != 0.0f) {
-     ObjectNodeBlueprint* node = ((Stub*)morphHandle)->GetDword_0x0()->FindBlueprintNode(&w->At(i),key);
+     ObjectNodeBlueprint* node = ((GraphicsStructures::Morph*)(((Stub*)morphHandle)->GetDword_0x0()))->FindBlueprintNode(&w->At(i),key);
      if (node) {
        Math::Vector4f base; ((Vector3*)&base)->CopyXYZ(&acc);
        Math::Vector4f diff;
@@ -68,7 +68,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void* morphHandle, cons
    }
  }
  if (has || Vector3::NotEquals(&acc,(const Vector3*)Vector3::Zero())) {
-    Morph* m = ((Stub*)morphHandle)->GetDword_0x0();
+    Morph* m = ((GraphicsStructures::Morph*)(((Stub*)morphHandle)->GetDword_0x0()));
     Vector3* result = &m->nodes[*key].translation;
     result->x=acc.x; result->y=acc.y; result->z=acc.z;
  }

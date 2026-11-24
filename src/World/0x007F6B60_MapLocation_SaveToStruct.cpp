@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {

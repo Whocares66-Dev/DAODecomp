@@ -1,3 +1,4 @@
+#include "Stub.h"
 // Supply the wide-string constructor omitted from the shared declaration.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
@@ -68,10 +69,6 @@ public:
 
 }
 
-class Stub {
-public:
-    ECBase::ECDynArray<AttrU>* GetAddress_0xC();
-};
 
 class SoundManager {
 public:
@@ -182,7 +179,7 @@ void GameModePartyPicker::Leave(int arg)
         ++i;
     }
     entries.Clear(0);
-    ((Stub*)&lockedPartyMembers)->GetAddress_0xC()->Clear(0);
+    ((ECBase::ECDynArray<AttrU>*)(((Stub*)&lockedPartyMembers)->GetAddress_0xC()))->Clear(0);
     lockedPartyMembers.s9();
     cameraRig->ClearBehaviours();
     cameraRig->SetPosition(&savedCameraPosition, 0.0f, 0);

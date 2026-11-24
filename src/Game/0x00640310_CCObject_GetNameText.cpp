@@ -1,12 +1,9 @@
+#include "Stub.h"
 // Candidate for 0x00640310 CCObject::GetNameText. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include <LocString.h>
 
-class Stub {
-public:
-    LocString* GetAddress_0xC();
-};
 
 class CCObject {
 public:
@@ -18,6 +15,6 @@ public:
 // FUNCTION: 0x00640310
 void* CCObject::GetNameText()
 {
-    LocString* s = nameAttribute.GetAddress_0xC();
+    LocString* s = ((LocString*)(nameAttribute.GetAddress_0xC()));
     return s->GetText();
 }

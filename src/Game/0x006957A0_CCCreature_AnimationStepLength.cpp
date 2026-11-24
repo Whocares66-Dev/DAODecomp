@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "AnimBase/ClipEventsEntry.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x006957A0 CCCreature::AnimationStepLength.

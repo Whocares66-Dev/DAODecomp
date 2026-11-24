@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "C2DASource.h"
 #include "ECBase/ECString.h"
 #include "InputWord.h"
@@ -12,7 +13,6 @@ public:
     ~LocalText() { get().~ECString(); }
     ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(bytes); }
 };
-class Stub { public: ECBase::ECString* GetAddress_0xC(); };
 class CClientOptions {
 public:
     int pad0[0x118/4];
@@ -43,7 +43,7 @@ void Input::ResetKeys() {
     if (g_rules && (store = g_rules->gdaStore) != 0) {
         C2DASource* table = (C2DASource*)store->FindTable(0x124);
         if (table) {
-            unsigned crc = g_ClientOptions->unk118.GetAddress_0xC()->Crc32();
+            unsigned crc = ((ECBase::ECString*)(g_ClientOptions->unk118.GetAddress_0xC()))->Crc32();
             if (table->FindColumn(crc) == -1)
                 crc = ECBase::ECString(L"EN-US").Crc32();
             for (int row = 0; row < ((int (__thiscall*)(C2DASource*))(*(void***)table)[5])(table); ++row) {

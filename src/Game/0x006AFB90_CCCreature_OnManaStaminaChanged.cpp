@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x006AFB90 CCCreature::OnManaStaminaChanged. Check: python tools/daocheck.py <this file>
@@ -45,10 +46,6 @@ public:
 
 class CCCreatureStats { public: int pad0[0x190/4]; CreatureProperties properties; };
 
-class Stub {
-public:
-    CCCreatureStats** GetAddress_0xC();
-};
 
 class CCCreatureStats;
 
@@ -78,7 +75,7 @@ void CCCreature::OnManaStaminaChanged(float oldValue)
     CCCreatureStats* s = stats.Get();
     if (s != 0)
     {
-        CCCreatureStats* obj = *((Stub*)&stats)->GetAddress_0xC();
+        CCCreatureStats* obj = *((CCCreatureStats**)(((Stub*)&stats)->GetAddress_0xC()));
         CreatureProperties* props = &obj->properties;
         float v = props->Value(8);
         local = v;

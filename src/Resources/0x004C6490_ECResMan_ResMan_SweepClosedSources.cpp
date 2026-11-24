@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct TreeIter {
@@ -22,10 +23,6 @@ public:
 };
 }
 
-class Stub {
-public:
-    void** ListFrontOrDefault(void* out);
-};
 
 namespace ECResMan {
 class Source {
@@ -74,7 +71,7 @@ bool ECResMan::ResMan::SweepClosedSources(char flag) {
         }
         s_sweepSlice = (s_sweepSlice + 1) % 5;
         std::pair<std::TreeIter, bool> it;
-        Source* p = (Source*)*((Stub*)unk4)->ListFrontOrDefault(&it);
+        Source* p = (Source*)*((void**)(((Stub*)unk4)->ListFrontOrDefault(&it)));
         bool valid = it.second;
         if (valid == 1) {
             do {

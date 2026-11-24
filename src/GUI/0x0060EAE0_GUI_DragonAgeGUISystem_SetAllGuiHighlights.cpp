@@ -1,7 +1,4 @@
-class Stub {
-public:
-    int* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -48,7 +45,7 @@ public:
 // FUNCTION: 0x0060EAE0
 void GUI::DragonAgeGUISystem::SetAllGuiHighlights(bool on)
 {
-    int* p = unk1B4.GetAddress_0xC();
+    int* p = ((int*)(unk1B4.GetAddress_0xC()));
     unsigned int count;
     if (p[1] == 0) {
         count = 0;

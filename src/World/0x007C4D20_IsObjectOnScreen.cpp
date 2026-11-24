@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -64,10 +65,6 @@ public:
     }
 };
 
-class Stub {
-public:
-    Projector* GetDword_0xC0();
-};
 
 extern GfxDevice* g_graphics;
 
@@ -100,7 +97,7 @@ unsigned char IsObjectOnScreen(WorldObject* object, const Vec4* offset, int marg
         int sy = 0;
         bool ok = false;
         Stub* s = (Stub*)g_graphics->vf24();
-        s->GetDword_0xC0()->Project(p, &sx, &sy, &ok);
+        ((Projector*)(s->GetDword_0xC0()))->Project(p, &sx, &sy, &ok);
         if (ok) {
             int pt[2];
             pt[0] = sx;

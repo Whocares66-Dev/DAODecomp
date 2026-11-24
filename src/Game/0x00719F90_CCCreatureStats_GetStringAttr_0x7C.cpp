@@ -1,11 +1,8 @@
+#include "Stub.h"
 // Candidate for 0x00719F90 CCCreatureStats::GetStringAttr_0x7C
 
 #include <LocString.h>
 
-class Stub {
-public:
-    LocString* GetAddress_0xC();
-};
 
 
 class CCCreatureStats {
@@ -17,5 +14,5 @@ public:
 
 // FUNCTION: 0x00719F90
 ECBase::ECString CCCreatureStats::GetStringAttr_0x7C() {
-    return *(const ECBase::ECString*)className.GetAddress_0xC()->GetText();
+    return *((LocString*)((const ECBase::ECString*)className.GetAddress_0xC()))->GetText();
 }

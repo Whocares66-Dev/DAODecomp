@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
 
@@ -33,10 +34,6 @@ public:
     int StackPushEngineStructure(int a, int b);
 };
 
-class Stub {
-public:
-    static void* GetDword_0x0();
-};
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 // Add the wide-string constructor overload used by this function.
 #include "InputModes.h"  // verified class header (tools/adopt.py)
@@ -43,10 +44,6 @@ public:
     virtual void* vf24();
 };
 
-class Stub {
-public:
-    Camera* GetDword_0xC0();
-};
 
 extern GraphicsDevice* g_graphics;
 extern float g_cameraFarClipDistance;
@@ -64,7 +61,7 @@ void GameModeFlyCam::Leave(int arg)
         DeactivateInputMode(0, L"GameModeFlyCam");
     }
     Stub* s = (Stub*)g_graphics->vf24();
-    Camera* cam = s->GetDword_0xC0();
+    Camera* cam = ((Camera*)(s->GetDword_0xC0()));
     cam->SetClip(DAT_00aff3e8, g_cameraFarClipDistance);
     GameMode::Leave(arg);
 }

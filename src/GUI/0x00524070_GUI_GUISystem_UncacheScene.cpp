@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "ECBase/ECDynArray.h"
 // Candidate for 0x00524070 GUI::GUISystem::UncacheScene.
 
@@ -45,10 +46,6 @@ public:
     void UncacheScene(unsigned int id);
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
 
 }
 

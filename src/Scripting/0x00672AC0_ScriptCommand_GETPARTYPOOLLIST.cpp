@@ -1,11 +1,8 @@
+#include "Stub.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
 // the party pool's member list (+0xC of the pool at the party's +0x244), through the linker-folded address getter
-class Stub {
-public:
-    ECBase::ECDynArray<unsigned int>* GetAddress_0xC();
-};
 
 class CVirtualMachine {
 public:
@@ -47,7 +44,7 @@ int ScriptCommand::GETPARTYPOOLLIST(int, int)
     ECBase::ECDynArray<unsigned int> list;
     CCPlayer* pl = g_clientExoApp->player;
     if (pl != 0 && pl->party != 0)
-        list = *pl->party->poolMembers.GetAddress_0xC();
+        list = *((ECBase::ECDynArray<unsigned int>*)(pl->party->poolMembers.GetAddress_0xC()));
     ScriptArray arr(&list);
     if (g_pVirtualMachine->StackPushArray(&arr) == 0)
         return -638;

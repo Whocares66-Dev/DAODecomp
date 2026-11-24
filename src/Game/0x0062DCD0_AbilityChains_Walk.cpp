@@ -1,3 +1,4 @@
+#include "Stub.h"
 // CRules.h embeds an older C2DASource declaration; keep it distinct from the full header.
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
@@ -112,10 +113,6 @@ public:
     Ability* data;
 };
 
-class Stub {
-public:
-    std::vector<AbilityGUIInfo*>* GetAddress_0xC();
-};
 
 extern CRules* g_rules;
 
@@ -175,7 +172,7 @@ void AbilityChains::Walk(CCCreatureStats* stats, Stub* chain, int* out, int dept
         } else {
             gui->a88.Set(3);
         }
-        chain->GetAddress_0xC()->push_back(rec);
+        ((std::vector<AbilityGUIInfo*>*)(chain->GetAddress_0xC()))->push_back(rec);
         gui->a98.Set(stats->GetAbilityGuiInfo(this->data->id.Get(), 0));
 
     }

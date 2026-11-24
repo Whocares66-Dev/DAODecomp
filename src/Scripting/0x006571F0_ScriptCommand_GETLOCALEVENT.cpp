@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -12,10 +13,6 @@ public:
     CGameEvent* ForScript_GetLocalEvent(ScriptVariableKey* key);
 };
 
-class Stub {
-public:
-    static void* GetDword_0x0();
-};
 
 class CClientExoApp {
 public:

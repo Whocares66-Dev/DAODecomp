@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
@@ -167,7 +168,6 @@ class Inventory { int pad[0x54/4]; public: Inventory(unsigned,int,int); };
 class MovementController { public: int pad0[4]; MovementPath* path; MovementPath* primaryPath; int pad18[(0x100-0x18)/4]; __forceinline void InitWorld(Pathfinding::World* world) { MovementPath*& current=path; MovementPath* primary=primaryPath; primary->world=world; current=primaryPath; } };
 class CClientExoApp { public: int pad[0x118/4]; Pathfinding::World* pathfindingWorld; };
 extern CClientExoApp* g_clientExoApp;
-class Stub { public: std::vector<CCreatureAttribute*>* GetAddress_0xC(); };
 struct __declspec(align(16)) Vec4f { union { struct { float x,y,z,w; }; __m128 data; }; Vec4f() {} __forceinline Vec4f& operator=(const Vec4f& other) { data=other.data; return *this; } };
 class CCCreature : public CGameObject { public:
  virtual void vslot29();
@@ -405,7 +405,7 @@ void CCCreature::InitMembers() {
  stats.Set(new CCCreatureStats(this));
  unsigned i=0;
  if(CreatureProperties::s_defaultPropertyCount>0) {
-  std::vector<CCreatureAttribute*>* a=attributes.GetAddress_0xC();
+  std::vector<CCreatureAttribute*>* a=((std::vector<CCreatureAttribute*>*)(attributes.GetAddress_0xC()));
   do { a->push_back(new CCreatureAttribute); ++i; } while(i<CreatureProperties::s_defaultPropertyCount);
  }
  equipment.Set(new Equipment(this));
