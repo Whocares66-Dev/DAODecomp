@@ -94,10 +94,6 @@ public:
     virtual void RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString& name);
     virtual Multithreading::SynchSafePointer<ModelAnimation> LoadAnimation(const ECBase::ECString& name);
 
-    // 0x0080E2F0 (the address library's name): its ecx is one of the two queues, not the manager (ClearEvents 0x0080E3A0
-    // passes this+0xA0 or this+0xB0): frees every event with operator delete, then clears the list.
-    void DeleteEventList() throw();
-
     static AnimationManager* Get();  // 0x008107F0
 };
 }
