@@ -1,8 +1,8 @@
-#include <xstring>
-namespace std {
-    template<> __declspec(noinline) basic_string<char>::~basic_string();
-}
 #include "ECBase/ECString.h"
+namespace std {
+    // the pool char string is freed out of line (0x004013F0, folded with std::string's destructor)
+    template<> __declspec(noinline) basic_string<char, char_traits<char>, ECMemory::StringAllocator<char> >::~basic_string();
+}
 #pragma inline_depth(2)
 #pragma strict_gs_check(on)
 extern "C" void _ReadWriteBarrier();
@@ -46,12 +46,12 @@ private:
 
 __forceinline void* operator new(unsigned, unsigned* storage) throw() { return storage; }
 
-struct StringAccess : std::string {
-    using std::string::_Myres;
-    using std::string::_Bx;
+struct StringAccess : ECBase::PoolCharString {
+    using ECBase::PoolCharString::_Myres;
+    using ECBase::PoolCharString::_Bx;
 };
 
-__forceinline void CopyName(char (&dstBuffer)[32], const std::string& value) {
+__forceinline void CopyName(char (&dstBuffer)[32], const ECBase::PoolCharString& value) {
     const StringAccess* s = (const StringAccess*)&value;
     const char* src;
     if (s->_Myres >= 16) {
@@ -86,9 +86,9 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             arr->At(index)->unk10C = 1;
             arr->At(index)->unk10F = 1;
             _ReadWriteBarrier();
-            struct { char* record; unsigned storage[sizeof(std::string) / sizeof(unsigned)]; } frame;
-            CopyName(buf, *new (frame.storage) std::string(achievements.At(index)->name.ToUtf8()));
-            ((std::string*)frame.storage)->std::string::~string();
+            struct { char* record; unsigned storage[sizeof(ECBase::PoolCharString) / sizeof(unsigned)]; } frame;
+            CopyName(buf, *new (frame.storage) ECBase::PoolCharString(achievements.At(index)->name.ToNarrow()));
+            ((ECBase::PoolCharString*)frame.storage)->~basic_string();
             frame.record = buf;
             unsigned char sent = SendOnlineRecords(&frame.record, 1);
             if (sent != 0) {

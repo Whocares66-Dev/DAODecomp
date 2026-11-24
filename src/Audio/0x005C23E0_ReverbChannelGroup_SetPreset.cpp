@@ -5,10 +5,10 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Preserve the original temporary cleanup without the STL destructor reset stores.
 struct Utf8Temporary {
-    char storage[sizeof(std::string)];
-    __forceinline std::string& value() { return *(std::string*)storage; }
+    char storage[sizeof(ECBase::PoolCharString)];
+    __forceinline ECBase::PoolCharString& value() { return *(ECBase::PoolCharString*)storage; }
     __forceinline Utf8Temporary(ECBase::ECString* source) throw() {
-        new (storage) std::string(source->ToUtf8());
+        new (storage) ECBase::PoolCharString(source->ToNarrow());
     }
     __forceinline ~Utf8Temporary() {
         if (value().capacity() >= 16) ::operator delete((void*)value().c_str());
@@ -40,7 +40,7 @@ bool ReverbChannelGroup::SetPreset(ECBase::ECString* nameWString, float fadeGate
             p = g;
         } else {
             Utf8Temporary holder(nameWString);
-            std::string& tmp = holder.value();
+            ECBase::PoolCharString& tmp = holder.value();
             fmod->getReverbPreset(tmp.c_str(), &p, 0);
         }
     }
