@@ -39,6 +39,6 @@ void* CNetLayer::GetHostAddressPortString()
     int port = internal->GetEndpointPort(endpointId);
     void* arg = DAT_00C4BE6C;
     if (DAT_00C4BE80 < 8) arg = &DAT_00C4BE6C;
-    ECBase::ECString::Format(&s_text, (unsigned short*)L"%ls:%u", arg, port);
+    ECBase::ECString::Format(&s_text, L"%ls:%u", arg, port);
     return &g_emptyString;
 }

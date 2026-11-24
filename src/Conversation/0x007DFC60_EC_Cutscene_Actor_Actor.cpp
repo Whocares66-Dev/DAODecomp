@@ -62,7 +62,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader* r,CutscenePlayer* p) : actorId(-1
  b=1; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x145d); poseHumanoid=r->ReadByte(field,&b)!=0;
  f=0; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x1462); transitionDelay=r->ReadFloat(field,&f);
  d=-1; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x1463); previousPose=r->ReadDword((unsigned*)field,&d);
- usesPose=pose!=-1; ECBase::ECString::Format(&poseClip,(unsigned short*)L"pose_%d",pose);
+ usesPose=pose!=-1; ECBase::ECString::Format(&poseClip,L"pose_%d",pose);
  d=-1; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x1469); ambientAnimPattern=r->ReadDword((unsigned*)field,&d);
  d=-1; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x1608); crustTarget=r->ReadDword((unsigned*)field,&d);
  d=0; field=reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(locals.view))->FindFieldById(0x1468); lod=r->ReadDword((unsigned*)field,&d);

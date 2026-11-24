@@ -22,7 +22,7 @@ void GameModeDialog::AbortConversation() {
     if (obj) obj->ResumeEffects();
     if (conversation) {
         ECBase::ECString result;
-        ECBase::ECString::Format(&result, (unsigned short*)L"%ls_S%u_W%u", conversation->GetString_0x0().Left(conversation->GetString_0x0().find(L'.', 0)).c_str(), skippedCount, watchedCount);
+        ECBase::ECString::Format(&result, L"%ls_S%u_W%u", conversation->GetString_0x0().Left(conversation->GetString_0x0().find(L'.', 0)).c_str(), skippedCount, watchedCount);
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x44534b50, &result, 0);
     }
     ResetConversationState();

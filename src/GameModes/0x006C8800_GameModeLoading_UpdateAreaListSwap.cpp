@@ -248,7 +248,7 @@ void GameModeLoading::UpdateAreaListSwap() {
             float fps = frames/((float)elapsed/1000.0);
             if (EclipseGame::Get()) {
                 ECBase::ECString text;
-                ECBase::ECString::Format(&text, (unsigned short*)L"%f", fps);
+                ECBase::ECString::Format(&text, L"%f", fps);
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HFMR', &text, 0);
             }
             if (EclipseGame::Get()) {

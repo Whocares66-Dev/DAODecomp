@@ -121,7 +121,7 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
             if (c != 0) {
                 if (c->inventory.Get() != 0) {
                     if (c->GetMoneyAttribute().Get() != 0) {
-                        ECBase::ECString::Format(&s, (unsigned short*)L"%d", c->GetMoneyAttribute().Get()->GetTotal());
+                        ECBase::ECString::Format(&s, L"%d", c->GetMoneyAttribute().Get()->GetTotal());
                         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x474d4e59, &s, 0);
                     }
                 }
@@ -131,7 +131,7 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
                 void* o = gs->unk60(0);
                 if (o != 0) {
                     double f = ((Stub*)((char*)o + 0xc4))->GetFloat_0xC();
-                    ECBase::ECString::Format(&s, (unsigned short*)L"%.2f", f);
+                    ECBase::ECString::Format(&s, L"%.2f", f);
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x51534143, &s, 0);
                 }
             }

@@ -160,7 +160,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                     std::wstring text;
                     int approval = party->ForScript_GetFollowerApproval(creature->id.Get());
                     const wchar_t* name = creature->name.c_str();
-                    ECBase::ECString::Format(&text, (unsigned short*)L"%s/%d", name, approval);
+                    ECBase::ECString::Format(&text, L"%s/%d", name, approval);
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FRAT', &text, 0);
                 }
             }

@@ -9,7 +9,7 @@ public:
 };
 
 
-extern int DAT_00adee0c;
+extern const wchar_t DAT_00adee0c[];
 
 class SoundManager {
 public:
@@ -25,5 +25,5 @@ unsigned int SoundManager::GetMaterialLabelHash(int tableId, int row)
     if (name.empty()) {
         name = ECBase::ECString("Unknown");
     }
-    return ((String&)name.Trim(&DAT_00adee0c)).ToLowerAscii().Crc32();
+    return ((String&)name.Trim(DAT_00adee0c)).ToLowerAscii().Crc32();
 }

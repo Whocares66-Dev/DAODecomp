@@ -39,7 +39,7 @@ int ClientScriptCommand::OBJECTTOSTRING(int id, int nArgs)
     void* obj;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return -0x27f;
-    ECBase::ECString::Format(&s, (unsigned short*)L"%x", obj);
+    ECBase::ECString::Format(&s, L"%x", obj);
     if (g_VirtualMachine->StackPushString(&s) == 0)
         return -0x27e;
     return 0;

@@ -63,7 +63,7 @@ bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage& mes
     if (message.field_0x4 < list->size()) {
         const ECBase::ECString& name = list->at(message.field_0x4)->name98;
         std::wstring path;
-        ECBase::ECString::Format(&path,(unsigned short*)L"%ls%ls",WideText(ECFileAccess::Aliases::Get()->Find(L"PLAYERS")),WideText(name));
+        ECBase::ECString::Format(&path,L"%ls%ls",WideText(ECFileAccess::Aliases::Get()->Find(L"PLAYERS")),WideText(name));
         ECFileAccess::DeleteTree(path,1,1,1,1);
         RefreshHeroes(false);
     }

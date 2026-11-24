@@ -41,7 +41,7 @@ unsigned short* __cdecl AddRecipe(unsigned short* args)
         CCParty* party = g_clientExoApp->GetParty();
         if (party != 0 && party->inventory != 0) {
             party->inventory->LearnRecipe(recipe);
-            ECBase::ECString::Format(&s_result, (unsigned short*)L"Added recipe %d", recipe);
+            ECBase::ECString::Format(&s_result, L"Added recipe %d", recipe);
         }
     }
     unsigned short* r = (unsigned short*)s_result.c_str();

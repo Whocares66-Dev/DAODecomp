@@ -28,7 +28,7 @@ int ScriptCommand::STRINGTOVECTOR(int, int)
     v[2] = 0.0f;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
-    ECBase::ECString::Format(&s, (unsigned short*)L"%f %f %f", &v[0], &v[1], &v[2]);
+    ECBase::ECString::Format(&s, L"%f %f %f", &v[0], &v[1], &v[2]);
     if (g_pVirtualMachine->StackPushVector(v) == 0)
         return -638;
     return 0;

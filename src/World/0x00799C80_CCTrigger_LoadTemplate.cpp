@@ -51,7 +51,7 @@ int CCTrigger::LoadTemplate(void* templateStruct, bool flag, int unused)
         ECBase::ECString msg;
         ECBase::ECString name;
         ((ResRef*)templateStruct)->ToString(&name);
-        ECBase::ECString::Format(&msg, (unsigned short*)L"Trigger template %s doesn't exist.\n", name.c_str());
+        ECBase::ECString::Format(&msg, L"Trigger template %s doesn't exist.\n", name.c_str());
         return 0;
     }
     gff->GetRootStruct(&root);

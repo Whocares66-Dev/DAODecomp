@@ -823,7 +823,7 @@ void* CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
         unsigned char b2 = ((unsigned char*)&localAddresses[index*4])[2];
         unsigned char b3 = ((unsigned char*)&localAddresses[index*4])[3];
         static ECBase::ECString s_text;
-        ECBase::ECString::Format(&s_text, (unsigned short*)L"%d.%d.%d.%d", b0, b1, b2, b3);
+        ECBase::ECString::Format(&s_text, L"%d.%d.%d.%d", b0, b1, b2, b3);
     }
     return &g_emptyString;
 }

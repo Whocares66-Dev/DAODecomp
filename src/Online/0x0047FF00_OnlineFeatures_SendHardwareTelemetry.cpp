@@ -52,7 +52,7 @@ void OnlineFeatures::SendHardwareTelemetry() {
         if (result == 0 && size - 1 <= 255) {
             unsigned mhz = *(DWORD*)data;
             TelemetryText text;
-            ECBase::ECString::Format(text.get(), (unsigned short*)L"%u", mhz);
+            ECBase::ECString::Format(text.get(), L"%u", mhz);
             SendOnlineTelemetry(0x48445752, 0x48435055, text.get(), 0);
         }
     }
@@ -77,7 +77,7 @@ void OnlineFeatures::SendHardwareTelemetry() {
         int width = options->unk420.Get();
         int height = options->unk430.Get();
         TelemetryText text;
-        ECBase::ECString::Format(text.get(), (unsigned short*)L"%ix%i", width, height);
+        ECBase::ECString::Format(text.get(), L"%ix%i", width, height);
         SendOnlineTelemetry(0x48445752, 0x48524553, text.get(), 0);
     }
     GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters));

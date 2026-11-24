@@ -25,7 +25,7 @@ int ScriptCommand::OBJECTTOSTRING(int, int)
     int v;
     if (g_pVirtualMachine->StackPopObject(&v) == 0)
         return -639;
-    ECBase::ECString::Format(&s, (unsigned short*)L"%d", v);
+    ECBase::ECString::Format(&s, L"%d", v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return -638;
     return 0;

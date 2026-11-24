@@ -47,7 +47,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
             if (!streamsOnly) {
                 int kb = (e->samplememory + e->streammemory) >> 10;
                 if (kb > 0) {
-                    ECBase::ECString::Format(&line, (unsigned short*)L"'%hs.fsb' mem=%dKB, ", e, kb);
+                    ECBase::ECString::Format(&line, L"'%hs.fsb' mem=%dKB, ", e, kb);
                     outText->append(line);
                     if (ShouldAppendNewline(outText, lines)) {
                         outText->append(L"\n");

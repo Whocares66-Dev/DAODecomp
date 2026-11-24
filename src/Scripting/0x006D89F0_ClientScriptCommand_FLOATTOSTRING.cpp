@@ -61,9 +61,9 @@ int ClientScriptCommand::FLOATTOSTRING(int commandId, int argumentCount)
         precision = 9;
     }
     if (width >= 10)
-        ECBase::ECString::Format(&fmt, (unsigned short*)L"%%%2d.%02df", width, precision);
+        ECBase::ECString::Format(&fmt, L"%%%2d.%02df", width, precision);
     else
-        ECBase::ECString::Format(&fmt, (unsigned short*)L"%%%1d.%02df", width, precision);
+        ECBase::ECString::Format(&fmt, L"%%%1d.%02df", width, precision);
     const wchar_t* format = fmt.c_str();
     ECBase::ECString::Format(&out, (unsigned short*)format, value);
     if (g_VirtualMachine->StackPushString(&out) == 0)

@@ -97,12 +97,12 @@ bool EclipsePrivate::CContentBank_FMOD::Precache(bool param_1)
                 continue;
             }
             std::wstring msg;
-            ECBase::ECString::Format(&msg, (unsigned short*)L" Failed to precache fmod project %s", name.c_str());
+            ECBase::ECString::Format(&msg, L" Failed to precache fmod project %s", name.c_str());
             return false;
         }
         {
             std::wstring msg;
-            ECBase::ECString::Format(&msg, (unsigned short*)L" Failed to precache fmod project %s", name.c_str());
+            ECBase::ECString::Format(&msg, L" Failed to precache fmod project %s", name.c_str());
             return false;
         }
     }
@@ -152,7 +152,7 @@ bool EclipsePrivate::CContentBank_FMOD::PrecacheGroup(void* param_1, bool param_
             return true;
         }
         std::wstring tmp;
-        ECBase::ECString::Format(&tmp, (unsigned short*)L" Failed to precache event group from fmod project %s", name.c_str());
+        ECBase::ECString::Format(&tmp, L" Failed to precache event group from fmod project %s", name.c_str());
     }
     return false;
 }

@@ -52,7 +52,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite::RegisterPhysics(void* physicsW
         Physics::MaterialPrototype* m = 0;
         if (unk328 == 0) {
             std::wstring local;
-            ECBase::ECString::Format(&local, (unsigned short*)L"ObjectNodeEmitterSprite_%d", this);
+            ECBase::ECString::Format(&local, L"ObjectNodeEmitterSprite_%d", this);
             *(std::wstring*)((char*)this + 0x314) = local;
         }
         m = new Physics::MaterialPrototype();

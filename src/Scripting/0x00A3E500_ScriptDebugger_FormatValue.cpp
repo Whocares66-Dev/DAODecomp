@@ -24,17 +24,17 @@ ECBase::ECString ScriptDebugger::FormatValue(int slot, const ECBase::ECString& t
 
     WideCharToMultiByte(0, 0, type.c_str(), 2, kind, 2, 0, 0);
     if (kind[0] == 'i')
-        { vm = *(ScriptOwner**)vm; ECBase::ECString::Format(&s, (unsigned short*)L"%d", vm->vals[slot]); }
+        { vm = *(ScriptOwner**)vm; ECBase::ECString::Format(&s, L"%d", vm->vals[slot]); }
     else if (kind[0] == 'f') {
         vm = *(ScriptOwner**)vm;
-        ECBase::ECString::Format(&s, (unsigned short*)L"%f", (double)*(float*)&vm->vals[slot]);
+        ECBase::ECString::Format(&s, L"%f", (double)*(float*)&vm->vals[slot]);
     } else if (kind[0] == 'o') {
         vm = *(ScriptOwner**)vm;
-        ECBase::ECString::Format(&s, (unsigned short*)L"%08x", vm->vals[slot]);
+        ECBase::ECString::Format(&s, L"%08x", vm->vals[slot]);
     } else if (kind[0] == 's') {
         vm = *(ScriptOwner**)vm;
         ECBase::ECString* p = (ECBase::ECString*)vm->vals[slot];
-        ECBase::ECString::Format(&s, (unsigned short*)L"%c%s%c", 0x22, p->c_str(), 0x22);
+        ECBase::ECString::Format(&s, L"%c%s%c", 0x22, p->c_str(), 0x22);
     }
     return s;
 }

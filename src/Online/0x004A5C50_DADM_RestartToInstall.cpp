@@ -71,7 +71,7 @@ void DADM::RestartToInstall()
                 break;
             if (*messages.At(i) != 0) {
                 if ((*messages.At(i))->type58 == 0xc) {
-                    ECBase::ECString::Format(&local, (unsigned short*)L"%s %d", local.c_str(), (*messages.At(i))->field0);
+                    ECBase::ECString::Format(&local, L"%s %d", local.c_str(), (*messages.At(i))->field0);
                 }
             }
             ++i;

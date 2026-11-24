@@ -60,7 +60,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF* gff, void* ref)
     C2DASource* table = g_rules->gdaStore->FindTable(0x5d);
     if (GetString(table, appearance, &name)) {
         std::wstring filename;
-        ECBase::ECString::Format(&filename, (unsigned short*)L"%ls_%ld.pwk", StringChars(name), appearanceId);
+        ECBase::ECString::Format(&filename, L"%ls_%ld.pwk", StringChars(name), appearanceId);
         resources = Resources::Find(&filename, DAT_00AF046C);
         if (resources.resource) {
             unsigned int sz = resources.Size();

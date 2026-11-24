@@ -85,7 +85,7 @@ void CContentRenderer_FMOD::GetCategoryDebugText(void* output)
         CategoryData* category = iter.Value();
         std::basic_string<unsigned short> line;
         const wchar_t* name = iter.Name().c_str();
-        ECBase::ECString::Format(&line, (unsigned short*)L" Category: %s, vol = %2.2f, duckvol = %2.2f, duckPitch = %2.2f\n",
+        ECBase::ECString::Format(&line, L" Category: %s, vol = %2.2f, duckvol = %2.2f, duckPitch = %2.2f\n",
                                  name, category->volume, category->duckVolume, category->duckPitch);
         out->append(line);
         iter.Next();

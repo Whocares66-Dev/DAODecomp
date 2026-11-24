@@ -89,7 +89,7 @@ bool CCVisualEffect::LoadFromRow(void* descriptor, void* crustTarget, float size
  if (desc->tint) ((VfxObject*)this)->SetTint(desc->tint); else if (tint) ((VfxObject*)this)->SetTint(tint);
  if (tint) delete tint;
  ECBase::ECString label;
- ECBase::ECString::Format(&label,(unsigned short*)L"(%u)%ls",attr.Get(),StringChars(name));
+ ECBase::ECString::Format(&label,L"(%u)%ls",attr.Get(),StringChars(name));
  vf70(StringChars(label)); vf64();
  return true;
 }

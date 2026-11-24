@@ -23,7 +23,7 @@ int ScriptCommand::INTTOHEXSTRING(int, int)
     int v;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return -639;
-    ECBase::ECString::Format(&s, (unsigned short*)L"0x%08x", v);
+    ECBase::ECString::Format(&s, L"0x%08x", v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return -638;
     return 0;

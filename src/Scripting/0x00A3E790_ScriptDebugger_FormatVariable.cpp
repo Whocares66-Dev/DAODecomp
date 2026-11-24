@@ -22,6 +22,6 @@ public:
 ECBase::ECString ScriptDebugger::FormatVariable(int slot, const ECBase::ECString& name, const ECBase::ECString& type)
 {
     ECBase::ECString result;
-    ECBase::ECString::Format(&result, (unsigned short*)L"%s %s = %s", WideChars(GetTypeName(type)), WideChars(name), WideChars(FormatValue(slot, type)));
+    ECBase::ECString::Format(&result, L"%s %s = %s", WideChars(GetTypeName(type)), WideChars(name), WideChars(FormatValue(slot, type)));
     return result;
 }

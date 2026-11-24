@@ -32,7 +32,7 @@ int ClientScriptCommand::VECTORTOSTRING(int commandId, int argumentCount)
     std::wstring s;
     if (g_VirtualMachine->StackPopVector(vec.v) == 0)
         return -0x27f;
-    ECBase::ECString::Format(&s, (unsigned short*)L"%f, %f, %f", vec.v[0], vec.v[1], vec.v[2]);
+    ECBase::ECString::Format(&s, L"%f, %f, %f", vec.v[0], vec.v[1], vec.v[2]);
     if (g_VirtualMachine->StackPushString(&s) == 0)
         return -0x27e;
     return 0;

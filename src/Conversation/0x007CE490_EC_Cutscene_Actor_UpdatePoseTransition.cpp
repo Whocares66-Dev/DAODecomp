@@ -51,8 +51,8 @@ void EC::Cutscene::Actor::UpdatePoseTransition()
         if (pose == iVar1 || iVar1 == -1) {
             transitionDelay = 0.0f;
         } else {
-            ECBase::ECString::Format(&previousPoseClip, (unsigned short*)L"pose_%d", iVar1);
-            ECBase::ECString::Format(&transitionClip, (unsigned short*)L"transition_%d_%d", previousPose, pose);
+            ECBase::ECString::Format(&previousPoseClip, L"pose_%d", iVar1);
+            ECBase::ECString::Format(&transitionClip, L"transition_%d_%d", previousPose, pose);
             if (p != 0) {
                 *(float*)((char*)p + 0xc) = 0.0f;
                 return;

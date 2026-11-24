@@ -161,7 +161,7 @@ unsigned int __stdcall CCPlayer::LoadCreatureFromTemplate(void* templateName, CC
                     cr->Slot86();
                     CreatureNameTemporary result;
                     void* data = const_cast<wchar_t*>(tmp.value().c_str());
-                    ECBase::ECString::Format(&result.value(), (unsigned short*)L"(%u)%ls", cr->attr4.Get(), data);
+                    ECBase::ECString::Format(&result.value(), L"(%u)%ls", cr->attr4.Get(), data);
                     return 0;
                 }
             }

@@ -55,8 +55,8 @@ unsigned char GdaTables::LoadAnimNames()
             for (int row = 0; row < count; ++row) {
                 if (t->GetIntByIndices(row, 0, &id)) {
                     if (t->GetStringByIndices(row, col, &name)) {
-                        s_animNameById.Insert((unsigned int*)&id, ((ECBase::ECString*)&name)->Trim((void*)DAT_00adee0c));
-                        s_animIdByName.Insert(((String*)&((ECBase::ECString*)&name)->Trim((void*)DAT_00adee0c))->ToLowerAscii(), *(unsigned int*)&id);
+                        s_animNameById.Insert((unsigned int*)&id, ((ECBase::ECString*)&name)->Trim(DAT_00adee0c));
+                        s_animIdByName.Insert(((String*)&((ECBase::ECString*)&name)->Trim(DAT_00adee0c))->ToLowerAscii(), *(unsigned int*)&id);
                     }
                 }
             }
