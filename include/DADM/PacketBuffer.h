@@ -4,15 +4,10 @@
 // The exe has the pool string's (pointer, count) constructor out of line (0x004C2540).
 template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
     const wchar_t* text, ECBase::PoolString::size_type count);
-namespace std {
-template<class T>
-class deque {
-public:
-    void push_back(T* value);
-    T pop_front_value();
-    union { int unk[5]; struct { int pad[4]; unsigned int size; }; };
-};
-}
+#include "ECBase/ECDeque.h"
+// The exe calls the queue's push_back and the engine's PopFront out of line.
+namespace std { template<> void deque<unsigned int>::push_back(const unsigned int&); }
+template<> unsigned int ECBase::ECDeque<unsigned int>::PopFront();
 
 typedef unsigned int SOCKET;
 struct sockaddr { short family; char data[14]; };
@@ -52,6 +47,6 @@ public:
  SOCKET heartBeatSocket;
  sockaddr address; int addressLen; char heartbeat[12];
  SOCKET controlSocket; char recvBuffer[256]; unsigned int unk14c; char unk150; char pad151[3];
- PacketBuffer* packet; char unk158,unk159,unk15a,unk15b,unk15c,unk15d,unk15e,unk15f,unk160,unk161,unk162,unk163,unk164; char pad165[3]; std::deque<unsigned int> queue; char pad17c[8]; int unk184,unk188;
+ PacketBuffer* packet; char unk158,unk159,unk15a,unk15b,unk15c,unk15d,unk15e,unk15f,unk160,unk161,unk162,unk163,unk164; char pad165[3]; ECBase::ECDeque<unsigned int> queue; char pad17c[8]; int unk184,unk188;
  void Update(); void HandleDisconnect(); bool ConnectControlSocket(); bool OpenHeartBeatSocket(); void CloseHeartBeatSocket(); void ShutdownHeartBeat(); void ProcessReceivedData(); void RequestOfferXml(); void RequestStoreOffersIfEnabled(); __declspec(noinline) bool IsIdle(); bool IsGameModePregame(); void StartQueuedDownloads(); void StartQueuedInstalls();
 };
