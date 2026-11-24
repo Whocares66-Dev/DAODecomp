@@ -1,19 +1,21 @@
 #pragma once
-class GFxVertexInterface {
+#include "gfx/GFxVertex.h"
+
+class GFxVertexInterface_XY16i : public GFxVertexInterface
+{
 public:
-    virtual ~GFxVertexInterface() {}
-    virtual void vfunction2(short*, float, float, int);
-    virtual void vfunction3(short*, float, float);
-    virtual void Get(char*, float*, float*);
-    virtual void unk10();
-    virtual void SetIndex(char*, int);
-    virtual int GetOther(char*);
-    virtual int GetIndex(char*);
-};
-class GFxVertexInterface_XY16i : public GFxVertexInterface {
-public:
-    virtual ~GFxVertexInterface_XY16i() {}
-    virtual void vfunction2(short* out, float x, float y, int unused);
-    virtual void vfunction3(short*, float, float);
-    virtual void Get(char*, float*, float*);
+    struct Vertex
+    {
+        SInt16 x;
+        SInt16 y;
+    };
+
+    virtual void InitVertex(GFxVertexType* vertexArg, Float xArg, Float yArg, UInt32 colorArg);  // 0x009E3230
+    virtual void SetXY(GFxVertexType* vertexArg, Float xArg, Float yArg);                        // 0x009E3260
+    virtual void GetXY(GFxVertexType* vertexArg, Float* pxArg, Float* pyArg)
+    {
+        Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+        *pxArg = (Float)pVar->x;
+        *pyArg = (Float)pVar->y;
+    }
 };
