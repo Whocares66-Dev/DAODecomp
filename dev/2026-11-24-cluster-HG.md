@@ -135,3 +135,19 @@ the environment's members are protected, the function object and the 0x48-byte G
 the ~300 units that share its private GASValue/State/Interface copies, first needs gfx classes for the exe's GASFunctionObject /
 GASAsFunctionObject / GASObject (0x48) / GASFnCall (0x24) / builtin table (0x260) written from their constructors; none of that was
 started. No file changed beyond notes.
+
+HG3 prerequisite findings (class by class)
+- GASObject: gfx's is 0x30 with GASObjectInterface (vptr + pProto, 8 bytes) at +0x10 after a 0x10 GRefCountBase, matching the exe's two
+  vftables (GASObject::vftable 0xB49B4C, vftable_at_10 0xB49AEC). The 0x48 in the private copies is GASArrayObject (0x30 + 0x18), not
+  a bigger GASObject: no discrepancy found there.
+- GASObjectInterface does differ: the exe's vftable (0xB4F704) has 23 slots (0x00..0x58), gfx's has 20. Exe: slot 0 dtor, 1 ReturnZero_4
+  (GetTextValue(env)), 2 ReturnZero (GetObjectType), 3..13 pure (11 slots), 14 = 0x0099ADD0 (non-pure), 15 pure, 16 = 0x009203E0, 17/18
+  ReturnFalse, 19 NoOp_12, 20 ReturnFalse_12, 21 ReturnFalse_16, 22 = 0x00A1C470. gfx's slot order (SetMember..GetMemberRaw, ToFunction,
+  Set__proto__, Get__constructor__, IsSuper, AddInterface, InstanceOf, Watch, Unwatch) does not line up with that by count, so every
+  gfx GAS class that derives from it (GASObject, GASFunctionObject, GASCFunctionObject, GASArrayObject, the prototypes) is on a
+  different slot map than the game's. Fixing it changes the vtable of every gfx GAS unit already matched: it needs the slot
+  semantics read from each override (GASObject vftable 0xB49B4C) and a measurement over all gfx GAS units, not a header edit.
+  Dump helper: scratch/vt.py-style read of a vftable through tools/coff.py Pe.read plus the address library names.
+- GASFunctionObject/GASAsFunctionObject (exe vftables 0xB4EBFC / 0xB4ED3C, adjustor at +0x10) and the exe's Call(Args*, Ref*, const char*)
+  have no gfx counterpart (gfx has GASAsFunctionDef::Invoke); not started.
+- GASFnCall 0x24, builtin table 0x260, GFxSprite +0x1A8, SuppressActionErrors +0xE8: not started.
