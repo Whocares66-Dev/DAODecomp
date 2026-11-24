@@ -14,7 +14,7 @@ MATCH, every file compiles, nothing newly failing. One function got worse by byt
 | TextureLoadTaskPool::Free 0x00849C80 | D12 (s_default name) | MATCH |
 | TextureLoadTaskPool::FreeAll 0x00849DA0 | D4 | MATCH |
 | TextureLoadTaskPool::Alloc 0x0084A580 | D8 | D4 (0 bytes differ; name only, see 1) |
-| TextureLoadTaskPool::AddBlock 0x0084A4D0 | D4 (0 bytes differ, name only) | **D11 (11 bytes: eax/ecx swapped for the vector's first pointer)** |
+| TextureLoadTaskPool::AddBlock 0x0084A4D0 | D4 (0 bytes differ, name only) | D4, unchanged: kept as master has it, in its own file on a file-local private view (see below) |
 | PendingLoads::QueueLoad 0x0084ACC0 | D4 (name) | D4 (0 bytes differ; same name, see 2); off DAO_SSPL_LEGACY |
 
 All other functions in the reach: MATCH before and after.
@@ -104,3 +104,15 @@ reaches it through a one-line helper), `std::vector<void*>/<unsigned int>::_Tidy
 | TexManager::TextureLoadTaskPool | 0x24 | Multithreading::Mutex | mutex | 0x0084A740 +0x54 `call 0x004CB280` with ecx = this+0x24 |
 | TexManager::PendingLoads | size | 0x8C | | 0x008470B0 (TextureManager ctor) allocates it; StringMap<T> is 0x44 + 4 (0x0084AAC0 reaches `pool` at +0x48) |
 | TexManager::PendingLoads | 0x48 | TextureLoadTaskPool | pool | 0x0084AA60 `call 0x0084A740` on this+0x48 |
+
+## AddBlock 0x0084A4D0: kept on master's private view
+
+On the real `ECDynArray` form AddBlock is D11 (11 bytes: the vector's first pointer is in eax, the exe has ecx; the rest,
+including the `count` slot in memory and the `add ebp,0x10` list reference, matches). Levers tried after the coordinator's
+list, all 11 or worse (58 where the push_back body changes `count`'s slot): (a) `push_back` declared only (11), not
+declared at all (58), `template<> inline __declspec(noinline)` with a visible body (58); (b) `blocks` pushed as
+`vector<unsigned int>` (11); (c) a named local for the block (58) or a temporary (58); plus eight shapes of the
+first-pointer test and the offset arithmetic (11 to 66). So the function lives in its own file,
+src/Rendering/0x0084A4D0_TexManager_TextureLoadTaskPool_AddBlock.cpp, exactly as master had it (master's private pool view
+inlined in that file only: D4, 0 bytes differ, name complaint on `s_default`), and is gone from TextureLoadTaskPool.cpp.
+Result over the 27 units: 52 MATCH (master 50), no function worse than master. Open: the original's `first` in ecx.
