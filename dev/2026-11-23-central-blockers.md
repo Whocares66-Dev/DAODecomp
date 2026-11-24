@@ -161,3 +161,36 @@ Final measurement, ECString.h's whole reach (2207 units, with this branch's unco
 - MATCH: master 3454 of 3715 functions; this branch 3517.
 - Worse than master: 38 units, all on the helpers' lists (22 helper 1, 16 helper 2).
 - `build/cb/ecs-base.jsonl` holds master's results, `build/cb/ecs-final.jsonl` this branch's.
+
+### CTlkTable.h's private ECDynArray: what the exe says (not applied; blocked on three library names)
+
+CTlkTable's `entries` (+0x24) is an `ECBase::ECDynArray<CTlkTable::TlkEntry>`. The private vector and ECDynArray copies
+in CTlkTable.h stand in for it. Read in the exe (Ghidra, 2026-11-23):
+
+- **0x004E4B10** (library: `CTlkTable::EraseVectorElementAt<CTlkTable::TlkEntry>`) is
+  `ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt`. It is instruction for instruction
+  `ECDynArray<OnlineRec24>::RemoveAt` 0x00482290; only the element size differs (12 against 0x24: the `/12`
+  multiplier 0x2AAAAAAB and `sar 1` against 0x38E38E39 and `sar 3`, `+0xC` against `+0x24`, and the erase callee
+  0x004E4AA0 against 0x004818D0).
+- **0x004E56E0** (library: `CTlkTable::InsertVectorElementAt<CTlkTable::TlkEntry>`) is
+  `ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt`. It has the shape of `ECDynArray<void*>::InsertAt` 0x006CE860:
+  insert before the index (0x004E5230 against 0x006F1160), or push_back past the end (0x004E5570 against 0x006F1340).
+- **0x00C2C0D0** (library: `CTlkTable::s_defaultEntry`) is `ECBase::ECDynArray<CTlkTable::TlkEntry>::s_default`.
+  - Its only readers are the element-or-default lookups in GetString 0x004E4990, UnloadFile 0x004E4BD0, ~CTlkTable
+    0x004E4CA0 and 0x004E5CF0. Each is `i < size ? &first[i] : &s_default`, the inlined form of the out-of-line
+    `ECDynArray<CSAreaList::Entry>::At` 0x005FE590 (which returns `&ECDynArray<CSAreaList::Entry>::s_default`
+    0x00BFA2F8).
+  - Like that s_default, it has no dynamic initialiser and no atexit destructor.
+
+So UnloadFile's lookup is ECDynArray's inline element-or-default (`At` / `operator[] const` in ECBase/ECDynArray.h),
+not a CTlkTable helper or a free inline. The same misnaming is likely in `AddInsManager::EraseVectorElementAt<...>`
+0x005F1A70 and 0x005F1F10, and `CCModule::InsertVectorElementAt` 0x00601B10: not checked.
+
+What follows once the library has the three names:
+1. CTlkTable.h drops its private `std::vector` (the real one is renamed `VCVector` around `<vector>`) and its
+   ECDynArray. It includes ECBase/ECDynArray.h, and `entries` becomes `ECBase::ECDynArray<TlkEntry>`.
+2. CTlkTable.cpp's 19 functions are rewritten on the ECDynArray API: lookups through ECDynArray's element-or-default,
+   0x004E4B10 and 0x004E56E0 as the ECDynArray members.
+3. RIMTreeManager.h moves off its own `ECString : std::wstring` and ECDynArray in the same change, since
+   UnloadModuleResources includes both (12 units reach RIMTreeManager.h, 262 CTlkTable.h).
+Done before the renames, the checker would score every affected function worse on names.
