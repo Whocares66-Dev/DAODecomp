@@ -1,11 +1,13 @@
-// Candidate for 0x005BE200 FMODMemoryFreeCallback. Check: python tools/daocheck.py <this file>
-// Put the declarations it needs above (classes, callees, globals), then the function.
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
 namespace ECMemory {
     void operator_delete(void* p);
 }
 
 // FUNCTION: 0x005BE200
-void __stdcall FMODMemoryFreeCallback(void* ptr, int type) {
+void F_CALLBACK FMODMemoryFreeCallback(void* ptr, FMOD_MEMORY_TYPE type) {
     ECMemory::operator_delete(ptr);
 }

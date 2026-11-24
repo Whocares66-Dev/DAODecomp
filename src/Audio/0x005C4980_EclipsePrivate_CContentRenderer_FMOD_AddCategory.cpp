@@ -1,4 +1,8 @@
 #include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 
 namespace std {
 struct wstring {
@@ -21,21 +25,6 @@ public:
     int pad[10];
     WStringMap(T defaultValue);
 };
-
-namespace FMOD {
-class EventCategory {
-public:
-    virtual int __stdcall getInfo(int* index, char** name);
-    virtual void __stdcall unk04();
-    virtual int __stdcall getCategory(int index, EventCategory** child);
-    virtual int __stdcall getNumCategories(int* count);
-    virtual void __stdcall unk10();
-    virtual void __stdcall unk14();
-    virtual void __stdcall unk18();
-    virtual void __stdcall unk1C();
-    virtual int __stdcall getVolume(float* volume);
-};
-}
 
 extern std::map<std::wstring, int> g_audioCategoryTable;
 
@@ -60,7 +49,7 @@ EclipsePrivate::CategoryData* EclipsePrivate::CContentRenderer_FMOD::AddCategory
 {
     int status = 0;
     char* name;
-    if (node && (status = node->getInfo(0, &name)) == 0) {
+    if (node && (status = node->getInfo(0, &name)) == FMOD_OK) {
         float volume = 1.0f;
         node->getVolume(&volume);
         CategoryData* cat = new CategoryData;
@@ -79,7 +68,7 @@ EclipsePrivate::CategoryData* EclipsePrivate::CContentRenderer_FMOD::AddCategory
         int i = 0;
         if (count > status) do {
             FMOD::EventCategory* child;
-            if ((status = node->getCategory(i, &child)) != 0) {
+            if ((status = node->getCategoryByIndex(i, &child)) != FMOD_OK) {
                 if (++i < count) continue;
                 break;
             } else {

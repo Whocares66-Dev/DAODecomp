@@ -1,4 +1,8 @@
 #include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 
 namespace std {
 struct wstring {
@@ -21,26 +25,9 @@ static void __cdecl Format(void* dest, unsigned short* format, ...);
 };
 }
 
-extern void* g_fmodEventSystem;
+extern FMOD::EventSystem* g_fmodEventSystem;
 
 namespace EclipsePrivate {
-
-struct WaveBankEntry {
-    char pad0[0x110];
-    int unk110;
-    int unk114;
-    int unk118;
-    int unk11C;
-};
-
-struct WaveBankList {
-    int unk0;
-    int unk4;
-    int count;
-    WaveBankEntry* entries;
-    int unk10;
-    int unk14;
-};
 
 class CContentRenderer_FMOD {
 public:
@@ -62,24 +49,23 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(std::wstring* o
     }
     int total = 0;
     std::wstring line;
-    WaveBankList list;
+    FMOD_EVENT_SYSTEMINFO list;
     memset(&list, 0, sizeof(list));
-    WaveBankEntry buffer[0x50];
-    list.entries = buffer;
-    list.count = 0x50;
-    typedef int (__stdcall *GetListFn)(void* self, WaveBankList* out);
-    if (FmodSucceeded(((GetListFn)(*(void***)g_fmodEventSystem)[6])(g_fmodEventSystem, &list))) {
-    if (list.count > 0x50) {
-        list.count = 0x50;
+    FMOD_EVENT_WAVEBANKINFO buffer[0x50];
+    list.wavebankinfo = buffer;
+    list.maxwavebanks = 0x50;
+    if (FmodSucceeded(g_fmodEventSystem->getInfo(&list))) {
+    if (list.maxwavebanks > 0x50) {
+        list.maxwavebanks = 0x50;
     }
     int lines = 0;
     int idx = 0;
-    if (list.count > 0) {
+    if (list.maxwavebanks > 0) {
         int off = 0;
         do {
-            WaveBankEntry* e = (WaveBankEntry*)((char*)list.entries + off);
+            FMOD_EVENT_WAVEBANKINFO* e = (FMOD_EVENT_WAVEBANKINFO*)((char*)list.wavebankinfo + off);
             if (!streamsOnly) {
-                int kb = (unsigned)(e->unk118 + e->unk114) >> 10;
+                int kb = (e->samplememory + e->streammemory) >> 10;
                 if (kb > 0) {
                     ECBase::ECString::Format(&line, (unsigned short*)L"'%hs.fsb' mem=%dKB, ", e, kb);
                     outText->append(line);
@@ -89,10 +75,10 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(std::wstring* o
                     }
                 }
             }
-            total += e->unk110;
+            total += e->streamsinuse;
             idx++;
-            off += 0x120;
-        } while (idx < list.count);
+            off += sizeof(FMOD_EVENT_WAVEBANKINFO);
+        } while (idx < list.maxwavebanks);
     }
     outText->append("\nActive streams = ");
     outText->FUN_004C3700(total);

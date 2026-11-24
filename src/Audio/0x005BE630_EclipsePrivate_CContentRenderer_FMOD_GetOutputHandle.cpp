@@ -1,8 +1,9 @@
-#include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod.hpp>
 
-namespace FMOD { struct System; }
-extern void* g_fmodSystem;
-namespace FMOD { int __stdcall System_getOutputHandle(void* sys, void** handle); }
+extern FMOD::System* g_fmodSystem;
 
 namespace EclipsePrivate {
 struct CContentRenderer_FMOD {
@@ -15,7 +16,7 @@ void* EclipsePrivate::CContentRenderer_FMOD::GetOutputHandle()
 {
     void* handle = 0;
     if (g_fmodSystem != 0) {
-        FMOD::System_getOutputHandle(g_fmodSystem, &handle);
+        g_fmodSystem->getOutputHandle(&handle);
     }
     return handle;
 }
