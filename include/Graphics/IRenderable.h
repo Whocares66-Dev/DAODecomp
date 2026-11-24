@@ -10,7 +10,7 @@ public:
     virtual IAnimatable* GetAnimatable() = 0;
     virtual void GetPlace() = 0;
     virtual void GetOrientation() = 0;
-    virtual void GetBounds() = 0;
+    virtual void GetBounds(float* minOut, float* maxOut, bool toWorld) = 0;  // slot 5 (GraphicsStructures::Object 0x00549B80)
     virtual void GetWorldBoundingBoxCorners() = 0;
     virtual void GetWorldBoundingSphere() = 0;
     virtual ~IRenderable();
