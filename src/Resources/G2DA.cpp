@@ -529,3 +529,7 @@ bool G2DA::NumberRows(unsigned int first)
     }
     return true;
 }
+
+// The out-of-line copy of C2DASource's inline destructor: the unwind funclets of the derived constructors jump to it
+// (0x00A7C873, 0x00A7C8C3, 0x00A7C913, 0x00A7C953).
+// FUNCTION: 0x004EBD50 C2DASource::~C2DASource
