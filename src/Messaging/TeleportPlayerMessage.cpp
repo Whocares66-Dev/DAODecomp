@@ -23,7 +23,7 @@ void* TeleportPlayerMessage::GetType()
 
 // From src/Messaging/0x00775570_TeleportPlayerMessage_InitType.cpp
 // FUNCTION: 0x00775570
-void * TeleportPlayerMessage::InitType()
+void TeleportPlayerMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -39,7 +39,7 @@ void * TeleportPlayerMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x007790E0_TeleportPlayerMessage_Create.cpp

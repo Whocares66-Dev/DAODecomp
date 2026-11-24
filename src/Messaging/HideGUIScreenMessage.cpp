@@ -1,14 +1,5 @@
 #include "../../include/HideGUIScreenMessage.h"
 
-__forceinline void* Messages::GameMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
 
 
 // From src/Messaging/0x006FFB30_HideGUIScreenMessage_HideGUIScreenMessage_FromName.cpp
@@ -24,7 +15,10 @@ void* HideGUIScreenMessage::GetType()
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
-        Messages::GameMessage::GetType();
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     return &s_classInfo;
@@ -32,7 +26,7 @@ void* HideGUIScreenMessage::GetType()
 
 // From src/Messaging/0x006FFBD0_HideGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x006FFBD0
-void* HideGUIScreenMessage::InitType()
+void HideGUIScreenMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -46,7 +40,7 @@ void* HideGUIScreenMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x006FFC30_HideGUIScreenMessage_HideGUIScreenMessage_constHideGUIScreenMessage.cpp

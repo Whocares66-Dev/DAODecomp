@@ -1,9 +1,6 @@
 // Forward-declare the guard tag alongside the type record. GameMessage's
 // record is present in this header, but its guard declaration is missing.
-#define s_classInfo s_classInfo; struct GetType
 #include "SelectPartyMemberIndexMessage.h"
-#undef s_classInfo
-struct Messages::GameMessage::GetType { static unsigned int s_guard; };
 
 #include "MessageRegistry.h"
 

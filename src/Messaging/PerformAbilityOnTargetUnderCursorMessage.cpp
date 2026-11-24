@@ -23,7 +23,7 @@ void* PerformAbilityOnTargetUnderCursorMessage::GetType()
 
 // From src/Messaging/0x00774D00_PerformAbilityOnTargetUnderCursorMessage_InitType.cpp
 // FUNCTION: 0x00774D00
-void * PerformAbilityOnTargetUnderCursorMessage::InitType()
+void PerformAbilityOnTargetUnderCursorMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,7 @@ void * PerformAbilityOnTargetUnderCursorMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x00778270_PerformAbilityOnTargetUnderCursorMessage_Create.cpp

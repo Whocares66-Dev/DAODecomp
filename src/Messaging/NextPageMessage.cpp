@@ -25,7 +25,7 @@ void* NextPageMessage::GetType()
 
 // From src/Messaging/0x00771A80_NextPageMessage_InitType.cpp
 // FUNCTION: 0x00771A80
-void* NextPageMessage::InitType()
+void NextPageMessage::InitType()
 {
     if ((DAT_00C35254 & 1) == 0) {
         DAT_00C35254 = DAT_00C35254 | 1;
@@ -39,7 +39,7 @@ void* NextPageMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x007793B0_NextPageMessage_Create.cpp

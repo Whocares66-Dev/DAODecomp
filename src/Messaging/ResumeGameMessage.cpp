@@ -23,7 +23,7 @@ void* ResumeGameMessage::GetType()
 
 // From src/Messaging/0x005D4320_ResumeGameMessage_InitType.cpp
 // FUNCTION: 0x005D4320
-void* ResumeGameMessage::InitType()
+void ResumeGameMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,7 @@ void* ResumeGameMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x005D4DD0_ResumeGameMessage_Clone.cpp

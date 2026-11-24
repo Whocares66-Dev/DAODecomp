@@ -2,15 +2,6 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
-__forceinline void* Messages::GameMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
 
 // From src/Messaging/0x0051B200_PushGUIScreenMessage_PushGUIScreenMessage_FromName.cpp
 // FUNCTION: 0x0051B200
@@ -25,7 +16,10 @@ void* PushGUIScreenMessage::GetType()
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
-        GameMessage::GetType();
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     return &s_classInfo;
@@ -33,17 +27,23 @@ void* PushGUIScreenMessage::GetType()
 
 // From src/Messaging/0x0051B2A0_PushGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x0051B2A0
-void* PushGUIScreenMessage::InitType()
+void PushGUIScreenMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
-        GameMessage::GetType();
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if (s_classInfo.id == -1) {
-        GameMessage::GetType();
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x0051B300_PushGUIScreenMessage_PushGUIScreenMessage_constPushGUIScreenMessage.cpp

@@ -23,7 +23,7 @@ void* PauseMessage::GetType()
 
 // From src/Messaging/0x007747A0_PauseMessage_InitType.cpp
 // FUNCTION: 0x007747A0
-void * PauseMessage::InitType()
+void PauseMessage::InitType()
 {
     if ((PauseMessage::GetType::s_guard & 1) == 0) {
         PauseMessage::GetType::s_guard = PauseMessage::GetType::s_guard | 1;
@@ -37,7 +37,7 @@ void * PauseMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x00778670_PauseMessage_Create.cpp

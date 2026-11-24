@@ -1,7 +1,5 @@
 // GetType's initialization guards are not yet declared by the message header.
-#define s_classInfo s_classInfo; struct GetType { static int s_guard; }
 #include "NextPageMessage.h"
-#undef s_classInfo
 
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"

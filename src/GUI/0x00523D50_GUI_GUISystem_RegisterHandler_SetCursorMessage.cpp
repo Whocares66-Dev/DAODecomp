@@ -9,12 +9,11 @@ class IGUISystem {
 public:
     static void* StaticClassIdPtr();
 };
-extern ClassInfoNode DAT_00BF0C2C;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace Registration {
 class GUISystem : public GUI::GUISystem {
 public:
-    static ClassInfoNode s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     void RegisterHandler_SetCursorMessage();
     bool HandleMessage_SetCursorMessage(const GUI::SetCursorMessage& message);
     __forceinline static void* GetClassInfo() {
@@ -27,13 +26,12 @@ public:
     }
 };
 }
-ClassInfoNode Registration::GUISystem::s_classInfo;
-ClassInfoNode GUI::SetCursorMessage::s_classInfo;
-extern unsigned DAT_00C31628;
-__forceinline ClassInfoNode* SetCursorType() {
-    if ((DAT_00C31628 & 1) == 0) {
-        DAT_00C31628 |= 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &DAT_00BF0C2C;
+Messages::ClassInfo Registration::GUISystem::s_classInfo;
+Messages::ClassInfo GUI::SetCursorMessage::s_classInfo;
+__forceinline Messages::ClassInfo* SetCursorType() {
+    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0) {
+        GUI::SetCursorMessage::GetType::s_guard |= 1;
+        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &GUI::SetCursorMessage::s_classInfo;
 }

@@ -7,9 +7,7 @@
 #define DAOH_TYPEINFO_0 s_classInfo
 #define DAOH_TYPEINFO_1 s_classInfo; struct GetType { static int s_guard; }
 #define DAOH_TYPEINFO_2 s_classInfo
-#define s_classInfo DAOH_JOIN(DAOH_TYPEINFO_, __COUNTER__)
 #include "TeleportPlayerMessage.h"
-#undef s_classInfo
 #undef DAOH_TYPEINFO_2
 #undef DAOH_TYPEINFO_1
 #undef DAOH_TYPEINFO_0

@@ -1,6 +1,5 @@
 #include <xmmintrin.h>
 #include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
-namespace Math { struct __declspec(align(16)) Vector4f { float x,y,z,w; }; }
 extern CameraRigBehaviour* DAT_00c33ae4;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {

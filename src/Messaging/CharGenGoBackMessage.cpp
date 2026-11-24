@@ -23,7 +23,7 @@ void* CharGenGoBackMessage::GetType()
 
 // From src/Messaging/0x00775960_CharGenGoBackMessage_InitType.cpp
 // FUNCTION: 0x00775960
-void * CharGenGoBackMessage::InitType()
+void CharGenGoBackMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,7 @@ void * CharGenGoBackMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x00779200_CharGenGoBackMessage_Create.cpp

@@ -3,12 +3,7 @@
 #define vf50() *vf50()
 #include "CGameObject.h"
 #undef vf50
-// Supply the default constructors missing from the shared declaration.
-#define vf0C() vf0C(); Message()
-#define GetName() GetName(); OpenStoreMessage() {}
 #include "OpenStoreMessage.h"
-#undef GetName
-#undef vf0C
 
 namespace Messages {
 bool Send(void* param_1, void* param_2);

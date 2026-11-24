@@ -3,13 +3,8 @@
 #include "MessageRegistry.h"
 // Forward-declare the nested type metadata alongside each class-info record.
 // The header defines the derived GetType record but omits the base guard.
-#define s_classInfo s_classInfo; struct GetType
 #include "ActivateLinearTargetModeMessage.h"
-#undef s_classInfo
 
-struct Messages::GameMessage::GetType {
-    static int s_guard;
-};
 
 
 struct ClassInfo {

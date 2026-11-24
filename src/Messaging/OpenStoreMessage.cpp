@@ -18,13 +18,13 @@ void* OpenStoreMessage::GetType()
 
 // From src/Messaging/0x0064DD20_OpenStoreMessage_InitType.cpp
 // FUNCTION: 0x0064DD20
-void* OpenStoreMessage::InitType()
+void OpenStoreMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
+    
 }
 
 // From src/Messaging/0x00652780_OpenStoreMessage_Clone.cpp

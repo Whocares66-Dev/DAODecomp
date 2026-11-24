@@ -3,9 +3,9 @@
 #include <xmmintrin.h>
 #include <vector>
 #include <string>
+#include "Math/Vector4f.h"
 
 namespace ECBase { class ECString; }
-namespace Math { __declspec(align(16)) struct Vector4f { float x, y, z, w; }; }
 
 namespace EclipsePrivate {
 class CContentBank;

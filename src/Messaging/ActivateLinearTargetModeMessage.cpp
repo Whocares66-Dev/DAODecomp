@@ -23,7 +23,7 @@ void* ActivateLinearTargetModeMessage::GetType()
 
 // From src/Messaging/0x00772340_ActivateLinearTargetModeMessage_InitType.cpp
 // FUNCTION: 0x00772340
-void* ActivateLinearTargetModeMessage::InitType()
+void ActivateLinearTargetModeMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,7 @@ void* ActivateLinearTargetModeMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
+    
 }
 
 // From src/Messaging/0x007772E0_ActivateLinearTargetModeMessage_Create.cpp
