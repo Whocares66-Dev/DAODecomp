@@ -2,9 +2,16 @@
 
 // Supplement the verified string's missing literal-constructor declaration.
 // This adds no storage and leaves the header's string layout unchanged.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
+}
+
 
 class GameMode {
 public:
@@ -20,7 +27,5 @@ public:
 void GameModeMovie::Enter()
 {
     GameMode::Enter();
-    std::wstring name(L"GameModeMovie");
-    int slot = 0;
-    ((InputModes*)InputModes::Get())->Activate(&slot, &name);
+    ActivateInputMode(0, L"GameModeMovie");
 }

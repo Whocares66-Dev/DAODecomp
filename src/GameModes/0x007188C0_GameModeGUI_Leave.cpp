@@ -1,7 +1,14 @@
 // Supply the wide-pointer constructor missing from the companion string declaration.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef cap
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 
 class Stub {
 public:
@@ -60,9 +67,7 @@ public:
 void GameModeGUI::Leave(int arg)
 {
     {
-        std::wstring name(L"GameModeGUI");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, L"GameModeGUI");
     }
     if (unk95) {
         g_clientExoApp->guiSystem->v16();

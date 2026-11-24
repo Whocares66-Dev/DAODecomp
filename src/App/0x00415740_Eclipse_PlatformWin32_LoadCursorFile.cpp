@@ -5,9 +5,7 @@ template<class K, class V> class map { public: unsigned char insert(const K&, co
 }
 class String { public: std::wstring ToLowerAscii(); };
 namespace ECFileAccess { class Aliases { public: static Aliases* Get(); std::wstring Path(const std::wstring&); }; }
-#define std CursorMapStorage
 #include "NamedWStringMap.h"
-#undef std
 namespace Eclipse { class PlatformWin32 { public: void LoadCursorFile(String*); char pad0[0x64]; NamedWStringMap cursors; }; }
 // FUNCTION: 0x00415740
 void Eclipse::PlatformWin32::LoadCursorFile(String* name) {

@@ -3,7 +3,7 @@
 #include "InputModes.h"  // verified class header (tools/adopt.py)
 // The verified string declaration omits the wide-literal construction entry.
 // Reuse its layout and destruction, binding the omitted overload at 0x004C2480.
-class FUN_004C2480 : public std::wstring {
+class FUN_004C2480 : public ECBase::ECString {
 public:
     FUN_004C2480(const wchar_t* s);
 };
@@ -25,5 +25,5 @@ void GameModeFixed::Enter()
     GameMode::Enter();
     FUN_004C2480 name(L"GameModeFixed");
     int slot = 0;
-    ((InputModes*)InputModes::Get())->Activate(&slot, &name);
+    ((InputModes*)InputModes::Get())->Activate(&slot, name);
 }

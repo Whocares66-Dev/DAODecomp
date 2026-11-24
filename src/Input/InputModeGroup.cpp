@@ -1,7 +1,5 @@
 #include "../../include/InputModeGroup.h"
 
-void __cdecl _invalid_parameter_noinfo();
-
 // From src/Input/0x0088E690_InputModeGroup_SetAllowAllText.cpp
 // FUNCTION: 0x0088E690
 void InputModeGroup::SetAllowAllText(bool value)
@@ -11,33 +9,18 @@ void InputModeGroup::SetAllowAllText(bool value)
 
 // From src/Input/0x0088EC00_InputModeGroup_AllowsInput.cpp
 // FUNCTION: 0x0088EC00
-bool InputModeGroup::AllowsInput(int* key)
+bool InputModeGroup::AllowsInput(unsigned int* key)
 {
-    unsigned iVar1 = (unsigned)p1.m.head;
-    unsigned it[2];
-    unsigned* puVar2 = p1.m.find(it, (const unsigned int*)key);
-    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&p1.m)
-    {
-        _invalid_parameter_noinfo();
-    }
-    return puVar2[1] != iVar1;
+    return p1.map.find(*key) != p1.map.end();
 }
 
 // From src/Input/0x0088EC40_InputModeGroup_BarsInput.cpp
 // FUNCTION: 0x0088EC40
-int InputModeGroup::BarsInput(int* key)
+int InputModeGroup::BarsInput(unsigned int* key)
 {
     if (!unk1 || AllowsInput(key))
     {
-        std::map<unsigned int, unsigned int>* m = &p2.m;
-        unsigned iVar1 = (unsigned)m->head;
-        unsigned it[2];
-        unsigned* puVar2 = m->find(it, (const unsigned int*)key);
-        if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)m)
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (puVar2[1] == iVar1)
+        if (p2.map.find(*key) == p2.map.end())
         {
             return 0;
         }
@@ -51,14 +34,7 @@ int InputModeGroup::AllowsText(const ECBase::ECString& text)
 {
     if (!allowAllText)
     {
-        int iVar1 = (unsigned)unkText30.map0.head;
-        unsigned it[2];
-        unsigned* puVar2 = unkText30.map0.find(it, &text);
-        if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText30.map0)
-        {
-            _invalid_parameter_noinfo();
-        }
-        if ((int)puVar2[1] == iVar1)
+        if (unkText30.map.find(text) == unkText30.map.end())
         {
             return false;
         }
@@ -72,15 +48,7 @@ int InputModeGroup::BarsText(const ECBase::ECString& text)
 {
     if (!unk0 || (unsigned char)AllowsText(text))
     {
-        std::map<ECBase::ECString, bool>* m = &unkText5c.map0;
-        unsigned iVar1 = (unsigned)m->head;
-        unsigned it[2];
-        unsigned* puVar2 = m->find(it, &text);
-        if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)m)
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (puVar2[1] == iVar1)
+        if (unkText5c.map.find(text) == unkText5c.map.end())
         {
             return 0;
         }
@@ -92,18 +60,9 @@ int InputModeGroup::BarsText(const ECBase::ECString& text)
 // FUNCTION: 0x0088F750
 void InputModeGroup::AllowInput(unsigned int* input)
 {
-    unsigned iVar1 = (unsigned)p1.m.head;
-    unsigned buf[5];
-    unsigned* puVar2 = p1.m.find(buf, input);
-    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&p1.m)
+    if (p1.map.find(*input) == p1.map.end())
     {
-        _invalid_parameter_noinfo();
-    }
-    if (puVar2[1] == iVar1)
-    {
-        buf[0] = *input;
-        ((unsigned char*)buf)[4] = 1;
-        p1.m.FUN_00842950((void*)&buf[2], buf);
+        p1.map.insert(std::pair<const unsigned int, bool>(*input, true));
     }
 }
 
@@ -111,55 +70,31 @@ void InputModeGroup::AllowInput(unsigned int* input)
 // FUNCTION: 0x0088F7B0
 void InputModeGroup::BarInput(unsigned int* input)
 {
-    int iVar1 = (unsigned)p2.m.head;
-    struct { int key; unsigned char flag; } kf;
-    unsigned* puVar2 = p2.m.find((unsigned*)&kf, input);
-    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&p2.m)
+    if (p2.map.find(*input) == p2.map.end())
     {
-        _invalid_parameter_noinfo();
-    }
-    if ((int)puVar2[1] == iVar1)
-    {
-        unsigned out[3];
-        kf.key = *(int*)input;
-        kf.flag = 1;
-        p2.m.FUN_00842950(out, (const unsigned int*)&kf.key);
+        p2.map.insert(std::pair<const unsigned int, bool>(*input, true));
     }
 }
 
 // From src/Input/0x0088F810_InputModeGroup_Allow.cpp
 // FUNCTION: 0x0088F810
-void InputModeGroup::Allow(void* text)
+void InputModeGroup::Allow(const ECBase::ECString& text)
 {
-    int iVar1 = (unsigned)unkText30.map0.head;
-    unsigned it[2];
-    unsigned* puVar2 = unkText30.map0.find(it, (const ECBase::ECString*)text);
-    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText30.map0)
-    {
-        _invalid_parameter_noinfo();
-    }
-    if ((int)puVar2[1] == iVar1)
+    if (unkText30.map.find(text) == unkText30.map.end())
     {
         unsigned char flag = 1;
-        unkText30.Insert(*(const ECBase::ECString*)text, &flag);
+        unkText30.Insert(text, flag);
     }
 }
 
 // From src/Input/0x0088F860_InputModeGroup_Bar.cpp
 // FUNCTION: 0x0088F860
-void InputModeGroup::Bar(void* text)
+void InputModeGroup::Bar(const ECBase::ECString& text)
 {
-    int iVar1 = (unsigned)unkText5c.map0.head;
-    unsigned it[2];
-    unsigned* puVar2 = unkText5c.map0.find(it, (const ECBase::ECString*)text);
-    if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText5c.map0)
-    {
-        _invalid_parameter_noinfo();
-    }
-    if ((int)puVar2[1] == iVar1)
+    if (unkText5c.map.find(text) == unkText5c.map.end())
     {
         unsigned char flag = 1;
-        unkText5c.Insert(*(const ECBase::ECString*)text, &flag);
+        unkText5c.Insert(text, flag);
     }
 }
 
@@ -198,6 +133,3 @@ InputModeGroup::InputModeGroup()
 InputModeGroup::~InputModeGroup()
 {
 }
-
-
-

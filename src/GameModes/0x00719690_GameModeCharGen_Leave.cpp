@@ -1,11 +1,18 @@
 // Supply the wide-pointer constructor omitted by the recovered string declaration.
-#define cap cap; wstring(const wchar_t*)
 #include "InputModes.h"
-#undef cap
 
 namespace GUI {
 }
 #include <GUI/GUIPaperdoll.h>
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 namespace GUI {
 }
 
@@ -63,9 +70,7 @@ public:
 void GameModeCharGen::Leave(int arg)
 {
     {
-        std::wstring name(L"GameModeCharGen");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, L"GameModeCharGen");
     }
     g_clientExoApp->guiSystem->SetSomething(1);
     GameMode::Leave(arg);

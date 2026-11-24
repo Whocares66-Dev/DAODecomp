@@ -1,7 +1,5 @@
 // The shared wstring declaration omits the narrow-string constructor.
-#define cap cap; wstring(const char*)
 #include "InputModes.h"
-#undef cap
 
 class GuiFSCommand {
 public:
@@ -12,7 +10,7 @@ public:
 // FUNCTION: 0x0051C390
 void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char* text)
 {
-    std::wstring local(text);
+    ECBase::ECString local(text);
     // Group forwards the group pointer returned by GroupAt.
     typedef bool* (InputModes::*GroupLookup)(void*);
     GroupLookup group = reinterpret_cast<GroupLookup>(&InputModes::Group);

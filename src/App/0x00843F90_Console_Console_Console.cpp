@@ -43,9 +43,7 @@ public:
 };
 }
 
-#define std ConsoleMapStorage
 #include "NamedWStringMap.h"
-#undef std
 
 namespace Online {
 class TextTable {

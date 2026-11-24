@@ -1,22 +1,30 @@
 #pragma once
-#include <windows.h>
-#include <xutility>
-#include "NamedWStringMap.h"
-namespace std {
-template<class K, class V> class map { public:
- void* _Lbound(const void* key); void* find(void* out, void* key); unsigned erase(void* key); bool insert(const void* name, const V& group); V* operator[](K* key);
- int unk0; void* head;
+
+#include "ECBase/ECString.h"
+#include "InputModeGroup.h"
+#include "WStringMap.h"
+
+// 0xE8 bytes: the groups by name, the three active slots, and the pushed groups by name. Its groups map's find
+// (0x0088ECA0) and operator[] (0x008909D0) are out of line: src/ThirdParty_STL/0x0088ECA0_std_map_find.cpp.
+class InputModes {
+public:
+    // The library's InputModes::GroupByName (constructor 0x00890E50, destructor 0x00890F00).
+    typedef WStringMap<InputModeGroup> GroupByName;
+
+    InputModes();
+    static InputModes* Get();
+
+    bool AllowsInput(unsigned int* input);
+    bool AllowsText(const ECBase::ECString& text);
+    void Pop(const ECBase::ECString& name);
+    void DefineGroup(const ECBase::ECString& name);
+    InputModeGroup& Group(const ECBase::ECString& name);
+    void Activate(int* slot, const ECBase::ECString& name);
+    void Push(const ECBase::ECString* name);
+    void Deactivate(int* slot, const ECBase::ECString& name);
+
+    GroupByName groupByName;     // +0x00
+    InputModeGroup* slots[3];    // +0xB0
+    WStringMap<void*> map;       // +0xBC: the pushed groups by name (InputModeGroup*)
 };
-}
-class InputModeGroup { public:
- InputModeGroup(); InputModeGroup(const InputModeGroup&); InputModeGroup& operator=(const InputModeGroup&); ~InputModeGroup();
- bool AllowsInput(const std::wstring&); bool BarsInput(const std::wstring&); bool AllowsText(const std::wstring&); bool BarsText(const std::wstring&);
- int pad0[0x22];
-};
-class InputModes { public:
- class GroupByName { public: GroupByName(InputModeGroup); ~GroupByName(); std::map<std::wstring, InputModeGroup> map; int pad8[(0xb0-8)/4]; };
- InputModes(); static void* Get();
- int* FindName(int*, void*); bool AllowsInput(const std::wstring&); bool AllowsText(const std::wstring&); void Pop(void*); void* GroupAt(void*); void DefineGroup(void*); void Group(void*); void Activate(int*, std::wstring*); void Push(std::wstring*); void Deactivate(int*, void*);
- int* FUN_00890300(int*, InputModes*, int*, const std::pair<const std::wstring, InputModeGroup>&);
- GroupByName groupByName; InputModeGroup* slots[3]; NamedWStringMap map;
-};
+typedef char InputModes_size_must_be_0xE8[sizeof(InputModes) == 0xE8 ? 1 : -1];

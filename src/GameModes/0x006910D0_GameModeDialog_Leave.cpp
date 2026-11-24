@@ -195,7 +195,7 @@ extern Core g_screenFrameBufferEffects;
 __forceinline void DeactivateInputMode(int* slot, const ECBase::ECString& name)
 {
     *slot = 0;
-    ((InputModes*)InputModes::Get())->Deactivate(slot, (void*)&name);
+    ((InputModes*)InputModes::Get())->Deactivate(slot, name);
 }
 
 // FUNCTION: 0x006910D0

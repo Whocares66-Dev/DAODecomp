@@ -2,17 +2,9 @@
 #include "ECBase/ECString.h"
 
 // Isolate incompatible helper declarations in the independently verified headers.
-#define std InputNameTableStd
 #include "Input/InputNameTable.h"
-#undef std
 
-namespace InputModesStd { using InputNameTableStd::wstring; }
-namespace InputModesStd { using std::pair; }
-#define std InputModesStd
-#define InputModeGroup InputModesGroupDeclaration
 #include "InputModes.h"
-#undef InputModeGroup
-#undef std
 
 // Add the out-of-line overloads used here without changing string storage.
 #define size size; unsigned find(wchar_t, unsigned); wstring substr(unsigned, unsigned)

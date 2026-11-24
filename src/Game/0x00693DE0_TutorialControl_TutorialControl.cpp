@@ -135,7 +135,7 @@ __forceinline void ClearTokenObject(const ECBase::ECString& name)
 // it as a string; its address is taken after construction, as in the original).
 __forceinline void PopInputMode(const ECBase::ECString& name)
 {
-    ((InputModes*)InputModes::Get())->Pop((void*)&name);
+    ((InputModes*)InputModes::Get())->Pop(name);
 }
 
 // FUNCTION: 0x00693DE0

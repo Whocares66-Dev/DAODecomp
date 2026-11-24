@@ -18,7 +18,7 @@ namespace InputModesStd { using ::std::pair; }
 
 #pragma pack(push, 1)
 struct __declspec(align(4)) TelemetryLocals {
-    char gap[3]; char copy[sizeof(ResRef)]; std::wstring text;
+    char gap[3]; char copy[sizeof(ResRef)]; ECBase::ECString text;
     inline TelemetryLocals() {}
     inline ~TelemetryLocals() {}
 };
@@ -46,7 +46,7 @@ public:
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned lo, unsigned hi, const std::wstring* buf, int zero);
+    void SendOnlineTelemetry(unsigned lo, unsigned hi, const ECBase::ECString* buf, int zero);
 };
 
 class EclipseGame {
@@ -143,8 +143,8 @@ public:
     CameraRig* cameraRig;
 };
 
-struct GameModeName : std::wstring {
-    inline GameModeName(const wchar_t* s) : std::wstring(s) {}
+struct GameModeName : ECBase::ECString {
+    inline GameModeName(const wchar_t* s) : ECBase::ECString(s) {}
     inline ~GameModeName() {}
 };
 

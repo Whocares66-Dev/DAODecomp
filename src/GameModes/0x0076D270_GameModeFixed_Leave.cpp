@@ -2,9 +2,16 @@
 
 // Use the verified string layout while retaining the out-of-line literal
 // constructor and destructor used by this function.
-#define wstring InputModesWString
 #include "InputModes.h"  // verified class header (tools/adopt.py)
-#undef wstring
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
+// taking them by const reference (AGENTS.md's string rules).
+__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
+{
+    int slot = slotIndex;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, name);
+}
+
 
 namespace std {
 class wstring : public InputModesWString {
@@ -28,9 +35,7 @@ public:
 void GameModeFixed::Leave(int arg)
 {
     {
-        std::wstring name(L"GameModeFixed");
-        int slot = 0;
-        ((InputModes*)InputModes::Get())->Deactivate(&slot, &name);
+        DeactivateInputMode(0, L"GameModeFixed");
     }
     GameMode::Leave(arg);
 }

@@ -9,9 +9,7 @@ public:
     ECBase::ECString* FUN_004C36C0(const wchar_t* text);
 };
 
-#define std CursorMapStorage
 #include "NamedWStringMap.h"
-#undef std
 
 namespace Eclipse {
 class PlatformWin32 {

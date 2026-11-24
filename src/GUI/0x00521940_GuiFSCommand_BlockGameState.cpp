@@ -1,17 +1,9 @@
 #include "InputModeGroup.h"
 
 // These independently consolidated headers carry incompatible private STL stand-ins.
-namespace InputModesStd { using std::pair; }
-#define std InputModesStd
-#define InputModeGroup InputModesGroupLayout
 #include "InputModes.h"
-#undef InputModeGroup
-#undef std
 
-namespace InputNameTableStd { using InputModesStd::wstring; }
-#define std InputNameTableStd
 #include "Input/InputNameTable.h"
-#undef std
 
 class GuiFSCommand {
 public:
