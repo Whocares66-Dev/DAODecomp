@@ -1,19 +1,7 @@
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 
-namespace std {
-template<class T> class vector {
-public:
-    bool empty();
-    T& back();
-    int pad[3];
-};
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
 
 class GuiMovie {
 public:
@@ -25,8 +13,8 @@ namespace GUI {
 class ScaleformManager {
 public:
     char pad0[0x80];
-    std::vector<GuiMovie*> movies;
-    void* FindMovie(const std::wstring& name);
+    ECBase::ECDynArray<GuiMovie*> movies;
+    void* FindMovie(const ECBase::ECString& name);
     void StopDragging(void* movie);
 };
 
@@ -85,7 +73,10 @@ struct DragMsg {
     bool flag;
 };
 
-__forceinline const std::wstring& Ref(const std::wstring& t) { return t; }
+__forceinline const ECBase::ECString& Ref(const ECBase::ECString& t) { return t; }
+
+// The exe calls the vector's empty() out of line (0x0086BEE0, one folded COMDAT for vectors of pointers).
+template<> bool std::vector<GuiMovie*>::empty() const;
 
 // FUNCTION: 0x0060F5E0
 bool GUI::DragonAgeGUISystem::HandleMessage_StopDraggingMessage(void* message)
@@ -93,7 +84,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_StopDraggingMessage(void* message)
     sub194.vf54(0);
     ScaleformManager* mgr = scaleformManager;
     GuiMovie* m = 0;
-    if (!mgr->movies.empty()) m = mgr->movies.back();
+    if (!mgr->movies.empty()) m = mgr->movies.Back();
     if (!m) m = unk234;
     InvokeArg arg;
     if (m) {
