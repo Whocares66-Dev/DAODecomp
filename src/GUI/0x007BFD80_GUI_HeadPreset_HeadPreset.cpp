@@ -1,17 +1,7 @@
-namespace std {
-struct wstring { };
-template<class T> struct vector {
-    int _Myfirst, _Mylast, _Myend, _Myalloc;
-    vector(unsigned int count = 0);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-};
-template<> struct vector<wstring> {
-    int _Myfirst, _Mylast, _Myend, _Myalloc;
-    vector(unsigned int count = 0);
-    ~vector();
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include <vector>
+
 
 namespace GUI {
 class HeadPreset {
@@ -20,12 +10,12 @@ public:
     struct MaterialVector { };
     struct MaterialValue { };
     struct ModelWeight { };
-    std::vector<std::wstring> names;          // +0x00
-    std::vector<std::wstring> names2;         // +0x10
-    std::vector<ModelWeight> weights;         // +0x20
-    std::vector<MaterialValue> values;        // +0x30
-    std::vector<MaterialVector> materials;    // +0x40
-    std::vector<Texture> textures;            // +0x50
+    ECBase::ECDynArray<ECBase::ECString> names;          // +0x00
+    ECBase::ECDynArray<ECBase::ECString> names2;         // +0x10
+    ECBase::ECDynArray<ModelWeight> weights;         // +0x20
+    ECBase::ECDynArray<MaterialValue> values;        // +0x30
+    ECBase::ECDynArray<MaterialVector> materials;    // +0x40
+    ECBase::ECDynArray<Texture> textures;            // +0x50
     HeadPreset();
     ~HeadPreset();
 };
