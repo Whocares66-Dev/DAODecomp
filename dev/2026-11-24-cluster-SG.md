@@ -102,3 +102,27 @@ Still lost (10 functions, 9 units). None of these is proven impossible yet:
 Tools used (in `scratch/sg/`, not committed): `sg.py` (survey, reach, parallel check), `fwd.py` (forwarders),
 `strip.py` (removes private copies), `ren.py` with `rules*.py` (rewrites), `noeh.py`, `fnset.py` (function-level
 comparison), `final_reach.py`.
+
+## SG2 (2026-11-24): the lost functions
+
+Six of the ten are fixed on the real SDK types:
+
+| Function | Fix |
+|---|---|
+| 0x0095B200 | The movie root's "pair" is `GPtr<GFxCharacterHandle>`: RefCount at +0 (non-atomic, `<= 0` deletes), pCharacter at +4, two GASStrings at +8 and +0xC. 0x0097B320 is its out-of-line destructor: it releases the two string nodes, NamePath first. The sprite's id argument is the SDK's `GFxResourceId()` (InvalidId = 0x40000), and the resource AddRef is `GFxResource::AddRef`. SDK flags, no /EHsc. |
+| 0x00981B70 | The private `Ref`/`RefOps` were `GRefCountBaseImpl` and its `GRefCountImpl` table: thiscall add and fastcall release with one argument in ecx are the SDK's GFASTCALL pAddRef/pRelease. `Node`'s old `unkC` is pWeakProxy. The RetainedSlot helpers are back on `.p`, which an earlier scripted rewrite had turned into GPtr calls. |
+| 0x00985B50 | The SDK's conditional form `return set ? pImageDesc : GPtr<...>();` with the conversion to a raw pointer. It matches only without /EHsc, which also fixes the order of the temporary's flag store. |
+| 0x0098BC90 | The file's `GFxTextParagraphFormat::Release()` (an out-of-line guess) hid the inherited inline `GRefCountBaseImpl::Release`. The three calls now name the inherited one. |
+| 0x009256D0 | FontResource is a GFxResource, so the call is `r->AddRef()`: `GFxResource::AddRef` 0x00419120. |
+| 0x009B8570 | `Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Array))`. The environment's inline GetPrototype returns `GASGlobalContext::GetPrototype(type)`, which is out of line in the game at 0x00939640: by value, with a hidden result pointer and the NRVO flag in bl. That form is now declared in GASGlobalContext.h. Inlined, the caller reads the temporary from its frame slot, as the exe does; called directly, it reads it through eax. It needs the SDK flags: with /EHsc the wrapper is not inlined. |
+
+Still lost (4), each with its exe evidence:
+
+- **GFxFontResource constructors 0x00960270 and 0x00960330.** The exe stores GFxResource's pLib=0, the GFxFontResource vftable and pFont=0 (+8, +0, +0xC) before it loads the first argument (0x00960270+0x17..0x20). With the real `GPtr` default constructor, and with the root GFxResource.h base, all three sink below the argument test: the same instructions, in a different order. These were tried:
+  - the SDK-shaped body: pBinding in the init list, then `pFont = pfont` through GPtr::operator=, then pTGData;
+  - without /EHsc;
+  - a volatile null store;
+  - dropping the body's volatile store.
+
+  All were the same or worse. The likely cause is the root GFxResource.h base constructor, which is not the SDK's (its count store and weak-library store differ), so these wait for GFxResource.h to move.
+- **GUI 0x00517C50 and 0x0051A5D0.** They need the complete GFxMovieView and GImageInfoBase from the SDK player headers. Those conflict with the root GFxResource.h (reach 153 units, included by 17 headers) and GFxState.h (reach 56, 14 headers). Moving those two is the next SG step, too large for this round.
