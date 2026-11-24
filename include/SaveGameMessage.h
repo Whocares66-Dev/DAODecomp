@@ -1,29 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message&);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read(void*);
-    static int s_instanceCount;
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    __forceinline GameMessage() : Message() {}
-    __forceinline GameMessage(const GameMessage& other) : Message(other) {}
-    __forceinline void* GetType();
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
-}
 class SaveGameMessage : public Messages::GameMessage {
 public:
     SaveGameMessage();
@@ -35,7 +12,7 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual void Read(void*);
     static void* Create();
     static Messages::ClassInfo s_classInfo;

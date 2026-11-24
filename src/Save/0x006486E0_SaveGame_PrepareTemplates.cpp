@@ -1,8 +1,4 @@
-// These two declarations are present in the registry and lookup implementations,
-// but are missing from the corresponding class headers.
-#define baseAsCleared baseAsCleared; static int s_saveTemplate
 #include "CreaturePropertyAttribute.h"
-#undef baseAsCleared
 
 #include "Gff4/RootedFile.h"
 
@@ -11,17 +7,7 @@
 #include "CAIEvent.h"
 #undef RootedFile
 
-// Keep the depletable header's private copies of the base declarations local
-// to that hierarchy. Only its static template ID is used here.
-#define DerivedFunctionality DepletableDerivedFunctionality
-#define CreatureProperty DepletablePropertyBase
-#define CreaturePropertySimple DepletableSimpleBase
-#define CreaturePropertyAttribute DepletableAttributeBase
 #include "CreaturePropertyDepletable.h"
-#undef CreaturePropertyAttribute
-#undef CreaturePropertySimple
-#undef CreatureProperty
-#undef DerivedFunctionality
 
 class CCTrigger { public: static int s_saveTemplate; };
 class CCTriggerTrap { public: static int s_saveTemplate; };

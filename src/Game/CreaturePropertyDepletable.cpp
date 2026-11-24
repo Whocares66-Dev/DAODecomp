@@ -1,4 +1,5 @@
 #include "../../include/CreaturePropertyDepletable.h"
+#include "CreatureProperties.h"
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
 __declspec(noinline) bool CreaturePropertyAttribute::IsModified()
@@ -149,8 +150,8 @@ void CreaturePropertyDepletable::AddModifier(float value)
 void CreaturePropertyDepletable::SetCurrent(float value)
 {
     current = Math::Clamp(value, GetTotal(), minimumCurrent);
-    if (unk44 != 0) {
-        *(char*)(unk44 + 0x20) = 1;
+    if (owner != 0) {
+        *((char*)owner + 0x20) = 1;
     }
 }
 
@@ -229,7 +230,7 @@ __forceinline void AddSaveField(Gff4::Template* schema, unsigned int id, unsigne
 // FUNCTION: 0x0079D300
 void CreaturePropertyDepletable::DefineSaveStruct(void* templ, void* registry)
 {
-    CreaturePropertyAttribute::DefineSaveStruct(templ, registry);
+    CreaturePropertyAttribute::DefineSaveStruct(static_cast<Gff4::Template*>(templ), registry);
     Gff4::Template* schema = static_cast<Gff4::Template*>(templ);
     AddSaveField(schema, 0x3fae, 8);
     AddSaveField(schema, 0x3faf, 5);
