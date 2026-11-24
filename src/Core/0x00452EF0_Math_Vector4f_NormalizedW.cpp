@@ -1,29 +1,10 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    void NormalizeW();
-    void* NormalizedW(float* source);
-};
-}
-
 // FUNCTION: 0x00452EF0
-void* Math::Vector4f::NormalizedW(float* source) {
-    __declspec(align(16)) Math::Vector4f tmp;
-    float a = source[0];
-    float b = source[1];
-    float c = source[2];
-    float d = source[3];
-    tmp.x = a;
-    tmp.y = b;
-    tmp.z = c;
-    tmp.w = d;
+Math::Vector4f* Math::Vector4f::NormalizedW(const float* source) {
+    Math::Vector4f tmp(source[0], source[1], source[2], source[3]);
     tmp.NormalizeW();
-    *(__m128*)this = *(__m128*)&tmp;
+    v = tmp.v;
     return this;
 }

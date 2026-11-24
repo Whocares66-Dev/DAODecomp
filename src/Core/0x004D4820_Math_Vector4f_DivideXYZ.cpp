@@ -1,20 +1,10 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static void* DivideXYZ(void* out, void* v, float s);
-};
-}
-
 // FUNCTION: 0x004D4820
-void* __cdecl Math::Vector4f::DivideXYZ(void* out, void* v, float s) {
-    float* o = (float*)out;
-    float* p = (float*)v;
+Math::Vector4f* __cdecl Math::Vector4f::DivideXYZ(Vector4f* out, const Vector4f* v, float s) {
+    float* o = &out->x;
+    const float* p = &v->x;
     float r = 1.0f / s;
     o[0] = p[0];
     o[1] = p[1];
