@@ -15,15 +15,8 @@
 namespace Core {
 class Vector { public: template<class T> bool VectorContains(const T&); template<class T> void VectorReserveIfLarger(unsigned); template<class T> void VectorRemoveValue(T); template<class T> void ListRemoveValue(T*); };
 }
-namespace Animation { class AnimationManager { public:
-virtual void vf00();
-virtual void vf01();
-virtual void vf02();
-virtual void vf03();
-virtual void vf04();
-virtual void vf05();
-virtual void vf06();
-virtual Multithreading::SynchSafePointer<int> GetTree(const ECBase::ECString&); static AnimationManager* Get(); }; }
+
+namespace Animation { class AnimationTree; }
 class IAnimatable { public:
 virtual void vf00();
 virtual void vf04();
@@ -31,7 +24,7 @@ virtual void vf08();
 virtual void vf0C();
 virtual void vf10();
 virtual void vf14();
-virtual bool SetTree(Multithreading::SynchSafePointer<int>);
+virtual bool SetTree(Multithreading::SynchSafePointer<Animation::AnimationTree>);
 virtual void vf1C();
 virtual bool vf20(const ECBase::ECString&, void*, float, float);
 virtual void vf24();

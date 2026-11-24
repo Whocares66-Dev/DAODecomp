@@ -1,13 +1,6 @@
+#include "Animation/AnimationManager.h"
 extern double DAT_00ADE210;
-namespace Animation {
-class AnimationManager {
-public:
-    virtual void unk0();
-    virtual void unk4();
-    virtual void SetDouble(double v);
-    static AnimationManager* Get();
-};
-}
+
 
 class Disposable {
 public:
@@ -36,7 +29,7 @@ void EclipseGame::FrameStep()
     static volatile float s_smoothedFps;
     unkB4->SetFloat(unk254);
     unkBC = unkB4->GetFloat();
-    Animation::AnimationManager::Get()->SetDouble((double)unkB4->GetFloat2());
+    Animation::AnimationManager::Get()->Update((double)unkB4->GetFloat2());
     if (!(unkBC > 0.0f))
         return;
     float s = s_smoothedFps;

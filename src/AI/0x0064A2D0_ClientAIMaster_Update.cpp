@@ -1,3 +1,4 @@
+#include "Animation/AnimationManager.h"
 #include <windows.h>
 #include "CProjectileManager.h"
 #include "ObjectTimer.h"
@@ -54,15 +55,7 @@ public:
     void Update(float dt, bool forceWhilePaused);
 };
 
-namespace Animation {
-class AnimationManager {
-public:
-    V(00) V(01) V(02) V(03) V(04) V(05) V(06) V(07)
-    V(08) V(09) V(10) V(11) V(12) V(13) V(14) V(15)
-    virtual void ClearEvents(bool a) {}
-    static AnimationManager* Get();
-};
-}
+
 
 #include "Stub.h"
 

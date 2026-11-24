@@ -1,3 +1,4 @@
+#include "Animation/AnimationManager.h"
 // Candidate for 0x005D5540 CClientExoApp::SetWorldClocksStopped.
 
 // WorldTimer's private GFF helper uses a different legacy vector declaration.
@@ -55,9 +56,7 @@ void CClientExoApp::SetWorldClocksStopped(bool paused)
             worldTimer->Unfreeze();
         }
         Animation::AnimationManager* anim = Animation::AnimationManager::Get();
-        // vf05 is the pause slot; its header has an unspecified argument list.
-        typedef void (__thiscall *PauseMethod)(Animation::AnimationManager*, bool);
-        (*reinterpret_cast<PauseMethod**>(anim))[5](anim, paused);
+        anim->SetPaused(paused);
         GraphicsObj* g = g_graphics;
         Graphics::ISceneInstance* scene = g->vf24();
         if (scene != 0) {

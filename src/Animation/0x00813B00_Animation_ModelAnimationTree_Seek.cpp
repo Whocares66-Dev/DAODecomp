@@ -30,29 +30,6 @@ public:
 
 
 
-namespace Stub {
-class NodeHolder {
-public:
-	Animation::AnimationTree* GetDword_0x0();
-	int pad0[2];
-};
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-	unsigned size() const {
-		return first == 0 ? 0 : (unsigned)(last - first);
-	}
-	int pad0;
-	T* first;
-	T* last;
-	int pad1;
-	static T s_default;
-};
-}
-
 namespace Animation {
 class IModelAnimationTree {
 public:
@@ -113,7 +90,7 @@ public:
 	virtual int FindNode(const void* nameKey);
 
 	GraphicsStructures::Object* model;
-	Stub::NodeHolder unk8;
+	Multithreading::SynchSafePointer<AnimationTree> unk8;
 	ECBase::ECDynArray<Entry> entries;
 };
 }
@@ -124,11 +101,11 @@ using namespace Animation;
 bool ModelAnimationTree::Seek(void* name, float seconds, bool fireEvents)
 {
 	int idx = FindNode(name);
-	Node* records = unk8.GetDword_0x0()->unk18;
+	AnimationTree::Node* records = unk8.Get()->nodes;
 	if (idx != -1) {
 		Entry* e;
 		if ((unsigned int)idx < entries.size()) {
-			e = entries.first + idx;
+			e = entries.RawFirst() + idx;
 		} else {
 			e = &ECBase::ECDynArray<Entry>::s_default;
 		}
@@ -137,7 +114,7 @@ bool ModelAnimationTree::Seek(void* name, float seconds, bool fireEvents)
 			e->unk30 = e->playhead;
 			e->SetTime(&seconds);
 			if (fireEvents && e->alive && e->weight > 0.0f) {
-				e->FireEvents(model->sink.GetSinkHandle(), unk8.GetDword_0x0()->GetNodeName(idx), (unsigned int)records[idx].pad[2], 0.10000000149011612);
+				e->FireEvents(model->sink.GetSinkHandle(), unk8.Get()->GetNodeName(idx), (unsigned int)records[idx].eventFlags, 0.10000000149011612);
 				e->SetPreviousTime(&seconds);
 			}
 			return true;

@@ -1,17 +1,8 @@
+#include "Animation/AnimationManager.h"
 #include "Animation/AnimationTask.h"
 #include "GraphicsStructures/Object.h"
 
-namespace Animation {
-class AnimationManager {
-public:
-    static AnimationManager* Get();
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual float GetFrameDelta(bool key);
-};
-}
+
 
 // From src/Animation/0x008154A0_Animation_AnimationTask_AnimationTask.cpp
 // FUNCTION: 0x008154A0
@@ -35,7 +26,7 @@ int Animation::AnimationTask::Execute(float unused)
     GraphicsStructures::Object* o = this->object;
     Animation::AnimationManager* mgr = Animation::AnimationManager::Get();
 
-    double dt = (double)mgr->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed;
+    double dt = mgr->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed;
     this->object->UpdatePhase(dt, 0x100);
     this->object->UpdatePhase(dt, 1);
     if (this->object->IsVisible() || this->object->TakeNewOrSwappedFlag()) {

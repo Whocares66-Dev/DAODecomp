@@ -1,12 +1,4 @@
-namespace Animation {
-class AnimationManager {
-public:
-    double GetFrameDelta(bool game);
-    int pad0[0x80 / 4];
-    double frameDelta80;
-    double frameDelta88;
-};
-}
+#include "Animation/AnimationManager.h"
 
 // FUNCTION: 0x00810340
 double Animation::AnimationManager::GetFrameDelta(bool game)

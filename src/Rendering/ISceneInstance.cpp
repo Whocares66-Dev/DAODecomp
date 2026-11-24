@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "Animation/AnimationManager.h"
 #include "../../include/Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
 #include "Physics/PhysicsScene.h"
@@ -796,7 +797,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject* object, void* paren
  if (lacks && !has) object->BakeStatic();
  else if (has) {
  Animation::AnimationManager* mgr=Animation::AnimationManager::Get();
- Multithreading::SynchSafePointer<int> tree=mgr->GetTree(*(ECBase::ECString*)(q+16)+L".anb");
+ Multithreading::SynchSafePointer<Animation::AnimationTree> tree=mgr->GetTree(*(ECBase::ECString*)(q+16)+L".anb");
  // IBaseObject slot 19 (0x0054F790, Object::AsAnimatable: lea eax,[ecx-8]) is not settled in IBaseObject.h
  typedef ::IAnimatable* (__thiscall *AsAnimatableFn)(Graphics::IBaseObject*);
  if (tree.target && ((AsAnimatableFn)(*(void***)object)[19])(object)->SetTree(tree) && ((AsAnimatableFn)(*(void***)object)[19])(object)->vf20(*(ECBase::ECString*)(q+16),q+9,1.0f,0.0f)) ((AsAnimatableFn)(*(void***)object)[19])(object)->vf48(*(ECBase::ECString*)(q+16),q+9,1.0f,-1.0f);

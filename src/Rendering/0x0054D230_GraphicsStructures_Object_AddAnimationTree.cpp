@@ -1,22 +1,9 @@
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-private:
-    int pad[7];
-};
-
-
-}
+// The exe pushes the tree through std::vector<unsigned int>::push_back out of line (0x0049D170).
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 
 namespace GraphicsStructures { class Object; }
-
-namespace Stub {
-void* Get();
-}
 
 namespace Animation {
 class ModelAnimationTree {
@@ -39,9 +26,9 @@ public:
     virtual void GetAnimationTask();
     virtual void UpdateAnimationNow();
     virtual void FindNodeByName();
-    virtual Animation::ModelAnimationTree* FindAnimationTree(const std::wstring& name);
+    virtual Animation::ModelAnimationTree* FindAnimationTree(const ECBase::ECString& name);
     virtual bool AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree);
-    __forceinline bool HasTree(const wchar_t* key) { std::wstring name(key); return FindAnimationTree(name) != 0; }
+    __forceinline bool HasTree(const wchar_t* key) { return FindAnimationTree(key) != 0; }
 private:
     int pad0[(0x17c - 4) / 4];
     std::vector<unsigned int> animationTrees;

@@ -1,14 +1,5 @@
-namespace Animation {
-class AnimationManager {
-public:
-    virtual ~AnimationManager();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual double GetDelta(bool game);
-    static AnimationManager* Get();
-};
-}
+#include "Animation/AnimationManager.h"
+
 
 namespace GraphicsStructures {
 class Object {
@@ -26,5 +17,5 @@ private:
 double GraphicsStructures::Object::GetFrameDelta()
 {
     Animation::AnimationManager* mgr = Animation::AnimationManager::Get();
-    return mgr->GetDelta(!((flags >> 13) & 1)) * animationSpeed;
+    return mgr->GetFrameDelta(!((flags >> 13) & 1)) * animationSpeed;
 }

@@ -1,41 +1,8 @@
-// Keep the verified string header's STL vector separate from AnimationTree's vector.
-#define vector vcvector
-#define wstring VerifiedWString
+#include "Animation/AnimationTree.h"
 #include "ECBase/ECString.h"
-#undef vector
-#undef wstring
-// The SDK and compiler disagree on the pointer types of these unused intrinsics.
-#define _interlockedbittestandset animation_bittestandset
-#define _interlockedbittestandreset animation_bittestandreset
-#include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
 
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-
-// Preserve the out-of-line string calls used by this function while taking
-// the string representation from the verified header.
-namespace std {
-class wstring : public VerifiedWString {
-public:
-    wchar_t gsBuffer[0];
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    void* append(const std::wstring&);
-    void* append(const wchar_t*);
-};
-}
-
-namespace ECBase {
-void __cdecl ECStringFormat(void* dest, unsigned short* format, ...);
-template<class T> class ECDynArray {
-public:
-	void InsertAt(const T& value, unsigned int index);
-	static T s_default;
-};
-}
-
-#include "Stub.h"
+// The exe pushes each line through std::vector<ECString>::push_back out of line.
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 
 namespace Animation {
 
@@ -66,7 +33,9 @@ public:
 	__forceinline unsigned size() const { int b = entriesBegin; if (!b) return 0; return (entriesEnd-b)/0x34; }
 	void DumpDebug(void* outLines);
 
-	int pad0[5];
+	int pad0[2];
+	Multithreading::SynchSafePointer<AnimationTree> tree;  // +8
+	int pad10[1];
 	int volatile entriesBegin;
 	int volatile entriesEnd;
 };
@@ -78,9 +47,9 @@ using namespace Animation;
 void ModelAnimationTree::DumpDebug(void* outLines)
 {
 	void* dc = outLines;
-	std::wstring line;
-	std::wstring nodes(L"     Nodes: | ");
-	std::wstring fmt;
+	ECBase::ECString line;
+	ECBase::ECString nodes(L"     Nodes: | ");
+	ECBase::ECString fmt;
 	bool hasNodes = false;
 	struct { float w; volatile int off; } state;
 	state.off = 0;
@@ -100,7 +69,7 @@ head:
 		if (e->GetClipLength() < 0.0f) {
 			if (state.w > 0.0f) {
 			hasNodes = true;
-			const wchar_t* name = (const wchar_t*)((AnimationTree*)((Stub*)((char*)this + 8))->GetDword_0x0())->GetNodeName(i);
+			const wchar_t* name = (const wchar_t*)tree.Get()->GetNodeName(i);
 			nodes.append(name);
 			ECBase::ECString::Format(&fmt, (unsigned short*)L" %.4f | ", (double)state.w);
 			nodes.append(fmt);
@@ -108,12 +77,12 @@ head:
 			}
 		} else {
 			if (e->alive) {
-				((ECBase::ECString*)&line)->Assign(L"     ");
+				line.Assign(L"     ");
 				if (state.w > 0.0f) {
 					line.append(L"..........");
 				}
 				if (e->GetClipLength() > -1.0f) {
-					const wchar_t* name = (const wchar_t*)((AnimationTree*)((Stub*)((char*)this + 8))->GetDword_0x0())->GetNodeName(i);
+					const wchar_t* name = (const wchar_t*)tree.Get()->GetNodeName(i);
 					line.append(name);
 					line.append(L"");
 					unsigned short ph = e->GetPlayhead();
@@ -121,7 +90,7 @@ head:
 					ECBase::ECString::Format(&fmt, (unsigned short*)L"   \tPos: %.2f   \tWt: %.4f", (double)pos, (double)state.w);
 					line.append(fmt);
 				}
-				((std::vector<std::wstring>*)dc)->push_back(line);
+				((ECBase::ECDynArray<ECBase::ECString>*)dc)->push_back(line);
 			}
 		}
 		i = i + 1;
@@ -130,7 +99,7 @@ head:
 	}
 done:
 	if (hasNodes) {
-		((ECBase::ECDynArray<std::wstring>*)dc)->InsertAt(nodes, 0);
+		((ECBase::ECDynArray<ECBase::ECString>*)dc)->InsertAt(nodes, 0);
 	}
 }
 

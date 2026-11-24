@@ -1,29 +1,15 @@
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-namespace Multithreading {
-
-}
-
-namespace Animation {
-class AnimationManager {
-public:
-    void DeleteEventList() throw();
-    int pad0[2];
-    int count8;
-    int pad1[(0xe0 - 0xc) / 4];
-    int mutexE0;
-    void ClearEvents(unsigned char which);
-};
-}
+#include "Animation/AnimationManager.h"
+#include "Multithreading/ScopedLock.h"
 
 // FUNCTION: 0x0080E3A0
 void Animation::AnimationManager::ClearEvents(unsigned char which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
-    AnimationManager* p = (AnimationManager*)((char*)this + 0xa0);
+    Core::ListQueue<void*>* p = &listA0;
     if ((which & 1) == 0) {
-        p = (AnimationManager*)((char*)this + 0xb0);
+        p = &listB0;
     }
-    if (p->count8 != 0) {
-        p->DeleteEventList();
+    if (p->size() != 0) {
+        reinterpret_cast<AnimationManager*>(p)->DeleteEventList();
     }
 }

@@ -2,14 +2,6 @@
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
-namespace Stub {
-class NodeHolder {
-public:
-	int pad[2];
-	int GetDword_0x0();
-};
-}
-
 namespace GraphicsStructures {
 class Object {
 public:
@@ -63,7 +55,7 @@ public:
 	void EntryRange(void** begin, void** end);
 
 	GraphicsStructures::Object* model;
-	Stub::NodeHolder unk8;
+	Multithreading::SynchSafePointer<AnimationTree> unk8;
 	Entry* entriesBegin;
 	Entry* entriesEnd;
 };
@@ -74,8 +66,8 @@ using namespace Animation;
 // FUNCTION: 0x00814260
 void ModelAnimationTree::Advance(double dt, bool fireEvents)
 {
-	int base = *(int*)(unk8.GetDword_0x0() + 0x18);
-	AnimationTree* tree = (AnimationTree*)unk8.GetDword_0x0();
+	int base = (int)unk8.Get()->nodes;
+	AnimationTree* tree = unk8.Get();
 	GraphicsStructures::Object* obj = model;
 	void* sink = ((GraphicsStructures::IFootprint*)((char*)obj + 8))->vf3C();
 	Entry* p;

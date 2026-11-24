@@ -1,18 +1,12 @@
-#include <list>
-namespace Animation {
-class AnimationManager {
-public:
-    std::list<void*> events;
-    void DeleteEventList() throw();
-};
-}
+#include "Animation/AnimationManager.h"
+
 // FUNCTION: 0x0080E2F0
 void Animation::AnimationManager::DeleteEventList() throw()
 {
-    for (std::list<void*>::iterator it = events.begin(); it != events.end(); ++it) {
+    Core::ListQueue<void*>* queue = reinterpret_cast<Core::ListQueue<void*>*>(this);
+    for (Core::ListQueue<void*>::iterator it = queue->begin(); it != queue->end(); ++it) {
         void* p = *it;
         if (p) ::operator delete(p);
     }
-    events.clear();
+    queue->clear();
 }
-
