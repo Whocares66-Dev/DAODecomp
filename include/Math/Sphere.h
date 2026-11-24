@@ -12,7 +12,6 @@ public:
     void Set(const __m128* c, const float* r);
     Sphere& operator=(const Sphere& other);
     Sphere(const void* center, const void* radius);
-    char pad_0004[0xC];  // +0x4 unproven
     Vector4f center;
     float radius;  // +0x20 own, 5 files
 };
