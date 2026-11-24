@@ -21,16 +21,16 @@ public:
 // FUNCTION: 0x00A4CE40
 int Pathfinding::Pathfinder::SmoothWindow(PathSearch* s, Path** holder) {
     Pathfinding::Path* path = *holder;
-    int n = (int)path->waypoints.first;
+    int n = (int)path->waypoints.RawFirst();
     if (n != 0) {
-        n = ((int)path->waypoints.last - n) / 12;
+        n = ((int)path->waypoints.RawLast() - n) / 12;
     }
     int first = s->unk30;
     int last = first + 10;
     if (last >= n - 1) {
-        int c = *(volatile int*)&path->waypoints.first;
+        int c = *(volatile int*)((char*)&path->waypoints + 4);  // the first word, re-read through a volatile access
         if (c != 0) {
-            c = ((int)path->waypoints.last - c) / 12;
+            c = ((int)path->waypoints.RawLast() - c) / 12;
         }
         last = c - 1;
     }

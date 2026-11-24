@@ -1,9 +1,9 @@
 #include "Pathfinding/Path.h"  // verified class header (tools/adopt.py)
 namespace Pathfinding {
-__forceinline int WaypointCount(const std::vector<Vector3>& waypoints) {
- int f = (int)waypoints.first;
+__forceinline int WaypointCount(const ECBase::ECDynArray<Vector3>& waypoints) {
+ int f = (int)waypoints.RawFirst();
  int n;
- if (f == 0) n = 0; else n = ((int)waypoints.last - f) / 12;
+ if (f == 0) n = 0; else n = ((int)waypoints.RawLast() - f) / 12;
  return n;
 }
 struct PathfinderTailState {
