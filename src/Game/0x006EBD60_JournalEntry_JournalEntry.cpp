@@ -1,32 +1,20 @@
 // Candidate for 0x006EBD60 JournalEntry::JournalEntry.
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk0;
-    int ptr;            // +0x04: SSO buffer or heap pointer
-    int u8[3];
-    unsigned int size;  // +0x14
-    unsigned int cap;   // +0x18
-};
-}
 
 class LocString {
 public:
     LocString();
     int unk0;
     int unk4;
-    std::wstring text;  // +0x8
+    ECBase::ECString text;  // +0x8
     int tail[1];        // size 0x28
 };
 
 namespace ECBase {
 template <class K, class V, class P> class ECHashMap { public: int pad; };
 template <class K> class ECHashParams { public: int pad; };
-class ECString { public: int pad[10]; };
+
 class TlkString { public: int pad[13]; };
 }
 
@@ -125,7 +113,7 @@ template<class T> struct AttributeSize { enum { value = 0x28 }; };
 template<> struct AttributeSize<TlkString> { enum { value = 0x34 }; };
 template<> struct AttributeSize<bool> { enum { value = 0x10 }; };
 template<class K, class V, class P> struct AttributeSize<ECBase::ECHashMap<K,V,P> > { enum { value = 0x3c }; };
-template<class T> struct AttributeValue { typedef std::wstring type; };
+template<class T> struct AttributeValue { typedef ECBase::ECString type; };
 template<> struct AttributeValue<TlkString> { typedef LocString type; };
 template<> struct AttributeValue<bool> { typedef bool type; };
 template<class T, class L = NoMemberLookup, class S = InternalStorage, class N = ObserverNotification>
@@ -180,72 +168,36 @@ public:
     SmartData::Attribute<ECBase::ECString> offerId;
 };
 
+// The original hashes each member name through a reference to the caller's temporary: an inline helper
+// called with a literal (AGENTS.md string rules; a named local would get a /GS buffer cookie).
+static __forceinline void RegisterNamedMember(JournalEntry* self, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
+    self->AddMember(h, attr);
+    self->SetMemberName((ECBase::ECString*)&name, h);
+}
+
 // FUNCTION: 0x006EBD60
 JournalEntry::JournalEntry()
-    : resRef(std::wstring()),
+    : resRef(ECBase::ECString()),
       name(LocString()),
       description(LocString()),
-      parentPlot(std::wstring()),
-      areaTag(std::wstring()),
+      parentPlot(ECBase::ECString()),
+      areaTag(ECBase::ECString()),
       completed(false),
       plotGroup(L""),
       updated(false),
-      offerId(std::wstring())
+      offerId(ECBase::ECString())
 {
     SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup>* self = this;
     unsigned int key;
-    {
-        std::wstring name(L"ResRef");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &resRef);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"Name");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &this->name);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"Description");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &description);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"ParentPlot");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &parentPlot);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"AreaTag");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &areaTag);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"Completed");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &completed);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"PlotGroup");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &plotGroup);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"Updated");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &updated);
-        self->SetMemberName(&name, key);
-    }
-    {
-        std::wstring name(L"OfferId");
-        key = Crc32Wide(name.cap >= 8 ? (void*)name.ptr : (void*)&name.ptr, name.size);
-        self->AddMember(key, &offerId);
-        self->SetMemberName(&name, key);
-    }
+    RegisterNamedMember(this, L"ResRef", &resRef);
+    RegisterNamedMember(this, L"Name", &this->name);
+    RegisterNamedMember(this, L"Description", &description);
+    RegisterNamedMember(this, L"ParentPlot", &parentPlot);
+    RegisterNamedMember(this, L"AreaTag", &areaTag);
+    RegisterNamedMember(this, L"Completed", &completed);
+    RegisterNamedMember(this, L"PlotGroup", &plotGroup);
+    RegisterNamedMember(this, L"Updated", &updated);
+    RegisterNamedMember(this, L"OfferId", &offerId);
 }

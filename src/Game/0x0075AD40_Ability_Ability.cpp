@@ -1,21 +1,11 @@
+#include "ECBase/ECString.h"
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int allocator;
-    union { wchar_t* ptr; int buf[4]; } storage;
-    unsigned size;
-    unsigned capacity;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
-namespace ECBase { struct ECString { int v; }; template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
+namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 struct TlkString { int v; };
 
 namespace Messages {
@@ -56,7 +46,7 @@ template<>
 class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
 public:
     int data[10];
-    Attribute(const std::wstring& v);
+    Attribute(const ECBase::ECString& v);
     ~Attribute();
 };
 template<>
@@ -116,6 +106,16 @@ public:
 template<> __declspec(noinline)
 SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const int& v) throw() { value = v; unk8 = 0; }
 
+// The original hashes each member name through a reference to the caller's temporary: an inline helper
+// called with a literal (AGENTS.md string rules; a named local would get a /GS buffer cookie).
+static __forceinline void RegisterNamedMember(Ability* self, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
+    SmartData::NamedAttribute* ia = self;
+    ia->AddMember(h, attr);
+    ia->SetMemberName((ECBase::ECString*)&name, h);
+}
+
 // FUNCTION: 0x0075AD40
 Ability::Ability()
     : m058(0u),
@@ -123,8 +123,8 @@ Ability::Ability()
     m078(0u),
     m088(0u),
     m098(false),
-    m0A8(std::wstring()),
-    m0D0(std::wstring()),
+    m0A8(ECBase::ECString()),
+    m0D0(ECBase::ECString()),
     m0F8(0u),
     m108(0u),
     m118(0.0f),
@@ -143,32 +143,31 @@ Ability::Ability()
     m1E8(-1),
     m1F8(0)
 {
-    unsigned int h;
-    { std::wstring s(L"ID"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m058); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"AbilityType"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m068); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"UseType"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m078); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"ShowInChargen"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m088); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"RequiresCombatTraining"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m098); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"Name"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m0A8); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"Icon"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m0D0); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"Conditions"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m0F8); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"ConditionMode"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m108); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"Cooldown"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m118); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"Cost"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m128); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"CostUpkeep"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m138); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"CostPerHit"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m148); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"PrereqAbility"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m158); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"PrereqAbilityID"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m168); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"PrereqLevel"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m178); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"PrereqAttributeID"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m188); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"PrereqAttributeValue"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m198); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"Speed"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m1A8); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"GUIType"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m1B8); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"NameStrRef"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m1C8); ia->SetMemberName(&s, h); }
-    if (false) { std::wstring unused(L"unused"); }
-    { std::wstring s(L"DescStrRef"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m1D8); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"TooltipStrRef"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m1E8); ia->SetMemberName(&s, h); }
-    { std::wstring s(L"Rank"); h = Crc32Wide(s.capacity >= 8 ? s.storage.ptr : (void*)&s.storage, s.size); SmartData::NamedAttribute* ia = this; ia->AddMember(h, &m1F8); ia->SetMemberName(&s, h); }
+    RegisterNamedMember(this, L"ID", &m058);
+    RegisterNamedMember(this, L"AbilityType", &m068);
+    RegisterNamedMember(this, L"UseType", &m078);
+    RegisterNamedMember(this, L"ShowInChargen", &m088);
+    RegisterNamedMember(this, L"RequiresCombatTraining", &m098);
+    RegisterNamedMember(this, L"Name", &m0A8);
+    RegisterNamedMember(this, L"Icon", &m0D0);
+    RegisterNamedMember(this, L"Conditions", &m0F8);
+    RegisterNamedMember(this, L"ConditionMode", &m108);
+    RegisterNamedMember(this, L"Cooldown", &m118);
+    RegisterNamedMember(this, L"Cost", &m128);
+    RegisterNamedMember(this, L"CostUpkeep", &m138);
+    RegisterNamedMember(this, L"CostPerHit", &m148);
+    RegisterNamedMember(this, L"PrereqAbility", &m158);
+    RegisterNamedMember(this, L"PrereqAbilityID", &m168);
+    RegisterNamedMember(this, L"PrereqLevel", &m178);
+    RegisterNamedMember(this, L"PrereqAttributeID", &m188);
+    RegisterNamedMember(this, L"PrereqAttributeValue", &m198);
+    RegisterNamedMember(this, L"Speed", &m1A8);
+    RegisterNamedMember(this, L"GUIType", &m1B8);
+    RegisterNamedMember(this, L"NameStrRef", &m1C8);
+    if (false) { ECBase::ECString(L"unused"); }
+    RegisterNamedMember(this, L"DescStrRef", &m1D8);
+    RegisterNamedMember(this, L"TooltipStrRef", &m1E8);
+    RegisterNamedMember(this, L"Rank", &m1F8);
 }
 
 

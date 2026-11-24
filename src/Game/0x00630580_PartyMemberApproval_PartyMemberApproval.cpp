@@ -1,16 +1,6 @@
+#include "ECBase/ECString.h"
 
 
-namespace std {
-struct wstring {
-    int reserved;
-    union { int buf[4]; wchar_t* ptr; } storage;
-    unsigned int size;
-    unsigned int capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wchar_t* c_str() const { const wchar_t* p = storage.ptr; if (capacity < 8) p = (const wchar_t*)storage.buf; return p; }
-};
-}
 
 unsigned int Crc32Wide(const wchar_t* data, int length);
 
@@ -18,7 +8,7 @@ class LocString {
 public:
     LocString();
     int pad0[2];
-    std::wstring text;
+    ECBase::ECString text;
     int unk24;
 };
 
@@ -116,27 +106,21 @@ public:
     DescAttr desc;
 };
 
+// The original hashes each member name through a reference to the caller's temporary: an inline helper
+// called with a literal (AGENTS.md string rules; a named local would get a /GS buffer cookie).
+static __forceinline void RegisterNamedMember(PartyMemberApproval* self, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
+    static_cast<MapAttr*>(self)->AddMember(h, attr);
+    static_cast<MapAttr*>(self)->SetMemberName((ECBase::ECString*)&name, h);
+}
+
 // FUNCTION: 0x00630580
 PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(LocString()) {
     unsigned int h;
-    {
-        std::wstring n(L"ObjectID");
-        h = Crc32Wide(n.c_str(), n.size);
-        static_cast<MapAttr*>(this)->AddMember(h, &objectId);
-        static_cast<MapAttr*>(this)->SetMemberName(&n, h);
-    }
-    {
-        std::wstring n(L"Approval");
-        h = Crc32Wide(n.c_str(), n.size);
-        static_cast<MapAttr*>(this)->AddMember(h, &approval);
-        static_cast<MapAttr*>(this)->SetMemberName(&n, h);
-    }
-    {
-        std::wstring n(L"Desc");
-        h = Crc32Wide(n.c_str(), n.size);
-        static_cast<MapAttr*>(this)->AddMember(h, &desc);
-        static_cast<MapAttr*>(this)->SetMemberName(&n, h);
-    }
+    RegisterNamedMember(this, L"ObjectID", &objectId);
+    RegisterNamedMember(this, L"Approval", &approval);
+    RegisterNamedMember(this, L"Desc", &desc);
 }
 
 
