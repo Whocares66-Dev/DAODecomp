@@ -1,22 +1,16 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#include <string>
-template<> std::basic_string<wchar_t>::basic_string();
-template<> std::basic_string<wchar_t>::~basic_string();
-template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
 
 
 class TintBlock {
 public:
     TintBlock();
-    std::wstring text;
+    ECBase::ECString text;
     int pad[40];
 };
 
-namespace ECBase { namespace ECString {
-void __cdecl Format(void* dest, unsigned short* format, ...);
-} }
 
 class AnimBaseWield;
 class CAppearance;
@@ -42,13 +36,13 @@ public:
 extern CRules* g_rules;
 
 namespace Items {
-std::wstring GetVariationModelName(unsigned short baseItem, unsigned char variation);
+ECBase::ECString GetVariationModelName(unsigned short baseItem, unsigned char variation);
 }
 
 // FUNCTION: 0x006A6940
 bool EquipWeaponModel(unsigned int slot, CAppearance* app, AnimBaseWield* wield, volatile unsigned int p4)
 {
-    std::wstring name;
+    ECBase::ECString name;
     name = Items::GetVariationModelName(app->GetSlotBaseItem((unsigned char)slot), app->GetSlotVariation((unsigned char)slot));
     if (name.size() != 0) {
         ECBase::ECString::Format(&name, (unsigned short*)L"%s%s", L"w_", name.c_str());
