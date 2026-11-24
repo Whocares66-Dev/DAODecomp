@@ -1,17 +1,11 @@
 #include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include <utility>
+
+typedef std::pair<unsigned int, CCVisualEffect*> VfxKept;
 
 namespace ECBase {
-// The pool header does not declare the owning array operations used here.
-template<> struct ECDynArray<unsigned int> : Core::Core {
-    ECDynArray(unsigned int n);
-    void Reserve(unsigned int n);
-    ~ECDynArray();
-    int unk0;
-    unsigned int* first;
-    unsigned int* last;
-    unsigned int* end;
-    static unsigned int s_default;
-};
+template<> void ECDynArray<VfxKept>::Reserve(unsigned int n);
 }
 
 struct ObjectId {
@@ -22,9 +16,9 @@ class VfxManager {
 public:
     VfxManager();
     CCVisualEffectPool pool;
-    std::vector<unsigned int> list44;
-    std::vector<ObjectId> pendingLoads;
-    ECBase::ECDynArray<unsigned int> kept;
+    ECBase::ECDynArray<unsigned int> list44;
+    ECBase::ECDynArray<ObjectId> pendingLoads;
+    ECBase::ECDynArray<VfxKept> kept;
     unsigned int keptCap;
     bool flag78;
 };

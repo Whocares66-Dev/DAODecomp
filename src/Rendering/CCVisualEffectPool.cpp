@@ -1,9 +1,13 @@
 #include <CCVisualEffectPool.h>
-// The pool header already supplies the complete Mutex declaration for this unit.
-#pragma include_alias(<Multithreading/Mutex.h>, <CCVisualEffectPool.h>)
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+template<> void std::vector<void*>::push_back(void* const& value);
+template<> void std::vector<CCVisualEffect*>::resize(size_type n);
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+struct Core {
+    template<class T> int VectorIndexOf(T* value);
+};
 
 
 
@@ -14,7 +18,7 @@ void CCVisualEffectPool::Release(void* effectSlot)
     unsigned int idx;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    idx = slots.VectorIndexOf((unsigned int*)effectSlot);
+    idx = ((Core*)&slots)->VectorIndexOf((unsigned int*)effectSlot);
     if (idx == 0xffffffff)
         return;
     if (idx >= inUse)
@@ -22,8 +26,8 @@ void CCVisualEffectPool::Release(void* effectSlot)
     CCVisualEffect** slot = (CCVisualEffect**)effectSlot;
     (*slot)->~CCVisualEffect();
     inUse = inUse - 1;
-    *slots.At(idx) = *slots.At(inUse);
-    *slots.At(inUse) = *slot;
+    *slots.GetOrDefault(idx) = *slots.GetOrDefault(inUse);
+    *slots.GetOrDefault(inUse) = *slot;
     *slot = 0;
 }
 
@@ -35,8 +39,8 @@ void CCVisualEffectPool::ReleaseAll()
     if (inUse > 0) {
         do {
             CCVisualEffect** ref;
-            if (i < slots.size()) {
-                ref = slots.first + i;
+            if (i < slots.Count()) {
+                ref = slots.RawFirst() + i;
             } else {
                 ref = &ECBase::ECDynArray<CCVisualEffect*>::s_default;
             }
@@ -52,11 +56,11 @@ CCVisualEffectPool::~CCVisualEffectPool()
 {
     ReleaseAll();
     unsigned int i = 0;
-    if (blocks.size() > 0) {
+    if (((std::vector<unsigned int>*)this)->size() > 0) {
         do {
-            ::operator delete(blocks.At(i));
+            ::operator delete(blocks[i]);
             ++i;
-        } while (i < blocks.size());
+        } while (i < ((std::vector<unsigned int>*)this)->size());
     }
 }
 
@@ -70,7 +74,7 @@ bool CCVisualEffectPool::Grow(unsigned int n) {
     unsigned int used = slots.size();
     slots.resize(used+n);
     for (unsigned int i=0; i<n; ++i, ++p)
-        slots.Get(used+i)=p;
+        *slots.GetOrDefault(used+i)=p;
     return true;
 }
 
@@ -85,7 +89,7 @@ CCVisualEffect* CCVisualEffectPool::Acquire()
         unsigned int idx = inUse;
         if (idx < count) {
             inUse = idx + 1;
-            result = *(CCVisualEffect**)slots.At(idx);
+            result = *slots.GetOrDefault(idx);
         } else {
             if (count <= 1) {
                 count = 1;
