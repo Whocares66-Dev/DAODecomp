@@ -1,33 +1,18 @@
-#include "../../include/SafePointerNameMap.h"
+#include "WStringMap.h"
+#include "Multithreading/SynchSafePointer.h"
 
-namespace std {
-template<class K, class V>
-struct map {
-    V* find(void* out, const void* key);
-};
-}
+namespace Graphics { class Texture; }
 
-void __cdecl _invalid_parameter_noinfo();
-
-// From src/Core/0x004F7140_SafePointerNameMap_FindOrDefault.cpp
+// The texture manager's cache of textures by name (TextureManager::FindCachedTexture 0x00845600) is a
+// WStringMap<SynchSafePointer<Graphics::Texture>>; this body folds with every WStringMap of 8-byte values. The
+// iterator is a const_iterator (an iterator reads the result through another register: 70 bytes differ).
 // FUNCTION: 0x004F7140
-void* SafePointerNameMap::FindOrDefault(void* name) {
-    struct Key { int a; int b; } key;
-    Node* n = (Node*)((std::map<int, int>*)this)->find(&key, name);
-    SafePointerNameMap* owner = n->owner;
-    int idx = n->index;
-    int cnt = this->count;
-    if (owner == 0 || owner != this) {
-        _invalid_parameter_noinfo();
-    }
-    if (idx != cnt) {
-        if (owner == 0) {
-            _invalid_parameter_noinfo();
-        }
-        if (idx == owner->count) {
-            _invalid_parameter_noinfo();
-        }
-        return (char*)0 + idx + 0x28;
-    }
-    return (char*)this + 0x28;
+template<class T>
+T& WStringMap<T>::GetOrDefault(const ECBase::ECString& key)
+{
+    typename Map::const_iterator found = map.find(key);
+    return found != map.end() ? const_cast<T&>(found->second) : defaultValue;
 }
+
+template Multithreading::SynchSafePointer<Graphics::Texture>&
+WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >::GetOrDefault(const ECBase::ECString& key);

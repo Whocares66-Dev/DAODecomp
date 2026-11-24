@@ -18,7 +18,7 @@ public:
     // the sorted copy is the call's temporary: its address stays in a register and it dies after the add
     __forceinline int AddUnique(const Template& sorted)
     {
-        int idx = templates.IndexOf((void*)&sorted);
+        int idx = templates.IndexOf(sorted);
         if (idx == -1) {
             idx = templates.size();
             templates.push_back(sorted);

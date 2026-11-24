@@ -1,10 +1,4 @@
-namespace Core {
-template<class K, class V>
-class Map {
-public:
-    V* MapFindValue(const K* key);
-};
-}
+#include "Map.h"
 
 namespace ECResMan {
 class Source {
@@ -18,21 +12,21 @@ public:
 
 class ResMan {
 public:
-    Source* MakeSource(ResMan* owner, unsigned key, int c, int d, int e);
+    Source* MakeSource(ResMan* owner, int key, int c, int d, int e);
 private:
     int sourceCount;
     int pad0[0x1e];
-    char mapStorage[0x60];
+    Map<int, void*> sourceMakers;  // +0x7C, by resource kind: int-keyed (RegisterSourceMaker 0x004C6880 matches only so)
+    char pad90[0x60 - 0x14];
 };
 }
 
 // FUNCTION: 0x004C5BA0
-ECResMan::Source* ECResMan::ResMan::MakeSource(ResMan* owner, unsigned key, int c, int d, int e) {
+ECResMan::Source* ECResMan::ResMan::MakeSource(ResMan* owner, int key, int c, int d, int e) {
     if (*(int*)((char*)owner + 0x14) != 0) {
-        Core::Map<unsigned int, void*>* m = (Core::Map<unsigned int, void*>*)((char*)this + 0x7c);
-        void** fp = m->MapFindValue(&key);
-        if (*fp != 0) {
-            Source* s = (Source*)((Source* (__stdcall*)(ResMan*, int, int, int, int))*fp)(owner, c, 0, d, e);
+        void*& fp = sourceMakers.FindValue(key);
+        if (fp != 0) {
+            Source* s = (Source*)((Source* (__stdcall*)(ResMan*, int, int, int, int))fp)(owner, c, 0, d, e);
             if (s != 0) {
                 if (s->flag69) {
                     return s;

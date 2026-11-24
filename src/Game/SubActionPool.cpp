@@ -5,12 +5,8 @@
 template<> void std::vector<void*>::push_back(void* const& value);
 template<> void std::vector<SubAction*>::resize(size_type n);
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-// ~SubActionPool 0x007A7840 tears both arrays down with the out-of-line _Tidy (0x0046C760, folded across pointer
-// types) and no exception state of their own: the arrays' destructors are inline here (as in CSAreaList.h).
-template<> void std::vector<void*>::_Tidy() throw();
-template<> void std::vector<SubAction*>::_Tidy() throw();
-template<> inline ECBase::ECDynArray<void*>::~ECDynArray() {}
-template<> inline ECBase::ECDynArray<SubAction*>::~ECDynArray() {}
+// ~SubActionPool 0x007A7840 tears both arrays down through ECDynArray.h's out-of-line destructor, which folds with
+// vector::_Tidy (0x0046C760, one body across pointer types).
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 
 namespace Multithreading {

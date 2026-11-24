@@ -30,6 +30,6 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const float* p
 
     unsigned n = children.size();
     for (unsigned i = 0; i < n; i++) {
-        (*(ObjectNodeBlueprint**)children.At(i))->ComputeBindMatrices((const float*)&local_80, (const float*)&local_70);
+        (*(ObjectNodeBlueprint**)children.GetOrDefault(i))->ComputeBindMatrices((const float*)&local_80, (const float*)&local_70);
     }
 }
