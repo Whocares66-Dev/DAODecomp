@@ -193,7 +193,7 @@ Handle Graphics::MaterialObjectManager::GetObject(void* name)
             }
         }
     }
-    result.CommitReference();
+    result.MakeStrong();
 done:
     return result;
 }

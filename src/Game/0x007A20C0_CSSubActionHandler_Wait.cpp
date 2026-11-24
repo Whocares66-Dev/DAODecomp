@@ -1,7 +1,5 @@
 // The shared header names the integer accessor GetFlag; this call targets GetInteger.
-#define GetFlag GetInteger
 #include "SubAction.h"
-#undef GetFlag
 
 class CCObject {
 public:

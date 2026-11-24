@@ -72,8 +72,7 @@ void SubAction::Write(Gff4::BlockRef* structRef)
     structRef->SetInt32(0x415f, &savedField415F);
     structRef->SetInt32(0x4160, &durationMs);
     structRef->SetInt32(0x4161, &startDelayMs);
-    int buf[3];
-    structRef->GetStructField(buf, 0x4162);
+    Gff4::BlockRef buf = structRef->GetStructField(0x4162);
     if (data != 0) {
         bool bl;
         int flag = 0;
@@ -84,7 +83,7 @@ void SubAction::Write(Gff4::BlockRef* structRef)
         } else {
             bl = false;
         }
-        data->WriteToSave(0, 0, buf);
+        data->WriteToSave(0, 0, &buf);
         if (bl) {
             data->SetFlag(0, flag);
         }

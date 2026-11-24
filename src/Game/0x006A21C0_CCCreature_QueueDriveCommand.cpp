@@ -2,20 +2,11 @@
 #include <xmmintrin.h>
 
 // Command.h omits these three CDataArrays member declarations.
-#define GetInteger(index) GetInteger(index); \
-    void SetVector(unsigned int, Math::Vector4f*); \
-    void SetFloat(unsigned int, float); \
-    void SetFlag(unsigned int, int)
 #include "Command.h"
-#undef GetInteger
 
 // Isolate the pool header's abbreviated Command definition. Restore the
 // full Command type before the header declares CommandPool::New().
-#pragma push_macro("Command")
-#define Command PoolCommandRecord
-#define SetSequence __pragma(pop_macro("Command")) SetSequence
 #include "CommandPool.h"
-#undef SetSequence
 
 class ExoSubObj {
 public:

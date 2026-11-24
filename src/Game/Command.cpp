@@ -2,6 +2,7 @@
 #include "../../include/ECBase/ECString.h"
 #include "../../include/LocString.h"
 #include "../../include/Gff4/Template.h"
+#include "../../include/Gff4/RootedFile.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 extern CRules* g_rules;
@@ -108,7 +109,7 @@ int Command::RespectsHoldPosition() {
 int Command::Write(CResGFF* gff, void* a2, Gff4::BlockRef& a3)
 {
     Gff4::BlockRef* blk = &a3;
-    if (blk->unk0 != 0) {
+    if (blk->block != 0) {
         blk->SetUInt8(0x4152, &type);
         blk->SetUInt16(0x4153, &sequence);
         unsigned char temp = (unsigned char)isStatic;
@@ -119,7 +120,7 @@ int Command::Write(CResGFF* gff, void* a2, Gff4::BlockRef& a3)
         }
         if (data != 0) {
             Gff4::BlockRef local = blk->GetStructField(0x4155);
-            if (local.unk0 != 0) {
+            if (local.block != 0) {
                 data->WriteToSave(0, 0, &local);
                 return 1;
             }

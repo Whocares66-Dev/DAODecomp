@@ -1,24 +1,12 @@
 // Candidate for 0x0074DAA0 CCPlaceable::RaisePlaceableCollisionEvent.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-};
-}
-
-class CDataArrays {
-public:
-    void SetObject(int index, unsigned int value);
-    char pad0[0x20];
-    void* field20;
-    void* field24;
-};
+#include <CCPlaceable.h>
 
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();
+    unsigned int type;
+    unsigned int creator;
     char pad1[0x50 - 0x28];
 };
 
@@ -42,9 +30,6 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-#define DAOH_HAS_SmartData_Attribute
-#include <CCPlaceable.h>
-
 // FUNCTION: 0x0074DAA0
 void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
 {
@@ -57,10 +42,10 @@ void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
             CScriptEvent* ev = new CScriptEvent();
             if (ev != 0)
             {
-                ev->field20 = (void*)0x4d;
-                ev->field24 = attr.Get();
+                ev->type = 0x4d;
+                ev->creator = CGameObject_data.Get();
                 ev->SetObject(0, creatureId);
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)attr.Get(), (int)attr.Get(), 10, (int)ev);
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10, (int)ev);
             }
         }
     }

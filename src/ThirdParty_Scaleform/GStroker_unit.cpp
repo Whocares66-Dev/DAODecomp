@@ -19,10 +19,10 @@ void GStrokePath::ClosePath(bool forceClosingArg)
     while(Path.size() > 1)
     {
         if(Path[Path.size()-2].CalcDistance(Path[Path.size()-1])) break;
-        GStrokeVertexType tVar = Path[Path.size()-1];
+        GStrokeVertexType lastVtx = Path[Path.size()-1];
         Path.removeLast();
         Path.removeLast();
-        Path.add(tVar);
+        Path.add(lastVtx);
     }
 
     if(Closed)

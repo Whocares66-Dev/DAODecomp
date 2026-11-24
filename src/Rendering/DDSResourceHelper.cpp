@@ -36,7 +36,7 @@ bool __stdcall TexManager::DDSResourceHelper::LoadResource(void* ddsBytes, unsig
 {
     unsigned char bl = g_graphics->flag;
     Multithreading::SynchSafePointer<int>* h = new Multithreading::SynchSafePointer<int>(0);
-    h->ResourceHandle::operator=(TexManager::TextureManager::Get()->MakeTextureHandle(this, ddsBytes, 0, bl == 0));
+    h->ResourceHandle::operator=(TexManager::TextureManager::Get()->MakeTextureHandle(this, (int)ddsBytes, 0, bl == 0));
     if (h->target != 0) {
         *outObject = h;
         *outObjectSize = 8;

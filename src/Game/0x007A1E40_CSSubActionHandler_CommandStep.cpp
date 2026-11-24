@@ -2,9 +2,7 @@
 
 // Supplement the incomplete CDataArrays interface for this translation unit.
 // Both accessors are nonvirtual and take the same unsigned index.
-#define GetFlag(indexDecl) GetFlag(indexDecl); int GetInteger(indexDecl)
 #include "SubAction.h"
-#undef GetFlag
 
 class CSSubActionHandler {
 public:

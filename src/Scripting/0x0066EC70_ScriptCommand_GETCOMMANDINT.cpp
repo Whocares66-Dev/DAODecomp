@@ -1,10 +1,6 @@
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-};
 
 class CVirtualMachine {
 public:
@@ -35,6 +31,6 @@ int ScriptCommand::GETCOMMANDINT(int, int)
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return -638;
     typedef void (__thiscall *ReleaseCommandCall)(CommandPool*, void*);
-    reinterpret_cast<ReleaseCommandCall>(&CommandPool::ReleaseCommand)((CommandPool*)this, &cmd);
+    ((CommandPool*)((CommandPool*)this))->ReleaseCommand(&cmd);
     return 0;
 }

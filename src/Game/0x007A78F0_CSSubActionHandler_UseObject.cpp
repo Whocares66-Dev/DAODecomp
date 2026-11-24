@@ -3,15 +3,7 @@
 #include <intrin.h>
 #include "CSubActionController.h"
 // Extend the incomplete data-array declaration only in this translation unit.
-#define GetFlag(indexDecl) GetFlag(indexDecl); \
-    virtual bool Equals(const void*); \
-    virtual bool NotEquals(unsigned); \
-    unsigned GetObject(unsigned index); \
-    int GetInteger(unsigned index); \
-    void SetInteger(int index, int value); \
-    int unk4[7]
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#undef GetFlag
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
 #pragma intrinsic(_ReadWriteBarrier)

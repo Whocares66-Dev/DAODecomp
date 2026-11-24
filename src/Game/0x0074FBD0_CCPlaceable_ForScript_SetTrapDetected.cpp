@@ -1,8 +1,3 @@
-class CCObject {
-public:
-    static void UpdateGlow();
-};
-
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x0074FBD0

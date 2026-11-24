@@ -1,3 +1,4 @@
+#include "CCItem.h"
 #include <windows.h>
 
 class GuiMovieView;
@@ -73,10 +74,6 @@ public:
     }
 };
 
-class CCItem {
-public:
-    bool IgnoresRequirements();
-};
 
 class CClientExoApp {
 public:

@@ -1330,19 +1330,6 @@ void GStrokerAA::tessellate()
     }
 }
 
-void GStrokerAA::Tessellate(const GCompoundShape::SPath& srcPathArg)
-{
-    RemoveAll();
-    unsigned iVar;
-    for(iVar = 0; iVar < srcPathArg.GetNumVertices(); iVar++)
-    {
-        const GPointType& vVar = srcPathArg.GetVertex(iVar);
-        Path.AddVertex(GStrokeVertexType(vVar.x, vVar.y));
-    }
-    Path.ClosePath(false);
-    tessellate();
-}
-
 // FUNCTION: 0x009F0C00
 void GStrokerAA::Tessellate(const GCompoundShape& srcShapeArg, int srcStyleArg)
 {

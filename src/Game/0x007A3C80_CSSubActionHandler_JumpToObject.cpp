@@ -3,16 +3,11 @@
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#undef GetObject
 #include <xmmintrin.h>
 #include <intrin.h>
-#define vector EffectsVector
 #include "EffectsHolder.h"
-#undef vector
 // Supplement the incomplete CDataArrays interface without changing its layout.
-#define GetFlag(index) GetObject(index); int GetFlag(index)
 #include "SubAction.h"
-#undef GetFlag
 // Establish the area-list string and resource views before the shared arrival record.
 #include "ResRef.h"
 typedef ResRef AreaListResRef;

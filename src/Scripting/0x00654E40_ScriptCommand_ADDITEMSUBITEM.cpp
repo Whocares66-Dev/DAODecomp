@@ -1,10 +1,7 @@
+#include "CCItem.h"
 #include <windows.h>
 #include "AttachRuneToItemMessage.h"  // verified class header (tools/adopt.py)
 
-class CCItem {
-public:
-    void HandleMessage_AttachRuneToItemMessage(Messages::Message* msg);
-};
 
 class CClientExoApp {
 public:

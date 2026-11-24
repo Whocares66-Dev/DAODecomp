@@ -1,16 +1,10 @@
+#include "CCItem.h"
 class CCItem;
 class CCParty;
 class CCCreature;
 class CCCreatureStats;
 class CreatureProperties;
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    int pad[4];
-    T Get();
-};
-}
 
 class CreatureProperties {
 public:
@@ -27,10 +21,6 @@ public:
     char pad0[0x190];
 };
 
-class CCItem {
-public:
-    void GetRequirement(int index, int* prop, float* value, CCCreature* creature);
-};
 
 class CCCreature {
 public:

@@ -1,9 +1,7 @@
 // Candidate for 0x007A2080 CSSubActionHandler::SpeakStrref.
 
 // This accessor is named GetInteger at 0x00A5A220.
-#define GetFlag GetInteger
 #include "SubAction.h"
-#undef GetFlag
 
 class CSubActionOwner {
 public:

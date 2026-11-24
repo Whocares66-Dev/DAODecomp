@@ -25,8 +25,8 @@ void GFxGlyphSlotQueue::RemoveAll()
     GlyphHTable.clear();
     SlotQueue.RemoveAll();
     ActiveSlots.RemoveAll();
-    for (UInt iVar = 0; iVar < NumUsedBands; ++iVar)
-    Bands[iVar].Slots.RemoveAll();
+    for (UInt bandNo = 0; bandNo < NumUsedBands; ++bandNo)
+    Bands[bandNo].Slots.RemoveAll();
 
     Slots.FreeAll();
     Glyphs.FreeAll();
@@ -562,32 +562,6 @@ void GFxGlyphSlotQueue::UnlockAllGlyphs()
     }
 }
 
-void GFxGlyphSlotQueue::computeGlyphArea(const GFxGlyphNode* glyphArg, UInt* usedArg) const
-{
-    if (glyphArg)
-    {
-        if (glyphArg->Param.pFont)
-        *usedArg += glyphArg->Rect.w * glyphArg->Rect.h;
-
-        computeGlyphArea(glyphArg->pNext, usedArg);
-        computeGlyphArea(glyphArg->pNex2, usedArg);
-    }
-}
-
-UInt GFxGlyphSlotQueue::ComputeUsedArea() const
-{
-    UInt totalUsedVar = 0;
-    const GFxGlyphDynaSlot* slotVar = SlotQueue.GetFirst();
-    while(!SlotQueue.IsNull(slotVar))
-    {
-        UInt usedVar = 0;
-        computeGlyphArea(slotVar->pRoot, &usedVar);
-        totalUsedVar += usedVar;
-        slotVar = SlotQueue.GetNext(slotVar);
-    }
-    return totalUsedVar;
-}
-
 // FUNCTION: 0x009DFC50
 void GFxGlyphSlotQueue::CleanUpTexture(UInt textureIdArg)
 {
@@ -638,37 +612,6 @@ void GFxGlyphSlotQueue::CleanUpFont(const GFxFontResource* fontArg)
     }
 }
 
-GFxGlyphRasterCache::GFxGlyphRasterCache():
-TextureWidth(0),
-TextureHeight(0),
-MaxNumTextures(0),
-MaxSlotHeight(0),
-SlotPadding(0),
-ScaleU(0),
-ScaleV(0),
-GlyphsToUpdate(),
-RectsToUpdate(),
-TexUpdBuffer(),
-TexUpdPacker(0, 0),
-KnockOutCopy(),
-Shape(),
-Rasterizer(),
-ScanlineFilter(4.5f/9.0f, 2.0f/9.0f, 1.0f/19.0f),
-Fitter(),
-SlotQueue()
-{
-    for(UInt iVar = 0; iVar < TexturePoolSize; iVar++)
-    {
-        Textures[iVar].pTexture = 0;
-        Textures[iVar].NumGlyphsToUpdate = 0;
-    }
-}
-
-GFxGlyphRasterCache::~GFxGlyphRasterCache()
-{
-    RemoveAll();
-}
-
 // FUNCTION: 0x009DEF50
 void GFxGlyphRasterCache::RemoveAll()
 {
@@ -677,36 +620,6 @@ void GFxGlyphRasterCache::RemoveAll()
     RectsToUpdate.removeAll();
     TexUpdPacker.Reset();
     SlotQueue.RemoveAll();
-}
-
-void GFxGlyphRasterCache::Init(UInt texWidthArg, UInt texHeightArg, UInt maxNumTexturesArg,
-UInt maxSlotHeightArg, UInt slotPaddingArg,
-UInt texUpdWidthArg, UInt texUpdHeightArg)
-{
-    RemoveAll();
-
-    UInt wVar = (texWidthArg < 64) ? 63 : texWidthArg - 1;
-    UInt hVar = (texHeightArg < 64) ? 63 : texHeightArg - 1;
-    UInt swVar = 0;
-    UInt shVar = 0;
-
-    while(wVar) { ++swVar; wVar >>= 1; }
-    while(hVar) { ++shVar; hVar >>= 1; }
-
-    if (maxNumTexturesArg > TexturePoolSize)
-    maxNumTexturesArg = TexturePoolSize;
-
-    TextureWidth = 1 << swVar;
-    TextureHeight = 1 << shVar;
-    MaxNumTextures = maxNumTexturesArg;
-    MaxSlotHeight = maxSlotHeightArg;
-    SlotPadding = slotPaddingArg;
-    ScaleU = 1.0f / (Float)TextureWidth;
-    ScaleV = 1.0f / (Float)TextureHeight;
-
-    TexUpdBuffer = *new GImage(GImageBase::Image_A_8, (texUpdWidthArg + 3) & ~3, texUpdHeightArg);
-    TexUpdPacker = GFxTextureUpdatePacker(texUpdWidthArg, texUpdHeightArg);
-    SlotQueue.Init(0, maxNumTexturesArg, texWidthArg, texHeightArg, maxSlotHeightArg);
 }
 
 // FUNCTION: 0x009DD890
@@ -748,12 +661,6 @@ UInt textureIdArg)
     return true;
 }
 
-void GFxGlyphRasterCache::InitTextures(GRenderer* renArg)
-{
-    for (UInt iVar = 0; iVar < MaxNumTextures; ++iVar)
-    initTextureIfRequired(renArg, iVar);
-}
-
 // FUNCTION: 0x009DC9D0
 bool GFxGlyphRasterCache::RecreateTexture(UInt textureIdArg)
 {
@@ -779,11 +686,6 @@ void GFxGlyphRasterCache::CleanUpTexture(UInt textureIdArg, bool releaseArg)
         Textures[textureIdArg].pTexture->Release();
         Textures[textureIdArg].pTexture = 0;
     }
-}
-
-void GFxGlyphRasterCache::CleanUpFont(const GFxFontResource* fontArg)
-{
-    SlotQueue.CleanUpFont(fontArg);
 }
 
 // FUNCTION: 0x009DCA00
@@ -1044,79 +946,79 @@ class GFxImgBlurWrapperY
 };
 
 template<class Img, class SumBuf, class ColorBuf>
-void GFx_RecursiveBlur(Img& img, Float radius, SumBuf& sum, ColorBuf& buf)
+void GFx_RecursiveBlur(Img& pic, Float spread, SumBuf& sumArr, ColorBuf& outArr)
 {
-    if (radius < 0.62f)
-    radius = 0.62f;
+    if (spread < 0.62f)
+    spread = 0.62f;
 
-    int w = img.GetWidth();
-    int h = img.GetHeight();
-    int wb = w + int(ceilf(radius));
-    int x, y;
+    int srcW = pic.GetWidth();
+    int srcH = pic.GetHeight();
+    int padW = srcW + int(ceilf(spread));
+    int col, row;
 
-    if (wb < 3)
+    if (padW < 3)
     return;
 
-    Float s = radius * 0.5f;
-    Float q = (s < 2.5f) ?
-    3.97156f - 4.14554f * sqrtf(1 - 0.26891f * s) :
-    0.98711f * s - 0.96330f;
+    Float sigma = spread * 0.5f;
+    Float qv = (sigma < 2.5f) ?
+    3.97156f - 4.14554f * sqrtf(1 - 0.26891f * sigma) :
+    0.98711f * sigma - 0.96330f;
 
-    Float q2 = q * q;
-    Float q3 = q2 * q;
+    Float qSq = qv * qv;
+    Float qCu = qSq * qv;
 
-    Float b0 = 1.0f / (1.578250f +
-    2.444130f * q +
-    1.428100f * q2 +
-    0.422205f * q3);
+    Float g0 = 1.0f / (1.578250f +
+    2.444130f * qv +
+    1.428100f * qSq +
+    0.422205f * qCu);
 
-    Float b2 = 2.44413f * q +
-    2.85619f * q2 +
-    1.26661f * q3;
+    Float g2 = 2.44413f * qv +
+    2.85619f * qSq +
+    1.26661f * qCu;
 
-    Float b3 = -1.42810f * q2 +
-    -1.26661f * q3;
+    Float g3 = -1.42810f * qSq +
+    -1.26661f * qCu;
 
-    Float b4 = 0.422205f * q3;
+    Float g4 = 0.422205f * qCu;
 
-    Float b1 = 1.0f - (b2 + b3 + b4) * b0;
+    Float g1 = 1.0f - (g2 + g3 + g4) * g0;
 
-    b2 *= b0;
-    b3 *= b0;
-    b4 *= b0;
+    g2 *= g0;
+    g3 *= g0;
+    g4 *= g0;
 
-    sum.allocate(2*wb);
-    buf.allocate(wb);
+    sumArr.allocate(2*padW);
+    outArr.allocate(padW);
 
-    Float* sum1 = &sum[0];
-    Float* sum2 = &sum[wb];
+    Float* fwd = &sumArr[0];
+    Float* bwd = &sumArr[padW];
 
-    for(y = 0; y < h; y++)
+    for(row = 0; row < srcH; row++)
     {
-        UInt8 c;
-        c = img.GetPixel(0, y); sum1[0] = b1*c + b2*c + b3*c + b4*c;
-        c = img.GetPixel(1, y); sum1[1] = b1*c + b2*sum1[0] + b3*sum1[0] + b4*sum1[0];
-        c = img.GetPixel(2, y); sum1[2] = b1*c + b2*sum1[1] + b3*sum1[0] + b4*sum1[0];
+        UInt8 px;
+        px = pic.GetPixel(0, row); fwd[0] = g1*px + g2*px + g3*px + g4*px;
+        px = pic.GetPixel(1, row); fwd[1] = g1*px + g2*fwd[0] + g3*fwd[0] + g4*fwd[0];
+        px = pic.GetPixel(2, row); fwd[2] = g1*px + g2*fwd[1] + g3*fwd[0] + g4*fwd[0];
 
-        for(x = 3; x < wb; ++x)
+        for(col = 3; col < padW; ++col)
         {
-            c = (x < w) ? img.GetPixel(x, y) : 0;
-            sum1[x] = b1*c + b2*sum1[x-1] + b3*sum1[x-2] + b4*sum1[x-3];
+            px = (col < srcW) ? pic.GetPixel(col, row) : 0;
+            fwd[col] = g1*px + g2*fwd[col-1] + g3*fwd[col-2] + g4*fwd[col-3];
         }
 
-        sum2[wb-1] = b1*sum1[wb-1] + b2*sum1[wb-1] + b3*sum1[wb-1] + b4*sum1[wb-1];
-        sum2[wb-2] = b1*sum1[wb-2] + b2*sum2[wb-1] + b3*sum2[wb-1] + b4*sum2[wb-1];
-        sum2[wb-3] = b1*sum1[wb-3] + b2*sum2[wb-2] + b3*sum2[wb-1] + b4*sum2[wb-1];
-        buf [wb-1] = UInt8(sum2[wb-1] + 0.5f);
-        buf [wb-2] = UInt8(sum2[wb-2] + 0.5f);
-        buf [wb-3] = UInt8(sum2[wb-3] + 0.5f);
+        bwd[padW-1] = g1*fwd[padW-1] + g2*fwd[padW-1] + g3*fwd[padW-1] + g4*fwd[padW-1];
+        bwd[padW-2] = g1*fwd[padW-2] + g2*bwd[padW-1] + g3*bwd[padW-1] + g4*bwd[padW-1];
+        bwd[padW-3] = g1*fwd[padW-3] + g2*bwd[padW-2] + g3*bwd[padW-1] + g4*bwd[padW-1];
+        outArr [padW-1] = UInt8(bwd[padW-1] + 0.5f);
+        outArr [padW-2] = UInt8(bwd[padW-2] + 0.5f);
+        outArr [padW-3] = UInt8(bwd[padW-3] + 0.5f);
 
-        for(x = wb-4; x >= 0; --x)
+        for(col = padW-4; col >= 0; --col)
         {
-            sum2[x] = b1*sum1[x] + b2*sum2[x+1] + b3*sum2[x+2] + b4*sum2[x+3];
-            buf [x] = UInt8(sum2[x] + 0.5f);
+            bwd[col] = g1*fwd[col] + g2*bwd[col+1] + g3*bwd[col+2] + g4*bwd[col+3];
+            outArr [col] = UInt8(bwd[col] + 0.5f);
         }
-        img.CopySpanTo(0, y, w, &buf[0]);
+        pic.CopySpanTo(0, row, srcW, &outArr[0]);
     }
 }
 
@@ -1153,26 +1055,6 @@ SInt biasArg)
                 *pVar++ = UInt8(vVar);
             }
         }
-    }
-}
-
-void GFxGlyphRasterCache::makeKnockOutCopy(const GImage& imgArg,
-UInt sxArg, UInt syArg,
-UInt wArg, UInt hArg)
-{
-    if (KnockOutCopy.GetPtr() == 0 ||
-    KnockOutCopy->Width < wArg ||
-    KnockOutCopy->Height < hArg)
-    {
-        KnockOutCopy = *new GImage(GImageBase::Image_A_8, wArg + 16, hArg + 16);
-    }
-
-    UInt yVar;
-    for(yVar = 0; yVar < hArg; ++yVar)
-    {
-        const UInt8* srcVar = imgArg.GetScanline(syArg + yVar) + sxArg;
-        UInt8* dstVar = KnockOutCopy->GetScanline(yVar);
-        memcpy(dstVar, srcVar, wArg);
     }
 }
 
@@ -1265,254 +1147,6 @@ UInt16* glyphScaleArg) const
             *glyphScaleArg = UInt16(*glyphScaleArg * intBlurYVar / blurYVar);
         }
     }
-}
-
-GFxGlyphNode* GFxGlyphRasterCache::rasterizeAndPack(GRenderer* renArg,
-const GFxGlyphParam& gpArg,
-bool canUseRasterArg,
-const GFxShapeCharacterDef* shapeArg,
-UInt subpixelSizeArg,
-GFxLog* logArg)
-{
-    const GFxGlyphRaster* rasterVar = 0;
-    if (canUseRasterArg)
-    rasterVar = gpArg.pFont->GetGlyphRaster(gpArg.GlyphIndex, gpArg.FontSize);
-
-    if (shapeArg == 0 && rasterVar == 0)
-    return 0;
-
-    UInt iVar,jVar;
-    UInt stretchVar = gpArg.GetStretch();
-    UInt intBlurXVar = UInt(gpArg.GetBlurX() + 0.5f);
-    UInt intBlurYVar = UInt(gpArg.GetBlurY() + 0.5f);
-
-    if (intBlurXVar == 0 && gpArg.BlurX) intBlurXVar = 1;
-    if (intBlurYVar == 0 && gpArg.BlurY) intBlurYVar = 1;
-
-    Rasterizer.Reset();
-    if (rasterVar == 0)
-    {
-        if (shapeArg->GetHintedGlyphSize() == 0)
-        {
-            int lowerCaseTopVar = 0;
-            int upperCaseTopVar = 0;
-            bool autoFitVar = false;
-
-            if (gpArg.IsOptRead() && gpArg.IsAutoFit() &&
-            subpixelSizeArg > 6*SubpixelSizeScale &&
-            (gpArg.pFont->HasLayout() || gpArg.pFont->IsDeviceFont()))
-            {
-                lowerCaseTopVar = gpArg.pFont->GetLowerCaseTop(logArg);
-                upperCaseTopVar = gpArg.pFont->GetUpperCaseTop(logArg);
-                if (lowerCaseTopVar && upperCaseTopVar)
-                autoFitVar = true;
-            }
-
-            shapeArg->MakeCompoundShape(&Shape, GFxFontPackParams::GlyphBoundBox / MaxSlotHeight * 0.5f);
-            if (autoFitVar)
-            {
-                Fitter.Reset();
-                SInt nominalSizeVar = subpixelSizeArg * (64 / SubpixelSizeScale);
-                if (nominalSizeVar > 2048)
-                nominalSizeVar = 2048;
-
-                Fitter.SetNominalFontHeight(nominalSizeVar);
-                Float kVar = nominalSizeVar / 1024.0f;
-
-                for (iVar = 0; iVar < Shape.GetNumPaths(); ++iVar)
-                {
-                    const GCompoundShape::SPath& athVar = Shape.GetPath(iVar);
-                    if (athVar.GetNumVertices() > 2)
-                    {
-                        Fitter.MoveTo( SInt16(athVar.GetVertex(0).x * kVar),
-                        -SInt16(athVar.GetVertex(0).y * kVar));
-                        for (jVar = 1; jVar < athVar.GetNumVertices(); ++jVar)
-                        {
-                            Fitter.LineTo( SInt16(athVar.GetVertex(jVar).x * kVar),
-                            -SInt16(athVar.GetVertex(jVar).y * kVar));
-                        }
-                    }
-                }
-
-                Fitter.FitGlyph(subpixelSizeArg / SubpixelSizeScale, 0, int(lowerCaseTopVar * kVar), int(upperCaseTopVar * kVar));
-                kVar = 1.0f / Fitter.GetUnitsPerPixelY();
-
-                for(iVar = 0; iVar < Fitter.GetNumContours(); ++iVar)
-                {
-                    const GFxGlyphFitter::ContourType& cVar = Fitter.GetContour(iVar);
-                    if(cVar.NumVertices > 2)
-                    {
-                        GFxGlyphFitter::VertexType vVar = Fitter.GetVertex(cVar, 0);
-                        Fitter.SnapVertex(vVar);
-
-                        Rasterizer.MoveTo(vVar.x * kVar * stretchVar, -vVar.y * kVar);
-                        for(jVar = 1; jVar < cVar.NumVertices; ++jVar)
-                        {
-                            vVar = Fitter.GetVertex(cVar, jVar);
-                            Fitter.SnapVertex(vVar);
-                            Rasterizer.LineTo(vVar.x * kVar * stretchVar, -vVar.y * kVar);
-                        }
-                        Rasterizer.ClosePolygon();
-                    }
-                }
-            }
-            else
-            {
-                Rasterizer.AddShapeScaled(Shape,
-                subpixelSizeArg * stretchVar / (1024.0f * SubpixelSizeScale),
-                subpixelSizeArg / (1024.0f * SubpixelSizeScale),
-                0, 0);
-            }
-        }
-        else
-        {
-            shapeArg->MakeCompoundShape(&Shape, 10);
-
-            Float kVar = Float(subpixelSizeArg) / Float(shapeArg->GetHintedGlyphSize() * SubpixelSizeScale * 20);
-            Rasterizer.AddShapeScaled(Shape, kVar * stretchVar, kVar, 0, 0);
-        }
-    }
-    GFxGlyphNode* glyphVar = 0;
-
-    SInt adXVar = SlotPadding + intBlurXVar;
-    SInt adYVar = SlotPadding + intBlurYVar;
-
-    SInt imgX1Var = -adXVar;
-    SInt imgX2Var = adXVar;
-    SInt imgY1Var = -adYVar;
-    SInt imgY2Var = adYVar;
-
-    bool cellsToSweepVar = false;
-    if (rasterVar)
-    {
-        imgX1Var = -rasterVar->OriginX - adXVar;
-        imgY1Var = -rasterVar->OriginY - adYVar;
-        imgX2Var = rasterVar->Width - 1 - rasterVar->OriginX + adXVar;
-        imgY2Var = rasterVar->Height - 1 - rasterVar->OriginY + adYVar;
-    }
-    else
-    {
-        if (Rasterizer.SortCells())
-        {
-            imgX1Var = Rasterizer.GetMinX() - adXVar;
-            imgX2Var = Rasterizer.GetMaxX() + adXVar;
-            imgY1Var = Rasterizer.GetMinY() - adYVar;
-            imgY2Var = Rasterizer.GetMaxY() + adYVar;
-            cellsToSweepVar = true;
-        }
-    }
-
-    UInt imgWVar = imgX2Var - imgX1Var + 1;
-    UInt imgHVar = imgY2Var - imgY1Var + 1;
-
-    GImage& imgVar = *TexUpdBuffer;
-
-    if (imgHVar > GetMaxSlotHeight())
-    imgHVar = GetMaxSlotHeight();
-
-    if (imgWVar > imgVar.Width)
-    imgWVar = imgVar.Width;
-
-    glyphVar = SlotQueue.AllocateGlyph(gpArg, imgWVar, imgHVar);
-    if (glyphVar == 0)
-    return 0;
-
-    if (!initTextureIfRequired(renArg, GetTextureId(glyphVar)))
-    return 0;
-
-    UInt imgXVar, imgYVar;
-    if (!TexUpdPacker.Allocate(imgWVar, imgHVar, &imgXVar, &imgYVar))
-    {
-        UpdateTextures(renArg);
-        if (!TexUpdPacker.Allocate(imgWVar, imgHVar, &imgXVar, &imgYVar))
-        return 0;
-    }
-
-    glyphVar->Origin.x = SInt16(SInt(glyphVar->Rect.x) - imgX1Var);
-    glyphVar->Origin.y = SInt16(SInt(glyphVar->Rect.y) - imgY1Var);
-
-    for (iVar = 0; iVar < imgHVar; ++iVar)
-    memset(imgVar.GetScanline(imgYVar + iVar) + imgXVar, 0, imgWVar);
-
-    if (rasterVar)
-    {
-        for(iVar = 0; iVar < rasterVar->Height; ++iVar)
-        {
-            memcpy(imgVar.GetScanline(imgYVar + adYVar + iVar) + imgXVar + adXVar,
-            &rasterVar->Raster[iVar * rasterVar->Width],
-            rasterVar->Width);
-        }
-    }
-    else
-    if (cellsToSweepVar)
-    {
-        Float gammaVar = 1.0f;
-        if (gpArg.BlurX || gpArg.BlurY)
-        {
-
-            gammaVar = 0.4f;
-        }
-        if (gammaVar != Rasterizer.GetGamma())
-        Rasterizer.SetGamma(gammaVar);
-
-        if (imgWVar < 5 || stretchVar < 3)
-        {
-            for(iVar = 0; iVar < Rasterizer.GetNumScanlines(); ++iVar)
-            {
-                Rasterizer.SweepScanline(iVar, imgVar.GetScanline(imgYVar + adYVar + iVar) + imgXVar + adXVar);
-            }
-        }
-        else
-        {
-            for(iVar = 0; iVar < Rasterizer.GetNumScanlines(); ++iVar)
-            {
-                memset(imgVar.GetScanline(imgYVar) + imgXVar, 0, imgWVar);
-                Rasterizer.SweepScanline(iVar, imgVar.GetScanline(imgYVar) + imgXVar + adXVar);
-                filterScanline(imgVar.GetScanline(imgYVar) + imgXVar,
-                imgVar.GetScanline(imgYVar + adYVar + iVar) + imgXVar, imgWVar);
-            }
-            memset(imgVar.GetScanline(imgYVar) + imgXVar, 0, imgWVar);
-        }
-
-        if (gpArg.BlurX || gpArg.BlurY)
-        {
-            if (gpArg.IsKnockOut())
-            makeKnockOutCopy(imgVar, imgXVar, imgYVar, imgWVar, imgHVar);
-
-            SInt biasVar = 0;
-            if (gpArg.IsFineBlur())
-            {
-                recursiveBlur(imgVar, imgXVar, imgYVar, imgWVar, imgHVar, gpArg.GetBlurX(), gpArg.GetBlurY());
-                biasVar = 8;
-            }
-            else
-            {
-                stackBlur(imgVar, imgXVar, imgYVar, imgWVar, imgHVar, intBlurXVar, intBlurYVar);
-                biasVar = 2;
-            }
-
-            if (gpArg.BlurStrength)
-            strengthenImage(imgVar, imgXVar, imgYVar, imgWVar, imgHVar,
-            gpArg.GetBlurStrength(),
-            (gpArg.GetBlurStrength() <= 1) ? 0 : biasVar);
-
-            if (gpArg.IsKnockOut())
-            knockOut(imgVar, imgXVar, imgYVar, imgWVar, imgHVar);
-        }
-    }
-
-    GlyphUpdateType guVar;
-    guVar.TextureId = GetTextureId(glyphVar);
-    guVar.Rect.src.Left = imgXVar;
-    guVar.Rect.src.Top = imgYVar;
-    guVar.Rect.src.Right = imgXVar + imgWVar;
-    guVar.Rect.src.Bottom = imgYVar + imgHVar;
-    guVar.Rect.dest.x = glyphVar->Rect.x;
-    guVar.Rect.dest.y = glyphVar->Rect.y;
-    GlyphsToUpdate.add(guVar);
-    Textures[guVar.TextureId].NumGlyphsToUpdate++;
-
-    return glyphVar;
 }
 
 // FUNCTION: 0x009DDD80

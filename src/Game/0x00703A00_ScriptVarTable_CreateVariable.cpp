@@ -12,34 +12,8 @@ template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Strin
 // Inline only the derived wrapper, as in the original type-12 allocation.
 // The real pool-string base constructor still performs initialization.
 __forceinline ECBase::ECString::ECString() {}
-class ScriptVariable;
 
-template<class T> class ScriptVariableArray {
-public:
-    ScriptVariableArray();
-    void _Tidy() throw() {
-        if (first) {
-            ::operator delete(first);
-        }
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-    ~ScriptVariableArray() { _Tidy(); }
-    void push_back(T* value);
-    int alloc;
-    T* first;
-    T* last;
-    T* end;
-};
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    T* Back();
-};
-}
-
+#include "ECBase/ECDynArray.h"
 class CScriptEvent { public: CScriptEvent(); int pad[20]; };
 class CGameEffect { public: CGameEffect(int); int pad[31]; };
 
@@ -51,6 +25,8 @@ public:
     void* ptr;
 };
 
+template<> void std::vector<ScriptVariable>::push_back(const ScriptVariable&);
+
 struct CreateLocal {
     ScriptVariable v;
     volatile unsigned char flag;
@@ -59,7 +35,7 @@ struct CreateLocal {
 class ScriptVarTable {
 public:
     void CreateVariable(void* name, unsigned char type);
-    ScriptVariableArray<ScriptVariable> byType[13];
+    ECBase::ECDynArray<ScriptVariable> byType[13];
 };
 
 // FUNCTION: 0x00703A00
@@ -96,6 +72,6 @@ void ScriptVarTable::CreateVariable(void* name, unsigned char type)
         break;
     }
     }
-    byType[type].push_back(&loc.v);
-    reinterpret_cast<ECBase::ECDynArray<ScriptVariable>*>(&byType[type])->Back();
+    byType[type].push_back(loc.v);
+    byType[type].Back();
 }

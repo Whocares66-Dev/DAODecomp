@@ -2,12 +2,7 @@
 #include "CSubActionController.h"
 
 // Supplement the nonvirtual accessors omitted by SubAction.h.
-#define GetFlag(indexDecl) GetFlag(indexDecl); \
-    int GetInteger(unsigned int index); \
-    int GetObject(unsigned int index); \
-    void SetInteger(unsigned int index, int value)
 #include "SubAction.h"
-#undef GetFlag
 
 namespace SmartData
 {

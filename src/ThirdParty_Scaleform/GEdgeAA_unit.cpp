@@ -5,21 +5,14 @@
 
 const unsigned GEdgeAA::VertexIdx[6] = {0, 1, 2, 0, 1, 2 };
 
-void GEdgeAA::RemoveAll()
-{
-    Vertices.removeAll();
-    Edges.removeAll();
-    MeshTriangles.removeAll();
-}
-
 // FUNCTION: 0x009F3600
 void GEdgeAA::AddVertex(const GPointType& vArg)
 {
-    VertexType tvVar;
-    tvVar.x = vArg.x;
-    tvVar.y = vArg.y;
-    tvVar.id = -1;
-    Vertices.add(tvVar);
+    VertexType fresh;
+    fresh.id = -1;
+    fresh.x = vArg.x;
+    fresh.y = vArg.y;
+    Vertices.add(fresh);
 }
 
 // FUNCTION: 0x009F3660
@@ -67,20 +60,18 @@ void GEdgeAA::AddTriangle(unsigned v1Arg, unsigned v2Arg, unsigned v3Arg, unsign
 void GEdgeAA::buildAdjacencyTable()
 {
     EdgeIdx.allocate(Edges.size());
-    unsigned iVar;
-    for(iVar = 0; iVar < Edges.size(); iVar++)
-    {
-        EdgeIdx[iVar] = iVar;
-    }
-    EdgeIdxLess edgeLessVar(Vertices, Edges);
-    GAlg::QuickSort(EdgeIdx, edgeLessVar);
+    for (unsigned e = 0; e < Edges.size(); e++)
+        EdgeIdx[e] = e;
+    EdgeIdxLess ordering(Vertices, Edges);
+    GAlg::QuickSort(EdgeIdx, ordering);
 
-    for(iVar = 0; iVar < MeshTriangles.size(); iVar++)
+    for (unsigned t = 0; t < MeshTriangles.size(); t++)
     {
-        MeshTriType& triVar = MeshTriangles[iVar];
-        triVar.adjTri[0] = findAdjacentTriangle(triVar.startEdge);
-        triVar.adjTri[1] = findAdjacentTriangle(triVar.startEdge + 1);
-        triVar.adjTri[2] = findAdjacentTriangle(triVar.startEdge + 2);
+        MeshTriType& tri = MeshTriangles[t];
+        unsigned first = tri.startEdge;
+        tri.adjTri[0] = findAdjacentTriangle(first);
+        tri.adjTri[1] = findAdjacentTriangle(first + 1);
+        tri.adjTri[2] = findAdjacentTriangle(first + 2);
     }
 }
 
@@ -146,123 +137,20 @@ bool GEdgeAA::buildEdgesFan(unsigned triIdxArg)
     return false;
 }
 
-void GEdgeAA::calcIntersectionPoint(GCoordType widthArg, GCoordType limArg,
-unsigned startArg, unsigned endArg,
-GCoordType* xArg, GCoordType* yArg) const
-{
-    VertexType v1Var = triangleVertex(FanEdges[startArg], 0);
-    VertexType v2Var = triangleVertex(FanEdges[startArg], 1);
-    VertexType v3Var = triangleVertex(FanEdges[endArg], 0);
-    VertexType v4Var = triangleVertex(FanEdges[endArg], 1);
-    GCoordType vxVar = v2Var.x;
-    GCoordType vyVar = v2Var.y;
-    GCoordType len1Var = GMath2D::CalcDistance(v1Var, v2Var);
-    GCoordType len2Var = GMath2D::CalcDistance(v3Var, v4Var);
-    GCoordType epsilonVar = (len1Var + len2Var) * G_IntersectionEpsilonAA;
-    GCoordType dx1Var = widthArg * (v2Var.y - v1Var.y) / len1Var;
-    GCoordType dy1Var = widthArg * (v1Var.x - v2Var.x) / len1Var;
-    GCoordType dx2Var = widthArg * (v4Var.y - v3Var.y) / len2Var;
-    GCoordType dy2Var = widthArg * (v3Var.x - v4Var.x) / len2Var;
-
-    if(GMath2D::CalcIntersection(v1Var.x + dx1Var, v1Var.y + dy1Var,
-    v2Var.x + dx1Var, v2Var.y + dy1Var,
-    v3Var.x + dx2Var, v3Var.y + dy2Var,
-    v4Var.x + dx2Var, v4Var.y + dy2Var, xArg, yArg, epsilonVar))
-    {
-        GCoordType distVar = GMath2D::CalcDistance(*xArg, *yArg, vxVar, vyVar);
-        if (len1Var < len2Var)
-        len1Var = len2Var;
-        if (limArg > len1Var)
-        limArg = len1Var;
-        if(distVar > limArg)
-        {
-            GCoordType kVar = limArg / distVar;
-            *xArg = vxVar + (*xArg - vxVar) * kVar;
-            *yArg = vyVar + (*yArg - vyVar) * kVar;
-        }
-    }
-    else
-    {
-        if (len1Var > len2Var)
-        {
-            *xArg = v2Var.x + dx1Var;
-            *yArg = v2Var.y + dy1Var;
-        }
-        else
-        {
-            *xArg = v3Var.x + dx2Var;
-            *yArg = v3Var.y + dy2Var;
-        }
-    }
-}
-
-GCoordType GEdgeAA::trianglePerimeterSquare(const MeshTriType& triArg) const
-{
-    const VertexType& v1Var = Vertices[triArg.newVer[0]];
-    const VertexType& v2Var = Vertices[triArg.newVer[1]];
-    const VertexType& v3Var = Vertices[triArg.newVer[2]];
-    GCoordType dx1Var = v1Var.x - v2Var.x;
-    GCoordType dy1Var = v1Var.y - v2Var.y;
-    GCoordType dx2Var = v2Var.x - v3Var.x;
-    GCoordType dy2Var = v2Var.y - v3Var.y;
-    GCoordType dx3Var = v3Var.x - v1Var.x;
-    GCoordType dy3Var = v3Var.y - v1Var.y;
-    return dx1Var * dx1Var + dy1Var * dy1Var +
-    dx2Var * dx2Var + dy2Var * dy2Var +
-    dx3Var * dx3Var + dy3Var * dy3Var;
-}
-
-void GEdgeAA::correctCrossIntersection(const VertexType& iniVerArg,
-const MeshTriType& triArg,
-unsigned triVerIdxArg,
-VertexType* newVerArg,
-GCoordType widthArg) const
-{
-    GUNUSED(widthArg);
-
-    const VertexType& v1Var = Vertices[triArg.newVer[VertexIdx[triVerIdxArg + 1]]];
-    const VertexType& v2Var = Vertices[triArg.newVer[VertexIdx[triVerIdxArg + 2]]];
-
-    if(GMath2D::CrossProduct(*newVerArg, v1Var, v2Var) < -0.1)
-    {
-        return;
-    }
-
-    GCoordType xVar, yVar;
-    GCoordType epsilonVar = (fabsf(iniVerArg.x - newVerArg->x) +
-    fabsf(iniVerArg.y - newVerArg->y) +
-    fabsf(v1Var.x - v2Var.x) +
-    fabsf(v1Var.y - v2Var.y)) * G_IntersectionEpsilonAA;
-    if(GMath2D::CalcIntersection(iniVerArg, *newVerArg,
-    v1Var, v2Var,
-    &xVar, &yVar,
-    epsilonVar))
-    {
-        xVar += (iniVerArg.x - xVar) * (GCoordType)0.25;
-        yVar += (iniVerArg.y - yVar) * (GCoordType)0.25;
-        newVerArg->x = xVar;
-        newVerArg->y = yVar;
-    }
-
-}
-
 // FUNCTION: 0x009F33A0
 int GEdgeAA::findAdjacentTriangle(unsigned eiArg) const
 {
-    EdgeType eVar;
-    eVar.v1 = Edges[eiArg].v2;
-    eVar.v2 = Edges[eiArg].v1;
-    EdgeLess edgeLessVar(Vertices, Edges);
-    unsigned osVar = GAlg::LowerBound(EdgeIdx, eVar, edgeLessVar);
-    if(osVar < EdgeIdx.size())
-    {
-        const EdgeType& e2Var = Edges[EdgeIdx[osVar]];
-        if(e2Var.v1 == eVar.v1 && e2Var.v2 == eVar.v2)
-        {
-            return e2Var.tri;
-        }
-    }
-    return -1;
+    EdgeType wanted;
+    wanted.v1 = Edges[eiArg].v2;
+    wanted.v2 = Edges[eiArg].v1;
+    EdgeLess ordering(Vertices, Edges);
+    unsigned at = GAlg::LowerBound(EdgeIdx, wanted, ordering);
+    if (at >= EdgeIdx.size())
+        return -1;
+    const EdgeType& hit = Edges[EdgeIdx[at]];
+    if (hit.v1 != wanted.v1 || hit.v2 != wanted.v2)
+        return -1;
+    return hit.tri;
 }
 
 // FUNCTION: 0x009F3A00
@@ -504,18 +392,18 @@ void GEdgeAA::ProcessEdges(GCoordType widthArg, AA_Method aaMethodArg)
 // FUNCTION: 0x009F3430
 void GEdgeAA::SortTrianglesByStyle()
 {
-    unsigned iVar;
-
-    for(iVar = 0; iVar < Triangles.size(); iVar++)
+    for (unsigned t = 0; t < Triangles.size(); t++)
     {
-        TriangleType& triVar = Triangles[iVar];
-        if(Vertices[triVar.v2].id < Vertices[triVar.v1].id) GAlg::SwapElements(triVar.v2, triVar.v1);
-        if(Vertices[triVar.v3].id < Vertices[triVar.v2].id) GAlg::SwapElements(triVar.v3, triVar.v2);
-        if(Vertices[triVar.v2].id < Vertices[triVar.v1].id) GAlg::SwapElements(triVar.v2, triVar.v1);
+        TriangleType& tri = Triangles[t];
+        if (Vertices[tri.v2].id < Vertices[tri.v1].id)
+            GAlg::SwapElements(tri.v2, tri.v1);
+        if (Vertices[tri.v3].id < Vertices[tri.v2].id)
+            GAlg::SwapElements(tri.v3, tri.v2);
+        if (Vertices[tri.v2].id < Vertices[tri.v1].id)
+            GAlg::SwapElements(tri.v2, tri.v1);
     }
-
-    TriangleLess triangleLessVar(Vertices);
-    GAlg::QuickSort(Triangles, triangleLessVar);
+    TriangleLess ordering(Vertices);
+    GAlg::QuickSort(Triangles, ordering);
 }
 
 #endif

@@ -1,13 +1,9 @@
+#include "CCItem.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x006BE330 CCCreature::HandleMessage_EquipItemMessage.
 
 
 
-class CCItem {
-public:
-    int GetSoundVariation();
-    int GetBaseItemType();
-};
 
 class CClientExoApp {
 public:

@@ -3,7 +3,7 @@
 #include "GFxLoaderLayer.h"
 #else
 #define DAO_ROOT_GFXSHAREDSTATE_H
-// GFxSharedState as the game has it (SL, 2026-11-24; SR4: the SDK's text). RTTI: GFxSharedState, with GFxFileConstants
+// GFxSharedState as the game has it (SL, 2026-11-24; SR4). RTTI: GFxSharedState, with GFxFileConstants
 // at +4 (after the vptr). Its own vftable 0x00B47F50 has 5 slots:
 //   0 GetSharedImpl    0x004137B0 (returns 0)
 //   1 ~GFxSharedState  0x0090C320 (scalar deleting destructor)

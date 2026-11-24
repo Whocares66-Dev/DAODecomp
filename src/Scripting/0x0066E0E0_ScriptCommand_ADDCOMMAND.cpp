@@ -1,11 +1,7 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 // CSCommandHandler.h carries layout-only helper declarations that overlap
 // CommandPool.h. Keep those helpers distinct within this translation unit.
-#define CommandPool CSCommandHandlerPoolLayout
-#define vector CSCommandHandlerVector
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#undef vector
-#undef CommandPool
 
 
 class CClientAIMaster {

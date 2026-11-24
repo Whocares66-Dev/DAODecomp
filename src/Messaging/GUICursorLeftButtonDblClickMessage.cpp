@@ -25,7 +25,7 @@ void* GUICursorLeftButtonDblClickMessage::GetType()
 
 // From src/Messaging/0x00771D00_GUICursorLeftButtonDblClickMessage_InitType.cpp
 // FUNCTION: 0x00771D00
-void* GUICursorLeftButtonDblClickMessage::InitType()
+void GUICursorLeftButtonDblClickMessage::InitType()
 {
     if ((DAT_00C31370 & 1) == 0) {
         DAT_00C31370 = DAT_00C31370 | 1;
@@ -35,11 +35,10 @@ void* GUICursorLeftButtonDblClickMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (DAT_00C1D264 & 1) == 0) {
+    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776F20_GUICursorLeftButtonDblClickMessage_Create.cpp

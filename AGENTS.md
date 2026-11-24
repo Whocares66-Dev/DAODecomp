@@ -91,7 +91,7 @@ Library code with no name in the address library yet (Scaleform, Fesl, FaceFX, t
 
 - Name it in your code as what you propose, e.g. `GFxSprite::SetPosition`. Nothing outside your file depends on it.
 - The class comes from evidence, never from the subsystem or file: RTTI (`.?AV<Class>@@`), the vftable a constructor stores, what callers pass in `ecx`, the packet's class column. With no evidence, a free function under the library's prefix (`GFx_`, `Fesl_`, `FxFace_`) is better than a guessed class.
-- Follow the library's style: Scaleform 3.x uses flat class names with prefixes (`GFxMovieRoot`, `GASObject`, `GRenderer`) and CamelCase methods (`GetVariable`, `AdvanceFrame`). Never take a name from leaked source (the Scaleform 4.x code on GitHub): only from what this exe shows.
+- Follow the library's style: Scaleform 3.x uses flat class names with prefixes (`GFxMovieRoot`, `GASObject`, `GRenderer`) and CamelCase methods (`GetVariable`, `AdvanceFrame`). Take names only from what this exe shows.
 - On a match, end your notes with one line: `PROPOSE: <address> <Class::Method> | <evidence>`, where the evidence is what the function does and what shows it (a string it logs, the vftable slot, the callers, the fields). The coordinator sends these to the address library's keeper, who checks each one.
 - Propose only a name you can back: Ghidra's placeholders (`FUN_...`, `vfunction4`) are not names, and neither is one made of what you see (`GetByteAtE4`, `Holder`). A stand-in class you made up for the build is not evidence. No `PROPOSE:` line is better than a guess; a wrong name costs more than a missing one.
 - A function you cannot name with evidence: leave it `FUN_<address>`, and say what it does in a comment.
