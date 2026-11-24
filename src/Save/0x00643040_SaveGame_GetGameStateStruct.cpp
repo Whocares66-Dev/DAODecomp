@@ -1,12 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00643040 SaveGame::GetGameStateStruct.
 
 namespace Gff4 {
-struct BlockRef {
-    void* a;
-    int b;
-    int c;
-    void GetStructField(void* out, unsigned int id);
-};
 }
 
 // Complete the shared File interface with the root-reference accessor.
@@ -27,10 +22,9 @@ void SaveGame::GetGameStateStruct(void* outHandle)
 {
     if (saveFile != 0) {
         Gff4::BlockRef r = saveFile->GetRootRef();
-        if (r.a != 0) {
-            Gff4::BlockRef s;
-            r.GetStructField(&s, 0x3e85);
-            if (s.a != 0) {
+        if (r.block != 0) {
+            Gff4::BlockRef s = r.GetStructField(0x3e85);
+            if (s.block != 0) {
                 *(Gff4::BlockRef*)outHandle = s;
                 return;
             }

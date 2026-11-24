@@ -1,12 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00642F60 SaveGame::GetPartyListStruct.
 
 namespace Gff4 {
-struct BlockRef {
-    void* a;
-    int b;
-    int c;
-    void GetStructField(void* out, unsigned int id);
-};
 }
 
 // Complete the shared File interface without changing its layout.
@@ -27,10 +22,9 @@ void SaveGame::GetPartyListStruct(void* outHandle)
 {
     if (saveFile != 0) {
         Gff4::BlockRef root = saveFile->GetRootRef();
-        if (root.a != 0) {
-            Gff4::BlockRef party;
-            root.GetStructField(&party, 0x3e83);
-            if (party.a != 0) {
+        if (root.block != 0) {
+            Gff4::BlockRef party = root.GetStructField(0x3e83);
+            if (party.block != 0) {
                 *(Gff4::BlockRef*)outHandle = party;
                 return;
             }

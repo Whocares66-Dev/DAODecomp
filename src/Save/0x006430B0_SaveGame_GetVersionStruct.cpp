@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x006430B0 SaveGame::GetVersionStruct.
 
 // Complete the shared File interface with the root accessor used here.
@@ -6,12 +7,6 @@ namespace Gff4 { struct BlockRef; }
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 #undef ReadTemplates
 namespace Gff4 {
-struct BlockRef {
-    void* a;
-    int b;
-    int c;
-    void GetStructField(BlockRef* out, unsigned int id);
-};
 }
 
 class SaveGame {
@@ -26,10 +21,9 @@ void SaveGame::GetVersionStruct(void* outHandle)
 {
     if (saveFile != 0) {
         Gff4::BlockRef root = saveFile->GetRootRef();
-        if (root.a != 0) {
-            Gff4::BlockRef v;
-            root.GetStructField(&v, 0x3e84);
-            if (v.a != 0) {
+        if (root.block != 0) {
+            Gff4::BlockRef v = root.GetStructField(0x3e84);
+            if (v.block != 0) {
                 *(Gff4::BlockRef*)outHandle = v;
                 return;
             }
