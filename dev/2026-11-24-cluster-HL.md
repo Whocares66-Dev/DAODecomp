@@ -12,3 +12,19 @@
 - GASValueProperty.h: its include of the layer header became GFxLoader.h.
 - include/GFxSharedStateImpl.h (no includers; a private copy of GFxSharedState, GFileConstants, GLock) deleted.
 - Measured: union reach of all changed headers (97 units) vs master: 478 functions, 476 match both before and after, nothing worse.
+
+## Second pass (coordinator's list): measured, nothing changed
+
+1. SynchSafePointerList.h legacy branches: only ~Morph 0x0056EC40 still defines DAO_SSPL_LEGACY. Dropping the define
+   fails to compile (the unit carries its own std::wstring/pair/_Container_base/list stand-ins, which collide with the
+   real ones the real list base pulls in); the real-header ~Morph is recorded in dev/2026-11-24-cluster-SL.md as
+   score 246-257 (frame 0x18 against 0x14). A private copy of the legacy view inside the unit would be a stand-in, so
+   ~Morph stays OPEN on the switch and the legacy branches stay.
+2. CGameObject.h on the real SmartData/Attribute.h (replacing the 4-argument legacy declaration): over its full reach
+   (283 units) 299 of 324 functions matched before, 259 of 321 after; 35 units fail to compile or lose matches
+   (Messages/Observable.h C4430, ECHashMap::Find, std::pair, vector C2588, MovementPath.h ...): they are written
+   against the legacy shape and fake std and need their own rewrites. Reverted; the units must migrate first.
+3. MemberFunctionMessageHandler.h CCArea/CCCreature/CCItem: the real classes name their handlers
+   HandleMessage_<Message>, the stub classes in the header name them HandleMessage (the RTTI of the member-pointer
+   template arguments), and the ten CC*::RegisterHandler_* units define their own CCItem/CCCreature receivers
+   (one through `#define CCItem`). Replacing the stubs means rewriting those units; not attempted.
