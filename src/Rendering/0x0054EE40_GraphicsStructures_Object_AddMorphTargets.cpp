@@ -12,16 +12,8 @@ template<> void list<GraphicsStructures::ObjectNode*>::push_back(GraphicsStructu
 template<> void list<GraphicsStructures::ObjectNode*>::clear();
 }
 
-namespace D3DDriver {
-// No header of its own yet: the manager's driver accessor (slot 7).
-class D3DGraphicsDriverManager {
-public:
-    virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
-    virtual void f4(); virtual void f5(); virtual void f6();
-    virtual void* GetDriver();
-    static D3DGraphicsDriverManager* Get();
-};
-}
+// No header of its own yet: the manager's driver accessor (slot 7), kept as on master.
+namespace D3DDriver { class D3DGraphicsDriverManager { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* GetDriver(); static D3DGraphicsDriverManager* Get(); }; }
 
 using namespace GraphicsStructures;
 

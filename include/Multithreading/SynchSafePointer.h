@@ -25,3 +25,11 @@ public:
     ~SynchSafePointer() { Release(); }
 };
 }
+
+// Get's body is visible to its callers (defined outside the class, so /Ob1 keeps the call to 0x004621C0): with it,
+// Object::AddMorphTargets 0x0054EE40 allocates its registers as the exe does; declared only, it does not.
+template<class T>
+T* Multithreading::SynchSafePointer<T>::Get()
+{
+    return target;
+}

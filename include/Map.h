@@ -24,8 +24,9 @@ public:
     Iterator Find(const K& key);                         // 0x004FF0E0 (the same body as TryFind)
     V& ValueOrDefault(const Iterator& i);                // 0x0050B4D0
     // find(key)'s value, or the default (0x0051F4F0 <unsigned int,void*>, which the library names
-    // Core::MapFindValue<unsigned int,void*>: `Tree::iterator f = entries.find(key); return f != entries.end() ?
-    // f->second : defaultValue;`, ret 4)
+    // Core::MapFindValue<unsigned int,void*>; ret 4). Its body is visible to callers: CrustHookMap::AddNode 0x00563450
+    // keeps the hook id in a register and reuses the key temporary's slot only when it is (the frame is 4 bytes larger,
+    // or the id stays on the stack, when FindValue is only declared).
     V& FindValue(const K& key);
     __forceinline void Begin(Iterator& i) const {
         if (entries.size() != 0) {
@@ -47,3 +48,10 @@ public:
     K key;               // +0x0C
     V defaultValue;      // +0x10
 };
+
+template<class K, class V>
+V& Map<K, V>::FindValue(const K& key)
+{
+    typename Tree::iterator f = entries.find(key);
+    return f != entries.end() ? f->second : defaultValue;
+}
