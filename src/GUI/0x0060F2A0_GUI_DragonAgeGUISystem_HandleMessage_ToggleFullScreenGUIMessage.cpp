@@ -2,6 +2,7 @@
 // best attempt, score 20 (0 = match), Claude Haiku 5.5: score 20 (0=match), 16 checks. Only diff: +0xb7..+0xc7 second branch. Original calls FromName(name) on temp at esp+0x14 with no EH state set, then push eax, then state=1 store, then HandleMessage_SetFullScreenGUIMessage. Mine stores state=1 before the FromName call because a local with a dtor gets its EH state at declaration. Tried: declaring SetFullScreenGUIMessage(wstring*) as a ctor (state after call, but register swap returns and score 94), temporary SetFullScreenGUIMessage().FromName (score 27). Suspect FromName is really a ctor-like call that leaves a pointer in eax (the library says ctor at 0x605DB0), so the source is some form we have not found. Everything else matches: frame, cookie, vftable-store Hide branch, fullScreens check (via a ECDynArray::Size() ternary, which gives the sar/je), register allocation (name in edi, id in ebx), and the Stub::DestroyMessage dtor call with ecx=esp+0x10. Note: SetFullScreenGUIMessage stand-in is {dtor; FromName; int pad0[8]} (0x20 bytes); HideFullScreenGUIMessage uses the library Message layout (GetType, Clone, InitType, vf0C, ~Message, Read_UInt).
 #include "HideFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 // The verified message headers independently declare their shared base types.
+namespace SetFullScreenMessages { using namespace ::Messages; }
 #define Messages SetFullScreenMessages
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
 #undef Messages
@@ -49,7 +50,7 @@ public:
     virtual void CacheInGameScenes();
     virtual void Unload();
     virtual void SetGuiVisible();
-    virtual int SceneIdByName(std::wstring* name);
+    virtual int SceneIdByName(ECBase::ECString* name);
     virtual void ShowScene(unsigned int sceneId);
     virtual void CloseScene(int sceneId);
     virtual void HideScene(int sceneId);
@@ -139,7 +140,7 @@ public:
 bool GUI::DragonAgeGUISystem::HandleMessage_ToggleFullScreenGUIMessage(void* message)
 {
     char* p = (char*)message + 4;
-    unsigned int id = (unsigned int)SceneIdByName((std::wstring*)p);
+    unsigned int id = (unsigned int)SceneIdByName((ECBase::ECString*)p);
     if (id != 0xffffffff) {
         ECBase::ECDynArray<unsigned int>* arr = &fullScreens;
         if (arr->Size() != 0) {
@@ -149,7 +150,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ToggleFullScreenGUIMessage(void* mes
                 return true;
             }
         }
-        HandleMessage_SetFullScreenGUIMessage(&SetFullScreenGUIMessage(*(std::wstring*)p));
+        HandleMessage_SetFullScreenGUIMessage(&SetFullScreenGUIMessage(*(ECBase::ECString*)p));
         return true;
     }
     return false;

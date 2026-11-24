@@ -20,10 +20,10 @@ public:
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToItemMessage(void* message)
 {
     struct InventoryName {
-        int storage[sizeof(std::wstring) / sizeof(int)];
-        __forceinline InventoryName() { ((std::wstring*)storage)->std::wstring::wstring(L"Inventory"); }
-        __forceinline ~InventoryName() { ((std::wstring*)storage)->std::wstring::~wstring(); }
-        __forceinline operator const std::wstring&() const { return *(const std::wstring*)storage; }
+        int storage[sizeof(ECBase::ECString) / sizeof(int)];
+        __forceinline InventoryName() { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(L"Inventory"); }
+        __forceinline ~InventoryName() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
+        __forceinline operator const ECBase::ECString&() const { return *(const ECBase::ECString*)storage; }
     } name;
     {
         Messages::Send(&SetFullScreenGUIMessage(name), this);

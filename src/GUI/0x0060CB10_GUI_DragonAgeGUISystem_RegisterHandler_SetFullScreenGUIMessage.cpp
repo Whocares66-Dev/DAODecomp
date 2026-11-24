@@ -1,10 +1,6 @@
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
-#define wstring MessageWideString
-#define ClassInfo MessageClassInfo
 #include "SetFullScreenGUIMessage.h"
-#undef ClassInfo
-#undef wstring
 #include "MessageRegistry.h"
 #define DragonAgeGUISystem DragonAgeGUISystemCallbacks
 #define GUISystem GUISystemCallbacks
@@ -52,9 +48,9 @@ public:
 
 Messages::ClassInfo GUI::GUISystem::s_classInfo;
 Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo;
-Messages::MessageClassInfo Messages::Message::s_classInfo;
-Messages::MessageClassInfo Messages::GameMessage::s_classInfo;
-Messages::MessageClassInfo SetFullScreenGUIMessage::s_classInfo;
+Messages::ClassInfo Messages::Message::s_classInfo;
+Messages::ClassInfo Messages::GameMessage::s_classInfo;
+Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo;
 unsigned int Messages::GameMessage::GetType::s_guard;
 unsigned int SetFullScreenGUIMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}

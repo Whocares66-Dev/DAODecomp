@@ -51,9 +51,9 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(void* message)
     }
     struct JournalName {
         int storage[7];
-        __forceinline JournalName() { ((std::wstring*)storage)->std::wstring::wstring(L"Journal"); }
-        __forceinline ~JournalName() { ((std::wstring*)storage)->std::wstring::~wstring(); }
-        __forceinline std::wstring& value() { return *(std::wstring*)storage; }
+        __forceinline JournalName() { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(L"Journal"); }
+        __forceinline ~JournalName() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
+        __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
     } name;
     {
         Messages::Send(&SetFullScreenGUIMessage(name.value()), this);

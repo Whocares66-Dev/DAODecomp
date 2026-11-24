@@ -1,16 +1,7 @@
 #pragma once
-namespace std {
-class wstring {
-    char data[28];
-public:
-    wstring();
-    wstring(const wstring&);
-    wstring(const wchar_t*);
-    ~wstring();
-};
-}
+#include "Messages/ClassInfo.h"
+#include "ECBase/ECString.h"
 namespace Messages {
-struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
 public:
     Message();
@@ -32,7 +23,7 @@ public:
 class SetFullScreenGUIMessage : public Messages::GameMessage {
 public:
     SetFullScreenGUIMessage();
-    SetFullScreenGUIMessage(const std::wstring&);
+    SetFullScreenGUIMessage(const ECBase::ECString&);
     SetFullScreenGUIMessage(const SetFullScreenGUIMessage&);
     virtual void* GetType();
     virtual void* Clone();
@@ -47,5 +38,5 @@ public:
     struct GetType { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
     static void* Create();
-    std::wstring name;
+    ECBase::ECString name;
 };

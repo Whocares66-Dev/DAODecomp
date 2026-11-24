@@ -1,15 +1,14 @@
 // Candidate for 0x007EB9D0 Store::HandleMessage_OpenStoreMessage.
 #include "SetFullScreenGUIMessage.h"
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // Union storage retains the original objects' stack-protection classification.
 class StoreString {
-    union { char storage[sizeof(std::wstring)]; void* alignment; };
+    union { char storage[sizeof(ECBase::ECString)]; void* alignment; };
 public:
-    __forceinline StoreString(const wchar_t* s) { new (storage) std::wstring(s); }
-    __declspec(noinline) ~StoreString() { get().~wstring(); }
-    std::wstring& get() { return *reinterpret_cast<std::wstring*>(storage); }
+    __forceinline StoreString(const wchar_t* s) { reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(s); }
+    __declspec(noinline) ~StoreString() { get().~ECString(); }
+    ECBase::ECString& get() { return *reinterpret_cast<ECBase::ECString*>(storage); }
     const wchar_t* c_str() const {
         return *reinterpret_cast<const unsigned*>(storage + 24) >= 8
             ? *reinterpret_cast<const wchar_t* const*>(storage + 4)
@@ -26,7 +25,7 @@ public:
     virtual void vf2();
     virtual void vf3();
     virtual void vf4();
-    virtual void vf5(std::wstring* name, unsigned hash);
+    virtual void vf5(ECBase::ECString* name, unsigned hash);
 };
 class TokenManager {
 public:

@@ -6,16 +6,16 @@ bool Send(void* param_1, void* param_2);
 
 // Integer storage keeps VC8 from adding a buffer cookie for the header's opaque bytes.
 class JournalName {
-    int storage[sizeof(std::wstring) / sizeof(int)];
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
 public:
     __forceinline JournalName(const wchar_t* text) {
-        ((std::wstring*)storage)->std::wstring::wstring(text);
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
     }
     __forceinline ~JournalName() {
-        ((std::wstring*)storage)->std::wstring::~wstring();
+        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
     }
-    __forceinline const std::wstring& Get() const {
-        return *(const std::wstring*)storage;
+    __forceinline const ECBase::ECString& Get() const {
+        return *(const ECBase::ECString*)storage;
     }
 };
 namespace GUI {
