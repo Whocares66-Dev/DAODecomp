@@ -11,9 +11,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "C2DASource.h"
 #define CClientExoApp ResourceClientExoApp
 #define g_clientExoApp g_resourceClientExoApp
-#define Stub ResourceStub
 #include "Resources.h"
-#undef Stub
 #undef g_clientExoApp
 #undef CClientExoApp
 inline Resources::~Resources() { Release(); }

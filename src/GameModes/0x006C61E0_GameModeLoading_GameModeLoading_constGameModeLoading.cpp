@@ -3,9 +3,7 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 // These legacy headers each supply an independent string declaration.
 #define wstring ResourcesWString
-#define Stub ResourcesStub
 #include "Resources.h"  // verified class header (tools/adopt.py)
-#undef Stub
 #undef wstring
 #undef GetClassInfo
 #undef RegisterClass
