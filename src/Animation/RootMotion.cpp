@@ -97,19 +97,19 @@ void RootMotion::SetYawScale(float scale)
     scale = (float)fabs(scale);
     if (scale > 1e-6f) {
         if (clip != 0) {
-            Math::Vector4f local;
+            Quaternion local;
             local.x = 0.0f;
             local.y = 0.0f;
             local.z = 0.0f;
             local.w = 1.0f;
-            clip->GetGobRotation(clip->GetLengthMs(), &local);
-            float yawT = (float)((yawScale - 1.0) * Quaternion::Yaw(&local));
-            float pitchT = (float)((yawScale - 1.0) * Quaternion::Pitch(&local));
+            clip->GetGobRotation(clip->GetLengthMs(), (Math::Vector4f*)&local);
+            float yawT = (float)((yawScale - 1.0) * Quaternion::Yaw((void*)&local));
+            float pitchT = (float)((yawScale - 1.0) * Quaternion::Pitch((Math::Vector4f*)&local));
             float rollT = (float)((yawScale - 1.0) * Quaternion::Roll((Math::RollVector&)local));
-            Math::Vector4f q;
-            Quaternion::FromYawPitchRoll(&q, yawT, pitchT, rollT);
-            Math::Vector4f m;
-            Math::Vector4f* p = Quaternion::Multiply(&m, &q, &baseOrientation);
+            Quaternion q;
+            Quaternion::FromYawPitchRoll((Math::Vector4f*)&q, yawT, pitchT, rollT);
+            Quaternion m;
+            Math::Vector4f* p = Quaternion::Multiply((Math::Vector4f*)&m, (Math::Vector4f*)&q, &baseOrientation);
             currentOrientation.x = p->x;
             currentOrientation.y = p->y;
             currentOrientation.z = p->z;
@@ -127,15 +127,15 @@ void RootMotion::SetYawScale(float scale)
 // FUNCTION: 0x00A65E60
 void RootMotion::AddRotation(const Math::Vector4f* rot)
 {
-    Math::Vector4f tmp;
+    Quaternion tmp;
     Math::Vector4f* dst = &baseOrientation;
-    Math::Vector4f* p = Quaternion::Multiply(&tmp, rot, dst);
+    Math::Vector4f* p = Quaternion::Multiply((Math::Vector4f*)&tmp, rot, dst);
     dst->x = p->x;
     dst->y = p->y;
     dst->z = p->z;
     dst->w = p->w;
     dst = &currentOrientation;
-    p = Quaternion::Multiply(&tmp, rot, dst);
+    p = Quaternion::Multiply((Math::Vector4f*)&tmp, rot, dst);
     dst->x = p->x;
     dst->y = p->y;
     dst->z = p->z;

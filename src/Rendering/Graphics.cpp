@@ -9,6 +9,7 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include "Math/Matrix4x4f.h"
+#include "Math/Float4.h"
 #include "../../include/Renderer/RenderContext.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "../../include/Graphics.h"
@@ -199,15 +200,15 @@ public:
 };
 
 namespace std {
-template<> vector<Math::Vector4f>::vector(size_type count);
-template<> vector<Math::Vector4f>::~vector();
-template<> void vector<Math::Vector4f>::resize(size_type count);
+template<> vector<Math::Float4>::vector(size_type count);
+template<> vector<Math::Float4>::~vector();
+template<> void vector<Math::Float4>::resize(size_type count);
 }
 
 
-struct VectorStorage { int pad; Math::Vector4f *first, *last, *end; };
+struct VectorStorage { int pad; Math::Float4 *first, *last, *end; };
 
-__forceinline float* ConstAt0(std::vector<Math::Vector4f>& v)
+__forceinline float* ConstAt0(std::vector<Math::Float4>& v)
 {
     if (((VectorStorage*)&v)->first == 0 || ((VectorStorage*)&v)->last - ((VectorStorage*)&v)->first == 0)
         return (float*)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
@@ -216,18 +217,18 @@ __forceinline float* ConstAt0(std::vector<Math::Vector4f>& v)
     return (float*)((VectorStorage*)&v)->first;
 }
 
-__forceinline float* ConstAt1(std::vector<Math::Vector4f>& v)
+__forceinline float* ConstAt1(std::vector<Math::Float4>& v)
 {
     unsigned n = ((VectorStorage*)&v)->first == 0 ? 0 : ((VectorStorage*)&v)->last - ((VectorStorage*)&v)->first;
     return n > 1 ? (float*)(((VectorStorage*)&v)->first + 1)
                  : (float*)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
-__forceinline Math::Vector4f* Data(std::vector<Math::Vector4f>& v)
+__forceinline Math::Float4* Data(std::vector<Math::Float4>& v)
 {
     unsigned n = ((VectorStorage*)&v)->first == 0 ? 0 : ((VectorStorage*)&v)->last - ((VectorStorage*)&v)->first;
     if (n) {
-        Math::Vector4f* ptr = ((VectorStorage*)&v)->first;
+        Math::Float4* ptr = ((VectorStorage*)&v)->first;
         if (ptr > ((VectorStorage*)&v)->last)
             _invalid_parameter_noinfo();
         if (ptr >= ((VectorStorage*)&v)->last)
@@ -362,7 +363,7 @@ bool __cdecl Graphics::IsValidResourceName(const ECBase::ECString& name)
     return true;
 }
 
-struct __declspec(align(16)) MatrixStorage { Math::Vector4f row0, row1, row2, row3; };
+struct __declspec(align(16)) MatrixStorage { Math::Float4 row0, row1, row2, row3; };
 
 // From src/Rendering/0x004F85D0_Graphics_ProvideMatrixParameter.cpp
 // FUNCTION: 0x004F85D0
@@ -705,7 +706,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void* renderContext,
 // FUNCTION: 0x004F8F50
 bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, void* renderContext, void* parameter, int arg4)
 {
-    static std::vector<Math::Vector4f> s_constants(0u);
+    static std::vector<Math::Float4> s_constants(0u);
     if (usageId != 0x1f)
         return false;
 
@@ -742,7 +743,7 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, void* renderCont
     ConstAt1(s_constants)[2] = f3c;
     ConstAt1(s_constants)[3] = 1.0f;
 
-    Math::Vector4f* ptr = Data(s_constants);
+    Math::Float4* ptr = Data(s_constants);
     ((ColorParameter*)parameter)->SetValues(ptr, 0x20, arg4);
     return true;
 }
