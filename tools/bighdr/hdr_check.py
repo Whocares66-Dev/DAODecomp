@@ -50,7 +50,9 @@ def main():
         print('  WORSE', u, summary(base.get(u)), '->', summary(res[u]), (res[u].get('error') or [''])[0][:160] if not res[u].get('ok') else '')
     for u in better:
         print('  better', u, summary(base.get(u)), '->', summary(res[u]))
-    Path('build/grpA/last-check.json').write_text(json.dumps(res), encoding='utf-8')
+    with open('build/grpA/last-check.jsonl', 'w', encoding='utf-8') as fo:
+        for u, r in res.items():
+            fo.write(json.dumps(r) + chr(10))
 
 
 if __name__ == '__main__':
