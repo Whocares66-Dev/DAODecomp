@@ -329,7 +329,7 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
         pProto = 0;
     }
 
-    virtual void Set__proto__(GASStringContext *scArg, GASObject* rotoObjArg)
+    __forceinline virtual void Set__proto__(GASStringContext *scArg, GASObject* rotoObjArg)
     {
         if (!pProto)
         SetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin___proto__), GASValue(GASValue::UNSET),
@@ -382,8 +382,7 @@ class GASCFunctionObject : public GASFunctionObject
     GASCFunctionPtr pFunction;
     public:
     GASCFunctionObject(GASStringContext* psc = 0);
-    GASCFunctionObject(GASEnvironment* penv, GASObject* pprototype, GASCFunctionPtr func);
-    GASCFunctionObject(GASStringContext* psc, GASObject* pprototype, GASCFunctionPtr func);
+    GASCFunctionObject(GASStringContext* psc, GASObject* pprototype, GASCFunctionPtr func) throw();
     GASCFunctionObject(GASCFunctionPtr func);
     virtual ~GASCFunctionObject();
 
