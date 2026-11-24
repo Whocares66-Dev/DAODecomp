@@ -11,10 +11,10 @@ void ProjectileCache::ProjectileEntry::Load()
         t->GetFloatByRowId(key, 0xdb26d384, &minSpeed);
         t->GetFloatByRowId(key, 0xfd919690, &topSpeed);
         t->GetFloatByRowId(key, 0x796e13b, &impactTimeout);
-        t->GetBoolByRowId(key, 0x73e07c85, &staticCollisions);
-        t->GetBoolByRowId(key, 0x97ca5911, &dynamicCollisions);
-        t->GetBoolByRowId(key, 0xa2166177, &simulation);
-        t->GetBoolByRowId(key, 0x7217a33b, &alphaFade);
+        t->GetBoolByRowId(key, 0x73e07c85, (unsigned char*)&staticCollisions);
+        t->GetBoolByRowId(key, 0x97ca5911, (unsigned char*)&dynamicCollisions);
+        t->GetBoolByRowId(key, 0xa2166177, (unsigned char*)&simulation);
+        t->GetBoolByRowId(key, 0x7217a33b, (unsigned char*)&alphaFade);
     }
 }
 

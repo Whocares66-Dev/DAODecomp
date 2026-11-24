@@ -1,15 +1,5 @@
 #pragma once
-
-#if !defined(DAO_ADOPT_AREA_LOAD_TYPES) && !defined(DAO_LIST_SWAP_TYPES)
-namespace std {
-struct wstring {
-    int pad[7];
-    ~wstring();
-wstring();
-};
-}
-
-#endif
+#include "ECBase/ECString.h"
 
 class GameModeLoadingState {
 public:
@@ -25,9 +15,9 @@ public:
     char pad_0005[0x3];  // +0x5 unproven
     int saveSlot;  // +0x8 own, 3 files; also: int unk8 (own, 1 files)
     int saveKind;  // +0xC own, 4 files
-    std::wstring copyToPath;  // +0x10 own, 3 files; also: ECBase::ECString copyToPath (own, 1 files)
-    std::wstring saveName;  // +0x2C own, 3 files
-    std::wstring moduleName;  // +0x48 own, 3 files; also: ECBase::ECString moduleName (own, 1 files)
+    ECBase::ECString copyToPath;  // +0x10 own, 3 files; also: ECBase::ECString copyToPath (own, 1 files)
+    ECBase::ECString saveName;  // +0x2C own, 3 files
+    ECBase::ECString moduleName;  // +0x48 own, 3 files; also: ECBase::ECString moduleName (own, 1 files)
     int gameLoadStep;  // +0x64 own, 3 files
     unsigned char loadedFromSave;  // +0x68 own, 4 files; also: uint8_t loadedFromSave (structs.csv, 1 files)
     char pad_0069[0x3];  // +0x69 unproven
