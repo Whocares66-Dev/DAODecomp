@@ -51,12 +51,9 @@
 #undef ECBase
 #undef Quaternion
 #undef PhysicsCloth
-namespace SceneContainers { using ::std::pair; }
-#define Object SceneObject
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
-#undef Object
 #include "Physics/IPhysicsScene.h"
 
 namespace GraphicsStructures {
@@ -78,8 +75,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void* a, void* ma
  if (!physicsCloth) return;
  if (physicsCloth->IsDynamic() || simulationEnabled) {
   if (static_cast<Physics::IPhysicsScene*>(
-       reinterpret_cast<Graphics::ISceneInstance*>(
-        reinterpret_cast<GraphicsStructures::SceneObject*>(owner)->vfA4())->GetPhysicsScene(0))->vfunction28()) return;
+       owner->GetScene()->GetPhysicsScene(0))->vfunction28()) return;
  }
  Math::Matrix4x4f* wm = (Math::Matrix4x4f*)matrix;
  if (memcmp(wm,&matrixA,64)) {
