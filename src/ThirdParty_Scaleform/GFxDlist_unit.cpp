@@ -9,203 +9,135 @@
 // FUNCTION: 0x009DABB0
 int GFxDisplayList::FindDisplayIndex(int depthArg)
 {
-    int sizeVar = (int)DisplayObjectArray.size();
-    if (sizeVar == 0)
-    return 0;
+    int total = (int)DisplayObjectArray.size();
+    if (total == 0)
+        return 0;
 
-    int jumpVar = sizeVar >> 1;
-    int indexVar = jumpVar;
+    int step = total >> 1;
+    int pos = step;
     for (;;)
     {
-        jumpVar >>= 1;
-        if (jumpVar < 1) jumpVar = 1;
-
-        if (depthArg > DisplayObjectArray[indexVar].GetDepth())
+        step >>= 1;
+        if (step < 1)
+            step = 1;
+        int found = DisplayObjectArray[pos].GetDepth();
+        if (depthArg > found)
         {
-            if (indexVar == sizeVar - 1)
-            {
-                indexVar = sizeVar;
-                break;
-            }
-            indexVar += jumpVar;
+            if (pos == total - 1)
+                return total;
+            pos += step;
         }
-        else if (depthArg < DisplayObjectArray[indexVar].GetDepth())
+        else if (depthArg < found)
         {
-            if (indexVar == 0
-            || depthArg > DisplayObjectArray[indexVar - 1].GetDepth())
-            {
-                break;
-            }
-            indexVar -= jumpVar;
+            if (pos == 0 || depthArg > DisplayObjectArray[pos - 1].GetDepth())
+                return pos;
+            pos -= step;
         }
         else
         {
-
-            for (;;)
-            {
-                if (indexVar == 0
-                || DisplayObjectArray[indexVar - 1].GetDepth() < depthArg)
-                {
-                    break;
-                }
-                indexVar--;
-            }
-            GASSERT(DisplayObjectArray[indexVar].GetDepth() == depthArg);
-            GASSERT(indexVar == 0 || DisplayObjectArray[indexVar - 1].GetDepth() < depthArg);
-            break;
+            while (pos != 0 && DisplayObjectArray[pos - 1].GetDepth() >= depthArg)
+                pos--;
+            return pos;
         }
     }
-
-    GASSERT(indexVar >= 0 && indexVar <= sizeVar);
-
-    return indexVar;
 }
 
 // FUNCTION: 0x009DAC30
 int GFxDisplayList::GetDisplayIndex(int depthArg)
 {
-    int indexVar = FindDisplayIndex(depthArg);
-    if (indexVar >= (SInt)DisplayObjectArray.size()
-    || GetDisplayObject(indexVar).GetDepth() != depthArg)
-    {
-
-        return -1;
-    }
-    return indexVar;
+    int pos = FindDisplayIndex(depthArg);
+    if (pos < (SInt)DisplayObjectArray.size() && GetDisplayObject(pos).GetDepth() == depthArg)
+        return pos;
+    return -1;
 }
 
 // FUNCTION: 0x009DAC60
 GFxCharacter* GFxDisplayList::GetCharacterAtDepth(int depthArg)
 {
-    int indexVar = GetDisplayIndex(depthArg);
-    if (indexVar != -1)
-    {
-        GFxCharacter* chVar = DisplayObjectArray[indexVar].pCharacter.GetPtr();
-        if (chVar->GetDepth() == depthArg)
-        {
-            return chVar;
-        }
-    }
-
-    return NULL;
+    GFxCharacter* found;
+    int pos = GetDisplayIndex(depthArg);
+    if (pos == -1 || (found = DisplayObjectArray[pos].pCharacter.GetPtr())->GetDepth() != depthArg)
+        return NULL;
+    return found;
 }
 
 // FUNCTION: 0x009DAC90
 int GFxDisplayList::GetLargestDepthInUse() const
 {
-
-    UPInt sizeVar = DisplayObjectArray.size();
-    return sizeVar ? DisplayObjectArray[sizeVar-1].GetDepth() : -1;
+    UPInt total = DisplayObjectArray.size();
+    if (total != 0)
+        return DisplayObjectArray[total - 1].GetDepth();
+    return -1;
 }
 
 // FUNCTION: 0x009DAD90
 void GFxDisplayList::MoveDisplayObject(const GFxCharPosInfo &osArg)
 {
-    int depthVar = osArg.Depth;
-    UInt sizeVar = (UInt)DisplayObjectArray.size();
-    int indexVar = FindDisplayIndex(depthVar);
-
-    if (((UInt)indexVar) >= sizeVar)
-    {
-        if (sizeVar <= 0)
-        GFC_DEBUG_WARNING(1, "MoveDisplayObject() - no objects on display list");
-        else
-        GFC_DEBUG_WARNING1(1, "MoveDisplayObject() - can't find object at depth %d", depthVar);
+    int wanted = osArg.Depth;
+    UInt pos = FindDisplayIndex(wanted);
+    if (pos >= (UInt)DisplayObjectArray.size())
         return;
-    }
 
-    DisplayEntry& diVar = DisplayObjectArray[indexVar];
-    GFxCharacter* chVar = diVar.pCharacter.GetPtr();
-    if (chVar->GetDepth() != depthVar)
-    {
-        GFC_DEBUG_WARNING1(1, "MoveDisplayObject() - no object at depth %d", depthVar);
+    DisplayEntry& slot = DisplayObjectArray[pos];
+    GFxCharacter* target = slot.pCharacter.GetPtr();
+    if (target->GetDepth() != wanted)
         return;
-    }
 
-    diVar.MarkForRemove(0);
-
-    if (!chVar->GetAcceptAnimMoves())
+    slot.MarkForRemove(0);
+    if (target->GetAcceptAnimMoves())
     {
-
-        return;
+        if (osArg.HasCxform)
+            target->SetCxform(osArg.ColorTransform);
+        if (osArg.HasMatrix)
+            target->SetMatrix(osArg.Matrix_1);
+        if (osArg.BlendMode != GRenderer::Blend_None)
+            target->SetBlendMode(osArg.BlendMode);
+        if (osArg.TextFilter)
+            target->SetFilters(*osArg.TextFilter);
+        target->SetRatio(osArg.Ratio);
     }
-
-    if (osArg.HasCxform)
-    chVar->SetCxform(osArg.ColorTransform);
-    if (osArg.HasMatrix)
-    chVar->SetMatrix(osArg.Matrix_1);
-    if (osArg.BlendMode != GRenderer::Blend_None)
-    chVar->SetBlendMode(osArg.BlendMode);
-    if (osArg.TextFilter)
-    chVar->SetFilters(*osArg.TextFilter);
-
-    chVar->SetRatio(osArg.Ratio);
-
 }
 
 // FUNCTION: 0x009DB6B0
 void GFxDisplayList::RemoveDisplayObject(SInt depthArg, GFxResourceId idArg)
 {
-    UInt sizeVar = (UInt)DisplayObjectArray.size();
-    int indexVar = FindDisplayIndex(depthArg);
-
-    if ( (((UInt)indexVar) >= sizeVar) || (GetCharacter(indexVar)->GetDepth() != depthArg) )
-    {
-
-        GFC_DEBUG_WARNING1(1, "RemoveDisplayObject - no GFxCharacter at depth %d", depthArg);
+    UInt total = (UInt)DisplayObjectArray.size();
+    int pos = FindDisplayIndex(depthArg);
+    if ((UInt)pos >= total || GetCharacter(pos)->GetDepth() != depthArg)
         return;
-    }
-
-    GASSERT(GetCharacter(indexVar)->GetDepth() == depthArg);
 
     if (idArg != GFxResourceId::InvalidId)
     {
-
-        for (;;)
+        while (GetCharacter(pos)->GetId() != idArg)
         {
-            if (GetCharacter(indexVar)->GetId() == idArg)
-            {
-                break;
-            }
-            if (indexVar + 1 >= (int)sizeVar
-            || GetCharacter(indexVar + 1)->GetDepth() != depthArg)
-            {
-
-                GFC_DEBUG_WARNING2(1, "RemoveDisplayObject - no GFxCharacter at depth %d with id %d", depthArg, idArg.GetIdValue());
+            if (pos + 1 >= (int)total || GetCharacter(pos + 1)->GetDepth() != depthArg)
                 return;
-            }
-            indexVar++;
+            pos++;
         }
-        GASSERT((UInt)indexVar < sizeVar);
-        GASSERT(GetCharacter(indexVar)->GetDepth() == depthArg);
-        GASSERT(GetCharacter(indexVar)->GetId() == idArg);
     }
-
-    RemoveEntryAtIndex(indexVar);
+    RemoveEntryAtIndex(pos);
 }
 
 // FUNCTION: 0x009DAE20
 void GFxDisplayList::MarkAllEntriesForRemoval()
 {
-    UPInt iVar, nVar = DisplayObjectArray.size();
-    for (iVar = 0; iVar < nVar; iVar++)
+    UPInt total = DisplayObjectArray.size();
+    for (UPInt idx = 0; idx < total; idx++)
     {
-
-        if (!DisplayObjectArray[iVar].pCharacter || DisplayObjectArray[iVar].pCharacter->GetAcceptAnimMoves())
-        DisplayObjectArray[iVar].MarkForRemove(1);
+        if (!DisplayObjectArray[idx].pCharacter || DisplayObjectArray[idx].pCharacter->GetAcceptAnimMoves())
+            DisplayObjectArray[idx].MarkForRemove(1);
     }
 }
 
 // FUNCTION: 0x009DB720
 void GFxDisplayList::RemoveMarkedObjects()
 {
-
-    for (UInt iVar = 0; iVar < DisplayObjectArray.size(); iVar++)
+    for (UInt idx = 0; idx < DisplayObjectArray.size(); idx++)
     {
-        if (DisplayObjectArray[iVar].IsMarkedForRemove())
+        if (DisplayObjectArray[idx].IsMarkedForRemove())
         {
-            RemoveEntryAtIndex(iVar);
-            iVar--;
+            RemoveEntryAtIndex(idx);
+            idx--;
         }
     }
 }
@@ -213,80 +145,57 @@ void GFxDisplayList::RemoveMarkedObjects()
 // FUNCTION: 0x009DB440
 void GFxDisplayList::RemoveEntryAtIndex(UInt indexArg)
 {
-    DisplayEntry & dobjVar = DisplayObjectArray[indexArg];
-    if (dobjVar.pCharacter)
-    dobjVar.pCharacter->OnEventUnload();
+    DisplayEntry& victim = DisplayObjectArray[indexArg];
+    if (victim.pCharacter)
+        victim.pCharacter->OnEventUnload();
     DisplayObjectArray.remove(indexArg);
 }
 
 // FUNCTION: 0x009DAE60
 void GFxDisplayList::AdvanceFrame(bool nextFrameArg, Float framePosArg)
 {
-
-    UPInt nVar = DisplayObjectArray.size();
-
-    for (SInt iVar = (SInt)(nVar - 1); iVar >= 0; iVar--)
+    UPInt total = DisplayObjectArray.size();
+    for (SInt pos = (SInt)total - 1; pos >= 0; pos--)
     {
-
-        if (nVar != DisplayObjectArray.size())
-        {
-            GFC_DEBUG_WARNING(1, "GFxPlayer bug - dlist size changed due to GFxCharacter actions, bailing on update!");
+        if (total != DisplayObjectArray.size())
             break;
-        }
-
-        DisplayEntry & dobjVar = DisplayObjectArray[iVar];
-
-        if (dobjVar.CanAdvanceChar())
-        {
-            GFxCharacter* chVar = dobjVar.pCharacter.GetPtr();
-            GASSERT(chVar);
-            chVar->AdvanceFrame(nextFrameArg, framePosArg);
-        }
+        DisplayEntry& cur = DisplayObjectArray[pos];
+        if (cur.CanAdvanceChar())
+            cur.pCharacter.GetPtr()->AdvanceFrame(nextFrameArg, framePosArg);
         else
-        {
-
-            dobjVar.ClearJustLoaded();
-        }
+            cur.ClearJustLoaded();
     }
 }
 
 // FUNCTION: 0x009DB020
 void GFxDisplayList::PropagateMouseEvent(const GFxEventId& idArg)
 {
-
-    for (SInt iVar = (SInt)(DisplayObjectArray.size() - 1); iVar >= 0; iVar--)
+    SInt pos = (SInt)DisplayObjectArray.size() - 1;
+    while (pos >= 0)
     {
-        DisplayEntry& dobjVar = DisplayObjectArray[iVar];
-        GFxCharacter* chVar = dobjVar.pCharacter.GetPtr();
-        GASSERT(chVar);
-
-        if (!chVar->GetVisible())
-        continue;
-
-        chVar->PropagateMouseEvent(idArg);
-
-        if (iVar >= (SInt)DisplayObjectArray.size())
-        iVar = (SInt)DisplayObjectArray.size();
+        GFxCharacter* cur = DisplayObjectArray[pos].pCharacter.GetPtr();
+        if (cur->GetVisible())
+        {
+            cur->PropagateMouseEvent(idArg);
+            if (pos >= (SInt)DisplayObjectArray.size())
+                pos = (SInt)DisplayObjectArray.size();
+        }
+        pos--;
     }
 }
 
 // FUNCTION: 0x009DB070
 void GFxDisplayList::PropagateKeyEvent(const GFxEventId& idArg, int* keyMaskArg)
 {
-
-    for (UPInt iVar = 0, nVar = DisplayObjectArray.size(); iVar < nVar; ++iVar)
+    UPInt total = DisplayObjectArray.size();
+    for (UPInt pos = 0; pos < total; ++pos)
     {
-        DisplayEntry& dobjVar = DisplayObjectArray[iVar];
-        GFxCharacter* chVar = dobjVar.pCharacter.GetPtr();
-        GASSERT(chVar);
-
-        if (!chVar->GetVisible())
-        continue;
-
-        chVar->PropagateKeyEvent(idArg, keyMaskArg);
-
-        if (iVar + 1 >= DisplayObjectArray.size())
-        break;
+        GFxCharacter* cur = DisplayObjectArray[pos].pCharacter.GetPtr();
+        if (!cur->GetVisible())
+            continue;
+        cur->PropagateKeyEvent(idArg, keyMaskArg);
+        if (pos + 1 >= DisplayObjectArray.size())
+            break;
     }
 }
 
