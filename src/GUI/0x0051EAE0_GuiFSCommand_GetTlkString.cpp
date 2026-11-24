@@ -1,13 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    unsigned find(wchar_t c, unsigned off) const;
-    wstring substr(unsigned off, unsigned count) const;
-    char data[0x1c];
-};
-}
+#include "ECBase/ECString.h"
 
 class String {
 public:
@@ -22,7 +13,7 @@ public:
     unsigned char resolved;
     char pad0[3];
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -51,10 +42,10 @@ public:
 // FUNCTION: 0x0051EAE0
 void GuiFSCommand::GetTlkString(GuiMovie* movie, const char* text)
 {
-    std::wstring str(text);
-    unsigned pos = str.find(0x20, 0);
-    int id = ((String*)&str.substr(0, pos))->WideToLong();
-    std::wstring rest = str.substr(pos + 1, 0xffffffff);
+    ECBase::ECString str(text);
+    unsigned pos = str.find(L' ', 0);
+    int id = ((String*)&str.CheckedSubstring(0, pos))->WideToLong();
+    ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
     LocString loc(id);
     void* t = loc.GetText();
     unsigned char ok = loc.EnsureResolved();

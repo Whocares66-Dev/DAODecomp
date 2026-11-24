@@ -1,21 +1,7 @@
-#define wstring ObserverSDKWString
+#include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad0;
-    wchar_t* ptr4;
-    int pad8[3];
-    int length14;
-    unsigned int capacity18;
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 namespace ECBase {
 class ECString;
@@ -39,7 +25,7 @@ public:
 template <class T, class L, class S, class N>
 class Attribute {
 public:
-    Attribute(const std::wstring& value);
+    Attribute(const ECBase::ECString& value);
     ~Attribute();
 };
 
@@ -78,7 +64,7 @@ unsigned int Crc32Wide(void* data, int length);
 namespace GUI {
 class GUIScene : public Messages::MessageReceiver, public Messages::Observer {
 public:
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void OnNotify(void* message);
@@ -101,23 +87,27 @@ public:
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> GUICustomLoading_data;
 };
 
+// Names reach these as the caller's temporaries (AGENTS.md's helper-with-literal rule).
+template<class O> static __forceinline void RegisterTokenObject(const ECBase::ECString& name, O* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(key, object);
+    tm->slot4.Slot5((ECBase::ECString*)&name, key);
+}
+template<class A> static __forceinline void RegisterNamedMember(A* b, const ECBase::ECString& name, void* attr)
+{
+    unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+    b->AddMember(key, attr);
+    b->SetMemberName((ECBase::ECString*)&name, key);
+}
+
 // FUNCTION: 0x00728BC0
 GUICustomLoading::GUICustomLoading()
     : GUIScene(L"CustomLoading", L"load_custom", 8, 1, 0x10),
-      GUICustomLoading_data(std::wstring())
+      GUICustomLoading_data(ECBase::ECString())
 {
-    {
-        std::wstring name(L"GUICustomLoading");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int key = Crc32Wide(name.capacity18 >= 8 ? (void*)name.ptr4 : (void*)&name.ptr4, name.length14);
-        tm->SetObject(key, this);
-        tm->slot4.Slot5(&name, key);
-    }
-    {
-        std::wstring name(L"LoadingImage");
-        unsigned int key = Crc32Wide(name.capacity18 >= 8 ? (void*)name.ptr4 : (void*)&name.ptr4, name.length14);
-        ((SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)this)->AddMember(key, &GUICustomLoading_data);
-        ((SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)this)->SetMemberName(&name, key);
-    }
+    RegisterTokenObject(L"GUICustomLoading", this);
+    RegisterNamedMember((SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)this, L"LoadingImage", &GUICustomLoading_data);
 }
 }

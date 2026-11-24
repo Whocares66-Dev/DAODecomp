@@ -1,4 +1,4 @@
-#define wstring dao_header_wstring
+#include "ECBase/ECString.h"
 #include "Messages/MessageObserver.h"
 // These two methods have inherited implementations, despite the shared header's pure specifiers.
 #define HasMember(...) HasMember(__VA_ARGS__); static const int hasMemberPureMarker
@@ -6,19 +6,7 @@
 #include "SmartData/IAttribute.h"
 #undef HasMember
 #undef GetMemberId
-#undef wstring
 #include "Messages/Observable.h"
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    int unk0;
-    union { wchar_t* ptr; int buf[4]; } storage;
-    unsigned int size, capacity;
-};
-}
 
 namespace ECBase {
 template<class T> class ECHashParams;
@@ -85,14 +73,22 @@ public:
 };
 }
 unsigned int Crc32Wide(void*,int);
+// A member registered under its name's hash: the name is the caller's temporary (AGENTS.md).
+static __forceinline void RegisterNamedMember(SmartData::IAttribute* p, const ECBase::ECString& name, void* attr)
+{
+    unsigned int crc = Crc32Wide((void*)name.c_str(), name.size());
+    p->AddMember(crc, attr);
+    p->SetMemberName((void*)&name, crc);
+}
+
 // FUNCTION: 0x0072CDD0
-GUI::GeneralScoreboardEntry::GeneralScoreboardEntry() : attr58(&std::wstring()), attr80(0), attr90(0), attrA0(0), attrB0(false), attrC0(false)
+GUI::GeneralScoreboardEntry::GeneralScoreboardEntry() : attr58(&ECBase::ECString()), attr80(0), attr90(0), attrA0(0), attrB0(false), attrC0(false)
 {
     SmartData::IAttribute* p = this;
-    { std::wstring s(L"Name"); void* data = s.storage.ptr; if (s.capacity < 8) data = &s.storage; unsigned int crc = Crc32Wide(data,s.size); p->AddMember(crc,&attr58); p->SetMemberName(&s,crc); }
-    { std::wstring s(L"Victories"); void* data = s.storage.ptr; if (s.capacity < 8) data = &s.storage; unsigned int crc = Crc32Wide(data,s.size); p->AddMember(crc,&attr80); p->SetMemberName(&s,crc); }
-    { std::wstring s(L"Defeats"); void* data = s.storage.ptr; if (s.capacity < 8) data = &s.storage; unsigned int crc = Crc32Wide(data,s.size); p->AddMember(crc,&attr90); p->SetMemberName(&s,crc); }
-    { std::wstring s(L"Fatalities"); void* data = s.storage.ptr; if (s.capacity < 8) data = &s.storage; unsigned int crc = Crc32Wide(data,s.size); p->AddMember(crc,&attrA0); p->SetMemberName(&s,crc); }
-    { std::wstring s(L"Qualified"); void* data = s.storage.ptr; if (s.capacity < 8) data = &s.storage; unsigned int crc = Crc32Wide(data,s.size); p->AddMember(crc,&attrB0); p->SetMemberName(&s,crc); }
-    { std::wstring s(L"Dead"); void* data = s.storage.ptr; if (s.capacity < 8) data = &s.storage; unsigned int crc = Crc32Wide(data,s.size); p->AddMember(crc,&attrC0); p->SetMemberName(&s,crc); }
+    RegisterNamedMember(p, L"Name", &attr58);
+    RegisterNamedMember(p, L"Victories", &attr80);
+    RegisterNamedMember(p, L"Defeats", &attr90);
+    RegisterNamedMember(p, L"Fatalities", &attrA0);
+    RegisterNamedMember(p, L"Qualified", &attrB0);
+    RegisterNamedMember(p, L"Dead", &attrC0);
 }

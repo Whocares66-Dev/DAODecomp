@@ -1,21 +1,8 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    unsigned find(unsigned ch, unsigned pos);
-    wstring substr(unsigned pos, unsigned len);
-private:
-    wchar_t* ptr;
-    unsigned size;
-    unsigned capacity;
-    wchar_t buf[8];
-};
-}
+#include "ECBase/ECString.h"
 
 class GuiMovie {
 public:
-    unsigned int AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra);
+    unsigned int AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra);
     void SetFSCommandReturnValue(int value);
 };
 
@@ -33,13 +20,13 @@ struct FSValue {
 // FUNCTION: 0x0051B3E0
 void GuiFSCommand::AddTokenObserver(GuiMovie* movie, const char* name)
 {
-    std::wstring whole(name);
-    unsigned p = whole.find(0x20, 0);
+    ECBase::ECString whole(name);
+    unsigned p = whole.find(L' ', 0);
     unsigned s = p + 1;
-    unsigned q = whole.find(0x20, s);
-    std::wstring a = whole.substr(0, p);
-    std::wstring b = whole.substr(s, q - p - 1);
-    std::wstring c = whole.substr(q + 1, 0xffffffff);
+    unsigned q = whole.find(L' ', s);
+    ECBase::ECString a = whole.CheckedSubstring(0, p);
+    ECBase::ECString b = whole.CheckedSubstring(s, q - p - 1);
+    ECBase::ECString c = whole.CheckedSubstring(q + 1, 0xffffffff);
     int result = movie->AddTokenObserver(&a, &c, &b);
     FSValue v;
     v.type = 3;

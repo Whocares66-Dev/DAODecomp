@@ -1,8 +1,6 @@
-#define wstring ObserverSDKWString
+#include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 #include "Messages/Observer.h"
-#define wstring vc8_wstring
 // These two inherited slots have out-of-line base implementations in this
 // hierarchy. Convert only their pure specifiers to static constant initializers;
 // the included class still owns the declarations and its layout is unchanged.
@@ -12,27 +10,11 @@
 #undef GetMemberId
 #undef HasMember
 #include "Messages/MessageObserver.h"
-#undef wstring
 // Observable.h supplies the concrete observable, with independent support types.
 #include "Messages/Observable.h"
 
 // The imported STL's string family is unused by the adopted interfaces.
 // Retain the original ABI declaration for the game's out-of-line string calls.
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    int unk0;
-    union {
-        wchar_t* ptr;
-        struct { int a, b, c, d; } buf;
-    } storage;
-    unsigned size;
-    unsigned capacity;
-};
-}
 namespace ECBase {
 class ECString;
 template<class T> class ECHashParams {};
@@ -81,7 +63,7 @@ public:
     virtual double GetNumber();
     virtual int* GetTypeTag();
     virtual bool SetFromAttribute(void*);
-    Attribute(const std::wstring&);
+    Attribute(const ECBase::ECString&);
     virtual ~Attribute();
     int pad[AttrSize<ECBase::ECString>::n];
    
@@ -138,23 +120,25 @@ SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,S
 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> a208;
 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> a218;
 }; }
-__forceinline void RegisterDragMember(SmartData::IAttribute* object, unsigned id, void* value, std::wstring* name)
+// A member registered under its name's hash: the name is the caller's temporary (AGENTS.md).
+static __forceinline void RegisterDragMember(SmartData::IAttribute* object, const ECBase::ECString& name, void* value)
 {
+    unsigned id = Crc32Wide((void*)name.c_str(), name.size());
     object->AddMember(id, value);
-    object->SetMemberName(name, id);
+    object->SetMemberName(const_cast<ECBase::ECString*>(&name), id);
 }
 // FUNCTION: 0x0060DD80
 GUI::DragData::DragData()
- : a058(std::wstring()),
+ : a058(ECBase::ECString()),
    a080(0U),
    a090(0U),
-   a0A0(std::wstring()),
-   a0C8(std::wstring()),
-   a0F0(std::wstring()),
-   a118(std::wstring()),
-   a140(std::wstring()),
-   a168(std::wstring()),
-   a190(std::wstring()),
+   a0A0(ECBase::ECString()),
+   a0C8(ECBase::ECString()),
+   a0F0(ECBase::ECString()),
+   a118(ECBase::ECString()),
+   a140(ECBase::ECString()),
+   a168(ECBase::ECString()),
+   a190(ECBase::ECString()),
    a1B8(0),
    a1C8(false),
    a1D8(false),
@@ -163,140 +147,21 @@ GUI::DragData::DragData()
    a208(false),
    a218(false)
 {
-    {
-        std::wstring name(L"DragImage");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a058, &name);
-    }
-    {
-        std::wstring name(L"AbilityID");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a080, &name);
-    }
-    {
-        std::wstring name(L"ObjectID");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a090, &name);
-    }
-    {
-        std::wstring name(L"ItemTag");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a0A0, &name);
-    }
-    {
-        std::wstring name(L"RefTemplate");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a0C8, &name);
-    }
-    {
-        std::wstring name(L"DragSource");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a0F0, &name);
-    }
-    {
-        std::wstring name(L"OnPickupCallback");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a118, &name);
-    }
-    {
-        std::wstring name(L"OnValidDropCallback");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a140, &name);
-    }
-    {
-        std::wstring name(L"OnInvalidDropCallback");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a168, &name);
-    }
-    {
-        std::wstring name(L"DragAbortAttribute");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a190, &name);
-    }
-    {
-        std::wstring name(L"StackSize");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a1B8, &name);
-    }
-    {
-        std::wstring name(L"InfiniteStock");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a1C8, &name);
-    }
-    {
-        std::wstring name(L"OwnedByStore");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a1D8, &name);
-    }
-    {
-        std::wstring name(L"OwnedByBook");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a1E8, &name);
-    }
-    {
-        std::wstring name(L"OwnedByInventory");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a1F8, &name);
-    }
-    {
-        std::wstring name(L"OwnedByQuickbar");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a208, &name);
-    }
-    {
-        std::wstring name(L"Indestructible");
-        wchar_t* text = name.storage.ptr;
-        if (name.capacity < 8)
-            text = (wchar_t*)&name.storage.buf;
-        unsigned id = Crc32Wide(text, name.size);
-        RegisterDragMember(this, id, &a218, &name);
-    }
+    RegisterDragMember(this, L"DragImage", &a058);
+    RegisterDragMember(this, L"AbilityID", &a080);
+    RegisterDragMember(this, L"ObjectID", &a090);
+    RegisterDragMember(this, L"ItemTag", &a0A0);
+    RegisterDragMember(this, L"RefTemplate", &a0C8);
+    RegisterDragMember(this, L"DragSource", &a0F0);
+    RegisterDragMember(this, L"OnPickupCallback", &a118);
+    RegisterDragMember(this, L"OnValidDropCallback", &a140);
+    RegisterDragMember(this, L"OnInvalidDropCallback", &a168);
+    RegisterDragMember(this, L"DragAbortAttribute", &a190);
+    RegisterDragMember(this, L"StackSize", &a1B8);
+    RegisterDragMember(this, L"InfiniteStock", &a1C8);
+    RegisterDragMember(this, L"OwnedByStore", &a1D8);
+    RegisterDragMember(this, L"OwnedByBook", &a1E8);
+    RegisterDragMember(this, L"OwnedByInventory", &a1F8);
+    RegisterDragMember(this, L"OwnedByQuickbar", &a208);
+    RegisterDragMember(this, L"Indestructible", &a218);
 }

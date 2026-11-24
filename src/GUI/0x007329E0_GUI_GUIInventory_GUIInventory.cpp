@@ -1,15 +1,5 @@
+#include "ECBase/ECString.h"
 class FilteredGroupedItemView;
-namespace std { class wstring { public:
-    wstring(const wchar_t*);
-    ~wstring();
-    int pad;
-    union { wchar_t buf[8];
-    wchar_t* ptr;
-    };
-    unsigned int size, capacity;
-    const wchar_t* data() const { return capacity >= 8 ? ptr : buf;
-    } };
-    }
 unsigned int Crc32Wide(const void*, int);
 namespace Messages { class Message { public:
     Message();
@@ -50,7 +40,7 @@ class SetItemListFilterMessage;
     class SetBackpackSortMessage;
 class MessageFactoryRegistry { public:
     static MessageFactoryRegistry* Get();
-    template<class T> void RegisterText(const std::wstring&);
+    template<class T> void RegisterText(const ECBase::ECString&);
     };
 
 // The verified Observer and Observable headers redeclare incompatible
@@ -186,7 +176,7 @@ public:
 
 class TokenStringNotifier : public TokenStringObserver {
 public:
-    TokenStringNotifier(const std::wstring&, Messages::Message*, SmartObject*);
+    TokenStringNotifier(const ECBase::ECString&, Messages::Message*, SmartObject*);
     ~TokenStringNotifier();
     int unk44;
     int unk48;
@@ -197,7 +187,7 @@ namespace GUI {
 class GUIPaperdoll;
 class GUIScene : public SmartData::SmartObject {
 public:
-    GUIScene(const std::wstring&, const std::wstring&, int, unsigned int, unsigned int);
+    GUIScene(const ECBase::ECString&, const ECBase::ECString&, int, unsigned int, unsigned int);
     ~GUIScene();
     virtual void OnNotify(void* message);
     int pad[38];
@@ -227,6 +217,25 @@ public:
 }
 
 
+// Names reach these as the caller's temporaries (AGENTS.md's helper-with-literal rule).
+static __forceinline void RegisterTokenObject(const ECBase::ECString& name, SmartData::SmartObject* object)
+{
+    SmartData::TokenManager* manager = SmartData::TokenManager::Get();
+    unsigned int hash = Crc32Wide((void*)name.c_str(), name.size());
+    manager->SetObject(hash, object);
+    manager->TokenManager_data.SetMemberName((void*)&name, hash);
+}
+static __forceinline void RegisterNamedMember(SmartData::IAttribute* p, const ECBase::ECString& name, void* attr)
+{
+    unsigned int hash = Crc32Wide((void*)name.c_str(), name.size());
+    p->AddMember(hash, attr);
+    p->SetMemberName((void*)&name, hash);
+}
+template<class T> static __forceinline void RegisterMessageText(const ECBase::ECString& name)
+{
+    MessageFactoryRegistry::Get()->RegisterText<T>(name);
+}
+
 // FUNCTION: 0x007329E0
 GUI::GUIInventory::GUIInventory()
  : GUIScene(L"Inventory", L"inventory", 3, 8, 0),
@@ -236,77 +245,20 @@ GUI::GUIInventory::GUIInventory()
    n1A8(L"GUI.SelectedChar", new SelectedGUICharacterChangedMessage, this),
    field1F4(0), attr1FC(0u), attr20C(0u), attr21C(0u), attr22C(false), attr23C(false), attr24C(false)
 {
-    {
-        std::wstring name(L"GUIInventory");
-        SmartData::TokenManager* manager = SmartData::TokenManager::Get();
-        unsigned int hash = Crc32Wide(name.data(), name.size);
-        manager->SetObject(hash, this);
-        manager->TokenManager_data.SetMemberName(&name, hash);
-    }
-    {
-        std::wstring name(L"PartyBackpackView");
-        unsigned int hash = Crc32Wide(name.data(), name.size);
-        ((SmartData::IAttribute*)this)->AddMember(hash, &attr1FC);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, hash);
-    }
-    {
-        std::wstring name(L"PartyPlotItemsView");
-        unsigned int hash = Crc32Wide(name.data(), name.size);
-        ((SmartData::IAttribute*)this)->AddMember(hash, &attr20C);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, hash);
-    }
-    {
-        std::wstring name(L"ContainerView");
-        unsigned int hash = Crc32Wide(name.data(), name.size);
-        ((SmartData::IAttribute*)this)->AddMember(hash, &attr21C);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, hash);
-    }
-    {
-        std::wstring name(L"ShowContainer");
-        unsigned int hash = Crc32Wide(name.data(), name.size);
-        ((SmartData::IAttribute*)this)->AddMember(hash, &attr22C);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, hash);
-    }
-    {
-        std::wstring name(L"ContainerHasPlotItems");
-        unsigned int hash = Crc32Wide(name.data(), name.size);
-        ((SmartData::IAttribute*)this)->AddMember(hash, &attr23C);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, hash);
-    }
-    {
-        std::wstring name(L"CanAddItemsToContainer");
-        unsigned int hash = Crc32Wide(name.data(), name.size);
-        ((SmartData::IAttribute*)this)->AddMember(hash, &attr24C);
-        ((SmartData::IAttribute*)this)->SetMemberName(&name, hash);
-    }
-    {
-        std::wstring name(L"PartyBackpackChangedMessage");
-        MessageFactoryRegistry::Get()->RegisterText<PartyBackpackChangedMessage>(name);
-    }
-    {
-        std::wstring name(L"PartyPlotItemsChangedMessage");
-        MessageFactoryRegistry::Get()->RegisterText<PartyPlotItemsChangedMessage>(name);
-    }
-    {
-        std::wstring name(L"ContainerChangedMessage");
-        MessageFactoryRegistry::Get()->RegisterText<ContainerChangedMessage>(name);
-    }
-    {
-        std::wstring name(L"SelectedGUICharacterChangedMessage");
-        MessageFactoryRegistry::Get()->RegisterText<SelectedGUICharacterChangedMessage>(name);
-    }
-    {
-        std::wstring name(L"SetItemListFilterMessage");
-        MessageFactoryRegistry::Get()->RegisterText<SetItemListFilterMessage>(name);
-    }
-    {
-        std::wstring name(L"ClearNewlyAcquiredFlagMessage");
-        MessageFactoryRegistry::Get()->RegisterText<ClearNewlyAcquiredFlagMessage>(name);
-    }
-    {
-        std::wstring name(L"SetBackpackSortMessage");
-        MessageFactoryRegistry::Get()->RegisterText<SetBackpackSortMessage>(name);
-    }
+    RegisterTokenObject(L"GUIInventory", this);
+    RegisterNamedMember((SmartData::IAttribute*)this, L"PartyBackpackView", &attr1FC);
+    RegisterNamedMember((SmartData::IAttribute*)this, L"PartyPlotItemsView", &attr20C);
+    RegisterNamedMember((SmartData::IAttribute*)this, L"ContainerView", &attr21C);
+    RegisterNamedMember((SmartData::IAttribute*)this, L"ShowContainer", &attr22C);
+    RegisterNamedMember((SmartData::IAttribute*)this, L"ContainerHasPlotItems", &attr23C);
+    RegisterNamedMember((SmartData::IAttribute*)this, L"CanAddItemsToContainer", &attr24C);
+    RegisterMessageText<PartyBackpackChangedMessage>(L"PartyBackpackChangedMessage");
+    RegisterMessageText<PartyPlotItemsChangedMessage>(L"PartyPlotItemsChangedMessage");
+    RegisterMessageText<ContainerChangedMessage>(L"ContainerChangedMessage");
+    RegisterMessageText<SelectedGUICharacterChangedMessage>(L"SelectedGUICharacterChangedMessage");
+    RegisterMessageText<SetItemListFilterMessage>(L"SetItemListFilterMessage");
+    RegisterMessageText<ClearNewlyAcquiredFlagMessage>(L"ClearNewlyAcquiredFlagMessage");
+    RegisterMessageText<SetBackpackSortMessage>(L"SetBackpackSortMessage");
   unk1F8 = 0;
 }
 
