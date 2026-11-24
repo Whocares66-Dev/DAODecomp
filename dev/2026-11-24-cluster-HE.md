@@ -20,3 +20,13 @@ Left, with the blocker:
 - GUI/ScaleformAtlas.h, ScaleformAtlasReader.h: std::wstring/vector stand-ins throughout their units; the real
   XMLParser2/SimpleXMLBuilder.h exists, but the reader's StartElement is written over wstring/wistream hacks and needs
   rewriting on ECString/ECDynArray.
+
+## Second round (partial)
+
+- G2DA.h on the real C2DASource.h/Resources.h/ECString: tried. With C2DASource's vf14 returning int and
+  GetStringByIndices taking ECString*, and G2DA.cpp's std::wstring replaced by ECString, G2DA.cpp goes 21/23 -> 22/23:
+  G2DA::G2DA and GetStringByIndices match, but ~G2DA (0x004ECF80) loses its match. The exe inlines C2DASource's destructor
+  into ~G2DA (it just stores the C2DASource vftable 0xAF158C) while C2DASource.cpp also holds the out-of-line copy
+  0x004EBD50 (and the deleting destructor 0x004EBD60). Needs the destructor defined inline in the header and the
+  out-of-line copy emitted for the vftable without a second definition; not settled, reverted.
+- Not attempted: Graphics.h engine class rename, GuiMovie header, atlas reader, and the list of not-ready headers.
