@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 namespace Core {
 class Vector {
 public:
@@ -7,16 +8,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    unsigned int b;
-    unsigned int c;
-    void* GetStructFieldRef(void* outBlockRef, unsigned int fieldId);
-    unsigned int GetListCount();
-    unsigned int GetListElementDword(int n);
-    bool HasField(unsigned int id);
-};
 }
 
 class CCCreature {
@@ -71,7 +62,7 @@ void CCCreatureStats::LoadFromStruct(Gff4::BlockRef* structure)
             // loop body
             Gff4::BlockRef local;
             structure->GetStructFieldRef(&local, *ids);
-            if (local.a != 0) {
+            if (local.block != 0) {
                 unsigned int j = 0;
                 if (local.GetListCount() > 0) {
                     do {
@@ -89,7 +80,7 @@ void CCCreatureStats::LoadFromStruct(Gff4::BlockRef* structure)
     if (structure->HasField(0x4054)) {
         Gff4::BlockRef local;
         structure->GetStructFieldRef(&local, 0x4054);
-        if (local.a != 0) {
+        if (local.block != 0) {
             activeModalAbilities.VectorClear(0);
             unsigned int count = local.GetListCount();
             unsigned int j = 0;

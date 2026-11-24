@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "../../include/EC/WorldTimer.h"
 
 namespace Clock {
@@ -12,11 +13,6 @@ __forceinline float Wrap(float seconds, float perDay) {
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-unsigned int GetRawDword(unsigned int id, unsigned int* out);
-};
 }
 
 // From src/Core/0x00A358F0_EC_WorldTimer_Update.cpp

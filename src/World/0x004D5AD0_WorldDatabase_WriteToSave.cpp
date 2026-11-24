@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 // IdPool.h supplies the scalar BlockRef operations. Add the layout and list
 // operations here, as in WorldDatabase::ReadFromSave.
 

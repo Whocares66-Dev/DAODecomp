@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include <vector>
 struct MapObject;
 
@@ -13,16 +14,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    int pad[2];
-    void SetStringById(unsigned int id, void* value);
-    void SetUInt32(unsigned int id, void* value);
-    BlockRef* GetStructListField(BlockRef* out, unsigned int id);
-    void* GetStructListElement(void* out, unsigned int index);
-    void ResizeList(int n);
-};
 }
 
 class Stub {
@@ -103,7 +94,7 @@ public:
 void WorldMap::WriteToSave(Gff4::BlockRef* saveStruct)
 {
     Gff4::BlockRef* save = saveStruct;
-    if (saveStruct->a != 0) {
+    if (saveStruct->block != 0) {
         MapObject* secondary;
         MapObject* primary = primaryMap.Get();
         secondary = secondaryMap.Get();
@@ -113,7 +104,7 @@ void WorldMap::WriteToSave(Gff4::BlockRef* saveStruct)
         Gff4::BlockRef list;
         Gff4::BlockRef elem;
         save->GetStructListField(&list, 0x418f);
-        if (list.a != 0) {
+        if (list.block != 0) {
             unsigned count = maps.size();
             list.ResizeList(count);
             unsigned int index = 0;

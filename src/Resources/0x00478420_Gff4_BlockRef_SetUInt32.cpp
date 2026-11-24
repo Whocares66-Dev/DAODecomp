@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
@@ -14,13 +15,6 @@ public:
     void WriteUint32(unsigned int offset, unsigned int* value);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    void SetUInt32(unsigned int fieldId, void* value);
-};
 
 }
 

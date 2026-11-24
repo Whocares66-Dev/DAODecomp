@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 namespace SmartData {
 class Attribute {
 public:
@@ -6,10 +7,6 @@ public:
 }
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-};
 }
 
 class ItemLocation {

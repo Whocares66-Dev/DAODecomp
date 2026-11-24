@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 extern "C" void _ReadWriteBarrier();
@@ -50,14 +51,6 @@ public:
 
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    int pad[2];
-    void* GetStructFieldRef(BlockRef* out, unsigned int fieldId);
-    void ResizeList(unsigned int n);
-    void SetListUInt8(unsigned int index, unsigned char* value);
-};
 }
 
 class __declspec(align(16)) CAppearance {
@@ -236,9 +229,9 @@ void GUI::GUIPaperdoll::GUIPaperdoll::CommitHeadMorph()
             SaveGame* save = g_clientExoApp->saveGame;
             Gff4::BlockRef playerChar = save->GetPlayerCharCharStruct();
             Gff4::BlockRef morphBytes;
-            if (playerChar.a != 0) {
+            if (playerChar.block != 0) {
                 playerChar.GetStructFieldRef(&morphBytes, 0x4236);
-                if (morphBytes.a != 0) {
+                if (morphBytes.block != 0) {
                     morphBytes.ResizeList(outSize);
                     unsigned int k = 0;
                     if (outSize > 0) {

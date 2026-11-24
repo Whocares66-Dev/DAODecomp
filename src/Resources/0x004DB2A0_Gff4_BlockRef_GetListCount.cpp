@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
 
 class Block;
@@ -14,12 +15,6 @@ public:
     bool FindChild(unsigned int offset, Block** child);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int GetListCount();
-};
 
 }
 

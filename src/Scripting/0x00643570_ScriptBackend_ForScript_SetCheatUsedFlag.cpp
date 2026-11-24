@@ -1,12 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    bool HasField(unsigned int id);
-    void SetUInt8(unsigned int fieldId, void* value);
-};
 }
 
 class SaveGame {
@@ -35,7 +28,7 @@ void __fastcall ScriptBackend::ForScript_SetCheatUsedFlag(SaveGame* save)
     unsigned char flag;
     Gff4::BlockRef ref;
     save->GetVersionStruct(&ref);
-    if (ref.unk0 != 0) {
+    if (ref.block != 0) {
         int v = EngineServices::GetBuildVersion();
         ((Stub*)v)->GetDword_0x0();
         if (ref.HasField(0x3e87)) {

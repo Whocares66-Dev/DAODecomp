@@ -1,12 +1,6 @@
+#include "Gff4/BlockRef.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class BlockRef {
-public:
-    bool HasField(unsigned int id);
-    void SetStringById(unsigned int id, void* value);
-    void SetTlkString(unsigned int id, void* value);
-    void SetInt8(unsigned int fieldId, char* value);
-};
 }
 
 class Stub {

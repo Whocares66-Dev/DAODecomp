@@ -1,15 +1,7 @@
+#include "Gff4/BlockRef.h"
 class ItemRepository;
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt8(unsigned int fieldId, void* value);
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetUInt32(unsigned int fieldId, void* value);
-    bool HasField(unsigned int id);
-    void SetFloat(unsigned int fieldId, float* value);
-    void SetUInt16(unsigned int label, unsigned short* value);
-};
 }
 
 namespace SmartData {

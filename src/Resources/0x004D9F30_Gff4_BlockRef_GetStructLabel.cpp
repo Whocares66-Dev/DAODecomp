@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
@@ -13,13 +14,6 @@ public:
     File* file;   // +0
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    unsigned int GetStructLabel();
-};
 
 }
 

@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "HostilityRow.h"
 #include "ECBase/ECDynArray.h"
 
@@ -15,7 +16,7 @@ void GroupHostility::SaveHostility(void* saveStruct)
     int elem[3];
     if (*(int*)saveStruct != 0) {
         ((Gff4::BlockRef*)saveStruct)->GetStructListField(&local, 0x4042);
-        if (local.a != 0) {
+        if (local.block != 0) {
             v = hostility;
             if (v == 0) {
                 local.ResizeList(0);

@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
@@ -20,14 +21,6 @@ public:
     void FUN_004DC750(unsigned int a, unsigned int b, unsigned int c);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    unsigned int GetListCount();
-    void ResizeList(unsigned int count);
-};
 
 }
 

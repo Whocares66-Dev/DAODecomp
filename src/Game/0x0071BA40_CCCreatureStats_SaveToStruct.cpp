@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "CreatureProperty.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace std {
@@ -39,14 +40,6 @@ class CreatureProperties : public ECBase::ECDynArray<CreatureProperty*> {
     }
 };
 namespace Gff4 {
-    class BlockRef {
-        public: void* a;
-        int b,c;
-        bool HasField(unsigned);
-        void* GetStructFieldRef(void*,unsigned);
-        void ResizeList(unsigned);
-        void SetListElementDword(int,int*);
-    };
 }
 class CCCreature {
     public: char pad[0x7d4];
@@ -90,7 +83,7 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef* builder) {
         Gff4::BlockRef ref;
         builder->GetStructFieldRef(&ref,s_abilityListFieldIds[j]);
         ECBase::ECDynArray<unsigned>* list=&talents[j];
-        if(ref.a) {
+        if(ref.block) {
             ref.ResizeList(list->inline_size());
             for(unsigned i=0;i<((std::vector<unsigned>*)list)->size();++i) ref.SetListElementDword(i,(int*)list->Ptr(i));
         }
@@ -98,7 +91,7 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef* builder) {
     if(builder->HasField(0x4054)) {
         Gff4::BlockRef ref;
         builder->GetStructFieldRef(&ref,0x4054);
-        if(ref.a) {
+        if(ref.block) {
             unsigned count=activeModalAbilities.inline_size();
             ref.ResizeList(count);
             for(unsigned i=0;i<count;++i) ref.SetListElementDword(i,activeModalAbilities.Ptr(i));

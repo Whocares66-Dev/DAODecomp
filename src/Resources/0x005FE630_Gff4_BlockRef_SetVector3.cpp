@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include <xmmintrin.h>
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
@@ -16,13 +17,6 @@ public:
     void WriteVector4AlignedAt(unsigned int offset, __m128* source);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    void SetVector3(unsigned int label, void* value);
-};
 
 }
 

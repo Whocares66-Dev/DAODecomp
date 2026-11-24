@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
 
 struct TypeRef {
@@ -17,13 +18,6 @@ public:
     void FUN_004DC530(void* a, void* b);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    void AllocateReferenced();
-};
 
 }
 

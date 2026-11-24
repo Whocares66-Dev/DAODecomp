@@ -1,12 +1,6 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
 
-class BlockRef {
-public:
-    unsigned int GetListCount();
-    void ResizeList(unsigned int count);
-    void* GetStructListElement(void* out, unsigned int index);
-    void* AppendStructListElement(void* outRef);
-};
 
 }
 

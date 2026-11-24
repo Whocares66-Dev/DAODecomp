@@ -1,15 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x006ADA50 CCCreature::ApplySavedPortraitSettings.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    int unk4;
-    int unk8;
-    bool HasField(unsigned int id);
-    bool IsFieldUnset(unsigned int id);
-    float GetFloat(unsigned int id, float* out);
-};
 }
 
 class SaveGame {
@@ -90,14 +82,14 @@ void CCCreature::ApplySavedPortraitSettings()
     if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0 && charType == 1)
     {
         Gff4::BlockRef local = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
-        if (local.a != 0)
+        if (local.block != 0)
         {
             if (local.HasField(0x3FCC))
             {
                 if (!local.IsFieldUnset(0x3FCC))
                 {
                     *(int*)&v = 0;
-                    v = local.GetFloat(0x3FCC, &v);
+                    v = local.GetFloat(0x3FCC, v);
                     (*portraitProperties.GetAddress_0xC())->f58 = v;
                 }
             }
@@ -106,7 +98,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(0x3FCD))
                 {
                     *(int*)&v = 0;
-                    v = local.GetFloat(0x3FCD, &v);
+                    v = local.GetFloat(0x3FCD, v);
                     (*portraitProperties.GetAddress_0xC())->f5c = v;
                 }
             }
@@ -115,7 +107,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(0x3FD0))
                 {
                     *(int*)&v = 0;
-                    v = local.GetFloat(0x3FD0, &v);
+                    v = local.GetFloat(0x3FD0, v);
                     (*portraitProperties.GetAddress_0xC())->f60 = v;
                 }
             }
@@ -124,7 +116,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(0x3FD1))
                 {
                     *(int*)&v = 0;
-                    v = local.GetFloat(0x3FD1, &v);
+                    v = local.GetFloat(0x3FD1, v);
                     (*portraitProperties.GetAddress_0xC())->f64 = v;
                 }
             }
@@ -133,7 +125,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(0x3FD2))
                 {
                     *(int*)&v = 0;
-                    v = local.GetFloat(0x3FD2, &v);
+                    v = local.GetFloat(0x3FD2, v);
                     (*portraitProperties.GetAddress_0xC())->f68 = v;
                 }
             }
@@ -142,7 +134,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(0x3FCE))
                 {
                     *(int*)&v = 0;
-                    v = local.GetFloat(0x3FCE, &v);
+                    v = local.GetFloat(0x3FCE, v);
                     (*portraitProperties.GetAddress_0xC())->obj.SetValue(v);
                 }
             }
@@ -151,7 +143,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(0x3FCF))
                 {
                     *(int*)&v = 0;
-                    v = local.GetFloat(0x3FCF, &v);
+                    v = local.GetFloat(0x3FCF, v);
                     (*portraitProperties.GetAddress_0xC())->f7c = v;
                 }
             }

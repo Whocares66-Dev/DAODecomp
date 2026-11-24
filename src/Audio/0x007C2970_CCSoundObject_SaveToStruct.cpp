@@ -1,10 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetStringById(unsigned int id, void* value);
-    void SetFloat(unsigned int fieldId, float* value);
-};
 }
 
 class CCObject {

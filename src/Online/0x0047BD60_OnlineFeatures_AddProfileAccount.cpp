@@ -1,16 +1,8 @@
+#include "Gff4/BlockRef.h"
 #include "ECBase/ECString.h"
 
 
 namespace Gff4 {
-class BlockRef {
-public:
-    int pad[3];
-    void GetStructListField(void* out, unsigned int id);
-    unsigned int GetListCount();
-    void ResizeList(unsigned int n);
-    void* GetStructListElement(void* out, unsigned int index);
-    void SetStringById(unsigned int id, void* value);
-};
 }
 
 class OnlineFeatures {

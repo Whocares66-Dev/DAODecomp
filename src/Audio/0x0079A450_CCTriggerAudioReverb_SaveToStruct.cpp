@@ -1,10 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x0079A450 CCTriggerAudioReverb::SaveToStruct.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetStringById(unsigned int id, void* value);
-};
 }
 
 class CCTrigger {

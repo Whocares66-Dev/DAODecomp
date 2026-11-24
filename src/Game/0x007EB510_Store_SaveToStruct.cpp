@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x007EB510 Store::SaveToStruct.
 
@@ -16,15 +17,6 @@ public:
 
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a;
-    int pad[2];
-    void SetInt32(unsigned int fieldId, void* value);
-    void ResizeList(unsigned int count);
-    void GetStructFieldRef(void* outBlockRef, unsigned int fieldId);
-    void SetListElementDword(int index, int* value);
-};
 }
 
 namespace SmartData {
@@ -90,7 +82,7 @@ public:
 void Store::SaveToStruct(void* block)
 {
     Gff4::BlockRef* this_00 = (Gff4::BlockRef*)block;
-    if (this_00->a != 0) {
+    if (this_00->block != 0) {
         ((CCObject*)this)->SaveToStruct(this_00);
         int value = markDown.Get();
         this_00->SetInt32(0x3f16, &value);
@@ -103,7 +95,7 @@ void Store::SaveToStruct(void* block)
 
         Gff4::BlockRef local_18;
         this_00->GetStructFieldRef(&local_18, 0x3f1a);
-        if (local_18.a != 0) {
+        if (local_18.block != 0) {
             unsigned int* puVar1 = willNotBuy.first;
             unsigned int uVar2;
             if (puVar1 == 0) {
@@ -121,7 +113,7 @@ void Store::SaveToStruct(void* block)
 
         Gff4::BlockRef local_c;
         this_00->GetStructFieldRef(&local_c, 0x3f1b);
-        if (local_c.a != 0) {
+        if (local_c.block != 0) {
             unsigned int* puVar1 = willOnlyBuy.first;
             unsigned int uVar2;
             if (puVar1 == 0) {

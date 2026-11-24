@@ -1,18 +1,8 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x006FDCF0 ArmyControl::ReadFromSave.
 
 namespace Gff4 {
 
-class BlockRef {
-public:
-    void* block;         // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    unsigned short GetUInt16(int fieldId, short* defaultValue);
-    void GetStructListField(void* out, unsigned int id);
-    unsigned int GetListCount();
-    void* GetStructListElement(void* out, unsigned int index);
-    unsigned char GetUInt8(unsigned int id, unsigned char* defaultValue);
-};
 
 }
 

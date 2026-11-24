@@ -1,11 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt16(unsigned int label, unsigned short* value);
-    void SetInt32(unsigned int fieldId, void* value);
-    bool HasField(unsigned int id);
-    void SetInt8(unsigned int fieldId, char* value);
-};
 }
 
 namespace SmartData {
