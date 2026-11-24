@@ -106,6 +106,36 @@ compile with only `WIN32` defined (COLLADA and both stream formats are unconditi
 `third_party/built/nxustream2-2.8.1-O2Ob1.lib` and `-O2.lib` (about 4,100 functions each). Recipe in
 `docs/third_party_builds.md`. Matching them against the exe is addr-lib-agent's libmatch.
 
+## 3a. DirectX SDK (November 2007)
+
+| | |
+|---|---|
+| Version | November 2007: the game imports `d3dx9_36.dll`, the D3DX of that release |
+| Download | https://archive.org/download/dxsdk_november2007/dxsdk_november2007.exe (Microsoft no longer hosts it) |
+| File | 448,582,184 bytes, signed by Microsoft Corporation (Authenticode: Valid) |
+| SHA-1 / SHA-256 | `bf900a1a2e54f189cf310b6429d1fbdb00636c16` (the archive's) / `dc789eed5db80f8fec2ebbc02f3d3cd9ff6acc42cff6f30d33dda6005e25ffe1` |
+| Goes to | `C:\toolchains\dxsdk-nov2007` |
+
+Unpacking, without running it: `7z x DXSDK_Nov07.exe` gives `dxsdk_nov2007.exe`; `7z x` that into
+`C:\toolchains\dxsdk-nov2007\x`. `x\Include` has `d3dx9*.h`, `dinput.h`, `dsound.h`; `x\Lib\x86` has `d3dx9.lib`,
+`dinput8.lib`, `dxguid.lib`, `dsound.lib`. Used by the measuring link today. Not yet on the checker's include path:
+its `d3d9.h` is newer than the Vista SDK's, so adding it changes every file that includes `d3d9.h` and needs those
+files checked first.
+
+## 3b. FMOD Ex 4.24 (programmer's and designer API headers)
+
+| | |
+|---|---|
+| Version | The game ships `fmodex.dll` and `fmod_event.dll` 4.24.24; the headers used are 4.24.16's, the same 4.24 branch (`fmodapi42416win32-installer.exe`). FMOD Ex is no longer downloadable from FMOD |
+| File | 12,714,231 bytes, not signed (FMOD did not sign its installers then) |
+| SHA-1 / SHA-256 | `cf44471333b3f8c1de236f105775efd1b251b009` / `9424a2be2eeadd200eee2e91af43e7e54ff0cdb5edf58a83532bae804f4e1b25` |
+| Goes to | `C:\toolchains\fmod-4.24.16` (`7z x` the installer, never run it) |
+| Proof it fits | A unit taking the address of every FMOD function the game imports, compiled against `api\inc\fmod.hpp` and `fmoddesignerapi\api\inc\fmod_event.hpp` with `WIN32` defined, references exactly the exe's 67 FMOD import names, none different (2026-11-23) |
+
+`tools/daocheck.py` adds both include folders (`DAO_FMOD_ROOT` overrides the place). Write `#define WIN32` before
+`#include <fmod.hpp>` or `<fmod_event.hpp>`: their `F_API` is `__stdcall` only under `WIN32`. Enum values and struct
+layouts are 4.24.16's; where the game's code depends on one, its bytes confirm it.
+
 ## 4. Open-source libraries compiled into the game
 
 These versions and builds were confirmed by byte matching. Every build and every variant tried is in
