@@ -12,6 +12,8 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/SmartObject.h"
+#include "SmartData/TokenPath.h"
+#include <vector>
 
 namespace SmartData {
 
@@ -28,6 +30,14 @@ public:
         tokens.SetMemberName((void*)&name, hash);
     }
     static ECBase::ECString s_name;
+    static ECBase::ECString s_openBracket;
+    static ECBase::ECString s_closeBracket;
+    // 0x005C6E80 (Find, ret 8): ResolvePath(TokenPath(path, '.'), trail)
+    IAttribute* Find(const ECBase::ECString& path, std::vector<IAttribute*>* trail);
+    IAttribute* ResolvePath(const TokenPath& path, std::vector<IAttribute*>* trail);
+    ECBase::ECString GetTokenText(const TokenPath& tokenPath);
+    // 0x005C7050: replaces each bracketed token path of text by its value; the paths found go to outTokenPaths
+    ECBase::ECString ReplaceTokens(const ECBase::ECString& text, std::vector<TokenPath>* outTokenPaths);
 
     Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
               InternalStorage, ObserverNotification> tokens;  // +0x04

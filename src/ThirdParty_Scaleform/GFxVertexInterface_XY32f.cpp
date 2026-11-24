@@ -1,29 +1,28 @@
 #include "../../include/GFxVertexInterface_XY32f.h"
 
-// From src/ThirdParty_Scaleform/0x009E32C0_FUN_009E32C0.cpp
 // FUNCTION: 0x009E32C0
-void GFxVertexInterface_XY32f::vfunction2(float* out, float x, float y, float unused)
+void GFxVertexInterface_XY32f::InitVertex(GFxVertexType* vertexArg, Float xArg, Float yArg, UInt32 colorArg)
 {
-    out[0] = x;
-    out[1] = y;
+    GUNUSED(colorArg);
+    Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+    pVar->x = xArg;
+    pVar->y = yArg;
 }
 
-// From src/ThirdParty_Scaleform/0x009E32E0_FUN_009E32E0.cpp
 // FUNCTION: 0x009E32E0
-void GFxVertexInterface_XY32f::vfunction3(float* out, float x, float y)
+void GFxVertexInterface_XY32f::SetXY(GFxVertexType* vertexArg, Float xArg, Float yArg)
 {
-    out[0] = x;
-    out[1] = y;
+    Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+    pVar->x = xArg;
+    pVar->y = yArg;
 }
 
-// From src/ThirdParty_Scaleform/0x009E3300_FUN_009E3300.cpp
 // FUNCTION: 0x009E3300
-void GFxVertexInterface_XY32f::FUN_009E3300(const float* src, float* x, float* y)
+void GFxVertexInterface_XY32f::GetXY(GFxVertexType* vertexArg, Float* pxArg, Float* pyArg)
 {
-    *x = src[0];
-    *y = src[1];
+    Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+    *pxArg = pVar->x;
+    *pyArg = pVar->y;
 }
 
 GFxVertexInterface_XY32f g_vertexInterfaceXY32f;
-
-
