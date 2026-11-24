@@ -9,9 +9,7 @@ namespace std { template<> const ctype<wchar_t>& use_facet<ctype<wchar_t> >(cons
 #include <vector>
 #include "ECBase/ECString.h"
 // This message header retains a 20-byte string declaration plus explicit padding.
-#define wstring InvokeCallbackWideString
 #include "GUI/InvokeCallbackMessage.h"
-#undef wstring
 
 
 extern int DAT_00ADEE0C;
@@ -47,7 +45,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_InvokeCallbackMessage(InvokeCallback
         Locals local = { V(), reinterpret_cast<ECBase::ECString&>(message->name3C).Trim(&DAT_00ADEE0C) };
         local.result.type = 0;
         V args(local.a.c_str());
-        movie->Invoke(reinterpret_cast<ECBase::ECString&>(message->name20).ToUtf8().c_str(), &local.result, &args, 1);
+        movie->Invoke(reinterpret_cast<ECBase::ECString&>(message->name20).ToNarrow().c_str(), &local.result, &args, 1);
 
         return true;
 #pragma inline_depth(255)

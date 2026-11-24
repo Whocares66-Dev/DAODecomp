@@ -6,6 +6,8 @@
 LocString* LocString::AssignText(const wchar_t* text)
 {
     Reset();
-    SetText(text);
+    // LocString.h still declares the parameter as const wchar_t*; the exe passes it straight to SetText(const
+    // ECString&) 0x004D1BB0, so it is the string (LocString.h: AssignText(const ECString&), to be unified).
+    SetText(*(const ECBase::ECString*)text);
     return this;
 }

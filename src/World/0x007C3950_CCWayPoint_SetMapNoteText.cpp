@@ -1,9 +1,8 @@
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 
 struct TlkText {
-    std::wstring text;
+    ECBase::ECString text;
 };
 
 class MapNoteAttr {
@@ -43,6 +42,6 @@ public:
 // FUNCTION: 0x007C3950
 void CCWayPoint::SetMapNoteText(TlkText arg)
 {
-    mapNote.GetAddress_0xC()->SetText((const wchar_t*)&arg);
+    mapNote.GetAddress_0xC()->SetText(arg.text);
     mapNote.slot9();
 }
