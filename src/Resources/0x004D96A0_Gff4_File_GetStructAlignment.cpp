@@ -1,15 +1,12 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h"
 namespace Gff4 {
 
 
 
 
-class File {
-public:
-    unsigned int GetTypeAlignment(TypeWord typeWord);
-    unsigned int GetStructAlignment(void* view);
-};
+
 }
 
 // FUNCTION: 0x004D96A0

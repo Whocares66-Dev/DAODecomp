@@ -1,5 +1,7 @@
 #include <wchar.h>
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
 class LocString {
 public:
     char pad0[0x26];
@@ -9,22 +11,9 @@ public:
 
 namespace Gff4 {
 
-class File {
-public:
-    void* NewBlockFwd(TypeWord typeWord, unsigned int count, void* data);
-};
 
-class Block {
-public:
-    File* file;
-    unsigned int typeWord;
-    void* data;
-    unsigned int size;
-    void WriteUint32(unsigned int offset, unsigned int* value);
-    void FUN_004DC530(unsigned int offset, void* p);
-    void FUN_004DC680(unsigned int offset);
-    void SetLocalisedString(unsigned int fieldId, void* localisedString);
-};
+
+
 }
 
 extern unsigned int DAT_00B0577C;
@@ -49,10 +38,10 @@ void Gff4::Block::SetLocalisedString(unsigned int fieldId, void* localisedString
         Gff4::File* f = this->file;
         unsigned int count = wcslen((wchar_t*)data) + 1;
         void* blk = f->NewBlockFwd(Gff4::TypeWord(0xe), count, data);
-        FUN_004DC530(fieldId + 4, blk);
+        SetChild(fieldId + 4, blk);
         return;
     }
-    FUN_004DC680(fieldId + 4);
+    RemoveChild(fieldId + 4);
     WriteUint32(fieldId + 4, &DAT_00B0577C);
 }
 

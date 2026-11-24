@@ -4,7 +4,7 @@ namespace Gff4 {
 }
 
 // FUNCTION: 0x00697AA0
-void* Gff4::Block::ReadQuaternionChecked(void* out, unsigned int offset, int unused)
+void* Gff4::Block::ReadQuaternionChecked(void* out, unsigned int offset, TypeWord typeWord)
 {
     if (offset + 0x10 <= this->size) {
         ReadQuaternion(out, this, offset);

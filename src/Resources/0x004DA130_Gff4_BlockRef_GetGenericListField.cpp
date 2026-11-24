@@ -3,12 +3,10 @@
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Block.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h"
 namespace Gff4 {
 
-class File {
-public:
-    TemplateView* GetTemplateViewRef(TemplateView* out, unsigned int index);
-};
+
 
 
 

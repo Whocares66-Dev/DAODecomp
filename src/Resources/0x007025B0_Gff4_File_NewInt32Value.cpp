@@ -1,15 +1,10 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
 namespace Gff4 {
 
-class Block {
-public:
-    void WriteUint32(unsigned int offset, unsigned int* value);
-};
-class File {
-public:
-    Block* NewBlockFwd(TypeWord typeWord, unsigned int count, void* data);
-    void* NewInt32Value(const int* value);
-};
+
+
 }
 
 // FUNCTION: 0x007025B0

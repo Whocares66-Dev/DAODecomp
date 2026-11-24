@@ -13,7 +13,7 @@ public:
 // FUNCTION: 0x00702840
 float GenericRef::GetFloat()
 {
-    void *local = 0;
+    Gff4::Block* local = 0;
     if (block->FindChild(offset + 4, &local)) {
         return **(float **)((char *)local + 8);
     }

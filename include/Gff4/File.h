@@ -36,7 +36,7 @@ public:
     int AddTemplate(void* templateByValue);                                                    // 0x004DF230
     void Reset();                                                                              // 0x004DEF00
     bool ConvertToType(Block* block, File* ctx, TypeWord typeWord, File* pending, Block** out); // 0x004DCB70
-    Block* NewBlock(File* ctx, TypeWord typeWord, void* data, unsigned int size);              // 0x004DA9B0
+    Block* NewBlock(File* ctx, TypeWord typeWord, unsigned int count, void* data);             // 0x004DA9B0
     bool ReadTemplates(const void* data, unsigned int size);                                   // 0x004DEF20
     bool ReadBlockFromImage(const void* data, unsigned int size, unsigned int zero, TypeWord id, Block** out); // 0x004DD320
     // the signatures each member's own matched file compiles to
@@ -44,17 +44,17 @@ public:
     TemplateView* GetTemplateView(TemplateView* out, unsigned int index);                      // 0x004D9D50
     int SetFileTypeAndVersion(int type, int version);                                          // 0x004D9820
     int SetPlatform(int platform);                                                             // 0x004D9830
-    unsigned int GetTypeAlignment(unsigned int typeWord);                                      // 0x004DA5C0
-    unsigned int GetTypeSize(unsigned int typeWord);                                           // 0x004DA630
+    unsigned int GetTypeAlignment(TypeWord typeWord);                                          // 0x004DA5C0
+    unsigned int GetTypeSize(TypeWord typeWord);                                               // 0x004DA630
     int FindTemplateByLabel(unsigned int label);                                               // 0x004DA6B0
     unsigned int GetTypeAlignmentFwd(TypeWord typeWord);                                       // 0x004DAAF0
     unsigned int GetTypeSizeFwd(TypeWord typeWord);                                            // 0x004DAB10
     TemplateView* GetTemplateViewRef(TemplateView* out, unsigned int index);                   // 0x004D9F10
     bool FieldLess(void* a, void* b);                                                          // 0x004DAB30
     bool WriteBlock(Block* block, unsigned int offset, unsigned char* dest, unsigned int capacity); // 0x004DADD0
-    bool GetTypeLayoutFwd(unsigned int typeWord, unsigned int count, unsigned int offset, unsigned int* outSize,
+    bool GetTypeLayoutFwd(TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize,
                           unsigned int* outPadded, unsigned int* outAlign);                    // 0x004DB0B0
-    void* NewBlockFwd(unsigned int typeWord, unsigned int count, void* data);                  // 0x004DB0E0
+    Block* NewBlockFwd(TypeWord typeWord, unsigned int count, void* data);                     // 0x004DB0E0
     bool IsBlockSizeValid(Block* block);                                                       // 0x004DB100
     Template BuildTemplate(Template value);                                                    // 0x004DDE40
     // never reads this; File's own members (SetRootTemplate, ExpandStructTemplates, AddBuiltTemplate) and FlatFile's call it
@@ -64,6 +64,7 @@ public:
     int AddBuiltTemplate(const Template* templateByValue);                                     // 0x004DF060
     void* NewInt32Value(const int* value);                                                     // 0x007025B0
     void* NewFloatValue(const float* value);                                                   // 0x007025E0
+    void* NewUInt32Value(const unsigned int* value);                                           // 0x007028A0
 
     FileHeader head;                          // +0x00
     ECBase::ECDynArray<Template> templates;   // +0x1C

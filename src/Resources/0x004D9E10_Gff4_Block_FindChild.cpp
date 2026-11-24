@@ -13,16 +13,16 @@ class Block {
 public:
     char pad0[0x14];
     Map<unsigned int, int>* children;
-    bool FindChild(unsigned int offset, void** child);
+    bool FindChild(unsigned int offset, Block** child);
 };
 }
 
 void __cdecl _invalid_parameter_noinfo();
 
 // FUNCTION: 0x004D9E10
-bool Gff4::Block::FindChild(unsigned int offset, void** child)
+bool Gff4::Block::FindChild(unsigned int offset, Block** child)
 {
-    void* result = 0;
+    Block* result = 0;
     if (this->children != 0) {
         unsigned int local[3];
         MapNode* p = (MapNode*)this->children->TryFind(local, &offset);
@@ -35,7 +35,7 @@ bool Gff4::Block::FindChild(unsigned int offset, void** child)
             if (b == *(int*)(a + 4)) {
                 _invalid_parameter_noinfo();
             }
-            result = *(void**)(b + 0x10);
+            result = *(Block**)(b + 0x10);
         }
     }
     *child = result;

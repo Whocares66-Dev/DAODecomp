@@ -2,6 +2,7 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Block.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h"
 static __forceinline unsigned int Add2(unsigned int a, unsigned int b) { return a + b; }
 
 namespace Gff4 {
@@ -16,10 +17,7 @@ struct FieldDesc {
 
 
 
-class File {
-public:
-    void* GetTemplateViewRef(void* out, unsigned int index);
-};
+
 
 
 

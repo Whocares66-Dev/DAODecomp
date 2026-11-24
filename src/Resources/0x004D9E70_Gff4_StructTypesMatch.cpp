@@ -1,8 +1,7 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h"
 namespace Gff4 {
-    struct File {
-        void* GetTemplateView(void* out, unsigned int index);
-    };
+
     bool __stdcall StructTypesMatch(void* fileA, unsigned int typeA, void* fileB, unsigned int typeB);
 }
 

@@ -2,6 +2,8 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
 namespace Gff4 {
 
 
@@ -9,16 +11,9 @@ namespace Gff4 {
 
 __forceinline unsigned int GetFieldOffset(const Field* field) { return field->unk08; }
 
-class File {
-public:
-    void* GetTemplateViewRef(TemplateView* out, unsigned int index);
-};
 
-class Block {
-public:
-    File* file;   // +0
-    void* ReadVector3Checked(void* out, unsigned int offset, TypeWord typeWord);
-};
+
+
 
 
 }

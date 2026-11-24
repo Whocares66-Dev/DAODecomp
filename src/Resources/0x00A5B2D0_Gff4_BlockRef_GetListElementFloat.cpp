@@ -1,20 +1,14 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
 namespace Gff4 {
 
 
 
-class File {
-public:
-    unsigned int GetTypeSizeFwd(TypeWord typeWord);
-};
 
-class Block {
-public:
-    File* file;   // +0
-    bool FindChild(unsigned int offset, Block** child);
-    float ReadFloatAt(unsigned int offset, TypeWord typeWord);
-};
+
+
 
 
 }

@@ -2,6 +2,8 @@
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
 
 namespace Gff4 {
 
@@ -10,16 +12,9 @@ __forceinline unsigned int GetOffset(const Field* field)
     return field->unk08;
 }
 
-class File {
-public:
-    void* GetTemplateViewRef(TemplateView* out, unsigned int index);
-};
 
-class Block {
-public:
-    File* file;
-    float ReadFloatAt(unsigned int offset, TypeWord typeWord);
-};
+
+
 
 
 }

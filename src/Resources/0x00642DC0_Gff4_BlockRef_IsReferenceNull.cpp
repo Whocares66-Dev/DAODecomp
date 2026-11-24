@@ -10,7 +10,7 @@ namespace Gff4 {
 // FUNCTION: 0x00642DC0
 bool Gff4::BlockRef::IsReferenceNull()
 {
-    void* local = 0;
+    Gff4::Block* local = 0;
     bool r = block->FindChild(unk4, &local);
     return !r;
 }

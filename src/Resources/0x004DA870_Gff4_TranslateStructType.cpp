@@ -1,10 +1,8 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h"
 namespace Gff4 {
 
-struct File {
-    void* GetTemplateView(void* out, unsigned int index);
-    int FindTemplateByLabel(unsigned int label);
-};
+
 bool __stdcall TranslateStructType(void* srcFile, unsigned int typeWord, void* dstFile, unsigned int* out);
 }
 
@@ -15,9 +13,9 @@ bool __stdcall Gff4::TranslateStructType(void* srcFile, unsigned int typeWord, v
     if ((typeWord & 0xffff) == 0) {
         *out = typeWord;
     } else {
-        struct B { int a, b, c, d; } buf;
+        TemplateView buf;
         ((File*)srcFile)->GetTemplateView(&buf, typeWord & 0xffff);
-        unsigned int label = (unsigned int)((TemplateView*)&buf)->GetLabel();
+        unsigned int label = (unsigned int)buf.GetLabel();
         unsigned int r = (unsigned int)((File*)dstFile)->FindTemplateByLabel(label);
         if (r != 0xffffffff) {
             *out = (r & 0xffff) | typeWord;

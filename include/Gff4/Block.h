@@ -11,28 +11,42 @@
 // objects: they were inline in the original header and these addresses are their out-of-line copies (see
 // dev/2026-11-24-tu-pilot.md); they stay declared out of line here, as each copy is matched in its own file.
 #include "Gff4/TypeWord.h"
+#include <xmmintrin.h>
 namespace Gff4 {
 class File;
 class Block {
 public:
     Block(File* file, unsigned int typeWord, void* data, unsigned int size, unsigned int count);  // 0x004D9450
     void Clear();                                                                             // 0x004DC430
-    bool FindChild(unsigned int offset, void** child);                                        // 0x004D9DB0
+    bool FindChild(unsigned int offset, Block** child);                                       // 0x004D9DB0 (a second copy 0x004D9E10)
+    // the child blocks by offset; unnamed upstream, names inferred from the bodies
+    void SetChild(unsigned int offset, void* child);    // 0x004DC530: replaces (Clear + delete) any child there, then
+                                                       //   inserts it and writes the offset word (WriteUint32)
+    void RemoveChild(unsigned int offset);             // 0x004DC680: clears, deletes and erases the child there
+    void ResizeData(unsigned int a, unsigned int b, unsigned int c);  // 0x004DC750: reallocates the data (memset/memmove)
+    void WriteUint32(unsigned int offset, const unsigned int* value);                         // 0x00474E10
+    void WriteVector4AlignedAt(unsigned int offset, __m128* source);                          // 0x005FE3E0
+    void WriteByte(unsigned int offset, unsigned char* value);                                // 0x0062A040
+    void* ReadTlkStringAt(void* out, unsigned int offset, TypeWord typeWord);                 // 0x0062F700
+    void WriteUInt64(unsigned int offset, unsigned long long* value);                         // 0x00642DF0
+    void WriteVector4At(unsigned int offset, float* q);                                       // 0x00695470
+    void WriteUInt16(unsigned int offset, unsigned short* value);                             // 0x006EACE0
     bool IsUnset(unsigned int offset, TypeWord typeWord);                                     // 0x004DACD0
-    // readers and writers, with the signatures each member's own matched file compiles to
+    // readers and writers. The second argument of the *Checked readers is the field's type word (callers pass it
+    // from Field::typeWord); the string readers take their result's address (the library's rows)
     void SetStringPtr(unsigned int offset, wchar_t** str);                                    // 0x00475930
-    void* ReadStringChecked(void* out, unsigned int offset, int unused);                      // 0x004784F0
-    unsigned int ReadUint32Checked(unsigned int offset, int unused);                          // 0x00479A90
-    unsigned char ReadByteChecked(unsigned int offset, int unused);                           // 0x00479AB0
-    void* ReadVector3Checked(void* out, unsigned int offset, unsigned int unused);            // 0x005FEA20
+    void* ReadStringChecked(void* out, unsigned int offset, TypeWord typeWord);               // 0x004784F0
+    unsigned int ReadUint32Checked(unsigned int offset, TypeWord typeWord);                   // 0x00479A90
+    unsigned char ReadByteChecked(unsigned int offset, TypeWord typeWord);                    // 0x00479AB0
+    void* ReadVector3Checked(void* out, unsigned int offset, TypeWord typeWord);              // 0x005FEA20
     static void* __cdecl GetBlockData(void* file, unsigned int offset);                       // 0x0062A060
-    void* GetBlockDataChecked(unsigned int offset, unsigned int unused);                      // 0x0062A180
+    void* GetBlockDataChecked(unsigned int offset, TypeWord typeWord);                        // 0x0062A180
     void SetLocalisedString(unsigned int fieldId, void* localisedString);                     // 0x006303C0
-    float ReadFloatAt(unsigned int offset, int unused);                                       // 0x00630AE0
-    unsigned long long ReadUInt64Checked(unsigned int offset, int unused);                    // 0x00643980
+    float ReadFloatAt(unsigned int offset, TypeWord typeWord);                                // 0x00630AE0
+    unsigned long long ReadUInt64Checked(unsigned int offset, TypeWord typeWord);             // 0x00643980
     static void* __cdecl ReadQuaternion(void* out, void* file, int offset);                   // 0x006969D0
-    void* ReadQuaternionChecked(void* out, unsigned int offset, int unused);                  // 0x00697AA0
-    unsigned short ReadUInt16Checked(unsigned int offset, unsigned int unused);               // 0x006EB700
+    void* ReadQuaternionChecked(void* out, unsigned int offset, TypeWord typeWord);           // 0x00697AA0
+    unsigned short ReadUInt16Checked(unsigned int offset, TypeWord typeWord);                 // 0x006EB700
 
     File* file;            // +0x00
     unsigned int typeWord; // +0x04

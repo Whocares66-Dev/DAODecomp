@@ -26,10 +26,10 @@ namespace StringTable { void *__cdecl GetStringAtOffset(void *out, void *blob, i
 void *Gff4::GenericRef::GetWideString(void *outWString)
 {
     int result = 0;
-    void *volatile local = 0;
+    Gff4::Block* volatile local = 0;
     _ReadWriteBarrier();
     
-    if (block->FindChild(offset + 4, (void **)&(local = 0))) {
+    if (block->FindChild(offset + 4, (Gff4::Block**)&(local = 0))) {
         StringTable::GetStringAtOffset(outWString, local, result);
         return outWString;
     }

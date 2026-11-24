@@ -1,4 +1,5 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h"
 namespace Gff4 {
 
 
@@ -7,10 +8,7 @@ struct FieldDesc {
     TypeWord type;
 };
 
-class File {
-public:
-    unsigned int GetTypeAlignment(TypeWord t);
-};
+
 
 class FlatFile {
 public:
