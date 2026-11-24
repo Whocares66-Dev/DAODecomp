@@ -1,54 +1,55 @@
-#define list real_list
-#include <list>
-#undef list
 #include "../../include/TwoDimArrayCache.h"
+#include "dao_vc8_intrin.h"
+
+typedef TwoDimArrayCache::Entry* EntryPtr;
+typedef stdext::_Hash<stdext::_Hmap_traits<unsigned int, EntryPtr, ECBase::ECHashParams<unsigned int>,
+    std::allocator<std::pair<const unsigned int, EntryPtr> >, false> > EntryHash;
+
+// The exe calls these list and hash members out of line.
+namespace std {
+template<> list<EntryPtr>::size_type list<EntryPtr>::size() const;  // 0x007B51E0 (folded: Stub::GetDword_0x8)
+template<> EntryPtr& list<EntryPtr>::front();                       // 0x00697BF0
+template<> void list<EntryPtr>::push_back(const EntryPtr& value);   // 0x00698C30
+}
+namespace stdext {
+template<> std::pair<EntryHash::iterator, bool> EntryHash::insert(const EntryHash::value_type& value);  // 0x004E0050
+template<> EntryHash::size_type EntryHash::erase(const unsigned int& key);                          // 0x004E07B0
+}
 
 void TwoDimArrayCache::Entry::Reset() { key = 0; referenceCount = 0; }
 
 // From src/Resources/0x004E1140_TwoDimArrayCache_GetEntry.cpp
 // FUNCTION: 0x004E1140
-void* TwoDimArrayCache::GetEntry(volatile unsigned int key)
+TwoDimArrayCache::Entry* TwoDimArrayCache::GetEntry(unsigned int key)
 {
-    std::map<unsigned int, Entry*>& m = entryMap;
-    Entry** slot = m.find_or_default((const unsigned int*)&key);
-    if (*slot != 0) {
-        return *slot;
+    Entry* e = *entryMap.Find(key);
+    if (e != 0) {
+        return e;
     }
-
-    Entry* e;
-    union { Entry* local; EntryKeyPair<Entry*> p; } temp;
-    if (entryList.GetDword_0x8() >= entryLimit &&
-        entryList.front()->GetReferenceCount() <= 0) {
-        e = (Entry*)entryList.PopFront();
-        temp.local = e;
-        m.FUN_004E07B0((unsigned int)&e->key);
+    {
+    Entry* listed;
+    if (entryList.size() >= entryLimit && entryList.front()->GetReferenceCount() <= 0) {
+        listed = e = entryList.PopFront();
+        entryMap.erase(e->key);
     } else {
-        e = CreateEntry();
-        temp.local = e;
+        listed = e = CreateEntry();
     }
     e->Reset();
-    unsigned int k = key;
-    e->key = k;
-    _ReadWriteBarrier();
+    e->key = key;
+    _ReadWriteBarrier();  // carried from master's matched form: keeps the key store before the vtable load (open)
     e->Load();
-    {
-
-        entryList.push_back(temp.local);
+    entryList.push_back(listed);
     }
-    {
-        temp.p.key = k;
-        temp.p.entry = e;
-        m.FUN_004E0050(&temp.p);
-    }
+    entryMap.insert(EntryHash::value_type(key, e));
     return e;
 }
 
 // From src/Resources/0x004E11F0_TwoDimArrayCache_AddReference.cpp
 // FUNCTION: 0x004E11F0
-void* TwoDimArrayCache::AddReference(unsigned int key)
+TwoDimArrayCache::Entry* TwoDimArrayCache::AddReference(unsigned int key)
 {
-    void* entry = GetEntry(key);
-    *(int*)((char*)entry + 8) = *(int*)((char*)entry + 8) + 1;
+    Entry* entry = GetEntry(key);
+    entry->referenceCount++;
     return entry;
 }
 
@@ -56,12 +57,11 @@ void* TwoDimArrayCache::AddReference(unsigned int key)
 // FUNCTION: 0x004E1210
 void TwoDimArrayCache::ReleaseReference(unsigned int key)
 {
-    TwoDimArrayCache_Entry* e = *entryMap.find_or_default(&key);
-    key = (unsigned int)e;
-    if (e != 0 && e->refCount > 0 && --(*(volatile unsigned int*)&e->refCount) == 0) {
-        if (entryList.GetDword_0x8() > entryLimit) {
-            entryList.ListRemoveValue(&key);
-            entryMap.FUN_004E07B0((unsigned int)&e->pad4);
+    Entry* e = *entryMap.Find(key);
+    if (e != 0 && e->referenceCount > 0 && --e->referenceCount == 0) {
+        if (entryList.size() > entryLimit) {
+            entryList.ListRemoveValue(&e);
+            entryMap.erase(e->key);
             e->Destroy(1);
         }
     }
@@ -70,18 +70,15 @@ void TwoDimArrayCache::ReleaseReference(unsigned int key)
 // From src/Resources/0x00749590_TwoDimArrayCache_DeleteEntries.cpp
 // FUNCTION: 0x00749590
 void TwoDimArrayCache::DeleteEntries() {
-    for (std::real_list<TwoDimArrayCache_Entry*>::iterator i = ((std::real_list<TwoDimArrayCache_Entry*>*)this)->begin(); i != ((std::real_list<TwoDimArrayCache_Entry*>*)this)->end(); ++i) {
-        TwoDimArrayCache_Entry* e = *i; if (e) e->Destroy(1);
+    std::list<EntryPtr>* list = reinterpret_cast<std::list<EntryPtr>*>(this);
+    for (std::list<EntryPtr>::iterator i = list->begin(); i != list->end(); ++i) {
+        EntryPtr e = *i; if (e) e->Destroy(1);
     }
-    ((std::real_list<TwoDimArrayCache_Entry*>*)this)->clear();
+    list->clear();
 }
 
 // From src/Resources/0x00749D10_TwoDimArrayCache_TwoDimArrayCache.cpp
 // FUNCTION: 0x00749D10
 TwoDimArrayCache::~TwoDimArrayCache() {
-    ((TwoDimArrayCache*)((char*)this + 8))->DeleteEntries();
-    if (field2C) operator delete(field2C);
-    field2C = 0; field30 = 0; field34 = 0;
+    reinterpret_cast<TwoDimArrayCache*>(&entryList)->DeleteEntries();
 }
-
-

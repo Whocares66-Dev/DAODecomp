@@ -75,4 +75,18 @@ typename ECHashMap<K, V, P>::Cursor ECHashMap<K, V, P>::erase(Cursor* cursor) {
     }
     return result;
 }
+
+// Find's body is visible to its callers but stays out of line (its own copy per instantiation, e.g. 0x004DF9D0 for
+// <unsigned int, TwoDimArrayCache::Entry*>): with only a declaration a caller treats the key it passes as escaped
+// and re-reads it from the stack (TwoDimArrayCache::GetEntry 0x004E1140 keeps it in ebp).
+template<class K, class V, class P> V* ECHashMap<K, V, P>::Find(const K& key)
+{
+    if (!this->empty()) {
+        typename Base::iterator i = this->lower_bound(key);
+        if (i != this->end()) {
+            return &i->second;
+        }
+    }
+    return &defaultValue;
+}
 }

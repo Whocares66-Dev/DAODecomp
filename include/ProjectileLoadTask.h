@@ -3,10 +3,11 @@
 
 
 class CProjectile;
+class CCArea;
 class ProjectileLoadTask : public Multithreading::Task {
 public:
-    ProjectileLoadTask(CProjectile* projectile, void* arg);
+    ProjectileLoadTask(CProjectile* projectile, CCArea* area);  // 0x006796F0
     virtual int Execute(float arg);
     CProjectile* projectile;
-    void* area;
+    CCArea* area;
 };

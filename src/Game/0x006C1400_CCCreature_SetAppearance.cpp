@@ -1,9 +1,6 @@
 #include <new>
-// Supplement the header's partial application declaration with this TU's
-// additional nonvirtual method (no change to its layout).
-#define GetGameMode() GetGameMode(); int GetControlledCreatureId()
 #include "CProjectileManager.h"
-#undef GetGameMode
+#include "CClientExoApp.h"
 // The two verified headers carry independent legacy vector declarations.
 #define vector EffectsVector
 #include "SEffectsHolder.h"
@@ -39,13 +36,6 @@ public:
 class CCCreatureStats {
 public:
     void CheckModalAbilities(char, unsigned int, char);
-};
-
-// Additional application fields not yet exposed by the projectile header.
-class AppearanceClientApp : public CClientExoApp {
-public:
-    char pad[0x104];
-    CProjectileManager* projectileManager;
 };
 
 class LodManager {
@@ -223,7 +213,7 @@ appearanceCompared:
             if (!force)
                 stats.Get()->CheckModalAbilities(0, 0, 1);
             unsigned int targetId = id.Get();
-            CProjectileManager* projectiles = ((AppearanceClientApp*)g_clientExoApp)->projectileManager;
+            CProjectileManager* projectiles = g_clientExoApp->projectileManager;
             projectiles->RemoveProjectilesStuckInTarget(targetId);
             RemoveVisualEffects();
             ReloadHeldItemModels();

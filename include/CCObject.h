@@ -5,6 +5,7 @@
 #include "SEffectsHolder.h"
 #include "Math/Vector4f.h"
 #include <stddef.h>
+#include <list>
 class CCCreature;
 class CCArea;
 class SubActionProgress;
@@ -94,7 +95,14 @@ public:
     virtual void SetMouseOver(bool value);
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
+    // SEffectsHolder's pure slots 8-11, filled by CCObject (its table at +0x70, e.g. CProjectile's 0x00B23A8C):
+    // overrides, no new primary slots.
+    virtual unsigned int Get();                   // 0x00639DA0 (folded: CCParty::GetOwnerId)
+    virtual unsigned char GetObjectType();        // 0x00699F20
+    virtual void RunEventScript(int eventId);     // 0x0069A130 (through an adjustor{112} thunk)
+    virtual void* GetObjectTimer();               // 0x0069A0C0
     void QueuePlayerCommand(int, int, int);
+    std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);
     void RefreshGroundCache();                                     // 0x006954C0
     void SetPosition(const Math::Vector4f* position, bool force);  // 0x00695540

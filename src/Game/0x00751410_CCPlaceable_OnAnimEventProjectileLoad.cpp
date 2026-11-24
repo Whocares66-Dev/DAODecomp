@@ -1,3 +1,6 @@
+#include "CProjectileManager.h"
+#include "CProjectile.h"
+#include "CClientExoApp.h"
 // The independently verified headers carry different container/attribute facades.
 #define vector ScriptKeyVector
 #define _Vector_iterator ScriptKeyVectorIterator
@@ -6,16 +9,11 @@
 #undef vector
 #undef _Vector_iterator
 #include "ItemIteratorImpl.h"
-#define SmartData ProjectileSmartData
-// The verified projectile facade omits this allocation entry point.
-#define LoadModel LoadModel(); CProjectile* New
-#include "CProjectileManager.h"
-#undef LoadModel
-#undef SmartData
 #include <ItemIteratorHandle.h>
 #include <CRules.h>
-// Candidate for 0x00751410 CCPlaceable::OnAnimEventProjectileLoad.
-#include <CGameObject.h>
+// The exe calls the queue's push_back out of line (0x00698C30), and this caller sees its body: the STL body, not
+// inlined (the form docs/compiler_tips.md records for STL members the original called out of line).
+namespace std { template<> inline __declspec(noinline) void list<unsigned int>::push_back(const unsigned int& value) { _Insert(end(), value); } }
 class ItemRepository;
 typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IdAttribute;
 typedef SmartData::Attribute<ItemRepository*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> InventoryAttribute;
@@ -43,32 +41,13 @@ public:
     unsigned short baseItem;
     __forceinline unsigned short GetBaseItem() const { return baseItem; }
 };
-__forceinline CProjectileManager* GetProjectileManager(CClientExoApp* app) {
-    return *(CProjectileManager**)((char*)app + 0x104);
-}
 extern CRules* g_rules;
-class CCObject : public CGameObject {
-public:
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual CCArea* GetArea();
-    char pad0[0x678 - 0x18];
-    InventoryAttribute inventory;
-    char pad1[0x6a0 - 0x688];
-    ProjectileContainers::list<unsigned int>* GetProjectileQueue();
-};
+// include/CCPlaceable.h is a flat view (no bases), so the class is still declared here on the real CCObject.
 class CCPlaceable : public CCObject {
 public:
     void OnAnimEventProjectileLoad();
+    char pad440[0x678 - 0x440];
+    InventoryAttribute inventory;  // +0x678
 };
 
 // FUNCTION: 0x00751410
@@ -95,17 +74,17 @@ while (IteratorValid(it)) { CCItem* item = (CCItem*)IteratorCurrent(it);
                 } IteratorNext(it); }
         }
         if (found != 0) {
-            CProjectile* __restrict projectile = ((CProjectile*)GetProjectileManager(g_clientExoApp))->New();
+            CProjectile* __restrict projectile = g_clientExoApp->projectileManager->NewProjectile();
             unsigned int a = CGameObject_data.Get();
-            *(unsigned int*)(projectile->pad4b9 + 3) = (unsigned int)a;
+            projectile->casterId = a;
             projectile->projectileRow = found;
-            *(unsigned int*)(projectile->pad4ac + 4) = baseItem;
-            *(unsigned int*)projectile->pad4ac = iVar7;
-            unsigned int projectileId = (unsigned int)((IdAttribute*)&projectile->objectId)->Get();
-            ProjectileContainers::list<unsigned int>* q = GetProjectileQueue();
+            projectile->ammoBaseItem = baseItem;
+            projectile->attachedVfxRow = iVar7;
+            unsigned int projectileId = projectile->CGameObject_data.Get();
+            std::list<unsigned int>* q = GetProjectileQueue();
             q->push_back(projectileId);
-            CProjectileManager* mgr = GetProjectileManager(g_clientExoApp);
-            CCArea* area = GetArea();
+            CProjectileManager* mgr = g_clientExoApp->projectileManager;
+            CCArea* area = (CCArea*)GetArea();
             mgr->AddProjectile(projectile, area);
         }
     }

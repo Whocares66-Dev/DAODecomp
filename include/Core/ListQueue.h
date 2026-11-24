@@ -11,5 +11,16 @@ public:
     ~ListQueue() throw();   // out of line, folded with the list's own destructor (e.g. 0x005744E0)
     T PopFront();           // 0x005671E0
     T PopBack();            // 0x004729A0
+    // 0x00745230 (<unsigned int>): removes every element equal to *value; ret 4 (CProjectileManager::RemoveProjectile
+    // 0x00679B90, TwoDimArrayCache::ReleaseReference 0x004E1210)
+    void ListRemoveValue(const T* value);
 };
+
+// Out of line, its body visible to its callers (0x00745230: cmp [ecx+8],0, then jmp std::list::remove).
+template<class T> void ListQueue<T>::ListRemoveValue(const T* value)
+{
+    if (!this->empty()) {
+        this->remove(*value);
+    }
+}
 }
