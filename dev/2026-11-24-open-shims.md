@@ -5,12 +5,12 @@ Each must be replaced by the original form once found; none should be copied int
 
 | Where | Shim | Why it's there | Merged in | Status (SH, 2026-11-24) |
 |---|---|---|---|---|
-| include/ECBase/ECDynArray.h | `FirstWord()` accessor read through a volatile reference | Actor::Reset 0x007D8920 and ApplyLookAtHeight 0x007DE060 re-read the start word at every access | cluster AC | ApplyLookAtHeight retired; Reset waits on a name (below) |
+| include/ECBase/ECDynArray.h | `FirstWord()` accessor read through a volatile reference | Actor::Reset 0x007D8920 and ApplyLookAtHeight 0x007DE060 re-read the start word at every access | cluster AC | **solved** (WS): gone from ECDynArray.h |
 | src/Audio (SoundEventInstance::Start) and ~170 files | `#pragma strict_gs_check(on)` | the /GS buffer layout comes out reversed on the real ECString without it | cluster SE, and the earliest matches | partly retired (below) |
 | src/Physics/PhysicsScene.cpp | `template<> __declspec(noinline) pair<set<PhysicsActor*>::const_iterator,bool>::pair()` | keeps 0x005389F0 an out-of-line call for FetchResults | PSU2 | understood, still open (below) |
 | src/Rendering/MaterialBuilderXML2.cpp | `__declspec(noalias)` on the out-of-line `vector<unsigned int>::push_back` | StartElement's cleanup-state stores move without it (258) | MT2/MT3 | replaced by the visible body (below) |
 | src/Rendering/MaterialBuilderXML2.cpp | `SlotPrefix<N>` / `ResultSlot<R,N>` templates | call result-bearing virtual slots that standalone headers declare void | from master's per-class file | **solved** |
-| several (187 files) | `class String { int WideToLong(); }` etc. | call library names (`String::WideToLong` 0x004C0990) on an ECString | from master | waits on names (below) |
+| several (187 files) | `class String { int WideToLong(); }` etc. | call library names (`String::WideToLong` 0x004C0990) on an ECString | from master | **WideTo* solved** (WS); others not proposed |
 
 ## Solved
 
@@ -57,3 +57,19 @@ Each must be replaced by the original form once found; none should be copied int
   the capacity at `[ecx+0x18]`, the ECString layout. Proposed `ECBase::ECString::WideToLongSigned/WideToLong/WideToFloat`.
   The other `String::` names (TextToInt, IntToText, ToFloat, FromFloat, IntToWide, FloatToWide, ToUpper/LowerAscii,
   StripPathAndExtension, LowerCaseCrc32, EqualsNoCase) don't read that layout through ecx; not proposed.
+
+## Solved by WS (after addr-lib's renames)
+
+- **FirstWord / Actor::Reset 0x007D8920.** addr-lib renamed 0x00C38E90 to
+  `ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default`. Reset is now the honest loop over
+  `clipRecords.size()` / `clipRecords[i]` on the real operator[] and MATCHes; `FirstWord()` is removed from
+  ECDynArray.h (no other user).
+- **String::WideTo\*.** addr-lib renamed 0x004C0950/0x004C0990/0x004C09D0 to ECBase::ECString::WideToLongSigned,
+  WideToLong and WideToFloat. ECString.h declares them (out of line, const); their own files
+  (src/Core/0x004C09[59D]0_ECBase_ECString_*.cpp) are written on the real ECString and MATCH. 44 caller files call
+  the members (their private `String` WideTo* declarations gone, `(String*)` casts now `(ECBase::ECString*)`).
+  25 files kept master's form: they carry a fake std::wstring/ECString that the real ECString.h can't sit beside
+  (AddInRecord.h and its users, the script commands, the Online/AddIn units, ReadPHYMeshShape, ReadXMLNodeLight,
+  ReadXMLStreamData, LoadFromRow, ...); their String shim goes with their rewrite. Many converted callers still
+  cast a non-ECString object (an XML attribute string) to ECString: those casts are true only where the object is
+  an ECString in the original, which each file's own rewrite settles.

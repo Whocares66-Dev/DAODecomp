@@ -49,8 +49,8 @@ public:
  template<class T> static T* VectorFrontOrNull(ECBase::ECDynArray<T>& v);
 };
 extern ECBase::ECString g_emptyString;
-__forceinline int ToLong(ECBase::ECString& s) { return ((String*)&s)->WideToLong(); }
-__forceinline float ToFloat(ECBase::ECString& s) { return ((String*)&s)->WideToFloat(); }
+__forceinline int ToLong(ECBase::ECString& s) { return ((ECBase::ECString*)&s)->WideToLong(); }
+__forceinline float ToFloat(ECBase::ECString& s) { return ((ECBase::ECString*)&s)->WideToFloat(); }
 
 __forceinline void SetFloat(Gff4::FlatRef* out, unsigned id, const float& value) {
  out->SetFloatField(GetField(out, id), &value);
@@ -112,7 +112,7 @@ void GraphicsStructures::ReadXMLModelHierarchy(XML_Document_Node* node, Gff4::Fl
   }
   ECBase::ECString presim(node->GetAttribute(AttributeString(L"PreSimulateTime"), g_emptyString));
   if (presim.length()) {
-   SetFloat(out, 0x18bd, ((String*)&presim)->WideToFloat());
+   SetFloat(out, 0x18bd, ((ECBase::ECString*)&presim)->WideToFloat());
   }
   PopulateNodeIndices(out);
  }

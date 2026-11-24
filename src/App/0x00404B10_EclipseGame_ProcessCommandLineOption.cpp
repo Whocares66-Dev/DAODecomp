@@ -34,7 +34,6 @@ struct LiteralString {
     ~LiteralString() { get().~ECString(); }
 };
 
-class String { public: int WideToLong(); };
 namespace ECFileAccess {
 class Aliases {
 public:
@@ -124,9 +123,9 @@ void EclipseGame::ProcessCommandLineOption(ECString* key, ECBase::ECString* valu
         Assign(&strF0, *value);
         f1E8 = 0;
     } else if (CommandOptionEqual(key, L"width") == 1) {
-        unk210 = ((String*)value)->WideToLong();
+        unk210 = ((ECBase::ECString*)value)->WideToLong();
     } else if (CommandOptionEqual(key, L"height") == 1) {
-        unk214 = ((String*)value)->WideToLong();
+        unk214 = ((ECBase::ECString*)value)->WideToLong();
     } else if (CommandOptionEqual(key, L"singlecore") == 1) {
         field1F4 = 1;
     } else if (CommandOptionEqual(key, L"autoload") == 1) {

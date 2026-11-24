@@ -45,11 +45,6 @@ extern "C" void _ReadWriteBarrier();
 
 
 // the address library's String: the engine's text-to-number helpers, called on an ECString
-class String {
-public:
-    int WideToLong();        // 0x004C0990
-    int WideToLongSigned();  // 0x004C0A10
-};
 
 class Core {
 public:
@@ -216,13 +211,13 @@ void Graphics::MaterialEffectStageTemp::ReadAttributes(const wchar_t** attribute
 // FUNCTION: 0x00509340
 void Graphics::MaterialParamTemp::SetStage(const ECBase::ECString& value)
 {
-    stage = (unsigned short)((String*)&value)->WideToLongSigned();
+    stage = (unsigned short)((ECBase::ECString*)&value)->WideToLongSigned();
 }
 
 // FUNCTION: 0x00509360
 void Graphics::MaterialParamTemp::SetSize(const ECBase::ECString& value)
 {
-    size = ((String*)&value)->WideToLongSigned();
+    size = ((ECBase::ECString*)&value)->WideToLongSigned();
 }
 
 // FUNCTION: 0x00509380
@@ -293,7 +288,7 @@ void Graphics::MaterialParamTemp::Build()
 // FUNCTION: 0x005095A0
 void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString& value)
 {
-    int r = ((String*)&value)->WideToLong();
+    int r = ((ECBase::ECString*)&value)->WideToLong();
     if (r == 3) {
         testFlags = testFlags | 1;
         return;
@@ -430,7 +425,7 @@ void Graphics::MaterialInternalParamTemp::SetUsage(const ECBase::ECString& value
 // FUNCTION: 0x00509DA0
 void Graphics::MaterialInternalParamTemp::SetStage(const ECBase::ECString& value)
 {
-    stage = (unsigned short)((String*)&value)->WideToLongSigned();
+    stage = (unsigned short)((ECBase::ECString*)&value)->WideToLongSigned();
 }
 
 // FUNCTION: 0x00509DC0
@@ -463,7 +458,7 @@ void Graphics::MaterialEffectParamTemp::SetResourceID(const ECBase::ECString& va
 
 // FUNCTION: 0x00509F80
 void Graphics::MaterialEffectParamTemp::SetStage(const ECBase::ECString& value) {
-    unsigned short r = ((String*)&value)->WideToLongSigned();
+    unsigned short r = ((ECBase::ECString*)&value)->WideToLongSigned();
     stage = r;
 }
 

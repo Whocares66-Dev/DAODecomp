@@ -3,10 +3,6 @@
 
 
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 int FUN_00A1D9B0(int v);
 
@@ -91,7 +87,7 @@ void LockerManager::UpdateDirectoryStats(void* event)
                 do {
                     {
                         ECBase::ECString s(text);
-                        switch (((String*)&s)->WideToLongSigned()) {
+                        switch (((ECBase::ECString*)&s)->WideToLongSigned()) {
                         case 1:
                         case 2:
                             unk294c = unk294c + 1;

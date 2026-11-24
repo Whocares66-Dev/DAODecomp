@@ -235,8 +235,6 @@ __forceinline Math::Float4* Data(std::vector<Math::Float4>& v)
     }
 }
 
-class String { public: int WideToLong(); float WideToFloat(); 
-};
 
 extern bool g_forceSimplePixelShader;
 
@@ -902,8 +900,8 @@ unsigned int __stdcall Graphics::ParseDeviceStateValue(void* value) {
  if (*s == L"BLENDOP_MAX") return 50;
  if (*s == L"TRUE") return 1;
  if (*s == L"FALSE") return 0;
- int result = ((String*)value)->WideToLong();
- if (result == 0) { float f = ((String*)value)->WideToFloat(); if (f != 0.0f) return *(unsigned int*)&f; }
+ int result = ((ECBase::ECString*)value)->WideToLong();
+ if (result == 0) { float f = ((ECBase::ECString*)value)->WideToFloat(); if (f != 0.0f) return *(unsigned int*)&f; }
  return result;
 }
 
@@ -979,9 +977,9 @@ unsigned int __stdcall Graphics::ParseSamplerStateValue(void* value)
     if (s->operator==((const wchar_t*)L"TEXFILT_ANISOTROPIC")) return 8;
     if (s->operator==((const wchar_t*)L"TEXFILT_PYRAMIDALQUAD")) return 9;
     if (s->operator==((const wchar_t*)L"TEXFILT_GAUSSIANQUAD")) return 10;
-    int result = ((String*)value)->WideToLong();
+    int result = ((ECBase::ECString*)value)->WideToLong();
     if (result == 0) {
-        float f = ((String*)value)->WideToFloat();
+        float f = ((ECBase::ECString*)value)->WideToFloat();
         if (f != 0.0f) return *(unsigned int*)&f;
     }
     return (unsigned int)result;

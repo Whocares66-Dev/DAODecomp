@@ -45,6 +45,6 @@ void GraphicsStructures::ReadXMLEmitterAttachment(XML_Document_Node* node, Gff4:
 {
     SetDwordField(out, 0x1866, ParseEmitterAttachmentType(node->GetAttribute((const ECBase::ECString&)String(L"Type"), (ECBase::ECString&)g_emptyString)));
     out->SetStringField(0x1867, &node->GetAttribute((const ECBase::ECString&)String(L"Name"), (ECBase::ECString&)g_emptyString));
-    SetByteField(out, 0x18c6, ((String*)&node->GetAttribute((const ECBase::ECString&)String(L"SpawnOnSurface"), (ECBase::ECString&)g_emptyString))->WideToLong() != 0);
-    SetByteField(out, 0x18c7, ((String*)&node->GetAttribute((const ECBase::ECString&)String(L"UseNormalForVelocity"), (ECBase::ECString&)g_emptyString))->WideToLong() != 0);
+    SetByteField(out, 0x18c6, ((ECBase::ECString*)&node->GetAttribute((const ECBase::ECString&)String(L"SpawnOnSurface"), (ECBase::ECString&)g_emptyString))->WideToLong() != 0);
+    SetByteField(out, 0x18c7, ((ECBase::ECString*)&node->GetAttribute((const ECBase::ECString&)String(L"UseNormalForVelocity"), (ECBase::ECString&)g_emptyString))->WideToLong() != 0);
 }
