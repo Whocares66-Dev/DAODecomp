@@ -108,18 +108,9 @@ struct Name {
 };
 }
 
-// Private copies kept for the ObjectNode-cluster step (after group 0): IFaceAnimatableNode (the real header's two
-// signatures are not settled yet) and the Object view below.
-namespace FacialAnimation {
-class IFaceAnimatableNode {
-public:
-    virtual ~IFaceAnimatableNode() {}
-    virtual void SetFaceFXTransform(const float*,const float*,int)=0;
-    virtual ECBase::ECDynArray<Math::Float4>* GetOrCreateVector4ArrayParameter(const std::wstring&)=0;
-    virtual void* SetVector4ArrayParameter(void*,void*)=0;
-};
-}
+#include "FacialAnimation/IFaceAnimatableNode.h"
 
+// The Object view below stays until the ObjectNode cluster moves its Object-method units onto Object.h.
 namespace GraphicsStructures {
 class Object;
 class ObjectNodeBlueprint;
@@ -233,8 +224,8 @@ public:
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float*,const float*,int);
-    virtual ECBase::ECDynArray<Math::Float4>* GetOrCreateVector4ArrayParameter(const std::wstring&);
-    virtual void* SetVector4ArrayParameter(void*,void*);
+    virtual ECBase::ECDynArray<Math::Float4>* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name);  // 0x0055F080
+    virtual void* SetVector4ArrayParameter(void* name, void* values);  // 0x0055DCB0
     virtual void GetMemoryFootprint(int*,int*);
     void ReleaseDrawBatch();
     void SetPhysicsActor(void*);

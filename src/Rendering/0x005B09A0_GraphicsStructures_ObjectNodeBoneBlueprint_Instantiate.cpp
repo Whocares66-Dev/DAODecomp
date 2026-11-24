@@ -13,7 +13,6 @@ namespace BoneGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::I
 #define Graphics BoneGraphics
 namespace BonePhysics { using ::Physics::ISimulatableNode; }
 #define Physics BonePhysics
-#define FacialAnimation BoneFacialAnimation
 #include "Math/Vector4f.h"
 namespace BoneMath { using ::Math::Vector4f; }
 #define Math BoneMath
@@ -28,7 +27,6 @@ namespace GraphicsStructures { class Object; class ObjectNodeBoneBlueprint; }
 #undef ObjectNode
 #undef Core
 #undef Math
-#undef FacialAnimation
 #undef Physics
 #undef Graphics
 

@@ -12,6 +12,7 @@
 namespace LightLayout {
 namespace Graphics { using ::Graphics::IMemoryFootprint; using ::Graphics::IAnimatableNode; }
 namespace Physics { using ::Physics::ISimulatableNode; }
+namespace FacialAnimation { using ::FacialAnimation::IFaceAnimatableNode; }
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 }

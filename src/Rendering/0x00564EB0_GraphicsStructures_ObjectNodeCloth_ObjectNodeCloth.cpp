@@ -15,14 +15,12 @@
 
 // Isolate the consolidated header's embedded dependency declarations.
 #define PhysicsObject ObjectNodePhysicsObject
-#define IFaceAnimatableNode ObjectNodeIFaceAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
-#undef IFaceAnimatableNode
 #undef PhysicsObject
 
-namespace std { template<> vector<unsigned int>::vector(unsigned int count); }
+template<> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
 struct Elem8 { int a,b; };
-template<> std::vector<Elem8>::vector(size_type);
+template<> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template<> __declspec(nothrow) void std::vector<Elem8>::_Tidy();
 
@@ -51,7 +49,7 @@ public:
     __forceinline IRenderableNode() throw() : unk18c(-1), items(0), umbraBlock(0), flags(0x20000), unk1a8(-1) {}
     struct Data { int a, b; __forceinline Data() throw() { reinterpret_cast<Stub*>(this)->ClearDword_0x0(); } } data;
     int unk18c;
-    std::vector<unsigned int> items;
+    ECBase::ECDynArray<unsigned int> items;
     void* umbraBlock;
     unsigned int flags;
     int unk1a8;
@@ -109,7 +107,7 @@ private:
     int restMesh;
     bool tearable;
     char pad1[3];
-    std::vector<Elem8> uvRanges;
+    ECBase::ECDynArray<Elem8> uvRanges;
     void* vertexDeclaration;
     int pad2[(0x400 - 0x3f4) / 4];
     __declspec(align(16)) Math::Matrix4x4f matrixA;

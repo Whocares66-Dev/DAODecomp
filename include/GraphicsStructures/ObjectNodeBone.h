@@ -5,7 +5,7 @@
 #include "Physics/ISimulatableNode.h"
 #include <xmmintrin.h>
 
-namespace FacialAnimation { class IFaceAnimatableNode { public: virtual ~IFaceAnimatableNode(); virtual void SetFaceFXTransform(const float*, const float*, int); virtual void GetOrCreateVector4ArrayParameter(); virtual int SetVector4ArrayParameter(void*, const wchar_t*, void*); }; }
+#include "FacialAnimation/IFaceAnimatableNode.h"
 namespace Math {
 struct __declspec(align(16)) Matrix4x4f {
     union { float m[16]; struct { float m00,m01,m02,m03,m10,m11,m12,m13,m20,m21,m22,m23,m30,m31,m32,m33; }; };
@@ -29,7 +29,7 @@ public:
     virtual void UpdateBindPose(void*);
     virtual void ApplyMorph(); virtual void BakeWorldPlacement(); virtual void CreatePhysicsActors(); virtual void AttachPhysicsActors(); virtual void DetachPhysicsActors(); virtual void IsWorldPlacementBaked(); virtual void AttachToObject(); virtual void vf68(); virtual void vf6C(); virtual void CollectResourceFootprint(); virtual void vf74(); virtual void CopyLocalTransformFrom(); virtual void GetSimulatableNode(); virtual void SetOwner();
     virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable(); virtual void ClearPhysicsActor(); virtual void MarkPhysicsMoved(); virtual void Update();
-    virtual void SetFaceFXTransform(const float*, const float*, int); virtual void GetOrCreateVector4ArrayParameter(); virtual int SetVector4ArrayParameter(void*, const wchar_t*, void*);
+    virtual void SetFaceFXTransform(const float*, const float*, int); virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name); virtual void* SetVector4ArrayParameter(void* name, void* values);
     virtual void GetMemoryFootprint(int*, int*);
     Core::VectorBase children;
     char pad20[0x80];

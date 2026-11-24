@@ -16,8 +16,8 @@ public:
     virtual void GetBindMatrices(float*, float*); virtual void* GetName(); virtual void vf2C(); virtual void vf30();
     virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable();
     virtual void ClearPhysicsActor(); virtual void MarkPhysicsMoved(); virtual void Update();
-    virtual void SetFaceFXTransform(const float*, const float*, int); virtual void GetOrCreateVector4ArrayParameter();
-    virtual int SetVector4ArrayParameter(void*, const wchar_t*, void*);
+    virtual void SetFaceFXTransform(const float*, const float*, int); virtual FacialAnimation::IFaceAnimatableNode::Vector4Array* GetOrCreateVector4ArrayParameter(const ECBase::ECString& name);
+    virtual void* SetVector4ArrayParameter(void* name, void* values);
     virtual void GetKind(); virtual int GetExportValue(); virtual void SetRoom(); virtual void vf40();
     virtual void UpdateWorldTransform(); virtual void UpdateBindPose(); virtual void ApplyMorph();
     virtual void BakeWorldPlacement(); virtual void CreatePhysicsActors(void*); virtual void AttachPhysicsActors(void*);

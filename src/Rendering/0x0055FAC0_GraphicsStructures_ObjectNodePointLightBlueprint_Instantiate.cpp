@@ -12,7 +12,6 @@ namespace LightGraphics { using ::Graphics::IMemoryFootprint; using ::Graphics::
 namespace LightPhysics { using ::Physics::ISimulatableNode; }
 #define Graphics LightGraphics
 #define Physics LightPhysics
-#define FacialAnimation LightFacialAnimation
 #define Math LightMath
 #define Object LightOwnerView
 #define ObjectNode LightNodeView
@@ -22,7 +21,6 @@ namespace LightPhysics { using ::Physics::ISimulatableNode; }
 #undef ObjectNode
 #undef Object
 #undef Math
-#undef FacialAnimation
 #undef Physics
 #undef Graphics
 
