@@ -183,3 +183,39 @@ structs.csv evidence (for addr-lib):
 | Graphics::MaterialState | 0x5C | SynchSafePointer<MaterialState> | self | 0x004FB774 call 0x00534A70; 0x004FB7A4 operator=(this) 0x00458420 |
 | Graphics::MaterialSamplerState | 0x14 | std::map | values | 0x004FAB3B lea ecx,[esi-0x2c] (esi = element+0x40); erase 0x0050B9A0 |
 | Graphics::MaterialSamplerState | 0x28 | std::string | name | 0x004FAB18 cmp [esi],0x10 (capacity +0x40), buffer +0x2C, size +0x3C |
+
+## SP4 (fourth pass: ObjectBlueprint)
+
+| | After SP3 | After SP4 |
+|---|---:|---:|
+| src files with a private `SynchSafePointer` | 51 (53 by the survey's pattern) | unchanged |
+| src/include files with a private `SynchSafePointerList` / `...ListBase` | 4 / 5 | 3 / 4 |
+| include/ headers with a private copy | 16 | 16 |
+| units on the legacy branch (`DAO_SSPL_LEGACY`) | 8 | 7 |
+
+- **New include/GraphicsStructures/ObjectBlueprint.h** from structs.csv (every field there has its instruction):
+  0x160 bytes (0x00595EF0 push 0x160), IMemoryFootprint at +0 (vftable 0x00AF9CA8), SynchSafePointerList at +4
+  (vbtable 0x00AF9CB0), list base at +0x120; ECString name +8, ECDynArray<ECString> meshNames +0x24,
+  ECDynArray<SynchSafePointer<Mesh>> meshes +0x34, ... ECDynArray<ModelExport> exports +0x80, Vector4f tint/boxMin/
+  boxMax +0xA0/+0xE0/+0xF0, Core::ListQueue<int> +0x104 (its destructor is the list's 0x005744E0). Layout checked by a
+  probe (offsets and sizeof). **New ModelExport.h** (0x28: ECString name, controllerType +0x1C, variableType +0x20,
+  valueIndex +0x24).
+- **On it, all MATCH:** the destructor 0x00567E90 (off `DAO_SSPL_LEGACY`: its private list stand-ins, fake wstring/list,
+  Tail7 and ListHolder are gone; the members' destructors come from the real types), the constructor 0x00568A30 (its
+  private SynchSafePointerList(Base), vector, list, ECDynArray and Vector4f copies gone; boxMin/boxMax are
+  Vector4f(0,0,0,0)), FindNodeByName 0x00567BE0 (on ObjectNodeBlueprint.h's children and GetAddress_0xC0, push_back
+  declared out of line as the exe calls 0x0054B3E0).
+- **GetMesh 0x00565F10 tried, kept:** on the real ECDynArray the in-range path matches; the fallback (`count != 0`, then
+  the checked first element) reuses the count register in the exe and four forms (CheckedAt, front, ElementAt, a local
+  count) score 46-61. Its declaration is in the header; the file keeps master's view.
+- **Not reached:** the other ObjectBlueprint users (GetMemoryFootprint, ExpandObjectBounds, InstantiateAsCrust, the
+  ObjectNodeMesh lock/unlock files, the GraphicsStructuresManager creators, CreatePolygonPrimitive,
+  PHYToBlueprintBuilder.h) keep their views; MaterialObject (its two out-of-line Map constructors take the default by
+  value, 0x00501F00/0x005010F0, while Map.h has only an inline `explicit Map(const V&)`: a Map.h decision with its whole
+  reach), MaterialState::Clone (its callees are library-named std::vector<...>::operator=/assign_return_this and
+  MaterialBuilderTemp::SetName: renames first), MaterialStateManager.h, GraphicsDriver, BuildPrimitiveBlueprint (needs
+  real Mesh.h/MeshChunk.h), GetTree (AnimationTree.h), QueueLoad (TextureLoadTask.h), ~Morph (list::clear inlining),
+  and CCCreature's AcquireItemMessage handler (ItemMove.h, the game-object forks' area).
+
+Measured: the three changed files (the new headers' only includers) against master's own results: MATCH before
+(through private views) and MATCH after; nothing else includes the new headers, no stand-ins added.
