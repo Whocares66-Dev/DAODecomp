@@ -3,18 +3,6 @@
 #include "PopupData.h"
 #include "AddInDisableMessage.h"
 
-// Preserve the out-of-line string operations used by this caller.
-namespace StringCalls { namespace std {
-class wstring : public ::ECBase::ECString {
-public:
-    wstring(const wchar_t*);
-    ~wstring();
-    void append(const void*);
-    wstring& operator=(const wstring&);
-};
-} }
-#pragma strict_gs_check(on)
-
 class ContentManager {
 public:
     void MarkStatusDirty();
@@ -110,14 +98,14 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const AddInDisabl
                 if (Stub::GetEclipseGame() != 0) {
                     if (Stub::GetEclipseGame()->GetAddInManager()->HasPrerequisites(((Stub*)(id + 0xd0))->GetAddress_0xC())) {
                         PopupData popup;
-                        StringCalls::ECBase::ECString tmp(L"PRCContentManager.GUIPRCDialogResult 2 ");
-                        tmp.append((const void*)msg.unk4);
+                        ECBase::ECString tmp(L"PRCContentManager.GUIPRCDialogResult 2 ");
+                        tmp.append((unsigned long)msg.unk4);
                         popup.first.SetStringId(0x590be);
                         *(unsigned char*)&popup.pad138 = 0;
                         popup.locs28[0].SetStringId(0x4f76c);
                         ((ECBase::ECString&)popup.slots[0]).Assign(L"PRCContentManager.GUIPRCDialogResult");
                         popup.locs28[1].SetStringId(0x590bd);
-                        ((StringCalls::ECBase::ECString&)popup.slots[1]) = tmp;
+                        ((ECBase::ECString&)popup.slots[1]) = tmp;
                         GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;
                         if (gui != 0) {
                             gui->ShowPopup(&popup);
