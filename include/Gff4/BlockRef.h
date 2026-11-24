@@ -40,7 +40,7 @@ public:
     unsigned int unk4;    // +0x4
     unsigned int offset;  // +0x8
 
-    BlockRef() { unk4 = 0; offset = 0; block = 0; }
+    BlockRef() {}
     BlockRef(Block* b, unsigned int o, TypeWord t) : block(b), unk4(o), offset(t.value) {}
 
     // scalar fields by id

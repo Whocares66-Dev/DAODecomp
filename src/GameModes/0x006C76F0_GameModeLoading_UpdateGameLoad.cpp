@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include <xmmintrin.h>
 #include <Eclipse/IGraphics.h>
 #include "ResRef.h"  // verified class header (tools/adopt.py)
@@ -7,7 +8,6 @@ struct wstring { wchar_t data[10]; unsigned size, capacity; wstring(); wstring(c
 }
 namespace ECBase { class ECString : public std::wstring { public: ECString() {} ECString(const std::wstring& s):std::wstring(s) {} using std::wstring::operator=; ECString* Assign(const wchar_t*); }; template<class T> class ECDynArray { public: unsigned GetCount(); }; }
 namespace Gff4 {
-struct BlockRef { void* a; unsigned b,c; BlockRef GetStructField(unsigned); bool IsFieldUnset(unsigned); unsigned GetRawDword(unsigned,unsigned*); unsigned char GetUInt8(unsigned,unsigned char*); };
 struct StructReader { void* image; unsigned imageSize,typeIndex; char* dataPtr; std::wstring ReadWStringById(unsigned,const std::wstring&); };
 }
 
@@ -78,7 +78,7 @@ void GameModeLoading::UpdateGameLoad() {
   if (s->loadedFromSave) {
    Gff4::BlockRef root=g_clientExoApp->saveGame->GetRootStruct(); WorldDatabase::Get()->ReadFromSave(&root);
    Gff4::BlockRef game=g_clientExoApp->saveGame->GetGameStateStruct();
-   if (game.a) { __declspec(align(16)) Gff4::BlockRef timer=game.GetStructField(0x413c); if(game.a) g_clientExoApp->worldTimer->Load(&timer);
+   if (game.block) { __declspec(align(16)) Gff4::BlockRef timer=game.GetStructField(0x413c); if(game.block) g_clientExoApp->worldTimer->Load(&timer);
     if (!game.IsFieldUnset(0x40f2)) CGameEffect::s_nextEffectId=game.GetRawDword(0x40f2,&CGameEffect::s_nextEffectId);
     else CGameEffect::s_nextEffectId=1;
    }
@@ -91,7 +91,7 @@ void GameModeLoading::UpdateGameLoad() {
   bool female=false;
   if (s->loadedFromSave && g_clientExoApp && g_clientExoApp->saveGame) {
    Gff4::BlockRef pc=g_clientExoApp->saveGame->GetPlayerCharCharStruct();
-   if(pc.a) { Gff4::BlockRef appearance=pc.GetStructField(0x3fc0); if(appearance.a) { unsigned char def=1; if(appearance.GetUInt8(0x3fc2,&def)==2) female=true; } }
+   if(pc.block) { Gff4::BlockRef appearance=pc.GetStructField(0x3fc0); if(appearance.block) { unsigned char def=1; if(appearance.GetUInt8(0x3fc2,&def)==2) female=true; } }
   }
   if(female) g_tlkTable->SetGender(DAT_00AF1111); else g_tlkTable->SetGender(DAT_00AF1110);
   int result=module->Load(); if(result) FailLoad(result); else s->SetGameLoadStep(9); break;
@@ -141,7 +141,7 @@ void GameModeLoading::UpdateGameLoad() {
  resetStep: s->SetGameLoadStep(0); break;
  case 16: if (s->loadedFromSave) g_clientExoApp->GetParty()->Load(); s->SetGameLoadStep(17); break;
  case 17: { int result=module->LoadAreas(); if (result==1) { ReleaseGraphicsCaches(); s->SetGameLoadStep(18); } else if (result) FailLoad(result); break; }
- case 18: if(s->loadedFromSave) { Gff4::BlockRef game=g_clientExoApp->saveGame->GetGameStateStruct(); if(game.a) { Gff4::BlockRef ai=game.GetStructField(0x40fc); g_clientExoApp->aiMaster->Load(&ai); } } s->SetGameLoadStep(19); break;
+ case 18: if(s->loadedFromSave) { Gff4::BlockRef game=g_clientExoApp->saveGame->GetGameStateStruct(); if(game.block) { Gff4::BlockRef ai=game.GetStructField(0x40fc); g_clientExoApp->aiMaster->Load(&ai); } } s->SetGameLoadStep(19); break;
  case 19: SwitchToArrivalArea(); s->SetGameLoadStep(20); break;
  case 20: if (!IsAnyObjectLoading()) { result=module->OnGameLoaded(); if (result) { FailLoad(result); return; } else s->SetGameLoadStep(21); } break;
  case 21: PlaceParty(); g_clientExoApp->GetParty()->RestoreSelection(); s->SetGameLoadStep(22); break;

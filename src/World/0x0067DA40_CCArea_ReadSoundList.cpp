@@ -1,13 +1,6 @@
+#include "Gff4/BlockRef.h"
 #include "CGameObject.h"
 namespace Gff4 {
-class BlockRef {
-public:
- void* a; unsigned int b, offset;
- BlockRef* GetStructListField(BlockRef* out, unsigned int id);
- unsigned int GetListCount();
- void* GetStructListElement(void* out, unsigned int index);
- unsigned int GetRawDword(unsigned int id, unsigned int* def);
-};
 }
 __forceinline unsigned int GetDword(Gff4::BlockRef* b, unsigned int id, unsigned int def) { return b->GetRawDword(id, &def); }
 class CCArea;
@@ -44,18 +37,18 @@ int CCArea::ReadSoundList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr
     char listBuf[20];
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
-    list.a = 0; list.b = 0; list.offset = 0;
-    elem.a = 0; elem.b = 0; elem.offset = 0;
-    if (saveStructPtr->a == 0) goto fallback;
+    list.block = 0; list.unk4 = 0; list.offset = 0;
+    elem.block = 0; elem.unk4 = 0; elem.offset = 0;
+    if (saveStructPtr->block == 0) goto fallback;
     {
         Gff4::BlockRef* r = saveStructPtr->GetStructListField(&tmp, 0x3e93);
-        list.a = r->a; list.b = r->b; list.offset = r->offset;
-        if (list.a != 0) {
+        list.block = r->block; list.unk4 = r->unk4; list.offset = r->offset;
+        if (list.block != 0) {
             unsigned int count = list.GetListCount();
             for (unsigned int index = 0; index < count; ++index) {
                     Gff4::BlockRef* e = (Gff4::BlockRef*)list.GetStructListElement(&tmp, index);
-                    elem.a = e->a; elem.b = e->b; elem.offset = e->offset;
-                    if (elem.a != 0) {
+                    elem.block = e->block; elem.unk4 = e->unk4; elem.offset = e->offset;
+                    if (elem.block != 0) {
                         int id = GetDword(&elem, 0x17, 0xffffffff);
                         CCSoundObject* obj = NewSound(id);
                         if (obj != 0) {

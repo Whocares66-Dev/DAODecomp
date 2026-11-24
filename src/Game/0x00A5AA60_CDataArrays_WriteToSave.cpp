@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Math/Vector4f.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
@@ -34,18 +35,6 @@ namespace ECBase {
 }
 namespace Gff4 {
     struct Block;
-    struct BlockRef {
-        Block* block;
-        unsigned unk4, unk8;
-        void* GetStructFieldRef(BlockRef*,unsigned);
-        void ResizeList(unsigned);
-        void SetListElementDword(int,int*);
-        void SetListElementFloat(unsigned,float*);
-        void SetListUInt8(unsigned,unsigned char*);
-        void SetListElementVector4(unsigned,const void*);
-        void SetListElementVector3(unsigned,const float*);
-        void SetListElementString(int,void*);
-    };
 }
 class CResGFF {
     public: int AddStructField(int*,void*,const char*,unsigned);

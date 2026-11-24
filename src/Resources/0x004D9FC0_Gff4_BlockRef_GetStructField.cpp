@@ -23,5 +23,5 @@ Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned fieldId) {
    return BlockRef(block,o+unk4,TypeWord(fieldId));
   }
  }
- return BlockRef();
+ return BlockRef(0, 0, TypeWord(0));
 }

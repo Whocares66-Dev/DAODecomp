@@ -1,8 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetFloat(unsigned int fieldId, float* value);
-};
 }
 
 class Attr {

@@ -1,14 +1,7 @@
+#include "Gff4/BlockRef.h"
 #include <windows.h>
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetUInt32(unsigned int fieldId, void* value);
-    bool HasField(unsigned int id);
-    int x, y, z;
-    BlockRef GetStructField(unsigned int id);
-};
 }
 
 class CResGFF {
@@ -66,7 +59,7 @@ void CGameEffect::WriteToSave(void* resGff, unsigned int parentStruct, void* blo
 
     void* ps = (void*)parentStruct;
 
-    if ((*(int*)blockRef != 0) ? (a.x = 0, a.y = 0, a.z = 0, b.x = 0, b.y = 0, b.z = 0, true) : (a.x = 0, a.y = 0, a.z = 0, b.x = 0, b.y = 0, b.z = 0, false)) {
+    if ((*(int*)blockRef != 0) ? (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, true) : (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, false)) {
         blockRef = (void*)(unsigned int)id;
         this_00->SetInt32(0x40e5, &blockRef);
         blockRef = (void*)(unsigned int)effectType;

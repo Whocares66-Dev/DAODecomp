@@ -1,18 +1,7 @@
+#include "Gff4/BlockRef.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // best attempt, score 254 (0 = match), openai:gpt-6.1-terra: Score 254 at best, 21 checks; differs from +0x3: this/preset array/count occupy ebx/ebp/edi instead of ebp/edi/ebx, first loop uses different index address and byte-store ordering, later loop bounds/address scheduling also differ. Tried typed ECDynArray size/operator[], explicit and volatile offsets, separate counts, loop shapes, first-pointer capture. Volatile offset placed stack induction variable correctly, but perturbs allocation.
 namespace Gff4 {
-class BlockRef {
-public:
-    void* a; int b, c;
-    BlockRef GetStructField(unsigned int id);
-    BlockRef* GetStructListField(BlockRef* out, unsigned int id);
-    void* GetStructFieldRef(void* out, unsigned int id);
-    void* GetStructListElement(void* out, unsigned int index);
-    void ResizeList(unsigned int count);
-    void SetUInt8(unsigned int id, void* value);
-    void SetListUInt8(unsigned int index, unsigned char* value);
-    bool HasField(unsigned int id);
-};
 }
 class Stub { public: unsigned char GetByte_0xC(); void* GetAddress_0xC(); };
 namespace ECBase {
@@ -62,9 +51,9 @@ public:
 // FUNCTION: 0x007ADF40
 void PartyTactics::Save(Gff4::BlockRef* gffStruct)
 {
-    if (gffStruct->a) {
+    if (gffStruct->block) {
         Gff4::BlockRef local_30 = gffStruct->GetStructField(0x41b6);
-        if (local_30.a) {
+        if (local_30.block) {
             *(unsigned char*)&gffStruct = enabled.Get();
             local_30.SetUInt8(0x41b7, &gffStruct);
             if (local_30.HasField(0x41c0)) {
@@ -77,7 +66,7 @@ void PartyTactics::Save(Gff4::BlockRef* gffStruct)
                 unsigned count, j;
                 Gff4::BlockRef local_24;
                 local_30.GetStructFieldRef(&local_24, 0x41c3);
-                if (local_24.a) {
+                if (local_24.block) {
                     ECBase::ECDynArray<SmartData::Attribute<int> >* pv = &presetIdList.Get();
                     if (!pv->first) count = 0; else count = pv->size();
                     local_24.ResizeList(count);
@@ -92,13 +81,13 @@ void PartyTactics::Save(Gff4::BlockRef* gffStruct)
                 }
                 Gff4::BlockRef local_18;
                 local_30.GetStructListField(&local_18, 0x41c4);
-                if (local_18.a) {
+                if (local_18.block) {
                     count = customPresets.size();
                     local_18.ResizeList(count);
                     for (j = 0; j < count; j++) {
                         Gff4::BlockRef local_c;
                         local_18.GetStructListElement(&local_c, j);
-                        if (local_c.a) WriteEntriesToSave(&local_c, &customPresets[j]);
+                        if (local_c.block) WriteEntriesToSave(&local_c, &customPresets[j]);
                     }
                 }
             }

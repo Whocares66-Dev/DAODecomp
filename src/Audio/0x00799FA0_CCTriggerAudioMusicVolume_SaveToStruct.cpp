@@ -1,11 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00799FA0 CCTriggerAudioMusicVolume::SaveToStruct.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetInt32(unsigned int fieldId, void* value);
-    void SetFloat(unsigned int fieldId, float* value);
-};
 }
 
 class CCTrigger {

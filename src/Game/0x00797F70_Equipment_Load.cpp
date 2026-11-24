@@ -1,10 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00797F70 Equipment::Load.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    unsigned int GetRawDword(unsigned int fieldId, unsigned int* out);
-};
 }
 
 namespace SmartData {
