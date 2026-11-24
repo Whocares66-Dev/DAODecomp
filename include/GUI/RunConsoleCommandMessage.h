@@ -38,7 +38,7 @@ public:
     virtual void InitType();
     virtual ~RunConsoleCommandMessage();
     virtual void Read(void* ar);
-    static void* CreateDefault();
+    static void* Create();
     std::wstring text;
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };

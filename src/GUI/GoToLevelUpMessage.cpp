@@ -24,7 +24,7 @@ public:
 
 // From src/GUI/0x006076F0_GUI_GoToLevelUpMessage_CreateDefault.cpp
 // FUNCTION: 0x006076F0
-void* GUI::GoToLevelUpMessage::CreateDefault()
+void* GUI::GoToLevelUpMessage::Create()
 {
     return new GoToLevelUpMessage();
 }

@@ -36,7 +36,7 @@ GUI::PrintToLogMessage::PrintToLogMessage(const PrintToLogMessage& other)
 
 // From src/GUI/0x00525590_GUI_PrintToLogMessage_CreateDefault.cpp
 // FUNCTION: 0x00525590
-void* GUI::PrintToLogMessage::CreateDefault()
+void* GUI::PrintToLogMessage::Create()
 {
     return new PrintToLogMessage(g_emptyString, 13);
 }

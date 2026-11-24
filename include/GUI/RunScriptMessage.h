@@ -40,7 +40,7 @@ public:
     virtual void vf0C();
     virtual ~RunScriptMessage();
     virtual void Read_UInt(void*);
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     std::wstring scriptText;

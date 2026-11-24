@@ -30,7 +30,7 @@ public:
     virtual void InitType();  // override slot 2, matched, 0x006098F0
     virtual void* GetName();  // new slot 6, matched, 0x00609910
     GoToStoreMessage() : Messages::Message() {}
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     GoToStoreMessage(const GoToStoreMessage& other) : Messages::Message(other) {}
     struct GetType {

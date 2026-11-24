@@ -24,7 +24,7 @@ public:
     virtual void InitType();
     virtual void Read_UInt(void* stream);
     virtual void* GetName();
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     float unk4;
     float unk8;

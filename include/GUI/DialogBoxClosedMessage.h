@@ -29,7 +29,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType {
         static unsigned int s_guard;

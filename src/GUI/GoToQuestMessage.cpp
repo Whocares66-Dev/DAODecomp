@@ -34,7 +34,7 @@ GUI::GoToQuestMessage::GoToQuestMessage(const GoToQuestMessage& other)
 
 // From src/GUI/0x00607520_GUI_GoToQuestMessage_CreateDefault.cpp
 // FUNCTION: 0x00607520
-void* GUI::GoToQuestMessage::CreateDefault()
+void* GUI::GoToQuestMessage::Create()
 {
     return new GoToQuestMessage();
 }

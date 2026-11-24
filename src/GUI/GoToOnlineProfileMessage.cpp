@@ -5,7 +5,7 @@
 
 // From src/GUI/0x006078A0_GUI_GoToOnlineProfileMessage_CreateDefault.cpp
 // FUNCTION: 0x006078A0
-GUI::GoToOnlineProfileMessage* GUI::GoToOnlineProfileMessage::CreateDefault()
+GUI::GoToOnlineProfileMessage* GUI::GoToOnlineProfileMessage::Create()
 {
     return new GoToOnlineProfileMessage();
 }

@@ -1,8 +1,5 @@
 #include "GUI/GoToQuestMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x006124A0
-template<> void MessageFactoryRegistry::RegisterText<GUI::GoToQuestMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, GUI::GoToQuestMessage::CreateDefault, name);
-}
+// FUNCTION: 0x006124A0 MessageFactoryRegistry::RegisterText<GUI::GoToQuestMessage>
+template void MessageFactoryRegistry::RegisterText<GUI::GoToQuestMessage>(const ECBase::ECString& name);

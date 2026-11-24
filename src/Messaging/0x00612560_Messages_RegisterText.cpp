@@ -1,8 +1,5 @@
 #include "GUI/GoToCodexMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00612560
-template<> void MessageFactoryRegistry::RegisterText<GUI::GoToCodexMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, GUI::GoToCodexMessage::CreateDefault, name);
-}
+// FUNCTION: 0x00612560 MessageFactoryRegistry::RegisterText<GUI::GoToCodexMessage>
+template void MessageFactoryRegistry::RegisterText<GUI::GoToCodexMessage>(const ECBase::ECString& name);

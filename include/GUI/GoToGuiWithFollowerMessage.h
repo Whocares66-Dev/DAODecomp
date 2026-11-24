@@ -31,6 +31,6 @@ public:
     struct GetType { static unsigned int s_guard; };
     std::wstring name;
     int unk20;
-    static void* CreateDefault();
+    static void* Create();
 };
 }

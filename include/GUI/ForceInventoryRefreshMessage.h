@@ -31,6 +31,6 @@ public:
     virtual void Read_UInt(void *stream);
     virtual void * GetName();
     static ClassInfo s_classInfo;
-    static void* CreateDefault();
+    static void* Create();
 };
 }

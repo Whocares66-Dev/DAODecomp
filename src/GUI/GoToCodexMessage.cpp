@@ -26,7 +26,7 @@ GUI::GoToCodexMessage::GoToCodexMessage(const GoToCodexMessage& other)
 
 // From src/GUI/0x00607590_GUI_GoToCodexMessage_CreateDefault.cpp
 // FUNCTION: 0x00607590
-void* GUI::GoToCodexMessage::CreateDefault()
+void* GUI::GoToCodexMessage::Create()
 {
     return new GoToCodexMessage();
 }

@@ -15,7 +15,7 @@ GUI::RunClientScriptMessage::RunClientScriptMessage(const RunClientScriptMessage
 
 // From src/GUI/0x005256E0_GUI_RunClientScriptMessage_CreateDefault.cpp
 // FUNCTION: 0x005256E0
-void* GUI::RunClientScriptMessage::CreateDefault()
+void* GUI::RunClientScriptMessage::Create()
 {
     return new RunClientScriptMessage();
 }

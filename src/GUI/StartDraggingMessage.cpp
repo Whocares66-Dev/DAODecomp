@@ -5,7 +5,7 @@
 
 // From src/GUI/0x00607EA0_GUI_StartDraggingMessage_CreateDefault.cpp
 // FUNCTION: 0x00607EA0
-void* GUI::StartDraggingMessage::CreateDefault()
+void* GUI::StartDraggingMessage::Create()
 {
     StartDraggingMessage* p = new StartDraggingMessage();
     if (p) {

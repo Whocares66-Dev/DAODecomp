@@ -6,7 +6,7 @@
 
 // From src/GUI/0x00607F10_GUI_StopDraggingMessage_CreateDefault.cpp
 // FUNCTION: 0x00607F10
-void* GUI::StopDraggingMessage::CreateDefault()
+void* GUI::StopDraggingMessage::Create()
 {
     return new StopDraggingMessage();
 }

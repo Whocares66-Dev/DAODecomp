@@ -15,7 +15,7 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
 }
 
 // FUNCTION: 0x00607770
-void* GUI::GoToGuiWithFollowerMessage::CreateDefault()
+void* GUI::GoToGuiWithFollowerMessage::Create()
 {
     return new GoToGuiWithFollowerMessage();
 }

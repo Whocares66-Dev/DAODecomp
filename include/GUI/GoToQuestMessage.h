@@ -26,7 +26,7 @@ public:
     virtual void InitType();
     virtual ~GoToQuestMessage() {}
     virtual void Read(void* ar);
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     typedef struct GetType GetTypeGuard;

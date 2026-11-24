@@ -26,7 +26,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    static void* __cdecl CreateDefault(void);
+    static void* __cdecl Create(void);
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
 };

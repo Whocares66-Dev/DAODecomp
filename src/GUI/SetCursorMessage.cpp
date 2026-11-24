@@ -19,7 +19,7 @@ GUI::SetCursorMessage::SetCursorMessage(const SetCursorMessage& other)
 
 // From src/GUI/0x005257C0_GUI_SetCursorMessage_CreateDefault.cpp
 // FUNCTION: 0x005257C0
-void* GUI::SetCursorMessage::CreateDefault()
+void* GUI::SetCursorMessage::Create()
 {
     return new SetCursorMessage();
 }

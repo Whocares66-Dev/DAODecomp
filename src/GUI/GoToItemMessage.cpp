@@ -5,7 +5,7 @@
 
 // From src/GUI/0x00607670_GUI_GoToItemMessage_CreateDefault.cpp
 // FUNCTION: 0x00607670
-void* GUI::GoToItemMessage::CreateDefault()
+void* GUI::GoToItemMessage::Create()
 {
     return new GoToItemMessage();
 }

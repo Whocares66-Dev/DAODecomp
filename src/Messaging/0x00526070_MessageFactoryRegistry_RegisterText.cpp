@@ -1,8 +1,5 @@
 #include "GUI/PrintToLogWindowMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00526070
-template<> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, GUI::PrintToLogWindowMessage::CreateDefault, name);
-}
+// FUNCTION: 0x00526070 MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>
+template void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const ECBase::ECString& name);

@@ -5,7 +5,7 @@
 
 // From src/GUI/0x006079C0_GUI_ShowItemSplitDialogMessage_CreateDefault.cpp
 // FUNCTION: 0x006079C0
-void* GUI::ShowItemSplitDialogMessage::CreateDefault()
+void* GUI::ShowItemSplitDialogMessage::Create()
 {
     return new GUI::ShowItemSplitDialogMessage();
 }

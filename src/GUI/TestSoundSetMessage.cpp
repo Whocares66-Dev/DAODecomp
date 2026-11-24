@@ -5,7 +5,7 @@
 
 // From src/GUI/0x00607DA0_GUI_TestSoundSetMessage_CreateDefault.cpp
 // FUNCTION: 0x00607DA0
-void* GUI::TestSoundSetMessage::CreateDefault()
+void* GUI::TestSoundSetMessage::Create()
 {
     return new TestSoundSetMessage();
 }

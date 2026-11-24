@@ -5,7 +5,7 @@
 
 // From src/GUI/0x00607840_GUI_GoToForumsMessage_CreateDefault.cpp
 // FUNCTION: 0x00607840
-void* GUI::GoToForumsMessage::CreateDefault()
+void* GUI::GoToForumsMessage::Create()
 {
     return new GoToForumsMessage();
 }

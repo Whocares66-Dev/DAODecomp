@@ -1,8 +1,5 @@
 #include "GUI/RunScriptMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x005262B0
-template<> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, GUI::RunScriptMessage::CreateDefault, name);
-}
+// FUNCTION: 0x005262B0 MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>
+template void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const ECBase::ECString& name);

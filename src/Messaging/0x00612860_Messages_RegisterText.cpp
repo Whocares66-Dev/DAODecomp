@@ -1,8 +1,5 @@
 #include "GUI/GoToGuiWithFollowerMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00612860
-template<> void MessageFactoryRegistry::RegisterText<GUI::GoToGuiWithFollowerMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, GUI::GoToGuiWithFollowerMessage::CreateDefault, name);
-}
+// FUNCTION: 0x00612860 MessageFactoryRegistry::RegisterText<GUI::GoToGuiWithFollowerMessage>
+template void MessageFactoryRegistry::RegisterText<GUI::GoToGuiWithFollowerMessage>(const ECBase::ECString& name);

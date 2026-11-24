@@ -42,7 +42,7 @@ void * GUI::ForceInventoryRefreshMessage::InitType()
 
 // From src/GUI/0x00607FF0_GUI_ForceInventoryRefreshMessage_CreateDefault.cpp
 // FUNCTION: 0x00607FF0
-void* GUI::ForceInventoryRefreshMessage::CreateDefault()
+void* GUI::ForceInventoryRefreshMessage::Create()
 {
     return new GUI::ForceInventoryRefreshMessage();
 }

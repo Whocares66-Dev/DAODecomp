@@ -26,7 +26,7 @@ public:
     virtual void InitType();
 virtual void Read_UInt(void*);
     std::wstring name;
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
 };

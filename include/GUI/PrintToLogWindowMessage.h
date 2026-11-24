@@ -33,7 +33,7 @@ public:
     virtual void Read(void* archive);
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
-    static void* CreateDefault();
+    static void* Create();
     std::wstring text4;
     std::wstring text20;
     bool unk3C;

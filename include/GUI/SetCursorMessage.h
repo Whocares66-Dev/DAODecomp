@@ -33,7 +33,7 @@ public:
 
     virtual void Read_UInt(void* stream);
     std::wstring text;
-    static void* CreateDefault();
+    static void* Create();
     static ClassInfoNode s_classInfo;
 };
 }

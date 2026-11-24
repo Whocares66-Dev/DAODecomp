@@ -28,6 +28,6 @@ public:
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     int field4;
-    static void* CreateDefault();
+    static void* Create();
 };
 }

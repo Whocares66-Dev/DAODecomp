@@ -1,8 +1,5 @@
 #include "GUI/GoToJournalPRCTabMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00612620
-template<> void MessageFactoryRegistry::RegisterText<GUI::GoToJournalPRCTabMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, GUI::GoToJournalPRCTabMessage::CreateDefault, name);
-}
+// FUNCTION: 0x00612620 MessageFactoryRegistry::RegisterText<GUI::GoToJournalPRCTabMessage>
+template void MessageFactoryRegistry::RegisterText<GUI::GoToJournalPRCTabMessage>(const ECBase::ECString& name);

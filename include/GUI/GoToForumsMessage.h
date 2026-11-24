@@ -24,7 +24,7 @@ class GoToForumsMessage : public Messages::Message {
 public:
     GoToForumsMessage() : Messages::Message() {}
     GoToForumsMessage(const GoToForumsMessage& other) : Messages::Message(other) {}
-    static void* CreateDefault();
+    static void* Create();
     virtual void* GetName();
     virtual void* GetType();
     virtual void* Clone();

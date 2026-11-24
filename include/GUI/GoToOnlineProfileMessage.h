@@ -24,7 +24,7 @@ public:
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
-    static GoToOnlineProfileMessage* CreateDefault();
+    static GoToOnlineProfileMessage* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
 };

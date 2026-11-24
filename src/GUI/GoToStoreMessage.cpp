@@ -5,7 +5,7 @@
 
 // From src/GUI/0x006077E0_GUI_GoToStoreMessage_CreateDefault.cpp
 // FUNCTION: 0x006077E0
-void* GUI::GoToStoreMessage::CreateDefault()
+void* GUI::GoToStoreMessage::Create()
 {
     return new GoToStoreMessage();
 }

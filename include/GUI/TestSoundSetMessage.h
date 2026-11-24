@@ -24,7 +24,7 @@ public:
     virtual void InitType();
     virtual void Read_UInt(void* stream);
     virtual void* GetName();
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     int unk4;

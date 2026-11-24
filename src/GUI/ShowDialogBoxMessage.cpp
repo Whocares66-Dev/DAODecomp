@@ -5,7 +5,7 @@
 
 // From src/GUI/0x00607960_GUI_ShowDialogBoxMessage_CreateDefault.cpp
 // FUNCTION: 0x00607960
-void* GUI::ShowDialogBoxMessage::CreateDefault()
+void* GUI::ShowDialogBoxMessage::Create()
 {
     return new ShowDialogBoxMessage;
 }

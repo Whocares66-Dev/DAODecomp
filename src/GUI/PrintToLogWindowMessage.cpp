@@ -98,7 +98,7 @@ void GUI::PrintToLogWindowMessage::Read(void* archive)
 
 // From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp
 // FUNCTION: 0x00525600
-void* GUI::PrintToLogWindowMessage::CreateDefault()
+void* GUI::PrintToLogWindowMessage::Create()
 {
     return new PrintToLogWindowMessage(g_emptyString, g_emptyString, true);
 }

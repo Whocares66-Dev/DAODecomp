@@ -19,7 +19,7 @@ class ShowDialogBoxMessage : public Messages::Message {
 public:
     ShowDialogBoxMessage() : Messages::Message() {}
     ShowDialogBoxMessage(const ShowDialogBoxMessage& other) : Messages::Message(other) {}
-    static void* CreateDefault();
+    static void* Create();
     virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();

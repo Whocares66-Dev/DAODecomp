@@ -5,7 +5,7 @@
 
 // From src/GUI/0x00607900_GUI_GoToForgotPasswordMessage_CreateDefault.cpp
 // FUNCTION: 0x00607900
-void* __cdecl GUI::GoToForgotPasswordMessage::CreateDefault(void)
+void* __cdecl GUI::GoToForgotPasswordMessage::Create(void)
 {
     return new GoToForgotPasswordMessage();
 }

@@ -1,8 +1,5 @@
 #include "GUI/SetCursorMessage.h"
-#include "MessageFactoryEntries.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x00526370
-template<> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const std::wstring& name)
-{
-    RegisterFactoryText(entries, GUI::SetCursorMessage::CreateDefault, name);
-}
+// FUNCTION: 0x00526370 MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>
+template void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const ECBase::ECString& name);

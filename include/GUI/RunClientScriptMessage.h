@@ -40,7 +40,7 @@ public:
     virtual void InitType();
     virtual ~RunClientScriptMessage();
     virtual void Read_UInt(void* stream);
-    static void* CreateDefault();
+    static void* Create();
     static Messages::ClassInfo s_classInfo;
     std::wstring name;
 };
