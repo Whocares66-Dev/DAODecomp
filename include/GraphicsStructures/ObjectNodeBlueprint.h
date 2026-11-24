@@ -1,8 +1,10 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
 #include <string>
 #include <xmmintrin.h>
+#include <stddef.h>
 namespace ECBase { class ECString; }
 namespace Graphics { class Batch; }
 namespace GraphicsStructures {
@@ -55,12 +57,14 @@ public:
     virtual void vfA0();  // new: slot 40 (+0xA0) of the table for Graphics::IMemoryFootprint at 0x004137B0; no name known (Stub::ReturnZero);
     virtual ~ObjectNodeBlueprint();  // override: slot 0 (+0x0) of the table for Graphics::IMemoryFootprint;
     virtual void GetMemoryFootprint(int *a, int *b);  // override: slot 1 (+0x4) of the table for Graphics::IMemoryFootprint;
-    float localRot[4];  // +0x4, the rest rotation (ObjectNode copies it when it is created)
+    float localRot[4];  // +0x4, the rest rotation (structs.csv: Math::VectorUA4f rotation; ObjectNode copies it)
     char pad14[0x20 - 0x14];
-    __m128 translation;  // +0x20, the rest translation
-    char pad30[0xb8 - 0x30];
-    MeshChunk* meshChunk; // +0xB8, 0x00597B8B
-    char pad_BC[4];
+    Math::Vector4f translation;  // +0x20, the rest translation (ComputeBindMatrices 0x005718C3)
+    Math::Vector4f scale;  // +0x30 (InitNode 0x0057226D)
+    // Math::Matrix4x4f (structs.csv), held as floats until GraphicsStructures/ObjectNode.h drops its own
+    // Math::Matrix4x4f: including Math/Matrix4x4f.h here redefines it for ObjectNode.h's 117 includers.
+    float bindMatrix[16];  // +0x40 (ComputeBindMatrices 0x005718E2)
+    float bindInverseMatrix[16];  // +0x80 (ComputeBindMatrices 0x00571905..0x00571926 movaps [esi+0x80..0xB0])
     std::wstring name; // +0xC0, constructor 0x00571F2B
     std::wstring name2; // +0xDC, constructor 0x00571F3B
     ECBase::ECDynArray<ObjectNodeBlueprint*> children;
@@ -75,5 +79,11 @@ public:
     void* GetAddress_0x80();
     ECBase::ECString* GetAddress_0xC0();
     float* GetRestRotation();
+    void ComputeBindMatrices(const float* parentRotation4, const float* parentPosition4);  // 0x005718A0
 };
 }
+typedef char ObjectNodeBlueprint_translation_at_0x20[offsetof(GraphicsStructures::ObjectNodeBlueprint, translation) == 0x20 ? 1 : -1];
+typedef char ObjectNodeBlueprint_bindInverseMatrix_at_0x80[offsetof(GraphicsStructures::ObjectNodeBlueprint, bindInverseMatrix) == 0x80 ? 1 : -1];
+typedef char ObjectNodeBlueprint_name_at_0xC0[offsetof(GraphicsStructures::ObjectNodeBlueprint, name) == 0xC0 ? 1 : -1];
+typedef char ObjectNodeBlueprint_children_at_0xF8[offsetof(GraphicsStructures::ObjectNodeBlueprint, children) == 0xF8 ? 1 : -1];
+typedef char ObjectNodeBlueprint_size_0x130[sizeof(GraphicsStructures::ObjectNodeBlueprint) == 0x130 ? 1 : -1];

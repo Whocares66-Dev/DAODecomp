@@ -135,7 +135,6 @@ public:
 
     AnimBase();
 
-    char pad0[0x0C];
     unsigned char flags;
     void* sceneInstance;
     AnimModelLods* modelLods;

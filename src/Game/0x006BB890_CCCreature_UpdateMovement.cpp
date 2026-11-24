@@ -1,6 +1,7 @@
 #include "RootMotion.h"
 
 #include "SEffectsHolder.h"
+#include "CGameObject.h"
 // RootMotion and MovementPath each declare a legacy Vector3 helper.
 #define Vector3 MovementPathVector3
 #include "MovementPath.h"
@@ -25,243 +26,187 @@ class CClientExoApp { public: void* GetCamera(); int GetObjectById(unsigned int)
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCObject { public:
+// RTTI: CCObject's first base is CGameObject (vfptr, then its object-id attribute at 4)
+class CCObject : public CGameObject { public:
 
- virtual void vf0();
 
- virtual void vf1();
+ virtual void slot29();
 
- virtual void vf2();
+ virtual void slot30();
 
- virtual void vf3();
+ virtual void slot31();
 
- virtual void vf4();
+ virtual void slot32();
 
- virtual void vf5();
+ virtual void slot33();
 
- virtual void vf6();
+ virtual void slot34();
 
- virtual void vf7();
+ virtual void slot35();
 
- virtual void vf8();
+ virtual void slot36();
 
- virtual void vf9();
+ virtual void slot37();
 
- virtual void vf10();
+ virtual void slot38();
 
- virtual void vf11();
-
- virtual void vf12();
-
- virtual void vf13();
-
- virtual void vf14();
-
- virtual void vf15();
-
- virtual void vf16();
-
- virtual void vf17();
-
- virtual void vf18();
-
- virtual void vf19();
-
- virtual void vf20();
-
- virtual void vf21();
-
- virtual void vf22();
-
- virtual void vf23();
-
- virtual void vf24();
-
- virtual void vf25();
-
- virtual void vf26();
-
- virtual void vf27();
-
- virtual void vf28();
-
- virtual void vf29();
-
- virtual void vf30();
-
- virtual void vf31();
-
- virtual void vf32();
-
- virtual void vf33();
-
- virtual void vf34();
-
- virtual void vf35();
-
- virtual void vf36();
-
- virtual void vf37();
-
- virtual void vf38();
-
- virtual void vf39();
+ virtual void slot39();
 
  virtual int GetArea();
 
- virtual void vf41();
+ virtual void slot41();
 
- virtual void vf42();
+ virtual void slot42();
 
- virtual void vf43();
+ virtual void slot43();
 
- virtual void vf44();
+ virtual void slot44();
 
- virtual void vf45();
+ virtual void slot45();
 
- virtual void vf46();
+ virtual void slot46();
 
- virtual void vf47();
+ virtual void slot47();
 
- virtual void vf48();
+ virtual void slot48();
 
- virtual void vf49();
+ virtual void slot49();
 
- virtual void vf50();
+ virtual void slot50();
 
- virtual void vf51();
+ virtual void slot51();
 
- virtual void vf52();
+ virtual void slot52();
 
- virtual void vf53();
+ virtual void slot53();
 
- virtual void vf54();
+ virtual void slot54();
 
- virtual void vf55();
+ virtual void slot55();
 
- virtual void vf56();
+ virtual void slot56();
 
- virtual void vf57();
+ virtual void slot57();
 
- virtual void vf58();
+ virtual void slot58();
 
- virtual void vf59();
+ virtual void slot59();
 
- virtual void vf60();
+ virtual void slot60();
 
- virtual void vf61();
+ virtual void slot61();
 
- virtual void vf62();
+ virtual void slot62();
 
- virtual void vf63();
+ virtual void slot63();
 
- virtual void vf64();
+ virtual void slot64();
 
- virtual void vf65();
+ virtual void slot65();
 
- virtual void vf66();
+ virtual void slot66();
 
- virtual void vf67();
+ virtual void slot67();
 
- virtual void vf68();
+ virtual void slot68();
 
- virtual void vf69();
+ virtual void slot69();
 
- virtual void vf70();
+ virtual void slot70();
 
- virtual void vf71();
+ virtual void slot71();
 
- virtual void vf72();
+ virtual void slot72();
 
- virtual void vf73();
+ virtual void slot73();
 
- virtual void vf74();
+ virtual void slot74();
 
- virtual void vf75();
+ virtual void slot75();
 
- virtual void vf76();
+ virtual void slot76();
 
- virtual void vf77();
+ virtual void slot77();
 
- virtual void vf78();
+ virtual void slot78();
 
- virtual void vf79();
+ virtual void slot79();
 
- virtual void vf80();
+ virtual void slot80();
 
- virtual void vf81();
+ virtual void slot81();
 
- virtual void vf82();
+ virtual void slot82();
 
- virtual void vf83();
+ virtual void slot83();
 
- virtual void vf84();
+ virtual void slot84();
 
- virtual void vf85();
+ virtual void slot85();
 
- virtual void vf86();
+ virtual void slot86();
 
- virtual void vf87();
+ virtual void slot87();
 
- virtual void vf88();
+ virtual void slot88();
 
- virtual void vf89();
+ virtual void slot89();
 
- virtual void vf90();
+ virtual void slot90();
 
- virtual void vf91();
+ virtual void slot91();
 
- virtual void vf92();
+ virtual void slot92();
 
- virtual void vf93();
+ virtual void slot93();
 
- virtual void vf94();
+ virtual void slot94();
 
- virtual void vf95();
+ virtual void slot95();
 
- virtual void vf96();
+ virtual void slot96();
 
- virtual void vf97();
+ virtual void slot97();
 
- virtual void vf98();
+ virtual void slot98();
 
- virtual void vf99();
+ virtual void slot99();
 
- virtual void vf100();
+ virtual void slot100();
 
- virtual void vf101();
+ virtual void slot101();
 
- virtual void vf102();
+ virtual void slot102();
 
- virtual void vf103();
+ virtual void slot103();
 
- virtual void vf104();
+ virtual void slot104();
 
- virtual void vf105();
+ virtual void slot105();
 
- virtual void vf106();
+ virtual void slot106();
 
- virtual void vf107();
+ virtual void slot107();
 
- virtual void vf108();
+ virtual void slot108();
 
- virtual void vf109();
+ virtual void slot109();
 
- virtual void vf110();
+ virtual void slot110();
 
- virtual void vf111();
+ virtual void slot111();
 
- virtual void vf112();
+ virtual void slot112();
 
- virtual void vf113();
+ virtual void slot113();
 
- virtual void vf114();
+ virtual void slot114();
 
- virtual void vf115();
+ virtual void slot115();
 
  virtual int IsDead();
 
- int pad0[(0x70-4)/4]; int effects; int pad1[(0x120-0x74)/4]; Math::Vector4f position; Math::Vector4f orientation; int pad2[(0x1b0-0x140)/4]; Math::Vector4f ground; int pad3[(0xa30-0x1c0)/4];
+ int pad0[(0x70-0x18)/4]; int effects; int pad1[(0x120-0x74)/4]; Math::Vector4f position; Math::Vector4f orientation; int pad2[(0x1b0-0x140)/4]; Math::Vector4f ground; int pad3[(0xa30-0x1c0)/4];
 
  void RefreshGroundCache(); unsigned char IsRootMotionClipHeld(); void SetOrientation(const __m128*); void UpdateMovement(float);
 

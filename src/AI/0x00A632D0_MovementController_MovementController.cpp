@@ -12,9 +12,6 @@ class World;
 
 
 // Restore the scalar construction used by controller vectors.
-struct ControllerGroundNormal : Vector4f {
-    __forceinline ControllerGroundNormal() { z = 1.0f; }
-};
 struct ControllerTargetPoint : Vector3 {
     __forceinline ControllerTargetPoint() { x = 0.0f; y = 0.0f; z = 0.0f; }
 };
@@ -37,7 +34,7 @@ public:
     Vector4f movementDirection;
     Vector4f desiredFacing;
     Vector4f facing;
-    ControllerGroundNormal groundNormal;
+    Vector4f groundNormal;
     ControllerTargetPoint moveTargetPoint;
     char pad4[0xd0 - 0xcc];
     int moveTargetId;
@@ -62,7 +59,7 @@ public:
 MovementController::MovementController()
     : path(0), primaryPath(0), alternatePath(0), alternateInUse(false),
       animationController(0), visible(false), enabled(true), stateNotIdle(false),
-      movementDirection(), desiredFacing(), facing(), groundNormal(),
+      movementDirection(0.0f, 0.0f, 0.0f), desiredFacing(0.0f, 0.0f, 0.0f), facing(0.0f, 0.0f, 0.0f), groundNormal(0.0f, 0.0f, 1.0f),
       moveTargetPoint(), moveTargetId(-1), speedMultiplier(1.0f)
 {
     appearanceType = 0;

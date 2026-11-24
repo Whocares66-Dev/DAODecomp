@@ -36,7 +36,7 @@ void Pathfinding::Path::SetWaypoint(float* value, int index)
 Math::Vector4f* Pathfinding::Path::GetBarredPosition()
 {
     if (barredPosition == 0)
-        barredPosition = new Math::Vector4f();
+        barredPosition = new Math::Vector4f(0.0f, 0.0f, 0.0f);
     return barredPosition;
 }
 

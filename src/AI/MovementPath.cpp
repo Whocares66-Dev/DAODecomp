@@ -310,7 +310,7 @@ int MovementPath::RandomWaitMs()
 // From src/AI/0x00A62B20_MovementPath_MovementPath.cpp
 // FUNCTION: 0x00A62B20
 MovementPath::MovementPath(Pathfinding::World* w, MovementParameters* p)
-    : world(w), parameters(p), path(0), holdState(0), goalAreaId(-1), startAreaId(-1), unk98(0)
+    : world(w), parameters(p), path(0), holdState(0), heldWaypoint(0.0f, 0.0f, 0.0f), goalPosition(0.0f, 0.0f, 0.0f), goalDirection(0.0f, 0.0f, 0.0f), goalAreaId(-1), startPosition(0.0f, 0.0f, 0.0f), startFacing(0.0f, 0.0f, 0.0f), startAreaId(-1), unk98(0)
 {
     failed = false;
     Reset();

@@ -1,6 +1,7 @@
 #pragma once
+#include <stddef.h>
+#include "RootMotion.h"
 
-struct Vector3;
 class AnimModelLods;
 class AnimTbi;
 class SoundEventInstance;
@@ -20,6 +21,9 @@ public:
     ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);
     int GetNodeLengthById(unsigned int animId);
     static bool __stdcall CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);
+    void* GetNodeById(unsigned int animId);
+    void* GetOrientation(void* outQuat);
+    void* GetPosition(void* outPosition);
 
     virtual ~AnimBase();
     virtual void AddToScene(void* scene);
@@ -65,13 +69,14 @@ public:
     virtual bool SetTintMaskColors(void* node, void* tintBlock);
 
     // Allocation: 0x00A617B0 pushes 0x230 before calling operator new.
-    // Constructor 0x00A60B50 and structs.csv prove the following offsets.
-    char pad_04[0x0C];
+    // Constructor 0x00A60B50 and structs.csv prove the following offsets. RootMotion's Math::Vector4f members make
+    // the class 16-aligned, so its own vfptr is padded to 0x10.
     unsigned char flags;                        // +0x10; constructor sets 1
     char pad_11[3];
     Graphics::ISceneInstance* sceneInstance;     // +0x14
     AnimModelLods* modelLods;                   // +0x18
-    char pad_1C[0xF0 - 0x1C];
+    char pad_1C[0x80 - 0x1C];
+    RootMotion rootMotion;                      // +0x80 (0x00A60BD8 lea ecx,[esi+0x80]; RootMotion::RootMotion 0x00A65B70)
     AnimTbi* transitionMap;                     // +0xF0
     char pad_F4[0x13C - 0xF4];
     int currentAnimId;                          // +0x13C
@@ -92,4 +97,8 @@ public:
     char pad_1B4[0x230 - 0x1B4];
 };
 
+typedef char AnimBase_flags_at_0x10[offsetof(AnimBase, flags) == 0x10 ? 1 : -1];
+typedef char AnimBase_rootMotion_at_0x80[offsetof(AnimBase, rootMotion) == 0x80 ? 1 : -1];
+typedef char AnimBase_transitionMap_at_0xF0[offsetof(AnimBase, transitionMap) == 0xF0 ? 1 : -1];
+typedef char AnimBase_currentAnimId_at_0x13C[offsetof(AnimBase, currentAnimId) == 0x13C ? 1 : -1];
 typedef char AnimBase_size_must_be_0x230[sizeof(AnimBase) == 0x230 ? 1 : -1];

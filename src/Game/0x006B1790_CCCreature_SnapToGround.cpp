@@ -5,19 +5,13 @@
 #define CopyXYZ(src) CopyXYZ(src); static Vector3* Normalized(Vector3* out, const Vector3* v)
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
 #undef CopyXYZ
+#include "CGameObject.h"
 #include "Physics/PhysicsControllerCapsule.h"  // verified class header (tools/adopt.py)
 typedef Math::Vector4f Vec4;
 struct __declspec(align(16)) AlignedVector {
     float x, y, z, w;
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    int Get();
-};
-}
 
 class MovementController {
 public:
@@ -41,52 +35,23 @@ public:
 
 
 
-class CCCreature {
+// RTTI: CCCreature's first base is CGameObject (vfptr, then its object-id attribute at 4)
+class CCCreature : public CGameObject {
 public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
-    virtual void vf30();
-    virtual void vf31();
-    virtual void vf32();
-    virtual void vf33();
-    virtual void vf34();
-    virtual void vf35();
-    virtual void vf36();
-    virtual void vf37();
-    virtual void vf38();
-    virtual void vf39();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
     virtual CCArea* GetArea();
 
-    SmartData::Attribute attr4;      // 0x004
-    char pad0[0x120 - 0x14];
+    char pad0[0x120 - 0x18];
     Vec4 position;                // 0x120
     char pad1[0x1c0 - 0x130];
     float groundHeight;              // 0x1c0
@@ -125,7 +90,7 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
             q.x = p.x;
             q.y = p.y;
             q.z = p.z;
-            Movement()->parameters->moverId = attr4.Get();
+            Movement()->parameters->moverId = CGameObject_data.Get();
             int ok;
             if (movementController.IsMoving() == true) {
                 AlignedVector tmp;

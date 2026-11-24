@@ -288,6 +288,7 @@ public:
     void SetObjectInteractive(unsigned char value);
     void SetOrientation(const __m128* v);
     void SetPosition(void* position, bool force);
+    bool Covers(float* point);  // 0x0074DC40
     void SetPreviousCommand(void* command);
     void SetRoom(CRoom* r);
     void SetRoomSeenState(int* state);
