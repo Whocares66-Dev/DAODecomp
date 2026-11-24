@@ -3,9 +3,10 @@
 // Evidence (dev/2026-11-23-math-types.md):
 // - Size 12, alignment 4: Vector3::Zero 0x004D4F10's guarded static is 0x00C2C028..0x00C2C033 (8 mod 16), with its guard
 //   at 0x00C2C034, right after 12 bytes. structs.csv has a Vector3 member at AnimBase +0x1C.
-// - Its default constructor zeroes x, y and z: Zero builds its static with three inline fldz stores and no atexit
-//   (no destructor). Out of line it folds into 0x00451950 with Vector3f's (INFERRED). master's ObjectNode.h copy, whose
-//   units match, has the same constructor.
+// - No destructor: Zero, UnitX, UnitY and UnitZ register no atexit.
+// - The default constructor is empty: over the 157 units reaching this header, 239 functions match with it and 229
+//   with a zeroing one (which gains none). Zero builds its static (0, 0, 0) explicitly, as UnitX/UnitY/UnitZ do theirs.
+// - The float constructor stores x, y, z in order (UnitX/UnitY/UnitZ's statics).
 // - CopyXYZ 0x004D4580 copies x, y and z with fld/fstp and returns this.
 // - The 16-byte, 16-aligned 3-vector of the stride-0x10 arrays (Endian::SwapVector3Array 0x004D45F0, the vector
 //   constructor iterator callers of 0x00451950) is Vector3f (Math/Vector3f.h), not this type.
@@ -14,7 +15,22 @@
 struct Vector3 {
     float x, y, z;
 
-    __forceinline Vector3() : x(0.0f), y(0.0f), z(0.0f) {}
-    static __forceinline const Vector3& Zero() { static Vector3 s_vector; return s_vector; }  // 0x004D4F10 out of line
-    void* CopyXYZ(void* src);                                                                // 0x004D4580
+    __forceinline Vector3() {}
+    __forceinline Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    static __forceinline const Vector3& Zero() { static Vector3 s_vector(0.0f, 0.0f, 0.0f); return s_vector; }  // 0x004D4F10, 0x00465770
+    static __forceinline Vector3* UnitX() { static Vector3 s_vector(1.0f, 0.0f, 0.0f); return &s_vector; }      // 0x00451960
+    static __forceinline Vector3* UnitY() { static Vector3 s_vector(0.0f, 1.0f, 0.0f); return &s_vector; }      // 0x004EDE20
+    static __forceinline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0
+
+    static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);  // 0x00451A30 (also 0x0057BEC0)
+    static int Equals(const Vector3* a, const Vector3* b);                 // 0x004D4EB0
+    static Vector3* NormalizedOrXAxis(Vector3* out, const Vector3* in);    // 0x004EDE50
+    static float ToAngle(const Vector3& v);                                // 0x004EE570
+    static float Elevation(const Vector3* v);                              // 0x004EE5A0
+    void* CopyXYZ(void* src);                                              // 0x004D4580
+
+    // Inline helpers some callers use to order their stores (no out-of-line copy in the exe):
+    __forceinline void SetX(float value) { x = value; }
+    __forceinline void SetYZ(float y_, float z_) { y = y_; z = z_; }
 };

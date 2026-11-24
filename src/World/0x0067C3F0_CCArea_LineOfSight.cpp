@@ -1,48 +1,10 @@
 #include <xmmintrin.h>
 #include <windows.h>
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
-// Supplement Vector3's missing nonvirtual copy declaration; its layout is unchanged.
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"  // before the Zero macro below, which is meant for Vector3
-#define LOS_ZERO_0 Zero; void* CopyXYZ(void* src); struct Zero
-#define LOS_ZERO_1 Zero
-#define LOS_ZERO_2 Zero
-#define LOS_ZERO_3 Zero
-#define LOS_ZERO_4 Zero
-#define LOS_ZERO_5 Zero
-#define LOS_ZERO_6 Zero
-#define LOS_ZERO_7 Zero
-#define LOS_ZERO_8 Zero
-#define LOS_ZERO_9 Zero
-#define LOS_ZERO_10 Zero
-#define LOS_ZERO_11 Zero
-#define LOS_ZERO_12 Zero
-#define LOS_ZERO_13 Zero
-#define LOS_ZERO_14 Zero
-#define LOS_ZERO_15 Zero
-#define LOS_ZERO_SELECT_(n) LOS_ZERO_##n
-#define LOS_ZERO_SELECT(n) LOS_ZERO_SELECT_(n)
-#define Zero LOS_ZERO_SELECT(__COUNTER__)
+#include "Math/Vector3.h"
+#include "Math/VectorUA4f.h"
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-#undef Zero
-#undef LOS_ZERO_SELECT
-#undef LOS_ZERO_SELECT_
-#undef LOS_ZERO_0
-#undef LOS_ZERO_1
-#undef LOS_ZERO_2
-#undef LOS_ZERO_3
-#undef LOS_ZERO_4
-#undef LOS_ZERO_5
-#undef LOS_ZERO_6
-#undef LOS_ZERO_7
-#undef LOS_ZERO_8
-#undef LOS_ZERO_9
-#undef LOS_ZERO_10
-#undef LOS_ZERO_11
-#undef LOS_ZERO_12
-#undef LOS_ZERO_13
-#undef LOS_ZERO_14
-#undef LOS_ZERO_15
 
 
 struct __declspec(align(16)) Vector4 {

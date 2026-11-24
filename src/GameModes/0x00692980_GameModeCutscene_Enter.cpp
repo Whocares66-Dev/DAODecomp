@@ -5,7 +5,6 @@
 #include "InputModes.h"
 #undef cap
 #include "Quaternion.h"
-#define Vector3 SceneVector3
 #define Vec4 SceneVec4
 #define Quaternion SceneQuaternion
 #include <utility>
@@ -15,7 +14,6 @@ namespace SceneStd { using ::std::pair; }
 #undef std
 #undef Quaternion
 #undef Vec4
-#undef Vector3
 
 struct Vec3f { float x, y, z; float pad; Vec3f() : x(0.0f),y(0.0f),z(0.0f) {} };
 struct Vec3 { float x,y,z; __forceinline Vec3& operator=(const Vec3& v) { x=v.x; y=v.y; z=v.z; return *this; } };

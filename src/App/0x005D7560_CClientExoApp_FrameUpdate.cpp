@@ -3,12 +3,10 @@
 #undef vector
 #define ICamera SceneICamera
 #define Vec4 SceneVec4
-#define Vector3 SceneVector3
 #define Quaternion SceneQuaternion
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef ICamera
 #undef Vec4
-#undef Vector3
 #undef Quaternion
 #include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)

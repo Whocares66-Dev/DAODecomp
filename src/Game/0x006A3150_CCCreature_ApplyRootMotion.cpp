@@ -137,7 +137,7 @@ void CCCreature::ApplyRootMotion(float dt)
                 Quaternion::FromYawPitchRoll((Quaternion*)&angles,Vector3::ToAngle(*(Vector3*)&orient),0.0f,0.0f),-1.0f,&goalPos,&goalRot);
             float* fp=Vector3::FromAngle(&angles.x,Quaternion::Yaw(&goalRot));
             *(__m128*)&vel=*(__m128*)fp;
-            outRot.NormalizedW(&goalPos);
+            outRot.NormalizedW(&goalPos.x);
         } else {
             *(__m128*)&outRot=*(__m128*)&velCopy;
             *(__m128*)&vel=*(__m128*)&orient;
@@ -146,7 +146,7 @@ void CCCreature::ApplyRootMotion(float dt)
         sa->AdjustRootMotion(dt,&modelA,&modelB,&rot,&qStack58);
         float* fp=Vector3::FromAngle(&stepPos.x,Quaternion::Yaw(&qStack58));
         *(__m128*)&vel=*(__m128*)fp;
-        outRot.NormalizedW(&rot);
+        outRot.NormalizedW(&rot.x);
     }
     RefreshGroundCache();
     outRot.z=unk1C0;

@@ -1,8 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
-#define NormalizedOrXAxis(out, in) NormalizedOrXAxis(out, in); void* CopyXYZ(void* src); static float ToAngle(const Vector3& v)
 #include "Quaternion.h"
-#undef NormalizedOrXAxis
 class CCParty;
 class CCCreature;
 #define GetGameMode() GetGameMode(); CCParty* GetParty(); CCCreature* GetCreatureById(unsigned int id)
