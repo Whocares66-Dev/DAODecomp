@@ -23,7 +23,7 @@ void* ImportHeroMessage::GetType()
 
 // From src/Messaging/0x00773590_ImportHeroMessage_InitType.cpp
 // FUNCTION: 0x00773590
-void * ImportHeroMessage::InitType()
+void ImportHeroMessage::InitType()
 {
     if ((ImportHeroMessage::GetType::s_guard & 1) == 0) {
         ImportHeroMessage::GetType::s_guard = ImportHeroMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * ImportHeroMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778040_ImportHeroMessage_Create.cpp
@@ -49,7 +48,7 @@ void * ImportHeroMessage::Create()
 
 // From src/Messaging/0x0077C730_ImportHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C730
-void * ImportHeroMessage::Clone()
+void* ImportHeroMessage::Clone()
 {
     return new ImportHeroMessage(*this);
 }

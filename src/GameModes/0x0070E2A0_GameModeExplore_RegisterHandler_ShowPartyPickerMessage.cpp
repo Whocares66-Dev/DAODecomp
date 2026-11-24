@@ -1,6 +1,6 @@
+#include "Messages/GameMessage.h"
 // Candidate for 0x0070E2A0 GameModeExplore::RegisterHandler_ShowPartyPickerMessage.
 
-#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // The template header also supplies minimal receiver declarations; keep these
@@ -17,13 +17,6 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 using Messages::ClassInfo;
 
 namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType { static int s_guard; };
-};
 struct ShowPartyPickerMessage {
     static ClassInfo s_classInfo;
     struct GetType { static int s_guard; };

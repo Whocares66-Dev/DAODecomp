@@ -25,7 +25,7 @@ void* MarkCodexAsReadMessage::GetType()
 
 // From src/Messaging/0x007745F0_MarkCodexAsReadMessage_InitType.cpp
 // FUNCTION: 0x007745F0
-void* MarkCodexAsReadMessage::InitType()
+void MarkCodexAsReadMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void* MarkCodexAsReadMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00774650_MarkCodexAsReadMessage_MarkCodexAsReadMessage_constMarkCodexAsReadMessage.cpp
@@ -58,7 +57,7 @@ void* MarkCodexAsReadMessage::Create()
 
 // From src/Messaging/0x0077DE00_MarkCodexAsReadMessage_Clone.cpp
 // FUNCTION: 0x0077DE00
-void * MarkCodexAsReadMessage::Clone()
+void* MarkCodexAsReadMessage::Clone()
 {
     return new MarkCodexAsReadMessage(*this);
 }

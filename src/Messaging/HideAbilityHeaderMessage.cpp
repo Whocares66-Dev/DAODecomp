@@ -23,7 +23,7 @@ void* HideAbilityHeaderMessage::GetType()
 
 // From src/Messaging/0x007759C0_HideAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x007759C0
-void * HideAbilityHeaderMessage::InitType()
+void HideAbilityHeaderMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * HideAbilityHeaderMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779910_HideAbilityHeaderMessage_Create.cpp
@@ -49,7 +48,7 @@ void * HideAbilityHeaderMessage::Create()
 
 // From src/Messaging/0x0077F940_HideAbilityHeaderMessage_Clone.cpp
 // FUNCTION: 0x0077F940
-void * HideAbilityHeaderMessage::Clone()
+void* HideAbilityHeaderMessage::Clone()
 {
     return new HideAbilityHeaderMessage(*this);
 }

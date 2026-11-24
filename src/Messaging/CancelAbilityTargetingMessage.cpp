@@ -23,7 +23,7 @@ void* CancelAbilityTargetingMessage::GetType()
 
 // From src/Messaging/0x00774DA0_CancelAbilityTargetingMessage_InitType.cpp
 // FUNCTION: 0x00774DA0
-void * CancelAbilityTargetingMessage::InitType()
+void CancelAbilityTargetingMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * CancelAbilityTargetingMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007782D0_CancelAbilityTargetingMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * CancelAbilityTargetingMessage::Create()
 
 // From src/Messaging/0x0077E880_CancelAbilityTargetingMessage_Clone.cpp
 // FUNCTION: 0x0077E880
-void * CancelAbilityTargetingMessage::Clone()
+void* CancelAbilityTargetingMessage::Clone()
 {
     return new CancelAbilityTargetingMessage(*this);
 }

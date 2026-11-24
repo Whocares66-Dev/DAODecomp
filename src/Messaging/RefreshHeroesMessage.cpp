@@ -23,7 +23,7 @@ void* RefreshHeroesMessage::GetType()
 
 // From src/Messaging/0x00773330_RefreshHeroesMessage_InitType.cpp
 // FUNCTION: 0x00773330
-void * RefreshHeroesMessage::InitType()
+void RefreshHeroesMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * RefreshHeroesMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777E00_RefreshHeroesMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * RefreshHeroesMessage::Create()
 
 // From src/Messaging/0x0077C2C0_RefreshHeroesMessage_Clone.cpp
 // FUNCTION: 0x0077C2C0
-void * RefreshHeroesMessage::Clone()
+void* RefreshHeroesMessage::Clone()
 {
     return new RefreshHeroesMessage(*this);
 }

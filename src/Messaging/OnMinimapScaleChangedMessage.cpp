@@ -18,13 +18,12 @@ void* OnMinimapScaleChangedMessage::GetType()
 
 // From src/Messaging/0x0067A5A0_OnMinimapScaleChangedMessage_InitType.cpp
 // FUNCTION: 0x0067A5A0
-void* OnMinimapScaleChangedMessage::InitType()
+void OnMinimapScaleChangedMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x0067A880_OnMinimapScaleChangedMessage_Create.cpp

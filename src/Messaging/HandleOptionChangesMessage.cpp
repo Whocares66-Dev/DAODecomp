@@ -30,13 +30,12 @@ void* HandleOptionChangesMessage::Clone()
 
 // From src/Messaging/0x0061AA60_HandleOptionChangesMessage_InitType.cpp
 // FUNCTION: 0x0061AA60
-void* HandleOptionChangesMessage::InitType()
+void HandleOptionChangesMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x0061AA80_HandleOptionChangesMessage_GetName.cpp

@@ -23,7 +23,7 @@ void* FadeCompleteMessage::GetType()
 
 // From src/Messaging/0x007282F0_FadeCompleteMessage_InitType.cpp
 // FUNCTION: 0x007282F0
-void * FadeCompleteMessage::InitType()
+void FadeCompleteMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * FadeCompleteMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00728350_FadeCompleteMessage_GetName.cpp
@@ -57,7 +56,7 @@ void * FadeCompleteMessage::Create()
 
 // From src/Messaging/0x007284C0_FadeCompleteMessage_Clone.cpp
 // FUNCTION: 0x007284C0
-void * FadeCompleteMessage::Clone()
+void* FadeCompleteMessage::Clone()
 {
     return new FadeCompleteMessage(*this);
 }

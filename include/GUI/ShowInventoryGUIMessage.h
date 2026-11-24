@@ -1,22 +1,8 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 using Messages::ClassInfo;
 
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void * GetType();
-    virtual void * Clone() = 0;
-    virtual void * InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read(void* stream);
-    static ClassInfo s_classInfo;
-};
-}
 
 namespace GUI {
 class ShowInventoryGUIMessage : public Messages::Message {
@@ -28,8 +14,8 @@ public:
     }
     static void* Create();
     virtual void * GetType();
-    virtual void * Clone();
-    virtual void * InitType();
+    virtual void* Clone();
+    virtual void InitType();
     virtual void Read(void* ar);
     virtual void * GetName();
     bool unk4;

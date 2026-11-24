@@ -25,7 +25,7 @@ void* CharGenSelectLevelupClassMessage::GetType()
 
 // From src/Messaging/0x007339D0_CharGenSelectLevelupClassMessage_InitType.cpp
 // FUNCTION: 0x007339D0
-void* CharGenSelectLevelupClassMessage::InitType()
+void CharGenSelectLevelupClassMessage::InitType()
 {
     if ((DAT_00C36984 & 1) == 0) {
         DAT_00C36984 = DAT_00C36984 | 1;
@@ -39,7 +39,6 @@ void* CharGenSelectLevelupClassMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00733A30_CharGenSelectLevelupClassMessage_GetName.cpp

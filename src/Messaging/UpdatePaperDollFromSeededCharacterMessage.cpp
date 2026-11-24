@@ -23,20 +23,19 @@ void * UpdatePaperDollFromSeededCharacterMessage::GetType()
 
 // From src/Messaging/0x007FBE70_UpdatePaperDollFromSeededCharacterMessage_Clone.cpp
 // FUNCTION: 0x007FBE70
-void * UpdatePaperDollFromSeededCharacterMessage::Clone()
+void* UpdatePaperDollFromSeededCharacterMessage::Clone()
 {
     return new UpdatePaperDollFromSeededCharacterMessage(*this);
 }
 
 // From src/Messaging/0x007FBEE0_UpdatePaperDollFromSeededCharacterMessage_InitType.cpp
 // FUNCTION: 0x007FBEE0
-void * UpdatePaperDollFromSeededCharacterMessage::InitType()
+void UpdatePaperDollFromSeededCharacterMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x007FBF00_UpdatePaperDollFromSeededCharacterMessage_GetName.cpp

@@ -1,20 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 #include <xstring>
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-}
 namespace GUI {
 class GoToGuiWithFollowerMessage : public Messages::Message {
 public:
@@ -25,7 +11,7 @@ public:
     virtual void InitType();
     virtual void vf0C();
     virtual ~GoToGuiWithFollowerMessage();
-    virtual void Read_UInt(void* stream);
+    virtual void Read(void* stream);
     virtual void* GetName();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };

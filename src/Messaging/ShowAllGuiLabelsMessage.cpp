@@ -23,7 +23,7 @@ void* ShowAllGuiLabelsMessage::GetType()
 
 // From src/Messaging/0x00775B30_ShowAllGuiLabelsMessage_InitType.cpp
 // FUNCTION: 0x00775B30
-void* ShowAllGuiLabelsMessage::InitType()
+void ShowAllGuiLabelsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* ShowAllGuiLabelsMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007795A0_ShowAllGuiLabelsMessage_Create.cpp

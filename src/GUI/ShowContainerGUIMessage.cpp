@@ -24,7 +24,7 @@ __forceinline void* GUI::ShowContainerGUIMessage::GetType()
 
 // From src/GUI/0x00608D20_GUI_ShowContainerGUIMessage_Clone.cpp
 // FUNCTION: 0x00608D20
-void * GUI::ShowContainerGUIMessage::Clone()
+void* GUI::ShowContainerGUIMessage::Clone()
 {
     return new ShowContainerGUIMessage(*this);
 }

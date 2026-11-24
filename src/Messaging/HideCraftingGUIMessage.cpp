@@ -23,7 +23,7 @@ void* HideCraftingGUIMessage::GetType()
 
 // From src/Messaging/0x00606120_HideCraftingGUIMessage_InitType.cpp
 // FUNCTION: 0x00606120
-void* HideCraftingGUIMessage::InitType()
+void HideCraftingGUIMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void* HideCraftingGUIMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00607360_HideCraftingGUIMessage_Create.cpp

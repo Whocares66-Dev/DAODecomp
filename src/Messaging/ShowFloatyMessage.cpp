@@ -25,7 +25,7 @@ void* ShowFloatyMessage::GetType()
 
 // From src/Messaging/0x00775090_ShowFloatyMessage_InitType.cpp
 // FUNCTION: 0x00775090
-void* ShowFloatyMessage::InitType()
+void ShowFloatyMessage::InitType()
 {
     if ((DAT_00C37A9C & 1) == 0) {
         DAT_00C37A9C = DAT_00C37A9C | 1;
@@ -39,7 +39,6 @@ void* ShowFloatyMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778C60_ShowFloatyMessage_Create.cpp

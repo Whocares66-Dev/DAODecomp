@@ -1,23 +1,5 @@
 #pragma once
-#include "Messages/ClassInfo.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
+#include "Messages/GameMessage.h"
 class IsValidTargetMessage : public Messages::GameMessage {
 public:
     IsValidTargetMessage() { unk4 = 0; }
@@ -29,8 +11,8 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void Read_UInt(void* stream);
+    virtual void InitType();
+    virtual void Read(void* stream);
     unsigned char unk4;
     static Messages::ClassInfo s_classInfo;
 };

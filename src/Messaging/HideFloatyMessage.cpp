@@ -23,7 +23,7 @@ void* HideFloatyMessage::GetType()
 
 // From src/Messaging/0x00775130_HideFloatyMessage_InitType.cpp
 // FUNCTION: 0x00775130
-void * HideFloatyMessage::InitType()
+void HideFloatyMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * HideFloatyMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778CE0_HideFloatyMessage_Create.cpp
@@ -49,7 +48,7 @@ void * HideFloatyMessage::Create()
 
 // From src/Messaging/0x0077ECE0_HideFloatyMessage_Clone.cpp
 // FUNCTION: 0x0077ECE0
-void * HideFloatyMessage::Clone()
+void* HideFloatyMessage::Clone()
 {
     return new HideFloatyMessage(*this);
 }

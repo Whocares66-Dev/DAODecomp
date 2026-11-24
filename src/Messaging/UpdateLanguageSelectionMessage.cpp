@@ -23,20 +23,19 @@ void * UpdateLanguageSelectionMessage::GetType()
 
 // From src/Messaging/0x0061A760_UpdateLanguageSelectionMessage_Clone.cpp
 // FUNCTION: 0x0061A760
-void * UpdateLanguageSelectionMessage::Clone()
+void* UpdateLanguageSelectionMessage::Clone()
 {
     return new UpdateLanguageSelectionMessage(*this);
 }
 
 // From src/Messaging/0x0061A7D0_UpdateLanguageSelectionMessage_InitType.cpp
 // FUNCTION: 0x0061A7D0
-void * UpdateLanguageSelectionMessage::InitType()
+void UpdateLanguageSelectionMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)1;
 }
 
 // From src/Messaging/0x0061A7F0_UpdateLanguageSelectionMessage_GetName.cpp

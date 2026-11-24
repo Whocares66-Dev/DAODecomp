@@ -20,13 +20,12 @@ void* BuyDownloadMessage::GetType()
 
 // From src/Messaging/0x004B2620_BuyDownloadMessage_InitType.cpp
 // FUNCTION: 0x004B2620
-void* BuyDownloadMessage::InitType()
+void BuyDownloadMessage::InitType()
 {
     if ((BuyDownloadMessage::GetType::s_guard & 1) == 0) {
         BuyDownloadMessage::GetType::s_guard = BuyDownloadMessage::GetType::s_guard | 1;
         BuyDownloadMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x004B2640_BuyDownloadMessage_BuyDownloadMessage_constBuyDownloadMessage.cpp

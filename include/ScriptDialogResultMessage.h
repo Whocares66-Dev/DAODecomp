@@ -1,19 +1,5 @@
 #pragma once
-#include "Messages/ClassInfo.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    static ClassInfo s_classInfo;
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read(void* stream);
-};
-}
+#include "Messages/Message.h"
 class ScriptDialogResultMessage : public Messages::Message {
 public:
     ScriptDialogResultMessage() : Messages::Message() {
@@ -29,7 +15,7 @@ public:
     virtual void* GetName();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual void Read(void* stream);
     struct Data { int field0; int field4; int field8; };
     Data ScriptDialogResultMessage_data;

@@ -23,7 +23,7 @@ void* ResetMessage::GetType()
 
 // From src/Messaging/0x007FC470_ResetMessage_InitType.cpp
 // FUNCTION: 0x007FC470
-void* ResetMessage::InitType()
+void ResetMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* ResetMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007FC4D0_ResetMessage_GetName.cpp

@@ -31,13 +31,12 @@ void* CancelAccountCreationMessage::Clone()
 
 // From src/Messaging/0x0061A1E0_CancelAccountCreationMessage_InitType.cpp
 // FUNCTION: 0x0061A1E0
-void* CancelAccountCreationMessage::InitType()
+void CancelAccountCreationMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x0061A200_CancelAccountCreationMessage_GetName.cpp

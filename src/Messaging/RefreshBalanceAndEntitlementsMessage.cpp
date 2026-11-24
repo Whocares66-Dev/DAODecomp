@@ -18,13 +18,12 @@ void * RefreshBalanceAndEntitlementsMessage::GetType()
 
 // From src/Messaging/0x004B2520_RefreshBalanceAndEntitlementsMessage_InitType.cpp
 // FUNCTION: 0x004B2520
-void * RefreshBalanceAndEntitlementsMessage::InitType()
+void RefreshBalanceAndEntitlementsMessage::InitType()
 {
     if ((RefreshBalanceAndEntitlementsMessage::GetType::s_guard & 1) == 0) {
         RefreshBalanceAndEntitlementsMessage::GetType::s_guard = RefreshBalanceAndEntitlementsMessage::GetType::s_guard | 1;
         RefreshBalanceAndEntitlementsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x004B2EF0_RefreshBalanceAndEntitlementsMessage_Create.cpp
@@ -37,7 +36,7 @@ void * RefreshBalanceAndEntitlementsMessage::Create()
 
 // From src/Messaging/0x004B3410_RefreshBalanceAndEntitlementsMessage_Clone.cpp
 // FUNCTION: 0x004B3410
-void * RefreshBalanceAndEntitlementsMessage::Clone()
+void* RefreshBalanceAndEntitlementsMessage::Clone()
 {
     RefreshBalanceAndEntitlementsMessage* p = new RefreshBalanceAndEntitlementsMessage(*this);
     return p;

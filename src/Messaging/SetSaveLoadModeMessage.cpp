@@ -24,7 +24,7 @@ void* SetSaveLoadModeMessage::GetType()
 
 // From src/Messaging/0x00773190_SetSaveLoadModeMessage_InitType.cpp
 // FUNCTION: 0x00773190
-void* SetSaveLoadModeMessage::InitType()
+void SetSaveLoadModeMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* SetSaveLoadModeMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777AE0_SetSaveLoadModeMessage_Create.cpp

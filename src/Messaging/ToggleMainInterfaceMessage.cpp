@@ -23,7 +23,7 @@ void* ToggleMainInterfaceMessage::GetType()
 
 // From src/Messaging/0x00772E30_ToggleMainInterfaceMessage_InitType.cpp
 // FUNCTION: 0x00772E30
-void * ToggleMainInterfaceMessage::InitType()
+void ToggleMainInterfaceMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * ToggleMainInterfaceMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777800_ToggleMainInterfaceMessage_Create.cpp
@@ -49,7 +48,7 @@ void * ToggleMainInterfaceMessage::Create()
 
 // From src/Messaging/0x0077BBC0_ToggleMainInterfaceMessage_Clone.cpp
 // FUNCTION: 0x0077BBC0
-void * ToggleMainInterfaceMessage::Clone()
+void* ToggleMainInterfaceMessage::Clone()
 {
     return new ToggleMainInterfaceMessage(*this);
 }

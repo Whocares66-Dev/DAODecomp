@@ -25,7 +25,7 @@ void* AcceptChantersQuestMessage::GetType()
 
 // From src/Messaging/0x00774310_AcceptChantersQuestMessage_InitType.cpp
 // FUNCTION: 0x00774310
-void * AcceptChantersQuestMessage::InitType()
+void AcceptChantersQuestMessage::InitType()
 {
     if ((DAT_00C35B14 & 1) == 0) {
         DAT_00C35B14 = DAT_00C35B14 | 1;
@@ -39,7 +39,6 @@ void * AcceptChantersQuestMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007767D0_AcceptChantersQuestMessage_Create.cpp
@@ -51,7 +50,7 @@ void* AcceptChantersQuestMessage::Create()
 
 // From src/Messaging/0x0077DA80_AcceptChantersQuestMessage_Clone.cpp
 // FUNCTION: 0x0077DA80
-void * AcceptChantersQuestMessage::Clone()
+void* AcceptChantersQuestMessage::Clone()
 {
     return new AcceptChantersQuestMessage(*this);
 }

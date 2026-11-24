@@ -25,7 +25,7 @@ void* EquipItemMessage::GetType()
 
 // From src/Messaging/0x00773860_EquipItemMessage_InitType.cpp
 // FUNCTION: 0x00773860
-void* EquipItemMessage::InitType()
+void EquipItemMessage::InitType()
 {
     if ((DAT_00C35548 & 1) == 0) {
         DAT_00C35548 = DAT_00C35548 | 1;
@@ -39,7 +39,6 @@ void* EquipItemMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007789F0_EquipItemMessage_Create.cpp

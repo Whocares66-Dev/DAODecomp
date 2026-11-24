@@ -1,35 +1,16 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include "VC8StringOperations.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    struct GetType { static unsigned int s_guard; };
-    static ClassInfo s_classInfo;
-};
-}
 class ToggleFullScreenGUIMessage : public Messages::GameMessage {
 public:
     ToggleFullScreenGUIMessage();
     ToggleFullScreenGUIMessage(const ToggleFullScreenGUIMessage& other);
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual void vf0C();
     virtual ~ToggleFullScreenGUIMessage();
-    virtual void Read_UInt(void* stream);
+    virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();
     virtual void vf20();

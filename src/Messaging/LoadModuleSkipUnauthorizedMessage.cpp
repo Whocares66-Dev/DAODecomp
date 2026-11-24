@@ -16,13 +16,12 @@ void * LoadModuleSkipUnauthorizedMessage::GetType()
 
 // From src/Messaging/0x005D4A30_LoadModuleSkipUnauthorizedMessage_InitType.cpp
 // FUNCTION: 0x005D4A30
-void * LoadModuleSkipUnauthorizedMessage::InitType()
+void LoadModuleSkipUnauthorizedMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x005D4B30_LoadModuleSkipUnauthorizedMessage_Create.cpp
@@ -34,7 +33,7 @@ void * LoadModuleSkipUnauthorizedMessage::Create()
 
 // From src/Messaging/0x005D6210_LoadModuleSkipUnauthorizedMessage_Clone.cpp
 // FUNCTION: 0x005D6210
-void * LoadModuleSkipUnauthorizedMessage::Clone()
+void* LoadModuleSkipUnauthorizedMessage::Clone()
 {
     return new LoadModuleSkipUnauthorizedMessage(*this);
 }

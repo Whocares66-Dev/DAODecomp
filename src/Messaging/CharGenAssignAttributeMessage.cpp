@@ -24,7 +24,7 @@ void* CharGenAssignAttributeMessage::GetType()
 
 // From src/Messaging/0x007FC210_CharGenAssignAttributeMessage_InitType.cpp
 // FUNCTION: 0x007FC210
-void* CharGenAssignAttributeMessage::InitType()
+void CharGenAssignAttributeMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* CharGenAssignAttributeMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007FC270_CharGenAssignAttributeMessage_GetName.cpp

@@ -40,7 +40,7 @@ void* UnselectPartyMemberMessage::GetType()
 
 // From src/Messaging/0x007655D0_UnselectPartyMemberMessage_InitType.cpp
 // FUNCTION: 0x007655D0
-void * UnselectPartyMemberMessage::InitType()
+void UnselectPartyMemberMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -54,7 +54,6 @@ void * UnselectPartyMemberMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00765630_UnselectPartyMemberMessage_Read.cpp
@@ -66,7 +65,7 @@ void UnselectPartyMemberMessage::Read(void* stream)
 
 // From src/Messaging/0x00765B10_UnselectPartyMemberMessage_Clone.cpp
 // FUNCTION: 0x00765B10
-void * UnselectPartyMemberMessage::Clone()
+void* UnselectPartyMemberMessage::Clone()
 {
     return new UnselectPartyMemberMessage(*this);
 }

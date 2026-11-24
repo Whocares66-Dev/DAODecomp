@@ -24,7 +24,7 @@ SetClientOptionMessage::SetClientOptionMessage()
 
 // From src/Messaging/0x00775740_SetClientOptionMessage_InitType.cpp
 // FUNCTION: 0x00775740
-void * SetClientOptionMessage::InitType()
+void SetClientOptionMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void * SetClientOptionMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007757A0_SetClientOptionMessage_Read.cpp
@@ -74,7 +73,7 @@ void * SetClientOptionMessage::Create()
 
 // From src/Messaging/0x0077F680_SetClientOptionMessage_Clone.cpp
 // FUNCTION: 0x0077F680
-void * SetClientOptionMessage::Clone()
+void* SetClientOptionMessage::Clone()
 {
     return new SetClientOptionMessage(*this);
 }

@@ -1,27 +1,8 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include <windows.h>
 
 #include "VC8StringOperations.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    struct GetType { static unsigned int s_guard; };
-    static ClassInfo s_classInfo;
-};
-}
 class CharGenSelectAppearanceAndSoundSetMessage : public Messages::GameMessage {
 public:
     CharGenSelectAppearanceAndSoundSetMessage();
@@ -33,7 +14,7 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual void Read(void* stream);
     int field_0x4;
     int field_0x8;

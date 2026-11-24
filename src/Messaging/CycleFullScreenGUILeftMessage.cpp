@@ -23,7 +23,7 @@ void* CycleFullScreenGUILeftMessage::GetType()
 
 // From src/Messaging/0x00773050_CycleFullScreenGUILeftMessage_InitType.cpp
 // FUNCTION: 0x00773050
-void * CycleFullScreenGUILeftMessage::InitType()
+void CycleFullScreenGUILeftMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * CycleFullScreenGUILeftMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777A20_CycleFullScreenGUILeftMessage_Create.cpp
@@ -49,7 +48,7 @@ void * CycleFullScreenGUILeftMessage::Create()
 
 // From src/Messaging/0x0077BE60_CycleFullScreenGUILeftMessage_Clone.cpp
 // FUNCTION: 0x0077BE60
-void * CycleFullScreenGUILeftMessage::Clone()
+void* CycleFullScreenGUILeftMessage::Clone()
 {
     return new CycleFullScreenGUILeftMessage(*this);
 }

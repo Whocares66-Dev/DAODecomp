@@ -25,7 +25,7 @@ void* DisableObjectGlowMessage::GetType()
 
 // From src/Messaging/0x0070B0D0_DisableObjectGlowMessage_InitType.cpp
 // FUNCTION: 0x0070B0D0
-void* DisableObjectGlowMessage::InitType()
+void DisableObjectGlowMessage::InitType()
 {
     if ((DAT_00C36128 & 1) == 0) {
         DAT_00C36128 = DAT_00C36128 | 1;
@@ -39,7 +39,6 @@ void* DisableObjectGlowMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x0070C440_DisableObjectGlowMessage_Clone.cpp

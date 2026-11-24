@@ -23,20 +23,19 @@ void * ConfirmPurchaseMessage::GetType()
 
 // From src/Messaging/0x00724750_ConfirmPurchaseMessage_Clone.cpp
 // FUNCTION: 0x00724750
-void * ConfirmPurchaseMessage::Clone()
+void* ConfirmPurchaseMessage::Clone()
 {
     return new ConfirmPurchaseMessage(*this);
 }
 
 // From src/Messaging/0x007247C0_ConfirmPurchaseMessage_InitType.cpp
 // FUNCTION: 0x007247C0
-void * ConfirmPurchaseMessage::InitType()
+void ConfirmPurchaseMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x007247E0_ConfirmPurchaseMessage_GetName.cpp

@@ -23,7 +23,7 @@ void* SelectNextHostileTargetMessage::GetType()
 
 // From src/Messaging/0x00772840_SelectNextHostileTargetMessage_InitType.cpp
 // FUNCTION: 0x00772840
-void * SelectNextHostileTargetMessage::InitType()
+void SelectNextHostileTargetMessage::InitType()
 {
     if ((SelectNextHostileTargetMessage::GetType::s_guard & 1) == 0) {
         SelectNextHostileTargetMessage::GetType::s_guard = SelectNextHostileTargetMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * SelectNextHostileTargetMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007773A0_SelectNextHostileTargetMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * SelectNextHostileTargetMessage::Create()
 
 // From src/Messaging/0x0077B4C0_SelectNextHostileTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B4C0
-void * SelectNextHostileTargetMessage::Clone()
+void* SelectNextHostileTargetMessage::Clone()
 {
     return new SelectNextHostileTargetMessage(*this);
 }

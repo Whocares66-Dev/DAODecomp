@@ -24,7 +24,7 @@ void* RequestTargetMessage::GetType()
 
 // From src/Messaging/0x007725C0_RequestTargetMessage_InitType.cpp
 // FUNCTION: 0x007725C0
-void* RequestTargetMessage::InitType()
+void RequestTargetMessage::InitType()
 {
     if ((RequestTargetMessage::GetType::s_guard & 1) == 0) {
         RequestTargetMessage::GetType::s_guard = RequestTargetMessage::GetType::s_guard | 1;
@@ -38,7 +38,6 @@ void* RequestTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007760F0_RequestTargetMessage_Create.cpp

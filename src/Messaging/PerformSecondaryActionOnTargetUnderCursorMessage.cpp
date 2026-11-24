@@ -23,7 +23,7 @@ void* PerformSecondaryActionOnTargetUnderCursorMessage::GetType()
 
 // From src/Messaging/0x00774E40_PerformSecondaryActionOnTargetUnderCursorMessage_InitType.cpp
 // FUNCTION: 0x00774E40
-void* PerformSecondaryActionOnTargetUnderCursorMessage::InitType()
+void PerformSecondaryActionOnTargetUnderCursorMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* PerformSecondaryActionOnTargetUnderCursorMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778470_PerformSecondaryActionOnTargetUnderCursorMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message* PerformSecondaryActionOnTargetUnderCursorMessage::Create()
 
 // From src/Messaging/0x0077E960_PerformSecondaryActionOnTargetUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077E960
-void * PerformSecondaryActionOnTargetUnderCursorMessage::Clone()
+void* PerformSecondaryActionOnTargetUnderCursorMessage::Clone()
 {
     return new PerformSecondaryActionOnTargetUnderCursorMessage(*this);
 }

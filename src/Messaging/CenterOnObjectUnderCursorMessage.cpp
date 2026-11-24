@@ -23,7 +23,7 @@ void* CenterOnObjectUnderCursorMessage::GetType()
 
 // From src/Messaging/0x00774130_CenterOnObjectUnderCursorMessage_InitType.cpp
 // FUNCTION: 0x00774130
-void* CenterOnObjectUnderCursorMessage::InitType()
+void CenterOnObjectUnderCursorMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* CenterOnObjectUnderCursorMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776670_CenterOnObjectUnderCursorMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message* CenterOnObjectUnderCursorMessage::Create()
 
 // From src/Messaging/0x0077D7E0_CenterOnObjectUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077D7E0
-void * CenterOnObjectUnderCursorMessage::Clone()
+void* CenterOnObjectUnderCursorMessage::Clone()
 {
     return new CenterOnObjectUnderCursorMessage(*this);
 }

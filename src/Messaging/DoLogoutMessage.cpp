@@ -23,7 +23,7 @@ void * DoLogoutMessage::GetType()
 
 // From src/Messaging/0x00619CB0_DoLogoutMessage_Clone.cpp
 // FUNCTION: 0x00619CB0
-void * DoLogoutMessage::Clone()
+void* DoLogoutMessage::Clone()
 {
     DoLogoutMessage* p = new DoLogoutMessage(*this);
     return p;
@@ -31,13 +31,12 @@ void * DoLogoutMessage::Clone()
 
 // From src/Messaging/0x00619D20_DoLogoutMessage_InitType.cpp
 // FUNCTION: 0x00619D20
-void * DoLogoutMessage::InitType()
+void DoLogoutMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)1;
 }
 
 // From src/Messaging/0x00619D40_DoLogoutMessage_GetName.cpp

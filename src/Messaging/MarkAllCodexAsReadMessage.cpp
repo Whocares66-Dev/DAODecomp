@@ -25,7 +25,7 @@ void* MarkAllCodexAsReadMessage::GetType()
 
 // From src/Messaging/0x00774700_MarkAllCodexAsReadMessage_InitType.cpp
 // FUNCTION: 0x00774700
-void * MarkAllCodexAsReadMessage::InitType()
+void MarkAllCodexAsReadMessage::InitType()
 {
     if ((DAT_00C35B20 & 1) == 0) {
         DAT_00C35B20 = DAT_00C35B20 | 1;
@@ -39,7 +39,6 @@ void * MarkAllCodexAsReadMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776AE0_MarkAllCodexAsReadMessage_Create.cpp
@@ -51,7 +50,7 @@ void * MarkAllCodexAsReadMessage::Create()
 
 // From src/Messaging/0x0077DEE0_MarkAllCodexAsReadMessage_Clone.cpp
 // FUNCTION: 0x0077DEE0
-void * MarkAllCodexAsReadMessage::Clone()
+void* MarkAllCodexAsReadMessage::Clone()
 {
     return new MarkAllCodexAsReadMessage(*this);
 }

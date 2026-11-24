@@ -25,7 +25,7 @@ void* SelectNextUsableObjectMessage::GetType()
 
 // From src/Messaging/0x00772980_SelectNextUsableObjectMessage_InitType.cpp
 // FUNCTION: 0x00772980
-void * SelectNextUsableObjectMessage::InitType()
+void SelectNextUsableObjectMessage::InitType()
 {
     if ((DAT_00C360D0 & 1) == 0) {
         DAT_00C360D0 = DAT_00C360D0 | 1;
@@ -39,7 +39,6 @@ void * SelectNextUsableObjectMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777460_SelectNextUsableObjectMessage_Create.cpp

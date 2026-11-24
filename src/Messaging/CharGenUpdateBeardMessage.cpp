@@ -30,7 +30,7 @@ inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 
 // From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
 // FUNCTION: 0x007344C0
-void * CharGenUpdateBeardMessage::InitType()
+void CharGenUpdateBeardMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -46,12 +46,11 @@ void * CharGenUpdateBeardMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00735740_CharGenUpdateBeardMessage_Clone.cpp
 // FUNCTION: 0x00735740
-void * CharGenUpdateBeardMessage::Clone()
+void* CharGenUpdateBeardMessage::Clone()
 {
     return new CharGenUpdateBeardMessage(*this);
 }

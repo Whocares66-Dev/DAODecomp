@@ -1,3 +1,4 @@
+#include "Messages/Message.h"
 // Candidate for 0x00524D40 Messages::FromGFxValues.
 
 #define DAO_DATASTREAM_OUT_OF_LINE
@@ -25,14 +26,6 @@ struct StreamStorage {
     GFxValueDataStream* get() { return reinterpret_cast<GFxValueDataStream*>(bytes); }
 };
 
-struct Message {
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Read(GFxValueDataStream* ds);
-};
 
 class MessageFactory {
 public:

@@ -31,13 +31,12 @@ void * UpdatePortraitMessage::GetType()
 
 // From src/Messaging/0x00605D90_UpdatePortraitMessage_InitType.cpp
 // FUNCTION: 0x00605D90
-void * UpdatePortraitMessage::InitType()
+void UpdatePortraitMessage::InitType()
 {
     if ((DAT_00C331BC & 1) == 0) {
         DAT_00C331BC = DAT_00C331BC | 1;
         DAT_00BFB274.parent = &DAT_00BF0C2C;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x00607B70_UpdatePortraitMessage_Create.cpp
@@ -49,7 +48,7 @@ void * UpdatePortraitMessage::Create()
 
 // From src/Messaging/0x0060A5A0_UpdatePortraitMessage_Clone.cpp
 // FUNCTION: 0x0060A5A0
-void * UpdatePortraitMessage::Clone()
+void* UpdatePortraitMessage::Clone()
 {
     return new UpdatePortraitMessage(*this);
 }

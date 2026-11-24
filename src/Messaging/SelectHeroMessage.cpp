@@ -23,7 +23,7 @@ void* SelectHeroMessage::GetType()
 
 // From src/Messaging/0x007733F0_SelectHeroMessage_InitType.cpp
 // FUNCTION: 0x007733F0
-void * SelectHeroMessage::InitType()
+void SelectHeroMessage::InitType()
 {
     if ((SelectHeroMessage::GetType::s_guard & 1) == 0) {
         SelectHeroMessage::GetType::s_guard = SelectHeroMessage::GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * SelectHeroMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777EC0_SelectHeroMessage_Create.cpp
@@ -49,7 +48,7 @@ void * SelectHeroMessage::Create(void)
 
 // From src/Messaging/0x0077C480_SelectHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C480
-void * SelectHeroMessage::Clone()
+void* SelectHeroMessage::Clone()
 {
     return new SelectHeroMessage(*this);
 }

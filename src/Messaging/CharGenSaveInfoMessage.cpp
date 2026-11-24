@@ -25,7 +25,7 @@ void * CharGenSaveInfoMessage::GetType()
 
 // From src/Messaging/0x00735400_CharGenSaveInfoMessage_InitType.cpp
 // FUNCTION: 0x00735400
-void * CharGenSaveInfoMessage::InitType()
+void CharGenSaveInfoMessage::InitType()
 {
     if ((CharGenSaveInfoMessage::GetType::s_guard & 1) == 0) {
         CharGenSaveInfoMessage::GetType::s_guard = CharGenSaveInfoMessage::GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void * CharGenSaveInfoMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00735460_CharGenSaveInfoMessage_GetName.cpp
@@ -59,7 +58,7 @@ Messages::Message * CharGenSaveInfoMessage::Create()
 
 // From src/Messaging/0x00736610_CharGenSaveInfoMessage_Clone.cpp
 // FUNCTION: 0x00736610
-void * CharGenSaveInfoMessage::Clone()
+void* CharGenSaveInfoMessage::Clone()
 {
     return new CharGenSaveInfoMessage(*this);
 }

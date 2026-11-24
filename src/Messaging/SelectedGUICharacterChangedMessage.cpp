@@ -31,13 +31,12 @@ void* SelectedGUICharacterChangedMessage::Clone()
 
 // From src/Messaging/0x00730F30_SelectedGUICharacterChangedMessage_InitType.cpp
 // FUNCTION: 0x00730F30
-void* SelectedGUICharacterChangedMessage::InitType()
+void SelectedGUICharacterChangedMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x00730F50_SelectedGUICharacterChangedMessage_GetName.cpp

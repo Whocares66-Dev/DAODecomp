@@ -1,20 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    static ClassInfo s_classInfo;
-    virtual void * GetType();
-    virtual void * Clone() = 0;
-    virtual void * InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-};
-}
 
 class AcceptTOSMessage : public Messages::Message {
 public:
@@ -22,9 +8,9 @@ public:
     AcceptTOSMessage(const AcceptTOSMessage& other) : Messages::Message(other) {}
     virtual void * GetName();
     virtual void * GetType();
-    virtual void * Clone();
-    virtual void * InitType();
-    virtual void Read_UInt(void* stream) {}
+    virtual void* Clone();
+    virtual void InitType();
+    virtual void Read(void* stream) {}
     static void * Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType {

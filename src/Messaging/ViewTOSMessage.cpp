@@ -25,20 +25,19 @@ void* ViewTOSMessage::GetType()
 
 // From src/Messaging/0x0061A2A0_ViewTOSMessage_Clone.cpp
 // FUNCTION: 0x0061A2A0
-void * ViewTOSMessage::Clone()
+void* ViewTOSMessage::Clone()
 {
     return new ViewTOSMessage(*this);
 }
 
 // From src/Messaging/0x0061A310_ViewTOSMessage_InitType.cpp
 // FUNCTION: 0x0061A310
-void* ViewTOSMessage::InitType()
+void ViewTOSMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x0061A330_ViewTOSMessage_GetName.cpp

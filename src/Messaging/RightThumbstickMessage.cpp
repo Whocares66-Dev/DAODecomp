@@ -23,7 +23,7 @@ void* RightThumbstickMessage::GetType()
 
 // From src/Messaging/0x007754D0_RightThumbstickMessage_InitType.cpp
 // FUNCTION: 0x007754D0
-void* RightThumbstickMessage::InitType()
+void RightThumbstickMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* RightThumbstickMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779080_RightThumbstickMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * RightThumbstickMessage::Create()
 
 // From src/Messaging/0x0077F300_RightThumbstickMessage_Clone.cpp
 // FUNCTION: 0x0077F300
-void * RightThumbstickMessage::Clone()
+void* RightThumbstickMessage::Clone()
 {
     return new RightThumbstickMessage(*this);
 }

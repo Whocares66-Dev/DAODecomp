@@ -1,5 +1,5 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
 
 class Archive {
@@ -12,32 +12,13 @@ public:
     virtual void Serialize(void* p);
 };
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read(void* stream);
-    static ClassInfo s_classInfo;
-};
-class __declspec(novtable) GameMessage : public Message {
-public:
-    struct GetType { static unsigned int s_guard; };
-    static ClassInfo s_classInfo;
-};
-}
 class SetClientOptionMessage : public Messages::GameMessage {
 public:
     SetClientOptionMessage();
     SetClientOptionMessage(const SetClientOptionMessage& other);
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual ~SetClientOptionMessage();
     virtual void Read(void* stream);
     virtual void* GetName();

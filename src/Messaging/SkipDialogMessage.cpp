@@ -23,7 +23,7 @@ void* SkipDialogMessage::GetType()
 
 // From src/Messaging/0x00772480_SkipDialogMessage_InitType.cpp
 // FUNCTION: 0x00772480
-void * SkipDialogMessage::InitType()
+void SkipDialogMessage::InitType()
 {
     if ((SkipDialogMessage::GetType::s_guard & 1) == 0) {
         SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void * SkipDialogMessage::InitType()
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00776170_SkipDialogMessage_Create.cpp
@@ -51,7 +50,7 @@ Messages::Message* SkipDialogMessage::Create()
 
 // From src/Messaging/0x0077AF70_SkipDialogMessage_Clone.cpp
 // FUNCTION: 0x0077AF70
-void * SkipDialogMessage::Clone()
+void* SkipDialogMessage::Clone()
 {
     return new SkipDialogMessage(*this);
 }

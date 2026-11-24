@@ -35,20 +35,19 @@ void* SetForwardingIdMessage::GetType()
 
 // From src/Messaging/0x0061AB20_SetForwardingIdMessage_Clone.cpp
 // FUNCTION: 0x0061AB20
-void * SetForwardingIdMessage::Clone()
+void* SetForwardingIdMessage::Clone()
 {
     return new SetForwardingIdMessage(*this);
 }
 
 // From src/Messaging/0x0061AB90_SetForwardingIdMessage_InitType.cpp
 // FUNCTION: 0x0061AB90
-void* SetForwardingIdMessage::InitType()
+void SetForwardingIdMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x0061ABB0_SetForwardingIdMessage_GetName.cpp

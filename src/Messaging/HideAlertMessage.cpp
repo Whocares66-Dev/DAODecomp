@@ -16,13 +16,12 @@ void * HideAlertMessage::GetType()
 
 // From src/Messaging/0x0062EF10_HideAlertMessage_InitType.cpp
 // FUNCTION: 0x0062EF10
-void * HideAlertMessage::InitType()
+void HideAlertMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x0062EFE0_HideAlertMessage_Create.cpp
@@ -34,7 +33,7 @@ void* HideAlertMessage::Create()
 
 // From src/Messaging/0x0062F3A0_HideAlertMessage_Clone.cpp
 // FUNCTION: 0x0062F3A0
-void * HideAlertMessage::Clone()
+void* HideAlertMessage::Clone()
 {
     HideAlertMessage* p = new HideAlertMessage(*this);
     return p;

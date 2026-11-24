@@ -1,30 +1,5 @@
 #pragma once
-#include "Messages/ClassInfo.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message() {}
-    virtual void vf14(void* stream);
-    static ClassInfo s_classInfo;
-};
-class GameMessage : public Message {
-public:
-    GameMessage() : Message() {}
-    GameMessage(const GameMessage& other) : Message(other) {}
-    virtual void* GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    static ClassInfo s_classInfo;
-};
-}
+#include "Messages/GameMessage.h"
 class PerformUseObjectMessage : public Messages::GameMessage {
 public:
     PerformUseObjectMessage() : Messages::GameMessage() { field4 = 0; field8 = 0; fieldC = 0; }
@@ -32,8 +7,8 @@ public:
     static void* Create();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf14(void* stream);
+    virtual void InitType();
+    virtual void Read(void* stream);
     virtual void* GetName();
     static Messages::ClassInfo s_classInfo;
     int field4;

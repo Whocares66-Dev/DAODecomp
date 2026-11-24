@@ -17,13 +17,12 @@ void * RetryDownloadOrInstallMessage::GetType()
 
 // From src/Messaging/0x004B2780_RetryDownloadOrInstallMessage_InitType.cpp
 // FUNCTION: 0x004B2780
-void * RetryDownloadOrInstallMessage::InitType()
+void RetryDownloadOrInstallMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)1;
 }
 
 // From src/Messaging/0x004B30C0_RetryDownloadOrInstallMessage_Create.cpp
@@ -35,7 +34,7 @@ void* RetryDownloadOrInstallMessage::Create()
 
 // From src/Messaging/0x004B3870_RetryDownloadOrInstallMessage_Clone.cpp
 // FUNCTION: 0x004B3870
-void * RetryDownloadOrInstallMessage::Clone()
+void* RetryDownloadOrInstallMessage::Clone()
 {
     return new RetryDownloadOrInstallMessage(*this);
 }

@@ -1,20 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void vf14(void* stream);
-    static ClassInfo s_classInfo;
-};
-}
 
 class CancelPurchaseMessage : public Messages::Message {
 public:
@@ -23,7 +9,7 @@ public:
     virtual void* GetName();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     static Messages::Message* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType {

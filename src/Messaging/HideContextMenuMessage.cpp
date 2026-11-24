@@ -25,7 +25,7 @@ void* HideContextMenuMessage::GetType()
 
 // From src/Messaging/0x00773AD0_HideContextMenuMessage_InitType.cpp
 // FUNCTION: 0x00773AD0
-void* HideContextMenuMessage::InitType()
+void HideContextMenuMessage::InitType()
 {
     if ((DAT_00C331FC & 1) == 0) {
         DAT_00C331FC = DAT_00C331FC | 1;
@@ -39,7 +39,6 @@ void* HideContextMenuMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778530_HideContextMenuMessage_Create.cpp

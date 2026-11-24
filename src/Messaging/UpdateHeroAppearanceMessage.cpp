@@ -39,7 +39,7 @@ void* UpdateHeroAppearanceMessage::GetType()
 
 // From src/Messaging/0x007734F0_UpdateHeroAppearanceMessage_InitType.cpp
 // FUNCTION: 0x007734F0
-void* UpdateHeroAppearanceMessage::InitType()
+void UpdateHeroAppearanceMessage::InitType()
 {
     if ((DAT_00C369B0 & 1) == 0) {
         DAT_00C369B0 = DAT_00C369B0 | 1;
@@ -53,7 +53,6 @@ void* UpdateHeroAppearanceMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00773550_UpdateHeroAppearanceMessage_Read.cpp
@@ -74,7 +73,7 @@ void * UpdateHeroAppearanceMessage::Create()
 
 // From src/Messaging/0x0077C640_UpdateHeroAppearanceMessage_Clone.cpp
 // FUNCTION: 0x0077C640
-void * UpdateHeroAppearanceMessage::Clone()
+void* UpdateHeroAppearanceMessage::Clone()
 {
     return new UpdateHeroAppearanceMessage(*this);
 }

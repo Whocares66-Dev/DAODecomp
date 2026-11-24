@@ -25,7 +25,7 @@ void* SetActiveQuestMessage::GetType()
 
 // From src/Messaging/0x006EADA0_SetActiveQuestMessage_InitType.cpp
 // FUNCTION: 0x006EADA0
-void* SetActiveQuestMessage::InitType()
+void SetActiveQuestMessage::InitType()
 {
     if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0) {
         SetActiveQuestMessage::GetType::s_guard = SetActiveQuestMessage::GetType::s_guard | 1;
@@ -39,7 +39,6 @@ void* SetActiveQuestMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x006EAE00_SetActiveQuestMessage_GetName.cpp

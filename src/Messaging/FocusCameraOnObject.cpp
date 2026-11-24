@@ -23,7 +23,7 @@ void* FocusCameraOnObject::GetType()
 
 // From src/Messaging/0x0062EAF0_FocusCameraOnObject_InitType.cpp
 // FUNCTION: 0x0062EAF0
-void* FocusCameraOnObject::InitType()
+void FocusCameraOnObject::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* FocusCameraOnObject::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x0062F110_FocusCameraOnObject_Clone.cpp

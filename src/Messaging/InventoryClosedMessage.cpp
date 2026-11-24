@@ -23,7 +23,7 @@ void* InventoryClosedMessage::GetType()
 
 // From src/Messaging/0x00773C10_InventoryClosedMessage_InitType.cpp
 // FUNCTION: 0x00773C10
-void* InventoryClosedMessage::InitType()
+void InventoryClosedMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* InventoryClosedMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778610_InventoryClosedMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * InventoryClosedMessage::Create()
 
 // From src/Messaging/0x0077D0E0_InventoryClosedMessage_Clone.cpp
 // FUNCTION: 0x0077D0E0
-void * InventoryClosedMessage::Clone()
+void* InventoryClosedMessage::Clone()
 {
     return new InventoryClosedMessage(*this);
 }

@@ -25,7 +25,7 @@ void * ShowPartyPickerMessage::GetType()
 
 // From src/Messaging/0x0064DEE0_ShowPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x0064DEE0
-void * ShowPartyPickerMessage::InitType()
+void ShowPartyPickerMessage::InitType()
 {
     if ((DAT_00C34A98 & 1) == 0) {
         DAT_00C34A98 = DAT_00C34A98 | 1;
@@ -39,12 +39,11 @@ void * ShowPartyPickerMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x006533D0_ShowPartyPickerMessage_Clone.cpp
 // FUNCTION: 0x006533D0
-void * ShowPartyPickerMessage::Clone()
+void* ShowPartyPickerMessage::Clone()
 {
     return new ShowPartyPickerMessage(*this);
 }

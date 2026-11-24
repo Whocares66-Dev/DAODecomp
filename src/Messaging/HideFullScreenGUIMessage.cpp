@@ -23,7 +23,7 @@ void* HideFullScreenGUIMessage::GetType()
 
 // From src/Messaging/0x00605FA0_HideFullScreenGUIMessage_InitType.cpp
 // FUNCTION: 0x00605FA0
-void* HideFullScreenGUIMessage::InitType()
+void HideFullScreenGUIMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,12 +37,11 @@ void* HideFullScreenGUIMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x0060A760_HideFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0060A760
-void * HideFullScreenGUIMessage::Clone()
+void* HideFullScreenGUIMessage::Clone()
 {
     return new HideFullScreenGUIMessage(*this);
 }

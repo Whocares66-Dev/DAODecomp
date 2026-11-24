@@ -27,20 +27,19 @@ void * StopMovieMessage::GetType()
 
 // From src/Messaging/0x0051CA10_StopMovieMessage_Clone.cpp
 // FUNCTION: 0x0051CA10
-void * StopMovieMessage::Clone()
+void* StopMovieMessage::Clone()
 {
     return new StopMovieMessage(*this);
 }
 
 // From src/Messaging/0x0051CA80_StopMovieMessage_InitType.cpp
 // FUNCTION: 0x0051CA80
-void * StopMovieMessage::InitType()
+void StopMovieMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x0051CAA0_StopMovieMessage_GetName.cpp

@@ -1,23 +1,5 @@
 #pragma once
-#include "Messages/ClassInfo.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    static ClassInfo s_classInfo;
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void vf0C();
-    virtual ~Message() {}
-    virtual void vf14(void* stream);
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-};
-}
+#include "Messages/GameMessage.h"
 class SetGameModeMessage : public Messages::GameMessage {
 public:
     struct GetType { static unsigned int s_guard; };
@@ -27,9 +9,9 @@ public:
     static Messages::ClassInfo s_classInfo;
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual void vf0C();
-    virtual void vf14(void* stream);
+    virtual void Read(void* stream);
     virtual void* GetName();
     virtual void vf1C();
     virtual void GetClearColor();

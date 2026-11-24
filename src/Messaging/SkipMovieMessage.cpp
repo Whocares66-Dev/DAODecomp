@@ -23,7 +23,7 @@ void* SkipMovieMessage::GetType()
 
 // From src/Messaging/0x00775330_SkipMovieMessage_InitType.cpp
 // FUNCTION: 0x00775330
-void* SkipMovieMessage::InitType()
+void SkipMovieMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void* SkipMovieMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00778E80_SkipMovieMessage_Create.cpp
@@ -49,7 +48,7 @@ Messages::Message * SkipMovieMessage::Create()
 
 // From src/Messaging/0x0077F060_SkipMovieMessage_Clone.cpp
 // FUNCTION: 0x0077F060
-void * SkipMovieMessage::Clone()
+void* SkipMovieMessage::Clone()
 {
     return new SkipMovieMessage(*this);
 }

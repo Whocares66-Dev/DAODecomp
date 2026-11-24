@@ -31,13 +31,12 @@ void* SetItemListFilterMessage::Clone()
 
 // From src/Messaging/0x00730CD0_SetItemListFilterMessage_InitType.cpp
 // FUNCTION: 0x00730CD0
-void* SetItemListFilterMessage::InitType()
+void SetItemListFilterMessage::InitType()
 {
     if ((GetTypeGuard::s_guard & 1) == 0) {
         GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)1;
 }
 
 // From src/Messaging/0x00730CF0_SetItemListFilterMessage_GetName.cpp

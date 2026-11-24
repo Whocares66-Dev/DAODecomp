@@ -25,7 +25,7 @@ void* DisableKeyRemappingMessage::GetType()
 
 // From src/Messaging/0x00775E30_DisableKeyRemappingMessage_InitType.cpp
 // FUNCTION: 0x00775E30
-void* DisableKeyRemappingMessage::InitType()
+void DisableKeyRemappingMessage::InitType()
 {
     if ((DAT_00C37AB0 & 1) == 0) {
         DAT_00C37AB0 = DAT_00C37AB0 | 1;
@@ -39,7 +39,6 @@ void* DisableKeyRemappingMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00779710_DisableKeyRemappingMessage_Create.cpp

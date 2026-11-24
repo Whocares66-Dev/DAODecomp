@@ -1,8 +1,8 @@
+#include "Messages/GameMessage.h"
 // Candidate for 0x006404F0 GameModeController::RegisterHandler_GameMessage.
 
 // The registry header's legacy Messages facade is not the message namespace.
 
-#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 // Keep the header's overload-only receiver description distinct from the
@@ -15,15 +15,6 @@
 using Messages::ClassInfo;
 
 namespace Messages {
-struct Message {
-    static ClassInfo s_classInfo;
-};
-struct GameMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
 namespace Private {
 inline MessageHandler::MessageHandler() {}
 }

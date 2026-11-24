@@ -31,7 +31,7 @@ void * EnableKeyRemappingMessage::GetType()
 
 // From src/Messaging/0x00775CF0_EnableKeyRemappingMessage_InitType.cpp
 // FUNCTION: 0x00775CF0
-void * EnableKeyRemappingMessage::InitType()
+void EnableKeyRemappingMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -45,7 +45,6 @@ void * EnableKeyRemappingMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00775D80_EnableKeyRemappingMessage_EnableKeyRemappingMessage_constEnableKeyRemappingMessa.cpp
@@ -65,7 +64,7 @@ void * EnableKeyRemappingMessage::Create()
 
 // From src/Messaging/0x0077FCC0_EnableKeyRemappingMessage_Clone.cpp
 // FUNCTION: 0x0077FCC0
-void * EnableKeyRemappingMessage::Clone()
+void* EnableKeyRemappingMessage::Clone()
 {
     return new EnableKeyRemappingMessage(*this);
 }
