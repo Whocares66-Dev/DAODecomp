@@ -11,6 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Graphics/Batch.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "Graphics/MaterialObjectInstance.h"
 
 namespace std {
 template<class T> class allocator;
@@ -70,19 +71,6 @@ class Quaternion { public: float x,y,z,w; static Quaternion Multiply(const Quate
 // VC8 takes vector elements by value in resize(). Use the four stored components here.
 struct Vector4ArrayElement { float x, y, z, w; };
 typedef std::vector<Vector4ArrayElement, std::allocator<Vector4ArrayElement> > Vector4Array;
-namespace Graphics {
-
-class MaterialObjectInstance : public IMemoryFootprint {
-public:
-    virtual ~MaterialObjectInstance();
-    virtual void GetMemoryFootprint(int*,int*);
-    int pad4[(0xec-4)/4]; bool unkEC,unkED;
-    void SetVector4ArrayParameter(void*,void*,bool);
-    void* GetVector4ArrayParameter(void*);
-    Vector4Array* GetVector4ArrayParameter(const ObjectNodeStorage::WideString&);
-    void SetVector4ArrayParameter(const ObjectNodeStorage::WideString&,const Vector4Array&,bool);
-};
-}
 
 namespace Graphics {
 class GraphicsDriver {

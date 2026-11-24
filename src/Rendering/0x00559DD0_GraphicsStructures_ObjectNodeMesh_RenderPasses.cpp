@@ -1,10 +1,7 @@
 namespace Graphics { class MaterialParameterBlock; }
 
 // Supply the nonvirtual member defined at 0x004F4AC0 alongside the destructor.
-#define MaterialObjectInstance() MaterialObjectInstance(); \
-    bool RenderPasses(void*, void*, void*, MaterialParameterBlock*, unsigned)
 #include "GraphicsStructures/ObjectNode.h"
-#undef MaterialObjectInstance
 namespace GraphicsStructures {
 class ObjectNodeMeshSub {
 public:

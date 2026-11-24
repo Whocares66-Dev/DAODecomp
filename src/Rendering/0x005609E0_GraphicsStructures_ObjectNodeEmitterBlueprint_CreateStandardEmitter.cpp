@@ -30,7 +30,6 @@ public:
 // Supply declarations used by emitter creation that the partial header omits.
 namespace std { typedef wstring EmitterMaterialName; }
 #define ReleaseNodePhysicsActor(p) ReleaseNodePhysicsActor(p); void AddRenderableNode(unsigned); void AddEmitterNode(ObjectNode*)
-#define MaterialObjectInstance() MaterialObjectInstance(); void SetParameter(void*, void*, int)
 #define emitterBlueprint emitterBlueprint; virtual void InitializeEmitter()
 #define flags130 flags130; \
 unsigned char flags131; \
@@ -93,7 +92,6 @@ static void* ConstructMeshNode(void* memory, void* owner, void* blueprint); \
 #include "GraphicsStructures/ObjectNode.h"
 #undef flags130
 #undef emitterBlueprint
-#undef MaterialObjectInstance
 #undef ReleaseNodePhysicsActor
 
 namespace GraphicsStructures {

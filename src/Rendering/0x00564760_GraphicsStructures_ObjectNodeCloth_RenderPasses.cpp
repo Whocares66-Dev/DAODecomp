@@ -2,10 +2,7 @@ namespace Graphics { class MaterialParameterBlock; }
 
 // ObjectNode.h omits the nonvirtual method defined in 0x004F4AC0.
 // Add its declaration immediately after the material instance destructor.
-#define MaterialObjectInstance() MaterialObjectInstance(); \
-    bool RenderPasses(void*, void*, void*, MaterialParameterBlock*, unsigned)
 #include "GraphicsStructures/ObjectNode.h"
-#undef MaterialObjectInstance
 
 namespace GraphicsStructures {
 class ObjectNodeCloth {

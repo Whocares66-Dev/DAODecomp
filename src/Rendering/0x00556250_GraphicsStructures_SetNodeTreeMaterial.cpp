@@ -3,9 +3,7 @@
 #define wstring ObjectNodeWString
 // Supplement the header's incomplete material API without changing any fields.
 // Both occurrences of unkED remain intact; the added methods are nonvirtual.
-#define unkED unkED; void SetMaterialObject(void* objectHandle)
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#undef unkED
 #undef wstring
 
 namespace GraphicsStructures {

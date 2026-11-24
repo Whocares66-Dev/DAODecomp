@@ -1,8 +1,6 @@
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 // Declare the material setter defined at 0x004F3F40.
-#define MaterialObjectInstance() MaterialObjectInstance(); void SetParameter(void*, void*, int)
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#undef MaterialObjectInstance
 #include <string>
 
 // This translation unit calls the out-of-line VC8 string constructor and destructor.

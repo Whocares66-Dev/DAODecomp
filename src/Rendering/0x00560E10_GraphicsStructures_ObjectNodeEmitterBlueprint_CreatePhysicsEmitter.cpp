@@ -14,9 +14,7 @@
 #define ObjectNodeEmitterBlueprint ObjectNodeEmitterBlueprintPrefix
 #define ObjectNodeEmitter ObjectNodeEmitterPrefix
 #define ReleaseNodePhysicsActor(p) ReleaseNodePhysicsActor(p); void AddRenderableNode(unsigned); void AddEmitterNode(ObjectNode*)
-#define MaterialObjectInstance() MaterialObjectInstance(); void SetParameter(void*, void*, int)
 #include "GraphicsStructures/ObjectNode.h"
-#undef MaterialObjectInstance
 #undef ReleaseNodePhysicsActor
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint

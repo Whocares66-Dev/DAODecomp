@@ -1,8 +1,6 @@
 // ObjectNode.h omits the vector setter defined at 0x004F3F40. Add its
 // declaration alongside the material destructor without changing the layout.
-#define MaterialObjectInstance() MaterialObjectInstance(); void SetParameter(void* name, void* value, int byRef)
 #include "GraphicsStructures/ObjectNode.h"
-#undef MaterialObjectInstance
 namespace GraphicsStructures {
 void __cdecl SetNodeTreeParameter(ObjectNode* node, void* name, void* value);
 }

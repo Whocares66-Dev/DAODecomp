@@ -810,12 +810,12 @@ Vector4Array* GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(c
     if (!materialInstance)
         return 0;
 
-    if (!materialInstance->GetVector4ArrayParameter(name)) {
+    if (!materialInstance->GetVector4ArrayParameter((void*)&name)) {
         Vector4Array values(0);
         values.push_back(reinterpret_cast<const Vector4ArrayElement&>(Math::Vector4f::Zero()));
-        materialInstance->SetVector4ArrayParameter(name, values, false);
+        materialInstance->SetVector4ArrayParameter((void*)&name, &values, false);
     }
-    return materialInstance->GetVector4ArrayParameter(name);
+    return static_cast<Vector4Array*>(materialInstance->GetVector4ArrayParameter((void*)&name));
 }
 
 

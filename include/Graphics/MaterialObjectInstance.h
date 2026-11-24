@@ -3,6 +3,7 @@
 namespace ECBase { class ECString; }
 namespace Graphics {
 class MaterialSemantic;
+class MaterialParameterBlock;
 class MaterialObjectInstance : public IMemoryFootprint {
 public:
     template<class T> class IParameterValueProvider;
@@ -18,7 +19,11 @@ public:
     float* GetVector4Parameter(void*);
     void* GetTextureParameter(void*);
     void SetFloatParameter(void*, float*, bool);
-    void SetParameter(void*, float*, int);
+    void SetParameter(void* name, void* value, int byRef);
+    void SetMaterialObject(void* objectHandle);
+    void* GetVector4ArrayParameter(void* name);
+    void SetVector4ArrayParameter(void* name, void* values, bool);
+    bool RenderPasses(void*, void*, void*, MaterialParameterBlock*, unsigned);  // 0x004F4AC0
     void SetTextureParameterFromHandle(void*, void*);
 
 private:
