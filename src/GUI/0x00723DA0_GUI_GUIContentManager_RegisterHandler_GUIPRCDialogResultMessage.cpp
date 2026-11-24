@@ -36,11 +36,8 @@ template<> inline Handler::MemberFunctionMessageHandler() {
     Fn fn = &GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage;
     *(Fn*)&handlerFn = fn;
 }
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo;
-Messages::ClassInfo GUI::GUIContentManager::s_classInfo;
 unsigned int GUIPRCDialogResultMessage::GetType::s_guard;
-int GUI::GUIContentManager::GetClassInfo::s_guard;
 
 // FUNCTION: 0x00723DA0
 void GUI::GUIContentManager::RegisterHandler_GUIPRCDialogResultMessage()

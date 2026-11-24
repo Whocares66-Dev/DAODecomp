@@ -11,7 +11,7 @@ struct Handle { int a; RefData* volatile p; unsigned hash; };
 void __fastcall FUN_009A90C0(Handle*, void*, int, RefPtr);
 struct Entry { int a,b,c; GFxTextFormat* value; int d; };
 struct Data { int count; volatile unsigned mask; int pad; Entry entries[1]; };
-struct { Data* data; int FUN_009AA900(const Handle&,unsigned); void FUN_009AAE40(const Handle*);
+static struct { Data* data; int FUN_009AA900(const Handle&,unsigned); void FUN_009AAE40(const Handle*);
 // Finds and frees a format associated with the given key.
 // FUNCTION: 0x009ABDD0
 void FUN_009ABDD0(int n, const RefPtr& p) {

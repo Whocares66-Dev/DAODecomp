@@ -4,7 +4,7 @@ struct Ref { unsigned* p; Ref(const Ref& r) : p(r.p) { InterlockedExchangeAdd((L
 struct Handle { int unk0; unsigned* unk4; unsigned unk8; Handle* FUN_009A90C0(int, Ref); };
 struct Entry { int unk0; int unk4; int unk8; int value; int unk10; };
 struct Data { int unk0; unsigned unk4; int unk8; Entry entries[1]; };
-struct { Data* data; int FUN_009AA900(const Handle&, unsigned);
+static struct { Data* data; int FUN_009AA900(const Handle&, unsigned);
 // Looks up a value using a hashed reference.
 // FUNCTION: 0x009ABC60
 int FUN_009ABC60(int value, const Ref& ref) {

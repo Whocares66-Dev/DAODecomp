@@ -24,7 +24,6 @@ public:
     void RegisterClass();
 };
 
-GUIMainMenu::ClassNode GUIMainMenu::s_classInfo;
 
 __forceinline void* GUIMainMenu::GetClassInfo()
 {

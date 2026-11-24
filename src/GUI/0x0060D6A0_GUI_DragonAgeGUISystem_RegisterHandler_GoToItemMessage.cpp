@@ -36,8 +36,6 @@ unsigned int GoToItemMessage::GetType::s_guard;
 unsigned int GUISystem::GetClassInfo::s_guard;
 unsigned int DragonAgeGUISystem::GetClassInfo::s_guard;
 Messages::ClassInfo GoToItemMessage::s_classInfo;
-Messages::ClassInfo GUISystem::s_classInfo;
-Messages::ClassInfo DragonAgeGUISystem::s_classInfo;
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

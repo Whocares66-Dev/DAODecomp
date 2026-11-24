@@ -26,8 +26,6 @@ public:
     void RegisterClass();
 };
 
-GUICharGenBase::ClassNode GUICharGenBase::s_classInfo;
-unsigned GUICharGenBase::GetClassInfo::s_guard;
 
 // FUNCTION: 0x00733BF0
 void GUICharGenBase::RegisterClass()

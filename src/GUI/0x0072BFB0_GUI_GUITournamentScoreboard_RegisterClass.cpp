@@ -31,7 +31,6 @@ public:
     void RegisterClass();
 };
 
-ClassNode GUITournamentScoreboard::s_classInfo;
 
 // FUNCTION: 0x0072BFB0
 void GUITournamentScoreboard::RegisterClass()

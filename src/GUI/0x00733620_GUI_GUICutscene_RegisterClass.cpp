@@ -22,7 +22,6 @@ public:
     void RegisterClass();
 };
 
-GUICutscene::ClassNode GUICutscene::s_classInfo;
 
 __forceinline void* GUICutscene::GetClassInfo()
 {

@@ -40,7 +40,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
 
 Messages::ClassInfo GUI::GUILogin::s_classInfo;
 Messages::ClassInfo DoCancelLoginMessage::s_classInfo;
-Messages::ClassInfo Messages::Message::s_classInfo;
 
 // FUNCTION: 0x0061B930
 void GUI::GUILogin::RegisterHandler_DoCancelLoginMessage() {

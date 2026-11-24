@@ -27,7 +27,6 @@ public:
 };
 }
 
-GUI::GUIChampionshipScoreboard::ClassNode GUI::GUIChampionshipScoreboard::s_classInfo;
 
 unsigned GUI::GUIChampionshipScoreboard::GetClassInfo::s_guard;
 

@@ -30,7 +30,6 @@ public:
     void RegisterClass();
 };
 
-GUIConversation::ClassNode GUIConversation::s_classInfo;
 
 // FUNCTION: 0x00733870
 void GUIConversation::RegisterClass()

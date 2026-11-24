@@ -30,7 +30,6 @@ public:
     void RegisterClass();
 };
 
-GUIDeath::ClassNode GUIDeath::s_classInfo;
 
 // FUNCTION: 0x0072E3A0
 void GUIDeath::RegisterClass()

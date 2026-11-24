@@ -32,7 +32,6 @@ public:
 };
 }
 
-unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
 // FUNCTION: 0x0084C720
 bool FacialAnimation::FacialAnimationManager::Initialize()

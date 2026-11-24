@@ -42,8 +42,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
-ClassNode DragonAgeGUISystem::s_classInfo;
 Messages::ClassInfo StopDraggingMessage::s_classInfo;
 }
 

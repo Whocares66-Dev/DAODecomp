@@ -1,6 +1,6 @@
 struct Entry { unsigned next, hash, unk8, unkC; };
 struct Table { unsigned unk0, mask; Entry entries[1]; };
-struct {
+static struct {
     Table* table;
     // Finds a matching hash in the indexed chain.
     // FUNCTION: 0x00935BE0

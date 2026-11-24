@@ -20,7 +20,6 @@ public:
     void RegisterHandler_FadeCompleteMessage();
 };
 }
-GUI::GUIFadeToBlackLoading::ClassNode GUI::GUIFadeToBlackLoading::s_classInfo;
 unsigned GUI::GUIFadeToBlackLoading::GetClassInfo::s_guard;
 // The verified GameMessage declaration omits its inline type guard.
 extern unsigned DAT_00C1D264;

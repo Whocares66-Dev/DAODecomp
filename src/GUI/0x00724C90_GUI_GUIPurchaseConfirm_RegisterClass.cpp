@@ -25,7 +25,6 @@ public:
     void* RegisterMessageHandlers();
 };
 
-GUIPurchaseConfirm::ClassNode GUIPurchaseConfirm::s_classInfo;
 }
 
 // FUNCTION: 0x00724C90

@@ -1,5 +1,5 @@
 #include <string.h>
-struct {
+static struct {
     int* first; int* last; int* end;
     struct { void* FUN_0041CE80(unsigned, int); void FUN_0041CEC0(void*, int); } allocator;
     // Reallocates the array when its capacity is too small.

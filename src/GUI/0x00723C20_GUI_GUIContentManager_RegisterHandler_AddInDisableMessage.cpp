@@ -26,11 +26,8 @@ public:
 };
 }
 
-Messages::ClassInfo Messages::Message::s_classInfo;
 Messages::ClassInfo AddInDisableMessage::s_classInfo;
-ClassNode GUI::GUIContentManager::s_classInfo;
 unsigned int AddInDisableMessage::GetType::s_guard;
-int GUI::GUIContentManager::GetClassInfo::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace Messages { namespace Private {
 template<> inline MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDisableMessage,

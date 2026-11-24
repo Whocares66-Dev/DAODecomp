@@ -1,4 +1,4 @@
-struct {
+static struct {
     virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0C();
     virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1C();
     virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2C();

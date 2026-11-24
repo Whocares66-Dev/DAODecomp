@@ -1,7 +1,7 @@
 struct EntryValue { char pad[16]; unsigned hash; };
 struct Entry { int next; EntryValue* value; char pad[28]; };
 struct Table { int unk0; unsigned mask; Entry entries[1]; };
-struct {
+static struct {
     Table* table;
     // Searches the chain for a matching value pointer.
     // FUNCTION: 0x0099B9D0

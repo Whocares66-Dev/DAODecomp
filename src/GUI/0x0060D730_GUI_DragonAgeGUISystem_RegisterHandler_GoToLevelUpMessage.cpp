@@ -32,11 +32,7 @@ public:
     void RegisterHandler_GoToLevelUpMessage();
 };
 unsigned int GoToLevelUpMessage::GetType::s_guard;
-unsigned int GUISystem::GetClassInfo::s_guard;
-unsigned int DragonAgeGUISystem::GetClassInfo::s_guard;
 Messages::ClassInfo GoToLevelUpMessage::s_classInfo;
-Messages::ClassInfo GUISystem::s_classInfo;
-Messages::ClassInfo DragonAgeGUISystem::s_classInfo;
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}

@@ -14,7 +14,7 @@ struct ImageResource : GFxResource { Image* image; };
 struct Rect { float x,y,w,h; };
 struct Path { union { unsigned p[7]; struct { int x,y,z; }; }; unsigned q[7]; void FUN_00946840(int,int,int); void FUN_0094BE20(int,int,int); void FUN_00946330(FUN_00944980_context*, void*); };
 struct Array { void* data; int size, capacity; void FUN_00947A50(unsigned); };
-struct { virtual void f0(); virtual void f1(); virtual void f2(Rect*); Rect rect; int pad14[6]; unsigned char flags; char pad2d[15]; int unk3c[5]; FUN_00944980_context context; GFxArrayData array; int pad68[3]; float unk74;
+static struct { virtual void f0(); virtual void f1(); virtual void f2(Rect*); Rect rect; int pad14[6]; unsigned char flags; char pad2d[15]; int unk3c[5]; FUN_00944980_context context; GFxArrayData array; int pad68[3]; float unk74;
 __forceinline void SetRect(Rect* r, int w, int h) { flags |= 1; r->x=0.0; r->y=0.0; r->w=(float)(w*20.0); r->h=(float)(h*20.0); f2(r); }
 // Initializes the resource and builds its rectangular outline.
 // FUNCTION: 0x0094CF30

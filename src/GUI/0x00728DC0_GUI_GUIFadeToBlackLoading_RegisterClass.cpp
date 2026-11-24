@@ -26,8 +26,6 @@ public:
 };
 }
 
-GUI::GUIFadeToBlackLoading::ClassNode GUI::GUIFadeToBlackLoading::s_classInfo;
-unsigned GUI::GUIFadeToBlackLoading::GetClassInfo::s_guard;
 
 // FUNCTION: 0x00728DC0
 void GUI::GUIFadeToBlackLoading::RegisterClass()

@@ -2,7 +2,7 @@
 #pragma pack(push, 1)
 struct Buffer { char a; int b, c, d; short e; char f; };
 #pragma pack(pop)
-struct {
+static struct {
     virtual void slot0();
     virtual void slot1(int, int, const char*);
     // Formats a float and forwards it through the second virtual slot.

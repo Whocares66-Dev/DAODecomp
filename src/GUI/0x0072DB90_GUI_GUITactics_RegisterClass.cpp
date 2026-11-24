@@ -31,7 +31,6 @@ public:
 };
 }
 
-GUI::GUITactics::ClassNode GUI::GUITactics::s_classInfo;
 
 // FUNCTION: 0x0072DB90
 void GUI::GUITactics::RegisterClass()

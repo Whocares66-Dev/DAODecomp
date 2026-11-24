@@ -1,7 +1,7 @@
 struct Handle { int unk0; void* unk4; int unk8; bool FUN_009A9C50(const Handle&); };
 struct Entry { int unk0; union { Handle unk4; struct { int pad4; int pad8; unsigned unkC; }; }; int unk10; };
 struct Data { int unk0; volatile unsigned unk4; Entry entries[1]; };
-struct { Data* data;
+static struct { Data* data;
 // Searches a chained bucket for a matching handle.
 // FUNCTION: 0x009AA900
 unsigned FUN_009AA900(const Handle& key, unsigned index) {

@@ -1,4 +1,4 @@
-struct {
+static struct {
     virtual void vf00();
     virtual void vf04(void*, int, int);
     int pad04[35];

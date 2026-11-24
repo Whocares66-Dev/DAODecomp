@@ -15,7 +15,6 @@ public:
     void* GetClassInfo();
 };
 
-GUICharGenBase::ClassNode GUICharGenBase::s_classInfo;
 
 // FUNCTION: 0x00733C60
 void* GUICharGenBase::GetClassInfo()

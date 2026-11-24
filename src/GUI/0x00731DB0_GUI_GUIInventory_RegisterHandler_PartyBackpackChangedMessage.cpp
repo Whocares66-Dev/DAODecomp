@@ -40,8 +40,6 @@ __forceinline void GUI::GUIInventory::GetClassInfo() {
 }
 
 Messages::ClassInfo GUI::GUIInventory::s_classInfo;
-Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo;
-unsigned int PartyBackpackChangedMessage::GetType::s_guard;
 
 namespace Messages {
 namespace Private {

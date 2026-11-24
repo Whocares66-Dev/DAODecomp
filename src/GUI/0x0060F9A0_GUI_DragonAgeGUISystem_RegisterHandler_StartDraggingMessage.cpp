@@ -30,7 +30,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
 class DragonAgeGUISystem : public Messages::MessageReceiver, public Messages::Observer, public DragonAgeGUISystemCallbacks {
 public:
     bool HandleMessage_StartDraggingMessage(const StartDraggingMessage& message);
@@ -46,7 +45,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode DragonAgeGUISystem::s_classInfo;
 Messages::ClassInfo StartDraggingMessage::s_classInfo;
 }
 __forceinline void* GUI::StartDraggingMessage::GetType() {

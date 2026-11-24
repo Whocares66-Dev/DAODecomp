@@ -1,6 +1,6 @@
 namespace OC3Ent { namespace Face { void* __cdecl FxAlloc(unsigned int); } }
 struct Node { int value; Node* next; Node* prev; };
-struct {
+static struct {
     char pad[0x6080];
     struct List {
         Node* head;

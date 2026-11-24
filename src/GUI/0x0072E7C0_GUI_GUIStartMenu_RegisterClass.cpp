@@ -26,7 +26,6 @@ public:
 };
 }
 
-GUI::GUIStartMenu::ClassNode GUI::GUIStartMenu::s_classInfo = { -1, 0 };
 
 __forceinline void* GUI::GUIStartMenu::GetClassInfo()
 {

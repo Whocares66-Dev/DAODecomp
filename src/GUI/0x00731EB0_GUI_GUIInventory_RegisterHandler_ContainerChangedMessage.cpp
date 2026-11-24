@@ -35,9 +35,7 @@ public:
     void RegisterHandler_ContainerChangedMessage();
 };
 }
-GUI::GUIInventory::ClassNode GUI::GUIInventory::s_classInfo;
 unsigned ContainerChangedMessage::GetType::s_guard;
-unsigned GUI::GUIInventory::GetClassInfo::s_guard;
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::HandlerGUIInventory, ContainerChangedMessage,
     &GUI::HandlerGUIInventory::HandleMessage> ContainerHandler;

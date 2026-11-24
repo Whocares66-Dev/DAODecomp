@@ -37,8 +37,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode GUISystem::s_classInfo;
-unsigned GUISystem::GetClassInfo::s_guard;
 
 class DragonAgeGUISystem : public GUISystem, public ::Messages::Observer {
 public:
@@ -62,8 +60,6 @@ public:
         return &s_classInfo;
     }
 };
-ClassNode DragonAgeGUISystem::s_classInfo;
-unsigned DragonAgeGUISystem::GetClassInfo::s_guard;
 }
 
 __forceinline void* GUI::GoToOnlineProfileMessage::GetType() {

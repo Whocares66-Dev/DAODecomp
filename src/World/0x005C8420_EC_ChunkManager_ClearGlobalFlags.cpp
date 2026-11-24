@@ -9,7 +9,6 @@ public:
 };
 }
 
-unsigned int EC::ChunkManager::s_globalFlags;
 
 // FUNCTION: 0x005C8420
 void __cdecl EC::ChunkManager::ClearGlobalFlags(unsigned int bits)
