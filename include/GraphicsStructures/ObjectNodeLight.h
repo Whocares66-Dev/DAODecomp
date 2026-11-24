@@ -6,7 +6,7 @@
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include <xutility>
 
- float tint0, tint1, tint2, tint3; };
+struct NodeOwner { int pad0[0x2d4 / 4]; float tint0, tint1, tint2, tint3; };
 class CRoom { public: int pad0[5]; int roomId; };
 namespace GraphicsStructures {
 class ILight {
