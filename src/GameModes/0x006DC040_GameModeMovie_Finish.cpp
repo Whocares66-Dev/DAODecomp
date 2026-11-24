@@ -1,15 +1,8 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
-}
+#include "ECBase/ECString.h"
 
 struct NameHolder {
     int pad;
-    std::wstring name;
+    ECBase::ECString name;
     NameHolder() : name(L"audio_categories/ducking/OnMovie") {}
 };
 
@@ -80,7 +73,7 @@ public:
 class SoundManager {
 public:
     static void* Get();
-    void StopByPath(std::wstring* path);
+    void StopByPath(ECBase::ECString* path);
 };
 
 class CClientExoApp {
@@ -103,6 +96,12 @@ public:
     bool returnToStartMenu;
 };
 
+// The sound manager stops a path given as the caller's temporary.
+static __forceinline void StopSoundPath(const NameHolder& path)
+{
+    ((SoundManager*)SoundManager::Get())->StopByPath(const_cast<ECBase::ECString*>(&path.name));
+}
+
 // FUNCTION: 0x006DC040
 void GameModeMovie::Finish()
 {
@@ -111,10 +110,7 @@ void GameModeMovie::Finish()
     }
     int begin = unk8C;
     if (begin == 0 || (unk90 - begin) / 28 == 0) {
-        {
-            NameHolder h;
-            ((SoundManager*)SoundManager::Get())->StopByPath(&h.name);
-        }
+        StopSoundPath(NameHolder());
         playing = false;
         if (returnToStartMenu != false) {
             returnToStartMenu = false;
