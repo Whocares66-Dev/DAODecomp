@@ -52,3 +52,26 @@ is `CreateResource(DataHandle, GFxResourceBindData*, GFxLoadStates*) const`; bod
   gfx's GFxConstShapeWithStylesDef hierarchy (one inheritance chain) does not model; settle the base layout first.
 - **GASObjectInterface/MemberVisitor.h, GFxTextDocView/DocumentText.h**: the work graph reports them clean (no stand-in text, no shared
   class copy); nothing to change in them.
+
+## Follow-up
+
+1. Header switches removed. DataInterface::AddRef 0x009CED30 and Release 0x0095EB50 are the header's inline virtuals,
+   emitted as COMDATs through GFxImageResourceCreator's vftable (annotated by name in GFxImageResourceCreator.cpp;
+   their own units are gone). GFxTextHTMLImageTagDesc's constructor 0x00985990 is the header's in-class definition
+   emitted by a non-inlined use (`#pragma inline_depth(0)` around a `new`), with the Scaleform unit flags instead of
+   throw(). Measured against origin/master c4fda8d24, 64 units: 561/562 against 555/556 (master has 5 no-compile
+   units from the loader restructure); nothing lost or worse. The includes of the removed GFxLoaderLayer.h are gone
+   from my headers.
+2. The GAS layout work was not started beyond analysis. Facts for whoever takes it: the exe's GASEnvironment is vptr,
+   Stack (0x20 bytes, ctor 0x0096B440) at +8, GlobalRegister[4] at +0x28, LocalRegister array at +0x68, Target +0x74,
+   string-context pointer +0x78, version byte +0x7C, flag +0x80, a 0x1C-byte hash at +0x84 (ctor 0x0096B4F0, dtor
+   0x0096BCD0), zero word +0xA4, two 12-byte arrays at +0xA8 and +0xB4, a GASValue of type 10 at +0xC0, volatile
+   int +0xD0, byte +0xD4, LocalFrames array at +0xD8. GASLocalFrame (0x4C): GRefCountBase, a 12-byte container
+   (word, GPtr, word; dtor 0x00924F90) at +0x10, a 16-byte entry (dtor 0x0099E960) at +0x1C, two GASValue slots at
+   +0x2C and +0x3C (the call copies arguments 0 and 1 into them). This is a different Scaleform version from
+   gfx/GFxAction.h's (no CallStack paged stack, no PrevFrame/SuperThis), so that text needs a per-member rewrite and
+   GFxAction_unit.cpp's unmatched text around lines 4800-5100 and 5699 follows. The task chain
+   (GFxTask::FUN_0094DFB0 = GFxLoadVarsTask destructor, FUN_0094F9B0 = GFxLoadXMLTask/GFxLoadCSSTask destructor,
+   FUN_0094F640 = a task with a GFxResource at +0x2C) needs GFxLoadStates' BuildURL/OpenFile (0x0091DDC0 /
+   0x0091DD20) declared and the real GFxMovieRoot (the queue entries read root->unk28->unk14 and call 0x0094E4C0 and
+   0x00955E30).
