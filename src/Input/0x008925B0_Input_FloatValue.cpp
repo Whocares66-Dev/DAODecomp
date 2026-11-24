@@ -3,12 +3,8 @@
 #include "Input/StateAnswer.h"
 #include "Input/DeviceStates.h"
 
-namespace std {
-template<> class list<unsigned int> : public list<int> {
-public:
-    void* front();
-};
-}
+// the exe calls the binding list's front out of line (0x00697BF0)
+namespace std { template<> unsigned int& list<unsigned int>::front(); }
 
 namespace stdext {
 template<class K, class V> struct hash_map { void* operator[](const int* key); };
@@ -23,7 +19,7 @@ class Input {
 public:
     class Binding { public: int unk0[3]; };
     float FloatValue(int* param_1);
-    std::vector<Binding> bindings;
+    ECBase::ECDynArray<Binding> bindings;
     stdext::hash_map<int, BindingList> map;
 };
 
@@ -34,14 +30,9 @@ float Input::FloatValue(int* param_1)
     if (!((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)key))
         return 0.0f;
     std::list<unsigned int>* lst = (std::list<unsigned int>*)map[key];
-    unsigned int idx = *(volatile unsigned int*)lst->front();
+    unsigned int idx = static_cast<volatile unsigned int&>(lst->front());
     InputBinding* b;
-    int begin = *(volatile int*)&bindings.first;
-    unsigned count = begin == 0 ? 0 : ((int)bindings.last - begin) / 12;
-    if (idx < count)
-        b = (InputBinding*)((int)bindings.first + idx * 12);
-    else
-        b = (InputBinding*)&std::vector<Binding>::s_default;
+    b = (InputBinding*)&bindings[idx];
     int* p = b->FirstKey((int*)&param_1);
     if (*p == 0)
         return 0.0f;
