@@ -62,7 +62,7 @@ public:
     SplatObjectVertexPool(unsigned int columns, unsigned int rows, unsigned int slots);
     virtual ~SplatObjectVertexPool();
     virtual void Lock();
-    virtual void Unlock();
+    virtual bool Unlock();
     unsigned int unk34;
     unsigned int unk38;
     unsigned int unk3C;

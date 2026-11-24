@@ -26,6 +26,7 @@ __forceinline void LoadVector3(Math::Vector4f& v, const void* p)
 // From src/Rendering/0x00543750_GraphicsStructures_TriggerSubObject_TriggerSubObject.cpp
 // FUNCTION: 0x00543750
 GraphicsStructures::TriggerSubObject::TriggerSubObject(const void* srcPoints, const void* srcCorners, unsigned int pointCount, unsigned int cornerCount)
+    : triangleCorners(0), points(0)
 {
     triangleCorners.SetSize(cornerCount);
     points.SetSize(pointCount);

@@ -51,7 +51,7 @@ class SplatObjectVertexPool : public VertexPool {
 public:
     virtual ~SplatObjectVertexPool();
     virtual void Lock();
-    virtual void Unlock();
+    virtual bool Unlock();
 private:
     unsigned int unk34, unk38, unk3C, unk40, unk44, unk48;
     std::map<unsigned int, void*> unk4C;

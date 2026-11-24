@@ -1,9 +1,9 @@
 #pragma once
 
 #include "GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/Array.h"
 
 namespace GraphicsStructures {
-class Array { public: Array(unsigned int); ~Array(); int pad[3]; };
 class SplatObjectVertexPool;
 class SplatObject {
 public:
@@ -11,7 +11,7 @@ public:
     void* materialInstance;
     void* unk4;
     SplatObjectVertexPool* vertexPool;
-    Array arr;
+    Array<int> arr;  // element type not yet known
     int colourMultiplier[4];
 };
 }

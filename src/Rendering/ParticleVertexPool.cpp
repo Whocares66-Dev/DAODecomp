@@ -200,7 +200,7 @@ void GraphicsStructures::ParticleVertexPool::Reset()
 void* GraphicsStructures::ParticleVertexPool::Allocate(unsigned int* quads, unsigned int* baseVertex)
 {
     if (*quads <= mostQuadsPerAllocation) {
-        Multithreading::ScopedLock lock(&pad0, true);
+        Multithreading::ScopedLock lock(&mutex, true);
         quadsAsked = quadsAsked + *quads;
         unsigned int n = (sharePercent * *quads) / 100;
         *quads = n;
