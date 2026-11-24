@@ -3,16 +3,6 @@
 #include "SEffectsHolder.h"
 #include "CCPlaceable.h"
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wchar_t buf[8];
-    int pad[3];
-};
-}
-
 class GdaStore {
 public:
     C2DASource* FindTable(unsigned int tableId);
@@ -60,7 +50,7 @@ public:
     virtual void vf80();
     virtual void vf84();
     virtual void vf88();
-    virtual void AddTree(std::wstring* name, int count);
+    virtual void AddTree(ECBase::ECString* name, int count);
     bool SetPosition(void* position);
     bool SetOrientation(void* orientation);
 };
@@ -70,11 +60,11 @@ void CCPlaceable::OnModelReady(int failed)
 {
     if (failed == 0)
     {
-        SEffectsHolder* effects = reinterpret_cast<SEffectsHolder*>(slot_70);
+        SEffectsHolder* effects = reinterpret_cast<SEffectsHolder*>(reinterpret_cast<char*>(this) + 0x70);  // the SEffectsHolder base, taken without the null test
         AnimBase* anim = reinterpret_cast<AnimBase*>(effects->GetAnimation());
-        anim->SetPosition(position);
-        anim->SetOrientation(slot_140);
-        std::wstring name;
+        anim->SetPosition(&position);
+        anim->SetOrientation(&orientation + 1);  // placementRotation, the Quaternion at +0x140 (CCObject.h keeps the bytes as padding)
+        ECBase::ECString name;
         C2DASource* table = g_rules->gdaStore->FindTable(0x5d);
         unsigned short row = appearance;
         table->GetStringByRowId(row, 0x70f463fa, &name);

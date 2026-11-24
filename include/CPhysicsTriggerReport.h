@@ -10,8 +10,6 @@ struct TriggerObj {
     char pad1[0x10];
 };
 
-#include "CCPlaceable.h"
-
 class CPhysicsTriggerReport : public Physics::IPhysicsTriggerReport {
 public:
     virtual void OnTrigger() {}

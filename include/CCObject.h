@@ -36,7 +36,7 @@ public:
     virtual void ApplyCameraShake(void* effect);                   // 0x00695FE0
     virtual int GetModelLodLevel();                                // 0x00695DE0
     virtual int IsActive();                                        // 0x00699FA0
-    virtual void GetStrikePoint(float *out, int unused);
+    virtual Math::Vector4f* GetStrikePoint(Math::Vector4f* out, int unused);   // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
     virtual void OnPositionChanged(void* position, int flag);      // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
@@ -81,9 +81,9 @@ public:
     virtual  void MoveTo(/* signature not read: see the disassembly */);
     virtual int GetHealth();
     virtual void SetCurrentHealth(int value, int flag);
-    virtual  void GetMaxHealth(/* signature not read: see the disassembly */);
+    virtual int GetMaxHealth();
     virtual void SetMaxHealth(int value);
-    virtual  void ForScript_SetLocName(/* signature not read: see the disassembly */);
+    virtual void ForScript_SetLocName(void* locName);
     virtual void SetShownInRoom(unsigned char on);
     virtual unsigned char GetShownInRoom();
     virtual  void SetVisible(/* signature not read: see the disassembly */);
@@ -107,8 +107,8 @@ public:
     virtual void SetPlotDestination(bool value);
     virtual void SetPlotGiver(bool flag);
     virtual void UpdatePlotMarker();
-    virtual bool GetObjectInteractive();
-    virtual void vf194();
+    virtual int IsPickable();                                      // slot 100 (0x0069A020 for both: folded)
+    virtual bool IsUsableNow();                                    // slot 101
     virtual void ForScript_DestroyObject(int param_1);
     virtual bool CanGlow();
     virtual bool IsWithinCameraRange();
@@ -120,6 +120,7 @@ public:
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
     void SetModelRoom();                                           // 0x006951A0
+    void UpdateGlow();                                             // 0x006965E0
     int IsEventEnabled(unsigned int key);                          // 0x00698490
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0

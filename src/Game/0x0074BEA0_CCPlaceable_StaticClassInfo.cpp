@@ -20,8 +20,11 @@ public:
 };
 }
 
-#define DAOH_STATIC_s_classInfo ClassInfo
-#include <CCPlaceable.h>
+class CCPlaceable {
+public:
+    static ClassInfo s_classInfo;
+    static void* StaticClassInfo();
+};
 
 __forceinline Messages::ClassInfo* Messages::MessageObserver::GetClassInfo()
 {

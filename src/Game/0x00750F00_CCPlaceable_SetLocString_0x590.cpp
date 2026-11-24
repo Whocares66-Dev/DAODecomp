@@ -1,13 +1,8 @@
+#include "CCPlaceable.h"
 #include <LocString.h>
 
 
 // keeps its own CCPlaceable: C2065 'locString590' : undeclared identifier
-class CCPlaceable {
-public:
-    int pad0[0x590 / 4];
-    LocString locString590;
-    void SetLocString_0x590(void* record);
-};
 
 // FUNCTION: 0x00750F00
 void CCPlaceable::SetLocString_0x590(void* record)

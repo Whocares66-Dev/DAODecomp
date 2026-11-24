@@ -5,7 +5,7 @@ class CDataArrays { public:
  int storage[8];
  int GetInteger(unsigned int);
  int GetFlag(unsigned int); void SetInteger(int, int);
- void SetObject(int, unsigned int); void SetFlag(int, int); };
+ void SetObject(int, unsigned int); void SetFlag(int, int); void SetVector(int, void*); };
 class CGameEffect : public CDataArrays { public:
  int GetAnimationPriority();
  bool IsSync();

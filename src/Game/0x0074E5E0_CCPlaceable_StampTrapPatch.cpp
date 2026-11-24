@@ -1,16 +1,4 @@
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-};
-}
-
-namespace Pathfinding {
-
-}
-
 class CClientExoApp {
 public:
     char pad0[0x118];
@@ -19,18 +7,17 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-#define DAOH_HAS_SmartData_Attribute
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x0074E5E0
 void CCPlaceable::StampTrapPatch()
 {
-    if ((unsigned int)state < (unsigned int)walkCount) {
-        int*& piVar1 = walkPatches[state];
+    if ((unsigned int)state < (unsigned int)walkPatches.count) {
+        int*& piVar1 = ((int**)walkPatches.data)[state];
         if (piVar1 != 0) {
             int* patch = (int*)*piVar1;
             if (patch != 0) {
-                g_clientExoApp->pathfindingWorld->StampPlaceablePatch((int)attr.Get(), areaId, position, orientation, patch, 0);
+                g_clientExoApp->pathfindingWorld->StampPlaceablePatch((int)CGameObject_data.Get(), areaId, &position, &orientation, patch, 0);
             }
         }
     }
