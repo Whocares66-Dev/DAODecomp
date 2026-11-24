@@ -170,7 +170,7 @@ struct FontHandle
     {
         FUN_0090F280(&unkC);
         scale = 1.0f;
-        ((GRefCountBaseImpl *)r)->AddRef();
+        r->AddRef();
         resource = r;
         unk18 = 0;
     }

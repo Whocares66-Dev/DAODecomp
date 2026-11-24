@@ -19,9 +19,9 @@ void FormatOwner::FUN_0098BC90(FormatTable* table, GFxTextParagraphFormat* forma
   ((GFxTextParagraphFormat*)storage)->GFxTextParagraphFormat::~GFxTextParagraphFormat();
  } else result = table->FUN_0098B850(format);
  if (result) result->AddRef();
- if (unkC) unkC->Release();
+ if (unkC) unkC->GRefCountBaseImpl::Release();
  unkC = result;
  ++*(volatile short*)&unk24;
- if (result) result->Release();
+ if (result) result->GRefCountBaseImpl::Release();
 }
 
