@@ -1,55 +1,38 @@
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
-namespace std {
+#include "ECBase/ECString.h"
 
-#if !defined(DAO_DECL_WSTRING) || defined(wstring) || defined(std) || defined(ECBase)
-#if !defined(wstring) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_WSTRING
-#endif
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-#endif
-
-}
 namespace Graphics {
 
-
-
-
-#if !defined(DAO_DECL_MATERIALEFFECTPARAMTEMP) || defined(MaterialEffectParamTemp) || defined(std) || defined(ECBase)
-#if !defined(MaterialEffectParamTemp) && !defined(std) && !defined(ECBase)
-#define DAO_DECL_MATERIALEFFECTPARAMTEMP
-#endif
-class MaterialEffectParamTemp : public ::Graphics::MaterialBuilderTemp {
+// The material builder's <EffectParam>: a parameter fed by a frame-buffer effect's resource. vftable: Build
+// 0x00509FB0, ReadAttributes 0x0050A8C0, slot 4 0x0096CDA0. 0xC0 bytes; the constructor 0x00509DD0 (kind 0x800) presets
+// stage 0xFFFF, param 0, paramKind 0x13, art 0. Its name (+0x24) and effect name (+0x40) setters are folded with
+// MaterialPassTemp's SetVertexShader 0x00509610 and SetPixelShader 0x005093A0.
+class MaterialEffectParamTemp : public MaterialBuilderTemp {
 public:
     MaterialEffectParamTemp();
-    virtual void vf10();
     virtual ~MaterialEffectParamTemp();
     virtual void Build();
     virtual void ReadAttributes(const wchar_t** attributes);
-    unsigned GetKind();
-    void SetEffectID(const std::wstring& value);
-    void SetResourceID(const std::wstring& value);
-    void SetStage(void* value);
-    void SetStage(const std::wstring& value);
-    void SetSamplerName(const std::wstring& value);
-    std::wstring unk08;
-    std::wstring unk24;
-    std::wstring unk40;
-    std::wstring effectID;
-    std::wstring unk78;
-    unsigned short unk94;
+    virtual void vf10();
+    void SetParamName(const ECBase::ECString& value);    // +0x24
+    void SetEffectName(const ECBase::ECString& value);   // +0x40
+    void SetEffectID(const ECBase::ECString& value);     // 0x00509F60
+    void SetResourceID(const ECBase::ECString& value);   // 0x00509F70
+    void SetStage(const ECBase::ECString& value);        // 0x00509F80
+    void SetSamplerName(const ECBase::ECString& value);  // 0x00509FA0
+
+    ECBase::ECString type;          // +0x08
+    ECBase::ECString name;          // +0x24
+    ECBase::ECString effectName;    // +0x40
+    ECBase::ECString effectID;      // +0x5C
+    ECBase::ECString resourceID;    // +0x78
+    unsigned short stage;           // +0x94
     unsigned short pad96;
-    std::wstring samplerName;
-    int unkB4;
-    int unkB8;
-    int unkBC;
+    ECBase::ECString samplerName;   // +0x98
+    int param;                      // +0xB4, a shader parameter (float or vector resources)
+    int paramKind;                  // +0xB8, 0x13; stored into the parameter at +0x20
+    int art;                        // +0xBC, a MaterialArtEffectTexture* (texture resources)
 };
-#endif
 
 }

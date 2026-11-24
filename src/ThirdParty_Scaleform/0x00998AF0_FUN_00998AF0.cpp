@@ -1,3 +1,4 @@
+#include "Graphics/MaterialArtVector4f.h"
 #include "GRefCountImpl.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "GFxTextEditorKit.h"  // verified class header (tools/adopt.py)
@@ -7,10 +8,6 @@ namespace ClipboardHeader {
 }
 namespace StyledHeader {
 #include "GFxStyledText.h"  // verified class header (tools/adopt.py)
-}
-namespace VectorHeader {
-namespace Graphics { using ::Graphics::IMemoryFootprint; }
-#include "Graphics/MaterialArtVector4f.h"  // verified class header (tools/adopt.py)
 }
 namespace DocHeader {
 #include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
@@ -78,7 +75,7 @@ unsigned EditorCommands::PasteFromClipboard(unsigned start, unsigned end, bool r
             }
         } else {
             const WideText* value = reinterpret_cast<const WideText*>(
-                reinterpret_cast<VectorHeader::Graphics::MaterialArtVector4f*>(source)->VectorHeader::Graphics::MaterialArtVector4f::GetValuePointer());
+                reinterpret_cast<Graphics::MaterialArtVector4f*>(source)->Graphics::MaterialArtVector4f::GetValuePointer());
             if (value->length > 0) {
                 unk64 &= ~0x40;
                 if (start == end) {

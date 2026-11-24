@@ -1,18 +1,12 @@
 #include "Graphics/MaterialBuilderTemp.h"
 #include <windows.h>
-#define std MaterialParamTemp_std
-#define ECBase MaterialParamTemp_ECBase
 #include "Graphics/MaterialParamTemp.h"
-#undef std
-#undef ECBase
 #define std MaterialSemanticTemp_std
 #define ECBase MaterialSemanticTemp_ECBase
 #include "Graphics/MaterialSemanticTemp.h"
 #undef std
 #undef ECBase
-#define std MaterialEffectParamTemp_std
 #include "Graphics/MaterialEffectParamTemp.h"
-#undef std
 #define std MaterialLogicTestTemp_std
 #include "Graphics/MaterialLogicTestTemp.h"
 #undef std
@@ -64,76 +58,7 @@ extern "C" void _ReadWriteBarrier();
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <wchar.h>
 #include "XMLParser2/IBuilder.h"
-namespace std
-{
-    template<class T> struct _Vector_const_iterator
-    {
-        void* owner;
-        T* ptr;
-        __declspec(noalias) T& operator*();
-        __declspec(noalias) _Vector_const_iterator& operator++();
-        __declspec(noalias) bool operator!=(const _Vector_const_iterator&) const;
-    };
-    template<class T> struct vector
-    {
-        typedef _Vector_const_iterator<T> iterator;
-        int proxy;
-        T* first;
-        T* last;
-        T* endp;
-        vector(unsigned);
-        ~vector()
-        {
-            _Tidy();
-        }
-        void _Tidy() throw();
-        unsigned size() const;
-        __declspec(noalias) iterator begin();
-        __declspec(noalias) iterator end();
-        void push_back(const T&);
-    };
-    struct wstring
-    {
-        int alloc;
-        union
-        {
-            wchar_t* ptr;
-            wchar_t buf[8];
-        };
-        unsigned size, capacity;
-        const wchar_t* c_str() const
-        {
-            if (capacity >= 8) return ptr;
-            else
-            {
-                _ReadWriteBarrier();
-                return buf;
-            }
-        }
-    };
-}
-namespace ECBase
-{
-    template<class T> struct ECDynArray : std::vector<T>
-    {
-        T* At(unsigned);
-        void RemoveAt(unsigned);
-        static T s_default;
-        unsigned count() const
-        {
-            return !this->first ? 0 : this->last-this->first;
-        }
-        T& operator[](unsigned i)
-        {
-            if (!(i < count())) _invalid_parameter_noinfo();
-            return this->first[i];
-        }
-        T& at(unsigned i)
-        {
-            return i < count() ? (*this)[i] : s_default;
-        }
-    };
-}
+#include "ECBase/ECDynArray.h"
 namespace Graphics
 {
     class MaterialArtParameter;
@@ -156,7 +81,7 @@ namespace Graphics
         void* parser;
         bool unk28;
         char pad29[3];
-        std::vector<MaterialBuilderTemp*> vec2c;
+        ECBase::ECDynArray<MaterialBuilderTemp*> vec2c;
         void* FindParamSet(const wchar_t*);
     };
 }
@@ -180,7 +105,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
         unk28 = false;
         return;
     }
-    MaterialBuilderTemp* child = vec10.at(vec10.count()-1);
+    MaterialBuilderTemp* child = vec10[vec10.size()-1];
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 1)
     {
         child->Build();
@@ -196,7 +121,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 2)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.count()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 1) ((MaterialTemp*)parent)->AddSemantic((unsigned)child);
         else goto discard;
         goto finish;
@@ -204,7 +129,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 4)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.count()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 2) ((MaterialSemanticTemp*)parent)->SetLogic(child);
         else if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 4) ((MaterialLogicTemp*)parent)->AddPass((unsigned)child);
         else goto discard;
@@ -214,7 +139,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     {
         child->Build();
         {
-            MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+            MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
             if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 4) ((MaterialLogicTemp*)parent)->AddTestFlags(reinterpret_cast<ResultSlot<unsigned, 4>*>(child)->Read());
         }
         discard: _ReadWriteBarrier();
@@ -224,7 +149,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 8)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 4) ((MaterialLogicTemp*)parent)->SetTechnique(child);
         else delete child;
         goto finish;
@@ -232,7 +157,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 16)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 8) ((MaterialTechniqueTemp*)parent)->AddPass((unsigned)child);
         else delete child;
         goto finish;
@@ -240,7 +165,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 32)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
         {
             if (((MaterialParamTemp*)child)->GetParam())
@@ -257,7 +182,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 64)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
         {
             if (((MaterialInternalParamTemp*)child)->GetParam())
@@ -274,11 +199,11 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x800)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
         {
             MaterialParam* p = reinterpret_cast<ResultSlot<MaterialParam*, 4>*>(child)->Read();
-            MaterialArtParameter* q = (MaterialArtParameter*)((MaterialEffectParamTemp*)child)->unkBC;
+            MaterialArtParameter* q = (MaterialArtParameter*)((MaterialEffectParamTemp*)child)->art;
             if(p) ((MaterialPassTemp*)parent)->AddInternalParam((MaterialParam*)p,false);
             if(q) ((MaterialPassTemp*)parent)->AddParam(q,false);
             delete child;
@@ -288,7 +213,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x80)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16) ((MaterialPassTemp*)parent)->AddRequiredStream(*reinterpret_cast<ResultSlot<MaterialPassTemp_std::wstring*, 4>*>(child)->Read());
         delete child;
         goto finish;
@@ -296,7 +221,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x400)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16) ((MaterialPassTemp*)parent)->AddEffectStage((char*)child+8);
         delete child;
         goto finish;
@@ -304,7 +229,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x1000)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 1)
         {
             MaterialBuilderTemp* entry = child;
@@ -315,28 +240,28 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
     if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x2000)
     {
         child->Build();
-        MaterialBuilderTemp* parent = *vec10.At(vec10.size()-2);
+        MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-2));
         if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
         {
-            MaterialParamSetTemp* set = (MaterialParamSetTemp*)self->FindParamSet(((std::wstring*)((char*)child+8))->c_str());
+            MaterialParamSetTemp* set = (MaterialParamSetTemp*)self->FindParamSet(((ECBase::ECString*)((char*)child+8))->c_str());
             if (set)
             {
-                std::vector<void*> internal(0);
+                ECBase::ECDynArray<void*> internal(0);
                 set->CreateInternalParams(&internal);
-                for (std::vector<void*>::iterator it=internal.begin(); it != internal.end(); ++it) ((MaterialPassTemp*)parent)->AddInternalParam((MaterialParam*)*it,true);
-                std::vector<void*> params(0);
+                for (ECBase::ECDynArray<void*>::const_iterator it=static_cast<const ECBase::ECDynArray<void*>&>(internal).begin(); it != static_cast<const ECBase::ECDynArray<void*>&>(internal).end(); ++it) ((MaterialPassTemp*)parent)->AddInternalParam((MaterialParam*)*it,true);
+                ECBase::ECDynArray<void*> params(0);
                 set->CreateParams(&params);
-                for (std::vector<void*>::iterator it=params.begin(); it != params.end(); ++it) ((MaterialPassTemp*)parent)->AddParam((MaterialArtParameter*)*it,true);
+                for (ECBase::ECDynArray<void*>::const_iterator it=static_cast<const ECBase::ECDynArray<void*>&>(params).begin(); it != static_cast<const ECBase::ECDynArray<void*>&>(params).end(); ++it) ((MaterialPassTemp*)parent)->AddParam((MaterialArtParameter*)*it,true);
             }
         }
         delete child;
         goto finish;
     }
     {
-        child = *vec10.At(vec10.size()-1);
+        child = *static_cast<MaterialBuilderTemp**>(vec10.At(vec10.size()-1));
         child->Build();
         delete child;
     }
     finish:
-    vec10.RemoveAt(vec10.count()-1);
+    vec10.RemoveAt(vec10.size()-1);
 }

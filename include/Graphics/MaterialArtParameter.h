@@ -3,22 +3,31 @@
 
 namespace Graphics {
 
+// An artist-set material parameter. vftable 0x00AF4FD8, 9 slots: the destructor (folded with IMemoryFootprint's),
+// GetMemoryFootprint and GetType pure, five setters that are no-ops in the base (Stub::NoOp_4, ret 4), Validate
+// 0x0050F2A0. 0x10 bytes: the constructor 0x0050F250 stores flag4 = false, nameId = 0, valid = true.
+// Subclasses (one source file with this class, 0x0050F070..0x0050F670): MaterialArtTexture (GetType 0),
+// MaterialArtFloat (1), MaterialArtVector4f (2 or 3), MaterialArtMatrix4x4f (5); MaterialArtEffectTexture (8).
 class MaterialArtParameter : public IMemoryFootprint {
 public:
     MaterialArtParameter();
     virtual ~MaterialArtParameter() {}
-    virtual int GetType() = 0;  // slot 2: ReturnZero/One/Five per subclass
+    virtual int GetType() = 0;
     virtual void SetStage(unsigned short stage);
-    virtual void SetSamplerName(void* name);
-    virtual void SetDefault(void* textureName);
+    virtual void SetSamplerName(void* name);   // an ECString*
+    virtual void SetDefault(void* text);       // an ECString*
     virtual void SetMin(void* text);
     virtual void SetMax(void* text);
     virtual bool Validate();
-    void SetName(void* name);
-    void* GetName();
+    void SetName(void* name);                  // 0x0050F070: MaterialParameterNames' id for the name
+    void* GetName();                           // 0x0050F090
+    // Out of line, `mov al,[ecx+4]; ret`, folded at 0x004ECF60 (the library's G2DA::IsLoaded): whether a default was
+    // read (MaterialObject::ApplyParamDefaults 0x005028C0 calls it).
+    bool HasDefault();
 
-    bool unk4;
-    unsigned int nameId;
-    bool valid;
+    bool flag4;           // +0x04: set once a default is read
+    unsigned int nameId;  // +0x08
+    bool valid;           // +0x0C
 };
+
 }

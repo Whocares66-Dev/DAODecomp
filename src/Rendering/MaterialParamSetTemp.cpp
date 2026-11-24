@@ -8,23 +8,7 @@
 // and string types. Keep those layout-specific declarations local to its model.
 #include "../../include/Graphics/MaterialParamSetTemp.h"
 
-#define std MaterialParamStorage
-#define ECBase MaterialParamStrings
-#pragma push_macro("DAO_DECL_WSTRING")
-
-#pragma push_macro("DAO_DECL_ECSTRING")
-#undef DAO_DECL_ECSTRING
-#pragma push_macro("DAO_DECL_MATERIALBUILDERTEMP")
-#undef DAO_DECL_MATERIALBUILDERTEMP
-#pragma push_macro("DAO_DECL_MATERIALPARAMTEMP")
-#undef DAO_DECL_MATERIALPARAMTEMP
 #include "Graphics/MaterialParamTemp.h"
-#pragma pop_macro("DAO_DECL_MATERIALPARAMTEMP")
-#pragma pop_macro("DAO_DECL_MATERIALBUILDERTEMP")
-#pragma pop_macro("DAO_DECL_ECSTRING")
-#pragma pop_macro("DAO_DECL_WSTRING")
-#undef ECBase
-#undef std
 
 #define std MaterialInternalParamStorage
 #define ECBase MaterialInternalParamStrings
