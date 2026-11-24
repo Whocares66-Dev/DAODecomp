@@ -1,38 +1,17 @@
 #include "Math/Vector4f.h"
+#include "Math/Float4.h"
 #include <windows.h>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include "Vec4Vector.h"  // verified class header (tools/adopt.py)
 
-
-namespace std {
-    template<class T> class vector {
-    public:
-        T* first;
-        T* last;
-        T* end;
-        vector(unsigned int count);
-        void push_back(const T& value);
-        void _Tidy() throw();
-        ~vector() { _Tidy(); }
-    };
-
-    class wstring {
-    public:
-        int pad[7];
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
-}
-
-struct TintMaskValues {
-    std::vector<Math::Vector4f> vector;
-    int pad;
-    TintMaskValues(unsigned int n) : vector(n) {}
-};
+// The exe calls this instantiation's push_back as a function of its own.
+template<> void std::vector<Math::Float4>::push_back(const Math::Float4& value);
 
 namespace Graphics {
     class MaterialObjectInstance {
     public:
-        void SetVector4ArrayParameter(std::wstring* name, Vec4Vector* value, bool byReference);
+        void SetVector4ArrayParameter(ECBase::ECString* name, ECBase::ECDynArray<Math::Float4>* value, bool byReference);
     };
 }
 
@@ -52,25 +31,30 @@ public:
     bool SetTintMaskColors(void* node, void* tintBlock);
 };
 
+// The parameter name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie).
+static __forceinline void SetVector4Array(ObjectWithMaterial* node, const ECBase::ECString& name,
+                                          ECBase::ECDynArray<Math::Float4>* values)
+{
+    node->GetMaterialInstance()->SetVector4ArrayParameter((ECBase::ECString*)&name, values, false);
+}
+
 // FUNCTION: 0x00A604A0
 bool AnimBase::SetTintMaskColors(void* node, void* tintBlock)
 {
     if (node != 0) {
-        TintMaskValues storage(0);
-        std::vector<Math::Vector4f>& values = storage.vector;
+        ECBase::ECDynArray<Math::Float4> values(0);
         reinterpret_cast<Vec4Vector*>(&values)->Reserve(10);
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x1c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x2c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x4c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x8c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x5c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x9c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x6c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0xac));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x3c));
-        values.push_back(*(Math::Vector4f*)((char*)tintBlock + 0x7c));
-        std::wstring name(L"mml_vTintMaskColours");
-        ((ObjectWithMaterial*)node)->GetMaterialInstance()->SetVector4ArrayParameter(&name, reinterpret_cast<Vec4Vector*>(&values), false);
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x1c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x2c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x4c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x8c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x5c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x9c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x6c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0xac));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x3c));
+        values.push_back(*(Math::Float4*)((char*)tintBlock + 0x7c));
+        SetVector4Array((ObjectWithMaterial*)node, L"mml_vTintMaskColours", &values);
     }
     return true;
 }
