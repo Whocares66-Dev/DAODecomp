@@ -1,6 +1,10 @@
 #include <windows.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 
-extern void* g_fmodEventSystem;
+extern FMOD::EventSystem* g_fmodEventSystem;
 void __cdecl operator delete(void* p) throw();
 
 namespace EclipsePrivate {
@@ -27,27 +31,23 @@ struct FmodName {
 
 class CContentRenderer_FMOD {
 public:
-    bool SetCategoryPaused(int id, int paused);
+    bool SetCategoryPaused(int id, bool paused);
 };
 }
 
-typedef int (__stdcall *FmodGetCategoryFn)(void* self, const char* name, void** out);
-typedef int (__stdcall *FmodSetPausedFn)(void* self, int paused);
-
 // FUNCTION: 0x005C1A70
-bool EclipsePrivate::CContentRenderer_FMOD::SetCategoryPaused(int id, int paused)
+bool EclipsePrivate::CContentRenderer_FMOD::SetCategoryPaused(int id, bool paused)
 {
-    void* category;
+    FMOD::EventCategory* category;
     FmodName name(id);
     const char* s = *(const char**)name.buf;
     if (name.cap < 16) {
         s = name.buf;
     }
-    void* sys = g_fmodEventSystem;
-    int r = ((FmodGetCategoryFn)(*(void***)sys)[14])(sys, s, &category);
-    if (r == 0) {
-        void** cvt = *(void***)category;
-        bool ok = ((FmodSetPausedFn)cvt[11])(category, paused) == 0;
+    FMOD::EventSystem* sys = g_fmodEventSystem;
+    FMOD_RESULT r = sys->getCategory(s, &category);
+    if (r == FMOD_OK) {
+        bool ok = category->setPaused(paused) == FMOD_OK;
         return ok;
     }
     return false;

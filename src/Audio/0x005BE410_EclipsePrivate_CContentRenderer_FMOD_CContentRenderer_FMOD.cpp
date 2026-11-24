@@ -36,7 +36,7 @@ public:
     virtual void* CreateContent();
     virtual EclipsePrivate::CMusicThemeContent_FMOD* CreateMusicThemeContent();
     virtual void SetCategory();
-    virtual bool SetCategoryPaused(int id, int paused);
+    virtual bool SetCategoryPaused(int id, bool paused);
     virtual bool SetReverb(void* nameWString, float unused, float time);
     virtual void SetReverbPresets(void* names);
     virtual void GetProjectEventNames();
