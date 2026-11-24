@@ -182,6 +182,7 @@ def main():
     ap.add_argument('--threshold', type=float, default=0.5)
     ap.add_argument('--min-tokens', type=int, default=24)
     ap.add_argument('--mode', default='both')
+    ap.add_argument('--by', default='norm', choices=['norm', 'strict'], help='which score the threshold applies to')
     ap.add_argument('--all', action='store_true', help='list every function, not only the flagged ones')
     a = ap.parse_args()
     root = os.environ.get('DAO_SDK_TREE')
@@ -207,15 +208,16 @@ def main():
             nc = sum(1 for s in tn if s in nrm) / len(tn)
             tot += 1
             isshort = nb < a.min_tokens
+            key = sc if a.by == 'strict' else nc
             if isshort:
                 short += 1
-            elif nc >= a.threshold:
+            elif key >= a.threshold:
                 flagged += 1
                 bad += 1
-            worst = max(worst, nc if not isshort else 0)
-            if a.all or (nc >= a.threshold and not isshort):
+            worst = max(worst, key if not isshort else 0)
+            if a.all or (key >= a.threshold and not isshort):
                 print('%s  %-6s strict=%.2f norm=%.2f tokens=%d %s' % (
-                    os.path.basename(f), 'SHORT' if isshort else ('FLAG' if nc >= a.threshold else 'ok'),
+                    os.path.basename(f), 'SHORT' if isshort else ('FLAG' if key >= a.threshold else 'ok'),
                     sc, nc, nb, name))
         print('%s: %d functions scored, %d short, %d flagged (norm >= %.2f), worst norm %.2f' % (
             os.path.basename(f), tot, short, flagged, a.threshold, worst))
