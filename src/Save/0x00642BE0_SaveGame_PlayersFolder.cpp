@@ -1,30 +1,21 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace ECFileAccess {
 class Aliases {
 public:
     static Aliases* Get();
-    std::wstring* Find(const std::wstring& name);
+    ECBase::ECString* Find(const ECBase::ECString& name);
 };
 }
 
 class SaveGame {
 public:
-    static std::wstring __cdecl PlayersFolder();
+    static ECBase::ECString __cdecl PlayersFolder();
 };
 
 // FUNCTION: 0x00642BE0
-std::wstring __cdecl SaveGame::PlayersFolder()
+ECBase::ECString __cdecl SaveGame::PlayersFolder()
 {
-    std::wstring name(L"PLAYERS");
-    return std::wstring(*ECFileAccess::Aliases::Get()->Find(name));
+    return ECBase::ECString(*ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
 }

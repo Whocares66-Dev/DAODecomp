@@ -1,11 +1,6 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Graphics {
 class IBaseObject : public IMemoryFootprint {
@@ -68,7 +63,7 @@ public:
     virtual void ReleaseDependents();
     virtual void RebindDependents();
     virtual void AttachToObjectNodeByHandle();
-    virtual bool AttachToObjectNode(void* self, void* node, std::wstring* name, int a, int b);
+    virtual bool AttachToObjectNode(void* self, void* node, const ECBase::ECString& name, int a, int b);
 };
 }
 
@@ -84,7 +79,7 @@ public:
     virtual void vfunction1();
     virtual void GetAnimationTask();
     virtual void UpdateAnimationNow();
-    virtual void* FindNodeByName(std::wstring* name);
+    virtual void* FindNodeByName(const ECBase::ECString& name);
     void SetForceUpdate(bool force);
     bool AttachEffectObject(void* effectObject);
 private:
@@ -116,10 +111,8 @@ bool GraphicsStructures::Object::AttachEffectObject(void* effectObject)
     }
     void* node;
     {
-        std::wstring a(L"GOB");
-        node = ((GraphicsStructures::Object*)((char*)this - 8))->FindNodeByName(&a);
+        node = ((GraphicsStructures::Object*)((char*)this - 8))->FindNodeByName(L"GOB");
     }
-    std::wstring b(L"GOB");
-    ((Graphics::IBaseObject*)effectObject)->AttachToObjectNode((char*)this - 8, node, &b, 0, 0);
+    ((Graphics::IBaseObject*)effectObject)->AttachToObjectNode((char*)this - 8, node, L"GOB", 0, 0);
     return true;
 }

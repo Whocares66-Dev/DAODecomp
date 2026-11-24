@@ -1,16 +1,11 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x007B1880 CharGen::ReleaseRims.
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace ECResMan {
 struct ResMan {
-    bool ReleaseRim(void* name);
+    bool ReleaseRim( const ECBase::ECString& name);
 };
 ResMan* Manager();
 }
@@ -26,7 +21,6 @@ public:
 void CharGen::ReleaseRims()
 {
     for (unsigned i = 0; i < s_rimCount; ++i) {
-        std::wstring name(s_rimNames[i]);
-        ECResMan::Manager()->ReleaseRim(&name);
+        ECResMan::Manager()->ReleaseRim(s_rimNames[i]);
     }
 }

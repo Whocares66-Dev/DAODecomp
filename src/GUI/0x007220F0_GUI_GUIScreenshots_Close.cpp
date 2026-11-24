@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x007220F0 GUI::GUIScreenshots::Close.
 
-namespace std {
-class wstring {
-public:
-    int pad0[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class ECResMan {
 public:
@@ -15,7 +9,7 @@ public:
     public:
         void ReleaseSource();
     };
-    static ResMan* __stdcall Manager(const std::wstring& name);
+    static ResMan* __stdcall Manager(const ECBase::ECString& name);
 };
 
 namespace GUI {
@@ -40,6 +34,5 @@ void GUI::GUIScreenshots::Close()
     SaveChangedDescriptions();
     ClearLists();
     GUIScene::Close();
-    std::wstring s(L"SCREENSHOTS:");
-    ECResMan::Manager(s)->ReleaseSource();
+    ECResMan::Manager(L"SCREENSHOTS:")->ReleaseSource();
 }

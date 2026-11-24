@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006BE330 CCCreature::HandleMessage_EquipItemMessage.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class CCItem {
 public:
@@ -27,7 +21,7 @@ namespace GUI {
 class GUIManager {
 public:
     static GUIManager* Get();
-    void PlayGUISound(int row, std::wstring* column);
+    void PlayGUISound(int row, const ECBase::ECString& column);
 };
 }
 
@@ -111,8 +105,7 @@ bool CCCreature::HandleMessage_EquipItemMessage(EquipMessage* msg)
         InventoryFlagsGuard guard;
         if (Equip(item, msg->value, -1))
         {
-            std::wstring click(L"Click");
-            GUI::GUIManager::Get()->PlayGUISound(row, &click);
+            GUI::GUIManager::Get()->PlayGUISound(row, L"Click");
         }
         return true;
     }

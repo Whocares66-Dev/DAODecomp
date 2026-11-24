@@ -1,11 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class CClientExoApp {
 public:
@@ -28,7 +22,7 @@ class Alert {
 public:
     int pad0[0x170 / 4];
     QuestSlot questSlot;  // +0x170
-    void SetQuest(void* questResRef, void* questName, bool questCompleted);
+    void SetQuest(void* questResRef, const ECBase::ECString& questName, bool questCompleted);
 };
 
 class NotifList {
@@ -56,8 +50,7 @@ void Notifications::AddCodexAlert(unsigned int entry, unsigned int flag)
         if (a != 0)
         {
             {
-                std::wstring empty("");
-                a->SetQuest((void*)entry, &empty, false);
+                a->SetQuest((void*)entry, "", false);
             }
             a->questSlot.SetFlag(flag);
             alerts.Refresh();

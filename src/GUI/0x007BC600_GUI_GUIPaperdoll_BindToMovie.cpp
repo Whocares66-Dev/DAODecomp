@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Multithreading {
 template <class T>
@@ -25,7 +19,7 @@ public:
 
 class GuiMovie {
 public:
-    Multithreading::SynchSafePointer<int> BindRenderTargetImage(std::wstring* imageName, int width, int height);
+    Multithreading::SynchSafePointer<int> BindRenderTargetImage(const ECBase::ECString& imageName, int width, int height);
 };
 
 namespace GUI {
@@ -47,6 +41,5 @@ void GUI::GUIPaperdoll::BindToMovie(void* movie)
         SetTextureHandle(Multithreading::SynchSafePointer<int>(movie));
         return;
     }
-    std::wstring name(L"paperdoll");
-    SetTextureHandle(((GuiMovie*)movie)->BindRenderTargetImage(&name, field_0x2D4, field_0x2D8));
+    SetTextureHandle(((GuiMovie*)movie)->BindRenderTargetImage(L"paperdoll", field_0x2D4, field_0x2D8));
 }

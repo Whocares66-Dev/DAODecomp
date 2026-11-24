@@ -1,16 +1,9 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class CResGFF {
 public:
-    std::wstring ReadFieldCExoString(void* structRef, const char* label, int* success, const std::wstring& def);
+    ECBase::ECString ReadFieldCExoString(void* structRef, const char* label, int* success, const ECBase::ECString& def);
     int ReadFieldINT(void* structRef, const char* label, int* success, int defaultValue);
     float ReadFieldFLOAT(void* structRef, const char* label, int* success, float defaultValue);
 };
@@ -23,7 +16,7 @@ public:
 class CCSoundObject : public CCObject {
 public:
     int pad0[0x444 / 4];
-    std::wstring sound;
+    ECBase::ECString sound;
     int pad2[(0x47C - 0x460) / 4];
     float volume;
     float pitch;
@@ -50,8 +43,7 @@ int CCSoundObject::ReadFields(void* reader, void* structRef, int mode)
     CResGFF* gff = (CResGFF*)reader;
     SetActive(gff->ReadFieldINT(structRef, "Active", &success, active) != 0);
     {
-        std::wstring def(L"");
-        sound = gff->ReadFieldCExoString(structRef, "Sound", &success, def);
+        sound = gff->ReadFieldCExoString(structRef, "Sound", &success, L"");
     }
     volume = gff->ReadFieldFLOAT(structRef, "Volume", &success, 0.0f);
     pitch = gff->ReadFieldFLOAT(structRef, "Pitch", &success, 0.0f);

@@ -1,15 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006DC680 GameModeMovie::PlayMovie.
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[5];
-    unsigned unk14;
-    int pad1;
-};
-}
+
 
 class GameModeController {
 public:
@@ -27,7 +19,7 @@ extern CClientExoApp* g_clientExoApp;
 class SoundManager {
 public:
     static void* Get();
-    void PlayOneShot(std::wstring* name, void* a, bool b, unsigned* c);
+    void PlayOneShot(const ECBase::ECString& name, void* a, bool b, unsigned* c);
 };
 
 class GameModeMovie {
@@ -36,21 +28,20 @@ public:
     bool playing;
     char pad1[0x14];
     bool disabled;
-    void QueueMovie(std::wstring* name);
-    void PlayMovie(std::wstring* name);
+    void QueueMovie(ECBase::ECString* name);
+    void PlayMovie(ECBase::ECString* name);
 };
 
 // FUNCTION: 0x006DC680
-void GameModeMovie::PlayMovie(std::wstring* name)
+void GameModeMovie::PlayMovie(ECBase::ECString* name)
 {
     if (!disabled) {
-        if (name->unk14 > 0u) {
+        if (name->size() > 0u) {
             QueueMovie(name);
         }
         g_clientExoApp->gameModeController->SetGameMode(10, 0, 0);
         {
-            std::wstring s(L"audio_categories/ducking/OnMovie");
-            ((SoundManager*)SoundManager::Get())->PlayOneShot(&s, 0, false, 0);
+            ((SoundManager*)SoundManager::Get())->PlayOneShot(L"audio_categories/ducking/OnMovie", 0, false, 0);
         }
         playing = true;
     }

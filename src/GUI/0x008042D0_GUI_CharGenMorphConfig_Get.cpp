@@ -1,18 +1,12 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace GUI {
 class CharGenMorphConfig {
 public:
     CharGenMorphConfig();
     ~CharGenMorphConfig();
-    bool Load(void* resourceName);
+    bool Load( const ECBase::ECString& resourceName);
     static void* Get();
 };
 }
@@ -24,8 +18,7 @@ void* __cdecl GUI::CharGenMorphConfig::Get()
     static GUI::CharGenMorphConfig s_instance;
     if (!s_loaded) {
         {
-            std::wstring name(L"CharGenMorphCfg.xml");
-            s_instance.Load(&name);
+            s_instance.Load(L"CharGenMorphCfg.xml");
         }
         s_loaded = true;
     }

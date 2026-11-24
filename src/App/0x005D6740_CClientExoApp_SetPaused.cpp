@@ -1,20 +1,14 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x005D6740 CClientExoApp::SetPaused.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class SoundManager {
 public:
     static SoundManager* Get();
-    bool SetCategoryPaused(const std::wstring& categoryName, bool paused);
-    void StopByPath(const std::wstring& path);
-    void PlayOneShot(const std::wstring& path, void* pos, bool loadProject, void* params);
+    bool SetCategoryPaused(const ECBase::ECString& categoryName, bool paused);
+    void StopByPath(const ECBase::ECString& path);
+    void PlayOneShot(const ECBase::ECString& path, void* pos, bool loadProject, void* params);
 };
 
 class BoolAttribute {
@@ -113,18 +107,18 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
         GameModeController* controller = gameModeController;
         int mode = controller->currentMode;
         if (mode == 1 || mode == 0 || mode == 2 || mode == 4 || mode == 5) {
-            { std::wstring name(L"audio_categories/ducking/OnGamePause"); SoundManager::Get()->PlayOneShot(name, 0, false, 0); }
+            {SoundManager::Get()->PlayOneShot(L"audio_categories/ducking/OnGamePause", 0, false, 0); }
         }
         if (mode == 3) {
-            { std::wstring name(L"VOambient"); SoundManager::Get()->SetCategoryPaused(name, true); }
-            { std::wstring name(L"VOconversation"); SoundManager::Get()->SetCategoryPaused(name, true); }
-            { std::wstring name(L"VOnarration"); SoundManager::Get()->SetCategoryPaused(name, true); }
+            {SoundManager::Get()->SetCategoryPaused(L"VOambient", true); }
+            {SoundManager::Get()->SetCategoryPaused(L"VOconversation", true); }
+            {SoundManager::Get()->SetCategoryPaused(L"VOnarration", true); }
         }
     } else {
-        { std::wstring name(L"audio_categories/ducking/OnGamePause"); SoundManager::Get()->StopByPath(name); }
-        { std::wstring name(L"VOambient"); SoundManager::Get()->SetCategoryPaused(name, false); }
-        { std::wstring name(L"VOconversation"); SoundManager::Get()->SetCategoryPaused(name, false); }
-        { std::wstring name(L"VOnarration"); SoundManager::Get()->SetCategoryPaused(name, false); }
+        {SoundManager::Get()->StopByPath(L"audio_categories/ducking/OnGamePause"); }
+        {SoundManager::Get()->SetCategoryPaused(L"VOambient", false); }
+        {SoundManager::Get()->SetCategoryPaused(L"VOconversation", false); }
+        {SoundManager::Get()->SetCategoryPaused(L"VOnarration", false); }
     }
     pausedFlag.vf21(paused);
     secondPausedFlag.vf21(param2);

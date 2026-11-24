@@ -1,10 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
+
 template<class T> class vector {
 public:
     int pad[4];
@@ -86,7 +82,7 @@ public:
     virtual void unk18();
     virtual void unk19();
     virtual void unk20();
-    virtual void SetText(const std::wstring& s);
+    virtual void SetText(const ECBase::ECString& s);
 };
 
 namespace GUI {
@@ -122,7 +118,6 @@ bool GUI::GUILogin::HandleMessage_CancelAccountCreationMessage(void* message) {
         widget258.unk21(0);
         widget268.unk21(0);
     }
-    std::wstring s(L"");
-    sink138.SetText(s);
+    sink138.SetText(L"");
     return true;
 }

@@ -1,11 +1,5 @@
-namespace std {
-    class wstring {
-    public:
-        int pad[7];
-        wstring(const char* text);
-        ~wstring();
-    };
-}
+#include "ECBase/ECString.h"
+
 
 class Stub {
 public:
@@ -15,7 +9,7 @@ public:
 namespace GUI {
     class GUISystem {
     public:
-        void SetDefaultCursorName(const std::wstring& name);
+        void SetDefaultCursorName(const ECBase::ECString& name);
     };
 
     class DragonAgeGUISystem {
@@ -27,16 +21,15 @@ namespace GUI {
         virtual ~DragonAgeGUISystem();
         char pad0[0x190];
         Stub unk194;
-        void SetDefaultCursorName(const std::wstring& name);
+        void SetDefaultCursorName(const ECBase::ECString& name);
     };
 }
 
 // FUNCTION: 0x0060BBC0
-void GUI::DragonAgeGUISystem::SetDefaultCursorName(const std::wstring& name)
+void GUI::DragonAgeGUISystem::SetDefaultCursorName(const ECBase::ECString& name)
 {
     if (unk194.GetByte_0xC()) {
-        std::wstring hand("hand2");
-        ((GUISystem*)this)->SetDefaultCursorName(hand);
+        ((GUISystem*)this)->SetDefaultCursorName("hand2");
         return;
     }
     ((GUISystem*)this)->SetDefaultCursorName(name);

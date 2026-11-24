@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006931E0 TutorialControl::RefreshPopup.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class GuiSystem {
 public:
@@ -33,7 +27,7 @@ public:
     virtual void vf13();
     virtual void vf14();
     virtual void vf15();
-    virtual void CallRefresh(int id, std::wstring* layer, std::wstring* arg);
+    virtual void CallRefresh(int id, const ECBase::ECString& layer, const ECBase::ECString& arg);
 };
 
 class CClientExoApp {
@@ -54,8 +48,6 @@ void TutorialControl::RefreshPopup()
 {
     GuiSystem* gui = g_clientExoApp->guiSystem;
     if (gui != 0) {
-        std::wstring empty(L"");
-        std::wstring layer(L"PopupLayer.RefreshTrainingTutorial");
-        gui->CallRefresh(0x1e, &layer, &empty);
+        gui->CallRefresh(0x1e, L"PopupLayer.RefreshTrainingTutorial", L"");
     }
 }

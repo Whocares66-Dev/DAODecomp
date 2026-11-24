@@ -1,11 +1,6 @@
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
-namespace std {
-    struct wstring {
-        int pad[7];
-        wstring(const wchar_t* s);
-        ~wstring();
-    };
-}
+#include "ECBase/ECString.h"
+
 
 class AnimBase {
 public:
@@ -34,7 +29,7 @@ public:
     virtual void PlayAnimationById(int row, float a, float b, float c, float d, void* e, bool f);
     virtual void vf5C();
     virtual void StopAnimationById(int row);
-    bool HasAnimationById(int row, std::wstring* name);
+    bool HasAnimationById(int row, const ECBase::ECString& name);
     int GetNodeLengthById(int row);
 };
 
@@ -86,8 +81,7 @@ void PartLookAtController::StartClips()
     host->StopAnimationById(settings->upRow);
     host->StopAnimationById(settings->downRow);
     {
-        std::wstring name(L"");
-        hasClips = host->HasAnimationById(settings->centreRow, &name);
+        hasClips = host->HasAnimationById(settings->centreRow, L"");
     }
     if (hasClips) {
         int len = host->GetNodeLengthById(settings->centreRow);

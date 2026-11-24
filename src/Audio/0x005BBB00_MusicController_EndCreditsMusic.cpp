@@ -1,15 +1,9 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class MusicThemeWrapper {
 public:
-    bool SetTrack(void* track, bool flag, bool force);
+    bool SetTrack( const ECBase::ECString& track, bool flag, bool force);
 };
 
 class MusicController {
@@ -20,7 +14,7 @@ public:
     char pad1[0x94 - 0x5c];
     unsigned char endOfGameCredits;
 
-    bool SetTheme(void* name, bool oneShot);
+    bool SetTheme( const ECBase::ECString& name, bool oneShot);
     void EndCreditsMusic();
 };
 
@@ -29,12 +23,10 @@ void MusicController::EndCreditsMusic()
 {
     if (endOfGameCredits != 0) {
         {
-            std::wstring name(L"music/_menu");
-            SetTheme(&name, false);
+            SetTheme(L"music/_menu", false);
         }
         endOfGameCredits = 0;
     } else if (theme != 0) {
-        std::wstring track(L"main");
-        theme->SetTrack(&track, false, false);
+        theme->SetTrack(L"main", false, false);
     }
 }

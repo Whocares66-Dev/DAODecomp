@@ -1,10 +1,5 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class GuiMovie {
 public:
@@ -14,7 +9,7 @@ public:
 namespace GUI {
 class ScaleformManager {
 public:
-    GuiMovie* FindMovie(const std::wstring& name);
+    GuiMovie* FindMovie(const ECBase::ECString& name);
 };
 
 class GUIWorldMap {
@@ -33,8 +28,7 @@ bool GUI::GUIWorldMap::PollTravelDone()
     int buf[4];
     GuiMovie* movie;
     {
-        std::wstring name(L"WorldMap");
-        movie = g_scaleformManager->FindMovie(name);
+        movie = g_scaleformManager->FindMovie(L"WorldMap");
     }
     if (movie != 0) {
         buf[0] = 0;

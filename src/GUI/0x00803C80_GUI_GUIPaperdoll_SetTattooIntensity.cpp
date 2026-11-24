@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern char DAT_00c3955c;
@@ -35,9 +29,9 @@ public:
     int unk284;
     float unk288;
     char pad1[0x2c0 - 0x28c];
-    struct TattooEntry { std::wstring name; int component; };
+    struct TattooEntry { ECBase::ECString name; int component; };
     ECBase::ECDynArray<TattooEntry> tattoos;
-    void SetMorphMaterialFloat(void* part, void* parameter, int component, float value);
+    void SetMorphMaterialFloat( const ECBase::ECString& part, const ECBase::ECString& parameter, int component, float value);
     void QueueMorphUpdate();
     void SetTattooIntensity(float value);
 };
@@ -53,9 +47,7 @@ void GUI::GUIPaperdoll::SetTattooIntensity(float value)
             {
                 int comp = tattoos[(unsigned)unk280].component;
                 {
-                    std::wstring a(L"mml_vTattooParameters");
-                    std::wstring b(L"FaceM1");
-                    SetMorphMaterialFloat(&b, &a, comp, unk288);
+                    SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", comp, unk288);
                 }
                 QueueMorphUpdate();
             }

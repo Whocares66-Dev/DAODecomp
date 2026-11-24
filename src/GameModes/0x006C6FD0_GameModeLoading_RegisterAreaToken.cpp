@@ -1,19 +1,13 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006C6FD0 GameModeLoading::RegisterAreaToken.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace SmartData {
 class TokenManager {
 public:
     static TokenManager* Get();
-    void RegisterToken(void* name, void* value);
+    void RegisterToken( const ECBase::ECString& name, void* value);
 };
 }
 
@@ -88,8 +82,7 @@ void GameModeLoading::RegisterAreaToken()
     if (c != 0) {
         char* area = (char*)c->vfA0();
         if (area != 0) {
-            std::wstring name(L"Area");
-            SmartData::TokenManager::Get()->RegisterToken(&name, area + 0xd4);
+            SmartData::TokenManager::Get()->RegisterToken(L"Area", area + 0xd4);
         }
     }
     Journal* j = g_clientExoApp->GetJournal();

@@ -1,16 +1,11 @@
 #include "GraphicsStructures/IObjectNodeMesh.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Graphics {
 class MaterialObjectInstance {
 public:
-    void SetParameter(std::wstring* name, void* value, int index);
+    void SetParameter(const ECBase::ECString& name, void* value, int index);
 };
 
 class IRenderableNode {
@@ -40,8 +35,7 @@ bool GraphicsStructures::IObjectNodeMesh::SetColor(void* value)
     ObjectNodeMesh* self = static_cast<ObjectNodeMesh*>(this);
     Graphics::MaterialObjectInstance* m = (Graphics::MaterialObjectInstance*)self->GetMaterialInstance();
     if (m != 0) {
-        std::wstring name(L"color");
-        m->SetParameter(&name, value, 0);
+        m->SetParameter(L"color", value, 0);
     }
     return true;
 }

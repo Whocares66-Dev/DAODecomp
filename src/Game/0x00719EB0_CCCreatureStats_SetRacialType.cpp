@@ -1,17 +1,12 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class LocString {
 public:
     int unk0;
     unsigned stringId;
-    LocString* AssignText(const std::wstring& text);
+    LocString* AssignText(const ECBase::ECString& text);
 };
 
 class Stub {
@@ -102,8 +97,7 @@ void CCCreatureStats::SetRacialType(int race)
         else
         {
             {
-            std::wstring s(L"Failed race name lookup!");
-            ((LocString*)((Stub*)&raceName)->GetAddress_0xC())->AssignText(s);
+            ((LocString*)((Stub*)&raceName)->GetAddress_0xC())->AssignText(L"Failed race name lookup!");
             }
             raceName.NotifyObservers();
         }

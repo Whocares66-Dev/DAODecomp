@@ -1,21 +1,13 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00752CD0 CCItem::HandleMessage_RepairItemMessage.
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int bufOrPtr[5];
-    unsigned int size;
-    unsigned int capacity;
-};
-}
+
 
 namespace GUI {
 class GUIManager {
 public:
     static GUIManager* Get();
-    void PlayGUISound(int row, std::wstring* column);
+    void PlayGUISound(int row, const ECBase::ECString& column);
 };
 }
 
@@ -56,8 +48,7 @@ public:
 bool CCItem::HandleMessage_RepairItemMessage(void* message)
 {
     {
-        std::wstring column(L"Click");
-        GUI::GUIManager::Get()->PlayGUISound(0x4d, &column);
+        GUI::GUIManager::Get()->PlayGUISound(0x4d, L"Click");
     }
     damaged.Slot21(0);
     return true;
