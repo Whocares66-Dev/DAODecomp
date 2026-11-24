@@ -29,4 +29,4 @@ These are messages: a coordinator's checked findings, sent once with a cross-ses
 They stay local. The method behind each is in the message and in CLAUDE.md ("Naming inconsistencies": check a claim
 in the exe before sending it). `udk-gfx-names.tsv` holds the `Class::member` strings in the Scaleform tool exes of
 UDK 2010-05/2010-08 (GFx 3.2.82 / 3.3.85, archive.org), compared with DAOrigins.exe's strings. Those are candidate
-names only. The leaked Scaleform source repositories on GitHub are not used.
+names only.
