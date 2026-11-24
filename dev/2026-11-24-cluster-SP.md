@@ -219,3 +219,101 @@ structs.csv evidence (for addr-lib):
 
 Measured: the three changed files (the new headers' only includers) against master's own results: MATCH before
 (through private views) and MATCH after; nothing else includes the new headers, no stand-ins added.
+
+## SP5 (fifth pass: MaterialObject, Map's constructor form, the remaining chain)
+
+| | After SP4 | After SP5 |
+|---|---:|---:|
+| src files with a private `SynchSafePointer` (`class` or `struct SynchSafePointer`, this pass's pattern; the survey's older one gave 51) | 83 | 83 |
+| include/ headers with a private `SynchSafePointer` (same pattern) | 11 | 11 |
+| files with a private `SynchSafePointerList(Base)` outside the two list headers | 4 | 4 (LoadVertexShader, AnimationTree.h, Texture.h, Mesh.h) |
+| units on the legacy branch (`DAO_SSPL_LEGACY`) | 7 | 6 (MaterialObject's constructor left) |
+| MaterialObject files on a private view of the class | 44 | 30 |
+
+- **Map's constructor form, settled from the exe.** `Graphics::MaterialObject`'s two maps are built by out-of-line
+  constructors that take the default **by value** (ret 0x10): 0x00501F00 (`Map<unsigned int, ECDynArray<Float4>>`:
+  `ECDynArray(0)` at 0x00501F61, then `ECDynArray::operator=` 0x004F3CE0 on the argument, the argument destroyed with
+  0x0046C760) and 0x005010F0 (`Map<unsigned int, Float4>`: the copy constructor 0x00933D70 on the member at +0x10).
+  The float, uint and pointer maps are inline there (`fldz; fstp [edi+0x10]`, `mov [edi+0x10],ebp`). include/Map.h's
+  `explicit Map(const V&)` is now `explicit Map(V value) { defaultValue = value; }`, and MaterialObject.h declares the
+  two out-of-line forms as explicit specializations (declared only, so the calls stay calls). The caller builds the
+  argument in the pushed slot (`sub esp,0x10; ... call 0x0046C3B0`), as the by-value form does.
+  Reach of the Map.h change (every unit reaching Map.h, MaterialObject.h or MaterialParameterNames.h: 92 units, against
+  an export of master 552921890 checked the same way): MATCH 245 -> 246 (the constructor 0x00502220), nothing worse,
+  nothing newly failing. Map.h also gained `ValuePtr(const Iterator&)` (an inline checked dereference; unused so far, the
+  Find* functions below tried it).
+- **The vector map's element type is `Math::Float4`, not `VectorUA4f`.** The by-value argument of 0x005010F0 is pushed
+  (`sub esp,0x10` at 0x00502314) with no constructor call; `VectorUA4f()` is the out-of-line 0x004621A0, so the type is
+  the trivially constructed 16-byte `Float4` (the library already names 0x0046C3B0 `ECDynArray<Math::Float4>`'s
+  constructor, which the array default and the declared-texture array share).
+- **New include/Graphics/MaterialObject.h** (0x158, fields as in structs.csv; plus `serial` +0x11C, `field10/14/18`,
+  `semantic` +0x74): SynchSafePointerList<MaterialObject> and IMemoryFootprint bases as before. Its constructor
+  0x00502220 is on it with the real ECString, ECDynArray, SynchSafePointer, TextureParameterMap and Map: **MATCH**
+  (master: DIFFERS, score 4, a name complaint on the fake vector). Declared out of line as the exe calls them:
+  `ECDynArray<MaterialTextureDeclaration>::ECDynArray(unsigned)` 0x00500BB0, `::Clear(bool)`,
+  `std::vector<MaterialTextureDeclaration>::_Tidy()` 0x004FFE60, with `~ECDynArray` inline (as D3DPixelShader.h does).
+- **13 member files converted to the header, all MATCH:** GetResourceContext 0x004FE900, GetDeclaredTextures
+  0x004FE910, SetOverride 0x004FE930, SetSemantic 0x004FE940, HasVector4Parameter 0x004FF370, HasVector4ArrayParameter
+  0x004FF3B0, HasFloatParameter 0x004FF3F0, HasMatrixParameter 0x004FF430, SetFloatParameter 0x00500FD0,
+  SetSoundTypeParameter 0x00501010, SetVector4ArrayParameter 0x00502770, ClearParameters 0x00501A50 (the real Map's
+  Begin/Value/Next walks), ApplyParamDefaults 0x005028C0. The id lookup keeps the original's reuse of the parameter slot:
+  `names = Get(); name = (void*)names->GetOrAddId(name);` as two statements (one expression hoists the argument load
+  before the call). `MaterialParameterNames::FindId` 0x005067A0 is declared in its header now.
+- **Tried, not moved (file kept as on master):**
+  - FindFloatParameter 0x004FF250 (score 27), FindVector4Parameter 0x004FF2C0 and FindVector4ArrayParameter 0x004FF730
+    (score 47): on the real Map everything up to the iterator check matches; the exe's checked dereference loads the
+    iterator's container into edi and the node into esi (`push edi` before the loads) where ours loads esi first; four
+    source shapes (`*it`, `->`, a pointer local, early return) and `Map::ValuePtr` give the same order. Master's files
+    match through a volatile-read private iterator.
+  - SetVector4Parameter 0x005015D0: 0 bytes differ with `vector4Defaults.entries[id].Math::Float4::Float4(v)` (the copy
+    constructor 0x00933D70 on the `operator[]` result), but the name check fails: the library names 0x00500B20
+    `std::map<unsigned int,Math::VectorUA4f>::operator[]`.
+  - ~MaterialObject 0x00502430 on the real header: **0 bytes differ**, only the name check fails (score 4): 0x00501610
+    is the `std::_Tree` `erase(first,last)` called from the map's inline destructor, which the library names
+    `Map<unsigned int,ECDynArray<VectorUA4f>>::erase(first,last)`. Master matches through a fake Map with a
+    hand-written destructor, so the file stays on master (and on the legacy branch) until that name is fixed. The real
+    version, ready to flip: `#include "Graphics/MaterialObject.h"`, `int Graphics::MaterialObject::s_instanceCount;`,
+    `// FUNCTION: 0x00502430` `Graphics::MaterialObject::~MaterialObject() { ClearParameters(); --s_instanceCount; }`.
+  - Texture.h onto the real list and SynchSafePointer headers (14 includers): 7 fail to compile because each carries its
+    own private `SynchSafePointer` template (LockMaskTextures, MakeTextureHandle, GetMemoryFootprint,
+    LoadTextureResource, CreateRenderTarget, QueueLoad, TextureLoadTask.cpp; TextureLoadTask.h declares a non-template
+    one). Reverted (MATCH 27 -> 18 over the 14 units): the private copies go file by file with their classes.
+- **Not done (listed):** the shader manager's per-function files (GetVertexShader 0x004FE7F0 / GetPixelShader 0x004FE680)
+  and MaterialStateManager.h (five includers, four fake `std::vector` specializations, its own MaterialState and
+  MaterialSamplerState with a 0x40-byte MaterialStateEntry where the real sampler state is 0x44); the real
+  `Graphics::GraphicsDriver` header (97 slots); AnimationManager::GetTree (AnimationTree.h has a fake `std::vector` and a
+  private list; 12 includers), BuildPrimitiveBlueprint (Mesh.h and MeshChunk.h carry a private list and ECDynArray; the
+  file stacks four macro renames), ~Morph (private std::list/pair/wstring in the file; SP2's list::clear inlining
+  question), PendingLoads::QueueLoad (private SynchSafePointer/ResourceHandle, a fake hash_map and a copy of
+  TextureLoadTask in the file; Texture.h above). The other ObjectBlueprint users and the 17 MaterialObject files not
+  converted (Find*, SetVector4Parameter, SetMatrixParameter, SetMaterial, texture parameters, ProvideParameter,
+  CollectResourceFootprint) keep their views. CCCreature's AcquireItemMessage handler 0x006A70E0 (the game-object
+  agent's area) keeps `DAO_SSPL_LEGACY`: listed. The legacy branch of the list headers stays until the six units
+  (GetTree, AcquireItem, ~MaterialObject, BuildPrimitiveBlueprint, ~Morph, QueueLoad) move.
+
+Measured: every unit reaching Map.h, MaterialObject.h, MaterialParameterNames.h (92 units, including the 14 changed
+files): MATCH 245 -> 246 against master 552921890 checked the same way, nothing worse.
+
+structs.csv evidence (for the address library):
+
+| Struct | Offset | Type | Field | Evidence |
+|---|---|---|---|---|
+| Graphics::MaterialObject | 0x10 | unsigned char | field10 | 0x005023E6 mov byte ptr [esi+0x10],1 (constructor) |
+| Graphics::MaterialObject | 0x14 | unsigned int | field14 | 0x005022B0 mov [esi+0x14],ebp (0) |
+| Graphics::MaterialObject | 0x18 | int | field18 | 0x005022B3 mov [esi+0x18],0xFFFFFFFF |
+| Graphics::MaterialObject | 0x90 | Map<unsigned int,ECDynArray<Math::Float4>> | vector4ArrayDefaults | 0x005022F5 sub esp,0x10; 0x00502304 call 0x0046C3B0; 0x0050230F call 0x00501F00 (by value, ret 0x10) |
+| Graphics::MaterialObject | 0xB0 | Map<unsigned int,Math::Float4> | vector4Defaults | 0x00502314 sub esp,0x10 (no constructor call); 0x0050232A call 0x005010F0; 0x00501146 call 0x00933D70 on [esi+0x10]; VectorUA4f() would be 0x004621A0 |
+| Graphics::MaterialObject | 0x11C | unsigned int | serial | 0x005023EA mov eax,[0x00C310BC]; 0x005023EF mov [esi+0x11C],eax; 0x005023FA add [0x00C310BC],1 |
+| Graphics::MaterialObject | 0x120 | SynchSafePointerListBase (virtual) | list base | 0x00502259 lea ecx,[esi+0x120]; 0x00502266 call 0x004FA3D0; 0x0050225F mov [esi+4],0x00AF9CB0 |
+
+Names for the address library (exe evidence above):
+
+1. 0x00501610 `Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::erase(first,last)`: the tree's `erase(first,last)`
+   of `std::map<unsigned int,ECBase::ECDynArray<Math::Float4>>`, called with (begin, end) from the inline Map destructor
+   at 0x00502430+0x15D after `~vector` of the default at +0x10 (0x0046C760). Renaming it to the std::map name flips
+   ~MaterialObject to MATCH on the real header.
+2. 0x00501F00 / 0x005010F0 (`Map<unsigned int,...>::Map`): the second's element is `Math::Float4`, not `Math::VectorUA4f`.
+3. 0x00500B20 `std::map<unsigned int,Math::VectorUA4f>::operator[]`, 0x004FF140 `Map<unsigned int,Math::VectorUA4f>::Find`,
+   0x004FF9A0 / 0x005001D0 erase: the same Float4 correction (`vector4Defaults` +0xB0 is a Map<unsigned int,Float4>).
+4. 0x00500BB0 `ECDynArray<Graphics::MaterialTextureRequest>::ECDynArray(unsigned int)` is
+   `ECDynArray<Graphics::MaterialTextureDeclaration>`'s (declaredTextures +0x10C, element 0x40 as structs.csv has it).

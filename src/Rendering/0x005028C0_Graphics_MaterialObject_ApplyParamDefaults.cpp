@@ -1,3 +1,4 @@
+#include "Graphics/MaterialObject.h"
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
@@ -8,24 +9,6 @@
 
 // Out of line in the exe (0x0046C420): the vector parameter's values are resized by call.
 namespace std { template<> void vector<Math::Float4>::resize(size_type newSize); }
-
-
-namespace Graphics {
-class MaterialObject {
-public:
-    bool HasTextureParameter(void* name);
-    bool HasFloatParameter(void* name);
-    bool HasVector4Parameter(void* name);
-    bool HasVector4ArrayParameter(void* name);
-    bool HasMatrixParameter(void* name);
-    void SetFloatParameter(void* name, float value);
-    void SetMatrixParameter(void* name, void* matrix);
-    void SetVector4Parameter(void* name, const Math::VectorUA4f& vector);
-    void SetVector4ArrayParameter(void* name, void* array);
-    void SetTextureParameterByName(void* name, void* resourceName);
-    bool ApplyParamDefaults(ECBase::ECDynArray<Graphics::MaterialArtParameter*>& params);
-};
-}
 
 
 // FUNCTION: 0x005028C0
@@ -54,11 +37,11 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                     ECBase::ECDynArray<Math::Float4>* values =
                         static_cast<ECBase::ECDynArray<Math::Float4>*>(static_cast<MaterialArtVector4f*>(param)->GetValuePointer());
                     if (values->Count() == 1)
-                        SetVector4Parameter(name, *static_cast<const Math::VectorUA4f*>(values->At(0)));
+                        SetVector4Parameter(name, *static_cast<const Math::Float4*>(values->At(0)));
                     else
-                        SetVector4Parameter(name, Math::VectorUA4f(0, 0, 0, 0));
+                        SetVector4Parameter(name, Math::Float4(0, 0, 0, 0));
                 } else {
-                    SetVector4Parameter(name, Math::VectorUA4f(0, 0, 0, 0));
+                    SetVector4Parameter(name, Math::Float4(0, 0, 0, 0));
                 }
             }
         } else if (param->GetType() == 3) {

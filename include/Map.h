@@ -21,7 +21,7 @@ public:
     // unsigned>() argument before the tree's _Buynode and stores them at +0x10/+0x14 after it (the default assigned
     // in the body); InputModeGroup::operator= 0x0088FA20 has the self check around the whole copy.
     __forceinline Map() : defaultValue() {}
-    __forceinline explicit Map(const V& value) { defaultValue = value; }
+    __forceinline explicit Map(V value) { defaultValue = value; }  // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00, 0x005010F0) are ret 0x10
     __forceinline Map& operator=(const Map& other) {
         if (this != &other) {
             entries = other.entries;
@@ -63,6 +63,8 @@ public:
             if (i.it == entries.end()) i.valid = false;
         }
     }
+    // the found entry's value, dereferenced inline (FindFloatParameter 0x004FF250 and its siblings): the checked iterator read
+    __forceinline V* ValuePtr(const Iterator& i) { return &const_cast<V&>(i.it->second); }
     Tree entries;        // +0x00
     K key;               // +0x0C
     V defaultValue;      // +0x10

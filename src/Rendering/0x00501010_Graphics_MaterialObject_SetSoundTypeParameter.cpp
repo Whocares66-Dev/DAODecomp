@@ -1,19 +1,10 @@
-namespace std { template<class K,class V> struct map { V& operator[](const K& key); }; }
-namespace Graphics {
-struct MaterialParameterNames {
-    static MaterialParameterNames* Get();
-    unsigned int GetOrAddId(unsigned int name);
-};
-struct MaterialObject {
-    char pad[0xE4];
-    std::map<unsigned int,unsigned int> soundTypeDefaults;
-    void SetSoundTypeParameter(unsigned int name, unsigned int value);
-};
-}
+#include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialParameterNames.h"
+
 // FUNCTION: 0x00501010
-void Graphics::MaterialObject::SetSoundTypeParameter(unsigned int name, unsigned int value)
+void Graphics::MaterialObject::SetSoundTypeParameter(void* name, unsigned int value)
 {
     MaterialParameterNames* names = MaterialParameterNames::Get();
-    name = names->GetOrAddId(name);
-    soundTypeDefaults[name] = value;
+    name = (void*)names->GetOrAddId(name);
+    soundTypeDefaults.entries[(unsigned int&)name] = value;
 }
