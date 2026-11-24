@@ -16,4 +16,10 @@ public:
 
     T* Data() const { return static_cast<T*>(data); }
     unsigned int Size() const { return count; }
+    // The element, or the static default past the end, as owners read it inline (~AttackRecordList 0x00697150 and
+    // AttackRecordList::Get 0x00697220 take &s_default, FixedArray<AttackRecord*>::s_default 0x00C35340).
+    T* At(unsigned int i) const { return i >= count ? &s_default : &Data()[i]; }
+    static T s_default;
 };
+
+template<class T> T FixedArray<T>::s_default;

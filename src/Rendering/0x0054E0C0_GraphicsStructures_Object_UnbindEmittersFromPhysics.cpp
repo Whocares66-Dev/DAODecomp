@@ -17,14 +17,6 @@ public:
 }
 
 
-class Core {
-public:
-    int pad0[1];
-    int begin;
-    int end;
-    bool VectorContains(unsigned int* value);
-    template<class T> void VectorRemoveValue(T value);
-};
 
 namespace GraphicsStructures {
 class Object {
@@ -32,8 +24,8 @@ public:
     void UnbindEmittersFromPhysics(void* effectInterface);
 private:
     char pad0[0x88];
-    Core attachedObjects;
-    char pad1[0xc];
+    ECBase::ECDynArray<GraphicsStructures::Object*> attachedObjects;
+    char pad1[0x8];
     ECBase::ECDynArray<ObjectNodeEmitter*> emitters;
 };
 }
@@ -48,8 +40,8 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(void* effectInterface
         obj = 0;
     }
     effectInterface = obj;
-    if (attachedObjects.VectorContains((unsigned int*)&effectInterface)) {
-        attachedObjects.VectorRemoveValue(&effectInterface);
+    if (attachedObjects.VectorContains((GraphicsStructures::Object*&)effectInterface)) {
+        attachedObjects.RemoveValue((GraphicsStructures::Object*&)effectInterface);
         unsigned int count = obj->emitters.size();
         for (unsigned int i = 0; i < count; ++i) {
             ObjectNodeEmitter* em = *obj->emitters.GetOrDefault(i);

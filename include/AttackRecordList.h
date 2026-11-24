@@ -18,7 +18,7 @@ public:
     AttackRecordList();
     ~AttackRecordList();
     AttackRecord* Get(unsigned int index);
-    FixedArray<unsigned int> hands;
+    FixedArray<AttackRecord*> hands;
     CastRecord* castRecord;
 };
 
