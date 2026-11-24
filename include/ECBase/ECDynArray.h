@@ -27,8 +27,13 @@ public:
     __forceinline unsigned int Count() const { return this->_Myfirst ? (unsigned int)(this->_Mylast - this->_Myfirst) : 0; }
     // checked as the exe has it (e.g. GraphicsStructures::SetNodeTreeFloatParameter 0x00555D30): the element by pointer
     // arithmetic when the index is in range (size() tests the null start), else the static default
-    __forceinline T& operator[](unsigned int n) { if (n < this->size()) return CheckedAt(n); return s_default; }
-    __forceinline T& CheckedAt(unsigned int n) { if (!(n < this->size())) _invalid_parameter_noinfo(); return *(this->_Myfirst + n); }
+    // vector::size()'s body, written out: the exe's inline element access stays inline in functions that call the
+    // out-of-line std::vector<T>::size (e.g. ChunkPool<160>::~ChunkPool 0x006C3A30 calls size out of line in its loop
+    // condition and tests the index inline in the same iteration)
+    __forceinline unsigned int InlineSize() const { return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast - this->_Myfirst); }
+    __forceinline T& operator[](unsigned int n) { if (n < InlineSize()) return CheckedAt(n); return s_default; }
+    __forceinline T& CheckedAt(unsigned int n) { if (!(n < InlineSize())) _invalid_parameter_noinfo(); return *(this->_Myfirst + n); }
+
     __forceinline const T& operator[](unsigned int n) const {
         if (n < size()) return std::vector<T>::operator[](n);
         return s_default;

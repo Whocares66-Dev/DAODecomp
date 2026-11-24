@@ -64,13 +64,13 @@ public:
 
 template<class T> __forceinline unsigned ArraySize(const ECBase::ECDynArray<T>& a) {
     unsigned n = 0;
-    if (a.first) n = (unsigned)(a.last - a.first);
+    if (a.RawFirst()) n = (unsigned)(a.RawLast() - a.RawFirst());
     return n;
 }
 template<class T> __forceinline T& ArrayAt(ECBase::ECDynArray<T>& a, unsigned i) {
     if (i < ArraySize(a)) {
         if (!(i < ArraySize(a))) _invalid_parameter_noinfo();
-        return a.first[i];
+        return a.RawFirst()[i];
     }
     return *(T*)&DAT_00c33ae4;
 }

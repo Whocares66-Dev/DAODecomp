@@ -23,7 +23,7 @@ void CameraRig::ReleaseAllBehaviours()
     ECBase::ECDynArray<CameraRigBehaviour*>* arr = &behaviours;
     unsigned count = arr->size();
     for (unsigned i=0; i<count; ++i) {
-        behaviourPool.Release((unsigned int*)arr->At(i));
+        behaviourPool.Release((unsigned int*)&(*arr)[i]);
     }
     ((ECBase::ECDynArray<unsigned int>*)arr)->Clear(false);
 }
