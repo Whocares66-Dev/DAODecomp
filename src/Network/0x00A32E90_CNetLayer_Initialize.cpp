@@ -2,11 +2,7 @@
 
 #include <winsock2.h>
 #include "CNetLayerBufferPool.h"  // verified class header (tools/adopt.py)
-// CNetLayerInternal carries an independent legacy buffer-pool declaration.
-// Keep it distinct from the verified pool used for allocation below.
-#define CNetLayerBufferPool InternalBufferPool
 #include "CNetLayerInternal.h"  // verified class header (tools/adopt.py)
-#undef CNetLayerBufferPool
 // These headers carry independent ABI string declarations of the same size.
 #include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 struct CNetLayerSessionListEntry;

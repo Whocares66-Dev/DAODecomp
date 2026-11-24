@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "CutscenePlayer.h"
 #include <xutility>
 // Full Update body: 0x007E3D30 through 0x007E45BD, including its jump table.
 #include <windows.h>
@@ -9,9 +10,6 @@
 #include "Quaternion.h"
 #include "Stub.h"
 class CProjectileManager;
-namespace BindingDeclarations {
-#include "CutscenePlayer/BindRecord.h"
-}
 namespace LayoutDeclarations { namespace Math { using ::Math::Vector4f; } }
 namespace LayoutDeclarations {
 #include "IAreaLayout.h"
@@ -27,8 +25,6 @@ using LayoutDeclarations::IAreaLayout;
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-class CutscenePlayer;
-namespace EC { namespace Cutscene { class Actor; } }
 namespace EC { class ChunkManager : public IAreaLayout { public: char padLayout[0x560 - (offsetof(IAreaLayout, p4a4) + sizeof(int))]; bool useViewers; char pad561[0x1f]; bool unk580; void Update(); }; }
 class CCArea { public: int pad0[0x658/4]; EC::ChunkManager* chunkManager; __forceinline EC::ChunkManager* GetChunkManager() { return chunkManager; } void SuspendForCutscene(int); void UpdateLayout(); };
 namespace Renderer { class EclipseUmbraScene : public SceneUmbraBase { public: void BuildSceneDatabase(); }; }
@@ -221,15 +217,6 @@ class SoundManager { public: static SoundManager* Get(); bool SetListenerPositio
 class LodManager { public: char pad0[0x15c]; char updatePending; void Update(float); };
 extern LodManager g_lodManager;
 extern char g_areaChunkQueueEmpty;
-class CutscenePlayer { public:
- typedef BindingDeclarations::CutscenePlayer::BindRecord BindRecord;
- CCArea* area; float fps,runTime,clock,accumulator; int lastFrame; bool ended; Graphics::ISceneInstance* scene; Graphics::ISceneInstance* savedScene; float savedShadowRangeSq; bool lightOcclusion;
- int pad2C[(0x94-0x2c)/4]; int state; unsigned char unk98,flags; char pad9A[0xe8-0x9a]; int speakingLines;
- ECBase::ECDynArray<BindRecord> bindRecords; int padFC[5]; bool holdAtEnd,yieldWhileBinding; int warmUp; bool unk118,playedThrough,showLoadingScene; char pad11B[9];
- ECBase::ECString animatic; char pad140[0x1b0-0x140]; float jumpTarget; int pad1B4[5]; ECBase::ECDynArray<EC::Cutscene::Actor*> actors; EC::Cutscene::Actor* cameraActor; int pad1DC[(0x23c-0x1dc)/4]; Conversation* conversation;
- __forceinline BindRecord& GetBindRecord(unsigned i) { if(i<bindRecords.size()) return bindRecords.RawFirst()[i]; return ECBase::ECDynArray<BindRecord>::s_default; }
- char AreResourcesLoaded(); void MoveHenchmanActorsToEnd(); void MoveCrustActorsToEnd(); void UpdateLodPositions(float); void SortActors(); void SetView(void*,void*,float); void Step(float,bool); void Skip(); bool Update(float);
-};
 namespace EC { namespace Cutscene { class Actor { public:
  int pad0[0x64/4]; float fov; int pad68[(0x1bc-0x68)/4]; unsigned boundPlaceableId; int pad1C0[(0x4f4-0x1c0)/4]; CutscenePlayer::BindRecord* bindRecord;
  __forceinline CutscenePlayer::BindRecord* GetBindRecord() { return bindRecord; } bool Bind(); void StopActions(); void Reset(); void* GetPosition(void*); void* GetOrientation(void*);
@@ -333,7 +320,7 @@ bool CutscenePlayer::Update(float dt) {
  case 5: {
   accumulator=dt; float oldTime=clock;
   clock=(float)(int)(accumulator*fps+0.5)/fps;
-  if(unk118 || clock<oldTime) {
+  if(field_0x118 || clock<oldTime) {
    oldTime=0.0f;
    for(unsigned i=0;i<actors.size();++i) { actors[i]->StopActions(); actors[i]->Reset(); }
   }

@@ -1,18 +1,20 @@
 #pragma once
 namespace Math {
-struct Vector3 {
-    float x, y, z;
-    __forceinline Vector3& CopyFrom(const Vector3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
-    void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
-
-};
 class CollisionOutputParameter {
 public:
+    // The hit point and the normal: a plain triple of floats (a union member, so no constructor), set through an
+    // inline member in the exe (CWalkHitInfo's constructor 0x006A43F0). It is not ::Vector3 (Math/Vector3.h), whose
+    // empty constructor cannot sit in a union.
+    struct Point3 {
+        float x, y, z;
+        __forceinline Point3& CopyFrom(const Point3& o) {
+            x = o.x;
+            y = o.y;
+            z = o.z;
+            return *this;
+        }
+        void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
+    };
     virtual ~CollisionOutputParameter();
     virtual void Reset();
     void* operator=(void* src);
@@ -36,7 +38,7 @@ public:
 
     union { int i4; volatile int unk4; };
     union {
-        Vector3 point;
+        Point3 point;
         struct {
             union { float f8; volatile float unk8; };
             union { float fC; volatile float unkC; };
@@ -44,7 +46,7 @@ public:
         };
     };
     union {
-        Vector3 normal;
+        Point3 normal;
         struct {
             union { float f14; volatile float unk14; };
             union { float f18; volatile float unk18; };
