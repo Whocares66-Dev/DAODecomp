@@ -3,41 +3,13 @@
 #define IBuilder XMLBuilderBaseCallbackInterface
 #include "XMLParser2/XMLBuilderBase.h"
 #undef IBuilder
-namespace std {
-template<class T> struct vector {
-    int pad[3];
-};
-template<> struct vector<void*> {
-    int pad[3];
-    vector(unsigned int count = 0);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <vector>
+#include "ECBase/ECDynArray.h"
+#include "Gff4/FlatFile.h"
+#include "Multithreading/SynchSafePointer.h"
 
-namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    int pad[2];
-    SynchSafePointer(void* object = 0);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-
-namespace ECBase {
-template<class T> struct ECDynArray : public std::vector<void*> {
-    ECDynArray(unsigned int count = 0);
-    void DeleteAll(bool deleteElements);
-};
-}
-
-namespace Gff4 {
-struct File {
-    int pad[43];
-    File(unsigned int platform, unsigned int fileType);
-    ~File();
-};
-}
+// out of line in the exe: the pointer vector's count constructor 0x00519A40
+template<> std::vector<void*>::vector(size_type count);
 
 namespace GraphicsStructures {
 class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase {
@@ -48,14 +20,13 @@ public:
     bool unk14;
     int pad18;
     ECBase::ECDynArray<int> unk1C;
-    int pad28;
     bool unk2C;
     int unk30;
     int unk34;
     int unk38;
     int unk3C;
     int unk40;
-    Gff4::File unk44;
+    Gff4::FlatFile unk44;
     std::vector<void*> unkF0;
     virtual void * TakeResult(void*outResult);
     virtual ~MeshBuilderXML2();

@@ -50,12 +50,12 @@ void CCModule::ReadRimTreesFromCifs(void* reader)
     if (notSame)
         mrm->ReadTree((Gff4::StructReader*)reader, 0);
     for (unsigned int i = 0; i < cifs.size(); ++i) {
-        SmallImage v(((Resources*)cifs.At(i))->Data(), ((Resources*)cifs.At(i))->Size());
+        SmallImage v(((Resources*)cifs.GetOrDefault(i))->Data(), ((Resources*)cifs.GetOrDefault(i))->Size());
         if (v.data != 0 && v.size > 0x1c && *(unsigned int*)v.data == 0x20464647 &&
             ((unsigned int*)v.data)[1] == 0x302e3456) {
             Gff4::StructReader buf;
             ((Gff4::ImageView*)&v)->GetRootStructReader(&buf);
-            ECBase::ECString name = ((Resources*)cifs.At(i))->GetSourceName();
+            ECBase::ECString name = ((Resources*)cifs.GetOrDefault(i))->GetSourceName();
             name = name.CheckedSubstring(0, name.Find(DAT_00ade368, 0));
             mrm->ReadTree((Gff4::StructReader*)&buf, &name);
         }

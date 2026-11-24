@@ -67,12 +67,10 @@ public:
 };
 // out of line in the exe (0x005FE590): the checked element pointer, or the static default
 template<> void* ECBase::ECDynArray<CSAreaList::Entry>::At(unsigned int n);
-// the entry vector's resize(n) (0x006FBE10) and cleanup (_Tidy, folded with vector<void*>'s 0x0046C760) are calls;
-// ~CSAreaList calls that _Tidy directly with no exception state of its own, so the array's destructor is inline here
+// the entry vector's resize(n) (0x006FBE10) is a call; its destructor is ECDynArray.h's out-of-line one, which folds
+// with vector<void*>::_Tidy 0x0046C760
 namespace std {
 template<> void vector<CSAreaList::Entry>::resize(size_type count);
-template<> void vector<CSAreaList::Entry>::_Tidy() throw();
 }
-template<> inline ECBase::ECDynArray<CSAreaList::Entry>::~ECDynArray() {}
 
 typedef char CSAreaList_size[sizeof(CSAreaList)==0xe0?1:-1];

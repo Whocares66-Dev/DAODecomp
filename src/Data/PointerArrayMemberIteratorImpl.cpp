@@ -8,7 +8,7 @@
 template<>
 void* SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent*>>::GetValue()
 {
-    PRCInstalledContent* obj = *(PRCInstalledContent**)view->At(index);
+    PRCInstalledContent* obj = *(PRCInstalledContent**)view->GetOrDefault(index);
     if (obj != 0)
         return (char*)obj + 0x1c;
     return 0;

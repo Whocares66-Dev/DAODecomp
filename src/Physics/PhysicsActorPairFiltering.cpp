@@ -12,8 +12,8 @@ void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter* pairs, NxU32 cou
         int* p = (int*)pairs + 1;
         int n = count;
         do {
-            unsigned short a = ((PhysicsActor*)p[-1])->GetCollisionGroup();
-            unsigned short b = ((PhysicsActor*)p[0])->GetCollisionGroup();
+            NxActorGroup a = ((NxActor*)p[-1])->getGroup();
+            NxActorGroup b = ((NxActor*)p[0])->getGroup();
             unsigned int i = 0;
             do {
                 if (((a == s_collidingGroups[i]) || (b == s_collidingGroups[i])) && (a != 3) && (b != 3))

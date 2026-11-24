@@ -41,7 +41,7 @@ public:
 // The verified FlatRef.h does not declare the separately defined array append operations.
 // This extension adds no data; the address names identify their existing bodies.
 namespace Gff4 {
-class SpawnVolumeFile : public FlatFile {
+class SpawnVolumeFile {  // the flat file (Gff4/FlatFile.h); this file still carries its own ECDynArray
 public:
     int FUN_0059D4A0(unsigned int count, const void* src); // FlatFile::AppendUShortArray
     int FUN_0059D500(unsigned int count, const void* src); // FlatFile::AppendVector4Array

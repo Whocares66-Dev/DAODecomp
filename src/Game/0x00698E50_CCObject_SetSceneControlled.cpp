@@ -1,5 +1,7 @@
 // Candidate for 0x00698E50 CCObject::SetSceneControlled.
 
+#include "ECBase/ECDynArray.h"
+
 namespace SmartData {
 class Attribute {
 public:
@@ -40,20 +42,8 @@ public:
     virtual unsigned char IsActive();
 };
 
-namespace Core {
-class SceneVector {
-public:
-    int VectorIndexOf(unsigned int* value);
-    void VectorRemoveValue(void* value);
-};
-}
-
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(void* value);
-};
-}
+// out of line in the exe: push_back 0x006F1340
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 
 class CCObject {
 public:
@@ -66,7 +56,8 @@ public:
     void SetSceneControlled(unsigned int scene);
 };
 
-extern Core::SceneVector DAT_00C33C6C;
+// the ids of the objects a scene controls (unnamed upstream)
+extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 
 // FUNCTION: 0x00698E50
 void CCObject::SetSceneControlled(unsigned int scene)
@@ -74,13 +65,13 @@ void CCObject::SetSceneControlled(unsigned int scene)
     sceneControlled = (unsigned char)scene;
     if ((unsigned char)scene != 0 && fx.IsActive()) {
         scene = attr.Get();
-        int idx = DAT_00C33C6C.VectorIndexOf(&scene);
+        int idx = DAT_00C33C6C.IndexOf(scene);
         if (idx != -1) {
             return;
         }
-        ((std::vector<void*>&)DAT_00C33C6C).push_back(&scene);
+        DAT_00C33C6C.push_back(scene);
         return;
     }
     scene = attr.Get();
-    DAT_00C33C6C.VectorRemoveValue(&scene);
+    DAT_00C33C6C.RemoveValue(scene);
 }

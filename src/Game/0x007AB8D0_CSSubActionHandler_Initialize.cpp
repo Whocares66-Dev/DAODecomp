@@ -9,9 +9,7 @@ typedef ECBase::ECDynArray<ColumnId> CombatColumns;
 // out of line in the exe: push_back 0x007A8330 and insert(where, value) 0x004AC010
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 template<> std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator where, const unsigned int& value);
-// The arrays' destructors are inline: the exe tears them down with the out-of-line _Tidy (0x0046C760).
-template<> void std::vector<unsigned int>::_Tidy() throw();
-template<> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
+// The arrays' out-of-line destructors fold with vector::_Tidy (0x0046C760).
 
 // The key columns are appended with push_back's body written out (the exe inlines it here, while the progress
 // types' push_back is the out-of-line call).

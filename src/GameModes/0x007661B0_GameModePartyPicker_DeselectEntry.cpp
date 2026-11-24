@@ -1,3 +1,5 @@
+#include "ECBase/ECDynArray.h"
+
 // Candidate for 0x007661B0 GameModePartyPicker::DeselectEntry.
 
 class CCCreature {
@@ -60,11 +62,6 @@ public:
     void* GetAddress_0xC();
 };
 
-class Core {
-public:
-    int* VectorAt(int index);
-};
-
 class GameModePartyPicker {
 public:
     char pad0[0xa2];
@@ -91,7 +88,7 @@ void GameModePartyPicker::DeselectEntry(StageEntry* entry)
         }
         if (entry->index >= 0 && entry->index < 4) {
             SmartData::Attribute* attr = &selectedPartyMember;
-            *((Core*)((Stub*)attr)->GetAddress_0xC())->VectorAt(entry->index) = -1;
+            *(int*)((ECBase::ECDynArray<unsigned int>*)((Stub*)attr)->GetAddress_0xC())->At(entry->index) = -1;
             attr->vf24();
         }
         entry->index = -1;

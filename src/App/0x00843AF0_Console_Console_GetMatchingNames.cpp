@@ -23,7 +23,7 @@ void* Console::Console::GetMatchingNames(void* prefix)
     unkCC.Clear(false);
     count = self->unkDC.size();
     for (unsigned i = 0; (int)i < count; ++i) {
-        ConsoleFunc** p = (ConsoleFunc**)self->unkDC.At(i);
+        ConsoleFunc** p = (ConsoleFunc**)self->unkDC.GetOrDefault(i);
         const ECBase::ECString& value = (*p)->vf0C();
         unkCC.push_back(value);
     }

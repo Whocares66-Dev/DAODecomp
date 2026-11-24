@@ -1,22 +1,15 @@
-namespace Gff4 {
-class FlatFile {
-public:
-    void* GetRootRef(void* out);
-};
-class File {
-public:
-    void BuildImage(unsigned int platform, unsigned char** outData, int* outSize);
-};
-}
+#include "Gff4/FlatRef.h"
+#include "Gff4/FlatFile.h"
 
 namespace GraphicsStructures {
 class XMLToGff4Converter {
 public:
     bool BuildMMH(unsigned char** outData, int* outSize, unsigned int platform);
-    void DefineMMHTemplates(void* xmlNode, void* flatFile);
-    void ReadXMLModelNodes(void** nodeRef, void* ref);
+    void DefineMMHTemplates(void* xmlNode, Gff4::FlatFile* flatFile);
+    void ReadXMLModelNodes(void** nodeRef, Gff4::FlatRef* ref);
     void* root;
     int pad0[0x41];
+    Gff4::FlatFile mmh;  // +0x108 (the constructor 0x005A60D0 builds it as an MMH file)
 };
 }
 
@@ -26,11 +19,10 @@ bool GraphicsStructures::XMLToGff4Converter::BuildMMH(unsigned char** outData, i
     if (root == 0) {
         return false;
     }
-    void* fileRef = (char*)this + 0x108;
-    DefineMMHTemplates(root, fileRef);
-    void* refBuf[3];
-    ((Gff4::FlatFile*)fileRef)->GetRootRef(&refBuf[0]);
-    ReadXMLModelNodes((void**)root, &refBuf[0]);
-    ((Gff4::File*)fileRef)->BuildImage(platform, outData, outSize);
+    DefineMMHTemplates(root, &mmh);
+    Gff4::FlatRef ref;
+    mmh.GetRootRef(&ref);
+    ReadXMLModelNodes((void**)root, &ref);
+    mmh.BuildImage(platform, outData, outSize);
     return true;
 }

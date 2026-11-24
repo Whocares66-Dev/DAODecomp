@@ -15,8 +15,7 @@ struct Alpha4 { float v[4]; __forceinline Alpha4() { v[0]=1; v[1]=1; } __forcein
 namespace Stub { class Buffer8 { public: Buffer8(); void* ClearDword_0x0(); int data[2]; }; }
 class CSpeedTreeRT { public: class SLodValues { public: int branchLod; float kindAlpha0; int frondLod; float kindAlpha1; int leaf0,leaf1; float kindAlpha2,kindAlpha3,fade; SLodValues(); }; void GetLodValues(SLodValues*,float); void GetBoundingBox(float*); int GetNumCollisionObjects(); void GetCollisionObject(int,int*,float*,float*,float*); };
 namespace Physics { class RigidBodyPrototype; }
-class PhysicsActor { public: virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3(void*); };
-class PhysicsScene { public: virtual void vf00(int); virtual void* vf04(void*,void*); virtual void vf08(); virtual PhysicsActor* Create(Physics::RigidBodyPrototype*,void*,int); virtual void vf10(); virtual void vf14(PhysicsActor*); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C(); virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C(); virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6C(); virtual void vf70(); virtual void vf74(); virtual void vf78(); virtual void vf7C(); virtual void vf80(); virtual void vf84(); virtual void vf88(); virtual void vf8C(); virtual void vf90(); virtual bool vf94(); };
+namespace Physics { class PhysicsObject; class PhysicsActor; }  // Physics/PhysicsObject.h, Physics/PhysicsActor.h
 namespace GraphicsStructures { class SpeedTreeModel : public CSpeedTreeRT { public: void FillBillboardInstance(void*,void*); }; typedef Physics::ISimulatableNode SimulatableNode; }
 namespace GraphicsStructures {
 class SpeedTreeInstance : public Physics::ISimulatable {
@@ -76,8 +75,10 @@ public:
     int leafLod[2];  // +0x80 own, 5 files
     char pad_0088[0x48];  // +0x88 unproven
     float yawVector[4];  // +0xD0 own, 2 files; also: Math::Vector4f yawVector (structs.csv, 1 files)
-    PhysicsScene* physicsScene;  // +0xE0 own, 4 files; also: ? physicsScene (own, 1 files), void* physicsScene (structs.csv, 1 files)
-    PhysicsActor* physicsActor;  // +0xE4 own, 3 files; also: void* physicsActor (own, 2 files), ? physicsActor (own, 1 files)
+    // +0xE0: the physics object the scene made for this tree (IPhysicsScene::CreatePhysicsObject, scene slot 1): its
+    // slot 0 deletes it, slot 3 creates the actor from a RigidBodyPrototype, slot 5 releases the actor
+    Physics::PhysicsObject* physicsObject;
+    Physics::PhysicsActor* physicsActor;  // +0xE4 own, 3 files; also: void* physicsActor (own, 2 files), ? physicsActor (own, 1 files)
     SimulatableNode* simulatableNode;  // +0xE8 own, 3 files; also: void* simulatableNode (own, 1 files), ? simulatableNode (own, 1 files)
     Alpha4 kindAlpha;  // +0xEC own, 4 files; also: Alpha4 kindAlpha (own, 1 files); overlapped by weaker: Math::Sphere bounds +0xF0
     char pad_00FC[0x4];  // +0xFC unproven
