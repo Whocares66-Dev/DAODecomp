@@ -53,7 +53,7 @@ void Renderer::CreateFullScreenQuad()
         void* vb = ((void* (__thiscall*)(Graphics::Driver*, float*, int, int, int, int, int))(*(void***)FrameBufferEffects::s_driver)[0x54 / 4])(FrameBufferEffects::s_driver, v, 0x50, 2, 1, 0, 0);
         FrameBufferEffects::s_fullScreenQuadVertexBuffer = vb;
 
-        std::vector<void*> list(0);
+        ECBase::ECDynArray<void*> list(0);
         struct { void* buffer; int offset, stream, stride; } binding;
         binding.buffer = FrameBufferEffects::s_fullScreenQuadVertexBuffer; binding.stream = 0; binding.offset = 0; binding.stride = 20;
         list.push_back(*(void* const*)&binding);

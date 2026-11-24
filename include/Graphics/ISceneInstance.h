@@ -7,32 +7,15 @@
 #include "Math/VectorUA4f.h"
 #include <xutility>
 #include "Math/Vector3.h"
+#include "Math/Float4.h"
 struct Vec4 { float x,y,z,w; };
 class Quaternion { public: float x,y,z,w; static Quaternion* Multiply(Quaternion*,const Quaternion*,const Quaternion*); static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); };
 #include "Graphics/SceneContainers.h"
+#include "Core/ListQueue.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace Core {
 class Vector { public: template<class T> bool VectorContains(const T&); template<class T> void VectorReserveIfLarger(unsigned); template<class T> void VectorRemoveValue(T); template<class T> void ListRemoveValue(T*); };
-template<class T> class ListQueue:public std::list<T> { public: ListQueue(unsigned); };
 }
-namespace ECBase {
-template<class T> class ECDynArray:public std::vector<T> {
-public:
- __forceinline ECDynArray(unsigned n):std::vector<T>(n) {}
- T* Begin() { return !this->empty() ? &this->front() : 0; }
- T* begin() { if(this->first!=0) { if(this->size()!=0) return &*std::vector<T>::begin(); } return 0; }
- T* end() { if(this->first!=0) { if(this->size()!=0) return &*(std::vector<T>::end()-1)+1; } return 0; }
- void GetVectorRange(T**,T**); static T s_default;
- T& At(unsigned i) { if(i<this->size()) return (*this)[i]; return s_default; }
- void DeleteAll(bool);
- void DeleteAllVirtual(unsigned char freeStorage);
-};
-template<class T> class ECList:public std::list<T> {
-public:
- typedef std::pair<typename std::list<T>::iterator,bool> Iterator;
- T* GetFirst(Iterator*); T* GetNext_0xC(Iterator*); bool Contains(void*);
-};
-}
-namespace Multithreading { template<class T> class SynchSafePointer { public: T* target; void* unk4; SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } void CopyFrom(const SynchSafePointer&); ~SynchSafePointer() { Release(); } void Release(); }; }
 namespace Animation { class AnimationManager { public:
 virtual void vf00();
 virtual void vf01();
@@ -41,7 +24,7 @@ virtual void vf03();
 virtual void vf04();
 virtual void vf05();
 virtual void vf06();
-virtual Multithreading::SynchSafePointer<int> GetTree(const std::wstring&); static AnimationManager* Get(); }; }
+virtual Multithreading::SynchSafePointer<int> GetTree(const ECBase::ECString&); static AnimationManager* Get(); }; }
 class IAnimatable { public:
 virtual void vf00();
 virtual void vf04();
@@ -51,7 +34,7 @@ virtual void vf10();
 virtual void vf14();
 virtual bool SetTree(Multithreading::SynchSafePointer<int>);
 virtual void vf1C();
-virtual bool vf20(const std::wstring&, void*, float, float);
+virtual bool vf20(const ECBase::ECString&, void*, float, float);
 virtual void vf24();
 virtual void vf28();
 virtual void vf2C();
@@ -61,7 +44,7 @@ virtual void vf38();
 virtual void vf3C();
 virtual void vf40();
 virtual void vf44();
-virtual void vf48(const std::wstring&, void*, float, float);
+virtual void vf48(const ECBase::ECString&, void*, float, float);
 };
 namespace Graphics { class ISceneInstance;
 class IAnimatable {
@@ -343,20 +326,20 @@ public:
  } };
  static unsigned __int64 s_backgroundCategories,s_terrainCategory;
  int pad4[3]; unsigned char drawEnabled,drawOnce; char pad12[2];
- std::vector<Math::Vector4f> fogParameters;
+ ECBase::ECDynArray<Math::Float4> fogParameters;
  float waterFogParameters,unk28; int pad2c[2];
- std::vector<Math::Vector4f> skyParameters,cloudParameters;
- std::vector<ISceneSubManager*> field54;
+ ECBase::ECDynArray<Math::Float4> skyParameters,cloudParameters;
+ ECBase::ECDynArray<ISceneSubManager*> field54;
  void* layout; void* focusObject; int pad6c;
  PlayerPosition playerPosition;
  GraphicsStructures::SpeedTreeWorld* speedTreeWorld; void* offscreenTarget; AtmosphereConstants* atmosphere; unsigned char unk8C; char pad8d[3];
  Core::ListQueue<GraphicsStructures::Object*> objects;
- std::vector<unsigned> field_0xA0;
- std::vector<GraphicsStructures::Object*> updateObjects;
+ ECBase::ECDynArray<unsigned> field_0xA0;
+ ECBase::ECDynArray<GraphicsStructures::Object*> updateObjects;
  ICamera* camera; unsigned char ownsCamera; char padc5[3];
  Physics::PhysicsWorld* physicsManager; Physics::PhysicsScene* physicsScene;
  unsigned char simple; char padd1[3]; Renderer::EclipseUmbraScene* umbraScene;
  ISceneSubManager* animManager; ISceneSubManager* lightManager; ISceneSubManager* emitterManager;
- std::vector<IRenderable*> pendingObjects; int padf4[3];
+ ECBase::ECDynArray<IRenderable*> pendingObjects; int padf4[3];
 };
 }

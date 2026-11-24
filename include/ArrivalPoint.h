@@ -12,19 +12,15 @@
 // CSAreaList callers may still use this spelling after ResRef.h was included.
 typedef ResRef AreaListResRef;
 #include <xmmintrin.h>
-// Keep existing VC8 string declarations when a caller has already included them.
-// Otherwise declare the executable's out-of-line operations on the native type.
-#ifndef _STRING_
-#include "VC8StringOperations.h"
-#endif
+#include "ECBase/ECString.h"
 // Loading records embed the 0xa0-byte arrival point at +0x30.
 #pragma pack(push,4)
 class ArrivalPoint
 {
 public:
     ResRef areaResRef;
-    std::wstring areaTag;
-    std::wstring waypointTag;
+    ECBase::ECString areaTag;  // assigned through ECString::operator= 0x004C2AB0
+    ECBase::ECString waypointTag;
     int flags7C;
     Pathfinding::Vector4f position;  // assigned with a bare movaps (operator= 0x006C52B0)
     Pathfinding::Vector4f facing;

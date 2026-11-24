@@ -1,16 +1,8 @@
 #include "../../include/GraphicsStructures/SpeedTreeWorld.h"
+// out of line, as the exe calls it (the 4-byte element fold, 0x004E6930 for <unsigned int>)
+namespace std { template<> void vector<GraphicsStructures::SpeedTreeWorld::WindProxy*>::push_back(GraphicsStructures::SpeedTreeWorld::WindProxy* const& value); }
 
 namespace Core { class Vector { public: template<class T> void VectorRemoveValue(T const&); }; }
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
- unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
- T& operator[](unsigned int n) { if (!(n < size())) _invalid_parameter_noinfo(); return *(first + n); }
- T* At(unsigned int index) { if (index < size()) return &(*this)[index]; return &s_default; }
- void DeleteAll(bool);
- T* first; T* last; static T s_default;
-};
-}
 
 extern float g_debugSpeedTreeWorldTime;
 
@@ -28,7 +20,6 @@ public:
 };
 
 
-inline void* operator new(unsigned int, void* p) { return p; }
 
 // From src/Rendering/0x0052D060_GraphicsStructures_SpeedTreeWorld_GetWindByFraction.cpp
 namespace GraphicsStructures {
@@ -78,7 +69,7 @@ void SpeedTreeWorld::UpdateWindProxies()
 {
     unsigned int count = windProxies.size();
     for (unsigned int i = 0; i < count; ++i) {
-        (*((ECBase::ECDynArray<WindProxy*>*)&windProxies.first)->At(i))->UpdateWind();
+        windProxies[i]->UpdateWind();
     }
 }
 
@@ -114,7 +105,7 @@ GraphicsStructures::SpeedTreeWorld::SpeedTreeWorld()
 // FUNCTION: 0x00536500
 GraphicsStructures::SpeedTreeWorld::~SpeedTreeWorld()
 {
-    ((ECBase::ECDynArray<void*>*)&windProxies)->DeleteAll(true);
+    windProxies.DeleteAll(true);
 }
 
 // From src/Rendering/0x00536570_GraphicsStructures_SpeedTreeWorld_CreateWindProxy.cpp
@@ -123,10 +114,10 @@ namespace GraphicsStructures {
 void* SpeedTreeWorld::CreateWindProxy(void* position)
 {
     void* mem = ::operator new(0x30);
-    WindProxy* proxy = mem ? new (mem) WindProxy(this, position) : 0;
+    WindProxy* proxy = mem ? &((WindProxy*)mem)->WindProxy::WindProxy(this, position) : 0;
     position = proxy;
     proxy->UpdateWind();
-    windProxies.push_back((unsigned int&)position);
+    windProxies.push_back((WindProxy*&)position);
     return proxy;
 }
 

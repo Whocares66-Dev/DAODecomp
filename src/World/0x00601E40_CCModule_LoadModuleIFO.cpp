@@ -2,24 +2,11 @@
 #include "ResRef.h"
 #include <xmmintrin.h>
 #include "CResIFO.h"  // verified class header (tools/adopt.py)
-// The SDK typedef and the recovered game string share the spelling wstring.
-// Keep the tree specialization bound to the SDK basic_string.
-#define wstring SDKWideString
 #include <set>
 #include <vector>
 #include <map>
-#include <string>
-#undef wstring
-
-// ScriptCache.h models the original vector storage and a subset of the
-// game string interface. Supply the missing game methods at its accessor.
-#define vector ScriptCacheVector
-#define chars() chars(); wstring(const wchar_t*); wstring(const char*); \
-    bool FUN_004C1240(const wstring&); wstring FUN_004C3BC0(); \
-    __forceinline wchar_t* scriptCacheChars()
+#include "ECBase/ECString.h"
 #include "ScriptCache.h"
-#undef chars
-#undef vector
 class CResRef {
 public:
     char data[65];
@@ -54,7 +41,7 @@ public:
     char pad1[0xd0-0x18-0xb4];
     CResRef areaListRef;
     char pad2[0x114-0xd0-65];
-    std::wstring areaName;
+    ECBase::ECString areaName;
     char pad3[0x150-0x130];
     __m128 pos150;
     __m128 pos160;
@@ -65,9 +52,9 @@ public:
     char flag194[2];
     unsigned char xpScale;
     char pad197[0x1f8-0x197];
-    std::wstring eventScriptName, clientScriptName;
+    ECBase::ECString eventScriptName, clientScriptName;
     char pad230[0x24c-0x230];
-    std::wstring tag;
+    ECBase::ECString tag;
     char pad268[0x288-0x268];
     CResRef startMovie;
     char pad2c9[0x394-0x2c9];
@@ -95,23 +82,23 @@ int CCModule::LoadModuleIFO() {
     struct GffList {
         char data[20];
     } list;
-    std::wstring unused;
+    ECBase::ECString unused;
     ResRef ref;
-    std::wstring unused2;
+    ECBase::ECString unused2;
 
     GetRootStruct(&root);
     ReadFieldVOID(&root, info->id, 32, "Mod_ID", &success, 0);
     info->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
     info->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
 
-    std::wstring minVersion = ReadFieldCExoString(&root, "Mod_MinGameVer", &success, L"");
-    if (success == 1 && minVersion.FUN_004C1240("1.30")) {
+    ECBase::ECString minVersion = ReadFieldCExoString(&root, "Mod_MinGameVer", &success, L"");
+    if (success == 1 && minVersion > "1.30") {
         return 34;
     }
 
     startMovie.CopyLowered(ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
-    std::wstring modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
-    tag = modTag.FUN_004C3BC0();
+    ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
+    tag = modTag.ToIdentifier();
     areaListRef.CopyLowered(ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
     ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
     entryArea.ToString(&areaName);
@@ -148,7 +135,7 @@ int CCModule::LoadModuleIFO() {
     entryClientScript.ToString(&clientScriptName);
 
     GetList(&list, &root, "Mod_CacheNSSList");
-    std::wstring script;
+    ECBase::ECString script;
     for (int k = 0; k < GetListCount(&list); ++k) {
         GetListElement((unsigned*)&eventStruct, &list, k);
         ReadFieldCResRef((unsigned*)&eventStruct, "ResRef", &success, CResRef("")).ToString(&script);

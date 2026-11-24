@@ -1,11 +1,7 @@
 // Preserve Resources' verified legacy string declaration alongside the VC8 alias.
-#define wstring ECStringWString
 #include "ECBase/ECString.h"
-#undef wstring
 // Resources also declares a legacy ECString dependency unused by this function.
-#define ECString ResourcesECString
 #include "Resources.h"
-#undef ECString
 
 extern int DAT_00af046c;
 
@@ -16,7 +12,7 @@ struct DlgData {
 
 class Conversation {
 public:
-    std::wstring name;
+    ECBase::ECString name;
     Resources resourceHandle;
     DlgData dlg;
     unsigned int ownerId;
@@ -35,7 +31,7 @@ bool Conversation::Open(unsigned int ownerId, unsigned int otherId, void* dlgNam
     this->ownerId = ownerId;
     passedLineCount = 0;
     this->otherId = otherId;
-    name = *(std::wstring*)dlgName;
+    name = *(ECBase::ECString*)dlgName;
     if (reinterpret_cast<ECBase::ECString*>(this)->Find(L".dlg", 0) < 0)
         name.append(L".dlg");
     resourceHandle = Resources::Find(this, DAT_00af046c);

@@ -1,19 +1,15 @@
-#define wstring LibraryWideString
-#include <xstring>
-#undef wstring
+#include "ECBase/ECString.h"
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
 #undef FindResource
 // Complete omitted declarations without changing the verified class layouts.
 #define Refresh() Refresh(); void* FindResource(void* name)
-#define capacity capacity; wstring()
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
-#undef capacity
 #undef Refresh
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopFloat(float* out);
 };
 
@@ -32,14 +28,14 @@ public:
 int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)
 {
 
-    std::wstring name;
-    std::wstring res;
+    ECBase::ECString name;
+    ECBase::ECString res;
     float value;
     if (!g_pVirtualMachine->StackPopString(&name)) return -639;
     if (!g_pVirtualMachine->StackPopString(&res)) return -639;
     if (!g_pVirtualMachine->StackPopFloat(&value)) return -639;
         if (g_currentFrameBufferEffects != 0) {
-            Renderer::FrameBufferEffect* e = g_currentFrameBufferEffects->Find((ECBase::ECString*)&name);
+            Renderer::FrameBufferEffect* e = g_currentFrameBufferEffects->Find(&name);
             if (e == 0) return 0;
             {
                 Renderer::FBFloat32Resource* r = (Renderer::FBFloat32Resource*)e->FindResource(&res);

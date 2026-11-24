@@ -21,6 +21,10 @@
 #include "Renderer/FrameBufferEffects.h"
 #undef SynchSafePointer
 #undef SafePointer  // verified class header (tools/adopt.py)
+namespace Renderer { class ShaderParameter; }
+// the element vector's count constructor and _Tidy are out of line, as the exe calls them
+template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tidy();
 
 namespace Graphics {
 class GraphicsDriver {
@@ -109,7 +113,7 @@ public:
     int unk1C;
     Multithreading::SynchSafePointerAny synch20;
     Graphics::MaterialObjectRef* field28;
-    std::vector<int> vec2C;
+    std::vector<Renderer::ShaderParameter> vec2C;
     int unk3C;
     unsigned char flag40;
     unsigned char flag41;

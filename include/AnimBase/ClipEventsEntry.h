@@ -11,6 +11,7 @@ namespace AnimBase {
 class ClipEventsEntry {
 #endif
 public:
+    ClipEventsEntry(const ECBase::ECString& clipName, unsigned int id);  // 0x00A385B0
     ~ClipEventsEntry();
     int GetEventTimeMs(int eventId);
     void* listData;
@@ -19,7 +20,7 @@ public:
     unsigned int listType;
     Resources resource;
     unsigned int animId;
-    std::wstring name;
+    ECBase::ECString name;
     unsigned char valid;
 };
 #ifndef DAO_ANIMBASE_CLASS_DECLARED

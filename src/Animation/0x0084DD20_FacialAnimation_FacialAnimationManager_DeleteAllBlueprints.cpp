@@ -1,7 +1,7 @@
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 
 namespace FacialAnimation {
-typedef stdext::hash_map<std::wstring, FacialAnimationBlueprint*> BlueprintMap;
+typedef stdext::hash_map<ECBase::ECString, FacialAnimationBlueprint*> BlueprintMap;
 
 class FacialAnimationManager {
 public:

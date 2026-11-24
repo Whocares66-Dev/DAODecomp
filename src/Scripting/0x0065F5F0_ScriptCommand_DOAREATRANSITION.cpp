@@ -2,10 +2,6 @@
 #include <windows.h>
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-
-}
-
 class ArrivalPoint;
 
 class CCModule {
@@ -20,7 +16,7 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushInteger(int value);
 };
 
@@ -42,8 +38,8 @@ public:
 // FUNCTION: 0x0065F5F0
 int ScriptCommand::DOAREATRANSITION(int, int)
 {
-    std::wstring s1;
-    std::wstring s2;
+    ECBase::ECString s1;
+    ECBase::ECString s2;
     int r = 0;
     if (g_pVirtualMachine->StackPopString(&s1) == 0)
         return -639;

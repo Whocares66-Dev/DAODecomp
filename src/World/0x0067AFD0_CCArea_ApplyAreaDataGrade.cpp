@@ -1,23 +1,17 @@
 class CCArea;
 // Add the out-of-line calls used here that the shared header does not yet declare.
-// The zero-length buffer preserves the original string's GS classification and size.
-#define capacity capacity; wchar_t gsBuffer[0]; wstring(); wstring& operator=(const wstring& other)
 #define BlendFrom(other, t) BlendFrom(other, t); static void __thiscall SetFloatParameter(CCArea* context, FrameBufferEffect* effect, const wchar_t* name, float value)
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 #undef BlendFrom
-#undef capacity
 
 #include "CRules.h"
 
 extern CRules* g_rules;
-// Integer storage keeps the short-lived lookup string out of the GS buffer group.
-// The constructor and destructor preserve its normal lifetime and exception cleanup.
-struct LocalStringStorage {
-    int storage[7];
-    __forceinline LocalStringStorage(const wchar_t* s) { (reinterpret_cast<std::wstring*>(storage))->std::wstring::wstring(s); }
-    __forceinline ~LocalStringStorage() { (reinterpret_cast<std::wstring*>(storage))->std::wstring::~wstring(); }
-    __forceinline std::wstring* get() { return reinterpret_cast<std::wstring*>(storage); }
-};
+// The name reaches Find as a const ECString& temporary (a named local adds a /GS buffer cookie).
+static __forceinline Renderer::FrameBufferEffect* FindEffect(Renderer::FrameBufferEffects* effects, const ECBase::ECString& name)
+{
+    return effects->Find(const_cast<ECBase::ECString*>(&name));
+}
 
 class CCArea {
 public:
@@ -25,7 +19,7 @@ public:
     Renderer::FrameBufferEffects* frameEffects;
     int pad1[(0x6b4 - 0x5f8) / 4];
     int areaId;
-    std::wstring colorCurveName;
+    ECBase::ECString colorCurveName;
 
     void ApplyAreaDataGrade(void* param_1);
 };
@@ -37,12 +31,11 @@ void CCArea::ApplyAreaDataGrade(void* param_1)
     Renderer::FrameBufferEffects::LoadFile(static_cast<Resources*>(param_1), frameEffects);
     Renderer::FrameBufferEffect* effect = 0;
     if (frameEffects != 0) {
-        LocalStringStorage name(L"da_hsvmatrix");
-        effect = frameEffects->Find(reinterpret_cast<ECBase::ECString*>(name.get()));
+        effect = FindEffect(frameEffects, L"da_hsvmatrix");
     }
     id = areaId;
-    std::wstring text;
-    if (g_rules->GetString(0xe1, id, 0xb3cba486, &text) && text.size != 0) {
+    ECBase::ECString text;
+    if (g_rules->GetString(0xe1, id, 0xb3cba486, &text) && !text.empty()) {
         colorCurveName = text;
     }
     if (effect != 0) {

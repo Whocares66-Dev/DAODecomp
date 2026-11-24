@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "VC8StringOperations.h"
-template<> std::wstring::size_type std::wstring::find(const wchar_t*, std::wstring::size_type) const;
+template<> ECBase::ECString::size_type ECBase::ECString::find(const wchar_t*, ECBase::ECString::size_type) const;
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"  // verified class header (tools/adopt.py)
 #define DAO_ADOPT_AREA_LOAD_TYPES
@@ -17,7 +17,7 @@ extern wchar_t g_xmlExtension[];
 extern int DAT_00AF046C;
 
 // The concatenation at 0x004C3360 receives the left string in ECX.
-class String : public std::wstring {
+class String : public ECBase::ECString {
 public:
     String ToLowerAscii();
     String operator+(const wchar_t*) const;

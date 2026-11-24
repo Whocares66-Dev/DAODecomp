@@ -209,10 +209,10 @@ void Renderer::SubmissionQueueProgram::MakeDefault()
 
 // From src/Rendering/0x0046CE90_Renderer_SubmissionQueueProgram_LoadXml.cpp
 // FUNCTION: 0x0046CE90
-bool Renderer::SubmissionQueueProgram::LoadXml(const std::wstring& name)
+bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString& name)
 {
     bool ok = false;
-    std::wstring path = name + L".sub.xml";
+    ECBase::ECString path = name + L".sub.xml";
     Resources res(&path, DAT_00AF046C);
     if (res.resource != 0) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
@@ -269,5 +269,5 @@ bool Renderer::SubmissionQueueProgram::Load(void* name, bool clearFirst)
     if (clearFirst) {
         Clear(true);
     }
-    return LoadXml(*(std::wstring*)name);
+    return LoadXml(*(ECBase::ECString*)name);
 }

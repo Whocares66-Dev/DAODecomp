@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "Renderer/ClearColor.h"
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"
@@ -12,42 +13,9 @@ __if_not_exists(Graphics::IMemoryFootprint) {
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    vector(unsigned int n);
-    void push_back(const T& value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline T& At(unsigned i) { return i < size() ? first[i] : s_default; }
-};
-template<class K, class V> class _Tree { public: void _Erase(void* node); };
-class wstring {
-public:
-    int p0;
-    wchar_t* ptr;
-    int p8[3];
-    unsigned size;
-    unsigned capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
-namespace ECBase {
-class ECString { public: int pad[6]; bool EqualsNoCase(ECString* other); };
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    __forceinline T& At(unsigned i) { if (i < this->size()) return (*this)[i]; return std::vector<T>::s_default; }
-    void Clear(bool freeMemory);
-};
-}
+#include <vector>
+#include <map>
+#include "ECBase/ECDynArray.h"
 template<class T> class FixedArray {
 public:
     T* data;
@@ -196,13 +164,14 @@ class TextureManager {
 public:
     static TextureManager* Get();
     ResourceHandle Load(void* name, int flags, unsigned char allowAsync);
+    ResourceHandle Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
 };
 }
 namespace SmartData {
 class TokenData {
 public:
     virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
-    virtual void vf10(); virtual void vf14(std::wstring* out, unsigned token);
+    virtual void vf10(); virtual void vf14(ECBase::ECString* out, unsigned token);
 };
 class TokenManager {
 public:
@@ -211,7 +180,6 @@ public:
     static TokenManager* Get();
 };
 }
-unsigned Crc32Wide(void* data, int length);
 
 namespace Renderer {
 class FrameBufferEffect {
@@ -220,7 +188,7 @@ public:
     virtual void Run(void* arg);
     int unk4;
     ECBase::ECString name;
-    int pad20[(0x88-0x20)/4];
+    int pad24[(0x88-0x24)/4];
     unsigned char availability88;
     void Refresh();
     void SetEnabled(bool enabled);
@@ -235,12 +203,12 @@ public:
     int pad4[10]; int field2C, field30;
     int pad34[8]; Graphics::RenderTarget* target54;
     int pad58[6]; int unk70; int pad74;
-    FBRenderTargetResource(const std::wstring& name);
+    FBRenderTargetResource(const ECBase::ECString& name);
     void SetTextureParam8(float value); void SetTextureParamC(float value);
 };
 class FrameBufferEffects {
 public:
-    std::vector<FrameBufferEffect*> effects;
+    ECBase::ECDynArray<FrameBufferEffect*> effects;
     unsigned char enabled;
     FrameBufferEffects(unsigned reserve);
     ~FrameBufferEffects();
@@ -263,12 +231,12 @@ public:
     static void SetAreaColorCurve(void* name);
     static void ClearAreaColorCurve();
     static void Startup(void* device,void* initialEffects);
-    __forceinline unsigned Size() const { return effects.first == 0 ? 0 : effects.last-effects.first; }
+    __forceinline unsigned Size() const { return (unsigned)effects.size(); }
     __forceinline FrameBufferEffect** Data() {
-        FrameBufferEffect** p=effects.first;
+        FrameBufferEffect** p=effects.RawFirst();
         if (Size()!=0) {
-            if (p>effects.last) _invalid_parameter_noinfo();
-            if (p>=effects.last) _invalid_parameter_noinfo();
+            if (p>effects.RawLast()) _invalid_parameter_noinfo();
+            if (p>=effects.RawLast()) _invalid_parameter_noinfo();
             return p;
         }
         return 0;
@@ -287,9 +255,10 @@ extern unsigned char g_effectPassFlag;
 void __cdecl SetEffectPassFlag(); void __cdecl ClearEffectPassFlag();
 void* __cdecl ResolveCamera(void* node);
 int __cdecl LoadFrameBufferEffects(void* fileName,void* effectsOut);
+int __cdecl LoadFrameBufferEffects(const ECBase::ECString& fileName,void* effectsOut);
 FrameBufferEffect* LoadFBEffectFromGFF(void* gffStruct);
-extern std::vector<unsigned int>* s_pendingFBEffectRequests;
-extern std::_Tree<int,int> s_sharedTargets;
+extern ECBase::ECDynArray<unsigned int>* s_pendingFBEffectRequests;
+extern std::map<ECBase::ECString,void*> s_sharedTargets;  // name to shared render target (value type INFERRED)
 extern ResourceHandle g_areaColorCurveTexture,g_defaultColorCurveTexture;
 void __cdecl LoadFBEffectFileByName(void* fileName);
 void __cdecl CreateFullScreenQuad();

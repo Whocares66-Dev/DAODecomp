@@ -1,11 +1,3 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* text);
-    ~wstring();
-    int pad0[7];
-};
-}
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -44,7 +36,7 @@ public:
 class SoundManager {
 public:
     static SoundManager* Get();
-    unsigned char UnloadProject(const std::wstring& name, unsigned char force);
+    unsigned char UnloadProject(const ECBase::ECString& name, unsigned char force);
 };
 class AnimBase {
 public:
@@ -80,6 +72,9 @@ public:
     ECBase::ECHashMap<unsigned int, AmbientDialogEntry*> entries;
 };
 
+// The bank name reaches UnloadProject as the caller's temporary (a named ECString local would add a /GS buffer).
+static __forceinline void UnloadBank(const ECBase::ECString& bank) { SoundManager::Get()->UnloadProject(bank, 0); }
+
 // FUNCTION: 0x006FF020
 void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
 {
@@ -95,10 +90,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
             CCObject* object = (CCObject*)gameObject->vf18();
             if (object) ((AnimBase*)((SEffectsHolder*)((char*)object + 0x70))->GetAnimation())->StopVoice(true, flag);
         }
-        {
-            std::wstring bank(entry->conversation->GetVOBank());
-            SoundManager::Get()->UnloadProject(bank, 0);
-        }
+        UnloadBank(entry->conversation->GetVOBank());
         CCCreature* creature = g_clientExoApp->GetCreatureById(id);
         if (creature) creature->SetLookAtTarget(-1, 1);
         unsigned int otherId = entry->conversation->otherId;

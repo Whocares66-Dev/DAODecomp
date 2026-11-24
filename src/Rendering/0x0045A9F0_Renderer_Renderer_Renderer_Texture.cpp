@@ -56,6 +56,11 @@ public:
 namespace Renderer {
 
 class ShaderParameter;
+}
+// the element vector's count constructor and _Tidy are out of line, as the exe calls them
+template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tidy();
+namespace Renderer {
 
 __forceinline unsigned InitializeClearColor(ClearColor* color) {
     color->r = 0.0f;

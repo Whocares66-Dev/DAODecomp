@@ -7,11 +7,7 @@
 #define std StageHeaderStd
 #include "Renderer/FrameBufferStage.h"
 #undef std
-#define std EffectsHeaderStd
-#define ECBase EffectsHeaderECBase
 #include "Renderer/FrameBufferEffects.h"
-#undef ECBase
-#undef std
 #pragma inline_depth(1)
 #include "Renderer/FrameBufferEventGroup.h"  // verified class header (tools/adopt.py)
 

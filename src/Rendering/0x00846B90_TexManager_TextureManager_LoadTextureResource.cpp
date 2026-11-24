@@ -23,7 +23,7 @@ public:
  int pad0[0x74/4];
  unsigned char flag74, flag75;
  typedef Multithreading::SynchSafePointer<Graphics::Texture> Ptr;
- Ptr LoadTextureResource(const std::wstring& name, Resources* resource, Ptr* existing, int flag);
+ Ptr LoadTextureResource(const ECBase::ECString& name, Resources* resource, Ptr* existing, int flag);
  void AssignDefaultTexture(void*);
  int GetImageFormat(void*);
  static Ptr GetResourceTexture(Resources*);
@@ -32,10 +32,10 @@ public:
 };
 }
 // FUNCTION: 0x00846B90
-TexManager::TextureManager::Ptr TexManager::TextureManager::LoadTextureResource(const std::wstring& name, Resources* resource, Ptr* existing, int flag)
+TexManager::TextureManager::Ptr TexManager::TextureManager::LoadTextureResource(const ECBase::ECString& name, Resources* resource, Ptr* existing, int flag)
 {
  Ptr result(0);
- std::wstring path;
+ ECBase::ECString path;
  if (flag75 == 1) {
   if (existing) {
    AssignDefaultTexture(existing);

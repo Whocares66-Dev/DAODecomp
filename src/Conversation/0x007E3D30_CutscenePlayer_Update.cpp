@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <xutility>
 // Full Update body: 0x007E3D30 through 0x007E45BD, including its jump table.
 #include <windows.h>
@@ -33,19 +34,6 @@ using LayoutDeclarations::IAreaLayout;
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-wstring operator+(const wstring&, const wchar_t*);
-// Construct the return object using the free concatenation operator's LTCG convention.
-struct MovieName {
- int storage[sizeof(wstring)/sizeof(int)];
- ~MovieName() { reinterpret_cast<wstring*>(storage)->~wstring(); }
- __forceinline MovieName(const wstring& lhs, const wchar_t* rhs, wstring*& result) {
-  typedef wstring* (__thiscall *ConcatProc)(const wstring&, wstring*, const wchar_t*);
-  result=((ConcatProc)static_cast<wstring (*)(const wstring&, const wchar_t*)>(&std::operator+))(lhs,reinterpret_cast<wstring*>(storage),rhs);
- }
-};
-__forceinline const wstring& ConcatValue(const MovieName&, wstring* const& result) { return *result; }
-}
 class CutscenePlayer;
 namespace EC { namespace Cutscene { class Actor; } }
 namespace EC { class ChunkManager : public IAreaLayout { public: char padLayout[0x560 - (offsetof(IAreaLayout, p4a4) + sizeof(int))]; bool useViewers; char pad561[0x1f]; bool unk580; void Update(); }; }
@@ -228,7 +216,7 @@ virtual void vf158();
 virtual void vf15C();
 virtual void SetFade(float);
 };
-class GameModeMovie { public: void PlayMovie(const std::wstring&); };
+class GameModeMovie { public: void PlayMovie(const ECBase::ECString&); };
 class GameModeController { public: int pad0[0x58/4]; GameModeMovie** modes; __forceinline GameModeMovie* GetMovieMode() { return modes[10]; } };
 class Conversation { public: void RemoveMarkedParticipants(); };
 // The executable calls a non-virtual thunk that dispatches RemoveAllProjectiles.
@@ -244,10 +232,9 @@ class CutscenePlayer { public:
  typedef BindingDeclarations::CutscenePlayer::BindRecord BindRecord;
  CCArea* area; float fps,runTime,clock,accumulator; int lastFrame; bool ended; Graphics::ISceneInstance* scene; Graphics::ISceneInstance* savedScene; float savedShadowRangeSq; bool lightOcclusion;
  int pad2C[(0x94-0x2c)/4]; int state; unsigned char unk98,flags; char pad9A[0xe8-0x9a]; int speakingLines;
- std::vector<BindRecord> bindRecords; int padFC[5]; bool holdAtEnd,yieldWhileBinding; int warmUp; bool unk118,playedThrough,showLoadingScene; char pad11B[9];
- std::wstring animatic; char pad140[0x1b0-0x140]; float jumpTarget; int pad1B4[5]; ECBase::ECDynArray<EC::Cutscene::Actor*> actors; EC::Cutscene::Actor* cameraActor; int pad1DC[(0x23c-0x1dc)/4]; Conversation* conversation;
- static BindRecord s_emptyBindRecord;
- __forceinline BindRecord& GetBindRecord(unsigned i) { if(i<bindRecords.size()) return bindRecords.first[i]; return s_emptyBindRecord; }
+ ECBase::ECDynArray<BindRecord> bindRecords; int padFC[5]; bool holdAtEnd,yieldWhileBinding; int warmUp; bool unk118,playedThrough,showLoadingScene; char pad11B[9];
+ ECBase::ECString animatic; char pad140[0x1b0-0x140]; float jumpTarget; int pad1B4[5]; ECBase::ECDynArray<EC::Cutscene::Actor*> actors; EC::Cutscene::Actor* cameraActor; int pad1DC[(0x23c-0x1dc)/4]; Conversation* conversation;
+ __forceinline BindRecord& GetBindRecord(unsigned i) { if(i<bindRecords.size()) return bindRecords.RawFirst()[i]; return ECBase::ECDynArray<BindRecord>::s_default; }
  char AreResourcesLoaded(); void MoveHenchmanActorsToEnd(); void MoveCrustActorsToEnd(); void UpdateLodPositions(float); void SortActors(); void SetView(void*,void*,float); void Step(float,bool); void Skip(); bool Update(float);
 };
 namespace EC { namespace Cutscene { class Actor { public:
@@ -270,7 +257,7 @@ bool CutscenePlayer::Update(float dt) {
  case 1: {
   if(area && area->chunkManager) { area->chunkManager->useViewers=false; area->GetChunkManager()->unk580=true; }
   for(unsigned i=0; i<actors.size(); ++i) {
-   if(!actors.At(i)->GetBindRecord() && actors.At(i)->Bind() && yieldWhileBinding && !flag) { if(showLoadingScene && g_clientExoApp) { g_clientExoApp->guiSystem->Show(0x21); _ReadWriteBarrier(); } return true; }
+   if(!actors[i]->GetBindRecord() && actors[i]->Bind() && yieldWhileBinding && !flag) { if(showLoadingScene && g_clientExoApp) { g_clientExoApp->guiSystem->Show(0x21); _ReadWriteBarrier(); } return true; }
   }
   UpdateLodPositions(0.0f);
   EC::ChunkManager* chunks=0;
@@ -301,10 +288,10 @@ bool CutscenePlayer::Update(float dt) {
      if(object) object->SetShownInRoom(true);
     }
     for(unsigned i=0; i<actors.size(); ++i) {
-     if(actors.At(i)->GetBindRecord()) {
-      actors.At(i)->Bind();
+     if(actors[i]->GetBindRecord()) {
+      actors[i]->Bind();
       if(!conversation) {
-       unsigned id=actors.At(i)->boundPlaceableId;
+       unsigned id=actors[i]->boundPlaceableId;
        if(id!=~0u) { CCObject* object=g_clientExoApp->GetObjectById(id);
        if(object) object->SetFade(0.0f); }
       }
@@ -317,10 +304,9 @@ bool CutscenePlayer::Update(float dt) {
      savedScene=g_graphics->GetCurrentScene();
      EclipseGame::Get()->SetCurrentScene(scene);
     }
-    if(animatic.data[5] && EclipseGame::Get() && !flag) {
+    if(!animatic.empty() && EclipseGame::Get() && !flag) {
      state=7;
-     std::wstring* movieName;
-     g_clientExoApp->GetGameModeController()->GetMovieMode()->PlayMovie(std::ConcatValue(std::MovieName(animatic,L".bik",movieName),movieName));
+     g_clientExoApp->GetGameModeController()->GetMovieMode()->PlayMovie(animatic + L".bik");
     }
    }
   }
@@ -335,7 +321,7 @@ bool CutscenePlayer::Update(float dt) {
     accumulator+=dt;
     if(accumulator<jumpTarget) {
      accumulator=jumpTarget;
-     for(unsigned i=0;i<actors.size();++i) actors.At(i)->StopActions();
+     for(unsigned i=0;i<actors.size();++i) actors[i]->StopActions();
      speakingLines=0; playAll=false;
     }
     jumpTarget=0.0f;
@@ -356,7 +342,7 @@ bool CutscenePlayer::Update(float dt) {
   clock=(float)(int)(accumulator*fps+0.5)/fps;
   if(unk118 || clock<oldTime) {
    oldTime=0.0f;
-   for(unsigned i=0;i<actors.size();++i) { actors.At(i)->StopActions(); actors.At(i)->Reset(); }
+   for(unsigned i=0;i<actors.size();++i) { actors[i]->StopActions(); actors[i]->Reset(); }
   }
   Step(clock-oldTime,true); break;
  }

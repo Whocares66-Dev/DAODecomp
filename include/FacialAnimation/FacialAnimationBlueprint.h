@@ -126,22 +126,22 @@ public:
     __forceinline iterator find(const K& key) { return lower_bound(key); }
 };
 }
-template<class V> class StringMap : public stdext::hash_map<std::wstring, V> {
+template<class V> class StringMap : public stdext::hash_map<ECBase::ECString, V> {
 public:
-    typedef std::list<std::pair<const std::wstring, V> > List;
+    typedef std::list<std::pair<const ECBase::ECString, V> > List;
     typedef std::pair<typename List::iterator, bool> Position;
     StringMap(int);
     ~StringMap();
-    unsigned char Insert(const std::wstring&, const unsigned&);
+    unsigned char Insert(const ECBase::ECString&, const unsigned&);
     void* insert(int*, void*);
-    std::wstring defaultName;
+    ECBase::ECString defaultName;
     V defaultValue;
     __forceinline Position FirstPosition() {
         Position pos;
         if (!nodes.empty()) { pos.first = nodes.begin(); pos.second = true; }
         return pos;
     }
-    __forceinline const std::wstring& GetKey(const Position& pos) {
+    __forceinline const ECBase::ECString& GetKey(const Position& pos) {
         return pos.second ? pos.first->first : defaultName;
     }
     __forceinline void Next(Position& pos) {

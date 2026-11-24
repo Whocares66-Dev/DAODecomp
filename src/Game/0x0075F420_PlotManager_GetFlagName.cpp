@@ -1,7 +1,4 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
 
 
 
@@ -45,13 +42,13 @@ public:
     int pad0[0x60 / 4];
     ECBase::ECDynArray<Resources> resources;
     PlotRef* FindPlot(void* key);
-    std::wstring GetFlagName(void* plotGuid, int flagId);
+    ECBase::ECString GetFlagName(void* plotGuid, int flagId);
 };
 
 // FUNCTION: 0x0075F420
-std::wstring PlotManager::GetFlagName(void* plotGuid, int flagId)
+ECBase::ECString PlotManager::GetFlagName(void* plotGuid, int flagId)
 {
-    std::wstring ret;
+    ECBase::ECString ret;
     PlotRef* p = FindPlot(plotGuid);
     unsigned int index;
     if (p != 0 && (index = p->index) != 0xffffffff)

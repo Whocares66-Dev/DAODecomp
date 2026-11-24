@@ -6,7 +6,7 @@
 class CResRef {
 public:
     CResRef() {}
-    CResRef(const std::wstring& name);
+    CResRef(const ECBase::ECString& name);
     CResRef* CopyLowered(CResRef* out, const CResRef& src);
     int pad[16];
     char last;
@@ -34,7 +34,7 @@ public:
     IRoomLayout* layoutChunk;
     IRoomLayout* NewRoom(int index, int roomId);
     int GetRoomIdOfCell(int key);
-    const std::wstring& GetRoomName(int roomId);
+    const ECBase::ECString& GetRoomName(int roomId);
     void BuildRoomMasks();
     void LoadInteriorRooms();
     virtual ~ChunkManager();
@@ -68,7 +68,7 @@ void EC::ChunkManager::LoadInteriorRooms()
 
                 CResRef roomName(GetRoomName(roomId));
                 reinterpret_cast<CResRef*>(reinterpret_cast<char*>(room) + 0x6D)->CopyLowered(&refs.lowered, roomName);
-                std::wstring filename = GetRoomName(roomId) + L".rml";
+                ECBase::ECString filename = GetRoomName(roomId) + L".rml";
                 refs.filename.CResRef::CResRef(filename);
                 typedef void (__thiscall *LoadRml)(IRoomLayout*, const CResRef&, ChunkManager*);
                 reinterpret_cast<LoadRml>((*reinterpret_cast<void***>(room))[3])(room, refs.filename, this);

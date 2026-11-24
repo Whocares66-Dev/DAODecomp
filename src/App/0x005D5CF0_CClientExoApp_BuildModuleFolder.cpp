@@ -13,7 +13,7 @@ extern const wchar_t DAT_00ADEF14[];
 class ModuleResourceManager {
 public:
     char pad0[0x60];
-    std::wstring loadedModuleName;
+    ECBase::ECString loadedModuleName;
 };
 
 class ModuleFolderApp {
@@ -21,19 +21,19 @@ public:
     char pad0[0xc0];
     ModuleResourceManager* moduleResourceManager;
 
-    std::wstring BuildModuleFolder(const std::wstring& alias, int module);
+    ECBase::ECString BuildModuleFolder(const ECBase::ECString& alias, int module);
 };
 
 // FUNCTION: 0x005D5CF0
-std::wstring ModuleFolderApp::BuildModuleFolder(const std::wstring& alias, int module)
+ECBase::ECString ModuleFolderApp::BuildModuleFolder(const ECBase::ECString& alias, int module)
 {
     
-    std::wstring result;
+    ECBase::ECString result;
     ModuleResourceManager* m = moduleResourceManager;
     if (m != 0) {
-        typedef std::wstring (ModuleFolderApp::*ModulePathCall)(const std::wstring&, unsigned char);
+        typedef ECBase::ECString (ModuleFolderApp::*ModulePathCall)(const ECBase::ECString&, unsigned char);
         union ModulePathEntry {
-            std::wstring (__stdcall *entry)(const std::wstring&, unsigned char);
+            ECBase::ECString (__stdcall *entry)(const ECBase::ECString&, unsigned char);
             ModulePathCall member;
         } path = { &Resources::BuildModulePath };
         result = (this->*path.member)(m->loadedModuleName, module);

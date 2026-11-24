@@ -6,14 +6,10 @@
 #define std LoadingStateStd
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 #undef std
-#define std ResourcesStd
 #define Stub ResourcesStub
 #include "Resources.h"
 #undef Stub
-#undef std
-#define std ArrivalStd
 #include "ArrivalPoint.h"
-#undef std
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageReceiver.h"

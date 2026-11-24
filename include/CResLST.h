@@ -5,7 +5,7 @@
 
 class CResGFF {
 public:
-    CResGFF(unsigned short resType, const std::wstring& fileType, ResRef* name);
+    CResGFF(unsigned short resType, const ECBase::ECString& fileType, ResRef* name);
     virtual ~CResGFF();
     int unk4[0x54 / 4];
     unsigned int fileType58;

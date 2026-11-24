@@ -15,8 +15,8 @@ public:
     virtual void* CopyGameDefinedStructure(int type, void* source);
     virtual int SaveGameDefinedStructure(int type, void* structure, void* gff, void* gffStruct);
     virtual int LoadGameDefinedStructure(int type, void** out, void* reader, int fieldId);
-    virtual std::wstring GetGameDefinedStructureName(int type);
-    virtual std::wstring GetGameDefinedStructureDisplayName(int type);
+    virtual ECBase::ECString GetGameDefinedStructureName(int type);
+    virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type);
     virtual int DescribeGameDefinedStructure(int a1, int a2, int* out, int a4, int a5);
     virtual void DescribeObject(unsigned int objectId, int* status, void** outLabel, void** outValue);
     virtual int ConnectDebugger();

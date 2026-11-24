@@ -4,6 +4,9 @@
 #include "GraphicsStructures/Font.h"  // verified class header (tools/adopt.py)
 #undef wstring
 namespace Renderer { class ShaderParameter; }
+// the element vector's count constructor and _Tidy are out of line, as the exe calls them
+template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
+template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tidy();
 namespace Graphics { class GraphicsDriver { public:
 virtual void slot0();
 virtual void slot1();

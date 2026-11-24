@@ -12,8 +12,8 @@ void CCArea::SelectFrameBufferEffects(void* source)
     Renderer::FrameBufferEffects* effects = this->frameEffects;
     if (source != 0) {
         Renderer::FrameBufferEffects* p = *(Renderer::FrameBufferEffects**)((char*)source + 0x260);
-        if (p->effects.first != 0) {
-            long count = (char*)p->effects.last - (char*)p->effects.first;
+        if (p->effects.RawFirst() != 0) {
+            long count = (char*)p->effects.RawLast() - (char*)p->effects.RawFirst();
             if ((unsigned)(count >> 2) > 0) {
                 effects = p;
             }

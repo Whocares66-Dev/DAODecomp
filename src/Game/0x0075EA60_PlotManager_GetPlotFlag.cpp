@@ -14,9 +14,9 @@ inline Resources::~Resources() { Release(); }
 class StringTemporary {
  int storage[7];
 public:
- __forceinline StringTemporary(const wchar_t* const& text) { reinterpret_cast<std::wstring*>(storage)->std::wstring::wstring(text); }
- __forceinline ~StringTemporary() { reinterpret_cast<std::wstring*>(storage)->std::wstring::~wstring(); }
- __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(storage); }
+ __forceinline StringTemporary(const wchar_t* const& text) { reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(text); }
+ __forceinline ~StringTemporary() { reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::~ECString(); }
+ __forceinline operator const ECBase::ECString&() const { return *reinterpret_cast<const ECBase::ECString*>(storage); }
 };
 class Plots {
 public:
@@ -27,7 +27,7 @@ public:
  const wchar_t* GetPlotScript(unsigned int);
  int GetPlotEntryType(unsigned int);
  bool GetStoredFlag(const unsigned int*, unsigned int);
- bool RunPlotScript(int, const std::wstring&, const std::wstring&, const std::wstring&, int, int, int, unsigned char, unsigned char);
+ bool RunPlotScript(int, const ECBase::ECString&, const ECBase::ECString&, const ECBase::ECString&, int, int, int, unsigned char, unsigned char);
 };
 struct PlotRef { unsigned index; unsigned plotIndex; unsigned words[4]; };
 class PlotManager {
