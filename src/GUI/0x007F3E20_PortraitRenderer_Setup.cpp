@@ -1,8 +1,6 @@
 #include "ECBase/ECString.h"
 #define NOMINMAX
-#define DAO_USE_FULL_SCENE_INSTANCE
 #include "GraphicsStructures/SceneCamera.h"
-#undef DAO_USE_FULL_SCENE_INSTANCE
 #include <new>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
