@@ -1,101 +1,37 @@
-#include <windows.h>
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase { template<class T> class ECDynArray { public: static T s_default; }; }
-namespace std {
-template<class T> class vector {
-public:
-    int pad0;
-    int* first;
-    int* last;
-    int pad1;
-    vector(unsigned int n);
-    unsigned int size();
-    __forceinline unsigned int Count() const { return first == 0 ? 0 : (unsigned int)(last-first); }
-    __forceinline int& ElementAt(unsigned int i) {
-        if (!(i < Count())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline int* At(unsigned int i) {
-        if (i < Count()) return &ElementAt(i);
-        return &ECBase::ECDynArray<int>::s_default;
-    }
-    void push_back(const unsigned int& v);
-};
-template<class K, class V> class map {
-public:
-    V& operator[](const K& k);
-};
-}
-
-
-struct TreeIter {
-    int spare;
-    void* node;
-    char found;
-};
-
-class Map {
-public:
-    char unk0[0x14];
-    void TryFind(TreeIter* out, const int* key);
-    int* ValueOrDefault(const TreeIter& it) const;
-};
-
-class SoundProject {
-public:
-    char pad0[0x24];
-    Map sets;
-    Map setIndex;
-};
-
-template<class V> class WStringMap {
-public:
-    V* Find(void* name);
-};
-
-typedef WStringMap<SoundProject> SoundProjectMap;
-
-class SoundManager {
-public:
-    char pad0[0x94];
-    SoundProjectMap* projects;
-
-    unsigned char AddSoundSetEntries(void* name, int key, std::vector<unsigned int>* list);
-};
+#include "SoundManager.h"
+#include "EclipsePrivate/CContentBank.h"
 
 // FUNCTION: 0x005B8970
-unsigned char SoundManager::AddSoundSetEntries(void* name, int key, std::vector<unsigned int>* list)
+unsigned char SoundManager::AddSoundSetEntries(const ECBase::ECString& project, int set,
+                                               ECBase::ECDynArray<int>* entries)
 {
-    std::vector<unsigned int>* v = 0;
     if (projects == 0) {
         return 0;
     }
-    SoundProject* p = projects->Find(name);
-    if (p == 0) {
+    EclipsePrivate::CContentBank* bank = projects->map.FindValue(project);
+    if (bank == 0) {
         return 0;
     }
-    TreeIter r;
-    p->sets.TryFind(&r, &key);
-    if (r.found) {
-        return 0;
+    {
+        Map<int, ECBase::ECDynArray<int>*>::Iterator found = bank->soundSets.TryFind(set);
+        if (found.valid) {
+            return 0;
+        }
     }
-    v = new std::vector<unsigned int>(0);
-    int iVar6 = -1;
-    ((std::map<int, std::vector<unsigned int>*>*)&p->sets)->operator[](key) = v;
-    p->setIndex.TryFind(&r, &key);
-    if (r.found) {
-        iVar6 = *p->setIndex.ValueOrDefault(r);
+    ECBase::ECDynArray<int>* list = new ECBase::ECDynArray<int>(0);
+    int last = -1;
+    bank->soundSets.entries[set] = list;
+    {
+        Map<int, int>::Iterator found = bank->lastPlayed.TryFind(set);
+        if (found.valid) {
+            last = bank->lastPlayed.ValueOrDefault(found);
+        }
     }
-    unsigned int i = 0;
-    if (list->size() > 0) {
-        do {
-            key = *list->At(i);
-            if (key != iVar6) {
-                v->push_back((unsigned int&)key);
-            }
-            i = i + 1;
-        } while (i < list->size());
+    for (unsigned int i = 0; i < entries->size(); i++) {
+        const int entry = *entries->GetOrDefault(i);
+        if (entry != last) {
+            list->push_back(entry);
+        }
     }
     return 1;
 }

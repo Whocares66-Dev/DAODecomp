@@ -1,43 +1,16 @@
 #include <windows.h>
 #include <Multithreading/ScopedLock.h>
-#include <ResourceHandle.h>
-struct FindResult;
-namespace std {
-class wstring { public: wstring(); ~wstring(); int pad[7]; };
-template<class K, class V> class _Tree { public: FindResult find(const wstring& key); int pad[0x8c/4]; };
-}
-class RefHandle;
-namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
-public:
-    SynchSafePointer(void* object);
-    ~SynchSafePointer();
-    void CommitReference();
-    __forceinline void Assign(const ResourceHandle& src) {
-        ResourceHandle::operator=(src);
-        if (target) CommitReference();
-    }
-};
-}
-class String { public: std::wstring* ToLowerAscii(std::wstring* out); };
-void _invalid_parameter_noinfo();
-struct TreeNode { TreeNode* left; TreeNode* parent; TreeNode* right; std::wstring key; ResourceHandle value; };
-struct TreeBody { int unk0; TreeNode* head; };
-struct TreeIter {
-    TreeBody* cont; TreeNode* ptr;
-    TreeIter(const volatile TreeIter& o) : cont(o.cont) { if (!cont) _invalid_parameter_noinfo(); ptr=o.ptr; }
-    __forceinline ResourceHandle& operator*() const {
-        if (ptr == cont->head) _invalid_parameter_noinfo();
-        return ptr->value;
-    }
-};
-struct FindResult { TreeIter it; bool found; };
+#include "WStringMap.h"
+#include "Multithreading/SynchSafePointer.h"
+
+class String { public: ECBase::ECString* ToLowerAscii(ECBase::ECString* out); };
 namespace Animation {
 class AnimationManager {
 public:
     virtual Multithreading::SynchSafePointer<int> FindTree(String* name);
-    int pad4[0x30/4];
-    std::_Tree<std::wstring, RefHandle> mapA34;
+    int pad4[0x30 / 4];
+    WStringMap<Multithreading::SynchSafePointer<int> > trees;  // +0x34
+    char pad64[0xC0 - 0x64];
     Multithreading::Mutex mutexC0;
 };
 }
@@ -45,12 +18,15 @@ public:
 Multithreading::SynchSafePointer<int> Animation::AnimationManager::FindTree(String* name) {
     Multithreading::ScopedLock lock(&mutexC0, false);
     lock.Lock(-1);
-    static std::wstring s_keyString;
+    static ECBase::ECString s_keyString;
     name->ToLowerAscii(&s_keyString);
     Multithreading::SynchSafePointer<int> out(0);
-    FindResult r = mapA34.find(s_keyString);
-    if (r.found) { TreeIter it = r.it; out.Assign(*it); }
+    WStringMap<Multithreading::SynchSafePointer<int> >::FindResult r = trees.Find(s_keyString);
+    if (r.found) {
+        const Multithreading::SynchSafePointer<int>& v = r.it->second;
+        out = v;
+        if (out.target != 0) out.CommitReference();
+    }
     lock.Unlock();
     return out;
 }
-

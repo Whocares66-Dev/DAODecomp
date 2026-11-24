@@ -76,3 +76,21 @@ public:
 };
 
 // The unsigned-keyed form (formerly UIntMap here) is the engine Map<unsigned int, T>: Map.h.
+
+// Find's body is here, visible to every caller, though it is not inline (each instantiation is one out-of-line copy,
+// 0x00A5E9F0 for pointer values, 0x0080E910 for SynchSafePointer values). The visible body is what the callers' code
+// depends on: VC8 then knows the result slot does not escape, so a caller loads the iterator's two words when it first
+// needs them and keeps them in callee-saved registers across the checked iterator's _invalid_parameter_noinfo calls
+// (FindValue 0x005B8060). Declared only, the slot is treated as escaped and the words are re-read after every call.
+template<class T>
+typename WStringMap<T>::FindResult WStringMap<T>::Find(const ECBase::ECString& key)
+{
+    FindResult r;
+    r.found = false;
+    typename Map::iterator it = map.find(key);
+    if (it != map.end()) {
+        r.found = true;
+        r.it = it;
+    }
+    return r;
+}
