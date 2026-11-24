@@ -1,50 +1,9 @@
 #include <math.h>
 
 #include "GFxStream.h"
-void FUN_00915D20();
-void FUN_00915C40();
-void FUN_009166C0();
-
-typedef void (__thiscall *RefillByte)(GFxStream*);
-typedef bool (__thiscall *RefillBuffer)(GFxStream*, int);
-typedef void (__thiscall *ReadColor)(GFxStream*, unsigned int*);
-
-static __forceinline unsigned char& StreamBit(GFxStream* stream) {
-    return reinterpret_cast<unsigned char*>(&stream->unk14)[1];
-}
-
-static __forceinline const unsigned char* Buffer(GFxStream* stream) {
-    return reinterpret_cast<const unsigned char*>(stream->unk34);
-}
-
-static __forceinline unsigned char StreamByte(GFxStream* stream) {
-    StreamBit(stream) = 0;
-    if (stream->unk2C - stream->unk28 < 1)
-        reinterpret_cast<RefillByte>(FUN_00915D20)(stream);
-    return Buffer(stream)[stream->unk28++];
-}
-
-static __forceinline unsigned short StreamWord(GFxStream* stream) {
-    StreamBit(stream) = 0;
-    if (stream->unk2C - stream->unk28 < 2)
-        reinterpret_cast<RefillBuffer>(FUN_00915C40)(stream, 2);
-    int index = stream->unk28;
-    unsigned short value = (Buffer(stream)[index + 1] << 8) | Buffer(stream)[index];
-    stream->unk28 = index + 2;
-    return value;
-}
-
-static __forceinline unsigned StreamDword(GFxStream* stream) {
-    StreamBit(stream) = 0;
-    if (stream->unk2C - stream->unk28 < 4)
-        reinterpret_cast<RefillBuffer>(FUN_00915C40)(stream, 4);
-    int index = stream->unk28;
-    unsigned value = (Buffer(stream)[index + 3] << 8) | Buffer(stream)[index + 2];
-    value = (value << 8) | Buffer(stream)[index + 1];
-    value = (value << 8) | Buffer(stream)[index];
-    stream->unk28 = index + 4;
-    return value;
-}
+static __forceinline unsigned char StreamByte(GFxStream* stream) { return stream->ReadU8(); }
+static __forceinline unsigned short StreamWord(GFxStream* stream) { return stream->ReadU16(); }
+static __forceinline unsigned StreamDword(GFxStream* stream) { return stream->ReadU32(); }
 
 static __forceinline float ReadFixed(GFxStream* stream) {
     return (float)((int)StreamDword(stream) * (1.0 / 65536.0));
@@ -112,7 +71,7 @@ unsigned int FUN_009D6AF0(GFxStream* pin, FilterData* pfilters) {
             unsigned int skip = 0;
             switch (code) {
             case 0: // DropShadow
-                reinterpret_cast<ReadColor>(FUN_009166C0)(pin, &filter.color);
+                pin->ReadRgba((GColor*)&filter.color);
                 filter.blurX = ReadFixed16As44(pin);
                 filter.blurY = ReadFixed16As44(pin);
                 {
@@ -141,7 +100,7 @@ unsigned int FUN_009D6AF0(GFxStream* pin, FilterData* pfilters) {
                 }
                 break;
             case 2: // Glow
-                reinterpret_cast<ReadColor>(FUN_009166C0)(pin, &filter.color);
+                pin->ReadRgba((GColor*)&filter.color);
                 filter.blurX = ReadFixed16As44(pin);
                 filter.blurY = ReadFixed16As44(pin);
                 filter.strength = ReadFixed8As44(pin);
