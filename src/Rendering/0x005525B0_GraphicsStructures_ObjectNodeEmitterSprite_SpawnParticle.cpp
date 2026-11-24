@@ -6,13 +6,11 @@
 #undef flag75
 #undef gravity
 // The scene header has local declarations for three types also used by the particle header.
-#define Vec4 SceneVec4
 #define wstring SceneWideString
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
 #undef wstring
-#undef Vec4
 
 namespace GraphicsStructures {
 

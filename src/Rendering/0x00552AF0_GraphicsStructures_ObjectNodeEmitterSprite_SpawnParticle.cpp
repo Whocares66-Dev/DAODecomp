@@ -2,11 +2,9 @@
 
 // The scene interface carries private, incompatible definitions of these types.
 #define wstring SceneWString
-#define Vec4 SceneVec4
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
-#undef Vec4
 #undef wstring
 
 // Supply the two out-of-line member declarations missing from the particle header.

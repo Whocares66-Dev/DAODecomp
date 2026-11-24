@@ -5,14 +5,10 @@
 #include "Quaternion.h"
 
 // The scene and tree headers each carry local versions of these support types.
-#define Vec4 SceneVec4
-#define Quaternion SceneQuaternion
 // This caller also uses the forest-node overload missing from the scene header.
 #define UpdateEmitters() UpdateEmitters(); void AddNode(void*)
 #include "Graphics/ISceneInstance.h"
 #undef UpdateEmitters
-#undef Quaternion
-#undef Vec4
 
 #define Quaternion TreeQuaternion
 #include "GraphicsStructures/SpeedTreeInstance.h"

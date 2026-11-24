@@ -53,13 +53,9 @@
 #undef PhysicsCloth
 namespace SceneContainers { using ::std::pair; }
 #define Object SceneObject
-#define Quaternion SceneQuaternion
-#define Vec4 SceneVec4
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
-#undef Vec4
-#undef Quaternion
 #undef Object
 #include "Physics/IPhysicsScene.h"
 
