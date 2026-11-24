@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFile.h"
@@ -70,6 +70,7 @@ void* GFxDataAllocator::AllocIndividual(size_t bytesArg)
     return (blockVar + 1);
 }
 
+// FUNCTION: 0x0091D2D0
 GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg,
 MovieDataType mtypeArg, const char *urlArg)
 : ResourceKey(creationKeyArg), MovieType(mtypeArg)

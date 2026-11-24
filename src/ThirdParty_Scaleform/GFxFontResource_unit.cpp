@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFontResource.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLog.h"
@@ -641,6 +641,10 @@ GFxResourceData GFxFontData::CreateFontResourceData()
     return GFxResourceData(&static_inst, this);
 }
 
+// The constructors emit the class's vftable here, with its inline GetKey and the compiler's deleting destructor.
+// FUNCTION: 0x0095EA00 GFxFontResource::GetKey
+// FUNCTION: 0x00960310 GFxFontResource::`scalar deleting destructor'
+// FUNCTION: 0x00960270
 GFxFontResource::GFxFontResource(GFxFont *fontArg, GFxResourceBinding* bindingArg)
 : pBinding(bindingArg)
 {
@@ -652,6 +656,7 @@ GFxFontResource::GFxFontResource(GFxFont *fontArg, GFxResourceBinding* bindingAr
     UpperCaseTop = 0;
 }
 
+// FUNCTION: 0x00960330
 GFxFontResource::GFxFontResource(GFxFont *fontArg, const GFxResourceKey& keyArg)
 : pBinding(0)
 {
@@ -727,6 +732,7 @@ void GFxFontResource::calcLowerUpperTop(GFxLog* logArg)
     }
 }
 
+// FUNCTION: 0x0095E960
 GFxFontResource::~GFxFontResource()
 {
     if (HandlerArrayFlag)
@@ -762,6 +768,7 @@ void GFxFontResource::AddDisposeHandler(DisposeHandler *handlerArg)
     pHandler = handlerArg;
 }
 
+// FUNCTION: 0x00964BB0
 void GFxFontResource::RemoveDisposeHandler(DisposeHandler* handlerArg)
 {
     if (HandlerArrayFlag)
@@ -857,6 +864,7 @@ bool GFxSystemFontResourceKeyInterface::KeyEquals(KeyHandle hdataArg, const GFxR
     return (*thisDataVar == *otherDataVar);
 }
 
+// FUNCTION: 0x0095EBD0
 GFxResourceKey GFxFontResource::CreateFontResourceKey(const char* nameArg, UInt fontFlagsArg,
 GFxFontProvider* fontProviderArg)
 {
@@ -867,6 +875,7 @@ GFxFontProvider* fontProviderArg)
     (GFxResourceKey::KeyHandle)dataVar.GetPtr() );
 }
 
+// FUNCTION: 0x00960450
 GFxFontResource* GFxFontResource::CreateFontResource(const char* nameArg, UInt fontFlagsArg,
 GFxFontProvider* providerArg,
 GFxResourceWeakLib *libArg)
