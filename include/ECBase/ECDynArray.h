@@ -53,6 +53,32 @@ public:
 
 template<class T> ECDynArray<T>::~ECDynArray() {}
 
+// Out of line, one COMDAT per element type (e.g. ECDynArray<Math::Float4> 0x0046C3B0, <ECBase::ECString> 0x0040D670):
+// the base vector starts empty and the count is filled through resize, which VC8's own vector(n) never calls.
+template<class T> ECDynArray<T>::ECDynArray(unsigned int count)
+{
+    if (count > 0) {
+        this->resize(count);
+    }
+}
+
+// Out of line (e.g. ECDynArray<ECBase::ECString> 0x004AC430): an empty vector, then the vector's assignment.
+template<class T> ECDynArray<T>::ECDynArray(const ECDynArray& other)
+{
+    std::vector<T>::operator=(other);
+}
+
+// Out of line (e.g. ECDynArray<unsigned int> 0x00634F20, ECDynArray<Math::Float4> 0x00507F00).
+template<class T> void ECDynArray<T>::Clear(bool release)
+{
+    if (release) {
+        this->clear();
+        std::vector<T>().swap(*this);
+    } else if (!this->empty()) {
+        this->resize(0);
+    }
+}
+
 template<class T> T& ECDynArray<T>::Back()
 {
     return this->size() ? this->back() : s_default;
