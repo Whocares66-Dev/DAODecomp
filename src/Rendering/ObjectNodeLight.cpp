@@ -45,18 +45,19 @@ ObjectNodeLight::~ObjectNodeLight() {
 // FUNCTION: 0x0053CD90
 void GraphicsStructures::ObjectNodeLight::Color(float* out)
 {
+    const float* color = reinterpret_cast<const float*>(this + 1);
     if (useVariationTint == 0) {
-        *(int*)&out[0] = *(int*)&colorR;
-        *(int*)&out[1] = *(int*)&colorG;
-        *(int*)&out[2] = *(int*)&colorB;
-        *(int*)&out[3] = *(int*)&colorA;
+        *(int*)&out[0] = *(const int*)&color[0];
+        *(int*)&out[1] = *(const int*)&color[1];
+        *(int*)&out[2] = *(const int*)&color[2];
+        *(int*)&out[3] = *(const int*)&color[3];
         return;
     }
     float* t = owner->variationTint;
-    out[0] = colorR * t[0];
-    out[1] = colorG * t[1];
-    out[2] = colorB * t[2];
-    out[3] = colorA * t[3];
+    out[0] = color[0] * t[0];
+    out[1] = color[1] * t[1];
+    out[2] = color[2] * t[2];
+    out[3] = color[3] * t[3];
 }
 
 // From src/Rendering/0x0053D150_GraphicsStructures_ObjectNodeLight_SetRoom.cpp
@@ -67,9 +68,7 @@ void GraphicsStructures::ObjectNodeLight::SetRoom(void* roomArg) {
  if(r) id=*(int*)((char*)r + 0x14);
  roomId=id; room=r;
  const ECBase::ECDynArray<ObjectNode*>& nodes = children;
- ObjectNode* const* it = nodes.GetData();
- ObjectNode* const* const last = nodes.size() ? &*(nodes.end() - 1) + 1 : 0;
- for(; it!=last; ++it)
+ for(ObjectNode* const* it = nodes.GetData(); it != (nodes.size() ? &*(nodes.end() - 1) + 1 : 0); ++it)
   (*it)->SetRoom(r);
 }
 

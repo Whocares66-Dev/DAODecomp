@@ -25,13 +25,15 @@ public:
     virtual int GetKind();
     virtual void* GetExportValue(int id, unsigned char* type);                              // 0x0053C860
     virtual void SetRoom(void* room);                                                       // 0x0053D150
-    virtual void Score(const Math::Vector4f& center, float size, int room, int otherRoom) = 0;  // slot 33
+    virtual void Score(const Math::Vector4f* center, float size, int room, int otherRoom) = 0;  // slot 33
     virtual void RefreshBrightness();                                                       // slot 34
     virtual void MarkPriority();                                                            // 0x0053CC30
     virtual void GetPosition(float* out);
     virtual void* GetLightName();
     virtual void vf10();
     virtual int Get();                                                                      // 0x0053CC40
+    // The derived light's colour, which each derived class keeps right after this one (+0x1A0): the point and
+    // ambient lights (0x1C0, 0x1B0 bytes) have it; the probe (0x1A0) has none and never calls this.
     void Color(float* out);                                                                 // 0x0053CD90
     bool PassesRoomTest(int roomId);                                                        // 0x0053D210
 
@@ -43,7 +45,6 @@ public:
     bool canBeOccluded;       // +0x195
     char useVariationTint;    // +0x196
     unsigned char version;    // +0x197
-    int pad198[2];            // +0x198
-    float colorR, colorG, colorB, colorA;  // +0x1A0
-};
+};                            // 0x1A0 bytes (16-aligned through ObjectNode)
+typedef char ObjectNodeLight_size_check[sizeof(ObjectNodeLight) == 0x1A0 ? 1 : -1];
 }
