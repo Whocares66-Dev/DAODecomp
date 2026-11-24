@@ -39,7 +39,7 @@ struct RelaxCur {
 Pathfinding::AbstractSearch::AbstractSearch()
     : AStarSearch()
 {
-    neighbours.FUN_0072C730(0x10);
+    neighbours.reserve(0x10);
 }
 
 // From src/AI/0x00A53340_Pathfinding_AbstractSearch_PushOpenNode.cpp
