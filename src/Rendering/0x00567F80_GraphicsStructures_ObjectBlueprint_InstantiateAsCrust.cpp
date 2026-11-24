@@ -59,7 +59,7 @@ public:
     ObjectNodeBlueprint* rootNodeBlueprint; // +0x44
     unsigned readerWord;           // +0x48
     char pad2[0x70 - 0x4c];
-    int instanceCount;             // +0x70
+    long instanceCount;            // +0x70 (long: `copy + instanceCount` calls ECString::operator+(long) 0x004C3510)
     char pad3[0x7c - 0x74];
     unsigned exportValueCount;     // +0x7c
     char pad4[0x90 - 0x80];
