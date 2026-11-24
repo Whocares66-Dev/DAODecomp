@@ -1,17 +1,10 @@
 #pragma once
 #include "Messages/Message.h"
-#include <string>
-template<> std::basic_string<wchar_t>::basic_string();
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> std::basic_string<wchar_t>::~basic_string();
-
-
-
+#include "ECBase/ECString.h"
 
 class PlayMovieMessage : public Messages::Message {
 public:
-    PlayMovieMessage(const std::wstring& text);
+    PlayMovieMessage(const ECBase::ECString& text);
     PlayMovieMessage(const PlayMovieMessage& other);
     virtual void * GetName();
     virtual void * GetType();
@@ -20,5 +13,5 @@ public:
     virtual void Read(void* stream);
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
-    std::wstring movieName;
+    ECBase::ECString movieName;
 };
