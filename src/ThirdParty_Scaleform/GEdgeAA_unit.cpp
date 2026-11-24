@@ -8,11 +8,11 @@ const unsigned GEdgeAA::VertexIdx[6] = {0, 1, 2, 0, 1, 2 };
 // FUNCTION: 0x009F3600
 void GEdgeAA::AddVertex(const GPointType& vArg)
 {
-    VertexType tvVar;
-    tvVar.x = vArg.x;
-    tvVar.y = vArg.y;
-    tvVar.id = -1;
-    Vertices.add(tvVar);
+    VertexType fresh;
+    fresh.id = -1;
+    fresh.x = vArg.x;
+    fresh.y = vArg.y;
+    Vertices.add(fresh);
 }
 
 // FUNCTION: 0x009F3660
@@ -60,20 +60,18 @@ void GEdgeAA::AddTriangle(unsigned v1Arg, unsigned v2Arg, unsigned v3Arg, unsign
 void GEdgeAA::buildAdjacencyTable()
 {
     EdgeIdx.allocate(Edges.size());
-    unsigned iVar;
-    for(iVar = 0; iVar < Edges.size(); iVar++)
-    {
-        EdgeIdx[iVar] = iVar;
-    }
-    EdgeIdxLess edgeLessVar(Vertices, Edges);
-    GAlg::QuickSort(EdgeIdx, edgeLessVar);
+    for (unsigned e = 0; e < Edges.size(); e++)
+        EdgeIdx[e] = e;
+    EdgeIdxLess ordering(Vertices, Edges);
+    GAlg::QuickSort(EdgeIdx, ordering);
 
-    for(iVar = 0; iVar < MeshTriangles.size(); iVar++)
+    for (unsigned t = 0; t < MeshTriangles.size(); t++)
     {
-        MeshTriType& triVar = MeshTriangles[iVar];
-        triVar.adjTri[0] = findAdjacentTriangle(triVar.startEdge);
-        triVar.adjTri[1] = findAdjacentTriangle(triVar.startEdge + 1);
-        triVar.adjTri[2] = findAdjacentTriangle(triVar.startEdge + 2);
+        MeshTriType& tri = MeshTriangles[t];
+        unsigned first = tri.startEdge;
+        tri.adjTri[0] = findAdjacentTriangle(first);
+        tri.adjTri[1] = findAdjacentTriangle(first + 1);
+        tri.adjTri[2] = findAdjacentTriangle(first + 2);
     }
 }
 
@@ -142,20 +140,17 @@ bool GEdgeAA::buildEdgesFan(unsigned triIdxArg)
 // FUNCTION: 0x009F33A0
 int GEdgeAA::findAdjacentTriangle(unsigned eiArg) const
 {
-    EdgeType eVar;
-    eVar.v1 = Edges[eiArg].v2;
-    eVar.v2 = Edges[eiArg].v1;
-    EdgeLess edgeLessVar(Vertices, Edges);
-    unsigned osVar = GAlg::LowerBound(EdgeIdx, eVar, edgeLessVar);
-    if(osVar < EdgeIdx.size())
-    {
-        const EdgeType& e2Var = Edges[EdgeIdx[osVar]];
-        if(e2Var.v1 == eVar.v1 && e2Var.v2 == eVar.v2)
-        {
-            return e2Var.tri;
-        }
-    }
-    return -1;
+    EdgeType wanted;
+    wanted.v1 = Edges[eiArg].v2;
+    wanted.v2 = Edges[eiArg].v1;
+    EdgeLess ordering(Vertices, Edges);
+    unsigned at = GAlg::LowerBound(EdgeIdx, wanted, ordering);
+    if (at >= EdgeIdx.size())
+        return -1;
+    const EdgeType& hit = Edges[EdgeIdx[at]];
+    if (hit.v1 != wanted.v1 || hit.v2 != wanted.v2)
+        return -1;
+    return hit.tri;
 }
 
 // FUNCTION: 0x009F3A00
@@ -397,18 +392,18 @@ void GEdgeAA::ProcessEdges(GCoordType widthArg, AA_Method aaMethodArg)
 // FUNCTION: 0x009F3430
 void GEdgeAA::SortTrianglesByStyle()
 {
-    unsigned iVar;
-
-    for(iVar = 0; iVar < Triangles.size(); iVar++)
+    for (unsigned t = 0; t < Triangles.size(); t++)
     {
-        TriangleType& triVar = Triangles[iVar];
-        if(Vertices[triVar.v2].id < Vertices[triVar.v1].id) GAlg::SwapElements(triVar.v2, triVar.v1);
-        if(Vertices[triVar.v3].id < Vertices[triVar.v2].id) GAlg::SwapElements(triVar.v3, triVar.v2);
-        if(Vertices[triVar.v2].id < Vertices[triVar.v1].id) GAlg::SwapElements(triVar.v2, triVar.v1);
+        TriangleType& tri = Triangles[t];
+        if (Vertices[tri.v2].id < Vertices[tri.v1].id)
+            GAlg::SwapElements(tri.v2, tri.v1);
+        if (Vertices[tri.v3].id < Vertices[tri.v2].id)
+            GAlg::SwapElements(tri.v3, tri.v2);
+        if (Vertices[tri.v2].id < Vertices[tri.v1].id)
+            GAlg::SwapElements(tri.v2, tri.v1);
     }
-
-    TriangleLess triangleLessVar(Vertices);
-    GAlg::QuickSort(Triangles, triangleLessVar);
+    TriangleLess ordering(Vertices);
+    GAlg::QuickSort(Triangles, ordering);
 }
 
 #endif
