@@ -24,7 +24,7 @@ struct ReadStringResult {
     __forceinline ReadStringResult(Gff4::StructReader& reader, unsigned id, const ECBase::ECString& defaultText) {
         reader.ReadWStringById(this, id, (void*)&defaultText);
     }
-    __forceinline ~ReadStringResult() { ((ECBase::ECString*)this)->~wstring(); }
+    __forceinline ~ReadStringResult() { ((ECBase::ECString*)this)->~ECString(); }
 };
 
 class CCModule {
@@ -56,10 +56,8 @@ void CCModule::ReadRimTreesFromCifs(void* reader)
             Gff4::StructReader buf;
             ((Gff4::ImageView*)&v)->GetRootStructReader(&buf);
             ECBase::ECString name = ((Resources*)cifs.At(i))->GetSourceName();
-            typedef ECBase::ECString (__thiscall std::NativeWString::*Substring)(unsigned, unsigned) const;
-            Substring substring = reinterpret_cast<Substring>(static_cast<std::NativeWString (std::NativeWString::*)(unsigned, unsigned) const>(&std::NativeWString::substr));
-            name = (((std::NativeWString*)&name)->*substring)(0, ((ECBase::ECString*)&name)->Find(DAT_00ade368, 0));
-            mrm->ReadTree((Gff4::StructReader*)&buf, (const ECBase::ECString*)&name);
+            name = name.CheckedSubstring(0, name.Find(DAT_00ade368, 0));
+            mrm->ReadTree((Gff4::StructReader*)&buf, &name);
         }
     }
 }

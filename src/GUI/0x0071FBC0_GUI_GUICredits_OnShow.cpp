@@ -1,8 +1,4 @@
-// Supply the bounded constructor overload missing from the shared declaration.
-// This adds no fields and leaves the verified string layout intact.
-#define capacity capacity; wstring(const wchar_t*, unsigned)
 #include "Resources.h"  // verified class header (tools/adopt.py)
-#undef capacity
 
 namespace SmartData {
 struct CreditsAttribute {

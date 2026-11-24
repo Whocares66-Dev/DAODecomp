@@ -5,9 +5,7 @@
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#define wchar_t unsigned short
 #include "Resources.h"
-#undef wchar_t
 #include <map>
 #include "Gff4/TemplateView.h"
 #include "Gff4/ImageView.h"
