@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace Renderer {
 class FrameBufferEffect {
 public:
@@ -6,15 +7,8 @@ public:
 class FrameBufferResource;
 }
 
-namespace Core {
-template<class T>
-class Vector {
-public:
-    void VectorRemoveValue(const T& value);
-};
-}
 
-extern Core::Vector<void*> g_screenFrameBufferEffects;
+extern ECBase::ECDynArray<void*> g_screenFrameBufferEffects;
 
 class ScreenFade {
 public:
@@ -38,7 +32,7 @@ void ScreenFade::Release()
     }
     colorFadeEffect = 0;
     colorFadeTime = 0;
-    g_screenFrameBufferEffects.VectorRemoveValue(blurEffect);
+    g_screenFrameBufferEffects.RemoveValue(blurEffect);
     Renderer::FrameBufferEffect* p = blurEffect;
     if (p != 0) {
         p->vf00(1);

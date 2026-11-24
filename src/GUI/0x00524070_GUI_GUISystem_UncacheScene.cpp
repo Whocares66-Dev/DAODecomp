@@ -1,13 +1,6 @@
+#include "ECBase/ECDynArray.h"
 // Candidate for 0x00524070 GUI::GUISystem::UncacheScene.
 
-namespace Core {
-template <class T>
-class Vector {
-public:
-    int unk0[4];
-    void VectorRemoveValue(void* value);
-};
-}
 
 namespace GUI {
 
@@ -45,7 +38,7 @@ public:
     virtual void vf5C();
     virtual int Scene(int key);
     int pad0[0x68 / 4];
-    Core::Vector<unsigned int> cachedSceneIds;
+    ECBase::ECDynArray<unsigned int> cachedSceneIds;
     bool guiVisible;
     char pad1[0x120 - 0x7c - 1];
     ScaleformManager* scaleformManager;
@@ -64,7 +57,7 @@ void GUI::GUISystem::UncacheScene(unsigned int id)
 {
     unsigned int key = id;
     if (key != 0xffffffff) {
-        cachedSceneIds.VectorRemoveValue(&id);
+        cachedSceneIds.RemoveValue(id);
         int scene = Scene(key);
         if (scene != 0) {
             ScaleformManager* m = scaleformManager;

@@ -1,11 +1,4 @@
-namespace Core {
-    template<class T>
-    class Vector {
-    public:
-        int unk[4];
-        bool VectorContains(T* value);
-    };
-}
+#include "ECBase/ECDynArray.h"
 
 class Stub {
 public:
@@ -104,7 +97,7 @@ namespace GUI {
         virtual void vf140();
         virtual void PlayOutroByName(void* name);
         int pad0[0x68 / 4];
-        Core::Vector<unsigned int> cachedSceneIds;
+        ECBase::ECDynArray<unsigned int> cachedSceneIds;
         int pad1[(0x120 - 0x6c - 0x10) / 4];
         ScaleformManager* scaleformManager;
         void CloseScreen(unsigned int name);
@@ -122,7 +115,7 @@ void GUI::GUISystem::CloseScreen(unsigned int name)
         void* movie = ((Stub*)(scene + 0x74))->GetAddress_0xC();
         m->StopMovie(movie);
         bool alsoUnload = true;
-        if (cachedSceneIds.VectorContains(&sceneId)) {
+        if (cachedSceneIds.VectorContains(sceneId)) {
             alsoUnload = false;
         }
         scaleformManager->RemoveMovie(movie, alsoUnload);

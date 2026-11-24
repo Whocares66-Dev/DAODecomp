@@ -1,6 +1,4 @@
-struct Core {
-    void VectorRemoveValue(void*& value);
-};
+#include "ECBase/ECDynArray.h"
 
 struct Stub {
     virtual void vfunc0();
@@ -13,7 +11,7 @@ struct Stub {
     virtual void vfunc7();
     virtual void vfunc8();
     virtual void vfunc9();
-    Core* GetAddress_0xC();
+    ECBase::ECDynArray<void*>* GetAddress_0xC();
 };
 
 class AbilityInstance {
@@ -57,7 +55,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void* tag)
             }
         }
         RemoveQuickslotsFor(abilityId, origTag);
-        list->GetAddress_0xC()->VectorRemoveValue(tag);
+        list->GetAddress_0xC()->RemoveValue(tag);
         list->vfunc9();
         EclipseGame* game = EclipseGame::Get();
         game->destroyer.AddAbilityInstance(inst);

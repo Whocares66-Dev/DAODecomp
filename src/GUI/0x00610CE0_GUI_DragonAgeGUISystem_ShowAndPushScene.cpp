@@ -1,11 +1,6 @@
-namespace std {
-template<class T> class vector {
-public:
-    bool VectorContains(T* value);
-    void push_back(const T& value);
-    T* first; T* last; T* end; T* reserved;
-};
-}
+#include "ECBase/ECDynArray.h"
+// The exe calls push_back out of line.
+template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -26,8 +21,8 @@ public:
     virtual void ShowScene(unsigned int sceneId);
     int pad0[0x73];
     int lastRingFullScreen;
-    std::vector<unsigned int> fullScreenRing;
-    std::vector<unsigned int> fullScreens;
+    ECBase::ECDynArray<unsigned int> fullScreenRing;
+    ECBase::ECDynArray<unsigned int> fullScreens;
     void ShowAndPushScene(unsigned int sceneId);
 };
 }
@@ -35,7 +30,7 @@ public:
 // FUNCTION: 0x00610CE0
 void GUI::DragonAgeGUISystem::ShowAndPushScene(unsigned int sceneId)
 {
-    if (fullScreenRing.VectorContains(&sceneId))
+    if (fullScreenRing.VectorContains(sceneId))
         lastRingFullScreen = sceneId;
     ShowScene(sceneId);
     fullScreens.push_back(sceneId);

@@ -1,13 +1,6 @@
+#include "ECBase/ECDynArray.h"
 // Candidate for 0x00639DB0 CCParty::Deselect.
 
-struct IdVec {
-    int unk0;
-    unsigned int* first;
-    unsigned int* last;
-    int unk1;
-    bool VectorContains(unsigned int* value);
-    void VectorRemoveValue(void* value);
-};
 
 struct CreatureAttr {
     virtual void vf00();
@@ -21,13 +14,13 @@ struct CreatureAttr {
     virtual void vf20();
     virtual void vf24();
     int pad[6];
-    IdVec* GetAddress_0xC();
+    ECBase::ECDynArray<void*>* GetAddress_0xC();
 };
 
 class CCParty {
 public:
     int pad0[0x184 / 4];
-    IdVec selectedIds;
+    ECBase::ECDynArray<unsigned int> selectedIds;
     CreatureAttr selectedCreatures;
     bool CycleSelection(int step);
     bool Deselect(unsigned int id);
@@ -44,19 +37,15 @@ extern CClientExoApp* g_clientExoApp;
 bool CCParty::Deselect(unsigned int id)
 {
     bool result = false;
-    IdVec* ids = &this->selectedIds;
-    if (ids->VectorContains(&id)) {
+    ECBase::ECDynArray<unsigned int>* ids = &this->selectedIds;
+    if (ids->VectorContains(id)) {
         void* creature = g_clientExoApp->GetCreatureById(id);
         if (creature != 0) {
-            int n = 0;
-            if (ids->first != 0) {
-                n = ((int)ids->last - (int)ids->first) >> 2;
-            }
-            if ((unsigned int)n <= 1) {
+            if (ids->Count() <= 1) {
                 this->CycleSelection(1);
             } else {
-                ids->VectorRemoveValue(&id);
-                this->selectedCreatures.GetAddress_0xC()->VectorRemoveValue(&creature);
+                ids->RemoveValue(id);
+                this->selectedCreatures.GetAddress_0xC()->RemoveValue(creature);
                 this->selectedCreatures.vf24();
             }
             result = true;

@@ -93,8 +93,7 @@ bool ObjectNodeLight::PassesRoomTest(int roomId)
                 if (*(int*)list.At(0) == -1)
                     return true;
             }
-            bool contains = list.VectorContains((unsigned int&)roomId);
-            return contains;
+            return list.VectorContains((unsigned int&)roomId) ? true : false;
         }
     }
     return true;

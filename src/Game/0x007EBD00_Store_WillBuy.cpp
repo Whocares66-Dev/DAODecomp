@@ -1,12 +1,6 @@
-namespace std {
-template<class T>
-class vector {
-public:
-    bool empty();
-    bool VectorContains(unsigned int* value);
-    int pad[4];
-};
-}
+#include "ECBase/ECDynArray.h"
+// The exe calls empty() out of line (0x0086BEE0, one folded COMDAT for vectors of 4-byte elements).
+template<> bool std::vector<unsigned int>::empty() const;
 
 class Store {
 public:
@@ -15,8 +9,8 @@ public:
     char pad0[0x474];
     int money;
     int maxBuyPrice;
-    std::vector<unsigned int> willNotBuy;
-    std::vector<unsigned int> willOnlyBuy;
+    ECBase::ECDynArray<unsigned int> willNotBuy;
+    ECBase::ECDynArray<unsigned int> willOnlyBuy;
 };
 
 // FUNCTION: 0x007EBD00
@@ -25,11 +19,11 @@ int Store::WillBuy(void* item, int unused, int arg3)
     bool bl = true;
     if (!willNotBuy.empty()) {
         unsigned int key = *(unsigned short*)((char*)item + 0x464);
-        bl = !willNotBuy.VectorContains(&key);
+        bl = !willNotBuy.VectorContains(key);
     } else {
         if (!willOnlyBuy.empty()) {
             unsigned int key = *(unsigned short*)((char*)item + 0x464);
-            bl = willOnlyBuy.VectorContains(&key) == 1;
+            bl = willOnlyBuy.VectorContains(key) == 1;
         }
     }
     int price = GetSellPrice(item, arg3);
