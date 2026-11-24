@@ -38,6 +38,10 @@ public:
     Iterator TryFind(const K& key);                      // 0x004F2F00
     Iterator Find(const K& key);                         // 0x004FF0E0 (the same body as TryFind)
     V& ValueOrDefault(const Iterator& i);                // 0x0050B4D0
+    // Erase (0x005B8130 <int,?>, ret 4; the library's WStringMap<?>::Erase, INFERRED): when the iterator is valid, the
+    // tree's erase(iterator) (0x00680220, which frees the node with no key destructor: a 4-byte key) on this, then
+    // valid = false. SoundManager::PickRandomSoundSetEntry 0x005B8890 calls it on CContentBank::soundSets after TryFind.
+    void Erase(Iterator& i);
     // find(key)'s value, or the default (0x0051F4F0 <unsigned int,void*>, which the library names
     // Core::MapFindValue<unsigned int,void*>; ret 4). Its body is visible to callers: CrustHookMap::AddNode 0x00563450
     // keeps the hook id in a register and reuses the key temporary's slot only when it is (the frame is 4 bytes larger,

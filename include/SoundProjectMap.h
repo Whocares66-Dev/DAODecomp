@@ -1,15 +1,15 @@
 #pragma once
-// The sound projects by name: a WStringMap of SoundProject pointers (0x2C bytes), its default 0 (0x005B8B40 pushes 0
-// for the map's constructor). The destructor 0x005B8B50 deletes every project through ClearAndDeleteValues
+// The sound projects by name: a WStringMap of content banks (EclipsePrivate::CContentBank) (0x2C bytes), its default 0
+// (0x005B8B40 pushes 0 for the map's constructor). The destructor 0x005B8B50 deletes every project through ClearAndDeleteValues
 // (0x005B7BC0, by its thunk 0x005B8330).
 #include "WStringMap.h"
 
-class SoundProject;
+namespace EclipsePrivate { class CContentBank; }
 
 class SoundProjectMap {
 public:
     SoundProjectMap();
     ~SoundProjectMap();
     unsigned char LoadProject(void* name, unsigned char precache);  // 0x005B9620: an ECString (size read at +0x14)
-    WStringMap<SoundProject*> map;
+    WStringMap<EclipsePrivate::CContentBank*> map;
 };
