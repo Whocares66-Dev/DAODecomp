@@ -1,6 +1,10 @@
 #pragma once
 #include <xmmintrin.h>
 #include <Renderer/SubmissionQueue.h>
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 namespace Renderer {
 struct ICameraData { virtual ~ICameraData() {} };
 struct SubmissionQueueProgram;
@@ -13,10 +17,7 @@ struct Viewport {
 };
 struct __declspec(align(16)) Matrix4x4f { __m128 r0,r1,r2,r3; };
 }
-namespace std { struct wstring {
- wchar_t buf[8]; int pad0; int size; int res;
- wstring() {} wstring(const wchar_t*); wstring(const wstring&); ~wstring();
-}; }
+
 namespace Math {
 struct __declspec(align(16)) Vector4f { float x,y,z,w; Vector4f* NormalizeW(); };
 struct __declspec(align(16)) Matrix4x4f {

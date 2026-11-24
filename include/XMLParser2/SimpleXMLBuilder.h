@@ -1,12 +1,7 @@
 #pragma once
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring {
-    wstring();
-    wstring(const wstring&);
-    wstring(const unsigned short*);
-    ~wstring();
-    int pad[7];
-};
+
 template<class T> struct vector {
     vector(unsigned int);
     ~vector();
@@ -55,8 +50,8 @@ public:
     virtual void StartElement(unsigned short*, unsigned short**);
     virtual void EndElement(unsigned short*);
     int pad14;
-    std::wstring text;
-    std::vector<std::wstring> stack;
+    ECBase::ECString text;
+    std::vector<ECBase::ECString> stack;
 };
 }
 

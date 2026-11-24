@@ -4,26 +4,11 @@
 #include "dao_vc8_intrin.h"
 #include <math.h>
 #include <xmmintrin.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    union { wchar_t* buffer; int local[4]; } storage;
-    unsigned size, capacity;
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring operator+(const wchar_t*) const;
-    void FUN_004C3F90(unsigned n);
-    void append(const wchar_t*);
-};
-}
+
 namespace ECBase {
-class ECString : public std::wstring {
-public:
-    bool operator==(const wchar_t* text);
-};
+
 template<class T> class ECDynArray {
 public:
     int pad0;
@@ -83,7 +68,7 @@ public:
     virtual void unk7C();
     virtual void unk80();
     virtual void SetBlendCurve(void*, void*, bool, void*);
-    virtual void SetWeight(const std::wstring*, float, float, int);
+    virtual void SetWeight(const ECBase::ECString*, float, float, int);
     char pad04[0xc0-4];
     // RootMotion spans +0x80..+0xef; the partial AnimBase view below overlaps it.
     __forceinline RootMotion* GetRootMotion() { return reinterpret_cast<RootMotion*>(reinterpret_cast<char*>(this) + 0x80); }
@@ -104,7 +89,7 @@ public:
     bool HasAnimationById(unsigned, void*);
     AnimClip* GetNodeById(int);
     int GetAnimationTimeById(int);
-    void SwapTreesIfOutOfOrder(std::wstring*, std::wstring*);
+    void SwapTreesIfOutOfOrder(ECBase::ECString*, ECBase::ECString*);
 };
 struct MovementInput { __m128 vecs[5]; float remainingDistance, speed, targetSpeed; };
 struct AnimEvent { int type; int unk04[5]; const wchar_t* name; const wchar_t* value; };
@@ -216,15 +201,15 @@ public:
 
     char pad04[0xc];
     Data data;
-    std::wstring movementTreeName;
-    std::wstring combatTreeName;
-    std::wstring* currentTreeName;
+    ECBase::ECString movementTreeName;
+    ECBase::ECString combatTreeName;
+    ECBase::ECString* currentTreeName;
     char pad17C[4];
     static ECBase::ECDynArray<ECBase::ECString> s_leafNamesCombat, s_leafNamesNonCombat;
     static char s_startStopEnabled;
-    static std::wstring s_paramMotion, s_paramTransition, s_paramWalk, s_paramRun, s_paramWalkBackward, s_paramWalkForward;
-    static std::wstring s_nameRunLeanRight, s_nameRunLeanLeft, s_nameWalkForward, s_nameWalkBackward, s_nameRunForward;
-    static std::wstring s_nameWalkForwardLeft, s_nameWalkForwardRight, s_nameWalkBackwardLeft, s_nameWalkBackwardRight;
+    static ECBase::ECString s_paramMotion, s_paramTransition, s_paramWalk, s_paramRun, s_paramWalkBackward, s_paramWalkForward;
+    static ECBase::ECString s_nameRunLeanRight, s_nameRunLeanLeft, s_nameWalkForward, s_nameWalkBackward, s_nameRunForward;
+    static ECBase::ECString s_nameWalkForwardLeft, s_nameWalkForwardRight, s_nameWalkBackwardLeft, s_nameWalkBackwardRight;
     MovementAnimController(AnimBase*);
     bool IsBackward() const { return ((data.moveFlags >> 1) & 1) != 0; }
     bool IsLeft() const { return ((data.moveFlags >> 4) & 1) != 0; }
@@ -277,11 +262,11 @@ template<class T> class LocalStringStorage {
     wchar_t storage[sizeof(T) / sizeof(wchar_t)];
 public:
     __forceinline LocalStringStorage(const wchar_t* text) {
-        ((std::wstring*)storage)->std::wstring::wstring(text);
+        ((ECBase::ECString*)storage)->ECBase::ECString::wstring(text);
     }
     __forceinline ~LocalStringStorage() {
-        ((std::wstring*)storage)->std::wstring::~wstring();
+        ((ECBase::ECString*)storage)->ECBase::ECString::~wstring();
     }
-    __forceinline operator const std::wstring&() const { return *(const std::wstring*)storage; }
+    __forceinline operator const ECBase::ECString&() const { return *(const ECBase::ECString*)storage; }
     __forceinline T* operator->() { return (T*)storage; }
 };

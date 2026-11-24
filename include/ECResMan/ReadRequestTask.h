@@ -1,20 +1,7 @@
 #pragma once
 #include <windows.h>
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    void operator=(void* other);
-    int unk1C;
-    void* buffer;
-    int unk24;
-    int unk28;
-    int unk2C;
-    unsigned int unk30;
-    int unk34;
-};
-}
+#include "ECBase/ECString.h"
+
 namespace ECFileAccess {
 class FileAccess;
 }
@@ -58,7 +45,7 @@ public:
     ReadState* state;
     int pad0C[3];
     union { void* unk18; ECFileAccess::FileAccess* file; };
-    std::wstring name;
+    ECBase::ECString name;
     union { int unk38; Multithreading::Task* waiter; };
     union { unsigned int unk3C; unsigned int poolId; };
     unsigned int unk40;
