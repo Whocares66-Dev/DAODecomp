@@ -1,14 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0070BA30 GameModeExplore::BeginTargeting.
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 class Stub {
 public:
@@ -47,7 +40,7 @@ public:
     virtual void vf20();
     virtual void vf21();
     virtual void vf22();
-    virtual void vf23(std::wstring* msg, unsigned int id);
+    virtual void vf23(const ECBase::ECString& msg, unsigned int id);
 };
 
 class GameModeController {
@@ -143,8 +136,7 @@ void GameModeExplore::BeginTargeting(int ability, int caster, int item)
 {
     if (g_ClientOptions->stub614.GetByte_0xC())
     {
-        std::wstring msg(L"Target Required");
-        g_clientExoApp->guiSystem->vf23(&msg, 0xff1493);
+        g_clientExoApp->guiSystem->vf23(L"Target Required", 0xff1493);
         return;
     }
     ((GameModeExplore*)&g_abilityTargeting)->ResetAbilityTargeting();

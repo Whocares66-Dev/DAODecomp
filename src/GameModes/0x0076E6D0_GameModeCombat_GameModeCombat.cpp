@@ -1,15 +1,6 @@
-#define wstring ObserverSDKWString
+#include "ECBase/ECString.h"
 #include <vector>
-#undef wstring
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad0[7];
-};
-}
 
 namespace Messages {
 class MessageReceiver {
@@ -107,20 +98,22 @@ public:
     virtual ~GameModeCombat();
 };
 
+// Members and token objects removed by name: the name is the caller's temporary.
+static __forceinline void RemoveNamedMember(SmartData::IAttribute* attr, const ECBase::ECString& name)
+{
+    attr->RemoveMember(attr->GetMemberId((void*)&name));
+}
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->data.Lookup((void*)&name));
+}
+
 // FUNCTION: 0x0076E6D0
 GameModeCombat::~GameModeCombat()
 {
-    {
-        std::wstring name(L"InCombatMode");
-        SmartData::IAttribute* attr = this;
-        attr->RemoveMember(attr->GetMemberId(&name));
-    }
-    {
-        std::wstring name(L"GameModeCombat");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int h = tm->data.Lookup(&name);
-        tm->ClearObject(h);
-    }
+    RemoveNamedMember(this, L"InCombatMode");
+    ClearToken(L"GameModeCombat");
 }
 
 

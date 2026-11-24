@@ -1,12 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-private:
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
 
 class TokenObject {
 public:
@@ -33,7 +25,7 @@ namespace SmartData {
 class TokenManager {
 public:
     static TokenManager* Get();
-    TokenObject* Find(const std::wstring& name, void* unused);
+    TokenObject* Find(const ECBase::ECString& name, void* unused);
 };
 }
 
@@ -56,11 +48,7 @@ public:
 // FUNCTION: 0x0051BE40
 void GuiFSCommand::GetNumMembers(GuiMovie* movie, const char* name)
 {
-    TokenObject* token;
-    {
-        std::wstring key(name);
-        token = SmartData::TokenManager::Get()->Find(key, 0);
-    }
+    TokenObject* token = SmartData::TokenManager::Get()->Find(name, 0);
     if (token) {
         int n = token->GetNumMembers();
         FSReturnValue v;

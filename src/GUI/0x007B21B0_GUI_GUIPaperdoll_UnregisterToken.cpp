@@ -1,13 +1,6 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x007B21B0 GUI::GUIPaperdoll::UnregisterToken.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 namespace SmartData {
 class TokenData {
@@ -18,7 +11,7 @@ public:
     virtual void Slot3();
     virtual void Slot4();
     virtual void Slot5();
-    virtual unsigned int GetTokenHash(const std::wstring& name);
+    virtual unsigned int GetTokenHash(const ECBase::ECString& name);
 };
 
 class TokenManager {
@@ -36,11 +29,15 @@ namespace GUI {
 namespace GUI {
 }
 
+// The token object of that name is cleared: the name is the caller's temporary.
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->data.GetTokenHash(name));
+}
+
 // FUNCTION: 0x007B21B0
 void GUI::GUIPaperdoll::UnregisterToken()
 {
-    std::wstring name(L"Paperdoll");
-    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    unsigned int h = tm->data.GetTokenHash(name);
-    tm->ClearObject(h);
+    ClearToken(L"Paperdoll");
 }

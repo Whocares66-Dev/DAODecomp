@@ -1,13 +1,6 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* s);
-    ~wstring();
-};
-}
 
 namespace SmartData {
 extern int g_nullAttribute;
@@ -31,13 +24,12 @@ public:
 class TokenManager {
 public:
     static TokenManager* Get();
-    Attribute* Find(std::wstring* name, int zero);
+    Attribute* Find(const ECBase::ECString& name, int zero);
 };
 }
 
 __forceinline SmartData::Attribute* FindAttribute(const char* text) {
-    std::wstring name(text);
-    return SmartData::TokenManager::Get()->Find(&name, 0);
+    return SmartData::TokenManager::Get()->Find(text, 0);
 }
 
 class GFxMovieView;

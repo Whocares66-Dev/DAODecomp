@@ -1,11 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace SmartData {
 class TokenData {
@@ -16,7 +9,7 @@ public:
     virtual void vfC();
     virtual void vf10();
     virtual void vf14();
-    virtual unsigned GetHash(std::wstring* name);
+    virtual unsigned GetHash(const ECBase::ECString& name);
 };
 
 class TokenManager {
@@ -45,14 +38,16 @@ public:
     void DestroyModes();
 };
 
+// The token object of that name is cleared: the name is the caller's temporary.
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->TokenManager_data.GetHash(name));
+}
+
 // FUNCTION: 0x0063FFA0
 void GameModeController::DestroyModes() {
-    {
-        std::wstring name(L"GameModeController");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned hash = tm->TokenManager_data.GetHash(&name);
-        tm->ClearObject(hash);
-    }
+    ClearToken(L"GameModeController");
     int i = 0;
     do {
         if (*(int*)((char*)this->modes + i) != 0) {

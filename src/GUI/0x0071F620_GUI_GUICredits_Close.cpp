@@ -1,10 +1,4 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class MusicController {
 public:
@@ -31,6 +25,13 @@ public:
 };
 }
 
+// Slot 0x54 of the text widget at +0xC0 takes the caller's string.
+static __forceinline void SetWidgetText(void* obj, const ECBase::ECString& text)
+{
+    typedef void (__thiscall *Fn)(void*, const ECBase::ECString*);
+    ((Fn)((void**)*(void**)obj)[0x54 / 4])(obj, &text);
+}
+
 // FUNCTION: 0x0071F620
 void GUI::GUICredits::Close()
 {
@@ -39,9 +40,5 @@ void GUI::GUICredits::Close()
         SoundManager::Get()->musicController->EndCreditsMusic();
     }
     GUIScene::Close();
-    std::wstring local(L"");
-    typedef void (__thiscall *Fn)(void*, std::wstring*);
-    void* obj = (char*)this + 0xc0;
-    Fn fn = (Fn)((void**)*(void**)obj)[0x54 / 4];
-    fn(obj, &local);
+    SetWidgetText((char*)this + 0xc0, L"");
 }

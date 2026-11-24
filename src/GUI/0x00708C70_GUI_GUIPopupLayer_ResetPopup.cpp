@@ -1,13 +1,6 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00708C70 GUI::GUIPopupLayer::ResetPopup
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
 
 class Widget {
 public:
@@ -88,70 +81,31 @@ public:
 };
 }
 
+// A text widget takes the caller's string: emptied through a temporary.
+static __forceinline void SetText(Widget& w, const ECBase::ECString& text) { w.SetValue((unsigned)&text); }
+
 // FUNCTION: 0x00708C70
 void GUI::GUIPopupLayer::ResetPopup()
 {
-    {
-        std::wstring t(L"");
-        w0c0.SetValue((unsigned)&t);
-    }
+    SetText(w0c0, L"");
     w0e8.SetValue(0);
     w0f8.SetValue(0);
-    {
-        std::wstring t(L"");
-        w108.SetValue((unsigned)&t);
-    }
+    SetText(w108, L"");
     w140.SetValue(0);
-    {
-        std::wstring t(L"");
-        w150.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w178.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w1a0.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w1c8.SetValue((unsigned)&t);
-    }
+    SetText(w150, L"");
+    SetText(w178, L"");
+    SetText(w1a0, L"");
+    SetText(w1c8, L"");
     w1f0.SetValue(0);
     w200.SetValue(0);
-    {
-        std::wstring t(L"");
-        w210.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w238.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w260.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w288.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w2b0.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w2d8.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w300.SetValue((unsigned)&t);
-    }
-    {
-        std::wstring t(L"");
-        w328.SetValue((unsigned)&t);
-    }
+    SetText(w210, L"");
+    SetText(w238, L"");
+    SetText(w260, L"");
+    SetText(w288, L"");
+    SetText(w2b0, L"");
+    SetText(w2d8, L"");
+    SetText(w300, L"");
+    SetText(w328, L"");
     w350.SetValue(0);
     w360.SetValue(0);
     w370.SetValue((unsigned)-1);

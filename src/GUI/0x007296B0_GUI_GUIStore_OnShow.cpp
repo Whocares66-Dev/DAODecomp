@@ -1,11 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace SmartData {
 class Attribute {
@@ -50,7 +43,7 @@ public:
     virtual void vf3();
     virtual void vf4();
     virtual void vf5();
-    virtual unsigned GetKey(std::wstring* name);
+    virtual unsigned GetKey(ECBase::ECString* name);
 };
 
 class TokenManager {
@@ -112,6 +105,14 @@ public:
 };
 }
 
+// A token object found by name: the name is the caller's temporary.
+static __forceinline char* GetTokenInstance(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    void* obj = tm->GetObject(tm->data.GetKey(const_cast<ECBase::ECString*>(&name)));
+    return obj != 0 ? (char*)obj - 0x18 : 0;
+}
+
 // FUNCTION: 0x007296B0
 void GUI::GUIStore::OnShow()
 {
@@ -122,14 +123,7 @@ void GUI::GUIStore::OnShow()
         obs0.Refresh();
     }
     if (attr2.Get() == 0) {
-        char* inst;
-        {
-            std::wstring name(L"Store");
-            SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-            unsigned key = tm->data.GetKey(&name);
-            void* obj = tm->GetObject(key);
-            inst = obj != 0 ? (char*)obj - 0x18 : 0;
-        }
+        char* inst = GetTokenInstance(L"Store");
         if (inst != 0) {
             FilteredGroupedItemView* v = new FilteredGroupedItemView(
                 ((SmartData::Attribute*)(inst + 0x444))->Get());
