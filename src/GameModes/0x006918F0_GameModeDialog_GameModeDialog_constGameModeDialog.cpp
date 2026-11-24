@@ -1,4 +1,5 @@
 #include <string>
+#include "Multithreading/SynchSafePointer.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 // Candidate for 0x006918F0 GameModeDialog::GameModeDialog(const GameModeDialog&).
@@ -26,12 +27,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    int pad[2];
-    SynchSafePointer(const SynchSafePointer& other);
-    ~SynchSafePointer();
-};
 }
 
 namespace ECBase { template<class K> class ECHashParams {}; template<class K, class V, class P> class ECHashMap : public stdext::_Hash {}; }
@@ -139,7 +134,7 @@ public:
     float boundsMaxZ;
     float boundsMaxW;
     ECBase::ECDynArray<unsigned> keptCreatures;
-    Multithreading::SynchSafePointer field300;
+    Multithreading::SynchSafePointer<void> field300;
     bool leaving;
     bool lineSkippedOnce;
     char pad30A[2];

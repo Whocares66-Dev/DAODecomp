@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 class CCObject {
 public:
@@ -22,13 +23,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    int pad[2];
-    SynchSafePointer(void* object);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace GUI {
@@ -58,7 +52,7 @@ bool GUI::GUIPaperdoll::GUIPaperdoll::HandleMessage_UpdatePortraitMessage(void* 
             ((ResourceHandle*)(ebx + 0x1e4))->operator=(*r);
             CCCreature* u = attr.Get();
             u->UpdatePortrait();
-            Multithreading::SynchSafePointer tmp(0);
+            Multithreading::SynchSafePointer<void> tmp(0);
             CCCreature* c2 = attr.Get();
             char* ebx2 = (char*)c2->unk7b0;
             ((ResourceHandle*)(ebx2 + 0x1e4))->operator=(*(const ResourceHandle*)&tmp);

@@ -1,12 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer() {}
-    SynchSafePointer(const SynchSafePointer& other);
-    ~SynchSafePointer();
-    void* target;
-    int unk4;
-};
 }
 
 namespace GraphicsStructures {
@@ -44,18 +37,18 @@ public:
     virtual void WriteMeshGroupXml(void*stream, void*name, void*a1, void*a2, void*a3, void*a4, void*a5, void*a6);
     virtual void * OpenMeshXml(void*dir, void*name);
     virtual void CloseMeshXml(void*stream);
-    virtual Multithreading::SynchSafePointer FindMesh(void*name);
-    virtual Multithreading::SynchSafePointer FindOrLoadMesh(void*name, int unused);
+    virtual Multithreading::SynchSafePointer<void> FindMesh(void*name);
+    virtual Multithreading::SynchSafePointer<void> FindOrLoadMesh(void*name, int unused);
     virtual void AddMesh(void*handle);
-    virtual Multithreading::SynchSafePointer LoadMesh(void*name);
+    virtual Multithreading::SynchSafePointer<void> LoadMesh(void*name);
     virtual void * FindOrLoadMorph(void*out, void*name, void*device);
 };
 }
 
 // FUNCTION: 0x00579960
-Multithreading::SynchSafePointer GraphicsStructures::GraphicsStructuresManager::FindOrLoadMesh(void* name, int unused)
+Multithreading::SynchSafePointer<void> GraphicsStructures::GraphicsStructuresManager::FindOrLoadMesh(void* name, int unused)
 {
-    Multithreading::SynchSafePointer local = this->FindMesh(name);
+    Multithreading::SynchSafePointer<void> local = this->FindMesh(name);
     if (local.target != 0) {
         return local;
     }

@@ -3,17 +3,11 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #define wstring HeaderWideString
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 #undef wstring
 
 // Keep the out-of-line game entry points on the verified standard string layout.
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    int a, b;
-    __forceinline ~SynchSafePointer() { Release(); }
-    void Release();
-};
 }
 
 namespace Graphics {

@@ -9,13 +9,6 @@ void* GetDirectDriver();
 }
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer&);
-    ~SynchSafePointer();
-    int pad0[2];
-};
 }
 
 namespace General {
@@ -30,6 +23,7 @@ void RegisterProcessor(const void* extension, void* processor);
 }
 
 #include "Stub.h"
+#include "Multithreading/SynchSafePointer.h"
 struct RefHandle;
 
 namespace std {

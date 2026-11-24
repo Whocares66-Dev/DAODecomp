@@ -1,11 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x00A283B0 Renderer::GTextureD3D9Impl::~GTextureD3D9Impl. Check: python tools/daocheck.py <this file>
 
 namespace Multithreading {
-template <class T>
-struct SynchSafePointer {
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 class GTextureImplNode {

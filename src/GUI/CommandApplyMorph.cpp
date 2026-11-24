@@ -1,21 +1,13 @@
 #include "../../include/GUI/GUIPaperdoll/CommandApplyMorph.h"
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include <string>
+#include "Multithreading/SynchSafePointer.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 
 
 
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    void Release();
-    int unk4;
-    int unk8;
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 class CCObject {

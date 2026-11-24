@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace General {
 class SafePointer {
 public:
@@ -6,26 +7,19 @@ public:
 };
 }
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    int value;
-    SynchSafePointer(General::SafePointer* p);
-    SynchSafePointer(const SynchSafePointer& p);
-    ~SynchSafePointer();
-};
 }
 namespace GraphicsStructures {
 class MeshXMLBuilder {
 public:
     int pad0[0x28 / 4];
     General::SafePointer safe28;
-    Multithreading::SynchSafePointer TakeModel();
+    Multithreading::SynchSafePointer<void> TakeModel();
 };
 }
 // FUNCTION: 0x00581180
-Multithreading::SynchSafePointer GraphicsStructures::MeshXMLBuilder::TakeModel()
+Multithreading::SynchSafePointer<void> GraphicsStructures::MeshXMLBuilder::TakeModel()
 {
-    Multithreading::SynchSafePointer result(&safe28);
+    Multithreading::SynchSafePointer<void> result(&safe28);
     safe28.Assign(0);
     return result;
 }

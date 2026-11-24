@@ -1,4 +1,5 @@
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Gff4 {
 
 
@@ -7,15 +8,6 @@ namespace Gff4 {
 class ObjectNode;
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    ~SynchSafePointer() { Release(); }
-    void Release();
-    T* Get();
-private:
-    T* target;
-    unsigned char weak;
-};
 }
 
 struct Vec4F {

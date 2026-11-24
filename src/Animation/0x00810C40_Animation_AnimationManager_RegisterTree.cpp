@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 namespace std {
 struct wstring {
@@ -18,11 +19,6 @@ public:
 namespace Multithreading {
 
 
-template<class T>
-class SynchSafePointer {
-public:
-    void MakeWeak();
-};
 }
 
 namespace Animation {

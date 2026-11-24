@@ -1,16 +1,10 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    void* target;
-    int extra;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 namespace std {
-template<> void vector<Multithreading::SynchSafePointer>::push_back(const Multithreading::SynchSafePointer& v);
+template<> void vector<Multithreading::SynchSafePointer<void>>::push_back(const Multithreading::SynchSafePointer<void>& v);
 }
 namespace Math {
 struct Vector4f { int v[4]; Vector4f(bool unitW); };
@@ -49,14 +43,14 @@ struct Mgr {
     virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27();
     virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31();
     virtual void f32();
-    virtual Multithreading::SynchSafePointer Create(const ECBase::ECString* s, int a);
+    virtual Multithreading::SynchSafePointer<void> Create(const ECBase::ECString* s, int a);
     static Mgr* __cdecl Get();
 };
 struct Blueprint {
     char pad0[0x24];
     ECBase::ECDynArray<ECBase::ECString> names;
     char pad1[0x34 - 0x30];
-    std::vector<Multithreading::SynchSafePointer> syncs;
+    std::vector<Multithreading::SynchSafePointer<void>> syncs;
 
     Node* node;
     int unk48;
@@ -106,9 +100,9 @@ bool ModelHierarchyReader::FinishBlueprint(Handle* h)
             e = (const ECBase::ECString*)((char*)*(ECBase::ECString* volatile*)&b.first + off);
         else
             e = (const ECBase::ECString*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
-        Multithreading::SynchSafePointer s = m->Create(e, unk20);
+        Multithreading::SynchSafePointer<void> s = m->Create(e, unk20);
         if (s.target) {
-            std::vector<Multithreading::SynchSafePointer>* v = (std::vector<Multithreading::SynchSafePointer>*)((char*)h->GetDword_0x0() + 0x34);
+            std::vector<Multithreading::SynchSafePointer<void>>* v = (std::vector<Multithreading::SynchSafePointer<void>>*)((char*)h->GetDword_0x0() + 0x34);
             v->push_back(s);
         }
     }

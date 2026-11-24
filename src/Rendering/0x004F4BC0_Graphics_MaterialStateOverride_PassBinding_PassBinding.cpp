@@ -1,10 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x004F4BC0 Graphics::MaterialStateOverride::PassBinding::PassBinding.
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-};
 }
 
 namespace Graphics {
@@ -12,7 +9,7 @@ namespace MaterialStateOverride {
 class PassBinding {
 public:
     void* unk0;
-    Multithreading::SynchSafePointer unk4;
+    Multithreading::SynchSafePointer<void> unk4;
     PassBinding();
 };
 }

@@ -1,4 +1,5 @@
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Stub {
 class Guard {
 public:
@@ -7,14 +8,6 @@ public:
 }
 
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	SynchSafePointer(void* object);
-	~SynchSafePointer();
-	void Release();
-	int pad0[2];
-};
 }
 
 namespace Animation {

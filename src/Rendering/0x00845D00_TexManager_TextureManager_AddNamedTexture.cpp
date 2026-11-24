@@ -1,4 +1,5 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 template<class K, class V> struct map {
     int pad0[1];
@@ -9,10 +10,6 @@ template<class K, class V> struct map {
 class SmartHandle;
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    void MakeWeak();
-};
 }
 
 namespace TexManager {
@@ -32,7 +29,7 @@ void TexManager::TextureManager::AddNamedTexture(void* name, void* texture)
     if (*(int*)texture != 0) {
         ResourceHandle* h = (ResourceHandle*)IMemoryFootprint_data.operator[](name);
         h->operator=(*(const ResourceHandle*)texture);
-        Multithreading::SynchSafePointer* p = (Multithreading::SynchSafePointer*)IMemoryFootprint_data.operator[](name);
+        Multithreading::SynchSafePointer<void>* p = (Multithreading::SynchSafePointer<void>*)IMemoryFootprint_data.operator[](name);
         p->MakeWeak();
     }
 }

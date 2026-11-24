@@ -1,4 +1,5 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
     template<class K, class V> struct map {
         V& operator[](const K&);
@@ -6,13 +7,6 @@ namespace std {
 }
 
 namespace Multithreading {
-    template<class T> class SynchSafePointer {
-    public:
-        ~SynchSafePointer() { Release(); }
-        void Release();
-        int unk0;
-        int unk4;
-    };
 }
 
 namespace Graphics {

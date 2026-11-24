@@ -1,10 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-struct SynchSafePointer {
-    int pad[2];
-    SynchSafePointer(void* h);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 struct Map {
@@ -15,7 +10,7 @@ struct Map {
 
 struct InsertLocals {
     unsigned key;
-    Multithreading::SynchSafePointer sp;
+    Multithreading::SynchSafePointer<void> sp;
     int out[3];
     InsertLocals(unsigned k, void* h) : key(k), sp(h) {}
 };

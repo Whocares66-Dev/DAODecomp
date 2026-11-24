@@ -1,16 +1,11 @@
 #include <string>
+#include "Multithreading/SynchSafePointer.h"
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
 template<int N> struct Pad { char bytes[N]; __forceinline Pad(const Pad&) {} };
 
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    int pad[2];
-    SynchSafePointer(const SynchSafePointer& s);
-    ~SynchSafePointer();
-};
 }
 
 class TintBlock {

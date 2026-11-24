@@ -1,5 +1,6 @@
 #include "ResourceHandle.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 class CVirtualMachine {
 public:
@@ -8,13 +9,6 @@ public:
 };
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-    void* target; unsigned char weak;
-};
 }
 
 class CAnimation {

@@ -1,20 +1,12 @@
 // Candidate for 0x00549D80 GraphicsStructures::Object::GetAnimationNodeClipName.
 
 #include "Animation/AnimationTree.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Animation {
 class AnimationTree;
 }
 
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    ~SynchSafePointer() { Release(); }
-    void Release();
-    void* GetDword_0x0();
-private:
-    int pad0[2];
-};
 }
 
 namespace Animation {
@@ -69,9 +61,9 @@ void* GraphicsStructures::Object::GetAnimationNodeClipName(void* treeName, void*
             nameKey = *(void**)((char*)nodeName + 4);
         else
             nameKey = (char*)nodeName + 4;
-        int index = ((Animation::ModelAnimationTree*)ptr.GetDword_0x0())->FindEntryIndex(nameKey);
+        int index = ((Animation::ModelAnimationTree*)ptr.Get())->FindEntryIndex(nameKey);
         if (index != -1) {
-            result = ((Animation::AnimationTree*)ptr.GetDword_0x0())->GetNodeClipName(index);
+            result = ((Animation::AnimationTree*)ptr.Get())->GetNodeClipName(index);
         }
     }
     return result;

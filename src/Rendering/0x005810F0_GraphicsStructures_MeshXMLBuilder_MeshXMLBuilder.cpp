@@ -1,23 +1,11 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/XMLBuilder.h"
 #include "Gff4/FlatRef.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Graphics { class Model; }
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    T* target;
-    unsigned char weak;
-    void CopyFrom(const SynchSafePointer& other);
-    SynchSafePointer(const SynchSafePointer& other)
-    {
-        // The source is distinct from the object being constructed.
-        __assume(this != &other);
-        CopyFrom(other);
-    }
-    ~SynchSafePointer();
-};
 }
 
 namespace GraphicsStructures {

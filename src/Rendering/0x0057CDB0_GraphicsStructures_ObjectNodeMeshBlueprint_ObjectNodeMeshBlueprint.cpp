@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 class wstring {
 public:
@@ -15,13 +16,6 @@ public:
 }
 
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    int pad[2];
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace Graphics {

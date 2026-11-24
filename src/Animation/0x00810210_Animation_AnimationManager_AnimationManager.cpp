@@ -1,5 +1,6 @@
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Stub {
 class Stub {
 public:
@@ -8,13 +9,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    int a;
-    int b;
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer& o) : a(o.a), b(o.b) {}
-};
 
 }
 
@@ -36,14 +30,14 @@ public:
 class MapB {
 public:
     int pad0[0x30 / 4];
-    MapB(Multithreading::SynchSafePointer p);
+    MapB(Multithreading::SynchSafePointer<void> p);
     ~MapB() { ((Stub::Stub*)this)->Destroy_Map_WString_0xC_Handle_0x28(); }
 };
 
 class MapA {
 public:
     int pad0[0x34 / 4];
-    MapA(Multithreading::SynchSafePointer p);
+    MapA(Multithreading::SynchSafePointer<void> p);
     ~MapA() { ((Stub::Stub*)this)->Destroy_Map_WString_0xC_Handle_0x28(); }
 };
 
@@ -103,8 +97,8 @@ public:
 
 // FUNCTION: 0x00810210
 Animation::AnimationManager::AnimationManager()
-    : mapB4(Multithreading::SynchSafePointer(0)),
-      mapA34(Multithreading::SynchSafePointer(0)),
+    : mapB4(Multithreading::SynchSafePointer<void>(0)),
+      mapA34(Multithreading::SynchSafePointer<void>(0)),
       unk90(0),
       listA0(0),
       listB0(0),

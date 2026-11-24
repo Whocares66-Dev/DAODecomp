@@ -3,6 +3,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "ObjectInterfaces.h"
 #include <string>
+#include "Multithreading/SynchSafePointer.h"
 
 // The executable calls these VC8 library instantiations out of line.
 extern template std::basic_string<wchar_t>::basic_string();
@@ -11,11 +12,6 @@ extern template std::basic_string<wchar_t>::~basic_string();
 
 
 namespace Multithreading {
-struct SynchSafePointer {
-    int pad[2];
-    SynchSafePointer(void* object);
-    ~SynchSafePointer();
-};
 }
 
 struct Elem8 {};
@@ -441,7 +437,7 @@ public:
 
     std::wstring modelName;
     Hdr hdr;
-    Multithreading::SynchSafePointer blueprintRef;
+    Multithreading::SynchSafePointer<void> blueprintRef;
     PartsVec parts;
     RootScale rs;
     VecU renderableNodes, lightNodes, boneNodes, attachedObjects, emitters, physicsNodes, snapToPointNodes, usePointNodes;
@@ -463,7 +459,7 @@ public:
     Block3 b3;
     VecU dependents;
     Block4 b4;
-    Multithreading::SynchSafePointer morphRef;
+    Multithreading::SynchSafePointer<void> morphRef;
     Block5 b5;
     Math::VectorUA4f tintColor, variationTint;
     Block6 b6;

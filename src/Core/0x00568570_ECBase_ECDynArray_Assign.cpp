@@ -1,7 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    T* ptr;
-};
 }
 
 namespace GraphicsStructures {

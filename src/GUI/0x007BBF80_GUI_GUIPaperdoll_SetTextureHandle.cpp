@@ -1,16 +1,8 @@
 // Candidate for 0x007BBF80 GUI::GUIPaperdoll::SetTextureHandle.
 
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-    int unk0;
-    int unk4;
-    void MakeWeak();
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace SmartData {

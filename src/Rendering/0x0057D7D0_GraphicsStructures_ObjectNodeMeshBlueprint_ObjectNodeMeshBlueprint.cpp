@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Multithreading/SynchSafePointer.h"
 
 namespace std {
 class wstring {
@@ -19,14 +20,6 @@ public:
 }
 
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    int pad[2];
-    SynchSafePointer(void* object = 0);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 struct Quad {
