@@ -38,41 +38,11 @@ public:
     void ReadTreeInstances(Gff4::StructReader* reader);
 };
 
-unsigned int Gff4::StructReader::ReadDword(void* field, unsigned int* value)
-{
-    if (field != 0) {
-        unsigned int buf[2];
-        StructReader* s = this;
-        unsigned int* q = s->GetQword_0x0(buf);
-        int b = *(int*)(*(int*)q + 0x18) + *(int*)q;
-        return Gff4::ReadDwordAt((void*)b, ((unsigned int*)field)[2] + (unsigned int)dataPtr - b);
-    }
-    return *value;
-}
 
-float Gff4::StructReader::ReadFloat(void* field, float* defaultValue)
-{
-    if (field != 0) {
-        unsigned int local[2];
-        int obj = *(int*)GetQword_0x0(local);
-        int base = *(int*)(obj + 0x18) + obj;
-        int off = (int)dataPtr + *(int*)((char*)field + 8) - base;
-        return Gff4::ReadFloat((void*)base, off);
-    }
-    return *defaultValue;
-}
 
-unsigned char Gff4::StructReader::ReadByte(void* field, unsigned char* defaultValue)
-{
-    if (field != 0) {
-        unsigned int buf[2];
-        StructReader* s = this;
-        unsigned int* q = s->GetQword_0x0(buf);
-        int b = *(int*)(*(int*)q + 0x18) + *(int*)q;
-        return Gff4::ReadByte((void*)b, ((int*)field)[2] + (int)dataPtr - b);
-    }
-    return *defaultValue;
-}
+
+
+
 
 void* Gff4::StructReader::ReadFloatVector4(void* out, void* field, float* defaultValue)
 {
@@ -112,12 +82,7 @@ void* Gff4::StructReader::ReadFloatVector4(void* out, void* field, void* default
     return out;
 }
 
-void* Gff4::StructReader::ReadFloatVector4ById(void* out, unsigned int id, float* defaultValue)
-{
-    struct B { int a, b, c, d; } buf;
-    ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), (void*)defaultValue);
-    return out;
-}
+
 
 // FUNCTION: 0x00A28D50
 void IRoomLayout::ReadTreeInstances(Gff4::StructReader* reader)

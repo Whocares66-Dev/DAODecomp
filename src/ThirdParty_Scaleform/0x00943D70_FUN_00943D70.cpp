@@ -13,7 +13,7 @@ struct GArrayDataBase {
     Data* FUN_00943D70();
 };
 void* __stdcall GMemory_Alloc(unsigned int size);
-Data* Data::Init() { return this; }
+
 // Allocates and initializes an object, then appends it to the array.
 // FUNCTION: 0x00943D70
 Data* GArrayDataBase::FUN_00943D70() {

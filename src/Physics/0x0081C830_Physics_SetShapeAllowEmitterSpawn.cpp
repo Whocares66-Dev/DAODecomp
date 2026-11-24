@@ -19,12 +19,7 @@ void __cdecl SetShapeAllowEmitterSpawn(Shape* shape, unsigned char allow);
 }
 
 // callee body (0x0081C750), kept out of line
-__declspec(noinline) Physics::ShapeUserRecord::ShapeUserRecord()
-{
-    unk4 = DAT_00AE72F8;
-    unk0 = 0;
-    allow8 = 1;
-}
+
 
 // FUNCTION: 0x0081C830
 void __cdecl Physics::SetShapeAllowEmitterSpawn(Shape* shape, unsigned char allow)

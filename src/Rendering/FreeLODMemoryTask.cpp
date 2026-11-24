@@ -26,13 +26,6 @@ FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithre
 
 
 
-Multithreading::Task::Task(int kind)
-{
-    unk4 = 100;
-    unk8 = 0;
-    unkC = kind;
-    unk10 = ECMemory::GetCurrentPoolId();
-    unk14 = Stub::ReturnMaxInt();
-}
+
 
 
