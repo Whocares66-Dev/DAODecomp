@@ -1,13 +1,9 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 
 #include <new>
 
 namespace Messages {
-struct ClassInfo {
-    void* name;
-    ClassInfo* parent;
-
-};
 }
 
 namespace Messages {

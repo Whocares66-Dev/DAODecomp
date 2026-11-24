@@ -1,7 +1,5 @@
 // Compatibility aliases isolate overlapping legacy header declarations.
-#define ClassInfo MessageClassRecord
 #include "PopGUIScreenMessage.h"
-#undef ClassInfo
 #include "Messages/Observer.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageObserver.h"
