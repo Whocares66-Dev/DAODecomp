@@ -2,9 +2,9 @@
 
 extern const float DAT_00B59720;
 
-static __forceinline __m128 SubtractPosition(Math::Vector4f target, Math::Vector4f start)
+static __forceinline __m128 SubtractPosition(const Math::Vector4f& target, const Math::Vector4f& start)
 {
-    return _mm_sub_ps(*(__m128*)&target, *(__m128*)&start);
+    return _mm_sub_ps(target.v, start.v);
 }
 
 // From src/Animation/0x00A65B70_RootMotion_RootMotion.cpp
