@@ -4,7 +4,7 @@
 #include <math.h>
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
-class Graphics { public:
+namespace Graphics {
 class IAnimatableNode {
 public:
     virtual ~IAnimatableNode();
@@ -26,15 +26,16 @@ public:
     virtual ~IMemoryFootprint();
     virtual void GetMemoryFootprint(int*, int*) = 0;
 };
-int pad[15]; float unk3C; };
-extern Graphics* g_graphics;
+class Graphics { public: int pad[15]; float unk3C; };
+}
+extern Graphics::Graphics* g_graphics;
 struct ECString;
 extern ECString g_defaultBlackCubemapName;
 extern char g_gameRenderingEnabled;
 extern int g_materialApplyGeneration;
 namespace TexManager { class TextureManager { public:
     static TextureManager* Get();
-    Multithreading::SynchSafePointer<int> Load(const ECString*, int, unsigned char);
+    Multithreading::SynchSafePointer< ::Graphics::Texture> Load(const ECString*, int, unsigned char);
 }; }
 namespace { struct PositionRef { const Math::Vector4f& point; __forceinline PositionRef(const Math::Vector4f& v):point(v) {} __forceinline PositionRef(const PositionRef& v):point(v.point) {} }; }
 namespace GraphicsStructures {
@@ -217,7 +218,7 @@ Renderer::LightState::~LightState()
 // FUNCTION: 0x0046B1E0
 void Renderer::LightState::SetDefaultProbeCube()
 {
-    static_cast<ResourceHandle&>(envMapHandle) = TexManager::TextureManager::Get()->Load(&g_defaultBlackCubemapName, 0, 0);
+    envMapHandle = TexManager::TextureManager::Get()->Load(&g_defaultBlackCubemapName, 0, 0);
     currentProbe = 0;
 }
 
@@ -346,8 +347,8 @@ void Renderer::LightState::Fill(void* ambient) {
             GraphicsStructures::ObjectNodeLightProbe* probe = (GraphicsStructures::ObjectNodeLightProbe*)probeGroup[0]->light.Get()->node;
             if (probe == currentProbe && g_gameRenderingEnabled)
                 return;
-            ResourceHandle* probeHandle = (ResourceHandle*)probe->GetEnvMapHandle();
-            static_cast<ResourceHandle&>(envMapHandle) = *probeHandle;
+            Multithreading::SynchSafePointer< ::Graphics::Texture>* probeHandle = (Multithreading::SynchSafePointer< ::Graphics::Texture>*)probe->GetEnvMapHandle();
+            envMapHandle = *probeHandle;
             envMapHandle.MakeWeak();
             CopyMatrixRows(irradianceRed, probe->GetIrradianceRed());
             CopyMatrixRows(irradianceGreen, probe->GetIrradianceGreen());
@@ -358,7 +359,7 @@ void Renderer::LightState::Fill(void* ambient) {
     }
 
     if (currentProbe) {
-        static_cast<ResourceHandle&>(envMapHandle) = *(ResourceHandle*)&TexManager::TextureManager::Get()->Load(&g_defaultBlackCubemapName, 1, 0);
+        envMapHandle = TexManager::TextureManager::Get()->Load(&g_defaultBlackCubemapName, 1, 0);
         CopyMatrixRows(irradianceBlue, Math::Matrix4x4f::GetZero());
         CopyMatrixRows(irradianceGreen, irradianceBlue);
         CopyMatrixRows(irradianceRed, irradianceGreen);
