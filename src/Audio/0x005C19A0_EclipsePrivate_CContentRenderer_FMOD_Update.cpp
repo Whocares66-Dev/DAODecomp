@@ -1,3 +1,7 @@
+#ifndef WIN32
+#define WIN32
+#endif
+#include <fmod_event.hpp>
 #include <windows.h>
 #include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
 
@@ -37,7 +41,7 @@ public:
 }
 
 extern char g_fmodUp;
-extern void* g_fmodEventSystem;
+extern FMOD::EventSystem* g_fmodEventSystem;
 
 // FUNCTION: 0x005C19A0
 void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
@@ -51,11 +55,9 @@ void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
                 ReverbChannelGroup_UpdateFade(slot, dt);
             }
         }
-        void* ev = g_fmodEventSystem;
+        FMOD::EventSystem* ev = g_fmodEventSystem;
         if (ev != 0) {
-            typedef void (__stdcall *VfFn)(void*);
-            VfFn fn = (VfFn)((*(void***)ev)[2]);
-            fn(ev);
+            ev->update();
         }
     }
 }
