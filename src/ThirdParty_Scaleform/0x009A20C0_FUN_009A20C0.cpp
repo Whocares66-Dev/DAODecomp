@@ -1,6 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 #include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
-__forceinline void* operator new(unsigned,void* p,int) throw() { return p; }
+
 
 
 struct GFxTextFormat;
@@ -161,26 +162,12 @@ void FUN_009A20C0(GASCallState* state) {
     ref->pRefCountImpl->pAddRef(ref);
 
     GASObject* object;
-    GASObject* objmem = (GASObject*)MemoryAllocation::Alloc(0x30);
-    if (objmem) {
-        ((int*)objmem)[1] = 0x56471e89;
-        ((int*)objmem)[2] = 0x9fe1234a;
-        object = new(objmem, 0) GASObject(state->env);
-    } else {
-        object = 0;
-    }
+    object = new GASObject(state->env);
     state->FUN_00983430(0)->FUN_00983980(&numeric.text, state->env, -1);
 
     TextDocOps* doc;
-    TextDocOps* docmem = (TextDocOps*)MemoryAllocation::Alloc(0x150);
-    if (docmem) {
-        ((int*)docmem)[1] = 0x56471e89;
-        ((int*)docmem)[2] = 0x9fe1234a;
-        doc = new(docmem, 0) DocumentText(
+    doc = new DocumentText(
             FUN_00956180(((EnvironmentOps*)state->env)->FUN_00930D10()), ((RefProvider*)ref)->vf4C(), 0);
-    } else {
-        doc = 0;
-    }
     ((FormatOwner*)doc->p10.p)->flags |= 2;
     doc->FUN_00990B30();
     doc->FUN_00990B50();

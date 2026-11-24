@@ -72,7 +72,7 @@ changed header (including gfx/GRefCount.h and gfx/GTypes.h), plus every changed 
 
 - **Master:** 1804 functions MATCH. Four of them are the GStandardBlockAllocator functions, which now match in
   GStandardAllocator_sys_unit.cpp.
-- **Branch:** 1800 functions MATCH. Counting the 4 that moved, 11 functions are lost and none gained.
+- **Branch:** 1801 functions MATCH. Counting the 4 that moved, 10 functions are lost and none gained.
 - **Stand-ins:** 0 added. About 255 private class copies and 5 renaming defines are removed.
 
 Fixed since the first report (10 of 21):
@@ -84,7 +84,9 @@ Fixed since the first report (10 of 21):
 - **0x00953A30:** its release object is now based on GRefCountBaseImpl.
 - **0x009C79E0 and 0x009A8470:** a cast for `InitNewRefCountMem`.
 
-Still lost (11 functions, 10 units). None of these is proven impossible yet:
+0x009A20C0 now matches. Its two allocations are the SDK's plain `new` (class operator new, which writes the keys), and the unit carries the SDK flags without /EHsc.
+
+Still lost (10 functions, 9 units). None of these is proven impossible yet:
 
 | Unit | What is left |
 |---|---|
@@ -93,7 +95,6 @@ Still lost (11 functions, 10 units). None of these is proven impossible yet:
 | 0x0095B200 | GPtr over a private pair type that has no Release. |
 | 0x00981B70 | A private RetainedSlot with `Set`. |
 | 0x009B8570 | A private two-argument GPtr constructor. |
-| 0x009A20C0 | A placement new with a second argument, `new(p, 0)`, which is ambiguous with the SDK debug operator new. |
 | 0x00985B50 | GetImageDesc returns through a GPtr temporary (66 bytes in the exe; the plain form is 19). |
 | 0x0098BC90 | 10 bytes short. |
 | 0x009256D0 | A jump label is off by 2. |
