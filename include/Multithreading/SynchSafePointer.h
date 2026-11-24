@@ -10,6 +10,7 @@ public:
     void CopyFrom(const SynchSafePointer& other);
     void Release();
     SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); }
+    SynchSafePointer& operator=(const SynchSafePointer& other);  // 0x004F4710 (the address library: ResourceHandle::operator=)
     ~SynchSafePointer() { Release(); }
 };
 }

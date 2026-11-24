@@ -28,7 +28,7 @@ bool Renderer::FBTextureResource::Create()
 {
     if (text.size() != 0) {
         sp = TexManager::TextureManager::Get()->Load(&text, 1, 0);
-        if (sp.ptr != 0) {
+        if (sp.target != 0) {
             this->dirty = 1;
             return true;
         }
