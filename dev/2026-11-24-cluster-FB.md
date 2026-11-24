@@ -76,3 +76,91 @@ Only its private `Stub` moved (onto Stub.h). Each other private copy has a block
 | FixedArray (s_default[5]) | FixedArray.h | s_boundTargets' users read a 5-element default |
 | Core (GetVectorRange, VectorRemoveValue, VectorReserveIfLarger) | ECBase/ECDynArray.h | g_autoClearResources is an ECDynArray<void*>; ScreenFade::SetColorFade and LoadFrameBufferEffect already fail on the RemoveValue rename |
 | TexManager::TextureManager, SmartData::TokenData/TokenManager, Eclipse::IGraphicsInternal, FrameBufferEffect, FBRenderTargetResource | TokenManager.h, FBRenderTargetResource.h; none for the others | per-class work |
+
+
+## FB2 (2026-11-24): the merge blocker, and the FrameBufferEffects.h copies that could move
+
+Branch worktree-agent-a3acee1235080056d (merged with origin/master 4f9434068 and the FB branch 8513321a5). Measured on the whole
+reach of every changed header (188 files, from the include closures) against `git archive origin/master`, file by file:
+master 461 MATCH / 19 other (FrameBufferFilter.cpp did not compile); branch 480 MATCH / 11 other, no function worse, every file compiles.
+Gained: FrameBufferFilter.cpp 12 functions (compile), SetColorFade 0x0064C5A0, FrameBufferEffect::Refresh 0x0045F820,
+FBParseAssignment 0x00460590, MaterialEffectPass::LoadFrameBufferEffect 0x00505D40, FBIAssignEclipseParameter 0x0045D4E0,
+ClearTargets 0x00456D20, RemoveAutoClearTarget 0x00456F70 (all MATCH now); ReadElementAttributes 0x00469E60 score 8 to 4,
+CreateTargets 827 to 735, SOFBEffectStage 0x004716A0 16 to 12 (name-only: the ECString constructor is reached as std::wstring's).
+
+### The blocker: FrameBufferEventGroup.h
+
+The three renaming defines are gone. The object is Renderer::FrameBufferStage (RTTI `.?AVFrameBufferStage@Renderer@@`, no base:
+COL 0x00B5C064, class hierarchy of one), so FrameBufferStage.h is now a real header (ECString name, ECDynArray<FrameBufferFilter*>
+filters; its four members MATCH in FrameBufferStage.cpp on it; the private std::vector and std::wstring stand-ins and their rename
+defines are gone from CreateTargets and ReadElementAttributes).
+FrameBufferEventGroup.h stays a plain view for the library's names of two stage methods (Run 0x0045FCD0, RunOwnEvent 0x0045FD40):
+`own_event` +0x20, `filtersDirty` +0x24, `ECDynArray<FrameBufferFilter*> filters` +0x28. Its includers are rewritten on real types:
+ShadowMaps::BlurPartition (unchanged, compiles on the real header), FrameBufferEffect::Run (on the new Renderer/FrameBufferEffect.h; the
+out-of-line `std::vector<?>::begin` 0x005C91F0 is an explicit specialization declaration with the member-pointer ABI cast already used by
+StoreSpawnVolumeData), MaterialEffectPass::Apply (on Graphics/MaterialEffectPass.h, whose `effectData[0x14]` is now
+`FrameBufferEffect* effect` +0x114 and the stage array +0x118).
+
+### New headers
+
+- include/Renderer/FrameBufferEffect.h: virtual dtor, virtual Run(void*) (slot 1), Run(int) 0x004600B0, BroadcastEvent 0x0045F770,
+  FindStage 0x0045FA60, GetStageCount 0x0045F4E0; enabled +4, name +8, `ECDynArray<FrameBufferStage*> stages` +0x24, minLod +0x84,
+  availability88. The private copy and SOFBEffectStage.cpp's FrameBufferEffectOperations hack are gone.
+- include/Graphics/GraphicsDriver.h: the driver interface, slots 0x00 to 0x114 from vftable 0x00B2DF1C (base, mostly _purecall),
+  D3DDriver::D3DGraphicsDriver 0x00B2E174 and Renderer::ThreadedGraphicsDriver 0x00B5834C (names are the library's names for the
+  overrides). Replaces FrameBufferEffects.h's 68-slot `Driver` and five private `Graphics::GraphicsDriver` copies (the Renderer
+  constructor files 0x0045A7E0/0x0045A9F0/0x0045AB20/0x0045AC70, ShadowMaps::Create, FBIBindTarget.cpp). Signatures are declared only
+  where code reads them (Clear, SetClearColor, SetClearDepth/Stencil, CreateSwapChain, CreateDefaultSwapChain, GetDisplaySettings,
+  CreateVertexStream, CreateBatch, DestroyStream/Batch/Viewport/RenderTarget, CreateBackBufferRenderTarget, GetClearColor,
+  SetRenderTargetTexture, vfunction42 returning the capabilities object).
+
+### FrameBufferEffects.h: what moved and what is left (the FB table above, updated)
+
+| Copy | Result |
+|---|---|
+| Core (GetVectorRange, VectorRemoveValue, VectorReserveIfLarger) | gone: ECDynArray GetRange / RemoveValue / ReserveIfAboveSize; `g_autoClearResources` is an `ECDynArray<void*>` |
+| FixedArray | gone: the real FixedArray.h (`s_default` is one element; callers take its address) |
+| Gff4::Field, Gff4::ListReader | gone: real Field.h / ListReader.h. LoadFile 0x004582B0 sets the four words through a local forceinline and calls GetStructElement through the out-parameter member-pointer cast its other users have (an overload in ListReader.h breaks those casts: not added) |
+| MaterialSemantic, MaterialObjectInstance | gone: real headers; `SetSemanticOverride` 0x004F2810 declared in MaterialObjectInstance.h; Render replaces vf08 |
+| Driver | gone (above) |
+| General::SafePointer, SynchSafePointer, ResourceHandle | gone: Multithreading/SynchSafePointer.h; TextureManager::Load and the two colour-curve textures are `SynchSafePointer<void>`. The four Renderer constructor files, StopRenderer and CCArea::CCArea lose their renaming defines and private SynchSafePointer specializations. Renderer 0x0045A9F0 keeps a 4-byte `SynchSafePointerRef` for its by-value parameter, which the exe passes by address to the copy constructor 0x004F71A0 (ret 0xC) |
+| RenderTarget | STAYS. Real Graphics/RenderTarget.h lumps D3DRenderTarget's members (texture, surfaces, backBufferIndex) into the base: the D3D constructor/destructor files (0x00876A50 and others) put D3DResetable at +0x20 and their members from +0x2C, so the base is 0x20 bytes, which is the private copy. RenderTarget.h needs fixing with its five includers and the D3DRenderTarget files first (swapping it made 0x00876A50 and FBRenderTargetResource.cpp worse) |
+| SmartData::TokenManager (+TokenData) | STAYS: SmartData/TokenManager.h pulls SmartData::Attribute into the header, which Renderer 0x0045A9F0 and CCArea::CCArea redeclare privately (both stop compiling). Their private SmartData classes go first; Startup then calls the real inline RegisterToken |
+| TexManager::TextureManager | STAYS: FBRenderTargetResource.h declares its own with CreateRenderTarget; one header for the class is the TextureManager cluster's |
+| FBRenderTargetResource | STAYS: the real header is on std::basic_string, not ECString, and carries its own TextureManager |
+| Eclipse::IGraphicsInternal, ICameraInternal | STAY: no real header yet (StopRenderer, Graphics.cpp, ICameraInternal.cpp use them) |
+
+Overlaps with other agents: none of the forbidden headers touched (ECString.h, SynchSafePointer headers, game-object headers, AddIn*, Input/*).
+Shared headers touched: Graphics/MaterialObjectInstance.h (one member declaration), Graphics/MaterialEffectPass.h (fields).
+Sources outside Rendering touched: GameModes/0x0064C5A0_ScreenFade_SetColorFade.cpp and World/0x00688CB0_CCArea_CCArea.cpp (only its
+`#define Multithreading` / `ResourceHandle` renames around the FrameBufferEffects.h include removed; still MATCH).
+
+### To know
+
+- FrameBufferEventGroup (the library's class) is an alias of FrameBufferStage: its two methods are reached by reinterpret_cast from
+  FrameBufferStage* in Run, Apply and SOFBEffectStage::Execute. NAME for the coordinator: the exe's RTTI has only FrameBufferStage, so
+  `Renderer::FrameBufferEventGroup::Run` 0x0045FCD0 and `RunOwnEvent` 0x0045FD40 should be `Renderer::FrameBufferStage::Run` and
+  `RunOwnEvent` (evidence: every caller passes a stage; the vector at +0x28 of FrameBufferEffect and MaterialEffectPass holds stages;
+  the object at s_partitions+0x6A8 is `new FrameBufferStage` in CreateBlurFilters 0x00454510; the library's own
+  `ECDynArray<FrameBufferStage*>::s_default` 0x00C1EEB8 is the stage vector's default).
+- `Graphics::MaterialPass::Apply` is declared `virtual void Apply()` in MaterialTechnique.h; 0x00504AE0 (the effect pass's slot 3) is
+  `bool Apply(int, int, int, void*, int)`, ret 0x14 (RenderPasses 0x004F4AC0 declares it so): the base needs the five-argument signature;
+  until then MaterialEffectPass::Apply is non-virtual in its header.
+- Names wanted: 0x004621C0 is called with two arguments by Renderer 0x0045A9F0 (folded Stub::GetDword_0x0, returns the first word; the
+  library name `SynchSafePointer<T>::Get` is the one-argument reading). Graphics::GraphicsDriver slots 0x1C, 0x20, 0x24, 0xA8, 0xFC have
+  only vfunction names (0xA8 returns the capabilities object read by ShadowMaps::Create 0x00455580).
+
+### structs.csv evidence rows (field, instruction)
+
+- Renderer::FrameBufferStage sizeof 0x34; vftable +0 (ctor 0x00454470 stores 0x00AE7138); ECString name +4 (ctor 0x00454470, assign via 0x004C2AD0).
+- Renderer::FrameBufferStage int event +0x20 (0x0045FCD0 compares its argument with [this+0x20]); bool filtersDirty +0x24 (0x00460400
+  AddFilter sets it after the push_back).
+- Renderer::FrameBufferStage ECDynArray<FrameBufferFilter*> filters +0x28: first +0x2C (0x0045F6E0 `mov ecx, [esi+0x2c]`), last +0x30
+  (0x0045F6E0 `mov eax, [esi+0x30]`), s_default 0x00C1EEB0 (0x0045F6E0's out-of-range branch).
+- Renderer::FrameBufferEffect: bool enabled +4 (0x004600B0 `cmp byte ptr [esi+4], 0`); ECDynArray<FrameBufferStage*> stages +0x24
+  (0x004600B0 `add esi, 0x24` then begin 0x005C91F0 on it; first +0x28 read by 0x0045F4E0/0x0045F820); int minLod +0x84 (0x004600B0
+  `mov eax, [esi+0x84]` compared with g_graphicsDetailLevel).
+- Graphics::MaterialEffectPass: FrameBufferEffect* effect +0x114 (0x00505D40 stores the loaded effect, deletes the old one);
+  ECDynArray<FrameBufferStage*> stages +0x118 (0x00504AE0 `mov eax, [ebx+0x11c]` first, `[ebx+0x120]` last; 0x00505D40 reserves it from GetStageCount).
+- Graphics::GraphicsDriver vftable 0x00B2DF1C, 71 slots (0x00 to 0x114); offsets as in include/Graphics/GraphicsDriver.h, each the same
+  slot in the 0x00B2E174 and 0x00B5834C tables.
