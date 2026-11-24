@@ -54,6 +54,6 @@ void* BuyDownloadMessage::Clone()
 // FUNCTION: 0x004B3640
 void * BuyDownloadMessage::GetName()
 {
-    static std::wstring s_name(L"BuyDownloadMessage");
+    static ECBase::ECString s_name(L"BuyDownloadMessage");
     return &s_name;
 }
