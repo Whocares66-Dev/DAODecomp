@@ -1,19 +1,10 @@
+#include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
-namespace SmartData {
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    char pad0[0xc];
-    void* CreateMemberIterator();
-};
-}
 
 // FUNCTION: 0x006AF1C0
 template <>

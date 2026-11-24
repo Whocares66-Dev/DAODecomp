@@ -1,3 +1,7 @@
+#include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 #include <new>
 
@@ -7,18 +11,6 @@ inline void* operator new(size_t size, ECBase::ECDynArray<GUIISOEntry*>* owner) 
     if (storage)
         ((SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry*> >*)storage)->view = owner;
     return storage;
-}
-namespace SmartData {
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* CreateMemberIterator();
-    char pad0[0xc];
-};
 }
 
 // FUNCTION: 0x0061C230

@@ -1,14 +1,14 @@
 #pragma once
 
-#include "ObjectIDArrayIteratorImpl.h"
+#include <xutility>
+#include "SmartData/MemberIteratorImpl.h"
+#include "ECBase/ECHashMap.h"
 
 namespace ECBase {
 template<class T> class ECList {
 public:
     void Advance(int* pos);
 };
-template<class Key> class ECHashParams;
-template<class Key, class Value, class Params> class ECHashMap;
 }
 
 namespace SmartData {
@@ -41,7 +41,7 @@ class MapMemberIteratorImpl : public MemberIteratorImpl {
 public:
     MapMemberIteratorImpl() {}
     virtual void MoveNext();
-    virtual bool IsValid() { return valid; }
+    virtual int IsValid() { return valid; }
     virtual unsigned int GetKey();
     virtual void* GetValue();
     T* map;                          // +0x04

@@ -1,24 +1,19 @@
+#include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 #include <new>
 
 class PlotItems;
 
 
-namespace SmartData {
-
-class Attribute {
-public:
-    int pad0[3];
-    PlotItems* value0C;
-    void* CreateMemberIterator();
-};
-
-}
 
 // FUNCTION: 0x0073FC40
-void* SmartData::Attribute::CreateMemberIterator()
+template <>
+void* SmartData::Attribute<PlotItems*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    PlotItems* v = value0C;
+    PlotItems* v = value;
     if (v != 0)
     {
         PointerArrayMemberIteratorImpl<PlotItems>* result = static_cast<PointerArrayMemberIteratorImpl<PlotItems>*>(::operator new(sizeof(PointerArrayMemberIteratorImpl<PlotItems>)));

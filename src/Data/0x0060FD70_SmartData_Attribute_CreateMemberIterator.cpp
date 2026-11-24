@@ -1,19 +1,10 @@
+#include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include <new>
 
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-class IndexedPointerMemberLookup {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    void* CreateMemberIterator();
-    int pad0[3];
-};
-}
 
 inline void* operator new(size_t size, ECBase::ECDynArray<GUI::HighlightInfo*>* view) throw()
 {
