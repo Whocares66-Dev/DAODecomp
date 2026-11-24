@@ -1,4 +1,3 @@
-#define GFXRESOURCEDATA_OUT_OF_LINE
 #include "../../include/GFxResourceData/DataInterface.h"
 
 // Storage for concrete resource creators, viewed here through their DataInterface base.
