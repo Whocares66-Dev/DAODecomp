@@ -1,13 +1,9 @@
+#include "Gff4/BlockRef.h"
 #pragma once
 
 #include <string.h>
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void SetUInt32(unsigned int fieldId, void* value);
-unsigned int GetRawDword(unsigned int fieldId, unsigned int* value);
-};
 }
 
 namespace std {

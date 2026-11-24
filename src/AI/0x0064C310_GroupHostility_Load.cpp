@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "HostilityRow.h"
 namespace std {
 template <class T>
@@ -23,7 +24,7 @@ void GroupHostility::Load(void* saveReader)
     if (*(int*)saveReader != 0) {
         Gff4::BlockRef local;
         ((Gff4::BlockRef*)saveReader)->GetStructListField(&local, 0x4042);
-        if (local.a != 0) {
+        if (local.block != 0) {
             std::vector<void*>* v = hostility;
             if (v != 0) {
                 ClearHostility();

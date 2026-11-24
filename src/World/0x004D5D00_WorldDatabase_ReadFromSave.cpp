@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 // The shared BlockRef declaration only covers scalar access. Complete its
 // declaration here with the layout and list operations used by this reader.
 #define GetRawDword \
@@ -25,10 +26,10 @@ public:
 // FUNCTION: 0x004D5D00
 void WorldDatabase::ReadFromSave(Gff4::BlockRef* saveRef)
 {
-    if (saveRef->a != 0) {
+    if (saveRef->block != 0) {
         Gff4::BlockRef list;
         saveRef->GetStructListField(&list, 0x4074);
-        if (list.a != 0) {
+        if (list.block != 0) {
             unsigned int count = list.GetListCount();
             unsigned int index = 0;
             if (count > 0) {
