@@ -36,7 +36,7 @@ int CSSubActionHandler::TurnToPoint(void *subAction, void *owner)
         if (((int (__thiscall *)(void *))(*(void ***)c)[0x74])(c) != 1) {
             CDataArrays *arrays = ((SubAction *)subAction)->data;
             if (arrays != 0) {
-                Vector3 *v = arrays->GetVector(0);
+                Vector3 *v = (Vector3*)arrays->GetVector(0);
                 __m128 p = c->pos;
                 Vec4 d;
                 d.x = v->x;

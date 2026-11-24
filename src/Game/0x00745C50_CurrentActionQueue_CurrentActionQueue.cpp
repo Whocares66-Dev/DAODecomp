@@ -5,7 +5,6 @@
 // Isolate the legacy pool and vector declarations in this header from the
 // complete CommandPool declaration above. Both describe the same pool layout.
 #include "CSCommandHandler.h"
-using command_handler_header::CSCommandHandler;
 namespace std {
 template<class T>
 struct list {

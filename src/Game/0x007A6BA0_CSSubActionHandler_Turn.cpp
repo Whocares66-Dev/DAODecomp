@@ -29,7 +29,7 @@ int CSSubActionHandler::Turn(void *subAction, void *owner)
             SubAction *sa = (SubAction *)subAction;
             CDataArrays *arr = sa->data;
             if (arr != 0) {
-                Vector3 *src = arr->GetVector(0);
+                Vector3 *src = (Vector3*)arr->GetVector(0);
                 __declspec(align(16)) Vector3 local;
                 local.x = src->x;
                 local.y = src->y;

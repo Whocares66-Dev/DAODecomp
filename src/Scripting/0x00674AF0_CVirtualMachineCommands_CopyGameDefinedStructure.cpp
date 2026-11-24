@@ -10,7 +10,6 @@
 
 // Keep the handler header's embedded pool layout separate from the full API.
 #include "CSCommandHandler.h"
-using HandlerLayout::CSCommandHandler;
 class CScriptEvent {
 public:
     CScriptEvent(const CScriptEvent& other);

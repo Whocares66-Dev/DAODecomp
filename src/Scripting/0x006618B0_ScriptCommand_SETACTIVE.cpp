@@ -6,7 +6,9 @@
 #undef _interlockedbittestandreset
 #include <windows.h>
 #undef small
+#define CDataArrays CommandDataArrays
 #include "Command.h"
+#undef CDataArrays
 #include "EffectsHolder.h"
 #include "SEffectsHolder.h"
 #include "CommandPool.h"
@@ -128,7 +130,7 @@ int ScriptCommand::SETACTIVE(int, int argc)
             CDataArrays* d = new CDataArrays();
             d->SetInteger(0, blend);
             cmd->SetType(0xd);
-            cmd->data = d;
+            cmd->data = (CommandDataArrays*)d;
             cmd->isStatic = 1;
             obj->AddCommand(cmd, 1, -1);
         }
@@ -143,7 +145,7 @@ int ScriptCommand::SETACTIVE(int, int argc)
             CDataArrays* d = new CDataArrays();
             d->SetInteger(0, a);
             cmd->SetType(0xe);
-            cmd->data = d;
+            cmd->data = (CommandDataArrays*)d;
             cmd->isStatic = 1;
             obj->AddCommand(cmd, 1, -1);
             obj->deactivationPending = 1;

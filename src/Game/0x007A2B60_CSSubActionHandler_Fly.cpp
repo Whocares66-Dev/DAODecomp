@@ -137,11 +137,11 @@ int CSSubActionHandler::Fly(SubAction* subAction, CCObject* owner) {
             Vector4 goal, facing;
         } vectors;
         Vector4 work;
-        Vector3* v = subAction->data->GetVector(0);
+        Vector3* v = (Vector3*)subAction->data->GetVector(0);
         vectors.goal.x = v->x;
         vectors.goal.y = v->y;
         vectors.goal.z = v->z;
-        v = subAction->data->GetVector(1);
+        v = (Vector3*)subAction->data->GetVector(1);
         vectors.facing.x = v->x;
         vectors.facing.y = v->y;
         vectors.facing.z = v->z;

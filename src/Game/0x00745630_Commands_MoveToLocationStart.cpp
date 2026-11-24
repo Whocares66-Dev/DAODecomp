@@ -43,14 +43,14 @@ int Commands::MoveToLocationStart(CCommand* command, CCObject* object)
         a->SetInteger(0, v);
         self->AddSubAction(0x24, (int)a, 0, 0, 0);
 
-        CDataArrays* b = new CDataArrays(command->data);
+        CDataArrays* b = new CDataArrays(*command->data);
         unsigned int mt = command->movementByte;
         int mode = ((CSCommandHandler*)this)->GetMovementMode(self, mt);
         b->SetInteger(2, mode);
         self->AddSubAction(0x0e, (int)b, 0, 0, 0);
 
         CDataArrays* c = new CDataArrays();
-        void* vec = command->data->GetVector(1);
+        Math::Vector4f* vec = command->data->GetVector(1);
         c->SetVector(0, vec);
         self->AddSubAction(0x2a, (int)c, 0, 0, 0);
 

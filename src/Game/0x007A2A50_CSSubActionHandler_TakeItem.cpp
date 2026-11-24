@@ -1,6 +1,7 @@
 // Supplement the shared declaration with its object-array accessor.
 #include "SubAction.h"
 #include "ItemPossessor.h"
+#undef GetObject  // CDataArrays::GetObject, not wingdi.h's GetObjectA
 
 class CClientExoApp {
 public:

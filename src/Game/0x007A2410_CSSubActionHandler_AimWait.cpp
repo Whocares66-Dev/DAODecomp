@@ -78,7 +78,7 @@ int CSSubActionHandler::AimWait(void *subAction, CCObject *owner)
         _mm_store_ps((float *)&result, _mm_load_ps((float *)Vector3::Normalized(&delta, &pt)));
     } else {
         CDataArrays *arrays = sa->data;
-        Vector3 *p = arrays->GetVector(0);
+        Vector3 *p = (Vector3*)arrays->GetVector(0);
         pt.x = p->x; pt.y = p->y; pt.z = p->z;
         if (!Combat::LineOfSightToPoint(obj, &pt.x, 0xffffffff)) return -1;
         _mm_store_ps((float *)&delta, _mm_sub_ps(_mm_load_ps((float *)&pt), _mm_load_ps((float *)&obj->position)));

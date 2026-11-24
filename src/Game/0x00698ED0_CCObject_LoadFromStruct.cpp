@@ -25,7 +25,6 @@ using SavedEffects::SEffectsHolder;
 #include "Multithreading/ScopedLock.h"
 #include "CommandPool.h"
 #include "CSCommandHandler.h"
-using HandlerTypes::CSCommandHandler;
 
 struct DefaultText : ECBase::ECString {
     DefaultText(const wchar_t* value) : ECBase::ECString(value) {}
@@ -124,9 +123,13 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
 {
     SEffectsHolder& fx = *reinterpret_cast<SEffectsHolder*>(effectsStorage);
     if (s->block) {
-        SetPosition(&s->ReadVector3ById(4, position), false);
+        {
+            Vector4 where;
+            SetPosition((const AxisVector3*)s->ReadVector3ById(&where, 4, &position), false);
+        }
         if (s->HasField(5)) {
-            placementRotation = s->GetQuaternion(5, placementRotation);
+            Quaternion rotation;
+            placementRotation = *(Quaternion*)s->GetQuaternion(&rotation, 5, &placementRotation);
             SetOrientation(&placementRotation.GetYAxis());
         }
         if (s->HasField(0x3f80) && fx.GetAnimation()) {
@@ -155,7 +158,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             scriptVariables.ReadFromSave(s, 0, true);
         if (s->HasField(0x3f5d)) {
             int d = 0;
-            ECBase::ECString v = s->GetStringById(0x3f5d, &d);
+            ECBase::ECString v = s->GetStringById(0x3f5d, *(ECBase::ECString*)&d);
             if (!v.empty() && ((ECBase::ECString&)v).operator!=(&eventScriptName)) {
                 (ECBase::ECString&)eventScriptName = v;
                 eventScriptSet = 1;
@@ -165,7 +168,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
             int* f = (int*)s->GetField(0x3f7f);
             if (f) {
                 if (f[1] == 14) {
-                    ECBase::ECString v = s->GetStringById(0x3f7f, &DefaultText(L""));
+                    ECBase::ECString v = s->GetStringById(0x3f7f, DefaultText(L""));
                     if (!v.empty())
                         ((Stub*)this)->SetAttribute_0xD4(v);
                 } else {
@@ -178,26 +181,28 @@ int CCObject::LoadFromStruct(Gff4::BlockRef* s)
         ECBase::ECString res;
         if (s->HasField(3)) {
             int d = 0;
-            res = s->GetStringById(3, &d);
+            res = s->GetStringById(3, *(ECBase::ECString*)&d);
         }
         resource = res;
         int d = 0;
-        ECBase::ECString tag = s->GetStringById(0x3f5e, &d);
+        ECBase::ECString tag = s->GetStringById(0x3f5e, *(ECBase::ECString*)&d);
         if (!!tag.empty())
             tag = res;
         if (((ECBase::ECString&)tag).operator!=(&tagText))
             SetTag(&tag);
         teamId = s->GetRawDword(0x4045, &teamId);
         if (s->HasField(0x3f86))
-            interactionRadius = s->GetFloat(0x3f86, &interactionRadius);
+            interactionRadius = s->GetFloat(0x3f86, interactionRadius);
         if (g_clientExoApp->GetLoadingData()->loading) {
             if (s->HasField(0x4151)) {
-                Gff4::BlockRef list = s->GetStructListField(0x4151);
+                Gff4::BlockRef list;
+                s->GetStructListField(&list, 0x4151);
                 if (list.block && list.GetListCount() > 0) {
                     AIMaster* ai = g_clientExoApp->aiMaster;
                     CSCommandHandler* h = ai->commandHandler;
                     for (unsigned i = 0; i < list.GetListCount(); ++i) {
-                        Gff4::BlockRef item = list.GetStructListElement(i);
+                        Gff4::BlockRef item;
+                        list.GetStructListElement(&item, i);
                         if (item.block) {
                             Command* c = reinterpret_cast<Command*>(((CommandPool*)h)->New());
                             if (c->Read(0, 0, item))

@@ -24,7 +24,7 @@ int CSSubActionHandler::SpeakString(void *subAction, void *owner)
     ECBase::ECString text;
     SubAction *sa = (SubAction *)subAction;
     CDataArrays *arrays = sa->data;
-    text = *arrays->GetString(0);
+    text = *(ECBase::ECString*)arrays->GetString(0);
     arrays->GetInteger(0);
     int r = ((OwnerObj *)owner)->Poll();
     if (r == 0) {

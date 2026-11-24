@@ -30,7 +30,7 @@ public:
     int GetFlag(unsigned int index);                                                // 0x00A5A280
     int GetObject(unsigned int index);                                              // 0x00A5A2B0
     void* GetString(unsigned int index);                                            // 0x00A5A2E0 (a std::wstring*)
-    void* GetVector(unsigned int index);                                            // 0x00A59F10
+    Math::Vector4f* GetVector(unsigned int index);                                         // 0x00A59F10
     void SetInteger(unsigned int index, int value);                                 // 0x00A5B710
     void SetFloat(unsigned int index, float value);                                 // 0x00A5B7D0
     void SetFlag(unsigned int index, int value);                                    // 0x00A5B890
