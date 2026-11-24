@@ -1,9 +1,7 @@
-// Add the out-of-line string operations used here to the shared string declaration.
-#define append(s) append(s); unsigned find(unsigned short ch, unsigned pos); wstring substr(unsigned pos, unsigned count)
 #include "InputModeGroup.h"
-#undef append
 
 // These independently consolidated headers carry incompatible private STL stand-ins.
+namespace InputModesStd { using std::pair; }
 #define std InputModesStd
 #define InputModeGroup InputModesGroupLayout
 #include "InputModes.h"
@@ -24,9 +22,9 @@ public:
 void GuiFSCommand::BlockGameState(int unused, const char* text)
 {
     ECBase::ECString local64(text);
-    unsigned pos = local64.find(0x20, 0);
-    ECBase::ECString local2c = local64.substr(0, pos);
-    ECBase::ECString local48 = local64.substr(pos + 1, 0xffffffff);
+    unsigned pos = local64.find(L' ', 0);
+    ECBase::ECString local2c = local64.CheckedSubstring(0, pos);
+    ECBase::ECString local48 = local64.CheckedSubstring(pos + 1, 0xffffffff);
     unsigned input = ((Input::InputNameTable*)Input::InputNameTable::Get())->GetId(&local48);
     typedef void* (InputModes::*GroupResult)(void*);
     ((InputModeGroup*)(((InputModes*)InputModes::Get())->*reinterpret_cast<GroupResult>(&InputModes::Group))(&local2c))->BarInput(&input);

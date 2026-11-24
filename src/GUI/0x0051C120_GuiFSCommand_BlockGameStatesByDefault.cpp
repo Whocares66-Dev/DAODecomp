@@ -1,6 +1,8 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
 // Use the shared string declaration with the narrow-string constructor.
+namespace InputModesStd { using std::pair; }
 #define std InputModesStd
 #include "InputModes.h"
 #undef std
