@@ -2,8 +2,9 @@
 
 // Supply the non-layout object accessor omitted from the shared header.
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#include "ItemPossessor.h"
-#undef GetObject  // CDataArrays::GetObject, not wingdi.h's GetObjectA  // verified class header (tools/adopt.py)
+#include "ItemPossessor.h"  // verified class header (tools/adopt.py)
+#include "ItemMove.h"
+#undef GetObject  // CDataArrays::GetObject, not wingdi.h's GetObjectA
 
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);

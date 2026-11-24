@@ -1,11 +1,6 @@
-class CCPlaceable {
-public:
-    char pad0[0x66c];
-    int unk66C;
-    int GetHealth();
-};
+#include "CCPlaceable.h"
 // FUNCTION: 0x00750F50
 int CCPlaceable::GetHealth()
 {
-    return unk66C;
+    return health;
 }

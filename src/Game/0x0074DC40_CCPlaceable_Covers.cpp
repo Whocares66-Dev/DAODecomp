@@ -1,7 +1,22 @@
 #define __forceinline __declspec(noinline)
 #include "Quaternion.h"
 #undef __forceinline
-#include "CCPlaceable.h"
+#include <xmmintrin.h>
+namespace Math { class Vector4f; }
+// the placeable as this function sees it; the bytes between are padding (include/CCPlaceable.h has the class, whose
+// Math::Vector4f members and FixedArray change this function's x87 scheduling: it stays on this view)
+class CCPlaceable {
+public:
+    bool Covers(float* point);
+    char pad0[0x120];
+    float position[4];
+    float orientation[4];
+    char pad140[0x658 - 0x140];
+    unsigned short state;
+    char pad65A[0x690 - 0x65A];
+    int** walkPatches;
+    unsigned int walkPatchCount;
+};
 namespace Core { class PointerArray { public: void Free() throw(); }; }
 namespace ECBase {
 template<class T> class ECStaticArray : public Core::PointerArray {

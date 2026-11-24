@@ -4,6 +4,6 @@
 #include <CCPlaceable.h>
 
 // FUNCTION: 0x00750F80
-float CCPlaceable::GetHeight(int unused) const {
+float CCPlaceable::GetHeight(int unused) {
     return height;
 }

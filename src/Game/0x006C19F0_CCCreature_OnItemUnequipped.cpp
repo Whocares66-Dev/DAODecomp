@@ -1,9 +1,6 @@
 // Candidate for 0x006C19F0 CCCreature::OnItemUnequipped.
 
-// Supplement the header's sparse CDataArrays method declarations; no layout change.
-#define SetInteger SetObject(int, unsigned int); void SetInteger
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#undef SetInteger
 class CCCreature;
 class CCItem;
 class CCCreatureStats;

@@ -1,3 +1,4 @@
+#include "CCItem.h"
 #include <windows.h>
 
 class CVirtualMachine {
@@ -8,10 +9,6 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class CCItem {
-public:
-    void SetAbilityId(unsigned int id);
-};
 
 class CClientExoApp {
 public:

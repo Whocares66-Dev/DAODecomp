@@ -1,0 +1,24 @@
+#pragma once
+// ItemLocationKey: where an item sits in an ItemLocation (a list's index and stacking group, or a slot and weapon set).
+// sizeof 0x18 (structs.csv: six dword copies 0x0062EE79-0x0062EE96). The invalid key {0,0,0xFF,-1,-1,-1} is what
+// ItemMove::ItemMove writes at 0x0076181D-0x00761833 and what CItem::CItem copies from ItemLocation::s_invalidLocation
+// (0x00C1CEF8). ItemMove::ItemMove stores the first two words, then the -1 for the rest: the key is built in two
+// parts, which a flat constructor does not give (it loads the -1 first).
+struct ItemLocationKeyHead {
+    unsigned int index;   // +0x0: the item's index in a list location; 0 in a slot location's keys
+    unsigned int group;   // +0x4: the item's stacking group id; 0 in a slot location's keys
+    ItemLocationKeyHead() { index = 0; group = 0; }
+};
+struct ItemLocationKeyTail {
+    unsigned int slot;    // +0x8: the slot number; 0xFF in a list location's keys and in the invalid key
+    int set;              // +0xC: the weapon set (Equipment's keys); -1 in list keys
+    int field10;          // +0x10: always -1, never read separately
+    int field14;          // +0x14: always -1, never read separately
+    ItemLocationKeyTail() { slot = 0xFF; set = -1; field10 = -1; field14 = -1; }
+};
+// The key has a destructor of its own: ItemLocation::MoveItemTo (0x00762990) destroys the temporary that
+// FindItemLocationOrInvalid returns, which needs the unwinding state a trivial type does not get.
+struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail {
+    ~ItemLocationKey() {}
+};
+typedef char ItemLocationKey_size_0x18[sizeof(ItemLocationKey) == 0x18 ? 1 : -1];

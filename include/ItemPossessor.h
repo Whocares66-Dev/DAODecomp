@@ -1,25 +1,8 @@
 #pragma once
 #include <windows.h>
-
-class ItemMove {
-public:
-    char pad[0x60];
-    ItemMove();
-    ~ItemMove();
-    ItemMove& operator=(const ItemMove& other);
-};
-
-class ItemLocation {
-public:
-    virtual ~ItemLocation();
-    virtual void unk4();
-    virtual void unk8();
-    virtual ItemMove TakeByTag(void* tag, int count);
-    int CountByTag(void* tag);
-    static ItemMove MoveItemFindingPlace(void* item, ItemLocation* dest);
-    static ItemMove MoveItemList(void* items, ItemLocation* loc);
-    static ItemMove MoveAllItems(ItemLocation* src, ItemLocation* dst);
-};
+// ItemMove is only named here (a return type): a file that calls these members includes ItemMove.h
+class ItemMove;
+#include "ItemLocation.h"
 
 class ItemPossessor {
 public:
@@ -38,4 +21,5 @@ public:
     ItemMove MoveItemIn(void* item);
     ItemMove MoveItemListIn(void* items);
     ItemMove MoveAllItemsIn(unsigned int sourceId);
+
 };

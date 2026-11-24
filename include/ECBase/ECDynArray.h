@@ -98,6 +98,9 @@ public:
     // and push_back; returns the element's index
     int FindOrAppend(const T& value);
     static void __cdecl Reset(void* vec);
+    // 0x0071D410 (one folded body; the library calls it std::vector<unsigned int>::append): __thiscall, ret 4, the other
+    // array by address; appends its elements (ItemLocation::MoveItemList adds a move's displaced items to its own).
+    void append(const ECDynArray* other);
 };
 
 template<class T> ECDynArray<T>::~ECDynArray() {}

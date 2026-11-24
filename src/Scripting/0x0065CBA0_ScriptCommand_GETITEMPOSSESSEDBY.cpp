@@ -1,14 +1,6 @@
 #include <windows.h>
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
-
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 namespace SmartData {
 class Attribute {
@@ -25,7 +17,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* value);
-    int StackPopString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
     int StackPushObject(int value);
 };
 
@@ -59,7 +51,7 @@ public:
 int ScriptCommand::GETITEMPOSSESSEDBY(int, int)
 {
     int id = -1;
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&s) == 0)

@@ -4,9 +4,7 @@
 struct Vector3;
 // Supply declarations missing from the shared headers without changing layout.
 #include "SubAction.h"
-#define MoveItemFindingPlace(a, b) MoveItemFindingPlace(a, b); void* RemoveItemFromItsLocation_stdcall(void* out, void* item, int count)
 #include "ItemMove.h"
-#undef MoveItemFindingPlace
 
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);

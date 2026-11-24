@@ -1,3 +1,4 @@
+#include "CCItem.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -5,10 +6,6 @@
 
 extern CRules* g_rules;
 
-class CCItem {
-public:
-    unsigned int GetStatColumnHash(int statId);
-};
 
 // FUNCTION: 0x007530A0
 unsigned int CCItem::GetStatColumnHash(int statId)

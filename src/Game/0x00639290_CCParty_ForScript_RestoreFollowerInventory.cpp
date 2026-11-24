@@ -1,7 +1,7 @@
-#define ITEMMOVE_EXTERNAL_LOCATION_TYPES
-#include <ItemMove.h>
-#include <ItemIteratorHandle.h>
+#include <ItemIteratorHandle.h>  // first: its iterator interface still names the key type ItemLocation
 #include <ItemIteratorImpl.h>
+#include <ItemMove.h>
+#include <CCItem.h>
 
 namespace std {
 template<class K, class V> class map {
@@ -51,45 +51,17 @@ static __forceinline void Next(const ItemIteratorHandle& it)
         Iterator(it)->Next();
 }
 
-class ItemLocation {
-public:
-    static ItemMove MoveItemTo(CCItem* item, ItemLocation* loc, const ItemLocationKey* pos);
-};
-
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    template<class T> T* const& GetValue() const;
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void NotifyObservers();
-};
-}
-
-class CCItem {
-public:
-    int unk0;
-    SmartData::Attribute id;
-};
 class CCCreature {
 public:
     int unk0;
-    SmartData::Attribute id;
-    char pad8[0xbe0 - 8];
-    SmartData::Attribute equipment;
+    SmartData::Attribute<unsigned int> id;
+    char pad14[0xbe0 - 0x14];
+    SmartData::Attribute<ItemLocation*> equipment;
 };
 class CCPlaceable {
 public:
     char pad0[0x678];
-    SmartData::Attribute inventory;
+    SmartData::Attribute<ItemContainer*> inventory;
 };
 
 struct PartyStoredItem {
@@ -108,7 +80,7 @@ struct InventoryFlagsGuard {
         std::map<unsigned int, PartyStoredItem>::iterator found;
         unsigned int saved;
     };
-    __forceinline InventoryFlagsGuard(CCParty* party, CCCreature* follower, ItemContainer* container, std::vector<void*>& list, CurrentEntry& currentEntry);
+    __forceinline InventoryFlagsGuard(CCParty* party, CCCreature* follower, ItemContainer* container, ECBase::ECDynArray<void*>& list, CurrentEntry& currentEntry);
     __forceinline ~InventoryFlagsGuard() { g_inventoryFlags = saved; }
 };
 
@@ -119,7 +91,7 @@ public:
     void ForScript_RestoreFollowerInventory(CCCreature* follower, CCPlaceable* storage);
 };
 
-__forceinline InventoryFlagsGuard::InventoryFlagsGuard(CCParty* party, CCCreature* follower, ItemContainer* container, std::vector<void*>& list, CurrentEntry& currentEntry)
+__forceinline InventoryFlagsGuard::InventoryFlagsGuard(CCParty* party, CCCreature* follower, ItemContainer* container, ECBase::ECDynArray<void*>& list, CurrentEntry& currentEntry)
 {
     {
         ItemIteratorHandle it(container);
@@ -147,24 +119,24 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature* follower, CCPlaceab
 {
     if (follower && storage) {
         struct {
-            SmartData::Attribute* source;
+            SmartData::Attribute<ItemContainer*>* source;
             ItemLocation* destination;
-            SmartData::Attribute* target;
+            SmartData::Attribute<ItemLocation*>* target;
         } locations;
         locations.source = &storage->inventory;
-        ItemContainer* container = locations.source->GetValue<ItemContainer>();
+        ItemContainer* container = *locations.source->GetValueAddress();
         locations.target = &follower->equipment;
-        locations.destination = locations.target->GetValue<ItemLocation>();
+        locations.destination = *locations.target->GetValueAddress();
         CurrentEntry currentEntry;
-        std::vector<void*> list(0);
+        ECBase::ECDynArray<void*> list(0);
         InventoryFlagsGuard guard(this, follower, container, list, currentEntry);
-        for (unsigned int u = 0; u < list.Size(); ++u) {
+        for (unsigned int u = 0; u < list.size(); ++u) {
             CCItem* current = static_cast<CCItem*>(list[u]);
-            currentEntry.id = current->id.Get();
+            currentEntry.id = current->CGameObject_data.Get();
             PartyStoredItem* item = &storedItems[currentEntry.id];
             ItemLocationKey position;
-            position.tail.slot = item->slot;
-            position.tail.set = item->set;
+            position.slot = item->slot;
+            position.set = item->set;
             ItemLocation::MoveItemTo(current, locations.destination, &position);
         }
         locations.source->NotifyObservers();
