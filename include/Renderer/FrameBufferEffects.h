@@ -49,15 +49,8 @@ public:
 }
 #include "Stub.h"
 class Resources;
-namespace Gff4 {
-struct Field { unsigned unk0; unsigned short type, unk6; unsigned offset; };
-class ListReader {
-public:
-    char* dataPtr; void* image; unsigned imageSize; unsigned elemSize;
-    void GetStructElement(void* out, unsigned index);
-    __forceinline void Set(char* ptr, void* img, unsigned sz, unsigned ty) { dataPtr=ptr; image=img; imageSize=sz; elemSize=ty; }
-};
-}
+#include "Gff4/Field.h"
+#include "Gff4/ListReader.h"
 namespace General { class SafePointer { public: void* Assign(void* target); }; }
 namespace Multithreading {
 template<class T> class SynchSafePointer {

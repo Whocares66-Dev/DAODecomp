@@ -11,6 +11,10 @@ public:
     int pad0; unsigned char enabled4; char pad5[0x2f];
     Graphics::MaterialObjectInstance* material34;
 };
+// The reader's four words as the original's inline setter wrote them.
+__forceinline void SetList(Gff4::ListReader& list, char* ptr, void* image, unsigned size, unsigned type) {
+    list.base = ptr; list.fieldBase = (int)image; list.unk8 = size; list.unkC = type;
+}
 __forceinline Renderer::FrameBufferEffect* ReadEffect(Renderer::FrameBufferEffect*& effect) {
     _ReadWriteBarrier(); return effect;
 }
@@ -375,15 +379,15 @@ void Renderer::FrameBufferEffects::LoadFile(Resources* resource, FrameBufferEffe
         } else {
             Gff4::Field* g = reader.GetTemplateView(&elem)->FindFieldById(0xbd2);
             if (g != 0) {
-                int idx = *(int*)(reader.dataPtr + g->offset);
+                int idx = *(int*)(reader.dataPtr + g->unk08);
                 if (idx != -1) {
-                    list.Set((char*)((int)reader.image + idx + *(int*)((char*)reader.image + 0x18)),reader.image,reader.imageSize,(unsigned int)g->type);
-                    if (list.dataPtr != 0) {
-                        unsigned int count = *(unsigned int*)list.dataPtr;
+                    SetList(list, (char*)((int)reader.image + idx + *(int*)((char*)reader.image + 0x18)), reader.image, reader.imageSize, *(unsigned short*)&g->typeWord);
+                    if (list.base != 0) {
+                        unsigned int count = *(unsigned int*)list.base;
                         unsigned int i = 0;
                         if (count > 0) {
                             do {
-                                list.GetStructElement(&elem, i);
+                                (list.*reinterpret_cast<Gff4::StructReader* (Gff4::ListReader::*)(Gff4::StructReader*, unsigned int)>(&Gff4::ListReader::GetStructElement))(&elem, i);
                                 FrameBufferEffect* p = Renderer::LoadFBEffectFromGFF(&elem);
                                 if (p != 0) {
                                     ((Renderer::FrameBufferEffect*)p)->SetEnabled(true);
