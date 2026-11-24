@@ -89,7 +89,6 @@ struct Core {
 };
 
 namespace Graphics {
-inline IMemoryFootprint::~IMemoryFootprint() {}
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);

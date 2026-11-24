@@ -1,5 +1,4 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace std {
 template<class T> class vector {

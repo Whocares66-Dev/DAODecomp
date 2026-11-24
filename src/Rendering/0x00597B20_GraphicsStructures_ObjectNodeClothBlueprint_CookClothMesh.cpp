@@ -1,5 +1,4 @@
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #include "Physics/ClothMeshPrototype.h"  // verified class header (tools/adopt.py)
 #include "Physics/MemoryStream.h"  // verified class header (tools/adopt.py)
 #include <string>

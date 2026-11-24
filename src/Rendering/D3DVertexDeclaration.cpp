@@ -1,6 +1,5 @@
 #include "../../include/D3DDriver/D3DVertexDeclaration.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 
 namespace D3DDriver {

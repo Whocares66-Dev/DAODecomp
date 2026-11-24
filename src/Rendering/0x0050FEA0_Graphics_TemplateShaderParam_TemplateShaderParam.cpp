@@ -1,27 +1,7 @@
-// Candidate for 0x0050FEA0 Graphics::TemplateShaderParam<Math::Color4f>::~TemplateShaderParam<Math::Color4f>
+#include "Graphics/TemplateShaderParam.h"
+namespace Math { struct Color4f; }
 
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace Math {
-struct Color4f { float r, g, b, a; };
-}
-
-namespace Graphics {
-template <class T>
-class TemplateShaderParam : public IMemoryFootprint {
-public:
-    virtual ~TemplateShaderParam();
-    virtual void GetMemoryFootprint(int*, int*);
-};
-
-template <>
-class TemplateShaderParam<Math::Color4f> : public IMemoryFootprint {
-public:
-    virtual ~TemplateShaderParam();
-    virtual void GetMemoryFootprint(int*, int*);
-};
-}
-
+// The destructor stores its own vftable and then calls MaterialParam's out-of-line destructor (0x00815870,
+// one body with the out-of-line copy of IMemoryFootprint's inline destructor).
 // FUNCTION: 0x0050FEA0
-Graphics::TemplateShaderParam<Math::Color4f>::~TemplateShaderParam()
-{
-}
+template<> Graphics::TemplateShaderParam<Math::Color4f>::~TemplateShaderParam() {}

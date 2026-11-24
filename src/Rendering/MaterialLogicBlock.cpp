@@ -11,7 +11,6 @@ template<class T> __forceinline ECBase::ECDynArray<T>::~ECDynArray() { reinterpr
 template<class T> __forceinline void ECBase::ECDynArray<T>::push_back(const unsigned& value) { reinterpret_cast<std::vector<unsigned>*>(this)->push_back(value); }
 
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 extern int g_graphicsDetailLevel;
 

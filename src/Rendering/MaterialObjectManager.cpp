@@ -15,7 +15,6 @@
 #undef Stub
 #undef std
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 typedef Graphics::MaterialObjectManager::Handle Handle;
 typedef WStringMap<Handle> MaterialMap;
 // the map's operations the exe calls out of line

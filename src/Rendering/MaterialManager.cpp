@@ -1,7 +1,6 @@
 #include "Graphics/MaterialManager.h"
 #include "ECBase/ECString.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

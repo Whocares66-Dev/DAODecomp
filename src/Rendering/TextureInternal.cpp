@@ -1,6 +1,5 @@
 #include "../../include/Graphics/TextureInternal.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 
 int Graphics::TextureInternal::s_totalTextureBytes;

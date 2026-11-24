@@ -4,7 +4,6 @@ template<> basic_string<char>& basic_string<char>::assign(const basic_string<cha
 }
 #include "../../include/Graphics/MaterialArtTexture.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace Graphics {
 class MaterialParameterNames {

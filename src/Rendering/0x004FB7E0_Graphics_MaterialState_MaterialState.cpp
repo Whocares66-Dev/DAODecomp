@@ -16,7 +16,6 @@ struct SafePointer : General::SafePointer { int pad[2]; ~SafePointer(); };
 struct SynchSafePointer : Multithreading::SynchSafePointer<int> { int pad[2]; void Release(); ~SynchSafePointer() { Release(); } };
 }
 namespace Graphics {
-inline IMemoryFootprint::~IMemoryFootprint() {}
 class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>, public IMemoryFootprint {
 public:
  virtual ~MaterialState(); virtual void GetMemoryFootprint(int*, int*);

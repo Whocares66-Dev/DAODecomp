@@ -2,7 +2,6 @@
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/Object.h"
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 extern const wchar_t DAT_00adef14;
 

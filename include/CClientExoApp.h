@@ -16,6 +16,7 @@ public:
     virtual ~CClientExoApp();
 
     CCObject* GetObjectById(unsigned int id);  // 0x005D5BE0
+    int GetGameMode();                         // 0x005D5E70: the game mode controller's (+0x114) mode, or -1
 
     char pad58[0x2F0 - 0x58];
 };

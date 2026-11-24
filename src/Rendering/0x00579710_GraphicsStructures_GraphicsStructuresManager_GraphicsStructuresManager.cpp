@@ -9,7 +9,6 @@ template<> inline std::vector<int>::~vector()
     (this->*tidy)();
 }
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 
 namespace stdext {
 template<class T> class _Hash {

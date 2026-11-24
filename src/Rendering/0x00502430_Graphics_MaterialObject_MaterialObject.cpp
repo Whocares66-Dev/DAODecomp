@@ -31,7 +31,6 @@
 template<> void std::vector<void*>::_Tidy();
 template<> void std::vector<Graphics::MaterialTextureDeclaration>::_Tidy();
 
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 template<class K, class V>
 struct Map;
 

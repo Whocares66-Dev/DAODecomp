@@ -10,7 +10,6 @@
 #include "Graphics/IMemoryFootprint.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include <string>
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 namespace GraphicsStructures {
 template<class Index> struct MeshChunk_data {
     VertexElement* vertexElements;

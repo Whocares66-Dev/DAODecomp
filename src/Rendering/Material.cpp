@@ -20,7 +20,6 @@ namespace MaterialStorage { typedef ECBase::ECString wstring; }
 #undef wstring
 #undef std
 // The verified empty destructor is inline at this call site in the executable.
-inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 

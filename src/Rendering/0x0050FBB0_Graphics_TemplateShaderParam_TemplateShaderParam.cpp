@@ -1,13 +1,6 @@
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-namespace Graphics {
-class TemplateShaderParam {
-public:
-    virtual ~TemplateShaderParam();
-};
-}
+#include "Graphics/TemplateShaderParam.h"
 
+// The destructor stores its own vftable and then calls MaterialParam's out-of-line destructor (0x00815870,
+// one body with the out-of-line copy of IMemoryFootprint's inline destructor).
 // FUNCTION: 0x0050FBB0
-Graphics::TemplateShaderParam::~TemplateShaderParam()
-{
-    ((Graphics::IMemoryFootprint*)this)->Graphics::IMemoryFootprint::~IMemoryFootprint();
-}
+template<> Graphics::TemplateShaderParam<float>::~TemplateShaderParam() {}
