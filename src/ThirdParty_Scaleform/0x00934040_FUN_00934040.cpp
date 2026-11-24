@@ -14,7 +14,7 @@ bool __fastcall FUN_00980F10(GASValue*, void*, int);
 void __cdecl FUN_009333D0(GFxHolder*, const char*, ...);
 __forceinline GASFnCall::GASFnCall(int r, GASValue* o, unsigned int h, int a, int b) throw() : unk04(r), unk08((int)o) { unk0C.FUN_00980BA0(0, 0); unk18=h; unk1C=a; unk20=b; }
 __forceinline GASFnCall::~GASFnCall() throw() { unk0C.FUN_00980BF0(); }
-inline bool GASFnCall::vf04() { return true; }
+inline bool GASFnCall::IsVerboseActionErrors() const { return true; }
 // Invokes a function value and reports a non-function invocation.
 // FUNCTION: 0x00934040
 bool FUN_00934040(GASValue* value, GASValue* result, void* object, GFxHolder* holder, int a, int b, int c) {

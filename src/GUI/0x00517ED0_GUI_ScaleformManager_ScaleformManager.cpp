@@ -2,6 +2,7 @@
 #include "GFxState.h"
 #include "GFxResource.h"
 #include "GFxMovieView.h"
+#include "GFxLoader.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "Messages/MessageReceiver.h"
@@ -13,43 +14,7 @@
 #include "DefaultSet.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
-extern int DAT_00C3FAE8;
 
-// The loader's three states, as the matched copy constructor 0x00517C50 has them: the game's loader layer is newer
-// than include/gfx (dev/2026-11-24-cluster-SG.md, SL section); its root header is still to be settled from the exe.
-class GFxJpegSupport : public GFxState { public:
-    void* operator new(size_t n) {
-        void* p = GMemory::Alloc(n);
-        if (p) {
-            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
-        }
-        return p;
-    }
-    void operator delete(void*);
- GFxJpegSupport(); };
-class __declspec(novtable) GFxZlibSupportBase : public GFxState { public: GFxZlibSupportBase() : GFxState(0x1d) {} };
-class GFxZlibSupport : public GFxZlibSupportBase { public:
-    void* operator new(size_t n) {
-        void* p = GMemory::Alloc(n);
-        if (p) {
-            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
-        }
-        return p;
-    }
-    void operator delete(void*);
- virtual void* vfunction2(int); virtual void FUN_0090CDE0(struct GFxStream*, unsigned char*, unsigned); GFxZlibSupport() {} virtual ~GFxZlibSupport() {} };
-class __declspec(novtable) GFxFileOpenerBase : public GFxState { public: GFxFileOpenerBase():GFxState(10) { DAT_00C3FAE8=0; } };
-class GFxFileOpener : public GFxFileOpenerBase { public:
-    void* operator new(size_t n) {
-        void* p = GMemory::Alloc(n);
-        if (p) {
-            GRefCountBaseImpl::InitNewRefCountMem((GRefCountBaseImpl*)p);
-        }
-        return p;
-    }
-    void operator delete(void*);
- virtual void* vfunction2(const char*); virtual __int64 vfunction3(const char*); virtual struct GFxFile* OpenFileChecked(const char*, struct GFxLog*); GFxFileOpener() {} virtual ~GFxFileOpener() {} };
-class GFxLoader { public: GFxLoader(const GPtr<GFxFileOpener>&,const GPtr<GFxZlibSupport>&,const GPtr<GFxJpegSupport>&); ~GFxLoader(); int pad[3]; };
 
 // Their headers still carry their own std (GuiCommands.h, GUI/ScaleformAtlas.h): declared here until they are real.
 #include "GuiCommands.h"

@@ -10,10 +10,8 @@ void* __fastcall FUN_0099AD70(Interface*) throw();
 struct Ref { int pad[3]; int count; };
 struct Value { unsigned char tag; Ref* ref; int pad[2]; void FUN_00983360() throw(); Value* FUN_00982CD0(Value*) throw(); bool FUN_00983070(CallContext*, Interface*, Value*) throw(); };
 struct Interface { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual bool f6(CallContext*, void*, Value*) throw(); };
-typedef void (__thiscall *AddRef)(void*) throw();
-typedef void (__fastcall *Release)(void*, int) throw();
-struct Object { int pad[2]; void** vtable; int pad2[24]; Interface iface; };
-template<class T> struct GPtr { T* p; GPtr(T* q) throw() : p(q) { if (p) ((AddRef)p->vtable[0])(p); } ~GPtr() throw() { if (p) ((Release)p->vtable[1])(p,0); } };
+// A reference-counted object; the callable form is embedded at +0x6C.
+struct Object : GRefCountBaseImpl { int pad2[23]; Interface iface; };
 struct CallContext { Value* current; Value* base; Value* end; int pad[2]; int index; bool FUN_009382C0(Interface*, void*, Value*) throw(); };
 struct Wrapper { int pad; Ref** ref; int pad2; ~Wrapper() throw(); void FUN_00980CD0(void*, int) throw(); };
 inline Wrapper::~Wrapper() throw() { FUN_00980BF0((CallContext*)this); }
@@ -25,9 +23,9 @@ bool CallContext::FUN_009382C0(Interface* object, void* arg, Value* result) thro
  bool ok = object->f6(this,arg,result);
  if (ok && result->tag == 9) {
   Object* p = (Object*)FUN_0099AD70(object);
-  if (p) { ((AddRef)p->vtable[0])(p); object = &p->iface; }
+  if (p) { p->AddRef(); object = &p->iface; }
   result->FUN_00983070(this, object, result);
-  if (p) ((Release)p->vtable[1])(p,0);
+  if (p) p->Release();
  } else if (result->tag == 12) {
   Wrapper wrapper;
   result->FUN_00982CD0((Value*)&wrapper);
@@ -36,7 +34,7 @@ bool CallContext::FUN_009382C0(Interface* object, void* arg, Value* result) thro
   if (s->current >= s->end) FUN_00925520(s);
   Value* dest = s->current; if (dest) { dest->tag=5; Ref* r = *(Ref**)arg; dest->ref=r; ++r->count; }
   GPtr<Object> smart((Object*)FUN_0099AD70(object));
-  Object* p = smart.p;
+  Object* p = smart.GetPtr();
   result->FUN_00983360(); result->tag=0;
   Interface* iface = p ? &p->iface : (Interface* volatile&)object;
   int n = (s->current-s->base) + s->index*32-32;

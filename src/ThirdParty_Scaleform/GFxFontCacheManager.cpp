@@ -4,7 +4,7 @@
 
 // From src/ThirdParty_Scaleform/0x009746B0_FUN_009746B0.cpp
 // FUNCTION: 0x009746B0
-GFxFontCacheManager::GFxFontCacheManager(char flag) : GFxState(0x11)
+GFxFontCacheManager::GFxFontCacheManager(char flag) : GFxState(GFxState::State_FontCacheManager)
 {
     unk30 = flag;
     unk3C = 0x200;

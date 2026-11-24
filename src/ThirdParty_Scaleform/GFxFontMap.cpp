@@ -6,7 +6,7 @@
 
 
 
-class GFxFontMapData {
+class GFxFontMapImpl {
 public:
     void FUN_0090DD60() throw();
     int FUN_0090DF90(struct Object*);
@@ -26,15 +26,15 @@ struct Table { int FUN_0090DF90(Object*); void FUN_0090E3C0(const Pair*); };
 
 // From src/ThirdParty_Scaleform/0x0090E440_GFxFontMap_GFxFontMap.cpp
 // FUNCTION: 0x0090E440
-GFxFontMap::GFxFontMap() : GFxState(0x14) {
-    unk14 = new (GMemory::Alloc(4)) int(0);
+GFxFontMap::GFxFontMap() : GFxState(GFxState::State_FontMap) {
+    pImpl = (GFxFontMapImpl*)new (GMemory::Alloc(4)) int(0);
 }
 
 // From src/ThirdParty_Scaleform/0x0090E490_FUN_0090E490.cpp
 // FUNCTION: 0x0090E490
 GFxFontMap::~GFxFontMap()
 {
-    GFxFontMapData* t = table;
+    GFxFontMapImpl* t = pImpl;
     if (t != 0) {
         t->FUN_0090DD60();
         GMemory::Free(t);
@@ -43,11 +43,11 @@ GFxFontMap::~GFxFontMap()
 
 // From src/ThirdParty_Scaleform/0x0090E4E0_GFxFontMap_MapFont.cpp
 // FUNCTION: 0x0090E4E0
-bool GFxFontMap::MapFont(const char* fontName, const char* newFontName, int flags, float scaleFactor) {
-    if (!table || !fontName) return false;
+bool GFxFontMap::MapFont(const char* fontName, const char* newFontName, MapFontFlags flags, float scaleFactor) {
+    if (!pImpl || !fontName) return false;
     Object* key = (Object*)&fontName;
     key->FUN_0090F2A0(fontName);
-    if (table->FUN_0090DF90(key)) {
+    if (pImpl->FUN_0090DF90(key)) {
         Data* p = key->data;
         if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
         return false;
@@ -62,7 +62,7 @@ bool GFxFontMap::MapFont(const char* fontName, const char* newFontName, int flag
     Data* p = name->data;
     if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
     Pair pair = { key, &value };
-    table->FUN_0090E3C0(&pair);
+    pImpl->FUN_0090E3C0(&pair);
     p = value.ptr.data;
     if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
     p = key->data;

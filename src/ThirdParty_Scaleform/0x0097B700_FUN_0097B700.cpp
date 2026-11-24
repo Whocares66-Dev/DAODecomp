@@ -12,7 +12,7 @@ class GFxCharacter : public GRefCountBaseImpl, public GFxLogBase<GFxCharacter> {
 public:
     volatile int unk14; int unk18; int unk1C; volatile float unk20; int* volatile unk24;
     int cxform[8]; GMatrix2D matrix; unsigned short unk68; unsigned char unk6A;
-    virtual bool vf04();
+    virtual bool IsVerboseActionErrors() const;
     GFxCharacter(int* p, int constants) throw();
 };
 // Initializes a character's state and transformation.

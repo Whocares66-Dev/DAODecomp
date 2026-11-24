@@ -23,7 +23,8 @@ GFILEFile* FUN_0041CA90(const char*, int, int);
 __forceinline void ReleaseFile(GFile* file) { if (file) { typedef void (__fastcall *Release)(GFile*, int); Release release = (*(Release**)((char*)file + 8))[1]; release(file, 0); } }
 
 
-extern "C" int _stat64(const char* path, void* buffer);
+#include <sys/types.h>
+#include <sys/stat.h>
 
 // From src/ThirdParty_Scaleform/0x0041B920_GSysFile_IsValid.cpp
 // FUNCTION: 0x0041B920
@@ -81,14 +82,10 @@ GSysFile::GSysFile(const char* path, int mode, int flags) {
 // From src/ThirdParty_Scaleform/0x0041C8E0_GSysFile_GetFileStat.cpp
 // FUNCTION: 0x0041C8E0
 bool GSysFile::GetFileStat(GFileStat* stat, const char* path) {
-    int buffer[14];
-    int result = _stat64(path, buffer);
-    if (result != 0) return false;
-    stat->unk08 = buffer[8];
-    stat->unk0C = buffer[9];
-    stat->unk00 = buffer[10];
-    stat->unk04 = buffer[11];
-    stat->unk10 = buffer[6];
-    stat->unk14 = buffer[7];
+    struct __stat64 fileStat;
+    if (_stat64(path, &fileStat) != 0) return false;
+    stat->AccessTime = fileStat.st_atime;
+    stat->ModifyTime = fileStat.st_mtime;
+    stat->FileSize = fileStat.st_size;
     return true;
 }

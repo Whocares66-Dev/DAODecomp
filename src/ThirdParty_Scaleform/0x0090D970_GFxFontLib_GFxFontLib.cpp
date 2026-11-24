@@ -1,5 +1,4 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxState.h"  // verified class header (tools/adopt.py)
 
@@ -18,7 +17,7 @@ public:
     virtual void vf04();
 };
 // FUNCTION: 0x0090D970
-GFxFontLib::GFxFontLib() : GFxState(0x12) { fontData = new FontData; }
+GFxFontLib::GFxFontLib() : GFxState(GFxState::State_FontLib) { fontData = new FontData; }
 
 
 

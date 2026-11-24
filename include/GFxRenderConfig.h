@@ -1,5 +1,4 @@
 #pragma once
-#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
 #include "GFxState.h"
 
 struct RenderCaps { int a, b, c, d; };

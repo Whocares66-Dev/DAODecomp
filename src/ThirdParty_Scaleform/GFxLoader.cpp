@@ -1,55 +1,45 @@
-#define DAO_GFX_STATE_INLINE_CONSTRUCTOR
-#include "GRefCountAlloc.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <new>
 #include "../../include/GFxLoader.h"
-#include "GFxState.h"  // verified class header (tools/adopt.py)
 
 unsigned char FUN_0090C340(unsigned int value, unsigned int* outValue);
 
-
-
-
-
-class GFxParseControl : public GFxState { public: int unk14; static void* operator new(unsigned int n) { return GRefCountAlloc(n, GMemory::Alloc); } __forceinline GFxParseControl() throw() : GFxState(13) { unk14=0; } };
-
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400
-GFxLoader::~GFxLoader() throw() {
-    typedef void (__fastcall *Release)(void*, int) throw();
-    if (impl) ((Release**)impl)[2][1](impl, 0);
-    if (stateBag) ((Release**)stateBag)[2][1](stateBag, 0);
+GFxLoader::~GFxLoader() {
+    if (pImpl) pImpl->Release();
+    if (pStrongResourceLib) pStrongResourceLib->Release();
 }
 
 // From src/ThirdParty_Scaleform/0x0090C440_FUN_0090C440.cpp
-// FUNCTION: 0x0090C440 GFxLoader::vfunction6
-int GFxLoader::vfunction6(unsigned int value)
+// FUNCTION: 0x0090C440 GFxLoader::CheckTagLoader
+int GFxLoader::CheckTagLoader(int tagType) const
 {
-    if (impl != 0)
-        return FUN_0090C340(value, &value);
+    if (pImpl != 0)
+        return FUN_0090C340(tagType, (unsigned*)&tagType);
     return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0090C470_GFxLoader_CreateMovie.cpp
 // FUNCTION: 0x0090C470
-int GFxLoader::CreateMovie(char* name, unsigned int flags) {
-    if (name != 0 && *name != 0 && impl != 0)
-        return impl->FUN_00915070(name, flags);
+int GFxLoader::CreateMovie(const char* pfilename, unsigned loadConstants) {
+    if (pfilename != 0 && *pfilename != 0 && pImpl != 0)
+        return pImpl->FUN_00915070(pfilename, loadConstants);
     return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0090C7A0_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C7A0
-GFxLoader::GFxLoader(void** a, void** b, void** c) throw() {
- stateBag = ::new(GRefCountAlloc(sizeof(GFxResourceLib), GMemory::Alloc)) GFxResourceLib;
- impl = ::new(GRefCountAlloc(sizeof(GFxLoaderImpl), GMemory::Alloc)) GFxLoaderImpl(stateBag);
- if (impl) {
-  ((void (__thiscall ***)(void*, int, void*))this)[0][2](this, 10, *a);
-  GFxParseControl* p = new GFxParseControl;
-  ((void (__thiscall ***)(void*, int, void*))this)[0][2](this, 13, p);
-  if (p) { typedef void (__fastcall *Release)(void*, int); ((Release**)p)[2][1](p, 0); }
-  ((void (__thiscall ***)(void*, int, void*))this)[0][2](this, 29, *b);
-  ((void (__thiscall ***)(void*, int, void*))this)[0][2](this, 28, *c);
- }
+GFxLoader::GFxLoader(const GPtr<GFxFileOpener>& fileOpener, const GPtr<GFxZlibSupport>& zlibSupport,
+                     const GPtr<GFxJpegSupport>& jpegSupport) {
+    pStrongResourceLib = new GFxResourceLib;
+    pImpl = new GFxLoaderImpl((Param*)pStrongResourceLib);
+    if (pImpl) {
+        SetFileOpener(fileOpener);
+        SetParseControl(GPtr<GFxParseControl>(*new GFxParseControl));
+        SetZlibSupport(zlibSupport);
+        SetJpegSupport(jpegSupport);
+    }
 }
 
 // FUNCTION: 0x0090C320 GFxSharedState::`scalar deleting destructor'

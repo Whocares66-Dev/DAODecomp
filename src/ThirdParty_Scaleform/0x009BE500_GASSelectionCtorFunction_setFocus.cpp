@@ -1,9 +1,8 @@
 #include <intrin.h>
 #include "GASFnCall.h"  // verified class header (tools/adopt.py)
 struct Item;
-struct ItemOps { void (__thiscall *first)(Item*); void (__fastcall *second)(Item*, int); };
-struct ItemVTable { void* pad[45]; bool (__thiscall *isFocusable)(Item*); };
-struct Item { ItemVTable* vtable; int unk4; ItemOps* unk8; };
+// A reference-counted character: slot 45 of its vftable answers whether it can take focus.
+struct Item : GRefCountBaseImpl { virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7(); virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11(); virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15(); virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19(); virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23(); virtual void vf24(); virtual void vf25(); virtual void vf26(); virtual void vf27(); virtual void vf28(); virtual void vf29(); virtual void vf30(); virtual void vf31(); virtual void vf32(); virtual void vf33(); virtual void vf34(); virtual void vf35(); virtual void vf36(); virtual void vf37(); virtual void vf38(); virtual void vf39(); virtual void vf40(); virtual void vf41(); virtual void vf42(); virtual void vf43(); virtual void vf44(); virtual bool isFocusable(); };
 struct RefObj { int pad[3]; int count; void FUN_009802B0(); };
 struct Context { void FUN_009535A0(Item*); };
 struct GASEnvironment2 { bool FUN_0093D340(void*, int, int); };
@@ -17,7 +16,7 @@ Item* __fastcall FUN_00982CA0(GASValue*, void*, GASEnvironment2*);
 struct ValueStorage { int words[4]; };
 __declspec(nothrow) __forceinline void ApplyFocus(GASFnCall* args, Item* item) { GASValue* result;
         if (item) {
-            if (item->vtable->isFocusable(item)) {
+            if (item->isFocusable()) {
                 FUN_00930D10(((GASEnvironment2*)args->unk18))->FUN_009535A0(item);
                 result = ((GASValue*)args->unk04);
                 FUN_00983360(result);
@@ -46,15 +45,14 @@ __declspec(nothrow) __forceinline Item* ResolveFocus(GASFnCall* args) { Item* it
             RefObj* tmp = ref; int* count = &tmp->count; --*count; _ReadWriteBarrier(); if (*count == 0) tmp->FUN_009802B0();
             if (found && value.type == 7) {
                 item = ((Item* (__thiscall *)(GASValue*, GASEnvironment2*))FUN_00982CA0)(&value, ((GASEnvironment2*)args->unk18));
-                if (item) item->unk8->first(item);
+                if (item) item->AddRef();
             }
             if (value.type >= 5) FUN_00983360(&value);
         } else {
             item = ((Item* (__thiscall *)(GASValue*, GASEnvironment2*))FUN_00982CA0)(((GASValue* (__thiscall *)(GASFnCall*, unsigned))FUN_00983430)(args, 0), ((GASEnvironment2*)args->unk18));
-            if (item) item->unk8->first(item);
+            if (item) item->AddRef();
         }
 return item; }
-template<class T> struct GPtr { T* p; GPtr() : p(0) {} ~GPtr() throw() { if (p) p->unk8->second(p,0); } };
 // FUNCTION: 0x009BE500
 void GASSelectionCtorFunction::setFocus(GASFnCall* args) {
     GASValue* result = ((GASValue*)args->unk04);
@@ -62,7 +60,7 @@ void GASSelectionCtorFunction::setFocus(GASFnCall* args) {
     result->type = 2;
     *(unsigned char*)&result->pad[3] = 0;
     if (args->unk1C >= 1 && ((GASEnvironment2*)args->unk18)) {
-        GPtr<Item> holder; holder.p = ResolveFocus(args); Item* item=holder.p;
+        GPtr<Item> holder; holder.GetRawRef() = ResolveFocus(args); Item* item=holder.GetPtr();
         ApplyFocus(args, item);
     }
 }

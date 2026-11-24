@@ -1,6 +1,5 @@
 #include "../../include/GFxStream.h"
 
-class GMemory { public: static void __stdcall Free(void*); };
 
 extern "C" void _ReadWriteBarrier();
 

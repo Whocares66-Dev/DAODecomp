@@ -8,13 +8,6 @@ using ObjectInterfaceHeader::GASObjectInterface;
 using ObjectInterfaceHeader::GASValue;
 class GASObject;
 
-template<class T>
-class GRefCountBase {
-public:
-    virtual ~GRefCountBase() throw();
-    int pad[3];
-};
-
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
     int pad[6];

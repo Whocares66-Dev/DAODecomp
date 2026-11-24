@@ -1,6 +1,7 @@
 #pragma once
 #include "GRefCountBase.h"
 #include "GFxLogBase.h"
+#include "dao_vc8_intrin.h"
 
 class GFxState;
 class GFxSharedStateImpl;
@@ -32,6 +33,8 @@ public:
     GLock lock;
 
     GFxLoaderImpl(Param*) throw();
+    // The SDK's GFxLoaderImpl::CreateMovie (GFxLoader::CreateMovie calls it).
+    int FUN_00915070(const char* name, unsigned int flags);
     virtual GFxSharedState* GetSharedImpl() const;
     virtual ~GFxLoaderImpl() throw();
 };

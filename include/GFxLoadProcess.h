@@ -1,6 +1,7 @@
 #pragma once
 #include "GFxLoaderTask.h"
 #include "GFxLogBase.h"
+#include "dao_vc8_intrin.h"
 struct Ref;
 struct RefVtable { void (__fastcall *addRef)(Ref*); void (__fastcall *release)(Ref*, int); };
 struct Ref { int pad[2]; RefVtable* vt; };

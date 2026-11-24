@@ -18,7 +18,7 @@
 #define unke0 data.capacity
 // From src/ThirdParty_Scaleform/0x00930CF0_FUN_00930CF0.cpp
 // FUNCTION: 0x00930CF0
-bool GASEnvironment::vf04() {
+bool GASEnvironment::IsVerboseActionErrors() const {
     typedef void* (__thiscall *Method)(void*);
     void* object = unk74;
     void* result = ((Method)(*(void***)object)[16])(object);

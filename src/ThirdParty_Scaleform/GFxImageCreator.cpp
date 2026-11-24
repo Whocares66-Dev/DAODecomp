@@ -26,7 +26,7 @@ void* GFxImageCreator::CreateImage(GUI::ImageCreateInfo& ci) {
  case 1: image=ci.image; if(image) AddImage(image); width=*(int*)((char*)image+0x14); height=*(int*)((char*)image+0x18); break;
  }
  GImageInfo* result;
- if(flag) {
+ if(KeepImageBindData) {
    result=::new(true) GImageInfo(image,width,height,false);
    ReleaseImage(image); return result;
  }

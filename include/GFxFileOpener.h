@@ -1,34 +1,28 @@
 #pragma once
+// GFxFileOpener as the game has it: the SDK's class (OpenFile, GetFileModifyTime, OpenFileEx, which is virtual here: slot 3), with one more base,
+// GFxFileOpenerBase, between it and GFxState (RTTI). The game's default OpenFile opens a GSysFile (mode 0x21 =
+// read | buffered, permissions 0x1b6); EclipseGFxFileOpener overrides OpenFile.
 #include "gfx/GRefCount.h"
 #include "GFxState.h"
-struct GFileStat { int lo; int hi; int unk8; int unkC; int unk10; int unk14; };
-class GSysFile { char pad[20];
-public:
-    static __forceinline void* operator new(unsigned int size) throw() {
-        void* p = GMemory::Alloc(size);
-        if (p) { *(int*)((char*)p+4)=0x56471e89; *(unsigned*)((char*)p+8)=0x9fe1234a; }
-        return p;
-    }
-    GSysFile(const char* path, int mode, int flags) throw();
-    static bool GetFileStat(GFileStat* stat, const char* path);
-};
-struct GFxFile;
-struct GFxFileTable { void* a; void (__fastcall *release)(GFxFile*, int); };
-struct GFxFile {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-    virtual int IsError();
-    int unk4;
-    GFxFileTable* table;
-};
-struct GFxLog { char pad[0x14]; };
+#include "GFile.h"
+#include "GSysFile.h"
+#include "GFxSharedState.h"
 
-class GFxFileOpenerBase : public GFxState {};
+class GFxLog;
+
+// Abstract in the game: no vftable store in its constructor, which also clears the global 0x00C3FAE8. The SDK's
+// GFxFileOpener constructor does that (GFx_Compile_with_GFC_BUILD_DEBUG = 0), so the global has the SDK's name.
+extern "C" int GFx_Compile_with_GFC_BUILD_DEBUG;
+class __declspec(novtable) GFxFileOpenerBase : public GFxState {
+public:
+    GFxFileOpenerBase() : GFxState(State_FileOpener) { GFx_Compile_with_GFC_BUILD_DEBUG = 0; }
+};
+
 class GFxFileOpener : public GFxFileOpenerBase {
 public:
-    virtual GSysFile* vfunction2(const char* path);
-    virtual __int64 vfunction3(const char* path);
-    virtual GFxFile* OpenFileChecked(const char* name, GFxLog* log);
-    __forceinline GFxFile* OpenFile(const char* name) { return (GFxFile*)vfunction2(name); }
+    virtual GFile* OpenFile(const char* purl);
+    virtual __int64 GetFileModifyTime(const char* purl);
+    virtual GFile* OpenFileEx(const char* purl, GFxLog* plog);
 };
 
+inline void GFxSharedState::SetFileOpener(GFxFileOpener* popener) { SetState(GFxState::State_FileOpener, popener); }

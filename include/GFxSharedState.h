@@ -27,6 +27,10 @@ public:
     // The typed setters (inline in the SDK; each is SetState with its state type: log 4, image creator 12, font pack
     // parameters 16, font cache manager 17, text clipboard 23, text key map 24). Declared here and defined where the
     // state class is complete, as the SDK does for SetLog.
+    inline void SetFileOpener(class GFxFileOpener* popener);
+    inline void SetParseControl(class GFxParseControl* pcontrol);
+    inline void SetZlibSupport(class GFxZlibSupportBase* pzlib);
+    inline void SetJpegSupport(class GFxJpegSupport* pjpeg);
     inline void SetLog(class GFxLog* plog);
     inline void SetImageCreator(class GFxImageCreator* pcreator);
     inline void SetFontPackParams(class GFxFontPackParams* pparams);
