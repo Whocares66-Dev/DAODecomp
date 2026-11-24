@@ -4,12 +4,6 @@
 
 #include "AppearanceCache.h"  // verified class header (tools/adopt.py)
 
-// Keep the entry header's namespace-based dependencies separate from the
-// class-based cache declarations and the standard library already included.
-#include "TwoDimArrayCache/Entry.h"
-namespace AppearanceEntryDeclarations {
-#include "AppearanceCache/AppearanceEntry.h"  // verified class header (tools/adopt.py)
-}
 
 extern AppearanceCache g_appearanceCache;
 
@@ -18,5 +12,5 @@ extern AppearanceCache g_appearanceCache;
 unsigned int CCCreatureAppearance::GetRestrictionGroup()
 {
     void* entry = reinterpret_cast<TwoDimArrayCache*>(&g_appearanceCache)->GetEntry(restrictionKey);
-    return static_cast<AppearanceEntryDeclarations::AppearanceCache::AppearanceEntry*>(entry)->i9C.v;
+    return static_cast<AppearanceCache::AppearanceEntry*>(entry)->i9C.v;
 }

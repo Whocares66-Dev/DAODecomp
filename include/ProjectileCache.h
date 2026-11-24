@@ -1,8 +1,9 @@
 #pragma once
-#include <string>
 #include <windows.h>
 
 #include "TwoDimArrayCache/Entry.h"
+#include "VC8StringOperations.h"
+#include "CRules.h"
 
 class ProjectileCache : public TwoDimArrayCache {
 public:
@@ -23,3 +24,4 @@ public:
     };
     virtual ProjectileEntry* CreateEntry();
 };
+extern CRules* g_rules;

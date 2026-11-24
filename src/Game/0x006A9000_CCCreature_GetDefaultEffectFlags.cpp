@@ -3,11 +3,6 @@
 
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
 #include "AppearanceCache.h"  // verified class header (tools/adopt.py)
-// The entry header uses namespaces and its own standard-type declarations.
-#include "TwoDimArrayCache/Entry.h"
-namespace AppearanceEntryDeclarations {
-#include "AppearanceCache/AppearanceEntry.h"  // verified class header (tools/adopt.py)
-}
 class CAppearance {
 public:
     int pad0[0x58 / 4];
@@ -31,7 +26,7 @@ int CCCreature::GetDefaultEffectFlags()
     int result = 0;
     if (a != 0) {
         void * entry = reinterpret_cast<TwoDimArrayCache*>(&g_appearanceCache)->GetEntry(a->appearanceType);
-        result = static_cast<AppearanceEntryDeclarations::AppearanceCache::AppearanceEntry*>(entry)->iA0.v;
+        result = static_cast<AppearanceCache::AppearanceEntry*>(entry)->iA0.v;
     }
     return result;
 }
