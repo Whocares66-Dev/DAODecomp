@@ -52,7 +52,7 @@ class GFxFileOpener : public GFxFileOpenerBase { public:
 class GFxLoader { public: GFxLoader(const GPtr<GFxFileOpener>&,const GPtr<GFxZlibSupport>&,const GPtr<GFxJpegSupport>&); ~GFxLoader(); int pad[3]; };
 
 // Their headers still carry their own std (GuiCommands.h, GUI/ScaleformAtlas.h): declared here until they are real.
-class GuiCommands { public: GuiCommands(); ~GuiCommands(); int pad[10]; };
+#include "GuiCommands.h"
 namespace GUI { class ScaleformAtlas { public: ScaleformAtlas(); ~ScaleformAtlas(); int pad[26]; }; }
 
 class GuiMovie;
