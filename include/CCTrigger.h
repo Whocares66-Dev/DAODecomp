@@ -22,13 +22,13 @@ public:
     // CCObject's slots CCTrigger overrides
     virtual void SaveToStruct(void* saveBlock);                         // slot 21, 0x00799E10
     virtual int ReadFields(void* a1, void* a2, void* a3);               // slot 23, 0x007993C0
-    virtual void LoadFromStruct(void* gff4Struct);                      // slot 34, 0x0079A7E0
+    virtual int LoadFromStruct(void* saveStruct);                       // slot 34, 0x0079A7E0
     virtual void SetLocation(CCArea* area, void* position, int flag);   // slot 62, 0x0079B6B0
     virtual void RemoveFromArea();                                      // slot 63, 0x0079ACF0
-    virtual int RestoreState();                                         // slot 86, folded Stub::NoOp 0x005BDCF0
-    virtual int Update();                                               // slot 87, 0x00798DB0
+    virtual void RestoreState();                                        // slot 86, folded Stub::NoOp 0x005BDCF0
+    virtual void Update();                                              // slot 87, 0x00798DB0
     virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void* otherObject, unsigned char runNow);  // slot 95, 0x00799850
-    virtual int ContainsPoint(void* point);                             // slot 96, 0x00799130
+    virtual int ContainsPoint(const float* point);                         // slot 96, 0x00799130
     // CCTrigger's own slots
     virtual int Load(void* gff, void* gffStruct, int mode);             // slot 112, 0x0079A1D0
     virtual bool LoadTemplate(void* templateStruct, bool flag, int unused);  // slot 113, 0x00799C80

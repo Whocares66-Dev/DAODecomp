@@ -10,7 +10,7 @@ class CCSoundObjectPannable : public CCSoundObject {
 public:
     CCSoundObjectPannable(void* owner, int objectId);           // 0x007C2B20
     virtual ~CCSoundObjectPannable();
-    virtual int AIUpdate(float seconds);                        // slot 88, 0x007C2EE0
+    virtual void AIUpdate(float seconds);                       // slot 88, 0x007C2EE0
     virtual bool CreateEventInstance();                         // slot 112, 0x007C2750
 
     float unk4B0;                        // +0x4B0

@@ -12,7 +12,7 @@ class SoundEventInstance;
 class CCVisualEffect : public CCObject { public: 
     virtual void ResetVisualState();
     virtual void AddToScene(void*scene);
-    virtual int AIUpdate(float arg);
+    virtual void AIUpdate(float dt);
 CCVisualEffect(unsigned int); virtual ~CCVisualEffect(); unsigned char crustBound; int phase; int placement; int row; unsigned int owner; unsigned int crustTarget; SoundEventInstance* durationSound; };
 // FUNCTION: 0x007E9860
 CCVisualEffect::CCVisualEffect(unsigned int ownerId) : CCObject(0x12, ownerId), owner(ownerId), crustTarget(-1)

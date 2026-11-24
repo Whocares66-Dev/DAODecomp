@@ -16,13 +16,13 @@ public:
     // CCObject's slots CCSoundObject overrides
     virtual void SaveToStruct(void* saveBlock);                 // slot 21, 0x007C2970
     virtual int ReadFields(void* a1, void* a2, void* a3);       // slot 23, 0x007C21C0
-    virtual void OnPositionChanged(int a1, int a2);             // slot 31, 0x007C2010
+    virtual void OnPositionChanged(void* position, int flag);           // slot 31, 0x007C2010
     virtual void OnOrientationChanged();                        // slot 32, 0x007C2040
     virtual void RemoveFromArea();                              // slot 63, 0x007C2710
     virtual void SetActive(unsigned char inWorld);              // slot 80, 0x007C2090 (sets inWorld)
-    virtual int RestoreState();                                 // slot 86, folded Stub::NoOp 0x005BDCF0
-    virtual int Update();                                       // slot 87, folded Stub::NoOp 0x005BDCF0
-    virtual int AIUpdate(float dt);                             // slot 88, 0x007C2150
+    virtual void RestoreState();                                // slot 86, folded Stub::NoOp 0x005BDCF0
+    virtual void Update();                                      // slot 87, folded Stub::NoOp 0x005BDCF0
+    virtual void AIUpdate(float dt);                            // slot 88, 0x007C2150
     // its own slot
     virtual bool CreateEventInstance();                         // slot 112, 0x007C23D0
 

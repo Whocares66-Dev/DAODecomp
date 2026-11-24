@@ -10,7 +10,7 @@ class SoundEventInstance { public: ~SoundEventInstance(); };
 class CCVisualEffect : public CCObject { public: 
     virtual void ResetVisualState();
     virtual void AddToScene(void*scene);
-    virtual int AIUpdate(float arg);
+    virtual void AIUpdate(float dt);
 virtual ~CCVisualEffect(); void UnloadModel(); unsigned char crustBound; int phase; int placement; int row; unsigned int owner; unsigned int crustTarget; SoundEventInstance* durationSound; };
 // FUNCTION: 0x007EA110
 CCVisualEffect::~CCVisualEffect() {

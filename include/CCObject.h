@@ -35,10 +35,10 @@ public:
     virtual int IsActive();                                        // 0x00699FA0
     virtual void GetStrikePoint(float *out, int unused);
     virtual void SetFacingAngle(float angle);
-    virtual void OnPositionChanged(int a1, int a2);
+    virtual void OnPositionChanged(void* position, int flag);      // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
     virtual int InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
-    virtual void LoadFromStruct(void*gff4Struct);
+    virtual int LoadFromStruct(void* saveStruct);                  // slot 34, 0x00698ED0
     virtual void RemoveVisualEffects();
     virtual void vf90();
     virtual bool ShouldShowInteractiveEffect();
@@ -90,9 +90,9 @@ public:
     virtual void UpdateModelLoads();
     virtual void SetAILevel(int level);
     virtual void UpdateAILevel();
-    virtual int RestoreState() = 0;
-    virtual int Update() = 0;
-    virtual int AIUpdate(float arg);
+    virtual void RestoreState() = 0;                               // slot 86
+    virtual void Update() = 0;                                     // slot 87
+    virtual void AIUpdate(float dt);                               // slot 88
     virtual void ForScript_SetPlot(unsigned char p);
     virtual bool IsImmortal();
     virtual void ForScript_Engine_SetImmortal(int param_1);
@@ -100,7 +100,7 @@ public:
     virtual SubActionProgress * GetOrCreateSubActionProgress();
     virtual void EndManualPlacement();
     virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void*otherObject, unsigned char runNow);
-    virtual int ContainsPoint(void* point);
+    virtual int ContainsPoint(const float* point);                 // slot 96
     virtual void SetPlotDestination(bool value);
     virtual void SetPlotGiver(bool flag);
     virtual void UpdatePlotMarker();
@@ -134,15 +134,10 @@ public:
     void SetObjectInteractive(unsigned char value);                // 0x0069BA70
     // save-template builders: each adds its fields to a Gff4::Template (the second argument is the registry, unused by most)
     static void __cdecl SaveSchema_ScriptVarTable(void* builder, int unused);     // 0x00695280
-    static void __cdecl SaveSchema_EffectList(void* builder, int unused);         // 0x00695290
     static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);        // 0x0069B660
     static void __cdecl SaveSchema_TemplateResRef(void* builder, int unused);     // 0x0069B6A0
     static void __cdecl SaveSchema_Orientation(void* builder, int unused);        // 0x0069B6C0
     static void __cdecl SaveSchema_Active(void* builder, int unused);             // 0x0069B6E0
-    static void __cdecl SaveSchema_InteractionRadius(void* builder, int unused);  // 0x0069B700
-    static void __cdecl SaveSchema_Immortal(void* builder, int unused);           // 0x0069B720
-    static void __cdecl SaveSchema_Plot(void* builder, int unused);               // 0x0069B740
-    static void __cdecl SaveSchema_IsPlotGiver(void* builder, int unused);        // 0x0069B760
     char padBases[0xB8 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
     int namedSlot;                // +0xB8: the module's named-object slot (CCTrigger::~CCTrigger 0x0079ADD0)
     char padBC[0x120 - 0xBC];

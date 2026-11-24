@@ -25,7 +25,7 @@ public:
 
 class Store : public CCObject, public ItemPossessor {
 public:
-    virtual void LoadFromStruct(void*gff4Struct);
+    virtual int LoadFromStruct(void* saveStruct);
     virtual ~Store();
     virtual void SaveToStruct(void*);
     virtual int ReadFields(void*, void*, void*);

@@ -8,7 +8,7 @@ public:
     virtual ~CCTriggerAudioMusicVolume();
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x00799FA0
     virtual int ReadFields(void* a1, void* a2, void* a3);    // slot 23, 0x00799AD0
-    virtual void LoadFromStruct(void* gff4Struct);           // slot 34, 0x0079AAA0
+    virtual int LoadFromStruct(void* saveStruct);            // slot 34, 0x0079AAA0
     virtual int Load(void* gff, void* gffStruct, int mode);  // slot 112, 0x0079A480 (jmp CCTrigger::Load)
     virtual int GetDataClass();                              // slot 114, 0x0079B4A0
     virtual void OnEnter(bool controlled);                   // slot 121, 0x00799380
