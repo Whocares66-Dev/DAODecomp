@@ -17,6 +17,15 @@ struct TechniquePassState {
 class MaterialPass : public IMemoryFootprint { public:
  virtual bool Load(); virtual void Apply(); virtual bool Validate(); virtual void Rebind(); virtual void ApplyParameter(); virtual bool vf1C();
  VertexStreamMask* GetVertexStreamMask(); void VisitShaders(void*);
+ // what the material builder calls (MaterialPassTemp::BuildPass 0x0050AF10, MaterialTechniqueTemp::Build 0x0050BC10)
+ MaterialPass();                                                     // the builder allocates 0x114 bytes for it
+ void* SetVertexShaderName(const std::wstring& name);                // 0x00503980
+ void* SetPixelShaderName(const std::wstring& name);
+ void LoadStateBlock(const std::wstring& name);
+ void SetRequiredStreams(void* streams);
+ void AddParameter(class MaterialArtParameter* parameter);
+ void AddBinding(class MaterialParam* parameter);
+ unsigned char data[0x110];  // +0x04: 0x114 bytes (the builder's new); fields not declared yet
 };
 class MaterialTechnique : public IMemoryFootprint {
 public:

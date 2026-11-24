@@ -7,6 +7,7 @@ public:
     virtual ~MaterialLogicBlock();
     virtual void GetMemoryFootprint(int*, int*);
     void* SelectTechnique(void*);
+    bool Validate();
     void VisitShaders(void*);
 };
 
