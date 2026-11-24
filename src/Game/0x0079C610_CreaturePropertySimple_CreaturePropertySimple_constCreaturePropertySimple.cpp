@@ -1,15 +1,11 @@
 // Isolate the reduced cross-header declarations; use each complete class below.
 // Retain the original non-throwing constructor/destructor contracts.
-#define DerivedFunctionality CreatureProperty_DerivedFunctionalityStub
 #define CreatureProperty(...) CreatureProperty(__VA_ARGS__) throw()
 #include "CreatureProperty.h"
 #undef CreatureProperty
-#undef DerivedFunctionality
-#define CreatureProperty DerivedFunctionality_CreaturePropertyStub
 #define DerivedFunctionality(...) DerivedFunctionality(__VA_ARGS__) throw()
 #include "DerivedFunctionality.h"
 #undef DerivedFunctionality
-#undef CreatureProperty
 
 class CreaturePropertySimple : public CreatureProperty, public DerivedFunctionality {
 public:

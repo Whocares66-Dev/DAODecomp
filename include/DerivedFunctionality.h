@@ -3,39 +3,6 @@
 
 class CreatureProperties;
 
-class CreatureProperty {
-public:
-    virtual void vf00() = 0;
-    virtual ~CreatureProperty();
-    virtual void* Clone(void* owner) = 0;
-    virtual float GetTotal() = 0;
-};
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    virtual void vf00();
-    T* begin;
-    T* end;
-    int unkC;
-    static T const s_default;
-    unsigned int size() const { return begin == 0 ? 0 : (unsigned int)(end - begin); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(begin + n);
-    }
-    __forceinline T const* Ptr(unsigned int index) {
-        if (index < size()) return &(*this)[index];
-        return &s_default;
-    }
-};
-}
-
-class CreatureProperties : public ECBase::ECDynArray<CreatureProperty*> {
-public:
-    CreatureProperty** GetProperty(unsigned int index);
-};
-
 class DerivedFunctionality {
 public:
     virtual ~DerivedFunctionality();  // slot 0, 0x00795970

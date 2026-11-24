@@ -1,4 +1,12 @@
 #include "../../include/CreatureProperty.h"
+#include "../../include/DerivedFunctionality.h"
+
+// This file's own view of the template: the real Gff4/Template.h cannot be included here, because the header's
+// std::wstring / std::vector layout views (the matched Create) clash with the SDK's.
+namespace Gff4 {
+class FieldType { public: unsigned int value; FieldType(unsigned int v) : value(v) {} FieldType(const FieldType& o) : value(o.value) {} };
+class Template { public: void AddField(unsigned int, FieldType); };
+}
 
 extern float DAT_00ae2e00;
 

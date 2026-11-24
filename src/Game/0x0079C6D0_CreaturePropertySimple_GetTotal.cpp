@@ -1,10 +1,5 @@
-// Isolate the auxiliary declarations duplicated by the two verified headers.
-#define DerivedFunctionality CreaturePropertyHeaderDerivedFunctionality
 #include "CreatureProperty.h"
-#undef DerivedFunctionality
-#define CreatureProperty DerivedFunctionalityHeaderCreatureProperty
 #include "DerivedFunctionality.h"
-#undef CreatureProperty
 
 namespace Math {
     float __cdecl Clamp(float value, float maximum, float minimum);

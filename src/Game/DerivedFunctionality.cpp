@@ -1,11 +1,27 @@
+#include <string>
+#include <vector>
+#include "../../include/CreatureProperty.h"
+#include "../../include/CreatureProperties.h"
 #include "../../include/DerivedFunctionality.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-template<> CreatureProperty* const ECBase::ECDynArray<CreatureProperty*>::s_default = 0;
+template<> CreatureProperty* ECBase::ECDynArray<CreatureProperty*>::s_default = 0;
+
+// the element or the static default, the range test then the checked access (the ECDynArray<T*> lookup as the
+// exe expands it here)
+// the exe treats the default element of this array type as the constant 0 here (the null test folds away)
+static CreatureProperty* const s_none = 0;
+__forceinline CreatureProperty* const* PropertyPtr(CreatureProperties& props, unsigned int index) {
+    if (index < props.size()) {
+        if (!(index < props.size())) _invalid_parameter_noinfo();
+        return props.RawFirst() + index;
+    }
+    return &s_none;
+}
 
 __forceinline void LookupValue(CreatureProperties& props, unsigned int id, volatile float& out) {
-    CreatureProperty* const* e = props.Ptr(id);
+    CreatureProperty* const* e = PropertyPtr(props, id);
     if (*e != 0) out = (*props.GetProperty(id))->GetTotal();
     else out = 0.0f;
 }
@@ -21,7 +37,7 @@ __forceinline float value4(CreatureProperties* cp, volatile float& v) { LookupVa
 __forceinline float value6(CreatureProperties* cp, volatile float& v) { LookupValue(*cp, 6, v); return v; }
 __forceinline float value3(CreatureProperties* cp, volatile float& v) { LookupValue(*cp, 3, v); return v; }
 __forceinline void LookupValue(CreatureProperties& props, unsigned int id, float& out) {
-    CreatureProperty* const* e = props.Ptr(id);
+    CreatureProperty* const* e = PropertyPtr(props, id);
     if (*e != 0) out = (*props.GetProperty(id))->GetTotal();
     else out = 0.0f;
 }
