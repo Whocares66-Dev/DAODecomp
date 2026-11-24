@@ -2,11 +2,9 @@
 
 // The scene interface carries private, incompatible definitions of these types.
 #define wstring SceneWString
-#define Vec4 SceneVec4
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
-#undef Vec4
 #undef wstring
 
 // Supply the two out-of-line member declarations missing from the particle header.
@@ -95,9 +93,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         Birth(p, position, direction, flag);
         if (*reinterpret_cast<unsigned char*>(emitterBlueprint->pad0 + 0x130) & 1) {
             Object* owner = *reinterpret_cast<Object**>(pad0 + 0x154);
-            Graphics::IAnimatable* animatable = owner;
             static_cast<PhysicsSpriteParticle*>(p)->CreatePhysicsActor(
-                static_cast<Physics::PhysicsScene*>(reinterpret_cast<Graphics::ISceneInstance*>(animatable->vfA4())->GetPhysicsScene(0)), this);
+                static_cast<Physics::PhysicsScene*>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
         p->InitOrientation(updateContext, (char*)this + 0x330, *reinterpret_cast<float*>(emitterBlueprint->pad0 + 0x19c), *reinterpret_cast<float*>(emitterBlueprint->pad0 + 0x1a0), (char*)this + 0x490);
     }

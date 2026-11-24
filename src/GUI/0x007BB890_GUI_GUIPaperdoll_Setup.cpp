@@ -11,13 +11,9 @@
 
 #include <utility>
 namespace SceneTypes { using ::std::pair; }
-#define Quaternion SceneQuaternion
-#define Vec4 SceneVec4
 #define ICamera SceneCameraView
 #include "Graphics/ISceneInstance.h"
 #undef ICamera
-#undef Vec4
-#undef Quaternion
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

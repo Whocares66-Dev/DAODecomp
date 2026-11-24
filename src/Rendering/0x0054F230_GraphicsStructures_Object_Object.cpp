@@ -22,7 +22,6 @@
 #include "GraphicsStructures/TriggerSubObject.h"
 #include "ObjectInterfaces.h"
 namespace SceneContainers { using ::std::pair; }
-#define Quaternion SceneQuaternion
 #define Object SceneObject
 #define PhysicsScene ScenePhysicsScene
 #define IAnimatable SceneAnimatable
@@ -34,7 +33,6 @@ namespace SceneContainers { using ::std::pair; }
 #undef IAnimatable
 #undef PhysicsScene
 #undef Object
-#undef Quaternion
 #define Object AnimationObject
 #include "Animation/AnimationTask.h"
 #undef Object

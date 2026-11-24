@@ -22,11 +22,7 @@ namespace LayoutDeclarations {
 using LayoutDeclarations::IAreaLayout;
 // The scene header carries alternate declarations for these support types.
 #define EclipseUmbraScene SceneUmbraBase
-#define Quaternion SceneQuaternion
-#define Vec4 SceneVec4
 #include "Graphics/ISceneInstance.h"
-#undef Vec4
-#undef Quaternion
 #undef EclipseUmbraScene
 #define DAO_LIGHT_SCENE_DECLARED
 #include "Renderer/LightManagerDefault.h"

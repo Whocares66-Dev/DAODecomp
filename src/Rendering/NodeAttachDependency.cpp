@@ -5,7 +5,7 @@
 void GraphicsStructures::NodeAttachDependency::RemoveFromFollower()
 {
     if (followerNode != 0) {
-        followerNode->vf26();
+        followerNode->ClearAttachDependency();
     }
 }
 
@@ -13,7 +13,7 @@ void GraphicsStructures::NodeAttachDependency::RemoveFromFollower()
 // FUNCTION: 0x00568CF0
 bool GraphicsStructures::NodeAttachDependency::Update()
 {
-    targetNode->vf6();
+    targetNode->EnsureTransformsUpdated();
     followerNode->CopyLocalTransformFrom(targetNode);
     return true;
 }
