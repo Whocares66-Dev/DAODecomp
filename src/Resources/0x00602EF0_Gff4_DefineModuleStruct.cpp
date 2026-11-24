@@ -3,10 +3,7 @@
 // Supply the cleanup and inline construction omitted by the verified header.
 #include "Gff4/Template.h"
 #include "CGameObject.h"
-// RootedFile has an independent legacy vector declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 
 
 __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value) {

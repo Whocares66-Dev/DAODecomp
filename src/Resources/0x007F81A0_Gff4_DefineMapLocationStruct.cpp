@@ -4,11 +4,9 @@
 // Restore inline construction and cleanup omitted by the recovered declaration.
 #include "Gff4/Template.h"
 // Isolate independent legacy declarations in the rooted-file header.
-#define vector RootedFileVector
 #define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"
 #undef TypeWord
-#undef vector
 #include "CGameObject.h"
 
 

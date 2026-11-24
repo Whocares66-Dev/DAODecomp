@@ -1,15 +1,7 @@
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 class File;
-class Block {
-public:
-    File* file;
-    unsigned int typeWord;
-    void* data;
-    unsigned int size;
-    void* buffer;
-    void* children;
-    Block(File* file, unsigned int typeWord, void* data, unsigned int size, unsigned int count);
-};
+
 }
 
 // FUNCTION: 0x004D9450

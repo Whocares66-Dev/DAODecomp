@@ -1,9 +1,7 @@
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
-class Block {
-public:
-    bool FindChild(unsigned int offset, void **child);
-};
+
 
 class GenericRef {
 public:

@@ -1,8 +1,6 @@
 #include <string.h>
 // Isolate the rooted-file header's minimal vector from the STL declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Restore the recovered specialization's inline cleanup.
 #include "Gff4/Template.h"

@@ -1,12 +1,6 @@
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
-class Block {
-public:
-    char pad0[0xc];
-    unsigned int size;   // +0x0C
-    void* buffer;        // +0x10
-    static void* __cdecl ReadQuaternion(void* out, void* file, int offset);
-    void* ReadQuaternionChecked(void* out, unsigned int offset, int unused);
-};
+
 }
 
 // FUNCTION: 0x00697AA0

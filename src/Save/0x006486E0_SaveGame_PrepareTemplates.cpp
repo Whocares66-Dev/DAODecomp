@@ -4,9 +4,7 @@
 #include "CreaturePropertyAttribute.h"
 #undef baseAsCleared
 
-#define File() File(); int FindTemplateByLabel(unsigned int label)
 #include "Gff4/RootedFile.h"
-#undef File
 
 // CAIEvent.h supplies its own partial registry declaration.
 #define RootedFile EventRegistryDeclaration

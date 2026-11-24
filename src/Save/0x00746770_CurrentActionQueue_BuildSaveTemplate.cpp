@@ -11,11 +11,9 @@
 #undef CDataArrays
 #undef BlockRef
 
-#define vector RootedFileVector
 #define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"
 #undef TypeWord
-#undef vector
 
 #include <vector>
 // Restore cleanup on the field-vector specialization used by save templates.

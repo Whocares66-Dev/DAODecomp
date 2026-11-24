@@ -1,10 +1,7 @@
 // Candidate for 0x007EC600 SaveSchema::MakeSTO1Template.
 
 #include <string.h>
-// Keep RootedFile's minimal vector independent of Template's VC8 vector.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef vector
 #include <vector>
 // Complete the inline operations omitted from the verified declarations.
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)

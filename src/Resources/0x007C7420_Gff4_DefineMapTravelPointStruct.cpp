@@ -2,10 +2,7 @@
 #include <vector>
 // Supply the inline lifecycle omitted by the recovered template header.
 #include "Gff4/Template.h"
-// The rooted-file header has an independent legacy vector declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 
 
 __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int value)

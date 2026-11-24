@@ -2,10 +2,7 @@
 #include <vector>
 // Complete the cleanup declarations omitted by the verified specialization.
 #include "Gff4/Template.h"
-// RootedFile's private vector model is independent of the standard vector.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "HostilityRow.h"
 

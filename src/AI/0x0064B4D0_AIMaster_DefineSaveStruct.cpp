@@ -1,8 +1,6 @@
 #include <string.h>
 // Keep the rooted-file header's minimal vector separate from the STL declaration.
-#define vector RootedVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Supply the inline operations omitted from the verified template declaration.
 #include "Gff4/Template.h"

@@ -1,17 +1,7 @@
 // Candidate for 0x00648050 SaveGame::CreateMetaFile.
 
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
-
-
+#include "ECBase/ECString.h"
 // The verified header omits the two setters implemented on Gff4::File.
 class FileSetters {
 public:
@@ -29,7 +19,7 @@ public:
     unsigned int fileSize;
     Gff4::RootedFile* saveFile;
     Gff4::RootedFile* metaFile;
-    std::wstring characterFolderName;
+    ECBase::ECString characterFolderName;
 };
 
 // FUNCTION: 0x00648050

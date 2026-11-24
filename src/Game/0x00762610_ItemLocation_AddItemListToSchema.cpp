@@ -1,7 +1,5 @@
 #include <string.h>
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 // The schema header's vector specialization is a separate legacy layout.
 namespace std {
     template<class T> class allocator;

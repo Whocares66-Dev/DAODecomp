@@ -2,12 +2,10 @@
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Isolate the header's minimal vector from ECString's VC8 STL declarations.
-#define vector RootedFileVector
 // Complete the nonvirtual File declarations omitted by the verified header.
 #define ReadTemplates(...) ReadTemplates(__VA_ARGS__); void SetFileTypeAndVersion(unsigned int type, unsigned int version); void SetPlatform(unsigned int platform); void GetRootRef(void* out)
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 #undef ReadTemplates
-#undef vector
 void* operator new(unsigned int size);
 void operator delete(void* p);
 

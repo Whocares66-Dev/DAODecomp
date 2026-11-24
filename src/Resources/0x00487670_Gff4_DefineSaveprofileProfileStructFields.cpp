@@ -1,9 +1,6 @@
 #include <vector>
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
-// RootedFile.h declares its own vector layout with one template parameter.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef vector
 namespace Gff4 {
 int __stdcall DefineSaveprofileProfileStructFields(void* builder, void* file);
 }

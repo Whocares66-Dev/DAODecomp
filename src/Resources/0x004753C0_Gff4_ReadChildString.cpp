@@ -1,3 +1,4 @@
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
     wstring();
@@ -5,9 +6,7 @@ struct wstring {
 }
 
 namespace Gff4 {
-struct Block {
-    bool FindChild(unsigned int offset, void** child);
-};
+
 void* __cdecl ReadChildString(void* out, void* block, unsigned int offset);
 }
 

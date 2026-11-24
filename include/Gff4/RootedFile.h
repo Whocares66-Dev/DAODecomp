@@ -11,40 +11,10 @@ namespace Gff4 { typedef RootedFileWord TypeWord; }
 #include "Gff4/TypeWord.h"
 #endif
 
-namespace std {
-template<class T> struct vector {
-    T* _Myfirst;
-    T* _Mylast;
-    T* _Myend;
-    int _Pad;
-    vector(const vector& other);
-    vector& operator=(const vector& other);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include "Gff4/File.h"
+#include "Gff4/Block.h"
 
 namespace Gff4 {
-class Template;
-class Block {
-public:
-    void Clear();
-};
-struct Words7 { int v[7]; };
-
-class File {
-public:
-    File();
-    Words7 head;
-    std::vector<Template> templates;
-    int DefineRootTemplate(void* templateByValue);
-    int AddTemplate(void* templateByValue);
-    void Reset();
-    bool ConvertToType(Block* block, File* ctx, TypeWord typeWord, File* pending, Block** out);
-    Block* NewBlock(File* ctx, TypeWord typeWord, void* data, unsigned size);
-    bool ReadTemplates(const void* data, unsigned int size);
-    bool ReadBlockFromImage(const void* data, unsigned int size, unsigned int zero, TypeWord id, Block** out);
-};
 class RootedFile : public File {
 public:
     RootedFile();

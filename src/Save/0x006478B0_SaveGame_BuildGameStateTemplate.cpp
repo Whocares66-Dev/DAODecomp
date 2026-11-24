@@ -1,8 +1,5 @@
 #include <string.h>
-// Keep RootedFile's minimal vector independent of Template's VC8 vector.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Complete the inline operations omitted from the verified declarations.
 #include "Gff4/Template.h"

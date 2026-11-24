@@ -3,9 +3,7 @@
 #include <string.h>
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 // RootedFile retains the older, single-parameter vector declaration.
-#define std rooted_file_std
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
-#undef std
 
 
 // MSVC passes a word with a copy constructor directly in its stack slot.

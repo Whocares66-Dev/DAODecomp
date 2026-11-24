@@ -2,9 +2,7 @@
 
 #include <string.h>
 // Isolate the rooted-file header's legacy one-parameter vector.
-#define std RootedFileStd
 #include "Gff4/RootedFile.h"
-#undef std
 #include "Gff4/Template.h"
 
 

@@ -1,6 +1,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"  // verified class header (tools/adopt.py)
 static __forceinline unsigned int Add2(unsigned int a, unsigned int b) { return a + b; }
 
 namespace Gff4 {
@@ -20,11 +21,7 @@ public:
     void* GetTemplateViewRef(void* out, unsigned int index);
 };
 
-class Block {
-public:
-    File* file;   // +0
-    bool IsUnset(unsigned int offset, TypeWord typeWord);
-};
+
 
 
 }

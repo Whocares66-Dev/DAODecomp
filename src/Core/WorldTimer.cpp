@@ -1,5 +1,7 @@
 #include "Gff4/BlockRef.h"
 #include "../../include/EC/WorldTimer.h"
+#include "Gff4/RootedFile.h"
+__forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned int v) { t.AddField(id, Gff4::FieldType(v)); }
 
 namespace Clock {
 unsigned __int64 Microseconds();
@@ -358,7 +360,7 @@ int EC::WorldTimer::Load(void* reader)
 int EC::WorldTimer::DefineSaveStruct(Gff4::RootedFile* r)
 {
     Gff4::Template local(0x54444c57);
-    local.AddFieldInline(0x413d, 5);
-    local.AddFieldInline(0x413e, 5);
+    AddFieldInline(local, 0x413d, 5);
+    AddFieldInline(local, 0x413e, 5);
     return r->AddTemplate(&local);
 }

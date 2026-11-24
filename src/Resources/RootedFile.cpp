@@ -38,21 +38,21 @@ bool Gff4::RootedFile::CommitRootBlock()
             bool ok = ConvertToType(TakeRoot(&out), this, 0x40000000, pending, &out);
             rootBlock = out;
             pending = pendingTemplates;
-            *(Words7*)&head = *(Words7*)&pending->head;
+            head = pending->head;
             templates = pending->templates;
             File* p = pendingTemplates;
             if (p != 0) {
-                p->templates.~vector();
+                p->templates.~ECDynArray();
                 ::operator delete(p);
             }
             pendingTemplates = 0;
             return ok;
         }
-        *(Words7*)&head = *(Words7*)&pending->head;
+        head = pending->head;
         templates = pending->templates;
         File* p = pendingTemplates;
         if (p != 0) {
-            p->templates.~vector();
+            p->templates.~ECDynArray();
             ::operator delete(p);
         }
         pendingTemplates = 0;
@@ -87,7 +87,7 @@ void Gff4::RootedFile::Reset()
     File::Reset();
     File* p = pendingTemplates;
     if (p != 0) {
-        p->templates.~vector();
+        p->templates.~ECDynArray();
         ::operator delete(p);
     }
     Block* b = rootBlock;

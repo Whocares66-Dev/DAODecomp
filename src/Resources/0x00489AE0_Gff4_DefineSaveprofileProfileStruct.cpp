@@ -1,7 +1,5 @@
 // RootedFile's private vector declaration predates the standard vector header.
-#define std RootedFileStd
 #include "Gff4/RootedFile.h"
-#undef std
 #include "Gff4/Template.h"
 
 class OnlineFeatures;

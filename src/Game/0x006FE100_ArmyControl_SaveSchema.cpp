@@ -1,7 +1,5 @@
 #include <string.h>
-#define vector RootedVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // The recovered void* specialization declares its constructor but not its cleanup.
 #define vector(n) vector(n); void _Tidy() throw()

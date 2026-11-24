@@ -1,8 +1,5 @@
 #include <string.h>
-// Keep RootedFile's legacy vector separate from the VC8 vector declaration.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #include <vector>
 // Restore the inline cleanup operations omitted from the verified specialization.
 #include "Gff4/Template.h"

@@ -19,53 +19,7 @@ public:
 };
 }
 
-namespace std {
-template<class T>
-struct vector {
-    vector(unsigned int n = 0);
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-    void* _Myfirst;
-    void* _Mylast;
-    void* _Myend;
-    char _Alval;
-};
-}
-
-namespace Gff4 {
-class FieldType {
-public:
-    unsigned int value;
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& o) : value(o.value) {}
-};
-}
-
-namespace Gff4 {
-class Template {
-public:
-    int kind;
-    int fieldCount;
-    int unk8;
-    int unkC;
-    std::vector<void*> fields;
-    Template(int k) : fields((memset(&kind, 0, 16), 0)) {
-        kind = k;
-    }
-    ~Template() throw() {}
-    void AddField(unsigned int id, FieldType typeWord);
-    __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
-        AddField(id, FieldType(v));
-    }
-};
-}
-
-namespace Gff4 {
-class RootedFile {
-public:
-    int AddTemplate(Template* t);
-};
-}
+namespace Gff4 { class RootedFile; }
 
 namespace EC {
 class WorldTimer : public EC::ITimer {

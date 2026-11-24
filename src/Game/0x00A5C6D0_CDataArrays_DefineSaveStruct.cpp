@@ -1,9 +1,7 @@
 #include <string.h>
 // Keep the legacy File vector declaration separate from Template's STL
 // specialization. Expose that specialization's out-of-line cleanup routine.
-#define vector RootedFileVector
 #include "Gff4/RootedFile.h"
-#undef vector
 #define unk0 unk0; void _Tidy() throw()
 #include "Gff4/Template.h"
 #undef unk0
