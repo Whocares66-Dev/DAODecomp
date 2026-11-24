@@ -1,14 +1,6 @@
-namespace std {
-class wstring {
-public:
-    char pad0[0x14];
-    int length;
-    char pad1[4];
-    void operator=(const wstring& s);
-};
-}
+#include "ECBase/ECString.h"
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class GdaTables {
 public:
@@ -18,15 +10,15 @@ public:
 class AnimBase {
 public:
     char pad0[0x120];
-    std::wstring currentAnimName;
+    ECBase::ECString currentAnimName;
     int currentAnimId;
     int nextAnimId;
     int previousAnimId;
     float speed;
     float blend;
     char pad2[0x1D0 - 0x150];
-    std::wstring previousRootTree;
-    std::wstring currentRootTree;
+    ECBase::ECString previousRootTree;
+    ECBase::ECString currentRootTree;
 
     bool IsAnimationLooping(unsigned int animId);
     void* FindTreeNameForClip(void* clipName);
@@ -45,19 +37,19 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     previousRootTree = currentRootTree;
     currentAnimId = animId;
     currentAnimName = g_emptyString;
-    if (((std::wstring*)name)->length == 0 && currentAnimId != 0) {
-        currentAnimName = *(std::wstring*)GdaTables::GetAnimNameOrEmpty(currentAnimId);
+    if (((ECBase::ECString*)name)->size() == 0 && currentAnimId != 0) {
+        currentAnimName = *(ECBase::ECString*)GdaTables::GetAnimNameOrEmpty(currentAnimId);
     } else {
-        currentAnimName = *(std::wstring*)name;
+        currentAnimName = *(ECBase::ECString*)name;
     }
-    if (((std::wstring*)treeName)->length == 0) {
+    if (((ECBase::ECString*)treeName)->size() == 0) {
         currentRootTree = g_emptyString;
         void* found = FindTreeNameForClip(&currentAnimName);
         if (found != 0) {
-            currentRootTree = *(std::wstring*)found;
+            currentRootTree = *(ECBase::ECString*)found;
         }
     } else {
-        currentRootTree = *(std::wstring*)treeName;
+        currentRootTree = *(ECBase::ECString*)treeName;
     }
     this->speed = speed;
     this->blend = blend;

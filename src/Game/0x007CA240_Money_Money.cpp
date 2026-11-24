@@ -1,21 +1,8 @@
 // Candidate for 0x007CA240 Money::Money.
+#include "ECBase/ECString.h"
 
 namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    void* Data() const {
-        if (capacity >= 8) return ptr; return (void*)storage;
-    }
-    int allocator;
-    union {
-        wchar_t* ptr;
-        wchar_t storage[8];
-    };
-    unsigned size;
-    unsigned capacity;
-};
+
 
 template<class T> class vector {
 public:
@@ -128,39 +115,25 @@ private:
     int ownerId;
 };
 
+// The original hashes each member name through a reference to the caller's temporary: an inline helper
+// called with a literal (AGENTS.md string rules; a named local would get a /GS buffer cookie).
+static __forceinline void RegisterNamedMember(Money* self, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
+    SmartData::IAttribute* a = self;
+    a->AddMember(h, attr);
+    a->SetMemberName((ECBase::ECString*)&name, h);
+}
+
 // FUNCTION: 0x007CA240
 Money::Money(int arg1) : goldStorage(0), silverStorage(0), copperStorage(0), totalStorage(0)
 {
     ownerId = arg1;
     ownerId = ownerId;
-    {
-        std::wstring n(L"Gold");
-        unsigned int k = Crc32Wide(n.Data(), n.size);
-        SmartData::IAttribute* a = this;
-        a->AddMember(k, &goldStorage);
-        a->SetMemberName(&n, k);
-    }
-    {
-        std::wstring n(L"Silver");
-        unsigned int k = Crc32Wide(n.Data(), n.size);
-        SmartData::IAttribute* a = this;
-        a->AddMember(k, &silverStorage);
-        a->SetMemberName(&n, k);
-    }
-    {
-        std::wstring n(L"Copper");
-        unsigned int k = Crc32Wide(n.Data(), n.size);
-        SmartData::IAttribute* a = this;
-        a->AddMember(k, &copperStorage);
-        a->SetMemberName(&n, k);
-    }
-    {
-        std::wstring n(L"Total");
-        unsigned int k = Crc32Wide(n.Data(), n.size);
-        SmartData::IAttribute* a = this;
-        a->AddMember(k, &totalStorage);
-        a->SetMemberName(&n, k);
-    }
+    RegisterNamedMember(this, L"Gold", &goldStorage);
+    RegisterNamedMember(this, L"Silver", &silverStorage);
+    RegisterNamedMember(this, L"Copper", &copperStorage);
+    RegisterNamedMember(this, L"Total", &totalStorage);
 }
 
 
