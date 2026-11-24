@@ -1,6 +1,7 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "Math/Vector4f.h"
 
 namespace EclipsePrivate { class CContent; }
 class SoundDuck;
@@ -20,6 +21,16 @@ public:
     bool Pause();                                                  // 0x005B6670
     bool Resume();                                                 // 0x005B6690
     bool Stop(bool immediate);                                     // 0x005B9330
+    SoundEventInstance();                                          // 0x005BA240
+    ~SoundEventInstance();                                         // 0x005BA350
+    bool IsPlaying(int arg);                                       // 0x005B6560
+    bool IsValid();                                                // 0x005B6580
+    void Set3DVelocity(const Math::Vector4f* velocity);            // 0x005B6780
+    void Set3DPosition(const Math::Vector4f* position);            // 0x005B67D0
+    void Set3DOrientation(const Math::Vector4f* forward);          // 0x005B67F0
+    void SetOrientationFromQuat(const float* quatXyzw);            // 0x005B6810
+    void SetVolume(float db);                                      // 0x005B9450
+    bool Start(int startArg, bool cutsceneScale);                  // 0x005BAC80
 
     int unk00;                                // +0x00
     int unk04;                                // +0x04

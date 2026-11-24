@@ -1,4 +1,3 @@
-// Candidate for 0x00695E70 CCObject::StartEffectVfx.
 
 #include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
 #include "Stub.h"
@@ -33,7 +32,7 @@ public:
     virtual void vf30();
     virtual void vf34();
     virtual void vf38();
-    virtual void* StartEffectVfx(void* effect);
+    virtual void* CreateVisualForEffect(void* effect);
     virtual unsigned int CreateVisual(void* row, int a, int b, int c, int d);
     virtual void vf44();
     virtual void vf48();
@@ -120,7 +119,7 @@ public:
 };
 
 // FUNCTION: 0x00695E70
-void* CCObject::StartEffectVfx(void* effect)
+void* CCObject::CreateVisualForEffect(void* effect)
 {
     ScopedVisualEffectParams p;
     CGameEffect* e = (CGameEffect*)effect;

@@ -1,3 +1,4 @@
+#include "CCTriggerAudioReverb.h"
 // Candidate for 0x0079B960 CCTriggerAudioReverb::DefineSaveStruct.
 
 namespace Gff4 {
@@ -14,15 +15,7 @@ public:
 };
 }
 
-class CCTrigger {
-public:
-    static void DefineSaveStruct(void* templ, void* registry);
-};
 
-class CCTriggerAudioReverb : public CCTrigger {
-public:
-    static void DefineSaveStruct(void* templ, void* registry);
-};
 
 // FUNCTION: 0x0079B960
 void CCTriggerAudioReverb::DefineSaveStruct(void* templ, void* registry)

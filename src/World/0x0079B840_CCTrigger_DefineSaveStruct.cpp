@@ -1,27 +1,12 @@
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "CCTrigger.h"
 
 namespace SaveSchema {
 void __cdecl AddObjectEventScriptField(void* builder, void* arg);
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg);
 }
 
-class CCObject {
-public:
-    static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);
-    static void __cdecl SaveSchema_Orientation(void* builder, int unused);
-    static void __cdecl SaveSchema_TemplateResRef(void* builder, int unused);
-    static void __cdecl SaveSchema_Active(void* builder, int unused);
-    static void __cdecl SaveSchema_ScriptVarTable(void* builder, int unused);
-    char pad0[0x440];
-};
 
-class CCTrigger : public CCObject {
-public:
-    CCTrigger();
-    virtual ~CCTrigger();
-    static void DefineSaveStruct(void* templ, void* registry);
-    int pad[(0x510 - 0x440) / 4];
-};
 
 // FUNCTION: 0x0079B840
 void CCTrigger::DefineSaveStruct(void* templ, void* registry)

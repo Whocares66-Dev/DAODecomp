@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "CCTriggerAudioReverb.h"
 // Candidate for 0x007999B0 CCTriggerAudioReverb::ReadFields.
 
 
@@ -9,21 +10,10 @@ public:
     int ReadFieldINT(void* structRef, const char* label, int* success, int defaultValue);
 };
 
-class CCTrigger {
-public:
-    int ReadFields(void* gff, void* gffStruct, int mode);
-};
 
-class CCTriggerAudioReverb : public CCTrigger {
-public:
-    int pad0[0x510 / 4];
-    ECBase::ECString reverbString;
-    int priority;
-    int ReadFields(void* gff, void* gffStruct, int mode);
-};
 
 // FUNCTION: 0x007999B0
-int CCTriggerAudioReverb::ReadFields(void* gff, void* gffStruct, int mode)
+int CCTriggerAudioReverb::ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int mode)
 {
     int success;
     {

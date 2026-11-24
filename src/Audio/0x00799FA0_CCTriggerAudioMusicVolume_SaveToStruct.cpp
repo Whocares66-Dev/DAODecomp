@@ -1,23 +1,11 @@
 #include "Gff4/BlockRef.h"
+#include "CCTriggerAudioMusicVolume.h"
 // Candidate for 0x00799FA0 CCTriggerAudioMusicVolume::SaveToStruct.
 
 namespace Gff4 {
 }
 
-class CCTrigger {
-public:
-    void SaveToStruct(void* saveStruct);
-};
 
-class CCTriggerAudioMusicVolume : public CCTrigger {
-public:
-    int pad0[0x510 / 4];
-    int unk510;
-    int unk514;
-    float unk518;
-    float unk51C;
-    void SaveToStruct(void* blockRef);
-};
 
 // FUNCTION: 0x00799FA0
 void CCTriggerAudioMusicVolume::SaveToStruct(void* blockRef)

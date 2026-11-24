@@ -51,7 +51,7 @@ public:
     virtual void PlayAnimation(unsigned int animId);  /* new slot 12, not yet matched, named after CCObject::PlayAnimation */
     virtual void MarkEffectsDirty();  /* new slot 13, not yet matched, named after CCCreature::MarkEffectsDirty */
     virtual /*?*/ void SetControllerInteractionCount(/* signature not read: see the disassembly */);  /* new slot 14, not yet matched, named after CCCreature::SetControllerInteractionCount */
-    virtual void* StartEffectVfx(void* effect);  /* new slot 15, not yet matched, named after CCArea::CreateVisualForEffect */
+    virtual void* CreateVisualForEffect(void* effect);  /* new slot 15, not yet matched, named after CCArea::CreateVisualForEffect */
     virtual int CreateVisual(int a0, int a1, int a2, int a3, int a4);  // new slot 16, matched, 0x00689AA0
     virtual void RemoveVfx(int handle, int immediate);  /* new slot 17, not yet matched, named after CCObject::RemoveVfx */
     virtual void ApplyCameraShake(void* effect);  /* new slot 18, not yet matched, named after CCObject::ApplyCameraShake */
@@ -219,7 +219,7 @@ public:
     virtual void RunEventScript(int);
     virtual void* GetObjectTimer();
     virtual void PlayAnimation(unsigned int);
-    virtual void* StartEffectVfx(void*);
+    virtual void* CreateVisualForEffect(void*);
     virtual int CreateVisual(int,int,int,int,int);
     virtual void RemoveVfx(int,int);
     virtual void ApplyCameraShake(void*);

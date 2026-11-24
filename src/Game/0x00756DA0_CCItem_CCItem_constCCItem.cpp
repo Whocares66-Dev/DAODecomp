@@ -30,10 +30,7 @@ template<> __declspec(nothrow) void std::vector<unsigned char>::_Tidy();
 #define Stub EffectListStub
 #define std GameABI
 // Slot 15 is called CreateVisualForEffect in the area hierarchy, but the
-// implementation in this vtable is CCObject::StartEffectVfx.
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #undef std
 #undef Stub
 
@@ -69,7 +66,7 @@ public: CCObject(int type, int id); virtual ~CCObject();
 virtual unsigned int Get(); virtual unsigned char GetObjectType(); virtual void RunEventScript(int); virtual void* GetObjectTimer();
 virtual void GetDebugString(void*);
 virtual void QueueEffectAnimation(CGameEffect*); virtual void PlayAnimation(unsigned int);
-virtual int StartEffectVfx(void*); virtual int CreateVisual(int,int,int,int,int);
+virtual int CreateVisualForEffect(void*); virtual int CreateVisual(int,int,int,int,int);
 virtual void ApplyCameraShake(void*); virtual int GetModelLodLevel(); virtual int IsActive();
 char unknown[0x440 - sizeof(CGameObject) - sizeof(Messages::MessageObserver) - 4 - sizeof(SmartData::ObserverNotification) - sizeof(SEffectsHolder)];
 };

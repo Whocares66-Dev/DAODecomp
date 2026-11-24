@@ -1,8 +1,4 @@
-class CCTriggerAreaTransition {
-public:
-    static int s_saveTemplate;
-    int GetDataClass();
-};
+#include "CCTriggerAreaTransition.h"
 // FUNCTION: 0x0079B300
 int CCTriggerAreaTransition::GetDataClass()
 {

@@ -1,0 +1,25 @@
+#pragma once
+// CCTriggerTrap : CCTrigger, 0x530 bytes (CCTrigger::Create: push 0x530, then the constructor 0x0079B230).
+#include "CCTrigger.h"
+
+class CCTriggerTrap : public CCTrigger {
+public:
+    CCTriggerTrap();                                         // 0x0079B230
+    virtual ~CCTriggerTrap();
+    virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x00799EE0
+    virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x007998C0
+    virtual int LoadFromStruct(void* saveStruct);            // slot 34, 0x0079A9B0 (folded with the area transition's)
+    virtual int GetDataClass();                              // slot 114, 0x0079B290
+    static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B8B0
+    static void __cdecl RegisterSaveStruct(void* registry);  // 0x0079BAD0
+    static int s_saveTemplate;                               // 0x00C389A0
+
+    int trapDetectable;                  // +0x510
+    int trapDisarmable;                  // +0x514
+    int trapDetection;                   // +0x518
+    int trapDisarm;                      // +0x51C
+    int unk520;                          // +0x520
+    int pad524[3];
+};
+
+typedef char CCTriggerTrap_size_0x530[sizeof(CCTriggerTrap) == 0x530 ? 1 : -1];

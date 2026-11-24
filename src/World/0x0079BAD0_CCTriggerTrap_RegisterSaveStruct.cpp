@@ -1,12 +1,7 @@
 #include <windows.h>
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
+#include "CCTriggerTrap.h"
 
-class CCTriggerTrap {
-public:
-    static void DefineSaveStruct(void* templ, void* registry);
-    static int s_saveTemplate;
-    static void RegisterSaveStruct(void* registry);
-};
 
 int CCTriggerTrap::s_saveTemplate;
 
