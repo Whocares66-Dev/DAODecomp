@@ -6,7 +6,6 @@ class GASObject : public GRefCountBaseImpl, public GASObjectInterface { public: 
 void __fastcall FUN_00926390(void*);
 void __fastcall FUN_00924F90(void*);
 void __fastcall FUN_00980BF0(void*);
-namespace GMemory { void __stdcall Free(void*); }
 inline GASObject::~GASObject() throw() {
     void* ptr = unk28;
     if (ptr) { FUN_00926390(ptr); GMemory::Free(ptr); }

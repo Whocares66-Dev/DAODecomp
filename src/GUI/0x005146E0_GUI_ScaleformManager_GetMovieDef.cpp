@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "GFxLoader.h"  // verified class header (tools/adopt.py)
 // Engine strings use the pool allocator, including copies of movie paths.
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -12,7 +13,6 @@ public:
 #include "GFxResource.h"
 #include "Messages/MessageReceiver.h"
 class GFxMovieDef : public GFxResource { public: __forceinline void AddRef() { reinterpret_cast<GRefCountBaseImpl*>(this)->AddRef(); } };
-template<class T> class GPtr { public: T* p; GPtr(T* v = 0):p(v) {} GPtr(const GPtr& v) { if(v.p) v.p->AddRef(); p = v.p; } ~GPtr() { if(p) p->Release(); } };
 #include <map>
 struct MovieDefHolder {
     typedef std::map<ECBase::ECString, GPtr<GFxMovieDef> > Map;

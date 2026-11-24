@@ -4,7 +4,6 @@
 #include "GFxLoaderImpl.h"
 #include <new>
 #include "GRefCountBaseImpl.h"
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct Ops { void (__thiscall *add)(void*);
     void (__fastcall *release)(void*,int);
     };
@@ -39,8 +38,7 @@ struct Param { char pad[16];
     Ref* ref;
     };
 template<class T> __forceinline T* alloc() { T* p=(T*)GMemory::Alloc(sizeof(T));
-    if(p) { p->unk4=0x56471e89;
-    p->unk8=0x9fe1234a;
+    if(p) { GRefCountBaseImpl::InitNewRefCountMem(p);
     } return p;
     }
 // Initializes the loader and its default shared states.
@@ -55,7 +53,7 @@ GFxLoaderImpl::GFxLoaderImpl(Param* p) throw(): unk1C(0),unk20(0),lock(0) {
     }
  GFxSharedStateImpl* s=alloc<GFxSharedStateImpl>();
    
-    if(s) { s=new(s) GFxSharedStateImpl(0);
+    if(s) { s=::new(s) GFxSharedStateImpl(0);
     } else s=0;
  release((Ref*)unk1C.p);
     unk1C=s;
@@ -63,32 +61,32 @@ GFxLoaderImpl::GFxLoaderImpl(Param* p) throw(): unk1C(0),unk20(0),lock(0) {
     if(s) {
  GFxLog* l=alloc<GFxLog>();
    
-    if(l) { l=new(l) GFxLog();
+    if(l) { l=::new(l) GFxLog();
     } else l=0;
     unk1C.p->SetState(4,l);
     release((Ref*)l);
  GFxImageCreator* i=alloc<GFxImageCreator>();
    
-    if(i) { i=new(i) GFxImageCreator();
+    if(i) { i=::new(i) GFxImageCreator();
     } else i=0;
     unk1C.p->SetState(12,i);
     release((Ref*)i);
  unk1C.p->SetState(16,0);
  GFxFontCacheManager* f=alloc<GFxFontCacheManager>();
    
-    if(f) { f=new(f) GFxFontCacheManager(1);
+    if(f) { f=::new(f) GFxFontCacheManager(1);
     } else f=0;
     unk1C.p->SetState(17,f);
     release((Ref*)f);
  GFxTextClipboard* c=alloc<GFxTextClipboard>();
    
-    if(c) { c=new(c) GFxTextClipboard();
+    if(c) { c=::new(c) GFxTextClipboard();
     } else c=0;
     unk1C.p->SetState(23,c);
     release((Ref*)c);
  GFxTextKeyMap* k=alloc<GFxTextKeyMap>();
    
-    if(k) { k=new(k) GFxTextKeyMap();
+    if(k) { k=::new(k) GFxTextKeyMap();
     } else k=0;
     k=k->FUN_00926B20();
     unk1C.p->SetState(24,k);

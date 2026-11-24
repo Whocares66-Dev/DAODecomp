@@ -1,11 +1,6 @@
 #include <math.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
 
 struct RefOps {
     void (__thiscall *addRef)(GRefCountBaseImpl*);
@@ -74,7 +69,7 @@ void TableRef::FUN_00989BD0(unsigned size)
                 FormatHash hash;
                 result.FUN_0098AC40(&entry->format, hash.FUN_009A0530(entry->format));
                 if (entry->format)
-                    reinterpret_cast<RefOps*>(entry->format->unk8)->release(entry->format, 0);
+                    entry->format->Release();
                 entry->next = -2;
             }
         }

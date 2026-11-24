@@ -124,7 +124,6 @@ struct StyleManager {
     StyleHash* GetStyles();
 };
 
-namespace GMemory { void __stdcall Free(void*); }
 
 // FUNCTION: 0x009ADD70
 void GASStyleSheetProto::getStyleNames(void* volatile self) {

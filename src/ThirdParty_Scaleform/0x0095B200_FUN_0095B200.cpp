@@ -3,7 +3,6 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
-class GMemory { public: static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 class GFxMovieRoot;
 struct Event { int type; char flag; int unk8; unsigned index; };
 class Listener { public: virtual void a(); virtual void notify(GFxMovieRoot*, Event*); };
@@ -15,7 +14,6 @@ class MovieDef { public: virtual void f0(); virtual void f1(); virtual void f2()
 class UnknownOwner { public: void FUN_00939190(); };
 class Data { public: void FUN_00951840(unsigned); };
 class FUN_0097B320_t { public: int refs; void ReleasePair(); };
-template<class T> struct GPtr { T* p; __forceinline void Clear() { T* old=p; if (old && --old->refs <= 0) { old->ReleasePair(); GMemory::Free(old); } p=0; } };
 class FUN_00955BD0_t { public: void FUN_00955BD0(); };
 class ScaleformObject { public: void FUN_009B3C00(); };
 struct GFxLogConstants { int value; GFxLogConstants(int x) throw():value(x) {} GFxLogConstants(const GFxLogConstants& x) throw():value(x.value) {} };

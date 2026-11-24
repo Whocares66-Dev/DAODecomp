@@ -2,7 +2,6 @@
 // Assigns a ref-counted pointer pair from another RCPtr: copies the other's +4/+8 into this, after
 // Assign() and the AddRef/Release bookkeeping.
 
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 
@@ -20,7 +19,7 @@ struct RCPtr {
 RCPtr& RCPtr::FUN_00917520(const RCPtr& other) {
     Assign(other);
     if (other.unk4 == 0 && other.unk8 != 0) {
-        ((GRefCountBaseImpl*)other.unk8)->AddRef();
+        ((GFxResource*)other.unk8)->AddRef();
     }
     if (unk4 == 0 && unk8 != 0) {
         unk8->Release();

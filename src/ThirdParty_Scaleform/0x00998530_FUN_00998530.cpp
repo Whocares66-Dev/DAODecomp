@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #include "GFxTextDocView/DocumentText.h"
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 
 void __fastcall FUN_00991400(char*, void*, float);
 void __fastcall FUN_00990CD0(void*);
@@ -17,7 +17,7 @@ GFxTextDocView::GFxTextDocView(Ref* a, Ref* b, Ref* c) throw()
  if (mem) {
   ((int*)mem)[1]=0x56471e89;
   ((unsigned*)mem)[2]=0x9fe1234a;
-  p=new(mem) DocumentText(a);
+  p=::new(mem) DocumentText(a);
   p->target=(CommandTarget*)this;
  } else p=0;
  if (p10.p) ((Ref*)p10.p)->unk8->Release(p10.p,0);

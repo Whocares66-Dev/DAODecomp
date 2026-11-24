@@ -1,5 +1,4 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
-class GMemory { public: static void __stdcall Free(void*); };
 
 struct Holder { char pad[16]; void* ptr; void Release(); };
 class GFxTextParagraphFormat : public GRefCountBaseImpl { public: void FUN_009A0320(); ~GFxTextParagraphFormat() throw() { FUN_009A0320(); } };

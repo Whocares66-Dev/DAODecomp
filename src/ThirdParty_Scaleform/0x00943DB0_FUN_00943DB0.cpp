@@ -1,5 +1,4 @@
 #include "GFxResource.h"
-#include "GRefCountBaseImpl.h"
 #include "GFxStream.h"  // verified class header (tools/adopt.py)
 
 struct ResourceEntry {
@@ -133,7 +132,7 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader* loader, int tagType) {
                 ResourceEntry tmp = {0, 0};
                 loader->GetTable()->FUN_0091A880(&tmp, ResourceKey(key));
                 if (!tmp.tag && tmp.resource)
-                    ((GRefCountBaseImpl*)tmp.resource)->AddRef();
+                    ((GFxResource*)tmp.resource)->AddRef();
                 if (!current.tag && current.resource)
                     current.resource->Release();
                 current = tmp;
@@ -166,7 +165,7 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader* loader, int tagType) {
                 run->x = offset.x;
                 run->y = offset.y;
                 if (!current.tag && current.resource)
-                    ((GRefCountBaseImpl*)current.resource)->AddRef();
+                    ((GFxResource*)current.resource)->AddRef();
                 if (!run->res.tag && run->res.resource)
                     run->res.resource->Release();
                 run->res = current;

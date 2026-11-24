@@ -3,8 +3,8 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 int** __fastcall FUN_0090F280(int**);
 struct RefOps { void (__thiscall *add)(GRefCountBaseImpl*); void (__fastcall *release)(GRefCountBaseImpl*, int); };
-#define RELEASE(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::unk8)->release((p),0)
-#define ADD(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::unk8)->add(p)
+#define RELEASE(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::pRefCountImpl)->release((p),0)
+#define ADD(p) if(p) ((RefOps*)(p)->GRefCountBaseImpl::pRefCountImpl)->add(p)
 #define GET(field,id) { GRefCountBaseImpl* p=bag->FUN_0090C2E0(id); ADD(p); RELEASE(field); field=p; RELEASE(p); }
 // From src/ThirdParty_Scaleform/0x0091F160_FUN_0091F160.cpp
 // FUNCTION: 0x0091F160

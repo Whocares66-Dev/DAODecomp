@@ -1,6 +1,6 @@
 #pragma once
+#include "gfx/GRefCount.h"
 #include "GFxFont.h"
-class GMemory { public: static void __stdcall Free(void*); };
 struct UnknownObject;
 struct UnknownInterface { void* unused; void (__fastcall *destroy)(UnknownObject*, int); };
 struct UnknownObject { int pad[2]; UnknownInterface* iface; };

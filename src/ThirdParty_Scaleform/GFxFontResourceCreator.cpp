@@ -2,9 +2,6 @@
 
 extern "C" void _ReadWriteBarrier();
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned);
-}
 
 int __stdcall FUN_0090F000(char*,char*);
 
@@ -34,7 +31,7 @@ bool GFxFontResourceCreator::vf0C(void* fontData, void* resourceData, void* load
       unsigned index=node->index;
       if (table->active && index<table->count) {
        ResEntry* entry=&table->entries[index];
-       if (entry->resource) ((GRefCountBaseImpl*)entry->resource)->AddRef();
+       if (entry->resource) ((GFxResource*)entry->resource)->AddRef();
        if (out->resource) out->resource->Release();
        out->resource=entry->resource; out->value=entry->value;
       } else table->FUN_0091D7F0(out,index);

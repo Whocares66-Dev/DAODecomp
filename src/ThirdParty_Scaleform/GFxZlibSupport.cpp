@@ -1,11 +1,9 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxZlibSupport.h"
 // The two verified headers publish different reference-count base declarations.
 // Keep the support class's original bases and isolate the file header's bases.
 #include "GZLibFile.h"
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned int size);
-}
 
 struct ZStream { unsigned char* next_in; unsigned avail_in; unsigned total_in; unsigned char* next_out; unsigned avail_out; unsigned total_out; char* msg; void* state; void* zalloc; void* zfree; void* opaque; int data_type; unsigned adler; unsigned reserved; };
 
@@ -24,9 +22,8 @@ void __fastcall FUN_00915D20(GFxStream*);
 void* GFxZlibSupport::vfunction2(int arg) {
     GZLibFile* p = (GZLibFile*)GMemory::Alloc(0x14);
     if (p) {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GZLibFile((FileState*)arg);
+        GRefCountBaseImpl::InitNewRefCountMem(p);
+        return ::new(p) GZLibFile((FileState*)arg);
     }
     return 0;
 }
@@ -54,5 +51,5 @@ void GFxZlibSupport::FUN_0090CDE0(GFxStream* stream, unsigned char* output, unsi
  if (result != 0) FUN_0090CDB0(stream, "Error: GFx_InflateWrapper() InflateEnd() return %d\n", result);
 }
 
-void ConstructGFxZlibSupport(GFxZlibSupport* p) { new (p) GFxZlibSupport; }
-void ConstructGFxState(GFxState* p) { new (p) GFxState; }
+void ConstructGFxZlibSupport(GFxZlibSupport* p) { ::new(p) GFxZlibSupport; }
+void ConstructGFxState(GFxState* p) { ::new(p) GFxState; }

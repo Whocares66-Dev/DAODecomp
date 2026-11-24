@@ -1,6 +1,5 @@
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-struct GMemory { static void __stdcall Free(void*); };
 struct GASRef;
 struct GASRefVTable { void* unk0; void (__fastcall *release)(GASRef*, int); };
 struct GASRef { int unk0, unk4; GASRefVTable* unk8; };

@@ -36,10 +36,6 @@ public:
     GWaitCondition();
 };
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned int);
-};
 
 class GThread;
 struct Table;

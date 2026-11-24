@@ -1,10 +1,6 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 struct GStringData {
     unsigned length;
@@ -37,7 +33,7 @@ void __fastcall FUN_00926310(Table** table)
             if (entry->next != -2) {
                 GRefCountBaseImpl* value = entry->value;
                 if (value)
-                    reinterpret_cast<RefCountCallback*>(value->unk8)[1](value, 0);
+                    value->Release();
                 GStringData* key = entry->key;
                 if (InterlockedExchangeAdd(&key->refCount, -1) - 1 == 0)
                     GMemory::Free(key);

@@ -1,13 +1,12 @@
+#include "gfx/GRefCount.h"
 #include "GFxFont.h"
 
 struct Tag;
 class GFxLoadProcess;
 
-#define GMemory GfxFontMemory
 #define pad60 pad60; void FUN_00961A10(GFxLoadProcess*, const Tag&)
 #include "GFxFontDataCompactedGfx.h"
 #undef pad60
-#undef GMemory
 
 #define unk3C unk3C; int FUN_00915D70(char*, unsigned)
 #include "GFxStream.h"

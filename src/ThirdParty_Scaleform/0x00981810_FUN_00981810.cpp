@@ -23,7 +23,6 @@ public:
     void* unk28;
 };
 void __fastcall FUN_00926390(void* p);
-namespace GMemory { void __stdcall Free(void* p); }
 void __fastcall FUN_00980BF0(void* p);
 void __fastcall FUN_00924F90(void* p);
 void __fastcall FUN_0099B5E0(void* p, void* edx);

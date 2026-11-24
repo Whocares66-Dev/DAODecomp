@@ -16,7 +16,6 @@ namespace FontResourceAPI {
 #include "GFxFontResource.h"
 }
 
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 struct FUN_0090BC40_Class { void FUN_0090BC40(GRefCountBaseImpl*); };
 struct Owner { void FUN_0090BCE0(char*); };
 struct State { int state; GFxResource* owner; };
@@ -41,12 +40,12 @@ GRefCountBaseImpl* FUN_00960450(int a, unsigned b, FontProvider* source, FUN_009
         GFxFont* font = source->CreateFont(a, b);
         if (font) {
             void* mem = GMemory::Alloc(sizeof(FontResourceAPI::GFxFontResource));
-            if (mem) result = reinterpret_cast<GRefCountBaseImpl*>(new(mem) FontResourceAPI::GFxFontResource(font, &handle));
+            if (mem) result = reinterpret_cast<GRefCountBaseImpl*>(::new(mem) FontResourceAPI::GFxFontResource(font, &handle));
             else result = 0;
         }
         if (result) reinterpret_cast<FUN_0090BC40_Class*>(value.owner)->FUN_0090BC40(result);
         else reinterpret_cast<Owner*>(value.owner)->FUN_0090BCE0("");
-        if (font) font->referenceOps->release(font, 0);
+        if (font) font->pRefCountImpl->pRelease(font, 0);
     } else result = FUN_0090B860(&value.state);
     if (value.state == 1) value.owner->Release();
     else if (value.state >= 2) static_cast<FontResourceAPI::RefOps*>(value.owner->unk8)->release(value.owner, 0);

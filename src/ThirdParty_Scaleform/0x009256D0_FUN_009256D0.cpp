@@ -3,10 +3,6 @@
 #include <new>
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 double FUN_00915B20(float value)
 {
     float result = (float)(value / 20.0);

@@ -23,7 +23,7 @@ GImageInfo* FUN_00913AE0() {
  }
  void* storage = GImage::operator new(sizeof(GImageInfo));
  GImageInfo* info = storage ? ::new(storage) GImageInfo(image,false) : 0;
- if(image) image->referenceOps->release(image, 0);
+ if(image) image->pRefCountImpl->pRelease(image, 0);
  return info;
 }
 

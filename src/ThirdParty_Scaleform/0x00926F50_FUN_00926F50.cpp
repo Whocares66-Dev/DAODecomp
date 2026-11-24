@@ -3,16 +3,11 @@
 #include <windows.h>
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
 
 typedef void (__fastcall *RefCountCallback)(GRefCountBaseImpl*, int);
 __forceinline void Release(GRefCountBaseImpl* value)
 {
-    reinterpret_cast<RefCountCallback*>(value->unk8)[1](value, 0);
+    value->Release();
 }
 
 struct GStringData {

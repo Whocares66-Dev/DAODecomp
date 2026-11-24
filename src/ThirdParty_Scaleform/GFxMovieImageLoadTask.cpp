@@ -1,3 +1,5 @@
+#include "gfx/GRefCount.h"
+#include "../../include/GFxResource.h"
 #include "../../include/GFxLoadStates.h"
 #include "../../include/GFxMovieImageLoadTask.h"
 extern "C" void _ReadWriteBarrier();
@@ -13,9 +15,9 @@ __forceinline Image* OpenImage(File* file, const int& type, Log* log, JPEG* jpeg
 // From src/ThirdParty_Scaleform/0x009143D0_FUN_009143D0.cpp
 // FUNCTION: 0x009143D0
 GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl* a, GRefCountBaseImpl* b, void* c, int d, int e) throw() : GFxLoaderTask(reinterpret_cast<UnkOwner*>(e), 0x20002) {
- if (a) a->AddRef();
+ if (a) ((GFxResource*)a)->AddRef();
  unk1C = reinterpret_cast<Owner*>(a);
- if (b) b->AddRef();
+ if (b) ((GFxResource*)b)->AddRef();
  unk20 = reinterpret_cast<Owner2*>(b);
  if (c) (**(void (__thiscall ***)(void*))((char*)c + 8))(c);
  file = static_cast<File*>(c);
@@ -48,7 +50,7 @@ void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
         image = static_cast<Image*>(((GFxImageCreator*)loadStates.Get()->unk10.p->unk18)->CreateImage(*(GUI::ImageCreateInfo*)&info));
         if (image) {
             void* storage = GMemory::Alloc(sizeof(GFxImageResource));
-            GFxResource* resource = storage ? new (storage) GFxImageResource(image, 1) : 0;
+            GFxResource* resource = storage ? ::new(storage) GFxImageResource(image, 1) : 0;
             if (imageResource)
                 imageResource->Release();
             imageResource = resource;

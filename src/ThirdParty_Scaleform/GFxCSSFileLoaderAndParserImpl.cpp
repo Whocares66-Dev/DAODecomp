@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxCSSFileLoaderAndParserImpl.h"
 
-class GMemory { public: static void __stdcall Free(void*) throw(); static unsigned short* __stdcall Alloc(unsigned int); };
 
 // From src/ThirdParty_Scaleform/0x009AC5E0_FUN_009AC5E0.cpp
 // FUNCTION: 0x009AC5E0
@@ -18,7 +18,7 @@ void GFxCSSFileLoaderAndParserImpl::FUN_009AC640(void* name, Loader* loader) {
   if (file->vf8()) {
    unk18 = file->vf18();
    if (unk18) {
-    unk14 = GMemory::Alloc(unk18);
+    unk14 = (unsigned short*)GMemory::Alloc(unk18);
     file->vf28(unk14, unk18);
    }
   }

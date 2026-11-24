@@ -2,7 +2,6 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GASObjectInterface.h"
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
 namespace GUTF8Util { void __stdcall DecodeString(unsigned short*, const char*, int); }
 struct TypeObject;
 struct TypeVtable { void* a; void* b; int (__thiscall *getType)(TypeObject*); };

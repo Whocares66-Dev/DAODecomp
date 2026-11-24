@@ -1,4 +1,3 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 
@@ -14,7 +13,7 @@ struct RefHandle {
 RefHandle* RefHandle::Assign(const RefHandle& other)
 {
     if (other.flags == 0 && other.resource != 0)
-        reinterpret_cast<GRefCountBaseImpl*>(other.resource)->AddRef();
+        reinterpret_cast<GFxResource*>(other.resource)->AddRef();
     if (flags == 0 && resource != 0)
         resource->Release();
     flags = other.flags;

@@ -4,7 +4,6 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
-namespace GMemory { void* __stdcall Alloc(unsigned); }
 class Font;
 class GFxFontResource : public GFxResource { public: char padC[0x20]; GFxFontResource(Font* volatile, int) throw(); void* operator new(unsigned n) { return GMemory::Alloc(n); } };
 

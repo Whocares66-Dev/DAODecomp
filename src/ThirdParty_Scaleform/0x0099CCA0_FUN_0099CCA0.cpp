@@ -33,7 +33,7 @@ GASObject::GASObject(GASEnvironment* env) throw() {
     typedef void (__thiscall *Lookup)(void*, GASObject**, int);
     ((Lookup)FUN_00939640)(*(void**)((char*)env + 0x78), (GASObject**)&env, 1);
     ((GASObject*)((char*)this + 0x10))->FUN_00920440(p, (GASObject*)env);
-    if (env) ((GASRefVTable*)((GRefCountBaseImpl*)env)->unk8)->Release((GASObject*)env, 0);
+    if (env) ((GRefCountBaseImpl*)env)->Release();
 }
 
 

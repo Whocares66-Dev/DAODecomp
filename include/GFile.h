@@ -29,5 +29,5 @@ public:
 
 // The owner source emits the constructor; callers use its verified inline body.
 #ifndef GFILE_OUT_OF_LINE
-__forceinline GFile::GFile() throw() { SetRefCountModeNoThrow(this, 1); }
+__forceinline GFile::GFile() throw() { SetRefCountMode(1); }
 #endif

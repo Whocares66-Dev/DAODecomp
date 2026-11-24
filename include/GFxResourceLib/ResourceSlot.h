@@ -5,7 +5,6 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 __declspec(nothrow) int** __fastcall FUN_0090F280(int**);
-namespace GMemory { void __stdcall Free(void*); }
 class GEvent { public: __declspec(nothrow) GEvent(bool, bool) throw(); ~GEvent() throw(); };
 class GLock { public: char pad[0x14]; void Lock(); void Unlock(); };
 #include "../GFxResource.h"

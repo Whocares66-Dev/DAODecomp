@@ -2,7 +2,6 @@
 #include "GRefCountBase.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-namespace GMemory { void __stdcall Free(void*); }
 struct Ops { void (__thiscall *AddRef)(void*); void (__fastcall *Release)(void*, int); };
 struct Ref { int unk0, unk4; Ops* unk8; };
 template<class T> struct RefPtr { T* p; ~RefPtr() throw() { if (p) ((Ref*)p)->unk8->Release(p, 0); } operator T*() const { return p; } T* operator=(T* q) { return p=q; } };

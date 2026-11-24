@@ -4,7 +4,6 @@ struct GMutex { char data[0x1c]; void Lock(); void Unlock(); ~GMutex() throw(); 
 struct GWaitCondition { ~GWaitCondition() throw(); };
 
 
-struct GMemory { static void __stdcall Free(void*); };
 struct GLock { char data[0x14]; ~GLock(); };
 void __fastcall FUN_0091D880(int*);
 

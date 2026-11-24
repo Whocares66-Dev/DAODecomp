@@ -63,9 +63,6 @@ public:
 typedef char GFxConstShapeCharacterDef_size_check[
     sizeof(GFxConstShapeCharacterDef) == 0x6C ? 1 : -1];
 
-namespace GMemory {
-void* __stdcall Alloc(unsigned);
-}
 
 struct ResourceKey { unsigned value; ResourceKey(unsigned v):value(v) {} ResourceKey(const ResourceKey& k):value(k.value) {} };
 

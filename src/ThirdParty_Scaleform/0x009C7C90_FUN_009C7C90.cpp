@@ -1,8 +1,6 @@
+#include "gfx/GRefCount.h"
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-namespace GMemory {
-    void* __stdcall Alloc(unsigned size);
-}
 
 struct Obj;
 struct Ops {

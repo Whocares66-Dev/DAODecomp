@@ -171,19 +171,15 @@ __forceinline void ReleaseIntern(GASStringNode* node) {
         node->FUN_009802B0();
 }
 
-struct GRefCountImpl {
-    void (__thiscall *add)(GFxCharacter*);
-    void (__fastcall *release)(GFxCharacter*, int);
-};
 
 __forceinline void Lock(GFxCharacter* p) {
     if (p)
-        reinterpret_cast<GRefCountImpl*>(p->unk8)->add(p);
+        p->AddRef();
 }
 
 __forceinline void Unlock(GFxCharacter* p) {
     if (p)
-        reinterpret_cast<GRefCountImpl*>(p->unk8)->release(p, 0);
+        p->Release();
 }
 
 __forceinline void ReplaceSlashes(RefPtr* file) {

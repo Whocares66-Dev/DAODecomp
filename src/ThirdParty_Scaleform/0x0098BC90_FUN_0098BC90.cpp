@@ -18,10 +18,10 @@ void FormatOwner::FUN_0098BC90(FormatTable* table, GFxTextParagraphFormat* forma
   result = table->FUN_0098B850(unkC->FUN_009A08C0((GFxTextParagraphFormat*)storage, format));
   ((GFxTextParagraphFormat*)storage)->GFxTextParagraphFormat::~GFxTextParagraphFormat();
  } else result = table->FUN_0098B850(format);
- if (result) reinterpret_cast<ParagraphFormatOps*>(result->unk8)->AddRef(result);
- if (unkC) reinterpret_cast<ParagraphFormatOps*>(unkC->unk8)->Release(unkC, 0);
+ if (result) result->AddRef();
+ if (unkC) unkC->Release();
  unkC = result;
  ++*(volatile short*)&unk24;
- if (result) reinterpret_cast<ParagraphFormatOps*>(result->unk8)->Release(result, 0);
+ if (result) result->Release();
 }
 

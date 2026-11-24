@@ -1,18 +1,18 @@
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
+#include "GFxResource.h"
 
 struct Object;
 struct ObjectVTable { void* unk0; void (__fastcall *unk4)(Object*, int); };
-struct Object { int unk0, unk4; ObjectVTable* unk8; GRefCountBaseImpl* GetRef(); };
+struct Object { int unk0, unk4; ObjectVTable* unk8; GFxResource* GetRef(); };
 // Resolves and retains a reference, caching success or failure.
 // FUNCTION: 0x0090B860
-GRefCountBaseImpl* __fastcall FUN_0090B860(int* value) {
+GFxResource* __fastcall FUN_0090B860(int* value) {
     if (value[0] == 1) {
-        ((GRefCountBaseImpl*)value[1])->AddRef();
-        return (GRefCountBaseImpl*)value[1];
+        ((GFxResource*)value[1])->AddRef();
+        return (GFxResource*)value[1];
     }
     if (value[0] == 4) return 0;
     Object* obj = (Object*)value[1];
-    GRefCountBaseImpl* ref = obj->GetRef();
+    GFxResource* ref = obj->GetRef();
     if (ref) {
         value[0] = 1;
         value[1] = (int)ref;

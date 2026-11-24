@@ -1,8 +1,8 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 
 class ScaleformWrapper { public: void FUN_0099ED30(int); };
-class GMemory { public: static void __stdcall Free(void*); };
 struct Ref { int unk0; ScaleformWrapper* unk4; int unk8; struct Shared* unkC; int unk10; GFxResource* unk14; GFxResource* unk18; };
 struct Shared { int unk0, unk4; LONG unk8; };
 struct Entry { short unk0, unk2, unk4; unsigned short flags; };

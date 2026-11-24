@@ -3,7 +3,6 @@
 #include "GFxLogBase.h"  // verified class header (tools/adopt.py)
 #include "CInstancePhysicsNode.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-namespace GMemory { void __stdcall Free(void*); }
 
 struct FUN_0097B320_t { int refs; void ReleasePair(); };
 

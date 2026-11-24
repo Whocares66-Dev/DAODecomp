@@ -14,7 +14,7 @@ GImage* GFxJpegSupport::FUN_0090CB20(GJPEGInput* p) {
  if (image) {
   for (unsigned i = 0; i < p->vf14(); ++i) {
    if (!ReadRow(p, (unsigned char*)image->unk20 + image->unk1C * i)) {
-    image->referenceOps->release(image, 0);
+    image->pRefCountImpl->pRelease(image, 0);
     image = 0;
     break;
    }

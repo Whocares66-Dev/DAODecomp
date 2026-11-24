@@ -21,17 +21,6 @@ int** __fastcall FUN_0090F280(int**);
 
 struct GASGlobalContext;
 
-template<class T>
-class GPtr {
-public:
-    T* object;
-    __forceinline GPtr(GASGlobalContext*, unsigned);
-    __forceinline ~GPtr() throw() {
-        if (object)
-            ((GASObjectInterface::Data::VTable*)object->unk8)->release(
-                (GASObjectInterface::Data*)object, 0);
-    }
-};
 
 void __fastcall FUN_00939640(void*, void*, GPtr<GASObject>*, unsigned);
 
@@ -78,6 +67,6 @@ GASArrayObject::GASArrayObject(GFxHolder* holder) throw()
     : GASObject(0), unk30(holder->Forward()) {
     FUN_0090F280(&unk40);
     recursionDepth = 0;
-    ((GASObject*)((char*)this + sizeof(GRefCountBaseImpl)))->GASObject::vfunction16(&holder->context, GPtr<GASObject>(holder->context.global, 2).object);
+    ((GASObject*)((char*)this + sizeof(GRefCountBaseImpl)))->GASObject::vfunction16(&holder->context, GPtr<GASObject>(holder->context.global, 2).GetPtr());
 }
 

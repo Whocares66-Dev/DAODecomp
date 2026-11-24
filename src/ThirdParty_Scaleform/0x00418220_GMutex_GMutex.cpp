@@ -7,7 +7,6 @@ class GWaitable : public GRefCountBaseImpl { public: void* handlers; GWaitable(b
 
 class GMutex : public GWaitable, public GAcquireInterface { public: GAcquireInterface* impl; GMutex(bool,bool) throw(); virtual ~GMutex() throw(); virtual bool IsSignaled() const; virtual GAcquireInterface* GetAcquireInterface(); virtual bool CanAcquire(); virtual bool TryAcquire(); virtual bool TryAcquireCancel(); };
 class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface { public: GMutex_AreadyLockedAcquireInterface(GMutex*, bool) throw(); };
-class GMemory { public: static void* __stdcall Alloc(unsigned int); };
 // FUNCTION: 0x00418220
 GMutex::GMutex(bool first, bool second) throw() : GWaitable(second) {
     void* p = GMemory::Alloc(0x14);

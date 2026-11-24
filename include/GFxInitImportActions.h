@@ -14,9 +14,6 @@ public:
     static void __stdcall FUN_00912FD0(GFxLoadProcess*, int*);
 };
 
-struct GMemory {
-    static void __stdcall Free(void*);
-};
 
 struct FUN_00917220 {
     unsigned char* current;

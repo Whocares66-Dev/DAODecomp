@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxResourceLib.h"
 #include "../../include/GFxResourceWeakLib.h"
 
@@ -16,7 +17,7 @@ GFxResourceLib::GFxResourceLib() throw() {
     unk14 = 0;
     SetRefCountMode(1);
     GFxResourceWeakLib* weak = (GFxResourceWeakLib*)GMemory::Alloc(0x2c);
-    unk10 = weak ? new (InitWeakStorage(weak)) GFxResourceWeakLib((int)this) : 0;
+    unk10 = weak ? ::new(InitWeakStorage(weak)) GFxResourceWeakLib((int)this) : 0;
 }
 // FUNCTION: 0x0090C220
 GFxResourceLib::~GFxResourceLib() throw() {

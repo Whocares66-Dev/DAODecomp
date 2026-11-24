@@ -1,6 +1,5 @@
 #include "../../include/GFxFontResource.h"
 #include "GRefCountImpl.h"
-class GMemory { public: static void __stdcall Free(void* ptr); };
 // FUNCTION: 0x0095E960
 GFxFontResource::~GFxFontResource() throw()
 {
@@ -12,7 +11,6 @@ GFxFontResource::~GFxFontResource() throw()
     }
     if (unk18.ops) ((Owner*)unk18.ops)->Release((void*)unk18.value);
     if (unk10) ((Ref*)unk10)->tbl->fn(unk10, 0);
-    if (unkC.pObject) ((Ref*)unkC.pObject)->tbl->fn(unkC.pObject, 0);
 }
 // FUNCTION: 0x0095EA00
 void GFxFontResource::vfunction2(void* output)
@@ -27,7 +25,7 @@ void GFxFontResource::vfunction2(void* output)
     out[1] = (void*)unk18.value;
 }
 // FUNCTION: 0x00960270
-GFxFontResource::GFxFontResource(Font* volatile input, int value) {
+GFxFontResource::GFxFontResource(Font* input, int value) {
  Font* font = input; (Font* volatile&)unk10=0; unk14=value; unk18.ops=0; unk18.value=0;
  SetFonts(font);
  unk20 = 0; unk24 = 0; unk28 = 0; unk2A = 0;
@@ -44,12 +42,12 @@ GFxFontResource* GFxFontResource::vfunction1(unsigned char flags)
 // FUNCTION: 0x00960330
 GFxFontResource::GFxFontResource(GFxFont* volatile input, ResourceHandle* handle) throw() {  GFxFont* font=input; unk10=0; unk14=0;
  unk18.ops=0; unk18.value=0;
- if (font) font->referenceOps->addRef(font);
- if (unkC.pObject) unkC.pObject->referenceOps->release(unkC.pObject,0);
- unkC.pObject=font;
+ if (font) font->pRefCountImpl->pAddRef(font);
+ if (unkC.GetPtr()) unkC.GetPtr()->pRefCountImpl->pRelease(unkC.GetPtr(),0);
+ unkC.GetRawRef() =font;
  font = font ? font->GetTechnique() : 0; _ReadWriteBarrier(); GFxFont* other = font;
- if (other) other->referenceOps->addRef(other);
- if (unk10) unk10->referenceOps->release(unk10,0);
+ if (other) other->pRefCountImpl->pAddRef(other);
+ if (unk10) unk10->pRefCountImpl->pRelease(unk10,0);
  unk10=other;
  unk20=0; unk24=0;
  if (handle->ops) handle->ops->AddRef(handle->value);

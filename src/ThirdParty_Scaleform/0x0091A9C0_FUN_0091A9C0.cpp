@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <new>
 #define _interlockedbittestandset vc8_interlockedbittestandset
 #define _interlockedbittestandreset vc8_interlockedbittestandreset
@@ -5,10 +6,6 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-};
 
 #include "GFxResource.h"
 

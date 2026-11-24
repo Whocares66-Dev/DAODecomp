@@ -1,11 +1,10 @@
+#include "gfx/GRefCount.h"
 #include <stddef.h>
 #include "GASGlobalContext.h"  // verified class header (tools/adopt.py)
 struct Obj; struct Ops { void (__thiscall *add)(Obj*); void (__fastcall *release)(Obj*, int); }; struct Obj { int pad[2]; Ops* ops; };
 struct Ptr { Obj* p; };
 struct AutoPtr { Obj* p; AutoPtr() {} ~AutoPtr() throw() { if(p) p->ops->release(p,0); } };
 struct Ctx { void* p; unsigned char type; };
-namespace GMemory { void* __stdcall Alloc(unsigned); }
-inline void* operator new(size_t, void* p) { return p; }
 class GASImeCtorFunction { public: int pad[13]; GASImeCtorFunction(Ctx*) throw(); };
 class GASImeProto { public: int pad[19]; GASImeProto(int*, int, int) throw(); };
 struct Unknown980BD0 { void FUN_00980BD0(int, unsigned char); };

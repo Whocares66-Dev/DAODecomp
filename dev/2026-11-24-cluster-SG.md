@@ -1,0 +1,104 @@
+# Cluster SG: root headers that redefine Scaleform SDK classes (2026-11-24)
+
+Branch `worktree-agent-ae4b0f73afc8c49dd`, off master f936acbc2.
+
+## Survey
+
+119 root-level `G*.h` / `EclipseGFx*.h` headers. 38 define only classes that `include/gfx/` also defines; the rest
+mix SDK classes with engine-only or stand-in helpers. The full survey is in `scratch/sg/survey.json` (not committed;
+`python scratch/sg/sg.py survey` rebuilds it).
+
+**Order.** The narrow headers cannot go first. Every gfx header includes `gfx/GRefCount.h` and `gfx/GMemory.h`.
+Any unit that still sees the root `GRefCountBaseImpl.h` or `GMemory.h` copies fails with class redefinitions.
+So the foundation moves first, together, and the narrow headers follow it.
+
+## Moved (now forward to include/gfx/)
+
+GTypes.h, GMemory.h, GNewOverrideBase.h, GAllocator.h, GRefCountImpl.h, GRefCountBaseImpl.h, GRefCountBase.h,
+GStandardBlockAllocator.h.
+
+The includers were moved unit-first, in scripted batches with one check of the whole reach after each batch:
+
+- Removed about 255 private class, struct and namespace copies of GMemory, GPtr, GRefCountBase and
+  GNewOverrideBase, from units and from 33 root headers.
+- Removed 5 renaming `#define GMemory ...` / `#define GNewOverrideBase ...` lines.
+- Rewrote the hand-expanded table calls `((Ops*)x->unk8)->release(x,0)` as `x->Release()`, and the add-reference
+  calls as `x->AddRef()`.
+- Rewrote the key writes as `InitNewRefCountMem`.
+- Changed placement `new(p)` to `::new(p)`, because the class operator new hides the global one.
+- Members now use their real names: `RefCount`, `pRefCountImpl`, `pWeakProxy`.
+- Private GPtr uses now go through the real API: `GetRawRef`, `SetPtr`, the owning `operator=(C&)`, and default
+  construction.
+- `GRefCountBaseImpl.cpp` is rewritten on the real members.
+- The GStandardBlockAllocator members are annotated in `GStandardAllocator_sys_unit.cpp`, where the SDK unit
+  already had them. The duplicate `GStandardBlockAllocator.cpp` is removed.
+
+## Kept, with reasons
+
+- **GFile.h, GDelegatedFile.h, GSysFile.h:** tried and reverted. 27 per-function GBufferedFile and GDelegatedFile
+  files use the private virtual and member names; they need the SDK GFile unit. GSysFile.cpp is on the real GPtr
+  already, and all 7 of its functions match.
+- **All other survey headers:** not started. They depend on the foundation landing first.
+- **GImageInfoBaseImpl.h:** keeps its GTexture copy, retargeted at `RefCount`. The SDK GTexture has its own count
+  (as GFxResource does); it moves with GRenderer.h.
+- **GRefCountAlloc.h:** kept as a helper, now on `InitNewRefCountMem`. Its 3 users should become a real `new`.
+
+## Findings
+
+- **The Scaleform library was built without /EHsc.**
+  - The SDK-faithful `GFxFontMap::GFxFontMap`, on the real headers, matches only without exception handling.
+  - The engine-emitted out-of-line `GFxState::GFxState` (0x00510E10) has an unwind frame. So the engine units are
+    /EHsc and the SDK units are not.
+  - All 30 `*_unit.cpp` files match identically either way.
+  - The private `throw()` declarations everywhere in the root copies were standing in for this.
+  - 14 units now carry `// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR`. Each was measured to gain from it and lose
+    nothing.
+  - The `*_unit.cpp` FLAGS lines could drop /EHsc too. That is measured as harmless but has not been done.
+- **0x00419120 is the thread-safe AddRef of the reference-count tables.** The tables are at 0xBF0DCC (normal),
+  0xBF0DD4 (thread-safe) and 0xBF0DC4 (null). Its body is identical to `GFxResource::AddRef`, so they share one
+  address.
+  - The 90 direct callers are GFxResource (or GFxMovieDef) users. Those units now call `GFxResource::AddRef`.
+  - The real `GRefCountBaseImpl::AddRef` is inline, through the table.
+  - For addr-lib-agent: 0x00419120 is named `GRefCountBaseImpl::AddRef`, but it is `GFxResource::AddRef` folded
+    with the thread-safe table's AddRef.
+- **GImage.cpp mixed two units.** The copy constructors at 0x00407CD0 and 0x00407D90 are engine-emitted (/EHsc),
+  and the rest is the SDK's GImage.cpp (no EH). They are split: `0x00407CD0_GImage_GImage.cpp` holds the copy
+  constructors.
+
+## Measurement (whole reach against master's own results)
+
+Master merged: 252f05e3d, exported and checked by its own tools. The reach is 915 units: every unit reaching a
+changed header (including gfx/GRefCount.h and gfx/GTypes.h), plus every changed source.
+
+- **Master:** 1804 functions MATCH. Four of them are the GStandardBlockAllocator functions, which now match in
+  GStandardAllocator_sys_unit.cpp.
+- **Branch:** 1801 functions MATCH. Counting the 4 that moved, 10 functions are lost and none gained.
+- **Stand-ins:** 0 added. About 255 private class copies and 5 renaming defines are removed.
+
+Fixed since the first report (10 of 21):
+
+- **3 prototype-registration units:** the held pointer is now plain, and the lookup holds a real pointer.
+- **GFxASMouseListener (2) and the 2 GFxMeshSet users:** SDK include, and a global placement new.
+- **GFxFontResource's destructor:** the GPtr member now releases the font.
+- **0x0090BC40:** retyped to GFxResource.
+- **0x00953A30:** its release object is now based on GRefCountBaseImpl.
+- **0x009C79E0 and 0x009A8470:** a cast for `InitNewRefCountMem`.
+
+0x009A20C0 now matches. Its two allocations are the SDK's plain `new` (class operator new, which writes the keys), and the unit carries the SDK flags without /EHsc.
+
+Still lost (10 functions, 9 units). None of these is proven impossible yet:
+
+| Unit | What is left |
+|---|---|
+| GFxFontResource constructors 0x00960270 and 0x00960330 | The original stores the derived vftable and pFont=0 before reading the argument. On the real GPtr both stores sink below the argument test, so the code is the same length but scheduled differently. The private GPtr's volatile store held them in place. The SDK form of this constructor is not found yet. |
+| GUI 0x00517C50 and 0x0051A5D0 | GPtr temporaries over GFxMovieView and GImageInfoBase need the complete types. Those come from the SDK player headers, which conflict with the root GFxState.h and GFxResource.h until those move. |
+| 0x0095B200 | GPtr over a private pair type that has no Release. |
+| 0x00981B70 | A private RetainedSlot with `Set`. |
+| 0x009B8570 | A private two-argument GPtr constructor. |
+| 0x00985B50 | GetImageDesc returns through a GPtr temporary (66 bytes in the exe; the plain form is 19). |
+| 0x0098BC90 | 10 bytes short. |
+| 0x009256D0 | A jump label is off by 2. |
+
+Tools used (in `scratch/sg/`, not committed): `sg.py` (survey, reach, parallel check), `fwd.py` (forwarders),
+`strip.py` (removes private copies), `ren.py` with `rules*.py` (rewrites), `noeh.py`, `fnset.py` (function-level
+comparison), `final_reach.py`.

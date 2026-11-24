@@ -1,6 +1,6 @@
+#include "gfx/GRefCount.h"
 #include "../../include/GFxMoviePreloadTask.h"
 
-class GMemory { public: static void __stdcall Free(void*); };
 
 struct Args { int type; RefData* first; RefData* second; };
 
@@ -33,4 +33,4 @@ void GFxMoviePreloadTask::FUN_009521F0() {
 }
 
 #include <new>
-void ConstructGFxMoviePreloadTask(void* memory) { new (memory) GFxMoviePreloadTask; }
+void ConstructGFxMoviePreloadTask(void* memory) { ::new(memory) GFxMoviePreloadTask; }

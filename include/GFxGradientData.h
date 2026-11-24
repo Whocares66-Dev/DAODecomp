@@ -1,7 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
 
-namespace GMemory { void __stdcall Free(void* ptr); }
 
 class GFxGradientData : public GRefCountBase<GFxGradientData> {
 public:

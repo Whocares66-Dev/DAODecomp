@@ -1,6 +1,5 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
-namespace GMemory { void __stdcall Free(void*); }
 struct Callback;
 struct Callbacks { void (__fastcall *add)(Callback*); void (__fastcall *release)(Callback*, int); };
 struct Callback { int a,b; Callbacks* ops; };

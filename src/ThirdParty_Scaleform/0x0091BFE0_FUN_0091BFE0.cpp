@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #define _interlockedbittestandset crt_interlockedbittestandset
 #define _interlockedbittestandreset crt_interlockedbittestandreset
@@ -13,7 +14,7 @@
 struct GLock { void Lock(); void Unlock(); };
 __forceinline void* AllocateFontData() throw() {
  void* p=GMemory::Alloc(0x48);
- if (p) { ((GFxFontData*)p)->unk4=0x56471e89; ((GFxFontData*)p)->unk8=0x9fe1234a; }
+ if (p) { ((GFxFontData*)p)->RefCount = GFC_REFCOUNT_KEY1; ((GFxFontData*)p)->pRefCountImpl = (GRefCountImpl*)UPInt(GFC_REFCOUNT_KEY2); }
  return p;
 }
 struct Pair { GFxResource* resource; int value; };
@@ -38,7 +39,7 @@ bool State::FUN_0091BFE0(Entries* entries) {
   if (pair.resource) pair.resource->Release();
   pair.resource = (GFxResource*)p;
   { const char* name=entry->name+12; _ReadWriteBarrier(); FUN_0091B9A0(entry->key, &pair.resource, (int)name); }
-  ((RefOps*)font->unk8)->release(font, 0);
+  font->Release();
   if (pair.resource) pair.resource->Release();
  } while (++i < entries->count);
  lock.Lock();

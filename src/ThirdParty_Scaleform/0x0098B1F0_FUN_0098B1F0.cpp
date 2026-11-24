@@ -8,9 +8,9 @@ struct Table { unsigned count, mask; Value entries[1]; };
 Value* __fastcall FUN_009869A0(Value*, void*, const Value*);
 struct TempRef {
  GFxTextFormat* p;
- __forceinline TempRef(GFxTextFormat* q) : p(q) { if(p) reinterpret_cast<RefOps*>(p->unk8)->addRef(p); }
- __forceinline ~TempRef() throw() { if(p) reinterpret_cast<RefOps*>(p->unk8)->release(p,0); }
- __forceinline void Assign(GFxTextFormat*& to) const throw() { if(p) reinterpret_cast<RefOps*>(p->unk8)->addRef(p); if(to) reinterpret_cast<RefOps*>(to->unk8)->release(to,0); to=p; }
+ __forceinline TempRef(GFxTextFormat* q) : p(q) { if(p) p->AddRef(); }
+ __forceinline ~TempRef() throw() { if(p) p->Release(); }
+ __forceinline void Assign(GFxTextFormat*& to) const throw() { if(p) p->AddRef(); if(to) to->Release(); to=p; }
 };
 struct TableRef { Table* p; void FUN_00989BD0(unsigned); void FUN_0098B1F0(GFxTextFormat* const*, unsigned); };
 // Inserts a text format into the hash table.
@@ -24,11 +24,11 @@ void TableRef::FUN_0098B1F0(GFxTextFormat* const* value, unsigned hash) {
     Value* entry = &p->entries[hash];
     if (entry->next == -2) {
         GFxTextFormat* v = *value;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
+        if (v) v->AddRef();
         entry->next = -1;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->addRef(v);
+        if (v) v->AddRef();
         entry->format = v;
-        if (v) reinterpret_cast<RefOps*>(v->unk8)->release(v, 0);
+        if (v) v->Release();
     } else {
         unsigned freeIndex = hash;
         do { freeIndex = (freeIndex + 1) & p->mask; } while (p->entries[freeIndex].next != -2);

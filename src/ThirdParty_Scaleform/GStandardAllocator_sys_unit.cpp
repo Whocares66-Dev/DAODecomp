@@ -54,11 +54,13 @@ void GAllocator::FreeAligned(void *memBlockArg)
     Free( ((UByte*)memBlockArg) - offsetVar);
 }
 
+// FUNCTION: 0x0041B2F0
 GStandardBlockAllocator::GStandardBlockAllocator()
 {
     GMemUtil::Set(&Stats, 0, sizeof(GAllocatorStats));
 }
 
+// FUNCTION: 0x0041AA50
 void GStandardBlockAllocator::Free(void *memArg)
 {
 #ifdef GFC_OS_WIN32
@@ -68,6 +70,7 @@ void GStandardBlockAllocator::Free(void *memArg)
 #endif
 }
 
+// FUNCTION: 0x0041AA70
 void* GStandardBlockAllocator::Alloc(UPInt sizeArg)
 {
 #ifdef GFC_OS_WIN32
@@ -77,6 +80,7 @@ void* GStandardBlockAllocator::Alloc(UPInt sizeArg)
 #endif
 }
 
+// FUNCTION: 0x0041AA90
 void* GStandardBlockAllocator::Realloc(void *memArg, UPInt sizeArg)
 {
 #ifdef GFC_OS_WIN32

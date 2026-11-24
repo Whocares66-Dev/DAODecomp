@@ -42,11 +42,11 @@ public:
 
 
 __forceinline unsigned int ResourceHeader::GFxImageResource::GetWidth() {
-    GImageInfo* p = (GImageInfo*)image.pObject;
+    GImageInfo* p = (GImageInfo*)image.GetPtr();
     return p ? p->vfunction2() : 0;
 }
 __forceinline unsigned int ResourceHeader::GFxImageResource::GetHeight() {
-    GImageInfo* p = (GImageInfo*)image.pObject;
+    GImageInfo* p = (GImageInfo*)image.GetPtr();
     return p ? p->vfunction3() : 0;
 }
 
@@ -141,7 +141,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
             unsigned int uVar5 = b->GetHeight();
             int uVar6 = b->GetWidth();
             tex->InitTextureFromResource(&handle, uVar6, uVar5);
-            GImageInfo* image = (GImageInfo*)b->image.pObject;
+            GImageInfo* image = (GImageInfo*)b->image.GetPtr();
             image->SetTexture(tex, image->vfunction2(), image->vfunction3());
 
         }

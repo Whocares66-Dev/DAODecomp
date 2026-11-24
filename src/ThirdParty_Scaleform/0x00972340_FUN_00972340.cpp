@@ -5,9 +5,6 @@ namespace GlobalContextHeader {
 }
 using GlobalContextHeader::GASGlobalContext;
 #include "GASObjectInterface.h"
-namespace GMemory {
-    void* __stdcall Alloc(unsigned size);
-}
 
 struct RefCountOps {
     void (__thiscall *add)(GRefCountBaseImpl*);
@@ -21,7 +18,7 @@ struct Ptr {
     __forceinline operator GRefCountBaseImpl*() const throw() { return p; }
     ~Ptr() throw() {
         if (p)
-            ((RefCountOps*)p->unk8)->release(p, 0);
+            p->Release();
     }
 };
 
@@ -140,7 +137,7 @@ int* FUN_00972340(Unknown980BD0* __restrict target, GASGlobalContext* volatile i
 
     GRefCountBaseImpl* obj = proto;
     if (obj)
-        ((RefCountOps*)obj->unk8)->add(obj);
+        obj->AddRef();
     {
         tmp = obj;
         type = 9;
@@ -148,7 +145,7 @@ int* FUN_00972340(Unknown980BD0* __restrict target, GASGlobalContext* volatile i
         f.params.obj = &tmp;
         ((Table*)&env->m270)->FUN_00928250(&f.params);
         if (tmp)
-            ((RefCountOps*)tmp->unk8)->release(tmp, 0);
+            tmp->Release();
     }
 
     GASObject* global = (GASObject*)env->o290;
@@ -161,7 +158,7 @@ int* FUN_00972340(Unknown980BD0* __restrict target, GASGlobalContext* volatile i
     if (*(unsigned char*)&helper >= 5)
         ((Value*)&helper)->FUN_00983360();
     if (obj)
-        ((RefCountOps*)obj->unk8)->release(obj, 0);
+        obj->Release();
     return *(int* volatile*)&target;
 }
 
