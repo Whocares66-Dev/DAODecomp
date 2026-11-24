@@ -4,6 +4,7 @@
 #include "Gff4/TemplateView.h"
 #include "CRules.h"
 #include "C2DASource.h"
+#include "LocString.h"
 
 // Retain the original out-of-line string operations with the verified layout.
 
@@ -17,28 +18,6 @@ public:
     ECBase::ECString ToLowerAscii();
 };
 
-class LocString {
-public:
-    LocString();
-    LocString(unsigned int stringId);
-    LocString& operator=(const LocString& other);
-    __forceinline LocString* CopyTo(LocString* d) const {
-        d->resolved = resolved;
-        d->stringId = stringId;
-        d->text = text;
-        d->tlkFlag = tlkFlag;
-        d->hasText = hasText;
-        d->isLiteral = isLiteral;
-        return d;
-    }
-    unsigned char resolved;
-    char pad0[3];
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-};
 
 extern CRules* g_rules;
 

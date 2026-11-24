@@ -1,11 +1,6 @@
 // Candidate for 0x00642C70 SaveGame::SlotPrefix.
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-};
-}
+#include "ECBase/ECString.h"
 
 class SaveGame {
 public:
@@ -18,19 +13,19 @@ void* __cdecl SaveGame::SlotPrefix(void* outString, int kind)
     volatile int tmp = 0;
     switch (kind) {
     case 0:
-        ((std::wstring*)outString)->std::wstring::wstring(L"Slot_");
+        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"Slot_");
         return outString;
     case 1:
-        ((std::wstring*)outString)->std::wstring::wstring(L"AutoSave_");
+        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"AutoSave_");
         return outString;
     case 2:
-        ((std::wstring*)outString)->std::wstring::wstring(L"QuickSave_");
+        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"QuickSave_");
         return outString;
     case 3:
-        ((std::wstring*)outString)->std::wstring::wstring(L"PostCampaign_");
+        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"PostCampaign_");
         return outString;
     default:
-        ((std::wstring*)outString)->std::wstring::wstring(L"");
+        ((ECBase::ECString*)outString)->ECBase::ECString::ECString(L"");
         return outString;
     }
 }

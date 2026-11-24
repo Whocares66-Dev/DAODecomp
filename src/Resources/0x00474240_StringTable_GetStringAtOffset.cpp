@@ -1,9 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-};
-}
+#include "ECBase/ECString.h"
 
 class StringTable {
 public:
@@ -21,6 +16,6 @@ void* __cdecl StringTable::GetStringAtOffset(void* out, void* blob, int offset)
         s = (const wchar_t*)(*(int*)((char*)blob + 8) + 4 + offset);
     else
         s = L"";
-    ((std::wstring*)out)->std::wstring::wstring(s);
+    ((ECBase::ECString*)out)->ECBase::ECString::ECString(s);
     return out;
 }
