@@ -35,8 +35,7 @@ bool C2DASource::FindRowAndColumn(unsigned int rowId, unsigned int columnHash, i
 }
 
 // From src/Resources/0x004EBD50_C2DASource_C2DASource.cpp
-// FUNCTION: 0x004EBD50
-C2DASource::~C2DASource() {}
+// FUNCTION: 0x004EBD50 C2DASource::~C2DASource
 
 // From src/Resources/0x004ECD50_C2DASource_GetIntByRowIndex.cpp
 // FUNCTION: 0x004ECD50
