@@ -1,10 +1,6 @@
 #pragma once
 
-// VC8 containers are complete in the registry implementation.
-namespace std {
-template<class T> class allocator;
-template<class T, class A> class _Vector_val;
-}
+#include <vector>
 
 namespace Messages {
 struct ClassInfo;
