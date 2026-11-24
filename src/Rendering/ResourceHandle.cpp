@@ -1,13 +1,13 @@
-#include "../../include/ResourceHandle.h"
+#include "Multithreading/SynchSafePointer.h"
 #include "Multithreading/SynchSafePointerListBase.h"  // verified class header (tools/adopt.py)
 
-namespace Multithreading {
+namespace Graphics { class Texture; }
 
-}
-
-// From src/Rendering/0x004F4710_ResourceHandle_operator.cpp
+// SynchSafePointer<T>::operator=: one body for every T whose virtual SynchSafePointerListBase sits behind the target's
+// vbtable at +4 (the linker folds the instantiations); defined here for its first user, FBTextureResource's texture.
 // FUNCTION: 0x004F4710
-ResourceHandle& ResourceHandle::operator=(const ResourceHandle& other) {
+template<class T>
+Multithreading::SynchSafePointer<T>& Multithreading::SynchSafePointer<T>::operator=(const SynchSafePointer& other) {
 	if (target != other.target) {
 		if (target != 0) {
 			int* vbt = *(int**)((char*)target + 4);
@@ -26,3 +26,5 @@ ResourceHandle& ResourceHandle::operator=(const ResourceHandle& other) {
 	}
 	return *this;
 }
+template Multithreading::SynchSafePointer<Graphics::Texture>&
+Multithreading::SynchSafePointer<Graphics::Texture>::operator=(const Multithreading::SynchSafePointer<Graphics::Texture>&);

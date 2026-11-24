@@ -1,14 +1,22 @@
 #pragma once
 
 namespace Multithreading {
+// A pointer registered with the target's SynchSafePointerList (the target's virtual SynchSafePointerListBase), strong
+// or weak. 8 bytes: the target, then the weak byte. Members are out of line per T (one copy per instantiation, often
+// folded); the addresses are one instance each.
 template<class T>
 class SynchSafePointer {
 public:
     T* target;
     bool weak;
     SynchSafePointer(void* object);  // 0x00534A70 (registers this holder with the object's list)
-    void CopyFrom(const SynchSafePointer& other);
-    void Release();
+    void CopyFrom(const SynchSafePointer& other);  // 0x004F71A0
+    void Release();  // 0x00538F30
+    void MakeWeak();  // 0x004FA0E0 (sets the weak byte and releases the strong count)
+    void CommitReference();  // 0x00572810 (a weak pointer becomes strong and acquires the strong count)
+    T* Get();  // 0x004621C0 (folded: mov eax,[ecx])
+    bool operator==(const SynchSafePointer& other) const;  // 0x00569130
+    __forceinline bool IsValid() const { return target != 0; }
     SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); }
     SynchSafePointer& operator=(const SynchSafePointer& other);  // 0x004F4710 (the address library: ResourceHandle::operator=)
     ~SynchSafePointer() { Release(); }
