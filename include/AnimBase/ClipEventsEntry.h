@@ -11,6 +11,7 @@ namespace AnimBase {
 class ClipEventsEntry {
 #endif
 public:
+    ClipEventsEntry(const ECBase::ECString& clipName, unsigned int id);  // 0x00A385B0
     ~ClipEventsEntry();
     int GetEventTimeMs(int eventId);
     void* listData;
