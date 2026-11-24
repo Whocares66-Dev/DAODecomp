@@ -24,8 +24,6 @@ namespace Umbra { class Object { public: void setObjectToCellMatrix(const void*)
 
 namespace Math {
 __declspec(align(16)) struct Vec3f { float x, y, z; };
-// Trivial matrix storage avoids introducing calls to the out-of-line constructor.
-__declspec(align(16)) struct TransformStorage { Vector4f row0, row1, row2, row3; };
 }
 
 #include "GraphicsStructures/Object.h"
@@ -83,10 +81,10 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         s.x = scale;
         s.y = scale;
         s.z = scale;
-        Math::TransformStorage m;
+        Math::ObjectNodeMatrix4x4f m;
         Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)&m, &orientation.x, &place.x, &s.x);
         if (rootNode != 0) {
-            Math::TransformStorage cell;
+            Math::ObjectNodeMatrix4x4f cell;
             rootNode->UpdateWorldTransform(&m, &m, ((Math::Matrix4x4f*)&m)->InverseScaled((float*)&cell, &s.x));
         }
     }
@@ -115,16 +113,16 @@ done:
         Math::Vector4f center(0.0f, 0.0f, 0.0f);
         if (GetWorldBoundingSphere(&center, &radius)) {
             proxy = (Umbra::Object*)((UmbraProxy*)umbraProxy)->first;
-            Math::TransformStorage m2;
+            Math::ObjectNodeMatrix4x4f m2;
             Math::Vec3f rs;
             rs.x = radius;
             rs.y = radius;
             rs.z = radius;
             Math::Matrix4x4f::FromScale((float*)&m2, &rs.x);
-            m2.row3.x = center.x;
-            m2.row3.y = center.y;
-            m2.row3.z = center.z;
-            Math::TransformStorage cell = m2;
+            m2.m30 = center.x;
+            m2.m31 = center.y;
+            m2.m32 = center.z;
+            Math::ObjectNodeMatrix4x4f cell = m2;
             proxy->setObjectToCellMatrix((float*)&cell);
             if (((UmbraProxy*)umbraProxy)->second != 0)
                 ((Umbra::Object*)((UmbraProxy*)umbraProxy)->second)->setObjectToCellMatrix((float*)&cell);
