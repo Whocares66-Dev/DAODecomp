@@ -238,7 +238,7 @@ void* GetSharedTarget(void* name);
 }
 
 namespace Renderer {
-void RegisterSharedTarget(void* name, ResourceHandle* handle);
+void RegisterSharedTarget(void* name, Multithreading::SynchSafePointer<int>* handle);
 }
 
 namespace Renderer {
@@ -420,7 +420,7 @@ void Renderer::FBRenderTargetResource::AdoptShared(void* sharedHandle)
             D3DDevice* dev = mgr->vf1C();
             void* attr = ((SmartData::Attribute*)((Stub*)sharedHandle)->GetDword_0x0())->Get();
             unk54 = (Graphics::RenderTarget*)dev->vfD4(attr, 0, unk50);
-            ((ResourceHandle*)&sync58)->operator=(sharedHandle);
+            sync58 = *(const Multithreading::SynchSafePointer<int>*)sharedHandle;
             unsigned uVar4 = unk54->vf04();
             unsigned uVar5 = unk54->vf08();
             unk4C |= 8;
@@ -462,7 +462,7 @@ bool Renderer::FBRenderTargetResource::Create()
         AppendText::Member appendText = AppendText::Bind(&std::operator+);
         AppendNumber::Member appendNumber = AppendNumber::Bind(&FUN_004C3580);
         AssignTarget(tm, (((GetName().*appendText)(L"_FBE")).*appendNumber)(cnt), fB, fA);
-        if (((ResourceHandle*)&sync58)->target != 0) {
+        if (sync58.target != 0) {
             AttrObj* o = ((SmartData::Attribute*)((Stub*)&sync58)->GetDword_0x0())->Get();
             if (o != 0) {
                 unk54 = o->vf48();
@@ -475,7 +475,7 @@ bool Renderer::FBRenderTargetResource::Create()
             *(float*)&unk54->pad0[1] = unk38;
         }
         if (unk4C & 0x10) {
-            RegisterSharedTarget(&GetName(), (ResourceHandle*)&sync58);
+            RegisterSharedTarget(&GetName(), &sync58);
         }
         if (dirty && (unk4C & 0x80) != 0) {
             AddClearedResource(this);
