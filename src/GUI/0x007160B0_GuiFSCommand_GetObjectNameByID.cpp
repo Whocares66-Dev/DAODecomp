@@ -1,6 +1,6 @@
 // Candidate for 0x007160B0 GuiFSCommand::GetObjectNameByID.
 
-#include <sstream>
+#include "WideStringStream.h"
 #define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
 
@@ -27,10 +27,7 @@ public:
     static void GetObjectNameByID(GuiMovie* movie, const char* name);
 };
 
-// LTCG: the exe constructs the wstringstream by calling 0x004D2A20 with no arguments, a whole-program
-// specialization of basic_stringstream(openmode) with the mode and the virtual-base flag folded in; per file VC8
-// pushes both (4 bytes more, which shifts the rest). Otherwise this compiles to the original. Set aside for the
-// whole-program build instead of matching through a fake stream class.
+// The stream is the engine's WideStringStream (constructor 0x004D2A20 and destructor 0x004D2640, out of line).
 // FUNCTION: 0x007160B0
 void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
 {
@@ -42,11 +39,10 @@ void GuiFSCommand::GetObjectNameByID(GuiMovie* movie, const char* name)
         int unkC;
     } v;
     ECBase::ECString tmp(name);
-    std::wstringstream ss;
-    ss.clear();
+    WideStringStream ss;
     ss << name;
     id = 0xffffffff;
-    ss >> id;
+    ss.stream >> id;
     int obj = g_clientExoApp->GetObjectById(id);
     ECBase::ECString result(L"");
     if (obj != 0) {

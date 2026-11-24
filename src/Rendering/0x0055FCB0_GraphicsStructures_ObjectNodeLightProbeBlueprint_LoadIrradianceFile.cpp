@@ -1,6 +1,5 @@
 #include <windows.h>
-#include <sstream>
-#include "ECBase/ECString.h"
+#include "WideStringStream.h"
 
 // Resources.h still carries legacy dependency declarations; keep them local
 // to that header so the verified ECString and standard library remain canonical.
@@ -20,14 +19,6 @@ basic_istream<wchar_t, char_traits<wchar_t> >::operator>>(float&);
 
 extern int DAT_00AF046C;
 
-class WideStringStream {
-public:
-    WideStringStream();
-    ~WideStringStream();
-    void* ResetWideStringStream(ECBase::ECString s);
-private:
-    std::wstringstream stream;
-};
 
 namespace GraphicsStructures {
 class ObjectNodeLightProbeBlueprint {
@@ -62,19 +53,19 @@ bool GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadIrradianceFile(void*
         float* p = irradianceRed;
         int n = 16;
         do {
-            (*reinterpret_cast<std::wistream*>(&ss)) >> *p;
+            ss.stream >> *p;
             ++p;
         } while (--n != 0);
         p = irradianceGreen;
         n = 16;
         do {
-            (*reinterpret_cast<std::wistream*>(&ss)) >> *p;
+            ss.stream >> *p;
             ++p;
         } while (--n != 0);
         p = irradianceBlue;
         n = 16;
         do {
-            (*reinterpret_cast<std::wistream*>(&ss)) >> *p;
+            ss.stream >> *p;
             ++p;
         } while (--n != 0);
         return true;

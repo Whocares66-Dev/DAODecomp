@@ -1,20 +1,9 @@
 #include <new>
 #include <xmmintrin.h>
-// Keep the shared string header's standard-library types distinct from
-// the legacy XML string and stream ABI used by this reader.
-#define ios_base VerifiedIosBase
-#define basic_stringstream VerifiedStringStream
-#include "ECBase/ECString.h"
-#undef basic_stringstream
-#undef ios_base
+#include "WideStringStream.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatRef.h"
 #include "XML_Document_Node.h"
-namespace std {
-class ios_base { public: int pad[0x22]; ~ios_base(); };
-template<class C, class T=char_traits<C>, class A=allocator<C> > class basic_stringstream : public ios_base { public: basic_stringstream(); };
-}
-class WideStringStream { public: void* ResetWideStringStream(ECBase::ECString s); };
 // Retain a character buffer so MSVC applies the legacy stack protection.
 // All string operations use the XML header's string declaration.
 class String { public:
@@ -64,11 +53,11 @@ void GraphicsStructures::ReadXMLJointSpherical(XML_Document_Node* node, Gff4::Fl
  text=node->GetAttribute(L"TwistSpring",g_emptyString);
  twistSpring.x=0; twistSpring.y=0; twistSpring.z=0;
  if (!text.length) twistSpring.simd=Vector3::Zero().simd; else ParseVector3Text(text,&twistSpring.x);
- std::basic_stringstream<wchar_t> stream;
+ WideStringStream stream;
  struct { Vector3 a,b; } limits;
  Vector3& a=limits.a; Vector3& b=limits.b;
  a.Vector3::Vector3(Vector3::UnitZ()); b.Vector3::Vector3(Vector3::UnitZ());
- ((WideStringStream*)&stream)->ResetWideStringStream(node->GetAttribute(L"TwistLimit",g_emptyString));
+ stream.ResetWideStringStream(node->GetAttribute(L"TwistLimit",g_emptyString));
  ReadVector3FromStream(&stream,&a.x); ReadVector3FromStream(&stream,&b.x);
  unsigned mode=0; int m=((String*)&node->GetAttribute(L"PROJECTIONMODE",g_emptyString))->WideToLong();
  switch(m) { case 0: mode=0; break; case 1: mode=1; break; }

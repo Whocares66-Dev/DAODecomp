@@ -1,5 +1,4 @@
-#include <sstream>
-#include <StdWString.h>
+#include "WideStringStream.h"
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
 __forceinline LocString& LocString::operator=(const LocString& src) {
@@ -11,10 +10,6 @@ __forceinline LocString& LocString::operator=(const LocString& src) {
     isLiteral = src.isLiteral;
     return *this;
 }
-
-// 0x0050F440: writes the string into the stream and returns it. Under the whole-program build the stream comes in ecx
-// (an LTCG convention, see CLAUDE.md); per file it is a plain argument.
-std::wstringstream* ResetWideStringStream(std::wstringstream* ss, ECBase::ECString s);
 
 class Conversation {
 public:
@@ -41,16 +36,12 @@ public:
     Conversation* conversation;
     ECBase::ECString GetReplyIconLabel(int icon);
     void AddResponse(int reply_index);
-    __forceinline void WriteReplyIcon(std::wstringstream& ss, int icon) {
+    __forceinline void WriteReplyIcon(WideStringStream& ss, int icon) {
         if (icon > 0) {
-            ss.clear();
-            ss << "(";
-            std::wstringstream* out = ResetWideStringStream(&ss, GetReplyIconLabel(icon));
-            out->clear();
-            *out << ") ";
+            *(ss << "(").ResetWideStringStream(GetReplyIconLabel(icon)) << ") ";
         }
     }
-    __forceinline void LogResponse(std::wstringstream& ss) {
+    __forceinline void LogResponse(WideStringStream& ss) {
         if (Stub::ReturnFalse())
             ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
                 L"RESREF: %ls REPLY: %ls", conversation->GetString_0x0().c_str(), ss.str().c_str());
@@ -60,19 +51,17 @@ __forceinline void CopyReply(Conversation*& conversation, int reply_index, LocSt
     if (reply_index != -1)
         text = conversation->GetLineLocString(reply_index);
 }
-// LTCG: the exe builds the wstringstream with an argument-free call to 0x004D2A20 (a whole-program specialization
-// of the constructor) and passes it to ResetWideStringStream 0x0050F440 in ecx; per file both are ordinary calls.
-// Otherwise written as the original; set aside for the whole-program build instead of matching through fake streams.
+// The stream is the engine's WideStringStream (constructor 0x004D2A20, Reset 0x0050F440 with the stream in ecx).
 // FUNCTION: 0x00690810
 void GameModeDialog::AddResponse(int reply_index)
 {
     LocString text;
     CopyReply(conversation, reply_index, text);
     if (text.GetText()->size() != 0) {
-        std::wstringstream ss;
+        WideStringStream ss;
         int icon = conversation->GetLineIcon(reply_index);
         WriteReplyIcon(ss, icon);
-        ResetWideStringStream(&ss, *text.GetText());
+        ss.ResetWideStringStream(*text.GetText());
         conversationData.AddResponse(&ss.str(), icon);
         LogResponse(ss);
     } else if (continueWaitsForClick) {

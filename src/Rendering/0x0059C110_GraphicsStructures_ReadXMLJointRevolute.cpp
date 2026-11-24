@@ -1,8 +1,6 @@
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
-#include <istream>
-#include <ostream>
-#include <sstream>
+#include "WideStringStream.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatRef.h"
 // Only the attribute interface is needed here; the shared XML header still
@@ -10,11 +8,6 @@
 class XML_Document_Node { public:
  ECBase::ECString& GetAttribute(const ECBase::ECString&, ECBase::ECString&);
 };
-// Out-of-line lifetime wrappers preserve the no-argument constructor and
-// complete-object destructor calls, using the real VC8 stream implementation.
-class WideStringStream { std::wstringstream stream; public: WideStringStream(); ~WideStringStream(); void* ResetWideStringStream(ECBase::ECString s); };
-WideStringStream::WideStringStream() {}
-WideStringStream::~WideStringStream() {}
 class String: public ECBase::ECString { wchar_t gs[0]; public: String(const wchar_t* s):ECBase::ECString(s) {} int WideToLong(); float WideToFloat(); };
 extern ECBase::ECString g_emptyString;
 extern float g_jointLimitInfinity;
@@ -41,12 +34,12 @@ void GraphicsStructures::ReadXMLJointRevolute(XML_Document_Node* node, Gff4::Fla
  struct { Vector3 b,a; } limits;
  Vector3& a=limits.a; Vector3& b=limits.b;
  a.Vector3::Vector3(Vector3::UnitZ()); b.Vector3::Vector3(Vector3::UnitZ());
- ((WideStringStream*)&stream)->ResetWideStringStream(node->GetAttribute(String(L"Limit"),g_emptyString));
+ stream.ResetWideStringStream(node->GetAttribute(String(L"Limit"),g_emptyString));
  ReadVector3FromStream(&stream,&a.x); ReadVector3FromStream(&stream,&b.x);
  struct { float velocity,distance,force; } values;
  float& velocity=values.velocity; float& distance=values.distance; float& force=values.force;
  force=g_jointLimitInfinity; velocity=0; unsigned char freeSpin=0;
- ((WideStringStream*)&stream)->ResetWideStringStream(node->GetAttribute(String(L"Motor"),g_emptyString));
+ stream.ResetWideStringStream(node->GetAttribute(String(L"Motor"),g_emptyString));
  ReadFloatFromStream(&stream,&force); ReadFloatFromStream(&stream,&velocity); ReadByteFromStream(&stream,&freeSpin);
  Vector3 spring; unsigned mode;
  { float angle;

@@ -1,33 +1,17 @@
-#include <string>
-template<> std::basic_string<wchar_t>::basic_string();
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template<> std::basic_string<wchar_t>::~basic_string();
-namespace std {
+#include "WideStringStream.h"
 
-template<class C, class T, class A>
-struct basic_stringstream {
-    int pad[0x22];
-    basic_stringstream();
-    ~basic_stringstream();
-};
-}
-
-class WideStringStream {
-public:
-    void* ResetWideStringStream(std::wstring s);
-};
-
+// The text readers are __thiscall members of the stream-reading object (library: GraphicsStructures::*); this unit
+// keeps its own declaration of that class until it has a header.
 class GraphicsStructures {
 public:
-    void ReadIntListFromStream(void* stream, void* intVector);
-    void ParseIntListText(void* text, void* intVector);
+    void ReadIntListFromStream(WideStringStream* stream, void* intVector);
+    void ParseIntListText(const ECBase::ECString& text, void* intVector);
 };
 
 // FUNCTION: 0x005B4540
-void GraphicsStructures::ParseIntListText(void* text, void* intVector)
+void GraphicsStructures::ParseIntListText(const ECBase::ECString& text, void* intVector)
 {
-    std::basic_stringstream<wchar_t, int, int> ss;
-    WideStringStream* ops = (WideStringStream*)&ss;
-    ops->ResetWideStringStream(*(std::wstring*)text);
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
     this->ReadIntListFromStream(&ss, intVector);
 }
