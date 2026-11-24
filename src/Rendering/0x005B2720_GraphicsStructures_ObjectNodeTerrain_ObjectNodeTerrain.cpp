@@ -6,10 +6,7 @@
 
 // The light registers and node transforms use different vector declarations.
 #include <vector>
-// LightState.h still declares its own std::vector; keep it apart from the real one.
-#define vector LightStateVector
 #include "Renderer/LightState.h"
-#undef vector
 
 // ObjectNode carries partial declarations for its aligned transforms and bounds.
 #include "GraphicsStructures/ObjectNode.h"

@@ -2,9 +2,7 @@
 #include <xmmintrin.h>
 #include "Math/Sphere.h"
 #include "Math/Matrix4x4f.h"
-#define vector LightStateVector
 #include "Renderer/LightState.h"
-#undef vector
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"

@@ -92,14 +92,17 @@ public:
     void Clear();
     void Clear(bool release);
     void Resize(unsigned int count);
-    void RemoveAt(unsigned int index);
+    void RemoveAt(unsigned int index);  // 0x00A478E0 (<Vector3>)
+    // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out of line, erases `count` elements from
+    // index (clamped to the end) when the start is set and the index is below the size
+    void RemoveRange(unsigned int index, unsigned int count);
     // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>> 0x0062B140 has the same body with an 8-byte
     // stride): __thiscall, ret 4, the value passed by address; the index of the first equal element, or -1.
     int IndexOf(const T& value);
     // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address: IndexOf, else the count (null start tested first)
     // and push_back; returns the element's index
     int FindOrAppend(const T& value);
-    static void __cdecl Reset(void* vec);
+    static void __cdecl Reset(int first, void* vec);  // the first argument is unused (0x004ACAC0: vec is read at +0x28 past its own frame)
     // 0x0071D410 (one folded body; the library calls it std::vector<unsigned int>::append): __thiscall, ret 4, the other
     // array by address; appends its elements (ItemLocation::MoveItemList adds a move's displaced items to its own).
     void append(const ECDynArray* other);
