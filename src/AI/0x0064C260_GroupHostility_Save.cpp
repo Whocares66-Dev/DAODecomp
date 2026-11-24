@@ -6,11 +6,8 @@
 #define vector RootedFileVector
 #include "Gff4/RootedFile.h"
 #undef vector
-// HostilityRow exposes only an opaque schema pointer; isolate its schema model.
 extern "C" void __cdecl _invalid_parameter_noinfo();
-#define Gff4 HostilityRowSchema
 #include "HostilityRow.h"
-#undef Gff4
 
 
 __forceinline void AddFieldInline(Gff4::Template* parent, unsigned int id, unsigned int v) { parent->AddField(id, Gff4::FieldType(v)); }

@@ -3,6 +3,7 @@
 void operator delete(void* p);
 
 #include "ECBase/ECDynArray.h"
+#include "Gff4/Template.h"
 
 // out of line in the exe
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
