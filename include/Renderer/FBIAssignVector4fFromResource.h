@@ -1,13 +1,7 @@
 #pragma once
 #include "Renderer/FrameBufferInstruction.h"
 
-namespace Math {
-class VectorUA4f {
-public:
-    VectorUA4f(const void* src);
-
-};
-}
+#include "Math/VectorUA4f.h"
 
 namespace Renderer {
 class FBIAssignVector4fFromResource : public Renderer::FrameBufferInstruction {

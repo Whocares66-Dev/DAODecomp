@@ -11,12 +11,8 @@
 #include "Graphics/MaterialArtVector4f.h"
 #undef vector
 #undef MaterialArtParameter
-#define MaterialArtParameter FloatParameter
 #include "Graphics/MaterialArtFloat.h"
-#undef MaterialArtParameter
-#define MaterialArtParameter MatrixParameter
 #include "Graphics/MaterialArtMatrix4x4f.h"
-#undef MaterialArtParameter
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Math/VectorUA4f.h"
 namespace Math {

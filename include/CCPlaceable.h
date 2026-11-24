@@ -919,7 +919,11 @@ public:
         unsigned int walkPatchCount;
         int walkCount;
     };
-    char pad_0698[0x24];
+    char pad_0698[0x10];  // +0x698 positionList: ECDynArray of 4-byte elements (element type not settled)
+    int roomId1;  // +0x6A8
+    int roomId2;  // +0x6AC
+    int doorMoving;  // +0x6B0 (set by ForScript_SetPlaceableState for a door; CPhysicsTriggerReport::OnTrigger tests it)
+    char pad_06B4[0x8];
     int treasureRank;  // +0x6BC
     int treasureCategory;  // +0x6C0
     unsigned int interactionMarker;  // +0x6C4
