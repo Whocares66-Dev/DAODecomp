@@ -1,19 +1,8 @@
 #include "ECBase/ECString.h"
-#include <vector>
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void* operator=(void* other);
-    static void __cdecl Reset(int first, void* vec);
-    int pad0;
-    int unk4;
-    int unk8;
-};
-}
+#include "ECBase/ECDynArray.h"
 
 // FUNCTION: 0x004ACAC0
 void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int first, void* vec)
 {
-    ((ECBase::ECDynArray<ECBase::ECString>*)vec)->operator=(&std::vector<ECBase::ECString>(0));
+    *(ECBase::ECDynArray<ECBase::ECString>*)vec = ECBase::ECDynArray<ECBase::ECString>(0);
 }
