@@ -4,20 +4,20 @@
 #pragma optimize("g",on)
 #undef throw
 
-__forceinline unsigned TraceSize(const std::wstring& s) { return s.size(); }
-__forceinline const wchar_t& TraceChar(const std::wstring& s, unsigned i) {
+__forceinline unsigned TraceSize(const ECBase::ECString& s) { return s.size(); }
+__forceinline const wchar_t& TraceChar(const ECBase::ECString& s, unsigned i) {
     if (!(i <= s.size())) _invalid_parameter_noinfo();
     return (s.c_str())[i];
 }
 namespace Console {
 class Console {
 public:
-    static bool __stdcall IsNotTraceCommand(const std::wstring& text);
+    static bool __stdcall IsNotTraceCommand(const ECBase::ECString& text);
 };
 }
 
 // FUNCTION: 0x00840FB0
-bool __stdcall Console::Console::IsNotTraceCommand(const std::wstring& text)
+bool __stdcall Console::Console::IsNotTraceCommand(const ECBase::ECString& text)
 {
     unsigned n = TraceSize(text);
     unsigned i = 0;
@@ -32,8 +32,8 @@ bool __stdcall Console::Console::IsNotTraceCommand(const std::wstring& text)
             c = 0;
     }
     if (n >= 5) {
-        std::wstring s = text.substr(0, 5);
-        if (((ECBase::ECString*)&s)->operator==(L"trace"))
+        ECBase::ECString s = text.CheckedSubstring(0, 5);
+        if (s == L"trace")
             return false;
     }
     return true;
