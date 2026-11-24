@@ -1,8 +1,10 @@
+#include "Physics/PhysicsObject.h"
 #include "../../include/GraphicsStructures/SpeedTreeInstance.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
+#include "Physics/IPhysicsScene.h"
 #include "Physics/BoxShapePrototype.h"
 
 class CSpeedWind {
@@ -194,15 +196,13 @@ void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
 // FUNCTION: 0x0052CF60
 void GraphicsStructures::SpeedTreeInstance::ReleasePhysics()
 {
-    if (physicsScene != 0) {
+    if (physicsObject != 0) {
         if (physicsActor != 0) {
-            physicsScene->vf14(physicsActor);
+            physicsObject->ReleaseActor(physicsActor);
             physicsActor = 0;
         }
-        if (physicsScene != 0) {
-            physicsScene->vf00(1);
-        }
-        physicsScene = 0;
+        delete physicsObject;
+        physicsObject = 0;
     }
     if (simulatableNode != 0) {
         delete simulatableNode;
@@ -337,11 +337,10 @@ void GraphicsStructures::SpeedTreeInstance::SetDrawDistance(unsigned char step)
 // FUNCTION: 0x005313E0
 void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
 {
-    if (physicsScene && !physicsActor) {
+    if (physicsObject && !physicsActor) {
         int n = model->GetNumCollisionObjects();
         if (n != 0) {
-            struct { Physics::RigidBodyPrototype proto; char reserved[8]; } storage;
-            Physics::RigidBodyPrototype& proto = storage.proto;
+            Physics::RigidBodyPrototype proto;
             V4 p;
             float dim[3];
             int type;
@@ -354,8 +353,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             dims.y = 0.0f;
             dims.z = 0.0f;
             Physics::ShapePrototype* shape = 0;
-            proto.tail.i50 = 2;
-            proto.tail.i60 = 5;
+            proto.unk50 = 2;
+            proto.unk60 = 5;
             for (int i = 0; i < n; i++) {
                 model->GetCollisionObject(i, &type, pos, dim, rot);
                 switch (type) {
@@ -387,10 +386,10 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             p.w = 1.0f;
             __declspec(align(16)) Math::VectorUA4f vec(&p);
             simulatableNode = new CInstancePhysicsNode((CInstance*)this, *(const Math::Vector3f*)&vec, &q2);
-            PhysicsScene* scene = physicsScene;
+            Physics::PhysicsObject* object = physicsObject;
             CSpeedTreeRT* tree = model;
-            char* name = (char*)tree + 0x1c8;
-            physicsActor = scene->Create(&proto, name, 0);
+            const ECBase::ECString& name = *reinterpret_cast<const ECBase::ECString*>((char*)tree + 0x1c8);
+            physicsActor = object->CreateActor(&proto, name, false);
             UpdateBoundingSphere();
         }
     }
@@ -406,7 +405,7 @@ void GraphicsStructures::SpeedTreeInstance::UpdateRenderTransform()
         Quaternion q;
         Quaternion::FromYawPitchRoll(&q, 0.0f, 0.0f, yaw);
         Math::Matrix4x4f::FromQuaternionTranslation(&m, &q, &position);
-        physicsActor->Slot3(&m);
+        physicsActor->SetGlobalPose((const float*)&m);
     }
 }
 
@@ -435,7 +434,7 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
 {
     scale = s;
     if (physicsActor != 0) {
-        physicsScene->vf14(physicsActor);
+        physicsObject->ReleaseActor(physicsActor);
         SimulatableNode* node = simulatableNode;
         if (node != 0) {
             delete node;
@@ -459,7 +458,7 @@ void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void* out, unsign
 
 // From src/Rendering/0x00531D00_GraphicsStructures_SpeedTreeInstance_SpeedTreeInstance.cpp
 // FUNCTION: 0x00531D00
-GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance(SpeedTreeModel* m, int id) : model(m), flags(3), serial(id), ownedBuffer(0), yaw(0), scale(1), windMatrixOffset(0), drawBillboard(0), billboardFade(1), lod(0), branchLod(0), frondLod(0), physicsScene(0), physicsActor(0), simulatableNode(0), billboardId(0xffff)
+GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance(SpeedTreeModel* m, int id) : model(m), flags(3), serial(id), ownedBuffer(0), yaw(0), scale(1), windMatrixOffset(0), drawBillboard(0), billboardFade(1), lod(0), branchLod(0), frondLod(0), physicsObject(0), physicsActor(0), simulatableNode(0), billboardId(0xffff)
 {
 
     unsigned int counter = s_windCounter;
@@ -490,21 +489,19 @@ bool GraphicsStructures::SpeedTreeInstance::AttachToPhysicsScene(void* scene)
     if (scene == 0) {
         return false;
     }
-    PhysicsScene* s = (PhysicsScene*)scene;
-    if (s->vf94()) {
+    Physics::IPhysicsScene* s = (Physics::IPhysicsScene*)scene;
+    if (s->IsStaticPhysicsLoaded()) {
         return false;
     }
-    void* newScene = s->vf04(&position, this);
-    if (physicsScene != 0) {
+    Physics::PhysicsObject* newObject = s->CreatePhysicsObject((const float*)&position, this);
+    if (physicsObject != 0) {
         if (physicsActor != 0) {
-            physicsScene->vf14(physicsActor);
+            physicsObject->ReleaseActor(physicsActor);
         }
-        if (physicsScene != 0) {
-            physicsScene->vf00(1);
-        }
-        physicsScene = 0;
+        delete physicsObject;
+        physicsObject = 0;
     }
-    physicsScene = (PhysicsScene*)newScene;
+    physicsObject = newObject;
     CreatePhysicsActor();
     return true;
 }

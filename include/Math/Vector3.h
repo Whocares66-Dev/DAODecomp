@@ -18,7 +18,9 @@ struct Vector3 {
     __forceinline Vector3() {}
     __forceinline Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 
-    static __forceinline const Vector3& Zero() { static Vector3 s_vector(0.0f, 0.0f, 0.0f); return s_vector; }  // 0x004D4F10, 0x00465770
+    // inline, not forced: the compiler's choice. RigidBodyPrototype's constructor 0x0081BFA0 expands it; in
+    // CCCreature::CreateCoarseSelectionActor 0x006A1730 it stays a call to the out-of-line copy 0x00465770.
+    static inline const Vector3& Zero() { static Vector3 s_vector(0.0f, 0.0f, 0.0f); return s_vector; }  // 0x004D4F10, 0x00465770
     static __forceinline Vector3* UnitX() { static Vector3 s_vector(1.0f, 0.0f, 0.0f); return &s_vector; }      // 0x00451960
     static __forceinline Vector3* UnitY() { static Vector3 s_vector(0.0f, 1.0f, 0.0f); return &s_vector; }      // 0x004EDE20
     static __forceinline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0

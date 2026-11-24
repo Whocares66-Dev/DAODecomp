@@ -49,7 +49,7 @@ struct Holder24 {
 // FUNCTION: 0x00820300
 bool Physics::PhysicsActor::CreateShapeDesc(PhysicsActor* out, const ShapePrototype* proto)
 {
-    Holder24*& owner = *reinterpret_cast<Holder24**>(pad4 + 4);
+    Holder24*& owner = *reinterpret_cast<Holder24**>(unk4 + 4);
     PhysicsScene* scene = owner->unk24->scene;
     scene->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
