@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 namespace std { template<class T> class vector { public: __declspec(noalias) void push_back(T const& value); }; }
@@ -93,7 +92,7 @@ struct PlotNameTemp {
 // FUNCTION: 0x006F3370
 void ChanterBoard::AddEntry(void* plotRef, int visibleFlag, int acceptedFlag, bool accepted)
 {
-    std::wstring guid;
+    ECBase::ECString guid;
     PlotManager* pm = g_clientExoApp->GetParty()->plotManager;
     if (pm != 0) {
         if (pm->GetPlotGuidByResRef(plotRef, &guid)) {

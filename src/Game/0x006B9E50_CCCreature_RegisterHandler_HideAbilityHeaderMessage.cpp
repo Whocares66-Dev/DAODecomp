@@ -22,7 +22,6 @@ public:
 };
 
 extern unsigned int DAT_00C1D264; // Messages::GameMessage type-initialization guard
-__forceinline void* operator new(unsigned int, void* storage) { return storage; }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature,

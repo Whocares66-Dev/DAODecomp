@@ -7,7 +7,6 @@ template<class T> struct vector {
     ~vector() throw() { _Tidy(); }
 };
 }
-#define STDWSTRING_GS_BUFFER
 #define LOCSTRING_DTOR
 #include <LocString.h>
 

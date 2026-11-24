@@ -13,19 +13,19 @@
 #include "StdWString.h"
 
 struct TlkString {
-    int pad[2]; std::wstring text; int tail;
+    int pad[2]; ECBase::ECString text; int tail;
 };
 class LocString {
 public:
-    int pad[2]; std::wstring text; int tail;
+    int pad[2]; ECBase::ECString text; int tail;
     LocString();
 };
 struct StringResult {
     int data[7];
-    __forceinline StringResult(Gff4::StructReader* reader, unsigned id, const std::wstring& def, void*& out) {
+    __forceinline StringResult(Gff4::StructReader* reader, unsigned id, const ECBase::ECString& def, void*& out) {
         out = reader->ReadWStringById(this, id, (void*)&def);
     }
-    ~StringResult() { ((std::wstring*)this)->~wstring(); }
+    ~StringResult() { ((ECBase::ECString*)this)->~wstring(); }
 };
 struct LocalisedResult {
     int data[10];
@@ -181,17 +181,17 @@ void MapLocation::LoadFromResource(void* resourceStruct)
     {
 
         void* value;
-        tag.vf54((StringResult(reader, 0x5dc7, std::wstring(), value), value));
+        tag.vf54((StringResult(reader, 0x5dc7, ECBase::ECString(), value), value));
     }
     {
 
         void* value;
-        areaTag.vf54((StringResult(reader, 0x5dc8, std::wstring(), value), value));
+        areaTag.vf54((StringResult(reader, 0x5dc8, ECBase::ECString(), value), value));
     }
     {
 
         void* value;
-        waypointOverride.vf54((StringResult(reader, 0x5dcd, std::wstring(), value), value));
+        waypointOverride.vf54((StringResult(reader, 0x5dcd, ECBase::ECString(), value), value));
     }
 
     *(unsigned char*)&dw = 0;

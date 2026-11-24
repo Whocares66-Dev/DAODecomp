@@ -15,13 +15,13 @@ extern XMLBase::ECString g_emptyString;
 namespace AttributeStrings {
 #include "StdWString.h"
 }
-class AttributeText : public AttributeStrings::std::wstring {
+class AttributeText : public AttributeStrings::ECBase::ECString {
 public:
- AttributeText(const wchar_t* s) : AttributeStrings::std::wstring(s) {}
- AttributeText(const char* s) : AttributeStrings::std::wstring(s) {}
+ AttributeText(const wchar_t* s) : AttributeStrings::ECBase::ECString(s) {}
+ AttributeText(const char* s) : AttributeStrings::ECBase::ECString(s) {}
 };
 #define XML_STRING(s) ((XMLBase::ECString&)AttributeText(s))
-class GraphicsStructures { public: void ReadXMLSplatParticle(XML_Document_Node*,Gff4::FlatRef*); void ParseVector4Text(const AttributeStrings::std::wstring&,float*); unsigned char ParseFlipbookType(void*); };
+class GraphicsStructures { public: void ReadXMLSplatParticle(XML_Document_Node*,Gff4::FlatRef*); void ParseVector4Text(const AttributeStrings::ECBase::ECString&,float*); unsigned char ParseFlipbookType(void*); };
 #define FLOAT_FIELD(name,id) { float v; Gff4::TemplateView t; out->SetFloatField(((Gff4::TemplateView*)out->GetTemplateView(&t))->FindFieldById(id),&(v=((String*)&node->GetAttribute(XML_STRING(L##name),XML_STRING(L"0")))->WideToFloat())); }
 #define INT_FIELD(name,id) { unsigned v; Gff4::TemplateView t; out->SetDwordField(((Gff4::TemplateView*)out->GetTemplateView(&t))->FindFieldById(id),&(v=((String*)&node->GetAttribute(XML_STRING(L##name),XML_STRING(L"0")))->WideToLong())); }
 #define BYTE_FIELD(id,val) { b=(val); Gff4::TemplateView t; out->SetByteField(((Gff4::TemplateView*)out->GetTemplateView(&t))->FindFieldById(id),&b); }
@@ -29,7 +29,7 @@ class GraphicsStructures { public: void ReadXMLSplatParticle(XML_Document_Node*,
 void GraphicsStructures::ReadXMLSplatParticle(XML_Document_Node* node,Gff4::FlatRef* out) {
  unsigned char b;
  float color[4]; color[0]=0.0; color[1]=0.0; color[2]=0.0; color[3]=0.0;
- ParseVector4Text((AttributeStrings::std::wstring&)node->GetAttribute(XML_STRING(L"AgeMapColorMultiplier"),XML_STRING("1 1 1 1")),color);
+ ParseVector4Text((AttributeStrings::ECBase::ECString&)node->GetAttribute(XML_STRING(L"AgeMapColorMultiplier"),XML_STRING("1 1 1 1")),color);
  FLOAT_FIELD("Width",0x18a6)
  FLOAT_FIELD("Height",0x18a7)
  INT_FIELD("NumSamplesW",0x18a8)

@@ -1,5 +1,4 @@
 #include <windows.h>
-#define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
 #define wstring VCWString
 #include "ECBase/ECString.h"
@@ -9,11 +8,9 @@
 // Keep the independent verified headers' legacy STL declarations separate.
 namespace TlkStd { using namespace std; }
 #define std TlkStd
-#define ECString TlkECString
 #define Stub TlkStub
 #include "CTlkTable.h"
 #undef Stub
-#undef ECString
 #undef std
 
 namespace ProjectileStd { using ::std::pair; }
@@ -45,7 +42,7 @@ public:
 class ModuleResourceManager {
 public:
     char pad0[0x60];
-    std::wstring loadedModuleName;
+    ECBase::ECString loadedModuleName;
 };
 
 extern CTlkTable* g_tlkTable;
@@ -94,16 +91,16 @@ int CClientExoApp::LoadModuleResources(int a1)
     if (this->groupHostility == 0) {
         this->groupHostility = new GroupHostility();
     }
-    ModuleResourceManager* manager = this->moduleResourceManager; HeaderStringValue<std::wstring> moduleName(manager->loadedModuleName);
+    ModuleResourceManager* manager = this->moduleResourceManager; HeaderStringValue<ECBase::ECString> moduleName(manager->loadedModuleName);
     {
-        moduleName.view()->ReplaceAll(HeaderStringValue<std::wstring>(L" ").view(), HeaderStringValue<std::wstring>(L"").view());
+        moduleName.view()->ReplaceAll(HeaderStringValue<ECBase::ECString>(L" ").view(), HeaderStringValue<ECBase::ECString>(L"").view());
     }
     g_tlkTable->LoadTables((void*)&moduleName);
     {
-        ECResMan::Manager()->LoadRim(*HeaderStringValue<std::wstring>(L"moduleglobal.rim").view(), false, 0, 0, m1, m1, m1);
+        ECResMan::Manager()->LoadRim(*HeaderStringValue<ECBase::ECString>(L"moduleglobal.rim").view(), false, 0, 0, m1, m1, m1);
     }
     {
-        ECResMan::Manager()->LoadRim(*HeaderStringValue<std::wstring>(L"extradesignerscripts.rim").view(), false, 0, 0, m1, m1, m1);
+        ECResMan::Manager()->LoadRim(*HeaderStringValue<ECBase::ECString>(L"extradesignerscripts.rim").view(), false, 0, 0, m1, m1, m1);
     }
     return 1;
 }

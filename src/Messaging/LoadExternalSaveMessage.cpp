@@ -7,7 +7,7 @@ __forceinline void LinkGameMessageParent()
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
-
+
 // From src/Messaging/0x005D4380_LoadExternalSaveMessage_LoadExternalSaveMessage.cpp
 // FUNCTION: 0x005D4380
 LoadExternalSaveMessage::LoadExternalSaveMessage() : Messages::GameMessage()
@@ -59,7 +59,7 @@ void * LoadExternalSaveMessage::Clone()
 // FUNCTION: 0x005D4F50
 void * LoadExternalSaveMessage::GetName()
 {
-    static std::wstring s_name(L"LoadExternalSaveMessage");
+    static ECBase::ECString s_name(L"LoadExternalSaveMessage");
     return &s_name;
 }
 

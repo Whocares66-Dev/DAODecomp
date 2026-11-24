@@ -3,9 +3,9 @@
 #include <LocString.h>
 
 // FUNCTION: 0x004D1C30
-LocString* LocString::AssignText(const wchar_t* text)
+LocString& LocString::AssignText(const ECBase::ECString& text)
 {
     Reset();
     SetText(text);
-    return this;
+    return *this;
 }

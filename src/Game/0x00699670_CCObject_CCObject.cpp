@@ -172,7 +172,7 @@ namespace SmartData {
 class NamedMemberLookup; class ExternalStorage; class IAttribute { public: virtual void* FindMember(unsigned int); virtual ~IAttribute(); virtual int HasMember(unsigned int); virtual void AddMember(unsigned int,void*); virtual void RemoveMember(unsigned int); virtual unsigned char SetMemberName(void*,unsigned int); };
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); virtual void AddMember(unsigned int,void*); virtual void RemoveMember(unsigned int); virtual unsigned char SetMemberName(void*,unsigned int); };
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual void* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); };
-template<> class Attribute<ECBase::ECString,NoMemberLookup,ExternalStorage,ObserverNotification> { public: Attribute(const std::wstring&) throw(); ~Attribute(); int unk0[3]; std::wstring* storage; };
+template<> class Attribute<ECBase::ECString,NoMemberLookup,ExternalStorage,ObserverNotification> { public: Attribute(const ECBase::ECString&) throw(); ~Attribute(); int unk0[3]; ECBase::ECString* storage; };
 template<> class Attribute<TlkString,NoMemberLookup,InternalStorage,ObserverNotification> { public: Attribute(const LocString&); ~Attribute(); int unk0[13]; };
 }
 namespace std {
@@ -235,7 +235,7 @@ public:
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> worldPositionX;
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> worldPositionY;
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> worldOrientationY;
-    std::wstring tagText;
+    ECBase::ECString tagText;
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> nameAttribute;
     std::vector<unsigned int> attachedIds;
     unsigned int attachedToId;
@@ -271,10 +271,10 @@ public:
     unsigned char groundCacheValid;
     char pad_1C5[3];
     int visibilityLock;
-    std::wstring wsA;
-    std::wstring wsB;
-    std::wstring wsC;
-    std::wstring wsD;
+    ECBase::ECString wsA;
+    ECBase::ECString wsB;
+    ECBase::ECString wsC;
+    ECBase::ECString wsD;
     unsigned char shownInRoom;
     unsigned char notHeldByCutscene;
     unsigned char sceneControlled;
@@ -291,7 +291,7 @@ public:
     unsigned char isPlotGiver;
     char pad_25B[1];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mapNoteVisibleAttribute;
-    std::wstring eventScriptName;
+    ECBase::ECString eventScriptName;
     unsigned char eventScriptSet;
     char pad_289[3];
     SetWrap disabledEvents;
@@ -343,7 +343,7 @@ public:
 // FUNCTION: 0x00699670
 CCObject::CCObject(unsigned char type, unsigned int id)
  : CGameObject(type,id), SmartData::SmartObject(), SEffectsHolder(),
- tagAttribute(std::wstring()), worldPositionX(0.0f), worldPositionY(0.0f), worldOrientationY(0.0f),
+ tagAttribute(ECBase::ECString()), worldPositionX(0.0f), worldPositionY(0.0f), worldOrientationY(0.0f),
  nameAttribute(LocString()), attachedIds(0), attachedToId(-1), roomId(-1), animBase(0), effectList(0),
  animationRequestsOnce(0), animationRequestsLooping(0), unk194(0.0f), fadeScale(1.0f), unk19C(0.0f),
  fadeFlag(0), unk1A5(0), visible(0), visibilityLock(0), shownInRoom(0), notHeldByCutscene(1),
@@ -367,13 +367,13 @@ CCObject::CCObject(unsigned char type, unsigned int id)
  commandResult=0x80000000; active=1; alwaysVisible=0; field3D0=0;
  mapNoteVisibleAttribute.vf54(false);
  eventScriptSet=0;
- { std::wstring name(L"ID"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&CGameObject_data); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ { ECBase::ECString name(L"ID"); unsigned int key=Crc32Wide(name.c_str(),name.size()); ((SmartData::IAttribute*)this)->AddMember(key,&CGameObject_data); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
  tagAttribute.storage=&tagText;
- { std::wstring name(L"Tag"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&tagAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { std::wstring name(L"Name"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&nameAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { std::wstring name(L"WorldPositionX"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldPositionX); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { std::wstring name(L"WorldPositionY"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldPositionY); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { std::wstring name(L"WorldOrientationY"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldOrientationY); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
- { std::wstring name(L"MapNoteVisible"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&mapNoteVisibleAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ { ECBase::ECString name(L"Tag"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&tagAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ { ECBase::ECString name(L"Name"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&nameAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ { ECBase::ECString name(L"WorldPositionX"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldPositionX); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ { ECBase::ECString name(L"WorldPositionY"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldPositionY); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ { ECBase::ECString name(L"WorldOrientationY"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&worldOrientationY); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
+ { ECBase::ECString name(L"MapNoteVisible"); unsigned int key=Crc32Wide(name.c_str(),name.size); ((SmartData::IAttribute*)this)->AddMember(key,&mapNoteVisibleAttribute); ((SmartData::IAttribute*)this)->SetMemberName(&name,key); }
  manualPlacement=0;
 }

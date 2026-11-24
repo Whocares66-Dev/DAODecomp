@@ -117,7 +117,7 @@ public:
     LookAt* GetLookAt();
     void SetLookAtTarget(int id, int slot);
     void CreateCoarseSelectionActor();
-    void ForScript_SetSoundSet(std::wstring* name, unsigned char flag);
+    void ForScript_SetSoundSet(ECBase::ECString* name, unsigned char flag);
 
     char pad1[0xd4 - 0x78];
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> name;
@@ -126,7 +126,7 @@ public:
     char pad3[0x7d4 - 0x7b4];
     unsigned char isPlayerCharacter;
     char pad4[0x96c - 0x7d5];
-    std::wstring soundSet;
+    ECBase::ECString soundSet;
     char pad5[0xa30 - 0x988];
     MovementController movementController;
     char pad6[0xd20 - 0xa31];
@@ -175,7 +175,7 @@ CCCreature* GameModePartyPicker::CreateStageClone(CCCreature* sourceCreature)
     creature->LoadAppearance(&copy, 0, 0, 0);
     creature->SetIsPlayerCharacter(0);
     LocString* loc = src->name.Get();
-    const wchar_t* text = (const wchar_t*)loc->GetText();
+    const ECBase::ECString& text = *(const ECBase::ECString*)loc->GetText();
     ((LocString*)creature->name.Get())->SetText(text);
     creature->name.NotifyObservers();
     creature->SetMaxHealth(1);
@@ -188,8 +188,8 @@ CCCreature* GameModePartyPicker::CreateStageClone(CCCreature* sourceCreature)
     AnimBase* a = (AnimBase*)src->GetAnimation();
     AnimBase* b = (AnimBase*)creature->GetAnimation();
     if (a == 0 || b == 0) {
-        std::wstring tmp;
-        tmp = *(std::wstring*)loc->GetText();
+        ECBase::ECString tmp;
+        tmp = *(ECBase::ECString*)loc->GetText();
     } else {
         void* eq1 = EquipmentFromAnimation(a);
         void* eq2 = EquipmentFromAnimation(b);

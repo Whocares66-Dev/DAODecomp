@@ -1,7 +1,7 @@
 // Candidate for 0x005DE180 CClientOptions::HandleMessage_SetClientOptionMessage.
 
 // Supply the string operations used here while retaining the verified header's
-// storage declaration and the std::wstring member-function identities.
+// storage declaration and the ECBase::ECString member-function identities.
 #define unk find(wchar_t c, unsigned int pos) const; \
     wstring substr(unsigned int pos, unsigned int count) const; int unk
 #include "SetClientOptionMessage.h"
@@ -15,7 +15,7 @@ public:
     virtual void vf03();
     virtual void vf04();
     virtual void vf05();
-    virtual unsigned int GetMemberId(std::wstring* name);
+    virtual unsigned int GetMemberId(ECBase::ECString* name);
     virtual void vf07();
     virtual void vf08();
     virtual void vf09();
@@ -38,11 +38,11 @@ public:
 // FUNCTION: 0x005DE180
 bool CClientOptions::HandleMessage_SetClientOptionMessage(SetClientOptionMessage* msg)
 {
-    std::wstring* name = &msg->name;
+    ECBase::ECString* name = &msg->name;
     int dot = name->find(L'.', 0);
     if (dot >= 0) {
-        std::wstring prefix = name->substr(0, dot);
-        std::wstring rest = name->substr(dot + 1, 0xffffffff);
+        ECBase::ECString prefix = name->CheckedSubstring(0, dot);
+        ECBase::ECString rest = name->CheckedSubstring(dot + 1, 0xffffffff);
         unsigned int id = ((IAttribute*)((char*)this + 0x1c))->GetMemberId(&prefix);
         IAttribute* sub = ((Stub*)((char*)this + 0x1c))->CallVirtualSlot0(id);
         unsigned int id2 = sub->GetMemberId(&rest);

@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 class Inventory;
 // Supplement the partial ItemLocation header with the inventory transfer member.
 #define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); \

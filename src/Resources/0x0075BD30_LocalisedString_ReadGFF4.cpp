@@ -4,7 +4,7 @@ class LocString {
 public:
     LocString();
     ~LocString();
-    void SetText(const std::wstring& text);
+    void SetText(const ECBase::ECString& text);
 
     unsigned char resolved;
     unsigned char pad1[3];
@@ -38,8 +38,7 @@ LocString __cdecl LocalisedString::ReadGFF4(const void* base, volatile int offse
             chars = reinterpret_cast<const wchar_t*>(data + textOffset + 4);
             break;
         }
-        std::wstring text(chars);
-        result.SetText(text);
+        result.SetText(chars);
     }
     return result;
 }

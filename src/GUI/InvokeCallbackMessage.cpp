@@ -65,7 +65,7 @@ void GUI::InvokeCallbackMessage::Read(void* ar)
 // FUNCTION: 0x006081A0
 void* GUI::InvokeCallbackMessage::GetName()
 {
-    static std::wstring s_name(L"InvokeCallbackMessage");
+    static ECBase::ECString s_name(L"InvokeCallbackMessage");
     return &s_name;
 }
 
@@ -93,8 +93,8 @@ void* GUI::InvokeCallbackMessage::Clone()
 
 // From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x00652570
-GUI::InvokeCallbackMessage::InvokeCallbackMessage(std::wstring* movie, std::wstring* function, std::wstring* argument)
-    : Messages::GameMessage(), name4(*movie), name20(*function), name3C(*argument)
+GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString& movie, const ECBase::ECString& function, const ECBase::ECString& argument)
+    : Messages::GameMessage(), name4(movie), name20(function), name3C(argument)
 {
 }
 

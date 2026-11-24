@@ -1,5 +1,4 @@
 #include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 namespace Messages {
@@ -27,7 +26,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-void __fastcall OpenWebPage(OnlineFeatures* features, std::wstring url);
+void __fastcall OpenWebPage(OnlineFeatures* features, ECBase::ECString url);
 
 class PRCGUIShared {
 public:
@@ -39,7 +38,7 @@ bool PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage(void* message)
 {
     if (g_clientExoApp != 0) {
         if (EclipseGame::Get() != 0) {
-            std::wstring url(*LocString(0x6150a).GetText());
+            ECBase::ECString url(*LocString(0x6150a).GetText());
             OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
             void* guiSystem = g_clientExoApp->guiSystem;
             if (guiSystem != 0) {

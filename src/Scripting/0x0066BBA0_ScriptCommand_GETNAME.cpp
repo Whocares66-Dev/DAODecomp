@@ -1,6 +1,5 @@
 #include <windows.h>
 
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 
@@ -11,7 +10,7 @@ public:
 
 class CCModule {
 public:
-    std::wstring ForScript_GetName();
+    ECBase::ECString ForScript_GetName();
 };
 
 class CClientExoApp {
@@ -24,7 +23,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -39,17 +38,17 @@ public:
 int ScriptCommand::GETNAME(int, int)
 {
     int id = -1;
-    std::wstring result;
+    ECBase::ECString result;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     int obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0) {
         Stub* s = (Stub*)(obj + 0xd4);
-        result = *(std::wstring*)((LocString*)s->GetAddress_0xC())->GetText();
+        result = *(ECBase::ECString*)((LocString*)s->GetAddress_0xC())->GetText();
     } else {
         unsigned int area = g_clientExoApp->GetAreaById(id);
         if (area != 0) {
-            result = *(std::wstring*)((LocString*)(area + 0x158))->GetText();
+            result = *(ECBase::ECString*)((LocString*)(area + 0x158))->GetText();
         } else {
             CCModule* mod = (CCModule*)g_clientExoApp->GetModuleById(id);
             if (mod != 0) {

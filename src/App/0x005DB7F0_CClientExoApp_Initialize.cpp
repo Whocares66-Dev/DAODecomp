@@ -20,23 +20,13 @@
 #include "CClientVirtualMachineCommands.h"
 #undef wstring
 #include "Messages/Observer.h"
-#define ECString TlkECString
 #define ECDynArray TlkDynArray
 #define Observer TlkObserver
 #define Stub TlkStub
-namespace TalkTableContainers {
-using std::_Vector_iterator;
-using std::allocator;
-using std::_Container_base;
-using std::wstring;
-}
-#define std TalkTableContainers
 #include "CTlkTable.h"
-#undef std
 #undef Stub
 #undef Observer
 #undef ECDynArray
-#undef ECString
 #include "Pathfinding/World.h"
 // Stand-ins below declare only the layout and operations used by Initialize.
 namespace SmartData {
@@ -55,10 +45,16 @@ namespace SmartData {
 }
 unsigned Crc32Wide(void*,int);
 namespace SmartData {
-    __forceinline void RegisterObject(const std::wstring& name,SmartObject* object) {
+    __forceinline void RegisterObject(const ECBase::ECString& name,SmartObject* object) {
         TokenManager* manager = TokenManager::Get();
-        unsigned key = Crc32Wide(name.cap >= 8 ? *(void**)name.buf : (void*)name.buf,name.size);
+        unsigned key = Crc32Wide((void*)name.c_str(),name.size());
         manager->SetObject(key,object);
+        ((IAttribute*)manager->inner4)->SetMemberName((void*)&name,key);
+    }
+    __forceinline void SetRoot(const ECBase::ECString& name,void* root) {
+        TokenManager* manager = TokenManager::Get();
+        unsigned key = Crc32Wide((void*)name.c_str(),name.size());
+        manager->SetRoot(key,root);
         ((IAttribute*)manager->inner4)->SetMemberName((void*)&name,key);
     }
 }
@@ -89,7 +85,7 @@ public:
 class CVirtualMachine {
     public:
     char pad[0x198c];
-    CVirtualMachine(const std::wstring&,const std::wstring&,const std::wstring&);
+    CVirtualMachine(const ECBase::ECString&,const ECBase::ECString&,const ECBase::ECString&);
     void SetCommandImplementer(CVirtualMachineCmdImplementer*);
 };
 extern CVirtualMachine *g_VirtualMachine, *g_pVirtualMachine;
@@ -263,16 +259,9 @@ bool CClientExoApp::Initialize() {
     clientAIMaster = new ClientAIMaster;
     if (!player) {
         player = new CCPlayer(0);
-        std::wstring name(L"Player");
-        SmartData::RegisterObject(name,player);
+        SmartData::RegisterObject(L"Player",player);
     }
-    {
-        std::wstring name(L"Objects");
-        SmartData::TokenManager* m = SmartData::TokenManager::Get();
-        unsigned h = Crc32Wide((void*)name.c_str(), name.size);
-        m->SetRoot(h,&s_objectsRoot);
-        ((SmartData::IAttribute*)m->inner4)->SetMemberName(&name,h);
-    }
+    SmartData::SetRoot(L"Objects",&s_objectsRoot);
     g_VirtualMachine = new CVirtualMachine(L".ncc",L".nsc",L".ndc");
     clientVirtualMachineCommands = new CClientVirtualMachineCommands;
     g_VirtualMachine->SetCommandImplementer((CVirtualMachineCmdImplementer*)clientVirtualMachineCommands);
@@ -307,8 +296,7 @@ bool CClientExoApp::Initialize() {
     pathfindingWorld = Pathfinding::World::CreateInstance();
     if (!saveLoadProxy) {
         saveLoadProxy = new SaveLoadProxy;
-        std::wstring name(L"SaveLoad");
-        SmartData::RegisterObject(name,saveLoadProxy);
+        SmartData::RegisterObject(L"SaveLoad",saveLoadProxy);
     }
     screenFade = new ScreenFade;
     screenFade->CreateEffects();
@@ -318,10 +306,7 @@ bool CClientExoApp::Initialize() {
         if (gameModeController) gameModeController->Initialize(0);
     }
     Animation::InitializeLookAtThresholds();
-    {
-        std::wstring name(L"Client");
-        SmartData::RegisterObject(name,this);
-    }
+    SmartData::RegisterObject(L"Client",this);
     ECBase::ECString::Format(attr74.GetAddress_0xC(),(unsigned short*)L"v%d",EngineServices::GetBuildVersion()->GetDword_0x0());
     attr74.NotifyObservers();
     start = 1.0f;

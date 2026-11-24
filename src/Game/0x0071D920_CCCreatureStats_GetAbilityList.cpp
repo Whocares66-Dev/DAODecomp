@@ -1,7 +1,6 @@
 #include <intrin.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-#define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
 
 namespace std {
@@ -51,7 +50,7 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 class CCCreatureStats {
 public:
     const AbilityList* GetAbilityVector(int type);
-    float ForScript_GetRemainingCooldown(unsigned int ability, std::wstring& tag);
+    float ForScript_GetRemainingCooldown(unsigned int ability, ECBase::ECString& tag);
     bool GetAbilityList(AbilityList* out, unsigned int type, int onlyCooling);
 };
 
@@ -71,7 +70,7 @@ bool CCCreatureStats::GetAbilityList(AbilityList* out, unsigned int type, int on
     if (onlyCooling) {
         for (int i = out->size() - 1; i >= 0; --i) {
             GetAbilityType(out->at(i), 0);
-            std::wstring tag;
+            ECBase::ECString tag;
             unsigned int cooldownAbility = (*out)[i];
             float cooldown = ForScript_GetRemainingCooldown(cooldownAbility, tag);
             if (cooldown <= 0.0f)

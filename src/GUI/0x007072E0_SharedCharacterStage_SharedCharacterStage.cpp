@@ -3,29 +3,13 @@
 #define _HASH_MAP_
 #include "SmartData/IAttribute.h"
 
-namespace std {
-    wstring operator+(const wstring& name, const wchar_t* suffix);
-}
-
-typedef std::wstring (std::wstring::*AppendSuffix)(const wchar_t*) const;
-
-// LTCG passes the left operand in ECX, like the receiver of a member call.
-__forceinline AppendSuffix StringAppendOperation()
-{
-    union {
-        std::wstring (*operation)(const std::wstring&, const wchar_t*);
-        AppendSuffix member;
-    } call;
-    call.operation = &std::operator+;
-    return call.member;
-}
 
 class __declspec(novtable) CResRef {
 public:
-    CResRef(const std::wstring&);
+    CResRef(const ECBase::ECString&);
     CResRef(const CResRef&);
     ~CResRef();
-    void* FromWString(const std::wstring* wstring);
+    void* FromWString(const ECBase::ECString* wstring);
     int pad[0x11];
 };
 
@@ -98,7 +82,7 @@ class __declspec(novtable) CCArea : public CGameObject, public CResARE, public S
 public:
     CCArea(CResRef res, int a, int b);
     CCArea(const CCArea&) {}
-    __forceinline CCArea& Init(const std::wstring& s) { this->CCArea::CCArea(CResRef(s), 1, -1); return *this; }
+    __forceinline CCArea& Init(const ECBase::ECString& s) { this->CCArea::CCArea(CResRef(s), 1, -1); return *this; }
     virtual ~CCArea();
     void LoadStaticPhysicsFile(void* position);
     void Load();
@@ -119,12 +103,12 @@ public:
     virtual ~SharedCharacterStage();
     void GatherWaypoints();
     int pad1;
-    std::vector<unsigned int> objects;
+    ECBase::ECDynArray<unsigned int> objects;
 };
 
 // FUNCTION: 0x007072E0
 SharedCharacterStage::SharedCharacterStage(void* name)
-    : CCArea(((CCArea*)this)->Init((static_cast<const std::wstring*>(name)->*StringAppendOperation())(L".are")))
+    : CCArea(((CCArea*)this)->Init(*static_cast<const ECBase::ECString*>(name) + L".are"))
 {
     ((char*)this)[0x45c] = 0;
     ((char*)this)[0x3fc] = 0;

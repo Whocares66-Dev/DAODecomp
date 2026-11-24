@@ -13,7 +13,6 @@ namespace InputModesStd { using InputNameTableStd::wstring; }
 #undef std
 
 // Add the out-of-line overloads used here without changing string storage.
-#define STDWSTRING_GS_BUFFER
 #define size size; unsigned find(wchar_t, unsigned); wstring substr(unsigned, unsigned)
 #include <StdWString.h>
 #undef size
@@ -28,10 +27,10 @@ public:
 // FUNCTION: 0x00521840
 void GuiFSCommand::EnableGameState(int unused, const char* text)
 {
-    std::wstring name(text);
+    ECBase::ECString name(text);
     unsigned idx = name.find(0x20, 0);
-    std::wstring group = name.substr(0, idx);
-    std::wstring action = name.substr(idx + 1, 0xffffffff);
+    ECBase::ECString group = name.substr(0, idx);
+    ECBase::ECString action = name.substr(idx + 1, 0xffffffff);
     unsigned int id = ((Input::InputNameTable*)Input::InputNameTable::Get())->GetId(&action);
     // Group forwards GroupAt's result, although its header declares void.
     typedef InputModeGroup* (InputModes::*GroupResult)(void*);

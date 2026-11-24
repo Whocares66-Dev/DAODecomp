@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #include "ItemMove.h"
 
 // The shared ItemLocation declaration only exposes its static operation.

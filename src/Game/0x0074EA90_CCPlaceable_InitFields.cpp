@@ -25,7 +25,7 @@ public:
     virtual int HasMember(unsigned int id);
     virtual void AddMember(unsigned int hash, void* attr);
     virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(std::wstring* name, unsigned int hash);
+    virtual unsigned char SetMemberName(ECBase::ECString* name, unsigned int hash);
     int unk4[14];
 };
 }
@@ -157,48 +157,23 @@ public:
     int roomSeenState;                   // +0x6E4
 };
 
+// The original hashes each member name through a reference to the caller's temporary: an inline helper called with a
+// literal. A named ECString local hashed with an inline c_str() would get a /GS buffer cookie the original lacks.
+__forceinline void RegisterNamedMember(NamedMembers* table, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
+    table->AddMember(h, attr);
+    table->SetMemberName((ECBase::ECString*)&name, h);
+}
+
 // FUNCTION: 0x0074EA90
 void CCPlaceable::InitFields()
 {
     smartObject.RegisterClass();
-    NamedMembers* table;
-    {
-        std::wstring name(L"IsPlaceable");
-        table = &smartObject.namedMembers;
-        wchar_t* p = name.ptr;
-        if (name.cap < 8)
-            p = name.buf;
-        unsigned int h = Crc32Wide(p, name.size);
-        table->AddMember(h, &isPlaceable);
-        table->SetMemberName(&name, h);
-    }
-    {
-        std::wstring name(L"PlaceableName");
-        wchar_t* p = name.ptr;
-        if (name.cap < 8)
-            p = name.buf;
-        unsigned int h = Crc32Wide(p, name.size);
-        table->AddMember(h, placeableName);
-        table->SetMemberName(&name, h);
-    }
-    {
-        std::wstring name(L"PrimaryAction");
-        wchar_t* p = name.ptr;
-        if (name.cap < 8)
-            p = name.buf;
-        unsigned int h = Crc32Wide(p, name.size);
-        table->AddMember(h, primaryAction);
-        table->SetMemberName(&name, h);
-    }
-    {
-        std::wstring name(L"SecondaryAction");
-        wchar_t* p = name.ptr;
-        if (name.cap < 8)
-            p = name.buf;
-        unsigned int h = Crc32Wide(p, name.size);
-        table->AddMember(h, secondaryAction);
-        table->SetMemberName(&name, h);
-    }
+    RegisterNamedMember(&smartObject.namedMembers, L"IsPlaceable", &isPlaceable);
+    RegisterNamedMember(&smartObject.namedMembers, L"PlaceableName", placeableName);
+    RegisterNamedMember(&smartObject.namedMembers, L"PrimaryAction", primaryAction);
+    RegisterNamedMember(&smartObject.namedMembers, L"SecondaryAction", secondaryAction);
     turnRate = 0.0f;
     autoRemoveKey = 1;
     trapDisarmable = 1;
@@ -233,15 +208,7 @@ void CCPlaceable::InitFields()
     LocString().CopyTo(&locPopupText);
     roomDarkness = 0.0f;
     stateTable = 0;
-    {
-        std::wstring name(L"Inventory");
-        wchar_t* p = name.ptr;
-        if (name.cap < 8)
-            p = name.buf;
-        unsigned int h = Crc32Wide(p, name.size);
-        table->AddMember(h, &inventory);
-        table->SetMemberName(&name, h);
-    }
+    RegisterNamedMember(&smartObject.namedMembers, L"Inventory", &inventory);
     trapCreator = 0xffffffff;
     trapDetection = 0;
     trapFlag = 0;

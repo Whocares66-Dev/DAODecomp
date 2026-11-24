@@ -2,7 +2,6 @@
 
 #include "SmartData/IAttribute.h"
 namespace std { template<> basic_string<wchar_t>::~basic_string(); }
-#define STDWSTRING_H
 #include <LocString.h>
 #include <typeinfo>
 
@@ -17,13 +16,13 @@ public:
     };
     char pad0[0x58];
     unsigned int attr;
-    void AddAction(std::wstring* key, LocString* label, int a, int b);
-    GroupedInputs* GetAction(std::wstring key);
+    void AddAction(ECBase::ECString* key, LocString* label, int a, int b);
+    GroupedInputs* GetAction(ECBase::ECString key);
 };
 }
 
 // FUNCTION: 0x00894630
-Eclipse::GroupedInputMappings::GroupedInputs* Eclipse::GroupedInputMappings::GetAction(std::wstring key)
+Eclipse::GroupedInputMappings::GroupedInputs* Eclipse::GroupedInputMappings::GetAction(ECBase::ECString key)
 {
     SmartData::IAttribute* attribute = reinterpret_cast<SmartData::IAttribute*>(&attr);
     if (!static_cast<unsigned char>(attribute->HasMember(attribute->GetMemberId(&key)))) {

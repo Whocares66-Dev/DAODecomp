@@ -1,5 +1,4 @@
 #include <windows.h>
-#define STDWSTRING_GS_BUFFER
 #define ITEMMOVE_EXTERNAL_LOCATION_TYPES
 #include <ItemMove.h>
 
@@ -15,14 +14,14 @@ public:
     unsigned int GetListCount();
     void* GetStructListElement(void* out, unsigned int index);
     unsigned int GetRawDword(unsigned int id, const int& defaultValue);
-    std::wstring GetStringById(unsigned int id, const int& defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, const int& defaultValue);
 };
 }
 
 class CResRef {
 public:
     char name[65];
-    CResRef(const std::wstring& wstring);
+    CResRef(const ECBase::ECString& wstring);
 };
 
 class CCItem {
@@ -59,12 +58,12 @@ public:
     virtual void vf19C(); virtual void vf1A0(); virtual void vf1A4(); virtual void vf1A8();
     virtual void vf1AC(); virtual void vf1B0(); virtual void vf1B4(); virtual void vf1B8();
     virtual void vf1BC(); virtual int LoadTemplate(const CResRef& res, int a, int b);
-    __forceinline int LoadTemplateName(const std::wstring& name) { CResRef ref(name); return LoadTemplate(ref, 1, 0); }
+    __forceinline int LoadTemplateName(const ECBase::ECString& name) { CResRef ref(name); return LoadTemplate(ref, 1, 0); }
     int pad0[0x47];
     float pos[3];
     int pad1[0x3d];
-    std::wstring name;
-    char pad2[0x700 - 0x220 - sizeof(std::wstring)];
+    ECBase::ECString name;
+    char pad2[0x700 - 0x220 - sizeof(ECBase::ECString)];
 };
 
 class SaveLoadProxy {
@@ -141,8 +140,8 @@ void ItemLocation::LoadItemList(void* structReader, unsigned int listId)
                     unsigned int itemId = entry.GetRawDword(0x17, -1);
                     CCItem* item = g_clientExoApp->GetItemById(itemId);
                     if (item == 0) {
-                        std::wstring name = entry.GetStringById(3, 0);
-                        if (name.size > 0) {
+                        ECBase::ECString name = entry.GetStringById(3, 0);
+                        if (name.size() > 0) {
                             item = new CCItem(itemId, 0);
                             if (item == 0) {
                                 return;

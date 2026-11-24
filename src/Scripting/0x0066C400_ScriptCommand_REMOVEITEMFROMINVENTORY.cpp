@@ -1,5 +1,4 @@
 #include <windows.h>
-#define STDWSTRING_GS_BUFFER
 // Complete the nonvirtual removal API omitted by the shared header.
 #define MoveItemFindingPlace(...) MoveItemFindingPlace(__VA_ARGS__); static ItemMove RemoveItemFromItsLocation(CCItem*, int)
 #include "ItemMove.h"  // verified class header (tools/adopt.py)

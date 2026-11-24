@@ -5,7 +5,6 @@
 #undef wstring
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 inline Resources::~Resources() { Release(); }
@@ -37,7 +36,7 @@ public:
     Plots(void* d, int s) : data(d), size(s) {}
     Gff4::StructReader* GetPlotStruct(void*, unsigned int);
     LocString GetPlotName(unsigned int);
-    std::wstring GetParentPlot(unsigned int);
+    ECBase::ECString GetParentPlot(unsigned int);
 };
 
 struct PlotRef { unsigned index, plotIndex; };
@@ -63,7 +62,7 @@ LocString PlotManager::GetRootPlotName(void* guid)
         if (ReadPlotDword(plots.GetPlotStruct(&reader, plotIndex), 0x32de, 0) != 0xe) {
             plots.GetPlotName(plot->plotIndex).CopyTo(&name);
         }
-        std::wstring parent = plots.GetParentPlot(plot->plotIndex);
+        ECBase::ECString parent = plots.GetParentPlot(plot->plotIndex);
         plot = FindPlot(&parent);
     }
     return name;

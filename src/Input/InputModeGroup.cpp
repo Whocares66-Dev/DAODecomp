@@ -47,7 +47,7 @@ int InputModeGroup::BarsInput(int* key)
 
 // From src/Input/0x0088F1D0_InputModeGroup_AllowsText.cpp
 // FUNCTION: 0x0088F1D0
-int InputModeGroup::AllowsText(const std::wstring& text)
+int InputModeGroup::AllowsText(const ECBase::ECString& text)
 {
     if (!allowAllText)
     {
@@ -68,11 +68,11 @@ int InputModeGroup::AllowsText(const std::wstring& text)
 
 // From src/Input/0x0088F220_InputModeGroup_BarsText.cpp
 // FUNCTION: 0x0088F220
-int InputModeGroup::BarsText(const std::wstring& text)
+int InputModeGroup::BarsText(const ECBase::ECString& text)
 {
     if (!unk0 || (unsigned char)AllowsText(text))
     {
-        std::map<std::wstring, bool>* m = &unkText5c.map0;
+        std::map<ECBase::ECString, bool>* m = &unkText5c.map0;
         unsigned iVar1 = (unsigned)m->head;
         unsigned it[2];
         unsigned* puVar2 = m->find(it, &text);
@@ -133,7 +133,7 @@ void InputModeGroup::Allow(void* text)
 {
     int iVar1 = (unsigned)unkText30.map0.head;
     unsigned it[2];
-    unsigned* puVar2 = unkText30.map0.find(it, (const std::wstring*)text);
+    unsigned* puVar2 = unkText30.map0.find(it, (const ECBase::ECString*)text);
     if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText30.map0)
     {
         _invalid_parameter_noinfo();
@@ -141,7 +141,7 @@ void InputModeGroup::Allow(void* text)
     if ((int)puVar2[1] == iVar1)
     {
         unsigned char flag = 1;
-        unkText30.Insert(*(const std::wstring*)text, &flag);
+        unkText30.Insert(*(const ECBase::ECString*)text, &flag);
     }
 }
 
@@ -151,7 +151,7 @@ void InputModeGroup::Bar(void* text)
 {
     int iVar1 = (unsigned)unkText5c.map0.head;
     unsigned it[2];
-    unsigned* puVar2 = unkText5c.map0.find(it, (const std::wstring*)text);
+    unsigned* puVar2 = unkText5c.map0.find(it, (const ECBase::ECString*)text);
     if (*(void**)puVar2 == 0 || *(void**)puVar2 != (void*)&unkText5c.map0)
     {
         _invalid_parameter_noinfo();
@@ -159,7 +159,7 @@ void InputModeGroup::Bar(void* text)
     if ((int)puVar2[1] == iVar1)
     {
         unsigned char flag = 1;
-        unkText5c.Insert(*(const std::wstring*)text, &flag);
+        unkText5c.Insert(*(const ECBase::ECString*)text, &flag);
     }
 }
 

@@ -1,5 +1,4 @@
 // Candidate for 0x007EC2C0 Store::SellItem. Check: python tools/daocheck.py <this file>
-#define STDWSTRING_GS_BUFFER
 // Supply the removal operation omitted by the shared ItemLocation declaration.
 // The extra static declaration is unused; the instance method retains its ABI.
 #define MoveItemFindingPlace(a, b) MoveItemFindingPlace(a, b); ItemMove RemoveItemFromItsLocation_stdcall(void* item, int count); static ItemMove MoveItemFindingPlaceUnused(a, b)

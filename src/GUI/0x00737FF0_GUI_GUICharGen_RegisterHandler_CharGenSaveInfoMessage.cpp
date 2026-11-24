@@ -41,7 +41,6 @@ inline SaveInfoHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage;
 }
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x00737FF0
 void GUI::GUICharGen::RegisterHandler_CharGenSaveInfoMessage()

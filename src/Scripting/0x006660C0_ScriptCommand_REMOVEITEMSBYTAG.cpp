@@ -6,7 +6,6 @@
 #undef ItemLocation
 #undef ItemMove
 
-#define STDWSTRING_GS_BUFFER
 #include "ItemMove.h"
 
 __forceinline OpaqueItemMove::~OpaqueItemMove()
@@ -17,7 +16,7 @@ __forceinline OpaqueItemMove::~OpaqueItemMove()
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
     int StackPopObject(unsigned int* value);
 };
 
@@ -44,7 +43,7 @@ int ScriptCommand::REMOVEITEMSBYTAG(int, int argc)
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     int count;
-    std::wstring tag;
+    ECBase::ECString tag;
     if (g_pVirtualMachine->StackPopString(&tag) == 0)
         return -639;
     count = -1;

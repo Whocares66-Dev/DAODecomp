@@ -12,7 +12,6 @@ public:
 };
 }
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 struct HandlerThunk {
     void* fn;

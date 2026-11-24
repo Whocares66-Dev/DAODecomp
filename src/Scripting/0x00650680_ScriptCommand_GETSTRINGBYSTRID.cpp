@@ -1,13 +1,12 @@
 #include <windows.h>
 
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -25,7 +24,7 @@ int ScriptCommand::GETSTRINGBYSTRID(int, int)
         return -639;
     LocString s(id);
     void* text = s.GetText();
-    if (g_pVirtualMachine->StackPushString((std::wstring*)text) == 0)
+    if (g_pVirtualMachine->StackPushString((ECBase::ECString*)text) == 0)
         return -638;
     return 0;
 }

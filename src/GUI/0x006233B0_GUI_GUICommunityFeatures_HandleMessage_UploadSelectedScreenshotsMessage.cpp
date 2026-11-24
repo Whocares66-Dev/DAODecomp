@@ -11,7 +11,6 @@ template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Strin
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-#define STDWSTRING_H
 #include <PopupData.h>
 
 namespace ECBase {
@@ -64,9 +63,9 @@ class DragonAgeGUISystem { public: bool ShowPopup(void* data); };
 class GUIScreenshotInfo {
 public:
     int pad0[0x58/4];
-    SmartData::Attribute<std::wstring,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr58;
+    SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr58;
     int pad68[(0xa8-0x68)/4];
-    SmartData::Attribute<std::wstring,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrA8;
+    SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrA8;
     int padB8[(0x1b8-0xb8)/4];
     struct Selected { int pad0[4]; char Get(); } attr1b8;
     int pad1c8[(0x1e8-0x1c8)/4]; int field1e8;
@@ -148,9 +147,9 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(v
         do {
             GUI::GUIScreenshotInfo* info = (*(ECBase::ECDynArray<GUI::GUIScreenshotInfo*>*)v)[j];
             if (info && info->attr1b8.Get() == 1) {
-                req.name8 = *info->attr58.Get();
+                (ECBase::ECString&)req.name8 = *info->attr58.Get();
                 req.unk60 = UploadCategoryOf(info->field1e8);
-                req.name40 = *info->attrA8.Get();
+                (ECBase::ECString&)req.name40 = *info->attrA8.Get();
                 req.unk64 = true;
                 if (EclipseGame::Get()) {
                     TelemetryTag tag((ECBase::ECString&)req.name8);

@@ -13,7 +13,6 @@ template<> basic_string<wchar_t>::basic_string(const basic_string<wchar_t>&);
 template<> basic_string<wchar_t>::~basic_string();
 }
 // Use the standard string supplied by <vector>'s dependencies.
-#define STDWSTRING_H
 #include "CKeyboardLCD.h"
 #undef RegisterClass
 
@@ -88,7 +87,7 @@ public:
     SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr58;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr74;
     int f9c, fa0;
-    std::wstring str_a4;
+    ECBase::ECString str_a4;
     int fc0, fc4, fc8, fcc, fd0, fd4;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> pausedFlag;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> secondPausedFlag;
@@ -107,15 +106,15 @@ public:
     ECBase::ECDynArray<ECBase::ECString> v1ec;
     int f1fc, f200, f204, f208, f20c, f210;
     unsigned char b214;
-    std::wstring str218;
-    std::wstring str234;
+    ECBase::ECString str218;
+    ECBase::ECString str234;
     int f250, f254;
     ECBase::ECDynArray<ECBase::ECString> v258;
     ECBase::ECDynArray<ECBase::ECString> v268;
     ECBase::ECDynArray<ECBase::ECString> v278;
     ECBase::ECDynArray<ECBase::ECString> v288;
     unsigned char b298, b299;
-    std::wstring str29c;
+    ECBase::ECString str29c;
     int f2b8;
     Fade timeScale;
     ECBase::ECDynArray<unsigned> timeScaleHolds;

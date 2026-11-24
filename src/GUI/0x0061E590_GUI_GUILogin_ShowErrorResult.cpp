@@ -1,7 +1,6 @@
 #pragma strict_gs_check(on)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-#define STDWSTRING_H
 #define LOCSTRING_DTOR
 #include <PopupData.h>
 #pragma inline_depth(0)
@@ -50,12 +49,12 @@ void GUI::GUILogin::ShowErrorResult(int result,int a,const wchar_t* b) {
   goto display;
  case 21:
   errText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(21,a,b);
-  popup.first.AssignText(reinterpret_cast<const std::wstring&>(errText));
+  popup.first.AssignText(reinterpret_cast<const ECBase::ECString&>(errText));
   if (flag308) { EclipseGame::Get()->GetOnlineFeatures()->CancelLogin(); flag309=false; }
   goto display;
  default:
   errText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(result,a,b);
-  popup.first.AssignText(reinterpret_cast<const std::wstring&>(errText));
+  popup.first.AssignText(reinterpret_cast<const ECBase::ECString&>(errText));
   show=true;
  display:
   *(unsigned char*)&popup.pad138=0;

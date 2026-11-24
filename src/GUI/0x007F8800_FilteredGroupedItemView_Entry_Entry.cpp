@@ -15,12 +15,6 @@
 
 unsigned int Crc32Wide(void* data, int length);
 
-__forceinline void* StringData(std::wstring& s)
-{
-    if (s.cap >= 8) return s.ptr;
-    return &s.buf;
-}
-
 namespace ECBase { template<class K, class V, class P> class ECHashMap {}; template<class K> class ECHashParams {}; }
 namespace SmartData {
 class IAttribute;
@@ -89,30 +83,20 @@ __forceinline AbilityInstance* const& ZeroItemAsPointer(unsigned int& item)
 	return *(AbilityInstance* const*)&item;
 }
 
+// The member name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+__forceinline void RegisterEntryMember(SmartData::IAttribute* self, const ECBase::ECString& name, void* attr)
+{
+	unsigned int key = Crc32Wide((void*)name.c_str(), name.size());
+	self->AddMember(key, attr);
+	self->SetMemberName((void*)&name, key);
+}
+
 // FUNCTION: 0x007F8800
 FilteredGroupedItemView::Entry::Entry(unsigned int item, int groupSize)
 	: attr58(item), attr68(groupSize), attr78(ZeroItemAsPointer(item))
 {
-	{
-		std::wstring s(L"Item");
-		unsigned int key = Crc32Wide(StringData(s), s.size);
-		IAttribute* self = this;
-		self->AddMember(key, &attr58);
-		self->SetMemberName(&s, key);
-	}
-	unsigned int key2;
-	{
-		std::wstring s(L"GroupSize");
-		key2 = Crc32Wide(StringData(s), s.size);
-		IAttribute* self = this;
-		self->AddMember(key2, &attr68);
-		self->SetMemberName(&s, key2);
-	}
-	{
-		std::wstring s(L"AbilityInstance");
-		key2 = Crc32Wide(StringData(s), s.size);
-		IAttribute* self = this;
-		self->AddMember(key2, &attr78);
-		self->SetMemberName(&s, key2);
-	}
+	RegisterEntryMember(this, L"Item", &attr58);
+	RegisterEntryMember(this, L"GroupSize", &attr68);
+	RegisterEntryMember(this, L"AbilityInstance", &attr78);
 }

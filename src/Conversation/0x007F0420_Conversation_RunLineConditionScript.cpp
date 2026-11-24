@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 // Isolate the reader header's partial companion declarations.
@@ -6,7 +5,7 @@
 
 class CVirtualMachine {
 public:
-    int RunScript(std::wstring* script, unsigned int ownerId, int a, int b);
+    int RunScript(ECBase::ECString* script, unsigned int ownerId, int a, int b);
     int GetReturnInteger(int* outType, int* outValue);
 };
 
@@ -45,15 +44,15 @@ bool Conversation::RunLineConditionScript(int line)
     Conversation* dlg = reinterpret_cast<Conversation*>(&dlgData);
     int retValue;
     int retType;
-    std::wstring script((const wchar_t*)dlg->GetLineConditionScript(line));
+    ECBase::ECString script((const wchar_t*)dlg->GetLineConditionScript(line));
     bool result = false;
     g_clientExoApp->conversationParameter = dlg->GetLineConditionScriptParameter(line);
     bool ambient = dlg->ReadLineAmbient(line) != 0;
     g_clientExoApp->conversationAmbient = ambient;
-    if (script.size == 0) {
+    if (script.size() == 0) {
         return true;
     }
-    std::wstring* sp = &script;
+    ECBase::ECString* sp = &script;
     int ret = g_pVirtualMachine->RunScript(sp, ownerId, 1, -1);
     if (ret == 1) {
         if (g_pVirtualMachine->GetReturnInteger(&retType, &retValue) != 0 && retType == 3) {

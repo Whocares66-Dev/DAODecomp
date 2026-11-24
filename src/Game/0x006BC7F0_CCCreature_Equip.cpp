@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 class Equipment;
 // The shared location declaration does not yet expose this static overload.
 #define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); static ItemMove MoveItemTo(CCItem*, Equipment*, const ItemLocationKey&)

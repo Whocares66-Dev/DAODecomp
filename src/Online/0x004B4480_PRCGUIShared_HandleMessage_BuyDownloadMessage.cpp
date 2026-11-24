@@ -22,7 +22,6 @@ public:
 }
 
 // Preserve the popup's visible buffer and its original /GS stack frame.
-#define STDWSTRING_GS_BUFFER
 #define wstring PopupWideString
 #include <PopupData.h>
 #undef wstring
@@ -86,7 +85,7 @@ public:
 
 class ContentManager {
 public:
-    void SelectPurchaseOffer(const std::wstring& offerId);
+    void SelectPurchaseOffer(const ECBase::ECString& offerId);
     int ValidatePurchase();
 };
 
@@ -118,7 +117,7 @@ bool PRCGUIShared::HandleMessage_BuyDownloadMessage(volatile uintptr_t messageAd
     if (EclipseGame::Get() != 0) {
         ContentManager* contentManager = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
         if (contentManager) {
-            contentManager->SelectPurchaseOffer(reinterpret_cast<const std::wstring&>(message.name));
+            contentManager->SelectPurchaseOffer(reinterpret_cast<const ECBase::ECString&>(message.name));
             int status = contentManager->ValidatePurchase();
             unsigned int id;
             PopupData popup;

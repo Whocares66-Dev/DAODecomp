@@ -6,20 +6,24 @@ struct NodeHead {
 };
 
 struct KeyFlag {
-    std::wstring key;
+    ECBase::ECString key;
     unsigned char flag;
-    KeyFlag(const std::wstring& k, unsigned char* f) : key(k) { flag = *f; }
+    KeyFlag(const ECBase::ECString& k, unsigned char* f) : key(k) { flag = *f; }
 };
+
+// The map's value (key and flag) is the caller's temporary (no /GS buffer cookie, as the original): an inline helper
+// taking it by const reference.
+__forceinline NodeHead* InsertKeyFlag(InputModeGroup::TextSet* set, int* out, const KeyFlag& value)
+{
+    return (NodeHead*)set->FUN_0088F280(out, (ECBase::ECString*)&value.key);
+}
 
 // From src/Input/0x0088F5A0_InputModeGroup_TextSet_Insert.cpp
 // FUNCTION: 0x0088F5A0
-bool InputModeGroup::TextSet::Insert(const std::wstring& text, unsigned char* flag)
+bool InputModeGroup::TextSet::Insert(const ECBase::ECString& text, unsigned char* flag)
 {
     int local38[3];
-    KeyFlag kf(text, flag);
-    NodeHead* node = (NodeHead*)FUN_0088F280(local38, &kf.key);
-    bool r = node->value;
-    return r;
+    return InsertKeyFlag(this, local38, KeyFlag(text, flag))->value;
 }
 
 // From src/Input/0x0088F930_InputModeGroup_TextSet_TextSet_constInputModeGroup_TextSet.cpp

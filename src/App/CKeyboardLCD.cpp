@@ -4,7 +4,6 @@ template<> std::basic_string<wchar_t>::~basic_string();
 #include "CreatureProperty.h"
 #include <xutility>
 // The VC8 SDK supplies the string layout used by LocString in this unit.
-#define STDWSTRING_H
 #include "../../include/CKeyboardLCD.h"
 
 int _vswprintf_s(wchar_t* buffer, size_t sizeOfBuffer, const wchar_t* format, va_list argptr);
@@ -181,7 +180,7 @@ struct PartyVec { int unk0; int begin; int end; };
 class Core { public: template<class T> void* VectorAt(unsigned int index); };
 
 __forceinline const wchar_t* NameText(LocString* name) {
-    std::wstring* str = name->GetText();
+    ECBase::ECString* str = name->GetText();
     return str->c_str();
 }
 

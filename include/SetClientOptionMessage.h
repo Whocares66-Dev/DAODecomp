@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECString.h"
 
 class Archive {
 public:
@@ -10,16 +11,6 @@ public:
     virtual void Serialize(void* p);
 };
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk[7];
-};
-}
 namespace Messages {
 struct ClassInfo { void* name; ClassInfo* parent; };
 class Message {
@@ -57,8 +48,8 @@ public:
     struct GetType { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
     static void* Create();
-    std::wstring name;
-    std::wstring value;
+    ECBase::ECString name;
+    ECBase::ECString value;
 };
 
 

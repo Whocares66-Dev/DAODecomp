@@ -12,7 +12,6 @@ template<> void vector<void*>::_Tidy() throw();
 
 #include "Messages/Observer.h"
 
-#define STDWSTRING_H
 #include "CKeyboardLCD.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -91,7 +90,7 @@ public:
 
     SmartData::Attribute<ECBase::ECDynArray<void*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr58;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr74;
-    std::wstring str_a4;
+    ECBase::ECString str_a4;
     int padA4[6];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> pausedFlag;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> secondPausedFlag;
@@ -99,17 +98,17 @@ public:
     CKeyboardLCD keyboard;
     SaveGame* saveGame;
     int pad150[39];
-    std::vector<std::wstring> v1ec;
+    std::vector<ECBase::ECString> v1ec;
     int pad1fc[7];
-    std::wstring str218;
-    std::wstring str234;
+    ECBase::ECString str218;
+    ECBase::ECString str234;
     int pad250[2];
-    std::vector<std::wstring> v258;
-    std::vector<std::wstring> v268;
-    std::vector<std::wstring> v278;
-    std::vector<std::wstring> v288;
+    std::vector<ECBase::ECString> v258;
+    std::vector<ECBase::ECString> v268;
+    std::vector<ECBase::ECString> v278;
+    std::vector<ECBase::ECString> v288;
     int pad298;
-    std::wstring str29c;
+    ECBase::ECString str29c;
     int pad2b8;
     int timeScale[8];
     std::vector<void*> timeScaleHolds;

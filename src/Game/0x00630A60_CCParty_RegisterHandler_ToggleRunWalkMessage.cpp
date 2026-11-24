@@ -14,7 +14,6 @@ public:
 };
 }
 
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

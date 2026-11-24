@@ -34,7 +34,6 @@ public:
     int DISPLAYFLOATYMESSAGE(int, int);
 };
 
-inline void* __cdecl operator new(unsigned int, void* storage) { return storage; }
 
 struct TextStorage {
     char storage[sizeof(std::wstring)];

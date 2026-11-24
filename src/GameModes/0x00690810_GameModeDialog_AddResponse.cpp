@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #include <StdWString.h>
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
@@ -34,7 +33,7 @@ typedef basic_stringstream<wchar_t,char_traits<wchar_t>,allocator<wchar_t> > wst
 class WideStringStream {
 public:
     int* vbtable;
-    WideStringStream* ResetWideStringStream(std::wstring s);
+    WideStringStream* ResetWideStringStream(ECBase::ECString s);
     __forceinline std::ios_base* ios() { return (std::ios_base*)((char*)this + vbtable[1]); }
     __forceinline std::wostream& output() { return *(std::wostream*)((char*)this + 8); }
     __forceinline WideStringStream& prefix() {
@@ -53,14 +52,14 @@ public:
         return output();
     }
 };
-__forceinline const wchar_t* StringData(const std::wstring& s) {
+__forceinline const wchar_t* StringData(const ECBase::ECString& s) {
     return s.cap >= 8 ? *(wchar_t* const*)s.buf : s.buf;
 }
 class Conversation {
 public:
     LocString GetLineLocString(unsigned line);
     int GetLineIcon(int line);
-    std::wstring GetString_0x0();
+    ECBase::ECString GetString_0x0();
 };
 class ConversationData {
 public:
@@ -70,7 +69,7 @@ public:
 class Stub { public: static bool ReturnFalse(); };
 class ECLog { public: static void __cdecl Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...); };
 class EngineServices { public: static void* GetLog(); };
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 class GameModeDialog {
 public:
     int pad0[0x84/4];
@@ -79,7 +78,7 @@ public:
     bool continueWaitsForClick;
     char pad1B5[0x1c8-0x1b5];
     Conversation* conversation;
-    std::wstring GetReplyIconLabel(int icon);
+    ECBase::ECString GetReplyIconLabel(int icon);
     void AddResponse(int reply_index);
     __forceinline void WriteReplyIcon(std::wstringstream& ss, int icon) {
         if (icon > 0)

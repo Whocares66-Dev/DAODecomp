@@ -9,7 +9,7 @@ struct DirectoryString {
     __forceinline DirectoryString() { value().ECString::ECString(); }
     __forceinline DirectoryString(const char* text) { value().ECString::ECString(text); }
     __forceinline ~DirectoryString() { value().~ECString(); }
-    __forceinline std::string ToUtf8() { return value().ToUtf8(); }
+    __forceinline ECBase::PoolCharString ToNarrow() { return value().ToNarrow(); }
 };
 
 void* FUN_00A1D9B0(int v);
@@ -62,11 +62,11 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString* name)
     result.unk17c = 0;
     result.unk184 = 0;
     result.unk188 = 0;
-    strncpy(result.unk80, empty.ToUtf8().c_str(), 0x80);
-    strncpy(result.unk164, empty.ToUtf8().c_str(), 0x14);
-    strncpy(result.unk100, empty.ToUtf8().c_str(), 0x40);
-    strncpy(result.unk150, empty.ToUtf8().c_str(), 0x14);
-    strncpy(result.unk0, empty.ToUtf8().c_str(), 0x80);
-    strncpy(result.unk140, empty.ToUtf8().c_str(), 0x10);
+    strncpy(result.unk80, empty.ToNarrow().c_str(), 0x80);
+    strncpy(result.unk164, empty.ToNarrow().c_str(), 0x14);
+    strncpy(result.unk100, empty.ToNarrow().c_str(), 0x40);
+    strncpy(result.unk150, empty.ToNarrow().c_str(), 0x14);
+    strncpy(result.unk0, empty.ToNarrow().c_str(), 0x80);
+    strncpy(result.unk140, empty.ToNarrow().c_str(), 0x10);
     return result;
 }

@@ -1,6 +1,7 @@
 #include "InputModeGroup.h"  // verified class header (tools/adopt.py)
 // InputModes.h carries an older, incompatible set of support declarations.
 // Keep those declarations separate while retaining the InputModes class itself.
+namespace InputModesStd { using ::std::pair; }  // InputModes.h names std::pair; <utility> came in with ECString.h
 #define std InputModesStd
 #define InputModeGroup InputModesInputModeGroup
 #include "InputModes.h"  // verified class header (tools/adopt.py)

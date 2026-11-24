@@ -28,7 +28,7 @@ public:
     virtual void unkC();
     virtual void unk10();
     virtual void unk14();
-    virtual unsigned int HashName(std::wstring* name);
+    virtual unsigned int HashName(const ECBase::ECString& name);
 };
 
 class TokenManager {
@@ -78,11 +78,16 @@ public:
     virtual ~GameModePartyPicker();
 };
 
+// The token name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+__forceinline void ClearTokenObject(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->sub.HashName(name));
+}
+
 // FUNCTION: 0x0076A980
 GameModePartyPicker::~GameModePartyPicker()
 {
-    std::wstring name(L"PartyPicker");
-    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    unsigned int h = tm->sub.HashName(&name);
-    tm->ClearObject(h);
+    ClearTokenObject(L"PartyPicker");
 }

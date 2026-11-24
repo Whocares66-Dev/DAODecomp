@@ -22,19 +22,19 @@ class DADM {
 public:
     struct MessageEntry {
         int requestId;
-        std::wstring s1;
-        std::wstring s2;
-        std::wstring s3;
+        ECBase::ECString s1;
+        ECBase::ECString s2;
+        ECBase::ECString s3;
         int kind;
     };
 
     MessageEntry* FindMessageByRequestId(int id);
-    void ProcessStatusMessage(int requestId, std::wstring* s1, std::wstring* s2,
-                              std::wstring* s3, int kind);
+    void ProcessStatusMessage(int requestId, ECBase::ECString* s1, ECBase::ECString* s2,
+                              ECBase::ECString* s3, int kind);
     bool QueueCommand5(int value);
     void RetryDownload(int contentId);
 
-    std::wstring unk0;
+    ECBase::ECString unk0;
     int unk1C;
 };
 

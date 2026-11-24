@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #include <AttachRuneToItemMessage.h>
 #include <CGameObject.h>
 // Isolate the header's minimal declarations of unrelated classes.

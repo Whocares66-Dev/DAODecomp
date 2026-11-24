@@ -9,7 +9,6 @@
 #define wstring ReaderWString
 #include "Gff4/StructReader.h"
 #undef wstring
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 #include <new>
 
@@ -38,8 +37,8 @@ protected:
 };
 }
 
-__forceinline const wchar_t* StringData(const std::wstring& text) {
-    return text.cap >= 8 ? *reinterpret_cast<const wchar_t* const*>(text.buf) : text.buf;
+__forceinline const wchar_t* StringData(const ECBase::ECString& text) {
+    return text.c_str();
 }
 namespace ECBase {
 template<class T>
@@ -135,19 +134,19 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
     SaveFileInfo* info = new SaveFileInfo(number, kind, time.low, time.high, screenshotPath);
     SaveFileInfo* selected = info;
 
-    std::wstring prefix, separator;
+    ECBase::ECString prefix, separator;
     switch (kind) {
     case 0:
         reinterpret_cast<ECBase::ECString&>(prefix).Assign(L"");
         break;
     case 1:
-        static_cast<std::wstring&>(prefix) = *LocString(0x618db).GetText();
+        static_cast<ECBase::ECString&>(prefix) = *LocString(0x618db).GetText();
         break;
     case 2:
-        static_cast<std::wstring&>(prefix) = *LocString(0x52173).GetText();
+        static_cast<ECBase::ECString&>(prefix) = *LocString(0x52173).GetText();
         break;
     case 3:
-        static_cast<std::wstring&>(prefix) = *LocString(0x6074a).GetText();
+        static_cast<ECBase::ECString&>(prefix) = *LocString(0x6074a).GetText();
         break;
     default:
         return;
@@ -155,16 +154,16 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
 
     ECBase::ECString::Format(&separator, (unsigned short*)L" (%d) - ", number);
     if (meta.reader().dataPtr) {
-        std::wstring area(reinterpret_cast<const std::wstring&>(g_emptyString));
+        ECBase::ECString area(reinterpret_cast<const ECBase::ECString&>(g_emptyString));
         ReadMetaAreaName(meta.reader(), reinterpret_cast<ECBase::ECString&>(area));
-        std::wstring name(reinterpret_cast<const std::wstring&>(g_emptyString));
+        ECBase::ECString name(reinterpret_cast<const ECBase::ECString&>(g_emptyString));
         ReadMetaSaveName(meta.reader(), reinterpret_cast<ECBase::ECString&>(name));
 
-        if (area.size)
-            reinterpret_cast<std::wstring&>(selected->area.GetRef()) = area;
+        if (area.size())
+            reinterpret_cast<ECBase::ECString&>(selected->area.GetRef()) = area;
 
         const wchar_t* title = reinterpret_cast<ECBase::ECString&>(name) != &g_emptyString ? StringData(name) :
-                               reinterpret_cast<ECBase::ECString&>(area) != &g_emptyString ? StringData(area) : StringData(reinterpret_cast<const std::wstring&>(fileName));
+                               reinterpret_cast<ECBase::ECString&>(area) != &g_emptyString ? StringData(area) : StringData(reinterpret_cast<const ECBase::ECString&>(fileName));
         ECBase::ECString::Format(&selected->name.GetRef(), (unsigned short*)L"%ls%ls%ls", StringData(prefix),
                                  reinterpret_cast<ECBase::ECString&>(prefix) != &g_emptyString ? StringData(separator) : L"", title);
         ReadMetaTimePlayed(meta.reader(), selected->timePlayed.GetRef());
@@ -175,7 +174,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
         ReadMetaClass(meta.reader(), className, selected->classID.GetRef());
     } else {
         ECBase::ECString::Format(&selected->name.GetRef(), (unsigned short*)L"%ls%ls%ls", StringData(prefix),
-                                 reinterpret_cast<ECBase::ECString&>(prefix) != &g_emptyString ? StringData(separator) : L"", StringData(reinterpret_cast<const std::wstring&>(fileName)));
+                                 reinterpret_cast<ECBase::ECString&>(prefix) != &g_emptyString ? StringData(separator) : L"", StringData(reinterpret_cast<const ECBase::ECString&>(fileName)));
     }
 
     DateTimeLocalization::FormatDateAndTime(time.value, &selected->lastPlayed.GetRef());

@@ -4,7 +4,6 @@
 #define std InputModesStd
 #include "InputModes.h"
 #undef std
-#define STDWSTRING_GS_BUFFER
 #include "StdWString.h"
 
 class GuiFSCommand {
@@ -15,9 +14,9 @@ public:
 // FUNCTION: 0x0051C120
 void GuiFSCommand::BlockGameStatesByDefault(int unused, const char* text)
 {
-    std::wstring local(text);
+    ECBase::ECString local(text);
     // The caller pushes Group's argument before calling Get.
-    typedef void* (__stdcall *GetWithPendingName)(const std::wstring&);
+    typedef void* (__stdcall *GetWithPendingName)(const ECBase::ECString&);
     typedef unsigned char* (InputModes::*GroupResult)();
     InputModes* modes = static_cast<InputModes*>(
         reinterpret_cast<GetWithPendingName>(&InputModes::Get)(local));

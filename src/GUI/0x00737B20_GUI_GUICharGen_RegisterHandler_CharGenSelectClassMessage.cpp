@@ -38,7 +38,6 @@ template<> inline Handler::MemberFunctionMessageHandler() {
         &GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage;
 }
 }}
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 // FUNCTION: 0x00737B20
 void GUI::GUICharGen::RegisterHandler_CharGenSelectClassMessage()

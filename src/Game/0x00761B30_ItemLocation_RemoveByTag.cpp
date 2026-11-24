@@ -3,7 +3,6 @@
 #define wstring NativeWString
 #include <ECBase/ECString.h>
 #undef wstring
-#define STDWSTRING_GS_BUFFER
 // The movement header's legacy container and location declarations have
 // distinct names from the standard container and the full location below.
 #define vector ItemMoveVector

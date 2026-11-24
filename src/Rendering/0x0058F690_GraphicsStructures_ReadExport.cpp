@@ -28,7 +28,7 @@ struct Entry;
 
 // Value-return forms of the reader calls used by this VC2005 caller.
 typedef Gff4::TemplateView (Gff4::StructReader::*TemplateValueReader)();
-typedef std::wstring (Gff4::StructReader::*StringValueReader)(unsigned int, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(unsigned int, const ECBase::ECString&);
 typedef unsigned int (Gff4::StructReader::*DwordValueReader)(unsigned int, unsigned int*);
 class Stub {
 public:
@@ -42,7 +42,7 @@ public:
 };
 
 struct GraphicsStructures::ModelExport {
-    std::wstring name;
+    ECBase::ECString name;
     unsigned int colour;
     unsigned int type;
     unsigned int field;
@@ -73,7 +73,7 @@ bool GraphicsStructures::ReadExport(Gff4::StructReader* structReader, void* node
             ((std::vector<ModelExport>*)nb)->resize(count + 1);
             ModelExport* __restrict e = ((std::vector<ModelExport>*)nb)->back();
             e->type = type;
-            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, std::wstring());
+            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, ECBase::ECString());
             e->colour = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x17a5, &(zero = 0));
             e->field = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x1882, &(zero = 0));
         } else {
@@ -86,7 +86,7 @@ bool GraphicsStructures::ReadExport(Gff4::StructReader* structReader, void* node
             ((ExportOwner*)stub->GetDword_0x0())->vec.resize(count + 1);
             ModelExport* __restrict e = ((ExportOwner*)stub->GetDword_0x0())->vec.back();
             e->type = type;
-            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, std::wstring());
+            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, ECBase::ECString());
             e->colour = ReadExportDword(reader, 0x17a5, zero = 0);
             e->field = ReadExportDword(reader, 0x1882, zero = 0);
         }

@@ -1,6 +1,5 @@
 #include <new>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#define STDWSTRING_GS_BUFFER
 #define ITEMMOVE_EXTERNAL_LOCATION_TYPES
 #include <ItemMove.h>
 
@@ -138,7 +137,7 @@ public:
     CCItem(int id, int baseItem);
     bool IsStackable();
     char pad04[0x220 - 4];
-    std::wstring templateName;
+    ECBase::ECString templateName;
     char pad23C[0x5f0 - 0x23c];
     SmartData::Attribute<int> stackSize;
     char pad600[0x700 - 0x600];
@@ -149,8 +148,8 @@ public:
     virtual ~ItemLocation();
     virtual ItemMove Add(CCItem*, const ItemLocationKey&);
     virtual ItemMove Remove(CCItem*, int);
-    int CountByTag(const std::wstring&);
-    CCItem* FindByTag(const std::wstring&);
+    int CountByTag(const ECBase::ECString&);
+    CCItem* FindByTag(const ECBase::ECString&);
     ItemMove AddItemFindingPlace(CCItem*);
     unsigned ownerId;
 };
@@ -159,7 +158,7 @@ class PlotItems;
 class Money;
 class CResRef {
 public:
-    CResRef(const std::wstring&);
+    CResRef(const ECBase::ECString&);
     int data[17];
 };
 
@@ -202,7 +201,7 @@ CCItem* Inventory::CraftRecipe(int recipe)
             table->GetIntByRowId(recipe, 0xc28d844f, &counts[2]);
             table->GetIntByRowId(recipe, 0x8dcc1288, &counts[3]);
 
-            std::wstring tags[4];
+            ECBase::ECString tags[4];
             table->GetStringByRowId(recipe, 0xaa61c415, &tags[0]);
             table->GetStringByRowId(recipe, 0x814c97d6, &tags[1]);
             table->GetStringByRowId(recipe, 0x9857a697, &tags[2]);
@@ -215,7 +214,7 @@ CCItem* Inventory::CraftRecipe(int recipe)
             }
 
             {
-                std::wstring name;
+                ECBase::ECString name;
                 table->GetStringByRowId(recipe, 0x781ea8e1, &name);
                 CCItem* item = new CCItem(-1, 0);
                 if (item) {

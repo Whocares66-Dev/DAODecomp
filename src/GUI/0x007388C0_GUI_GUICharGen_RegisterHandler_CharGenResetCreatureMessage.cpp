@@ -29,7 +29,6 @@ public:
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 template<class H, class C, class M>
 __forceinline H* ConstructHandler(void* mem, bool (C::*callback)(const M&))

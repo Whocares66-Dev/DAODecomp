@@ -107,7 +107,7 @@ public:
     unsigned short flags130;
     unsigned char field132;                               // 0x132
     char p133[1];
-    std::wstring materialName;                                           // 0x134
+    ECBase::ECString materialName;                                           // 0x134
     char pad150[0x16C - 0x150];
     int i16C;
     int i170;
@@ -235,7 +235,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
         int w = f202;
         int h = f201;
         Math::VectorUA4f vec(w, h, h * w, 0.0f);
-        std::wstring name(L"mml_vContactSheetParams");
+        ECBase::ECString name(L"mml_vContactSheetParams");
         node->materialInstance->SetParameter(&name, &vec, 0);
     }
     if (f210 > 0.0f) {
@@ -244,7 +244,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
             int w = f22A;
             int h = f229;
             Math::VectorUA4f vec(w, h, h * w, 0.0f);
-            std::wstring name(L"mml_vContactSheetParams");
+            ECBase::ECString name(L"mml_vContactSheetParams");
             static_cast<Graphics::MaterialObjectInstance*>(node->splat->materialInstance)->SetParameter(&name, &vec, 0);
         }
     }

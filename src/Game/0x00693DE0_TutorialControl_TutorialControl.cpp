@@ -95,7 +95,7 @@ public:
     virtual void s3();
     virtual void s4();
     virtual void s5();
-    virtual unsigned int GetHash(std::wstring* name);
+    virtual unsigned int GetHash(const ECBase::ECString& name);
 };
 
 class TokenManager {
@@ -123,18 +123,26 @@ public:
     int ia0;
 };
 
+// The token name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+__forceinline void ClearTokenObject(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->sub.GetHash(name));
+}
+
+// The mode name is the caller's temporary, converted from the literal at the call (InputModes::Pop 0x0088F8B0 reads
+// it as a string; its address is taken after construction, as in the original).
+__forceinline void PopInputMode(const ECBase::ECString& name)
+{
+    ((InputModes*)InputModes::Get())->Pop((void*)&name);
+}
+
 // FUNCTION: 0x00693DE0
 TutorialControl::~TutorialControl()
 {
     ((ECBase::ECDynArray<ECBase::unk_ptr>*)((Stub*)&attr58)->GetAddress_0xC())->DestroyAll(0);
     attr58.vf9();
-    {
-        std::wstring name(L"Tutorials");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        tm->ClearObject(tm->sub.GetHash(&name));
-    }
-    {
-        std::wstring name(L"TrainingTutorialMode");
-        ((InputModes*)InputModes::Get())->Pop(&name);
-    }
+    ClearTokenObject(L"Tutorials");
+    PopInputMode(L"TrainingTutorialMode");
 }

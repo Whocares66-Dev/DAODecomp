@@ -4,8 +4,8 @@
 #else
     class TextSet {
     public:
-        void* FUN_0088F280(int* out, std::wstring* key);
-        bool Insert(const std::wstring& text, unsigned char* flag);
+        void* FUN_0088F280(int* out, ECBase::ECString* key);
+        bool Insert(const ECBase::ECString& text, unsigned char* flag);
         TextSet(bool);
         TextSet(const TextSet&);
         ~TextSet();
@@ -25,8 +25,8 @@
             return *this;
         }
 
-        std::map<std::wstring, bool> map0;
-        std::wstring text;
+        std::map<ECBase::ECString, bool> map0;
+        ECBase::ECString text;
         unsigned char flag;
     };
 #endif

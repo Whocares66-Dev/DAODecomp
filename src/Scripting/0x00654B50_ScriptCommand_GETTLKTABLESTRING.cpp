@@ -4,7 +4,7 @@
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -30,7 +30,7 @@ static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int
 int ScriptCommand::GETTLKTABLESTRING(int, int)
 {
     ECBase::ECString s1;
-    std::wstring s2;
+    ECBase::ECString s2;
     int flag;
     int id;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)

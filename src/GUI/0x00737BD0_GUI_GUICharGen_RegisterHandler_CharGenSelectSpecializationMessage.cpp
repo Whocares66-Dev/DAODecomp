@@ -11,7 +11,6 @@
 extern unsigned DAT_00C36A4C;
 extern unsigned DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 
 namespace GUI {
 class GUIScene {

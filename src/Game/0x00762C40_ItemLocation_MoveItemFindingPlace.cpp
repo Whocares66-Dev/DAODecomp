@@ -3,7 +3,6 @@
 #define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); \
     ItemLocationKey FindLocationForOrInvalid(void* itemPtr); \
     static ItemMove MoveItemTo(void* itemPtr, ItemLocation* holder, const ItemLocationKey& key)
-#define STDWSTRING_GS_BUFFER
 #include "ItemMove.h"
 #undef MoveItemFindingPlace
 

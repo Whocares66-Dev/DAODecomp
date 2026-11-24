@@ -25,7 +25,6 @@ public __pragma(pop_macro("public"))
 #undef public
 #undef GUIStore
 
-__forceinline void* operator new(unsigned int, void* where) { return where; }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChangedMessage,
     &GUI::GUIStore::HandleMessage> StoreChangedHandler;

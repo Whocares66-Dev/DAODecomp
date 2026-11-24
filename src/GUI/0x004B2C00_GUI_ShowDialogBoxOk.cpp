@@ -2,7 +2,6 @@
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // ECString supplies the VC8 standard wide-string definition.
-#define STDWSTRING_H
 #include "PopupData.h"
 namespace GUI {
 class DragonAgeGUISystem {

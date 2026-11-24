@@ -1,13 +1,6 @@
 #pragma once
+#include "ECBase/ECString.h"
 struct ClassInfo { int id; ClassInfo* parent; };
-namespace std {
-class wstring {
-public:
-    wstring(const wstring& other);
-    wstring(const wchar_t* s);
-    ~wstring() {}
-};
-}
 namespace Messages {
 class Message {
 public:
@@ -24,7 +17,7 @@ public:
 }
 class StopMovieMessage : public Messages::Message {
 public:
-    StopMovieMessage(const std::wstring& source);
+    StopMovieMessage(const ECBase::ECString& source);
     StopMovieMessage(const StopMovieMessage& source);
     virtual void * GetName();
     virtual void * GetType();
@@ -34,6 +27,5 @@ public:
     virtual void Read_UInt(void* stream);
     static ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
-    std::wstring text;
-    int pad[6];
+    ECBase::ECString text;
 };

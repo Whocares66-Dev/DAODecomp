@@ -3,10 +3,9 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-#define STDWSTRING_H
 #include <LocString.h>
 
-struct ScopedString : std::wstring {
+struct ScopedString : ECBase::ECString {
     __forceinline ScopedString() {}
     __forceinline ~ScopedString() try {} catch (...) { throw; }
 };
@@ -37,7 +36,7 @@ public:
 class CCParty {
 public:
     int pad0[0x48c / 4];
-    std::wstring dogName;
+    ECBase::ECString dogName;
 };
 
 class CClientExoApp {
@@ -49,7 +48,7 @@ public:
 class CVirtualMachine {
 public:
     int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -75,12 +74,12 @@ int ScriptCommand::SETNAME(int, int)
             CCParty* party = g_clientExoApp->GetParty();
             if (party != 0)
                 {
-                std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
+                ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
                 (party->dogName.*copy)(text);
             }
         }
         Stub* s = &obj->stub;
-        ((LocString*)s->GetAddress_0xC())->SetText((wchar_t*)&text);
+        ((LocString*)s->GetAddress_0xC())->SetText(text);
         s->vf24();
     }
     return 0;

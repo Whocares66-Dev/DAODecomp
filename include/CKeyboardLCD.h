@@ -2,7 +2,6 @@
 #include <windows.h>
 #include <stdarg.h>
 #include <stddef.h>
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 void* __cdecl operator new(unsigned int);
 class CEzLcd;  // Only a pointer is stored here; implementation includes CEzLcd.h.

@@ -82,7 +82,7 @@ void OnlineFeatures::OnPersonaListReceived(PersonaList* personaList) {
   ECBase::ECString name(L"DragonAge_");
   name.append(ECBase::ECString((long)rand(), 0));
   if (name.size() > 0x3f) name=name.Left(0x3f);
-  FeslBuffer buffer(name.ToUtf8().c_str());
+  FeslBuffer buffer(name.ToNarrow().c_str());
   FUN_0041E260()->vf54(&buffer);
  }
 }

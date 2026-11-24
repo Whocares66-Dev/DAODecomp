@@ -83,7 +83,7 @@ void * SetClientOptionMessage::Clone()
 // FUNCTION: 0x0077F6F0
 void * SetClientOptionMessage::GetName()
 {
-    static std::wstring s_name(L"SetClientOptionMessage");
+    static ECBase::ECString s_name(L"SetClientOptionMessage");
     return &s_name;
 }
 

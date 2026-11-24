@@ -25,6 +25,6 @@ void* SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::Inte
 {
     LocString* loc = (LocString*)((Stub*)this)->GetAddress_0xC();
     void* text = loc->GetText();
-    ((std::wstring*)out)->operator=(*(std::wstring*)text);
+    ((ECBase::ECString*)out)->operator=(*(ECBase::ECString*)text);
     return out;
 }

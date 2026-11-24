@@ -1,11 +1,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <vector>
-#define STDWSTRING_GS_BUFFER
-namespace LoginCompat {
 #include <PopupData.h>
-}
-using LoginCompat::PopupData;
-using LoginCompat::LocString;
 namespace SmartData {
     template<class T> class Attribute { public:
         virtual void f0();
@@ -96,9 +91,9 @@ namespace GUI {
     };
     class GUILogin { public:
         char pad0[0xc0];
-        SmartData::Attribute<LoginCompat::std::wstring*> s0c0;
+        SmartData::Attribute<ECBase::ECString*> s0c0;
         char pad1[0x24];
-        SmartData::Attribute<LoginCompat::std::wstring*> sE8;
+        SmartData::Attribute<ECBase::ECString*> sE8;
         char pad2[0x16c];
         SmartData::Attribute<int> b258;
         char pad3[0xc];
@@ -158,7 +153,7 @@ bool GUI::GUILogin::HandleLoginState(int status) {
                 OnlineFeatures* features = EclipseGame::Get()->GetOnlineFeatures();
                 if (features->flag.GetByte_0xC()) {
                     PopupData popup;
-                    popup.first.AssignText((const wchar_t*)LocString(0x5b68e).GetText());
+                    popup.first.AssignText(*LocString(0x5b68e).GetText());
                     *(bool*)&popup.pad138 = false;
                     popup.locs28[0].SetStringId(0x4f76b);
                     ((ECBase::ECString*)&popup.slots[0])->Assign(L"GUILogin.ErrorResult");
@@ -188,9 +183,9 @@ bool GUI::GUILogin::HandleLoginState(int status) {
             flag309=false;
             b258.SetValue(0);
             b268.SetValue(0);
-            LoginCompat::std::wstring text(*LocString(0x5b68e).GetText());
+            ECBase::ECString text(*LocString(0x5b68e).GetText());
             PopupData popup;
-            popup.first.AssignText((const wchar_t*)&text);
+            popup.first.AssignText(text);
             *(bool*)&popup.pad138 = false;
             popup.locs28[0].SetStringId(0x4f76b);
             ((ECBase::ECString*)&popup.slots[0])->Assign(L"GUI.DialogBoxClosed");

@@ -50,7 +50,7 @@ public:
 };
 template<> class Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> {
 public:
-    Attribute(const std::wstring&);
+    Attribute(const ECBase::ECString&);
     ~Attribute();
     int pad[10];
 };
@@ -133,16 +133,15 @@ public:
 };
 
 typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> Attr;
-__forceinline void Register(Attr* attr, void* member, const wchar_t* name) {
-    std::wstring a(name);
-    const wchar_t* data = a.c_str();
-    unsigned int h = Crc32Wide((void*)data, a.size);
+// The name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the original).
+__forceinline void Register(Attr* attr, void* member, const ECBase::ECString& name) {
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
     attr->AddMember(h, member);
-    attr->SetMemberName(&a, h);
+    attr->SetMemberName((void*)&name, h);
 }
 // FUNCTION: 0x007C3A30
 CCWayPoint::CCWayPoint(unsigned int objectId)
-    : CCObject(0xd, objectId), mapNote(LocString()), icon(std::wstring())
+    : CCObject(0xd, objectId), mapNote(LocString()), icon(ECBase::ECString())
 {
     visible = 0;
     hasMapNote = 0;

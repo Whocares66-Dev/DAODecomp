@@ -3,13 +3,12 @@
 #define wstring ScreenshotHeaderWString
 #include "TakeScreenshotMessage.h"
 #undef wstring
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
 
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -76,8 +75,8 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
     unsigned id1 = 0;
     unsigned id2 = 0;
     unsigned id3 = 0;
-    std::wstring name;
-    std::wstring text;
+    ECBase::ECString name;
+    ECBase::ECString text;
     if (argc > 0) {
         if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
             return -639;
@@ -91,20 +90,20 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
         return 0;
     switch (id3) {
     case 0:
-        text = *(std::wstring*)LocString(0x615f3).GetText();
+        text = *(ECBase::ECString*)LocString(0x615f3).GetText();
         break;
     case 1:
-        text = *(std::wstring*)LocString(0x615f2).GetText();
+        text = *(ECBase::ECString*)LocString(0x615f2).GetText();
         break;
     case 2:
-        text = *(std::wstring*)LocString(0x61bbc).GetText();
-        if (text.size == 0)
-            text = *(std::wstring*)LocString(0x615f3).GetText();
+        text = *(ECBase::ECString*)LocString(0x61bbc).GetText();
+        if (text.size() == 0)
+            text = *(ECBase::ECString*)LocString(0x615f3).GetText();
         break;
     case 3:
-        text = *(std::wstring*)LocString(0x61bbb).GetText();
-        if (text.size == 0)
-            text = *(std::wstring*)LocString(0x615f2).GetText();
+        text = *(ECBase::ECString*)LocString(0x61bbb).GetText();
+        if (text.size() == 0)
+            text = *(ECBase::ECString*)LocString(0x615f2).GetText();
         break;
     }
     bool bad = !LocString(id1).EnsureResolved() || !LocString(id2).EnsureResolved();
@@ -112,10 +111,10 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
         ScreenshotMessageStorage storage;
         TakeScreenshotMessage& msg = storage.get();
         msg.flag4 = mode != 0;
-        ((std::wstring&)msg.name8) = *(std::wstring*)LocString(id1).GetText();
-        ((std::wstring&)msg.name24) = *(std::wstring*)LocString(id2).GetText();
-        ((std::wstring&)msg.name40) = text;
-        ((std::wstring&)msg.name5c) = name;
+        ((ECBase::ECString&)msg.name8) = *(ECBase::ECString*)LocString(id1).GetText();
+        ((ECBase::ECString&)msg.name24) = *(ECBase::ECString*)LocString(id2).GetText();
+        ((ECBase::ECString&)msg.name40) = text;
+        ((ECBase::ECString&)msg.name5c) = name;
         GameModeController* gm = g_clientExoApp->gameMode;
         gm->HandleMessage_TakeScreenshotMessage(&msg);
         if (g_ClientOptions->opt300.GetByte_0xC() && g_clientExoApp->GetParty() != 0) {

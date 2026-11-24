@@ -15,7 +15,7 @@ public:
 
 // From src/Messaging/0x0064F5D0_DisplayFloatyMessage_DisplayFloatyMessage_FromArgs.cpp
 // FUNCTION: 0x0064F5D0
-DisplayFloatyMessage::DisplayFloatyMessage(int object, const std::wstring& t, int style, int colour, float duration)
+DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString& t, int style, int colour, float duration)
     : unk4(object), text(t)
 {
     unk24 = style;
@@ -94,7 +94,7 @@ void* DisplayFloatyMessage::Clone()
 // FUNCTION: 0x00655E00
 void* DisplayFloatyMessage::GetName()
 {
-    static std::wstring s_name(L"DisplayFloatyMessage");
+    static ECBase::ECString s_name(L"DisplayFloatyMessage");
     return &s_name;
 }
 

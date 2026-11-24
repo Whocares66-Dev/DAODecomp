@@ -1,7 +1,6 @@
 // Candidate for 0x007B2DF0 Online::UploadCharacterInfo(bool silent).
 
 // Use the verified seven-word string layout with the original out-of-line entry points.
-#define STDWSTRING_H
 #define pad0 pad0[7]; wstring(const wchar_t*); wstring operator+(const wchar_t*); const wchar_t* c_str() const { return ((const unsigned*)this)[6] >= 8 ? *(const wchar_t* const*)((const char*)this + 4) : (const wchar_t*)((const char*)this + 4); } typedef int HeaderPaddingExtent
 #include "LockerUploadRequest.h"
 #undef pad0
@@ -14,7 +13,7 @@ namespace ECFileAccess {
 class Aliases {
 public:
     static Aliases* Get();
-    const std::wstring* Find(const std::wstring& name);
+    const ECBase::ECString* Find(const ECBase::ECString& name);
 };
 }
 
@@ -41,7 +40,7 @@ public:
 class SaveGame {
 public:
     char pad0[0x18];
-    std::wstring characterFolderName;
+    ECBase::ECString characterFolderName;
 };
 
 class Stub {
@@ -66,7 +65,7 @@ public:
 extern CClientOptions* g_ClientOptions;
 extern CClientExoApp* g_clientExoApp;
 
-std::wstring FUN_004C35F0(const wchar_t* a, const std::wstring& b);
+ECBase::ECString FUN_004C35F0(const wchar_t* a, const ECBase::ECString& b);
 
 namespace Online {
 
@@ -76,14 +75,14 @@ void UploadCharacterInfo(bool silent)
     SaveGame* pSVar1;
     if ((!silent || g_ClientOptions == 0 || g_ClientOptions->field_2E0.GetByte_0xC() != 0) &&
         (pSVar1 = g_clientExoApp->saveGame) != 0) {
-        std::wstring folder(pSVar1->characterFolderName);
+        ECBase::ECString folder(pSVar1->characterFolderName);
         LockerUploadRequest req1;
         req1.name8 = folder + L".xml";
         ((ECBase::ECString*)&req1.name40)->Assign(L"");
         req1.unk5C = 0x835;
         req1.unk60 = 2;
         {
-            std::wstring players(L"PLAYERS");
+            ECBase::ECString players(L"PLAYERS");
             req1.name24 = FUN_004C35F0(ECFileAccess::Aliases::Get()->Find(players)->c_str(), folder);
         }
         req1.unk66 = silent;
@@ -97,7 +96,7 @@ void UploadCharacterInfo(bool silent)
                 req2.unk5C = 0xce9;
                 req2.unk60 = 3;
                 {
-                    std::wstring players(L"PLAYERS");
+                    ECBase::ECString players(L"PLAYERS");
                     req2.name24 = FUN_004C35F0(ECFileAccess::Aliases::Get()->Find(players)->c_str(), folder);
                 }
                 req2.unk66 = silent;
@@ -110,7 +109,7 @@ void UploadCharacterInfo(bool silent)
                 req3.unk5C = 0xce7;
                 req3.unk60 = 4;
                 {
-                    std::wstring players(L"PLAYERS");
+                    ECBase::ECString players(L"PLAYERS");
                     req3.name24 = FUN_004C35F0(ECFileAccess::Aliases::Get()->Find(players)->c_str(), folder);
                 }
                 req3.unk66 = silent;

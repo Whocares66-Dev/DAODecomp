@@ -2,9 +2,7 @@
 
 
 // Isolate the callback header's partial string layout from StdWString.h.
-#define wstring InvokeCallbackWideString
 #include "GUI/InvokeCallbackMessage.h"
-#undef wstring
 
 // Complete the nonvirtual CCItem declarations used by this caller.
 #define ForScript_DestroyObject(...) ForScript_DestroyObject(__VA_ARGS__); int GetSoundVariation(); int GetBaseItemType()
@@ -16,7 +14,7 @@ class DragonAgeGUISystem;
 class GUIManager {
 public:
     static GUIManager* Get();
-    void PlayGUISound(int row, std::wstring* column);
+    void PlayGUISound(int row, const ECBase::ECString& column);
 };
 
 
@@ -66,15 +64,6 @@ public:
     bool HandleMessage_UnequipItemMessage(UnequipMessage* msg);
 };
 
-inline void* __cdecl operator new(unsigned int, void* p) { return p; }
-struct BufferedItemMove {
-    char storage[sizeof(ItemMove)];
-    __forceinline BufferedItemMove(CCCreature* creature, CCItem* item) {
-        new (storage) ItemMove(creature->Unequip(item));
-    }
-    __forceinline ~BufferedItemMove() { ((ItemMove*)storage)->~ItemMove(); }
-    __forceinline ItemMove& get() { return *(ItemMove*)storage; }
-};
 
 // FUNCTION: 0x006BC050
 bool CCCreature::HandleMessage_UnequipItemMessage(UnequipMessage* msg)
@@ -119,16 +108,12 @@ bool CCCreature::HandleMessage_UnequipItemMessage(UnequipMessage* msg)
             break;
         }
         {
-            std::wstring click(L"Click");
-            GUI::GUIManager::Get()->PlayGUISound(iVar1, &click);
+            GUI::GUIManager::Get()->PlayGUISound(iVar1, L"Click");
         }
-        BufferedItemMove bufferedMove(this, item);
-        ItemMove& move = bufferedMove.get();
+        ItemMove move = Unequip(item);
         if (move.success == 0)
         {
-            std::wstring function(L"Inventory.FlashFullOverlay");
-            std::wstring movie(L"inventory");
-            Messages::Send(GUI::InvokeCallbackMessage((std::InvokeCallbackWideString*)&movie, (std::InvokeCallbackWideString*)&function, (std::InvokeCallbackWideString*)move.message.GetText()), g_clientExoApp->GetGUISystem());
+            Messages::Send(GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *(ECBase::ECString*)move.message.GetText()), g_clientExoApp->GetGUISystem());
         }
         equipment.NotifyObservers();
         return true;

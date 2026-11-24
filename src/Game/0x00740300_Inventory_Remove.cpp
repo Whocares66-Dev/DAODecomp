@@ -1,6 +1,5 @@
 // Candidate for 0x00740300 Inventory::Remove.
 
-#define STDWSTRING_GS_BUFFER
 #include "ItemMove.h"
 
 class Money {

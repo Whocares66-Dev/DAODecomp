@@ -3,8 +3,8 @@
 namespace InputModes {
 class GroupByName {
 public:
-    std::map<std::wstring, InputModeGroup> tree;
-    std::wstring name;
+    std::map<ECBase::ECString, InputModeGroup> tree;
+    ECBase::ECString name;
     InputModeGroup group;
     ~GroupByName();
 };

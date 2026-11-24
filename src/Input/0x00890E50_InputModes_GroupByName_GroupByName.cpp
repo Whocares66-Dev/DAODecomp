@@ -3,13 +3,13 @@
 
 namespace std {
 // This map's node stores the full key and group before its sentinel flags.
-template<> class map<wstring, InputModeGroup> {
+template<> class map<ECBase::ECString, InputModeGroup> {
 public:
     struct Node {
         Node* left;
         Node* parent;
         Node* right;
-        wstring key;
+        ECBase::ECString key;
         InputModeGroup value;
         unsigned char color;
         unsigned char isNil;
@@ -34,8 +34,8 @@ class GroupByName {
 public:
     GroupByName(InputModeGroup g);
     ~GroupByName();
-    std::map<std::wstring, InputModeGroup> tree;
-    std::wstring name;
+    std::map<ECBase::ECString, InputModeGroup> tree;
+    ECBase::ECString name;
     InputModeGroup group;
 };
 }

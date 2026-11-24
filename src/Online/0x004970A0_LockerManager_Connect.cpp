@@ -2,7 +2,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ECBase/ECString.h>
-#define STDWSTRING_H
 #define LOCSTRING_DTOR
 #include <PopupData.h>
 #pragma inline_depth(0)
@@ -127,7 +126,7 @@ bool LockerManager::Connect()
             ECBase::ECString msg(*(ECBase::ECString*)LocString(0x5fe95).GetText());
             PopupStorage popupStorage;
             PopupData& pd = *(PopupData*)popupStorage.storage;
-            pd.first.AssignText((const wchar_t*)&msg);
+            pd.first.AssignText(msg);
             *(unsigned char*)&pd.pad138 = false;
             pd.locs28[0].SetStringId(0x4f76b);
             ((ECBase::ECString&)pd.slots[0]).Assign(L"GUI.DialogBoxClosed");

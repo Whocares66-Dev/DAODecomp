@@ -1,8 +1,7 @@
 #define LOCSTRING_GETTEXT_VOID
 
 #include "EC/Cutscene/Actor/Action.h"
-#define STDWSTRING_H
-template<> std::wstring::~basic_string();
+template<> ECBase::ECString::~basic_string();
 #include "LocString.h"
 
 namespace ECBase {
@@ -69,7 +68,7 @@ public:
     virtual void vf18();
     virtual void vf1C();
     virtual void vf20();
-    virtual bool UnloadAnimSet(std::wstring* p);
+    virtual bool UnloadAnimSet(ECBase::ECString* p);
     static FacialAnimationManager* Get();
 };
 }
@@ -83,8 +82,8 @@ public:
     virtual void Stop();
     virtual void SetPaused(bool paused);
     virtual void vf18();
-    std::wstring unk28;
-    std::wstring unk44;
+    ECBase::ECString unk28;
+    ECBase::ECString unk44;
     unsigned char unk60;
     unsigned char unk61;
     unsigned char unk62;

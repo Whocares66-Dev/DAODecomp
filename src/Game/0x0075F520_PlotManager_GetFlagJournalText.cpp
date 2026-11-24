@@ -1,7 +1,6 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_ASSIGN
 // Resources.h provides the compatible VC2005 wide-string layout.
-#define STDWSTRING_H
 #include <LocString.h>
 
 void __cdecl _invalid_parameter_noinfo();

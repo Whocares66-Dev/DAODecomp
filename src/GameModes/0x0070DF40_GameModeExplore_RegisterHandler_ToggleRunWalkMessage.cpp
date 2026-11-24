@@ -9,7 +9,6 @@
 
 class GameModeBaseA { public: int unk0; };
 class GameModeBaseB { public: int unk0; };
-__forceinline void* operator new(unsigned int, void* p) { return p; }
 class GameMode {
 public:
     static int* StaticClassInfo();

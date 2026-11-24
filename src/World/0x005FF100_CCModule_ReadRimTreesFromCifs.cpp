@@ -12,17 +12,7 @@
 #include "ECBase/ECString.h"
 #undef wstring
 #include "Gff4/ImageView.h"
-#define wstring RimWString
-#define ECString RimECString
-#define vector RimVector
-#define StructReader RimStructReader
-#define TemplateView RimTemplateView
 #include "RIMTreeManager.h"
-#undef TemplateView
-#undef StructReader
-#undef vector
-#undef ECString
-#undef wstring
 #include "Gff4/StructReader.h"
 
 class ModuleResourceManager : public RIMTreeManager {
@@ -62,18 +52,18 @@ void CCModule::ReadRimTreesFromCifs(void* reader)
             notSame = false;
     }
     if (notSame)
-        mrm->ReadTree((Gff4::RimStructReader*)reader, 0);
+        mrm->ReadTree((Gff4::StructReader*)reader, 0);
     for (unsigned int i = 0; i < cifs.size(); ++i) {
-        SmallImage v(cifs[i].Data(), cifs[i].Size());
+        SmallImage v(((Resources*)cifs.At(i))->Data(), ((Resources*)cifs.At(i))->Size());
         if (v.data != 0 && v.size > 0x1c && *(unsigned int*)v.data == 0x20464647 &&
             ((unsigned int*)v.data)[1] == 0x302e3456) {
             Gff4::StructReader buf;
             ((Gff4::ImageView*)&v)->GetRootStructReader(&buf);
-            std::wstring name = cifs[i].GetSourceName();
+            std::wstring name = ((Resources*)cifs.At(i))->GetSourceName();
             typedef std::wstring (__thiscall std::NativeWString::*Substring)(unsigned, unsigned) const;
             Substring substring = reinterpret_cast<Substring>(static_cast<std::NativeWString (std::NativeWString::*)(unsigned, unsigned) const>(&std::NativeWString::substr));
             name = (((std::NativeWString*)&name)->*substring)(0, ((ECBase::ECString*)&name)->Find(DAT_00ade368, 0));
-            mrm->ReadTree((Gff4::RimStructReader*)&buf, (const std::RimWString*)&name);
+            mrm->ReadTree((Gff4::StructReader*)&buf, (const ECBase::ECString*)&name);
         }
     }
 }

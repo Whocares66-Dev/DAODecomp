@@ -1,4 +1,3 @@
-#define STDWSTRING_GS_BUFFER
 #define LOCSTRING_DTOR
 // Retain the header's limited location facade as the base of the full interface.
 #define ItemLocation ItemLocationBase

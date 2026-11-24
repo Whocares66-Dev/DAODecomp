@@ -35,11 +35,11 @@ void OnlineFeatures::LogAwardList(void* awardList) {
   if (e->IsOffline()) {
    const wchar_t* p = name.c_str();
    ECBase::ECString::Format(&line, (unsigned short*)L"Offline %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
-   line.ToUtf8();
+   line.ToNarrow();
   } else {
    const wchar_t* p = name.c_str();
    ECBase::ECString::Format(&line, (unsigned short*)L"Online %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
-   line.ToUtf8();
+   line.ToNarrow();
   }
 #pragma inline_depth(0)
   }

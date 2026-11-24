@@ -1,56 +1,14 @@
 #pragma once
+#include "ECBase/ECString.h"
 #include "RimUnloadedMessage.h"
-#define wstring VCWString
-#define vector VCVector
-#include <vector>
-#undef vector
-#undef wstring
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 #undef GetClassInfo
 #undef RegisterClass
-#define STDWSTRING_GS_BUFFER
 #include <LocString.h>
-#include <xutility>
-namespace std {
-template<class T> class vector {
-public:
-    int proxy;
-    T* first;
-    T* last;
-    T* end;
-    vector(unsigned);
-    vector(const vector&);
-    void _Tidy();
-    ~vector() { _Tidy(); }
-    void push_back(const T&);
-    void push_back(void*);
-    void insert(volatile void*, vector*, T*, void*);
-    typedef _Vector_iterator<T, allocator<T> > iterator;
-    __forceinline iterator begin() { return iterator(first, (const _Container_base*)this); }
-    iterator erase(iterator firstIter, iterator lastIter) {
-        if (firstIter != lastIter) {
-            T* next = stdext::unchecked_copy(lastIter._Myptr, last, firstIter._Myptr);
-            for (T* p = next; p != last; ++p) p->~T();
-            last = next;
-        }
-        return firstIter;
-    }
-    __forceinline unsigned size() const { return first == 0 ? 0 : last - first; }
-    __forceinline T& operator[](unsigned index) {
-        if (!(index < size())) _invalid_parameter_noinfo();
-        return first[index];
-    }
-    __forceinline unsigned Size() const { return size(); }
-    __forceinline T& At(unsigned index, T& fallback) { return index < Size() ? (*this)[index] : fallback; }
-};
-}
-namespace ECBase {
-class ECString : public std::wstring { public: ECString* Assign(const wchar_t*); bool operator==(const ECString&); };
-template<class T> struct ECDynArray { ECDynArray(unsigned n):storage(n){} ECDynArray(const ECDynArray& o):storage(o.storage){} std::vector<T> storage; __forceinline unsigned Size() const { return storage.size(); } __forceinline T& At(unsigned i,T& fallback) { return i<Size()?storage[i]:fallback; } };
-}
 class Stub { public: Stub(); void ClearDword_0x0(); void* GetAddress_0xC(); };
-class Resources { public: int value; Resources() { ((Stub*)this)->ClearDword_0x0(); } Resources(const Resources&); ~Resources(){Release();} void Release(); int State(); void* Data(); int Size(); Resources& operator=(const Resources&); static Resources Find(const std::wstring&,unsigned); };
-class TlkFile { public: void* data; int size; ECBase::ECString fileName; TlkFile(std::wstring); void* FindString(unsigned); TlkFile* Create(std::wstring); };
+class Resources { public: int value; Resources() { ((Stub*)this)->ClearDword_0x0(); } Resources(const Resources&); ~Resources(){Release();} void Release(); int State(); void* Data(); int Size(); Resources& operator=(const Resources&); static Resources Find(const ECBase::ECString&,unsigned); };
+class TlkFile { public: void* data; int size; ECBase::ECString fileName; TlkFile(ECBase::ECString); void* FindString(unsigned); TlkFile* Create(ECBase::ECString); };
 namespace Messages {
 struct ClassNode { int unk0; void* parent; };
 class MessageReceiver { public: virtual void* GetClassInfo(); virtual void* Clone()=0; virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; static ClassNode s_classInfo; };
@@ -63,16 +21,13 @@ template<class C,class M,bool (C::*F)(const M&)> class MemberFunctionMessageHand
 }
 class CTlkTable : public Messages::MessageObserver {
 public:
- struct TlkEntry { TlkFile* file; Resources res; union { bool female; unsigned char flag; }; };
- struct ClassNode { int unk0; void* parent; }; struct GetClassInfo { static int s_guard; }; static ClassNode s_classInfo; static TlkEntry s_defaultEntry;
+ struct TlkEntry { TlkFile* file; Resources res; bool female; };
+ struct ClassNode { int unk0; void* parent; }; struct GetClassInfo { static int s_guard; }; static ClassNode s_classInfo;
  CTlkTable(); CTlkTable(const CTlkTable&); virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~CTlkTable();
  bool GetString(unsigned,ECBase::ECString*,int); bool UnloadFile(const ECBase::ECString&); bool UnloadFile(void*);
  void HandleMessage_RimUnloadedMessage(void*); void RegisterHandler_RimUnloadedMessage(); bool HandleMessage(const RimLoadedMessage&); bool HandleMessage(const RimUnloadedMessage&); bool HandleMessage_RimLoadedMessage(void*); void RegisterHandler_RimLoadedMessage();
- bool LoadFile(const std::wstring&,const std::wstring&,bool); bool LoadTables(const std::wstring&); bool LoadTables(void*); static void CreateGlobal(); void SetGender(bool);
- template<class T> static void __thiscall EraseVectorElementAt(std::vector<T>&,unsigned);
- void EraseVectorElementAt(unsigned); void InsertVectorElementAt(TlkEntry*,unsigned);
- template<class T> static void __thiscall InsertVectorElementAt(std::vector<T>&,void*,unsigned);
- struct Vec { int proxy; volatile int first; volatile int last; TlkEntry* end; unsigned Size(){int b=first; if(!b)return 0; int bytes=last-b; return bytes/12;} };
- unsigned Size(){int b=(int)(TlkEntry* volatile&)entries.first; return b ? ((int)(TlkEntry* volatile&)entries.last-b)/12:0;}
- char unk1C; int unk20; std::vector<TlkEntry> entries;
+ bool LoadFile(const ECBase::ECString&,const ECBase::ECString&,bool); bool LoadTables(const ECBase::ECString&); bool LoadTables(void*); static void CreateGlobal(); void SetGender(bool);
+ char unk1C; int unk20;
+ // +0x24: RemoveAt 0x004E4B10, InsertAt 0x004E56E0, s_default 0x00C2C0D0 (ECDynArray<TlkEntry>)
+ ECBase::ECDynArray<TlkEntry> entries;
 };

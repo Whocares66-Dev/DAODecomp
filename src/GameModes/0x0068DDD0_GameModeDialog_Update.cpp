@@ -89,8 +89,14 @@ float Vector3::Magnitude(const Vector3& v) {
 namespace Renderer {
     class FrameBufferEffect {
     public:
-        FrameBufferResource* FindResource(const std::wstring*);
+        FrameBufferResource* FindResource(const ECBase::ECString*);
     };
+}
+// The resource name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+__forceinline Renderer::FrameBufferResource* FindEffectResource(Renderer::FrameBufferEffect* effect, const ECBase::ECString& name)
+{
+    return effect->FindResource(&name);
 }
 class GameMode {
 public:
@@ -172,7 +178,7 @@ void GameModeDialog::Update(float dt) {
             if (partner) partner->SetFade(1.0f,false);
             if (lineCutscene) {
                 if (lineCutscene->IsFinished()) {
-                    if (CanTakeFinishedCutReply() && offeredReplies.size()==1 && !continueWaitsForClick && (*static_cast<unsigned*>(offeredReplies.VectorAt(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.VectorAt(0))).GetText()->size==0)) {
+                    if (CanTakeFinishedCutReply() && offeredReplies.size()==1 && !continueWaitsForClick && (*static_cast<unsigned*>(offeredReplies.VectorAt(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.VectorAt(0))).GetText()->size()==0)) {
                         TakeReply(0);
                         inputLockout=1.0f;
                     }
@@ -181,7 +187,7 @@ void GameModeDialog::Update(float dt) {
             }
         }
         else {
-            bool empty = offeredReplies.InlineSize()==1 && (*static_cast<unsigned*>(offeredReplies.VectorAt(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.VectorAt(0))).GetText()->size==0);
+            bool empty = offeredReplies.InlineSize()==1 && (*static_cast<unsigned*>(offeredReplies.VectorAt(0))==-1 || conversation->GetLineLocString(*static_cast<unsigned*>(offeredReplies.VectorAt(0))).GetText()->size()==0);
             if (empty) {
                 if (IsSpeakerVoiceFinished()) {
                     QueueReply(0);
@@ -196,11 +202,7 @@ void GameModeDialog::Update(float dt) {
             CCObject* obj=g_clientExoApp->GetObjectById(speakerId);
             if (obj != 0 && cameraRig != 0 && depthOfFieldEffect != 0) {
                 const float distance=Vector3::Magnitude(Vector3(cameraRig->finalPosition)-Vector3(obj->position));
-                Renderer::FrameBufferResource* resource;
-                {
-                    const std::wstring name(L"focus");
-                    resource=depthOfFieldEffect->FindResource(&name);
-                }
+                Renderer::FrameBufferResource* resource=FindEffectResource(depthOfFieldEffect, L"focus");
                 if (resource) dynamic_cast<Renderer::FBFloat32Resource*>(resource)->SetValue(distance);
             }
         }

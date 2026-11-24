@@ -16,7 +16,7 @@ public:
 
     unsigned char resolved, unk1, unk2, unk3;
     unsigned stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag, hasText, isLiteral, pad27;
 };
 
@@ -43,7 +43,7 @@ public:
     FindResult find_pair(const K& key);
 };
 }
-template<class T> class WStringMap : public std::map<std::wstring, T> {
+template<class T> class WStringMap : public std::map<ECBase::ECString, T> {
 public:
     ECBase::ECString* GetFoundValue(const FindResult& result);
 };
@@ -54,7 +54,7 @@ public:
     void PostScreenshotToOnlineFeatures(ImageTextInfo* info);
 
     char pad0[0x90];
-    std::wstring name;
+    ECBase::ECString name;
 };
 }
 
@@ -85,9 +85,9 @@ struct UploadRequestStorage : LockerUploadRequest {
     char securityBuffer[0];
 };
 
-static __forceinline void UploadScreenshot(const std::wstring& name, int kind) {
+static __forceinline void UploadScreenshot(const ECBase::ECString& name, int kind) {
     UploadRequestStorage request;
-    reinterpret_cast<std::wstring&>(request.name8) = name;
+    reinterpret_cast<ECBase::ECString&>(request.name8) = name;
     reinterpret_cast<ECBase::ECString&>(request.name40).Assign(L"Screenshot");
     request.unk5C = 0xce9;
     request.unk60 = kind;
@@ -103,11 +103,11 @@ void ECFileAccess::JPGFileAccess::PostScreenshotToOnlineFeatures(ImageTextInfo* 
         return;
 
     FindResult result;
-    bool found = result.CopyFrom(reinterpret_cast<WStringMap<std::wstring>&>(info->entries).find_pair(L"Type"));
+    bool found = result.CopyFrom(reinterpret_cast<WStringMap<ECBase::ECString>&>(info->entries).find_pair(L"Type"));
     if (!found)
         return;
 
-    ECBase::ECString* type = reinterpret_cast<WStringMap<std::wstring>&>(info->entries).GetFoundValue(result);
+    ECBase::ECString* type = reinterpret_cast<WStringMap<ECBase::ECString>&>(info->entries).GetFoundValue(result);
     int kind;
     bool firstMatch = (*type == LocString(0x61bbc).GetText());
     if (firstMatch) {
