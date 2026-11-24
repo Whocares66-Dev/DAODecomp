@@ -108,28 +108,20 @@ void GraphicsStructures::Font::Flush(void* context)
     }
 }
 
-// The batch name has no protected buffer: integer storage.
-struct BatchNameStorage {
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-    __forceinline BatchNameStorage(const wchar_t* text) { ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text); }
-    __forceinline ~BatchNameStorage() { ((ECBase::ECString*)storage)->ECBase::ECString::~ECString(); }
-    __forceinline ECBase::ECString* operator&() { return (ECBase::ECString*)storage; }
-};
-
 // Keeps the definition-name buffer in VC8's protected stack area.
 struct DefinitionNameStorage {
     wchar_t storage[14];
     __forceinline DefinitionNameStorage(const std::wstring& value) {
-        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(reinterpret_cast<const ECBase::ECString&>(value));
+        ((std::wstring*)storage)->std::wstring::wstring(value);
     }
     __forceinline ~DefinitionNameStorage() {
-        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
+        ((std::wstring*)storage)->std::wstring::~wstring();
     }
     __forceinline void append(const wchar_t* text) {
-        ((ECBase::ECString*)storage)->append(text);
+        ((std::wstring*)storage)->append(text);
     }
-    __forceinline ECBase::ECString* operator&() {
-        return (ECBase::ECString*)storage;
+    __forceinline std::wstring* operator&() {
+        return (std::wstring*)storage;
     }
 };
 // Retain the original protected stack buffer while using the verified builder.
@@ -186,7 +178,7 @@ GraphicsStructures::Font::Font(void* device, int sizeA_, int sizeB_)
         s = (wchar_t*)&DAT_00C3190C;
     }
     {
-        BatchNameStorage name(s);
+        std::wstring name(s);
         typedef void* (__thiscall *CreateBatchFn)(void* self, void* name, int a, int b, int flags);
         CreateBatchFn fn = (CreateBatchFn)((*(void***)owner)[0xe4 / 4]);
         glyphBatch = (FontGlyphBatch*)fn(owner, &name, sizeA, sizeB, 0);
