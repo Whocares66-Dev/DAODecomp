@@ -1,3 +1,4 @@
+#include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
 // Isolate StructReader's unused legacy string declaration from the native STL type.
 #define wstring StructReaderLegacyWString
@@ -59,7 +60,7 @@ void __stdcall World::ReadScatterObject(void* source, void* target)
     self->f0 = 0;
     self->f4 = 0;
     self->f8 = 0;
-    float* p = (float*)new (&buf, 0) Math::Vector4f(true);
+    float* p = (float*)new (&buf, 0) Math::VectorUA4f(true);
     self->f10 = p[0];
     self->f14 = p[1];
     self->f18 = p[2];
