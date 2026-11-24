@@ -1,17 +1,11 @@
 #include <xmmintrin.h>
 #include "Renderer/LightState.h"  // verified class header (tools/adopt.py)
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
-#define Vector4f AABBVector4f
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 // Isolate the culler header's legacy collision facades.
 #include "Renderer/ICuller.h"  // verified class header (tools/adopt.py)
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
-#undef Vector4f
 #include "ECBase/ECString.h"
 
 

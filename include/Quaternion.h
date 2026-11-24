@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 
 #include <dao_x87.h>
 #include <math.h>
@@ -21,21 +22,6 @@ struct Vector3 {
 struct __declspec(align(16)) AxisVector3 { float x, y, z; };
 
 struct Vec4 { float x, y, z, w; };
-
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    static Vector4f* __cdecl Cross(Vector4f* out, const Vector4f* a, const Vector4f* b);
-    static Vector4f* __cdecl SubHomogeneous(Vector4f* out, const Vector4f* a, const Vector4f* b);
-    static float __cdecl Dot4(const Vector4f* a, const Vector4f* b);
-    static Vector4f* __cdecl NormalizedXYZ(Vector4f* out, const Vector4f* v);
-    __if_not_exists(UnitW) { static void* UnitW(); }
-};
-}
 
 class Quaternion {
 public:

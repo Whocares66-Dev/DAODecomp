@@ -1,9 +1,7 @@
 // Candidate for 0x006C5C50 GameModeLoading::SwitchToArrivalArea.
 #include <xmmintrin.h>
 // RenderContext's scalar vector declaration is distinct from ArrivalPoint's SIMD vector.
-#define Vector4f RenderContextVector4f
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 #define _interlockedbittestandset dao_windows_bittestandset
 #define _interlockedbittestandreset dao_windows_bittestandreset
 #include "CSAreaList.h"  // verified class header (tools/adopt.py)

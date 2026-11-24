@@ -1,11 +1,8 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <string.h>
-struct __declspec(align(16)) Vector4f {
-    union { struct { float x, y, z, w; }; __m128 v; };
-    Vector4f() : x(0), y(0), z(0) {}
-    __forceinline Vector4f& operator=(const Vector4f& o) { v = o.v; return *this; }
-};
+using Math::Vector4f;
 class MovementParameters {
 public:
     int moverId;

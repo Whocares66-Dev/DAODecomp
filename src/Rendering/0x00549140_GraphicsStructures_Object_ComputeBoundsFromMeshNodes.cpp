@@ -1,17 +1,13 @@
 #include "Graphics/IAnimatable.h"
 #include "Math/Sphere.h"
-#define Vector4f BoxVector4f
 #include "Math/AABB.h"
-#undef Vector4f
 #include "Graphics/IRenderable.h"
 // ObjectNode carries private declarations for these dependencies.
-#define Vector4f NodeVector4f
 #define Sphere NodeSphere
 #define Object NodeOwner
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
 #undef Sphere
-#undef Vector4f
 
 __forceinline Math::CollisionObject::~CollisionObject() {}
 __forceinline Math::Sphere::~Sphere() {}

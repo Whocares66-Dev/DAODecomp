@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <windows.h>
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
 
@@ -26,9 +27,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-__declspec(align(16)) struct Vector4f {
-    float x, y, z, w;
-};
+using Math::Vector4f;
 
 __declspec(align(16)) 
 

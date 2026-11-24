@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // FLAGS: /O2 /Ob1 /Oy /GS- /EHsc /Gy /GF /MT /GR
 #include <xmmintrin.h>
 // Supplement Vector3's declaration locally until IsZeroXYZ is in the shared
@@ -6,12 +7,7 @@
 #include "MovementAnimController.h"
 #undef Magnitude
 
-__declspec(align(16)) struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+using Math::Vector4f;
 
 struct UpdateParams {
     char pad0[0x10];

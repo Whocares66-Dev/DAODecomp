@@ -1,12 +1,8 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "MovementAnimController.h"
 
-__declspec(align(16)) struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+using Math::Vector4f;
 
 class MovementController {
 public:

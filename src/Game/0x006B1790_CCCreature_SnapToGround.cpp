@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x006B1790 CCCreature::SnapToGround.
 
 // Supplement the shared Vector3 with the static operation used here.
@@ -5,7 +6,6 @@
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
 #undef CopyXYZ
 #include "Physics/PhysicsControllerCapsule.h"  // verified class header (tools/adopt.py)
-namespace Math { struct Vector4f { float x,y,z,w; }; }
 typedef Math::Vector4f Vec4;
 struct __declspec(align(16)) AlignedVector {
     float x, y, z, w;

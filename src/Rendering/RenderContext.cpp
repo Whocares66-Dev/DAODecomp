@@ -1,8 +1,6 @@
 #include "../../include/Renderer/RenderContext.h"
 // The two headers provide independent vector declarations.
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
 
 namespace Math {
 __declspec(align(16)) struct Row4 {
@@ -178,7 +176,7 @@ Renderer::RenderContext::RenderContext()
     viewMatrix[2] = m[2];
     viewMatrix[3] = m[3];
 
-    ((IdentityQuat*)&unk130)->IdentityQuat::IdentityQuat();
+    ((IdentityQuat*)&cameraPos)->IdentityQuat::IdentityQuat();
     unk140 = false;
 }
 

@@ -1,26 +1,15 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Graphics/IMemoryFootprint.h"
-#define Vector4f MatrixHeaderVector4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
 // Isolate the node header's unrelated dependency stand-ins.
-#define Vector4f NodeHeaderVector4f
 #define Matrix4x4f NodeHeaderMatrix4x4f
 #define Object NodeHeaderObject
 #include "GraphicsStructures/ObjectNode.h"
 #undef Object
 #undef Matrix4x4f
-#undef Vector4f
 namespace Math {
-struct Vector4f {
- float x,y,z,w;
- Vector4f() {}
- __forceinline Vector4f(float a,float b,float c,float d):x(a),y(b),z(c),w(d) {}
- __forceinline void Set(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}
- void* NormalizedW(float* source);
- Vector4f* NormalizeW();
- static float DistanceSquared(const Vector4f*,const Vector4f*);
-};
+
 float __cdecl FastSqrt(float);
 }
 namespace Graphics {

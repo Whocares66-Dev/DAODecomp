@@ -32,9 +32,7 @@ typedef ResRef AreaListResRef;
 #undef Vector3
 #define Vector3 SyncVector3
 #define CCCreature SyncCreatureView
-#define Vector4f SyncVector4f
 #include "SyncAlign.h"
-#undef Vector4f
 #undef CCCreature
 #undef Vector3
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include "General/Token.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
@@ -40,14 +41,7 @@ struct __declspec(align(16)) Vector3f {
     __forceinline Vector3f(const Vector3& v) : x(v.x),y(v.y),z(v.z) {}
 };
 namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x,y,z,w;
-    Vector4f() {}
-    Vector4f(bool) throw();
-    __forceinline Vector4f(float a,float b,float c) : x(a),y(b),z(c) {}
-    __forceinline Vector4f(float a,float b,float c,float d) : x(a),y(b),z(c),w(d) {}
-    static const Vector4f& Zero();
-};
+
 struct __declspec(align(16)) Matrix4x4f {
     union { struct { float m00,m01,m02,m03,m10,m11,m12,m13,m20,m21,m22,m23,m30,m31,m32,m33; }; float m[16]; __m128 row[4]; };
     __forceinline Matrix4x4f& operator=(const Matrix4x4f& s) { row[0]=s.row[0]; row[1]=s.row[1]; row[2]=s.row[2]; row[3]=s.row[3]; return *this; }

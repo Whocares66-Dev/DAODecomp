@@ -4,9 +4,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <xmmintrin.h>
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
 #include "Math/AABB.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Graphics/IMemoryFootprint.h"

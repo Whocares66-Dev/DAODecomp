@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <Renderer/SubmissionQueue.h>
 namespace Renderer {
@@ -18,7 +19,7 @@ namespace std { struct wstring {
  wstring() {} wstring(const wchar_t*); wstring(const wstring&); ~wstring();
 }; }
 namespace Math {
-struct __declspec(align(16)) Vector4f { float x,y,z,w; Vector4f* NormalizeW(); };
+
 struct __declspec(align(16)) Matrix4x4f {
  union { float m[16]; __m128 row[4]; struct { __m128 row0,row1,row2,row3; }; struct { __m128 r0,r1,r2,r3; }; };
  Matrix4x4f() {} 

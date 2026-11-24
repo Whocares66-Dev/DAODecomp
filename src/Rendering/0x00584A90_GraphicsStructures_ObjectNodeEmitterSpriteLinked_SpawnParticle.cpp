@@ -1,7 +1,5 @@
 // Keep independent support declarations from the verified headers distinct.
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 #define Object SceneObject
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef Object

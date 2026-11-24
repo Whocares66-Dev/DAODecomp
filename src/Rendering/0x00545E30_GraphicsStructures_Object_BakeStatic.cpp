@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include <intrin.h>
@@ -19,12 +20,7 @@
 
 #include "Physics/PhysicsObject.h"
 namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+
 namespace Matrix4x4f {
 float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);
 void* __cdecl FromQuaternionTranslationScale(void* out, void* q, void* translation, void* scale);

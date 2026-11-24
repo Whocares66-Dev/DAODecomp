@@ -28,7 +28,6 @@ namespace SceneContainers { using ::std::pair; }
 #define std SceneContainers
 #define ECBase SceneBase
 #define Core SceneCore
-#define Vector4f SceneVector4f
 #define Quaternion SceneQuaternion
 #define Object SceneObject
 #define PhysicsScene ScenePhysicsScene
@@ -42,7 +41,6 @@ namespace SceneContainers { using ::std::pair; }
 #undef PhysicsScene
 #undef Object
 #undef Quaternion
-#undef Vector4f
 #undef Core
 #undef ECBase
 #undef std
@@ -50,9 +48,7 @@ namespace SceneContainers { using ::std::pair; }
 #include "Animation/AnimationTask.h"
 #undef Object
 #define std MaterialContainers
-#define Vector4f MaterialVector4f
 #include "GraphicsStructures/RemoteMaterial.h"
-#undef Vector4f
 #undef std
 template<> void std::vector<Multithreading::SynchSafePointer<int> >::_Tidy();
 namespace Graphics { class IBaseObject : public IMemoryFootprint { public: virtual ~IBaseObject() {} }; }

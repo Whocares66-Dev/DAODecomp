@@ -1,13 +1,8 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
-namespace Math {
-__declspec(align(16)) struct Vector4f {
-    float x, y, z, w;
-    Vector4f() : x(0), y(0), z(0) {}
-};
-}
 class CastRecord {
 public:
     void Reset();

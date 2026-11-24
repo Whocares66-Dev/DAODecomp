@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 
 #include <math.h>
 #include <xmmintrin.h>
@@ -29,13 +30,7 @@ struct __declspec(align(16)) Vec4f { float x,y,z,w; };
 namespace Math {
 struct Vector3 { static void Normalized(Vector3*,const Vector3*); };
 #pragma pack(push, 4)
-struct Vector4f {
-    union { __m128 value; struct { float x,y,z,w; }; };
-    Vector4f() {}
-    __forceinline Vector4f(__m128 v):value(v) {}
-    __forceinline void operator+=(__m128 v) { value=_mm_add_ps(value,v); }
-    void* Add(void*,void*);
-};
+
 #pragma pack(pop)
 }
 class Quaternion { public: Quaternion() {} Quaternion& operator=(const Quaternion& o) { x=o.x; y=o.y; z=o.z; w=o.w; return *this; } static Vector3* RotateVector(Vector3*,const Quaternion*,const Vector3*); static Quaternion FromYawPitchRoll(float,float,float); float x,y,z,w; };

@@ -1,8 +1,6 @@
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
-#define Vector4f CullerVector4f
 #include "Renderer/ICuller.h"  // verified class header (tools/adopt.py)
 
-#undef Vector4f
 
 // Sphere.h defines a competing Vector4f; use the shared vector declaration here.
 namespace Math {

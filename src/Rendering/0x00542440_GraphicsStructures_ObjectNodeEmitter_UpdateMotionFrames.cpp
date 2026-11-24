@@ -1,13 +1,11 @@
 #include <xmmintrin.h>
 // Isolate the incidental declarations supplied by the ObjectNode header.
 #define Vector3 ObjectNodeVector3
-#define Vector4f ObjectNodeVector4f
 #define Quaternion ObjectNodeQuaternion
 #define ObjectNodeEmitter ObjectNodeEmitterHeaderView
 #include "GraphicsStructures/ObjectNode.h"
 #undef ObjectNodeEmitter
 #undef Quaternion
-#undef Vector4f
 #undef Vector3
 #include "Quaternion.h"
 

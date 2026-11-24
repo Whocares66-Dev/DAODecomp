@@ -1,9 +1,7 @@
 #include <xmmintrin.h>
 #include "Renderer/RenderContext.h"  // verified class header (tools/adopt.py)
 // The camera header has an independent vector declaration.
-#define Vector4f CameraVector4f
 #include "Renderer/ICameraInternal.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 
 namespace SpeedTree {
 void SetCameraAndLodFactor(void* camera);

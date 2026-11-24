@@ -1,18 +1,12 @@
 #include <xmmintrin.h>
 // Each header describes the vector layout used by its own class.
 #define Matrix4x4f NodeMatrix4x4f
-#define Vector4f NodeVector4f
 #define Sphere NodeSphere
 #include "GraphicsStructures/ObjectNode.h"
 #undef Sphere
-#undef Vector4f
 #undef Matrix4x4f
-#define Vector4f MatrixRow4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
 #include "Math/AABB.h"
 
 __forceinline Math::Sphere::~Sphere() {}

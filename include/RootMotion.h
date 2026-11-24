@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <math.h>
 struct Vector3 {
@@ -11,17 +12,7 @@ struct Vector3 {
  static Vector3* Cross(Vector3*, const Vector3*, const Vector3*);
 };
 namespace Math {
-struct Vector4f : Vector3 {
- float w;
- Vector4f* NormalizedW(const Vector4f*);
- static float __cdecl Distance(void*,void*);
- static void* __cdecl SubHomogeneous(void*,void*,void*);
- static void* __cdecl AddHomogeneous(void*,void*,void*);
- static float* __cdecl NormalizedXYZ(float*,float*);
- __declspec(noalias) static Vector4f* __cdecl SubHomogeneous(Vector4f*,const Vector4f*,const Vector4f*);
- Vector4f() {}
- __forceinline Vector4f(const Vector4f& o) { *(__m128*)this = *(__m128*)&o; }
-};
+
 struct RollVector { float x,y,z,w; RollVector(const RollVector& o) { x=o.x; y=o.y; z=o.z; w=o.w; } ~RollVector() {} };
 struct Vec3Init : Vector4f { Vec3Init() { x=0.0; y=0.0; z=0.0; } };
 struct QuatInit : Vector4f { QuatInit() { x=0; y=0; z=0; w=1; } };

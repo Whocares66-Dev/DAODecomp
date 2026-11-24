@@ -1,13 +1,11 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "ResourceHandle.h"
 // The verified headers carry private, minimal dependency declarations.
 // Keep those distinct from the fuller declarations used by this translation unit.
-#define Vector4f RemoteMaterialVector4f
 #define wstring RemoteMaterialWstring
 #include "GraphicsStructures/RemoteMaterial.h"
 #undef wstring
-#undef Vector4f
-#define Vector4f NodeVector4f
 #define wstring NodeWstring
 #define vector NodeVector
 #define Object NodeOwner
@@ -17,7 +15,6 @@
 #undef Object
 #undef vector
 #undef wstring
-#undef Vector4f
 
 namespace std {
 class wstring {
@@ -33,17 +30,6 @@ public:
 };
 }
 
-
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    Vector4f() {}
-    Vector4f(const Vector4f& o) : x(o.x),y(o.y),z(o.z),w(o.w) {}
-    Vector4f* NormalizeW();
-    __forceinline Vector4f GetNormalizedW() const { Vector4f t(*this); t.NormalizeW(); return t; }
-    __forceinline Vector4f& operator=(const Vector4f& o) { *(__m128*)this = *(const __m128*)&o; return *this; }
-};
-}
 
 namespace Multithreading {
 template<class T> class SynchSafePointer {

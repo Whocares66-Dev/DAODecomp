@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // best attempt, score 18 (0 = match), sol, from a run that did not finish (error: The float slot now matches, leaving 39 bytes of register differences. Iâ€™m using the remaining checks to try source forms)
 #define Vector3 Vector3Base
 #include <MovementPath.h>
@@ -13,7 +14,6 @@ struct World { char pad[0xc4]; bool moverClass; char padc5[3]; float moverSize; 
 extern CClientExoApp* g_clientExoApp;
 extern float g_requestPathStepScale;
 class CCArea { public: bool FanSearch(Vector4f*,Vector4f*,float,MovementPath*,Vector4f*); int NearestFree(const Vector4f*,Vector3*,float,MovementPath*,int,Vector4f*); int WalkLine(const Vector3&,const Vector3&,const float&,float,Math::CollisionOutputParameter*); };
-namespace Math { struct Vector4f { float x,y,z,w; }; }
 class CCObject { public:
  virtual void vf00();
  virtual void vf04();

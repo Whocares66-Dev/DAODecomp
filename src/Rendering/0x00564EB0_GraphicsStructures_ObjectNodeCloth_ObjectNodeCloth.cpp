@@ -1,12 +1,10 @@
 #include <vector>
 #include <xmmintrin.h>
 #include "Math/Sphere.h"
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
 #define vector LightStateVector
 #include "Renderer/LightState.h"
 #undef vector
-#undef Vector4f
 #include "Physics/ISimulatableNode.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"
@@ -16,7 +14,6 @@
 #undef vector
 
 // Isolate the consolidated header's embedded dependency declarations.
-#define Vector4f ObjectNodeVector4f
 #define Matrix4x4f ObjectNodeMatrix4x4f
 #define Sphere ObjectNodeSphere
 #define PhysicsObject ObjectNodePhysicsObject
@@ -26,7 +23,6 @@
 #undef PhysicsObject
 #undef Sphere
 #undef Matrix4x4f
-#undef Vector4f
 
 namespace std { template<> vector<unsigned int>::vector(unsigned int count); }
 struct Elem8 { int a,b; };

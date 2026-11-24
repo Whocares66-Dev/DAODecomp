@@ -8,9 +8,7 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
 
 // PhysicsCloth carries its own unsigned footprint interface and actor vector.
 #define vector ClothActorVector
@@ -20,13 +18,11 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 // ObjectNode embeds earlier declarations of its base interfaces and math types.
 #define IFaceAnimatableNode ObjectNodeFaceAnimatable
 #define PhysicsObject ObjectNodePhysicsObject
-#define Vector4f ObjectNodeVector4f
 #define Sphere ObjectNodeSphere
 #define Matrix4x4f ObjectNodeMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
 #undef Matrix4x4f
 #undef Sphere
-#undef Vector4f
 #undef PhysicsObject
 #undef IFaceAnimatableNode
 

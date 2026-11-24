@@ -22,11 +22,9 @@ using LayoutDeclarations::IAreaLayout;
 #define EclipseUmbraScene SceneUmbraBase
 #define Quaternion SceneQuaternion
 #define Vector3 SceneVector3
-#define Vector4f SceneVector4f
 #define Vec4 SceneVec4
 #include "Graphics/ISceneInstance.h"
 #undef Vec4
-#undef Vector4f
 #undef Vector3
 #undef Quaternion
 #undef EclipseUmbraScene

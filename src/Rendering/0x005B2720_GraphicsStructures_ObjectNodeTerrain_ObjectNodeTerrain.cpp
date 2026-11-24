@@ -5,21 +5,17 @@
 #include "Graphics/IMemoryFootprint.h"
 
 // The light registers and node transforms use different vector declarations.
-#define Vector4f LightRegisterVector4f
 #include <vector>
 // LightState.h still declares its own std::vector; keep it apart from the real one.
 #define vector LightStateVector
 #include "Renderer/LightState.h"
 #undef vector
-#undef Vector4f
 
 // ObjectNode carries partial declarations for its aligned transforms and bounds.
 #define Matrix4x4f NodeMatrix4x4f
-#define Vector4f NodeVector4f
 #define Sphere NodeSphere
 #include "GraphicsStructures/ObjectNode.h"
 #undef Sphere
-#undef Vector4f
 #undef Matrix4x4f
 
 class ResourceHandle;

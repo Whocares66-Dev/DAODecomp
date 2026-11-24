@@ -1,14 +1,10 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x006CA800 LookAt::LookAt_FromModel. Check: python tools/daocheck.py <this file>
 
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+using Math::Vector4f;
 
 struct PartLookAtController {
     char pad0[0x44];

@@ -1,11 +1,10 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x00A635D0 MovementController::UpdateSpeed.
 
 #include <xmmintrin.h>
 #include "MovementAnimController.h"  // verified class header (tools/adopt.py)
 
-struct Vector4f {
-    float x, y, z, w;
-};
+using Math::Vector4f;
 
 
 class MovementController {

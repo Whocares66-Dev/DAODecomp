@@ -1,9 +1,8 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "PlayerSteering.h"  // verified class header (tools/adopt.py)
 
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-};
+using Math::Vector4f;
 
 class CCObject;
 

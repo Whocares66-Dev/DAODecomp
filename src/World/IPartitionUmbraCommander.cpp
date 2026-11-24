@@ -1,11 +1,8 @@
+#include "Math/Vector4f.h"
 #include "../../include/Renderer/IPartitionUmbraCommander.h"
 // These legacy headers each declare their own vector facade.
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
 __forceinline Math::Sphere::~Sphere() {}
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 
@@ -19,14 +16,6 @@ template<class T> struct __declspec(align(16)) InPlace {
 };
 
 extern Renderer::IPartitionUmbraCommander* g_pIPartitionUmbraCommander;
-
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    void* NormalizedW(float* source);
-};
-}
-
 
 struct Core {
     template<class T> void GetVectorRange(T** outBegin, T** outEnd);

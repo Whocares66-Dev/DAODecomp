@@ -1,6 +1,5 @@
-#define Vector4f AABBBoundsVector4f
+#include "Math/Vector4f.h"
 #include "Math/AABB.h"
-#undef Vector4f
 #include <math.h>
 #include <xmmintrin.h>
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
@@ -41,23 +40,7 @@ namespace ECBase {
 
 } // namespace ECBase
 namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    Vector4f() : x(0.0f), y(0.0f), z(0.0f) {}
-    Vector4f(float X, float Y, float Z, float W) : x(X), y(Y), z(Z), w(W) {}
-    explicit Vector4f(int) {}
-    Vector4f(const Vector4f& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
-    __forceinline Vector4f& operator=(const Vector4f& o) {
-        *(__m128*)this = *(__m128*)&o;
-        return *this;
-    }
-    Vector4f* NormalizeW();
-    __forceinline Vector4f AsPoint() const {
-        __declspec(align(16)) Vector4f p(*this);
-        p.NormalizeW();
-        return p;
-    }
-};
+
 
 struct __declspec(align(16)) Sphere {
     virtual ~Sphere() {}

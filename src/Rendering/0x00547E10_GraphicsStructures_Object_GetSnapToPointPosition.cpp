@@ -3,9 +3,7 @@
 #define VECTOR_CTOR_ARG_
 #define VECTOR_CTOR_ARG_float float
 #define VECTOR_CTOR_ARG_bool bool); Vector4f* NormalizeW(
-#define Vector4f(first, ...) Vector4f(VECTOR_CTOR_ARG_ ## first, __VA_ARGS__)
 #include "GraphicsStructures/ObjectNode.h"
-#undef Vector4f
 #undef VECTOR_CTOR_ARG_bool
 #undef VECTOR_CTOR_ARG_float
 #undef VECTOR_CTOR_ARG_

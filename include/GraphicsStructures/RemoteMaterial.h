@@ -1,11 +1,5 @@
 #pragma once
-
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    Vector4f(const Vector4f& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
-};
-}
+#include "Math/Vector4f.h"
 
 namespace std {
 struct wstring {

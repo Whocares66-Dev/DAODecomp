@@ -16,7 +16,6 @@ typedef ECBase::ECString BoundsNodeName;
 #define vfF0() vfF0(BoundsBoxOwner*, GraphicsStructures::ObjectNode*, BoundsNodeName*, void*, void*)
 #define Vector3 SceneVector3
 #define Quaternion SceneQuaternion
-#define Vector4f SceneVector4f
 #include <utility>
 namespace SceneStd { using ::std::pair; }
 #define std SceneStd
@@ -27,7 +26,6 @@ namespace SceneStd { using ::std::pair; }
 #undef Core
 #undef ECBase
 #undef std
-#undef Vector4f
 #undef Quaternion
 #undef Vector3
 #undef Object

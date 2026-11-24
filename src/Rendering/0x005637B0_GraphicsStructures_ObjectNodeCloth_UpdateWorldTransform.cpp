@@ -11,7 +11,6 @@
 #define ECBase NodeECBase
 #define Quaternion NodeQuaternion
 #define Vector3 NodeVector3
-#define Vector4f NodeVector4f
 #define Matrix4x4f NodeMatrix4x4f
 #define Sphere NodeSphere
 #define IFaceAnimatableNode NodeFaceAnimatable
@@ -23,7 +22,6 @@
 #undef IFaceAnimatableNode
 #undef Sphere
 #undef Matrix4x4f
-#undef Vector4f
 #undef Vector3
 #undef Quaternion
 #undef ECBase
@@ -35,12 +33,8 @@
 #include "Physics/ISimulatableNode.h"
 #include "Graphics/IAnimatableNode.h"
 #include "Quaternion.h"
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"
-#undef Vector4f
 #include "Graphics/Batch.h"
 #ifndef WIN32
 #define WIN32
@@ -72,13 +66,11 @@ namespace SceneContainers { using ::std::pair; }
 #define Object SceneObject
 #define Quaternion SceneQuaternion
 #define Vector3 SceneVector3
-#define Vector4f SceneVector4f
 #define Vec4 SceneVec4
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
 #undef PhysicsScene
 #undef Vec4
-#undef Vector4f
 #undef Vector3
 #undef Quaternion
 #undef Object

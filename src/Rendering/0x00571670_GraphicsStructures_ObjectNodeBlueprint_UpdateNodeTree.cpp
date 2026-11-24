@@ -42,9 +42,7 @@ namespace ObjectNodePhysics { using ::Physics::ISimulatableNode; }
 #include "Graphics/IAnimatableNode.h"
 #include "Quaternion.h"
 
-#define Vector4f SphereVector4f
 #include "Math/Sphere.h"
-#undef Vector4f
 
 #include "Graphics/Batch.h"
 

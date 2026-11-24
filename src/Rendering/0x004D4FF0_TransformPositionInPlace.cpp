@@ -1,11 +1,10 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x004D4FF0 TransformPositionInPlace.
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"
 
 namespace Homogeneous {
-struct __declspec(align(16)) Vector4f : Math::Vector4f {
-    void NormalizeW();
-};
+using Math::Vector4f;
 }
 
 class Transformable {

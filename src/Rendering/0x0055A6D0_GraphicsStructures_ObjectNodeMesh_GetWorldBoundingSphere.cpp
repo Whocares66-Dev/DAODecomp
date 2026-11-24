@@ -1,14 +1,10 @@
 #include <xmmintrin.h>
 #include "Math/Sphere.h"  // verified class header (tools/adopt.py)
 // Keep the dependency declarations from the verified headers distinct.
-#define Vector4f ObjectNodeVector4f
 #define Sphere ObjectNodeSphere
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 #undef Sphere
-#undef Vector4f
-#define Vector4f AABBVector4f
 #include "Math/AABB.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 inline Math::CollisionObject::~CollisionObject() {}
 // Integer storage keeps the legacy function's original stack-protector behavior.
 struct __declspec(align(16)) BoundsStorage {

@@ -9,9 +9,7 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include "Math/Matrix4x4f.h"
-#define Vector4f RenderContextVector4f
 #include "../../include/Renderer/RenderContext.h"
-#undef Vector4f
 #include "Renderer/FBFloat32Resource.h"
 #include "../../include/Graphics.h"
 

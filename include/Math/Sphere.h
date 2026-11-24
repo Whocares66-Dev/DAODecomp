@@ -1,18 +1,7 @@
 #pragma once
+#include "Math/Vector4f.h"
 
 #include <xmmintrin.h>
-
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    operator float*() { return &x; }
-    Vector4f() : x(0.0f), y(0.0f), z(0.0f) {}
-    explicit Vector4f(int) {}
-};
-}
 
 namespace Math {
 __declspec(align(16)) class Sphere {

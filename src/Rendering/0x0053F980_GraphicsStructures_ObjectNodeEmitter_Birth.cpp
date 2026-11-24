@@ -1,8 +1,6 @@
 #include <windows.h>
 #include <xmmintrin.h>
-#define Vector4f MatrixVector4f
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-#undef Vector4f
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 struct __declspec(align(16)) EmitterVector : Math::Vector4f {

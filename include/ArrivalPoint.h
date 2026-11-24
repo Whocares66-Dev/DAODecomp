@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 
 #pragma push_macro("std")
 #undef std
@@ -15,15 +16,6 @@ typedef ResRef AreaListResRef;
 #ifndef _STRING_
 #include "VC8StringOperations.h"
 #endif
-namespace Math {
-struct Vector4f {
-    union { struct { float x, y, z, w; }; __m128 value; };
-    __forceinline Vector4f& operator=(const Vector4f& other) {
-        value = other.value;
-        return *this;
-    }
-};
-}
 // Loading records embed the 0xa0-byte arrival point at +0x30.
 #pragma pack(push,4)
 class ArrivalPoint

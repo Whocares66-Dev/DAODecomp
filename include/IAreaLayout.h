@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Resources.h"
 #include "AtmosphereConstants.h"
@@ -113,9 +114,6 @@ public:
 }
 
 
-namespace Math {
-class Vector4f { public: float x,y,z,w; Vector4f():x(0),y(0),z(0),w(1){} ~Vector4f() {} static Vector4f& GetOrigin() { static Vector4f s_vector; return s_vector; } };
-}
 namespace Core {
 class PointerArray { public: IRoomLayout** items; unsigned count; void Free() throw(); void DeleteAll(); ~PointerArray() throw(); };
 }

@@ -1,6 +1,5 @@
-#define Vector4f AABBBoundsVector4f
+#include "Math/Vector4f.h"
 #include "Math/AABB.h"
-#undef Vector4f
 inline Math::CollisionObject::~CollisionObject() {}
 #include <xmmintrin.h>
 #include <new>
@@ -18,7 +17,7 @@ class Object; class ObjectNodeBlueprint; class ObjectNodeEmitter;
 class ObjectNode: public Graphics::IAnimatableNode, public Physics::ISimulatableNode, public FacialAnimation::IFaceAnimatableNode, public Graphics::IMemoryFootprint { public: ObjectNode(Object*,ObjectNodeBlueprint*); virtual ~ObjectNode(); char pad[0x170]; };
 class EmitterParameters { public: EmitterParameters(); char pad[0xe0]; };
 class EmitterUpdateTask: public Multithreading::Task { public: ObjectNodeEmitter* owner; EmitterUpdateTask(ObjectNodeEmitter* p):Task(1),owner(p) {} virtual ~EmitterUpdateTask(); };
-} namespace Math { struct Vector4f { float x,y,z,w; Vector4f():x(0),y(0),z(0) {} Vector4f(float a):x(a),y(a),z(a) {} __forceinline Vector4f& operator=(const Vector3& v) { Vector3f tmp(v); *(__m128*)this=*(__m128*)&tmp; return *this; } }; } namespace GraphicsStructures {
+} namespace GraphicsStructures {
 struct Quaternion { float x,y,z,w; Quaternion():x(0),y(0),z(0),w(1) {} };
 class ObjectNodeEmitter: public ObjectNode, public Graphics::IRenderableNode { public:
  Math::AABB aabb; Math::Vector4f v2f0,v300; int unk310; std::wstring text; EmitterParameters params; bool b410; int unk414; void* unk418; Math::Sphere sphere; Math::Vector4f v450,v460,v470,v480; Quaternion q490,q4a0,q4b0; bool b4c0; ECBase::ECDynArray<int> shapes; float f4d4; void* splatObject; bool b4dc; float opacity; void* manager; EmitterUpdateTask* task; bool b4ec; int index; float fade, direction; static float s_infinity;

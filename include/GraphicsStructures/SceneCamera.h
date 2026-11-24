@@ -1,8 +1,9 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <windows.h>
 class Vector3 { public: float x,y,z; Vector3() : x(0), y(0), z(0) {} static Vector3& Zero() { static Vector3 s_vector; return s_vector; } };
-namespace Math { struct Vector3 { float x,y,z; }; struct __declspec(align(16)) Vector4f { float x,y,z,w; Vector4f() {} Vector4f* NormalizeW(); __forceinline Vector4f(const ::Vector3& v) : x(v.x), y(v.y), z(v.z) {} }; }
+namespace Math { struct Vector3 { float x,y,z; };  }
 namespace std { class wstring { int pad[7]; public: wstring(const wstring&); wstring(const wchar_t*); wstring& operator=(const wstring&); ~wstring(); wstring operator+(const wchar_t*) const; }; }
 namespace Graphics {
 class ISceneInstance;

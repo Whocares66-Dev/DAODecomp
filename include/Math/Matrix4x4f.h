@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 
 #include <xmmintrin.h>
 #include <string.h>
@@ -6,10 +7,7 @@
 #include <dao_x87.h>
 
 namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-};
+
 class Matrix4x4f {
 public:
     __forceinline Matrix4x4f(const float* src) {
@@ -50,7 +48,10 @@ public:
     void RotateX(float degrees);
     void RotateY(float degrees);
     void RotateZ(float degrees);
-    union { struct { Vector4f row0, row1, row2, row3; }; float v[16]; float m[16]; };
+    // Four 16-aligned rows (movaps copies, 0x00451B30); the float view of the same 16 floats:
+    __forceinline float* Floats() { return &row0.x; }
+    __forceinline const float* Floats() const { return &row0.x; }
+    Vector4f row0, row1, row2, row3;
 };
 }
 

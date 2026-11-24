@@ -2,9 +2,7 @@
 #include <intrin.h>
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 // Quaternion.h also declares Vector4f; keep its unused variant separate.
-#define Vector4f QuaternionHeaderVector4f
 #include "Quaternion.h"
-#undef Vector4f
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include "Physics/ISimulatable.h"
 #include "Physics/ISimulatableNode.h"
 #include <xmmintrin.h>
@@ -8,7 +9,6 @@
 namespace Math { struct Vector3f { float x,y,z; }; struct Vector4f; struct __declspec(align(16)) Matrix4x4f { float m[16]; static void __cdecl FromQuaternionTranslation(Matrix4x4f*,void*,Vector4f*); }; }
 class CInstance; class CInstancePhysicsNode : public Physics::ISimulatableNode { public: virtual void GetWorldMatrix(void*); virtual int GetPhysicsActor(); virtual void* GetOwnerSimulatable(); virtual void ClearPhysicsActor(); CInstancePhysicsNode(CInstance*,const Math::Vector3f&,const void*); char pad[0x5c]; };
 class __declspec(align(16)) Quaternion { public: static Quaternion* FromYawPitchRoll(Quaternion*,float,float,float); static float Yaw(void*); float x,y,z,w; };
-namespace Math { struct __declspec(align(16)) Vector4f { union { __m128 v; struct { float x,y,z,w; }; }; Vector4f() {} Vector4f(__m128 m):v(m) {} Vector4f(float a,float b,float c) : x(a),y(b),z(c) {} Vector4f(float a,float b,float c,float d):x(a),y(b),z(c),w(d) {} __forceinline Vector4f& operator=(const Vector4f& o) { if(this != &o) { unsigned* d=(unsigned*)this; const unsigned* s=(const unsigned*)&o; d[0]=s[0]; d[1]=s[1]; d[2]=s[2]; d[3]=s[3]; } return *this; } }; }
 struct Position : Math::Vector4f { __forceinline Position() { x=0; y=0; z=0; } };
 struct Tint : Math::Vector4f { __forceinline Tint() { x=0; y=0; z=0; w=1; } using Math::Vector4f::operator=; };
 struct Alpha4 { float v[4]; __forceinline Alpha4() { v[0]=1; v[1]=1; } __forceinline operator float*() { return v; } };

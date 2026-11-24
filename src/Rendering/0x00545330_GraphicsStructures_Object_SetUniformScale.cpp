@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x00545330 GraphicsStructures::Object::SetUniformScale.
 
 #include <xmmintrin.h>
@@ -9,25 +10,13 @@
 #define IRenderable SceneIRenderable
 #define IBaseObject SceneIBaseObject
 #define Object SceneObject
-#define Vector4f SceneVector4f
 #define SynchSafePointer SceneSynchSafePointer
 #include "Graphics/ISceneInstance.h"
 #undef SynchSafePointer
-#undef Vector4f
 #undef Object
 #undef IBaseObject
 #undef IRenderable
 #undef IAnimatable
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f* NormalizeW();
-};
-}
-
 namespace GraphicsStructures { class ObjectNode; class ObjectBlueprint; }
 namespace Multithreading { template<class T> class SynchSafePointer { public: T* Get(); private: int unk0, unk4; }; }
 namespace Graphics {

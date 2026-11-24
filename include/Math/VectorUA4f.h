@@ -14,6 +14,9 @@ public:
     void* Add(void* out, void* other);
     VectorUA4f(const void* src);
     VectorUA4f();
+    explicit VectorUA4f(bool unitW);             // 0x004CC060: copies UnitW() or Zero(), with fld/fstp, on unaligned objects
+    static const VectorUA4f* __cdecl Zero();     // 0x004CBFE0 (static 0x00C2BEC8, not 16-aligned)
+    static const VectorUA4f* __cdecl UnitW();    // 0x004CC020 (static 0x00C2BEEC, not 16-aligned)
     float x;
     float y;  // +0x4 own, 20 files; also: ? y (used, 32 files), ? key (used, 1 files)
     float z;  // +0x8 own, 20 files; also: ? z (used, 32 files), ? a (used, 1 files)

@@ -1,9 +1,7 @@
 // Candidate for 0x005B6810 SoundEventInstance::SetOrientationFromQuat.
 
 // The two verified headers have distinct definitions of this support type.
-#define Vector4f CContentVector4f
 #include "EclipsePrivate/CContent.h"
-#undef Vector4f
 #include "Quaternion.h"
 
 class SoundEventInstance {
