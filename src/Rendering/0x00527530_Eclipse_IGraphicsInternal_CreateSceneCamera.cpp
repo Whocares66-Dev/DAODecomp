@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00527530 Eclipse::IGraphicsInternal::CreateSceneCamera.
 
 #include "GraphicsStructures/SceneCamera.h"  // verified class header (tools/adopt.py)
@@ -12,5 +13,5 @@ public:
 // FUNCTION: 0x00527530
 void* Eclipse::IGraphicsInternal::CreateSceneCamera(void* name)
 {
-    return new GraphicsStructures::SceneCamera(static_cast<const std::wstring*>(name), false, 0);
+    return new GraphicsStructures::SceneCamera(static_cast<const ECBase::ECString*>(name), false, 0);
 }

@@ -1,6 +1,5 @@
 #include <windows.h>
-#include "VC8StringOperations.h"
-template<> std::wstring::size_type std::wstring::find(const wchar_t*, std::wstring::size_type) const;
+#include "ECBase/ECString.h"
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"  // verified class header (tools/adopt.py)
 #define DAO_ADOPT_AREA_LOAD_TYPES
@@ -12,15 +11,15 @@ template<> std::wstring::size_type std::wstring::find(const wchar_t*, std::wstri
 inline Resources::~Resources() { Release(); }
 __forceinline void AssignMeshBlueprint(Multithreading::SynchSafePointer& result, const Multithreading::SynchSafePointer& blueprint) { *(ResourceHandle*)&result = *(const ResourceHandle*)&blueprint; }
 
-extern wchar_t g_emptyString[];
-extern wchar_t g_xmlExtension[];
+extern ECBase::ECString g_emptyString;
+extern ECBase::ECString g_xmlExtension;  // L".xml"
+extern ECBase::ECString s_mshExtension;  // L".msh", 0x00C31DC4
 extern int DAT_00AF046C;
 
 // The concatenation at 0x004C3360 receives the left string in ECX.
-class String : public std::wstring {
+class String : public ECBase::ECString {
 public:
     String ToLowerAscii();
-    String operator+(const wchar_t*) const;
 };
 
 class XMLParserBase {
@@ -105,11 +104,10 @@ namespace XMLParser2 { XMLParserBase* CreateXMLParser(void* buffer, unsigned int
 // FUNCTION: 0x00579A70
 Multithreading::SynchSafePointer GraphicsStructures::GraphicsStructuresManager::LoadMesh(void* name)
 {
-    static const wchar_t s_mshExtension[] = L".msh";
     GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(name);
     String lower = ((String*)name)->ToLowerAscii();
-    const wchar_t* right = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
-    String t1 = lower + right;
+    const ECBase::ECString& right = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
+    ECBase::ECString t1 = lower + right;
     Multithreading::SynchSafePointer result(0);
     Resources res = Resources::Find(&(t1 + g_xmlExtension), DAT_00AF046C);
     if (res.resource != 0) {

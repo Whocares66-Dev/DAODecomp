@@ -1,11 +1,11 @@
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-__forceinline int ObjectCount(const std::vector<Graphics::IBaseObject*>& v) { return v.first == 0 ? 0 : ((char*)v.last-(char*)v.first)>>2; }
-__forceinline Graphics::IBaseObject*& ObjectFront(std::vector<Graphics::IBaseObject*>& v) { return *std::vector<Graphics::IBaseObject*>::iterator(v.first,&v); }
+__forceinline int ObjectCount(const std::vector<Graphics::IBaseObject*>& v) { return (int)v.size(); }
+__forceinline Graphics::IBaseObject*& ObjectFront(std::vector<Graphics::IBaseObject*>& v) { return *v.begin(); }
 __forceinline Graphics::IBaseObject** ObjectBegin(std::vector<Graphics::IBaseObject*>& v) {
     return ObjectCount(v) ? &ObjectFront(v) : 0;
 }
 __forceinline Graphics::IBaseObject** ObjectEnd(std::vector<Graphics::IBaseObject*>& v) {
-    return ObjectCount(v) ? &*(std::vector<Graphics::IBaseObject*>::iterator(v.last,&v)-1)+1 : 0;
+    return ObjectCount(v) ? &*(v.end()-1)+1 : 0;
 }
 namespace Eclipse {
 class IGraphicsInternal {

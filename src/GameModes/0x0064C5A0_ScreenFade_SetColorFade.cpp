@@ -1,7 +1,5 @@
 #include "Renderer/FrameBufferResource.h"
-#define wstring EffectsWstring
 #include "Renderer/FrameBufferEffects.h"
-#undef wstring
 #include "Renderer/FBFloat32Resource.h"
 
 class ScreenFade {

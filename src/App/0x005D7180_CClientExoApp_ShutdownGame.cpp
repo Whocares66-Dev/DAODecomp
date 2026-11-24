@@ -8,9 +8,7 @@
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #undef ECDynArray
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#define wstring CommandWString
 #include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
-#undef wstring
 #define Observer TlkObserver
 #define Stub TlkStub
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)

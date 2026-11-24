@@ -6,12 +6,8 @@
 #undef _interlockedbittestandreset
 
 // Keep the headers' incompatible legacy dependency stand-ins separate.
-#define wstring ECStringWString
 #include "ECBase/ECString.h"
-#undef wstring
-#define ECString ResourcesECString
 #include "Resources.h"
-#undef ECString
 inline Resources::~Resources() { Release(); }
 #include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
@@ -28,7 +24,7 @@ __forceinline const wchar_t* ReadPlotString(Gff4::StructReader* reader, unsigned
  void* field = ((Gff4::TemplateView*)reader->GetTemplateView(&view))->FindFieldById(id);
  return (const wchar_t*)reader->ReadStringPtr(field, &fallback);
 }
-class Plots { public: void* data; int size; Plots(void* d,int s):data(d),size(s) {} Gff4::StructReader* GetPlotStruct(void*, unsigned int); std::wstring GetParentPlot(unsigned int); };
+class Plots { public: void* data; int size; Plots(void* d,int s):data(d),size(s) {} Gff4::StructReader* GetPlotStruct(void*, unsigned int); ECBase::ECString GetParentPlot(unsigned int); };
 struct PlotRef { unsigned index, plotIndex; };
 class PlotManager { public: int pad0[0x60/4]; ECBase::ECDynArray<Resources> resources; PlotRef* FindPlot(void*); ECBase::ECString GetRootPlotResRef(void*); };
 // FUNCTION: 0x0075F160
@@ -44,7 +40,7 @@ ECBase::ECString PlotManager::GetRootPlotResRef(void* guid) {
    Gff4::StructReader reader2;
    int index2 = plot->plotIndex; result.Assign(ReadPlotString(plots.GetPlotStruct(&reader2, index2), 3, 0));
   }
-  std::wstring parent = plots.GetParentPlot(plot->plotIndex);
+  ECBase::ECString parent = plots.GetParentPlot(plot->plotIndex);
   plot = FindPlot(&parent);
  }
  return result;

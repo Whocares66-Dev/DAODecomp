@@ -2,7 +2,7 @@
 
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
 // The state header carries its own minimal string declaration. Keep it
-// isolated from ArrivalPoint's more complete std::wstring declaration.
+// isolated from ArrivalPoint's more complete ECBase::ECString declaration.
 #define std LoadingStateStd
 #include "GameModeLoadingState.h"
 #undef std
@@ -22,13 +22,13 @@ struct AcceptRecord {
     unsigned short kind;
     unsigned short pad1;
     unsigned char loadedFromSave;
-    std::wstring moduleName;
+    ECBase::ECString moduleName;
     int pad2[2];
     ArrivalPoint arrivalPoint;
     int saveSlot;
     int saveKind;
-    std::wstring copyToPath;
-    std::wstring saveName;
+    ECBase::ECString copyToPath;
+    ECBase::ECString saveName;
 };
 
 class GameMode {
@@ -112,7 +112,7 @@ bool GameModeLoading::AcceptData(void* data)
         this->SetLoadKind(kind);
         this->state->loadedFromSave = r->loadedFromSave;
         {
-            std::wstring* dst = reinterpret_cast<std::wstring*>(&this->state->moduleName);
+            ECBase::ECString* dst = reinterpret_cast<ECBase::ECString*>(&this->state->moduleName);
             dst->operator=(r->moduleName);
         }
         return true;
@@ -126,8 +126,8 @@ bool GameModeLoading::AcceptData(void* data)
         this->SetLoadKind(kind);
         this->state->saveSlot = r->saveSlot;
         ((GameModeLoadingState*&)this->state)->saveKind = r->saveKind;
-        *reinterpret_cast<std::wstring*>(&this->state->copyToPath) = r->copyToPath;
-        { std::wstring* dst = reinterpret_cast<std::wstring*>(&this->state->saveName); dst->operator=(r->saveName); }
+        *reinterpret_cast<ECBase::ECString*>(&this->state->copyToPath) = r->copyToPath;
+        { ECBase::ECString* dst = reinterpret_cast<ECBase::ECString*>(&this->state->saveName); dst->operator=(r->saveName); }
         return true;
     }
     return false;

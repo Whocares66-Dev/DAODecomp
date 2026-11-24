@@ -5,7 +5,7 @@
 #include <xmmintrin.h>
 #include <windows.h>
 namespace Math { struct Vector3 { float x,y,z; };  }
-namespace std { class wstring { int pad[7]; public: wstring(const wstring&); wstring(const wchar_t*); wstring& operator=(const wstring&); ~wstring(); wstring operator+(const wchar_t*) const; }; }
+#include "ECBase/ECString.h"
 namespace Graphics {
 class ISceneInstance;
 class ICamera { public: virtual ~ICamera() {} virtual void SetPositionOrientation(float*, float*) = 0;
@@ -140,9 +140,9 @@ public:
     virtual void* GetSubmissionQueue(int which);  // override slot 25, matched, 0x00537890
     virtual void vf68();  /* override slot 26, not yet matched */
     virtual float GetFloat138();  // new slot 27, matched, 0x00537810
-    SceneCamera(const std::wstring* name, bool applyAspectCorrection, int orthogonal);
+    SceneCamera(const ECBase::ECString* name, bool applyAspectCorrection, int orthogonal);
     InnerCamera* innerCamera;  // +0x4 own, 2 files; also: ? SceneCamera_data (own, 10 files), ? innerCamera (own, 6 files), void* innerCamera (structs.csv, 1 files)
-    std::wstring name;  // +0x8 own, 3 files
+    ECBase::ECString name;  // +0x8 own, 3 files
     Graphics::ICamera* sceneCamera;  // +0x24 own, 2 files; also: Renderer::OrthogonalCamera* sceneCamera (own, 1 files), ? SceneCamera_data (own, 1 files), void* sceneCamera (structs.csv, 1 files)
     Graphics::ISceneInstance* scene;  // +0x28 own, 2 files; also: void* scene (own, 1 files)
     unsigned char ownsScene;  // +0x2C own, 2 files; also: bool ownsScene (own, 1 files)

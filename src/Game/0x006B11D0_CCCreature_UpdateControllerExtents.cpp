@@ -8,13 +8,8 @@
 #undef PhysicsScene
 #include "Physics/PhysicsControllerCapsule.h"  // verified class header (tools/adopt.py)
 
-// The shared header declares only the size constructor. Initialize the empty
-// pointer vector inline, retaining the original empty-vector construction.
-template<> __forceinline std::vector<void*>::vector(unsigned n)
-    : first(0), last(0), capacity(0)
-{
-    if (n != 0) resize(n);
-}
+// out of line, as the exe calls them
+namespace std { template<> void vector<void*>::push_back(void* const& value); template<> void vector<void*>::_Tidy() throw(); }
 
 namespace SmartData {
 class Attribute {
@@ -99,7 +94,7 @@ void CCCreature::UpdateControllerExtents()
                 acceptedRadius = radius;
                 height = initialHeight;
                 acceptedHeight = height;
-                std::vector<void*> filter(0);
+                std::vector<void*> filter;
                 void* attrPtr = (void*)attr4.Get();
                 filter.push_back(attrPtr);
                 do {

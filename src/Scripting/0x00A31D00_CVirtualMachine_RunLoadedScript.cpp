@@ -1,12 +1,6 @@
 // Candidate for 0x00A31D00 CVirtualMachine::RunLoadedScript.
 
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
-// The script header exposes only Clear() on the stack and omits the string
-// copy constructor. Complete those declarations for this translation unit.
-#pragma push_macro("Clear")
-#define Clear() Clear(); int sp; int stackPadding[5]; int GetDword_0x0(); void Truncate(int count) __pragma(pop_macro("Clear"))
-#pragma push_macro("wstring")
-#define wstring() wstring(); wstring(const wstring& other) __pragma(pop_macro("wstring"))
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 
 #pragma strict_gs_check(on)
@@ -57,7 +51,7 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     chunk = RunScriptChunk(&localParam, scripts[nestingLevel].code, scripts[nestingLevel].codeSize, 0);
     profiling = 0;
     if (chunk < 0 || (balancedRun == 1 && levelBaseDepth != returnDepth)) {
-        std::wstring name(scripts[nestingLevel].name);
+        ECBase::ECString name(scripts[nestingLevel].name);
         implementer->ReportError(&name, -chunk);
         if (stack.sp > count) {
             stack.Truncate(count);

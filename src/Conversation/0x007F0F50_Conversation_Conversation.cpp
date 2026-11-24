@@ -54,7 +54,7 @@ public:
         int pad[4];
     };
     template<class T> struct VectorAtOrEmpty { static T s_empty; };
-    std::wstring name;
+    ECBase::ECString name;
     Resources resourceHandle;
     void* dlgData;
     unsigned int dlgSize;
@@ -67,7 +67,7 @@ public:
     int currentLine;
     int startLine;
     int startStrref;
-    std::wstring unk44;
+    ECBase::ECString unk44;
     std::vector<unsigned int> usedLines;
     std::vector<Participant> participants;
     Math::Vector4f cameraTurnOffset;

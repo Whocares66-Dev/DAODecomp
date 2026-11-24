@@ -13,23 +13,8 @@ public:
     void* ptr; int unk4;
 };
 }
-namespace ECBase {
-class ECString {
-public:
-    std::wstring text;
-    bool operator==(const ECString&);
-    void Assign(void*);
-    bool FUN_004C0E80(void*);
-};
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& At(unsigned i) {
-        if (i < this->size()) return (*this)[i];
-        return s_default;
-    }
-};
-}
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 namespace PHYBuilderStorage {
 template<class T> class vector;
 // The constructor, resize and push_back declarations are independently proven.

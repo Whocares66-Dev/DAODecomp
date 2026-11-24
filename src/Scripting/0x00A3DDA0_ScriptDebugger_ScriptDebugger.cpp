@@ -6,25 +6,25 @@ public:
     ~ScriptDebugger();
 private:
     char pad0[0x1c];
-    std::wstring* unk1C;
+    ECBase::ECString* unk1C;
     int unk20;
-    std::wstring* unk24;
+    ECBase::ECString* unk24;
     int* unk28;
-    std::wstring** unk2C;
-    std::wstring** unk30;
+    ECBase::ECString** unk2C;
+    ECBase::ECString** unk30;
     int funcCount;
-    std::wstring* unk38;
+    ECBase::ECString* unk38;
     int* starts;
     int* ends;
     int* unk44;
-    std::wstring* unk48;
-    std::wstring** unk4C;
+    ECBase::ECString* unk48;
+    ECBase::ECString** unk4C;
     int unk50;
     int* unk54;
     int* unk58;
     int* unk5c;
-    std::wstring* unk60;
-    std::wstring* unk64;
+    ECBase::ECString* unk60;
+    ECBase::ECString* unk64;
     char pad68[4];
     int* lines;
     int* lineFiles;
@@ -35,12 +35,12 @@ private:
     int* unk84;
     int* flagsB;
     int* slots;
-    std::wstring* names90;
-    std::wstring* types;
+    ECBase::ECString* names90;
+    ECBase::ECString* types;
     // The array stride and destructor prove 28-byte wstring elements here.
-    std::wstring* names;
-    std::wstring* unk9c;
-    std::wstring name;
+    ECBase::ECString* names;
+    ECBase::ECString* unk9c;
+    ECBase::ECString name;
     Resources res;
 };
 
@@ -60,7 +60,7 @@ ScriptDebugger::~ScriptDebugger()
         if (unk2C != 0) {
             for (int i = 0; i < unk20; i++) {
                 if (unk2C[i] != 0) {
-                    std::wstring* p = unk2C[i];
+                    ECBase::ECString* p = unk2C[i];
                     if (p != 0) {
                         delete[] p;
                     }
@@ -74,7 +74,7 @@ ScriptDebugger::~ScriptDebugger()
             if (0 < unk20) {
                 do {
                     if (unk30[i] != 0) {
-                        std::wstring* p = unk30[i];
+                        ECBase::ECString* p = unk30[i];
                         if (p != 0) {
                             delete[] p;
                         }
@@ -106,7 +106,7 @@ ScriptDebugger::~ScriptDebugger()
         if (unk4C != 0) {
             for (int i = 0; i < funcCount; i++) {
                 if (unk4C[i] != 0) {
-                    std::wstring* p = unk4C[i];
+                    ECBase::ECString* p = unk4C[i];
                     if (p != 0) {
                         delete[] p;
                     }

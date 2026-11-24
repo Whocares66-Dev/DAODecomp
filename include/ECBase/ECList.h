@@ -13,6 +13,9 @@ public:
 
     T* GetNext(Cursor* cursor);  // 0x00406030
     T* GetPrev(Cursor* cursor);  // 0x006AD400
+    T* GetFirst(Cursor* cursor);  // 0x004DF670 (folded: Stub::ListFrontOrDefault)
+    T* GetNext_0xC(Cursor* cursor);  // 0x0071C190
+    bool Contains(void* value);  // 0x00538ED0
 
     T unkC;  // the fallback element
 };

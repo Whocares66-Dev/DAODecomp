@@ -31,6 +31,7 @@ namespace Graphics { typedef Multithreading::Mutex MaterialObjectManagerLock; }
 namespace std {
 class wstring { public: unsigned unk0; wchar_t buffer[8]; union { unsigned size; unsigned length; }; unsigned capacity; wstring(const wstring&); ~wstring(); wstring& operator=(const wstring&); wstring substr(unsigned, unsigned) const; wstring operator+(const wchar_t*) const; };
 }
+namespace ECBase { class ECString; }
 namespace Graphics { class MaterialObject : public IMemoryFootprint { public: void Load(); }; }
 class RefHandle { public: Graphics::MaterialObject* target; Graphics::MaterialObject* Get() const; };
 namespace General { class SafePointer { public: void* target; unsigned char weak; SafePointer& Assign(void*); }; }
@@ -62,7 +63,7 @@ namespace Graphics {
 class MaterialObjectManager : public IMemoryFootprint { public:
  virtual ~MaterialObjectManager(); virtual void GetMemoryFootprint(int*, int*);
  static int* GetDefaultMaterialName(); void ReloadAll();
- Multithreading::SynchSafePointer<int> Find(void*); static Multithreading::SynchSafePointer<int> __stdcall Load(const std::wstring*);
+ Multithreading::SynchSafePointer<int> Find(void*); static Multithreading::SynchSafePointer<int> __stdcall Load(const ECBase::ECString*);
  void Clear(); MaterialObjectManager(); static MaterialObjectManager* Get(); void Register(void*);
  Multithreading::SynchSafePointer<int> Load(void*); Multithreading::SynchSafePointer<int> GetObject(void*); void* CreateInstance(void*);
  std::_Tree<int,RefHandle> IMemoryFootprint_data;

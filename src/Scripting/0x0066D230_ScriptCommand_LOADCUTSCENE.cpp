@@ -9,7 +9,7 @@
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include "ScriptArray.h"  // verified class header (tools/adopt.py)
 // Supply the missing method declaration without changing the player's layout.
-#define unk94 unk94; bool BindObjectIdToActorByTag(std::wstring* tag, int objectId, bool putBack)
+#define unk94 unk94; bool BindObjectIdToActorByTag(ECBase::ECString* tag, int objectId, bool putBack)
 #include "GameModeCutsceneData.h"  // verified class header (tools/adopt.py)
 #undef unk94
 
@@ -32,11 +32,11 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPopResource(std::wstring* out);
+    int StackPopResource(ECBase::ECString* out);
     int StackPopObject(int* out);
     int StackPopInteger(int* out);
     int StackPopArray(ScriptArray** out);
-    void RunScript(std::wstring* name, int a, int b, int c);
+    void RunScript(ECBase::ECString* name, int a, int b, int c);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -51,7 +51,7 @@ public:
 // FUNCTION: 0x0066D230
 int ScriptCommand::LOADCUTSCENE(int, int)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int args[3];
     args[2] = -1;
     args[1] = 1;
@@ -62,7 +62,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     int buf[6];
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return -639;
-    std::wstring copy(name);
+    ECBase::ECString copy(name);
     if (g_pVirtualMachine->StackPopObject(&args[2]) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
@@ -89,18 +89,18 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 view->GetRootStructReader(root);
                 void* dflt = 0;
                 const wchar_t* s = (const wchar_t*)root->ReadStringById(0x1389, &dflt);
-                std::wstring text(s);
-                if (text.size != 0)
+                ECBase::ECString text(s);
+                if (!text.empty())
                     g_pVirtualMachine->RunScript(&text, -1, 0, -1);
             } else {
                 GameModeCutsceneData* cd = (GameModeCutsceneData*)GameModeCutsceneData::Create(&copy);
                 if (cd != 0) {
                     (*(GameModeController**)((char*)g_clientExoApp + 0x114))->SetGameMode(5, 1, cd);
                     unsigned int n = arrays[0]->Size();
-                    ECBase::ECDynArray<std::wstring*>* strs = (ECBase::ECDynArray<std::wstring*>*)arrays[0]->GetStringVector();
+                    ECBase::ECDynArray<ECBase::ECString*>* strs = (ECBase::ECDynArray<ECBase::ECString*>*)arrays[0]->GetStringVector();
                     Core* objs = (Core*)arrays[1]->GetObjectVector();
                     for (unsigned int i = 0; i < n; ++i) {
-                        std::wstring s(*(*strs->At(i)));
+                        ECBase::ECString s(*(*strs->At(i)));
                         int id = *objs->VectorAt(i);
                         CutscenePlayer* player = cd->player4;
                         player->BindObjectIdToActorByTag(&s, id, true);

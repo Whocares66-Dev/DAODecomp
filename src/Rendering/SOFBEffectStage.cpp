@@ -26,7 +26,7 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t* effect, wchar_t* stage) : IS
     wchar_t* s = effect;
     bool found = s && stage && fbe.LoadAndAdd(&EffectName(s), true) >= 1;
     if (found) {
-        FrameBufferEffect* g = fbe.Find(reinterpret_cast<EffectsHeaderECBase::ECString*>(&EffectName(s)));
+        FrameBufferEffect* g = fbe.Find(reinterpret_cast<ECBase::ECString*>(&EffectName(s)));
         if (g) {
             FrameBufferEffect* remove = g;
             reinterpret_cast<Core*>(&fbe.effects)->VectorRemoveValue(reinterpret_cast<void**>(&remove));

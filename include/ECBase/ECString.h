@@ -54,6 +54,13 @@ public:
     bool operator==(const ECString& other);
     bool operator==(const wchar_t* text);
     bool operator!=(ECString* other);
+    // 0x004C0E80: compare(0, size, text, wcslen(text)) != 0; a null text compares as empty (0x00C2BDFC)
+    bool operator!=(const wchar_t* text) const;
+    // 0x004C1240 (INFERRED name): true when other < *this: other.compare(0, other.size(), this's characters,
+    // this's size) < 0, ret 4 (CCModule::LoadModuleIFO 0x00601E40: minVersion > "1.30").
+    bool operator>(const ECString& other) const;
+    // 0x004C3BC0 (INFERRED name): a copy keeping only the characters iswalnum accepts and '_' (LoadModuleIFO).
+    ECString ToIdentifier() const;
     // 0x004C3360 and 0x004C3420: __thiscall with the left operand in ecx and the result buffer pushed (callers such as
     // 0x0062A3B0); the address library lists them as free std::operator+ (reported for reconciliation, 2026-11-23).
     ECString operator+(const ECString& other) const;
@@ -104,6 +111,10 @@ public:
     void Assign(const char* s);
     int FUN_004C1090(void* delims, unsigned pos);
     ECString operator+(long n) const;  // 0x004C3510: *this + ECString(n, 0) (0x004C2770) through operator+(const ECString&) 0x004C3360
+    // 0x004C3580 (the address library's 4564, unnamed upstream): *this + ECString(n, 0) built through the
+    // (unsigned long, format) constructor 0x004C2840, then operator+(const ECString&) 0x004C3360; ret 8
+    // (PortraitRenderer::Setup 0x007F3E20)
+    ECString operator+(unsigned long n) const;
     void Split(void* delims, void* out);
     // 0x004C4BC0 (INFERRED name): writes the string to the stream through std::operator<< 0x004C45A0 and returns it
     // (string in ecx, the stream pushed, ret 4) (ResetWideStringStream 0x0050F440).
@@ -122,6 +133,10 @@ public:
     ECString(long value, const wchar_t* format);
 };
 
+// 0x004C35F0 (ECBase::operator+(const wchar_t*,const ECBase::ECString&), the address library's 4565): cdecl
+// (result, text, string): an empty result for a null text, else std::operator+ 0x004C26B0 assigned into it
+// (Command::GetDisplayName 0x00744A80, PortraitRenderer::Setup 0x007F3E20).
+ECString operator+(const wchar_t* text, const ECString& s);
 }
 
 

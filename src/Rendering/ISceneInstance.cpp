@@ -1,8 +1,10 @@
+#include "ECBase/ECString.h"
 #include "../../include/Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
+// out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the list clear)
+namespace std { template<> void vector<Math::Float4>::resize(size_type count); template<> void list<GraphicsStructures::Object*>::push_back(GraphicsStructures::Object* const& value); template<> void list<GraphicsStructures::Object*>::clear(); }
 
 // The executable calls these iterator-pair constructors out of line.
-template<> std::pair<std::_Tree_iterator<int>, bool>::pair();
 template<> std::pair<std::list<GraphicsStructures::Object*>::iterator, bool>::pair();
 namespace Physics { class IScene { public: virtual void Slot0();virtual void Slot1();virtual void Slot2();virtual void Slot3();virtual void Slot4();virtual void Slot5();virtual void Slot6();virtual void Slot7();virtual void Slot8();virtual void Slot9();virtual void Slot10();virtual void Slot11();virtual void Slot12();virtual void Slot13();virtual void Slot14();virtual void Slot15();virtual void Slot16();virtual void Slot17();virtual void Slot18();virtual void Slot19();virtual void Slot20();virtual void Slot21();virtual void Slot22(); }; }
 namespace Graphics { class PhysicsScene { public: virtual void slot0();virtual void slot1();virtual void slot2();virtual void slot3();virtual void slot4();virtual void slot5();virtual void slot6();virtual void slot7();virtual void slot8();virtual void slot9();virtual void slot10();virtual void slot11();virtual void slot12();virtual void slot13();virtual void slot14();virtual void slot15();virtual void slot16();virtual void slot17();virtual void slot18();virtual void slot19();virtual void slot20();virtual void slot21();virtual void slot22();virtual bool IsSimulationEnabled(); }; }
@@ -302,14 +304,14 @@ void Graphics::ISceneInstance::UpdatePhysics()
 void Graphics::ISceneInstance::DetachAllObjects()
 {
     {
-        std::pair<std::_Tree_iterator<int>, bool> local;
+        ECBase::ECList<GraphicsStructures::Object*>::Cursor local;
         GraphicsStructures::Object* obj;
-        void** puVar2 = (void**)((ListFront*)&this->objects)->ListFrontOrDefault(&local);
+        void** puVar2 = (void**)this->objects.GetFirst(&local);
         obj = *(GraphicsStructures::Object**)puVar2;
         if (obj != 0) {
             do {
                 obj->SetScene(0);
-                puVar2 = (void**)((ECBase::ECList<GraphicsStructures::Object*>*)&this->objects)->GetNext_0xC((ECBase::ECList<GraphicsStructures::Object*>::Iterator*)&local);
+                puVar2 = (void**)this->objects.GetNext_0xC(&local);
                 obj = *(GraphicsStructures::Object**)puVar2;
             } while (obj != 0);
         }
@@ -317,6 +319,10 @@ void Graphics::ISceneInstance::DetachAllObjects()
     this->objects.clear();
 }
 
+
+// the first element and one past the last, or 0 for an empty or unallocated array (the walk in FinishDraw)
+template<class T> __forceinline T* RangeBegin(ECBase::ECDynArray<T>& a) { if (a.RawFirst() != 0) { if (a.size() != 0) return &*a.begin(); } return 0; }
+template<class T> __forceinline T* RangeEnd(ECBase::ECDynArray<T>& a) { if (a.RawFirst() != 0) { if (a.size() != 0) return &*(a.end() - 1) + 1; } return 0; }
 
 // FUNCTION: 0x00538D80
 void Graphics::ISceneInstance::FinishDraw()
@@ -326,7 +332,7 @@ void Graphics::ISceneInstance::FinishDraw()
     emitterManager->vf08();
     Renderer::ClearAuxRenderTargets();
     ECBase::ECDynArray<ISceneSubManager*>* array = (ECBase::ECDynArray<ISceneSubManager*>*)&field54;
-    for (ISceneSubManager** it = array->begin(); it != array->end(); ++it) {
+    for (ISceneSubManager** it = RangeBegin(*array); it != RangeEnd(*array); ++it) {
         (*it)->vf08();
     }
 }
@@ -336,10 +342,10 @@ void Graphics::ISceneInstance::FinishDraw()
 void Graphics::ISceneInstance::UpdateObjects() {
     GraphicsStructures::Object **begin, **end;
     ECBase::ECDynArray<GraphicsStructures::Object*> *arr = (ECBase::ECDynArray<GraphicsStructures::Object*>*)&updateObjects;
-    arr->GetVectorRange(&begin, &end);
+    arr->GetRange(&begin, &end);
     GraphicsStructures::Object **it = (GraphicsStructures::Object** volatile&)begin, **e = (GraphicsStructures::Object** volatile&)end;
     if (it < e) { do { (*it)->InvalidateDependencies(); ++it; } while (it < e); begin = it; }
-    arr->GetVectorRange(&begin, &end);
+    arr->GetRange(&begin, &end);
     it = begin; e = end;
     if (it < e) do { (*it)->UpdateTransforms(0); ++it; } while (it < e);
 }
@@ -453,9 +459,9 @@ void Graphics::ISceneInstance::UpdateSky() {
   }
   ((AtmosphereSky*)atmosphere)->Recompute(owner,0.0f,g_preethamAirRefractiveIndex,g_preethamMolecularDensity,DAT_00AF7830);
  }
- Math::Vector4f* fog = fogParameters.data();
- Math::Vector4f* sky = skyParameters.data();
- Math::Vector4f* cloud = cloudParameters.data();
+ Math::Vector4f* fog = (Math::Vector4f*)fogParameters.GetData();
+ Math::Vector4f* sky = (Math::Vector4f*)skyParameters.GetData();
+ Math::Vector4f* cloud = (Math::Vector4f*)cloudParameters.GetData();
  ((Math::VectorUA4f*)(sky+0))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f*)&atmosphere->v90);
  ((Math::VectorUA4f*)(sky+1))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f*)&atmosphere->va0);
  ((Math::VectorUA4f*)(sky+2))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f*)&atmosphere->vb0);
@@ -592,13 +598,13 @@ Graphics::ISceneInstance::~ISceneInstance()
 bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera* target)
 {
     Renderer::SubmissionQueue* queue = 0;
-    if (objects.size == 0) {
+    if (objects.size() == 0) {
         return false;
     }
 
     unsigned int count;
     ECBase::ECList<GraphicsStructures::Object*>* objectList = GetObjects();
-    ECBase::ECList<GraphicsStructures::Object*>::Iterator position;
+    ECBase::ECList<GraphicsStructures::Object*>::Cursor position;
     GraphicsStructures::Object* object = *objectList->GetFirst(&position);
     while (position.second) {
         // Object's IRenderable interface starts at +4.
@@ -608,19 +614,19 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera* target)
 
     queue = target->GetSubmissionQueue(0);
     queue->Clear();
-    IRenderable** first = pendingObjects._Myfirst;
+    IRenderable** first = pendingObjects.RawFirst();
     if (first != 0) {
-        count = ((char*)pendingObjects._Mylast - (char*)first) >> 2;
+        count = ((char*)pendingObjects.RawLast() - (char*)first) >> 2;
         if (count != 0) {
-            std::sort(pendingObjects.begin(), pendingObjects.end(), CompareRenderablesByZDescending);
+            std::sort(pendingObjects.begin()._Myptr, pendingObjects.end()._Myptr, CompareRenderablesByZDescending);
 
             IRenderable** renderables;
-            first = pendingObjects._Myfirst;
-            if (first != 0 && (unsigned)(pendingObjects._Mylast - first) > 0) {
-                if (first > pendingObjects._Mylast) {
+            first = pendingObjects.RawFirst();
+            if (first != 0 && (unsigned)(pendingObjects.RawLast() - first) > 0) {
+                if (first > pendingObjects.RawLast()) {
                     _invalid_parameter_noinfo();
                 }
-                if (first >= pendingObjects._Mylast) {
+                if (first >= pendingObjects.RawLast()) {
                     _invalid_parameter_noinfo();
                 }
                 renderables = first;
@@ -742,8 +748,8 @@ void Graphics::ISceneInstance::RemoveLayoutObjects(IRoomLayout* roomLayout)
             roomLayout->GetSceneObjectVector();
         unsigned n = vec->size();
         for (unsigned i = 0; i < n; ++i) {
-            if (vec->At(i) != 0) {
-                RemoveObject(vec->At(i), false);
+            if ((*vec)[i] != 0) {
+                RemoveObject((*vec)[i], false);
             }
         }
         ECBase::ECDynArray<void*>* raw = (ECBase::ECDynArray<void*>*)vec;
@@ -779,8 +785,8 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject* object, void* paren
  if (lacks && !has) object->BakeStatic();
  else if (has) {
  Animation::AnimationManager* mgr=Animation::AnimationManager::Get();
- Multithreading::SynchSafePointer<int> tree=mgr->GetTree(*(std::wstring*)(q+16)+L".anb");
- if (tree.target && object->AsAnimatable_4C()->SetTree(tree) && object->AsAnimatable_4C()->vf20(*(std::wstring*)(q+16),q+9,1.0f,0.0f)) object->AsAnimatable_4C()->vf48(*(std::wstring*)(q+16),q+9,1.0f,-1.0f);
+ Multithreading::SynchSafePointer<int> tree=mgr->GetTree(*(ECBase::ECString*)(q+16)+L".anb");
+ if (tree.target && object->AsAnimatable_4C()->SetTree(tree) && object->AsAnimatable_4C()->vf20(*(ECBase::ECString*)(q+16),q+9,1.0f,0.0f)) object->AsAnimatable_4C()->vf48(*(ECBase::ECString*)(q+16),q+9,1.0f,-1.0f);
  }
  unsigned char mode=*((unsigned char*)placement+0x13c);
  if (mode==1) object->SetEnvModelCutAwayOverride(false); else if(mode==2) object->SetEnvModelCutAwayOverride(true);

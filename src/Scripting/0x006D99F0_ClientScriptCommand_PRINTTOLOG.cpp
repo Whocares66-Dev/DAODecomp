@@ -1,13 +1,10 @@
 #include <windows.h>
 #include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-
-}
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPopInteger(int* out);
 };
 
@@ -23,7 +20,7 @@ public:
 // FUNCTION: 0x006D99F0
 int ClientScriptCommand::PRINTTOLOG(int commandId, int argumentCount)
 {
-    std::wstring s;
+    ECBase::ECString s;
     int n = 0;
     if (g_VirtualMachine->StackPopString(&s) == 0)
         return -0x27f;

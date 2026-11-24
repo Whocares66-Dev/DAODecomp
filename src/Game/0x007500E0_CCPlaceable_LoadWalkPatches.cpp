@@ -7,23 +7,17 @@
 #undef _interlockedbittestandreset
 #include <windows.h>
 #include "CRules.h"
-#define wstring ECStringWString
 #include "ECBase/ECString.h"
-#undef wstring
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
-#define ECString ResourceECString
 #include "Resources.h"
-#undef ECString
 #include "Gff4/ImageView.h"
 
-__forceinline const wchar_t* StringChars(const std::wstring& text) {
-    const wchar_t* p = *(const wchar_t* const*)text.buffer;
-    if (text.capacity < 8) p = text.buffer;
-    return p;
+__forceinline const wchar_t* StringChars(const ECBase::ECString& text) {
+    return text.c_str();
 }
 
-__forceinline bool GetString(C2DASource* table, unsigned short row, std::wstring* name) { return table->GetStringByRowId(row, 0xfd8403d5, name); }
+__forceinline bool GetString(C2DASource* table, unsigned short row, ECBase::ECString* name) { return table->GetStringByRowId(row, 0xfd8403d5, name); }
 
 extern unsigned int DAT_00AF046C;
 extern CRules* g_rules;
@@ -56,10 +50,10 @@ bool CCPlaceable::LoadWalkPatches(CResGFF* gff, void* ref)
 {
     int success = 0;
     unsigned int appearanceId = gff->ReadFieldDWORD(ref, "Appearance", &success, 0);
-    std::wstring name;
+    ECBase::ECString name;
     C2DASource* table = g_rules->gdaStore->FindTable(0x5d);
     if (GetString(table, appearance, &name)) {
-        std::wstring filename;
+        ECBase::ECString filename;
         ECBase::ECString::Format(&filename, L"%ls_%ld.pwk", StringChars(name), appearanceId);
         resources = Resources::Find(&filename, DAT_00AF046C);
         if (resources.resource) {

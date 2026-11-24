@@ -17,14 +17,8 @@ typedef ECBase::ECString BoundsNodeName;
 #define Quaternion SceneQuaternion
 #include <utility>
 namespace SceneStd { using ::std::pair; }
-#define std SceneStd
-#define ECBase SceneECBase
-#define Core SceneCore
 #include "Graphics/ISceneInstance.h"
 #undef vfF0
-#undef Core
-#undef ECBase
-#undef std
 #undef Quaternion
 #undef Object
 namespace Graphics { class IRenderableNode; }

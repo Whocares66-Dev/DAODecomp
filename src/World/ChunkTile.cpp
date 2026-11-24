@@ -11,9 +11,7 @@ namespace MaterialHeaderStd { using ::std::pair; }
 #include "Graphics/MaterialStateOverride.h"
 #undef std
 #include "../../include/EC/ChunkTile.h"
-#define std SceneHeaderStd
 #include "Graphics/ISceneInstance.h"
-#undef std
 #include "Multithreading/ThreadManager.h"
 #undef far
 

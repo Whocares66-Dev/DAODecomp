@@ -4,8 +4,8 @@
 #include <map>
 #include <vector>
 
-template<> std::map<std::wstring, void*>::iterator
-std::map<std::wstring, void*>::find(const std::wstring& key);
+template<> std::map<ECBase::ECString, void*>::iterator
+std::map<ECBase::ECString, void*>::find(const ECBase::ECString& key);
 
 namespace ECBase {
 template<class T> class ECDynArray : public std::vector<T> {
@@ -30,13 +30,13 @@ extern CClientExoApp* g_clientExoApp;
 class CCModule {
 public:
     struct AreaRow {
-        std::map<std::wstring, void*> areas;
-        char pad[0x2C - sizeof(std::map<std::wstring, void*>)];
+        std::map<ECBase::ECString, void*> areas;
+        char pad[0x2C - sizeof(std::map<ECBase::ECString, void*>)];
     };
 
     char pad0[0x2D0];
-    std::map<std::wstring, void*> areaMap;
-    char padMap[0x2C - sizeof(std::map<std::wstring, void*>)];
+    std::map<ECBase::ECString, void*> areaMap;
+    char padMap[0x2C - sizeof(std::map<ECBase::ECString, void*>)];
     ECBase::ECDynArray<AreaRow> addInAreaMaps;
 
     bool ForScript_DoAreaTransition(ArrivalPoint* arrival);

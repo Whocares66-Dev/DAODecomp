@@ -4,10 +4,7 @@
 #include <xmmintrin.h>
 #include <ResourceHandle.h>
 
-// Isolate the physics header's older duplicate declarations.
-#define ECString PHYBuilderECString
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
-#undef ECString
 
 namespace GraphicsStructures {
 class PHYJoint {

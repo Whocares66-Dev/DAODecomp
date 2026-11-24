@@ -1,10 +1,8 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/ScopedLock.h"
 // Keep the SDK string typedef separate from the legacy resource string declaration.
-#define wstring VC8WString
 #include <map>
 #include <string>
-#undef wstring
 // Supplement the resource header's missing, independently used declarations.
 #define capacity capacity; unsigned find(wchar_t, unsigned) const
 #define ReleaseResource LoadRimTextures(); void ReleaseResource
@@ -84,9 +82,9 @@ extern unsigned DAT_00AF046C;
 namespace TexManager {
 class TexturePool { public: void RecreateTextures(); };
 class TextureManager : public Graphics::IMemoryFootprint { public:
- typedef Core::Map<std::wstring, RefHandle> TextureMap;
+ typedef Core::Map<ECBase::ECString, RefHandle> TextureMap;
  TextureMap map04; int pad34[(0xa0-0x34)/4]; TexturePool* texturePool; int padA4[3]; Multithreading::Mutex mutexB0;
- Multithreading::SynchSafePointer<Graphics::Texture> LoadTextureResource(const std::wstring&, Resources&, const RefHandle&, int);
+ Multithreading::SynchSafePointer<Graphics::Texture> LoadTextureResource(const ECBase::ECString&, Resources&, const RefHandle&, int);
  void ReloadTextures(bool all);
 }; }
 // FUNCTION: 0x00846E50
@@ -104,8 +102,8 @@ void TexManager::TextureManager::ReloadTextures(bool all)
     for (map->Begin(it, count); it.valid; map04.Next(it)) {
         const RefHandle& handle = map04.Value(it);
         if (handle.ptr && (!all || (handle.Get()->Get() && !handle.Get()->Get()->vf50()))) {
-            const std::wstring& name = map04.Key(it);
-            std::wstring resourceName(name);
+            const ECBase::ECString& name = map04.Key(it);
+            ECBase::ECString resourceName(name);
             if (resourceName.find(L'.', 0) == -1u) {
                 resourceName.append(L".dds");
             }

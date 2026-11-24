@@ -1,6 +1,7 @@
 #pragma once
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
+#include "ECBase/ECString.h"
 #include <Renderer/SubmissionQueue.h>
 namespace Renderer {
 struct ICameraData { virtual ~ICameraData() {} };
@@ -14,10 +15,6 @@ struct Viewport {
 };
 struct __declspec(align(16)) Matrix4x4f { __m128 r0,r1,r2,r3; };
 }
-namespace std { struct wstring {
- wchar_t buf[8]; int pad0; int size; int res;
- wstring() {} wstring(const wchar_t*); wstring(const wstring&); ~wstring();
-}; }
 namespace Math {
 
 struct __declspec(align(16)) Matrix4x4f {
@@ -101,7 +98,7 @@ public:
     virtual void BuildProjection();
     void ApplyViewport();
     void LoadSubmissionProgram();
-    ICameraInternal(const std::wstring& nm, int queueType);
+    ICameraInternal(const ECBase::ECString& nm, int queueType);
     Viewport* viewport;
     union { int unk8; ICameraData* data; SubmissionQueueProgram* program; };
     int pad0c;
@@ -110,7 +107,7 @@ public:
     union { volatile bool projectionDirty; unsigned char dirty; }; char pad31[15];
     Math::Matrix4x4f projection, view;
     Math::Matrix4x4f cameraToWorld;
-    std::wstring name;
+    ECBase::ECString name;
     int pad11c;
     union { __m128 vec120; int unk120; struct { float f120,f124,f128; int pad12c; }; };
     union { float nearDistance; float unk130; };

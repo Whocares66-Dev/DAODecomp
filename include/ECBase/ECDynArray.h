@@ -13,7 +13,16 @@ public:
     void FUN_005198D0(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
+    // the vector's first and last words as engine code reads them (e.g. GameModeCutscene::Update 0x00692C60 copies the
+    // start before adding the index, which no vector member does): a derived class can read the protected words
+    __forceinline T* RawFirst() const { return this->_Myfirst; }
+    __forceinline T* RawLast() const { return this->_Mylast; }
     __forceinline T& ElementAt(unsigned int n) { return std::vector<T>::operator[](n); }
+    // The element count as engine code computes it inline: the start is tested, then the end is read into the
+    // result (`first ? last - first : 0`; e.g. CCArea::RaycastAllSegmentWalk 0x006851D0). VC8's own size()
+    // (`_Myfirst == 0 ? 0 : _Mylast - _Myfirst`) allocates the registers the other way round. The name is INFERRED;
+    // the out-of-line copies with this body are GetCount (e.g. <unsigned char> 0x00474F20).
+    __forceinline unsigned int Count() const { return this->_Myfirst ? (unsigned int)(this->_Mylast - this->_Myfirst) : 0; }
     // checked as the exe has it (e.g. GraphicsStructures::SetNodeTreeFloatParameter 0x00555D30): the element by pointer
     // arithmetic when the index is in range (size() tests the null start), else the static default
     __forceinline T& operator[](unsigned int n) { if (n < this->size()) return CheckedAt(n); return s_default; }
@@ -34,12 +43,21 @@ public:
         if (!this->empty()) return &*this->begin();
         return 0;
     }
+    // the first element or 0 (inline in the scene code: ISceneInstance 0x00538E50's light walk, CRoom::TakeInObjects)
+    __forceinline T* Begin() {
+        if (!this->empty()) return &this->front();
+        return 0;
+    }
+    void DeleteAllVirtual(unsigned char freeStorage);  // e.g. <CreatureProperty*> 0x00796940: deletes through the vftable
     T& Back();
     bool Contains(const T& value);
     void DeleteAll(bool deleteElements);
     void Remove(const T& value);
     void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end
-    void GetRange(T** first, T** last);  // 0x005D2480 (T a pointer): *first = &front, *last = &back + 1, or both 0 when empty
+    // 0x005D2480 (one folded body for 4-byte elements): *first = &front, *last = &back + 1, or both 0 when empty.
+    // Defined below, so every caller's unit sees the body, as the original's template header gave it: EndFrame
+    // 0x00528BB0 schedules its loop and frame only with the body in its unit.
+    void GetRange(T** first, T** last);
     // engine methods the exe has out of line (from the generated header's exe evidence)
     unsigned int GetSize();
     unsigned int GetCount();
@@ -101,5 +119,16 @@ template<class T> bool ECDynArray<T>::Contains(const T& value)
 template<class T> void ECDynArray<T>::Remove(const T& value)
 {
     this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
+
+template<class T> void ECDynArray<T>::GetRange(T** first, T** last)
+{
+    if (this->size() != 0) {
+        *first = &*this->begin();
+        *last = &*(this->end() - 1) + 1;
+    } else {
+        *first = 0;
+        *last = 0;
+    }
 }
 }

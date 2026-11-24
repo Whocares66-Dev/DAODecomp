@@ -3,27 +3,25 @@
 #include "Resources.h"
 #undef DAO_ADOPT_AREA_LOAD_TYPES
 
-namespace ECBase {
-namespace ECString {
-void __cdecl Format(void* dest, unsigned short* format, ...);
-}
-}
+// The exe keeps push_back out of line for this instantiation (0x005ABD70).
+namespace std { template<> void vector<Resources, allocator<Resources> >::push_back(const Resources& value); }
 extern unsigned int DAT_00AF0468;
 
 // FUNCTION: 0x00A2EFD0
-ScriptCache::ScriptCache(std::wstring* path) : preloaded(0), extension() { extension = *path; }
+ScriptCache::ScriptCache(ECBase::ECString* path) : preloaded(0), extension() { extension = *path; }
 
 // FUNCTION: 0x00A2F040
-void ScriptCache::Preload(std::wstring* name)
+void ScriptCache::Preload(ECBase::ECString* name)
 {
-    std::wstring tmp;
-    wchar_t* ext = extension.chars();
-    wchar_t* nm = name->chars();
-    ECBase::ECString::Format(&tmp, (unsigned short*)L"%ls%ls", nm, ext);
+    ECBase::ECString tmp;
+    const wchar_t* ext = extension.c_str();
+    const wchar_t* nm = name->c_str();
+    ECBase::ECString::Format(&tmp, L"%ls%ls", nm, ext);
     Resources res = Resources::FindNoWait(&tmp, DAT_00AF0468);
     if (res.resource != 0)
     {
-        FUN_005ABD70(&res);
+        preloaded.push_back(res);
+
     }
 }
 

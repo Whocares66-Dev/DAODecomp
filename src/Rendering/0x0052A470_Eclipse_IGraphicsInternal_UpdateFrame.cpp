@@ -237,7 +237,7 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
     unsigned uVar8;
     for (uVar8 = 0; uVar8 < offscreenScenes.size(); uVar8 = uVar8 + 1)
     {
-        Graphics::ISceneInstance* this_02 = offscreenScenes.At(uVar8);
+        Graphics::ISceneInstance* this_02 = offscreenScenes[uVar8];
         if (bVar3 != false)
             this_02->drawOnce = true;
         if (this_02->IsActive())

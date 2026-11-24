@@ -1,13 +1,10 @@
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 #include "ScriptCache.h"  // verified class header (tools/adopt.py)
 // The script header has private layout declarations for its member types.
-#define wstring ScriptNameStorage
-#define Resources ScriptResourceHandle
 #define CVirtualMachineStack ScriptSavedStack
 #include "CVirtualMachineScript.h"
 #undef CVirtualMachineStack
-#undef Resources
-#undef wstring  // verified class header (tools/adopt.py)
 
 class CVirtualMachine;
 
@@ -25,9 +22,9 @@ public:
 class CVirtualMachine {
 public:
     int pad0;
-    std::wstring compiledExtension;
-    std::wstring sourceExtension;
-    std::wstring debugExtension;
+    ECBase::ECString compiledExtension;
+    ECBase::ECString sourceExtension;
+    ECBase::ECString debugExtension;
     int returnType;
     int returnValue;
     int instructionCount;
@@ -41,14 +38,14 @@ public:
     int debuggerBreakRequested;
     int pad2;
     ScriptCache* scriptCache;
-    std::vector<unsigned char> stringScratch;
+    ECBase::ECDynArray<unsigned char> stringScratch;
     int profiling;
-    CVirtualMachine(std::wstring* scriptPath, std::wstring* secondName, std::wstring* thirdName);
+    CVirtualMachine(ECBase::ECString* scriptPath, ECBase::ECString* secondName, ECBase::ECString* thirdName);
     ~CVirtualMachine();
 };
 
 // FUNCTION: 0x00A2FF60
-CVirtualMachine::CVirtualMachine(std::wstring* scriptPath, std::wstring* secondName, std::wstring* thirdName)
+CVirtualMachine::CVirtualMachine(ECBase::ECString* scriptPath, ECBase::ECString* secondName, ECBase::ECString* thirdName)
     : stringScratch(0)
 {
     pad0 = 0;

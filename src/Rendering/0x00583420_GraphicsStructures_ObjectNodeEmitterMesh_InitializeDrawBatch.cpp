@@ -3,18 +3,11 @@
 #define SubmissionStage SubmissionGroupStage
 #include "Renderer/SubmissionGroup.h"
 #undef SubmissionStage
-namespace std {
-template<class T, class Traits, class Alloc> class QueueProgramString;
-}
-#define basic_string QueueProgramString
-#define ECDynArray QueueProgramDynArray
 #define SubmissionStage QueueProgramStage
 #define SubmissionGroup QueueProgramGroup
 #include "Renderer/SubmissionQueueProgram.h"
 #undef SubmissionGroup
 #undef SubmissionStage
-#undef ECDynArray
-#undef basic_string
 
 class Stub {
 public:

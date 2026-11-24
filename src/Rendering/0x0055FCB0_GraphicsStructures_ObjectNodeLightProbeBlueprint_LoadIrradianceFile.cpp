@@ -3,11 +3,7 @@
 
 // Resources.h still carries legacy dependency declarations; keep them local
 // to that header so the verified ECString and standard library remain canonical.
-#define wstring ResourcesHeaderWString
-#define ECString ResourcesHeaderECString
 #include "Resources.h"
-#undef ECString
-#undef wstring
 
 namespace std {
 // Use the externally compiled stream operations, without instantiating them here.

@@ -31,18 +31,21 @@ struct HitInfo {
 };
 
 extern CollisionOutputParameter g_collisionOutputParameter;
+#include "ECBase/ECDynArray.h"
+// the hit array is ECBase::ECDynArray<CollisionOutputParameter> (count constructor 0x005D1DA0); its
+// vector::operator[] is out of line in the exe (0x005CFC70)
 namespace std {
-template<> __forceinline unsigned vector<CollisionOutputParameter>::size() const { return first ? last - first : 0; }
-template<> vector<CollisionOutputParameter>::~vector();
-template<> CollisionOutputParameter& vector<CollisionOutputParameter>::operator[](unsigned);
+template<> Math::CollisionOutputParameter& vector<Math::CollisionOutputParameter>::operator[](unsigned);
 }
 
-__forceinline CollisionOutputParameter* GetHit(std::vector<CollisionOutputParameter>& hits, unsigned i) {
-    return hits.first && i < hits.size() ? hits.first + i : &g_collisionOutputParameter;
+// the first hit by pointer when in range, else the global default hit (the exe inlines this; it is not GetOrDefault,
+// whose default is s_default)
+__forceinline CollisionOutputParameter* GetHit(ECBase::ECDynArray<CollisionOutputParameter>& hits, unsigned i) {
+    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i : &g_collisionOutputParameter;
 }
 
 struct Frame {
-    std::vector<CollisionOutputParameter> hits;
+    ECBase::ECDynArray<CollisionOutputParameter> hits;
     SegmentVector vv;
     __forceinline Frame() : hits(0) {}
 };
@@ -76,10 +79,10 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
     PhysicsScene* ps = (PhysicsScene*)scene->GetPhysicsScene(0);
     if (ps == 0) return true;
     Frame frame;
-    std::vector<CollisionOutputParameter>& hits = frame.hits;
+    ECBase::ECDynArray<CollisionOutputParameter>& hits = frame.hits;
     ps->RaycastAll(&hits, a, b, 0x24, 0, 0);
-    if (hits.size() != 0) {
-        unsigned count = hits.size();
+    if (hits.Count() != 0) {
+        unsigned count = hits.Count();
         unsigned idx = count - 1;
         CollisionOutputParameter* p = GetHit(hits, 0);
         Pos3 tmp;
@@ -91,9 +94,9 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
         v->CopyXYZ(&tmp);
         *outA = *(__m128*)&vv;
 
-        p = hits.first;
+        p = hits.RawFirst();
         if (p) {
-            unsigned n = hits.last - p;
+            unsigned n = hits.RawLast() - p;
             if (idx < n) p += idx;
             else p = &g_collisionOutputParameter;
         } else p = &g_collisionOutputParameter;
@@ -104,7 +107,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
         *outB = *(__m128*)&vv;
 
         if (info != 0) {
-            CollisionOutputParameter* e = &hits[0];
+            CollisionOutputParameter* e = &hits.ElementAt(0);
             tmp.x = e->f8;
             tmp.y = e->fC;
             tmp.z = e->f10;
@@ -113,7 +116,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
             info->pos.y = v->y;
             info->pos.z = v->z;
             *(volatile unsigned*)&info->flags |= 1;
-            e = &hits[0];
+            e = &hits.ElementAt(0);
             tmp.x = e->f14;
             tmp.y = e->f18;
             tmp.z = e->f1C;
@@ -122,9 +125,9 @@ bool CCArea::RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* o
             info->normal.y = v->y;
             info->normal.z = v->z;
             *(volatile unsigned*)&info->flags |= 2;
-            info->unk20 = hits[0].i20;
+            info->unk20 = hits.ElementAt(0).i20;
             info->flags |= 4;
-            int value = hits[0].i24;
+            int value = hits.ElementAt(0).i24;
             info->flags |= 8;
             info->unk24 = value;
             info->unk40 = 1;

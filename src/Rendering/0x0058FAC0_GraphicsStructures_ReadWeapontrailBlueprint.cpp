@@ -16,14 +16,14 @@ struct GenericRef { int a,b,c,d; __forceinline GenericRef(int x,int y,int z,int 
 }
 // On x86 these aggregate returns use the explicit output slot exposed by
 // StructReader.h. Keep the returned temporaries' original C++ lifetimes.
-typedef std::wstring (Gff4::StructReader::*ReadStringReturn)(unsigned, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringReturn)(unsigned, const ECBase::ECString&);
 typedef Gff4::TemplateView (Gff4::StructReader::*ReadViewReturn)();
 #define ReadString(reader, id, def) ((reader)->*reinterpret_cast<ReadStringReturn>(&Gff4::StructReader::ReadWStringById))(id, def)
 #define ReadView(reader) ((reader)->*reinterpret_cast<ReadViewReturn>(&Gff4::StructReader::GetTemplateView))()
 __declspec(noalias) __forceinline void ReadList(Gff4::StructReader* reader, void* out, unsigned id) { reader->GetListPtrById(out, id); }
 class GraphicsStructures {
 public:
- struct ObjectNodeWeapontrailBlueprint { char pad[0xc0]; std::wstring name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; float unk130, unk134; char pad138[0x1c]; std::wstring name2; bool unk170; char pad171[0xf]; ObjectNodeWeapontrailBlueprint(); };
+ struct ObjectNodeWeapontrailBlueprint { char pad[0xc0]; ECBase::ECString name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; float unk130, unk134; char pad138[0x1c]; ECBase::ECString name2; bool unk170; char pad171[0xf]; ObjectNodeWeapontrailBlueprint(); };
  char pad0[0x10]; std::vector<unsigned> stack;
  void* ReadEmitterGroupBlueprint(Gff4::StructReader*);
  void* ReadBoneBlueprint(Gff4::StructReader*); void* ReadEmitterTargetBlueprint(Gff4::StructReader*); void* ReadMeshBlueprint(Gff4::StructReader*); void* ReadTerrainBlueprint(Gff4::StructReader*); ObjectNodeWeapontrailBlueprint* ReadWeapontrailBlueprint(Gff4::StructReader*); void* ReadSnaptoPointBlueprint(Gff4::StructReader*); void* ReadLightProbeBlueprint(Gff4::StructReader*); void* ReadUsePointBlueprint(Gff4::StructReader*); void* ReadAmbientLightBlueprint(Gff4::StructReader*); void* ReadClothBlueprint(Gff4::StructReader*); void* ReadPointLightBlueprint(Gff4::StructReader*); void* ReadCrustBlueprint(Gff4::StructReader*); void* ReadEmitterBlueprint(Gff4::StructReader*);
@@ -35,8 +35,8 @@ GraphicsStructures::ObjectNodeWeapontrailBlueprint* GraphicsStructures::ReadWeap
  std::vector<unsigned>* path; { unsigned tag=28; path = &stack; path->push_back(tag); }
  ObjectNodeWeapontrailBlueprint* node = new ObjectNodeWeapontrailBlueprint;
  if (!node) return 0;
- node->name = ReadString(reader, 6000, std::wstring());
- node->name2 = ReadString(reader, 6001, std::wstring());
+ node->name = ReadString(reader, 6000, ECBase::ECString());
+ node->name2 = ReadString(reader, 6001, ECBase::ECString());
  { float def=0; void* f=ReadView(reader).FindFieldById(0x1894); node->unk130=reader->ReadFloat(f, &def); }
  { float def=0; void* f=ReadView(reader).FindFieldById(0x1895); node->unk134=reader->ReadFloat(f, &def); }
  { unsigned char b=0; void* f=ReadView(reader).FindFieldById(0x18c4); node->unk170=reader->ReadByte(f, &b)!=0; }

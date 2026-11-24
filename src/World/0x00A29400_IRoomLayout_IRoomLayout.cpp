@@ -137,9 +137,9 @@ public:
     float unk68;
     volatile unsigned char dynShadowEnabled;
     ResRef resRef;
-    std::vector<unsigned int> visibilityList;
-    std::vector<unsigned char> lightVisList;
-    std::vector<unsigned int> connectivityList;
+    ECBase::ECDynArray<int> visibilityList;
+    ECBase::ECDynArray<unsigned int> lightVisList;
+    ECBase::ECDynArray<int> connectivityList;
     unsigned int unkE0;
     int padE4[3];
     float unkF0;
@@ -159,7 +159,7 @@ public:
     unsigned int roomBits[4];
     unsigned int visibleBits[4];
     unsigned int poolIds[4];
-    std::vector<unsigned char> sceneObjects;
+    ECBase::ECDynArray<unsigned int> sceneObjects;
     int pad2B8[2];
     RoomVectorStorage boundsCenter;
     float boundsRadius;

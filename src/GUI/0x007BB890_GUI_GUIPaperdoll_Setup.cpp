@@ -1,9 +1,7 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 #define NOMINMAX
-#define wstring ECWideString
 #include "ECBase/ECString.h"
-#undef wstring
 
 // These reconstructed headers carry different local definitions of supporting
 // types. Keep the camera and scene views separate from the CRT and Quaternion.
@@ -13,7 +11,6 @@
 
 #include <utility>
 namespace SceneTypes { using ::std::pair; }
-#define std SceneTypes
 #define Quaternion SceneQuaternion
 #define Vec4 SceneVec4
 #define ICamera SceneCameraView
@@ -21,7 +18,6 @@ namespace SceneTypes { using ::std::pair; }
 #undef ICamera
 #undef Vec4
 #undef Quaternion
-#undef std
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -94,7 +90,7 @@ public:
     virtual void UnregisterObject();
     virtual void CreateDebugBox();
     virtual void CreateDebugMesh();
-    virtual Graphics::IBaseObject* CreateModelNode(const std::wstring& resource, const std::wstring& name, int, int, int);
+    virtual Graphics::IBaseObject* CreateModelNode(const ECBase::ECString& resource, const ECBase::ECString& name, int, int, int);
     void AddOffscreenScene(Graphics::ISceneInstance* value);
 };
 }
@@ -160,7 +156,7 @@ public:
 }
 
 static __forceinline void SetRenderer(Graphics::ISceneInstance* scene, Renderer::Renderer* renderer) { scene->offscreenTarget = renderer; }
-static __forceinline const std::wstring* CameraName(const std::wstring& name) { return &name; }
+static __forceinline const ECBase::ECString* CameraName(const ECBase::ECString& name) { return &name; }
 
 // FUNCTION: 0x007BB890
 void GUI::GUIPaperdoll::Setup()
@@ -179,7 +175,7 @@ void GUI::GUIPaperdoll::Setup()
             if (index >= count)
                 break;
             module = g_clientExoApp->GetModule();
-            CCWayPoint* waypoint = reinterpret_cast<SharedCharacterStage*>(module->overrideArea)->GetObjectList().At(index);
+            CCWayPoint* waypoint = reinterpret_cast<SharedCharacterStage*>(module->overrideArea)->GetObjectList()[index];
             if (waypoint && waypoint->tag == L"char_chargen") {
                 field_0x120 = Quaternion::FromYawPitchRoll(waypoint->yaw, waypoint->pitch, waypoint->roll);
                 field_0x130 = waypoint->position;

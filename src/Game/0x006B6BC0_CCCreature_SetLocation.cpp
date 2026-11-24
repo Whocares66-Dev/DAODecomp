@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x006B6BC0 CCCreature::SetLocation.
 #include <xmmintrin.h>
 #include <CGameObject.h>
@@ -9,7 +10,7 @@ class CGameObject;
 
 class CreaturePoolRef {
 public:
-    std::wstring GetName();
+    ECBase::ECString GetName();
 };
 
 class CAppearance {
@@ -48,7 +49,7 @@ public:
     Graphics::ISceneInstance* sceneInstance;
     void* RoomAt(void* point);
     void SetFocusObject(void* object);
-    void AddPooledObject(const std::wstring& templateName, unsigned int id);
+    void AddPooledObject(const ECBase::ECString& templateName, unsigned int id);
 };
 
 class CCObject : public CGameObject {
@@ -142,7 +143,7 @@ void CCCreature::SetLocation(CCArea* area, void* position, int flag)
     CCObject::SetLocation(area, position, flag);
     for (unsigned int i = 0; i < ownedAreasOfEffect.size(); ++i)
     {
-        unsigned int* p = &ownedAreasOfEffect.At(i);
+        unsigned int* p = &ownedAreasOfEffect[i];
         CGameObject* o = (CGameObject*)g_clientExoApp->GetGameObjectById(*p);
         if (o != 0)
         {

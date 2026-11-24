@@ -1,10 +1,7 @@
-// best attempt, score 4 (0 = match), Claude Haiku 5.5: NAME: 0x004C3420 std::operator+ cannot be right because the original calls it thiscall: ecx=name (the std::wstring* this), pushes the literal then the hidden return pointer, ret 8. That is a member std::wstring::operator+(const wchar_t*) returning by value, not a free function. Bytes: 0 differ; score 4 is only the name check (candidate uses member std::wstring::operator+). Key fixes that got it there: Resources::Find returns Resources by value (state 1 stored after the call), FBEffectBuilderXML2 has 0x38 bytes (vptr + int pad[13]), std::wstring stand-in has a wchar_t buf[8] array (triggers /GS cookie), Resources is 4 bytes.
+// best attempt, score 4 (0 = match), Claude Haiku 5.5: NAME: 0x004C3420 std::operator+ cannot be right because the original calls it thiscall: ecx=name (the ECBase::ECString* this), pushes the literal then the hidden return pointer, ret 8. That is a member ECBase::ECString::operator+(const wchar_t*) returning by value, not a free function. Bytes: 0 differ; score 4 is only the name check (candidate uses member ECBase::ECString::operator+). Key fixes that got it there: Resources::Find returns Resources by value (state 1 stored after the call), FBEffectBuilderXML2 has 0x38 bytes (vptr + int pad[13]), ECBase::ECString stand-in has a wchar_t buf[8] array (triggers /GS cookie), Resources is 4 bytes.
 #include <windows.h>
 #include "Resources.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-
-}
 
 class XMLParserBase {
 public:
@@ -48,7 +45,7 @@ int Renderer::FrameBufferEffect::LoadEffectFile(void* name, void* effects) {
     StageRange* range = (StageRange*)effects;
     Renderer::FBEffectBuilderXML2* builder = 0;
     int before = range->first == 0 ? 0 : (int)(range->last - range->first);
-    std::wstring path = ((std::wstring*)name)->operator+(L".ffx.xml");
+    ECBase::ECString path = ((ECBase::ECString*)name)->operator+(L".ffx.xml");
     Resources res = Resources::Find(&path, DAT_00af046c);
     if (res.resource != 0) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

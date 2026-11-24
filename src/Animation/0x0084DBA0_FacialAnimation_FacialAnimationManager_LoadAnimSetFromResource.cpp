@@ -25,7 +25,7 @@ OC3Ent::Face::FxAnimSet* __cdecl CreateFxAnimSet();
 
 namespace ECBase {
 struct Pair {
-    std::wstring first;
+    ECBase::ECString first;
     FacialAnimation::FacialAnimationBlueprint* second;
 };
 struct ListNode {
@@ -74,7 +74,7 @@ namespace FacialAnimation {
 class FacialAnimationManager {
 public:
     char pad0[8];
-    stdext::hash_map<std::wstring, void*> unk8;
+    stdext::hash_map<ECBase::ECString, void*> unk8;
     char pad30[0x30];
     ECBase::ECList unk60;
     bool LoadAnimSetFromResource(void* name, Resources* res);

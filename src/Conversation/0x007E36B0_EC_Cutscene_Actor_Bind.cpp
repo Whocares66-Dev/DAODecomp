@@ -9,9 +9,7 @@
 
 // These headers describe different portions of the VC8 containers and nested owners.
 namespace SceneContainers { using std::pair; }
-#define std SceneContainers
 #include "Graphics/ISceneInstance.h"
-#undef std
 #define std AnimationContainers
 #include "AnimWeightRequests.h"
 #undef std
@@ -94,12 +92,6 @@ class Graphics { public:
 extern Graphics::Graphics* g_graphics;
 namespace GraphicsStructures {
 class ILight { public: virtual void vf00(); virtual void vf04(); };
-}
-namespace std {
-template<> class vector<GraphicsStructures::ILight*> : public SceneContainers::vector<GraphicsStructures::ILight*> {
-public:
-    static GraphicsStructures::ILight* s_default;
-};
 }
 namespace SmartData { class Attribute { public: unsigned Get(); int unk0; }; }
 class CCObject { public: int unk0; SmartData::Attribute objectId; };
@@ -186,7 +178,7 @@ public:
     typedef BindDeclarations::CutscenePlayer::BindRecord BindRecord;
     char pad0[0x1c]; Graphics::ISceneInstance* scene;
     char pad20[0x98-0x20]; char unk98;
-    char pad99[0xfc-0x99]; SceneContainers::vector<unsigned> usedObjectIds;
+    char pad99[0xfc-0x99]; std::vector<unsigned> usedObjectIds;
     char pad10C[0x11d-0x10c]; bool stageAtCurrentLocation;
     char pad11E[0x140-0x11e]; int blendtree[7];
     ECBase::ECString blendtreeName; int unk178; int henchmanCounter;
@@ -209,12 +201,12 @@ public:
     ECBase::ECString creatureResRef; AnimBase* assembledEntity;
     char pad1e4[12]; CAppearance appearance; unsigned short appearanceType;
     char pad3e2[0x4f4-0x3e2]; CutscenePlayer::BindRecord* bindRecord;
-    SceneContainers::vector<unsigned> crustActorIds; int crustTarget; int unk50C;
+    std::vector<unsigned> crustActorIds; int crustTarget; int unk50C;
     float modelScale; int lightSubsetCell;
-    ECBase::ECDynArray<Action*> actions; SceneContainers::vector<ClipRecord> clipRecords;
+    ECBase::ECDynArray<Action*> actions; std::vector<ClipRecord> clipRecords;
     bool Bind();
     AnimBase* GetEntity(); CCCreature* GetMappedCreature();
-    Graphics::IBaseObject* GetModelHandle(); std::vector<GraphicsStructures::ILight*>* GetModelComponents();
+    Graphics::IBaseObject* GetModelHandle(); ECBase::ECDynArray<GraphicsStructures::ILight*>* GetModelComponents();
     void ClearUnmaskedSlots(CAppearance* appearance); void AddOverlayTree();
     void ForceModelLevel(AnimBase* entity); void AddAnimationTree(void* tree);
     void ApplyFollowerAniHack(); void UpdatePoseTransition();
@@ -230,7 +222,6 @@ __forceinline bool IsPartyLeader(CCObject* object)
     unsigned leader = party->leader.Get();
     return leader == object->objectId.Get();
 }
-template<class T> __forceinline T& ComponentAt(std::vector<T>& v, unsigned i) { if (i < v.size()) return v[i]; return std::vector<T>::s_default; }
 // FUNCTION: 0x007E36B0
 bool EC::Cutscene::Actor::Bind()
 {
@@ -259,7 +250,7 @@ bool EC::Cutscene::Actor::Bind()
                         IsPartyLeader(object))) putBack = true;
                     else putBack = false;
                     player->BindObjectToActor(actorId,object,putBack);
-                    SceneContainers::vector<unsigned>* used = &player->usedObjectIds;
+                    std::vector<unsigned>* used = &player->usedObjectIds;
                     used->push_back(id);
                 }
             }
@@ -305,7 +296,7 @@ create_model:
         if (object) player->BindObject(object);
     }
     if (model || mappedCreatureId != ~0u || assembledEntity) AddAnimationTree(&player->blendtree);
-    for (unsigned i=0; i<actions.size(); ++i) actions.At(i)->OnBind();
+    for (unsigned i=0; i<actions.size(); ++i) actions[i]->OnBind();
     if (g_clientExoApp && player->scene && (!bindRecord || player->unk98 == 1)) {
         CCCreature* creature = GetMappedCreature();
         if (creature) { creature->vf108(); Graphics::ISceneInstance* scene = player->scene; creature->vf104(scene); }
@@ -316,11 +307,11 @@ create_model:
         GetModelHandle()->vf154();
         if (modelScale != 1.0f) GetModelHandle()->SetUniformScale(modelScale);
     }
-    std::vector<GraphicsStructures::ILight*>* components = GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight*>* components = GetModelComponents();
     if (components) {
         unsigned count = components->size();
         for (unsigned i=0; i<count; ++i) {
-            ComponentAt(*components, i)->vf04();
+            (*components)[i]->vf04();
         }
     }
     ((Core::Vector*)&clipRecords)->VectorReserveIfLarger<ClipRecord>(playAnimationCount);

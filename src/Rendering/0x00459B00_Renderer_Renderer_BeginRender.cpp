@@ -75,8 +75,8 @@ void Renderer::Renderer::BeginRender(void* camera)
         ((void (__thiscall*)(void*, void*, void*))vt[0])(this, cam, vs);
         savedFrameEffects = g_currentFrameBufferEffects;
         FrameBufferEffects* fe = &frameEffects;
-        unsigned count = fe->effects.last - fe->effects.first;
-        if (fe->effects.first != 0 && count > 0) {
+        unsigned count = fe->effects.RawLast() - fe->effects.RawFirst();
+        if (fe->effects.RawFirst() != 0 && count > 0) {
             g_currentFrameBufferEffects = fe;
         }
     }

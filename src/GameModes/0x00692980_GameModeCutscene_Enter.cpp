@@ -5,11 +5,7 @@
 #include "Quaternion.h"
 #define Vec4 SceneVec4
 #define Quaternion SceneQuaternion
-#include <utility>
-namespace SceneStd { using ::std::pair; }
-#define std SceneStd
 #include "Graphics/ISceneInstance.h"
-#undef std
 #undef Quaternion
 #undef Vec4
 

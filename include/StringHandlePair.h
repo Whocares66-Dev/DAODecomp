@@ -4,9 +4,9 @@
 class StringHandlePair {
 public:
     ~StringHandlePair();
-    StringHandlePair(const std::wstring& name, const void* handle);
+    StringHandlePair(const ECBase::ECString& name, const void* handle);
     StringHandlePair(const StringHandlePair& source);
-    std::wstring text;
+    ECBase::ECString text;
     // Release is explicit in the owning pair; this storage has no destructor.
     struct ResourceStorage {
         Resource* resource;

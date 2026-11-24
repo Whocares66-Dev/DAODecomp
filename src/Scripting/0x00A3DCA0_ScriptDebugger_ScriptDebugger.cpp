@@ -1,7 +1,4 @@
 #include "Resources.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
 
 namespace ECBase {
 
@@ -26,7 +23,7 @@ private:
     int* starts;
     int* ends;
     int unk44[23];
-    std::wstring name;
+    ECBase::ECString name;
     Resources res;
 };
 

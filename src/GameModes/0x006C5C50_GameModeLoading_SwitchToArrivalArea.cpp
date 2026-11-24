@@ -58,7 +58,7 @@ public:
     void UnloadRooms();
     void LoadStaticPhysicsFile(void* position);
     char pad0[0x180];
-    std::wstring tag;
+    ECBase::ECString tag;
     char pad1[0x62c - 0x19c];
     ISceneInstance* scene;
     char pad2[0x658 - 0x630];
@@ -134,13 +134,13 @@ void GameModeLoading::SwitchToArrivalArea()
                     if (arrival == 0) {
                         return;
                     }
-                    ((std::wstring&)arrivalPoint.areaTag) = arrival->tag;
+                    arrivalPoint.areaTag = arrival->tag;
                 }
                 if (arrival->scene != 0) {
                     typedef void (__thiscall *SetScene)(Graphics*, void*);
                     ((SetScene*)g_graphics->unk0)[8](g_graphics, arrival->scene);
                 }
-                if (arrivalPoint.waypointTag._Mysize != 0) {
+                if (!arrivalPoint.waypointTag.empty()) {
                     int id = module->GetWaypointIdByTag(&arrivalPoint.waypointTag);
                     CWayPoint* wp = g_clientExoApp->GetWayPointById(id);
                     if (wp != 0) {
