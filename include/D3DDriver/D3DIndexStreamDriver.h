@@ -2,13 +2,12 @@
 #include "D3DDriver/D3DResetable.h"
 #include "Graphics/RenderStream.h"
 #include <d3d9.h>
+#include "Graphics/MemoryFootprintTally.h"
 #include <string.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-namespace Graphics { class MemoryFootprintTally; }
 
 namespace Graphics {
-class MemoryFootprintTally { public: void Add(IDirect3DIndexBuffer9*, unsigned int); };
 class IndexRenderStream : public RenderStream {
 public:
     virtual void vf4();

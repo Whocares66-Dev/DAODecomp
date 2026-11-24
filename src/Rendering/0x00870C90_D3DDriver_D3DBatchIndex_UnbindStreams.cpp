@@ -1,10 +1,8 @@
 #include "ECBase/ECDynArray.h"
 #include <d3d9.h>
 
-// The shared cache declaration omits SetIndices; supplement its method declarations.
-#define SetStreamSourceFreq SetIndices(void* index_buffer, bool force); void SetStreamSourceFreq
+#include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"  // verified class header (tools/adopt.py)
-#undef SetStreamSourceFreq
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace D3DDriver {
 // Retain the caller's legacy ECX argument; ResetFrequency itself ignores it.
