@@ -1,4 +1,5 @@
 #include "../../include/AddInStatusMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x007229D0_AddInStatusMessage_AddInStatusMessage.cpp
 // FUNCTION: 0x007229D0
@@ -54,7 +55,7 @@ void* AddInStatusMessage::InitType()
 // FUNCTION: 0x007233A0
 void* AddInStatusMessage::GetName()
 {
-    static std::wstring s_name(L"AddInStatusMessage");
+    static ECBase::ECString s_name(L"AddInStatusMessage");
     return &s_name;
 }
 

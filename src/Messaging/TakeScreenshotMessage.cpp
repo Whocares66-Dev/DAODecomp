@@ -1,4 +1,5 @@
 #include "../../include/TakeScreenshotMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 extern unsigned int DAT_00C1D264;
@@ -86,7 +87,7 @@ void* TakeScreenshotMessage::Clone()
 // FUNCTION: 0x00658EB0
 void* TakeScreenshotMessage::GetName()
 {
-    static std::wstring s_name(L"TakeScreenshotMessage");
+    static ECBase::ECString s_name(L"TakeScreenshotMessage");
     return &s_name;
 }
 

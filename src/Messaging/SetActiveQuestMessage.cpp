@@ -1,4 +1,5 @@
 #include "../../include/SetActiveQuestMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp
 // FUNCTION: 0x006EAD00
@@ -45,7 +46,7 @@ void* SetActiveQuestMessage::InitType()
 // FUNCTION: 0x006EAE00
 void * SetActiveQuestMessage::GetName()
 {
-    static std::wstring s_name(L"SetActiveQuestMessage");
+    static ECBase::ECString s_name(L"SetActiveQuestMessage");
     return &s_name;
 }
 

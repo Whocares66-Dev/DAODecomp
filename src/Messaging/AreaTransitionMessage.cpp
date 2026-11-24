@@ -1,4 +1,5 @@
 #include "../../include/AreaTransitionMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 // From src/Messaging/0x00717D60_AreaTransitionMessage_AreaTransitionMessage.cpp
@@ -40,7 +41,7 @@ void* AreaTransitionMessage::InitType()
 // FUNCTION: 0x00717E60
 void * AreaTransitionMessage::GetName()
 {
-    static std::wstring s_name(L"AreaTransitionMessage");
+    static ECBase::ECString s_name(L"AreaTransitionMessage");
     return &s_name;
 }
 

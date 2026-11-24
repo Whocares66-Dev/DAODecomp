@@ -1,4 +1,5 @@
 #include "../../include/CharGenSelectAppearanceAndSoundSetMessage.h"
+#include "ECBase/ECString.h"
 
 unsigned int Messages::GameMessage::GetType::s_guard;
 
@@ -73,7 +74,7 @@ void CharGenSelectAppearanceAndSoundSetMessage::Read(void *stream)
 // FUNCTION: 0x00735060
 void * CharGenSelectAppearanceAndSoundSetMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectAppearanceAndSoundSetMessage");
+    static ECBase::ECString s_name(L"CharGenSelectAppearanceAndSoundSetMessage");
     return &s_name;
 }
 

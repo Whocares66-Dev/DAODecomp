@@ -1,4 +1,5 @@
 #include "../../include/MarkCodexAsReadMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x00774550_MarkCodexAsReadMessage_MarkCodexAsReadMessage.cpp
 // FUNCTION: 0x00774550
@@ -66,6 +67,6 @@ void * MarkCodexAsReadMessage::Clone()
 // FUNCTION: 0x0077DE70
 void * MarkCodexAsReadMessage::GetName()
 {
-    static std::wstring s_name(L"MarkCodexAsReadMessage");
+    static ECBase::ECString s_name(L"MarkCodexAsReadMessage");
     return &s_name;
 }

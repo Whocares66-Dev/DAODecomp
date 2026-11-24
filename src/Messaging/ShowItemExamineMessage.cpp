@@ -1,4 +1,5 @@
 #include "../../include/ShowItemExamineMessage.h"
+#include "ECBase/ECString.h"
 
 class Archive {
 public:
@@ -89,6 +90,6 @@ void ShowItemExamineMessage::Read(void* stream)
 // FUNCTION: 0x0071FFA0
 void* ShowItemExamineMessage::GetName()
 {
-    static std::wstring s_name(L"ShowItemExamineMessage");
+    static ECBase::ECString s_name(L"ShowItemExamineMessage");
     return &s_name;
 }

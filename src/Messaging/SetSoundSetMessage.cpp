@@ -1,4 +1,5 @@
 #include "../../include/SetSoundSetMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x006063A0_SetSoundSetMessage_SetSoundSetMessage.cpp
 // FUNCTION: 0x006063A0
@@ -66,7 +67,7 @@ void * SetSoundSetMessage::Clone()
 // FUNCTION: 0x0060AD10
 void * SetSoundSetMessage::GetName()
 {
-    static std::wstring s_name(L"SetSoundSetMessage");
+    static ECBase::ECString s_name(L"SetSoundSetMessage");
     return &s_name;
 }
 

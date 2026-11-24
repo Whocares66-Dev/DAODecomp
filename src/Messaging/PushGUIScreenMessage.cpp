@@ -1,4 +1,5 @@
 #include "../../include/PushGUIScreenMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 __forceinline void* Messages::GameMessage::GetType()
@@ -63,7 +64,7 @@ void * PushGUIScreenMessage::Clone()
 // FUNCTION: 0x0051CB80
 void * PushGUIScreenMessage::GetName()
 {
-    static std::wstring s_name(L"PushGUIScreenMessage");
+    static ECBase::ECString s_name(L"PushGUIScreenMessage");
     return &s_name;
 }
 

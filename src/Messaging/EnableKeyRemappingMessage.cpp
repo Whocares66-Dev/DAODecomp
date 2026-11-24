@@ -1,4 +1,5 @@
 #include "../../include/EnableKeyRemappingMessage.h"
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 
@@ -73,7 +74,7 @@ void * EnableKeyRemappingMessage::Clone()
 // FUNCTION: 0x0077FD30
 void * EnableKeyRemappingMessage::GetName()
 {
-    static std::wstring s_name(L"EnableKeyRemappingMessage");
+    static ECBase::ECString s_name(L"EnableKeyRemappingMessage");
     return &s_name;
 }
 

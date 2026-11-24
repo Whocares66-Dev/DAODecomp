@@ -1,4 +1,5 @@
 #include "../../include/ToggleFullScreenGUIMessage.h"
+#include "ECBase/ECString.h"
 
 // From src/Messaging/0x00605F20_ToggleFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F20
@@ -67,7 +68,7 @@ void * ToggleFullScreenGUIMessage::Clone()
 // FUNCTION: 0x0077BA70
 void * ToggleFullScreenGUIMessage::GetName()
 {
-    static std::wstring s_name(L"ToggleFullScreenGUIMessage");
+    static ECBase::ECString s_name(L"ToggleFullScreenGUIMessage");
     return &s_name;
 }
 

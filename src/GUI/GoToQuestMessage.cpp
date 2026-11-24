@@ -1,4 +1,5 @@
 #include "../../include/GUI/GoToQuestMessage.h"
+#include "ECBase/ECString.h"
 
 class Archive {
 public:
@@ -80,7 +81,7 @@ void GUI::GoToQuestMessage::Read(void* ar)
 // FUNCTION: 0x006091A0
 void* GUI::GoToQuestMessage::GetName()
 {
-    static std::wstring s_name(L"GoToQuestMessage");
+    static ECBase::ECString s_name(L"GoToQuestMessage");
     return &s_name;
 }
 
