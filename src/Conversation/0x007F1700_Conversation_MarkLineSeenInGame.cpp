@@ -5,18 +5,13 @@ template<> wstring::~basic_string();
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-template<class T>
-struct vector {
-    int VectorIndexOf(const T* value);
-    void push_back(const T& value);
-    int pad[4];
-};
-}
+#include "ECBase/ECDynArray.h"
 
-inline void PushBackUnique(std::vector<unsigned int>& v, unsigned int value)
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
+
+inline void PushBackUnique(ECBase::ECDynArray<unsigned int>& v, unsigned int value)
 {
-    if (v.VectorIndexOf(&value) == -1)
+    if (v.IndexOf(value) == -1)
         v.push_back(value);
 }
 
@@ -25,7 +20,7 @@ class LocString { public: LocString(); int a; unsigned int b; std::wstring text;
 class CCParty {
 public:
     char pad0[0x2f0];
-    std::vector<unsigned int> seenLines;
+    ECBase::ECDynArray<unsigned int> seenLines;
 };
 
 class CClientExoApp {

@@ -1,12 +1,6 @@
-// Candidate for 0x006823F0 CCArea::AddToStaticObjectList.
+#include "ECBase/ECDynArray.h"
 
-namespace ECBase {
-template<class T>
-struct ECDynArray {
-    int VectorIndexOf(T* value);
-    void push_back(T* value);
-};
-}
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
 class CCArea {
 public:
@@ -19,8 +13,8 @@ public:
 void CCArea::AddToStaticObjectList(unsigned int id)
 {
     ECBase::ECDynArray<unsigned int>* ids = &staticObjectIds;
-    if (ids->VectorIndexOf(&id) == -1)
+    if (ids->IndexOf(id) == -1)
     {
-        ids->push_back(&id);
+        ids->push_back(id);
     }
 }

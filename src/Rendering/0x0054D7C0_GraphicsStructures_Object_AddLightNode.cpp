@@ -1,15 +1,10 @@
+#include "ECBase/ECDynArray.h"
+
 namespace GraphicsStructures {
 class ILight;
 }
 
-namespace ECBase {
-template<class T>
-class ECDynArray {
-public:
-    int VectorIndexOf(T* value);
-    void push_back(T* value);
-};
-}
+namespace std { template<> void vector<GraphicsStructures::ILight*>::push_back(GraphicsStructures::ILight* const& value); }
 
 namespace GraphicsStructures {
 class Object {
@@ -24,6 +19,6 @@ private:
 // FUNCTION: 0x0054D7C0
 void GraphicsStructures::Object::AddLightNode(void* lightInterface)
 {
-    if (lightNodes.VectorIndexOf((ILight**)&lightInterface) == -1)
-        lightNodes.push_back((ILight**)&lightInterface);
+    if (lightNodes.IndexOf((ILight*&)lightInterface) == -1)
+        lightNodes.push_back((ILight*&)lightInterface);
 }

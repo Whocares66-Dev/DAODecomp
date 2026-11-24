@@ -1,10 +1,6 @@
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int VectorIndexOf(T* value);
-    void push_back(T* value);
-};
-}
+#include "ECBase/ECDynArray.h"
+
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
 class CCArea {
 public:
@@ -16,7 +12,7 @@ public:
 // FUNCTION: 0x00682420
 void CCArea::AddToMobileObjectList(unsigned int objectId)
 {
-    if (mobileObjectIds.VectorIndexOf(&objectId) == -1) {
-        mobileObjectIds.push_back(&objectId);
+    if (mobileObjectIds.IndexOf(objectId) == -1) {
+        mobileObjectIds.push_back(objectId);
     }
 }

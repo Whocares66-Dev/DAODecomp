@@ -1,21 +1,17 @@
-// Candidate for 0x007A83C0 CCItem::AddReservationIfAbsent.
+#include "ECBase/ECDynArray.h"
 
-class Core {
-public:
-    int VectorIndexOf(unsigned int* value);
-    void push_back(unsigned int* value);
-};
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
 class CCItem {
 public:
     int pad0[0x6EC / 4];
-    Core reservations;
+    ECBase::ECDynArray<unsigned int> reservations;
     void AddReservationIfAbsent(unsigned int id);
 };
 
 // FUNCTION: 0x007A83C0
 void CCItem::AddReservationIfAbsent(unsigned int id)
 {
-    if (reservations.VectorIndexOf(&id) == -1)
-        reservations.push_back(&id);
+    if (reservations.IndexOf(id) == -1)
+        reservations.push_back(id);
 }

@@ -1,20 +1,6 @@
-namespace Core {
-    template<class T>
-    class Vector {
-    public:
-        int unk[4];
-        int VectorIndexOf(T* value);
-    };
-}
+#include "ECBase/ECDynArray.h"
 
-namespace std {
-    template<class T>
-    class vector {
-    public:
-        int unk[4];
-        void push_back(const T& value);
-    };
-}
+namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
 class Stub {
 public:
@@ -112,7 +98,7 @@ namespace GUI {
         virtual void vf140();
         virtual void PlayOutroByName(void* name);
         int pad0[0x68 / 4];
-        Core::Vector<unsigned int> cachedSceneIds;
+        ECBase::ECDynArray<unsigned int> cachedSceneIds;
         int pad1[(0x120 - 0x6c - 0x10) / 4];
         ScaleformManager* scaleformManager;
         void CacheScene(unsigned int id);
@@ -124,9 +110,8 @@ void GUI::GUISystem::CacheScene(unsigned int id)
 {
     if (id != 0xffffffff) {
         unsigned int key = id;
-        if (cachedSceneIds.VectorIndexOf(&id) == -1) {
-            std::vector<unsigned int>* v = (std::vector<unsigned int>*)&cachedSceneIds;
-            v->push_back(id);
+        if (cachedSceneIds.IndexOf(id) == -1) {
+            cachedSceneIds.push_back(id);
         }
         int scene = Scene(key);
         if (scene != 0) {

@@ -1,11 +1,4 @@
-namespace Core {
-template <class T>
-class Vector {
-public:
-    int VectorIndexOf(T* value);
-    int pad[4];
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace SmartData {
 class Attribute {
@@ -39,7 +32,7 @@ public:
 
 class ListItemLocation : public ItemLocation {
 public:
-    Core::Vector<unsigned int> items;
+    ECBase::ECDynArray<unsigned int> items;
     ItemLocationKey* FindItemLocation(ItemLocationKey* out, CCItem* item);
 };
 
@@ -51,7 +44,7 @@ ItemLocationKey* ListItemLocation::FindItemLocation(ItemLocationKey* out, CCItem
     CCItem* saved = item;
     if (ContainsItemOrFalse(item)) {
         item = saved;
-        idx = items.VectorIndexOf((unsigned int*)&item);
+        idx = items.IndexOf((unsigned int&)item);
         group = saved->stackingGroupId.Get();
         volatile ItemLocationKey* key = out;
         key->group = group;
