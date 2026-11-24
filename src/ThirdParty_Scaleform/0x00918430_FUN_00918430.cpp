@@ -5,8 +5,8 @@ class GFxMovieDefImpl : public GFxResource, public GFxSharedState {
 public:
     void*** unk10; void*** unk14; void*** unk18; Ctx* unk1C;
     virtual ~GFxMovieDefImpl() throw();
-    virtual void vfunction2(void* out);
-    virtual int vf08();
+    virtual GFxResourceKey GetKey();
+    virtual UInt GetResourceTypeCode() const;
 };
 // Destroys the movie definition and releases its four held objects.
 // FUNCTION: 0x00918430

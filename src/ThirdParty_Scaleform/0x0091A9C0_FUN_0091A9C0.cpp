@@ -35,8 +35,8 @@ public:
     BindTaskData* unk1C;
 
     virtual ~GFxMovieDefImpl() throw() {}
-    virtual void vfunction2(void*);
-    virtual int vf08();
+    virtual GFxResourceKey GetKey();
+    virtual UInt GetResourceTypeCode() const;
     GFxMovieDefImpl(int*, int*, int*, int, int*, int) throw();
 };
 

@@ -33,7 +33,7 @@ class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef {};
 class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef {
 public:
     GFxShapeWithStyles shape;
-    virtual int vf08();
+    virtual UInt GetResourceTypeCode() const;
     __forceinline GFxShapeCharacterDef() throw() : shape(0x1fe2) {}
     static __forceinline void* operator new(unsigned bytes) throw() {
         return GMemory::Alloc(bytes);

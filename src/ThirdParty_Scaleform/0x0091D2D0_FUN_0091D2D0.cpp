@@ -13,8 +13,8 @@ public:
 class GFxMovieDataDef : public GFxTimelineDef {
 public:
  virtual ~GFxMovieDataDef() throw();
- virtual void vfunction2(void*);
- virtual int vf08();
+ virtual GFxResourceKey GetKey();
+ virtual UInt GetResourceTypeCode() const;
  class LoadTaskData;
  struct ResourceKey {
   struct Interface { virtual void vf0(); virtual void AddRef(int); } *unk0;

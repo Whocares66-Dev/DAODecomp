@@ -18,8 +18,8 @@ struct GFxMovieDataDef : GFxResource {
     int unk18;
     Unk1C *unk1C;
     ~GFxMovieDataDef() throw();
-    virtual void vfunction2(void* out);
-    virtual int vf08();
+    virtual GFxResourceKey GetKey();
+    virtual UInt GetResourceTypeCode() const;
 };
 // Releases the movie data and resource associations.
 // FUNCTION: 0x009176A0
