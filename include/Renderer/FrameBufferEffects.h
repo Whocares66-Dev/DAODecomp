@@ -16,18 +16,7 @@ __if_not_exists(Graphics::IMemoryFootprint) {
 #include <vector>
 #include <map>
 #include "ECBase/ECDynArray.h"
-template<class T> class FixedArray {
-public:
-    T* data;
-    unsigned count;
-    void Resize(unsigned n);
-    static T s_default[5];
-};
-class Core { public:
-    void GetVectorRange(void* outBegin, void* outEnd);
-    void VectorRemoveValue(void** value);
-    void VectorReserveIfLarger(unsigned n);
-};
+#include "FixedArray.h"
 namespace Graphics {
 class RenderTarget : public General::Token, public IMemoryFootprint {
 public:
@@ -255,7 +244,7 @@ void __cdecl CreateFullScreenQuad();
 }
 namespace std { void _Sort(Renderer::FrameBufferEffect** first,Renderer::FrameBufferEffect** last,int ideal,int pred); }
 extern Multithreading::Mutex g_renderTargetMutex;
-extern Core g_autoClearResources;
+extern ECBase::ECDynArray<void*> g_autoClearResources;  // the FBRenderTargetResource* the auto-clear pass walks
 extern Graphics::RenderTarget* g_mainRenderTarget;
 extern Eclipse::IGraphicsInternal* g_graphics;
 extern unsigned char g_frameEffectsEnabled;

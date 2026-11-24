@@ -26,8 +26,8 @@ void ScreenFade::SetColorFade(float value)
             }
         } else {
             if (colorFadeValue != 0.0f) {
-                void* effect = colorFadeEffect;
-                ((Core*)&g_screenFrameBufferEffects)->VectorRemoveValue(&effect);
+                Renderer::FrameBufferEffect* effect = static_cast<Renderer::FrameBufferEffect*>(colorFadeEffect);
+                g_screenFrameBufferEffects.effects.RemoveValue(effect);
             }
         }
         if (colorFadeEffect != 0 && colorFadeTime != 0) {
