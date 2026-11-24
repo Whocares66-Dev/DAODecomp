@@ -150,6 +150,13 @@ template<class T> T& ECDynArray<T>::Back()
     return this->size() ? this->back() : s_default;
 }
 
+// Out of line (0x008663A0 for <unsigned int>), its body visible to its callers: a caller's value then stays its own
+// (CProjectileManager::RemoveProjectile 0x00679B90 tail-calls through its id's slot afterwards).
+template<class T> bool ECDynArray<T>::VectorContains(const T& value)
+{
+    return std::find(this->begin(), this->end(), value) != this->end();
+}
+
 template<class T> bool ECDynArray<T>::Contains(const T& value)
 {
     return std::find(this->begin(), this->end(), value) != this->end();

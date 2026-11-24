@@ -8,11 +8,7 @@
 #include "AtmosphereConstants.h"
 #include "Quaternion.h"
 #include "Stub.h"
-namespace ProjectileDeclarations {
-namespace std { using ::std::pair; }
-#include "CProjectileManager.h"
-}
-using ProjectileDeclarations::CProjectileManager;
+class CProjectileManager;
 namespace BindingDeclarations {
 #include "CutscenePlayer/BindRecord.h"
 }

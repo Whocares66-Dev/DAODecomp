@@ -1,28 +1,16 @@
 #pragma once
+// The task ProjectileLoadTask queues once a projectile's model is loaded (vftable 0x00B0D910: Task's slots with
+// Execute 0x00679BE0). Its constructor is inline: ProjectileLoadTask::Execute 0x00679720 builds it in place.
 #include "Multithreading/Task.h"
 
-
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
-
-class ProjectileObj {
-public:
-    virtual void Release(int flag);
-    SmartData::Attribute attr;
-    char pad1[0x4a4 - 5];
-    unsigned int key;
-};
+class CProjectile;
+class CCArea;
 
 class ProjectileInitTask : public Multithreading::Task {
 public:
-    ProjectileInitTask(ProjectileObj* projectile, void* area);
-    virtual int Execute(float arg);  // override slot 2, matched, 0x00679BE0
-    ProjectileObj* projectile;
-    void* area;
+    ProjectileInitTask(CProjectile* projectile, CCArea* area)
+        : Multithreading::Task(1), projectile(projectile), area(area) {}
+    virtual int Execute(float dt);  // slot 2: 0x00679BE0
+    CProjectile* projectile;        // +0x18
+    CCArea* area;                   // +0x1C
 };
-
-

@@ -4,6 +4,7 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #undef wstring
+#include "CProjectileManager.h"
 
 // Keep the independent verified headers' legacy STL declarations separate.
 namespace TlkStd { using namespace std; }
@@ -13,12 +14,6 @@ namespace TlkStd { using namespace std; }
 #undef Stub
 #undef std
 
-namespace ProjectileStd { using ::std::pair; }
-#define std ProjectileStd
-#define CClientExoApp ProjectileClientExoApp
-#include "CProjectileManager.h"
-#undef CClientExoApp
-#undef std
 
 namespace ECResMan {
 class ResMan {

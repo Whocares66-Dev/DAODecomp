@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "CProjectileManager.h"
 #include "ObjectTimer.h"
 // Isolate ancillary declarations that conflict with the adopted headers.
 #define vector WorldTimerVector
@@ -6,11 +7,6 @@
 #include "EC/WorldTimer.h"
 #undef RootedFile
 #undef vector
-#define CClientExoApp ProjectileClientExoApp
-#define g_clientExoApp g_projectileClientExoApp
-#include "CProjectileManager.h"  // verified class header (tools/adopt.py)
-#undef g_clientExoApp
-#undef CClientExoApp
 #include "CAIEvent.h"  // verified class header (tools/adopt.py)
 
 #define V(n) virtual void vf##n() {}
@@ -73,7 +69,7 @@ public:
 class ClientAIMaster {
 public:
     ECBase::ECList<unsigned int> objectIds;
-    int walkCursor[3];
+    ECBase::ECList<unsigned int>::Cursor walkCursor;  // +0x10
     char pad1[0x58 - 0x1c];
     ObjectTimer* timer;
     unsigned char walking;
@@ -96,7 +92,7 @@ void ClientAIMaster::Update()
         UpdateObjectsPaused();
         return;
     }
-    std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char>* cursor;
+    ECBase::ECList<unsigned int>::Cursor* cursor;
     int day;
     unsigned int ms;
     g_clientExoApp->worldTimer->WorldTime(&day, &ms);
@@ -125,8 +121,8 @@ void ClientAIMaster::Update()
         }
     } while (IsFrontEventDue(day, ms) == 1);
     walking = 1;
-    cursor = (std::pair<ProjectileContainers::_Tree_iterator_stub, unsigned char>*)walkCursor;
-    unsigned int first = *objectIds.ListFrontOrDefault(cursor);
+    cursor = &walkCursor;
+    unsigned int first = *objectIds.GetFirst(cursor);
     unsigned int id;
     CCObject* obj = g_clientExoApp->GetObjectById(first);
     while (obj) {

@@ -5,25 +5,10 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CastRecord.h"  // verified class header (tools/adopt.py)
 #include "AttackRecord.h"  // verified class header (tools/adopt.py)
-// Extend the incomplete header interfaces below without duplicating their layouts.
-#define CProjectile ProjectileBase
-#define CClientExoApp ClientExoAppBase
-#include "CProjectileManager.h"  // verified class header (tools/adopt.py)
-#undef CClientExoApp
-#undef CProjectile
+#include "CProjectileManager.h"
 // These older headers carry private, incompatible container and record sketches.
 // Keep those incidental declarations distinct from the canonical declarations above.
-#define AttackRecord ListAttackRecord
-#define CastRecord ListCastRecord
-#define FixedArray ListFixedArray
-#define PointerArray ListPointerArray
-#define wstring ListWstring
 #include "AttackRecordList.h"
-#undef wstring
-#undef PointerArray
-#undef FixedArray
-#undef CastRecord
-#undef AttackRecord
 #define vector EffectsVector
 #define CDataArrays DataArraysBase
 #include "SEffectsHolder.h"
@@ -41,16 +26,33 @@ public:
     Vec3* GetVector(unsigned int);
 };
 class CCObject;
-class CClientExoApp : public ClientExoAppBase {
+// This unit still declares its own views of the creature, its command and the attribute template (one parameter):
+// moving it onto include/CCCreature.h, CProjectile.h and the real SmartData::Attribute is the CCCreature cluster's
+// job (CCCreature.h lacks equipment +0xBE0, GetLookAt 0x0069E9D0, GetMainHandAttackRecord 0x006A0160, GetCastRecord
+// 0x006A0180, RaiseAbilityImpact 0x006AF430; the command is typed as a CCItem here).
+namespace SmartData { template<class T> class Attribute { public: int unk0[4]; T Get(); }; }
+class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int);
+    char pad0[0x104];
+    CProjectileManager* projectileManager;  // +0x104
 };
-class CProjectile : public ProjectileBase {
+extern CClientExoApp* g_clientExoApp;
+// The projectile's fields this unit writes (include/CProjectile.h has them all, on the real CCObject).
+class CProjectile {
 public:
-    CProjectile* New();
+    char pad0[4];
+    SmartData::Attribute<unsigned int> objectId;  // +0x4
+    char pad14[0x4A4 - 0x14];
+    int projectileRow;                            // +0x4A4
+    char pad4A8[0x4B8 - 0x4A8];
+    bool fromAbility;                             // +0x4B8
+    char pad4B9[0x4C0 - 0x4B9];
+    unsigned int targetId;                        // +0x4C0
 };
 
 class CCItem;
+namespace std { template<> void list<CCItem*>::push_back(CCItem* const& value); }  // 0x00698C30
 
 class CCItem;
 class CCObject;
@@ -129,7 +131,7 @@ public:
     float position[4];                       // +0x120
 
     CCItem* GetCurrentCommand();
-    ProjectileContainers::list<CCItem*>* GetProjectileQueue();
+    std::list<CCItem*>* GetProjectileQueue();
 };
 
 struct ScriptKey { CCObject* obj; int id; };
@@ -227,13 +229,13 @@ void CCCreature::OnAnimEventProjectileLoad()
     }
 LAB_709f:
     if (state.local40 != 0) {
-    proj = (*reinterpret_cast<CProjectile**>((char*)g_clientExoApp + 0x104))->New();
+    proj = g_clientExoApp->projectileManager->NewProjectile();
     *reinterpret_cast<int*>((char*)proj + 0x4bc) = field_0x4.Get();
     *reinterpret_cast<int*>((char*)proj + 0x4b4) = state.local38;
     _ReadWriteBarrier();
     int projectileLocal = state.local30;
     *reinterpret_cast<float*>((char*)proj + 0x4f0) = state.range;
-    proj->flag4b8 = (flags.type == 0x19);
+    proj->fromAbility = (flags.type == 0x19);
     _ReadWriteBarrier();
     int projectileRow = state.local40;
     unsigned int projectileBase = state.value.baseItem;
@@ -248,7 +250,7 @@ LAB_709f:
     _ReadWriteBarrier();
 
     objId = command->data->GetObject(0);
-    CCObject* target = static_cast<CClientExoApp*>(g_clientExoApp)->GetObjectById(objId);
+    CCObject* target = g_clientExoApp->GetObjectById(objId);
     CDataArrays* commandData = state.zz_cmd->data;
     state.value.target = target;
     v = commandData->GetVector(0);
@@ -259,7 +261,7 @@ LAB_709f:
         pos = _mm_load_ps(state.value.target->position);
         objId = 0xffffffff;
     }
-    proj->field4c0 = objId;
+    proj->targetId = objId;
     *reinterpret_cast<__m128*>((char*)proj + 0x4e0) = pos;
 
     if (flags.type == 1) {
@@ -283,14 +285,14 @@ LAB_709f:
     }
 
     state.zz_cmd = (CCItem*)proj->objectId.Get();
-    ProjectileContainers::list<CCItem*>* queue = GetProjectileQueue();
+    std::list<CCItem*>* queue = GetProjectileQueue();
     queue->push_back(state.zz_cmd);
     la = GetLookAt();
     la->shotFollowEyes = 0;
     la->shotFollowHead = 0;
     la->shotFollowBody = 1;
     GetLookAt()->shotLoaded = 1;
-    pm = *reinterpret_cast<CProjectileManager**>((char*)g_clientExoApp + 0x104);
+    pm = g_clientExoApp->projectileManager;
     area = GetArea();
     pm->AddProjectile(proj, area);
     }

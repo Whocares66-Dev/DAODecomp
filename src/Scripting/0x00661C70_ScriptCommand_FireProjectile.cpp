@@ -1,20 +1,11 @@
 #include <windows.h>
 #include <xmmintrin.h>
-// Supplement nonvirtual declarations absent from the partial verified header.
-#define LoadModel() LoadModel(); void* New()
-#define GetGameMode() GetGameMode(); void* GetItemById(unsigned int); void GetControlledCreatureArea()
 #include "CProjectileManager.h"
-#undef GetGameMode
-#undef LoadModel
+#include "CProjectile.h"
+#include "CClientExoApp.h"
 
 struct __declspec(align(16)) Vec4 {
     float x, y, z, w;
-};
-
-// The partial application header exposes no data members yet.
-struct ProjectileClientApp : CClientExoApp {
-    int pad0[0x41];
-    CProjectileManager* projectileManager;
 };
 
 class CVirtualMachine {
@@ -74,21 +65,22 @@ int ScriptCommand::FireProjectile(int cmd, int argc)
 
     int ret = -1;
     if (nType != 0) {
-        CProjectileManager* mgr = ((ProjectileClientApp*)g_clientExoApp)->projectileManager;
-        CProjectile* p = (CProjectile*)((CProjectile*)mgr)->New();
-        ret = p->objectId.Get();
+        CProjectileManager* mgr = g_clientExoApp->projectileManager;
+        CProjectile* p = mgr->NewProjectile();
+        ret = p->CGameObject_data.Get();
         p->projectileRow = nType;
-        *(__m128*)((char*)p + 0x4D0) = *(__m128*)&src;
-        *(__m128*)((char*)p + 0x4E0) = *(__m128*)&tgt;
-        p->field4c0 = obj;
-        *(int*)&p->pad4ac[0] = crust;
-        *(bool*)&p->pad4b9[0] = wide != 0;
-        *(int*)((char*)p + 0x4C4) = event;
-        void* item = g_clientExoApp->GetItemById((unsigned int)obj);
+        *(__m128*)&p->sourcePosition = *(__m128*)&src;
+        *(__m128*)&p->destination = *(__m128*)&tgt;
+        p->targetId = obj;
+        p->attachedVfxRow = crust;
+        p->wideAngle = wide != 0;
+        p->eventTargetId = event;
+        CItem* item = g_clientExoApp->GetItemById((unsigned int)obj);
+        // the item's slot 40 (0x00A61B10 in CItem's table 0x00B59728); CItem.h declares only its first two slots
         if (item == 0 || ((ItemFn)(*(void***)item)[40])(item) == 0)
             g_clientExoApp->GetControlledCreatureArea();
         mgr->AddProjectile(p, 0);
-        *(int*)&p->pad448[0] = 2;
+        p->state = 2;
     }
     return g_pVirtualMachine->StackPushObject(ret) ? 0 : -638;
 }

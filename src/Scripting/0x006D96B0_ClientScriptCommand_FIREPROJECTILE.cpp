@@ -1,12 +1,8 @@
 #include <windows.h>
 #include <xmmintrin.h>
-// Supplement nonvirtual declarations missing from the partial verified header.
-#define LoadModel() LoadModel(); void* New()
-#define GetGameMode() GetGameMode(); CItem* GetItemById(unsigned int); void* GetControlledCreatureArea()
-class CItem;
-#include "CProjectileManager.h"  // verified class header (tools/adopt.py)
-#undef GetGameMode
-#undef LoadModel
+#include "CProjectileManager.h"
+#include "CProjectile.h"
+#include "CClientExoApp.h"
 #include "CItem.h"  // verified class header (tools/adopt.py)
 
 __declspec(align(16)) struct Vec4 {
@@ -59,21 +55,22 @@ int ClientScriptCommand::FIREPROJECTILE(int commandId, int argumentCount)
         return -0x27f;
     int r = -1;
     if (a != 0) {
-        CProjectileManager* mgr = *(CProjectileManager**)((char*)g_clientExoApp + 0x104);
-        CProjectile* p = (CProjectile*)((CProjectile*)mgr)->New();
-        r = p->objectId.Get();
+        CProjectileManager* mgr = g_clientExoApp->projectileManager;
+        CProjectile* p = mgr->NewProjectile();
+        r = p->CGameObject_data.Get();
         p->projectileRow = a;
-        *(__m128*)((char*)p + 0x4D0) = *(__m128*)&v1;
-        *(__m128*)((char*)p + 0x4E0) = *(__m128*)&v2;
-        p->field4c0 = b;
-        *(int*)&p->pad4ac[0] = c;
-        *(bool*)&p->pad4b9[0] = d != 0;
-        *(int*)((char*)p + 0x4C4) = e;
-        CItem* item = (CItem*)g_clientExoApp->GetItemById(b);
+        *(__m128*)&p->sourcePosition = *(__m128*)&v1;
+        *(__m128*)&p->destination = *(__m128*)&v2;
+        p->targetId = b;
+        p->attachedVfxRow = c;
+        p->wideAngle = d != 0;
+        p->eventTargetId = e;
+        CItem* item = g_clientExoApp->GetItemById(b);
+        // the item's slot 40 (0x00A61B10 in CItem's table 0x00B59728); CItem.h declares only its first two slots
         if (item == 0 || ((int (__thiscall *)(CItem*))(*(void***)item)[40])(item) == 0)
             g_clientExoApp->GetControlledCreatureArea();
         mgr->AddProjectile(p, 0);
-        *(int*)&p->pad448[0] = 2;
+        p->state = 2;
     }
     return g_VirtualMachine->StackPushObject(r) != 0 ? 0 : -0x27e;
 }

@@ -10,6 +10,7 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #undef wstring
+#include "CProjectileManager.h"
 #include "StdWString.h"
 
 // These published headers contain independent compatibility declarations.
@@ -32,15 +33,6 @@ namespace RimMessages { typedef TlkMessages::GameMessage GameMessage; }
 #undef Messages
 #undef std
 
-namespace ProjectileStd { using ::std::pair; }
-#define std ProjectileStd
-#define Core ProjectileCore
-#define CClientExoApp ProjectileClientExoApp
-#define _invalid_parameter_noinfo projectile_invalid_parameter_noinfo
-#include "CProjectileManager.h"
-#undef CClientExoApp
-#undef Core
-#undef std
 
 namespace ECResMan {
 class ResMan {

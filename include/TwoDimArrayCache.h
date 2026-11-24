@@ -1,28 +1,26 @@
 #pragma once
-#include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-struct MapInsertResult { int a,b,c; };
-template<class V> struct EntryKeyPair { unsigned int key; V entry; };
-struct MapEntry;
-namespace std {
-template<class T> struct list { ~list() throw(); void _Tidy() throw(); int pad[4]; T& front(); void push_back(const T&); };
-template<> struct list<MapEntry> { void _Tidy() throw(); ~list() throw() { _Tidy(); } int pad[4]; };
-template<class K, class V> struct map {
- int pad; list<MapEntry> data; V* find_or_default(const K*); void FUN_004E07B0(unsigned int); MapInsertResult FUN_004E0050(const EntryKeyPair<V>*);
-}; }
-namespace Core { template<class T> class ListQueue : public std::list<T> { public:
- unsigned int GetDword_0x8(); T PopFront(); template<class U> void ListRemoveValue(U*);
-}; }
+// A cache of 2DA rows built into entries on demand. vftable 0x00B1BB80: slot 0 makes an entry, slot 1 is the scalar
+// deleting destructor 0x00749DA0. Layout from structs.csv: entryLimit +4, entryList +8 (a Core::ListQueue, 0x10),
+// entryMap +0x18: an ECBase::ECHashMap (its find 0x004DF9D0 tests the hash_map's list size at +0xC and walks
+// lower_bound 0x00891200; ~TwoDimArrayCache 0x00749D10 frees the bucket vector at +0x2C and tidies the list at +0x1C).
+#include "Core/ListQueue.h"
+#include "ECBase/ECHashMap.h"
+
 class TwoDimArrayCache {
 public:
- class Entry;
- virtual Entry* CreateEntry() = 0;
- virtual ~TwoDimArrayCache();
- void* GetEntry(volatile unsigned int key); void* AddReference(unsigned int key); void ReleaseReference(unsigned int key); void DeleteEntries();
- unsigned int entryLimit;
- Core::ListQueue<Entry*> entryList;
- std::map<unsigned int, Entry*> entryMap;
- void* field2C; unsigned int field30, field34;
+    class Entry;
+    virtual Entry* CreateEntry() = 0;          // slot 0
+    virtual ~TwoDimArrayCache();               // slot 1: 0x00749D10
+    Entry* GetEntry(unsigned int key);         // 0x004E1140
+    Entry* AddReference(unsigned int key);     // 0x004E11F0
+    void ReleaseReference(unsigned int key);   // 0x004E1210
+    // 0x00749590: called with ecx = the entry list (this+8) by ~TwoDimArrayCache 0x00749D4C, so its body belongs to
+    // the list's class; the address library files it here (open).
+    void DeleteEntries();
+
+    unsigned int entryLimit;                           // +0x04 0x004E116C
+    Core::ListQueue<Entry*> entryList;                 // +0x08 0x004E1162
+    ECBase::ECHashMap<unsigned int, Entry*> entryMap;  // +0x18 0x004E114B
 };
 #include "TwoDimArrayCache/Entry.h"
 typedef TwoDimArrayCache::Entry TwoDimArrayCache_Entry;
