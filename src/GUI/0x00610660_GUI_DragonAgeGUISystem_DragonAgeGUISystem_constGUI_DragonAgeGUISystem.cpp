@@ -70,10 +70,7 @@ class HighlightInfo;
 class DragData;
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
 namespace SmartData {

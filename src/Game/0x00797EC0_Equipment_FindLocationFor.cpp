@@ -25,10 +25,7 @@ public:
     CCItem* ItemIn(int slot);
 };
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 class CCItem {
 public:

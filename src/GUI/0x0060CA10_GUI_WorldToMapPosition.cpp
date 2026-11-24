@@ -1,6 +1,4 @@
-struct Stub {
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 struct CreatureArea {
     char pad[0x578];

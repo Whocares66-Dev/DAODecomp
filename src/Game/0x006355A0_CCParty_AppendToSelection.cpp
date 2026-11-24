@@ -21,10 +21,7 @@ template<class T> struct vector {
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class VObj194 {
 public:

@@ -51,11 +51,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    float GetFloat_0xC();
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CCPlayer {
 public:

@@ -3,10 +3,7 @@
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 class ClientOptions {
 public:

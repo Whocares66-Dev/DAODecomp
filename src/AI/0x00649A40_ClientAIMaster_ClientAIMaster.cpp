@@ -31,9 +31,7 @@ struct ListQueue {
 };
 }
 
-struct Stub {
-    void NoOp();
-};
+#include "Stub.h"
 
 
 class ClientAIMaster {

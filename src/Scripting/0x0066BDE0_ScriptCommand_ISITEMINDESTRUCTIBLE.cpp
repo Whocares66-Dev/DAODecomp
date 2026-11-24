@@ -11,10 +11,7 @@ public:
     void* GetItemById(unsigned int id);
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

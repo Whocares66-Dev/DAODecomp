@@ -132,7 +132,7 @@ struct Wrapper {
  float FUN_0092A760(); float FUN_0092A780(); float FUN_0092A7A0(); float FUN_0092A7C0(); float FUN_0092A7E0(); float FUN_0092A800();
  float FUN_0092A8C0(); float FUN_0092A910(); float FUN_0092A930(); double FUN_0092AB50();
 };
-struct Stub { unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct GFxEditTextCharacter {
  int pad0[8]; unsigned short unk20; unsigned short pad22;
  int pad24[3]; Wrapper* unk30; int unk34,unk38;

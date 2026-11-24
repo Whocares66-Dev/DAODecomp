@@ -6,10 +6,7 @@ namespace std {
 template<> basic_string<unsigned short>& basic_string<unsigned short>::append(const unsigned short*);
 }
 
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class EngineServices {
 public:

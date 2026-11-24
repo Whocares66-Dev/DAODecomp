@@ -1,7 +1,4 @@
-struct Stub {
-    void* GetAddress_0xC();
-    void* CallVirtualSlot0(unsigned int token);
-};
+#include "Stub.h"
 
 class CClientExoApp {
 public:

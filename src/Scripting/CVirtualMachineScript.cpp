@@ -1,8 +1,6 @@
 #include "../../include/CVirtualMachineScript.h"
 
-struct Stub {
-    void* ClearDword_0x0();
-};
+#include "Stub.h"
 
 void operator delete(void* p);
 

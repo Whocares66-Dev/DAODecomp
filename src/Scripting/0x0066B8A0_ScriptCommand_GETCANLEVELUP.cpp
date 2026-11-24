@@ -15,10 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class ScriptCommand {
 public:

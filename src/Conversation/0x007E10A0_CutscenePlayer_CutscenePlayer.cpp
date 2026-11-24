@@ -94,7 +94,7 @@ public:
  char pad20[0x10]; int size;
  int UpdateLoadState(); void* GetBuffer(); void AddReference();
 };
-class Stub { public: static void NoOp(int); void* SetDword_0x0(unsigned int); void* ClearDword_0x0(); };
+#include "Stub.h"
 namespace ECBase { class ECString { public: int pad[6]; void Assign(const wchar_t*); }; }
 namespace Multithreading { void Yield(); DWORD GetCurrentThreadId(); }
 struct ResName { int pad0[5]; int unk14; };

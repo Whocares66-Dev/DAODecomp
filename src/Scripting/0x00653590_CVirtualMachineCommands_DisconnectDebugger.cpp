@@ -13,10 +13,7 @@ public:
     static EclipseGame* Get();
 };
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 class CVirtualMachineCommands {
 public:

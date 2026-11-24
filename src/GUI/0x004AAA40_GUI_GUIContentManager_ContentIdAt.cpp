@@ -1,6 +1,6 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 class PRCInstalledContent;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase {

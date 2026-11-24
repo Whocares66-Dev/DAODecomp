@@ -34,10 +34,7 @@ public:
     unsigned int GetHero();
 };
 
-class Stub {
-public:
-    double GetFloat_0xC();
-};
+#include "Stub.h"
 
 class IGUISystem {
 public:

@@ -1,10 +1,7 @@
 // Candidate for 0x00813D30 Animation::ModelAnimationTree::GetNodeNames. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class Stub {
-public:
-	int GetDword_0x0();
-};
+#include "Stub.h"
 
 class AnimationTree {
 public:

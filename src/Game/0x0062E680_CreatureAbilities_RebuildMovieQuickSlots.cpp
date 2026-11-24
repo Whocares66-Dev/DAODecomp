@@ -8,9 +8,7 @@
 #include "QuickslotEntry.h"
 #undef std
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 void __cdecl _invalid_parameter_noinfo();
 

@@ -9,10 +9,7 @@ public:
     char pad[0xf0];
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 template <class T>

@@ -13,11 +13,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class LocString {
 public:

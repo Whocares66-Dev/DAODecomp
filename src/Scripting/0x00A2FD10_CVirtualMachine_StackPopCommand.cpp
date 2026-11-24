@@ -6,11 +6,7 @@ class Stub;
 class CVirtualMachineStack;
 
 
-class Stub {
-public:
-    int GetDword_0x0();
-    Stub* ClearFiveDwords();
-};
+#include "Stub.h"
 
 class CVirtualMachine {
 public:

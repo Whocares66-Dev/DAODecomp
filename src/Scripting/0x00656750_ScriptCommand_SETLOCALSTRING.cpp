@@ -18,7 +18,7 @@ public:
     unsigned int GetGameObjectById(int id);
 };
 
-class Stub { public: void* GetDword_0x0(); };
+#include "Stub.h"
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

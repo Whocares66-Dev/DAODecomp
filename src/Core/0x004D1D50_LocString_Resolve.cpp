@@ -12,10 +12,7 @@ namespace TlkStd { using namespace std; }
 #undef Stub
 #undef std
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CClientOptions {
 public:

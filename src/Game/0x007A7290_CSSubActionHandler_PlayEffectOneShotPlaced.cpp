@@ -1,9 +1,6 @@
 // Candidate for 0x007A7290 CSSubActionHandler::PlayEffectOneShotPlaced.
 
-class Stub {
-public:
-    int GetDword_0x34();
-};
+#include "Stub.h"
 
 __declspec(align(16)) struct EffectBuf {
     unsigned char a;

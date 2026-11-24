@@ -8,10 +8,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class EngineServices {
 public:

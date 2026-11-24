@@ -8,10 +8,7 @@
 namespace Gff4 {
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase {
 template<class K, class V, class P> struct ECHashMap { int pad[4]; };

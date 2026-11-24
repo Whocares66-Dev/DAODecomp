@@ -6,11 +6,7 @@ namespace Graphics {
 
 }
 
-class Stub {
-public:
-	int GetDword_0xAC();
-	unsigned int GetDword_0xA0();
-};
+#include "Stub.h"
 
 class TexManager
 {

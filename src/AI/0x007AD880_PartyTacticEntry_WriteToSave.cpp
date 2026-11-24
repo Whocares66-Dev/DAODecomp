@@ -77,10 +77,7 @@ public:
 namespace Gff4 {
 }
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class PartyTacticEntry : public SmartData::SmartObject {
 public:

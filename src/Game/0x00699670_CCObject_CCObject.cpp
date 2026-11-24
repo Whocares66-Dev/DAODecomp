@@ -11,7 +11,7 @@ class CGameEffect : public CDataArrays { public:
  CGameEffect(int); void SetCreator(int);
  char pad0[0x28 - sizeof(CDataArrays)]; int durationType; char pad1[0x1c]; int invalid; char pad2[8]; CDataArrays arrays; char pad3[0x7c - 0x55];
 };
-class Stub { public: CGameEffect* GetDword_0x0(); };
+#include "Stub.h"
 class EffectList : public Stub { public: EffectList(); int data[5]; void WriteToSave(void*); void ReadFromSave(void*,void*,void*); void CollectEffectsMatchingPattern(void*,void*); };
 namespace std { template<class T> class vector { public:
  vector(unsigned int); void _Tidy() throw(); ~vector() throw() { _Tidy(); }

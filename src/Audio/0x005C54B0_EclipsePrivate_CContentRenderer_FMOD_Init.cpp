@@ -8,7 +8,7 @@
 #include "ECBase/ECString.h"
 class ECLog { public: static void __cdecl Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
 namespace EngineServices { int Get(); void* GetLog(); }
-class Stub { public: static bool ReturnFalse(); };
+#include "Stub.h"
 void* F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type);
 void* F_CALLBACK FMODMemoryReallocCallback(void* ptr, unsigned int size, FMOD_MEMORY_TYPE type);
 void F_CALLBACK FMODMemoryFreeCallback(void* ptr, FMOD_MEMORY_TYPE type);

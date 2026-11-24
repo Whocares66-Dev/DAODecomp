@@ -1,10 +1,7 @@
 #include "ECBase/ECString.h"
 
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 namespace GUI {
     class GUISystem {

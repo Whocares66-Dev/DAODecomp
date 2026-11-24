@@ -10,9 +10,7 @@ public:
 };
 }
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace ECMemory {
 }

@@ -1,10 +1,7 @@
 #include "ECBase/ECString.h"
 
 
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class ScriptVariable {
 public:

@@ -43,9 +43,7 @@ public:
 template<class T> T ECDynArray<T>::s_default;
 }
 
-struct Stub {
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CCObject {
 public:

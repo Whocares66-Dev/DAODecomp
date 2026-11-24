@@ -107,10 +107,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 class ObjectBlueprint {
 public:

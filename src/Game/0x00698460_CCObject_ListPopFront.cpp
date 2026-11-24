@@ -9,10 +9,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    unsigned int GetDword_0x8();
-};
+#include "Stub.h"
 
 class CCObject {
 public:

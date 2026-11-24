@@ -12,11 +12,7 @@ public:
     int f44;
 };
 
-class Stub {
-public:
-    int GetDword_0x3C();
-    int GetDword_0x34();
-};
+#include "Stub.h"
 
 class CVirtualMachine {
 public:

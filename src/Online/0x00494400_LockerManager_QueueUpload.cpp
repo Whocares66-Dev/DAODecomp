@@ -56,10 +56,7 @@ public:
     static EclipseGame* Get();
 };
 
-class Stub {
-public:
-    bool GetByte_0x270();
-};
+#include "Stub.h"
 
 class LockerManager {
 public:

@@ -11,7 +11,7 @@ public:
     void ReplaceAll(const ECString&,const ECString&);
     static void __cdecl Format(void*,const wchar_t*,...);
 }; }
-struct Stub { void* GetAddress_0xC(); };
+#include "Stub.h"
 struct CClientOptions { char pad[0x118]; Stub unk118; };
 extern CClientOptions* g_ClientOptions;
 class LocString { public: int unk0; int unk4; ECBase::ECString text; unsigned char tlkFlag, hasText, isLiteral, pad27; LocString(unsigned); ECBase::ECString* GetText(); };

@@ -36,10 +36,7 @@ public:
     ResRef CopyLowered(ResRef* src);
 };
 
-class Stub {
-public:
-    void* ClearDword_0x0();
-};
+#include "Stub.h"
 
 class ECLog {
 public:

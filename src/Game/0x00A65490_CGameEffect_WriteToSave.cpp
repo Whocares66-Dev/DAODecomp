@@ -21,10 +21,7 @@ struct Triple {
     int x, y, z;
 };
 
-struct Stub {
-    int GetDword_0x34();
-    int GetDword_0x3C();
-};
+#include "Stub.h"
 
 class CGameEffect {
 public:

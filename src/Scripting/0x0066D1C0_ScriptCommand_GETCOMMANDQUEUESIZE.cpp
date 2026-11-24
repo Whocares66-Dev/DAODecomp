@@ -11,10 +11,7 @@ public:
     void* GetObjectById(unsigned int id);
 };
 
-class Stub {
-public:
-    unsigned int GetDword_0x8();
-};
+#include "Stub.h"
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

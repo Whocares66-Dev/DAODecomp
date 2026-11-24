@@ -1,9 +1,5 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
-struct Stub {
-    char GetByte_0xC();
-    void* GetAddress_0xC();
-    double GetFloat_0xC();
-};
+#include "Stub.h"
 class ArmyInfo;
 namespace SmartData {
 class NoMemberLookup;

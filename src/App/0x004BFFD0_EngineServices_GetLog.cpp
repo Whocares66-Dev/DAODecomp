@@ -1,9 +1,7 @@
 // Candidate for 0x004BFFD0 EngineServices::GetLog.
 
 class EngineServices;
-struct Stub {
-    void* GetDword_0x4();
-};
+#include "Stub.h"
 
 extern EngineServices* g_services;
 

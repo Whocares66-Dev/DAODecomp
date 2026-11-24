@@ -171,7 +171,7 @@ public:
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
     template<class T> void VectorRemoveValue(T value);
 };
-class Stub { public: void NoOp(); };
+#include "Stub.h"
 
 template<class T> __forceinline void DeleteAndClear(T*& ptr) { if (ptr) { delete ptr; ptr = 0; } }
 

@@ -5,10 +5,7 @@ public:
     int GetAnimationPriority();
 };
 
-class Stub {
-public:
-    int GetDword_0x0();
-};
+#include "Stub.h"
 
 class CCObject {
 public:

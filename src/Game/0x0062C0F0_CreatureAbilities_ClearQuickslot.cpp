@@ -24,7 +24,7 @@ public:
  __forceinline T& operator[](unsigned i) { if (i < size()) return std::vector<T>::operator[](i); return s_default; }
 };
 }
-struct Stub { void* GetAddress_0xC(); };
+#include "Stub.h"
 class QuickslotEntry;
 namespace std { template<class K, class V> class map { public: int pad[5]; void FUN_0062BC20(unsigned int*); }; }
 class CreatureAbilities {

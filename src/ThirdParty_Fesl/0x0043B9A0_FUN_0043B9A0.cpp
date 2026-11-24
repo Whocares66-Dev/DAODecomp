@@ -1,6 +1,6 @@
 #include <string.h>
 #include <new>
-class Stub { public: bool IsDwordSet_0x20(); unsigned GetDword_0x20(); };
+#include "Stub.h"
 class FeslTagOwner;
 class FeslChunkFlag { public: int data[3]; FeslChunkFlag(FeslTagOwner*); };
 namespace Fesl { class FeslDateTime { public: virtual void f0(); int a,b; FeslDateTime() throw(); FeslDateTime(const FeslDateTime&); FeslDateTime& operator=(const FeslDateTime&); }; }

@@ -50,10 +50,7 @@ public:
 
 typedef ECBase::ECDynArray<GraphicsStructures::Object*> SceneObjectVector;
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 class IRoomLayout {
 public:

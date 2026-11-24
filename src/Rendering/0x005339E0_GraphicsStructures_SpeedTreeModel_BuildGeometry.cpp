@@ -10,7 +10,7 @@ namespace std {
 template<class K, class V> struct pair { K first; V second; };
 template<class K, class V> class map { public: struct insertResult { int iterator[2]; bool second; }; insertResult insert(const pair<K,V>& value); };
 }
-class Stub { public: bool MapIntIntInsert(const int& key, const int& value); };
+#include "Stub.h"
 __declspec(noinline) bool Stub::MapIntIntInsert(const int& key, const int& value) {
  std::pair<int,int> p={key,value}; return ((std::map<int,int>*)this)->insert(p).second;
 }

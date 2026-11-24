@@ -10,10 +10,7 @@ __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& na
 }
 
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class TutorialControl {
 public:

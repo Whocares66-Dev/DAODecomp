@@ -20,10 +20,7 @@ public:
 // addresses, so the call site that goes through the thunk is declared as the unnamed function it is).
 EclipseGame* FUN_00401F30();
 
-class Stub {
-public:
-    bool GetByte_0x270();
-};
+#include "Stub.h"
 
 namespace Console {
 class Console {

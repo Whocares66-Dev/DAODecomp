@@ -1,6 +1,6 @@
 #include <string.h>
 #include <new>
-class Stub { public: bool IsDwordSet_0x20(); unsigned GetDword_0x20(); };
+#include "Stub.h"
 class FeslTagOwner {};
 class FeslChunkFlag { public: FeslTagOwner* owner; int index; bool flag; FeslChunkFlag(FeslTagOwner*); };
 struct Achievement;

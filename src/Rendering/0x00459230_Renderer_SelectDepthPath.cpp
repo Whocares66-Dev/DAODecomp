@@ -3,10 +3,7 @@
 
 
 
-class Stub {
-public:
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CClientOptions {
 public:

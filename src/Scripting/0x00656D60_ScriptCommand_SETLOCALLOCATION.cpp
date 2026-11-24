@@ -15,11 +15,7 @@ public:
     wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 };
 
-class Stub {
-public:
-    void* GetDword_0x0();
-    void NoOp();
-};
+#include "Stub.h"
 
 class ScriptVariableTable {
 public:

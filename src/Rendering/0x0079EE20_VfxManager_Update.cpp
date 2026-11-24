@@ -62,10 +62,7 @@ template<class T> struct ECDynArray {
 
 
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CClientExoApp {
 public:

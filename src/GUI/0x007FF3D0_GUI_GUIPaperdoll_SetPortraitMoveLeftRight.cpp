@@ -1,6 +1,4 @@
-struct Stub {
-    int** GetAddress_0xC();
-};
+#include "Stub.h"
 
 struct CCCreature {
     int pad0[0x598 / 4];

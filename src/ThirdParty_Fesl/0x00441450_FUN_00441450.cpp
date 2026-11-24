@@ -1,7 +1,7 @@
 #include <string.h>
 
 namespace Physics { struct MemoryReadStream { const char* vfunction8(const char*); }; }
-struct Stub { bool IsDwordSet_0x20(); unsigned GetDword_0x20(); void NoOp_4(const char*); };
+#include "Stub.h"
 namespace Fesl {
 struct FeslDate { virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); unsigned data[2]; __forceinline ~FeslDate() throw() {} };
 struct FeslDateTime : FeslDate { FeslDateTime(); FeslDateTime& operator=(const FeslDateTime&); };

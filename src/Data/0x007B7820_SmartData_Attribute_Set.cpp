@@ -7,9 +7,7 @@ public:
 };
 }
 
-struct Stub {
-    void TailCallVirtual_0xC(void* p);
-};
+#include "Stub.h"
 
 namespace SmartData {
 class NoMemberLookup {};

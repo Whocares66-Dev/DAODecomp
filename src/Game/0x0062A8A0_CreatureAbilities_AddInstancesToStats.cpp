@@ -1,8 +1,6 @@
 // Candidate for 0x0062A8A0 CreatureAbilities::AddInstancesToStats.
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 struct Attribute {

@@ -10,9 +10,7 @@ class StringAssignment {
 public:
     ECBase::ECString& FUN_004C2AB0(const ECBase::ECString& other);
 };
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class NoMemberLookup {};

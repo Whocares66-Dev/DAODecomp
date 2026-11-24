@@ -8,7 +8,7 @@ static __forceinline bool ReleaseRimNamed(const ECBase::ECString& name) { return
 namespace Graphics { void SetMultiProcessorMode(bool); }
 namespace EngineServices { int Get(); void* GetLog(); }
 class ECLog { public: static void Log(void*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
-class Stub { public: bool ReturnTrue(); static bool ReturnFalse(); };
+#include "Stub.h"
 class CClientOptions { public: static void DestroyGlobals(); };
 void FUN_0042EBD0();
 class EclipseGame { public:

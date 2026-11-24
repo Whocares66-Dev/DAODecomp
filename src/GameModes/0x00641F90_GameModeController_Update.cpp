@@ -1,7 +1,4 @@
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 class GameMode {
 public:

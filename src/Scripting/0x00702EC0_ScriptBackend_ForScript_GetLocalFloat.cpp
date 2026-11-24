@@ -1,7 +1,4 @@
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class ScriptVariableTable {
 public:

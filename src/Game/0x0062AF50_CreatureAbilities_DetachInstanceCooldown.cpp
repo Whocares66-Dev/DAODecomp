@@ -1,8 +1,6 @@
 // Candidate for 0x0062AF50 CreatureAbilities::DetachInstanceCooldown.
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class AbilityInstance {
 public:

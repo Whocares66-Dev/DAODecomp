@@ -1,6 +1,6 @@
 typedef void (__thiscall *Callback)(void*, int);
 
-struct Stub { unsigned int GetDword_0x20(); };
+#include "Stub.h"
 struct Node {
     virtual void v0();
     virtual void v1(int a, int b);

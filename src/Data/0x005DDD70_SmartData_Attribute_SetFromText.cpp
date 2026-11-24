@@ -5,9 +5,7 @@ template<> std::basic_string<wchar_t>::~basic_string();
 template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class TlkString {};
 namespace SmartData {

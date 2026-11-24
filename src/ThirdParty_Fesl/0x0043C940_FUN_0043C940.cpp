@@ -1,4 +1,4 @@
-struct Stub { bool IsDwordSet_0x20(); unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct ExceptionIterator { Stub* owner; int index; bool FUN_004223B0(char*, int, int*); };
 bool __fastcall FUN_004223B0(ExceptionIterator*, void*, char*, int, int*);
 struct Achievement { int name[8]; int low, high, valid, unk2c, count; int date[3]; Achievement(); };

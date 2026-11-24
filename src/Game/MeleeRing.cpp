@@ -10,7 +10,7 @@ struct Angle { static float Wrap(float,float,float); };
 struct ClientExoApp { char pad0[0x118]; Pathfinding::World* pathfindingWorld; };
 extern ClientExoApp* g_clientExoApp;
 namespace Geometry { bool __cdecl SegmentMeetsCircle(void*,void*,void*,float); char __cdecl PointInTriangle(void*,void*,void*,void*); bool __cdecl WithinRadius2D(const Math::Vector4f*,float,const Centre*,float); }
-class Stub { public: unsigned GetDword_0x8(); };
+#include "Stub.h"
 typedef int (__thiscall *IndexOfUInt)(std::vector<unsigned int>*, unsigned int*);
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0

@@ -20,10 +20,7 @@ public:
     char f259;
 };
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 namespace std {
 template<class T> struct vector {

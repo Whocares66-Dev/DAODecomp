@@ -1,8 +1,6 @@
 // Candidate for 0x004C0030 EngineServices::GetRandomGenerator. Check: python tools/daocheck.py <this file>
 
-struct Stub {
-    unsigned int GetDword_0x8();
-};
+#include "Stub.h"
 
 class EngineServices {
 public:

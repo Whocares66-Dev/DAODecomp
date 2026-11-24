@@ -20,11 +20,7 @@ namespace Multithreading {
 	};
 }
 
-class Stub {
-public:
-	void* GetDword_0x0();
-	void SetDword_0xC(int v);
-};
+#include "Stub.h"
 
 namespace D3DDriver {
 	class D3DGraphicsDriverManager {

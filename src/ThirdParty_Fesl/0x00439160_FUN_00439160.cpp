@@ -1,4 +1,4 @@
-struct Stub { bool IsDwordSet_0x20(); unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct FeslTagOwner;
 struct Source { int data[34]; };
 struct Dest { int data[28]; Dest* FUN_004373D0(const Source*); };

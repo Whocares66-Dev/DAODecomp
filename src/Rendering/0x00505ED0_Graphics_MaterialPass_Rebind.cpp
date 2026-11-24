@@ -1,10 +1,6 @@
 // Candidate for 0x00505ED0 Graphics::MaterialPass::Rebind. Check: python tools/daocheck.py <this file>
 
-class Stub {
-public:
-    void* GetDword_0x0();
-    unsigned int GetDword_0x34();
-};
+#include "Stub.h"
 
 namespace Graphics {
 class MaterialPass {

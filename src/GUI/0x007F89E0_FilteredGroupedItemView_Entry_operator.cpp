@@ -25,10 +25,7 @@ public:
 
 class AbilityInstance;
 
-class Stub {
-public:
-	void NoOp_4(void* src);
-};
+#include "Stub.h"
 
 namespace FilteredGroupedItemView {
 class Entry : public SmartData::SmartObject {

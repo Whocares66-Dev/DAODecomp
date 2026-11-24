@@ -8,10 +8,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetDword_0xC0();
-};
+#include "Stub.h"
 
 class RenderTarget {
 public:

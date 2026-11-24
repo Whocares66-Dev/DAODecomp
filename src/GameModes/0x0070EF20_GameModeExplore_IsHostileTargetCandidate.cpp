@@ -1,9 +1,6 @@
 // Candidate for 0x0070EF20 GameModeExplore::IsHostileTargetCandidate. Check: python tools/daocheck.py <this file>
 
-class Stub {
-public:
-    double GetFloat_0xC();
-};
+#include "Stub.h"
 
 class AttackTargetHolder {
 public:

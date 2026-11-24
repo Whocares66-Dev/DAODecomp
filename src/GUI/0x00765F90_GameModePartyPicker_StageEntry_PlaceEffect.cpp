@@ -13,9 +13,7 @@ public:
     int Place(void* a, int id, int b, int c, int d, int e);
 };
 
-struct Stub {
-    void FreeBuffer_0xC();
-};
+#include "Stub.h"
 
 class CCCreature {
 public:

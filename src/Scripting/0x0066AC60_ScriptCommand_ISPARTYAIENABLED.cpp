@@ -13,10 +13,7 @@ public:
     static int Of(int obj);
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class ScriptCommand {
 public:

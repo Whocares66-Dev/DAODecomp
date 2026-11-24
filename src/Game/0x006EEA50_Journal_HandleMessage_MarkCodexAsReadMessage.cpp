@@ -1,9 +1,6 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace std {
 template<class T>

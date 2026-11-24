@@ -1,10 +1,7 @@
 // Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python tools/daocheck.py <this file>
 
 namespace Stub {
-class Stub {
-public:
-    int GetDword_0x848();
-};
+#include "Stub.h"
 }
 
 namespace Console {

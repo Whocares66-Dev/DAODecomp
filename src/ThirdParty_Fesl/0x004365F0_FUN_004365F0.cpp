@@ -1,5 +1,5 @@
 #include <string.h>
-struct Stub { unsigned GetDword_0x20(); };
+#include "Stub.h"
 namespace Physics { struct MemoryReadStream { const char* vfunction8(const char*); }; }
 namespace Fesl { struct Allocator { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void* Allocate(unsigned, int); static Allocator* GetInstance(); }; }
 struct FeslStorage { char* begin; char* end; char* capacity; Physics::MemoryReadStream alloc; };

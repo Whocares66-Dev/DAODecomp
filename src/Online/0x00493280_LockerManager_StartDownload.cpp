@@ -15,7 +15,7 @@ class OnlineRec48;
 namespace ECFileAccess { class Aliases { public: static Aliases* Get(); ECBase::ECString Path(const ECBase::ECString&); }; }
 class ECResMan { public: ECBase::ECString GetExtensionForType(int*); };
 class LocString { public: int resolved; unsigned stringId; ECBase::ECString text; int flags; LocString(unsigned); ECBase::ECString* GetText(); };
-class Stub { public: static void NoOp(int, const char*); };
+#include "Stub.h"
 namespace DirtySDK { void* __cdecl LockerApiGetDirectory(void*); void __cdecl LockerApiStartDownload(void*, int); }
 extern int DAT_00AF0450, DAT_00AF0454, DAT_00AF0440;
 class LockerManager { public:

@@ -1,7 +1,7 @@
 #pragma once
 class FloatySource;
 #include "Floaty.h"
-class Stub { public: float GetFloat_0xC(); };
+#include "Stub.h"
 class FloatyData { public: int pad0; Stub value; int pad8[3]; bool flag; };
 #define V10(n) virtual void vf##n##0(); virtual void vf##n##1(); virtual void vf##n##2(); virtual void vf##n##3(); virtual void vf##n##4(); virtual void vf##n##5(); virtual void vf##n##6(); virtual void vf##n##7(); virtual void vf##n##8(); virtual void vf##n##9();
 class FloatyTarget {

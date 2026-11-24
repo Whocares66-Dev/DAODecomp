@@ -9,10 +9,7 @@
 namespace ECMemory {
 }
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 class GameObject {
 public:

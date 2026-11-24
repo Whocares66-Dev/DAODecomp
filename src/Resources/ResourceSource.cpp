@@ -209,9 +209,7 @@ ECHashMap<Key, Value, Params>::erase(Cursor* cursor) {
 }
 }
 
-struct Stub {
-    void NoOp_4(int x);
-};
+#include "Stub.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

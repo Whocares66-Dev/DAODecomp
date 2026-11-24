@@ -12,10 +12,7 @@ public:
     void* Find(unsigned int a, unsigned int b);
 };
 
-class Stub {
-public:
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 class ScriptBackend {
 public:

@@ -3,10 +3,7 @@
 struct CClientOptions;
 extern CClientOptions* g_ClientOptions;
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class Inner {
 public:

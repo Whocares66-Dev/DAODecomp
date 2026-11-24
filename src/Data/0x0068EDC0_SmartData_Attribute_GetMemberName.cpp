@@ -4,9 +4,7 @@ template <class T> class ECDynArray {};
 
 struct Response {};
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class IndexedPointerMemberLookup {

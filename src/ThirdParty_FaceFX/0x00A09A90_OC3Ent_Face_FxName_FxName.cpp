@@ -4,7 +4,7 @@ void* FxAlloc(unsigned);
 void FxFree(void*, unsigned);
 class FxName { public: struct Entry; Entry** name; ~FxName(); };
 }}
-class Stub { public: unsigned GetDword_0x10(); };
+#include "Stub.h"
 struct OC3Ent::Face::FxName::Entry {
     virtual Stub* GetClass();
     virtual void unused();

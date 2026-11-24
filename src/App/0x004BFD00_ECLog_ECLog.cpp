@@ -10,11 +10,7 @@
 
 unsigned int FUN_0041E870();
 
-class Stub {
-public:
-    static bool ReturnFalse();
-    void* AssignWString_0x1C(const void* s);
-};
+#include "Stub.h"
 
 int swprintf(wchar_t* buffer, const wchar_t* format, ...);
 

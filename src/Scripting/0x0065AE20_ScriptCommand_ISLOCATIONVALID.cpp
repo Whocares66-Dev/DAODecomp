@@ -17,10 +17,7 @@ public:
     static float Magnitude(const Vector3& v);
 };
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 namespace ECMemory {
 }

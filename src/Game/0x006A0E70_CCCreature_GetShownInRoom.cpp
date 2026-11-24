@@ -3,10 +3,7 @@ public:
     unsigned char GetShownInRoom();
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class CCCreature {
 public:

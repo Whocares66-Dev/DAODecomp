@@ -1,10 +1,6 @@
 // Candidate for 0x00745D70 Commands::ReleaseLookAtAndProjectiles.
 
-class Stub {
-public:
-    unsigned int GetDword_0x8();
-    void CallVirtualSlot0(unsigned int id);
-};
+#include "Stub.h"
 
 class CCObject {
 public:

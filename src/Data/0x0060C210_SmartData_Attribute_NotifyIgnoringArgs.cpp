@@ -1,4 +1,4 @@
-struct Stub { void* GetAddress_0xC(); };
+#include "Stub.h"
 class ObjectIDMemberLookup {};
 namespace ECBase { template<class K, class V, class P> class ECHashMap {}; template<class T> class ECHashParams {}; }
 namespace SmartData {

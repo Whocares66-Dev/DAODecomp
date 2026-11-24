@@ -1,5 +1,5 @@
 namespace OC3Ent { class Face { public: static void FxFree(void*, unsigned); }; }
-class Stub { public: unsigned GetDword_0x10(); };
+#include "Stub.h"
 struct Object { virtual Stub* GetType(); virtual void unused(); virtual void Destroy(int); };
 struct State;
 void __fastcall FUN_00A1B690(State*);

@@ -1,9 +1,6 @@
 // Candidate for 0x00527A70 Eclipse::IGraphicsInternal::SetWindowSize.
 
-class Stub {
-public:
-    void* GetDword_0xC0();
-};
+#include "Stub.h"
 
 namespace Renderer {
 class Renderer {

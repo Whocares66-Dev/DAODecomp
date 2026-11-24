@@ -3,10 +3,7 @@ class GUILogin;
 }
 
 
-class Stub {
-public:
-    unsigned int GetDword_0x20();
-};
+#include "Stub.h"
 
 class Response {
 public:

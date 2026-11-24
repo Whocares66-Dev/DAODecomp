@@ -18,10 +18,7 @@ namespace ECBase { template<class T> class ECDynArray; }
 #undef GetClassInfo
 #undef RegisterClass
 #include "InputModes.h"
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class Tutorial;
 

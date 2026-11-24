@@ -28,10 +28,7 @@ public:
 ResMan* __cdecl Manager();
 }
 
-class Stub {
-public:
-    bool ReturnTrue();
-};
+#include "Stub.h"
 
 class GraphicsDriver {
 public:

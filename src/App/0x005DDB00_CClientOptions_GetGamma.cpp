@@ -1,9 +1,6 @@
 // Candidate for 0x005DDB00 CClientOptions::GetGamma. Check: python tools/daocheck.py <this file>
 
-class Stub {
-public:
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 class CClientOptions {
 public:

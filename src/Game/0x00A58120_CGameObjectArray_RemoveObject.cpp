@@ -5,10 +5,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void SetDword_0xC(int v);
-};
+#include "Stub.h"
 
 class GameObject {
 public:

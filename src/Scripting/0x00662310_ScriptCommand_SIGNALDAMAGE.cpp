@@ -22,10 +22,7 @@ public:
     static GUI::GUIFloatyLayer* Get();
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);
 

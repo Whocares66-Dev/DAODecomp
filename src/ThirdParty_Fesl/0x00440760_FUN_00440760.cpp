@@ -1,7 +1,7 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Physics { struct MemoryReadStream { int unk0; void vfunction8(const char*); }; }
-struct Stub { void NoOp_4(const char*); };
+#include "Stub.h"
 extern int DAT_00AE5758;
 struct FeslObject { int unk[16]; FeslObject(const FeslObject*); };
 struct Stream {

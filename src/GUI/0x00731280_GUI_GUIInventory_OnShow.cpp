@@ -58,11 +58,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 // keeps its own CCPlaceable: C2229 class 'CCPlaceable' has an illegal zero-sized array
 class CCPlaceable {

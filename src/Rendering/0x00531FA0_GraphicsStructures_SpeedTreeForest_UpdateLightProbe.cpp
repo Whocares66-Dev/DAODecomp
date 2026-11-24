@@ -16,10 +16,7 @@ struct Mat {
     Vec4f r0, r1, r2, r3;
 };
 
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 namespace Graphics {
 class IGraphicsDevice {

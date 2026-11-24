@@ -30,10 +30,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase {
 template<class T> class ECList {

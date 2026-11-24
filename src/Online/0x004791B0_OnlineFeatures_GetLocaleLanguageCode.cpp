@@ -21,7 +21,7 @@ public:
     ECBase::ECString& value() { return *reinterpret_cast<ECBase::ECString*>(storage); }
 };
 #pragma strict_gs_check(on)
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 class CClientOptions { public: char pad[0x118]; Stub locale; };
 extern CClientOptions* g_ClientOptions;
 extern const char* g_localeCodes[];

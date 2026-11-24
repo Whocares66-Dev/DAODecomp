@@ -38,10 +38,7 @@ class CCParty;
 class CCPlayer;
 class CCreature;
 
-class Stub {
-public:
-    float* GetVector3_0xF0(float* out);
-};
+#include "Stub.h"
 
 class ChunkManager {
 public:

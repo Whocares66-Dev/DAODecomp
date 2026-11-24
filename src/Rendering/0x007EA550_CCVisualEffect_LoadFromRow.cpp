@@ -12,7 +12,7 @@ class String { public: int unk0; int buf[4]; int length; unsigned capacity; int 
 struct Entry { char pad0[13]; bool unkD, unkE; char padF[0x2c-0xf]; String color; char pad48[0xb4-0x48]; ECBase::ECStaticArray<ECBase::ECString> names; ECBase::ECStaticArray<float> sizes; };
 extern VisualEffectCache g_visualEffectCache;
 class SoundEventInstance { public: ~SoundEventInstance(); };
-class Stub { public: static bool ReturnFalse(); };
+#include "Stub.h"
 namespace SmartData { class Attribute { public: int Get(); }; }
 
 class AnimBase;

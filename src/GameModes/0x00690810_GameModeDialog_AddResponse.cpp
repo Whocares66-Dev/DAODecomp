@@ -22,7 +22,7 @@ public:
     int pad[0xe8/4];
     void AddResponse(const void* text, int icon);
 };
-class Stub { public: static bool ReturnFalse(); };
+#include "Stub.h"
 class ECLog { public: static void __cdecl Log(void* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...); };
 class EngineServices { public: static void* GetLog(); };
 extern ECBase::ECString g_emptyString;

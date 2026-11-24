@@ -12,10 +12,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* ListFrontOrDefault(void* it);
-};
+#include "Stub.h"
 
 namespace ECBase {
 template<class T> class ECList {
