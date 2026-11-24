@@ -10,8 +10,8 @@
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include "Gff4/ListReader.h"  // verified class header (tools/adopt.py)
 struct TreeNode { TreeNode* left; TreeNode* parent; TreeNode* right; int unkC, unk10, unk14; unsigned char color, isNil; };
+#include <utility>
 namespace std {
-template<class A, class B> struct pair { A first; B second; };
 
 template<class T> struct _Tree {
     TreeNode* _Buynode();
@@ -21,7 +21,7 @@ template<class T> struct _Tree {
     __forceinline _Tree() { head = _Buynode(); head->isNil = 1; head->parent = head; head->left = head; head->right = head; size = 0; }
 };
 template<class K, class V> struct map : _Tree<K> {
-    K defaultKey; V defaultBlendCurve;
+    char defaultKey[sizeof(K)]; V defaultBlendCurve;  // the default key is left uninitialised, as the exe does
     __forceinline map() : defaultBlendCurve(0) {}
     ~map();
     void FUN_00A69330(void* a, void* b);

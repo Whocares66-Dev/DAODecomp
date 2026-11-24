@@ -1,8 +1,4 @@
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
-namespace std {
-
-}
-
 namespace SmartData {
 template <class T>
 class Attribute {
@@ -35,8 +31,8 @@ public:
     char pad0[0xa8];
     SmartData::Attribute<unsigned int> guiTravelStatus;
     char pad1[0xc8 - 0xb8];
-    std::wstring encounterArea;
-    std::wstring encounterWaypoint;
+    ECBase::ECString encounterArea;
+    ECBase::ECString encounterWaypoint;
     unsigned char transitionBegun;
     void RaisePreTransitionEvent();
     void ForScript_WorldMapCompleteRandomEncounter();

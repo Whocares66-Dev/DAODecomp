@@ -54,6 +54,11 @@ public:
     bool operator==(const ECString& other);
     bool operator==(const wchar_t* text);
     bool operator!=(ECString* other);
+    // 0x004C1240 (INFERRED name): true when other < *this: other.compare(0, other.size(), this's characters,
+    // this's size) < 0, ret 4 (CCModule::LoadModuleIFO 0x00601E40: minVersion > "1.30").
+    bool operator>(const ECString& other) const;
+    // 0x004C3BC0 (INFERRED name): a copy keeping only the characters iswalnum accepts and '_' (LoadModuleIFO).
+    ECString ToIdentifier() const;
     // 0x004C3360 and 0x004C3420: __thiscall with the left operand in ecx and the result buffer pushed (callers such as
     // 0x0062A3B0); the address library lists them as free std::operator+ (reported for reconciliation, 2026-11-23).
     ECString operator+(const ECString& other) const;
