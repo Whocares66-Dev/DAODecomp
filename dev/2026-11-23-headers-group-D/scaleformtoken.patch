@@ -1,0 +1,172 @@
+diff --git a/include/ECBase/ECString.h b/include/ECBase/ECString.h
+index e71262803..ad481d46d 100644
+--- a/include/ECBase/ECString.h
++++ b/include/ECBase/ECString.h
+@@ -26,6 +26,7 @@ public:
+     // append(text, length). Callers such as Online::HttpRequest::BuildHeaders (0x004B1CB0) call them.
+     ECString& append(const ECString& other);
+     ECString& append(const wchar_t* text);
++    ECString& append(unsigned long value);  // probe: 0x004C3780, ECString(value, 0) then append
+     size_type find(const ECString& value, size_type offset) const;
+     BaseString& replace(size_type offset, size_type count, const ECString& value);
+     unsigned rfind(const wchar_t* text);
+diff --git a/include/GUI/ScaleformTokenObserver.h b/include/GUI/ScaleformTokenObserver.h
+index 4ce219966..b6a74d43b 100644
+--- a/include/GUI/ScaleformTokenObserver.h
++++ b/include/GUI/ScaleformTokenObserver.h
+@@ -1,20 +1,8 @@
+ #pragma once
++#include "ECBase/ECString.h"
+ 
+ #include "Messages/Observer.h"
+ 
+-namespace std {
+-class wstring {
+-public:
+-    char unk0[0x1c];
+-    wstring();
+-    wstring(const wchar_t* s);
+-    wstring(const wstring& other);
+-    ~wstring();
+-    wstring* append(const void* arg);
+-    wstring& operator=(const wstring& other);
+-};
+-}
+-
+ namespace std {
+ template<class K, class V> class map {
+ public:
+@@ -31,16 +19,16 @@ public:
+ class GuiMovie {
+ public:
+     char pad0[0x3c];
+-    stdext::hash_map<std::wstring, void*> objects;
+-    char pad1[0x84 - 0x3c - sizeof(stdext::hash_map<std::wstring, void*>)];
++    stdext::hash_map<ECBase::ECString, void*> objects;
++    char pad1[0x84 - 0x3c - sizeof(stdext::hash_map<ECBase::ECString, void*>)];
+     std::map<unsigned int, void*> observersById;
+     char pad2[0x98 - 0x84 - sizeof(std::map<unsigned int, void*>)];
+     unsigned int nextObserverId;
+     void QueueTokenValue(unsigned int id, void* value);
+-    bool HasTokenObserver(std::wstring* label);
++    bool HasTokenObserver(ECBase::ECString* label);
+     bool HasTokenObserverWithID(unsigned int id);
+-    unsigned int AddTokenObserverWithID(unsigned int id, std::wstring* tokenPath, float delay);
+-    unsigned int AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra);
++    unsigned int AddTokenObserverWithID(unsigned int id, ECBase::ECString* tokenPath, float delay);
++    unsigned int AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra);
+ };
+ 
+ namespace SmartData {
+@@ -51,7 +39,7 @@ public:
+     virtual ~TokenStringObserver();
+     virtual void UpdateValue();
+     void Refresh();
+-    std::wstring text;
++    ECBase::ECString text;
+     char pad30[0x0C];
+     float delay;
+     float elapsed;
+@@ -69,15 +57,15 @@ public:
+ namespace GUI {
+ class ScaleformTokenObserver : public SmartData::TokenStringReplacer {
+ public:
+-    ScaleformTokenObserver(GuiMovie* movie, std::wstring* label, unsigned int id, std::wstring* tokenPath, std::wstring* extra, float delay);
++    ScaleformTokenObserver(GuiMovie* movie, ECBase::ECString* label, unsigned int id, ECBase::ECString* tokenPath, ECBase::ECString* extra, float delay);
+     virtual ~ScaleformTokenObserver();
+     virtual void OnTokenChanged(void* value);
+-    void Rebind(const std::wstring& label);
++    void Rebind(const ECBase::ECString& label);
+ 
+     char pad44[0x1C];
+     GuiMovie* movie;
+-    std::wstring label;
+-    std::wstring other80;
++    ECBase::ECString label;
++    ECBase::ECString other80;
+     unsigned int id;
+ };
+ }
+diff --git a/src/GUI/0x0051A3C0_GuiMovie_AddTokenObserver.cpp b/src/GUI/0x0051A3C0_GuiMovie_AddTokenObserver.cpp
+index 74263c9bb..19f5ac77d 100644
+--- a/src/GUI/0x0051A3C0_GuiMovie_AddTokenObserver.cpp
++++ b/src/GUI/0x0051A3C0_GuiMovie_AddTokenObserver.cpp
+@@ -1,6 +1,4 @@
+-#define wstring ObserverSDKWString
+ #include <vector>
+-#undef wstring
+ #include <windows.h>
+ #include "GUI/ScaleformTokenObserver.h"
+ 
+@@ -10,11 +8,11 @@ public:
+ };
+ 
+ // FUNCTION: 0x0051A3C0
+-unsigned int GuiMovie::AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra) {
+-    std::wstring* lbl = label;
++unsigned int GuiMovie::AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra) {
++    ECBase::ECString* lbl = label;
+     unsigned int result;
+     if (HasTokenObserver(lbl)) {
+-        void** p = (void**)((StringMap<std::wstring, void*>*)&objects)->FindOrDefault(label);
++        void** p = (void**)((StringMap<ECBase::ECString, void*>*)&objects)->FindOrDefault(label);
+         GUI::ScaleformTokenObserver* o = (GUI::ScaleformTokenObserver*)*p;
+         result = o->id;
+         o->Rebind(*extra);
+diff --git a/src/GUI/0x0051A4A0_GuiMovie_AddTokenObserverWithID.cpp b/src/GUI/0x0051A4A0_GuiMovie_AddTokenObserverWithID.cpp
+index efaaa7026..e9b57bc23 100644
+--- a/src/GUI/0x0051A4A0_GuiMovie_AddTokenObserverWithID.cpp
++++ b/src/GUI/0x0051A4A0_GuiMovie_AddTokenObserverWithID.cpp
+@@ -1,6 +1,4 @@
+-#define wstring ObserverSDKWString
+ #include <vector>
+-#undef wstring
+ #include <windows.h>
+ #include "GUI/ScaleformTokenObserver.h"
+ 
+@@ -11,12 +9,12 @@ struct Map {
+ }
+ 
+ // FUNCTION: 0x0051A4A0
+-unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, std::wstring* tokenPath, float delay) {
+-    std::wstring* tp = tokenPath;
++unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString* tokenPath, float delay) {
++    ECBase::ECString* tp = tokenPath;
+     unsigned int arg = id;
+     if (!HasTokenObserverWithID(arg)) {
+-        std::wstring label(L"_cb");
+-        label.append((const void*)arg);
++        ECBase::ECString label(L"_cb");
++        label.append((unsigned long)arg);
+         GUI::ScaleformTokenObserver* obj = new GUI::ScaleformTokenObserver(this, &label, arg, tp, &label, delay);
+         *(void**)&objects[&label] = obj;
+         observersById[&id] = obj;
+diff --git a/src/GUI/ScaleformTokenObserver.cpp b/src/GUI/ScaleformTokenObserver.cpp
+index e224ae4e0..9b34eb4af 100644
+--- a/src/GUI/ScaleformTokenObserver.cpp
++++ b/src/GUI/ScaleformTokenObserver.cpp
+@@ -1,6 +1,4 @@
+-#define wstring ObserverSDKWString
+ #include <vector>
+-#undef wstring
+ #include "../../include/GUI/ScaleformTokenObserver.h"
+ 
+ #include <stddef.h>
+@@ -14,7 +12,7 @@ typedef char StdOffset0_id[offsetof(StdLayoutClass0, id) == 0x9C ? 1 : -1];
+ 
+ // From src/GUI/0x00524A80_GUI_ScaleformTokenObserver_ScaleformTokenObserver.cpp
+ // FUNCTION: 0x00524A80
+-GUI::ScaleformTokenObserver::ScaleformTokenObserver(GuiMovie* movieArg, std::wstring* labelArg, unsigned int idArg, std::wstring* tokenPath, std::wstring* extra, float delay)
++GUI::ScaleformTokenObserver::ScaleformTokenObserver(GuiMovie* movieArg, ECBase::ECString* labelArg, unsigned int idArg, ECBase::ECString* tokenPath, ECBase::ECString* extra, float delay)
+     : SmartData::TokenStringReplacer(tokenPath, delay), movie(movieArg), label(*extra), other80(*labelArg), id(idArg)
+ {
+ }
+@@ -27,7 +25,7 @@ GUI::ScaleformTokenObserver::~ScaleformTokenObserver()
+ 
+ // From src/GUI/0x00524B80_GUI_ScaleformTokenObserver_Rebind.cpp
+ // FUNCTION: 0x00524B80
+-void GUI::ScaleformTokenObserver::Rebind(const std::wstring& label)
++void GUI::ScaleformTokenObserver::Rebind(const ECBase::ECString& label)
+ {
+     SmartData::TokenStringObserver::Refresh();
+     this->label = label;
