@@ -7,21 +7,7 @@ template<> std::vector<unsigned int>::vector(unsigned int);
 template<> void std::vector<unsigned int>::resize(unsigned int);
 template<> void std::vector<unsigned int>::push_back(const unsigned int&);
 
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    ECDynArray(unsigned int n);
-    static T s_default;
-    static __forceinline T& At(std::vector<T>& values, unsigned int i) {
-        if (i < values.size()) return values[i];
-        return s_default;
-    }
-    __forceinline T& operator[](unsigned int i) {
-        if (i < size()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class MapLocation {
 public:

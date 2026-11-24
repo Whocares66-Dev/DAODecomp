@@ -90,15 +90,15 @@ MapPathSearch::MapPathSearch(MapObject* mapObject, unsigned int goalIndex, unsig
     Initialize(startIndex);
     unsigned int index = startIndex;
     while (PopLowestCost(&index)) {
-        ECBase::ECDynArray<unsigned int>::At(closed, index) = 1;
+        closed[index] = 1;
         if (index == goalIndex) break;
         RelaxNeighbours(index);
     }
     resultTrails.resize(0);
     if (index == goalIndex && index != startIndex) {
         do {
-            resultTrails.push_back(ECBase::ECDynArray<unsigned int>::At(reachedByTrail, index));
-            index = ECBase::ECDynArray<unsigned int>::At(predecessor, index);
+            resultTrails.push_back(reachedByTrail[index]);
+            index = predecessor[index];
         } while (index != startIndex);
     }
 }
