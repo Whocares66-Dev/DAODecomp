@@ -18,12 +18,8 @@ struct GFxTextHTMLImageTagDesc : public GFxTextImageDesc
     };
     UByte Alignment;
 
-#ifdef GFXTEXTHTMLIMAGETAGDESC_OUT_OF_LINE
-    GFxTextHTMLImageTagDesc() throw();  // 0x00985990, defined in its own unit
-#else
     GFxTextHTMLImageTagDesc() : VSpace(0), HSpace(0),
     ParaId(~0u), Alignment(Align_BaseLine) {}
-#endif
 
     size_t GetHash() const;
 

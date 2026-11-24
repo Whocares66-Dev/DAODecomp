@@ -6,32 +6,6 @@
 
 #include <string.h>
 
-GFxStream::GFxStream(GFile* inputArg, GFxLog *logArg, GFxParseControl *parseControlArg)
-{
-    BufferSize = sizeof(BuiltinBuffer);
-    pBuffer = BuiltinBuffer;
-
-    Initialize(inputArg, logArg, parseControlArg);
-}
-
-GFxStream::GFxStream(const UByte* bufferArg, UInt bufSizeArg, GFxLog *logArg, GFxParseControl *parseControlArg)
-{
-    pBuffer = const_cast<UByte*>(bufferArg);
-    if (pBuffer)
-    BufferSize = bufSizeArg;
-    else
-    BufferSize = 0;
-
-    Initialize(NULL, logArg, parseControlArg);
-
-    DataSize = BufferSize;
-    FilePos = BufferSize;
-}
-
-GFxStream::~GFxStream()
-{
-}
-
 // FUNCTION: 0x00915BA0
 void GFxStream::Initialize(GFile* inputArg, GFxLog *logArg, GFxParseControl *parseControlArg)
 {
@@ -262,8 +236,10 @@ char* GFxStream::ReadStringWithLength()
     }
 }
 
-void GFxStream::ReadToBuffer(UByte* destBufArg, UInt szArg)
+// FUNCTION: 0x00915D70
+SInt GFxStream::ReadToBuffer(UByte* destBufArg, UInt szArg)
 {
+    UInt szFromBufVar = 0;
     if (DataSize == 0)
     {
 
@@ -272,7 +248,7 @@ void GFxStream::ReadToBuffer(UByte* destBufArg, UInt szArg)
 
     if (Pos < DataSize)
     {
-        UInt szFromBufVar = GTL::gmin(szArg, DataSize - Pos);
+        szFromBufVar = GTL::gmin(szArg, DataSize - Pos);
         memmove(destBufArg, pBuffer + Pos, szFromBufVar);
         Pos += szFromBufVar;
         szArg -= szFromBufVar;
@@ -289,12 +265,14 @@ void GFxStream::ReadToBuffer(UByte* destBufArg, UInt szArg)
         SInt bytesVar = pInput->Read(destBufArg, (SInt)szArg);
 
         FilePos += (UInt) bytesVar;
+        szFromBufVar += bytesVar;
         if (bytesVar < (SInt)szArg)
         {
 
             memset(destBufArg + bytesVar, 0, szArg - bytesVar);
         }
     }
+    return szFromBufVar;
 }
 
 // FUNCTION: 0x00915E10

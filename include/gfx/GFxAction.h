@@ -6,6 +6,7 @@
 #include "GFxValue.h"
 #include "GFxObject.h"
 #include "GFxFunction.h"
+#include "GASUnknown_00934B50.h"
 
 #if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2)
 #include <wchar.h>
@@ -67,11 +68,15 @@ class GASLocalFrame : public GRefCountBase<GASLocalFrame>
     GASStringHash<GASValue> Variables;
     GPtr<GASLocalFrame> PrevFrame;
     GASObjectInterface* SuperThis;
-    GTL::ghash<GASFunctionObject*,int> LocallyDeclaredFuncs;
+    GTL::ghash_set<GASFunctionObject*> LocallyDeclaredFuncs;
+    GASEnvironment* CallEnv;
+    int CallNArgs;
+    int CallFirstArgBottomIndex;
+    GASValue CallValue0;
+    GASValue CallValue1;
 
-    GASLocalFrame() : SuperThis(0) {}
-    ~GASLocalFrame()
-    { }
+    GASLocalFrame() : SuperThis(0), CallEnv(0), CallNArgs(0), CallFirstArgBottomIndex(0) {}
+    ~GASLocalFrame();
 
     void ReleaseFramesForLocalFuncs ();
 };
@@ -352,7 +357,6 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     mutable GASStringContext StringContext;
     bool IsInvalidTarget;
 
-    GASStringHash<GASValue> Variables;
     GASPagedStack<GPtr<GASFunctionObject> > CallStack;
 
     GFxActionLogger* pASLogger;
@@ -365,24 +369,19 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
         RecursionDescr(int maxRecursionLevelArg):CurLevel(1),MaxRecursionLevel(maxRecursionLevelArg) {}
     };
 
-    typedef GTL::ghash<const void*, RecursionDescr, GTL::gidentity_hash<const void*> > RecursionGuardHash;
+    typedef GTL::ghash_uncached<const void*, RecursionDescr, GTL::gidentity_hash<const void*> > RecursionGuardHash;
 
     GTL::garray<RecursionGuardHash > RecursionGuards;
+    GTL::garray<GASUnknown_00934B50> unkB4;
+    GASValue unkC0;
+    volatile int unkD0;
+    char unkD4;
     public:
 
     GTL::garray<GPtr<GASLocalFrame> > LocalFrames;
 
-    GASEnvironment()
-    :
-    Target(0),
-    IsInvalidTarget(false),
-    pASLogger(NULL)
-    {
-
-    }
-
-    ~GASEnvironment()
-    { }
+    GASEnvironment();
+    virtual ~GASEnvironment();
 
     void SetTarget(GFxASCharacter* ptarget);
     void SetInvalidTarget(GFxASCharacter* ptarget);
@@ -394,7 +393,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     GFxLog* GetLog() const;
     bool IsVerboseAction() const;
-    bool IsVerboseActionErrors() const;
+    virtual bool IsVerboseActionErrors() const;
 
     void LogScriptError(const char* pfmt,...) const;
     void LogScriptWarning(const char* pfmt,...) const;
@@ -461,11 +460,6 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     void SetLocal(const GASString& varname, const GASValue& val);
     void AddLocal(const GASString& varname, const GASValue& val);
     void DeclareLocal(const GASString& varname);
-
-    bool GetMember(const GASString& varname, GASValue* val) const;
-    void SetMember(const GASString& varname, const GASValue& val);
-    bool DeleteMember(const GASString& name);
-    void VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, UInt visitFlags = 0) const;
 
     int GetLocalFrameTop() const { return (UInt)LocalFrames.size(); }
     void SetLocalFrameTop(UInt tArg) { GASSERT(tArg <= LocalFrames.size()); LocalFrames.resize(tArg); }

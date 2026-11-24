@@ -38,7 +38,7 @@ void Camera::VectorEase::Update(float dt)
             this->active = 0;
         }
         AlignedBuf buf;
-        void* r = this->curve.SineEaseVector(&buf, this, &this->to, this->fraction);
+        void* r = this->curve.EaseVector(&buf, this, &this->to, this->fraction);
         *(__m128*)&this->current = *(__m128*)r;
     }
 }

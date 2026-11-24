@@ -27,23 +27,6 @@ bool MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage, &OnlineFeatu
 
 // Emit the packet's proven template specializations.
 template class Messages::Private::MemberFunctionMessageHandler<ArmyControl,UsePlotActionMessage,&ArmyControl::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,&CCArea::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,AcquireAllItemsMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,AcquireItemMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,DisplayFloatyMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,DropItemMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,EquipItemMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,HideAbilityHeaderMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,PlaySoundSetEntryMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,SetQuickslotMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,SetSoundSetMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,ShowAbilityHeaderMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,SwitchWeaponSetMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,SwitchWeaponSetNowMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCCreature,UnequipItemMessage,&CCCreature::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCItem,AttachRuneToItemMessage,&CCItem::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCItem,DetachRuneFromItemMessage,&CCItem::HandleMessage>;
-template class Messages::Private::MemberFunctionMessageHandler<CCItem,RepairItemMessage,&CCItem::HandleMessage>;
 template class Messages::Private::MemberFunctionMessageHandler<CCParty,ApplyPartyPickerChangesMessage,&CCParty::HandleMessage>;
 template class Messages::Private::MemberFunctionMessageHandler<CCParty,HideAlertMessage,&CCParty::HandleMessage>;
 template class Messages::Private::MemberFunctionMessageHandler<CCParty,HideUberAlertMessage,&CCParty::HandleMessage>;

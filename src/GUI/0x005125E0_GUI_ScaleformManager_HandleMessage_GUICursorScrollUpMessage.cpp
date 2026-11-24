@@ -1,13 +1,10 @@
 // Candidate for 0x005125E0 GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage. Check: python tools/daocheck.py <this file>
 
-template<class T> class vector {
-public:
-    bool empty();
-    T& back();
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    int pad[4];
-};
+class GuiMovie;
+#include "ECBase/ECDynArray.h"
+// out of line in the exe
+template<> bool std::vector<GuiMovie*>::empty() const;
+template<> GuiMovie*& ECBase::ECDynArray<GuiMovie*>::Back();
 
 class GuiMovie;
 
@@ -93,7 +90,7 @@ public:
     char pad0[0x15];
     bool running;
     char pad1[0x80 - 0x16];
-    vector<GuiMovie*> hoveredMovies;
+    ECBase::ECDynArray<GuiMovie*> hoveredMovies;
     bool HandleMessage_GUICursorScrollUpMessage(int message);
     static int* MouseToViewport(int* p);
 };
@@ -103,7 +100,7 @@ public:
 bool GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage(int message) {
     if (running) {
         if (!hoveredMovies.empty()) {
-            GuiMovie* movie = hoveredMovies.back();
+            GuiMovie* movie = hoveredMovies.Back();
             if (movie != 0) {
                 int p[2];
                 MouseToViewport(p);

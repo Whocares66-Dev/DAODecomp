@@ -36,7 +36,7 @@ class GFxExporterInfoImpl
 
     public:
 
-    GFxExporterInfoImpl()
+    GFxExporterInfoImpl() throw()
     {
         SI.Format = GFxLoader::File_Unopened;
         SI.pSWFName = 0;
@@ -108,7 +108,7 @@ struct GFxSWFProcessInfo
     UInt32 FileEndPos;
     GFxMovieHeaderData Header;
 
-    GFxSWFProcessInfo() : Stream(0, 0, 0) { }
+    GFxSWFProcessInfo() throw();
 
     bool Initialize(GFile *pfile, GFxLog *plog,
     GFxParseControl* pparseControl, bool parseMsg = 0);

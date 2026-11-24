@@ -1,14 +1,8 @@
 #include "CGameObject.h"
 #include "SEffectsHolder.h"
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wchar_t buf[8];
-    int pad[3];
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
 
 __declspec(align(16)) struct Quat4 {
     union {

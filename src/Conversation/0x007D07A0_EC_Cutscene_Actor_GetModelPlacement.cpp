@@ -4,11 +4,7 @@ namespace LookAt {
 int __cdecl GetModelEyePlacement(void* cfg, void* model, void* outPos, void* outRot, void* outUp, void* aimInfo);
 }
 
-namespace Math {
-namespace Vector4f {
-void* __cdecl UnitW();
-}
-}
+#include "Math/VectorUA4f.h"
 
 namespace EC {
 namespace Cutscene {
@@ -47,7 +43,7 @@ void EC::Cutscene::Actor::GetModelPlacement(float* position, float* rotation, fl
             rotation[3] = p[3];
         }
         if (third != 0) {
-            float* p = (float*)Math::Vector4f::UnitW();
+            const float* p = (const float*)Math::VectorUA4f::UnitW();
             third[0] = p[0];
             third[1] = p[1];
             third[2] = p[2];

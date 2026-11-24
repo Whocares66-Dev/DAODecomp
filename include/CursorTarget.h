@@ -1,35 +1,17 @@
 #pragma once
-
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    Vector4f() : x(0), y(0), z(0) {}
-};
-}
-
 #define DAOH_NOUNION
 #define DAOH_HAS_Math_Vector4f
+
+#include "Math/Vector4f.h"
+#include "SmartData/Attribute.h"
+#include "ECBase/ECString.h"
 #include <GameModeExplore.h>
 
-#include "VC8StringOperations.h"
-
-namespace SmartData {
-struct NoMemberLookup;
-struct InternalStorage;
-struct ObserverNotification;
-template <class T, class A, class B, class C>
-class Attribute {
-public:
-    int unk0[4];
-    Attribute(const int& initial);
-    ~Attribute();
-};
-}
-
-class CursorTarget : public SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
+class CursorTarget {
 public:
     CursorTarget();
     ~CursorTarget();
+    SmartData::Attribute<int> attr;  // +0x0 (the constructor 0x0070C520 calls the attribute constructor on this, and stores no vftable)
     int areaRow;  // +0x10 own, 1 files; also: int32_t areaRow (structs.csv, 1 files)
     int shape;  // +0x14 own, 1 files; also: int32_t shape (structs.csv, 1 files)
     float size;  // +0x18 own, 1 files
@@ -42,5 +24,7 @@ public:
     int targetType;  // +0x4C own, 1 files; also: int32_t targetType (structs.csv, 1 files)
     int caster;  // +0x50 own, 1 files; also: ObjectId caster (structs.csv, 1 files)
     char pad_0054[0x14];  // +0x54 unproven
-    std::wstring unk68;  // +0x68 own, 2 files
+    ECBase::ECString unk68;  // +0x68 own, 2 files
 };
+
+typedef char CursorTarget_areaRow_at_0x10[sizeof(SmartData::Attribute<int>) == 0x10 ? 1 : -1];

@@ -310,32 +310,9 @@ class ArmyControl {
 public:
     bool HandleMessage(const ::UsePlotActionMessage& message);
 };
-class CCArea {
-public:
-    bool HandleMessage(const ::OnMinimapScaleChangedMessage& message);
-};
-class CCCreature {
-public:
-    bool HandleMessage(const ::AcquireAllItemsMessage& message);
-    bool HandleMessage(const ::AcquireItemMessage& message);
-    bool HandleMessage(const ::DisplayFloatyMessage& message);
-    bool HandleMessage(const ::DropItemMessage& message);
-    bool HandleMessage(const ::EquipItemMessage& message);
-    bool HandleMessage(const ::HideAbilityHeaderMessage& message);
-    bool HandleMessage(const ::PlaySoundSetEntryMessage& message);
-    bool HandleMessage(const ::SetQuickslotMessage& message);
-    bool HandleMessage(const ::SetSoundSetMessage& message);
-    bool HandleMessage(const ::ShowAbilityHeaderMessage& message);
-    bool HandleMessage(const ::SwitchWeaponSetMessage& message);
-    bool HandleMessage(const ::SwitchWeaponSetNowMessage& message);
-    bool HandleMessage(const ::UnequipItemMessage& message);
-};
-class CCItem {
-public:
-    bool HandleMessage(const ::AttachRuneToItemMessage& message);
-    bool HandleMessage(const ::DetachRuneFromItemMessage& message);
-    bool HandleMessage(const ::RepairItemMessage& message);
-};
+class CCArea;
+class CCCreature;
+class CCItem;
 class CCParty {
 public:
     bool HandleMessage(const ::ApplyPartyPickerChangesMessage& message);

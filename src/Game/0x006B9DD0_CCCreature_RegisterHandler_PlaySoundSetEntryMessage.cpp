@@ -1,6 +1,7 @@
 // Candidate for 0x006B9DD0 CCCreature::RegisterHandler_PlaySoundSetEntryMessage.
 #include "PlaySoundSetEntryMessage.h"
 #include "MessageRegistry.h"
+#include "CCCreature.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 namespace Registration {

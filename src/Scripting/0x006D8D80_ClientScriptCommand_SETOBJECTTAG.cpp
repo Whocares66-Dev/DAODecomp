@@ -1,16 +1,9 @@
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    char pad[20];
-    unsigned int size;
-    char pad2[4];
-    wstring();
-    ~wstring();
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
 
 namespace ECBase {
 class ECString;
@@ -58,7 +51,7 @@ int ClientScriptCommand::SETOBJECTTAG(int commandId, int argumentCount)
         return -0x27f;
     CCModule* module = g_clientExoApp->GetModule();
     CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
-    if (tag.size > 0 && obj != 0 && module != 0) {
+    if ( tag.size() > 0 && obj != 0 && module != 0) {
         if ((CCObject*)obj->vf18() != 0) {
             int value = obj->CGameObject_data.Get();
             CCObject* o = (CCObject*)obj->vf18();
