@@ -1,8 +1,6 @@
 #include "../../include/GraphicsStructures/MeshBuilderGFF.h"
 #include "Resources.h"
-#define wstring MeshWString
 #include "GraphicsStructures/Mesh.h"
-#undef wstring
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 namespace Multithreading {

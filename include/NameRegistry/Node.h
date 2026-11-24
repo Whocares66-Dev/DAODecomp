@@ -8,7 +8,7 @@
 namespace NameRegistry {
 class Node {
 public:
-    std::wstring name;
+    ECBase::ECString name;
     Resources* res;
     int pad1[7];
     ~Node();

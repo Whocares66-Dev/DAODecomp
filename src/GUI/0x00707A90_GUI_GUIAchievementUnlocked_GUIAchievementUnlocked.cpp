@@ -1,13 +1,9 @@
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Isolate the legacy dependency stand-ins supplied by Resources.h.
-#define wstring ResourceHeaderWString
-#define ECString ResourceHeaderECString
 #define Stub ResourceHeaderStub
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #undef Stub
-#undef ECString
-#undef wstring
 #undef GetClassInfo
 #undef RegisterClass
 namespace ECBase { template<class T> struct ECHashParams {}; template<class K, class V, class P> struct ECHashMap {}; }

@@ -1,0 +1,23 @@
+#pragma once
+
+class CVirtualMachine;
+
+// The script VM's operand stack (0x18 bytes; CVirtualMachine embeds one at +0x1738). Layout and members from the exe
+// (structs.csv: PushCell 0x00A2D420 reads sp/capacity/tags/values; the machine's constructor stores owner).
+class CVirtualMachineStack {
+public:
+    int sp;                    // +0x0 cell count
+    int bp;                    // +0x4
+    int capacity;              // +0x8
+    int* tags;                 // +0xC cell types
+    int* values;               // +0x10 cell values
+    CVirtualMachine* owner;    // +0x14
+
+    int GetDword_0x0();        // 0x004621C0, the linker-folded `mov eax,[ecx]` getter (reads sp)
+    void CopyCellValue(int sourceIndex, int destIndex, void* sourceStack);           // 0x00A2D610
+    void ClearCell(int index);                                                       // 0x00A2F300
+    void Clear();                                                                    // 0x00A2F330
+    void Truncate(int count);                                                        // 0x00A2F390
+    void SaveStack(CVirtualMachineStack* source, int count, int start);              // 0x00A2FB90
+};
+typedef char CVirtualMachineStack_size[sizeof(CVirtualMachineStack) == 0x18 ? 1 : -1];

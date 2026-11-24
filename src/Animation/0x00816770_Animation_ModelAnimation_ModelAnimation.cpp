@@ -16,7 +16,7 @@ public:
     void Load();
 private:
     int basePadding;
-    std::wstring name;
+    ECBase::ECString name;
     int unk28;
     unsigned char flag2c;
     unsigned char flag2d;

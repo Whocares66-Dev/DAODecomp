@@ -1,19 +1,14 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #include <windows.h>
-#define wstring ECBaseWString
 #include "ECBase/ECString.h"
-#undef wstring
 // These headers carry independent legacy dependency declarations.
-#define wstring GffReaderWString
 #define _interlockedbittestandset intrin_bittestandset
 #define _interlockedbittestandreset intrin_bittestandreset
 #include "Gff4/StructReader.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#undef wstring
 #include "CRules.h"
 #include "C2DASource.h"
-#define ECString ResourceECString
 #define CClientExoApp ResourceClientExoApp
 #define g_clientExoApp g_resourceClientExoApp
 #define Stub ResourceStub
@@ -21,14 +16,13 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef Stub
 #undef g_clientExoApp
 #undef CClientExoApp
-#undef ECString
 inline Resources::~Resources() { Release(); }
 class LocString {
     public:
     int unk0, stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag,hasText,isLiteral,pad27;
-    std::wstring* GetText();
+    ECBase::ECString* GetText();
     bool HasText();
     void SetText(const wchar_t*);
 };
@@ -52,16 +46,16 @@ namespace ECBase {
 }
 class Journal {
     public:
-    std::wstring GetStoryPlotResRef();
+    ECBase::ECString GetStoryPlotResRef();
     void SetStoryText(LocString*);
-    void AddPlotDestination(const std::wstring&,const std::wstring&,bool);
-    void RemovePlotDestination(const std::wstring&,const std::wstring&);
+    void AddPlotDestination(const ECBase::ECString&,const ECBase::ECString&,bool);
+    void RemovePlotDestination(const ECBase::ECString&,const ECBase::ECString&);
     bool IsInPlotGroups(void*);
-    bool IsInPlotList(const std::wstring&);
-    bool IsInCompletedPlots(const std::wstring&);
+    bool IsInPlotList(const ECBase::ECString&);
+    bool IsInCompletedPlots(const ECBase::ECString&);
     void UpdateCodexEntry(void*,int,void*,bool,bool,bool);
-    void AddEntry(const std::wstring&,const LocString&,const LocString&,const std::wstring&,const std::wstring&,const std::wstring&);
-    void UpdateEntry(const std::wstring&,const LocString&,const LocString&,const std::wstring&,const std::wstring&,const std::wstring&,const std::wstring&,const bool&,const bool&);
+    void AddEntry(const ECBase::ECString&,const LocString&,const LocString&,const ECBase::ECString&,const ECBase::ECString&,const ECBase::ECString&);
+    void UpdateEntry(const ECBase::ECString&,const LocString&,const LocString&,const ECBase::ECString&,const ECBase::ECString&,const ECBase::ECString&,const ECBase::ECString&,const bool&,const bool&);
     void CompletePlot(void*,bool);
 };
 class Notifications {
@@ -76,7 +70,7 @@ class CCParty {
 };
 class TutorialControl {
     public:
-    void AddTutorial(std::wstring,int);
+    void AddTutorial(ECBase::ECString,int);
 };
 class CCModule {
     public:
@@ -108,13 +102,13 @@ class StringTemporary {
     int storage[7];
     public:
     __forceinline StringTemporary(const wchar_t* const& text) {
-        reinterpret_cast<std::wstring*>(storage)->std::wstring::wstring(text);
+        reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(text);
     }
     __forceinline ~StringTemporary() {
-        reinterpret_cast<std::wstring*>(storage)->std::wstring::~wstring();
+        reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::~ECString();
     }
-    __forceinline operator const std::wstring&() const {
-        return *reinterpret_cast<const std::wstring*>(storage);
+    __forceinline operator const ECBase::ECString&() const {
+        return *reinterpret_cast<const ECBase::ECString*>(storage);
     }
 };
 class Plots {
@@ -136,17 +130,17 @@ class Plots {
     int GetPlotEntryType(unsigned);
     int GetPlotPriority(unsigned);
     int GetFlagAssistCount(unsigned,int);
-    std::wstring GetFlagAssistTag(unsigned,int,unsigned);
+    ECBase::ECString GetFlagAssistTag(unsigned,int,unsigned);
     bool GetFlagAssistAdvancesPlot(unsigned,int,unsigned);
     const wchar_t* GetFlagAreaLocationTag(unsigned,int);
     LocString GetFlagJournalText(unsigned,int);
     bool GetFlagEndsPlot(unsigned,unsigned);
     const wchar_t* GetFlagOfferID(unsigned,int);
-    std::wstring GetParentPlot(unsigned);
+    ECBase::ECString GetParentPlot(unsigned);
     LocString GetPlotName(unsigned);
     bool GetStoredFlag(const unsigned*,unsigned);
     void SetStoredFlag(unsigned*,unsigned,bool);
-    bool RunPlotScript(int,const std::wstring&,const std::wstring&,const std::wstring&,int,int,int,unsigned char,unsigned char);
+    bool RunPlotScript(int,const ECBase::ECString&,const ECBase::ECString&,const ECBase::ECString&,int,int,int,unsigned char,unsigned char);
     bool IsCodexType(int);
     bool IsTutorialType(int);
 };
@@ -173,7 +167,7 @@ void PlotManager::SetPlotFlag(void* guid,int flag,bool value,bool callScript,uns
     if (!plots.HasFlag(entry->index,flag)) return;
     const wchar_t* script=plots.GetPlotScript(entry->index);
     const wchar_t* plotGuid=plots.GetPlotGuid(entry->index);
-    std::wstring resref(plots.GetPlotTemplateResRef(entry->index));
+    ECBase::ECString resref(plots.GetPlotTemplateResRef(entry->index));
     int type=plots.GetPlotEntryType(entry->index);
     int priority=plots.GetPlotPriority(entry->index);
     old=((Plots*)this)->GetStoredFlag(entry->words,flag);
@@ -185,7 +179,7 @@ void PlotManager::SetPlotFlag(void* guid,int flag,bool value,bool callScript,uns
         if(value) {
             int count=plots.GetFlagAssistCount(entry->index,flag);
             for(int i=0;i<count;++i) {
-                std::wstring tag=plots.GetFlagAssistTag(entry->index,flag,i);
+                ECBase::ECString tag=plots.GetFlagAssistTag(entry->index,flag,i);
                 if(plots.GetFlagAssistAdvancesPlot(entry->index,flag,i)) journal->AddPlotDestination(tag,StringTemporary(plots.GetPlotGuid(entry->index)),true);
                 else journal->RemovePlotDestination(tag,StringTemporary(plots.GetPlotGuid(entry->index)));
             }
@@ -194,14 +188,14 @@ void PlotManager::SetPlotFlag(void* guid,int flag,bool value,bool callScript,uns
     }
     if(value) {
         if(type==2) {
-            std::wstring story(plots.GetPlotTemplateResRef(entry->index));
+            ECBase::ECString story(plots.GetPlotTemplateResRef(entry->index));
             if (((ECBase::ECString&)story)==(ECBase::ECString&)journal->GetStoryPlotResRef()) {
                 LocString text=plots.GetFlagJournalText(entry->index,flag);
                 journal->SetStoryText(&text);
             }
         }
         if(value!=old) {
-            std::wstring area(plots.GetFlagAreaLocationTag(entry->index,flag));
+            ECBase::ECString area(plots.GetFlagAreaLocationTag(entry->index,flag));
             LocString text=plots.GetFlagJournalText(entry->index,flag);
             bool normal=true;
             if(type==12) {
@@ -211,18 +205,18 @@ void PlotManager::SetPlotFlag(void* guid,int flag,bool value,bool callScript,uns
                     typedef int (__thiscall *RowCountQuery)(C2DASource*);
                     int count=reinterpret_cast<RowCountQuery>((*reinterpret_cast<void***>(table))[5])(table);
                     for(int i=0;i<count;++i) {
-                        std::wstring s;
+                        ECBase::ECString s;
                         int n;
                         if(table->GetStringByRowIndex(i,0x67cf4c46,&s) && ((ECBase::ECString&)resref)==(ECBase::ECString&)s && (n=0,table->GetIntByRowIndex(i,0x9623699d,&n)) && n==flag) normal=false;
                     }
                 }
             }
             if(type==1 || (type==12 && normal)) {
-                std::wstring parent=plots.GetParentPlot(entry->index);
+                ECBase::ECString parent=plots.GetParentPlot(entry->index);
                 LocString name=plots.GetPlotName(entry->index);
-                std::wstring offer(plots.GetFlagOfferID(entry->index,flag));
-                if(!name.GetText()->size) name.SetText((const wchar_t*)&resref);
-                bool group=!parent.size || journal->IsInPlotGroups(&parent);
+                ECBase::ECString offer(plots.GetFlagOfferID(entry->index,flag));
+                if(name.GetText()->empty()) name.SetText((const wchar_t*)&resref);
+                bool group=parent.empty() || journal->IsInPlotGroups(&parent);
                 bool alerted=false;
                 bool ends=plots.GetFlagEndsPlot(entry->index,flag);
                 if(!journal->IsInPlotList(resref) && group && type!=12 && (priority==1 || priority==0) && text.HasText() && !ends) {
@@ -254,7 +248,7 @@ void PlotManager::SetPlotFlag(void* guid,int flag,bool value,bool callScript,uns
                 journal->UpdateCodexEntry(&resref,flag,&text,true,notify,uber);
             }
             if(((Plots*)this)->IsTutorialType(type)) {
-                if(g_ClientOptions->option.GetByte_0xC()) g_clientExoApp->GetModule()->GetTutorialControl()->AddTutorial(*(std::wstring*)guid,flag);
+                if(g_ClientOptions->option.GetByte_0xC()) g_clientExoApp->GetModule()->GetTutorialControl()->AddTutorial(*(ECBase::ECString*)guid,flag);
                 if(HasFlag(guid,flag+1)) SetPlotFlag(guid,flag+1,true,false,-1);
             }
         }

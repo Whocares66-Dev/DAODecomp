@@ -2,9 +2,7 @@
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define _Tree ECStdTree
 #define _Tree_const_iterator ECStdTreeIterator
-#define wstring ECWString
 #include "ECBase/ECString.h"
-#undef wstring
 #undef _Tree
 #undef _Tree_const_iterator
 #undef _interlockedbittestandset
@@ -13,32 +11,28 @@
 #undef _Tree
 #undef _Tree_const_iterator
 #define std BuilderStd
-#define ECBase BuilderECBase
 #define Stub BuilderStub
 #define MaterialObject BuilderMaterialObject
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #undef MaterialObject
 #undef Stub
-#undef ECBase
 #undef std
 #define std ResourceStd
-#define ECBase ResourceECBase
 #define Stub ResourceStub
 #include "Resources.h"
 #undef Stub
-#undef ECBase
 #undef std
 #include "ResourceHandle.h"
 
 void __cdecl _invalid_parameter_noinfo();
 typedef std::_Tree<int, RefHandle> MaterialTree;
-typedef std::_Tree<std::wstring, RefHandle> FootprintTree;
+typedef std::_Tree<ECBase::ECString, RefHandle> FootprintTree;
 struct ReloadState : public std::_Tree_const_iterator<int> { bool flag; };
-struct MaterialIterator { std::_Tree_const_iterator<std::wstring, RefHandle> it; bool flag; };
+struct MaterialIterator { std::_Tree_const_iterator<ECBase::ECString, RefHandle> it; bool flag; };
 extern int DAT_00c3092c;
 extern int DAT_00AF046C;
 class Resource;
-class Stub { public: Stub* GetDword_0x0(); ECBase::ECString* GetAddress_0x1C(); void AssignWString_0x1C(const std::wstring*); };
+class Stub { public: Stub* GetDword_0x0(); ECBase::ECString* GetAddress_0x1C(); void AssignWString_0x1C(const ECBase::ECString*); };
 
 class XMLParserBase { public: virtual void dummy(); virtual void Parse(); };
 
@@ -141,12 +135,12 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int* first, int* second
         iter.it.node = node;
         iter.flag = cur;
         do {
-            const std::wstring* key;
+            const ECBase::ECString* key;
             if (cur) {
                 if (!tree) _invalid_parameter_noinfo();
                 if (node == tree->head) _invalid_parameter_noinfo();
                 key = &node->key;
-            } else key = (const std::wstring*)&self->unk10;
+            } else key = (const ECBase::ECString*)&self->unk10;
             *out += key->length * sizeof(wchar_t);
             const RefHandle* handle;
             if (cur) {
@@ -163,7 +157,7 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int* first, int* second
             }
             if (!cur) break;
             iter.it._Inc();
-            std::_Tree_const_iterator<std::wstring, RefHandle> end = ((FootprintTree*)&self->IMemoryFootprint_data)->end();
+            std::_Tree_const_iterator<ECBase::ECString, RefHandle> end = ((FootprintTree*)&self->IMemoryFootprint_data)->end();
             tree = static_cast<FootprintTree* volatile&>(iter.it.container);
             if (!tree || tree != end.container) _invalid_parameter_noinfo();
             node = iter.it.node;
@@ -183,12 +177,12 @@ Multithreading::SynchSafePointer<int> Graphics::MaterialObjectManager::Find(void
 
 // From src/Rendering/0x004F72D0_Graphics_MaterialObjectManager_Load.cpp
 // FUNCTION: 0x004F72D0
-Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager::Load(const std::wstring* name)
+Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager::Load(const ECBase::ECString* name)
 {
-    std::wstring a(*name);
-    std::wstring b(*name);
+    ECBase::ECString a(*name);
+    ECBase::ECString b(*name);
     if (a.size > 3) {
-        std::wstring sub = a.substr(a.size - 4, ~0u);
+        ECBase::ECString sub = a.substr(a.size - 4, ~0u);
         if (!((ECBase::ECString*)&sub)->EqualsNoCase(L".mao")) {
             a = a + L".mao";
             b = a;
@@ -203,7 +197,7 @@ Multithreading::SynchSafePointer<int> __stdcall Graphics::MaterialObjectManager:
         a = b;
         res = Resources::Find(&a, DAT_00AF046C);
     }
-    std::wstring name2(*name);
+    ECBase::ECString name2(*name);
     Multithreading::SynchSafePointer<int> obj(0);
     if (res.resource) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

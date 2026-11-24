@@ -8,11 +8,9 @@ namespace TreeLegacyStd { using std::pair; }
 #define Vector3 SceneVector3
 #include "Renderer/LightManagerDefault.h"
 #undef Vector3
-#define wstring WindWString
 #define ECDynArray WindDynArray
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #undef ECDynArray
-#undef wstring
 #undef std
 
 __forceinline Math::VectorUA4f::VectorUA4f() {}

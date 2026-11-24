@@ -15,9 +15,9 @@ int ScriptDebugger::LoadResource(void* name, void* outData, void* outSize, void*
     } else {
         s = (const wchar_t*)((char*)name + 4);
     }
-    std::wstring local2c(s);
+    ECBase::ECString local2c(s);
     if (owner != 0) {
-        local2c.append(*(const std::wstring*)((char*)owner + 0x20));
+        local2c.append(*(const ECBase::ECString*)((char*)owner + 0x20));
     }
     *(Resources*)this = Resources::Find(&local2c, DAT_00AF046C);
     if (*(int*)this == 0) {

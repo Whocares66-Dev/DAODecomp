@@ -33,7 +33,7 @@ class CutscenePlayer {
 public:
     struct BindRecord;
 
-    CutscenePlayer(Gff4::StructReader* gff4Struct, const std::wstring& name);
+    CutscenePlayer(Gff4::StructReader* gff4Struct, const ECBase::ECString& name);
     void Load(Gff4::StructReader* gff4Struct, bool loadResources);
 
     CCArea* area;
@@ -47,8 +47,8 @@ public:
     Graphics::ISceneInstance* savedScene;
     float savedShadowRangeSq;
     bool lightOcclusion;
-    std::wstring unk2C;
-    std::wstring stageResRef;
+    ECBase::ECString unk2C;
+    ECBase::ECString stageResRef;
     __declspec(align(16)) Math::Vector4f viewPosition;
     Quaternion viewOrientation;
     float viewFov;
@@ -60,7 +60,7 @@ public:
     Resources field0xC0;
     void* stageData;
     unsigned int stageSize;
-    std::wstring endScript;
+    ECBase::ECString endScript;
     int speakingLines;
     std::vector<BindRecord> bindRecords;
     std::vector<unsigned int> usedObjectIds;
@@ -76,14 +76,14 @@ public:
     bool stageAtCurrentLocation;
     bool unk11E;
     unsigned int stageSpeakerId;
-    std::wstring animatic;
-    std::wstring blendtree;
-    std::wstring blendtreeName;
+    ECBase::ECString animatic;
+    ECBase::ECString blendtree;
+    ECBase::ECString blendtreeName;
     int unk178;
     int henchmanCounter;
     __declspec(align(16)) Math::Vector4f conversationTurnOffset;
     std::vector<float> skipMarkers;
-    std::vector<std::wstring> soundProjects;
+    std::vector<ECBase::ECString> soundProjects;
     float jumpTarget;
     bool skipped;
     std::vector<ResourceHandle> preloads;
@@ -92,7 +92,7 @@ public:
     std::vector<EC::Cutscene::Curve*> lodCurves;
     __declspec(align(16)) Math::Vector4f lodOriginPos;
     Quaternion lodOriginOri;
-    std::wstring henchmanTag;
+    ECBase::ECString henchmanTag;
     EC::Cutscene::Actor* henchmanActor;
     struct {
         unsigned int* entries;
@@ -109,7 +109,7 @@ public:
 };
 
 // FUNCTION: 0x007E2A70
-CutscenePlayer::CutscenePlayer(Gff4::StructReader* gff4Struct, const std::wstring& name)
+CutscenePlayer::CutscenePlayer(Gff4::StructReader* gff4Struct, const ECBase::ECString& name)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f),
       lastFrame(0), ended(false), scene(0), savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq),
       lightOcclusion(false), unk2C(), stageResRef(),

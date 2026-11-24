@@ -1,11 +1,5 @@
 #include <windows.h>
-// Supply the two out-of-line operations missing from this header without
-// changing either class layout. The trailing [7] becomes a typedef.
-#define pad pad[7]; wstring& operator=(const wstring& other); typedef int HeaderPadArray
-#define Clear() Clear(); void SaveStack(CVirtualMachineStack* src, int localsBytes, int globalsBytes)
 #include "CVirtualMachineScript.h"
-#undef Clear
-#undef pad
 
 class CVirtualMachine;
 class Stub;
@@ -25,7 +19,6 @@ public:
     CVirtualMachineScript scripts[10];// +0x68
     int pad1[(0x1738 - 0x68 - 0x240 * 10) / 4];
     CVirtualMachineStack stack;       // +0x1738
-    char stackStorage[0x17];          // stack occupies 0x18 bytes
     int returnDepth;                  // +0x1750
     int levelBaseDepth;               // +0x1754
     int pad3;                         // +0x1758
@@ -44,7 +37,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript** out)
     s->unk214 = 0;
     CVirtualMachineScript* t = *(CVirtualMachineScript* volatile*)out;
     t->startAddress = resumeAddress;
-    (*out)->savedSp = ((Stub*)&stack)->GetDword_0x0();
+    (*out)->savedSp = stack.GetDword_0x0();
     CVirtualMachineStack* st = (CVirtualMachineStack*)::operator new(0x18);
     (*out)->savedStack = st ? (CVirtualMachineStack*)((Stub*)st)->ClearFiveDwords() : 0;
     *(CVirtualMachine**)((char*)(*out)->savedStack + 0x14) = this;

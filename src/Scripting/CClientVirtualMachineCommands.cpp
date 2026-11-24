@@ -140,9 +140,9 @@ int CClientVirtualMachineCommands::ExecuteCommand(int commandId, int parameterCo
 
 // From src/Scripting/0x006D27F0_CClientVirtualMachineCommands_GetGameDefinedStructureName.cpp
 // FUNCTION: 0x006D27F0
-std::wstring CClientVirtualMachineCommands::GetGameDefinedStructureName(int type)
+ECBase::ECString CClientVirtualMachineCommands::GetGameDefinedStructureName(int type)
 {
-    return std::wstring("");
+    return ECBase::ECString("");
 }
 
 // From src/Scripting/0x006D2820_CClientVirtualMachineCommands_DescribeGameDefinedStructure.cpp
@@ -213,15 +213,12 @@ void CClientVirtualMachineCommands::ReportMessage(void* text)
 // FUNCTION: 0x006D9900
 void CClientVirtualMachineCommands::LogScriptOutput(void* message, int logChannel)
 {
-    std::wstring text;
+    ECBase::ECString text;
     text = "Client Script Output \t";
-    text.append(message);
+    text.append(*(const ECBase::ECString*)message);
     Stub::ReturnFalse();
     if (EngineServices::Get() != 0) {
-        const wchar_t* s = text.storage.ptr;
-        if (text.capacity < 8)
-            s = text.storage.buf;
-        ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls", s);
+        ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls", text.c_str());
     }
 }
 

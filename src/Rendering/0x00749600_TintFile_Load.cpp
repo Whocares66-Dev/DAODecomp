@@ -10,7 +10,7 @@
 
 inline Resources::~Resources() { Release(); }
 
-class TintBlock : public std::wstring {
+class TintBlock : public ECBase::ECString {
 public:
     Math::VectorUA4f f1c;
     Math::VectorUA4f f2c;
@@ -40,13 +40,13 @@ __declspec(align(16)) struct Vec4Aligned {
 
 class TintFile {
 public:
-    bool Load(TintBlock* block, std::wstring* name);
+    bool Load(TintBlock* block, ECBase::ECString* name);
 };
 
 // FUNCTION: 0x00749600
-bool TintFile::Load(TintBlock* block, std::wstring* name)
+bool TintFile::Load(TintBlock* block, ECBase::ECString* name)
 {
-    if (name->size != 0) {
+    if (!name->empty()) {
         Resources res = Resources::Find(name, DAT_00AF046C);
         if (res.resource != 0) {
             unsigned __int64 viewStorage;

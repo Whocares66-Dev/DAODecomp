@@ -1,9 +1,7 @@
 // Candidate for 0x00752110 CCPlaceable::CCPlaceable(const CCPlaceable&). Check: python tools/daocheck.py <this file>
 
-#define wstring LibraryWstring
 #include <vector>
 #include <hash_map>
-#undef wstring
 #define _interlockedbittestandset _intrin_interlockedbittestandset
 #define _interlockedbittestandreset _intrin_interlockedbittestandreset
 #include <intrin.h>
@@ -112,7 +110,7 @@ public:
 struct LocString {
     unsigned char resolved;
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
@@ -142,7 +140,7 @@ public:
     unsigned short appearance;
     ResRef artMode;
     ResRef field533;
-    std::wstring keyName;
+    ECBase::ECString keyName;
     LocString locString590;
     LocString locPopupText;
     int pickLock;

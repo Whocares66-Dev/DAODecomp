@@ -33,7 +33,7 @@ public:
     virtual ~ModelAnimation();
     virtual void GetMemoryFootprint(int* bytes, int* other);
     int pad8;
-    std::wstring name;
+    ECBase::ECString name;
     char pad28[8];
     Resources r30;
     Resources r34;

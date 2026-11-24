@@ -11,13 +11,14 @@ class ResourceStringTemporary {
     int storage[7];
 public:
     __forceinline ResourceStringTemporary(const wchar_t* const& text) {
-        reinterpret_cast<std::wstring*>(storage)->std::wstring::wstring(text);
+        reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString(text);
+
     }
     __forceinline ~ResourceStringTemporary() {
-        reinterpret_cast<std::wstring*>(storage)->std::wstring::~wstring();
+        reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::~ECString();
     }
-    __forceinline std::wstring* operator&() {
-        return reinterpret_cast<std::wstring*>(storage);
+    __forceinline ECBase::ECString* operator&() {
+        return reinterpret_cast<ECBase::ECString*>(storage);
     }
 };
 // From src/Resources/0x00402100_Resources_LoadCoreRimFiles.cpp
@@ -106,9 +107,9 @@ int Resources::UnlockSource()
 
 // From src/Resources/0x004D55A0_Resources_GetSourceName.cpp
 // FUNCTION: 0x004D55A0
-std::wstring Resources::GetSourceName()
+ECBase::ECString Resources::GetSourceName()
 {
-    std::wstring result;
+    ECBase::ECString result;
     if (resource != 0 && resource->source != 0)
         result = resource->source->name;
     return result;
@@ -143,7 +144,7 @@ void* Resources::Data()
         if (result != 0)
             return result;
     }
-    std::wstring name;
+    ECBase::ECString name;
     int state = resource->UpdateLoadState();
     ECBase::ECString* str = (ECBase::ECString*)&name;
     switch (state)
@@ -179,9 +180,9 @@ int Resources::Size()
 
 // From src/Resources/0x004D57D0_Resources_GetName.cpp
 // FUNCTION: 0x004D57D0
-std::wstring Resources::GetName()
+ECBase::ECString Resources::GetName()
 {
-    std::wstring result;
+    ECBase::ECString result;
     if ((unsigned char)LockSource())
     {
         result = resource->name;
@@ -307,9 +308,9 @@ Resources Resources::Find(void* name, unsigned int mode)
 
 // From src/Resources/0x005D4550_Resources_BuildModulePath.cpp
 // FUNCTION: 0x005D4550
-std::wstring __stdcall Resources::BuildModulePath(const std::wstring& name, unsigned char forWrite)
+ECBase::ECString __stdcall Resources::BuildModulePath(const ECBase::ECString& name, unsigned char forWrite)
 {
- std::wstring result;
+ ECBase::ECString result;
  AddInsManager* mgr = EclipseGame::Get()->GetAddInManager();
  if (mgr->IsModuleAddInEnabled(name) == true) {
   bool a, b, flag;
@@ -338,10 +339,10 @@ void* __stdcall Resources::BuildPackagePath(void* out, void* name)
 
 // From src/Resources/0x005D5DD0_Resources_BuildPackageFolder.cpp
 // FUNCTION: 0x005D5DD0
-std::wstring __stdcall Resources::BuildPackageFolder(const std::wstring& package, const std::wstring& alias)
+ECBase::ECString __stdcall Resources::BuildPackageFolder(const ECBase::ECString& package, const ECBase::ECString& alias)
 {
-    std::wstring path = BuildPackagePath(package);
-    if (alias.size != 0)
+    ECBase::ECString path = BuildPackagePath(package);
+    if (alias.size() != 0)
         path.append(ECFileAccess::Aliases::Get()->Find(alias));
     else
         path.append(L"\\");

@@ -40,7 +40,7 @@ public:
 class CCCreatureMember9A4 : public CCCreatureMember9A4Base {
 public:
     ~CCCreatureMember9A4();
-    std::wstring name28;
+    ECBase::ECString name28;
     Resources res44;
 };
 

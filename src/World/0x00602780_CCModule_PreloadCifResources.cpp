@@ -5,7 +5,7 @@ namespace ECBase {
 class ECString;
 template<class T> class ECDynArray {
 public:
-    static std::wstring s_default;
+    static ECBase::ECString s_default;
 };
 }
 
@@ -69,15 +69,15 @@ public:
 
 // FUNCTION: 0x00602780
 void CCModule::PreloadCifResources(void* name) {
-    std::vector<std::wstring> unused(0);
+    std::vector<ECBase::ECString> unused(0);
     if (EclipseGame::Get()) {
-        std::vector<std::wstring> names(0);
+        std::vector<ECBase::ECString> names(0);
         ((CifInterfaces::AddInsManager*)EclipseGame::Get()->GetAddInManager())->CollectEnabledAddInNames(name, 1, &names);
         unsigned i = 0;
         while (i < names.count()) {
             {
                 Resources r;
-                std::wstring str(names.at(i));
+                ECBase::ECString str(names.at(i));
                 str.append(L".cif");
                 r = Resources::FindNoWait(&str, DAT_00AF0468);
                 if (r.resource) cifs.push_back(r);
@@ -85,13 +85,13 @@ void CCModule::PreloadCifResources(void* name) {
             ++i;
         }
         if (((CifInterfaces::EclipseGame*)EclipseGame::Get())->GetOnlineFeatures()->offerMgr) {
-            std::vector<std::wstring> offers(0);
+            std::vector<ECBase::ECString> offers(0);
             OnlineFeatures* online = ((CifInterfaces::EclipseGame*)EclipseGame::Get())->GetOnlineFeatures();
             OfferManager* manager = online->offerMgr;
             manager->GetAddInUidsForModule(name, true, &offers);
             for (unsigned i = 0; i < offers.count(); ++i) {
                 Resources r;
-                std::wstring str(offers.at(i));
+                ECBase::ECString str(offers.at(i));
                 str.append(L".cif");
                 r = Resources::FindNoWait(&str, DAT_00AF0468);
                 if (r.resource) cifs.push_back(r);

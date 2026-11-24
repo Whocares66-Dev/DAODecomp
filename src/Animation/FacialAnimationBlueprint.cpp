@@ -15,11 +15,11 @@ struct BoneFindResult {
     bool found;
 };
 }
-template<class T> unsigned char StringMap<T>::Insert(const std::wstring& key, const unsigned& value) {
+template<class T> unsigned char StringMap<T>::Insert(const ECBase::ECString& key, const unsigned& value) {
     struct Pair {
-        std::wstring first;
+        ECBase::ECString first;
         unsigned second;
-        Pair(const std::wstring& k, unsigned v) : first(k), second(v) {}
+        Pair(const ECBase::ECString& k, unsigned v) : first(k), second(v) {}
     };
     Pair p(key, value); int out[3];
     return *((unsigned char*)insert(out, &p)+8);
@@ -28,12 +28,12 @@ template<class T> unsigned char StringMap<T>::Insert(const std::wstring& key, co
 
 // FUNCTION: 0x0084D4F0
 FacialAnimation::FacialAnimationBlueprint::FacialAnimationBlueprint(OC3Ent::Face::FxActor* param) : actor(param), boneIndices(0) {
- std::wstring defaultName(L"default_");
- unsigned pos = defaultName.size;
+ ECBase::ECString defaultName(L"default_");
+ unsigned pos = defaultName.size();
  for (unsigned i = 0; i < param->count; ++i) {
   OC3Ent::Face::FxName* name = param->GetBoneName(i);
   OC3Ent::Face::FxString& text = name->GetAsString();
-  std::wstring key(text.Substring(pos, 0xffffffff).ToWide().GetData());
+  ECBase::ECString key(text.Substring(pos, 0xffffffff).ToWide().GetData());
   boneIndices.Insert(key, i);
  }
 }
@@ -46,7 +46,7 @@ void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int* bytes, i
     *bytes += sizeof(*this);
     StringMap<int>::Position pos = boneIndices.FirstPosition();
     while (pos.second) {
-        *bytes += boneIndices.GetKey(pos).size * sizeof(wchar_t) + sizeof(int);
+        *bytes += boneIndices.GetKey(pos).size() * sizeof(wchar_t) + sizeof(int);
         boneIndices.Next(pos);
     }
 }
