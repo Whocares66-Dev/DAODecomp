@@ -77,7 +77,7 @@ bool SoundManager::SetCategoryPaused(ECBase::ECString* categoryName, bool paused
                 } while (uVar5 < uVar4);
             }
         }
-        bVar1 = renderer->SetCategoryPaused((int)categoryName, *(int*)&paused);
+        bVar1 = renderer->SetCategoryPaused((int)categoryName, paused);
     } else {
         bVar1 = false;
     }

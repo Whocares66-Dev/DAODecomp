@@ -8,11 +8,11 @@ public:
     int unk0;
     int unk4;
     ECBase::ECString fileName;
-    TlkFile(ECBase::ECString name, int extra);
+    TlkFile(ECBase::ECString name);
 };
 
 // FUNCTION: 0x004E45D0
-TlkFile::TlkFile(ECBase::ECString name, int extra) : unk0(0), unk4(0)
+TlkFile::TlkFile(ECBase::ECString name) : unk0(0), unk4(0)
 {
     fileName = name;
 }
