@@ -22,9 +22,6 @@ namespace SceneLibrary { using ::std::pair; }
 #include "Graphics/ISceneInstance.h"
 
 #define Core FrameBufferCore
-#define SynchSafePointer FrameBufferSafePointer
-#define SafePointer FrameBufferPointerBase
-#define ResourceHandle FrameBufferResourceHandle
 #define IGraphicsInternal FrameBufferGraphicsView
 #define ICameraInternal FrameBufferCameraView
 #define TextureManager FrameBufferTextureManager
@@ -32,9 +29,6 @@ namespace SceneLibrary { using ::std::pair; }
 #undef TextureManager
 #undef ICameraInternal
 #undef IGraphicsInternal
-#undef ResourceHandle
-#undef SafePointer
-#undef SynchSafePointer
 #undef Core
 namespace Renderer {
     namespace ShadowMaps { void Shutdown(); }

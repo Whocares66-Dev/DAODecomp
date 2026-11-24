@@ -10,16 +10,6 @@ template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tid
 
 
 
-// The renderer owns the two-word, untyped safe-pointer specialization.
-namespace Multithreading {
-template<> class SynchSafePointer<void> {
-public:
-    SynchSafePointer(void* object);
-    ~SynchSafePointer();
-    void* p;
-    int unk4;
-};
-}
 __forceinline const Renderer::ClearColor& DefaultClearColor(Renderer::ClearColor* c) {
     c->r = 0; c->g = 0; c->b = 0; c->a = 1;
     return *c;

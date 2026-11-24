@@ -35,16 +35,12 @@ template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 #define Core FrameCore
 #define Stub FrameStub
 #define Resources FrameResources
-#define ResourceHandle FrameResourceHandle
-#define Multithreading FrameMultithreading
 #define ICameraInternal FrameCameraInternal
 #define Crc32Wide FrameCrc32Wide
 #include "Renderer/FrameBufferEffects.h"
 #undef Core
 #undef Stub
 #undef Resources
-#undef ResourceHandle
-#undef Multithreading
 #undef ICameraInternal
 #undef Crc32Wide
 #include "Messages/MessageObserver.h"

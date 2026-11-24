@@ -51,27 +51,13 @@ public:
 class Resources;
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
-namespace General { class SafePointer { public: void* Assign(void* target); }; }
-namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    T* p;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
-class ResourceHandle : public General::SafePointer {
-public:
-    Multithreading::SynchSafePointer<int> ptr;
-    int unk4;
-    ResourceHandle& operator=(const ResourceHandle& p);
-};
+#include "Multithreading/SynchSafePointer.h"
 namespace TexManager {
 class TextureManager {
 public:
     static TextureManager* Get();
-    ResourceHandle Load(void* name, int flags, unsigned char allowAsync);
-    ResourceHandle Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
+    Multithreading::SynchSafePointer<void> Load(void* name, int flags, unsigned char allowAsync);
+    Multithreading::SynchSafePointer<void> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
 };
 }
 namespace SmartData {
@@ -156,7 +142,7 @@ int __cdecl LoadFrameBufferEffects(const ECBase::ECString& fileName,void* effect
 FrameBufferEffect* LoadFBEffectFromGFF(void* gffStruct);
 extern ECBase::ECDynArray<unsigned int>* s_pendingFBEffectRequests;
 extern std::map<ECBase::ECString,void*> s_sharedTargets;  // name to shared render target (value type INFERRED)
-extern ResourceHandle g_areaColorCurveTexture,g_defaultColorCurveTexture;
+extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture,g_defaultColorCurveTexture;
 void __cdecl LoadFBEffectFileByName(void* fileName);
 void __cdecl CreateFullScreenQuad();
 }

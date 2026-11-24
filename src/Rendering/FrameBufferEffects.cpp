@@ -439,8 +439,8 @@ void Renderer::FrameBufferEffects::Shutdown()
     Renderer::s_sharedTargets.clear();
     g_loadedFrameBufferEffects.DeleteAll();
     g_screenFrameBufferEffects.DeleteAll();
-    Renderer::g_areaColorCurveTexture.Assign(0);
-    Renderer::g_defaultColorCurveTexture.Assign(0);
+    Renderer::g_areaColorCurveTexture = static_cast<void*>(0);
+    Renderer::g_defaultColorCurveTexture = static_cast<void*>(0);
     s_started = 0;
     g_frameEffectsEnabled = 0;
 }
@@ -481,7 +481,7 @@ namespace Renderer {
 // FUNCTION: 0x00458A10
 void FrameBufferEffects::ClearAreaColorCurve(void)
 {
-    g_areaColorCurveTexture.Assign(0);
+    g_areaColorCurveTexture = static_cast<void*>(0);
 }
 
 }

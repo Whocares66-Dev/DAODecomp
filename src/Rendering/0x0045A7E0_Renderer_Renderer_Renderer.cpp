@@ -8,26 +8,13 @@
 
 // Keep the manager header's private dependency declarations distinct.
 #include "Graphics/MaterialObjectManager.h"
-#include "General/SafePointer.h"
 
-#define SafePointer FrameBufferSafePointer
-#define SynchSafePointer FrameBufferSynchSafePointer
 #include "Renderer/FrameBufferEffects.h"
-#undef SynchSafePointer
-#undef SafePointer  // verified class header (tools/adopt.py)
 namespace Renderer { class ShaderParameter; }
 // the element vector's count constructor and _Tidy are out of line, as the exe calls them
 template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<Renderer::ShaderParameter>::_Tidy();
 
-namespace Multithreading {
-class SynchSafePointerAny {
-public:
-    SynchSafePointerAny(void* p);
-    ~SynchSafePointerAny();
-    int pad[2];
-};
-}
 
 namespace Graphics {
 class MaterialObjectRef;
@@ -84,7 +71,7 @@ public:
     void* r10;
     Multithreading::SynchSafePointer<int> synch14;
     int unk1C;
-    Multithreading::SynchSafePointerAny synch20;
+    Multithreading::SynchSafePointer<void> synch20;
     Graphics::MaterialObjectRef* field28;
     std::vector<Renderer::ShaderParameter> vec2C;
     int unk3C;
@@ -132,9 +119,9 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, int a2, int a3, int 
             unk48 |= 4;
             device->SetClearStencil(0x7f);
         }
-        *(General::SafePointer<void>*)&synch14 = 0;
+        synch14 = static_cast<int*>(0);
         r10 = 0;
-        *(General::SafePointer<void>*)&synch20 = 0;
+        synch20 = static_cast<void*>(0);
         unk1C = 0;
         flag40 = 1;
         if (device != 0 && a5 == 1) {

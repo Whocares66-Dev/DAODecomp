@@ -13,25 +13,9 @@ public:
     virtual void vfn6();
 };
 
-namespace Multithreading {
-template<> class SynchSafePointer<void> {
-public:
-    SynchSafePointer(void* p);
-    ~SynchSafePointer();
-    void Release();
-    void* GetDword_0x0(int a, int b);
-    int pad[2];
-};
-class SynchSafePointerAny {
-public:
-    SynchSafePointerAny(void* p);
-    ~SynchSafePointerAny();
-    void Release();
-    int pad[2];
-};
-}
 
 namespace Multithreading {
+// The 4-byte by-value parameter the exe passes (its address goes to the copy constructor).
 class SynchSafePointerRef {
 public:
     ~SynchSafePointerRef();
@@ -91,7 +75,7 @@ public:
     RenderObject* r10;
     Multithreading::SynchSafePointer<void> synch14;
     int unk1C;
-    Multithreading::SynchSafePointerAny synch20;
+    Multithreading::SynchSafePointer<void> synch20;
     void* field28;
     std::vector<ShaderParameter> vec2C;
     int unk3C;
@@ -116,12 +100,12 @@ public:
 
 // FUNCTION: 0x0045A9F0
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver* dev, Multithreading::SynchSafePointerRef arg2, int arg3)
-    : pad0(0), device(dev), surface0C(0), r10(0), synch14(&arg2), unk1C(0), synch20(0), field28(0),
+    : pad0(0), device(dev), surface0C(0), r10(0), synch14(reinterpret_cast<const Multithreading::SynchSafePointer<void>&>(arg2)), unk1C(0), synch20(0), field28(0),
       vec2C(0), unk3C(0), flag40(0), flag41(1), flag42(0), flag43(0), flag44(1), flag45(0), flag46(0),
       unk48(3), unk4C(0), frameEffects(InitializeClearColor(&clearColor)), moviePlayer78(0), flag7C(1)
 {
     void** vt = *(void***)device;
-    SmartData::Attribute* attr = (SmartData::Attribute*)synch14.GetDword_0x0(2, 0x1c);
+    SmartData::Attribute* attr = (SmartData::Attribute*)(synch14.*reinterpret_cast<void* (Multithreading::SynchSafePointer<void>::*)(int, int)>(&Multithreading::SynchSafePointer<void>::Get))(2, 0x1c);
     void* tex = attr->Get();
     r10 = (RenderObject*)((void* (__thiscall*)(void*, void*))vt[0xd4 / 4])(device, tex);
     ((void (__thiscall*)(void*, float))(*(void***)device)[0x34 / 4])(device, 1.0f);
