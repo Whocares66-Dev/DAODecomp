@@ -1,5 +1,6 @@
 // Candidate for 0x005BA350 SoundEventInstance::~SoundEventInstance.
 
+#include "VC8StringOperations.h"
 #include "EclipsePrivate/CContent.h"  // verified class header (tools/adopt.py)
 struct SoundMapResult;
 namespace std {

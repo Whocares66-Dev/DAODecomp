@@ -1,10 +1,5 @@
-#include "EclipsePrivate/CMusicThemeContent.h"  // verified class header (tools/adopt.py)
-
-class MusicThemeWrapper {
-public:
-    EclipsePrivate::CMusicThemeContent* content;
-    bool GetReturnToMainOnEnd();
-};
+#include "MusicThemeWrapper.h"
+#include "EclipsePrivate/CMusicThemeContent.h"
 
 // FUNCTION: 0x005B6DB0
 bool MusicThemeWrapper::GetReturnToMainOnEnd()

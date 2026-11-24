@@ -1,19 +1,9 @@
-#include "EclipsePrivate/CMusicThemeContent.h"  // verified class header (tools/adopt.py)
-namespace EclipsePrivate {
-
-}
-
-class MusicThemeWrapper {
-public:
-    EclipsePrivate::CMusicThemeContent* content;
-
-    void SetVolume(float volume);
-};
+#include "MusicThemeWrapper.h"
+#include "EclipsePrivate/CMusicThemeContent.h"
 
 // FUNCTION: 0x005B6D80
 void MusicThemeWrapper::SetVolume(float volume)
 {
-    if (content != 0) {
+    if (content != 0)
         content->SetVolume(volume);
-    }
 }

@@ -1,34 +1,6 @@
 void __cdecl operator delete(void*) throw();
 #include "../../include/EclipsePrivate/CContent_FMOD.h"
-// Word storage preserves the original temporary stack layout and /GS behavior.
-// Construct and destroy the VC8 string at the same address.
-namespace ECBase {
-class ECString {
-    unsigned words[7];
-public:
-    ECString(const char*);
-    ECString();
-    __forceinline ~ECString() { get().~basic_string(); }
-    __forceinline std::wstring& get() { return *reinterpret_cast<std::wstring*>(words); }
-    __forceinline operator const std::wstring&() const { return *reinterpret_cast<const std::wstring*>(words); }
-    __forceinline const std::wstring& self() const { return *reinterpret_cast<const std::wstring*>(words); }
-    bool operator==(const wchar_t*);
-    int Find(const wchar_t*, unsigned);
-    StrTemp FUN_004C3AE0() const;
-};
-}
-class FmodStringConversion {
-public:
-    // This conversion returns a narrow string through the hidden result pointer.
-    struct Result {
-        int hdr;
-        char buf[16];
-        unsigned size, res;
-        ~Result() throw() { if (res >= 16) ::operator delete(*(void**)buf); size=0; res=15; buf[0]=0; }
-        const char* c_str() const { return res >= 16 ? *(char* const*)buf : buf; }
-    };
-    Result FUN_004C3AE0();
-};
+#include "EclipsePrivate/CategoryData.h"
 
 FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT* event, FMOD_EVENT_CALLBACKTYPE type, void* param1, void* param2, void* userdata);
 
@@ -79,26 +51,7 @@ extern unsigned char g_fmodUp;
 
 
 
-template<class V> class WStringMap {
-public:
-    void* find(void* outResult, void* key);
-    void* GetFoundValue(void* findResult);
-};
 
-struct FindResult {
-    int a;
-    int b;
-    bool found;
-};
-
-struct FindNode {
-    char pad[0x20];
-    float unk20;
-    float unk24;
-    float unk28;
-};
-
-extern WStringMap<int> g_audioCategoryTable;
 
 #include <stddef.h>
 namespace {
@@ -336,7 +289,7 @@ float EclipsePrivate::CContent_FMOD::GetPitchOffset()
 
 // From src/Audio/0x005BEFA0_EclipsePrivate_CContent_FMOD_SetSoundDefIndex.cpp
 // FUNCTION: 0x005BEFA0
-void EclipsePrivate::CContent_FMOD::SetSoundDefIndex(int index, const std::wstring& name)
+void EclipsePrivate::CContent_FMOD::SetSoundDefIndex(int index, const ECBase::ECString& name)
 {
     soundDefIndex = index;
     soundDefName = name;
@@ -344,7 +297,7 @@ void EclipsePrivate::CContent_FMOD::SetSoundDefIndex(int index, const std::wstri
 
 // From src/Audio/0x005BEFC0_EclipsePrivate_CContent_FMOD_GetSoundDefIndex.cpp
 // FUNCTION: 0x005BEFC0
-void EclipsePrivate::CContent_FMOD::GetSoundDefIndex(int* index, std::wstring& name)
+void EclipsePrivate::CContent_FMOD::GetSoundDefIndex(int* index, ECBase::ECString& name)
 {
     *index = soundDefIndex;
     name = soundDefName;
@@ -352,7 +305,7 @@ void EclipsePrivate::CContent_FMOD::GetSoundDefIndex(int* index, std::wstring& n
 
 // From src/Audio/0x005BEFE0_EclipsePrivate_CContent_FMOD_SetReverbPresetName.cpp
 // FUNCTION: 0x005BEFE0
-void EclipsePrivate::CContent_FMOD::SetReverbPresetName(const std::wstring& name)
+void EclipsePrivate::CContent_FMOD::SetReverbPresetName(const ECBase::ECString& name)
 {
     reverbPresetName = name;
 }
@@ -384,7 +337,7 @@ bool EclipsePrivate::CContent_FMOD::SetCallback(bool enable)
 
 // From src/Audio/0x005BF0F0_EclipsePrivate_CContent_FMOD_GetCategoryName.cpp
 // FUNCTION: 0x005BF0F0
-void EclipsePrivate::CContent_FMOD::GetCategoryName(std::wstring& outName) const
+void EclipsePrivate::CContent_FMOD::GetCategoryName(ECBase::ECString& outName) const
 {
     outName = unk8C;
 }
@@ -421,8 +374,7 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
         FMOD::EventGroup* group;
         char* name;
         if (unkA8->getParentGroup(&group) == 0 && group->getInfo(0, &name) == 0) {
-            ECBase::ECString wname(name);
-            ECBase::ECString& s = (ECBase::ECString&)wname;
+            ECBase::ECString s(name);
             if (s == L"gui" || s == L"music" || s == L"master") {
                 unkCC = 1;
             }
@@ -598,8 +550,7 @@ bool EclipsePrivate::CContent_FMOD::GetGroupName(void* outName)
     if (unkA8 != 0) {
         if (unkA8->getParentGroup(&group) == FMOD_OK) {
             if (group->getInfo(&idx, &name) == FMOD_OK) {
-                ECBase::ECString tmp(name);
-                *(std::wstring*)outName = tmp;
+                *(ECBase::ECString*)outName = name;
                 return true;
             }
         }
@@ -792,7 +743,7 @@ bool EclipsePrivate::CContent_FMOD::GetEventFromSystem(int param_1)
     if (g_fmodUp == 0)
         return false;
     FMOD::Event* ev = 0;
-    FmodStringConversion::Result name = ((FmodStringConversion*)&eventPath)->FUN_004C3AE0();
+    ECBase::PoolCharString name = eventPath.ToNarrow();
     FMOD_RESULT ok = piVar->getEvent(name.c_str(), param_1, &ev);
     if (param_1 == 4) {
         bool r = ok == 0;
@@ -865,12 +816,11 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long* out, bool fl
 
 // From src/Audio/0x005C1EB0_EclipsePrivate_CContent_FMOD_GetProperty.cpp
 // FUNCTION: 0x005C1EB0
-bool EclipsePrivate::CContent_FMOD::GetProperty(std::wstring* name, void* value)
+bool EclipsePrivate::CContent_FMOD::GetProperty(ECBase::ECString* name, void* value)
 {
     if (unkA8 != 0) {
-        StrTemp tmp = ((const ECBase::ECString*)name)->FUN_004C3AE0();
-        void* p = tmp.cap >= 0x10 ? (void*)tmp.u.ptr : (void*)tmp.u.inl;
-        int r = ((FMOD::Event*)((void*)unkA8))->getProperty((const char*)p, value, 1);
+        ECBase::PoolCharString tmp = name->ToNarrow();
+        int r = ((FMOD::Event*)((void*)unkA8))->getProperty(tmp.c_str(), value, 1);
         if (r == 0)
             return true;
         return false;
@@ -896,14 +846,14 @@ void* EclipsePrivate::CContent_FMOD::GetParameter(void* param)
 
 // From src/Audio/0x005C32D0_EclipsePrivate_CContent_FMOD_IsAmbientVO.cpp
 // FUNCTION: 0x005C32D0
-bool EclipsePrivate::CContent_FMOD::IsAmbientVO(std::wstring* param)
+bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString* param)
 {
     if (!g_fmodUp)
         return false;
     _ReadWriteBarrier();
-    std::wstring* path = param;
+    ECBase::ECString* path = param;
     char* name;
-    if (((ECBase::ECString*)path)->Find(L"/VO/", 0) > 0) {
+    if (path->Find(L"/VO/", 0) > 0) {
         eventPath = *path;
         if (GetEventFromSystem(4)) {
             FMOD::EventCategory* category;
@@ -924,7 +874,7 @@ bool EclipsePrivate::CContent_FMOD::IsAmbientVO(std::wstring* param)
 
 // From src/Audio/0x005C3390_EclipsePrivate_CContent_FMOD_LoadEvent.cpp
 // FUNCTION: 0x005C3390
-bool EclipsePrivate::CContent_FMOD::LoadEvent(const std::wstring* name, unsigned int flag, unsigned char b)
+bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString* name, unsigned int flag, unsigned char b)
 {
     FMOD::EventCategory* cat;
     if (g_fmodEventSystem != 0 && g_fmodUp) {
@@ -933,7 +883,7 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const std::wstring* name, unsigned
         int needCh = 0;
         if ((unsigned char)flag) needCh = 1;
         if (!GetEventFromSystem(needCh)) {
-            eventPath = ECBase::ECString().self();
+            eventPath = ECBase::ECString();
             goto done;
         }
         {
@@ -941,7 +891,7 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const std::wstring* name, unsigned
             name = 0;
             int r = unkA8->getPropertyByIndex(0x25, &name, 0);
             if (!r && (int)name < 0x22) {
-                name = (const std::wstring*)0x22;
+                name = (const ECBase::ECString*)0x22;
                 unkA8->setPropertyByIndex(0x25, &name, 0);
             }
             unkA8->getPropertyByIndex(3, &unkD0, 0);
@@ -950,8 +900,7 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const std::wstring* name, unsigned
                 
                 r = cat->getInfo((int*)r, (char**)&flag);
                 if (!r) {
-                    ECBase::ECString tmp((const char*)flag);
-                    unk8C = tmp;
+                    unk8C = (const char*)flag;
                 }
             }
             return r == 0 ? 1 : 0;
@@ -1010,18 +959,17 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
     float volume;
     float c;
     float pitch;
-    FindResult r;
     volume = 1.0f;
     unkA8->getVolume(&volume);
     a = 1.0f;
     c = 0.0f;
     d = 1.0f;
-    g_audioCategoryTable.find(&r, &unk8C);
+    WStringMap<CategoryData*>::FindResult r = g_audioCategoryTable.Find(unk8C);
     if (r.found) {
-        FindNode* n = *(FindNode**)((WStringMap<int>*)&g_audioCategoryTable)->GetFoundValue(&r);
-        a = n->unk20;
-        d = n->unk24;
-        c = n->unk28;
+        CategoryData* n = g_audioCategoryTable.GetFoundValue(r);
+        a = n->duckVolume;
+        d = n->pitch;
+        c = n->duckPitch;
     }
     if (volume != d * a * unkD4) {
         a = d * a * unkD4;

@@ -11,13 +11,6 @@ void __cdecl operator delete(void*) throw();
 #include <fmod_event.hpp>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-struct StrTemp;
-struct StrTemp {
-    int unk0;
-    union { wchar_t inl[8]; wchar_t* ptr; } u;
-    int size; unsigned cap;
-    ~StrTemp() throw() { if (cap >= 0x10) ::operator delete(u.ptr); }
-};
 struct ParameterString {
     ParameterString() {}
     ~ParameterString() throw() { if (res >= 16) ::operator delete(*(void**)buf); }
@@ -61,7 +54,7 @@ namespace EclipsePrivate {
 class CContent_FMOD : public EclipsePrivate::CContent {
 public:
     virtual ~CContent_FMOD();  // slot 0, 0x005C1220
-    virtual bool LoadEvent(const std::wstring* name, unsigned int flag, unsigned char b);  // override slot 1, matched, 0x005C3390
+    virtual bool LoadEvent(const ECBase::ECString* name, unsigned int flag, unsigned char b);  // override slot 1, matched, 0x005C3390
     virtual bool EnsureEventLoaded();  // override slot 2, matched, 0x005C1D30
     virtual bool Play(bool startPaused);  // override slot 3, matched, 0x005BF130
     virtual bool IsPlaying(bool needChannels);  // override slot 4, matched, 0x005C0590
@@ -90,16 +83,16 @@ public:
     virtual bool SetParameterByIndex(int index, const void* param);  // override slot 30, matched, 0x005BF820
     virtual bool SetParameter(void* name, float value, bool seek);  // override slot 31, matched, 0x005C3530
     virtual int GetParameterIndex(void* name);  // override slot 32, matched, 0x005C35B0
-    virtual bool GetProperty(std::wstring* name, void* value);  // override slot 33, matched, 0x005C1EB0
+    virtual bool GetProperty(ECBase::ECString* name, void* value);  // override slot 33, matched, 0x005C1EB0
     virtual bool ApplyReverbInstance();  /* override slot 34, not yet matched */
-    virtual void SetReverbPresetName(const std::wstring& name);  // override slot 35, matched, 0x005BEFE0
+    virtual void SetReverbPresetName(const ECBase::ECString& name);  // override slot 35, matched, 0x005BEFE0
     virtual bool GetEventProperties(int* out, bool flag);  // override slot 36, matched, 0x005BE8E0
     virtual bool GetGroupName(void* outName);  // override slot 38, matched, 0x005BF890
-    virtual void GetCategoryName(std::wstring& outName) const;  // override slot 39, matched, 0x005BF0F0
+    virtual void GetCategoryName(ECBase::ECString& outName) const;  // override slot 39, matched, 0x005BF0F0
     virtual bool ApplyVolumeAndPitch();  // override slot 40, matched, 0x005C3D10
-    virtual void SetSoundDefIndex(int index, const std::wstring& name);  // override slot 41, matched, 0x005BEFA0
-    virtual void GetSoundDefIndex(int* index, std::wstring& name);  // override slot 42, matched, 0x005BEFC0
-    virtual bool IsAmbientVO(std::wstring* param);  // override slot 43, matched, 0x005C32D0
+    virtual void SetSoundDefIndex(int index, const ECBase::ECString& name);  // override slot 41, matched, 0x005BEFA0
+    virtual void GetSoundDefIndex(int* index, ECBase::ECString& name);  // override slot 42, matched, 0x005BEFC0
+    virtual bool IsAmbientVO(ECBase::ECString* param);  // override slot 43, matched, 0x005C32D0
     virtual int GetEvent();  // override slot 44, matched, 0x005BEFF0
     virtual bool SetEventProperties(const PropArgs* a);
     CContent_FMOD();
@@ -108,10 +101,10 @@ public:
     bool HasEvent(bool anyState);
     bool GetEventFromSystem(int param_1);
     void* GetParameter(void* param);
-    std::wstring reverbPresetName;  // +0x70 own, 2 files; also: std::wstring reverbPresetName (own, 1 files), std::wstring first (own, 1 files); overlapped by weaker: float directOcclusion +0x80, float reverbOcclusion +0x84
-    std::wstring unk8C;  // +0x8C own, 3 files; also: std::wstring wsB (own, 2 files), std::wstring second (own, 1 files)
+    ECBase::ECString reverbPresetName;  // +0x70 own, 2 files; also: std::wstring reverbPresetName (own, 1 files), std::wstring first (own, 1 files); overlapped by weaker: float directOcclusion +0x80, float reverbOcclusion +0x84
+    ECBase::ECString unk8C;  // +0x8C own, 3 files; also: std::wstring wsB (own, 2 files), std::wstring second (own, 1 files)
     union { FMOD::Event* unkA8; FMOD::Event* event; };  // +0xA8 own, 26 files; also: int unkA8 (own, 6 files), void* unkA8 (own, 2 files), FMOD::Event* event (own, 1 files)
-    std::wstring soundDefName;  // +0xAC own, 2 files; also: std::wstring wsC (own, 2 files), std::wstring third (own, 1 files)
+    ECBase::ECString soundDefName;  // +0xAC own, 2 files; also: std::wstring wsC (own, 2 files), std::wstring third (own, 1 files)
     union { int soundDefIndex; int unkC8; };  // +0xC8 own, 4 files; also: int unkC8 (own, 2 files)
     unsigned char unkCC;  // +0xCC own, 4 files
     unsigned char unkCD;  // +0xCD own, 4 files

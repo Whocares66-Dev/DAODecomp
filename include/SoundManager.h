@@ -3,8 +3,22 @@
 #include "ECBase/ECDynArray.h"
 #include "SoundProjectMap.h"
 
+#include <utility>
+
 namespace EclipsePrivate { class CContentRenderer; }
 class SoundEventInstance;
+class SoundEmitter;
+class MusicController;
+class SoundPlayParams;
+
+// A category's ducking event, by category name in SoundManager::categoryDuckingEvents: the event's instance and how many
+// playing instances of that category hold it (LoadCategoryDuckingEvents 0x005BCF60 builds them; SoundEventInstance::Stop
+// 0x005B9330 counts down +4; UpdateDucking 0x005BD48C tests the count).
+struct CategoryDuckingEvent {
+    SoundEventInstance* instance;  // +0x00
+    int count;                     // +0x04
+    CategoryDuckingEvent() : instance(0), count(0) {}
+};
 
 // The sound system singleton. Size 0x2D0 (operator new in SoundManager::Get 0x005B9020); no vftable. Offsets from
 // structs.csv and the 41 matched methods; members whose type is not settled are kept as bytes at their offsets.
@@ -27,6 +41,9 @@ public:
     int PickRandomSoundSetEntry(const ECBase::ECString& project, int set);  // 0x005B8890
     // A new sound set `set` for the project from `entries`, leaving out the set's last pick; false when the project is
     // not loaded or the set exists.
+    // stops every live instance playing the event at the path
+    void StopByPath(ECBase::ECString* path);                          // 0x005BA100
+    bool PlayOneShot(ECBase::ECString* path, void* position, bool loadProject, SoundPlayParams* params);  // 0x005BC7F0
     unsigned char AddSoundSetEntries(const ECBase::ECString& project, int set, ECBase::ECDynArray<int>* entries);  // 0x005B8970
 
     char listenerPosition[0x10];                                      // +0x00 (Math::Vector4f)
@@ -57,11 +74,15 @@ public:
     ECBase::ECString listenerReverbPreset;                            // +0x74 (assigned by ECString::operator= 0x004C2AB0)
     EclipsePrivate::CContentRenderer* renderer;                       // +0x90
     SoundProjectMap* projects;                                        // +0x94
-    char tableProjects[0x10];                                         // +0x98 vector of string pairs (not settled)
+    // +0x98: the string-table projects, 0x38-byte (two string) records (constructor 0x005B8820 at 0x005B8EB6)
+    ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > tableProjects;
     ECBase::ECDynArray<SoundEventInstance*> liveInstances;            // +0xA8 (its s_default 0x00C323E8)
-    char maxPlaybackGroups[0x2C];                                     // +0xB8 map (not settled)
-    char emitters[0x10];                                              // +0xE4 vector of SoundEmitter* (not settled)
-    char categoryDuckingEvents[0x2C];                                 // +0xF4 map (not settled)
-    void* music;                                                      // +0x120 (MusicController*)
-    char unk124[0x2D0 - 0x124];                                       // +0x124 (occlusion cache at +0x130, ...)
+    // +0xB8: the playing instances of each event with UseMaxPlaybacksFix, by event path (Start's find and insert)
+    WStringMap<ECBase::ECDynArray<SoundEventInstance*>*> maxPlaybackGroups;
+    ECBase::ECDynArray<SoundEmitter*> emitters;                       // +0xE4 (its s_default; SoundEmitter::AttachInstance)
+    WStringMap<CategoryDuckingEvent*> categoryDuckingEvents;          // +0xF4
+    MusicController* music;                                           // +0x120
+    char unk124[0x130 - 0x124];                                       // +0x124
+    char occlusionCache[0x1A0];                                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
+typedef char SoundManager_size_check[sizeof(SoundManager) == 0x2D0 ? 1 : -1];

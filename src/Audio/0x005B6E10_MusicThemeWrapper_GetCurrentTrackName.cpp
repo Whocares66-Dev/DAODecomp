@@ -1,19 +1,10 @@
-// Candidate for 0x005B6E10 MusicThemeWrapper::GetCurrentTrackName.
-
+#include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent.h"
 
-class MusicThemeWrapper {
-public:
-    EclipsePrivate::CMusicThemeContent* content;
-    bool GetCurrentTrackName(std::wstring* outName);
-};
-
 // FUNCTION: 0x005B6E10
-bool MusicThemeWrapper::GetCurrentTrackName(std::wstring* outName)
+bool MusicThemeWrapper::GetCurrentTrackName(ECBase::ECString* outName)
 {
-    if (this->content != 0)
-    {
-        return this->content->GetCurrentTrackName(outName);
-    }
+    if (content != 0)
+        return content->GetCurrentTrackName(outName);
     return false;
 }

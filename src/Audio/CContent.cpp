@@ -25,7 +25,7 @@ EclipsePrivate::CContent::CContent()
 
 // From src/Audio/0x005BDE20_EclipsePrivate_CContent_LoadEvent.cpp
 // FUNCTION: 0x005BDE20
-bool EclipsePrivate::CContent::LoadEvent(const std::wstring* name, unsigned int flag, unsigned char wantsCallback)
+bool EclipsePrivate::CContent::LoadEvent(const ECBase::ECString* name, unsigned int flag, unsigned char wantsCallback)
 {
     eventPath = *name;
     return false;
