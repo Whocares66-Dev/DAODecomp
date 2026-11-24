@@ -35,6 +35,13 @@ public:
     void ReadOnFirstUse();                                  // 0x004BE950
     void FreeReadRequest();                                 // 0x004BEA90
     int UpdateLoadState();                                  // 0x004BEBC0: 0 none, 1 loading, 2 loaded, 3 failed
+    // inline, no out-of-line copy (name INFERRED): an unreferenced or still-loading resource may be closed. Its own
+    // inline call shapes ResourceSource::Close 0x004E6740 (the same condition written in the caller does not)
+    bool CanClose() {
+        if (referenceCount > 0 && UpdateLoadState() != 1)
+            return false;
+        return true;
+    }
     void StartLoad(int a, int b, bool wait);                // 0x004BECD0
     bool FreeWhenUnused();                                  // 0x004BEDE0
     bool ReplaceBuffer(unsigned int length, unsigned int fileSize, void* bytes);  // 0x004BEF40

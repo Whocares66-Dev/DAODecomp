@@ -61,4 +61,18 @@ public:
     K defaultKey;
     V defaultValue;
 };
+
+// erase(Cursor*) 0x004D0B30 (ECHashMap<ECString*, Resource*>): out of line, but its body is visible to its callers
+// (ResourceSource::Close 0x004E6740 matches only so: docs/compiler_tips.md, a visible callee body)
+template<class K, class V, class P>
+typename ECHashMap<K, V, P>::Cursor ECHashMap<K, V, P>::erase(Cursor* cursor) {
+    Cursor result;
+    if (cursor->second) {
+        cursor->second = false;
+        result.first = Base::erase(cursor->first);
+        if (result.first != Base::end())
+            result.second = true;
+    }
+    return result;
+}
 }

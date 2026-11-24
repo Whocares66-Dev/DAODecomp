@@ -1,4 +1,5 @@
 #include "../../include/Resources.h"
+#include "CClientExoApp.h"
 #include "ECResMan/ResourceSource.h"
 
 #include <stddef.h>

@@ -59,6 +59,11 @@ public:
     // 0x004C1240 (INFERRED name): true when other < *this: other.compare(0, other.size(), this's characters,
     // this's size) < 0, ret 4 (CCModule::LoadModuleIFO 0x00601E40: minVersion > "1.30").
     bool operator>(const ECString& other) const;
+    // 0x00414600: compare(0, size(), other's characters, other's size) (0x00414170) < 0, __thiscall, ret 4. Its one
+    // caller in the exe is ResourceSource::ComesBefore 0x004E6660 (call at 0x004E66B4). Not const, like operator==:
+    // std::less<ECString> compares const operands and must keep std's inline operator< (InputModes' map
+    // 0x0088ECA0 and 0x008909D0 inline the compare; a const member would be called out of line there).
+    bool operator<(const ECString& other);
     // 0x004C3BC0 (INFERRED name): a copy keeping only the characters iswalnum accepts and '_' (LoadModuleIFO).
     ECString ToIdentifier() const;
     // 0x004C3360 and 0x004C3420: __thiscall with the left operand in ecx and the result buffer pushed (callers such as

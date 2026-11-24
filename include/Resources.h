@@ -21,7 +21,7 @@ namespace ECResMan {
 namespace Multithreading { void Yield(); DWORD GetCurrentThreadId(); }
 struct ResName { int pad0[5]; int unk14; };
 extern int DAT_00AF0464;
-class CClientExoApp { public: int GetGameMode(); };
+class CClientExoApp;  // the real class: CClientExoApp.h, included where its members are used
 extern DWORD g_graphicsThreadId;
 extern CClientExoApp* g_clientExoApp;
 class AddInsManager { public: bool IsModuleAddInEnabled(const ECBase::ECString&); void FindAddInFolder(const ECBase::ECString&, bool*, bool*, bool*); };
