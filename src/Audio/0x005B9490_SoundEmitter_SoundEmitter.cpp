@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
 namespace ECBase {
@@ -28,13 +29,6 @@ struct vector<void*> {
 };
 }
 
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    Vector4f() : x(0), y(0), z(0) {}
-    Vector4f(float a, float b, float c) : x(a), y(b), z(c) {}
-};
-}
 
 class Core {
 public:

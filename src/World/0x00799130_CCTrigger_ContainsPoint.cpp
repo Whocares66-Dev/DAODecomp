@@ -1,16 +1,8 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x00799130 CCTrigger::ContainsPoint.
 
 #include <math.h>
 
-namespace Math {
-class Vector4f {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
 
 class CCTrigger {
 public:

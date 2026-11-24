@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 class GameModeController {
 public:
     void SetRoofFade(bool on, float length, bool flag);
@@ -11,14 +12,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
 
 class CameraControllerExplore {
 public:

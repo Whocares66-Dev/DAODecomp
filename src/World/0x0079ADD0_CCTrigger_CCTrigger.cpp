@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x0079ADD0 CCTrigger::~CCTrigger.
 
 #include <string>
@@ -38,9 +39,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-struct Vector4f {
-    float v[4];
-};
+using Math::Vector4f;
 
 namespace ECBase {
 template<class K> struct ECHashParams {};

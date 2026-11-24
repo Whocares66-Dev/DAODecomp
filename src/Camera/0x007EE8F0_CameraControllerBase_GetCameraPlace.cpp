@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
 class CameraRig;
@@ -6,9 +7,6 @@ struct __declspec(align(16)) Vector3 {
     float x, y, z;
 };
 
-namespace Math {
-    struct __declspec(align(16)) Vector4f { float x, y, z, w; };
-}
 class CCObject {
 public:
     char pad0[0x120];

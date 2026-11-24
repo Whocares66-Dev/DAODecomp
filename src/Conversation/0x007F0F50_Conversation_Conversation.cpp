@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 class CCCreature;
 // Extend the header's partial application declaration with the method used here.
 #define GetGameMode() GetGameMode(); CCCreature* GetCreatureById(unsigned int id)
@@ -18,12 +19,6 @@ struct vector {
 };
 }
 
-namespace Math {
-struct Vector4f {
-    float x, y, z, w;
-    Vector4f() : x(0.0), y(0.0), z(0.0) {}
-};
-}
 
 class ConversationFile {
 public:
