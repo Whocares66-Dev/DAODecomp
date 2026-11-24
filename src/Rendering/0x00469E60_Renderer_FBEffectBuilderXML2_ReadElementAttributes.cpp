@@ -9,11 +9,7 @@
 
 // These renderer headers each supply incompatible legacy STL stand-ins.
 // Isolate their dependency names while adopting the renderer declarations unchanged.
-#define std FrameBufferFilterStd
-#define ECBase FrameBufferFilterECBase
 #include "Renderer/FrameBufferFilter.h"
-#undef ECBase
-#undef std
 #define std FrameBufferStageStd
 #include "Renderer/FrameBufferStage.h"
 #undef std
@@ -140,7 +136,7 @@ buildStage: {
     }
 
 buildFilter:
-    std::wstring name(attrs[1]);
+    ECBase::ECString name(attrs[1]);
     // Copy the pool-backed base directly, retaining the original basic_string call.
     ECBase::PoolString material(g_emptyString);
     if (attrs[2] != 0) {
@@ -151,5 +147,5 @@ buildFilter:
             }
         }
     }
-    filter = new FrameBufferFilter(reinterpret_cast<FrameBufferFilterStd::wstring*>(&name), reinterpret_cast<FrameBufferFilterECBase::ECString*>(&material));
+    filter = new FrameBufferFilter(&name, (ECBase::ECString*)&material);
 }
