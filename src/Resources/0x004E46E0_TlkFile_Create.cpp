@@ -1,14 +1,6 @@
 // Candidate for 0x004E46E0 TlkFile::Create.
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const char* s);
-    wstring(const wstring& other);
-    ~wstring();
-    wstring operator+(const wstring& b) const;
-    int pad[7];
-};
-}
 
 
 class Resource {
@@ -22,7 +14,7 @@ public:
 namespace ECResMan {
 class ResMan {
 public:
-    Resource* FindResource(std::wstring* name, int type, int arg3, bool wait);
+    Resource* FindResource(ECBase::ECString* name, int type, int arg3, bool wait);
 };
 ResMan* __cdecl Manager();
 }
@@ -33,21 +25,18 @@ class TlkFile {
 public:
     int unk0;
     int unk4;
-    std::wstring fileName;
-    TlkFile(std::wstring name);
-    static TlkFile* __stdcall Create(std::wstring path);
+    ECBase::ECString fileName;
+    TlkFile(ECBase::ECString name);
+    static TlkFile* __stdcall Create(ECBase::ECString path);
 };
 
 // FUNCTION: 0x004E46E0
-TlkFile* __stdcall TlkFile::Create(std::wstring path)
+TlkFile* __stdcall TlkFile::Create(ECBase::ECString path)
 {
     int zero = 0;
     TlkFile* result = 0;
     Resource* res;
-    {
-        std::wstring ext(".tlk");
-        res = ECResMan::Manager()->FindResource(&(path + ext), DAT_00AF0464, zero, (bool)zero);
-    }
+    res = ECResMan::Manager()->FindResource(&(path + ".tlk"), DAT_00AF0464, zero, (bool)zero);
     if (res != 0 && res->UpdateLoadState() == 2) {
         result = new TlkFile(path);
         int len = res->length;

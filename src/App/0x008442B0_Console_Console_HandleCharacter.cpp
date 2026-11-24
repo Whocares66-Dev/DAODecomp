@@ -1,14 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& other);
-    wstring substr(unsigned pos, unsigned count) const;
-    wstring operator+(const wstring& right) const;
-};
-}
+#include "ECBase/ECString.h"
 
 namespace Console {
 class Console {
@@ -17,11 +7,11 @@ public:
     virtual void vfunction1();
     virtual void vfunction2();
     virtual void vfunction3();
-    virtual void vfunction4(std::wstring* text, int flag);
+    virtual void vfunction4(ECBase::ECString* text, int flag);
     unsigned char pad0[0xED - 4];
     unsigned char unkED;
     unsigned char pad1[0xF8 - 0xEE];
-    std::wstring unkF8;
+    ECBase::ECString unkF8;
     void AutoComplete();
     void SetOpen(unsigned char open);
     int GetField10C() const { return *(const int*)((const unsigned char*)this + 0x10C); }
@@ -36,7 +26,7 @@ void Console::Console::HandleCharacter(unsigned short ch)
     switch (ch) {
     case 8:
         if (n > 0) {
-            unkF8 = unkF8.substr(0, n - 1);
+            unkF8 = unkF8.CheckedSubstring(0, n - 1);
         }
         break;
     case 10:
@@ -49,7 +39,7 @@ void Console::Console::HandleCharacter(unsigned short ch)
         return;
     default: {
         wchar_t buf[2] = { ch, 0 };
-        unkF8 = unkF8 + std::wstring(buf);
+        unkF8 = unkF8 + ECBase::ECString(buf);
         break;
     }
     }
