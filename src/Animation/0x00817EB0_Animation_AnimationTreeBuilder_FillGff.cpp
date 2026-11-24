@@ -50,10 +50,8 @@ __forceinline void AddStructList(Template& schema, unsigned int id, unsigned int
 struct StringRef {
     const wchar_t* data;
 
-    __forceinline StringRef(const std::wstring& text) {
-        data = static_cast<unsigned int>(text.pad[6]) >= 8
-            ? *reinterpret_cast<const wchar_t* const*>(&text.pad[1])
-            : reinterpret_cast<const wchar_t*>(&text.pad[1]);
+    __forceinline StringRef(const ECBase::ECString& text) {
+        data = text.c_str();
     }
 };
 
@@ -63,7 +61,7 @@ __forceinline void WriteString(FlatRef& ref, void* field, const StringRef& name)
     }
 }
 
-__forceinline void SetStringField(FlatRef& ref, unsigned int id, const std::wstring& text) {
+__forceinline void SetStringField(FlatRef& ref, unsigned int id, const ECBase::ECString& text) {
     void* field = ref.GetTemplateView().FindFieldById(id);
     WriteString(ref, field, StringRef(text));
 }
@@ -90,8 +88,8 @@ namespace Animation {
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
 public:
     struct Node {
-        std::wstring name;
-        std::wstring text;
+        ECBase::ECString name;
+        ECBase::ECString text;
         float unk38;
         unsigned int unk3C, unk40, unk44, unk48;
     };
@@ -115,7 +113,7 @@ public:
     };
     NodeVector nodesA, nodesB;
     std::vector<void*> ptrs;
-    std::wstring text;
+    ECBase::ECString text;
     int unk54;
     bool FillGff(Gff4::FlatFile*);
 };

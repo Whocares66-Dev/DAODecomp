@@ -37,7 +37,7 @@ private:
     std::vector<Node> nodesA;  // +0x08
     std::vector<Node> nodesB;  // +0x18
     std::vector<void*> ptrs;   // +0x28
-    std::wstring text;         // +0x38
+    ECBase::ECString text;         // +0x38
 };
 
 // FUNCTION: 0x008176F0

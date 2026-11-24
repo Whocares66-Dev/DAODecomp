@@ -34,7 +34,7 @@ void DADM::Update()
             LOG(0x288,"Connected to DADM Control Server!");
             state = 4;
             unk161 = 0;
-            if (SendConfiguration(*reinterpret_cast<const std::wstring*>(this))) {
+            if (SendConfiguration(*reinterpret_cast<const ECBase::PoolString*>(this))) {
                 LOG(0x28f,"Successfully configured DADM!");
             } else {
                 LOG(0x293,"Failed to configure DADM!");

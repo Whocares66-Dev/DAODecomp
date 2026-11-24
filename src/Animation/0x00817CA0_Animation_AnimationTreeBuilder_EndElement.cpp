@@ -18,7 +18,7 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
 public:
     struct Node {
         Node(); Node(const Node&); ~Node();
-        std::wstring name, text;
+        ECBase::ECString name, text;
         float unk38;
         int unk3C, unk40, unk44, unk48;
     };

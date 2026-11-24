@@ -1,9 +1,6 @@
 #include "../../include/GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
-// The consolidated builder header reserves std::wstring for its ABI layout.
-#define wstring internal_wstring
 #include "ECBase/ECString.h"
-#undef wstring
 
 extern "C" int __cdecl _wcsicmp(const wchar_t* string1, const wchar_t* string2);
 
@@ -135,17 +132,6 @@ __forceinline void WriteDwordField(Gff4::FlatRef* fr, unsigned int id, const uns
 
 namespace {
 // Preserve the by-value argument construction used by the attribute-map ABI.
-struct AttributeKeyTemporary {
-    std::wstring text;
-    __forceinline AttributeKeyTemporary(const wchar_t* s) : text(s) {}
-    __forceinline operator const std::wstring&() const { return text; }
-};
-struct StringTemporary {
-    int storage[7];
-    __forceinline StringTemporary(const wchar_t* const& s) { ((std::wstring*)storage)->std::wstring::wstring(s); }
-    __forceinline ~StringTemporary() { ((std::wstring*)storage)->std::wstring::~wstring(); }
-    __forceinline operator const std::wstring&() const { return *(const std::wstring*)storage; }
-};
 }
 
 // From src/Rendering/0x0057F410_GraphicsStructures_MeshChunkXMLBuilder_StartChildElement.cpp
@@ -199,8 +185,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(const wchar_t** att
     for (int i = 0; attributes[i] != 0; i += 2) {
         const wchar_t** p = attributes + i;
         if (_wcsicmp(p[0], L"Name") == 0) {
-            StringTemporary s(p[1]);
-            vf0C(s);
+            vf0C(p[1]);
         } else if (_wcsicmp(p[0], L"optimize") == 0) {
             if (_wcsicmp(p[1], L"Indices") == 0) {
                 optimizationMode = 1;
@@ -308,9 +293,9 @@ void GraphicsStructures::MeshChunkXMLBuilder::AddStream(ChunkElement* streamBuil
 // From src/Rendering/0x00580BE0_GraphicsStructures_MeshChunkXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00580BE0
 void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void* attributeMap) {
- stdext::hash_map<std::wstring, std::wstring>& map = *(stdext::hash_map<std::wstring, std::wstring>*)attributeMap;
- std::wstring value;
- bool assigned = map.contains(AttributeKeyTemporary(L"Name")) && (value = map[AttributeKeyTemporary(L"Name")]).res != 0;
+ stdext::hash_map<ECBase::ECString, ECBase::ECString>& map = *(stdext::hash_map<ECBase::ECString, ECBase::ECString>*)attributeMap;
+ ECBase::ECString value;
+ bool assigned = map.contains(L"Name") && !(value = map[L"Name"]).empty();
  if (assigned) vf0C(value);
 }
 

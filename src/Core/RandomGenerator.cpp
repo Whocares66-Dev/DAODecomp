@@ -1,10 +1,6 @@
 void __cdecl operator delete(void*) throw();
 #include "../../include/RandomGenerator.h"
 
-class ECMemory {
-public:
-};
-
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
@@ -97,7 +93,7 @@ void RandomGenerator::AddEntropy(void* data, size_t count)
 
 // From src/Core/0x004E7250_RandomGenerator_GenerateEntropyString.cpp
 // FUNCTION: 0x004E7250
-std::wstring RandomGenerator::GenerateEntropyString(unsigned short count)
+ECBase::ECString RandomGenerator::GenerateEntropyString(unsigned short count)
 {
     unsigned short count16 = count;
     unsigned short blocks = (unsigned short)(0x80 / (int)count);
@@ -120,7 +116,7 @@ std::wstring RandomGenerator::GenerateEntropyString(unsigned short count)
     }
     text[count] = 0;
     AddEntropy(text, count);
-    std::wstring r(text);
+    ECBase::ECString r(text);
     ::operator delete(text);
     return r;
 }
@@ -187,7 +183,7 @@ void RandomGenerator::AddSystemEntropy()
 // FUNCTION: 0x004E7510
 RandomGenerator::RandomGenerator()
 {
-    std::wstring entropy;
+    ECBase::ECString entropy;
     seeded = 0;
     state[0] = 0x1745d12d;
     state[1] = 0x249248ed;
@@ -210,10 +206,10 @@ RandomGenerator::RandomGenerator()
     AddSystemEntropy();
     entropy = GenerateEntropyString(0x10);
     unsigned int w0, w1, w2, w3;
-    w0 = entropy.substr(0, 4).ReadWord();
-    w1 = entropy.substr(4, 4).ReadWord();
-    w2 = entropy.substr(8, 4).ReadWord();
-    w3 = entropy.substr(0xc, 4).ReadWord();
+    w0 = *(const unsigned int*)entropy.CheckedSubstring(0, 4).c_str();
+    w1 = *(const unsigned int*)entropy.CheckedSubstring(4, 4).c_str();
+    w2 = *(const unsigned int*)entropy.CheckedSubstring(8, 4).c_str();
+    w3 = *(const unsigned int*)entropy.CheckedSubstring(0xc, 4).c_str();
     Seed(w0, w1, w2, w3);
     unsigned int t[2];
     QueryPerformanceCounter((LARGE_INTEGER*)t);

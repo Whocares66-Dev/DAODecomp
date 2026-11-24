@@ -32,7 +32,7 @@ private:
     NodeVector nodesA;         // +0x08
     NodeVector nodesB;         // +0x18
     std::vector<void*> ptrs;   // +0x28
-    std::wstring text;         // +0x38
+    ECBase::ECString text;         // +0x38
     int unk54;                 // +0x54
 };
 }

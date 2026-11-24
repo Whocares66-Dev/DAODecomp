@@ -1,11 +1,6 @@
 #pragma once
 
-namespace std {
-struct wstring {
-    wstring();
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
 
 class SoundPlayParams {
 public:
@@ -17,5 +12,5 @@ public:
     unsigned char occludable;  // +0xD used, 1 files [thin]
     char pad_000E[0x2];  // +0xE unproven
     float paramValue;  // +0x10 used, 1 files [thin]
-    std::wstring text;  // +0x14 own, 1 files; also: int name (used, 1 files)
+    ECBase::ECString text;  // +0x14 own, 1 files; also: int name (used, 1 files)
 };

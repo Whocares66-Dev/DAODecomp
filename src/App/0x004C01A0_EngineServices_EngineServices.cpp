@@ -32,7 +32,7 @@ namespace std {
 class NameSlot {
 public:
     unsigned char pad0[8];
-    std::wstring text;
+    ECBase::ECString text;
 };
 
 class EngineServices {
@@ -69,7 +69,7 @@ EngineServices::~EngineServices()
     for (int i = 0; i < 0x31; ++i) {
         NameSlot* w = names[i];
         if (w != 0) {
-            w->text.~wstring();
+            w->text.~ECString();
             operator delete(w);
             names[i] = 0;
         }
