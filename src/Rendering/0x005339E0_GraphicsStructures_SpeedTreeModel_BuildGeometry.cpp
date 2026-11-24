@@ -6,13 +6,10 @@
 #undef SpeedTreeModel
 #undef CSpeedTreeRT
 
-namespace std {
-template<class K, class V> struct pair { K first; V second; };
-template<class K, class V> class map { public: struct insertResult { int iterator[2]; bool second; }; insertResult insert(const pair<K,V>& value); };
-}
+#include <map>
 #include "Stub.h"
 __declspec(noinline) bool Stub::MapIntIntInsert(const int& key, const int& value) {
- std::pair<int,int> p={key,value}; return ((std::map<int,int>*)this)->insert(p).second;
+ return ((std::map<int,int>*)this)->insert(std::pair<int,int>(key,value)).second;
 }
 class CSpeedTreeRT { public: void GetGeometry(void* sdk, int kind); int GetBranchLightingMethod(); int GetBranchWindMethod(); };
 namespace GraphicsStructures {

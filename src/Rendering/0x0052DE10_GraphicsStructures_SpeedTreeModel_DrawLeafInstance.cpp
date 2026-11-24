@@ -130,7 +130,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance* instance, void* drawArg
     int level = 0;
     instance->GetKindLod(selectedKind, &level, &alpha, 0);
     KindGeometry* geom = currentGeometry;
-    unsigned int count = geom->indices._Count;
+    unsigned int count = geom->indices.count;
     if (level >= (int)count) {
         level = count - 1;
     }
@@ -150,7 +150,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance* instance, void* drawArg
 
     instance->GetKindLod(selectedKind, &level, &alpha, 1);
     geom = currentGeometry;
-    count = geom->indices._Count;
+    count = geom->indices.count;
     if (level >= (int)count) {
         level = count - 1;
     }
