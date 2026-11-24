@@ -1,7 +1,6 @@
 #include "Stub.h"
 #include <stddef.h>
 #include "ECBase/ECString.h"
-class String : public ECBase::ECString { public: using ECBase::ECString::operator=; ECBase::ECString ToLowerAscii(); };
 class CClientOptions { public: char pad0[0x118]; Stub stub; };
 extern CClientOptions* g_ClientOptions;
 class TiXmlElement;
@@ -11,7 +10,7 @@ class OfferManager { public: static ECBase::ECString GetOfferXmlText(TiXmlElemen
 // FUNCTION: 0x0049B420
 ECBase::ECString OfferManager::GetOfferXmlText(TiXmlElement* xmlElement) {
  ECBase::ECString result(L"");
- String text;
+ ECBase::ECString text;
  if (g_ClientOptions) {
   text = *((ECBase::ECString*)(g_ClientOptions->stub.GetAddress_0xC()));
   text = text.ToLowerAscii();

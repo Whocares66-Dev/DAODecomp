@@ -3,7 +3,6 @@
 // FlatRef carries a separate, abbreviated template-view declaration.
 #include "Gff4/FlatRef.h"  // verified class header (tools/adopt.py)
 struct BufferedString;
-class String { public: BufferedString ToLowerAscii(); };
 extern ECBase::ECString g_emptyString;
 struct BufferedString : ECBase::ECString {
  char buffer[0];
@@ -15,7 +14,7 @@ class GraphicsStructures { public: char pad0[0xd4]; WStringMap<Gff4::FlatRef> na
 // FUNCTION: 0x005A2580
 void GraphicsStructures::ReadXMLExport(XML_Document_Node* node, Gff4::FlatRef* out) {
  int tvBuf[4]; unsigned int id;
- BufferedString lower = ((String&)node->GetAttribute(BufferedString(L"ExportName"), g_emptyString)).ToLowerAscii();
+ ECBase::ECString lower = node->GetAttribute(BufferedString(L"ExportName"), g_emptyString).ToLowerAscii();
  *nameMap[lower] = *out;
  out->SetStringField(0x17a4, &lower);
 
