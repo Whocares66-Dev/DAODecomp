@@ -1,36 +1,8 @@
-#define wstring LocTextStorage
-#define LOCSTRING_GETTEXT_VOID
-// ItemMove.h declares the static placement operation but not its removal
-// counterpart. Append that member declaration locally without changing layout.
-#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); ItemMove RemoveItemFromItsLocation_stdcall(void* itemPtr, int count)
 #include "ItemMove.h"
-#undef MoveItemFindingPlace
-#undef wstring
+#include "CCItem.h"
 #include "GUI/InvokeCallbackMessage.h"
 
-namespace SmartData {
-class Attribute {
-public:
-    V10(0) V10(1) V(20)
-    virtual void Set(int value);
-    int Get();
-    int pad[3];
-};
-}
-
-class StoreItem : public CCItem {
-public:
-    int pad0[(0x5c0 - sizeof(CCItem)) / 4];
-    SmartData::Attribute attr5c0;
-    int pad1[(0x650 - 0x5c0 - sizeof(SmartData::Attribute)) / 4];
-    SmartData::Attribute attr650;
-};
-
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-    void** GetAddress_0xC();
-};
+#include "Stub.h"
 class Money {
 public:
     void Subtract(int amount);
@@ -75,11 +47,11 @@ public:
     virtual int ReadFields(void* gff, void* structRef, unsigned int flags);
     int LoadTemplate(void* resref, bool skipItems, int unused);
     int pad0[(0x1cc - 4) / 4];
-    std::LocTextStorage unk1CC;
+    ECBase::ECString unk1CC;
     char pad1[0x444 - 0x1e8];
-    SmartData::Attribute inventory;
-    SmartData::Attribute markUp;
-    SmartData::Attribute markDown;
+    SmartData::Attribute<ItemLocation*> inventory;
+    SmartData::Attribute<int> markUp;
+    SmartData::Attribute<int> markDown;
     int money;
     int maxBuyPrice;
     int GetBuyPrice(void* item, int count);
@@ -92,35 +64,36 @@ struct InventoryFlagGuard {
     ~InventoryFlagGuard() { g_inventoryFlags = saved; }
 };
 
-__declspec(noinline) void** Stub::GetAddress_0xC() { return (void**)((char*)this + 12); }
+
+__declspec(noinline) void* Stub::GetAddress_0xC() { return (char*)this + 12; }
 
 // FUNCTION: 0x007ECF00
 unsigned char Store::BuyItem(void* creature, void* item, int count)
 {
     if (creature && item) {
         int price = GetBuyPrice(item, count);
-        SmartData::Attribute* attrBF0 = (SmartData::Attribute*)((char*)creature + 0xbf0);
-        int lim = attrBF0->Get();
+        SmartData::Attribute<ItemLocation*>* attrBF0 = (SmartData::Attribute<ItemLocation*>*)((char*)creature + 0xbf0);
+        int lim = (int)attrBF0->Get();
         lim += 0x28;
-        lim = ((SmartData::Attribute*)lim)->Get();
-        if (price <= ((SmartData::Attribute*)(lim + 0x90))->Get()) {
+        lim = ((SmartData::Attribute<int>*)lim)->Get();
+        if (price <= ((SmartData::Attribute<int>*)(lim + 0x90))->Get()) {
             InventoryFlagGuard guard;
-            int stock = ((SmartData::Attribute*)((char*)item + 0x5c0))->Get();
+            int stock = ((SmartData::Attribute<int>*)((char*)item + 0x5c0))->Get();
             ItemMove removed = ((ItemLocation*)((char*)this + 0x440))->RemoveItemFromItsLocation_stdcall(item, count);
             if (removed.success) {
-                static_cast<StoreItem*>(removed.item)->attr650.Set(0);
-                if (stock == 2) static_cast<StoreItem*>(removed.item)->attr5c0.Set(0); else static_cast<StoreItem*>(removed.item)->attr5c0.Set(1);
-                removed = &ItemLocation::MoveItemFindingPlace(removed.item, (ItemLocation*)attrBF0->Get());
+                removed.item->infiniteStock.Set(false);
+                if (stock == 2) removed.item->storeFlag.Set(0); else removed.item->storeFlag.Set(1);
+                removed = ItemLocation::MoveItemFindingPlace(removed.item, attrBF0->Get());
                 if (removed.success) {
                     if (money != -1) money += price;
-                    Stub* s = (Stub*)(attrBF0->Get() + 0x28);
-                    ((Money*)*s->GetAddress_0xC())->Subtract(price);
+                    Stub* s = (Stub*)((char*)attrBF0->Get() + 0x28);
+                    (*(Money**)s->GetAddress_0xC())->Subtract(price);
                 } else {
                     if (((Stub*)((char*)item + 0x650))->GetByte_0xC()) {
                         removed.item->ForScript_DestroyObject(0);
                     } else {
-                        static_cast<StoreItem*>(removed.item)->attr5c0.Set(stock);
-                        ItemLocation::MoveItemFindingPlace(removed.item, (ItemLocation*)inventory.Get());
+                        removed.item->storeFlag.Set(stock);
+                        ItemLocation::MoveItemFindingPlace(removed.item, inventory.Get());
                     }
                     Messages::Send(&GUI::InvokeCallbackMessage(L"Store", L"Store.FlashFullOverlay", *(ECBase::ECString*)removed.message.GetText()), g_clientExoApp->GetGUISystem());
                 }

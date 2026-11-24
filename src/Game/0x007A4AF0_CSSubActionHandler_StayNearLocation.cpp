@@ -10,9 +10,7 @@ struct __declspec(align(16)) Vec4f {
 
 // Supplement CDataArrays with the missing nonvirtual accessor until it is
 // declared in the shared header. Keep GetFlag and the class layout unchanged.
-#define GetFlag(params) GetFlag(params); Vec4f *GetVector(unsigned int index)
 #include "SubAction.h"
-#undef GetFlag
 
 class CCObject {
 public:

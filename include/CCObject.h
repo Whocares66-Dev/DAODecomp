@@ -11,6 +11,8 @@ class CCCreature;
 class CCArea;
 class SubActionProgress;
 class CScriptEvent;
+class ObjectTimer;
+class Command;
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
     CCObject(unsigned char objectType, int objectId);              // 0x00699670
@@ -34,7 +36,7 @@ public:
     virtual void ApplyCameraShake(void* effect);                   // 0x00695FE0
     virtual int GetModelLodLevel();                                // 0x00695DE0
     virtual int IsActive();                                        // 0x00699FA0
-    virtual void GetStrikePoint(float *out, int unused);
+    virtual Math::Vector4f* GetStrikePoint(Math::Vector4f* out, int unused);   // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
     virtual void OnPositionChanged(void* position, int flag);      // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
@@ -55,7 +57,7 @@ public:
     virtual void vfBC();
     virtual void vfC0();
     virtual void * GetObjectById(unsigned int objectId);
-    virtual void EventHandler(int event, int a, void*data, int b, int c);
+    virtual void EventHandler(int event, int a, void* data, int b, int c);
     virtual unsigned char OnAnimEventAnimationDone(void*eventRecord);
     virtual bool FadeOutFinishedAnimation(void*event);
     virtual unsigned char OnAnimEventBlendStart(void*eventRecord);
@@ -72,16 +74,16 @@ public:
     virtual short GetAction(unsigned int param_1);
     virtual void AddToScene(void*scene);
     virtual void ResetVisualState();
-    virtual  void GetModelObject(/* signature not read: see the disassembly */);
+    virtual void* GetModelObject();
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);
     virtual  void MoveTo(/* signature not read: see the disassembly */);
     virtual int GetHealth();
     virtual void SetCurrentHealth(int value, int flag);
-    virtual  void GetMaxHealth(/* signature not read: see the disassembly */);
+    virtual int GetMaxHealth();
     virtual void SetMaxHealth(int value);
-    virtual  void ForScript_SetLocName(/* signature not read: see the disassembly */);
+    virtual void ForScript_SetLocName(void* locName);
     virtual void SetShownInRoom(unsigned char on);
     virtual unsigned char GetShownInRoom();
     virtual  void SetVisible(/* signature not read: see the disassembly */);
@@ -105,8 +107,8 @@ public:
     virtual void SetPlotDestination(bool value);
     virtual void SetPlotGiver(bool flag);
     virtual void UpdatePlotMarker();
-    virtual bool GetObjectInteractive();
-    virtual void vf194();
+    virtual int IsPickable();                                      // slot 100 (0x0069A020 for both: folded)
+    virtual bool IsUsableNow();                                    // slot 101
     virtual void ForScript_DestroyObject(int param_1);
     virtual bool CanGlow();
     virtual bool IsWithinCameraRange();
@@ -117,6 +119,9 @@ public:
     virtual void SetMouseOver(bool value);
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(void*outVector);
+    void SetModelRoom();                                           // 0x006951A0
+    void UpdateGlow();                                             // 0x006965E0
+    int IsEventEnabled(unsigned int key);                          // 0x00698490
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);
@@ -151,7 +156,18 @@ public:
     unsigned int areaId;          // +0x254: the area the object is in (the destructor and RemoveFromArea write -1)
     char pad_258[0x2B0 - 0x258];
     int aiLevel;                  // +0x2B0
-    char pad2B4[0x440 - 0x2b4];
+    int aiLevelLock;              // +0x2B4: 0x00659EC5 (the SetAILevel script command sets it to 1)
+    ObjectTimer* objectTimer;     // +0x2B8: 0x00699A9A (CCObject::CCObject allocates it)
+    unsigned char destroyable;    // +0x2BC: 0x00699AFD (constructed 1)
+    unsigned char destroyRequested;  // +0x2BD: 0x00696A60 (ForScript_DestroyObject returns when set)
+    char pad2BE[0x2C0 - 0x2BE];
+    int immortal;                 // +0x2C0: 0x00699FE4 (ForScript_Engine_SetImmortal)
+    unsigned char plot;           // +0x2C4: 0x00699FD4 (ForScript_SetPlot)
+    unsigned char active;         // +0x2C5: 0x00698D02 (SetActive writes it; IsActive reads it)
+    unsigned char alwaysVisible;  // +0x2C6: 0x00661C58
+    char pad2C7[0x2C8 - 0x2C7];
+    Command* previousCommand;     // +0x2C8: 0x0069995E (constructed 0)
+    char pad2CC[0x440 - 0x2CC];
 };
 
 typedef char CCObject_tagText_at_0xB8[offsetof(CCObject, tagText) == 0xB8 ? 1 : -1];
@@ -159,4 +175,6 @@ typedef char CCObject_position_at_0x120[offsetof(CCObject, position) == 0x120 ? 
 typedef char CCObject_groundVector_at_0x1B0[offsetof(CCObject, groundVector) == 0x1B0 ? 1 : -1];
 typedef char CCObject_areaId_at_0x254[offsetof(CCObject, areaId) == 0x254 ? 1 : -1];
 typedef char CCObject_aiLevel_at_0x2B0[offsetof(CCObject, aiLevel) == 0x2B0 ? 1 : -1];
+typedef char CCObject_plot_at_0x2C4[offsetof(CCObject, plot) == 0x2C4 ? 1 : -1];
+typedef char CCObject_previousCommand_at_0x2C8[offsetof(CCObject, previousCommand) == 0x2C8 ? 1 : -1];
 typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];

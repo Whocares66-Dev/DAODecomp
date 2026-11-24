@@ -4,9 +4,7 @@
 #include <intrin.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 // Complete the shared helper's nonvirtual API from Command.h without changing layout.
-#define GetFlag GetObject(unsigned int); int GetInteger(unsigned int); int GetFlag
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-#undef GetFlag
 // The shared vector view needs the nonvirtual insertion entry used here.
 #define empty empty(); void push_back(const int&); bool unusedEmpty
 #include <vector>
@@ -15,17 +13,7 @@ template<> std::vector<unsigned int>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 #undef empty
 // These headers carry separate, incomplete views of shared support types.
-#define BlockRef CommandBlockRef
-#define CDataArrays CommandDataArrays
-#define vector CommandVector
-#define Template CommandTemplate
-#define wstring CommandWString
 #include "Command.h"
-#undef wstring  // verified class header (tools/adopt.py)
-#undef Template
-#undef vector
-#undef CDataArrays
-#undef BlockRef
 #pragma intrinsic(_ReadWriteBarrier)
 
 

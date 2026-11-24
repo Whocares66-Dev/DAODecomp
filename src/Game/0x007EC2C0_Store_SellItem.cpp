@@ -1,39 +1,6 @@
 // Candidate for 0x007EC2C0 Store::SellItem. Check: python tools/daocheck.py <this file>
-// Supply the removal operation omitted by the shared ItemLocation declaration.
-// The extra static declaration is unused; the instance method retains its ABI.
-#define MoveItemFindingPlace(a, b) MoveItemFindingPlace(a, b); ItemMove RemoveItemFromItsLocation_stdcall(void* item, int count); static ItemMove MoveItemFindingPlaceUnused(a, b)
 #include <ItemMove.h>
-#undef MoveItemFindingPlace
-
-namespace SmartData {
-class Attribute {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(int v);
-    int Get();
-    int pad[3];
-};
-}
+#include <CCItem.h>
 
 class Money {
 public:
@@ -72,8 +39,8 @@ public:
     bool WillBuy(void* item, int unused, int arg3);
     bool SellItem(void* creature, void* item, int count);
     int pad0[(0x440 - 0x04) / 4];
-    ItemLocation location;
-    SmartData::Attribute inventory;
+    char location[4];  // the ItemPossessor at +0x440 (its vptr)
+    SmartData::Attribute<ItemLocation*> inventory;
     int pad1[8];
     int money;
     int maxBuyPrice;
@@ -93,27 +60,27 @@ bool Store::SellItem(void* creature, void* item, int count)
         if (WillBuy(item, (int)creature, count)) {
             InventoryFlagGuard guard;
             int price = GetSellPrice(item, count);
-            int cls = ((SmartData::Attribute*)((char*)item + 0x5c0))->Get();
-            ItemMove removed = location.RemoveItemFromItsLocation_stdcall(item, count);
+            int cls = ((SmartData::Attribute<unsigned int>*)((char*)item + 0x5c0))->Get();
+            ItemMove removed = reinterpret_cast<ItemLocation*>(location)->RemoveItemFromItsLocation_stdcall(item, count);
             if (removed.success != 0) {
-                if (cls == 1) ((SmartData::Attribute*)((char*)removed.item + 0x5c0))->vf54(0);
-                else ((SmartData::Attribute*)((char*)removed.item + 0x5c0))->vf54(2);
+                if (cls == 1) ((SmartData::Attribute<unsigned int>*)((char*)removed.item + 0x5c0))->Set(0);
+                else ((SmartData::Attribute<unsigned int>*)((char*)removed.item + 0x5c0))->Set(2);
                 {
-                    ItemLocation* dest = (ItemLocation*)inventory.Get();
-                    removed.operator=((void*)&ItemLocation::MoveItemFindingPlace(removed.item, dest));
+                    ItemLocation* dest = inventory.Get();
+                    removed = ItemLocation::MoveItemFindingPlace(removed.item, dest);
                 }
                 if (removed.success != 0) {
                     if (money != -1) {
                         money = money - price;
                     }
-                    char* attr = (char*)((SmartData::Attribute*)((char*)creature + 0xbf0))->Get();
+                    char* attr = (char*)((SmartData::Attribute<ItemLocation*>*)((char*)creature + 0xbf0))->Get();
                     attr += 0x28;
                     ((Money*)(*(void**)((Stub*)attr)->GetAddress_0xC()))->Add(price);
-                    inventory.vf24();
+                    inventory.NotifyObservers();
                 } else {
-                    ItemLocation* pv = (ItemLocation*)((SmartData::Attribute*)((char*)creature + 0xbf0))->Get();
+                    ItemLocation* pv = ((SmartData::Attribute<ItemLocation*>*)((char*)creature + 0xbf0))->Get();
                     ItemLocation::MoveItemFindingPlace(removed.item, pv);
-                    ((SmartData::Attribute*)((char*)removed.item + 0x5c0))->vf54(cls);
+                    ((SmartData::Attribute<unsigned int>*)((char*)removed.item + 0x5c0))->Set(cls);
                 }
             }
             return *(bool*)&removed.success;

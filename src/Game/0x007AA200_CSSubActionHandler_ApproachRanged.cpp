@@ -2,14 +2,7 @@
 // SubAction.h currently exposes only the save/flag subset of CDataArrays.
 // Supplement its member declarations without replacing its definition or layout.
 namespace Math { struct Vector4f; }
-#define DefineSaveStruct(parameter) DefineSaveStruct(parameter); \
-    int GetInteger(unsigned int index); \
-    float GetFloat(unsigned int index); \
-    int GetObject(unsigned int index); \
-    void SetVector(unsigned int index, Math::Vector4f *value); \
-    void SetFloat(unsigned int index, float v)
 #include "SubAction.h"
-#undef DefineSaveStruct
 
 namespace Math {
 struct __declspec(align(16)) Vector4f {

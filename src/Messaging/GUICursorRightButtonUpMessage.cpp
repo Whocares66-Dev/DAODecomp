@@ -23,7 +23,7 @@ void* GUICursorRightButtonUpMessage::GetType()
 
 // From src/Messaging/0x00772020_GUICursorRightButtonUpMessage_InitType.cpp
 // FUNCTION: 0x00772020
-void * GUICursorRightButtonUpMessage::InitType()
+void GUICursorRightButtonUpMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -33,11 +33,10 @@ void * GUICursorRightButtonUpMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00777100_GUICursorRightButtonUpMessage_Create.cpp

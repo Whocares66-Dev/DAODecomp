@@ -12,6 +12,8 @@ struct MovementUpdate;
 namespace Physics { class PhysicsControllerCapsule; }
 
 class ClassRank;
+class AcquireItemMessage;
+class AcquireAllItemsMessage;
 
 class CCCreature : public CCObject, public ItemPossessor {
 public:
@@ -22,6 +24,8 @@ public:
     virtual void ReleaseAnimationState();   // slot 115, 0x006A06B0
     virtual int IsDead();                   // slot 116, 0x006A3660
 
+    bool HandleMessage_AcquireItemMessage(AcquireItemMessage* msg);  // 0x006A70E0
+    unsigned char HandleMessage_AcquireAllItemsMessage(AcquireAllItemsMessage* msg);  // 0x006A1FD0
     int ForScript_GetClassRank(int classId);
     MovementPath* Movement();                 // 0x006A2570
     void PlaceObstacle();                     // 0x006A3BC0

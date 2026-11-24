@@ -77,6 +77,12 @@ public:
     // 0x004C38E0: ToLowerAscii(ECString&) 0x004C3A50's twin: writes the uppercase copy into the string passed in and
     // returns it (ret 4). Library name String::ToUpperAscii (accepted as above).
     ECString& ToUpperAscii(ECString& out) const;
+    // 0x004C2B10: swprintf_s(buffer[0x20], L"%ld", value), then assign(buffer, length) on this; returns this (ret 4).
+    // The library names it String::IntToWide (reported: the body is an ECString member).
+    ECString& IntToWide(int value);
+    // 0x004C2B80: the same with the (double)value and the format at 0x00AF02D4; returns this (ret 4). Library name
+    // String::FloatToWide (reported).
+    ECString& FloatToWide(float value);
     // the text-to-number helpers, out of line, __thiscall on the string (capacity +0x18, buffer or pointer +4):
     long WideToLongSigned() const;  // 0x004C0950
     int WideToLong() const;         // 0x004C0990: wcstoul

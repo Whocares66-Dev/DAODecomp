@@ -1,29 +1,16 @@
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-};
-}
+#include <CCPlaceable.h>
 
 class AIMaster {
 public:
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
 };
 
-class CDataArrays {
-public:
-    int pad0[8];
-    int unk20;
-    void* unk24;
-    char pad1[0x50 - 0x28];
-    void SetObject(int index, unsigned int id);
-    void SetVector(int index, void* v);
-};
-
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();
+    unsigned int type;
+    unsigned int creator;
+    char pad1[0x50 - 0x28];
 };
 
 class CClientExoApp {
@@ -34,19 +21,16 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-#define DAOH_HAS_SmartData_Attribute
-#include <CCPlaceable.h>
-
 // FUNCTION: 0x0074F900
 void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void* position)
 {
     UnstampTrapPatch();
-    CDataArrays* ev = new CScriptEvent();
+    CScriptEvent* ev = new CScriptEvent();
     if (ev) {
-        ev->unk20 = 0x10;
-        ev->unk24 = attr.Get();
+        ev->type = 0x10;
+        ev->creator = CGameObject_data.Get();
         ev->SetObject(0, objectId);
         ev->SetVector(0, position);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)attr.Get(), (int)attr.Get(), 10, (int)ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10, (int)ev);
     }
 }

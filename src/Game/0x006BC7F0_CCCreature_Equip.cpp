@@ -1,14 +1,11 @@
-class Equipment;
-// The shared location declaration does not yet expose this static overload.
-#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); static ItemMove MoveItemTo(CCItem*, Equipment*, const ItemLocationKey&)
 #include <ItemMove.h>
-#undef MoveItemFindingPlace
+#include <CCItem.h>
+class Equipment;
 #include <CRules.h>
 
+// The exe calls the displaced list's empty out of line (0x0086BEE0).
 namespace std {
-template<> struct vector<void*> : ECBase::ECDynArray<void*> {
-    bool empty() const;
-};
+template<> bool vector<void*>::empty() const;
 }
 
 struct ItemSlot {
@@ -19,37 +16,12 @@ struct ItemSlot {
 
 #include "Stub.h"
 
-// Additional item operations and fields not yet exposed by the shared header.
-class EquipItem : public CCItem {
-public:
-    int GetBaseItemType();
-    __forceinline unsigned short GetBaseItemId() const { return baseItem; }
-    char pad0[0x464 - 4];
-    unsigned short baseItem;
-    char pad1[0x5d0 - 0x466];
-    Stub defaultAmmo;
-};
-
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void NotifyObservers();
-    T Get();
-    int pad[3];
-};
-}
-
 class Equipment : public ItemLocation {
 public:
-    CCItem* GetItemAt(const ItemLocationKey& key);
 };
 
 class Inventory : public ItemLocation {
 public:
-    int vtable;
-    int unk4;
     SmartData::Attribute<ItemLocation*> holder;
 };
 
@@ -93,12 +65,7 @@ public:
     void UpdateQuickbarUsable();
 };
 
-class CCObject {
-public:
-    void SetModelRoom();
-};
-
-class CCCreature : public CCObject {
+class CCCreature {
 public:
     int pad0;
     SmartData::Attribute<unsigned int> id;
@@ -115,28 +82,28 @@ public:
 // FUNCTION: 0x006BC7F0
 unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
 {
-    EquipItem* localItem = static_cast<EquipItem*>(item);
+    CCItem* localItem = item;
     InventoryFlagGuard guard(0x52);
 
-    if (static_cast<EquipItem*>(item)->GetBaseItemType() == 7 && !static_cast<EquipItem*>(item)->defaultAmmo.GetByte_0xC())
+    if (item->GetBaseItemType() == 7 && !item->defaultAmmo.Get())
     {
         DestroyMadeAmmo(weaponSet);
         ItemLocationKey primaryKey;
-        *reinterpret_cast<ItemSlot*>(&primaryKey.tail) = ItemSlot(0, weaponSet);
-        primaryKey.tail.field10 = -1;
-        primaryKey.tail.field14 = -1;
-        EquipItem* primary = static_cast<EquipItem*>(equipment.Get()->GetItemAt(primaryKey));
+        *reinterpret_cast<ItemSlot*>(&primaryKey.slot) = ItemSlot(0, weaponSet);
+        primaryKey.field10 = -1;
+        primaryKey.field14 = -1;
+        CCItem* primary = equipment.Get()->GetItemAt(primaryKey);
         ItemLocationKey secondaryKey;
-        *reinterpret_cast<ItemSlot*>(&secondaryKey.tail) = ItemSlot(1, weaponSet);
-        secondaryKey.tail.field10 = -1;
-        secondaryKey.tail.field14 = -1;
+        *reinterpret_cast<ItemSlot*>(&secondaryKey.slot) = ItemSlot(1, weaponSet);
+        secondaryKey.field10 = -1;
+        secondaryKey.field14 = -1;
         CCItem* secondary = equipment.Get()->GetItemAt(secondaryKey);
         if (primary != 0)
         {
-            unsigned short row = primary->baseItem;
+            unsigned short row = primary->baseItemRow;
             int ammoType = 0;
             g_rules->GetInt(6, row, 0xe6203b7e, &ammoType);
-            if (ammoType == 0 || ammoType != localItem->GetBaseItemId())
+            if (ammoType == 0 || ammoType != localItem->GetBaseItem())
             {
                 Unequip(primary);
                 if (secondary != 0)
@@ -150,16 +117,16 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
     ItemMove move;
     if (slot == 0xff)
     {
-        move.operator=(&ItemLocation::MoveItemFindingPlace(localItem, equipment.Get()));
+        move = ItemLocation::MoveItemFindingPlace(localItem, equipment.Get());
         equipment.NotifyObservers();
     }
     else
     {
         ItemLocationKey destination;
-        *reinterpret_cast<ItemSlot*>(&destination.tail) = ItemSlot(slot, weaponSet);
-        destination.tail.field10 = -1;
-        destination.tail.field14 = -1;
-        move.operator=(&ItemLocation::MoveItemTo(localItem, equipment.Get(), destination));
+        *reinterpret_cast<ItemSlot*>(&destination.slot) = ItemSlot(slot, weaponSet);
+        destination.field10 = -1;
+        destination.field14 = -1;
+        move = ItemLocation::MoveItemTo(localItem, equipment.Get(), &destination);
     }
 
     if (move.success)
@@ -175,11 +142,11 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
             localItem->GetBaseItemType() == 5)
         {
             ItemLocationKey ammoKey;
-            *reinterpret_cast<ItemSlot*>(&ammoKey.tail) = ItemSlot(2, weaponSet);
-            ammoKey.tail.field10 = -1;
-            ammoKey.tail.field14 = -1;
-            EquipItem* ammo = static_cast<EquipItem*>(equipment.Get()->GetItemAt(ammoKey));
-            if (ammo != 0 && !ammo->defaultAmmo.GetByte_0xC())
+            *reinterpret_cast<ItemSlot*>(&ammoKey.slot) = ItemSlot(2, weaponSet);
+            ammoKey.field10 = -1;
+            ammoKey.field14 = -1;
+            CCItem* ammo = equipment.Get()->GetItemAt(ammoKey);
+            if (ammo != 0 && !ammo->defaultAmmo.Get())
             {
                 Unequip(ammo);
             }
@@ -194,7 +161,7 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
                     if (g_clientExoApp->GetModule()->tutorial != 0)
                     {
                         TutorialControl* tutorial = g_clientExoApp->GetModule()->tutorial;
-                        tutorial->SendEvent(0x42f, move.key.tail.slot);
+                        tutorial->SendEvent(0x42f, move.key.slot);
                     }
                 }
             }
@@ -203,7 +170,7 @@ unsigned char CCCreature::Equip(CCItem* item, int slot, int weaponSet)
 
     if (g_clientExoApp->GetGameMode() != 9)
     {
-        SetModelRoom();
+        ((CCObject*)this)->SetModelRoom();
     }
     stats.Get()->UpdateQuickbarUsable();
     return move.success;

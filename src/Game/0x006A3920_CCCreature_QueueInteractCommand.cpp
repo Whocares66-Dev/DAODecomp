@@ -1,17 +1,9 @@
 // Candidate for 0x006A3920 CCCreature::QueueInteractCommand.
 
 // Isolate the standalone headers' incompatible auxiliary declarations.
-#define Command CommandPoolHeaderCommand
-#define vector CommandPoolHeaderVector
 #include "CommandPool.h"
-#undef vector
-#undef Command
-#pragma push_macro("small")
 #undef small
-#define CDataArrays CommandHeaderDataArrays
 #include "Command.h"
-#undef CDataArrays
-#pragma pop_macro("small")
 
 class AIMaster {
 public:
@@ -29,14 +21,6 @@ extern CClientExoApp* g_clientExoApp;
 
 
 
-class CDataArrays {
-public:
-    CDataArrays();
-    void SetObject(int index, int value);
-    void SetInteger(int index, int value);
-    void SetFlag(int index, int value);
-    char pad0[0x20];
-};
 
 class CCObject {
 public:
@@ -71,7 +55,7 @@ void CCCreature::QueueInteractCommand(int otherId, bool initiator, bool skipRepo
         arr->SetFlag(1, skipReposition);
         Command* cmd = reinterpret_cast<Command*>(pool->New());
         cmd->SetType(0x25);
-        cmd->data = reinterpret_cast<CommandHeaderDataArrays*>(arr);
+        cmd->data = arr;
         AddCommand(cmd, 1, -1);
     }
 }

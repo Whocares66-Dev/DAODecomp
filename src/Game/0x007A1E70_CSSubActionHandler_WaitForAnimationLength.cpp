@@ -2,9 +2,7 @@
 
 // Supply the integer accessor declaration missing from the verified header.
 // This adds no fields or virtual slots to CDataArrays.
-#define WriteToSave(a, b, c) WriteToSave(a, b, c); unsigned short GetInteger(int index)
 #include "SubAction.h"
-#undef WriteToSave
 
 class CCObject {
 public:

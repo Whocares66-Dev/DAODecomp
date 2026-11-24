@@ -1,19 +1,8 @@
 // Candidate for 0x006A90D0 CCCreature::HasLootableItems.
 
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-    int unk[4];
-};
-}
 
-class CCItem {
-public:
-    static bool IsDroppableByte(void* item);
-};
 
+#include "CCItem.h"
 class ItemRepository {
 public:
     int CountItemsIf(void* predicate);

@@ -1,3 +1,4 @@
+#include "CCItem.h"
 #include <windows.h>
 
 class CVirtualMachine {
@@ -6,12 +7,6 @@ public:
     int StackPopInteger(int* value);
 };
 
-class CCItem {
-public:
-    int pad0[0x4a8 / 4];
-    unsigned int wearerId;
-    bool AddProperty(int propertyId, int power, int effectId, int vfxId);
-};
 
 class CCCreature {
 public:

@@ -1,16 +1,4 @@
 #include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#undef GetObject
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    int GetObject(unsigned int index);
-    void SetObject(int index, int value);
-    void SetFlag(int index, int value);
-    void SetFloat(int index, float value);
-    void SetInteger(int index, int value);
-};
 
 class CCObject {
 public:

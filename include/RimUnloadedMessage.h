@@ -13,9 +13,9 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual ~RimUnloadedMessage();
-    virtual void Read_UInt(void*);
+    virtual void Read(void*);
     struct GetType { static unsigned int s_guard; };
     static Messages::ClassInfo s_classInfo;
     struct NameStorage {

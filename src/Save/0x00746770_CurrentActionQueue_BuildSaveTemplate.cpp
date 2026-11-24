@@ -3,15 +3,8 @@
 #include "SubAction.h"
 
 // Command.h embeds partial declarations for other subsystems.
-#define BlockRef CommandBlockRef
-#define CDataArrays CommandDataArrays
-#define RootedFile CommandRootedFile
 #include "Command.h"
-#undef RootedFile
-#undef CDataArrays
-#undef BlockRef
 
-#define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"
 #undef TypeWord
 

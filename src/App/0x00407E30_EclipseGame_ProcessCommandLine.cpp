@@ -35,7 +35,7 @@ void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDi
        ++p;
       }
       __pragma(inline_depth(0))
-      static_cast<ECBase::ECString::BaseString&>(value) = value.Trim(DAT_00ADEE0C);
+      value = value.Trim(DAT_00ADEE0C);
       __pragma(inline_depth(255))
      }
      break;

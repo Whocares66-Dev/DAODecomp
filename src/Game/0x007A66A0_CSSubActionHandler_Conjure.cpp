@@ -8,15 +8,6 @@ namespace conjure_effects {
 }
 class CCCreature;
 
-// Supplement the data header's interface without changing its layout.
-namespace conjure_data {
-class CDataArrays : public ::CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    float GetFloat(unsigned int index);
-};
-}
-
 class CCCreature {
 public:
     char pad0[0x70];
@@ -54,27 +45,27 @@ int CSSubActionHandler::Conjure(void *subAction, void *owner)
     if (creature == 0) {
         return -3;
     }
-    int flags = ((conjure_data::CDataArrays*)sa->data)->GetInteger(2);
+    int flags = sa->data->GetInteger(2);
     unsigned int eff = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
     if ((flags & (int)eff) != 0) {
         return -8;
     }
     if (sa->data->GetFlag(0) == 0) {
-        int ms = ((conjure_data::CDataArrays*)sa->data)->GetInteger(5);
+        int ms = sa->data->GetInteger(5);
         if (ms != 0) {
-            int h = ((conjure_data::CDataArrays*)sa->data)->GetInteger(3);
+            int h = sa->data->GetInteger(3);
             if (h != 0) {
                 ((conjure_effects::SEffectsHolder *)((char *)creature + 0x70))->StartHeldVisualEffect(h);
             }
             creature->DropWalk();
-            int n = ((conjure_data::CDataArrays*)sa->data)->GetInteger(4);
+            int n = sa->data->GetInteger(4);
             if (n > 0) {
-                float f = ((conjure_data::CDataArrays*)sa->data)->GetFloat(0);
+                float f = sa->data->GetFloat(0);
                 typedef void (__thiscall *PlayFn)(void *, int, float, float, int);
                 PlayFn play = (PlayFn)((*(void ***)creature)[44]);
                 play(creature, ms, f, -2.0f, 1);
             }
-            int mode = ((conjure_data::CDataArrays*)sa->data)->GetInteger(6);
+            int mode = sa->data->GetInteger(6);
             this->SetWeaponState(creature, mode, 1);
             sa->durationMs = n;
             sa->data->SetFlag(0, 1);

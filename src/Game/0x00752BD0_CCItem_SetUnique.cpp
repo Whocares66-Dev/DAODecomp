@@ -1,5 +1,6 @@
 // Candidate for 0x00752BD0 CCItem::SetUnique.
 
+#include "CCItem.h"
 class SmartAttributeInt {
 public:
     virtual void vf00();
@@ -26,12 +27,6 @@ public:
     virtual void Set(int value);
 };
 
-class CCItem {
-public:
-    int pad0[0x610 / 4];
-    SmartAttributeInt unique;
-    void SetUnique(int unique);
-};
 
 // FUNCTION: 0x00752BD0
 void CCItem::SetUnique(int unique)

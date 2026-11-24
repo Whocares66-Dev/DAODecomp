@@ -1,7 +1,9 @@
-// Candidate for 0x008456D0 TexManager::MakeTextureHandle.
+// TexManager::TextureManager::MakeTextureHandle 0x008456D0: a thiscall member (the callers load ecx from
+// TextureManager::Get 0x008472C0; the body never reads it), the result slot and four arguments on the stack, ret 0x14.
 
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
+#include "TexManager/DDSResourceHelper.h"
 #include "Stub.h"
 
 namespace D3DDriver {
@@ -14,16 +16,14 @@ namespace D3DDriver {
 	};
 }
 
-class TexManager {
-public:
-	static void* MakeTexture(int* header, int a2, int a3, int a4);
-	static void* __stdcall MakeTextureHandle(void* outHandle, const void* ddsData, int size, void* existingHandle, int flag);
-};
+namespace TexManager {
+	void* MakeTexture(int* header, int a2, int a3, int a4);  // 0x0084BFA0
+}
 
 typedef Multithreading::SynchSafePointer<Graphics::Texture> SSP;
 
 // FUNCTION: 0x008456D0
-void* __stdcall TexManager::MakeTextureHandle(void* outHandle, const void* ddsData, int size, void* existingHandle, int flag)
+void* TexManager::TextureManager::MakeTextureHandle(void* outHandle, const void* ddsData, int size, void* existingHandle, int flag)
 {
 	volatile int tmp = 0;
 	void* device = D3DDriver::D3DGraphicsDriverManager::Get()->unk1C();

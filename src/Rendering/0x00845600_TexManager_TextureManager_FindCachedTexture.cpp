@@ -26,7 +26,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
         out = names.GetOrDefault(name);
     }
     if (out.target != 0) {
-        out.CommitReference();
+        out.MakeStrong();
     }
     return out;
 }

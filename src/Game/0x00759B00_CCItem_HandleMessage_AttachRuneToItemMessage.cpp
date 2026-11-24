@@ -1,94 +1,31 @@
 #include <AttachRuneToItemMessage.h>
-#include <CGameObject.h>
-// Isolate the header's minimal declarations of unrelated classes.
-#define CCItem ItemMoveItem
-#define ItemLocation ItemMoveLocation
+#include <CCItem.h>
 #include <ItemMove.h>
-#undef ItemLocation
-#undef CCItem
-class CCItem;
-class CCObject;
-class CCCreature;
+#include <CClientExoApp.h>
 
-class Core {
-public:
-    template<class T> T* VectorAt(unsigned int index) {
-        return &(*reinterpret_cast<ECBase::ECDynArray<T>*>(this))[index];
-    }
-};
-
-namespace SmartData {
-template<class T> class Attribute<ECBase::ECDynArray<T>, NoMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual void* FindMember(unsigned int token);
-    virtual ~Attribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-    ECBase::ECDynArray<T>* Get();
-};
-}
-
-class ItemLocation {
-public:
-    static ItemMove __cdecl RemoveItemFromItsLocation(CCItem* item, int count);
-};
-
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(unsigned int id);
-    __forceinline void GetWearer(unsigned id, CCCreature*& out) { out = GetCreatureById(id); }
-    CCItem* GetItemById(unsigned int id);
-};
 extern CClientExoApp* g_clientExoApp;
 
-class CCObject : public CGameObject {};
-class CCCreature : public CCObject {};
-
-class CCItem : public CCObject {
-public:
-    char pad0[0x4a8 - sizeof(CCObject)];
-    unsigned int wearerId;
-    int pad1[(0x4bc - 0x4ac) / 4];
-    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup,
-                         SmartData::InternalStorage, SmartData::ObserverNotification> runeSlots;
-
-    void RemoveCreatedEffects(CCCreature* wearer, unsigned int creatorId);
-    void ApplyProperties(CCObject* wearer, CCObject* outer);
-    void RecalculateCost();
-    bool HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg);
-};
+static __forceinline void GetWearer(unsigned int id, CCCreature*& out) { out = g_clientExoApp->GetCreatureById(id); }
 
 // FUNCTION: 0x00759B00
 bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage* msg)
 {
     unsigned int slot = msg->slotIndex;
     bool success = false;
-    ECBase::ECDynArray<unsigned int>* slots = runeSlots.Get();
+    ECBase::ECDynArray<unsigned int>* slots = runeSlots.GetValueAddress();
     CCCreature* creature;
-    g_clientExoApp->GetWearer(wearerId, creature);
-    if (slot < slots->Size() && *reinterpret_cast<Core*>(slots)->VectorAt<unsigned int>(slot) == ~0u) {
+    GetWearer(wearerId, creature);
+    if (slot < slots->size() && *&(*slots)[slot] == ~0u) {
         CCItem* item = g_clientExoApp->GetItemById(msg->runeItemId);
         ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, -1);
         if (move.success == 1) {
             CCCreature* c = creature;
             if (c != 0) {
-                RemoveCreatedEffects(c, 0xffffffff);
+                RemoveCreatedEffects(reinterpret_cast<CCObject*>(c), 0xffffffff);
             }
-            *reinterpret_cast<Core*>(slots)->VectorAt<unsigned int>(msg->slotIndex) = msg->runeItemId;
+            *static_cast<unsigned int*>(slots->At(msg->slotIndex)) = msg->runeItemId;
             if (c != 0) {
-                ApplyProperties(c, this);
+                ApplyProperties(reinterpret_cast<CCObject*>(c), this);
             }
             RecalculateCost();
             success = true;

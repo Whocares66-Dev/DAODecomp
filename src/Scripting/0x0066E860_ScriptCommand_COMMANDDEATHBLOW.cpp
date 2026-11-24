@@ -2,18 +2,10 @@
 #undef small
 
 // Supply the setters omitted from Command.h without changing its layout.
-#define GetInteger(index) GetInteger(index); \
-    void SetInteger(unsigned int, int); \
-    void SetObject(unsigned int, unsigned int)
 #include "Command.h"
-#undef GetInteger
 
 // Keep the full Command in the pool API and isolate its legacy record.
-#pragma push_macro("Command")
-#define Command PoolCommandRecord
-#define SetSequence __pragma(pop_macro("Command")) SetSequence
 #include "CommandPool.h"
-#undef SetSequence
 class CAIMaster {
 public:
     char pad0[0x6c];
@@ -77,7 +69,7 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
         return -638;
     // The original caller also passes its saved this in ecx to this static callee.
     typedef void (__thiscall *ReleaseWithContext)(CommandPool*, void*);
-    reinterpret_cast<ReleaseWithContext>(&CommandPool::ReleaseCommand)(self, &argc);
+    ((CommandPool*)(self))->ReleaseCommand(&argc);
     return 0;
 }
 

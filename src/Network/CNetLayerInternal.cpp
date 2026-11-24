@@ -230,12 +230,12 @@ int CNetLayerInternal::BeginReadDatagrams()
 // FUNCTION: 0x00A40A70
 int CNetLayerInternal::ReadNextDatagram(void* outSender, void* outData, void* outSize)
 {
-    void* result = bufferPool->GetData(readCurrentId, (void**)outData, (unsigned int*)outSize,
+    int result = bufferPool->GetData(readCurrentId, (void**)outData, (unsigned int*)outSize,
                                        (unsigned int*)outSender, &readNextId, reading);
-    if (result == (void*)1) {
+    if (result == 1) {
         bufferPool->Unlock();
     }
-    return (int)result;
+    return result;
 }
 
 // From src/Network/0x00A40AC0_CNetLayerInternal_AdvanceDatagramRead.cpp

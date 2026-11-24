@@ -4,10 +4,7 @@
 #include "ItemIteratorHandle.h"  // verified class header (tools/adopt.py)
 // Supplement the partial ItemLocation declaration with the inventory transfer
 // member also declared in ItemPossessor.h.
-#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); \
-    static ItemMove MoveAllItems(ItemLocation* src, ItemLocation* dst)
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
-#undef MoveItemFindingPlace
 
 namespace SmartData {
 class Attribute {

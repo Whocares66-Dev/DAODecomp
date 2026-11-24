@@ -6,9 +6,7 @@ struct Vector3 {
 
 // Supplement the partial CDataArrays declaration until its header exposes GetVector.
 // Both accessors are nonvirtual; this adds no data or vtable entries.
-#define GetFlag(indexDecl) GetFlag(indexDecl); Vector3* GetVector(unsigned int index)
 #include "SubAction.h"
-#undef GetFlag
 
 class CCObject {
 public:
@@ -31,7 +29,7 @@ int CSSubActionHandler::Turn(void *subAction, void *owner)
             SubAction *sa = (SubAction *)subAction;
             CDataArrays *arr = sa->data;
             if (arr != 0) {
-                Vector3 *src = arr->GetVector(0);
+                Vector3 *src = (Vector3*)arr->GetVector(0);
                 __declspec(align(16)) Vector3 local;
                 local.x = src->x;
                 local.y = src->y;

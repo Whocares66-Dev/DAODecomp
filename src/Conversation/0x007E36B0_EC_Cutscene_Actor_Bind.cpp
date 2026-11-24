@@ -5,6 +5,7 @@
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "ECBase/ECString.h"
+#include "CutscenePlayer.h"
 #include <vector>
 
 // These headers describe different portions of the VC8 containers and nested owners.
@@ -18,18 +19,13 @@ namespace SceneContainers { using std::pair; }
 #undef std
 // Bind uses the shared action and its vtable alongside its full actor layout.
 #define Actor ActionOwner
-#define CutscenePlayer ActionPlayer
 #include "EC/Cutscene/Actor/Action.h"
-#undef CutscenePlayer
 #undef Actor
 #define Actor ClipRecordTypes
 #define std ClipContainers
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #undef std
 #undef Actor
-namespace BindDeclarations {
-#include "CutscenePlayer/BindRecord.h"
-}
 
 #include "CRules.h"
 
@@ -167,21 +163,6 @@ class CCCreature { public:
 };
 namespace EC { namespace Cutscene { class Actor; } }
 class Conversation;
-class CutscenePlayer {
-public:
-    typedef BindDeclarations::CutscenePlayer::BindRecord BindRecord;
-    char pad0[0x1c]; Graphics::ISceneInstance* scene;
-    char pad20[0x98-0x20]; char unk98;
-    char pad99[0xfc-0x99]; std::vector<unsigned> usedObjectIds;
-    char pad10C[0x11d-0x10c]; bool stageAtCurrentLocation;
-    char pad11E[0x140-0x11e]; int blendtree[7];
-    ECBase::ECString blendtreeName; int unk178; int henchmanCounter;
-    char pad180[0x23c-0x180]; Conversation* conversation;
-    unsigned ResolveTag(void* tag,int index);
-    bool BindObjectToActor(int id,CCObject* object,bool putBack);
-    EC::Cutscene::Actor* FindActorById(int id);
-    void BindObject(CCObject* object);
-};
 namespace EC { namespace Cutscene {
 class Actor {
 public:
@@ -244,7 +225,7 @@ bool EC::Cutscene::Actor::Bind()
                         IsPartyLeader(object))) putBack = true;
                     else putBack = false;
                     player->BindObjectToActor(actorId,object,putBack);
-                    std::vector<unsigned>* used = &player->usedObjectIds;
+                    std::vector<unsigned>* used = (std::vector<unsigned>*)player->usedObjectIds;
                     used->push_back(id);
                 }
             }
@@ -323,7 +304,7 @@ create_model:
             CAppearance* applied = creature->appearance;
             unsigned activeType = applied->appearanceType;
             appearanceType = (unsigned short)activeType;
-            reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(creature->effects)->GetAnimation())->SetBlendTreePriority(&player->blendtreeName,0);
+            reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(creature->effects)->GetAnimation())->SetBlendTreePriority((ECBase::ECString*)&player->blendtreeName,0);
             if (appearanceType == 1000) {
                 AnimBase* animation = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(creature->effects)->GetAnimation());
                 float weight = CRules::GetGlobalFloat(0x17,0x3fc13de1,0.30000001192092896f);

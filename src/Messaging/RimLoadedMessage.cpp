@@ -49,7 +49,7 @@ RimLoadedMessage::RimLoadedMessage()
 
 // From src/Messaging/0x00774A40_RimLoadedMessage_InitType.cpp
 // FUNCTION: 0x00774A40
-void * RimLoadedMessage::InitType()
+void RimLoadedMessage::InitType()
 {
     if ((RimLoadedMessage::GetType::s_guard & 1) == 0) {
         RimLoadedMessage::GetType::s_guard = RimLoadedMessage::GetType::s_guard | 1;
@@ -59,11 +59,10 @@ void * RimLoadedMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x00774AA0_RimLoadedMessage_RimLoadedMessage_constRimLoadedMessage.cpp
