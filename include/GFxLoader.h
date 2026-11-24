@@ -1,12 +1,7 @@
-#ifndef DAO_ROOT_GFXLOADER_H
-#ifndef DAO_GFX_LAYER_ACTIVE
-#include "GFxLoaderLayer.h"
-#else
-#define DAO_ROOT_GFXLOADER_H
+#pragma once
 // This header, with the root headers it includes (GFxState.h, GFxSharedState.h, GFxLog.h, the state classes and
-// GFxMovieInfo.h ... GFxWWHelper.h: the 25 classes of the SDK's GFxLoader.h, settled from the exe), replaces the SDK's
-// gfx/GFxLoader.h and gfx/GFxLog.h for game code. The include guard set at the end tells the gfx headers that reach
-// them (gfx/GFxPlayer.h, gfx/GFxObject.h ...) so: include this header before any of those.
+// GFxMovieInfo.h ... GFxWWHelper.h: the 25 classes of the loader layer, settled from the exe), is the loader layer;
+// gfx/GFxLoader.h and gfx/GFxLog.h include it.
 // GFxLoader as the game has it (SL, 2026-11-24): the SDK's class, with a constructor taking the file opener, the zlib
 // support and the jpeg support states by reference (0x0090C7A0, ret 0xC), and the GFxLoaderImpl and resource
 // library at +4 and +8 (its vftable 0x00B47F68 repeats GFxSharedState's slots 2-4 and adds CheckTagLoader).
@@ -82,5 +77,3 @@ class GFxLoader : public GFxSharedState
 
     void CancelLoading();
 };
-#endif
-#endif

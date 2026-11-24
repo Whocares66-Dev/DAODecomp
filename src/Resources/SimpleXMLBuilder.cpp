@@ -24,7 +24,8 @@ bool XMLParser2::SimpleXMLBuilder::Parse()
 XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
 {
     XMLParser2::DestroyXMLParser(unkC);
-    ::operator delete(GetUnk4());
+    void* p = unk4;
+    ::operator delete(p);
 }
 
 // From src/Resources/0x00852280_XMLParser2_SimpleXMLBuilder_EndElement.cpp
@@ -41,7 +42,7 @@ void XMLParser2::SimpleXMLBuilder::EndElement(unsigned short* name)
 
 // From src/Resources/0x008522E0_XMLParser2_SimpleXMLBuilder_SimpleXMLBuilder.cpp
 // FUNCTION: 0x008522E0
-XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(void* arg1, void* arg2, void* arg3)
+XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(void* arg1, bool arg2, void* arg3)
     : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(unkC),
       text(*static_cast<ECBase::ECString*>(arg1)), stack(0) {
 }

@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // These headers carry incompatible declarations for their dependencies.
 #include "Messages/MessageObserver.h"
 // The WorldMap vtable inherits concrete IAttribute implementations in these two slots.
@@ -11,8 +12,6 @@
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 namespace std {
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace ECBase {
@@ -47,7 +46,7 @@ public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virt
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
- GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+ GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
  virtual void OnShow(); virtual void Close(); virtual void Hide();
  virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
  int pad[(0xc0 - sizeof(SmartData::SmartObject)) / 4];

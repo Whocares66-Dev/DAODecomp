@@ -1,8 +1,4 @@
-#ifndef DAO_ROOT_GFXZLIBSUPPORT_H
-#ifndef DAO_GFX_LAYER_ACTIVE
-#include "GFxLoaderLayer.h"
-#else
-#define DAO_ROOT_GFXZLIBSUPPORT_H
+#pragma once
 #include "GFxState.h"
 
 #include <new>
@@ -16,5 +12,3 @@ public:
     virtual void* vfunction2(int arg);
     virtual void InflateWrapper(GFxStream* pin, unsigned char* pbuffer, unsigned bufferSize);
 };
-#endif
-#endif

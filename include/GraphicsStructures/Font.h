@@ -1,6 +1,7 @@
 #pragma once
 
 #include "G2DA.h"
+#undef DrawText  // windows.h (through Resources.h) maps it to DrawTextA/W; the member is DrawText
 #include "../Graphics/IFont.h"
 
 class DataObj { public: virtual void Slot0(); virtual void Slot1(); virtual void Slot2(unsigned int); };
@@ -31,7 +32,7 @@ public:
     void LoadDefinition();
     static int s_defaultSemanticName[7];
     static int s_defaultMaterialName[7];
-    static std::wstring s_defaultDefinitionName;
+    static ECBase::ECString s_defaultDefinitionName;
 private:
     FontGlyphBatch* glyphBatch;
     void* owner;

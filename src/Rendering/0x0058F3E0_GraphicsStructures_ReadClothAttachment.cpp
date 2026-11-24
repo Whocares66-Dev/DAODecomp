@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <string.h>
 #include "Math/VectorUA4f.h"
 #include <string>
@@ -7,9 +8,6 @@
 #undef std
 
 namespace std {
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::~basic_string();
-template<> basic_string<wchar_t>& basic_string<wchar_t>::operator=(const basic_string<wchar_t>&);
 }
 
 namespace std {
@@ -37,7 +35,7 @@ class GraphicsStructures {
 public:
     struct ClothAttachment {
         unsigned type, flags;
-        std::wstring name;
+        ECBase::ECString name;
         unsigned dword;
         float x, y, z, w;
     };
@@ -75,8 +73,8 @@ bool GraphicsStructures::ReadClothAttachment(Gff4::StructReader* reader, void* c
     att.flags |= ReadByte(reader, 0x1853, 0) != 0;
     att.flags |= ReadByte(reader, 0x1854, 0) ? 2 : 0;
     if (att.type == 2 || att.type == 3) {
-        typedef std::wstring (Gff4::StructReader::*StringReader)(unsigned, const std::wstring&);
-        att.name = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1855, std::wstring());
+        typedef ECBase::ECString (Gff4::StructReader::*StringReader)(unsigned, const ECBase::ECString&);
+        att.name = (reader->*reinterpret_cast<StringReader>(&Gff4::StructReader::ReadWStringById))(0x1855, ECBase::ECString());
         if (att.type == 3) {
             att.dword = ReadUnsigned(reader, 0x1856, 0);
             {

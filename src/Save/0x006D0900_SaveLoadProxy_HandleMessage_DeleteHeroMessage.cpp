@@ -26,9 +26,9 @@ namespace ECFileAccess {
 class Aliases {
 public:
     static Aliases* Get();
-    const ECBase::ECString& Find(const std::wstring&);
+    const ECBase::ECString& Find(const ECBase::ECString&);
 };
-void DeleteTree(const std::wstring&, int,int,int,int);
+void DeleteTree(const ECBase::ECString&, int,int,int,int);
 }
 struct HeroInfo { int pad0[0x98/4]; ECBase::ECString name98; };
 namespace SmartData {
@@ -52,16 +52,13 @@ __forceinline const wchar_t* WideText(const ECBase::ECString& text) {
     return text.c_str();
 }
 // Keep the standard-allocator string lifetime calls out of line while c_str() inlines.
-template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
-template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 // FUNCTION: 0x006D0900
 bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage& message)
 {
     ECBase::ECDynArray<HeroInfo*>* list = list150.Get();
     if (message.field_0x4 < list->size()) {
         const ECBase::ECString& name = list->at(message.field_0x4)->name98;
-        std::wstring path;
+        ECBase::ECString path;
         ECBase::ECString::Format(&path,L"%ls%ls",WideText(ECFileAccess::Aliases::Get()->Find(L"PLAYERS")),WideText(name));
         ECFileAccess::DeleteTree(path,1,1,1,1);
         RefreshHeroes(false);

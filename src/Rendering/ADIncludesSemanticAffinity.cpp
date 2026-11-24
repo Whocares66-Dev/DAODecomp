@@ -1,10 +1,9 @@
+#include "ECBase/ECString.h"
 #include "../../include/Renderer/ADIncludesSemanticAffinity.h"
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 #include "MaterialObjectRef.h"  // verified class header (tools/adopt.py)
 
 namespace std {
-template<> wstring::basic_string(const wchar_t*);
-template<> wstring::~basic_string();
 }
 
 namespace Graphics {
@@ -50,6 +49,6 @@ Renderer::ADIncludesSemanticAffinity::ADIncludesSemanticAffinity(const wchar_t* 
     : cachedSlot(-1)
     , cachedResult(false)
 {
-    std::wstring s(name);
+    ECBase::ECString s(name);
     affinity = Graphics::MaterialSemantic::NameToId(&s);
 }

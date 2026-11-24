@@ -12,6 +12,7 @@
 namespace SceneContainers { using std::pair; }
 #include "Graphics/ISceneInstance.h"
 #define std AnimationContainers
+#include "AnimBase.h"
 #include "AnimWeightRequests.h"
 #undef std
 #define std EffectContainers

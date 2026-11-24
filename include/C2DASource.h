@@ -2,12 +2,14 @@
 
 class C2DASource {
 public:
-    virtual ~C2DASource();  // slot 0, 0x004EBD60
+    // slot 0, 0x004EBD60: inline, so the exe's G2DA/M2DA destructors store only this vftable (the out-of-line copy
+    // 0x004EBD50 is the one the compiler emits where the vftable is emitted)
+    virtual ~C2DASource() {}
     virtual bool IsLoaded() = 0;
     virtual bool Load() = 0;
     virtual bool Reset() = 0;
     virtual unsigned int GetColumnCount() = 0;
-    virtual void vf14() = 0;
+    virtual int vf14() = 0;
     virtual int FindColumn(unsigned int columnHash) = 0;
     virtual int FindRow(int rowId) = 0;
     virtual bool GetStringByRowId(int rowId, unsigned int columnHash, void* out) = 0;

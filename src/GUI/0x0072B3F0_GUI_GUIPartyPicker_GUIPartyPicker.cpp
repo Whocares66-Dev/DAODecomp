@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <vector>
 #include <string>
 #include "SmartData/IAttribute.h"
@@ -11,8 +12,6 @@
 
 // Use the out-of-line wide-string operations from the original binary.
 namespace std {
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
@@ -38,7 +37,7 @@ public:
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
     virtual void OnShow();
     virtual void Close();
     virtual void Hide();

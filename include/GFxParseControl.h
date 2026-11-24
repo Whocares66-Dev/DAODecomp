@@ -1,5 +1,4 @@
 #pragma once
-#define DAO_GFX_LAYER_DEFER  // GFxState.h must not complete the layer before this class is defined
 // GFxParseControl as the game has it: the SDK's class (state type 13, one flags word at +0x14). GFxLoader's
 // constructor installs one with no verbose flags.
 #include "GFxState.h"
@@ -29,7 +28,3 @@ public:
     bool IsVerboseParseAction() const { return (ParseFlags & VerboseParseAction) != 0; }
 };
 
-// The loader layer is one unit for game code: any of its headers completes the others (GFxLoaderLayer.h).
-#ifndef DAO_GFX_LAYER_ACTIVE
-#include "GFxLoaderLayer.h"
-#endif

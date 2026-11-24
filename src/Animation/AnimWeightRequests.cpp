@@ -1,4 +1,8 @@
 #include "../../include/AnimWeightRequests.h"
+#include "../../include/AnimBase.h"
+
+// the exe calls resize(n) out of line (0x007F4CC0)
+template<> void std::vector<AnimWeightRequests::Request>::resize(size_type);
 
 __forceinline double MaxWeight(double a, double b) { return a < b ? b : a; }
 
@@ -55,7 +59,7 @@ AnimWeightRequests::AnimWeightRequests(AnimBase* owner, unsigned int animId)
 // FUNCTION: 0x007F4D10
 void AnimWeightRequests::SetRequest(unsigned int slot, int mode, float weight, float blendTime)
 {
-    std::vector<Request>* v = &requests;
+    ECBase::ECDynArray<Request>* v = &requests;
     if (!(slot < v->size()))
         v->resize(slot + 1);
     Get(v, slot).weight = weight;

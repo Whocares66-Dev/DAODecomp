@@ -1,72 +1,8 @@
 void __cdecl operator delete(void*) throw();
 #pragma once
+#include <vector>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include <xutility>
-#ifndef DAO_PATHFINDING_VECTOR_DEFINED
-#define DAO_PATHFINDING_VECTOR_DEFINED
-namespace std {
-template<class T>
-class vector : public _Container_base {
-public:
-    vector() : first(0), last(0), capacityEnd(0) {}
-    struct _Iter {
-        vector* c; T* p;
-        _Iter(vector* c_, T* p_) : c(c_), p(p_) {}
-    };
-    _Iter erase(_Iter a, _Iter b);
-    void FUN_0072C730(int n);
-    void resize(unsigned int count, T value);
-    unsigned size();
-    void _Tidy() throw() {
-        if (first != 0) ::operator delete(first);
-        first = 0; last = 0; capacityEnd = 0;
-    }
-    ~vector() { _Tidy(); }
-
-    class const_iterator : public _Iterator_base {
-    public:
-        __forceinline const vector* container() const { return static_cast<const vector*>(_Mycont); }
-        T* ptr;
-        __forceinline const_iterator() : ptr(0) {}
-        __forceinline const_iterator(T* p, const vector* v) {
-            if (!(v != 0 && v->first <= p && p <= v->last)) _invalid_parameter_noinfo();
-            _Mycont=v; ptr=p;
-        }
-        __forceinline bool operator==(const const_iterator& rhs) const {
-            if (!(container() != 0 && container() == rhs.container())) _invalid_parameter_noinfo();
-            return ptr == rhs.ptr;
-        }
-        __forceinline const T& operator*() const {
-            if (container() == 0) _invalid_parameter_noinfo();
-            if (!(ptr < container()->last)) _invalid_parameter_noinfo();
-            return *ptr;
-        }
-        __forceinline const_iterator& operator++() {
-            if (container() == 0) _invalid_parameter_noinfo();
-            if (!(ptr < container()->last)) _invalid_parameter_noinfo();
-            ++ptr; return *this;
-        }
-    };
-    class iterator : public const_iterator {
-    public:
-        __forceinline iterator() {}
-        __forceinline iterator(T* p, const vector* owner) : const_iterator(p, owner) {}
-        __forceinline T& operator*() const { return const_cast<T&>(const_iterator::operator*()); }
-        __forceinline iterator& operator++() { const_iterator::operator++(); return *this; }
-    };
-    __forceinline iterator begin() { return iterator(first, this); }
-    __forceinline iterator end() { return iterator(last, this); }
-    __forceinline const_iterator begin() const { return const_iterator(first,this); }
-    __forceinline const_iterator end() const { return const_iterator(last,this); }
-    int unk0;
-    T* first;
-    T* last;
-    T* capacityEnd;
-};
-}
-
-#endif
 #include <Pathfinding/SearchEnvironment.h>
 #include <EC/ITimer.h>
 namespace Pathfinding {

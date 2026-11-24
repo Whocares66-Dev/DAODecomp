@@ -4,7 +4,7 @@ template<> std::pair<std::_List_iterator<ECBase::ECString>, bool>::pair();
 #include "Gff4/StructReader.h"
 
 // VC8 passes the result string in the first, hidden stack argument.
-typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned int, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString&);
 
 
 extern unsigned char DAT_00adef14;
@@ -52,7 +52,7 @@ bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int* out)
 bool M2DA::GetStringByRowId(int rowId, unsigned int columnHash, void* outWString)
 {
     if (FindRowAndColumn(rowId, columnHash, &rowId, (int*)&columnHash))
-        return GetStringByIndices(rowId, columnHash, (std::wstring*)outWString);
+        return GetStringByIndices(rowId, columnHash, outWString);
     return false;
 }
 
@@ -134,11 +134,11 @@ int M2DA::FindRow(int rowId)
 
 // From src/Resources/0x004EC250_M2DA_GetStringByIndices.cpp
 // FUNCTION: 0x004EC250
-bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, std::wstring* outWString)
+bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void* outWString)
 {
     if (!unk20.empty() && rowIndex < (int)unk20.size()) {
         if (columnIndex < unk20[rowIndex].GetTemplateView().GetFieldCount()) {
-            *(std::wstring*)outWString = (unk20.at(rowIndex).*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(columnIndex + 0x2715, std::wstring());
+            *(ECBase::ECString*)outWString = (unk20.at(rowIndex).*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(columnIndex + 0x2715, ECBase::ECString());
             return true;
         }
     }
@@ -204,15 +204,15 @@ bool M2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int* out)
 
 // From src/Resources/0x004EC7A0_M2DA_M2DA.cpp
 // FUNCTION: 0x004EC7A0
-M2DA::M2DA(void* name) : unk20(0), unk30(0)
+M2DA::M2DA(const wchar_t* name) : unk20(0), unk30(0)
 {
     ClearCounts();
-    ((ECBase::ECString*)&unk4)->Assign(name);
+    unk4.Assign(name);
 }
 
 // From src/Resources/0x004EC830_M2DA_M2DA.cpp
 // FUNCTION: 0x004EC830
-M2DA::M2DA(const std::wstring& nameWString) : unk20(0), unk30(0)
+M2DA::M2DA(const ECBase::ECString& nameWString) : unk20(0), unk30(0)
 {
     ClearCounts();
     unk4 = nameWString;
@@ -225,7 +225,7 @@ void M2DA::Clear()
     unk40 = 0;
     unk44 = 0;
     unk48 = 0;
-    ((ECBase::ECString*)&unk4)->Assign((const wchar_t*)&DAT_00adef14);
+    unk4.Assign((const wchar_t*)&DAT_00adef14);
     unk20._Tidy(true);
     ((ECBase::ECDynArray<ECBase::unk_ptr>*)&unk30)->DeleteAllVirtual(1);
 }
@@ -334,8 +334,8 @@ bool M2DA::AddPart(void* g2da, bool reserveRows)
 // From src/Resources/0x004ECBB0_M2DA_AddPartFromResource.cpp
 // FUNCTION: 0x004ECBB0
 bool M2DA::AddPartFromResource(void* resource, bool reserveRows) {
-    std::wstring* name = (std::wstring*)resource;
-    int length = name->pad[5];
+    ECBase::ECString* name = (ECBase::ECString*)resource;
+    unsigned int length = name->size();
     if (length != 0) {
         return AddOwnedPart(new G2DA(*name), reserveRows);
     }
@@ -348,12 +348,12 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString>* resourceList, bool 
 {
     int count = 0;
     unsigned prefixLength;
-    if (resourceList != 0 && (prefixLength = ((ECBase::ECString*)&unk4)->unk14) != 0) {
+    if (resourceList != 0 && (prefixLength = unk4.size()) != 0) {
         ECBase::ECList<ECBase::ECString>::Position pos;
         resourceList->ListFrontOrDefault(pos);
         while (pos.second) {
             ECBase::ECString* resource = &resourceList->GetCurrent(pos);
-            if (resource->PrefixEqualsNoCase((ECBase::ECString*)&unk4, static_cast<const volatile unsigned&>(prefixLength)) == true &&
+            if (resource->PrefixEqualsNoCase(&unk4, static_cast<const volatile unsigned&>(prefixLength)) == true &&
                 AddPartFromResource((void*)resource, reserveRows)) {
                 ++count;
             }

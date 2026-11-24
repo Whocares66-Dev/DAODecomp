@@ -1,7 +1,6 @@
+#include "ECBase/ECString.h"
 #include <string>
 namespace std {
-template<> wstring::basic_string();
-template<> wstring::~basic_string();
 template<> wstring& wstring::operator=(const wstring&);
 }
 #include <new>
@@ -54,8 +53,8 @@ public:
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*) = 0;
         virtual unsigned GetNodeSize() = 0;
         char pad4[0xbc];
-        std::wstring name;
-        std::wstring name2;
+        ECBase::ECString name;
+        ECBase::ECString name2;
         std::vector<ObjectNodeBlueprint*> children;
         char pad108[0x28];
     };
@@ -104,9 +103,9 @@ GraphicsStructures::ReadUsePointBlueprint(Gff4::StructReader* reader)
     if (!node)
         return 0;
 
-    typedef std::wstring (Gff4::StructReader::*ReadName)(unsigned, const std::wstring&);
+    typedef ECBase::ECString (Gff4::StructReader::*ReadName)(unsigned, const ECBase::ECString&);
     ReadName readName = reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById);
-    node->name = (reader->*readName)(6000, std::wstring());
+    node->name = (reader->*readName)(6000, ECBase::ECString());
     ObjectNodeBlueprint* child = 0;
     Gff4::ListRef list;
     {

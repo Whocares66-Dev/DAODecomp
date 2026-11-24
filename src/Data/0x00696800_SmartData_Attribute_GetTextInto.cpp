@@ -7,7 +7,7 @@ class ObserverNotification {};
 template <class T, class L, class S, class N>
 class Attribute {
 public:
-    std::wstring* Get();
+    ECBase::ECString* Get();
     void* GetTextInto(void* out);
 };
 }
@@ -19,8 +19,8 @@ public:
 template <>
 void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::GetTextInto(void* out)
 {
-    std::wstring* s = Get();
-    std::wstring& (std::wstring::*copy)(const std::wstring&) = &std::wstring::operator=;
-    (((std::wstring*)out)->*copy)(*s);
+    ECBase::ECString* s = Get();
+    ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
+    (((ECBase::ECString*)out)->*copy)(*s);
     return out;
 }

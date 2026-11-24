@@ -1,8 +1,4 @@
-#ifndef DAO_ROOT_GFXSHAREDSTATE_H
-#ifndef DAO_GFX_LAYER_ACTIVE
-#include "GFxLoaderLayer.h"
-#else
-#define DAO_ROOT_GFXSHAREDSTATE_H
+#pragma once
 // GFxSharedState as the game has it (SL, 2026-11-24; SR4). RTTI: GFxSharedState, with GFxFileConstants
 // at +4 (after the vptr). Its own vftable 0x00B47F50 has 5 slots:
 //   0 GetSharedImpl    0x004137B0 (returns 0)
@@ -144,5 +140,19 @@ class GFxSharedState : public GFxFileConstants
     inline void SetIMEManager(GFxIMEManager *ptr);
     inline GPtr<GFxIMEManager> GetIMEManager() const;
 };
-#endif
-#endif
+
+// The typed setters the class declares inline are defined once the states they name are complete.
+#include "GFxLog.h"
+#include "GFxZlibSupport.h"
+#include "GFxJpegSupport.h"
+
+inline void GFxSharedState::SetLog(GFxLog *logArg)
+{
+    SetState(GFxState::State_Log, logArg);
+}
+inline GPtr<GFxLog> GFxSharedState::GetLog() const
+{
+    return *(GFxLog*)GetStateAddRef(GFxState::State_Log);
+}
+inline void GFxSharedState::SetZlibSupport(GFxZlibSupportBase* pzlib) { SetState(GFxState::State_ZlibSupport, pzlib); }
+inline void GFxSharedState::SetJpegSupport(GFxJpegSupport* pjpeg) { SetState(GFxState::State_JpegSupport, pjpeg); }

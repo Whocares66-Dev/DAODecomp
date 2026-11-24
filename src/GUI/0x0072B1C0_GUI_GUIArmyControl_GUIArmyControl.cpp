@@ -1,11 +1,10 @@
+#include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 // Isolate Observer's legacy vector declaration from the standard library.
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include <string>
 namespace std {
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
 }
 
 namespace ECBase {
@@ -33,7 +32,7 @@ namespace GUI {
 class GUIScene : public Messages::MessageReceiver, public Messages::Observer,
                  public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public SmartData::AttrBase2 {
 public:
-    GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
     virtual void OnShow();
     virtual void OnNotify(void* message);
     virtual void Close();
