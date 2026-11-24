@@ -124,3 +124,14 @@ Left, with causes:
   No unit was converted in this slice; 0x00981B70 (pad-based `GASAsFunctionObject::Call`, includes GASLocalFrame.h) is the
   first one to do, then the GASEnvironment.h users.
 - GASExecuteTag subclasses and the GFxTask chain: not started.
+
+HG3 update (after HG2 merged): 0x00981B70 is not a convert-in-place unit. The exe's function is
+`GASAsFunctionObject::Call(Args*, Ref*, const char* methodName)` on a class with its own members (ByteCode*/action buffer at +0x3C,
+start/length +0x4C/+0x50, parameter array at +0x54/+0x58, Function2 flags +0x5C.., ExecType, register count), reading the
+environment's members by offset (+0x68 locals, +0x74 target, +0x78 string context with builtin strings at +0xE0/+0xE4/+0xF0/
++0xFC/+0x100/+0x104, +0x290 global object, frames at +0xD8) and building GASSuperObject/GASArrayObject (0x48 bytes) itself. gfx has
+GASAsFunctionDef::Invoke(const GASFnCall&, GASLocalFrame*, GASEnvironment*) with a different split (the Scaleform version differs:
+the environment's members are protected, the function object and the 0x48-byte GASObject do not exist in gfx). Converting it, and
+the ~300 units that share its private GASValue/State/Interface copies, first needs gfx classes for the exe's GASFunctionObject /
+GASAsFunctionObject / GASObject (0x48) / GASFnCall (0x24) / builtin table (0x260) written from their constructors; none of that was
+started. No file changed beyond notes.
