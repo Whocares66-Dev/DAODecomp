@@ -31,12 +31,15 @@ void* GUI::RunConsoleCommandMessage::Create()
 
 // From src/GUI/0x00525AC0_GUI_RunConsoleCommandMessage_GetType.cpp
 // FUNCTION: 0x00525AC0
-Messages::ClassInfo* GUI::RunConsoleCommandMessage::GetType()
+void* GUI::RunConsoleCommandMessage::GetType()
 {
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
-        GUI::GUIMessage::GetType();
+        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0) {
+            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
+            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
     }
     return &s_classInfo;
@@ -44,7 +47,7 @@ Messages::ClassInfo* GUI::RunConsoleCommandMessage::GetType()
 
 // From src/GUI/0x00525B00_GUI_RunConsoleCommandMessage_Clone.cpp
 // FUNCTION: 0x00525B00
-Messages::Message* GUI::RunConsoleCommandMessage::Clone()
+void* GUI::RunConsoleCommandMessage::Clone()
 {
     return new RunConsoleCommandMessage(*this);
 }

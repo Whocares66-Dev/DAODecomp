@@ -1,21 +1,8 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 #include "VC8StringOperations.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone() = 0;
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
-};
-}
 namespace GUI {
+// vftable 0x00B02078: slot 5 Read 0x006092D0, slot 6 GetName 0x006092F0.
 class GoToCodexMessage : public Messages::Message {
 public:
     GoToCodexMessage();
@@ -24,9 +11,8 @@ public:
     virtual void* Clone();
     virtual void InitType();
     virtual ~GoToCodexMessage();
-    virtual void Read_UInt(void* ar);
+    virtual void Read(void* ar);
     virtual void* GetName();
-    void Read(void* ar);
     static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };

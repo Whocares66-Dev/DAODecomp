@@ -59,7 +59,7 @@ void* GUI::PrintToLogMessage::GetType()
 
 // From src/GUI/0x005259C0_GUI_PrintToLogMessage_Clone.cpp
 // FUNCTION: 0x005259C0
-GUI::PrintToLogMessage* GUI::PrintToLogMessage::Clone()
+void* GUI::PrintToLogMessage::Clone()
 {
     return new PrintToLogMessage(*this);
 }

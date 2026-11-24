@@ -1,40 +1,13 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual ClassInfo* GetType();
-    virtual Message* Clone();
-    virtual void InitType();
-    virtual void vf0C(); // Slot 3: folded Stub::NoOp.
-    virtual ~Message();
-    virtual void Read(void* ar);
-    static ClassInfo s_classInfo;
-};
-}
 namespace GUI {
-class __declspec(novtable) GUIMessage : public Messages::Message {
-public:
-    __forceinline Messages::ClassInfo* GetType() {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
 class RunConsoleCommandMessage : public GUIMessage {
 public:
     RunConsoleCommandMessage();
     RunConsoleCommandMessage(const RunConsoleCommandMessage& other);
-    virtual Messages::ClassInfo* GetType();
-    virtual Messages::Message* Clone();
+    virtual void* GetType();
+    virtual void* Clone();
     virtual void InitType();
     virtual ~RunConsoleCommandMessage();
     virtual void Read(void* ar);

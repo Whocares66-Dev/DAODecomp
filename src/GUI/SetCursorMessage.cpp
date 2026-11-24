@@ -1,9 +1,5 @@
 #include "../../include/GUI/SetCursorMessage.h"
 
-extern unsigned int DAT_00c31628;
-
-extern ClassInfoNode DAT_00bf0c2c;
-
 // From src/GUI/0x00525440_GUI_SetCursorMessage_SetCursorMessage.cpp
 // FUNCTION: 0x00525440
 GUI::SetCursorMessage::SetCursorMessage()
@@ -26,11 +22,11 @@ void* GUI::SetCursorMessage::Create()
 
 // From src/GUI/0x00525E30_GUI_SetCursorMessage_GetType.cpp
 // FUNCTION: 0x00525E30
-ClassInfoNode* GUI::SetCursorMessage::GetType()
+void* GUI::SetCursorMessage::GetType()
 {
-    if ((DAT_00c31628 & 1) == 0) {
-        DAT_00c31628 = DAT_00c31628 | 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &DAT_00bf0c2c;
+    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0) {
+        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
+        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &GUI::SetCursorMessage::s_classInfo;
 }
@@ -46,8 +42,8 @@ void* GUI::SetCursorMessage::Clone()
 // FUNCTION: 0x00525ED0
 void GUI::SetCursorMessage::InitType()
 {
-    if ((DAT_00c31628 & 1) == 0) {
-        DAT_00c31628 = DAT_00c31628 | 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &DAT_00bf0c2c;
+    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0) {
+        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
+        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
