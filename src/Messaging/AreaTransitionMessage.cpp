@@ -30,7 +30,7 @@ void* AreaTransitionMessage::InitType()
         Messages::GameMessage::GetType();
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1) {
+    if (s_classInfo.id == -1) {
         Messages::GameMessage::GetType();
     }
     return &Messages::Message::s_classInfo;

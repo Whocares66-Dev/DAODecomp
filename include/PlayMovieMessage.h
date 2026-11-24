@@ -1,4 +1,5 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
@@ -8,10 +9,6 @@ template<> std::basic_string<wchar_t>::~basic_string();
 
 
 namespace Messages {
-struct ClassInfo {
-    void* name;
-    ClassInfo* parent;
-};
 class Message {
 public:
     Message();
