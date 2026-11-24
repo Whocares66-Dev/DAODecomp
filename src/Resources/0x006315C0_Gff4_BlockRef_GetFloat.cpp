@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
@@ -20,14 +21,6 @@ public:
     float ReadFloatAt(unsigned int offset, TypeWord typeWord);
 };
 
-class BlockRef {
-public:
-    Block* block;
-    unsigned int unk4;
-    unsigned int offset;
-    
-    float GetFloat(unsigned int fieldId, const float& defaultValue);
-};
 
 }
 

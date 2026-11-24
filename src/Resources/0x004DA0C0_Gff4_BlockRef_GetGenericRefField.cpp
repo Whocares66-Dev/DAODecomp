@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
@@ -13,20 +14,7 @@ public:
     File* file;   // +0
 };
 
-struct RefOut {
-    Block* block;
-    unsigned int offset;
-    RefOut() : block(0) {}
-    RefOut(unsigned int o, Block* b) : offset(o), block(b) {}
-};
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    unsigned int offset; // +8
-    RefOut GetGenericRefField(unsigned int fieldId);
-};
 
 }
 

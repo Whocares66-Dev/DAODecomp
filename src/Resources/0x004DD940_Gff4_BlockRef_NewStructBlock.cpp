@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 namespace Gff4 {
 
@@ -15,12 +16,6 @@ public:
     void WriteUint32(unsigned int offset, unsigned int* value);
 };
 
-class BlockRef {
-public:
-    Block* block;        // +0
-    unsigned int unk4;   // +4
-    void NewStructBlock(unsigned int structType);
-};
 
 }
 
