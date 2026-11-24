@@ -9,7 +9,7 @@ class string { public: int hdr; char buf[16]; unsigned size, res;
 }
 extern int DAT_00ADEE0C;
 namespace ECBase { class ECString { public: std::wstring Trim(const wchar_t*); std::string FUN_004C3AE0(); }; }
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 class GuiMovie { public: void Invoke(const char*, void*, void*, int); };
 namespace GUI {
 class GUIScene { public: char pad0[0x74]; Stub unk74; };

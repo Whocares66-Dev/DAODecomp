@@ -18,7 +18,7 @@ class GameModeController { public: int GetGameMode(); int pad[0x58/4]; GameModes
 class CCObject { public: int pad[0xb8/4]; std::wstring tagText; };
 class CClientExoApp { public: int pad[0x114/4]; GameModeController* gameModeController; CCObject* GetObjectById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
-class Stub { public: static bool ReturnFalse(); };
+#include "Stub.h"
 class EngineServices { public: static void* GetLog(); };
 class ECLog { public: static void Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...); };
 namespace GUI { void __fastcall InvokeConversationOnNPCLineFinished(GameModeDialog* dialog); }

@@ -8,10 +8,7 @@ struct __declspec(align(16)) VectorStorage {
     __forceinline VectorStorage& operator=(const VectorStorage& other) { *(__m128*)this = *(__m128*)&other; return *this; }
 };
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 class CDataArrays {
 public:

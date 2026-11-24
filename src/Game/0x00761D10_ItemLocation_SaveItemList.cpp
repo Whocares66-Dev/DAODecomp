@@ -9,10 +9,7 @@ class Stub;
 namespace Gff4 {
 }
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 class CCItem {
 public:

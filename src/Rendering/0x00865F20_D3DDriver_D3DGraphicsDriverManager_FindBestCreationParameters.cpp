@@ -6,7 +6,7 @@
 class D3DDeviceCombo { public: int unk0; D3DDEVTYPE devType; D3DFORMAT backFormat; D3DFORMAT unkC; int windowed; };
 class D3DDeviceInfo;
 class D3DAdapterInfo;
-class Stub { public: void* GetAddress_0x5C(); };
+#include "Stub.h"
 class CD3DEnumeration {
 public:
     int unk0;

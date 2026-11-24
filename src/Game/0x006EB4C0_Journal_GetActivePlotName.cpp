@@ -1,9 +1,6 @@
 #include "ECBase/ECString.h"
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 struct JournalEntry {
     int pad0[0x58 / 4];

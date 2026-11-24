@@ -28,9 +28,7 @@ public:
 };
 }
 
-struct Stub {
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 namespace GUI {
 class GUIScene {

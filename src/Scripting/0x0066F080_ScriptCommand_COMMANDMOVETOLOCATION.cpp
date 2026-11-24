@@ -37,10 +37,7 @@ public:
     AIMaster* aiMaster;
 };
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 class CVirtualMachine {
 public:

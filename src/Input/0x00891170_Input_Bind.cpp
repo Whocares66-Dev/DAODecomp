@@ -5,7 +5,7 @@ public:
     unsigned char unk8, unk9;
     InputBinding(int key);
 };
-class Stub { public: int* CopyDword(int value); };
+#include "Stub.h"
 void __cdecl _invalid_parameter_noinfo();
 class Input {
 public:

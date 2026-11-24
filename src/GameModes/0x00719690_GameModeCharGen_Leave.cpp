@@ -16,10 +16,7 @@ __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& na
 namespace GUI {
 }
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 class GuiSystem {
 public:

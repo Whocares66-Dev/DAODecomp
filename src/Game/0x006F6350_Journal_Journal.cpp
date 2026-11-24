@@ -181,7 +181,7 @@ public:
 unsigned int __cdecl Crc32Wide(void*, int);
 class SetActiveQuestMessage;
 class MessageFactoryRegistry { public: static MessageFactoryRegistry* Get(); template<class T> void RegisterText(const ECBase::ECString&); };
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 class C2DASource { public: virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int GetRowCount(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual bool GetIntByRowIndex(int,unsigned,int*); };
 class GdaStore { public: C2DASource* FindTable(unsigned); };
 class CRules { public: int pad; GdaStore* gdaStore; }; extern CRules* g_rules;

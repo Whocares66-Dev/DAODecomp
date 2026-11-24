@@ -9,7 +9,7 @@
 template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 template<> void std::vector<unsigned int>::resize(size_type newSize);
 
-class Stub { public: void NoOp(); };
+#include "Stub.h"
 class CCArea;
 class CCObject { public: CCArea* Area(); };
 class CCArea { public: ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject*, int, int, ECBase::ECString*, int, int, int, int, int); ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3*, int, int); };

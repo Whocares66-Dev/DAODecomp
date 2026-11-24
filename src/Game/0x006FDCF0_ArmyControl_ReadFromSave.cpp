@@ -6,10 +6,7 @@ namespace Gff4 {
 
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class ArmyInfo {
 public:

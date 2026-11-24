@@ -6,10 +6,7 @@ public:
     Response(const void* text_ecstring, int icon);
 };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace std {
 struct vector {

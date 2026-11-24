@@ -37,7 +37,7 @@ public:
 };
 class LocString { public: LocString(unsigned); ECBase::ECString& GetText(); char storage[0x28]; ~LocString() { ((OfflineString*)(storage+8))->~OfflineString(); } };
 extern CRules* g_rules;
-class Stub { public: static bool ReturnFalse(); };
+#include "Stub.h"
 class EngineServices { public: static int Get(); static void* GetLog(); };
 class ECLog { public: static void __cdecl Log(void*,const wchar_t*,int,unsigned short,const wchar_t*,...); };
 namespace Core { template<class T> void VectorClear(T*, bool); }

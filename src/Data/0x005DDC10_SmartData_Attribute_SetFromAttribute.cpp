@@ -1,6 +1,4 @@
-struct Stub {
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class NoMemberLookup {};

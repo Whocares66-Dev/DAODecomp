@@ -1,7 +1,4 @@
-class Stub {
-public:
-    void* GetDword_0x4();
-};
+#include "Stub.h"
 
 // Forwards an event and its argument list to the associated handler, when present.
 // FUNCTION: 0x00918060

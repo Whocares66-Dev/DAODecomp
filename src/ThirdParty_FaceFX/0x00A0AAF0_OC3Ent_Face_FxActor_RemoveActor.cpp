@@ -3,7 +3,7 @@ void* __cdecl FxAlloc(unsigned);
 void __cdecl FxFree(void*, unsigned);
 class FxActor;
 } }
-class Stub { public: unsigned GetDword_0x10(); };
+#include "Stub.h"
 namespace OC3Ent { namespace Face {
 class FxActor { public:
  virtual Stub* vfunction0();

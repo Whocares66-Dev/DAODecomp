@@ -6,10 +6,7 @@ public:
     bool MatchesAll(void* effect);
 };
 
-class Stub {
-public:
-    void* GetAddress_0x4();
-};
+#include "Stub.h"
 
 class EffectList {
 public:

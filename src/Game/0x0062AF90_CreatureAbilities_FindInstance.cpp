@@ -1,8 +1,6 @@
 // Candidate for 0x0062AF90 CreatureAbilities::FindInstance. Check: python tools/daocheck.py <this file>
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 unsigned int GetAbilityType(int abilityId, int flag);
 

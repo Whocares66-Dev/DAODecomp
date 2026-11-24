@@ -58,7 +58,7 @@ public:
     CCParty* GetParty(); int GetGameMode(); void SetPaused(int, int);
 };
 extern CClientExoApp* g_clientExoApp;
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 namespace SmartData {
 struct IndexedPointerMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
 template<class T, class L, class S, class N> class Attribute {

@@ -30,10 +30,7 @@ struct Entry;
 typedef Gff4::TemplateView (Gff4::StructReader::*TemplateValueReader)();
 typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(unsigned int, const ECBase::ECString&);
 typedef unsigned int (Gff4::StructReader::*DwordValueReader)(unsigned int, unsigned int*);
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 class GraphicsStructures {
 public:

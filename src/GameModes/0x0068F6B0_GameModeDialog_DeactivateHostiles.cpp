@@ -20,10 +20,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 #define G4(p) virtual int p##_0(); virtual int p##_1(); virtual int p##_2(); virtual int p##_3();
 #define G16(p) G4(p##a) G4(p##b) G4(p##c) G4(p##d)

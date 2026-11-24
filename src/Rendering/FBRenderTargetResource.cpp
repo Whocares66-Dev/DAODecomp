@@ -45,11 +45,7 @@ namespace Renderer {
 void* __cdecl GetSharedTarget(void* name);
 }
 
-class Stub {
-public:
-    void* GetDword_0x0();
-
-};
+#include "Stub.h"
 
 class AttrObj;
 namespace SmartData {

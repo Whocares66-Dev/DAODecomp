@@ -49,10 +49,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 unsigned int Crc32Wide(void* data, int length);
 

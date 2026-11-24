@@ -2,9 +2,7 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 struct Attribute {

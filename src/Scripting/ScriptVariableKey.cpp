@@ -2,7 +2,7 @@
 #include "../../include/ScriptVariableNames.h"
 
 extern ECBase::ECString g_emptyString;
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 void* FUN_004C08D0(void* table, int key);
 
 #include <stddef.h>

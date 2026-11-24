@@ -4,11 +4,7 @@ __declspec(noinline) bool LodEntry::IsIdSet() const
     return id != ~0u;
 }
 
-class Stub {
-public:
-    void Reset_Id_0x00_Floats_0x08_0x0C();
-    bool IsIdSet_0x00();
-};
+#include "Stub.h"
 
 __declspec(noinline) void Stub::Reset_Id_0x00_Floats_0x08_0x0C()
 {

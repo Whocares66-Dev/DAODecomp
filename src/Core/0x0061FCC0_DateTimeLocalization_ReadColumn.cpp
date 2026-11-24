@@ -1,9 +1,7 @@
 #include "ECBase/ECString.h"
 
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 struct CClientOptions {
     char pad0[0x118];

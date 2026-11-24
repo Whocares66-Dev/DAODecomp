@@ -1,6 +1,4 @@
-struct Stub {
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class CGameEffect {
 public:

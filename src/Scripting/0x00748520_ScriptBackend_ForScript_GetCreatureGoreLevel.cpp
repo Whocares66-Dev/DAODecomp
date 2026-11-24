@@ -1,8 +1,6 @@
 // Candidate for 0x00748520 ScriptBackend::ForScript_GetCreatureGoreLevel. Check: python tools/daocheck.py <this file>
 
-struct Stub {
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 class CClientOptions {
 public:

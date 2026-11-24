@@ -1,8 +1,6 @@
 // Candidate for 0x005C5F90 SmartData::TokenManager::FindRoot.
 
-struct Stub {
-    void* CallVirtualSlot0(unsigned int key);
-};
+#include "Stub.h"
 
 namespace SmartData {
 class TokenManager {

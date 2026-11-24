@@ -1,7 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class NoMemberLookup {};

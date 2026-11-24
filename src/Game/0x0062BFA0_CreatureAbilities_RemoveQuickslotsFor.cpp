@@ -26,7 +26,7 @@ template<class T, class A, class B, class C> struct Attribute {
  int pad[3];
 }; }
 typedef SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> AbilityAttr;
-struct Stub { void* GetAddress_0xC(); };
+#include "Stub.h"
 
 template<class K,class V> class Map {
 public:

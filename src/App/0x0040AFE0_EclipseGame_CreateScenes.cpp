@@ -17,11 +17,7 @@ public:
 
 extern GraphicsDevice* g_graphics;
 
-class Stub {
-public:
-    void NoOp_4(const wchar_t* name);
-    void* GetDword_0xC0();
-};
+#include "Stub.h"
 
 class GuiObject {
 public:

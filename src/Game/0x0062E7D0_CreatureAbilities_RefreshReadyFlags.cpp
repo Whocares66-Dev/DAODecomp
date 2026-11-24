@@ -34,10 +34,7 @@ __forceinline Elem8& EntryAt(std::vector<Elem8>* list, unsigned i) {
     }
     return AbilityChains::s_outOfRangeEntry;
 }
-struct Stub {
-    unsigned int VectorSize_Shift3();
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase { class ECString; }
 class CCItem;

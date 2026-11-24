@@ -175,7 +175,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;
 float __fastcall ClampReach60(CCCreature*,float);
-class Stub { public: void FreeBuffer_0xC(); };
+#include "Stub.h"
 // Retain the local parameter lifetime and tint cleanup around the verified layout.
 class ScopedVisualEffectParams : public VisualEffectParams {
 public:

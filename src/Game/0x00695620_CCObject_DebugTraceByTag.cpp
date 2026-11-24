@@ -1,8 +1,5 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class CCObject {
 public:

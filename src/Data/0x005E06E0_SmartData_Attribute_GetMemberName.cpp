@@ -1,8 +1,6 @@
 // Candidate for 0x005E06E0 SmartData::Attribute<ECBase::ECDynArray<...>,SmartData::IndexedMemberLookup,...>::GetMemberName
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase {
 template <class T>

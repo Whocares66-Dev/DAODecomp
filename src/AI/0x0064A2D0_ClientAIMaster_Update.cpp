@@ -68,10 +68,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    unsigned int* ListFrontOrDefault(int* cursor);
-};
+#include "Stub.h"
 
 class ClientAIMaster {
 public:

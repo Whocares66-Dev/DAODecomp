@@ -1,9 +1,6 @@
 // Candidate for 0x00721B10 GUI::GUIScreenshots::ClearLists.
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase {
 class ECString;

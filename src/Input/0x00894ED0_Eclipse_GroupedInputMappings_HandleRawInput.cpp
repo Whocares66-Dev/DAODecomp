@@ -10,10 +10,7 @@
 
 extern wchar_t DAT_00adef14[];
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 // Keep the output storage uninitialized until MakeMouse or MakeKeyboard fills it.
 struct InputWordResult : InputWord {

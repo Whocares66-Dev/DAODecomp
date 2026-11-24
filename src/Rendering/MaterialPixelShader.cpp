@@ -52,10 +52,7 @@ namespace Graphics {
 void* __cdecl GetCurrentDriver();
 }
 
-class Stub {
-public:
-    unsigned int GetVectorByteSize_0x8();
-};
+#include "Stub.h"
 
 // From src/Rendering/0x004FCBE0_Graphics_MaterialPixelShader_Create.cpp
 // FUNCTION: 0x004FCBE0

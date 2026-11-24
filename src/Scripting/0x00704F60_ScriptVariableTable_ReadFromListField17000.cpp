@@ -12,7 +12,7 @@
 #include "ScriptVariableKey.h"
 #undef vector
 
-struct Stub { void NoOp(); };
+#include "Stub.h"
 struct __declspec(align(16)) ScopedLocation : CScriptLocation {
     ~ScopedLocation() { reinterpret_cast<Stub*>(this)->NoOp(); }
 };

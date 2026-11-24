@@ -24,10 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    void* Set_0x00_Float_0x04(unsigned int a, float b);
-};
+#include "Stub.h"
 
 class LodManager {
 public:

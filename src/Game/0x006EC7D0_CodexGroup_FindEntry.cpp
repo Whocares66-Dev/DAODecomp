@@ -5,9 +5,7 @@ namespace std {
 template<> vector<unsigned int>::size_type vector<unsigned int>::size() const;
 }
 extern "C" void __cdecl _invalid_parameter_noinfo();
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace ECBase {
 template <class T>

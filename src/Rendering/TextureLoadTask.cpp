@@ -10,11 +10,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetDword_0x0();
-    void SetDword_0xC(int v);
-};
+#include "Stub.h"
 
 namespace TexManager {
 class TextureManager {

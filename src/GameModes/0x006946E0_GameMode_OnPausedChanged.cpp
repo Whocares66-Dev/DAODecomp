@@ -11,10 +11,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    void ClearByte_0x84();
-};
+#include "Stub.h"
 
 class GameMode {
 public:

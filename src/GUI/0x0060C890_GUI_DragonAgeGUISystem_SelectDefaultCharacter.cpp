@@ -1,5 +1,5 @@
 class CCParty;
-class Stub { public: bool GetByte_0xC(); };
+#include "Stub.h"
 class CCCreature {
 public:
     char pad0[0x604];

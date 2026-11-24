@@ -42,10 +42,7 @@ namespace EngineServices {
 void* GetLog();
 }
 
-class Stub {
-public:
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 class Conversation {
 public:

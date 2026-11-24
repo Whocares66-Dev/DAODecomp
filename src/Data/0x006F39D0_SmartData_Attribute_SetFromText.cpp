@@ -1,8 +1,6 @@
 namespace Stub_ns {}
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace std {
 template<class T> class vector {

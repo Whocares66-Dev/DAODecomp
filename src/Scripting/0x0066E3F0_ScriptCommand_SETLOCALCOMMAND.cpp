@@ -5,10 +5,7 @@
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 #undef vector
 
-class Stub {
-public:
-    void* GetDword_0x0();
-};
+#include "Stub.h"
 
 class ScriptVariableTable {
 public:

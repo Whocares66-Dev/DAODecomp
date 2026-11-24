@@ -1,10 +1,7 @@
 // Candidate for 0x006A9140 CCCreature::GetDeathblowAttackAnimationId.
 
 #include "NameRegistry.h"  // verified class header (tools/adopt.py)
-class Stub {
-public:
-    void* GetVectorCopy_0x1C(void* out);
-};
+#include "Stub.h"
 
 
 

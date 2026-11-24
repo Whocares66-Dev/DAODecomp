@@ -1,7 +1,5 @@
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
-struct Stub {
-    unsigned int GetDword_0x0();
-};
+#include "Stub.h"
 
 namespace Math {
 

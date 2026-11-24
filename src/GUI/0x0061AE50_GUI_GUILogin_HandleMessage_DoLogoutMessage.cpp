@@ -69,10 +69,7 @@ public:
     void SetPrcRebootFlag(unsigned char connecting);
 };
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 class EclipseGame {
 public:

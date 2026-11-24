@@ -1,9 +1,6 @@
 // Candidate for 0x007B2D80 GUI::GUIPaperdoll::SetModelParts3And4Flag.
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class Weapon {
 public:

@@ -1,6 +1,4 @@
-struct Stub {
-    unsigned GetDword_0x20();
-};
+#include "Stub.h"
 
 struct FeslInput {
     Stub* input;

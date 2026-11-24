@@ -10,10 +10,7 @@ public:
     void SetRacialType(int race);
 };
 
-class Stub {
-public:
-    void SetDword_0x54(int value);
-};
+#include "Stub.h"
 
 class CAppearance {
 public:

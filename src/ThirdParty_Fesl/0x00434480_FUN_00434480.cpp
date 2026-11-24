@@ -1,4 +1,4 @@
-struct Stub { bool IsDwordSet_0x20(); unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct CallbackTarget { virtual void f0(); virtual void f1(int, void*); };
 struct Context { char pad0[0x30]; int unk30; char pad34[0x3c]; int* unk70; };
 struct State { char pad0[4]; CallbackTarget* target; char pad8[0x10]; char unk18[0x80]; char unk98[0x20]; char unkB8[0x400]; unsigned char unk4B8; };

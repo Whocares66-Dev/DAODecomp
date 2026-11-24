@@ -1,9 +1,6 @@
 // Candidate for 0x007AD100 PartyTactics::HandleMessage_DirtyPresetMessage.
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class Attribute {

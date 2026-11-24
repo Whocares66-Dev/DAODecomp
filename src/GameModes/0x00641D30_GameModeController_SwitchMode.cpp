@@ -130,11 +130,7 @@ public:
     __forceinline int GetModeNumber() const { return modeNumber; }
 };
 
-class Stub {
-public:
-    bool VectorEmpty_Shift4();
-    static bool ReturnFalse();
-};
+#include "Stub.h"
 
 extern CClientExoApp* g_clientExoApp;
 

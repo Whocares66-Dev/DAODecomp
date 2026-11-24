@@ -65,11 +65,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void NoOp();
-    void* GetDword_0xC0();
-};
+#include "Stub.h"
 
 namespace Graphics {
 class GraphicsDriver {

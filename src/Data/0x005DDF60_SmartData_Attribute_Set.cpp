@@ -1,8 +1,6 @@
 #include <LocString.h>
 
-struct Stub {
-    void TailCallVirtual_0xC(void* p);
-};
+#include "Stub.h"
 
 
 class TlkString {};

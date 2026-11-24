@@ -1,10 +1,7 @@
 // Candidate for 0x007A7300 CSSubActionHandler::Execute.
 
 #include "SubAction.h"  // verified class header (tools/adopt.py)
-class Stub {
-public:
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 class ClampedUnitFloat {
 public:

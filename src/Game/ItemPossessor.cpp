@@ -26,11 +26,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Stub {
-public:
-    char GetByte_0xC();
-void SetDword_0x8(int value);
-};
+#include "Stub.h"
 
 namespace SmartData {
 class Attribute {

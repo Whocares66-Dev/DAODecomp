@@ -21,10 +21,7 @@ public:
     unsigned char ReadFieldBYTE(unsigned int* structHandle, const char* label, int* success, unsigned char defaultValue);
 };
 
-struct Stub {
-    int GetDword_0x34();
-    int GetDword_0x3C();
-};
+#include "Stub.h"
 
 class CDataArrays {
 public:

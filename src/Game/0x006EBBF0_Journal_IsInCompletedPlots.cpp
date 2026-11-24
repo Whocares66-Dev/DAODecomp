@@ -24,10 +24,7 @@ public:
 namespace SmartData { template<class T> class Attribute { public: T* Get(); }; }
 class JournalEntry { public: int pad0[0x58/4]; SmartData::Attribute<ECBase::ECString> resref; };
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class Journal {
 public:

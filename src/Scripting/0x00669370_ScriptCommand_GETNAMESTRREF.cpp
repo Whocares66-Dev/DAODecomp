@@ -1,9 +1,6 @@
 #include <windows.h>
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class CClientExoApp {
 public:

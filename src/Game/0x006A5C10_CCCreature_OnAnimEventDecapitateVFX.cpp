@@ -5,10 +5,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void FreeBuffer_0xC();
-};
+#include "Stub.h"
 
 class VfxManager {
 public:

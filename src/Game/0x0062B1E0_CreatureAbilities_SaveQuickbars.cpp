@@ -15,7 +15,7 @@ public:
 #undef wstring
 
 namespace SmartData { struct Attribute { int pad[4]; int Get(); }; }
-struct Stub { char GetByte_0xC(); };
+#include "Stub.h"
 template<class K, class V> class Map {
 public:
  std::map<K,V> map;

@@ -25,10 +25,7 @@ public:
     void* GetControlledCreature();
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 extern CClientExoApp* g_clientExoApp;
 

@@ -16,10 +16,7 @@ public:
 namespace Gff4 {
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 extern wchar_t g_emptyString[];
 

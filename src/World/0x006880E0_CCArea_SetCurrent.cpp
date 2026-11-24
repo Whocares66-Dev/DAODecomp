@@ -85,11 +85,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    float GetFloat_0xC();
-};
+#include "Stub.h"
 
 __declspec(noinline) float Stub::GetFloat_0xC() { return *(float*)((char*)this + 0xC); }
 

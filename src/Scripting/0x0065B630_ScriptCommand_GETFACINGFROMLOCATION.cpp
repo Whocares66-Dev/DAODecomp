@@ -19,10 +19,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 struct EngineStructure {
     char pad[0x10];

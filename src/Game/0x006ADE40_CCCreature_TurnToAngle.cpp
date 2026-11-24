@@ -12,10 +12,7 @@ public:
     void SetVector(unsigned int index, Math::Vector4f* value);
 };
 
-class Stub {
-public:
-    void* ListFrontOrDefault(void* pair);
-};
+#include "Stub.h"
 
 namespace ECBase {
 class ECList {

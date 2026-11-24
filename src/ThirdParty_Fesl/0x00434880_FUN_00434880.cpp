@@ -1,6 +1,6 @@
 struct RecordData { int text[16]; int unk40, unk44; char unk48; char pad1, pad2, pad3; void FUN_00431710(int,int); };
 struct CopyRecord { int kind; RecordData data; CopyRecord* FUN_00433760(const RecordData*); };
-struct Stub { unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct Context { virtual void v00(); virtual void v04(int, CopyRecord*); char pad[0x2c]; int unk30[16]; int* unk70; };
 __forceinline int* dispatch(Context* c) { return c->unk70 ? c->unk70 : c->unk30; }
 typedef void (__thiscall *Callback)(void*, int);

@@ -13,10 +13,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class Stub {
-public:
-    void NoOp();
-};
+#include "Stub.h"
 
 
 class ScriptCommand {

@@ -1,7 +1,4 @@
-class Stub {
-public:
-    bool ReturnFalse_4(void* arg);
-};
+#include "Stub.h"
 
 class VfxManager {
 public:

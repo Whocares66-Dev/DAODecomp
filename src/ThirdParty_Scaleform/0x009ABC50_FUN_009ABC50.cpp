@@ -6,10 +6,7 @@ public:
     static void* Get();
 };
 
-class Stub {
-public:
-    bool ReturnTrue();
-};
+#include "Stub.h"
 
 class EclipseGame : public Stub {
 public:

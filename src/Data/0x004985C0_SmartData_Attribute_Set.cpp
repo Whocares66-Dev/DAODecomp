@@ -1,6 +1,4 @@
-struct Stub {
-    void TailCallVirtual_0xC(void* owner);
-};
+#include "Stub.h"
 
 namespace SmartData {
 class NoMemberLookup {};

@@ -33,10 +33,7 @@ public:
     char pad[0xd8];
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 extern CClientExoApp* g_clientExoApp;
 extern int DAT_00C33C80;

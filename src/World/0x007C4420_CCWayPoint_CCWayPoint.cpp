@@ -56,9 +56,7 @@ struct Core {
     void VectorRemoveValue(void* value);
 };
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class MapNoteList {
 public:

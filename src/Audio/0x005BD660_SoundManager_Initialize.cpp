@@ -9,9 +9,7 @@
 // out of line in the exe
 template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 
-struct Stub {
-    bool ReturnTrue();
-};
+#include "Stub.h"
 
 namespace EclipsePrivate {
 void* __cdecl CreateContentRenderer_FMOD();

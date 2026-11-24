@@ -5,9 +5,7 @@ namespace ECFileAccess {
 
 }
 
-struct Stub {
-    static void NoOp(int a, int b);
-};
+#include "Stub.h"
 
 class LockerManager {
 public:

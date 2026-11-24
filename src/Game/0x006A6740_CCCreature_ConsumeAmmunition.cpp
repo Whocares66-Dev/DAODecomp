@@ -14,10 +14,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 // The first vtable slot is the deleting destructor.
 class ItemDestructor {

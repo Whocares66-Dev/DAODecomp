@@ -1,6 +1,6 @@
 #include <string.h>
 namespace Physics { struct MemoryReadStream { const char* vfunction8(const char*); void* FUN_0041CE80(unsigned, int); void FUN_0041CEC0(void*, int); }; }
-struct Stub { unsigned GetDword_0x20(); };
+#include "Stub.h"
 struct FeslTagHolder { void* data; int index; int count; FeslTagHolder* FUN_00421AE0(void*); bool FUN_00421B20(char*, int); };
 struct List;
 struct FeslStorage; struct FeslState { int unk0; List* list; void FUN_00436160(int); void FUN_004361C0(FeslStorage*); };

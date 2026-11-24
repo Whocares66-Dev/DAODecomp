@@ -216,7 +216,7 @@ class GameModeMovie { public: void PlayMovie(const ECBase::ECString&); };
 class GameModeController { public: int pad0[0x58/4]; GameModeMovie** modes; __forceinline GameModeMovie* GetMovieMode() { return modes[10]; } };
 class Conversation { public: void RemoveMarkedParticipants(); };
 // The executable calls a non-virtual thunk that dispatches RemoveAllProjectiles.
-class Stub { public: void TailCallVirtual_0x4(); };
+#include "Stub.h"
 class CClientExoApp { public: int pad0[0x104/4]; CProjectileManager* projectileManager; int pad108[3]; GameModeController* gameModeController; int pad118[(0x158-0x118)/4]; IGUISystem* guiSystem; __forceinline GameModeController* GetGameModeController() { return gameModeController; } void* GetCamera(); CCObject* GetObjectById(unsigned); };
 extern CClientExoApp* g_clientExoApp;
 class EclipseGame { public: char pad0[0x259]; bool unk259; static EclipseGame* Get(); void SetCurrentScene(Graphics::ISceneInstance*); };

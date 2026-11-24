@@ -28,10 +28,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void SetDword_0x64(void* p);
-};
+#include "Stub.h"
 
 namespace EC {
 

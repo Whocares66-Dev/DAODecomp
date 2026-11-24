@@ -17,10 +17,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* ListFrontOrDefault(void* it);
-};
+#include "Stub.h"
 
 class CurrentAction {
 public:

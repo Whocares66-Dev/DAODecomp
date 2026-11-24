@@ -2,7 +2,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace SmartData {
 class Attribute { public: unsigned int Get(); };
 }
-class Stub { public: void* GetAddress_0xC(); };
+#include "Stub.h"
 class PlotTip { public: int pad0[0x58/4]; SmartData::Attribute attr; };
 namespace ECBase {
 template<class T> class ECDynArray { public:

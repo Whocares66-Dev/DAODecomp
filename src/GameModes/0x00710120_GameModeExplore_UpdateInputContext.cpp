@@ -2,7 +2,7 @@
 // best attempt, score 1552 (0 = match), GPT-6.1 Terra (Codex): Best score 1552, first difference +0xe; frame and local temporary placement differ throughout. Tried explicit locals, temporary strings and integer references, inlined wrapper, branch ordering and declaration variations. Temporaries reproduce the 0x1c0 frame with first difference +0x2d but produce score 1646; suspect original uses a mixture of statement temporaries and reused locals. One experimental check had a compile error.
 class InputModes { public: static void* Get(); void Activate(const int&, const ECBase::ECString&); };
 namespace SmartData { class Attribute { public: int unk0; int Get(); }; }
-class Stub { public: unsigned char GetByte_0xC(); };
+#include "Stub.h"
 class CCParty { public: int IsInParty(unsigned int); };
 class CCObjectData { public:
 virtual void vf0();

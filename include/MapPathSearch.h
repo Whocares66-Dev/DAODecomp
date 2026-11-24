@@ -14,10 +14,7 @@ public:
     unsigned int GetConnectionCount();
     bool GetConnection(unsigned int, void*);
 };
-class Stub {
-public:
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 class MapObject {
 public:
     int pad0[0xD0 / 4];

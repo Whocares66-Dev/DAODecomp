@@ -29,7 +29,7 @@ namespace Resource {
 void RegisterProcessor(const void* extension, void* processor);
 }
 
-class Stub { public: void NoOp_4(int); };
+#include "Stub.h"
 struct RefHandle;
 
 namespace std {

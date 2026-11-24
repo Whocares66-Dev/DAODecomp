@@ -1,13 +1,6 @@
 #pragma once
 #include <hash_map>
-class Stub {
-public:
-    void* GetAddress_0xC();
-    class TailCallVirtual {
-    public:
-        void TailCallVirtual_0xC(void* owner);
-    };
-};
+#include "Stub.h"
 namespace SmartData {
 class IAttribute {
 public:

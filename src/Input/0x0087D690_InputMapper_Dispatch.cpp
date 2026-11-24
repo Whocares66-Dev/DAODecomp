@@ -52,9 +52,7 @@ public:
 
 namespace Messages { bool Send(void* msg, void* receiver); }
 
-struct Stub {
-    unsigned int* GetQword_0x0(unsigned int* out);
-};
+#include "Stub.h"
 
 namespace InputMapper {
 class Mapper {

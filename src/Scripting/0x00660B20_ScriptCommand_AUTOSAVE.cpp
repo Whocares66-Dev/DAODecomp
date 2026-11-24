@@ -5,10 +5,7 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef std
 
-class Stub {
-public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 
 namespace Messages {
     bool Send(void* param_1, void* param_2);

@@ -12,11 +12,7 @@ public:
 template<class T> inline SynchSafePointer<T>::~SynchSafePointer() { Release(); }
 }
 
-class Stub {
-public:
-    void* GetDword_0x0();
-    unsigned int GetDword_0x34();
-};
+#include "Stub.h"
 
 class VirtualObj {
 public:

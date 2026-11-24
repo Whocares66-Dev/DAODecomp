@@ -8,10 +8,7 @@ namespace Multithreading {
 
 }
 
-class Stub {
-public:
-    void NoOp_4(int);
-};
+#include "Stub.h"
 
 wchar_t * __cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
 

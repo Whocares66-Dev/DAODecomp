@@ -87,10 +87,7 @@ class CClientExoApp {
     CCModule* GetModule();
 };
 extern CClientExoApp* g_clientExoApp;
-class Stub {
-    public:
-    bool GetByte_0xC();
-};
+#include "Stub.h"
 class CClientOptions {
     public:
     int pad[0x98/4];

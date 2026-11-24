@@ -69,10 +69,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    void* ReturnThis();
-};
+#include "Stub.h"
 
 class OnlineFeatures {
 public:

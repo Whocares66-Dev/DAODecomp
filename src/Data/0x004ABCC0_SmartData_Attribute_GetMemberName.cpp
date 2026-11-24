@@ -5,9 +5,7 @@ class ECDynArray {};
 
 class PRCOffer;
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class InternalStorage {};

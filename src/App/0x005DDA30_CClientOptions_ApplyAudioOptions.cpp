@@ -13,11 +13,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    float GetFloat_0xC();
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 class SoundManager {
 public:

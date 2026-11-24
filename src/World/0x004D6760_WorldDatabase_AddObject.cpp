@@ -1,8 +1,5 @@
 #include "EC/GameObjectProxy.h"  // verified class header (tools/adopt.py)
-class Stub {
-public:
-    void SetDword_0xC(void* obj);
-};
+#include "Stub.h"
 
 class WorldDatabase {
 public:

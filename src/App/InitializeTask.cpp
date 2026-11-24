@@ -30,7 +30,7 @@ public:
     unsigned char unk1F0;
 };
 
-class Stub { public: static bool ReturnFalse(); };
+#include "Stub.h"
 
 class ECLog { public: static void Log(ECLog*, const wchar_t*, int, unsigned short, const wchar_t*, ...); };
 

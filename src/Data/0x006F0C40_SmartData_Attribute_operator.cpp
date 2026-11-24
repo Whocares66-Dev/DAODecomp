@@ -14,9 +14,7 @@ class TlkString {};
 
 #include <LocString.h>
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 // FUNCTION: 0x006F0C40
 bool operator==(const SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a, void* b)

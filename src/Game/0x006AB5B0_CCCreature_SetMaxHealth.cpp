@@ -7,10 +7,7 @@ public:
 };
 }
 
-class Stub {
-public:
-    int* GetAddress_0xC();
-};
+#include "Stub.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

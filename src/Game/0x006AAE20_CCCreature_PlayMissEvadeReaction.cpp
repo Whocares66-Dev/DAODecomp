@@ -37,10 +37,7 @@ public:
     unsigned char QueuePlayAnimation(CommandParameterBlock* block, int a2, int a3, int a4);
 };
 
-class Stub {
-public:
-    unsigned int GetDword_0x8();
-};
+#include "Stub.h"
 
 namespace SmartData {
 class Attribute {

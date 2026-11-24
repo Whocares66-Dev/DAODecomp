@@ -6,9 +6,7 @@ struct Attribute {
 };
 }
 
-struct Stub {
-    void* GetAddress_0xC();  // 0x00403C70
-};
+#include "Stub.h"
 
 struct Holder {
     char pad0[0x598];

@@ -17,10 +17,7 @@ struct ItemSlot {
     __forceinline ItemSlot(int slot, int weaponSet) : type(slot), index(weaponSet) {}
 };
 
-class Stub {
-public:
-    unsigned char GetByte_0xC();
-};
+#include "Stub.h"
 
 // Additional item operations and fields not yet exposed by the shared header.
 class EquipItem : public CCItem {

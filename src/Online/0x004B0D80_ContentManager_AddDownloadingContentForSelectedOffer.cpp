@@ -1,9 +1,7 @@
 // Candidate for 0x004B0D80 ContentManager::AddDownloadingContentForSelectedOffer. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 class ContentManager {
 public:

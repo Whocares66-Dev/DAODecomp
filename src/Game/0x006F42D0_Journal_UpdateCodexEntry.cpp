@@ -26,11 +26,7 @@ struct wstring {
 };
 }
 
-class Stub {
-public:
-    void* GetAddress_0xC();
-    char GetByte_0xC();
-};
+#include "Stub.h"
 
 struct TlkString { int unk0; int flags; };
 

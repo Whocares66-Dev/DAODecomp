@@ -2,9 +2,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 
-struct Stub {
-    void* GetAddress_0xC();
-};
+#include "Stub.h"
 
 struct unk_ptr {};
 
