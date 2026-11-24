@@ -72,6 +72,14 @@ public:
     void Leave(int nextMode);
 };
 
+// The mode name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+__forceinline void DeactivateInputMode(const ECBase::ECString& name)
+{
+    int slot = 0;
+    static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, (void*)&name);
+}
+
 // FUNCTION: 0x0064CF30
 void GameModePregame::Leave(int nextMode)
 {
@@ -85,10 +93,6 @@ void GameModePregame::Leave(int nextMode)
         g_clientExoApp->guiSystem->v31();
         g_clientExoApp->guiSystem->v16();
     }
-    {
-        std::wstring name(L"GameModePregame");
-        int slot = 0;
-        static_cast<InputModes*>(InputModes::Get())->Deactivate(&slot, &name);
-    }
+    DeactivateInputMode(L"GameModePregame");
     GameMode::Leave(nextMode);
 }
