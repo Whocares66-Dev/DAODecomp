@@ -7,6 +7,22 @@
 
 extern MessageRegistry* g_messageRegistry;
 
+// The original object 0x004D7F20..0x004D92C0 (tools/tu_map.py; dev/2026-11-24-tu-restore-2.md): MessageRegistry
+// with its Row slot getter and PostedMessage's copy, in the exe's order. Its deque/vector instantiations are the
+// STL headers'.
+
+
+// From src/Messaging/0x004D7F20_MessageRegistry_AssignClassId.cpp
+// FUNCTION: 0x004D7F20
+void MessageRegistry::AssignClassId(int* classId)
+{
+    if (*classId == -1) {
+        *classId = nextClassId;
+        nextClassId = nextClassId + 1;
+    }
+}
+
+
 // From src/Messaging/0x004D7F40_MessageRegistry_GetRow.cpp
 
 // FUNCTION: 0x004D7F40
@@ -18,25 +34,20 @@ MessageRegistry::SlotVectorBase& MessageRegistry::GetRow(unsigned int index)
     return s_defaultRow;
 }
 
-// From src/Messaging/0x004740B0_MessageRegistry_Get.cpp
-// FUNCTION: 0x004740B0
-MessageRegistry* MessageRegistry::Get()
+
+// FUNCTION: 0x004D7F80
+Messages::Private::MessageHandler** __thiscall MessageRegistry::Row::GetSlot(RegistrySlots& slots, unsigned int index)
 {
-    if (g_messageRegistry == 0) {
-        g_messageRegistry = new MessageRegistry();
-    }
-    return g_messageRegistry;
+    if (index < slots.size())
+        return &slots[index];
+    return &MessageRegistry::s_defaultSlot;
 }
 
-// From src/Messaging/0x004D7F20_MessageRegistry_AssignClassId.cpp
-// FUNCTION: 0x004D7F20
-void MessageRegistry::AssignClassId(int* classId)
-{
-    if (*classId == -1) {
-        *classId = nextClassId;
-        nextClassId = nextClassId + 1;
-    }
+// FUNCTION: 0x004D7FB0
+void Messages::PostedMessage::CopyPostedMessage(Messages::PostedMessage* volatile dst, const Messages::PostedMessage* src) {
+    new (dst) Messages::PostedMessage(*src);
 }
+
 
 // From src/Messaging/0x004D8230_MessageRegistry_HasHandler.cpp
 
@@ -63,6 +74,7 @@ bool MessageRegistry::HasHandler(Messages::ClassInfo* a, Messages::ClassInfo* b)
     }
     return false;
 }
+
 
 // From src/Messaging/0x004D82A0_MessageRegistry_Find.cpp
 // FUNCTION: 0x004D82A0
@@ -97,6 +109,7 @@ RegistryHandler* MessageRegistry::Find(Messages::ClassInfo* a, Messages::ClassIn
     } while (true);
 }
 
+
 // From src/Messaging/0x004D8330_MessageRegistry_Dispatch.cpp
 // FUNCTION: 0x004D8330
 bool MessageRegistry::Dispatch(Messages::MessageReceiver* receiver, Messages::Message* message)
@@ -110,6 +123,7 @@ bool MessageRegistry::Dispatch(Messages::MessageReceiver* receiver, Messages::Me
     }
     return false;
 }
+
 
 // From src/Messaging/0x004D8380_MessageRegistry_DeliverPosted.cpp
 // FUNCTION: 0x004D8380
@@ -149,6 +163,7 @@ void MessageRegistry::DeliverPosted()
     }
 }
 
+
 // From src/Messaging/0x004D9190_MessageRegistry_Register.cpp
 // FUNCTION: 0x004D9190
 void MessageRegistry::Register(unsigned int* classId, unsigned int* slot, unsigned int value)
@@ -166,4 +181,3 @@ void MessageRegistry::Register(unsigned int* classId, unsigned int* slot, unsign
         Row::slotOrDefault(*row, *slot) = reinterpret_cast<RegistryHandler*>(value);
     }
 }
-

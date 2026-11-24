@@ -119,6 +119,10 @@ public:
     // 0x004C4BC0 (INFERRED name): writes the string to the stream through std::operator<< 0x004C45A0 and returns it
     // (string in ecx, the stream pushed, ret 4) (ResetWideStringStream 0x0050F440).
     std::wostream& WriteTo(std::wostream& stream) const;
+    // 0x004C4BE0 (INFERRED name; ID 4594, unnamed upstream): reads the string from the stream through std::operator>>
+    // 0x004C4830, empties it when the stream fails (failbit|badbit), and returns the stream (string in ecx, the stream
+    // pushed, ret 4) (InputStringDataStream::ReadString 0x004EAB70).
+    std::wistream& ReadFrom(std::wistream& stream);
     __forceinline unsigned GetLength() const { return (unsigned)length(); }
     __forceinline wchar_t CharAt(unsigned i) const {
         if (i > GetLength()) return 0;

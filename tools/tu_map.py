@@ -505,7 +505,12 @@ def crosscheck(info, objs, check_path, wg_path):
         need, dirty = [], []
         for k in o['keys']:
             leaf = k.split('::')[-1]
-            hs = headers.get(leaf, [])
+            # a header in a subdirectory belongs to that namespace or outer class (PlaceableStateTable/Row.h is not
+            # MessageRegistry::Row's): keep top-level headers and those whose directory names a qualifier of k
+            quals = set(k.split('::')[:-1])
+            hs = [h for h in headers.get(leaf, []) if '/' not in h or h.rsplit('/', 1)[0].split('/')[-1] in quals]
+            if not hs and len(k.split('::')) > 1:
+                hs = headers.get(k.split('::')[-2], [])   # a nested class lives in its outer class's header
             if hs:
                 if any(wg.get(h, {}).get('dirty') for h in hs):
                     dirty.append(k)
