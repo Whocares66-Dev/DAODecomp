@@ -1,10 +1,5 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-namespace std {
-struct wstring {
-    int unk0[5]; unsigned size; int capacity;
-    wstring(const wchar_t*); ~wstring();
-};
-}
 namespace SmartData {
 class NoMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T,class L,class S,class N> class Attribute {
@@ -41,30 +36,38 @@ public:
     char pad1[0x280 - 0x158];
     float unk280; int unk284; float unk288;
     char pad2[0x2c0 - 0x28c];
-    struct TattooEntry { std::wstring name; int component; };
+    struct TattooEntry { ECBase::ECString name; int component; };
     ECBase::ECDynArray<TattooEntry> tattoos;
     void SetMorphMaterialFloat(void*,void*,int,float);
-    void SetMorphTexture(const std::wstring&,const std::wstring&,const std::wstring&);
+    void SetMorphTexture(const ECBase::ECString&,const ECBase::ECString&,const ECBase::ECString&);
     void QueueMorphUpdate(); void SetTattoo(float);
 };
 }
+// The part and parameter names are the caller's temporaries (AGENTS.md's helper-with-literal rule).
+static __forceinline void SetMaterialFloat(GUI::GUIPaperdoll* doll, const ECBase::ECString& part,
+                                           const ECBase::ECString& parameter, int component, float value)
+{
+    doll->SetMorphMaterialFloat((void*)&part, (void*)&parameter, component, value);
+}
+static __forceinline void SetTattooOpacity(GUI::GUIPaperdoll* doll, const ECBase::ECString& part,
+                                           const ECBase::ECString& parameter, int component)
+{
+    doll->SetMorphMaterialFloat((void*)&part, (void*)&parameter, component, doll->unk288);
+}
+
 // FUNCTION: 0x008039B0
 void GUI::GUIPaperdoll::SetTattoo(float value) {
     if(value == 0.0f) attr154.SetValue(false); else attr154.SetValue(true);
     if(tattoos.size() == 0) { unk280 = value; }
     else {
         int component = tattoos[(unsigned)unk280].component;
-        {
-            std::wstring a(L"mml_vTattooParameters");
-            std::wstring b(L"FaceM1");
-            SetMorphMaterialFloat(&b,&a,component,0.0f);
-        }
+        SetMaterialFloat(this, L"FaceM1", L"mml_vTattooParameters", component, 0.0f);
         unk280 = value;
         TattooEntry& entry = tattoos[(unsigned)unk280];
-        { std::wstring a(L"mml_tTattooMask"); std::wstring b(L"FaceM1"); SetMorphTexture(b,a,entry.name); }
+        SetMorphTexture(L"FaceM1", L"mml_tTattooMask", entry.name);
         int component2 = tattoos[(unsigned)unk280].component;
-        if(entry.name.size > 0) {
-            std::wstring a(L"mml_vTattooParameters"); std::wstring b(L"FaceM1"); SetMorphMaterialFloat(&b,&a,component2,unk288);
+        if(entry.name.size() > 0) {
+            SetTattooOpacity(this, L"FaceM1", L"mml_vTattooParameters", component2);
         }
         QueueMorphUpdate();
     }

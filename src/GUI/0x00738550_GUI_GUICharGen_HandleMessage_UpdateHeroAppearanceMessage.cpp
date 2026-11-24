@@ -1,18 +1,4 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wchar_t* c_str() const { return capacity >= 8 ? ptr : buf; }
-    int pad0;
-    union {
-        const wchar_t* ptr;
-        wchar_t buf[8];
-    };
-    unsigned mysize;
-    unsigned capacity;
-};
-}
+#include "ECBase/ECString.h"
 
 namespace SmartData {
 class TokenHashMapStub {
@@ -22,8 +8,8 @@ public:
     virtual void vf08();
     virtual void vf0C();
     virtual void vf10();
-    virtual void vf14(const std::wstring& key, unsigned hash);
-    virtual unsigned vf18(const std::wstring& key);
+    virtual void vf14(const ECBase::ECString& key, unsigned hash);
+    virtual unsigned vf18(const ECBase::ECString& key);
 };
 
 class TokenManager {
@@ -76,17 +62,25 @@ public:
 
 __forceinline CClientExoApp* GetAppForCharGen() { return g_clientExoApp; }
 
+// Names reach these as the caller's temporaries (AGENTS.md's helper-with-literal rule).
+static __forceinline void ClearToken(const ECBase::ECString& name)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->TokenManager_data.vf18(name));
+}
+static __forceinline void RegisterTokenObject(const ECBase::ECString& name, void* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int hash = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(hash, object);
+    tm->TokenManager_data.vf14(name, hash);
+}
+
 // FUNCTION: 0x00738550
 bool GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage(int* msg)
 {
+    ClearToken(L"CharGenCreature");
     void* object = 0;
-    {
-        std::wstring key(L"CharGenCreature");
-        object = 0;
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int hash = tm->TokenManager_data.vf18(key);
-        tm->ClearObject(hash);
-    }
     SaveLoadProxy* slp = g_clientExoApp->saveLoadProxy;
     if (!slp->ImportHeroFromSave(msg[1], msg[2], true, msg[3] == 1)) {
         return false;
@@ -98,12 +92,6 @@ bool GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage(int* msg)
     if (hero != 0) {
         object = (char*)hero + 0x18;
     }
-    {
-        std::wstring key2(L"CharGenCreature");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        unsigned int hash = Crc32Wide(key2.c_str(), key2.mysize);
-        tm->SetObject(hash, object);
-        tm->TokenManager_data.vf14(key2, hash);
-    }
+    RegisterTokenObject(L"CharGenCreature", object);
     return true;
 }

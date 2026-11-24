@@ -1,18 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00694AE0 GameMode::Enter.
 unsigned int __stdcall GetTickCount();
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t* ptr;
-    int unk8[3];
-    unsigned int size;
-    unsigned int capacity;
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
 unsigned int Crc32Wide(void* data, int length);
 
@@ -35,7 +24,7 @@ public:
     virtual void v2();
     virtual void v3();
     virtual void v4();
-    virtual void Register(std::wstring* name, unsigned int crc);
+    virtual void Register(ECBase::ECString* name, unsigned int crc);
 };
 
 namespace SmartData {
@@ -122,20 +111,22 @@ public:
     static float s_idleCursorSeconds;
 };
 
+// The token object registered under its name: the name is the caller's temporary (AGENTS.md).
+template<class O> static __forceinline void RegisterTokenObject(const ECBase::ECString& name, O* object)
+{
+    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
+    unsigned int crc = Crc32Wide((void*)name.c_str(), name.size());
+    tm->SetObject(crc, object);
+    tm->registry.Register((ECBase::ECString*)&name, crc);
+}
+
 // FUNCTION: 0x00694AE0
 void GameMode::Enter()
 {
     EclipseGame* game = EclipseGame::Get();
     ((void (__thiscall*)(void*))(*(void***)game->subsystem)[14])(game->subsystem);
     RegisterClass();
-    {
-        std::wstring name(L"GameMode");
-        SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-        void* data = (name.capacity >= 8) ? (void*)name.ptr : (void*)&name.ptr;
-        unsigned int crc = Crc32Wide(data, name.size);
-        tm->SetObject(crc, this);
-        tm->registry.Register(&name, crc);
-    }
+    RegisterTokenObject(L"GameMode", this);
     SetLodBandEdges();
     g_lodManager.bandPassTimer = -1.0f;
     SaveLoadProxy* proxy;
