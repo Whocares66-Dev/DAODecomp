@@ -1,14 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x0054A2E0 GraphicsStructures::Object::ApplyMorphByName.
 
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    T* ptr;
-    unsigned int unk;
-    ~SynchSafePointer() { Release(); }
-    void Release();
-};
 }
 
 namespace D3DDriver {
@@ -136,7 +129,7 @@ bool GraphicsStructures::Object::ApplyMorphByName(const void* morphName, int mor
     D3DDriver::D3DGraphicsDriverManager* d3d = D3DDriver::D3DGraphicsDriverManager::Get();
     mgr = GraphicsStructures::GraphicsStructuresManager::Get();
     Multithreading::SynchSafePointer<void> ref = manager(mgr)->vf90(morphName, d3d->GetCurrentDriver());
-    if (ref.ptr == 0) {
+    if (ref.target == 0) {
         return false;
     }
     return this->SetMorph(&ref, morphArg);

@@ -1,5 +1,6 @@
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "Multithreading/SynchSafePointer.h"
 
 
 namespace Graphics {
@@ -7,20 +8,13 @@ namespace Graphics {
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    void* target;
-    int unk4;
-    void Release();
-    ~SynchSafePointer();
-};
 }
 
 namespace GraphicsStructures {
-class ResourceHandle : public Multithreading::SynchSafePointer {
+class ResourceHandle : public Multithreading::SynchSafePointer<void> {
 public:
     ResourceHandle() {}
-    ResourceHandle& operator=(const Multithreading::SynchSafePointer& other);
+    ResourceHandle& operator=(const Multithreading::SynchSafePointer<void>& other);
     Graphics::Texture* GetDword_0x0();
 };
 }
@@ -29,7 +23,7 @@ namespace TexManager {
 class TextureManager {
 public:
     static TextureManager* __cdecl Get();
-    Multithreading::SynchSafePointer Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
+    Multithreading::SynchSafePointer<void> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
 };
 }
 
@@ -47,7 +41,7 @@ public:
 void GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadEnvMap(ECBase::ECString* name)
 {
     envMapName = *name;
-    Multithreading::SynchSafePointer h = TexManager::TextureManager::Get()->Load(envMapName, 1, 0);
+    Multithreading::SynchSafePointer<void> h = TexManager::TextureManager::Get()->Load(envMapName, 1, 0);
     envMapHandle = h;
     if (envMapHandle.GetDword_0x0()->GetType() != 2) {
         {

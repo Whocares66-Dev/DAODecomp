@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 class wstring {
 public:
@@ -25,12 +26,6 @@ struct vector<wstring> {
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* object = 0);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace GraphicsStructures {
@@ -39,7 +34,7 @@ public:
     std::vector<std::wstring> names;
     std::vector<void*> ptrs;
     int pad1;
-    Multithreading::SynchSafePointer sync;
+    Multithreading::SynchSafePointer<void> sync;
     ModelHierarchyReader(unsigned int arg);
     ~ModelHierarchyReader();
 };

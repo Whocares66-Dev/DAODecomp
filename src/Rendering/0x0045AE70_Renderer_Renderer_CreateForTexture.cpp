@@ -1,13 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    void CopyFrom(const SynchSafePointer& p);
-    __forceinline SynchSafePointer(const SynchSafePointer& p) { CopyFrom(p); }
-    ~SynchSafePointer() {}
-    int unk0;
-    int unk4;
-};
 }
 
 namespace Graphics { class GraphicsDriver; }

@@ -1,11 +1,8 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
 
 
-class SynchSafePointer {
-public:
-    void MakeWeak();
-};
 }
 
 namespace std {
@@ -36,6 +33,6 @@ void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(void* han
         Multithreading::ScopedLock lock((void*)&this->mutex88, false);
         lock.Lock(-1);
         this->blueprints.push_back(handle);
-        ((Multithreading::SynchSafePointer*)this->blueprints.VectorBackOrDefault())->MakeWeak();
+        ((Multithreading::SynchSafePointer<void>*)this->blueprints.VectorBackOrDefault())->MakeWeak();
     }
 }

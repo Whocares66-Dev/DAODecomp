@@ -1,10 +1,7 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x00A21800 Renderer::ScaleformRenderer::ReleaseShaders.
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    void operator=(void* p);
-};
 }
 
 namespace Renderer {
@@ -12,7 +9,7 @@ namespace Renderer {
 class ScaleformRenderer {
 public:
     int pad0[0x40 / 4];
-    Multithreading::SynchSafePointer* ptrA;
+    Multithreading::SynchSafePointer<void>* ptrA;
 
     void ReleaseShaders();
 };
@@ -25,7 +22,7 @@ void Renderer::ScaleformRenderer::ReleaseShaders()
     char* p = (char*)this + 0x108;
     int n = 5;
     do {
-        ((Multithreading::SynchSafePointer*)p)->operator=(0);
+        ((Multithreading::SynchSafePointer<void>*)p)->operator=(0);
         p += 0x20;
         n = n - 1;
     } while (n != 0);
@@ -33,7 +30,7 @@ void Renderer::ScaleformRenderer::ReleaseShaders()
     p = (char*)this + 0x40;
     n = 7;
     do {
-        ((Multithreading::SynchSafePointer*)p)->operator=(0);
+        ((Multithreading::SynchSafePointer<void>*)p)->operator=(0);
         p += 0x1c;
         n = n - 1;
     } while (n != 0);

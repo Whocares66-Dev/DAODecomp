@@ -1,12 +1,9 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Multithreading {
 
 
-template<class T> class SynchSafePointer {
-public:
-    char pad[8];
-};
 }
 
 namespace std {

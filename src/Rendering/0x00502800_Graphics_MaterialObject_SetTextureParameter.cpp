@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 template<class K, class V> struct map {
     V& operator[](const K& key);
@@ -5,9 +6,6 @@ template<class K, class V> struct map {
 }
 
 namespace Multithreading {
-struct SynchSafePointer {
-    void operator=(void* texture);
-};
 }
 
 namespace Graphics {
@@ -18,7 +16,7 @@ struct MaterialParameterNames {
 
 struct MaterialObject {
     char pad0[0x78];
-    std::map<unsigned int, Multithreading::SynchSafePointer> textureDefaults;
+    std::map<unsigned int, Multithreading::SynchSafePointer<void>> textureDefaults;
     void SetTextureParameter(unsigned int name, void* texture);
 };
 }
@@ -28,6 +26,6 @@ void Graphics::MaterialObject::SetTextureParameter(unsigned int name, void* text
 {
     MaterialParameterNames* names = MaterialParameterNames::Get();
     name = names->GetOrAddId((void*)name);
-    Multithreading::SynchSafePointer& h = textureDefaults[name];
+    Multithreading::SynchSafePointer<void>& h = textureDefaults[name];
     h = texture;
 }

@@ -1,10 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	bool operator==(const SynchSafePointer& other) const;
-	void* target;
-};
 }
 
 // FUNCTION: 0x00569130

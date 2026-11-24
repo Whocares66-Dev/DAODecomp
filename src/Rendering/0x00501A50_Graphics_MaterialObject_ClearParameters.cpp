@@ -2,16 +2,9 @@
 #include <vector>
 #include "Math/VectorUA4f.h"
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    T* pointer;
-    int count;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace ECBase {

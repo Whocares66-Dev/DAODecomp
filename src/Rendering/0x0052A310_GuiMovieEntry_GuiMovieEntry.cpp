@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 class GFxMovieView;
 
 template <class T>
@@ -9,12 +10,6 @@ public:
 };
 
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-    SynchSafePointer(T* object);
-    ~SynchSafePointer();
-};
 }
 
 class GuiMovieEntry {

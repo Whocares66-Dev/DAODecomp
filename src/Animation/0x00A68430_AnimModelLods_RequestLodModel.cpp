@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 // Candidate for 0x00A68430 AnimModelLods::RequestLodModel
 
 namespace std {
@@ -16,14 +17,6 @@ namespace std {
 }
 
 namespace Multithreading {
-    template<class T> class SynchSafePointer {
-    public:
-        int pad[2];
-        SynchSafePointer(void* object);
-        SynchSafePointer(const SynchSafePointer& other);
-        void Release();
-        ~SynchSafePointer() { Release(); }
-    };
 }
 
 class Core {

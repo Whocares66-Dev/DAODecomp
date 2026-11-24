@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 struct wstring {
     wchar_t data[8];
@@ -31,13 +32,6 @@ namespace ECBase {
     };
     }
 namespace Multithreading {
-    template<class T> struct SynchSafePointer {
-    T* target;
-    int ref;
-    SynchSafePointer(void*);
-    ~SynchSafePointer(){ Release();
-    } void Release();
-    };
     }
 class AnimModelLods {
 public:

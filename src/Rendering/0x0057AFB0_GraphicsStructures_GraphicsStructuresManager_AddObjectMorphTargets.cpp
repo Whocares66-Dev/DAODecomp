@@ -3,6 +3,7 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Graphics {
 class IObjectIface {
 public:
@@ -50,15 +51,6 @@ public:
 extern Graphics::GraphicsDevice* g_graphics;
 
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    void* target;
-    SynchSafePointer(void* p);
-    void MakeWeak();
-    bool operator==(const SynchSafePointer& other) const;
-    ~SynchSafePointer();
-    int unk4;
-};
 
 
 

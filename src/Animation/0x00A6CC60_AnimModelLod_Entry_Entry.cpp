@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 class wstring {
 public:
@@ -16,13 +17,6 @@ public:
 }
 
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	SynchSafePointer(void* object);
-	~SynchSafePointer();
-	int pad0[2];
-};
 }
 
 namespace AnimModelLod {

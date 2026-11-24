@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 struct wstring {
     int pad[7];
@@ -7,12 +8,6 @@ struct wstring {
 }
 
 namespace Multithreading {
-template <class T>
-struct SynchSafePointer {
-    T* ptr;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 class CAppearance {

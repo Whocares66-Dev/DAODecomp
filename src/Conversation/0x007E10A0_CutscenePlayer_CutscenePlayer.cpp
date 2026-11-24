@@ -95,6 +95,7 @@ public:
  int UpdateLoadState(); void* GetBuffer(); void AddReference();
 };
 #include "Stub.h"
+#include "Multithreading/SynchSafePointer.h"
 namespace ECBase { class ECString { public: int pad[6]; void Assign(const wchar_t*); }; }
 namespace Multithreading { void Yield(); DWORD GetCurrentThreadId(); }
 struct ResName { int pad0[5]; int unk14; };
@@ -223,14 +224,6 @@ public:
 namespace EC { namespace Cutscene { class Actor { public: void Reset(); ~Actor(); }; class Curve; } }
 class SoundManager { public: static SoundManager* Get(); unsigned char UnloadProject(void*,unsigned char); };
 namespace Multithreading {
-template<class T> class SynchSafePointer {
-public:
-    T* target; int unk4;
-    void CopyFrom(const SynchSafePointer&);
-    SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); }
-    ~SynchSafePointer() throw() { Release(); }
-    void Release();
-};
 }
 namespace Animation {
 class AnimationTree;

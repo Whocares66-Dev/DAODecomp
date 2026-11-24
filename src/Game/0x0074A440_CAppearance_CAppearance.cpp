@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Multithreading/SynchSafePointer.h"
 
 namespace std {
 struct wstring {
@@ -9,11 +10,6 @@ struct wstring {
 }
 
 namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    int pad[2];
-    SynchSafePointer(void* object = 0);
-    ~SynchSafePointer();
-};
 }
 
 class TintBlock {

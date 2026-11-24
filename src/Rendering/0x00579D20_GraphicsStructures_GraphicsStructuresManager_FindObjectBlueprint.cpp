@@ -1,22 +1,12 @@
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace GraphicsStructures { class ObjectBlueprint; }
 
 namespace Multithreading {
 
 
-template<class T>
-class SynchSafePointer {
-public:
-    T* ptr;
-    void* second;
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer<T>& other);
-    ~SynchSafePointer();
-    void CommitReference();
-    T* GetDword_0x0();
-};
 }
 
 namespace ECBase {
@@ -63,9 +53,9 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     unsigned i = 0;
     if (i < count) {
         do {
-            if (Elem(i)->ptr != 0) {
-                if (Elem(i)->ptr != 0) {
-                    ECBase::ECString* s = (ECBase::ECString*)((char*)Elem(i)->GetDword_0x0() + 8);
+            if (Elem(i)->target != 0) {
+                if (Elem(i)->target != 0) {
+                    ECBase::ECString* s = (ECBase::ECString*)((char*)Elem(i)->Get() + 8);
                     if (s->EqualsNoCase((ECBase::ECString*)name)) {
                         Multithreading::SynchSafePointer<ObjectBlueprint> local(*Elem(i));
                         local.CommitReference();

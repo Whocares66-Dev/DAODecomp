@@ -1,11 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-	SynchSafePointer(void* object);
-	~SynchSafePointer();
-	int pad0[2];
-};
 }
 
 namespace std {

@@ -1,3 +1,4 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace std {
 class wstring {
 public:
@@ -8,13 +9,6 @@ public:
 }
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    void* target;
-    int unk4;
-    SynchSafePointer(void* object);
-    ~SynchSafePointer();
-};
 }
 
 namespace GraphicsStructures {
@@ -28,7 +22,7 @@ public:
 class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint {
 public:
     std::wstring envMapName;
-    Multithreading::SynchSafePointer envMapHandle;
+    Multithreading::SynchSafePointer<void> envMapHandle;
     int unk154[(0x160 - 0x154) / 4];
     ObjectNodeLightProbeBlueprint();
     virtual ~ObjectNodeLightProbeBlueprint();

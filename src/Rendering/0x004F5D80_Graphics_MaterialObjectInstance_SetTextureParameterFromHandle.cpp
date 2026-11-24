@@ -1,8 +1,6 @@
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-    struct SynchSafePointer {
-        int unk0;
-    };
 }
 
 namespace std {
@@ -21,7 +19,7 @@ namespace Graphics {
     class MaterialObjectInstance {
     public:
         int pad0[0x13];
-        std::map<unsigned int, Multithreading::SynchSafePointer> textureParameters;
+        std::map<unsigned int, Multithreading::SynchSafePointer<void>> textureParameters;
         void SetTextureParameterFromHandle(void* name, ResourceHandle* texture_handle);
     };
 }

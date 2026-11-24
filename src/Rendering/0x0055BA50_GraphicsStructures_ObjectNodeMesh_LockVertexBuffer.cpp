@@ -4,6 +4,7 @@ typedef void* (__thiscall* VFn0)(void*);
 typedef void* (__thiscall* VFn4)(void*, unsigned int, int, int, int);
 
 #include "Stub.h"
+#include "Multithreading/SynchSafePointer.h"
 
 class ObjectBlueprint {
 public:
@@ -17,14 +18,6 @@ public:
 };
 
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* p);
-    ~SynchSafePointer() { Release(); }
-    void Release();
-    void* target;
-    int pad;
-};
 }
 
 namespace D3DDriver {
@@ -55,7 +48,7 @@ void* GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(void** decl, unsigned
     unsigned int index = *(unsigned int*)(owner + 0x154);
     void* obj = *(void**)(self + 0x154);
     void* mesh = ((ObjectBlueprint*)((Stub*)((*(VFn0*)(*(char**)obj + 0xac))(obj)))->GetDword_0x0())->GetMesh(index);
-    Multithreading::SynchSafePointer sp(mesh);
+    Multithreading::SynchSafePointer<void> sp(mesh);
     if (byte_size) {
         *byte_size = *(unsigned int*)((char*)((Stub*)&sp)->GetDword_0x0() + 0x48);
     }

@@ -1,6 +1,7 @@
 // Candidate for 0x00506200 Graphics::MaterialPass::LoadPixelShader.
 
 #include "Renderer/FrameBufferResource.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace Renderer {
 
 }
@@ -18,15 +19,6 @@ struct Renderable {
 };
 
 namespace Multithreading {
-template<class T>
-class SynchSafePointer {
-public:
-    void* target;
-    unsigned char weak;
-    void Release();
-    SynchSafePointer& operator=(const SynchSafePointer& other);
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace Graphics {

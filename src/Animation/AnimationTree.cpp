@@ -4,6 +4,7 @@
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include "Animation/WeightTween.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
+#include "Multithreading/SynchSafePointer.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -11,7 +12,6 @@ extern int DAT_00c313c4;
 
 
 namespace Multithreading {
-template<class T> class SynchSafePointer { public: int data[2]; void Release(); ~SynchSafePointer() { Release(); } };
 }
 
 

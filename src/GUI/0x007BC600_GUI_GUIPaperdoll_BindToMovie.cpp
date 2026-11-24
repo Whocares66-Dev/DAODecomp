@@ -1,20 +1,10 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
+#include "Multithreading/SynchSafePointer.h"
 
 
 
 namespace Multithreading {
-template <class T>
-class SynchSafePointer {
-public:
-    int unk0;
-    int unk4;
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer& other);
-    void MakeWeak();
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 class GuiMovie {

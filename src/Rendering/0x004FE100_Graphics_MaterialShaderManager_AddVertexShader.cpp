@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Multithreading/SynchSafePointer.h"
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace Graphics {
@@ -6,14 +7,6 @@ class MaterialShader;
 }
 
 namespace Multithreading {
-template <class T> class SynchSafePointer {
-public:
-    void* target;
-    unsigned char weak;
-    void MakeWeak();
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 namespace std {

@@ -1,10 +1,5 @@
+#include "Multithreading/SynchSafePointer.h"
 namespace Multithreading {
-class SynchSafePointer {
-public:
-    SynchSafePointer(void* object);
-    ~SynchSafePointer();
-    char pad[0x8];
-};
 }
 
 namespace std {
@@ -23,7 +18,7 @@ public:
     char pad[0xD20];
 };
 
-class PortraitRenderer : public Multithreading::SynchSafePointer {
+class PortraitRenderer : public Multithreading::SynchSafePointer<void> {
 public:
     PortraitRenderer(void* param_1);
     ~PortraitRenderer();
@@ -44,7 +39,7 @@ public:
 
 // FUNCTION: 0x007F3D80
 PortraitRenderer::PortraitRenderer(void* param_1)
-    : Multithreading::SynchSafePointer(0), unk8(0), unkC(0), unk10(0), unk14(0), unk18(0), unk1C(0),
+    : Multithreading::SynchSafePointer<void>(0), unk8(0), unkC(0), unk10(0), unk14(0), unk18(0), unk1C(0),
       creature(-1, 0, 1), sourceCreature((CCCreature*)param_1), setUp(0), cameraRow(1)
 {
     ReadPortraitRow();

@@ -2,6 +2,7 @@
 #include <vector>
 #include "Graphics/IMemoryFootprint.h"
 #include "ResourceHandle.h"
+#include "Multithreading/SynchSafePointer.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -12,13 +13,6 @@ void __cdecl PopPoolId(unsigned id) throw();
 
 namespace GraphicsStructures { class ObjectBlueprint; class Object; }
 namespace Multithreading {
-template<class T> class SynchSafePointer : public ResourceHandle {
-public:
-    SynchSafePointer(T* object);
-    void Release();
-    T* Get();
-    ~SynchSafePointer() { Release(); }
-};
 }
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BP;

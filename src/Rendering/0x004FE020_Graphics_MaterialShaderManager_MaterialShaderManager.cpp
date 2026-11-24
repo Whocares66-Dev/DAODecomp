@@ -1,6 +1,7 @@
 // Candidate for 0x004FE020 Graphics::MaterialShaderManager::MaterialShaderManager.
 
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafePointer.h"
 namespace General {
 template <class T> struct SafePointer { int unk0; };
 }
@@ -15,7 +16,6 @@ public:
 }
 
 namespace Multithreading {
-struct SynchSafePointer { int unk0; };
 }
 
 namespace Graphics {

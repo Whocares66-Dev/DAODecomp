@@ -1,5 +1,6 @@
 #include "Math/Vector4f.h"
 #include <windows.h>
+#include "Multithreading/SynchSafePointer.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern void* DAT_00c3185c;
 namespace std {
@@ -21,11 +22,6 @@ template<class T> struct ECDynArray : std::vector<T> {
 };
 }
 namespace Multithreading {
-template<class T> struct SynchSafePointer {
-    T* target; unsigned char weak;
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
 }
 class CSpeedWind { public: int unk0; ~CSpeedWind(); };
 namespace GraphicsStructures {
