@@ -34,8 +34,8 @@ void __stdcall FUN_00923DB0(Loader* loader, int unused) {
   if (entry.unk0) return;
   GFxResource* resource=entry.unk4;
   if (!resource) return;
-  if ((resource->vf08() & 0xff00)==0x8300) *(unsigned short*)((char*)resource+0x50)|=0x400;
-  else if ((resource->vf08() & 0xff00)==0x8200) *((unsigned char*)resource+0x44)|=1;
+  if ((resource->GetResourceTypeCode() & 0xff00)==0x8300) *(unsigned short*)((char*)resource+0x50)|=0x400;
+  else if ((resource->GetResourceTypeCode() & 0xff00)==0x8200) *((unsigned char*)resource+0x44)|=1;
  }
  if (!entry.unk0 && entry.unk4) entry.unk4->Release();
 }
