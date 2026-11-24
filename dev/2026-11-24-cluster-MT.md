@@ -190,3 +190,10 @@ Still outside the file (each in the range, so they belong in it once their heade
    undefined byte(s) at +0x35..+0x37 of the list base are the Mutex's padding after `recursive`.
 2. 0x004ECF60: our MaterialArtParameter.h called it `HasDefault()` (bool, `mov al,[ecx+4]`); renamed to `IsDefault()`
    to follow addr-lib's `Graphics::MaterialArtParameter::IsDefault` (ApplyParamDefaults 0x005028C0 still matches).
+
+### MT3 measurement
+Whole reach (1,028 units: every src file reaching a changed header by name, plus every changed file), branch against
+an export of master 6ddf3418f checked the same way: master 2,026 of 2,137 MATCH, branch 2,060 of 2,136; 37 better,
+3 worse, every unit compiles except src/Resources/IBuilder.cpp, which is now an annotation with no body by design
+(0x0057F970, the inline destructor's out-of-line COMDAT, as IMemoryFootprint.cpp). The 2 real losses are AddParam
+0x0050BD20 (191) and AddInternalParam 0x0050BE00 (196), above.
