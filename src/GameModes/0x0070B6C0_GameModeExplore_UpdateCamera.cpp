@@ -25,7 +25,7 @@ public:
     virtual void vf9();
     virtual void vf10();
     virtual void vf11();
-    virtual Vec4* GetFocus(Vec4* out);
+    virtual Math::Vector4f* GetFocus(Math::Vector4f* out);
 };
 
 class GameModeController {
@@ -130,12 +130,12 @@ void GameModeExplore::UpdateCamera(float dt)
         ((AttributeFloat*)&s_cameraPositionY)->SetValue(cameraRig->finalPositionY);
         CameraRig* rig = cameraRig;
         ((AttributeFloat*)&s_cameraOrientationY)->SetValue(Quaternion::Yaw(&rig->orientation));
-        __declspec(align(16)) Vec4 focus;
+        Math::Vector4f focus;
         cam = g_clientExoApp->gameModeController->cameraController;
-        Vec4* f1 = cam->GetFocus(&focus);
+        Math::Vector4f* f1 = cam->GetFocus(&focus);
         ((AttributeFloat*)&s_cameraPivotPositionX)->SetValue(f1->x);
         cam = g_clientExoApp->gameModeController->cameraController;
-        Vec4* f2 = cam->GetFocus(&focus);
+        Math::Vector4f* f2 = cam->GetFocus(&focus);
         ((AttributeFloat*)&s_cameraPivotPositionY)->SetValue(f2->y);
     }
 }

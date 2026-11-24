@@ -39,7 +39,7 @@ extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
 class AtmosphereSky { public: void Recompute(void*,float,float,float,float); void SetDefaults(int); };
 struct SkyMatrix {int data[16];};
 namespace Graphics { extern bool g_fogOverrideEnabled; bool CompareRenderablesByZDescending(IRenderable*,IRenderable*); }
-extern Vec4 g_treeColorLevelTint;
+extern Math::Vector4f g_treeColorLevelTint;
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(void* camera, bool ownsCamera, unsigned char setOwnership)
@@ -272,8 +272,8 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void** outData, int* outSiz
 void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 {
     if (layout != 0) {
-        Vec4* src = (Vec4*)((char*)layout + 0x90);
-        __declspec(align(16)) Vec4 tmp;
+        Math::Vector4f* src = (Math::Vector4f*)((char*)layout + 0x90);
+        Math::Vector4f tmp;
         tmp.x = src->x;
         tmp.y = src->y;
         tmp.z = src->z;
@@ -782,7 +782,7 @@ Graphics::ISceneInstance* __cdecl Graphics::ISceneInstance::Create(bool deferrin
 // FUNCTION: 0x0053A510
 void Graphics::ISceneInstance::PlaceModelObject(IBaseObject* object, void* parent, void* placement) {
  float* p=(float*)parent; float* q=(float*)placement;
- __declspec(align(16)) Vec4 pos; pos.x=p[8]; pos.y=p[9]; pos.z=p[10];
+ Math::Vector4f pos; pos.x=p[8]; pos.y=p[9]; pos.z=p[10];
  Quaternion rot; rot.x=p[12]; rot.y=p[13]; rot.z=p[14]; rot.w=p[15];
  __declspec(align(16)) Vector3 rv;
  Vector3* r=Quaternion::RotateVector(&rv,&rot,(Vector3*)placement);

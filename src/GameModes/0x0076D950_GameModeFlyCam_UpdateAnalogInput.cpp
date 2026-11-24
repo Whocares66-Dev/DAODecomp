@@ -54,8 +54,8 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
     struct MotionState {
         float yaw, pitch;
         Quaternion orientation;
-        Vec4 position;
-        Vec4 direction;
+        Math::Float4 position;
+        Math::Float4 direction;
         Quaternion orientationCopy;
         Quaternion axis;
     } motion;

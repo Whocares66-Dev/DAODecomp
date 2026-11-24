@@ -72,7 +72,7 @@ public:
     virtual void vf04();
     virtual const ECBase::ECString& GetName();
     virtual void vf0C();
-    virtual void SetPosition(Vec4*);
+    virtual void SetPosition(Math::Vector4f*);
     virtual void vf14();
     virtual void vf18();
     virtual void vf1C();
@@ -81,7 +81,7 @@ public:
     virtual void vf28();
     virtual void vf2C();
     virtual void vf30();
-    virtual Vec4* GetPosition(Vec4*);
+    virtual Math::Vector4f* GetPosition(Math::Vector4f*);
     virtual Quaternion* GetOrientation(Quaternion*);
 };
 // FUNCTION: 0x00602B70
@@ -91,7 +91,7 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
         Quaternion orientation;
         ECBase::ECDynArray<GraphicsStructures::Object*> ids;
         void* key;
-        Vec4 transform;
+        Math::Vector4f transform;
         Quaternion color;
         __forceinline Locals(void* p) : ids((key = p, 0)) {}
     } ctx(resource);
@@ -101,7 +101,7 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
     Graphics::ISceneInstance* scene = g_graphics->GetScene();
     int count = ctx.ids.RawFirst() == 0 ? 0 : (ctx.ids.RawLast() - ctx.ids.RawFirst());
     Quaternion& col = ctx.orientation; col.x=0.0f; col.y=0.0f; col.z=0.0f; col.w=1.0f;
-    __declspec(align(16)) Vec4 pos; pos.w=1.0f; pos.x=0.0f; pos.y=0.0f; pos.z=0.0f;
+    Math::Vector4f pos; pos.w=1.0f; pos.x=0.0f; pos.y=0.0f; pos.z=0.0f;
     NameStorage name;
     for (int i = 0; i < count; ++i) {
         Model* obj;
@@ -111,7 +111,7 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void* resource) {
         if ((unsigned)i < size) entry=first+i;
         else entry=&ECBase::ECDynArray<GraphicsStructures::Object*>::s_default;
         obj=reinterpret_cast<Model*>(*entry);
-        Vec4* r = reinterpret_cast<ModelMethods*>(obj)->GetPosition(&ctx.transform);
+        Math::Vector4f* r = reinterpret_cast<ModelMethods*>(obj)->GetPosition(&ctx.transform);
         if (&pos != r) {
             pos = *r;
         }

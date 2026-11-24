@@ -30,7 +30,7 @@ struct Vec4 { float x, y, z, w; };
 
 class Quaternion {
 public:
-    static Quaternion Multiply(const Quaternion& a, const Quaternion& b);
+    static Quaternion* Multiply(Quaternion* out, const Quaternion& a, const Quaternion& b);
     static Vector3* RotateVector(Vector3* out, const Quaternion* q, const Vector3* v);
     static Vec4* RotateVector4(Vec4* out, const Quaternion* q, const Vec4* v);
     Quaternion* FromAxisAngle(const float* axis, float angle);
@@ -542,7 +542,7 @@ CutscenePlayer::~CutscenePlayer() {
                             if((char)Vector3::Equals((Vector3*)&vectors.facing,&vectors.oldFacing)) {
                                 vectors.finalPos.CopyXYZ(&record.finalPos);
                                 *(__m128*)&vectors.position=_mm_add_ps(stagePosition,*(__m128*)Quaternion::RotateVector((Vector3*)&results.rotated,&stageOrientation,&vectors.finalPos));
-                                vectors.orientation.Quaternion::Quaternion(Quaternion::Multiply(stageOrientation,record.finalOri));
+                                Quaternion::Multiply(&vectors.orientation,stageOrientation,record.finalOri);
                                 vectors.forward.x=0.0f; vectors.forward.y=1.0f; vectors.forward.z=0.0f;
                                 *(__m128*)&vectors.facing=*(__m128*)Quaternion::RotateVector((Vector3*)&results.facing,&vectors.orientation,&vectors.forward);
                                 ((Vector3*)&vectors.facing)->z=0.0f;

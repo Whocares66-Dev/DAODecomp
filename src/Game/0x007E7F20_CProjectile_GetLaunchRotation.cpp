@@ -15,7 +15,7 @@ extern ProjectileCache g_projectileCache;
 
 struct CProjectile {
     char pad0[0x120];
-    __declspec(align(16)) Vec4 sourcePosition;
+    Math::Vector4f sourcePosition;
     char pad1[0x4a4 - 0x130];
     int projectileRow;
 
@@ -27,7 +27,7 @@ struct CProjectile {
 // FUNCTION: 0x007E7F20
 Quaternion CProjectile::GetLaunchRotation()
 {
-    __declspec(align(16)) struct { Vec4 dir; Vec4 d; } s;
+    __declspec(align(16)) struct { Math::Vector4f dir; Math::Vector4f d; } s;
     void* p = GetDestination(&s.d);
     _mm_store_ps((float*)&s.d, _mm_sub_ps(*(__m128*)p, *(__m128*)&sourcePosition));
     Vector3::Normalized((Vector3*)&s.dir, (const Vector3*)&s.d);

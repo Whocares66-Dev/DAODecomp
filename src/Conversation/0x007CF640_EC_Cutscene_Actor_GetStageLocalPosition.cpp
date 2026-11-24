@@ -1,7 +1,7 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"
 
-typedef __declspec(align(16)) Vec4 AlignedVec4;
+typedef Math::Vector4f AlignedVec4;
 
 class CutscenePlayer {
 public:
@@ -15,7 +15,7 @@ namespace Cutscene {
 class Actor {
 public:
     float* GetStageLocalPosition(float* out);
-    Vec4* GetPosition(Vec4* outPosition);
+    Math::Vector4f* GetPosition(Math::Vector4f* outPosition);
 
     char pad0[0x150];
     CutscenePlayer* player;
@@ -28,10 +28,10 @@ float* EC::Cutscene::Actor::GetStageLocalPosition(float* out)
 {
     typedef Quaternion* (Quaternion::*ConjugateWithResult)(Quaternion*);
     ConjugateWithResult conjugate = reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate);
-    const Vec4* st = &player->stagePosition;
+    const Math::Vector4f* st = &player->stagePosition;
     Quaternion inv;
     AlignedVec4 buf;
-    Vec4* pos = GetPosition(&buf);
+    Math::Vector4f* pos = GetPosition(&buf);
     AlignedVec4 diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(*(const __m128*)pos, _mm_load_ps(&st->x)));
     Quaternion::RotateVector((Vector3*)out, (player->stageOrientation.*conjugate)(&inv), (const Vector3*)&diff);

@@ -4,7 +4,6 @@
 #define ICamera SceneICamera
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef ICamera
-#undef Vec4
 #undef Quaternion
 #include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
