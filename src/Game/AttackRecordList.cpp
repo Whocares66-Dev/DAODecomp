@@ -1,14 +1,6 @@
 #include "../../include/AttackRecordList.h"
 
 
-namespace ECBase {
-template<class T> struct ECStaticArray { static T s_default; };
-}
-
-namespace ECBase {
-template<class T> T ECStaticArray<T>::s_default;
-}
-
 
 
 
@@ -22,7 +14,7 @@ AttackRecordList::AttackRecordList()
     memset(&i, 0, sizeof(i));
     if (i < hands.count) {
         do {
-            unsigned int* q = hands.Data() + i;
+            AttackRecord** q = hands.Data() + i;
             ++i;
             *q = 0;
         } while (i < hands.count);
@@ -30,17 +22,15 @@ AttackRecordList::AttackRecordList()
     castRecord = 0;
 }
 
-#define count hands.count
-#define data reinterpret_cast<AttackRecord**>(hands.data)
 // From src/Game/0x00697150_AttackRecordList_AttackRecordList.cpp
 // FUNCTION: 0x00697150
 AttackRecordList::~AttackRecordList() {
-    for (unsigned i = 0; i < count; ++i) {
-        AttackRecord** slot = i >= count ? &ECBase::ECStaticArray<AttackRecord*>::s_default : &data[i];
+    for (unsigned i = 0; i < hands.count; ++i) {
+        AttackRecord** slot = hands.At(i);
         if (*slot) {
-            slot = i >= count ? &ECBase::ECStaticArray<AttackRecord*>::s_default : &data[i];
+            slot = hands.At(i);
             ::operator delete(*slot);
-            slot = i >= count ? &ECBase::ECStaticArray<AttackRecord*>::s_default : &data[i];
+            slot = hands.At(i);
             *slot = 0;
         }
     }
@@ -54,10 +44,7 @@ AttackRecord* AttackRecordList::Get(unsigned int index)
     if (!(index < 2))
         return 0;
     AttackRecord** slot;
-    if (index >= count)
-        slot = &ECBase::ECStaticArray<AttackRecord*>::s_default;
-    else
-        slot = &data[index];
+    slot = hands.At(index);
     if (*slot == 0) {
         AttackRecord* r = (AttackRecord*)::operator new(12);
         if (r != 0) {
@@ -67,16 +54,10 @@ AttackRecord* AttackRecordList::Get(unsigned int index)
         } else {
             r = 0;
         }
-        if (index >= count)
-            slot = &ECBase::ECStaticArray<AttackRecord*>::s_default;
-        else
-            slot = &data[index];
+        slot = hands.At(index);
         *slot = r;
     }
-    if (index >= count)
-        slot = &ECBase::ECStaticArray<AttackRecord*>::s_default;
-    else
-        slot = &data[index];
+    slot = hands.At(index);
     return *slot;
 }
 

@@ -1,10 +1,4 @@
-namespace Core {
-template <class T>
-class VectorStandIn {
-public:
-    void VectorRemoveValue(T* value);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace GUI {
 class DragonAgeGUISystem {
@@ -25,7 +19,7 @@ public:
     virtual void ShowScene(unsigned int sceneId);
     virtual void CloseScene(int sceneId);
     int pad0[(0x1E4 - 4) / 4];
-    Core::VectorStandIn<int> fullScreens;
+    ECBase::ECDynArray<int> fullScreens;
     void HideAndUnstack(int sceneId);
 };
 }
@@ -34,5 +28,5 @@ public:
 void GUI::DragonAgeGUISystem::HideAndUnstack(int sceneId)
 {
     CloseScene(sceneId);
-    fullScreens.VectorRemoveValue(&sceneId);
+    fullScreens.RemoveValue(sceneId);
 }

@@ -1,19 +1,7 @@
-namespace Core {
-template <class T>
-class VectorHelper {
-public:
-    void VectorRemoveValue(T* value);
-};
-}
+#include "ECBase/ECDynArray.h"
+// The exe calls empty() out of line (0x0086BEE0, one folded COMDAT for vectors of 4-byte elements).
+template<> bool std::vector<int>::empty() const;
 
-namespace std {
-template <class T>
-class vector {
-public:
-    bool empty();
-    int pad[4];
-};
-}
 
 class GameModeGUI {
 public:
@@ -42,7 +30,7 @@ namespace GUI {
 class DragonAgeGUISystem {
 public:
     char pad0[0x1e4];
-    std::vector<void*> fullScreens;
+    ECBase::ECDynArray<int> fullScreens;
     char pad1[0x1fa - 0x1e4 - 0x10];
     bool dialogBoxUp;
 
@@ -54,8 +42,7 @@ public:
 bool GUI::DragonAgeGUISystem::HandleMessage_DialogBoxClosedMessage(void* message)
 {
     int id = 0x1e;
-    Core::VectorHelper<void*>* v = (Core::VectorHelper<void*>*)&fullScreens;
-    v->VectorRemoveValue((void**)&id);
+    fullScreens.RemoveValue(id);
     if (fullScreens.empty()) {
         GameModeGUI* gui = g_clientExoApp->gameModeController->container->gui;
         if (gui != 0) {

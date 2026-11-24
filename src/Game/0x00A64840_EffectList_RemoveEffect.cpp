@@ -1,17 +1,5 @@
-namespace Core {
-template <class T>
-struct VectorStub {
-    void VectorRemoveValue(void* value);
-};
-}
+#include "ECBase/ECDynArray.h"
 
-namespace std {
-template <class T>
-struct vector {
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
 
 class CGameEffect {
 public:
@@ -24,13 +12,13 @@ public:
     CGameEffect* FindTopAnimationEffect();
 
     CGameEffect* topAnimationEffect;
-    std::vector<CGameEffect*> effects;
+    ECBase::ECDynArray<CGameEffect*> effects;
 };
 
 // FUNCTION: 0x00A64840
 void EffectList::RemoveEffect(void** effect) {
     if (*effect != 0) {
-        reinterpret_cast<Core::VectorStub<void*>*>(&effects)->VectorRemoveValue(effect);
+        effects.RemoveValue(*(CGameEffect**)effect);
         if (topAnimationEffect == *effect) {
             topAnimationEffect = FindTopAnimationEffect();
         }

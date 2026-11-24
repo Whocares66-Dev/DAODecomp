@@ -1,15 +1,9 @@
-namespace Core {
-template<class T>
-class VectorHolder {
-public:
-    void VectorRemoveValue(T& value);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class CCCombatData {
 public:
     int pad0[0x68 / 4];
-    Core::VectorHolder<void*> impactEffects;
+    ECBase::ECDynArray<void*> impactEffects;
     void* FindImpactEffect(unsigned int id);
 };
 
@@ -25,7 +19,7 @@ void* ScriptBackend::ForScript_GetAttackImpactDamageEffect(void* id)
     void* effect = self->FindImpactEffect((unsigned int)id);
     id = effect;
     if (effect != 0) {
-        self->impactEffects.VectorRemoveValue(id);
+        self->impactEffects.RemoveValue(id);
     }
     return effect;
 }

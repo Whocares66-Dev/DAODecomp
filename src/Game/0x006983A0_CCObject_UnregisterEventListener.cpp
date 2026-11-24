@@ -1,9 +1,6 @@
+#include "ECBase/ECDynArray.h"
 // Candidate for 0x006983A0 CCObject::UnregisterEventListener.
 
-class Core {
-public:
-    void VectorRemoveValue(void* const* value);
-};
 
 class CCObject {
 public:
@@ -17,6 +14,6 @@ void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
     void* entry = FindEventEntry(eventType);
     if (entry != 0) {
         void* id = (void*)listenerId;
-        ((Core*)((char*)entry + 4))->VectorRemoveValue(&id);
+        ((ECBase::ECDynArray<void*>*)((char*)entry + 4))->RemoveValue(id);
     }
 }

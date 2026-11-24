@@ -1,10 +1,4 @@
-namespace Core {
-template <class T>
-class VectorUInt {
-public:
-    bool VectorContains(T* value);
-};
-}
+#include "ECBase/ECDynArray.h"
 
 namespace Math {
 struct SineFade {
@@ -24,7 +18,7 @@ class CClientExoApp {
 public:
     char pad0[0x2bc];
     Math::SineFade timeScale;
-    Core::VectorUInt<unsigned int> timeScaleHolds;
+    ECBase::ECDynArray<unsigned int> timeScaleHolds;
 
     void SetTimeScale(float target, float duration, unsigned int id);
 };
@@ -32,7 +26,7 @@ public:
 // FUNCTION: 0x005D81C0
 void CClientExoApp::SetTimeScale(float target, float duration, unsigned int id)
 {
-    if (id != 0xffffffff && !timeScaleHolds.VectorContains(&id)) {
+    if (id != 0xffffffff && !timeScaleHolds.VectorContains(id)) {
         return;
     }
     timeScale.start = timeScale.current;

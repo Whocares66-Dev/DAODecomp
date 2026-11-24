@@ -1,25 +1,12 @@
-// Candidate for 0x005D8240 CClientExoApp::ReleaseTimeScale.
+#include "ECBase/ECDynArray.h"
 
-namespace std {
-template <class T>
-struct vector {
-    char pad0[0x10];
-    bool empty();
-};
-}
-
-namespace Core {
-template <class T>
-struct VectorOps {
-    bool VectorContains(T* value);
-    void VectorRemoveValue(void* value);
-};
-}
+// The exe calls empty() out of line (0x0086BEE0, one folded COMDAT for vectors of 4-byte elements).
+template<> bool std::vector<unsigned int>::empty() const;
 
 class CClientExoApp {
 public:
     char pad0[0x2DC];
-    std::vector<unsigned int> timeScaleHolds;
+    ECBase::ECDynArray<unsigned int> timeScaleHolds;
     void SetTimeScale(float scale, float duration, int unk);
     void ReleaseTimeScale(unsigned int id);
 };
@@ -27,9 +14,8 @@ public:
 // FUNCTION: 0x005D8240
 void CClientExoApp::ReleaseTimeScale(unsigned int id)
 {
-    Core::VectorOps<unsigned int>* ops = (Core::VectorOps<unsigned int>*)&timeScaleHolds;
-    if (ops->VectorContains(&id)) {
-        ops->VectorRemoveValue(&id);
+    if (timeScaleHolds.VectorContains(id)) {
+        timeScaleHolds.RemoveValue(id);
         if (timeScaleHolds.empty()) {
             SetTimeScale(1.0f, 0.0f, -1);
         }
