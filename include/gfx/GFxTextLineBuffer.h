@@ -31,7 +31,7 @@ struct GFxTextImageDesc : public GRefCountBase<GFxTextImageDesc>
     UInt ScreenWidth, ScreenHeight;
     MatrixType Matrix;
 
-    GFxTextImageDesc():BaseLineX(0), BaseLineY(0), ScreenWidth(0), ScreenHeight(0) {}
+    GFxTextImageDesc() throw();
 
     Float GetScreenWidth() const { return (Float)ScreenWidth; }
     Float GetScreenHeight() const { return (Float)ScreenHeight; }
@@ -39,6 +39,11 @@ struct GFxTextImageDesc : public GRefCountBase<GFxTextImageDesc>
     Float GetBaseLineX() const { return (Float)BaseLineX; }
     Float GetBaseLineY() const { return (Float)BaseLineY; }
 };
+
+#ifndef GFXTEXTIMAGEDESC_OUT_OF_LINE
+// The game's constructor is an out-of-line function (0x00920540); users inline this body.
+__forceinline GFxTextImageDesc::GFxTextImageDesc() throw() : BaseLineX(0), BaseLineY(0), ScreenWidth(0), ScreenHeight(0) {}
+#endif
 
 struct GFxLineBufferGeometry
 {
