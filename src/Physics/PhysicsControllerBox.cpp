@@ -1,4 +1,5 @@
 #include "../../include/Physics/PhysicsControllerBox.h"
+#include "Physics/PhysicsScene.h"
 
 namespace Physics {
 class PhysicsManager {

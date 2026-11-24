@@ -18,6 +18,7 @@
 #include <NxCapsuleController.h>
 #undef NxUserControllerHitReport
 #include "Multithreading/ScopedLock.h"
+#include "Physics/PhysicsScene.h"
 #include <new>
 inline void* operator new(size_t, const std::nothrow_t&) throw() { return ::operator new(0x14); }
 struct Vec3 { float x,y,z; };
