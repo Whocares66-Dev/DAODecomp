@@ -36,27 +36,7 @@ public:
 class CAppearance {
 public:
     char pad0[0x1e4];
-    Multithreading::SynchSafePointer<int> h1e4;
-};
-
-// The morph-capable model extends the scene object's primary interface.
-class MorphObject : public GraphicsStructures::Object {
-public:
-    virtual void MorphSlotAC();
-    virtual void MorphSlotB0();
-    virtual void MorphSlotB4();
-    virtual void MorphSlotB8();
-    virtual void MorphSlotBC();
-    virtual void MorphSlotC0();
-    virtual void MorphSlotC4();
-    virtual void MorphSlotC8();
-    virtual void MorphSlotCC();
-    virtual void MorphSlotD0();
-    virtual void MorphSlotD4();
-    virtual void MorphSlotD8();
-    virtual void MorphSlotDC();
-    virtual void MorphSlotE0();
-    virtual const Multithreading::SynchSafePointer<int>& GetMorphSafePointer();
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph> h1e4;
 };
 
 class CCObject { public: Graphics::IBaseObject* GetModelObject(); };
@@ -134,13 +114,12 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
         }
         CCObject* o = attr5c.Get();
         Graphics::IBaseObject* mo = o->GetModelObject();
-        MorphObject* model = mo ? (MorphObject*)((char*)mo - 8) : 0;
+        GraphicsStructures::Object* model = static_cast<GraphicsStructures::Object*>(mo);
         CCCreature* o2 = attr5c.Get();
         CAppearance* m = o2->model7b0;
-        const Multithreading::SynchSafePointer<int>& h = model->GetMorphSafePointer();
-        m->h1e4 = h;
+        m->h1e4 = *model->GetMorphSafePointer();
         field30c->SetCreature(attr5c.Get(), false, false, 0);
-        { Multithreading::SynchSafePointer<int> bc2((void*)0);
+        { Multithreading::SynchSafePointer<GraphicsStructures::Morph> bc2((void*)0);
         CCCreature* o3 = attr5c.Get();
         o3->GetAppearance()->h1e4 = bc2;
         }

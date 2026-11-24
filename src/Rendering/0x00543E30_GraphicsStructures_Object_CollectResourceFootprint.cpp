@@ -13,8 +13,7 @@ void GraphicsStructures::Object::CollectResourceFootprint(void* visitor)
     if (rootNode) {
         rootNode->CollectResourceFootprint(visitor);
     }
-    // morphRef (+0x27C) is a SynchSafePointer<Morph>; Object.h keeps it as raw storage until its T is settled.
-    Multithreading::SynchSafePointer<Morph>& morph = *reinterpret_cast<Multithreading::SynchSafePointer<Morph>*>(morphRef);
+    Multithreading::SynchSafePointer<Morph>& morph = morphRef;
     if (morph.IsValid()) {
         morph.Get()->VisitResources(visitor);
     }

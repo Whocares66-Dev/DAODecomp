@@ -31,6 +31,7 @@ namespace FacialAnimation { class FacialAnimationPlayer; }
 namespace Animation { class ModelAnimationTree; class AnimationTask; struct BlendNode; struct ClipContribution; }
 
 namespace GraphicsStructures {
+class Morph;
 class ObjectNode;
 class ObjectBlueprint;
 class ObjectNodeEmitter;
@@ -101,7 +102,7 @@ public:
     virtual void* GetModelNameCopy(void* outName);                                                                 // slot 54, 0x00543440
     virtual bool GetByte_0xEF();                                                                                   // slot 55, 0x0054F760
     virtual float GetScale();                                                                                              // slot 56, 0x0054F7B0 (Stub::GetFloat_0x5C, folded)
-    virtual int* GetMorphSafePointer();                                                                            // slot 57, 0x0054F7F0
+    virtual Multithreading::SynchSafePointer<Morph>* GetMorphSafePointer();                                        // slot 57, 0x0054F7F0 (&morphRef)
     virtual void CacheSoundMaterial();                                                                             // slot 58, 0x00543E70
     virtual const void* GetHeadBaseNodeName();                                                                     // slot 59, 0x00543DE0
     virtual const void* GetNeckNodeName();                                                                         // slot 60, 0x00543E00
@@ -151,7 +152,7 @@ public:
     virtual void slot45();                                                                                         // slot 45, 0x00439320 (signature not settled)
     virtual void* GetBoundsBoxInterface();                                                                         // slot 46, 0x0054F860
     virtual void* CreateCopy(void* arg);                                                                           // slot 48, 0x0054FE20
-    virtual bool SetMorph(const Multithreading::SynchSafePointer<int>* morphPointer, int unused);                  // slot 49, 0x0054EB20
+    virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph>* morphPointer, int unused);                // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const void* morphName, int morphArg);                                            // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                                                                                     // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString* name, void* preset);                                      // slot 52, 0x0054EE40
@@ -334,7 +335,7 @@ public:
     bool isCrustEffect;                                                              // +0x278
     unsigned char flag279;                                                           // +0x279
     char pad27A[0x27C - 0x27A];
-    char morphRef[8];                                                                // +0x27C (a SynchSafePointer)
+    Multithreading::SynchSafePointer<Morph> morphRef;                                // +0x27C (SetMorph 0x0054EB20 assigns it through 0x004F4710)
     char pad284[0x290 - 0x284];
     Math::Vector4f animationScale;                                                   // +0x290
     bool applyAnimationTrees;                                                        // +0x2A0

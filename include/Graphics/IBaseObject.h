@@ -9,7 +9,7 @@ class Quaternion;
 namespace ECBase { class ECString; template<class T> class ECDynArray; }
 namespace Multithreading { template<class T> class SynchSafePointer; }
 namespace FacialAnimation { class IFaceAnimatable; }
-namespace GraphicsStructures { class Object; class ObjectNode; class ObjectNodeCrust; struct LightmapRecord; }
+namespace GraphicsStructures { class Morph; class Object; class ObjectNode; class ObjectNodeCrust; struct LightmapRecord; }
 
 namespace Graphics {
 class IBaseObject : public IMemoryFootprint {
@@ -61,7 +61,7 @@ public:
     virtual void* GetBoundsBoxInterface();                                  // slot 46, 0x0054F860
     virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius); // slot 47, 0x0054F960 (adjustor{4} to the IRenderable slot)
     virtual void* CreateCopy(void* arg);                                    // slot 48, 0x0054FE20
-    virtual bool SetMorph(const Multithreading::SynchSafePointer<int>* morphPointer, int unused); // slot 49, 0x0054EB20
+    virtual bool SetMorph(const Multithreading::SynchSafePointer<GraphicsStructures::Morph>* morphPointer, int unused); // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const void* morphName, int morphArg);     // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                                              // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString* name, void* preset); // slot 52, 0x0054EE40
