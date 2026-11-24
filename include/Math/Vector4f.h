@@ -1,11 +1,15 @@
 #pragma once
 // Math::Vector4f, as the exe has it (evidence: dev/2026-11-23-math-types.md).
 // - 16 bytes, 16-aligned through its __m128: every instruction-backed Vector4f member in structs.csv sits on a 16-byte
-//   offset (152 of 152), its users load it with movaps and align their frames (and esp,-16), and its implicit copy is
-//   a movaps.
+//   offset (152 of 152), and its users load it with movaps and align their frames (and esp,-16).
 // - The default constructor is trivial (see below).
 // - The (x, y, z) constructor sets only x, y and z (Math::AABB::AABB 0x00451C10 zeroes only those of its members).
-// - operator= is out of line: a memcpy behind a self check (0x00461FA0).
+// - The copy constructor is inline and member-wise (fld/fstp): RemoteMaterial::RemoteMaterial 0x00542F70 copies its tint
+//   so; with it, 840 of the 949 functions reaching this header match, against 838 with the implicit one.
+// - operator= is a plain inline member, a memcpy behind a self check. Under /Ob1 most callers inline it
+//   (ICameraInternal::ProjectToScreen, Object::GetSnapToPointPosition); its out-of-line COMDAT copy is 0x00461FA0, which
+//   LightManagerDefault::ChooseForMoving, CRoom::LoadRml and ReadPHYJoint call. Members copied with a bare movaps
+//   (MovementPath::SetStart) are another type, Pathfinding::Vector4f.
 #include <xmmintrin.h>
 #include <string.h>
 
@@ -24,7 +28,11 @@ public:
     __forceinline Vector4f() {}
     __forceinline Vector4f(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     __forceinline Vector4f(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
-    Vector4f& operator=(const Vector4f& other);                            // 0x00461FA0
+    __forceinline Vector4f(const Vector4f& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
+    inline Vector4f& operator=(const Vector4f& other) {                     // out of line: 0x00461FA0 (COMDAT)
+        if (this != &other) memcpy(this, &other, sizeof(*this));
+        return *this;
+    }
 
     static float __cdecl Distance(const Vector4f& a, const Vector4f& b);  // 0x004519D0
     static float __cdecl Dot4(const Vector4f& a, const Vector4f& b);      // 0x004D4950
