@@ -1,7 +1,5 @@
 // The shared resource header omits this out-of-line member declaration.
-#define unk3A unk3A; void* GetBuffer()
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
-#undef unk3A
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -15,7 +13,7 @@ public:
 extern ECBase::ECString g_ddsExtension;
 
 namespace ECResMan {
-ECBase::ECString GetFileExtension(std::wstring* path);
+ECBase::ECString GetFileExtension(ECBase::ECString* path);
 
 class ErfSource : public ResourceSource {
 public:
@@ -37,7 +35,7 @@ public:
 
 class Core : public ECResMan::ResourceMap {
 public:
-    template<class V> __declspec(noinline) V& InsertedValue(Position& p) {
+    template<class V> __declspec(noinline) V& InsertedValue(Cursor& p) {
         return GetValue(p);
     }
 };
@@ -46,8 +44,8 @@ namespace ECBase {
 template<class K, class V>
 class ECList : public ECResMan::ResourceMap {
 public:
-    __declspec(noinline) void Advance(Position& p) { Next(p); }
-    __declspec(noinline) void FirstResource(Position& pos) {
+    __declspec(noinline) void Advance(Cursor& p) { Next(p); }
+    __declspec(noinline) void FirstResource(Cursor& pos) {
     if (empty()) {
         pos.second = false;
         return;
@@ -65,20 +63,20 @@ void ECResMan::RIMSource::LoadTextures()
     if ((unk10C & 0x10) == 0 || !Lock(false)) return;
     if (OpenFile() == true) {
         if (ReadBlock() == true && Inflate() == true) {
-            ResourceMap::Position it;
-            typedef ECBase::ECList<std::wstring*, Resource*> ResourceList;
+            ResourceMap::Cursor it;
+            typedef ECBase::ECList<ECBase::ECString*, Resource*> ResourceList;
             ResourceList& resources = static_cast<ResourceList&>(map);
             resources.FirstResource(it);
             while (it.second) {
-                std::wstring* path = map.GetKey(it);
+                ECBase::ECString* path = map.GetKey(it);
                 _ReadWriteBarrier();
                 if (GetFileExtension(path) == g_ddsExtension) {
                     Resource* r = static_cast<Core&>(map).InsertedValue<Resource*>(it);
                     if (r) {
                         void* buf = r->GetBuffer();
                         if (buf) {
-                            char* data = ptrE8 - unk100 + *reinterpret_cast<const int*>(&r->pad1C[0x28 - 0x1c]);
-                            TexManager::PreloadTexture(buf, data, *reinterpret_cast<const int*>(&r->pad1C[0x30 - 0x1c]));
+                            char* data = ptrE8 - unk100 + (int)r->offset;
+                            TexManager::PreloadTexture(buf, data, (int)r->length);
                         }
                     }
                 }

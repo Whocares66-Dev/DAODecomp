@@ -22,15 +22,15 @@ struct DirEntry {
     char pad[0x1c];
 };
 
-__forceinline std::wstring* const& NextKey(ResourceMap& map, ResourceMap::Position& p) {
-    ResourceMap::Position old(p.first, p.second);
+__forceinline ECBase::ECString* const& NextKey(ResourceMap& map, ResourceMap::Cursor& p) {
+    ResourceMap::Cursor old(p.first, p.second);
     if (p.second) {
         ++p.first;
         if (p.first == map.end())
             p.second = false;
         return old.first->first;
     }
-    return map.unk28;
+    return map.defaultKey;
 }
 class DirectorySource : public ResourceSource {
 public:
@@ -64,9 +64,9 @@ void ECResMan::DirectorySource::Rescan()
 {
     ReleaseChildren();
     if (!map.empty()) {
-        ResourceMap::Position pos(map.begin(), true);
+        ResourceMap::Cursor pos(map.begin(), true);
         do {
-            std::wstring* name = NextKey(map, pos);
+            ECBase::ECString* name = NextKey(map, pos);
             Manager()->NoOp_4(name);
             Remove(name);
         } while (pos.second);

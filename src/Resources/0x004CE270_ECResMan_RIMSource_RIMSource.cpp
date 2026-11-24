@@ -58,7 +58,7 @@ public:
 ECResMan::RIMSource::RIMSource(void* path, int prio, unsigned char flg)
     : ErfSource(), Multithreading::Task(3)
 {
-    name = (const wchar_t*)path;
+    name = *(const ECBase::ECString*)path;
     unk114 = -1;
     unk118 = -1;
     priority = prio;

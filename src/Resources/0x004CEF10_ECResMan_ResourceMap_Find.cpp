@@ -1,14 +1,7 @@
-#include <hash_map>
-namespace ECResMan {
-class ResourceMap : public stdext::hash_map<int, int> {
-public:
-    int unk28;
-    int unk2C;
-    void* Find(const int& key);
-};
-}
+#include "ECResMan/ResourceSource.h"
+
 // FUNCTION: 0x004CEF10
-void* ECResMan::ResourceMap::Find(const int& key)
+Resource** ECResMan::ResourceMap::Find(ECBase::ECString* const& key)
 {
     if (!empty()) {
         iterator it = find(key);
@@ -16,5 +9,5 @@ void* ECResMan::ResourceMap::Find(const int& key)
             return &it->second;
         }
     }
-    return &unk2C;
+    return &defaultValue;
 }

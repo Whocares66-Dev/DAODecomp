@@ -1,15 +1,9 @@
+#include "Resource.h"
 // Candidate for 0x004E46E0 TlkFile::Create.
 #include "ECBase/ECString.h"
 
 
 
-class Resource {
-public:
-    char pad0[0x30];
-    int length;
-    int UpdateLoadState();
-    void* GetBuffer();
-};
 
 namespace ECResMan {
 class ResMan {

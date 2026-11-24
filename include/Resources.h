@@ -5,10 +5,8 @@
 #undef Yield
 #undef FindResource
 #ifndef DAO_ADOPT_AREA_LOAD_TYPES
-class ResourceIndex { public: bool FUN_004C0F10(ECBase::ECString*, int); };
-class ResourceWrapper { public: int unk0; ResourceIndex index; };
+#include "Resource.h"
 namespace ECResMan {
- class ResourceSource { public: int unk0; ECBase::ECString name; bool Lock(bool); bool Unlock(); };
  class ResMan { public:
   void LoadRim(ECBase::ECString*, bool, int, int, int, int, int);
   int GetRimLoadState(ECBase::ECString*);
@@ -19,13 +17,6 @@ namespace ECResMan {
  ResMan* Manager();
  ResMan* __stdcall Manager(void*, int, int, int);
 }
-class Resource {
-public:
- ECBase::ECString name;
- union { ECResMan::ResourceSource* source; ResourceWrapper* wrapper; };
- char pad20[0x10]; int size;
- int UpdateLoadState(); void* GetBuffer(); void AddReference();
-};
 #include "Stub.h"
 namespace Multithreading { void Yield(); DWORD GetCurrentThreadId(); }
 struct ResName { int pad0[5]; int unk14; };

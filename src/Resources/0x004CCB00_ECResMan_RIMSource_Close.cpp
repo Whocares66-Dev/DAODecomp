@@ -1,7 +1,4 @@
 #include "ECResMan/ResourceSource.h"  // verified class header (tools/adopt.py)
-// The original keeps these string lifetime operations out of line; size() stays inline.
-template __declspec(noinline) std::basic_string<wchar_t>::basic_string(const std::wstring&);
-template __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 
 namespace Multithreading {
 class Task {
@@ -77,7 +74,7 @@ void ECResMan::RIMSource::Close()
         SetManagerState(3);
         Manager()->NotifySourceListeners(0, this);
         if ((unk10C & 0x10) == 0) {
-            std::wstring local(name);
+            ECBase::ECString local(name);
             GpuRimName(&local);
             if (local.size() != 0) {
                 Manager()->ReleaseRim(&local);
