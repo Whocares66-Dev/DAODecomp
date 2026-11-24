@@ -1,18 +1,5 @@
 // Candidate for 0x00851520 XMLParser2::ExpatParser::Parse.
-
-namespace std {
-class wstring {
-public:
-    wchar_t* ptr;
-    int size;
-    int capacity;
-    wchar_t buf[8];
-    wstring(const wchar_t* s);
-    ~wstring();
-    void* append(const wchar_t* ptr);
-    void FUN_004C3700(int value);
-};
-}
+#include "ECBase/ECString.h"
 
 int __cdecl XML_Parse(void* parser, const char* s, int len, int isFinal);
 int __cdecl XML_GetErrorCode(void* parser);
@@ -33,10 +20,10 @@ bool XMLParser2::ExpatParser::Parse(void* buffer, int length) {
     if (result == 0) {
         int code = XML_GetErrorCode(parser);
         int line = XML_GetCurrentLineNumber(parser);
-        std::wstring msg(L"Failed to parse XML file: ");
+        ECBase::ECString msg(L"Failed to parse XML file: ");
         msg.append((const wchar_t*)XML_ErrorString(code));
         msg.append(L"  Line Number: ");
-        msg.FUN_004C3700(line);
+        msg.append((long)line);
     } else if (result == 1) {
         return true;
     }
