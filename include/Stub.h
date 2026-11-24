@@ -81,6 +81,8 @@ public:
     unsigned int GetDword_0x2C0();
     // 0x00566060: mov edx, dword ptr [ecx + 4]; test edx, edx; jne 0x56606a; xor eax, eax
     unsigned int VectorSize_Shift3();
+    // 0x004F9390: the address of the field at +0x8 (MaterialObjectRef: the shader holder behind the material)
+    void* GetAddress_0x8();
     // 0x004FE8F0: lea eax, [ecx + 0x1c]; ret
     void* GetAddress_0x1C();
     // 0x0057F630: add ecx, 0x1c; jmp 0x4c2ab0
