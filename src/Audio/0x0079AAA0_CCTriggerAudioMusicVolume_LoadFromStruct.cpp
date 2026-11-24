@@ -1,11 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x0079AAA0 CCTriggerAudioMusicVolume::LoadFromStruct.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    unsigned GetRawDword(int id, unsigned* out);
-    float GetFloat(int id, float* out);
-};
 }
 
 class CCTrigger {
@@ -35,9 +31,9 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(void* blockRef)
         blockRef = 0;
         unk514 = br->GetRawDword(0x3ef2, (unsigned*)&blockRef);
         *(float*)&blockRef = 0.0f;
-        unk518 = br->GetFloat(0x3ef3, (float*)&blockRef);
+        unk518 = br->GetFloat(0x3ef3, *((float*)&blockRef));
         *(float*)&blockRef = 0.0f;
-        unk51C = br->GetFloat(0x3ef4, (float*)&blockRef);
+        unk51C = br->GetFloat(0x3ef4, *((float*)&blockRef));
         return 1;
     }
     return 0;

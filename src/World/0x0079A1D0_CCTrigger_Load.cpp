@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x0079A1D0 CCTrigger::Load.
 
 #include <windows.h>
@@ -44,10 +45,6 @@ public:
 };
 
 namespace Gff4 {
-class BlockRef {
-public:
-    ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);
-};
 }
 
 namespace SmartData {

@@ -1,8 +1,5 @@
+#include "Gff4/BlockRef.h"
 namespace Gff4 {
-class BlockRef {
-public:
-    float GetFloat(unsigned int fieldId, float* value);
-};
 }
 
 class Attr {
@@ -45,8 +42,8 @@ void MapTravelPoint::LoadFromSave(Gff4::BlockRef* reader)
 {
     if (*(int*)reader != 0) {
         int zero = 0;
-        x.SetValue(reader->GetFloat(0x419a, (float*)&zero));
+        x.SetValue(reader->GetFloat(0x419a, *((float*)&zero)));
         zero = 0;
-        y.SetValue(reader->GetFloat(0x419b, (float*)&zero));
+        y.SetValue(reader->GetFloat(0x419b, *((float*)&zero)));
     }
 }

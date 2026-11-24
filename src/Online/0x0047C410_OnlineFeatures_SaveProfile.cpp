@@ -1,3 +1,4 @@
+#include "Gff4/BlockRef.h"
 #include <intrin.h>
 #include "ECBase/ECString.h"
 class Stub {
@@ -6,20 +7,6 @@ class Stub {
 namespace EngineServices {
     Stub* GetBuildVersion();
 } namespace Gff4 {
-    class BlockRef {
-        public: void* a;
-        int b,c;
-        void SetInt32(unsigned,void*);
-        void SetUInt32(unsigned,void*);
-        void SetStringById(unsigned,void*);
-        ECBase::ECString GetStringById(unsigned, const ECBase::ECString&);
-        BlockRef* GetStructListField(BlockRef*,unsigned);
-        BlockRef* GetStructListElement(BlockRef*,unsigned);
-        BlockRef* GetStructFieldRef(BlockRef*,unsigned);
-        unsigned GetListCount();
-        void ResizeList(unsigned);
-        void SetListUInt8(unsigned,unsigned char*);
-    };
 } void* operator new(unsigned int);
 void operator delete(void*);
 class Service {
@@ -72,18 +59,18 @@ namespace ECBase {
 };
 // FUNCTION: 0x0047C410
 bool OnlineFeatures::SaveProfile(Gff4::BlockRef* profile, ECBase::ECString* name) {
-    if (profile->a) {
+    if (profile->block) {
         unsigned value=0;
         if (EngineServices::GetBuildVersion()) value=EngineServices::GetBuildVersion()->GetDword_0x0();
         profile->SetInt32(0x6590,&value);
         profile->SetStringById(0x6592,name);
         Gff4::BlockRef list;
         profile->GetStructListField(&list,0x6593);
-        if (list.a) {
+        if (list.block) {
             for (unsigned i=0;i<list.GetListCount();++i) {
                 Gff4::BlockRef item;
                 list.GetStructListElement(&item,i);
-                if (item.a) {
+                if (item.block) {
                     ECBase::ECString str=item.GetStringById(0x6594,ECBase::ECString());
                     if (str==*name) {
                         item.SetStringById(0x6594,name);
@@ -94,20 +81,20 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef* profile, ECBase::ECString* name
                             FUN_0041E250()->vf3C()->vf18(bytes,n);
                             if (n > 0) {
                                 item.GetStructFieldRef(&data,0x6595);
-                                if (data.a) {
+                                if (data.block) {
                                     data.ResizeList(n);
                                     for(unsigned j=0;j<n;++j) data.SetListUInt8(j,bytes+j);
                                 }
                             }        if(bytes) operator delete(bytes);
                         }       Gff4::BlockRef ach;
                         item.GetStructListField(&ach,0x6596);
-                        if (ach.a) {
+                        if (ach.block) {
                             ach.ResizeList(achievements.size());
                             for(value=0;;) {
                                 unsigned j=value;
                                 if (j>=achievements.size()) break;
                                 ach.GetStructListElement(&data,j);
-                                if(data.a) {
+                                if(data.block) {
                                     data.SetUInt32(0x6597,&value);
                                     value=achievements[j].unk10F;
                                     data.SetUInt32(0x6598,&value);

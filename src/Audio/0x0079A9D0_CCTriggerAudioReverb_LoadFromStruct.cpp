@@ -1,11 +1,8 @@
+#include "Gff4/BlockRef.h"
 #include "ECBase/ECString.h"
 
 
 namespace Gff4 {
-class BlockRef {
-public:
-    ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);
-};
 }
 
 class CCTrigger {

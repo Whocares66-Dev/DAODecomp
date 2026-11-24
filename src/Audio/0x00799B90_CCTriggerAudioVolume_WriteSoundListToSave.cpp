@@ -1,13 +1,7 @@
+#include "Gff4/BlockRef.h"
 // Candidate for 0x00799B90 CCTriggerAudioVolume::WriteSoundListToSave.
 
 namespace Gff4 {
-class BlockRef {
-public:
-    void GetStructListField(void* out, unsigned int id);
-    void* GetStructListElement(void* out, unsigned int index);
-    void ResizeList(unsigned int count);
-    int pad[3];
-};
 }
 
 class CClientExoApp {
@@ -65,7 +59,7 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void* blockRef)
     unsigned int index;
 
     ((Gff4::BlockRef*)blockRef)->GetStructListField(&list, 0x3eef);
-    if (list.pad[0] != 0) {
+    if (list.block != 0) {
         list.ResizeList(unk53c);
         index = 0;
         if (unk53c > 0) {
