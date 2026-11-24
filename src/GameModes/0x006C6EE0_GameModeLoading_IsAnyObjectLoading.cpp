@@ -4,7 +4,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class Stub {
 public:
-    std::vector<unsigned int>* GetAddress_0xC();
+    ECBase::ECDynArray<unsigned int>* GetAddress_0xC();
 };
 
 class CCParty {
@@ -70,7 +70,7 @@ public:
 bool GameModeLoading::IsAnyObjectLoading()
 {
     bool any = false;
-    std::vector<unsigned int>& members = *g_clientExoApp->GetParty()->poolMembers.GetAddress_0xC();
+    ECBase::ECDynArray<unsigned int>& members = *g_clientExoApp->GetParty()->poolMembers.GetAddress_0xC();
     int i;
     for (i = 0; (unsigned int)i < (unsigned int)members.size(); ++i) {
         CCCreature* creature = g_clientExoApp->GetCreatureById(members[i]);
@@ -80,7 +80,7 @@ bool GameModeLoading::IsAnyObjectLoading()
         }
     }
     CSAreaList* areaList = g_clientExoApp->GetModule()->areaList;
-    int count = areaList->entries._Myfirst == 0 ? 0 : ((int)areaList->entries._Mylast - (int)areaList->entries._Myfirst) / 0x48;
+    int count = areaList->entries.size();
     for (i = 0; i < count; ++i) {
         CCArea* area = static_cast<CCArea*>(areaList->GetAreaByIndex(i));
         if (area != 0) {

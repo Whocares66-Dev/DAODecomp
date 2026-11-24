@@ -3,18 +3,13 @@
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
 #define DAO_ADOPT_STORE_TYPES
-#define vector HeaderVector
 #include "ECBase/ECString.h"
-#undef vector
-#define DAO_AREA_EXTERNAL_WSTRING
 #include "CSAreaList.h"
 #include "ArrivalPoint.h"  // verified class header (tools/adopt.py)
-// CSAreaList.h carries its own vector and ECDynArray: keep the real ones RIMTreeManager.h brings apart.
-#define vector RimVector
-#define ECDynArray RimDynArray
 #include "RIMTreeManager.h"  // verified class header (tools/adopt.py)
-#undef ECDynArray
-#undef vector
+// the object-id array's count and element are calls here: size 0x0067D390, At 0x005C1770 (one body for 4-byte elements)
+namespace std { template<> vector<unsigned int>::size_type vector<unsigned int>::size() const; }
+template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 // The executable calls the scalar find overload out of line. This is only an
 // instantiation declaration; the VC8 implementation remains unchanged.
@@ -259,7 +254,7 @@ void GameModeLoading::UpdateAreaListSwap() {
                     unsigned i = 0;
                     for (; i < ids->size(); ++i) {
                         CClientExoApp* app = g_clientExoApp;
-                        CCObject* obj = app->GetObjectById(*ids->VectorAt(i));
+                        CCObject* obj = app->GetObjectById(*(unsigned*)ids->At(i));
                         if (obj) count += obj->ReturnFalse();
                     }
                     ECBase::ECString text(area->tag);

@@ -5,9 +5,6 @@
 #define std LoadingStateStd
 #include "GameModeLoadingState.h"  // verified class header (tools/adopt.py)
 #undef std
-namespace std {
-
-}
 
 #include "ResRef.h"
 
@@ -18,7 +15,7 @@ public:
     int b;
     int c;
     void SetInt32(unsigned int id, const int* value);
-    void SetStringById(unsigned int id, const std::wstring* value);
+    void SetStringById(unsigned int id, const ECBase::ECString* value);
     void SetVector3(unsigned int label, const float* value);
     BlockRef GetStructField(unsigned int id);
 };
@@ -33,7 +30,7 @@ extern CRules* g_rules;
 extern int g_timeBeforeDecay;
 
 #include "CGameObject.h"
-class CCArea : public CGameObject { public: char pad1C[0x180 - sizeof(CGameObject)]; std::wstring tag; };
+class CCArea : public CGameObject { public: char pad1C[0x180 - sizeof(CGameObject)]; ECBase::ECString tag; };
 class CCObject : public CGameObject {
 public:
     virtual void vf74();
@@ -129,13 +126,13 @@ public:
     char pad0[0xd0 - sizeof(CGameObject)];
     ResRef resRef0d0;
     char pad1[0x114 - 0xd0 - 0x41];
-    std::wstring wstr114;
+    ECBase::ECString wstr114;
     char pad2[0x150 - 0x114 - 0x1c];
     float vec150[3];
     char pad3[0x160 - 0x150 - 12];
     float vec160[3];
     char pad4[0x230 - 0x160 - 12];
-    std::wstring name;
+    ECBase::ECString name;
     char pad5[0x2cc - 0x230 - 0x1c];
     CSAreaList* areaList;
     char pad6[0x394 - 0x2d0];
@@ -149,16 +146,16 @@ public:
 
 namespace {
 struct __declspec(align(4)) StringStorage {
-    wchar_t words[sizeof(std::wstring) / sizeof(wchar_t)];
+    wchar_t words[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 };
 
 // Both placement paths use the same two string addresses in opposite order.
 // Keeping the writes inside construction gives each string its own unwind state.
-struct SavePlacementString : private std::wstring {
+struct SavePlacementString : private ECBase::ECString {
 
-    __forceinline SavePlacementString(const std::wstring& tag, std::wstring& areaName,
+    __forceinline SavePlacementString(const ECBase::ECString& tag, ECBase::ECString& areaName,
                                       Gff4::BlockRef& campaign, CCObject* obj)
-        : std::wstring(tag)
+        : ECBase::ECString(tag)
     {
         GameModeController* controller = g_clientExoApp->gameModeController;
         if (controller != 0 && controller->IsLoading() == 1) {
@@ -179,7 +176,7 @@ struct SavePlacementString : private std::wstring {
     }
 
     __forceinline SavePlacementString(CCModule& module, Gff4::BlockRef& campaign)
-        : std::wstring(module.wstr114)
+        : ECBase::ECString(module.wstr114)
     {
         campaign.SetStringById(0x42cd, this);
         campaign.SetVector3(0x42ce, module.vec150);
@@ -188,7 +185,7 @@ struct SavePlacementString : private std::wstring {
 
     __forceinline SavePlacementString(CCModule& module, Gff4::BlockRef& campaign,
                                       CCObject* obj, StringStorage& tagStorage)
-        : std::wstring(module.areaList->GetResRef().ToCString())
+        : ECBase::ECString(module.areaList->GetResRef().ToCString())
     {
         CCArea* area = reinterpret_cast<CCArea*>(obj->GetArea()->vf08());
         reinterpret_cast<SavePlacementString*>(&tagStorage)->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
@@ -196,7 +193,7 @@ struct SavePlacementString : private std::wstring {
     }
 
     __forceinline SavePlacementString(CCModule& module, Gff4::BlockRef& campaign, StringStorage& tagStorage)
-        : std::wstring(module.resRef0d0.ToCString())
+        : ECBase::ECString(module.resRef0d0.ToCString())
     {
         campaign.SetStringById(0x42cc, this);
         reinterpret_cast<SavePlacementString*>(&tagStorage)->SavePlacementString::SavePlacementString(module, campaign);

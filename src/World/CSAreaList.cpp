@@ -3,8 +3,7 @@
 
 // Keep the engine string vector destructor as an out-of-line call.
 template<> std::vector<ECBase::ECString>::~vector();
-class String : public std::wstring { public: std::wstring ToUpperAscii(); };
-class FilterString : public ECBase::ECString { public: std::wstring FUN_004C3BC0(); };
+class String : public ECBase::ECString { public: ECBase::ECString ToUpperAscii(); };
 namespace SmartData { class Attribute { public: int Get(); }; }
 class CCArea {
 public:
@@ -82,21 +81,21 @@ public:
     static unsigned s_areaTemplate;
     Gff4::Handle GetRootStruct();
     Gff4::Handle GetAreaStruct(const ECBase::ECString&, bool);
-    void GetAreaStruct(Gff4::BlockRef*, std::wstring*, char);
+    void GetAreaStruct(Gff4::BlockRef*, ECBase::ECString*, char);
 };
-class CCModule { public: std::wstring ForScript_GetName(); };
+class CCModule { public: ECBase::ECString ForScript_GetName(); };
 class CClientExoApp {
 public:
     char pad0[0x14c]; SaveGame* saveGame;
     int GetControlledCreatureId();
     CCArea* GetAreaById(unsigned);
     CCModule* GetModule();
-    std::wstring BuildModuleFolder(const std::wstring&,int);
+    ECBase::ECString BuildModuleFolder(const ECBase::ECString&,int);
 };
 extern CClientExoApp* g_clientExoApp;
 class CVirtualMachine { public: void RunScript(const ECBase::ECString&,int,int,int); };
 extern CVirtualMachine* g_pVirtualMachine;
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 namespace ECBase { template<class T> T ECDynArray<T>::s_default; template<class T> class ECList; }
 namespace Gff4 { class StructReader { public: int f[4]; }; }
 class C2DASource {
@@ -153,7 +152,7 @@ public:
     virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int* out);  // override slot 21, matched, 0x004EC580
     void ClearCounts();
     M2DA(void* name);
-    M2DA(const std::wstring& nameWString);
+    M2DA(const ECBase::ECString& nameWString);
     void Clear();
     int InsertRowForId(int rowId);
     bool MergePart(G2DA* g2da);
@@ -162,7 +161,7 @@ public:
     bool AddOwnedPart(G2DA* part, bool reserveRows);
     bool AddPartFromResource(ECBase::ECString* resource, bool reserveRows);
     int AddMatchingParts(ECBase::ECList<ECBase::ECString>* resourceList, bool reserveRows);
-    std::wstring unk4;  // +0x4 own, 6 files; also: ECBase::ECString unk4 (own, 2 files), ? unk4 (own, 1 files)
+    ECBase::ECString unk4;  // +0x4 own, 6 files; also: ECBase::ECString unk4 (own, 2 files), ? unk4 (own, 1 files)
     std::vector<Gff4::StructReader> unk20;  // +0x20 own, 8 files; also: std::vector<void*> unk20 (own, 1 files), ? unk20 (own, 2 files); overlapped by weaker: int unk40 +0x2C
     std::vector<G2DA*> unk30;  // +0x30 own, 7 files; also: std::vector<C2DASource*> unk30 (own, 2 files), ECBase::ECDynArray<ECBase::unk_ptr> unk30 (own, 1 files), std::vector<G2DA*> unk30 (own, 1 files); overlapped by weaker: unsigned char unk48 +0x34
     int unk40;  // +0x40 own, 10 files
@@ -170,17 +169,17 @@ public:
     unsigned char unk48;  // +0x48 own, 10 files; also: int unk44 (own, 1 files)
 };
 
-struct WideString : std::wstring { __forceinline WideString(const wchar_t* s): std::wstring(s) {} __forceinline ~WideString() {} };
-struct StackString : std::wstring { wchar_t stackBuffer[0]; __forceinline StackString() {} __forceinline ~StackString() {} using std::wstring::operator=; };
+struct WideString : ECBase::ECString { __forceinline WideString(const wchar_t* s): ECBase::ECString(s) {} __forceinline ~WideString() {} };
+struct StackString : ECBase::ECString { wchar_t stackBuffer[0]; __forceinline StackString() {} __forceinline ~StackString() {} using ECBase::ECString::operator=; };
 namespace Core { template<class T> class ListQueue { public: int unk0,unk4,count; T PopFront(); }; }
 namespace ECResMan {
-class NameList : public Core::ListQueue<std::wstring> {
+class NameList : public Core::ListQueue<ECBase::ECString> {
 public:
     StackString defaultValue;
-    NameList(std::wstring); ~NameList();
+    NameList(ECBase::ECString); ~NameList();
     ECBase::ECList<ECBase::ECString>& List() { return *(ECBase::ECList<ECBase::ECString>*)this; }
 };
-class ResMan { public: bool ListNames(void*,std::wstring*,void*,void*,std::wstring*); };
+class ResMan { public: bool ListNames(void*,ECBase::ECString*,void*,void*,ECBase::ECString*); };
 ResMan* Manager();
 }
 template<class T> struct VectorAccess : std::vector<T> {
@@ -202,7 +201,7 @@ void CSAreaList::RunPRCScripts()
     for (unsigned i = 0; (int)i < count; ++i) {
         ECBase::ECString* s;
         if (i < (unsigned)prcScripts.size()) {
-            s = (ECBase::ECString*)&prcScripts.first[i];
+            s = (ECBase::ECString*)&prcScripts.RawFirst()[i];
         } else {
             s = &ECBase::ECDynArray<ECBase::ECString>::s_default;
         }
@@ -218,7 +217,7 @@ int CSAreaList::WriteNextAreaToSave()
         unsigned idx = buildCursor;
         CSAreaList::Entry* e;
         if (idx < (unsigned)entries.size()) {
-            e = &entries._Myfirst[idx];
+            e = &entries.RawFirst()[idx];
         } else {
             e = &ECBase::ECDynArray<CSAreaList::Entry>::s_default;
         }
@@ -241,7 +240,7 @@ void CSAreaList::RestoreStateOnAreas()
     for (; i < (unsigned)entries.size(); ++i, off += 0x48) {
         CSAreaList::Entry* e;
         if (i < (unsigned)entries.size()) {
-            e = (CSAreaList::Entry*)((char*)entries._Myfirst + off);
+            e = (CSAreaList::Entry*)((char*)entries.RawFirst() + off);
         } else {
             e = &ECBase::ECDynArray<CSAreaList::Entry>::s_default;
         }
@@ -287,7 +286,7 @@ CCArea* CSAreaList::GetAreaById(unsigned areaId)
     CClientExoApp* app = g_clientExoApp;
     for (unsigned i = 0; i < entries.size(); ++i) {
         // At performs a checked lookup even when its result is discarded.
-        (void)entries.AtInline(i);
+        (void)&entries[i];
         if (entries[i].id == keyId) {
             CCArea* area = reinterpret_cast<CCArea*>(app->GetAreaById(entries[i].id));
             if (area) {
@@ -305,7 +304,7 @@ void* CSAreaList::GetAreaByIndex(int index)
     CClientExoApp* app = g_clientExoApp;
     if (index >= 0) {
         if (index < (int)entries.size()) {
-            CSAreaList::Entry* e = entries.At(index);
+            CSAreaList::Entry* e = (CSAreaList::Entry*)entries.At(index);
             return (void*)app->GetAreaById(e->id);
         }
     }
@@ -320,17 +319,18 @@ unsigned CSAreaList::FindArea(ECBase::ECString* param)
  CClientExoApp* app = g_clientExoApp;
  String name;
  unsigned i = 0;
- std::wstring key = ((String&)((FilterString*)param)->FUN_004C3BC0()).ToUpperAscii();
+ ECBase::ECString key = ((String&)param->ToIdentifier()).ToUpperAscii();
  int off = 0;
  for (; i < (unsigned)entries.size();) {
   Entry* e;
-  if (i < (unsigned)entries.size()) e = (Entry*)((char*)entries._Myfirst + off);
+  // the array's first word as a plain load (+4 of the vector; a member or accessor read allocates registers differently)
+  if (i < (unsigned)entries.size()) e = (Entry*)((char*)((Entry**)&entries)[1] + off);
   else e = &ECBase::ECDynArray<Entry>::s_default;
   unsigned area = (unsigned)app->GetAreaById(e->id);
   if (area) {
    CCArea* found = (CCArea*)area;
-   std::wstring* source = &found->name;
-   ((std::wstring&)name).operator=(*source);
+   ECBase::ECString* source = &found->name;
+   ((ECBase::ECString&)name).operator=(*source);
    if (((ECBase::ECString&)name.ToUpperAscii()) == (const ECBase::ECString&)key) return area;
   }
   ++i;
@@ -351,7 +351,6 @@ int CSAreaList::FindAreaIndexById(unsigned areaId)
 }
 
 // From src/World/0x006FABB0_CSAreaList_LoadAreas.cpp
-#pragma inline_depth(0)
 // FUNCTION: 0x006FABB0
 int CSAreaList::LoadAreas()
 {
@@ -361,15 +360,15 @@ int CSAreaList::LoadAreas()
         return 1;
     }
     Gff4::Handle block;
-    std::vector<Entry>& arr = entries;
+    ECBase::ECDynArray<Entry>& arr = entries;
     unsigned idx = cursor;
-    Entry* e = idx < (unsigned)entries.size() ? &arr._Myfirst[idx] : &ECBase::ECDynArray<Entry>::s_default;
+    Entry* e = idx < (unsigned)entries.size() ? &((Entry**)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
     unsigned id = e->id;
     unsigned defaultId;
     (volatile unsigned&)defaultId = id;
     idx = buildCursor;
-    e = idx < (unsigned)entries.size() ? &arr._Myfirst[idx] : &ECBase::ECDynArray<Entry>::s_default;
-    std::wstring name(e->ref.ToCString());
+    e = idx < (unsigned)entries.size() ? &((Entry**)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
+    ECBase::ECString name(e->ref.ToCString());
     SaveGame* save = g_clientExoApp->saveGame;
     save->GetAreaStruct(&block, &name, 0);
     if (block.block != 0) {
@@ -377,11 +376,11 @@ int CSAreaList::LoadAreas()
     }
     CCArea* area = (CCArea*)g_clientExoApp->GetAreaById(id);
     if (area != 0) {
-        std::wstring msg;
+        ECBase::ECString msg;
         ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
-    area = new CCArea(reinterpret_cast<ECBase::ECDynArray<Entry>&>(entries).At(buildCursor)->ref, 0, id);
+    area = new CCArea(((Entry*)entries.At(buildCursor))->ref, 0, id);
     if (!area) return 0x12;
     if (!area->Load()) {
         delete area;
@@ -407,11 +406,11 @@ void CSAreaList::PrepareSaveStructs()
     Handle root = saveGame->GetRootStruct();
     Handle genericList = root.GetGenericListField(0x3e81);
     Handle structList = root.GetStructListField(0x3e81);
-    std::vector<ECString> saved(0);
-    std::vector<ECString> added(0);
+    ECBase::ECDynArray<ECString> saved(0);
+    ECBase::ECDynArray<ECString> added(0);
     for (unsigned i = 0, offset = 0; i < entries.size(); ++i, offset += sizeof(Entry)) {
         Entry* entry = i < entries.size()
-            ? reinterpret_cast<Entry*>(reinterpret_cast<char*>(entries._Myfirst) + offset)
+            ? reinterpret_cast<Entry*>(reinterpret_cast<char*>(((Entry**)&entries)[1]) + offset)
             : &ECBase::ECDynArray<Entry>::s_default;
         CCArea* area = g_clientExoApp->GetAreaById(entry->id);
         if (area) {
@@ -463,7 +462,7 @@ void CSAreaList::PrepareSaveStructs()
     }
     for (unsigned i = 0, offset = 0; i < entries.size(); ++i, offset += sizeof(Entry)) {
         Entry* entry = i < entries.size()
-            ? reinterpret_cast<Entry*>(reinterpret_cast<char*>(entries._Myfirst) + offset)
+            ? reinterpret_cast<Entry*>(reinterpret_cast<char*>(((Entry**)&entries)[1]) + offset)
             : &ECBase::ECDynArray<Entry>::s_default;
         CCArea* area = g_clientExoApp->GetAreaById(entry->id);
         if (area) {
@@ -490,11 +489,11 @@ void CSAreaList::PrepareSaveStructs()
 // FUNCTION: 0x006FBA00
 int CSAreaList::CollectPRCScripts()
 {
-    ECResMan::NameList names((std::wstring()));
+    ECResMan::NameList names((ECBase::ECString()));
     M2DA parts((void*)L"PRCSCR_");
     {
-        std::wstring gda(L"GDA");
-        std::wstring empty(L"");
+        ECBase::ECString gda(L"GDA");
+        ECBase::ECString empty(L"");
         ECResMan::Manager()->ListNames(&names, &empty, &gda, 0, &g_emptyString);
     }
 
@@ -505,9 +504,9 @@ int CSAreaList::CollectPRCScripts()
         int count = parts.unk44;
         int col1 = parts.M2DA::FindColumn(0xf41e4134);
         int col2 = parts.M2DA::FindColumn(0xf333fe09);
-        std::wstring module;
-        std::wstring area(GetResRef().ToCString());
-        std::wstring script;
+        ECBase::ECString module;
+        ECBase::ECString area(GetResRef().ToCString());
+        ECBase::ECString script;
         for (int i = 0; i < count; ++i) {
             if (parts.M2DA::GetStringByIndices(i, col1, &module) &&
                 (((ECBase::ECString*)&module)->EqualsNoCase(L"any") == true ||
@@ -593,7 +592,7 @@ int CSAreaList::ReadAreas(void*)
             }
         }
     } else {
-        ECResMan::NameList names((std::wstring()));
+        ECResMan::NameList names((ECBase::ECString()));
         ECResMan::Manager()->ListNames(
             &names,
             &g_clientExoApp->BuildModuleFolder(WideString(L"OVERRIDE"), 0),
@@ -605,7 +604,7 @@ int CSAreaList::ReadAreas(void*)
         StackString name;
         while (names.count) {
             name = names.PopFront();
-            name = ((const std::wstring&)name).substr(0u, name.rfind(L'.'));
+            name = name.CheckedSubstring(0u, name.rfind(L'.'));
             ((CResRef*)&entry.ref)->SetFromWString(name);
             e.push_back(entry);
         }
