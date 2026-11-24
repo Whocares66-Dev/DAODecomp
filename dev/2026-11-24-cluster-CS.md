@@ -120,3 +120,22 @@ UpdateCharGenScreenshot` 0x007C0190, `PortraitRenderer::Setup` 0x007F3E20, `Obje
 `ObjectNodeCloth::UpdateWorldTransform` 0x005637B0, `CExteriorChunk::Unload` 0x005CE4C0, `CCArea::
 RaycastAllSegmentWalk` 0x006851D0, `ChunkTile.cpp`; worse: `EndFrame` 0x00528BB0 (4 -> 113, frame +4) and `Actor::Actor`
 0x007E04E0; and the five CR-shared units, to be done on top of CR's merge.
+
+## Update (third pass)
+
+- `ECDynArray.h` no longer makes the vector's words public: inline `RawFirst()`/`RawLast()` read them (a derived class
+  can), which is how engine code reads them. Same code: over the 487-unit reach 876 MATCH (864 with the `using`
+  declarations), none worse.
+- `GraphicsStructures/SceneCamera.h`: its private `std::wstring` is gone (ECString); its six units (SceneCamera.cpp,
+  OrthogonalCamera.cpp, CreateSceneCamera, CreateScene, GUIPaperdoll::Setup, PortraitRenderer::Setup) are on ECString:
+  31 of 32 functions MATCH; PortraitRenderer::Setup doesn't compile yet. Still private there: a `Math::Vector3` (the
+  real one is global), `ICamera` and an `ISceneInstance` behind `DAO_USE_FULL_SCENE_INSTANCE`.
+- PortraitRenderer::Setup needs two ECString.h members, read in the exe, not added (ECString.h's declaration count is
+  sensitive; BuildPrimitiveBlueprint): `ECString operator+(unsigned long) const` 0x004C3580 (ECString(n, 0) through
+  0x004C2840, then operator+(const ECString&) 0x004C3360; ret 8; unnamed upstream, ID 4564) and the free
+  `ECString operator+(const wchar_t*, const ECString&)` 0x004C35F0 (upstream ECBase::operator+). With both, Setup
+  compiles but differs (score 739): its frame needs work of its own.
+
+Whole reach of every changed header (491 units, scratch/cs/all3.jsonl): 907 MATCH (baseline 840), 51 better. Worse:
+the 13 units that don't compile (8 of mine below, the CR five), EndFrame (4 -> 113) and Actor::Actor (285); the other
+rows are the stale-baseline renames noted above.

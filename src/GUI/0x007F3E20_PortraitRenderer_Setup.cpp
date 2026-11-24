@@ -14,14 +14,6 @@ extern "C" void _ReadWriteBarrier();
 #include "Graphics/ISceneInstance.h"
 #undef ICamera
 
-namespace ECBase {
-class ECString : public ECBase::ECString {
-public:
-    __forceinline ECString(const wchar_t* text) : ECBase::ECString(text) {}
-    ECString FUN_004C3580(unsigned number) const;
-};
-}
-ECBase::ECString FUN_004C35F0(const wchar_t* prefix, const ECBase::ECString& tag);
 
 namespace Graphics {
 class Texture;
@@ -324,7 +316,7 @@ void PortraitRenderer::Setup()
     static const wchar_t* s_namePrefix = L"portrait_";
     _ReadWriteBarrier();
     unsigned number = s_counter++;
-    textureName = FUN_004C35F0(s_namePrefix, sourceCreature->GetTag()).FUN_004C3580(number);
+    textureName = (s_namePrefix + sourceCreature->GetTag()) + (unsigned long)number;
     targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(
         textureName, 146, 146, 1, 3, 1, 0, 0);
     sourceCreature->portrait.Set(textureName);

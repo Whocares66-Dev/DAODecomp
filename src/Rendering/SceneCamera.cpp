@@ -1,7 +1,8 @@
+#include "ECBase/ECString.h"
 #include "../../include/GraphicsStructures/SceneCamera.h"
 #include "Renderer/OrthogonalCamera.h"  // verified class header (tools/adopt.py)
 namespace Renderer {
-class PerspectiveCamera { int pad[0x150 / 4]; public: PerspectiveCamera(const std::wstring&, bool, int); };
+class PerspectiveCamera { int pad[0x150 / 4]; public: PerspectiveCamera(const ECBase::ECString&, bool, int); };
 }
 namespace Stub { void* __fastcall GetDword_0xC0(Graphics::ISceneInstance*); }
 // From src/Rendering/0x00537710_GraphicsStructures_SceneCamera_SetViewport.cpp
@@ -159,7 +160,7 @@ void GraphicsStructures::SceneCamera::SetScene(Graphics::ISceneInstance* scene)
 
 // From src/Rendering/0x00537A00_GraphicsStructures_SceneCamera_SceneCamera.cpp
 // FUNCTION: 0x00537A00
-GraphicsStructures::SceneCamera::SceneCamera(const std::wstring* n, bool applyAspectCorrection, int orthogonal)
+GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString* n, bool applyAspectCorrection, int orthogonal)
     : name(*n), vec120(Vector3::Zero())
 {
     ownsScene = false;
