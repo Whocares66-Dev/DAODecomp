@@ -1,3 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHs /Gy /GF /MT /GR
+// This unit was built /EHs, not the game's /EHsc: only so is the string allocator's free (operator delete)
+// treated as able to throw, which the original's unwind states show (2487 bytes differ under /EHsc, 0 here).
 namespace ECBase { template<class T> class ECDynArray; }
 // RTTI identifies the lister's unnamed second slot.
 #define _purecall OnPaperdollChanged
@@ -18,10 +21,7 @@ namespace ECBase { template<class T> class ECDynArray; }
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
 #include <xstring>
-// Preserve the original EH state around the allocator construction.
-#define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#undef throw
 #undef GetClassInfo
 #undef RegisterClass
 // Same default construction as Core/ECString.cpp; inline it into the storage
