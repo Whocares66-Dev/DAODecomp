@@ -1,4 +1,5 @@
 #include "../../include/GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "Gff4/FlatFile.h"
 #include "../../include/GraphicsStructures/StreamDataXMLBuilder.h"
 #include "ECBase/ECString.h"
 
@@ -71,7 +72,7 @@ __forceinline void FlatListRef::GetElement(FlatRef& ref, unsigned int i, Templat
 extern unsigned int g_meshVertexDeclaratorTemplate;
 
 namespace GraphicsStructures {
-__forceinline unsigned int AllocStructList(Gff4::File* file, unsigned int templateIndex, unsigned int count)
+__forceinline unsigned int AllocStructList(Gff4::FlatFile* file, unsigned int templateIndex, unsigned int count)
 {
     return file->AllocStructArray(templateIndex, count, 0);
 }
@@ -91,37 +92,24 @@ __forceinline void WriteVertexDeclaratorElement(const VertexDeclarator& e, Gff4:
 
 void _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> class list {
-public:
- struct iterator {
-  const list* owner; void* node;
-  iterator(void* n, const list* p) : node(n), owner(p) {}
-  bool operator==(const iterator& rhs) const {
-   if (!owner || owner != rhs.owner) _invalid_parameter_noinfo();
-   return node == rhs.node;
-  }
-  bool operator!=(const iterator& rhs) const { return !(*this == rhs); }
- };
- int allocator; void* head; int count;
- bool empty() const { return count == 0; }
- iterator end() { return iterator(head, this); }
-};
+#include "ECBase/ECStringHashParams.h"
+typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > XMLAttributeMap;
+// out of line in the exe: the attribute map's operator[] 0x004889D0
+template<> ECBase::ECString& XMLAttributeMap::operator[](const ECBase::ECString& key);
+// and its lower_bound 0x00A28B50 (a member of the hash table base)
+typedef XMLAttributeMap::_Mybase XMLAttributeHash;
+template<> XMLAttributeHash::iterator XMLAttributeHash::lower_bound(const ECBase::ECString& key);
+namespace GraphicsStructures {
+typedef XMLAttributeMap AttributeMap;
+// a key test as the attribute readers write it: the map's emptiness, then its end, then lower_bound 0x00A28B50
+__forceinline bool HasAttribute(AttributeMap& map, const ECBase::ECString& key)
+{
+    if (map.empty()) return false;
+    AttributeMap::iterator end = map.end();
+    AttributeMap::iterator it = map.lower_bound(key);
+    if (it != end) return true;
+    return false;
 }
-
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
- typedef std::list<std::pair<const K, V> > List;
- typedef typename List::iterator Iter;
- int unk0; List list;
- Iter lower_bound(const K&);
- V& operator[](const K&);
- __forceinline bool contains(const K& key) {
-  if (list.empty()) return false;
-  Iter end = list.end(); Iter it = lower_bound(key); if (it != end) return true; return false;
- }
-};
 }
 
 __forceinline void WriteDwordField(Gff4::FlatRef* fr, unsigned int id, const unsigned int* v)
@@ -293,9 +281,9 @@ void GraphicsStructures::MeshChunkXMLBuilder::AddStream(ChunkElement* streamBuil
 // From src/Rendering/0x00580BE0_GraphicsStructures_MeshChunkXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00580BE0
 void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void* attributeMap) {
- stdext::hash_map<ECBase::ECString, ECBase::ECString>& map = *(stdext::hash_map<ECBase::ECString, ECBase::ECString>*)attributeMap;
+ AttributeMap& map = *(AttributeMap*)attributeMap;
  ECBase::ECString value;
- bool assigned = map.contains(L"Name") && !(value = map[L"Name"]).empty();
+ bool assigned = HasAttribute(map, L"Name") && !(value = map[L"Name"]).empty();
  if (assigned) vf0C(value);
 }
 

@@ -1,23 +1,8 @@
 #include <xmmintrin.h>
 // The XML header supplies the binary interface for wide strings.
 #include "ECBase/ECString.h"
-// Supply the two out-of-line file methods missing from FlatRef.h. Only File
-// has a two-argument GetTemplateView declaration in this header.
-#define VIEW_1
-#define VIEW_2 ; unsigned AllocStruct(unsigned, const void*)
-#define VIEW_3
-#define SELECT_VIEW(a,b,c,selected,...) selected
-#define EXPAND_VIEW(args) SELECT_VIEW args
-#define GetTemplateView(...) GetTemplateView(__VA_ARGS__) EXPAND_VIEW((__VA_ARGS__,VIEW_3,VIEW_2,VIEW_1))
-#define AddString(arg) AddString(arg); void* GetRefAtOffset(void*, unsigned)
 #include "Gff4/FlatRef.h"
-#undef AddString
-#undef GetTemplateView
-#undef EXPAND_VIEW
-#undef SELECT_VIEW
-#undef VIEW_3
-#undef VIEW_2
-#undef VIEW_1
+#include "Gff4/FlatFile.h"
 #include "XML_Document_Node.h"
 class String : public ECBase::ECString { public: String(const wchar_t* s):ECBase::ECString(s) {} operator const ECBase::ECString&() const { return reinterpret_cast<const ECBase::ECString&>(*this); } int WideToLong(); float WideToFloat(); };
 extern ECBase::ECString g_emptyString;

@@ -1,21 +1,10 @@
-// Supply the missing member declaration as in ReadXMLJoint.
-#define AddString(arg) AddString(arg); void* GetRefAtOffset(void*, unsigned int)
 #include "Gff4/FlatRef.h"
-#undef AddString
-
-namespace ECBase {
-template <class K, class V>
-struct ECHashMap {
-    V* Find(const K& key);
-};
-}
+#include "Gff4/FlatFile.h"
 
 // FUNCTION: 0x00A2AEB0
-void* Gff4::FlatFile::GetRefAtOffset(void* out, unsigned int offset)
+Gff4::FlatRef* Gff4::FlatFile::GetRefAtOffset(FlatRef* out, unsigned int offset)
 {
-    ECBase::ECHashMap<unsigned int, unsigned short>* map =
-        (ECBase::ECHashMap<unsigned int, unsigned short>*)((char*)this + 0x40);
-    unsigned short* puVar1 = map->Find(offset);
-    ((Gff4::FlatRef*)out)->Set(this, (unsigned int)*puVar1, offset);
+    // the block's template index is the low word of the type word recorded when it was appended
+    out->Set(this, *(unsigned short*)refs.Find(offset), offset);
     return out;
 }

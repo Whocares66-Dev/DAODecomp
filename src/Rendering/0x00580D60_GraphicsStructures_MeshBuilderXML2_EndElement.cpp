@@ -9,12 +9,8 @@
 #include "ResourceHandle.h"
 
 #include <vector>
-// Complete the partial file API without replacing the verified FlatRef.
-#define GetTemplateView(...) GetTemplateView(__VA_ARGS__); __if_not_exists(File::AddDwordArray) { int AddDwordArray(unsigned int, unsigned int, void*); }
-#define AddString(arg) AddString(arg); void* GetRootRef(void*)
 #include "Gff4/FlatRef.h"
-#undef AddString
-#undef GetTemplateView
+#include "Gff4/FlatFile.h"
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 
 extern int g_meshChunkTemplate;
@@ -41,11 +37,8 @@ private:
 };
 }
 
-namespace ECBase {
-template<class T> struct ECDynArray : public std::vector<T> {
-    T* At(unsigned int index);
-};
-}
+// out of line in the exe (0x005C1770, folded across pointer element types)
+template<> void* ECBase::ECDynArray<GraphicsStructures::XMLBuilder*>::At(unsigned int index);
 
 namespace GraphicsStructures {
 struct MeshChunkXMLBuilder;
@@ -70,7 +63,6 @@ public:
     int unk3C;
     int unk40;
     Gff4::FlatFile unk44;
-    char flatFileTail[0xac - sizeof(Gff4::FlatFile)];
     std::vector<void*> unkF0;
     void EndElement(const wchar_t* name);
 };
@@ -83,33 +75,33 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t* name)
         unk2C = false;
         return;
     }
-    XMLBuilder* current = unk1C.back();
+    XMLBuilder* current = unk1C.Back();
     int type = current->unk4;
     if (type == 1) {
-        MeshXMLBuilder* p = static_cast<MeshXMLBuilder*>(unk1C.back());
+        MeshXMLBuilder* p = static_cast<MeshXMLBuilder*>(unk1C.Back());
         p->Finish();
         unk8 = p->TakeModel();
         unsigned int count = unkF0.size();
         unsigned int id = unk44.AddDwordArray(g_meshChunkTemplate, count, unkF0.begin());
-        int rootBuf[3];
+        Gff4::FlatRef rootBuf;
+        Gff4::FlatRef* root = unk44.GetRootRef(&rootBuf);
         int viewBuf[4];
-        Gff4::FlatRef* root = static_cast<Gff4::FlatRef*>(unk44.GetRootRef(rootBuf));
         root->SetOffsetField(static_cast<Gff4::TemplateView*>(root->GetTemplateView(viewBuf))->FindFieldById(0x1f55), id);
         unk14 = true;
         delete p;
-    } else if ((current = unk1C.back())->unk4 == 2) {
-        MeshChunkXMLBuilder* p = reinterpret_cast<MeshChunkXMLBuilder*>(unk1C.back());
+    } else if ((current = unk1C.Back())->unk4 == 2) {
+        MeshChunkXMLBuilder* p = reinterpret_cast<MeshChunkXMLBuilder*>(unk1C.Back());
         p->Finish();
         unk34 = p->s3.a;
         unk38 = p->s3.b;
         unk3C = p->s3.c;
         if (!p->unk74) {
-            static_cast<MeshXMLBuilder*>(*unk1C.At(0))->AddChunk(p);
+            static_cast<MeshXMLBuilder*>(*(XMLBuilder**)unk1C.At(0))->AddChunk(p);
         } else {
             delete p;
         }
-    } else if ((current = unk1C.back())->unk4 == 4) {
-        StreamDataXMLBuilder* p = static_cast<StreamDataXMLBuilder*>(unk1C.back());
+    } else if ((current = unk1C.Back())->unk4 == 4) {
+        StreamDataXMLBuilder* p = static_cast<StreamDataXMLBuilder*>(unk1C.Back());
         p->unk4C = reinterpret_cast<int>(unk10);
         if (p->HasSemantic() == true) {
             unk40 = unk40 > p->vf30() ? unk40 : p->vf30();
@@ -119,7 +111,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t* name)
             p->SetDword_0x5C(unk40);
         p->Finish();
         if (p->unk59 == 0) {
-            XMLBuilder** e = unk1C.At(unk1C.size() - 2);
+            XMLBuilder** e = (XMLBuilder**)unk1C.At(unk1C.size() - 2);
             reinterpret_cast<MeshChunkXMLBuilder*>(*e)->AddStream(reinterpret_cast<ChunkElement*>(p));
         } else {
             delete p;

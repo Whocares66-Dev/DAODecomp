@@ -41,6 +41,7 @@ public:
     bool ReadBlockFromImage(const void* data, unsigned int size, unsigned int zero, TypeWord id, Block** out); // 0x004DD320
     // the signatures each member's own matched file compiles to
     unsigned int GetStructAlignment(void* view);                                               // 0x004D96A0
+    TemplateView* GetTemplateView(TemplateView* out, unsigned int index);                      // 0x004D9D50
     int SetFileTypeAndVersion(int type, int version);                                          // 0x004D9820
     int SetPlatform(int platform);                                                             // 0x004D9830
     unsigned int GetTypeAlignment(unsigned int typeWord);                                      // 0x004DA5C0
