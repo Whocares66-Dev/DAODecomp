@@ -53,7 +53,7 @@ bool CCPlaceable::Covers(float* point) {
                 *(__m128*)pts.At(3) = *s;
                 float half = grid->cellSize * 0.5;
                 pts.At(0)->x -= half; pts.At(0)->y -= half;
-                pts.At(1)->x += half; pts.At(1)->y -= half;
+                { float& x1 = pts.At(1)->x; x1 = half + x1; } pts.At(1)->y -= half;
                 pts.At(2)->x += half; float& y = pts.At(2)->y; y = (volatile float&)y + half;
                 pts.At(3)->x -= half; float& y3 = pts.At(3)->y; y3 = (volatile float&)y3 + half;
                 RotationFrame frame(&unk130);
