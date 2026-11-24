@@ -17,7 +17,7 @@ __forceinline PhysicsActor* FinishCreateActor(unsigned int actorHandle, PhysicsO
     if (flag) {
         type = 5;
     } else {
-        type = prototype->field60;
+        type = prototype->unk60;
         if (self->owner != 0) {
             if (g_clientExoApp != 0) {
                 unsigned int id = self->owner->vf20();
@@ -197,7 +197,7 @@ void Physics::PhysicsObject::SetPosition(float* pos)
     if (!actors.empty()) {
         PhysicsActor** it = actors.positionBegin();
         while (it != actors.positionEnd()) {
-            if (!((Physics::PhysicsActor*)*it)->vf3C())
+            if (!((Physics::PhysicsActor*)*it)->IsKinematic())
                 ((Physics::PhysicsActor*)*it)->SetGlobalPosition(pos);
             it = it + 1;
         }
@@ -216,7 +216,7 @@ void Physics::PhysicsObject::SetOrientation(Quaternion* q, Quaternion* other)
         local.r.Normalize();
         PhysicsActor** it = v.orientationBegin();
         while (it != v.orientationEnd(*(PhysicsActor** volatile*)&local.conj.y)) {
-            if (!(*it)->vf3C())
+            if (!(*it)->IsKinematic())
                 (*it)->SetGlobalOrientation(&local.r);
             ++it;
         }
@@ -292,7 +292,7 @@ void Physics::PhysicsObject::SetDynamic()
             e = 0;
         }
         if (b == e) break;
-        if ((*b)->vf80() != 1) (*b)->SetKinematic(false);
+        if ((*b)->Slot32() != 1) (*b)->SetKinematic(false);
         ++b;
     }
 }
@@ -322,7 +322,7 @@ void Physics::PhysicsObject::AddGroupsMaskBits(unsigned int bits)
             e = 0;
         }
         if (b == e) break;
-        (*b)->AddGroupsMaskBits(bits, true);
+        (*b)->SetGroupsMaskBits(bits, true);
         ++b;
     }
 }
@@ -376,8 +376,8 @@ void Physics::PhysicsObject::DisableCollisionsBetweenActors() {
  for (PhysicsObjectStorage::vector<PhysicsActor*>::iterator i = actors.begin(); i != actors.end(); ++i) {
   for (PhysicsObjectStorage::vector<PhysicsActor*>::iterator j = actors.begin(); j != actors.end(); ++j) {
    if (i != j) {
-    NxActor* a = (*i)->vf70(0);
-    NxActor* b = (*j)->vf70(0);
+    NxActor* a = (*i)->GetNxActor(0);
+    NxActor* b = (*j)->GetNxActor(0);
     nx->setActorPairFlags(*a, *b, 1);
    }
   }
@@ -413,12 +413,12 @@ Physics::PhysicsObject::~PhysicsObject()
 
 // From src/Physics/0x00839DA0_Physics_PhysicsObject_CreateActor.cpp
 // FUNCTION: 0x00839DA0
-Physics::PhysicsActor* Physics::PhysicsObject::CreateActor(Physics::RigidBodyPrototype* desc, int param2, bool flag)
+Physics::PhysicsActor* Physics::PhysicsObject::CreateActor(Physics::RigidBodyPrototype* desc, const ECBase::ECString& name, bool flag)
 {
     PhysicsObject* self = this;
     RigidBodyPrototype* prototype = desc;
     bool skip = false;
-    if (prototype->state == 2 && self->scene->GetPromoteStaticToKinematic()) {
+    if (prototype->unk50 == 2 && self->scene->GetPromoteStaticToKinematic()) {
         unsigned int n = prototype->shapes.size();
         unsigned int i = 0;
         if (n > 0) {
@@ -432,12 +432,12 @@ Physics::PhysicsActor* Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
             } while (i < n);
         }
         if (!skip)
-            prototype->state = 1;
+            prototype->unk50 = 1;
     }
 
     PhysicsActor* const actor = new PhysicsActor((int)self, (int)self->scene);
 
-    return FinishCreateActor((unsigned int)actor, self, prototype, param2, flag);
+    return FinishCreateActor((unsigned int)actor, self, prototype, (int)&name, flag);
 }
 
 // From src/Physics/0x00839F10_Physics_PhysicsObject_CreateCloth.cpp

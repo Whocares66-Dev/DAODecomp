@@ -499,7 +499,7 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(void* arg)
         (*p)->DetachPhysicsActors(arg);
     }
     if (physicsActor != 0) {
-        physicsActor->vf74();  // PhysicsActor slot 29
+        physicsActor->ReleaseOwner();  // PhysicsActor slot 29
     }
 }
 

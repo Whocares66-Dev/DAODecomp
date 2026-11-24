@@ -23,6 +23,8 @@ public:
 class Quaternion;  // Quaternion.h (pointers only here)
 namespace ECBase { class ECString; }  // ECBase/ECString.h (references only here)
 #include "Graphics/IMemoryFootprint.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/PhysicsActor.h"
 namespace PhysicsObjectStorage {
 // the physics object's actor and cloth arrays: ECBase::ECDynArray, with the checked walks PhysicsObject.cpp's
 // functions inline (the exe's code; a derived class reads the vector's protected words)
@@ -87,54 +89,6 @@ public:
 };
 class PhysicsFound { public: virtual void vf0(); virtual void vf1(); virtual void* vf2(); };
 struct ShapeRef;
-class RigidBodyPrototype {
-public:
- char pad0[8];
- PhysicsObjectStorage::vector<ShapePrototype*> shapes;
- char pad1[0x50-8-12]; int state; char pad2[0x60-0x54]; int field60;
-};
-class PhysicsActor {
-public:
- virtual ~PhysicsActor();
- virtual void GetMemoryFootprint(int*,int*) const;
- virtual void vf08();
- virtual void vf0C();
- virtual void vf10();
- virtual void vf14();
- virtual void vf18();
- virtual void vf1C();
- virtual void vf20();
- virtual void vf24();
- virtual void vf28();
- virtual void vf2C();
- virtual void SetKinematic(bool);
- virtual void vf34();
- virtual void vf38();
- virtual bool vf3C();
- virtual void vf40();
- virtual void vf44();
- virtual void vf48();
- virtual void vf4C();
- virtual void vf50();
- virtual void vf54();
- virtual void AddGroupsMaskBits(unsigned,bool);
- virtual void vf5C();
- virtual void SetGroupsMask(unsigned);
- virtual int GetGroupsMask();
- virtual void vf68();
- virtual void vf6C();
- virtual NxActor* vf70(int);
- virtual void vf74();
- virtual void vf78();
- virtual void SetRoomId(int);
- virtual int vf80();
- virtual ECBase::ECString* GetName();
- char pad4[0xc8];
- PhysicsActor(int,int);
- void Create(RigidBodyPrototype*,void*,int,int);
- void CreateJoints(); void CreateTriggerShapes(float); ShapeRef FindShapeByName(void*); void CreateLinkedObjects();
- void SetGlobalPosition(float*); void SetGlobalOrientation(Quaternion*);
-};
 class ClothDesc { public: char pad0[0x68]; int meshRef; };
 typedef PhysicsObjectStorage::vector<PhysicsActor*> PhysicsActorVec;
 }
@@ -144,7 +98,7 @@ public:
     virtual ~PhysicsObject();  // slot 0, 0x0082B970
     virtual void GetMemoryFootprint(int* bytes, int* other);  // override slot 1, matched, 0x00839220
     virtual void SetOwner(void* owner);  // slot 2, a folded setter of +0x28 (Stub::SetDword_0x28 0x0054F750); name INFERRED
-    virtual Physics::PhysicsActor* CreateActor(Physics::RigidBodyPrototype* desc, int param2, bool flag);  // new slot 3, matched, 0x00839DA0
+    virtual Physics::PhysicsActor* CreateActor(Physics::RigidBodyPrototype* desc, const ECBase::ECString& name, bool flag);  // new slot 3, matched, 0x00839DA0
     virtual Physics::PhysicsActor* FindActorByLooseName(const ECBase::ECString& name);  // new slot 4, matched, 0x008398F0
     virtual void ReleaseActor(void* actor);  // new slot 5, matched, 0x00839BD0
     virtual void RemoveActor(void* actor);  // new slot 6, matched, 0x00839C00

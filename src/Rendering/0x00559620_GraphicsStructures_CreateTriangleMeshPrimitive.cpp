@@ -4,7 +4,11 @@ namespace
 {
 #include <../src/Rendering/0x008699F0_D3DDriver_D3DGraphicsDriver_PackColor.cpp>
 }
-#include "ResourceHandle.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+// out of line in the exe (0x0063D330)
+template <> void std::vector<unsigned>::resize(unsigned);
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/MemoryStream.h"
@@ -43,51 +47,11 @@ namespace GraphicsStructures
 {
 class ObjectBlueprint;
 }
-namespace Multithreading
+// the vector's first element or 0, with the checked iterator's tests inline (the exe's code)
+template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
 {
-template <class T> class SynchSafePointer : public ResourceHandle
-{
-  public:
-    SynchSafePointer(void *);
-    void Release();
-    ~SynchSafePointer()
-    {
-        Release();
-    }
-    T *Get();
-};
-} // namespace Multithreading
-template <class T> T *Multithreading::SynchSafePointer<T>::Get()
-{
-    return static_cast<T *>(target);
-}
-namespace RigidBodyStorage
-{
-template <> struct vector<Multithreading::SynchSafePointer<Graphics::MaterialState>>
-{
-    int unk0;
-    Multithreading::SynchSafePointer<Graphics::MaterialState> *first;
-    Multithreading::SynchSafePointer<Graphics::MaterialState> *last;
-    Multithreading::SynchSafePointer<Graphics::MaterialState> *end;
-    vector(unsigned);
-    void _Tidy();
-    ~vector()
-    {
-        _Tidy();
-    }
-};
-} // namespace RigidBodyStorage
-template <class T> __forceinline T *PrimitiveData(RigidBodyStorage::vector<T> *v)
-{
-    if ((v->first == 0 ? 0u : unsigned(v->last - v->first)) > 0)
-    {
-        T *p = v->first;
-        if (p > v->last)
-            _invalid_parameter_noinfo();
-        if (p >= v->last)
-            _invalid_parameter_noinfo();
-        return p;
-    }
+    if (v->size() > 0)
+        return &*v->begin();
     return 0;
 }
 namespace GraphicsStructures
@@ -108,8 +72,8 @@ class ObjectBlueprint
     char pad[0x44];
     ObjectNodeMeshBlueprint *node;
     void *Instantiate(
-        const RigidBodyStorage::wstring &, int, int, int,
-        const RigidBodyStorage::vector<Multithreading::SynchSafePointer<Graphics::MaterialState>> &);
+        const ECBase::ECString &, int, int, int,
+        const ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState>> &);
 };
 extern int s_primitiveTopologies[];
 extern float s_primitivePointSize;
@@ -123,12 +87,6 @@ void __cdecl SetPointSize(void *, float);
 void __cdecl SetPrimitiveMaterial(void *, bool, bool);
 void *__cdecl CreateTriangleMeshPrimitive(int, std::vector<float> *, std::vector<unsigned> *, bool);
 } // namespace GraphicsStructures
-template <> __forceinline unsigned &RigidBodyStorage::vector<unsigned>::operator[](unsigned i)
-{
-    if (i < (first == 0 ? 0u : unsigned(last - first)))
-        return at(i);
-    return ECBase::ECDynArray<unsigned>::s_default;
-}
 extern bool g_primitiveMaterialText, g_primitiveMaterialW, g_primitiveMaterialNoD;
 extern float g_primitiveColor[4];
 // FUNCTION: 0x00559620
@@ -137,15 +95,15 @@ void *__cdecl GraphicsStructures::CreateTriangleMeshPrimitive(int primitiveType,
                                                               std::vector<unsigned> *colourVector,
                                                               bool physics)
 {
-    RigidBodyStorage::vector<float>* points = reinterpret_cast<RigidBodyStorage::vector<float>*>(pointVector);
-    RigidBodyStorage::vector<unsigned>* colours = reinterpret_cast<RigidBodyStorage::vector<unsigned>*>(colourVector);
-    unsigned count = (points->first == 0 ? 0u : unsigned(points->last - points->first)) / 3;
+    std::vector<float>* points = pointVector;
+    ECBase::ECDynArray<unsigned>* colours = static_cast<ECBase::ECDynArray<unsigned>*>(colourVector);
+    unsigned count = points->size() / 3;
     unsigned indexCount = 0;
     unsigned short *indices = 0;
-    RigidBodyStorage::vector<unsigned> *values;
+    ECBase::ECDynArray<unsigned> *values;
     if (!colours)
     {
-        values = new RigidBodyStorage::vector<unsigned>(0);
+        values = new ECBase::ECDynArray<unsigned>(0);
         values->resize(count);
         for (unsigned i = 0; i < count; ++i)
         {
@@ -175,7 +133,7 @@ void *__cdecl GraphicsStructures::CreateTriangleMeshPrimitive(int primitiveType,
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint(0);
     unsigned *colorData = PrimitiveData(values);
     float *pointData = PrimitiveData(points);
-    blueprint.ResourceHandle::operator=(BuildPrimitiveBlueprint(
+    blueprint = (BuildPrimitiveBlueprint(
         topology, (Vec3 *)pointData, (float *)colorData, count, indices, indexCount));
     if (physics)
     {
@@ -195,15 +153,15 @@ void *__cdecl GraphicsStructures::CreateTriangleMeshPrimitive(int primitiveType,
             ->RegisterObject(reinterpret_cast<unsigned int>(mesh));
         {
             Physics::RigidBodyPrototype *body = blueprint.Get()->node->body;
-            body->tail.i50 = 2;
+            body->unk50 = 2;
         }
         {
             Physics::RigidBodyPrototype *body = blueprint.Get()->node->body;
-            body->tail.b54 = false;
+            body->unk54 = false;
         }
         {
             Physics::RigidBodyPrototype *body = blueprint.Get()->node->body;
-            body->tail.b54 = false;
+            body->unk54 = false;
         }
         blueprint.Get()->node->body->SetName(L"TriangleMeshPrimitive");
     }
@@ -212,7 +170,7 @@ void *__cdecl GraphicsStructures::CreateTriangleMeshPrimitive(int primitiveType,
         delete values;
     void *inst = blueprint.Get()->Instantiate(
         "Primitive", -1, -1, 0,
-        RigidBodyStorage::vector<Multithreading::SynchSafePointer<Graphics::MaterialState>>(0));
+        ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState>>(0));
     SetColor(inst ? (char *)inst + 8 : 0, g_primitiveColor);
     SetScreenSpace(inst ? (char *)inst + 8 : 0, g_primitiveMaterialText);
     SetPointSize(inst ? (char *)inst + 8 : 0, s_primitivePointSize);
