@@ -385,9 +385,9 @@ void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(void** umbraObjectR
                 sv[2] = scale;
                 Math::Matrix4x4f local90;
                 Math::Matrix4x4f::FromScale(local90.m, sv);
-                local90.m[12] = s->tx;
-                local90.m[13] = s->ty;
-                local90.m[14] = s->tz;
+                local90.m[12] = s->center.x;
+                local90.m[13] = s->center.y;
+                local90.m[14] = s->center.z;
                 Math::Matrix4x4f local50 = local90;
                 obj->setObjectToCellMatrix(local50.m);
                 return;

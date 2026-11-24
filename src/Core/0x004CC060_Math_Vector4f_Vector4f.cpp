@@ -1,6 +1,6 @@
 // FUNCTION: 0x004CC060
-#include "Math/Vector4f.h"
-Math::Vector4f::Vector4f(bool unitW) {
+#include "Math/VectorUA4f.h"
+Math::VectorUA4f::VectorUA4f(bool unitW) {
     float* p;
     if (unitW) {
         p = (float*)UnitW();

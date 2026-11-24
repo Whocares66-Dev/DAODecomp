@@ -68,12 +68,12 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     bool r = (*reinterpret_cast<UpdateTransforms**>(targetNode))[6](targetNode);
     targetNode->GetWorldTranslation(&pos.x);
     targetNode->GetWorldRotation(&rot.x);
-    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, Math::Vector4f::UnitW())) {
+    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (void*)Math::Vector4f::UnitW())) {
         __declspec(align(16)) Vec4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, (float*)FUN_004CC020())) {
-            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous(Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
+            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous((const Math::Vector4f*)Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
         } else {
-            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous(&offsetTranslation);
+            reinterpret_cast<Math::Vector4f&>(pos).AddHomogeneous((const Math::Vector4f*)&offsetTranslation);
         }
     }
     if (Math::VectorUA4f::NotEquals4(&offsetRotation.x, (float*)FUN_004CC020())) {
