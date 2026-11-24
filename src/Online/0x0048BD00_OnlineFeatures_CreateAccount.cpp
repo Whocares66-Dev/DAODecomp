@@ -1,17 +1,6 @@
 #include <stddef.h>
+#include "ECBase/ECString.h"
 void __cdecl operator delete(void*) throw();
-namespace std {
-class string {
-public:
- int pad; union { char buf[16]; char* ptr; } data; unsigned size_, cap_;
- ~string() throw() { if (cap_ >= 16) ::operator delete(data.ptr); cap_=15; size_=0; data.buf[0]=0; }
- const char* c_str() const { return cap_ >= 16 ? data.ptr : data.buf; }
-};
-class wstring {
-public:
- int pad[7]; ~wstring(); wstring& operator=(const wstring&); string FUN_004C3AE0();
-};
-}
 namespace GUI { class GUILogin { public: void HandleLoginState(int); }; }
 class IGUISystem { public:
  virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2c(); virtual void vf30(); virtual void ReturnFalse_4_34(int); virtual void vf38(); virtual void vf3c(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4c(); virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5c(); virtual GUI::GUILogin* ReturnZero_4(int);
@@ -23,7 +12,6 @@ struct FUN_004313C0_Fields { char a[0x148]; Fesl::FeslDate date; char b[0x1f0]; 
 class FeslTextOwner { public: void SetText(const char*); };
 void* FUN_0041E260();
 typedef void (__thiscall *CreateAccountCallback)(void*, FUN_004313C0_Fields*, bool);
-namespace ECBase { class ECString; }
 namespace SmartData {
 class NoMemberLookup; class InternalStorage; class ObserverNotification;
 template<class T, class L, class S, class N> class Attribute {
@@ -49,13 +37,13 @@ public:
  virtual void vf48();
  virtual void* GetOwner();
  virtual void RefreshData();
- virtual void vf54(const std::wstring&);
+ virtual void vf54(const ECBase::ECString&);
 };
 }
-class OnlineFeatures { public: char pad0[0xa4]; SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrA4; char padA8[0xdc-0xa8]; bool unkDC; char padDD[0x6b94-0xdd]; std::wstring strA; bool SelectProfileForAccount(); bool CreateAccount(std::wstring,std::wstring,int,char,int,std::wstring,std::wstring,int,int); };
+class OnlineFeatures { public: char pad0[0xa4]; SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrA4; char padA8[0xdc-0xa8]; bool unkDC; char padDD[0x6b94-0xdd]; ECBase::ECString strA; bool SelectProfileForAccount(); bool CreateAccount(ECBase::ECString,ECBase::ECString,int,char,int,ECBase::ECString,ECBase::ECString,int,int); };
 // FUNCTION: 0x0048BD00
-bool OnlineFeatures::CreateAccount(std::wstring a, std::wstring b, int day, char month, int year,
-                                   std::wstring c, std::wstring d, int flag1, int flag2)
+bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year,
+                                   ECBase::ECString c, ECBase::ECString d, int flag1, int flag2)
 {
     if (!unkDC) {
         IGUISystem* gui;
@@ -74,10 +62,10 @@ bool OnlineFeatures::CreateAccount(std::wstring a, std::wstring b, int day, char
     strA = a;
     attrA4.vf54(strA);
 
-    FUN_004313C0_Fields fields(a.FUN_004C3AE0().c_str(), b.FUN_004C3AE0().c_str(),
-                               &date, "", c.FUN_004C3AE0().c_str(), "",
+    FUN_004313C0_Fields fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(),
+                               &date, "", c.ToNarrow().c_str(), "",
                                (char)flag1, (char)flag2);
-    ((FeslTextOwner*)&fields)->SetText(d.FUN_004C3AE0().c_str());
+    ((FeslTextOwner*)&fields)->SetText(d.ToNarrow().c_str());
 
     IGUISystem* gui;
     if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))
@@ -89,5 +77,4 @@ bool OnlineFeatures::CreateAccount(std::wstring a, std::wstring b, int day, char
     }
     return false;
 }
-
 

@@ -1,29 +1,10 @@
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    int pad0[3];
-    wchar_t buf[8];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    unsigned find(int c, unsigned pos);
-};
-}
-
-namespace ECBase {
-class ECString {
-public:
-    std::wstring Left(unsigned count);
-};
-}
-
+#include "ECBase/ECString.h"
 class CVirtualMachine {
 public:
     int StackPopObject(void** obj);
-    int StackPopResource(std::wstring* res);
+    int StackPopResource(ECBase::ECString* res);
     int StackPushInteger(int value);
 };
 
@@ -66,7 +47,7 @@ public:
     char pad0[0x70];
     CCObjectCtl ctl;
     int ForScript_IsDead();
-    unsigned char BeginConversation(int initiator, std::wstring* dialog);
+    unsigned char BeginConversation(int initiator, ECBase::ECString* dialog);
 };
 
 class CClientExoApp {
@@ -91,7 +72,7 @@ int ScriptCommand::BEGINCONVERSATION(int, int argc)
     objs[1] = (void*)-1;
     objs[0] = (void*)-1;
     int value = 0;
-    std::wstring resource;
+    ECBase::ECString resource;
     if (argc > 0) {
         if (g_pVirtualMachine->StackPopObject(&objs[0]) == 0)
             return -639;
@@ -100,7 +81,7 @@ int ScriptCommand::BEGINCONVERSATION(int, int argc)
         if (g_pVirtualMachine->StackPopResource(&resource) == 0)
             return -639;
     }
-    std::wstring name(resource);
+    ECBase::ECString name(resource);
     name = ((ECBase::ECString*)&name)->Left(name.find(0x2e, 0));
     if (objs[0] == objs[1])
         objs[0] = (void*)g_clientExoApp->GetControlledCreatureId();
