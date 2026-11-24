@@ -40,5 +40,6 @@ public:
     ~MapPathSearch();
     void Initialize(unsigned int startIndex);
     unsigned char PopLowestCost(unsigned int* outIndex);
+    bool TryGetResultTrail(unsigned int index, unsigned int* out);  // 0x007C58F0: *out = resultTrails[index] when in range
     void RelaxNeighbours(unsigned int index);
 };

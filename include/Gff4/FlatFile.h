@@ -44,7 +44,6 @@ public:
     FlatRef* GetRootRef(FlatRef* out);                                                         // 0x00A2A410
     FlatRef* GetRefAtOffset(FlatRef* out, unsigned int offset);                                // 0x00A2AEB0
     FlatListRef* GetOffsetFirstRefAt(FlatListRef* out, unsigned int offset);                   // 0x00A2AEE0
-    Template MakeSortedStruct(Template def);                                                   // 0x00A2B720
     Template MakeAlignedStruct(Template def);                                                  // 0x00A2BB00
     unsigned int AppendData(unsigned int size, unsigned int alignment, const void* data, bool hasCount, int count); // 0x00A2B800
     unsigned int AllocStruct(unsigned int templateIndex, const void* data);                    // 0x00A2BD90

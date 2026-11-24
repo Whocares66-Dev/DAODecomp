@@ -1,33 +1,5 @@
 #include <wchar.h>
-#include "ECBase/ECString.h"
-namespace std {
-
-
-template <class K, class V>
-struct map {
-    unsigned char count(const K& key);
-    unsigned int* FUN_006003E0(const K& key);
-    unsigned char insert(const K& key, unsigned int* value);
-};
-}
-
-namespace Gff4 {
-class File {
-public:
-    unsigned int AppendData(unsigned int size, unsigned int alignment, const void* data, bool hasCount, int count);
-};
-
-struct FlatFile40 {
-    void FUN_00827140(unsigned int* a, unsigned int* b);
-};
-
-class FlatFile {
-public:
-    char pad0[0x40];
-    unsigned int unk40[0x10];
-    int AddString(void* name);
-};
-}
+#include "Gff4/FlatFile.h"
 
 // FUNCTION: 0x0056B220
 int Gff4::FlatFile::AddString(void* name)
@@ -38,20 +10,15 @@ int Gff4::FlatFile::AddString(void* name)
     }
     ECBase::ECString key(s);
     unsigned int result;
-    std::map<ECBase::ECString, unsigned int>* map = (std::map<ECBase::ECString, unsigned int>*)((char*)this + 0x80);
-    if (map->count(key)) {
-        unsigned int* v = map->FUN_006003E0(key);
+    if (strings.Contains(key)) {
+        unsigned int* v = &strings.GetOrDefault(key);
         return *v;
     }
     short* data = *(short**)name;
-    unsigned int r = ((Gff4::File*)this)->AppendData(2, 2, data, true, wcslen((wchar_t*)data) + 1);
-    unsigned int local40[5];
-    unsigned int local44 = r;
-    local40[0] = r;
-    local40[1] = 0xe;
-    ((Gff4::FlatFile40*)((char*)this + 0x40))->FUN_00827140(&local40[2], local40);
-    map->insert(key, &local44);
+    unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t*)data) + 1);
+    unsigned int value = r;
+    refs.insert(RefMap::value_type(r, 0xE));
+    strings.Insert(key, value);
     result = r;
     return result;
 }
-

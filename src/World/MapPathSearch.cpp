@@ -41,6 +41,18 @@ unsigned char MapPathSearch::PopLowestCost(unsigned int* outIndex) {
     return found;
 }
 
+// From src/Core/0x007C58F0_ECBase_ECDynArray_TryGet.cpp
+// FUNCTION: 0x007C58F0
+bool MapPathSearch::TryGetResultTrail(unsigned int index, unsigned int* out)
+{
+    bool result = false;
+    if (out != 0 && index < resultTrails.size()) {
+        *out = *static_cast<unsigned int*>(resultTrails.At(index));
+        result = true;
+    }
+    return result;
+}
+
 // From src/World/0x007C6480_MapPathSearch_RelaxNeighbours.cpp
 // FUNCTION: 0x007C6480
 void MapPathSearch::RelaxNeighbours(unsigned int index) {

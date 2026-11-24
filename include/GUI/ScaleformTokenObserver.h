@@ -3,12 +3,11 @@
 
 #include "Messages/Observer.h"
 
-namespace std {
-template<class K, class V> class map {
-public:
-    V& operator[](const K* key);
-};
-}
+#include "Map.h"
+
+// out of line in the exe: the id map's tree operator[] (0x0051FD90; AddTokenObserver 0x0051A3C0, AddTokenObserverWithID
+// 0x0051A4A0)
+template<> void*& std::map<unsigned int, void*>::operator[](const unsigned int& key);
 namespace stdext {
 template<class K, class V> class hash_map {
 public:
@@ -21,8 +20,7 @@ public:
     char pad0[0x3c];
     stdext::hash_map<ECBase::ECString, void*> objects;
     char pad1[0x84 - 0x3c - sizeof(stdext::hash_map<ECBase::ECString, void*>)];
-    std::map<unsigned int, void*> observersById;
-    char pad2[0x98 - 0x84 - sizeof(std::map<unsigned int, void*>)];
+    Map<unsigned int, void*> observersById;  // +0x84 (FindValue 0x0051F4F0 on +0x84)
     unsigned int nextObserverId;
     void QueueTokenValue(unsigned int id, void* value);
     bool HasTokenObserver(ECBase::ECString* label);

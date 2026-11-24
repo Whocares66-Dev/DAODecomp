@@ -22,7 +22,7 @@ unsigned int GuiMovie::AddTokenObserver(ECBase::ECString* label, ECBase::ECStrin
         unsigned int key = id;
         GUI::ScaleformTokenObserver* obs = new GUI::ScaleformTokenObserver(this, lbl, id, tokenPath, extra, 0.0f);
         *(void**)&objects[lbl] = obs;
-        observersById[&key] = obs;
+        observersById.entries[key] = obs;
         ((SmartData::TokenStringObserver*)obs)->Refresh();
     }
     return result;

@@ -43,6 +43,8 @@ public:
     FindResult Find(const ECBase::ECString& key);
     // FindValue (0x005B8060, ret 4; INFERRED name upstream): Find, then the found value or 0. For pointer values.
     T FindValue(const ECBase::ECString& key);
+    // Contains (0x00569F00, ret 4; INFERRED name upstream): the tree's find (0x00512A10) != end().
+    bool Contains(const ECBase::ECString& key);
     // ClearAndDeleteValues (0x005B7BC0; 0x005B8120 and 0x005B8330 are jmp thunks to it): deletes every value through
     // its virtual destructor (`push 1; call [vftable]`), walking a checked const_iterator, then the tree's clear()
     // (_Erase of the root, head relinked, size 0). For pointer values; ~SoundProjectMap 0x005B8B50 calls it.
