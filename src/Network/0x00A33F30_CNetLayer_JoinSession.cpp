@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 #include <windows.h>
 #include "CNetLayerSessionInfo.h"  // verified class header (tools/adopt.py)
@@ -26,7 +27,7 @@ public:
 // keeps its own CNetLayer: C2440 'initializing' : cannot convert from 'void *' to 'CClientExoApp *'
 class CNetLayer {
 public:
-    int JoinSession(unsigned int index, int a2, int a3, int a4, std::wstring* password, int seconds, int a7, int a8);
+    int JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString* password, int seconds, int a7, int a8);
 private:
     int pad0;
     CClientExoApp* owner;
@@ -37,7 +38,7 @@ private:
     int pad431a0[(0x431b4 - 0x431a0) / 4];
     int hostConnected;
     int joinInProgress;
-    std::wstring joinPassword;
+    ECBase::ECString joinPassword;
     int joinArg;
     int joinResultReady;
     int joinResult;
@@ -55,7 +56,7 @@ private:
 };
 
 // FUNCTION: 0x00A33F30
-int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, std::wstring* password, int seconds, int a7, int a8)
+int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::ECString* password, int seconds, int a7, int a8)
 {
     if (joinInProgress != 1) {
         if (index < sessionEntryCount) {

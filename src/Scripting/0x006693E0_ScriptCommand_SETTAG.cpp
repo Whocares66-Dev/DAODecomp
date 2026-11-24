@@ -1,16 +1,9 @@
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad0[10];
-    unsigned int size;
-    int pad1[1];
-    wstring();
-    ~wstring();
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
 
 class CVirtualMachine {
 public:
@@ -53,7 +46,7 @@ int ScriptCommand::SETTAG(int, int)
         return -639;
     CCModule* module = g_clientExoApp->GetModule();
     CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(objId);
-    if (tag.size > 0 && obj != 0 && module != 0) {
+    if (tag.size() > 0 && obj != 0 && module != 0) {
         if (obj->vf18() != 0) {
             int attr = obj->CGameObject_data.Get();
             int slot = obj->vf18();

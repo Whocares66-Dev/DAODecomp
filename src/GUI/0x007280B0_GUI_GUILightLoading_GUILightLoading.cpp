@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // These two slots use the base implementations defined in src/Data/IAttribute.cpp.
 // Consume their header's pure specifiers in static constants to preserve the
 // original virtual slots without adding instance data.
@@ -13,8 +14,6 @@
 #include "Messages/Observable.h"
 #include <string>
 namespace std {
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
 }
 namespace ECBase {
 template<class T> class ECHashParams {};
@@ -48,7 +47,7 @@ public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virt
 namespace GUI {
 class GUIScene : public SmartData::SmartObject {
 public:
- GUIScene(const std::wstring& name, const std::wstring& filename, int layer, unsigned int b, unsigned int flags);
+ GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
  virtual void OnShow(); virtual void Close(); virtual void Hide();
  virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
  int pad[(0xc0 - 0x28) / 4];

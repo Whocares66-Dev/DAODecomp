@@ -1,7 +1,6 @@
+#include "ECBase/ECString.h"
 #include <string>
 namespace std {
-template<> wstring::basic_string();
-template<> wstring::~basic_string();
 template<> wstring& wstring::operator=(const wstring&);
 }
 #include <new>
@@ -62,7 +61,7 @@ __forceinline unsigned ReadTemplateLabel(Gff4::StructReader* reader) {
 }
 
 // The verified explicit output signature has the same ABI as an aggregate return.
-typedef std::wstring (__thiscall Gff4::StructReader::*ReadWideMethod)(unsigned, const std::wstring&);
+typedef ECBase::ECString (__thiscall Gff4::StructReader::*ReadWideMethod)(unsigned, const ECBase::ECString&);
 
 class GraphicsStructures {
 public:
@@ -74,8 +73,8 @@ public:
         virtual ObjectNode* Instantiate(char**, void*, void*, void*, int, int*) = 0;
         virtual unsigned GetNodeSize() = 0;
         char pad4[0xbc];
-        std::wstring name;
-        std::wstring name2;
+        ECBase::ECString name;
+        ECBase::ECString name2;
         std::vector<ObjectNodeBlueprint*> children;
         char pad108[0x28];
     };
@@ -124,7 +123,7 @@ GraphicsStructures::ReadSnaptoPointBlueprint(Gff4::StructReader* reader)
     if (!node)
         return 0;
 
-    node->name = (reader->*reinterpret_cast<ReadWideMethod>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
+    node->name = (reader->*reinterpret_cast<ReadWideMethod>(&Gff4::StructReader::ReadWStringById))(6000, ECBase::ECString());
     ObjectNodeBlueprint* child = 0;
     Gff4::ListRef list;
     ReadList(reader, &list, 6999);
