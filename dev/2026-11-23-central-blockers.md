@@ -57,3 +57,93 @@ worse. The list, with each one's first error or differing function, is `step2-wo
 - 24 functions whose bytes change with the real string (e.g. CClientExoApp ctor, ShutdownGame, LocString::SetText,
   the message registration and LoadExternalSaveMessage/SetClientOptionMessage class files).
 Each is a file rewrite on the real types; no further script reached them. Kept at master's state until that is done.
+
+### Step 2, cause 3/5 (37 units, this branch): the helper-with-literal rule
+
+The rule, for AGENTS.md: **a string the original builds from a literal only to pass it on is a temporary, converted at
+the call, never a named local.** When the name goes to more than one place (hash it, then register it), write an inline
+helper that takes `const ECBase::ECString&` and call it with the literal:
+
+```cpp
+// The member name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
+// original): an inline helper taking const ECString&.
+__forceinline void RegisterNamedMember(NamedMembers* table, const ECBase::ECString& name, void* attr)
+{
+    unsigned int h = Crc32Wide((void*)name.c_str(), name.size());
+    table->AddMember(h, attr);
+    table->SetMemberName((ECBase::ECString*)&name, h);
+}
+...
+RegisterNamedMember(&smartObject.namedMembers, L"IsPlaceable", &isPlaceable);
+```
+
+When the name goes to one callee that takes `const ECString&`, pass the literal straight to it (`SetStringById(id,
+L"")`, `RegisterText<T>(L"...")`, `InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", text)`). When
+the callee is declared with a pointer, wrap it in a one-line helper taking `const ECString&` and passing `&name`
+(`PopInputMode`, `DeactivateInputMode`, `FindEffectResource`). Keep the call and the use of its result in one full
+expression when the original destroys the temporary after the use (ReadPendingScreenshot's
+`found->aF8.SetValue(ExifValue(file.exif, L"Hero"))`).
+
+Why: VC8 /GS (`/GS` is on) treats an ECString local as a buffer as soon as its `_Bx._Buf` address is taken inline
+(`c_str()`, `size()`/compare through `_Myptr()`, an inlined map compare). A buffer gets its own cookie
+(`mov eax,[__security_cookie]; xor eax,esp; mov [esp+N],eax` right after `sub esp`) and a slot above the other locals.
+The originals have no buffer cookie, only the EH frame's. Probes (`build/cb/gsprobe2`, VC8 SP1 with the game's flags):
+
+| form | buffer cookie |
+|---|---|
+| named local, inline `c_str()` | yes |
+| named local, passed by address to a free, member or virtual function | yes |
+| named single-use local passed to an inline template | yes |
+| temporary from a literal through an inline helper's `const ECString&` | no |
+| the same with `/GL` + `/LTCG` | unchanged |
+
+It is also what the source most plausibly was: a string literal at a `const ECString&` parameter.
+
+Proof, per unit: master's score -> this branch (all on the real ECString; MATCH = byte-identical, names agree):
+
+| unit | before | after |
+|---|---|---|
+| CCPlaceable::InitFields 0x0074EA90 | 28 | MATCH |
+| PRCGUIShared::PRCGUIShared 0x004B4E50 | 40 | MATCH |
+| RegisterText / RegisterBindingText 0x00611960, 0x00611A20, 0x00611C60, 0x00786960 | 4 each | MATCH |
+| GUILogin::HandleMessage_DoLogoutMessage 0x0061AE50 | 8 | MATCH |
+| SaveLoadProxy::AddSaveFileInfo 0x006CF550 | 16 | MATCH |
+| ScriptCommand::TAKESCREENSHOT 0x00653700 | 40 | MATCH |
+| LocString::SetText 0x004D1BB0 (takes const ECString&) | 4 | MATCH |
+| TlkString::ReadFromStruct 0x0062ED60, LocalisedString::ReadGFF4 0x0075BD30 | 4, 4 | MATCH |
+| ScriptCommand::GETPLACEABLEPOPUPTEXT 0x0065F2E0 | 4 | MATCH |
+| CCWayPoint::CCWayPoint 0x007C3A30, SaveToStruct 0x007C3C30 | 8, 4 | MATCH |
+| CCCreature::HandleMessage_AcquireAllItemsMessage 0x006A1FD0 | 8 | MATCH |
+| Store::BuyItem 0x007ECF00 | 8 | MATCH |
+| CCCreature::HandleMessage_UnequipItemMessage 0x006BC050 | 12 | MATCH |
+| GameModePartyPicker::~GameModePartyPicker 0x0076A980 | 4 | MATCH |
+| TutorialControl::~TutorialControl 0x00693DE0 | 8 | MATCH |
+| GameModePregame::Leave 0x0064CF30 | 4 | MATCH |
+| FilteredGroupedItemView::Entry::Entry 0x007F8800 | 12 | MATCH |
+| GameModeDialog::Update 0x0068DDD0 | 4 | MATCH |
+| GameModeDialog::Leave 0x006910D0 | 8 | MATCH |
+| CClientExoApp::ShutdownGame 0x005D7180 | 16 | MATCH |
+| CClientExoApp::Initialize 0x005DB7F0 | 40 | MATCH |
+| CClientExoApp::CClientExoApp 0x005DC510 | 40 | 12 (code identical; three vftable names from shared headers) |
+| GUICommunityFeatures::ReadPendingScreenshot 0x00626D00 | 48 | MATCH |
+| GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage 0x006233B0 | 8 | MATCH |
+| ScriptCommand::SHOWPOPUP 0x00663810 | 4 | MATCH |
+| GUICommunityFeatures::UpdateAchievementText 0x006220A0, CCCreatureStats::GetStringAttr_0x7C 0x00719F90 | MATCH | MATCH |
+| Input::AllowModes 0x006DC880, AllowInputModes 0x006DC8C0, GroupByName 0x00890E50 | MATCH | MATCH |
+| TextSet 0x0088F5A0 / 0x0088F930 / 0x0088F9A0, GameModePregameData::FreeContents 0x0064D180 | MATCH | MATCH |
+
+Other forms the same pass found:
+- **Return by value**: GetStringAttr_0x7C returns `ECBase::ECString` by value. Its `volatile int` stand-in for the
+  return flag is gone.
+- **Real headers, not local stand-ins**: SHOWPOPUP and UpdateAchievementText take `Format` and `c_str()` from
+  ECString.h, not from a local `namespace ECString` or a hand-read buffer. GameModePregameData.cpp loses its empty
+  `class ECMemory`.
+- **A value pair as a temporary**: TextSet::Insert passes its key/flag pair to the map insert as a temporary.
+- **Renamed std namespaces**: InputModes.h re-included `<xutility>` under its `std` rename. With ECString.h it is
+  already in, so the renamed std needs `pair` brought in (`using ::std::pair`), as GameModeDialog::Leave already did.
+
+Header changes on this branch (uncommitted, combined later):
+- InvokeCallbackMessage's constructor takes three `const ECString&`. The class file defines it so, and all 10 of its
+  functions match.
+- LocString::SetText takes `const ECString&`: the exe assigns through 0x004C2AB0.
+- ECString.h gets `append(long)` at 0x004C3700, `PoolCharString` and `ToNarrow() const` at 0x004C3AE0.
