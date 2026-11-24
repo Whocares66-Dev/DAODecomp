@@ -89,7 +89,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
 
  int primitiveCount = 0;
  Vertex* vertices=(Vertex*)new float[count*4];
- for(int i=0;i<count;++i) {((float*)vertices)[i*4]=positions[i].x; ((float*)vertices)[i*4+1]=positions[i].y; ((float*)vertices)[i*4+2]=positions[i].z; ((float*)vertices)[i*4+3]=values[i]; }
+ for(int i=0;i<count;++i) {vertices[i].x=positions[i].x; vertices[i].y=positions[i].y; vertices[i].z=positions[i].z; vertices[i].w=values[i]; }
  switch(type){case 0: primitiveCount=indexCount/3; break; case 1: case 2: primitiveCount=indexCount-2; break; case 3: primitiveCount=indexCount/2; break; case 4: primitiveCount=indexCount-1; break; case 5: primitiveCount=indexCount; break;}
  Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
  mesh.Get()->unk34=0;
