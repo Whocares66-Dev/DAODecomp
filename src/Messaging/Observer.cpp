@@ -1,6 +1,6 @@
 #include "../../include/Messages/Observer.h"
 #include "../../include/Messages/Observable.h"
-#include "Messages/Private/ObserverArray.h"
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 // VC8 intrin.h and the Platform SDK disagree on volatile for these intrinsics.
 #define _interlockedbittestandset _dao_intrin_bittestandset
@@ -17,6 +17,7 @@ extern Graphics* g_graphics;
 // These operations are out of line in the game.
 template<> std::vector<Messages::Observable*>::vector(size_type);
 template<> void std::vector<Messages::Observable*>::_Tidy() throw();
+template<> void std::vector<void*>::push_back(void* const& value);  // 0x006F1340
 
 __forceinline Messages::Observer::ObservedList::ObservedList(unsigned count)
     : std::vector<Observable*>(count)
@@ -46,7 +47,7 @@ void Messages::Observer::StopObserving(void* observable)
 {
     Observable* source = static_cast<Observable*>(observable);
     if (observable != 0) {
-        reinterpret_cast<Core::VectorOps<void*>&>(observed).VectorRemoveValue(observable);
+        reinterpret_cast<ECBase::ECDynArray<void*>&>(observed).RemoveValue(observable);
         source->RemoveObserver(this);
     }
 }
@@ -55,7 +56,7 @@ void Messages::Observer::StopObserving(void* observable)
 // FUNCTION: 0x004E96E0
 void Messages::Observer::ObservableDestroyed(void* observable)
 {
-    reinterpret_cast<Core::VectorOps<void*>&>(observed).VectorRemoveValue(observable);
+    reinterpret_cast<ECBase::ECDynArray<void*>&>(observed).RemoveValue(observable);
     OnNotifierDestroyed(observable);
 }
 
@@ -71,8 +72,8 @@ void Messages::Observer::Observe(void* observable)
 {
     if (observable != 0) {
         static_cast<Observable*>(observable)->AddObserver(this);
-        if (reinterpret_cast<Core::VectorOps<void*>&>(observed).VectorIndexOf(&observable) == -1) {
-            reinterpret_cast<Core::VectorOps<void*>&>(observed).push_back(&observable);
+        if (reinterpret_cast<ECBase::ECDynArray<void*>&>(observed).IndexOf(observable) == -1) {
+            reinterpret_cast<ECBase::ECDynArray<void*>&>(observed).push_back(observable);
         }
     }
 }

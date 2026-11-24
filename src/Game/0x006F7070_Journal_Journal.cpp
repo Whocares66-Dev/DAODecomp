@@ -25,12 +25,6 @@ template<> void std::vector<void*>::_Tidy() throw();
 
 #include "Messages/Private/ObserverArray.h"
 
-namespace ECBase {
-template<> class ECDynArray<void*> : public ECDynArray<char*> {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
 
 class JournalEntry;
 class PlotGroup;

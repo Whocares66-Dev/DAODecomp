@@ -1,7 +1,7 @@
 #define wstring ObserverSDKWString
 #include <vector>
 #undef wstring
-#include "Messages/Private/ObserverArray.h"
+#include "ECBase/ECDynArray.h"
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace std {
 struct wstring {
@@ -15,7 +15,7 @@ extern unsigned char DAT_00bf9b51;
 namespace SmartData {
 class TokenStringObserver : public Messages::Observer {
 public:
-    static Core::VectorOps<void*> s_all;
+    static ECBase::ECDynArray<void*> s_all;
     virtual void UpdateValue();
     virtual void OnNotify(void* attribute);
     virtual void OnNotifierDestroyed(void* attribute);
@@ -34,7 +34,7 @@ public:
 SmartData::TokenStringObserver::~TokenStringObserver()
 {
     void* b = this;
-    s_all.VectorRemoveValue(b);
+    s_all.RemoveValue(b);
     DAT_00bf9b51 = 1;
     ((std::wstring*)text)->~wstring();
 }

@@ -1,4 +1,4 @@
-#include "Messages/Private/ObserverArray.h"
+#include "ECBase/ECDynArray.h"
 #include "EffectVectorStorage.h"
 #include "CGameObject.h"
 #include "Messages/MessageObserver.h"
@@ -130,12 +130,12 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
             if (p != 0) {
                 {
                     void* item = (void*)((ObjectIdAttribute*)((char*)this + 4))->Get();
-                    reinterpret_cast<Core::VectorOps<void*>*>((char*)p + 0xb98)->VectorRemoveValue(item);
+                    reinterpret_cast<ECBase::ECDynArray<void*>*>((char*)p + 0xb98)->RemoveValue(item);
                 }
                 {
                     void* item = (void*)((ObjectIdAttribute*)((char*)this + 4))->Get();
                     std::vector<void*>* ids = (std::vector<void*>*)((char*)p + 0x108);
-                    if (ids->size() != 0) reinterpret_cast<Core::VectorOps<void*>*>(ids)->VectorRemoveValue(item);
+                    if (ids->size() != 0) reinterpret_cast<ECBase::ECDynArray<void*>*>(ids)->RemoveValue(item);
                 }
             }
         }

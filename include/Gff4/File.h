@@ -57,6 +57,8 @@ public:
     void* NewBlockFwd(unsigned int typeWord, unsigned int count, void* data);                  // 0x004DB0E0
     bool IsBlockSizeValid(Block* block);                                                       // 0x004DB100
     Template BuildTemplate(Template value);                                                    // 0x004DDE40
+    // never reads this; File's own members (SetRootTemplate, ExpandStructTemplates, AddBuiltTemplate) and FlatFile's call it
+    Template MakeSortedStruct(Template def);                                                   // 0x00A2B720
     bool ExpandStructTemplates(unsigned int templateIndex);                                    // 0x004DE0D0
     int SetRootTemplate(void* templateByValue);                                                // 0x004DE780
     int AddBuiltTemplate(const Template* templateByValue);                                     // 0x004DF060

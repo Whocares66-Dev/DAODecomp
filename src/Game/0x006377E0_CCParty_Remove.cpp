@@ -5,22 +5,7 @@ class CCParty;
 class CCCreature;
 class CCCreatureStats;
 
-struct Core {
-    virtual ~Core();
-    template<class T> bool VectorContains(T* value);
-    template<class T> void VectorRemoveValue(T value);
-    void* VectorAt(unsigned int index);
-};
-
-namespace ECBase {
-template<class T> class ECDynArray : public Core {
-public:
-    T* first;
-    T* last;
-    T* end;
-    __forceinline unsigned int Count() { return first == 0 ? 0 : last-first; }
-};
-}
+#include "ECBase/ECDynArray.h"
 
 class CClientExoApp {
 public:
@@ -69,7 +54,7 @@ public:
     virtual double GetNumber();
     virtual int* GetTypeTag();
     virtual bool SetFromAttribute(void* other);
-    Core* GetAddress_0xC();
+    ECBase::ECDynArray<CCCreature*>* GetAddress_0xC();
     int pad[6];
 };
 }
@@ -253,15 +238,15 @@ public:
 int CCParty::Remove(unsigned int id, int force)
 {
     ECBase::ECDynArray<unsigned int>* ids = &this->activePartyIds;
-    if (!ids->VectorContains(&id)) {
+    if (!ids->VectorContains(id)) {
         return 1;
     }
     if (force == 0) {
-        if (ids->Count() <= 1) {
+        if (ids->size() <= 1) {
             return 0;
         }
     }
-    ids->VectorRemoveValue<void*>(&id);
+    ids->RemoveValue(id);
     unsigned int id00 = *(volatile unsigned int*)&id;
     notifications.SetLevelUp(id00, 0);
 
@@ -272,8 +257,8 @@ int CCParty::Remove(unsigned int id, int force)
         controlled = g_clientExoApp->GetControlledCreatureId();
     }
     if (id00 == controlled) {
-        if (ids->Count() != 0) {
-            SetSelection(*(unsigned int*)ids->VectorAt(0), 0, 1);
+        if (ids->size() != 0) {
+            SetSelection(*(unsigned int*)ids->At(0), 0, 1);
         } else {
             SetSelection(0xffffffff, 0, 1);
         }
@@ -283,9 +268,9 @@ int CCParty::Remove(unsigned int id, int force)
     id = (unsigned int)creature;
     if (creature != 0) {
         creature->unkBDC = 0xffffffff;
-        if (ids->Count() != 0) {
+        if (ids->size() != 0) {
             CClientExoApp* app = g_clientExoApp;
-            CCCreature* other = (CCCreature*)app->GetCreatureById(*(unsigned int*)ids->VectorAt(0));
+            CCCreature* other = (CCCreature*)app->GetCreatureById(*(unsigned int*)ids->At(0));
             if (other != 0) {
                 ((CCCreatureStats*)other->stats.Get())->GuiAbilitiesRemoveIfOwner(4, creature);
             }
@@ -303,8 +288,9 @@ int CCParty::Remove(unsigned int id, int force)
     }
     RebuildSelectedCreatures();
 
-    if (selectedCreatures.GetAddress_0xC()->VectorContains(&id)) {
-        selectedCreatures.GetAddress_0xC()->VectorRemoveValue<void*>(&id);
+    // the creature is kept in the id parameter's slot and passed by address
+    if (selectedCreatures.GetAddress_0xC()->VectorContains(reinterpret_cast<CCCreature* const&>(id))) {
+        selectedCreatures.GetAddress_0xC()->RemoveValue(reinterpret_cast<CCCreature* const&>(id));
         selectedCreatures.NotifyObservers();
     }
     UpdateSurvival();

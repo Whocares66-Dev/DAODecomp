@@ -17,10 +17,6 @@ class ConversationLine;
 #include "Messages/Private/ObserverArray.h"
 
 namespace ECBase {
-template<> class ECDynArray<ConversationLine*> : public ECDynArray<void*> {
-public:
-    void DestroyAll(char freeStorage);
-};
 template<class T> class ECHashParams {};
 template<class K,class V,class P> class ECHashMap {};
 }
