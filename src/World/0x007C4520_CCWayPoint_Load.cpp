@@ -1,10 +1,6 @@
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-// Keep the standard-allocator string lifetime operations out of line, as in the exe.
-extern template __declspec(noinline) std::basic_string<wchar_t>::basic_string();
-extern template __declspec(noinline) std::basic_string<wchar_t>::basic_string(const ECBase::ECString&);
-extern template __declspec(noinline) ECBase::ECString::~basic_string();
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_ASSIGN
 #include <LocString.h>
