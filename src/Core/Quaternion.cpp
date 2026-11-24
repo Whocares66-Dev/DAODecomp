@@ -172,8 +172,8 @@ Quaternion* __cdecl Quaternion::FromDirectionZUp(Quaternion* out, const Math::Ve
     } temps;
     Math::Vector4f &nrm = temps.nrm, &diff = temps.diff;
     Math::Vector4f* sub = Math::Vector4f::SubHomogeneous(&diff, &cross, &zdown);
-    Math::Vector4f::NormalizedXYZ(&nrm, sub);
-    float d = Math::Vector4f::Dot4(&yaxis, &nrm);
+    Math::Vector4f::NormalizedXYZ(&nrm.x, &sub->x);
+    float d = Math::Vector4f::Dot4(yaxis, nrm);
     d = 1.0 < (0.0f > d ? 0.0f : d) ? 1.0f : (0.0f > d ? 0.0f : d);
     Quaternion* qa = (Quaternion*)&cross;
     float angle2 = (float)acos((double)d);

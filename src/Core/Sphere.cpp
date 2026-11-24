@@ -6,10 +6,10 @@ Math::Sphere::~Sphere() {}
 
 // From src/Core/0x004D4F40_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x004D4F40
-Math::Sphere::Sphere()
+Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)
 {
     radius = 1.0f;
-    __declspec(align(16)) Math::Vector4f t;
+    Math::Vector4f t(0.0f, 0.0f, 0.0f);
     _mm_store_ps(&center.x, _mm_load_ps(&t.x));
 }
 
@@ -32,7 +32,7 @@ void Math::Sphere::SetCenterRadius(const void* centerRadius)
 // FUNCTION: 0x004D4FA0
 void Math::Sphere::Set(const __m128* c, const float* r) {
     radius = *r;
-    _mm_store_ps(center, *c);
+    _mm_store_ps(&center.x, *c);
 }
 
 // From src/Core/0x004D4FC0_Math_Sphere_operator.cpp
@@ -48,7 +48,7 @@ Math::Sphere& Math::Sphere::operator=(const Sphere& other)
 
 // From src/Core/0x00559FF0_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x00559FF0
-Math::Sphere::Sphere(const void* center, const void* radius) : center(0)
+Math::Sphere::Sphere(const void* center, const void* radius) : center()
 {
     const float* c = (const float*)center;
     const float* r = (const float*)radius;
