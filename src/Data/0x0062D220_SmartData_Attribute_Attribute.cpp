@@ -15,7 +15,7 @@ public:
 
 class Storage {
 public:
-    Storage(void* v, ObserverNotification* notification) : vec(*static_cast<const std::vector<unsigned int>*>(v)) { notification->observers = 0; }
+    Storage(void* v, ObserverNotification* notification) : vec(*static_cast<const std::vector<unsigned int>*>(v)) {}
     std::vector<unsigned int> vec;
 };
 
