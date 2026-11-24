@@ -3,22 +3,15 @@ void __cdecl operator delete(void*) throw();
 
 #include "XML_Document_Node.h"
 #include "Gff4/FlatRef.h"
+#include "Gff4/FlatFile.h"
+#include "WStringMap.h"
 
 namespace std {
 template<> vector<void*>::vector(unsigned int);
-template<> vector<unsigned int>::vector(unsigned int);
 }
 
 struct NullRef : Gff4::FlatRef {
     NullRef() { file = 0; }
-};
-
-template <class T>
-class WStringMap {
-public:
-    WStringMap(T v);
-    ~WStringMap();
-    int pad[0x0d];
 };
 
 namespace Stub {
@@ -58,17 +51,6 @@ struct RawBuf {
     }
 };
 
-struct File : Gff4::File {
-    File(unsigned int fileType, unsigned int version);
-    ~File();
-    // Storage for the full file object embedded in the converter.
-    unsigned int storage[0x2b];
-};
-
-// The public File view omits the construction and destruction entry points.
-#pragma comment(linker, "/alternatename:??0File@GraphicsStructures@@QAE@II@Z=??0File@Gff4@@QAE@II@Z")
-#pragma comment(linker, "/alternatename:??1File@GraphicsStructures@@QAE@XZ=??1File@Gff4@@QAE@XZ")
-
 class XMLToGff4Converter {
 public:
     XMLToGff4Converter(const char* xml, int size);
@@ -90,11 +72,11 @@ public:
     std::vector<void*> v0a8;
     int unkB8;
     float unkBc;
-    std::vector<unsigned int> v0c0;
+    ECBase::ECDynArray<unsigned int> v0c0;
     int unkD0;
     WStringMap<Gff4::FlatRef> wmap;
-    File f108;
-    File f1b4;
+    Gff4::FlatFile f108;
+    Gff4::FlatFile f1b4;
 };
 }
 

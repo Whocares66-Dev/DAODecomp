@@ -10,22 +10,11 @@ class FlatRef;
 typedef TemplateView FileTemplateView;
 }
 
-// Complete the file API used by the animation schema builder.
-#define AddString(arg) AddString(arg); \
-    int AddSortedTemplate(const unsigned int*); \
-    unsigned int SetRootTemplate(void*); \
-    FlatRef GetRootRef()
 #include "Gff4/FlatRef.h"
-#undef AddString
+#include "Gff4/FlatFile.h"
 
 // The verified template header omits the inline vector cleanup and type-word constructors.
 #include "Gff4/Template.h"
-
-namespace ECBase {
-template<class K, class V> struct ECHashMap {
-    V* Find(const K& key);
-};
-}
 
 namespace Gff4 {
 
@@ -53,17 +42,16 @@ __forceinline void SetStringField(FlatRef& ref, unsigned int id, const ECBase::E
 }
 
 __forceinline FlatRef GetStructListRef(FlatFile* file, unsigned int offset) {
-    typedef ECBase::ECHashMap<unsigned int, unsigned int> TypeMap;
-    TypeMap* types = reinterpret_cast<TypeMap*>(reinterpret_cast<char*>(file) + 0x40);
     FlatRef list;
     list.file = file;
     list.offset = offset;
-    list.field8 = static_cast<unsigned short>(*types->Find(offset));
+    list.field8 = static_cast<unsigned short>(*file->refs.Find(offset));
     return list;
 }
 
 __forceinline FlatRef GetStructListElement(const FlatRef& list, unsigned int i) {
-    unsigned int size = list.file->GetTemplateView(list.field8).GetStructSize();
+    TemplateView view;
+    unsigned int size = list.file->GetTemplateView(&view, list.field8)->GetStructSize();
     FlatRef element;
     element.Set(list.file, list.field8, size * i + 4 + list.offset);
     return element;
@@ -115,12 +103,13 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile* flatFile) {
     node.AddField(0xfbc, Gff4::FieldType(4), 16);
     node.AddField(0xfbd, Gff4::FieldType(4), 20);
     node.AddField(0xfbe, Gff4::FieldType(5), 24);
-    unsigned int type = flatFile->AddSortedTemplate(&node.templateId);
+    unsigned int type = flatFile->AddSortedTemplate(&node);
     Gff4::Template tree(0x65657274);
     tree.AddField(0xfb6, Gff4::FieldType(14));
     Gff4::AddStructList(tree, 0xfb5, type);
     flatFile->SetRootTemplate(&tree);
-    Gff4::FlatRef root = flatFile->GetRootRef();
+    Gff4::FlatRef root;
+    flatFile->GetRootRef(&root);
     unsigned int arrayOffset = flatFile->AllocStructArray(type, nodesA.size(), 0);
     Gff4::FlatRef array = Gff4::GetStructListRef(flatFile, arrayOffset);
     for (unsigned i = 0; i < nodesA.size(); ++i) {

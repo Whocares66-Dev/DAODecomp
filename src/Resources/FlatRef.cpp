@@ -1,4 +1,5 @@
 #include "../../include/Gff4/FlatRef.h"
+#include "Gff4/FlatFile.h"
 #include "Gff4/Field.h"
 
 void __cdecl _invalid_parameter_noinfo();
@@ -46,9 +47,8 @@ void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset) {
 // From src/Resources/0x00569220_Gff4_FlatRef_GetStructListElement.cpp
 // FUNCTION: 0x00569220
 void* Gff4::FlatRef::GetStructListElement(void* out, unsigned int index) {
-    int local[4];
-    TemplateView* tv = file->GetTemplateView(local, field8);
-    unsigned int size = tv->GetStructSize();
+    TemplateView view;
+    unsigned int size = file->GetTemplateView(&view, field8)->GetStructSize();
     ((FlatRef*)out)->Set(file, field8, size * index + 4 + offset);
     return out;
 }
@@ -218,7 +218,7 @@ void* Gff4::FlatRef::GetFieldRef(void* out, void* field) {
 // From src/Resources/0x00A2A9C0_Gff4_FlatRef_GetDataPtr.cpp
 // FUNCTION: 0x00A2A9C0
 void* Gff4::FlatRef::GetDataPtr() {
-    return field8ptr + file->data.Ptr();
+    return field8ptr + (unsigned int)file->data.GetData();
 }
 
 // From src/Resources/0x00A2AA10_Gff4_FlatRef_GetFieldPtr.cpp
@@ -297,7 +297,7 @@ void Gff4::FlatRef::SetStructRefField(Gff4::FieldRef* field, Gff4::FlatRef* targ
 // From src/Resources/0x00A2AE90_Gff4_FlatRef_GetTemplateView.cpp
 // FUNCTION: 0x00A2AE90
 Gff4::TemplateView* Gff4::FlatRef::GetTemplateView(void* out) {
-    file->GetTemplateView(out, index);
+    file->GetTemplateView(static_cast<TemplateView*>(out), index);
     return static_cast<TemplateView*>(out);
 }
 

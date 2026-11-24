@@ -20,6 +20,9 @@ public:
     }
 
     Cursor erase(Cursor* cursor);
+    // out of line (0x008170B0 for <unsigned int, unsigned int>, the address library's ECHashMap<unsigned int,?>::Find):
+    // the found value's address, or the default value's when the key is absent (FlatFile::GetRefAtOffset 0x00A2AEB0)
+    V* Find(const K& key);
 
     __forceinline void Last(Cursor* cursor) {
         cursor->second = false;

@@ -1,22 +1,15 @@
-namespace Gff4 {
-class FlatFile {
-public:
-    void* GetRootRef(void* out);
-};
-class File {
-public:
-    void BuildImage(unsigned int platform, unsigned char** outData, int* outSize);
-};
-}
+#include "Gff4/FlatRef.h"
+#include "Gff4/FlatFile.h"
 
 namespace GraphicsStructures {
 class XMLToGff4Converter {
 public:
     bool BuildPHY(unsigned char** outData, int* outSize, unsigned char* hasPhysics, unsigned int platform);
-    void DefinePHYTemplates(void* flatFile);
-    unsigned char ReadXMLPhysicsNodes(void* node, void* ref);
+    void DefinePHYTemplates(Gff4::FlatFile* flatFile);
+    unsigned char ReadXMLPhysicsNodes(void* node, Gff4::FlatRef* ref);
     void* root;
-    int pad0[0x6d];
+    int pad0[0x6c];
+    Gff4::FlatFile phy;  // +0x1B4 (the constructor 0x005A60D0 builds it as a PHY file)
 };
 }
 
@@ -27,12 +20,11 @@ bool GraphicsStructures::XMLToGff4Converter::BuildPHY(unsigned char** outData, i
     if (root == 0) {
         return false;
     }
-    void* fileRef = (char*)this + 0x1b4;
-    DefinePHYTemplates(fileRef);
-    void* refBuf[3];
-    ((Gff4::FlatFile*)fileRef)->GetRootRef(&refBuf[0]);
-    unsigned char r = ReadXMLPhysicsNodes(root, &refBuf[0]);
+    DefinePHYTemplates(&phy);
+    Gff4::FlatRef ref;
+    phy.GetRootRef(&ref);
+    unsigned char r = ReadXMLPhysicsNodes(root, &ref);
     *hasPhysics = r;
-    ((Gff4::File*)fileRef)->BuildImage(platform, outData, outSize);
+    phy.BuildImage(platform, outData, outSize);
     return true;
 }

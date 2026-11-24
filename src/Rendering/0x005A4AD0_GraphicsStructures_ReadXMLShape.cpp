@@ -2,20 +2,11 @@
 #include "ECBase/ECString.h"
 #include "XML_Document_Node.h"
 #include "Gff4/TypeWord.h"
-#define File FlatRefFileBase
-#define FlatFile FlatRefFlatFileBase
 #include "Gff4/FlatRef.h"
-#undef File
-#undef FlatFile
+#include "Gff4/FlatFile.h"
 #include "Gff4/TemplateView.h"
 namespace Gff4 {
 struct TemporaryView : TemplateView { TemporaryView() {} };
-struct File : FlatRefFileBase {
- unsigned AllocStruct(unsigned, const void*);
-};
-struct FlatFile : FlatRefFlatFileBase {
- FlatRef GetRefAtOffset(unsigned);
-};
 }
 #include "Gff4/TemplateView.h"
 extern ECBase::ECString g_emptyString;
@@ -30,7 +21,7 @@ public:
 };
 // FUNCTION: 0x005A4AD0
 void GraphicsStructures::ReadXMLShape(XML_Document_Node* node, Gff4::FlatRef* ref) {
- Gff4::FlatFile* file = static_cast<Gff4::FlatFile*>(ref->file);
+ Gff4::FlatFile* file = ref->file;
  unsigned type = ParseShapeType(&node->GetAttribute(String(L"Type"),g_emptyString));
  struct { __m128 rotation, position; } vectors; __m128& rotation = vectors.rotation; __m128& position = vectors.position; rotation.m128_f32[0]=0.0; rotation.m128_f32[1]=0.0; rotation.m128_f32[2]=0.0; rotation.m128_f32[3]=1.0;
   position.m128_f32[0]=0.0; position.m128_f32[1]=0.0; position.m128_f32[2]=0.0; position.m128_f32[3]=1.0;
@@ -68,27 +59,27 @@ void GraphicsStructures::ReadXMLShape(XML_Document_Node* node, Gff4::FlatRef* re
  *volume = 0.0;
  switch(type) {
  case 2: {
-  Gff4::FlatRef shape = file->GetRefAtOffset(reinterpret_cast<Gff4::File*>(file)->AllocStruct(unk2FC, 0));
+  Gff4::FlatRef shape; file->GetRefAtOffset(&shape, file->AllocStruct(unk2FC, 0));
   ref->SetStructRefFieldById(0x1b56, &shape);
   ReadXMLShapeBox(node,&shape); break;
  }
  case 3: {
-  Gff4::FlatRef shape = file->GetRefAtOffset(reinterpret_cast<Gff4::File*>(file)->AllocStruct(unk300, 0));
+  Gff4::FlatRef shape; file->GetRefAtOffset(&shape, file->AllocStruct(unk300, 0));
   ref->SetStructRefFieldById(0x1b56, &shape);
   ReadXMLShapeCapsule(node,&shape); break;
  }
  case 1: {
-  Gff4::FlatRef shape = file->GetRefAtOffset(reinterpret_cast<Gff4::File*>(file)->AllocStruct(unk304, 0));
+  Gff4::FlatRef shape; file->GetRefAtOffset(&shape, file->AllocStruct(unk304, 0));
   ref->SetStructRefFieldById(0x1b56, &shape);
   ReadXMLShapeSphere(node,&shape); break;
  }
  case 5: {
-  Gff4::FlatRef shape = file->GetRefAtOffset(reinterpret_cast<Gff4::File*>(file)->AllocStruct(unk308, 0));
+  Gff4::FlatRef shape; file->GetRefAtOffset(&shape, file->AllocStruct(unk308, 0));
   ref->SetStructRefFieldById(0x1b56, &shape);
   ReadPHYMeshShape(node,&shape); break;
  }
  case 4: {
-  Gff4::FlatRef shape = file->GetRefAtOffset(reinterpret_cast<Gff4::File*>(file)->AllocStruct(unk30C, 0));
+  Gff4::FlatRef shape; file->GetRefAtOffset(&shape, file->AllocStruct(unk30C, 0));
   ref->SetStructRefFieldById(0x1b56, &shape);
   StorePHYMeshShapeCookedData(node,&shape); break;
  }

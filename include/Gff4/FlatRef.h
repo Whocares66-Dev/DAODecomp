@@ -7,20 +7,8 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
 namespace Gff4 {
+class FlatFile;  // Gff4/FlatFile.h
 struct FlatListRef;
-struct File {
- unsigned int AllocStructArray(unsigned int, int, const void*);
- TemplateView* GetTemplateView(void*, unsigned int);
- TemplateView GetTemplateView(unsigned int);
-};
-struct Buf : std::vector<unsigned char> { unsigned int Ptr() { if (!empty()) return (unsigned int)&*begin(); return 0; } };
-struct FlatFile : File {
- char pad0[0x2c];
- Buf data;
- int AppendUIntArray(unsigned int, unsigned int*);
- int AddString(void*);
- FlatListRef* GetOffsetFirstRefAt(FlatListRef*, unsigned int);
-};
 struct FieldRef {
  unsigned int unk0;
  union { unsigned int flags; struct { unsigned short index, unk6; }; };
