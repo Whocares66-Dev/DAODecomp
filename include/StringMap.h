@@ -8,15 +8,17 @@
 #include <hash_map>
 #include <utility>
 
-template<class T>
+// K is the key string: std::wstring where the exe's own name says so (Morph), ECBase::ECString for the engine's own
+// maps (TexManager::PendingLoads, keyed by the lowered texture name).
+template<class T, class K = std::wstring>
 class StringMap {
 public:
-    typedef stdext::hash_map<std::wstring, T> Map;
+    typedef stdext::hash_map<K, T> Map;
     typedef std::pair<typename Map::iterator, bool> Cursor;
 
     StringMap(T defaultValue = T());
     ~StringMap();                                // 0x0056A2A0
-    T* FindOrDefault(const std::wstring& key);   // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
+    T* FindOrDefault(const K& key);   // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
 
     // the engine maps' cursor walk (ECHashMap's First/GetValue/Next): ~Morph 0x0056EC40 walks its nodes so, the
     // cursor's copy of the iterator keeping every checked-iterator test the exe makes
@@ -40,6 +42,6 @@ public:
     }
 
     Map map;                                     // +0x00
-    std::wstring name;                           // +0x28 (default-constructed; not read yet)
+    K name;                                      // +0x28 (default-constructed; not read yet)
     T defaultValue;                              // +0x44
 };

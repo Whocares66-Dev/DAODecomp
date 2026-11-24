@@ -1,7 +1,4 @@
-// Texture.h supplies Mutex too; use that declaration for the task header dependency.
-#pragma include_alias(<Multithreading/Mutex.h>, <Graphics/Texture.h>)
-#include "Graphics/Texture.h"
-#include "../../include/TexManager/TextureLoadTask.h"
+#include "TexManager/TextureLoadTask.h"
 
 namespace SmartData {
 class Attribute {
@@ -16,13 +13,13 @@ namespace TexManager {
 class TextureManager {
 public:
     static TextureManager* Get();
-    Multithreading::SynchSafePointer LoadTextureResource(void* name, void* res, int zero, int unk);
+    Multithreading::SynchSafePointer<Graphics::Texture> LoadTextureResource(const ECBase::ECString& name, Resources* res, Multithreading::SynchSafePointer<Graphics::Texture>* existing, int flag);
 };
 }
 
 // From src/Rendering/0x0084A840_TexManager_TextureLoadTask_TextureLoadTask.cpp
 // FUNCTION: 0x0084A840
-TexManager::TextureLoadTask::TextureLoadTask() : Multithreading::Task(5), sync((void*)0), flag40(false) {
+TexManager::TextureLoadTask::TextureLoadTask() : Multithreading::Task(5), texture(0), done(false) {
 }
 
 // From src/Rendering/0x0084A8C0_TexManager_TextureLoadTask_TextureLoadTask.cpp
@@ -38,20 +35,16 @@ int TexManager::TextureLoadTask::Execute(float unused) {
     }
     if (res.State() == 2) {
         TexManager::TextureManager* tm = TexManager::TextureManager::Get();
-        Multithreading::SynchSafePointer local = tm->LoadTextureResource(&text, &res, 0, unk3C);
+        Multithreading::SynchSafePointer<Graphics::Texture> local = tm->LoadTextureResource(name, &res, 0, flag);
         if (local.target != 0) {
-            Stub* s = (Stub*)((Stub*)&local)->GetDword_0x0();
-            *((unsigned char*)s + 8) = 0;
-            Graphics::Texture* t = (Graphics::Texture*)((Stub*)&sync)->GetDword_0x0();
-            t->LockMutex();
-            int v = ((SmartData::Attribute*)((Stub*)&local)->GetDword_0x0())->Get();
-            ((Stub*)((Stub*)&sync)->GetDword_0x0())->SetDword_0xC(v);
-            s = (Stub*)((Stub*)&sync)->GetDword_0x0();
-            *((unsigned char*)s + 8) = 1;
-            Multithreading::Mutex* m = (Multithreading::Mutex*)((Stub*)&sync)->GetDword_0x0();
-            m->Unlock();
+            local.Get()->ownsNative = false;
+            texture.Get()->LockMutex();
+            int v = ((SmartData::Attribute*)local.Get())->Get();
+            ((Stub*)texture.Get())->SetDword_0xC(v);
+            texture.Get()->ownsNative = true;
+            texture.Get()->UnlockMutex();
         }
     }
-    flag40 = true;
+    done = true;
     return 3;
 }

@@ -1,21 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/Mutex.h"
-namespace Multithreading {
-class SynchSafePointerListBase {
-public:
-    SynchSafePointerListBase();
-    virtual ~SynchSafePointerListBase();
-    virtual bool IsUnreferenced();
-    int strongCount;
-    int pad[12];
-};
-template <class T> class SynchSafePointerList : public virtual SynchSafePointerListBase {
-public:
-    SynchSafePointerList();
-    ~SynchSafePointerList();
-};
-}
+#include "Multithreading/SynchSafePointerList.h"
 namespace Graphics {
 
 class NativeTexture;

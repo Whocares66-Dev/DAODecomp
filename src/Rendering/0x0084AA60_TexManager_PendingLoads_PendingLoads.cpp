@@ -1,24 +1,11 @@
 // Candidate for 0x0084AA60 TexManager::PendingLoads::PendingLoads.
 
-#include "TexManager/TextureLoadTaskPool.h"  // verified class header (tools/adopt.py)
-class StringMap {
-public:
-    int pad0[0x12];
-    StringMap(int pred);
-    ~StringMap();
-};
+#include "TexManager/PendingLoads.h"
 
-namespace TexManager {
-
-
-class PendingLoads : public StringMap {
-public:
-    PendingLoads();
-    TextureLoadTaskPool pool;
-};
-}
+// Out of line in the exe (0x0084A7D0).
+template<> StringMap<TexManager::TextureLoadTask*, ECBase::ECString>::StringMap(TexManager::TextureLoadTask* defaultValue);
 
 // FUNCTION: 0x0084AA60
-TexManager::PendingLoads::PendingLoads() : StringMap(0), pool(0x400)
+TexManager::PendingLoads::PendingLoads() : StringMap<TextureLoadTask*, ECBase::ECString>(0), pool(0x400)
 {
 }

@@ -1,22 +1,18 @@
-#include <TexManager/TextureLoadTaskPool.h>
-// The pool header already supplies its embedded Mutex declaration.
-#pragma include_alias(<Multithreading/Mutex.h>, <TexManager/TextureLoadTaskPool.h>)
+#include "TexManager/TextureLoadTaskPool.h"
 #include "Multithreading/ScopedLock.h"
+#include <new>
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-
-class Core {
-public:
-    template<class T> unsigned int VectorIndexOf(T* value);
-};
-
-class VirtualTask {
-public:
-    virtual void Release(int flags);
-};
-
-
+// Out of line in the exe (0x0067D390, one folded body for every 4-byte-element vector): the destructor's loop calls it
+// for the blocks. Declared for an element type nothing else here uses, so the other vectors' size() stays inline.
+template<> std::vector<int>::size_type std::vector<int>::size() const;
+// Out of line (0x006F1340, the pointer vectors' push_back): the call keeps the argument's slot in memory.
+template<> void std::vector<void*>::push_back(void* const&);
+static inline unsigned int OutOfLineSize(const ECBase::ECDynArray<void*>& v)
+{
+    return reinterpret_cast<const std::vector<int>&>(v).size();
+}
 
 // From src/Rendering/0x00849C80_TexManager_TextureLoadTaskPool_Free.cpp
 // FUNCTION: 0x00849C80
@@ -24,17 +20,17 @@ void TexManager::TextureLoadTaskPool::Free(void **ptr)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = ((Core*)&freeList)->VectorIndexOf<unsigned int>((unsigned int*)ptr);
+    unsigned int idx = freeList.IndexOf(*(unsigned int*)ptr);
     if (idx == 0xffffffff) {
         return;
     }
     if (idx >= (unsigned int)unk20) {
         return;
     }
-    ((VirtualTask*)*ptr)->Release(0);
+    ((TextureLoadTask*)*ptr)->~TextureLoadTask();
     unk20 = unk20 - 1;
     freeList[idx] = freeList[unk20];
-    freeList[unk20] = *ptr;
+    freeList[unk20] = (unsigned int)*ptr;
     *ptr = 0;
     return;
 }
@@ -44,12 +40,7 @@ void TexManager::TextureLoadTaskPool::Free(void **ptr)
 void TexManager::TextureLoadTaskPool::FreeAll()
 {
     for (unsigned int i = 0; i < (unsigned int)unk20; ++i) {
-        void** ptr;
-        if (i < freeList.size()) {
-            ptr = (void**)(freeList.first + i);
-        } else {
-            ptr = &std::vector<void*>::s_default;
-        }
+        void** ptr = (void**)freeList.GetOrDefault(i);
         Free(ptr);
     }
     unk20 = 0;
@@ -61,11 +52,11 @@ TexManager::TextureLoadTaskPool::~TextureLoadTaskPool()
 {
     FreeAll();
     unsigned int i = 0;
-    if (blocks.size() > 0) {
+    if (OutOfLineSize(blocks) > 0) {
         do {
-            ::operator delete((void*)blocks.At(i));
+            ::operator delete(*blocks.GetOrDefault(i));
             ++i;
-        } while (i < blocks.size());
+        } while (i < OutOfLineSize(blocks));
     }
 }
 
@@ -82,28 +73,29 @@ bool TexManager::TextureLoadTaskPool::AddBlock(unsigned int count)
         return false;
     }
     reinterpret_cast<void*&>(count) = (void*)block;
-    ((std::vector<void*>&)blocks).push_back(reinterpret_cast<void*&>(count));
-    std::vector<unsigned int>& list = (std::vector<unsigned int>&)freeList;
-    unsigned int idx = ((const std::vector<unsigned int>&)list).size();
-    list.resize(idx + n);
+    blocks.push_back(reinterpret_cast<void*&>(count));
+    ECBase::ECDynArray<unsigned int>& list = freeList;
+    unsigned int idx = list.size();
+    list.Resize(idx + n);
     if (n > 0) {
-    count = idx * 4;
-    do {
-        void** slot;
-        if (list.first == 0 || idx >= ((const std::vector<unsigned int>&)list).size()) {
-            slot = &std::vector<void*>::s_default;
-        } else {
-            slot = (void**)list.first;
+        count = idx * 4;
+        do {
+            unsigned int* slot;
+            unsigned int* first = list.RawFirst();
+            if (first == 0 || idx >= (unsigned int)(list.RawLast() - first)) {
+                slot = &ECBase::ECDynArray<unsigned int>::s_default;
+            } else {
+                slot = first;
+                _ReadWriteBarrier();
+                (char*&)slot += count;
+            }
             _ReadWriteBarrier();
-            (char*&)slot += count;
-        }
-        _ReadWriteBarrier();
-        count += 4;
-        *slot = (void*)block;
-        ++idx;
-        block += 0x48;
-        --n;
-    } while (n != 0);
+            count += 4;
+            *slot = (unsigned int)block;
+            ++idx;
+            block += 0x48;
+            --n;
+        } while (n != 0);
     }
     return true;
 }
@@ -119,7 +111,7 @@ void* TexManager::TextureLoadTaskPool::Alloc()
         unsigned int idx = unk20;
         if (idx < count) {
             unk20 = idx + 1;
-            result = freeList[idx];
+            result = (void*)freeList[idx];
         } else {
             if (count <= 1) {
                 count = 1;
@@ -127,7 +119,7 @@ void* TexManager::TextureLoadTaskPool::Alloc()
             if (AddBlock(count)) {
                 idx = unk20;
                 unk20 = idx + 1;
-                result = freeList[idx];
+                result = (void*)*(unsigned int*)freeList.At(idx);
             }
         }
         lock.Unlock();
@@ -146,7 +138,7 @@ TexManager::TextureLoadTaskPool::TextureLoadTaskPool(unsigned int initialCount) 
 
 // From src/Rendering/0x0084AC60_TexManager_TextureLoadTaskPool_AllocateTask.cpp
 // FUNCTION: 0x0084AC60
-void* TexManager::TextureLoadTaskPool::AllocateTask()
+TexManager::TextureLoadTask* TexManager::TextureLoadTaskPool::AllocateTask()
 {
     TextureLoadTask* t = (TextureLoadTask*)Alloc();
     if (t) {
