@@ -1,4 +1,21 @@
 #include "../../include/D3DDriver/D3DTextureVolume.h"
+#include "D3DDriver/D3DStateCache.h"
+#include "Graphics/MemoryFootprintTally.h"
+
+namespace D3DDriver { inline D3DTextureMixIn::~D3DTextureMixIn() {} }
+
+// The same code as D3DTextureCubeMap's (0x00874A00, 0x00874A60): the linker kept one copy for both tables.
+void D3DDriver::D3DTextureVolume::BindToStage(int stage)
+{
+    stateCache->SetTexture(stage, GetBaseTexture(), false);
+}
+
+void D3DDriver::D3DTextureVolume::BindToStageIfValid(int stage)
+{
+    if (stage >= 0) {
+        stateCache->SetTexture(stage, GetBaseTexture(), false);
+    }
+}
 
 // From src/Rendering/0x00874A90_D3DDriver_D3DTextureVolume_Lock.cpp
 // FUNCTION: 0x00874A90
@@ -98,11 +115,8 @@ void D3DDriver::D3DTextureVolume::OnDeviceLost(int unused)
 // FUNCTION: 0x00876160
 void D3DDriver::D3DTextureVolume::CollectResourceFootprint(Graphics::MemoryFootprintTally* tally)
 {
-    typedef void (__thiscall *GetFootprintFn)(void* self, int* a, int* b);
     int lo;
     int hi;
-    void** footprintVftable = (void**)((char*)this + 4);
-    GetFootprintFn fn = (GetFootprintFn)(*(void***)footprintVftable)[1];
-    fn(footprintVftable, &hi, &lo);
-    tally->Add(d3dTexture, lo);
+    GetMemoryFootprint(&hi, &lo);
+    tally->Add(reinterpret_cast<unsigned int>(d3dTexture), lo);
 }

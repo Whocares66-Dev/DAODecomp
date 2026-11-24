@@ -1,13 +1,7 @@
 #include <d3d9.h>
+#include "D3DDriver/D3DTexture2D.h"
 HRESULT __stdcall D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9*, const void*, unsigned, unsigned, unsigned, unsigned, unsigned, D3DFORMAT, D3DPOOL, unsigned, unsigned, D3DCOLOR, void*, void*, IDirect3DTexture9**);
 namespace D3DDriver {
-class D3DGraphicsDriver;
-class D3DTexture2D {
-    char pad[0x68];
-public:
-    D3DTexture2D(IDirect3DTexture9*, unsigned, unsigned, int, int, D3DFORMAT, int, int, D3DGraphicsDriver*);
-    void SetFormat(int);
-};
 class D3DGraphicsDriver {
 public:
     char pad[0x100];

@@ -1,4 +1,5 @@
 #include "../../include/Graphics/Texture2D.h"
+#include <new>
 
 
 __declspec(noinline) Graphics::TextureInternal::TextureInternal()
@@ -25,17 +26,17 @@ void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
 // From src/Rendering/0x00554510_Graphics_Texture2D_LockSystemCopy.cpp
 // FUNCTION: 0x00554510
-void Graphics::Texture2D::LockSystemCopy(int level, int *rect, int *lockedRect) {
-    int size = (int)GetCurrentScene() * vf14() * vf10();
+void Graphics::Texture2D::GetDynamicData(int level, int *rect, LockedRect *locked) {
+    int size = GetBytesPerPixel() * GetHeight() * GetWidth();
     if (systemCopy == 0) {
         systemCopy = ::operator new(size);
     }
-    lockedRect[0] = (int)GetCurrentScene() * vf10();
-    int t1 = (int)GetCurrentScene() * rect[0] + rect[1] * lockedRect[0];
-    lockedRect[1] = (int)systemCopy + t1;
-    int s2 = (int)GetCurrentScene() * rect[0];
-    int d = (rect[3] - rect[1]) * lockedRect[0] - s2;
-    lockedSpan = ((int)GetCurrentScene() * rect[2] - lockedRect[0]) + d;
+    locked->pitch = GetBytesPerPixel() * GetWidth();
+    int t1 = GetBytesPerPixel() * rect[0] + rect[1] * locked->pitch;
+    locked->bits = (char*)systemCopy + t1;
+    int s2 = GetBytesPerPixel() * rect[0];
+    int d = (rect[3] - rect[1]) * locked->pitch - s2;
+    lockedSpan = (GetBytesPerPixel() * rect[2] - locked->pitch) + d;
 }
 
 // From src/Rendering/0x005545C0_Graphics_Texture2D_UnlockTopLevel.cpp
@@ -56,7 +57,7 @@ Graphics::Texture2D::Texture2D()
 
 // From src/Rendering/0x005547D0_Graphics_Texture2D_Texture2D.cpp
 // FUNCTION: 0x005547D0
-Graphics::Texture2D::~Texture2D() throw() {
+Graphics::Texture2D::~Texture2D() {
     ::operator delete(systemCopy);
     systemCopy = 0;
 }
@@ -64,9 +65,9 @@ Graphics::Texture2D::~Texture2D() throw() {
 // From src/Rendering/0x00554800_Graphics_Texture2D_WriteLevel.cpp
 // FUNCTION: 0x00554800
 bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused) {
-    int width = vf10() >> level;
-    int height = vf14() >> level;
-    void *scene = GetCurrentScene();
+    int width = GetWidth() >> level;
+    int height = GetHeight() >> level;
+    int scene = GetBytesPerPixel();
     LockedRect lr;
     int rect[4];
     rect[1] = 0;
@@ -78,7 +79,7 @@ bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused) {
         UnlockLevel(level);
         return false;
     }
-    memcpy(lr.bits, src, (int)scene * height * width);
+    memcpy(lr.bits, src, scene * height * width);
     UnlockLevel(level);
     return true;
 }
@@ -94,15 +95,15 @@ bool Graphics::Texture2D::ReadRect(int *rect, void *buffer, int level, int unuse
     int* lockRect = (int*)lockRectBuf;
     lockRect[1] = 0;
     lockRect[0] = 0;
-    lockRect[3] = self->vf14();
-    lockRect[2] = self->vf10();
+    lockRect[3] = self->GetHeight();
+    lockRect[2] = self->GetWidth();
     self->LockLevel(lvl, lockRect, &lr, 0);
     void* bits = lr.bits;
     if (bits == 0) {
         self->UnlockLevel(lvl);
         return false;
     }
-    int pixel = (int)self->GetCurrentScene();
+    int pixel = self->GetBytesPerPixel();
     int count = (rect[2] - rect[0] + 1) * pixel;
     std::wstring text;
     for (int y = rect[1]; y <= rect[3]; ++y) {
@@ -123,15 +124,15 @@ bool Graphics::Texture2D::WriteRect(int *rect, void *buffer, int level, int unus
     LockedRect lr;
     area[1] = zero;
     area[0] = zero;
-    area[3] = (vf14() >> mip) - 1;
-    area[2] = (vf10() >> mip) - 1;
+    area[3] = (GetHeight() >> mip) - 1;
+    area[2] = (GetWidth() >> mip) - 1;
     LockLevel(mip, area, &lr, 0);
     void* bits = lr.bits;
     if (bits == 0) {
         UnlockLevel(mip);
         return false;
     }
-    int scene = (int)GetCurrentScene();
+    int scene = GetBytesPerPixel();
     int count = (rect[2] - rect[0] + 1) * scene;
     int y = rect[1];
     if (y <= rect[3]) {
@@ -166,7 +167,7 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int 
 
     int sourcePitch = source.pitch;
     int destinationPitch = destination.pitch;
-    int bytesPerUnit = (int)GetCurrentScene();
+    int bytesPerUnit = GetBytesPerPixel();
     int height = srcRect[3] - srcRect[1];
     int width = srcRect[2] - srcRect[0];
     if (format == 0x16 || format == 0x17 || format == 0x18 ||
@@ -190,13 +191,13 @@ bool Graphics::Texture2D::LockTopLevel(int *width, int *height, int *pitch, void
     int rect[4];
     rect[1] = 0;
     rect[0] = 0;
-    rect[3] = vf14();
-    rect[2] = vf10();
+    rect[3] = GetHeight();
+    rect[2] = GetWidth();
     LockLevel(0, rect, &lr, 0);
     if (lr.bits != 0) {
         *bits = lr.bits;
-        *width = vf10();
-        *height = vf14();
+        *width = GetWidth();
+        *height = GetHeight();
         *pitch = lr.pitch;
         return true;
     }

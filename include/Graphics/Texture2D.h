@@ -1,55 +1,30 @@
 #pragma once
-#include "General/Token.h"
-#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/TextureInternal.h"
 #include "Graphics/LockedRect.h"
-#include <string.h>
 
 namespace Graphics {
 
-class Texture2D;
-class TextureInternal : public General::Token, public IMemoryFootprint {
-public:
-    virtual void Get();
-    virtual void BindToStageIfValid() = 0;
-    virtual void BindToStage() = 0;
-    virtual int vf10();
-    virtual int vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void* GetCurrentScene() = 0;
-    virtual void vf2C();
-    virtual bool WriteLevel(void*, int, int);
-    virtual bool ReadRect(int*, void*, int, int);
-    virtual bool WriteRect(int*, void*, int, int);
-    virtual bool CopyRectFrom(Texture2D*, int*, int*, int, int);
-    virtual bool LockTopLevel(int*, int*, int*, void**);
-    virtual bool UnlockTopLevel();
-    virtual void vf48();
-    virtual void CollectResourceFootprint() = 0;
-    virtual void HasDeviceTexture() = 0;
-    virtual ~TextureInternal() throw();
-    TextureInternal();
-    int pad8; int kind; int format; void* nativeTexture; int registeredMemory; bool flag1C; void* mutex;
-};
+// 0x2C bytes. vftable 0x00AF8BD4 (23 slots), the IMemoryFootprint table at +4 0x00AF8BC4; constructor 0x00554790.
 class Texture2D : public TextureInternal {
 public:
-    Texture2D();
-    virtual void LockLevel(int level, int* rect, LockedRect* lr, int unused) = 0;
-    virtual void UnlockLevel(int level) = 0;
-    virtual ~Texture2D() throw();
-    virtual int vf10() = 0;
-    virtual int vf14() = 0;
-    virtual void vf24() = 0;
-    virtual bool WriteLevel(void*, int, int);
-    virtual bool ReadRect(int*, void*, int, int);
-    virtual bool WriteRect(int*, void*, int, int);
-    virtual bool CopyRectFrom(Texture2D*, int*, int*, int, int);
-    virtual bool LockTopLevel(int*, int*, int*, void**);
-    virtual bool UnlockTopLevel();
-    void LockSystemCopy(int, int*, int*);
-    void* systemCopy;
-    int lockedSpan;
+    Texture2D();                                       // 0x00554790
+    virtual ~Texture2D();                              // 0x005547D0
+    virtual int GetWidth() = 0;                        // slot 4
+    virtual int GetHeight() = 0;                       // slot 5
+    virtual int GetPool() = 0;                         // slot 9
+    virtual bool WriteLevel(void* src, int level, int unused);                    // slot 12, 0x00554800
+    virtual bool ReadRect(int* rect, void* buffer, int level, int unused);        // slot 13, 0x005548C0
+    virtual bool WriteRect(int* rect, void* buffer, int level, int unused);       // slot 14, 0x00554A10
+    virtual bool CopyRectFrom(Texture2D* source, int* sourceRect, int* destinationRect, int level,
+                              int unused);             // slot 15, 0x00554B10
+    virtual bool LockTopLevel(int* width, int* height, int* pitch, void** bits);  // slot 16, 0x00554C50
+    virtual bool UnlockTopLevel();                     // slot 17, 0x005545C0
+    virtual void LockLevel(int level, int* rect, LockedRect* locked, unsigned flags) = 0;  // slot 21
+    virtual void UnlockLevel(int level) = 0;           // slot 22
+
+    void GetDynamicData(int level, int* rect, LockedRect* locked);  // 0x00554510
+
+    void* systemCopy;   // +0x24
+    int lockedSpan;     // +0x28
 };
 }

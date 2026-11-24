@@ -35,8 +35,7 @@ int TexManager::GetTextureWidth(void* name)
   SmartData::Attribute* a = local.operator->();
   Graphics::TextureInternal* src = a->Get();
   if (src) {
-   typedef int (__thiscall *GetWidth)(Graphics::TextureInternal*);
-   return reinterpret_cast<GetWidth>((*reinterpret_cast<void***>(src))[4])(src);
+   return src->GetWidth();
   }
   return -1;
  }

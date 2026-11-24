@@ -1,5 +1,4 @@
-struct IDirect3DTexture9;
-struct IDirect3DDevice9;
+#include "D3DDriver/D3DTexture2D.h"
 
 namespace D3DDriver {
 
@@ -8,27 +7,13 @@ public:
     static D3DGraphicsDriverManager* Get();
 };
 
-class D3DTexture2D {
-public:
-    int pad0[0x11];
-    int width;                        // +0x44
-    int height;                       // +0x48
-    IDirect3DTexture9* deviceTexture; // +0x4C
-    unsigned usage;                   // +0x50
-    unsigned format;                  // +0x54
-    int pad1;                         // +0x58
-    int poolOrKind;                   // +0x5C
-
-    void UnlockLevel(int level);
-};
-
 void* GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9* device);
 }
 
 // FUNCTION: 0x00876450
 void D3DDriver::D3DTexture2D::UnlockLevel(int level)
 {
-    if (poolOrKind == 0) {
+    if (pool == 0) {
         int w = width >> level;
         int h = height >> level;
         if ((unsigned)w <= 0) {

@@ -23,11 +23,6 @@ public:
 
 }
 
-class Stub {
-public:
-    void SetDword_0x10(unsigned v);
-};
-
 static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned& p)
 {
     int a = f & 1;
@@ -53,6 +48,6 @@ D3DDriver::D3DTextureCubeMap* D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap
     device->CreateCubeTexture(edge, levels, usage, (D3DFORMAT)format, (D3DPOOL)p, reinterpret_cast<IDirect3DCubeTexture9**>(&tex), 0);
     unsigned bpp = s_formatElementSize[fmt];
     D3DTextureCubeMap* result = new D3DTextureCubeMap(tex, edge, levels, usage, format, bpp, pool, this);
-    ((Stub*)result)->SetDword_0x10(fmt);
+    result->SetFormat(fmt);
     return result;
 }

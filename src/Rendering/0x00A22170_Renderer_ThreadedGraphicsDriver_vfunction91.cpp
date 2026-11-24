@@ -1,14 +1,5 @@
 // Candidate for 0x00A22170 Renderer::ThreadedGraphicsDriver::vfunction91.
-
-// Texture2D.h carries a separate legacy base declaration. Isolate its
-// duplicate types so both published headers can be used in this translation unit.
-#define TextureInternal Texture2DHeaderTextureInternal
-// The address library names this operation GetDynamicData.
-#define LockSystemCopy GetDynamicData
 #include "Graphics/Texture2D.h"
-#undef LockSystemCopy
-#undef TextureInternal
-#include "Graphics/TextureInternal.h"
 
 namespace Renderer {
 
@@ -23,6 +14,5 @@ public:
 void Renderer::ThreadedGraphicsDriver::vfunction91(void *texture, void *a2, void *a3, void *a4, void *a5)
 {
     ((Graphics::TextureInternal *)texture)->LockMutex();
-    ((Graphics::Texture2D *)texture)->GetDynamicData((int)a2, (int *)a3, (int *)a4);
+    ((Graphics::Texture2D *)texture)->GetDynamicData((int)a2, (int *)a3, (Graphics::LockedRect *)a4);
 }
-

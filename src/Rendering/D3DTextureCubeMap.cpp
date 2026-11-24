@@ -1,4 +1,6 @@
 #include "../../include/D3DDriver/D3DTextureCubeMap.h"
+#include "D3DDriver/D3DStateCache.h"
+#include "Graphics/MemoryFootprintTally.h"
 
 typedef int (__stdcall *CreateCubeTextureFn)(IDirect3DDevice9* self, unsigned edgeLength, unsigned levels,
                                              unsigned usage, unsigned format, unsigned pool,
@@ -36,6 +38,22 @@ __forceinline unsigned CubeFaceFlags(unsigned a)
 
 namespace D3DDriver {
 void* GetScratchTexture(int w, int h, unsigned format, void* device);
+}
+
+// BindToStage and BindToStageIfValid compile the same for D3DTextureVolume (D3DTextureVolume.cpp); the linker kept
+// one copy of each for both tables.
+// FUNCTION: 0x00874A00
+void D3DDriver::D3DTextureCubeMap::BindToStage(int stage)
+{
+    stateCache->SetTexture(stage, GetBaseTexture(), false);
+}
+
+// FUNCTION: 0x00874A60
+void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
+{
+    if (stage >= 0) {
+        stateCache->SetTexture(stage, GetBaseTexture(), false);
+    }
 }
 
 // From src/Rendering/0x00874B90_D3DDriver_D3DTextureCubeMap_CreateDeviceTexture.cpp
@@ -116,7 +134,7 @@ void D3DDriver::D3DTextureCubeMap::CollectResourceFootprint(Graphics::MemoryFoot
     int a;
     int b;
     GetMemoryFootprint(&a, &b);
-    tally->Add(deviceTexture, b);
+    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), b);
 }
 
 // From src/Rendering/0x00876350_D3DDriver_D3DTextureCubeMap_LockFace.cpp

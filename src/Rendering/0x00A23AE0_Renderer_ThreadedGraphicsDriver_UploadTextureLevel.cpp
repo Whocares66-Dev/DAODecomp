@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
-#include "Graphics/TextureInternal.h"  // verified class header (tools/adopt.py)
+#include "Graphics/Texture2D.h"
 
 namespace Graphics {
 class GraphicsDriver {
@@ -33,10 +33,10 @@ public:
 // FUNCTION: 0x00A23AE0
 void Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data)
 {
-    Graphics::TextureInternal* tex = (Graphics::TextureInternal*)texture;
-    ((Graphics::TextureInternal*)texture)->UnlockMutex();
+    Graphics::Texture2D* tex = (Graphics::Texture2D*)texture;
+    tex->UnlockMutex();
     GraphicsCommandRing* ring = commandRing;
-    int extra = *(int*)(tex->sourceStorage + 4);
+    int extra = tex->lockedSpan;
     ring->freeBytes -= 0x24;
     if (ring->freeBytes <= 0) {
         g_graphics->WaitForRenderThread();

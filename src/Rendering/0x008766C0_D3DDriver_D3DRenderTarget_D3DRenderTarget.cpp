@@ -54,10 +54,7 @@ public:
 };
 }
 
-class D3DTexture2D {
-public:
-    int pad0[1];
-};
+namespace D3DDriver { class D3DTexture2D; }
 
 
 

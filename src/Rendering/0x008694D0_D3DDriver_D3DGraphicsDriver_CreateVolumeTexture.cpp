@@ -3,11 +3,6 @@
 namespace D3DDriver { class D3DGraphicsDriver; }
 #include "D3DDriver/D3DTextureVolume.h"  // verified class header (tools/adopt.py)
 
-class Stub {
-public:
-    void SetDword_0x10(int v);
-};
-
 namespace Graphics {
 class GraphicsDriver {
 public:
@@ -88,7 +83,7 @@ D3DDriver::D3DTextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTexture(u
     device->CreateVolumeTexture(width, height, depth, levels, bits, d3dFmt, D3DPOOL_MANAGED, &d3dTex, 0);
     usage = s_formatElementSize[format];
     D3DTextureVolume* obj = new D3DTextureVolume(d3dTex, width, height, depth, levels, d3dFmt, usage, this);
-    ((Stub*)obj)->SetDword_0x10(format);
+    obj->SetFormat(format);
     return obj;
 }
 
