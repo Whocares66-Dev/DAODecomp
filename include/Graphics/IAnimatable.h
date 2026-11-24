@@ -1,48 +1,55 @@
 #pragma once
+// Graphics::IAnimatable: GraphicsStructures::Object's first base (at +0). Its own vftable 0x00AF80C4 is all pure; the
+// slots are Object's primary table 0x00AF85DC slots 1-40, named by the address library, with the signatures their
+// matched Object units compile to (dev/2026-11-23-objectnode-cluster.md). "void*" parameters are not settled yet.
+namespace ECBase { class ECString; template<class T> class ECDynArray; }
+namespace Math { class Vector4f; }
+namespace Animation { class ModelAnimationTree; class AnimationTree; }
+namespace GraphicsStructures { class ObjectNode; class Dependency; }
 
 namespace Graphics {
 class IAnimatable {
 public:
-    virtual ~IAnimatable();
-    virtual void slot01() = 0;
-    virtual void slot02() = 0;
-    virtual void slot03() = 0;
-    virtual void slot04() = 0;
-    virtual void slot05() = 0;
-    virtual void slot06() = 0;
-    virtual void slot07() = 0;
-    virtual void slot08() = 0;
-    virtual void slot09() = 0;
-    virtual void slot10() = 0;
-    virtual void slot11() = 0;
-    virtual void slot12() = 0;
-    virtual void slot13() = 0;
-    virtual void slot14() = 0;
-    virtual void slot15() = 0;
-    virtual void slot16() = 0;
-    virtual void slot17() = 0;
-    virtual void slot18() = 0;
-    virtual void slot19() = 0;
-    virtual void slot20() = 0;
-    virtual void slot21() = 0;
-    virtual void slot22() = 0;
-    virtual void slot23() = 0;
-    virtual void slot24() = 0;
-    virtual void slot25() = 0;
-    virtual void slot26() = 0;
-    virtual void slot27() = 0;
-    virtual void slot28() = 0;
-    virtual void slot29() = 0;
-    virtual void slot30() = 0;
-    virtual void slot31() = 0;
-    virtual void slot32() = 0;
-    virtual void slot33() = 0;
-    virtual void slot34() = 0;
-    virtual void slot35() = 0;
-    virtual void slot36() = 0;
-    virtual void slot37() = 0;
-    virtual void slot38() = 0;
-    virtual void slot39() = 0;
-    virtual void slot40() = 0;
+    virtual ~IAnimatable();                                                                                        // slot  0
+    virtual void vfunction1(void* array) = 0;                                                                      // slot  1, 0x005494F0
+    virtual int GetAnimationTask() = 0;                                                                            // slot  2, 0x0054F660
+    virtual void UpdateAnimationNow() = 0;                                                                         // slot  3, 0x00549600
+    virtual GraphicsStructures::ObjectNode* FindNodeByName(const ECBase::ECString* name) = 0;                      // slot  4, 0x005426A0
+    virtual Animation::ModelAnimationTree* FindAnimationTree(ECBase::ECString* treeName) = 0;                      // slot  5, 0x005485E0
+    virtual bool AddAnimationTree(void* animationTree) = 0;  /* a SynchSafePointer<AnimationTree> by value, ret 8 */   // slot  6, 0x0054D230
+    virtual bool RemoveAnimationTree(const void* name) = 0;                                                        // slot  7, 0x0054D320
+    virtual bool PlayAnimationNode(void* treeName, void* nodeName, float speed, float startTime) = 0;              // slot  8, 0x005486C0
+    virtual bool StopAnimationNode(const void* treeName, const ECBase::ECString& nodeName) = 0;                    // slot  9, 0x00546EB0
+    virtual bool SetAnimationNodeSpeed(const void* treeName, const void* nodeName, float speed) = 0;               // slot 10, 0x00546F00
+    virtual void SetAnimationScale(float scale) = 0;                                                               // slot 11, 0x00542680
+    virtual void SetAnimationScaleVector(const Math::Vector4f* scale) = 0;                                         // slot 12, 0x0054F7C0
+    virtual int* GetAnimationScaleVector() = 0;                                                                    // slot 13, 0x0054F7E0
+    virtual bool SeekAnimationNode(const void* treeName, const void* nodeName, float time, int flag) = 0;          // slot 14, 0x00546F40
+    virtual float GetAnimationNodeTime(const void* treeName, const void* nodeName) = 0;                            // slot 15, 0x00546F90
+    virtual void PlayAnimationNodes() = 0;                                                                         // slot 16, 0x00548730 (signature not settled)
+    virtual bool StopAnimationNodes(const void* treeName, const ECBase::ECDynArray<ECBase::ECString>* nodeNames) = 0; // slot 17, 0x00546FD0
+    virtual bool SetAnimationNodeWeight(const void* treeName, const ECBase::ECString& nodeName, float weight, float second) = 0; // slot 18, 0x00547090
+    virtual bool SetAnimationNodeWeightEased(const void* treeName, const void* nodeName, float weight, float second) = 0; // slot 19, 0x005470E0
+    virtual bool SetAnimationNodeWeightCurve(const void* treeName, const void* nodeName, unsigned int a, unsigned int b) = 0; // slot 20, 0x00547130
+    virtual float GetAnimationNodeWeight(const void* treeName, const ECBase::ECString& nodeName) = 0;              // slot 21, 0x005471C0
+    virtual bool SetAnimationNodeNotifyTime(const void* treeName, const void* nodeName, float time) = 0;           // slot 22, 0x00547170
+    virtual void* GetAnimationNodeClipName(void* treeName, void* nodeName) = 0;                                    // slot 23, 0x00549D80
+    virtual void RemoveAllAnimationTrees() = 0;                                                                    // slot 24, 0x0054D4A0
+    virtual void UpdatePhase(double t, unsigned int phase) = 0;                                                    // slot 25, 0x00546B90
+    virtual void slot26() = 0;                                                                                     // slot 26, 0x0052AE60 (signature not settled)
+    virtual float GetClipLength(ECBase::ECString* name, const void* param) = 0;                                    // slot 27, 0x00547210
+    virtual bool IsAnimationNodeAdditive(const void* clipName, const void* treeName) = 0;                          // slot 28, 0x005472E0
+    virtual bool IsAnimationNodeOverride(const void* clipName, const void* treeName) = 0;                          // slot 29, 0x005473C0
+    virtual bool IsAnimationNodeLooping(const void* clipName, const void* treeName) = 0;                           // slot 30, 0x005474A0
+    virtual void slot31() = 0;                                                                                     // slot 31, 0x004431A0 (signature not settled)
+    virtual bool HasAnimationNode(const ECBase::ECString& treeName, const ECBase::ECString& nodeName) = 0;         // slot 32, 0x00546C50
+    virtual void AddDependent(unsigned int dependency) = 0;                                                        // slot 33, 0x0054DCA0
+    virtual void RemoveDependent(GraphicsStructures::Dependency* dependency) = 0;                                  // slot 34, 0x0054A2B0
+    virtual void SetApplyAnimationTrees(bool value) = 0;                                                           // slot 35, 0x0054F6D0
+    virtual void SetAnimationSpeed(double speed) = 0;                                                              // slot 36, 0x0054F830
+    virtual bool IsVisible() = 0;                                                                                  // slot 37, 0x0054F6B0
+    virtual bool TakeNewOrSwappedFlag() = 0;                                                                       // slot 38, 0x00542A70
+    virtual void ResetHeadBaseNodeToRest() = 0;                                                                    // slot 39, 0x00543410 (signature not settled)
+    virtual int CountPlayingAnimationEntries() = 0;                                                                // slot 40, 0x00546A70
 };
 }
