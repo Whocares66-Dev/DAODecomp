@@ -1,17 +1,5 @@
-#include "../../include/GraphicsStructures/Mesh.h"
-
-namespace std {
-template<> basic_string<wchar_t>::basic_string();
-template<> basic_string<wchar_t>::basic_string(const wchar_t*);
-template<> basic_string<wchar_t>::~basic_string();
-template<> vector<unsigned>::vector(size_type);
-template<> void vector<unsigned>::_Tidy() throw();
-}
-
-
-extern Graphics::IMemoryFootprint* DAT_00c31a98;
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/MeshChunk.h"
 
 namespace Graphics {
 void* GetSubmitDriver();
@@ -54,12 +42,11 @@ void GraphicsStructures::Mesh::GetMemoryFootprint(int* firstTotal, int* secondTo
     int fir, sec;
     *firstTotal = 0;
     *secondTotal = 0;
-    *firstTotal += GetVectorByteSize_0x8() + 0xac;
+    *firstTotal += GetListByteSize() + 0xac;
     *firstTotal += name.size() * 2;
-    ECBase::ECDynArray<Graphics::IMemoryFootprint*>& buffers = reinterpret_cast<ECBase::ECDynArray<Graphics::IMemoryFootprint*>&>(chunks);
-    int n = buffers.Size();
+    int n = chunks.size();
     for (int i = 0; i < n; ++i) {
-        buffers[i]->GetMemoryFootprint(&fir, &sec);
+        chunks[i]->GetMemoryFootprint(&fir, &sec);
         *firstTotal += fir;
         *secondTotal += sec;
     }
@@ -87,7 +74,7 @@ GraphicsStructures::Mesh::~Mesh()
             ((Graphics::ISubmitDriver*)Graphics::GetSubmitDriver())->ReleaseBuffer(deviceBuffer1);
         }
     }
-    ((ECBase::ECDynArray<void*>*)&chunks)->DeleteAll(false);
+    chunks.DeleteAll(false);
 }
 
 // From src/Rendering/0x005556F0_GraphicsStructures_Mesh_Mesh.cpp

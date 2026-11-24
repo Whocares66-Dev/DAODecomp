@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
-#include "ResourceHandle.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/PHYToBlueprintBuilder.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/Mesh.h"
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #undef DAO_ADOPT_AREA_LOAD_TYPES
@@ -9,7 +8,6 @@
 #include "GraphicsStructures/StreamDataXMLBuilder.h"  // verified class header (tools/adopt.py)
 
 inline Resources::~Resources() { Release(); }
-__forceinline void AssignMeshBlueprint(Multithreading::SynchSafePointer& result, const Multithreading::SynchSafePointer& blueprint) { *(ResourceHandle*)&result = *(const ResourceHandle*)&blueprint; }
 
 extern ECBase::ECString g_emptyString;
 extern ECBase::ECString g_xmlExtension;  // L".xml"
@@ -39,7 +37,7 @@ public:
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual Multithreading::SynchSafePointer GetBlueprint();
+    virtual Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GetBlueprint();
     MeshBuilderXML2(void* parser, void* device);
 };
 
@@ -80,7 +78,7 @@ public:
     virtual void vf80();
     virtual void vf84();
     virtual void AddMesh(void* handle);
-    Multithreading::SynchSafePointer LoadMesh(void* name);
+    Multithreading::SynchSafePointer<GraphicsStructures::Mesh> LoadMesh(void* name);
 };
 }
 
@@ -102,20 +100,20 @@ public:
 namespace XMLParser2 { XMLParserBase* CreateXMLParser(void* buffer, unsigned int length); void DestroyXMLParser(XMLParserBase* parser); }
 
 // FUNCTION: 0x00579A70
-Multithreading::SynchSafePointer GraphicsStructures::GraphicsStructuresManager::LoadMesh(void* name)
+Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::GraphicsStructuresManager::LoadMesh(void* name)
 {
     GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(name);
     String lower = ((String*)name)->ToLowerAscii();
     const ECBase::ECString& right = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
     ECBase::ECString t1 = lower + right;
-    Multithreading::SynchSafePointer result(0);
+    Multithreading::SynchSafePointer<GraphicsStructures::Mesh> result(0);
     Resources res = Resources::Find(&(t1 + g_xmlExtension), DAT_00AF046C);
     if (res.resource != 0) {
         XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         GraphicsStructures::MeshBuilderXML2* piVar7 = new GraphicsStructures::MeshBuilderXML2(parser, D3DDriver::D3DGraphicsDriverManager::Get()->vf1C());
         void* local88;
         if (parser->IsValid()) {
-            AssignMeshBlueprint(result, piVar7->GetBlueprint());
+            result = piVar7->GetBlueprint();
         }
         if (piVar7 != 0) {
             delete piVar7;
@@ -123,14 +121,14 @@ Multithreading::SynchSafePointer GraphicsStructures::GraphicsStructuresManager::
         XMLParser2::DestroyXMLParser(parser);
     }
     GraphicsStructures::StreamDataXMLBuilder::ClearFullPrecisionPositions();
-    if (result.ptr == 0) {
+    if (result.target == 0) {
         GraphicsStructures::MeshBuilderGFF gff(D3DDriver::D3DGraphicsDriverManager::Get()->vf1C());
         void* local88;
         if (gff.Load(name)) {
-            AssignMeshBlueprint(result, reinterpret_cast<GraphicsStructures::PHYToBlueprintBuilder*>(&gff)->GraphicsStructures::PHYToBlueprintBuilder::GetBlueprint());
+            result = gff.GetMesh();
         }
     }
-    if (result.ptr != 0) {
+    if (result.target != 0) {
         this->AddMesh(&result);
     }
     return result;
