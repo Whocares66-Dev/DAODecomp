@@ -55,3 +55,7 @@ GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage* pimage)
 }
 
 
+
+// Emitted from the inline virtuals in gfx/GFxResourceHandle.h through the creator's vftable.
+// FUNCTION: 0x009CED30 GFxResourceData::DataInterface::AddRef
+// FUNCTION: 0x0095EB50 GFxResourceData::DataInterface::Release
