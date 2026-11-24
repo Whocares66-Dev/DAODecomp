@@ -24,11 +24,11 @@ class ScalarBlend;
 class PositionBlend;
 class RotationBlendSource;
 
-struct Vec4 {
+struct RigVec4 {
     float x,y,z,w;
-    __forceinline Vec4() {}
-    __forceinline Vec4(const Vec4& p) { _mm_store_ps(&x,_mm_load_ps(&p.x)); }
-    __forceinline Vec4& operator=(const Vec4& p) { _mm_store_ps(&x,_mm_load_ps(&p.x)); return *this; }
+    __forceinline RigVec4() {}
+    __forceinline RigVec4(const RigVec4& p) { _mm_store_ps(&x,_mm_load_ps(&p.x)); }
+    __forceinline RigVec4& operator=(const RigVec4& p) { _mm_store_ps(&x,_mm_load_ps(&p.x)); return *this; }
 };
 
 class CameraRig {
@@ -40,8 +40,8 @@ public:
     float yawRate;
     float pitchRate;
     char pad2[0x70 - 0x4c];
-    __declspec(align(16)) Vec4 finalPosition;
-    __declspec(align(16)) Vec4 rawPosition;
+    __declspec(align(16)) RigVec4 finalPosition;
+    __declspec(align(16)) RigVec4 rawPosition;
     char pad3[0xbc - 0x90];
     ChunkPool<160> behaviourPool;
     ECBase::ECDynArray<CameraRigBehaviour*> behaviours;
@@ -105,7 +105,7 @@ __forceinline void UpdateBehaviour(CameraRig* rig, float stepSeconds, unsigned& 
                 }
 }
 
-__forceinline Vec4 AddPositions(Vec4 position, const Vec4& offset) { __declspec(align(16)) Vec4 r; _mm_store_ps(&r.x,_mm_add_ps(_mm_load_ps(&position.x),_mm_load_ps(&offset.x))); return r; }
+__forceinline RigVec4 AddPositions(RigVec4 position, const RigVec4& offset) { __declspec(align(16)) RigVec4 r; _mm_store_ps(&r.x,_mm_add_ps(_mm_load_ps(&position.x),_mm_load_ps(&offset.x))); return r; }
 // FUNCTION: 0x006C4C60
 void CameraRig::Update(float dtSeconds)
 {
@@ -146,9 +146,9 @@ void CameraRig::Update(float dtSeconds)
         break;
     }
     float pull = pullIn;
-    __declspec(align(16)) Vec4 tmp;
+    __declspec(align(16)) RigVec4 tmp;
     float* direction = (float*)GetOrbitDirection(&tmp);
-    __declspec(align(16)) Vec4 off;
+    __declspec(align(16)) RigVec4 off;
     off.x = direction[0] * pull;
     off.y = direction[1] * pull;
     off.z = direction[2] * pull;

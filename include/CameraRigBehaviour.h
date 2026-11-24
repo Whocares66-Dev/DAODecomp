@@ -1,12 +1,5 @@
 #pragma once
-
-struct Vector4f {
-    float x, y, z, w;
-};
-
-struct Quaternion {
-    float x, y, z, w;
-};
+#include "Quaternion.h"
 
 class CameraRigBehaviour {
 public:
@@ -14,8 +7,8 @@ public:
     int kind;  // +0x0 own, 1 files; also: ? kind (used, 2 files)
     int key;  // +0x4 own, 3 files
     char pad_0008[0x8];  // +0x8 unproven
-    Vector4f targetOrOffset;  // +0x10 own, 1 files; also: Math::Vector4f targetOrOffset (structs.csv, 1 files)
-    Vector4f startOrFocus;  // +0x20 own, 1 files; also: Math::Vector4f startOrFocus (structs.csv, 1 files)
+    Math::Vector4f targetOrOffset;  // +0x10 own, 1 files; also: Math::Vector4f targetOrOffset (structs.csv, 1 files)
+    Math::Vector4f startOrFocus;  // +0x20 own, 1 files; also: Math::Vector4f startOrFocus (structs.csv, 1 files)
     float farRadius;  // +0x30 own, 1 files
     float yaw;  // +0x34 own, 1 files
     float pitch;  // +0x38 own, 1 files
@@ -24,7 +17,7 @@ public:
     float unk44;  // +0x44 own, 1 files
     float closePitch;  // +0x48 own, 1 files
     float unk4C;  // +0x4C own, 1 files
-    Vector4f focus;  // +0x50 own, 1 files; also: Math::Vector4f focus (structs.csv, 1 files)
+    Math::Vector4f focus;  // +0x50 own, 1 files; also: Math::Vector4f focus (structs.csv, 1 files)
     Quaternion targetOrientation;  // +0x60 own, 1 files
     Quaternion startOrientation;  // +0x70 own, 1 files
     float progress;  // +0x80 own, 1 files; also: union{float blendProgress;float rotationAmount;float yawVelocity} progress (structs.csv, 1 files)
