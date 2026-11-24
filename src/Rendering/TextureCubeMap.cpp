@@ -4,7 +4,7 @@ __declspec(noinline) Graphics::TextureInternal::TextureInternal()
 {
     nativeTexture = 0;
     registeredMemory = 0;
-    unk1C = false;
+    flag1C = false;
     mutex = 0;
 }
 
