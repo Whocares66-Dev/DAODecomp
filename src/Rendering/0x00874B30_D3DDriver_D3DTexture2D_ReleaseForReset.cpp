@@ -1,19 +1,9 @@
-namespace D3DDriver {
-class D3DTexture2D {
-public:
-    virtual void vf00();
-    virtual void ReleaseForReset(int arg);
-    virtual void OnDeviceReset();
-    virtual void OnDeviceLost(int arg);
-    int pad0[8];
-    int poolOrKind;
-};
-}
+#include "D3DDriver/D3DTexture2D.h"
 
 // FUNCTION: 0x00874B30
-void D3DDriver::D3DTexture2D::ReleaseForReset(int arg)
+void D3DDriver::D3DTexture2D::ReleaseForReset(int unused)
 {
-    if (poolOrKind != 1) {
-        OnDeviceLost(arg);
+    if (pool != 1) {
+        OnDeviceLost(unused);
     }
 }

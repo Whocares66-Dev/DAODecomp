@@ -13,9 +13,6 @@ namespace Graphics {
 void* GetSubmitDriver();
 }
 
-#define source reinterpret_cast<Graphics::TextureSource&>(sourceStorage)
-#define emb24 reinterpret_cast<Graphics::Embedded&>(sourceStorage)
-
 // From src/Rendering/0x00554440_Graphics_TextureInternal_RegisterTextureMemory.cpp
 // FUNCTION: 0x00554440
 void Graphics::TextureInternal::RegisterTextureMemory() {
@@ -42,7 +39,7 @@ void Graphics::TextureInternal::UnlockMutex() {
 
 // From src/Rendering/0x00554500_Graphics_TextureInternal_CopyRectFrom.cpp
 // FUNCTION: 0x00554500
-bool Graphics::TextureInternal::CopyRectFrom(int a0, int a1, int a2, int a3, int a4)
+bool Graphics::TextureInternal::CopyRectFrom(Texture2D* source, int* sourceRect, int* destinationRect, int level, int unused)
 {
     return false;
 }
@@ -72,20 +69,3 @@ Graphics::TextureInternal::~TextureInternal() {
     }
     s_totalTextureBytes -= registeredMemory;
 }
-
-// From src/Rendering/0x00874A00_Graphics_TextureInternal_BindToStage.cpp
-// FUNCTION: 0x00874A00
-void Graphics::TextureInternal::BindToStage(int stage) {
-    stateCache->SetTexture(stage, source.GetTexture(), false);
-}
-
-// From src/Rendering/0x00874A60_Graphics_TextureInternal_BindToStageIfValid.cpp
-// FUNCTION: 0x00874A60
-void Graphics::TextureInternal::BindToStageIfValid(int stage) {
-    if (stage >= 0) {
-        void* texture = emb24.Get(0);
-        stateCache->SetTexture(stage, texture);
-    }
-}
-
-

@@ -1,10 +1,6 @@
-#include "D3DDriver/D3DResetable.h"  // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DTextureMixIn.h"  // verified class header (tools/adopt.py)
-#include "Graphics/Texture2D.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DTexture2D.h"
 
 namespace D3DDriver {
-class D3DTexture2D : public Graphics::Texture2D, public D3DTextureMixIn, public D3DResetable {
-};
 
 class D3DRenderTarget {
 public:

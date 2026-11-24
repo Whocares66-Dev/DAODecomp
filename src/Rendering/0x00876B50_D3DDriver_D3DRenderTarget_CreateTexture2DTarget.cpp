@@ -1,15 +1,9 @@
 #include <d3d9.h>
+#include "D3DDriver/D3DTexture2D.h"
 namespace Graphics {
 class IViewport { public: virtual ~IViewport(); virtual void Set(int,int,unsigned,unsigned,float,float); virtual void Apply(); virtual int vf0C(); virtual int vf10(); virtual void vf14(); virtual void vf18(); virtual float vf1C(); virtual float vf20(); };
 }
 namespace D3DDriver {
-class D3DTexture2D {
-public:
- virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual unsigned vf10(); virtual unsigned vf14();
- int pad0[10];
- class TextureHolder { public: virtual IDirect3DTexture9* Get(); } holder;
- void CreateDeviceTexture(IDirect3DDevice9*, int, int);
-};
 class Caps { public: int pad0[4]; unsigned w,h; };
 class D3DRenderTargetData { public: int pad0[0x12c/4]; Caps* caps; };
 
@@ -20,8 +14,8 @@ class D3DRenderTarget { public:
 }
 // FUNCTION: 0x00876B50
 void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9* dev) {
- unsigned w = texture->vf10();
- unsigned h = texture->vf14();
+ unsigned w = texture->GetWidth();
+ unsigned h = texture->GetHeight();
  if (fA > 0.0f) w = (unsigned)(data->caps->w * fA);
  if (fB > 0.0f) h = (unsigned)(data->caps->h * fB);
  if (mode54 == 1) {
@@ -42,7 +36,7 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9* dev) {
  }
  }
  texture->CreateDeviceTexture(dev,w,h);
- IDirect3DTexture9* tex = texture->holder.Get();
+ IDirect3DTexture9* tex = static_cast<IDirect3DTexture9*>(texture->GetBaseTexture());
  IDirect3DSurface9* out = 0;
  tex->GetSurfaceLevel(level,&out);
  width=w; height=h;

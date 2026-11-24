@@ -25,10 +25,8 @@ public:
 // FUNCTION: 0x00876D40
 void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9* device)
 {
-    // The verified header leaves this slot's return type unresolved.
-    typedef int (__thiscall *GetDimensionFn)(D3DTextureCubeMap*);
-    int w = ((GetDimensionFn)(*(void***)texture)[7])(texture);
-    int h = ((GetDimensionFn)(*(void***)texture)[7])(texture);
+    int w = texture->GetEdgeLength();
+    int h = texture->GetEdgeLength();
     unsigned int t = flags >> 1;
     bool a = (t & 1) != 0;
     bool b = (flags & 1) != 0;
@@ -36,9 +34,7 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9* device)
         device->CreateDepthStencilSurface(w, h, (D3DFORMAT)depthFormat, D3DMULTISAMPLE_NONE, 0, 1, &depthSurface, 0);
     }
     texture->CreateDeviceTexture(device, w, h);
-    // Dispatch through the mix-in subobject at +0x24, whose base is private.
-    IDirect3DCubeTexture9* cube = (IDirect3DCubeTexture9*)
-        ((D3DTextureMixIn*)((char*)texture + 0x24))->GetTechnique();
+    IDirect3DCubeTexture9* cube = static_cast<IDirect3DCubeTexture9*>(texture->GetBaseTexture());
     IDirect3DSurface9* s = 0;
     // The shared COM declaration contains only the IUnknown slots.
     typedef long (__stdcall *GetCubeMapSurfaceFn)(IDirect3DCubeTexture9*, int, unsigned, IDirect3DSurface9**);
