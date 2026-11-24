@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)

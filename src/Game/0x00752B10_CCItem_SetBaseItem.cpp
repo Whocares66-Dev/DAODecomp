@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CItem.h"
 #include "CGameObject.h"
 

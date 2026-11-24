@@ -1,5 +1,6 @@
 // Candidate for 0x007E87C0 CProjectile::RaiseAttackImpact.
 
+#include "SmartData/Attribute.h"
 #include <vector>
 #include "CGameObject.h"
 #include "Quaternion.h"

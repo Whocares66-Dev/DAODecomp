@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x006B6BC0 CCCreature::SetLocation.
 #include <xmmintrin.h>

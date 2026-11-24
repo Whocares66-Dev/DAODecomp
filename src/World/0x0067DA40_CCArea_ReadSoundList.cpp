@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 #include "CGameObject.h"
 namespace Gff4 {

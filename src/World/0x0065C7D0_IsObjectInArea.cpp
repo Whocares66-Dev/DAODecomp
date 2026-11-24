@@ -1,5 +1,6 @@
 // Candidate for 0x0065C7D0 IsObjectInArea. Check: python tools/daocheck.py <this file>
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CAreaComponent;
 

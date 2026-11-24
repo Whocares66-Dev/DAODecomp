@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "ECBase/ECString.h"
 // SEffectsHolder's legacy one-parameter vector is distinct from the STL vector.

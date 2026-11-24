@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <math.h>
 #include <intrin.h>
 #include "CGameObject.h"

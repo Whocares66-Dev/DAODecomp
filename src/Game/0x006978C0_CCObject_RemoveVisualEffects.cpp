@@ -1,5 +1,6 @@
 // Candidate for 0x006978C0 CCObject::RemoveVisualEffects. Check: python tools/daocheck.py <this file>
 
+#include "SmartData/Attribute.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 namespace SmartData {

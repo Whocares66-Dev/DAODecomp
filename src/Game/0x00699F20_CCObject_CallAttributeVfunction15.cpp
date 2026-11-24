@@ -1,5 +1,6 @@
 // Candidate for 0x00699F20 CCObject::CallAttributeVfunction15.
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 class SEffectsHolderLike {
 public:

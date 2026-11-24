@@ -1,5 +1,6 @@
 // Candidate for 0x006B9970 CCCreature::SwitchModalAbilityOff.
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"

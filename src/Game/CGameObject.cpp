@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 #include "../../include/CGameObject.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -79,7 +80,7 @@ CGameObject::~CGameObject() {
 CGameObject::CGameObject(unsigned char objectType, unsigned int objectId)
     : CGameObject_data(0u)
 {
-    CGameObject_data.vf54(objectId);
+    CGameObject_data.Set(objectId);
     this->objectType = objectType;
 }
 

@@ -1,5 +1,6 @@
 // Candidate for 0x005D5AF0 CClientExoApp::GetProjectileById. Check: python tools/daocheck.py <this file>
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CGameObjectArray;
 bool GetGameObjectStub(CGameObjectArray* self, unsigned int id, int* out);

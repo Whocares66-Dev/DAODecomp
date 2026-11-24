@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "CResARE.h"  // verified class header (tools/adopt.py)
 #define _interlockedbittestandset _intrin_bittestandset

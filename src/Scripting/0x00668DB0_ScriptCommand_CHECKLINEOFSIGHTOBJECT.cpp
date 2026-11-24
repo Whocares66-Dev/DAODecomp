@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)

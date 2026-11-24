@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 // Candidate for 0x0067FB20 CCArea::DestroyMobileObject.
 

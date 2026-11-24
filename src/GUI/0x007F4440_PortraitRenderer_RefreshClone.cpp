@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 // These verified headers provide different partial vector declarations.
 #define vector EffectHolderVector

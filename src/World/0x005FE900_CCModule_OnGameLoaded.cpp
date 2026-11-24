@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "CResIFO.h"  // verified class header (tools/adopt.py)
 class CCModule : public CGameObject, public CResIFO {

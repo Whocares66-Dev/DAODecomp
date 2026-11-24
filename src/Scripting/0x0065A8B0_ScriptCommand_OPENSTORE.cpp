@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 // OPENSTORE consumes the pointer returned by virtual slot 0x50.
 #define vf50() *vf50()

@@ -1,5 +1,6 @@
 // Candidate for 0x00699F30 CCObject::PlayAnimation.
 
+#include "SmartData/Attribute.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 // SmartObject occupies +0x18 through +0x6F in the CCObject constructors.

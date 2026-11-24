@@ -1,5 +1,6 @@
 #define DAO_ADOPT_AREA_LOAD_TYPES
 #define DAO_EXTERNAL_WSTRING_OPERATIONS
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_ASSIGN

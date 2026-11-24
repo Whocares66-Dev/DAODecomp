@@ -1,5 +1,6 @@
 // Candidate for 0x0062F260 CCParty::SetControlled.
 
+#include "SmartData/Attribute.h"
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "FocusCameraOnObject.h"  // verified class header (tools/adopt.py)
 class CCPlayer {

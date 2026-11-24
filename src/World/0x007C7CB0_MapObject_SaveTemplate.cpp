@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <string.h>
 // Keep RootedFile's minimal vector separate from the STL declaration.
 #include "Gff4/RootedFile.h"

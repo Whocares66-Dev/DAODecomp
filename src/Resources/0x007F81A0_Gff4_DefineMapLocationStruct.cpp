@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <string.h>
 #include "Gff4/TypeWord.h"
 #include <vector>

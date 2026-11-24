@@ -1,4 +1,5 @@
 #pragma inline_depth(1)
+#include "SmartData/Attribute.h"
 #include <windows.h>
 #include <string.h>
 #define __forceinline __declspec(noinline)

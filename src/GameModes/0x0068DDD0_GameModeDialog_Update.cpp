@@ -1,4 +1,5 @@
 #define wstring LibraryWideString
+#include "SmartData/Attribute.h"
 #include <xstring>
 #undef wstring
 #include <xmmintrin.h>

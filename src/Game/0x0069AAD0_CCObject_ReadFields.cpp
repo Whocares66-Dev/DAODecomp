@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <map>
 #include <string>
 #include <set>
