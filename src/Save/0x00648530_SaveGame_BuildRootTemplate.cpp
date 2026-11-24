@@ -5,16 +5,8 @@
 #undef vector
 #include <vector>
 // Restore inline construction and cleanup without changing the header layout.
-#define end end; void _Tidy() throw(); ~vector() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } FieldType(unsigned int v) : value(v) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Flag
-#undef Z
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 namespace Gff4 {
 void * __cdecl DefineModuleStruct(void* gff4);

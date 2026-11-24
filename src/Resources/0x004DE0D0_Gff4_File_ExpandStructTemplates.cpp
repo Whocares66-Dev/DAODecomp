@@ -51,7 +51,7 @@ __forceinline const Gff4::FieldEntry* GetFields(const Gff4::Template* t) {
     const std::vector<Gff4::FieldEntry>& v = reinterpret_cast<const std::vector<Gff4::FieldEntry>&>(t->fields);
     return v.size() != 0 ? &*v.begin() : 0;
 }
-__forceinline unsigned ReadFieldId(const Gff4::Binding* field) { return field->id; }
+__forceinline unsigned ReadFieldId(const Gff4::Field* field) { return field->unk0; }
 // FUNCTION: 0x004DE0D0
 bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex) {
     unsigned count = templates.size();
@@ -66,15 +66,15 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex) {
         view.fields = (void*)f;
         unsigned n = view.GetFieldCount();
         for (unsigned j=0; j<n; ++j) {
-            Binding* binding = (Binding*)view.GetFieldByIndex(j);
-            if (*(unsigned short*)&binding->type == templateIndex && ((FieldFlags*)&binding->type)->IsStruct() && !((FieldFlags*)&binding->type)->IsList() && !((FieldFlags*)&binding->type)->IsRef()) {
+            Field* binding = (Field*)view.GetFieldByIndex(j);
+            if (*(unsigned short*)&binding->typeWord == templateIndex && ((FieldFlags*)&binding->typeWord)->IsStruct() && !((FieldFlags*)&binding->typeWord)->IsList() && !((FieldFlags*)&binding->typeWord)->IsRef()) {
                 unsigned label = view.GetLabel();
                 AlignedDef local(label);
                 unsigned k=0;
                 do {
-                    Binding* field = (Binding*)view.GetFieldByIndex(k);
+                    Field* field = (Field*)view.GetFieldByIndex(k);
                     void (Template::*add)(unsigned, TypeWord) = reinterpret_cast<void (Template::*)(unsigned, TypeWord)>(static_cast<void (Template::*)(unsigned, FieldType)>(&Template::AddField));
-                    (((Template*)&local)->*add)(ReadFieldId(field), TypeWord(*(TypeWord*)&field->type));
+                    (((Template*)&local)->*add)(ReadFieldId(field), TypeWord(*(TypeWord*)&field->typeWord));
                     ++k;
                 } while (k<n);
                 Assign(i, MakeSortedStruct(BuildTemplate(local)));

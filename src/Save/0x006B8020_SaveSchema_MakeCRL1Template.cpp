@@ -5,14 +5,8 @@
 #undef vector
 #include <vector>
 // Restore the inline cleanup operations omitted from the verified specialization.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Z() Z(int) {} Z()
 #include "Gff4/Template.h"
-#undef Z
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 class SaveSchema {
 public:

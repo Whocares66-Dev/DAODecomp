@@ -6,78 +6,20 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-template<> class vector<Gff4::Field, allocator<Gff4::Field> > {
-    typedef Gff4::Field T;
-public:
-    vector(unsigned int n);
-    void push_back(const T& value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-
-    unsigned int proxy;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-    __forceinline T* begin() {
-        T* p = first;
-        if (p > last)
-            _invalid_parameter_noinfo();
-        return p;
-    }
-    __forceinline T* finish() {
-        T* p = last;
-        if (first > p)
-            _invalid_parameter_noinfo();
-        return p;
-    }
-    __forceinline T& operator[](unsigned i) {
-        return i < size() ? first[i] : s_default;
-    }
-    __forceinline T* data() {
-        if (size()) {
-            T* p = first;
-            if (p > last)
-                _invalid_parameter_noinfo();
-            if (p >= last)
-                _invalid_parameter_noinfo();
-            return p;
-        }
-        return 0;
-    }
-    __forceinline T& front() {
-        if (size() <= 0)
-            _invalid_parameter_noinfo();
-        return *first;
-    }
-};
-
-template<class Iterator, class Distance, class Compare>
-void _Sort(Iterator, Iterator, Distance, Compare);
-}
 
 namespace Gff4 {
 // BuildTemplate operates on the aligned definition used by ExpandStructTemplates.
-struct AlignedDef {
-    unsigned label, fieldCount, unk8, structSize;
-    std::vector<Field> items;
-    AlignedDef() : items((memset(&label, 0, sizeof(TemplateRecord)), 0)) {}
-};
 
 class File {
 public:
     struct FieldLess {
         File* file;
         FieldLess(File* f) : file(f) {}
+        bool operator()(const Field& a, const Field& b);
     };
     unsigned GetTypeAlignment(TypeWord);
     unsigned GetTypeSize(TypeWord);
-    AlignedDef BuildTemplate(AlignedDef value);
+    Template BuildTemplate(Template value);
 };
 }
 
@@ -89,17 +31,17 @@ __forceinline void InitializeField(Gff4::Field& field, unsigned id, unsigned typ
 }
 
 // FUNCTION: 0x004DDE40
-Gff4::AlignedDef Gff4::File::BuildTemplate(AlignedDef value)
+Gff4::Template Gff4::File::BuildTemplate(Template value)
 {
-    Field* last = value.items.finish();
-    Field* first = value.items.begin();
-    std::_Sort<Field*, int, FieldLess>(first, last, last - first, FieldLess(this));
+    Field* last = value.fields.end()._Myptr;
+    Field* first = value.fields.begin()._Myptr;
+    std::_Sort(first, last, last - first, FieldLess(this));
 
     unsigned total = 0;
     unsigned i = 0;
     if (value.fieldCount > 0) {
         do {
-            Field& field = value.items[i];
+            Field& field = value.fields[i];
             unsigned alignment = GetTypeAlignment(*(TypeWord*)&field.typeWord);
             total += (alignment - total % alignment) % alignment;
             field.unk08 = total;
@@ -109,28 +51,28 @@ Gff4::AlignedDef Gff4::File::BuildTemplate(AlignedDef value)
     }
 
     if (value.fieldCount) {
-        Field& firstField = value.items.size() ? value.items.front() : std::vector<Field>::s_default;
+        Field& firstField = value.fields[0];
         unsigned alignment = GetTypeAlignment(*(TypeWord*)&firstField.typeWord);
         total += (alignment - total % alignment) % alignment;
     }
 
-    Field* data = value.items.data();
+    Field* data = const_cast<Field*>(value.fields.GetData());
     TemplateView view;
     view.unk0 = 0;
     view.unk4 = 0;
     view.record = (TemplateRecord*)&value;
     view.fields = data;
 
-    AlignedDef result;
-    std::vector<Field>& fields = result.items;
-    result.label = view.GetLabel();
-    result.structSize = total;
+    Template result;
+    ECBase::ECDynArray<Field>& fields = result.fields;
+    result.templateId = view.GetLabel();
+    result.unkC = total;
     for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i) {
         Field* source = (Field*)view.GetFieldByIndex(i);
         Field field;
         InitializeField(field, source->unk0, source->typeWord, source->unk08);
         fields.push_back(field);
-        result.fieldCount = fields.size();
+        result.fieldCount = result.fields.size();
     }
     return result;
 }

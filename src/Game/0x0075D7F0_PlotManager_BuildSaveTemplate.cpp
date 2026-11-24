@@ -9,27 +9,16 @@ struct VectorCleanup : std::vector<unsigned int> {
  using std::vector<unsigned int>::_Tidy;
 };
 
-inline Gff4::Template::Template(unsigned int id) : unkC((memset(this, 0, 16), unkC)), fields(0) {
- templateId = id;
-}
-struct FieldWord : Gff4::FieldType {
- FieldWord(unsigned int x) { value = x; }
- FieldWord(const FieldWord& o) { value = o.value; }
-};
 static __forceinline void AddSaveField(Gff4::Template& t, unsigned int id, unsigned int word) {
  typedef void (Gff4::Template::*RealMethod)(unsigned int, Gff4::FieldType);
- typedef void (Gff4::Template::*WordMethod)(unsigned int, FieldWord);
- (t.*reinterpret_cast<WordMethod>(static_cast<RealMethod>(&Gff4::Template::AddField)))(id, FieldWord(word));
+ typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::FieldType);
+ (t.*reinterpret_cast<WordMethod>(static_cast<RealMethod>(&Gff4::Template::AddField)))(id, Gff4::FieldType(word));
 }
-struct SaveTemplate : Gff4::Template {
- SaveTemplate(unsigned int id) : Gff4::Template(id) {}
- ~SaveTemplate() { reinterpret_cast<VectorCleanup*>(&fields)->_Tidy(); }
-};
 class PlotManager { public: static unsigned int __cdecl BuildSaveTemplate(void* registry); };
 // FUNCTION: 0x0075D7F0
 unsigned int __cdecl PlotManager::BuildSaveTemplate(void* registry) {
- SaveTemplate t2(0x524d4c50);
- SaveTemplate t1(0x4e454c50);
+ Gff4::Template t2(0x524d4c50);
+ Gff4::Template t1(0x4e454c50);
  AddSaveField(t1, 0x4012, 0xe);
  AddSaveField(t1, 0x4013, 4);
  AddSaveField(t1, 0x4014, 4);

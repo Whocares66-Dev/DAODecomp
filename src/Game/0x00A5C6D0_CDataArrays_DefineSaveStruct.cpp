@@ -8,11 +8,6 @@
 #include "Gff4/Template.h"
 #undef unk0
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(unkC), fields((memset(&templateId, 0, 16), 0))
-{
-    templateId = id;
-}
 
 namespace {
 struct FieldArgument {
@@ -22,9 +17,6 @@ struct FieldArgument {
 };
 struct LocalTemplate : Gff4::Template {
     LocalTemplate(unsigned int id) : Gff4::Template(id) {}
-    ~LocalTemplate() throw() {
-        fields._Tidy();
-    }
     __forceinline void AddFieldInline(unsigned int id, unsigned int v) {
         typedef void (Gff4::Template::*Add)(unsigned int, Gff4::FieldType);
         typedef void (Gff4::Template::*LegacyAdd)(unsigned int, FieldArgument);

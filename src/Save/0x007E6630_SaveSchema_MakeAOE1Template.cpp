@@ -7,27 +7,15 @@
 #include "Gff4/RootedFile.h"  // verified class header (tools/adopt.py)
 #undef std
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC((memset(this, 0, 16), unkC)), fields(0)
-{
-    templateId = id;
-}
 
 // MSVC passes a word with a copy constructor directly in its stack slot.
-struct FieldArgument : Gff4::FieldType {
-    FieldArgument(unsigned int type) { value = type; }
-    FieldArgument(const FieldArgument& other) { value = other.value; }
-};
 
 struct AOE1Template : Gff4::Template {
     AOE1Template() : Gff4::Template(0x31454f41) {}
-    ~AOE1Template() {
-        reinterpret_cast<rooted_file_std::vector<void*>*>(&fields)->_Tidy();
-    }
     __forceinline void Add(unsigned int id, unsigned int type) {
-        typedef void (Gff4::Template::*AddFieldCall)(unsigned int, FieldArgument);
+        typedef void (Gff4::Template::*AddFieldCall)(unsigned int, Gff4::FieldType);
         void (Gff4::Template::*add)(unsigned int, Gff4::FieldType) = &Gff4::Template::AddField;
-        (this->*reinterpret_cast<AddFieldCall>(add))(id, FieldArgument(type));
+        (this->*reinterpret_cast<AddFieldCall>(add))(id, Gff4::FieldType(type));
     }
 };
 

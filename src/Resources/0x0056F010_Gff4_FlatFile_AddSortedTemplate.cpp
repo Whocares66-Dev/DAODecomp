@@ -1,66 +1,35 @@
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
-namespace std {
-template <class T>
-struct vector<T, allocator<T> > {
-    vector() {}
-    vector(const vector& other) throw();
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    void push_back(const void* value);
-    int FUN_004DBA20(const void* value);
-    void* first;
-    void* last;
-    void* end;
-    int pad;
-};
-}
+
+// out of line in the exe
+template<> void std::vector<Gff4::Template>::push_back(const Gff4::Template& value);
 
 namespace Gff4 {
 
-
-
-struct AlignedDef {
-    unsigned int a;
-    unsigned int b;
-    unsigned int c;
-    unsigned int count;
-    std::vector<Template> v;
-};
-
-struct OutBuf {
-    int v[4];
-};
-
 class File {
 public:
-    void* MakeSortedStruct(void* out, AlignedDef def);
+    Template MakeSortedStruct(Template def);
 };
 
 class FlatFile {
 public:
     char pad0[0x1c];
-    std::vector<Template> templates;
-    int AddSortedTemplate(const unsigned int* def);
+    ECBase::ECDynArray<Template> templates;
+    int AddSortedTemplate(const Template* def);
+    // the sorted copy is the call's temporary: its address stays in a register and it dies after the add
+    __forceinline int AddUnique(const Template& sorted)
+    {
+        int idx = templates.IndexOf((void*)&sorted);
+        if (idx == -1) {
+            idx = templates.size();
+            templates.push_back(sorted);
+        }
+        return idx;
+    }
 };
 }
 
 // FUNCTION: 0x0056F010
-int Gff4::FlatFile::AddSortedTemplate(const unsigned int* def)
+int Gff4::FlatFile::AddSortedTemplate(const Template* def)
 {
-    OutBuf out;
-    void* value = ((Gff4::File*)this)->MakeSortedStruct(&out, *(const AlignedDef*)def);
-    std::vector<Template> local;
-    std::vector<Template>* vec = (std::vector<Template>*)((char*)this + 0x1c);
-    int idx = vec->FUN_004DBA20(value);
-    if (idx == -1) {
-        if (vec->last == 0) {
-            idx = 0;
-        } else {
-            idx = ((char*)vec->end - (char*)vec->last) >> 5;
-        }
-        vec->push_back(value);
-    }
-    return idx;
+    return AddUnique(((Gff4::File*)this)->MakeSortedStruct(*def));
 }
-
-

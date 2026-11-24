@@ -5,18 +5,8 @@
 #undef vector
 #include <vector>
 // Supply the inline operations omitted from the verified template declaration.
-#define end end; void _Tidy() throw(); ~vector() throw() { _Tidy(); }
-#define Flag() Flag() const { return ((value >> 29) & 1) != 0; } __forceinline FieldType(unsigned int v) : value(v) {} __forceinline FieldType(const FieldType& t) : value(t.value) {} bool HeaderFlag()
-#define Z() Z(int) {} Z()
-#define fields fields; ~Template() throw() {}
 #include "Gff4/Template.h"
-#undef fields
-#undef Z
-#undef Flag
-#undef end
 
-inline Gff4::Template::Template(unsigned int id)
-    : unkC(0), fields((memset(&templateId, 0, 16), 0)) { templateId = id; }
 
 __forceinline void Field(Gff4::Template& t, unsigned int id)
 {

@@ -1,10 +1,6 @@
 #include "Gff4/Template.h"
 
 namespace {
-struct SchemaFieldType : Gff4::FieldType {
-    SchemaFieldType(unsigned int x) { value = x; }
-    SchemaFieldType(const SchemaFieldType& other) { value = other.value; }
-};
 }
 
 class ItemLocation {
@@ -22,6 +18,6 @@ void __cdecl ListItemLocation::AddSaveFieldsToSchema(void* tmpl, unsigned int li
 {
     ItemLocation::AddItemListToSchema(tmpl, listLabel, unused);
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*SchemaAddFieldMethod)(unsigned int, SchemaFieldType);
-    (reinterpret_cast<Gff4::Template*>(tmpl)->*reinterpret_cast<SchemaAddFieldMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField)))(0x3f62, SchemaFieldType(5));
+    typedef void (Gff4::Template::*SchemaAddFieldMethod)(unsigned int, Gff4::FieldType);
+    (reinterpret_cast<Gff4::Template*>(tmpl)->*reinterpret_cast<SchemaAddFieldMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField)))(0x3f62, Gff4::FieldType(5));
 }
