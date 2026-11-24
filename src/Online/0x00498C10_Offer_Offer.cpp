@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
@@ -5,14 +6,10 @@ template<> std::basic_string<wchar_t>::~basic_string();
 template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
 
-class String {
-public:
-    int WideToLong();
-};
 
 class Offer {
 public:
-    Offer(const std::wstring& p1, const std::wstring& p2, const std::wstring& p3, String* p4,
+    Offer(const std::wstring& p1, const std::wstring& p2, const std::wstring& p3, ECBase::ECString* p4,
           const std::wstring& p5, const std::wstring& p6, const std::wstring& p7, const std::wstring& p8,
           const std::wstring& p9, const std::wstring& p10, const std::wstring& p11, const std::wstring& p12,
           const std::wstring& p13, const std::wstring& p14,
@@ -39,7 +36,7 @@ public:
 };
 
 // FUNCTION: 0x00498C10
-Offer::Offer(const std::wstring& p1, const std::wstring& p2, const std::wstring& p3, String* p4,
+Offer::Offer(const std::wstring& p1, const std::wstring& p2, const std::wstring& p3, ECBase::ECString* p4,
              const std::wstring& p5, const std::wstring& p6, const std::wstring& p7, const std::wstring& p8,
              const std::wstring& p9, const std::wstring& p10, const std::wstring& p11, const std::wstring& p12,
              const std::wstring& p13, const std::wstring& p14,

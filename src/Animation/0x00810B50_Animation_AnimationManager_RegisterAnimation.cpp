@@ -1,20 +1,8 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
-
-namespace std {
-struct wstring {
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
 
 struct ResourceHandleReference {
     const ResourceHandle* value;
@@ -46,11 +34,11 @@ public:
 // FUNCTION: 0x00810B50
 void Animation::AnimationManager::RegisterAnimation(ResourceHandleReference handle, void* name)
 {
-    String* sb = (String*)name;
+    ECBase::ECString* sb = (ECBase::ECString*)name;
     Multithreading::ScopedLock lock(&this->mutexC0, false);
     lock.Lock(-1);
-    std::wstring s;
-    sb->ToLowerAscii(&s);
+    ECBase::ECString s;
+    sb->ToLowerAscii(s);
     ResourceHandle* r = (ResourceHandle*)this->mapA34[&s];
     typedef ResourceHandle& (ResourceHandle::*AssignReference)(ResourceHandleReference);
     (r->*reinterpret_cast<AssignReference>(&ResourceHandle::operator=))(handle);

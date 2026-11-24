@@ -1,23 +1,10 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-struct wstring {
-    char pad[28];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
-    int StackPushString(std::wstring* in);
+    int StackPopString(ECBase::ECString* out);
+    int StackPushString(ECBase::ECString* in);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -30,11 +17,11 @@ public:
 // FUNCTION: 0x0064FF30
 int ScriptCommand::STRINGLOWERCASE(int, int)
 {
-    std::wstring a;
-    std::wstring b;
+    ECBase::ECString a;
+    ECBase::ECString b;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
         return -639;
-    ((String*)&a)->ToLowerAscii(&b);
+    ((ECBase::ECString*)&a)->ToLowerAscii(b);
     if (g_pVirtualMachine->StackPushString(&b) == 0)
         return -638;
     return 0;

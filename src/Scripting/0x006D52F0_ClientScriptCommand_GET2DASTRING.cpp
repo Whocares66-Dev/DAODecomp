@@ -12,10 +12,6 @@ public:
     ~StringTemporary() { FUN_004C0DB0(); }
 };
 typedef StringTemporary (ECBase::ECString::*TrimWithGameLifetime)(void*);
-class String {
-public:
-    StringTemporary ToLowerAscii();
-};
 
 extern CRules* g_rules;
 
@@ -52,7 +48,7 @@ int ClientScriptCommand::GET2DASTRING(int commandId, int argumentCount)
     GdaStore* store = g_rules->gdaStore;
     C2DASource* table = store->FindTable(tableId);
     if (table != 0) {
-        table->GetStringByRowId(rowId, ((ECBase::ECString*)&((String*)&(((ECBase::ECString*)&popped)->*reinterpret_cast<TrimWithGameLifetime>(&ECBase::ECString::Trim))(DAT_00adee0c))->ToLowerAscii())->Crc32(), &result);
+        table->GetStringByRowId(rowId, ((ECBase::ECString*)&((ECBase::ECString*)&(((ECBase::ECString*)&popped)->*reinterpret_cast<TrimWithGameLifetime>(&ECBase::ECString::Trim))(DAT_00adee0c))->ToLowerAscii())->Crc32(), &result);
     }
     if (g_VirtualMachine->StackPushString((std::wstring*)&result) == 0)
         return -0x27e;

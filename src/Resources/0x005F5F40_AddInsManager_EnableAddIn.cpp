@@ -2,14 +2,10 @@
 #include <vector>
 template<> std::basic_string<unsigned short>& std::basic_string<unsigned short>::append(const unsigned short*);
 
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii() const;
-};
 
 namespace Online {
 struct EntitlementInfo {
-    String uid;
+    ECBase::ECString uid;
     char unk1C[0x40 - 0x1c];
 };
 }
@@ -60,7 +56,7 @@ public:
 
 struct AddInRecord {
     char unk0[0x1c];
-    String uid;
+    ECBase::ECString uid;
     char unk38[0x15d - 0x38];
     bool enabled;
     char unk15E[0x16c - 0x15e];
@@ -99,12 +95,12 @@ public:
 class AddInsManager {
 public:
     ECBase::ECDynArray<ECBase::AddInRecord> records0;
-    void EnableAddIn(const String& name, unsigned char recurse, unsigned char noApply);
+    void EnableAddIn(const ECBase::ECString& name, unsigned char recurse, unsigned char noApply);
     void ApplyChanges();
 };
 
 // FUNCTION: 0x005F5F40
-void AddInsManager::EnableAddIn(const String& name, unsigned char recurse, unsigned char noApply)
+void AddInsManager::EnableAddIn(const ECBase::ECString& name, unsigned char recurse, unsigned char noApply)
 {
     if (!noApply && g_clientExoApp) {
         ModuleResourceManager* manager = g_clientExoApp->moduleResourceManager;
@@ -128,7 +124,7 @@ void AddInsManager::EnableAddIn(const String& name, unsigned char recurse, unsig
 
     if (!noApply) ApplyChanges();
     if (EclipseGame::Get()) {
-        ECBase::ECString detail = const_cast<String&>(name).Left(13);
+        ECBase::ECString detail = const_cast<ECBase::ECString&>(name).Left(13);
         ((std::basic_string<unsigned short>*)&detail)->append((const unsigned short*)L"/1");
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, detail, 0);
     }

@@ -41,10 +41,6 @@ struct PropertyString {
     __forceinline PropertyString() { ::new(this) ECBase::ECString; }
     __declspec(noinline) ~PropertyString() { typedef ECBase::ECString W; ((W*)storage)->~W(); }
 };
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 namespace SmartData {
 class NoMemberLookup {};
 class InternalStorage {};
@@ -132,7 +128,7 @@ void CCItem::ApplyProperty(CCObject* target, CCObject* item, int index)
             table->GetFloatByRowId(propertyId, 0x9f02b5e8, &f1);
             PropertyString str;
             table->GetStringByRowId(propertyId, 0x36001b03, &str);
-            unsigned int crc = ((String*)&str)->ToLowerAscii().Crc32();
+            unsigned int crc = ((ECBase::ECString*)&str)->ToLowerAscii().Crc32();
             if (crc == 0x861984a9) {
                 f0 *= (float)propertyPowers.GetArray()->GetAt(index)->Get();
             } else if (crc == 0x9f02b5e8) {

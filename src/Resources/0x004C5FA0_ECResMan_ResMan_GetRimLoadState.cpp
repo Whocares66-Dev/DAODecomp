@@ -1,13 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int pad[3];
-    wchar_t buf[8];
-    wstring();
-    ~wstring();
-};
-}
-
+#include "ECBase/ECString.h"
 namespace stdext {
 template<class K, class V>
 class hash_map {
@@ -24,10 +15,6 @@ public:
 
 #include "Multithreading/Mutex.h"
 
-class String {
-public:
-    void ToLowerAscii(std::wstring* out);
-};
 
 extern int g_invalidCount;
 extern int g_invalidA;
@@ -52,7 +39,7 @@ public:
     int GetRimLoadState(void* name);
 private:
     int pad0[0x90 / 4];
-    stdext::hash_map<std::wstring, RimEntry> rimMap;
+    stdext::hash_map<ECBase::ECString, RimEntry> rimMap;
     int pad1[(0xe8 - 0x90 - 0x28) / 4];
     Multithreading::Mutex rimMutex;
 };
@@ -62,10 +49,10 @@ private:
 int ECResMan::ResMan::GetRimLoadState(void* name) {
     int result = 0;
     int* node;
-    std::wstring key;
-    ((String*)name)->ToLowerAscii(&key);
+    ECBase::ECString key;
+    ((ECBase::ECString*)name)->ToLowerAscii(key);
     if (rimMutex.Lock(-1) == true) {
-        stdext::hash_map<std::wstring, RimEntry>::FindResult r;
+        stdext::hash_map<ECBase::ECString, RimEntry>::FindResult r;
         rimMap.find_pair(&r, &key);
         if (r.found == 1) {
             result = (int)r.first;

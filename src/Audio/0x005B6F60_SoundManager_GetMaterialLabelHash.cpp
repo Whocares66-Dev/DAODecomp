@@ -4,10 +4,6 @@
 
 
 
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 
 extern const wchar_t DAT_00adee0c[];
@@ -20,5 +16,5 @@ unsigned int SoundManager::GetMaterialLabelHash(int tableId, int row)
     if (name.empty()) {
         name = ECBase::ECString("Unknown");
     }
-    return ((String&)name.Trim(DAT_00adee0c)).ToLowerAscii().Crc32();
+    return ((ECBase::ECString&)name.Trim(DAT_00adee0c)).ToLowerAscii().Crc32();
 }

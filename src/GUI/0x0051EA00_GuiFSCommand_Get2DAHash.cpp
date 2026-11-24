@@ -1,10 +1,6 @@
 #include "ECBase/ECString.h"
 
 
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 class GuiMovie {
 public:
@@ -29,7 +25,7 @@ __forceinline unsigned HashWide(const ECBase::ECString& s)
 void GuiFSCommand::Get2DAHash(GuiMovie* movie, const char* name)
 {
     ECBase::ECString key(name);
-    unsigned crc = HashWide(((String*)&key)->ToLowerAscii());
+    unsigned crc = HashWide(((ECBase::ECString*)&key)->ToLowerAscii());
     {
         struct FSValue {
             int type;

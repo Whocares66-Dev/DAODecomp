@@ -11,9 +11,6 @@ struct ECDynArray {
 };
 }
 
-struct String {
-    ECBase::ECString ToLowerAscii();
-};
 
 class ModuleResourceManager {
 public:
@@ -25,9 +22,9 @@ public:
 // FUNCTION: 0x005FBC10
 bool ModuleResourceManager::IsPackageLoaded(void* name)
 {
-    ECBase::ECString lower = ((String*)name)->ToLowerAscii();
+    ECBase::ECString lower = ((ECBase::ECString*)name)->ToLowerAscii();
     for (unsigned idx=0; idx<packageNames.size(); ++idx) {
-        if (lower == ((String*)&packageNames[idx])->ToLowerAscii()) return true;
+        if (lower == ((ECBase::ECString*)&packageNames[idx])->ToLowerAscii()) return true;
     }
     return false;
 }

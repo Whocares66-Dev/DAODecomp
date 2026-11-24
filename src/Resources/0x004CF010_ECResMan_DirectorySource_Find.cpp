@@ -1,17 +1,4 @@
-namespace std {
-struct wstring {
-    int pad[3];
-    wchar_t buf[8];
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
-
+#include "ECBase/ECString.h"
 namespace ECResMan {
 class ResourceMap {
 public:
@@ -38,9 +25,9 @@ public:
 // FUNCTION: 0x004CF010
 void* ECResMan::DirectorySource::Find(void* name)
 {
-    std::wstring s;
-    std::wstring* keyp;
-    ((String*)name)->ToLowerAscii(&s);
+    ECBase::ECString s;
+    ECBase::ECString* keyp;
+    ((ECBase::ECString*)name)->ToLowerAscii(s);
     keyp = &s;
     void** slot = (void**)map20.Find(&keyp);
     void* result = *slot;

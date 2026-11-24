@@ -33,10 +33,6 @@ public:
 };
 }
 
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString* ToLowerAscii(ECBase::ECString* out);
-};
 
 namespace OC3Ent { namespace Face {
 class FxName {
@@ -135,9 +131,9 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECSt
     ECBase::ECString lower;
     if (name->EndsWith(&s_fxeExtension, s_fxeExtension.length())) {
         int length = name->length() - s_fxeExtension.length();
-        ((String&)name->Left(length)).ToLowerAscii(&lower);
+        ((ECBase::ECString&)name->Left(length)).ToLowerAscii(lower);
     } else {
-        ((String*)name)->ToLowerAscii(&lower);
+        ((ECBase::ECString*)name)->ToLowerAscii(lower);
     }
 
     OC3Ent::Face::FxAnimSet* found = *unk8.FindOrDefault(lower);

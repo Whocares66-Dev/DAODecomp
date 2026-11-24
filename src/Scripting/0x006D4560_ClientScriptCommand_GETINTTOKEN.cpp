@@ -1,26 +1,14 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushInteger(int value);
 };
 
 extern CVirtualMachine* g_VirtualMachine;
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 namespace SmartData {
 class TokenObject {
@@ -37,12 +25,12 @@ public:
     virtual void vslot24();
     virtual void vslot28();
     virtual void vslot2C();
-    virtual std::wstring GetString();
+    virtual ECBase::ECString GetString();
 };
 
 class TokenManager {
 public:
-    void* Find(std::wstring* name, int extra);
+    void* Find(ECBase::ECString* name, int extra);
     static TokenManager* Get();
 };
 }
@@ -71,15 +59,15 @@ private:
     int unk14;
 };
 
-__forceinline String* AsString(const std::wstring& s)
+__forceinline ECBase::ECString* AsString(const ECBase::ECString& s)
 {
-    return (String*)&s;
+    return (ECBase::ECString*)&s;
 }
 
 // FUNCTION: 0x006D4560
 int ClientScriptCommand::GETINTTOKEN(int commandId, int argumentCount)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int result = -1;
     if (g_VirtualMachine->StackPopString(&name) == 0)
         return -0x27f;

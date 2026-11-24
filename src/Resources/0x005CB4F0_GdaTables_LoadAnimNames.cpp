@@ -4,10 +4,6 @@
 // CRules.h embeds an older partial table interface.
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 extern CRules* g_rules;
 extern unsigned char g_animNamesLoaded;
@@ -56,7 +52,7 @@ unsigned char GdaTables::LoadAnimNames()
                 if (t->GetIntByIndices(row, 0, &id)) {
                     if (t->GetStringByIndices(row, col, &name)) {
                         s_animNameById.Insert((unsigned int*)&id, ((ECBase::ECString*)&name)->Trim(DAT_00adee0c));
-                        s_animIdByName.Insert(((String*)&((ECBase::ECString*)&name)->Trim(DAT_00adee0c))->ToLowerAscii(), *(unsigned int*)&id);
+                        s_animIdByName.Insert(((ECBase::ECString*)&((ECBase::ECString*)&name)->Trim(DAT_00adee0c))->ToLowerAscii(), *(unsigned int*)&id);
                     }
                 }
             }

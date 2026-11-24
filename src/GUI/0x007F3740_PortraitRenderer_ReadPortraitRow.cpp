@@ -18,10 +18,6 @@ public:
     }
 };
 
-class String : public ECBase::ECString {
-public:
-    PortraitRowString ToLowerAscii();
-};
 
 extern CRules* g_rules;
 extern int g_TagPlayer;
@@ -78,7 +74,7 @@ public:
 class CCCreature {
 public:
     char pad[0xb8];
-    String unkB8;
+    ECBase::ECString unkB8;
     char pad1[0xC4C];
 };
 
@@ -101,7 +97,7 @@ void PortraitRenderer::ReadPortraitRow()
     float fval = 0.0f;
     int i = ival;
     buffer[0] = 0;
-    String* tag = &sourceCreature->unkB8;
+    ECBase::ECString* tag = &sourceCreature->unkB8;
     if (tag->operator!=((ECBase::ECString*)&g_TagPlayer))
     {
         C2DASource* table = reinterpret_cast<C2DASource*>(g_rules->gdaStore->FindTable(7));
@@ -116,8 +112,8 @@ void PortraitRenderer::ReadPortraitRow()
                 {
                     if (table->GetStringByRowIndex(i, 0x88578372, &name) == 1)
                     {
-                        String* sourceTag = &sourceCreature->unkB8;
-                        if (((String*)&name)->ToLowerAscii() == sourceTag->ToLowerAscii())
+                        ECBase::ECString* sourceTag = &sourceCreature->unkB8;
+                        if (((ECBase::ECString*)&name)->ToLowerAscii() == sourceTag->ToLowerAscii())
                         {
                             cameraRow = i;
                             break;

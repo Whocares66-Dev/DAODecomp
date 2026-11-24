@@ -1,20 +1,5 @@
+#include "ECBase/ECString.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-private:
-    wchar_t buf[8];
-    int pad[3];
-};
-}
-
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
-
 extern int g_invalidCount;
 extern int g_invalidA;
 extern int g_invalidB;
@@ -75,8 +60,8 @@ public:
     int GetRimSize(void* name, bool zeroIfMissing);
 private:
     int pad0[0x24];
-    stdext::hash_map<std::wstring, ECResMan::RimEntry> rimMap;
-    int pad1[(0xe8 - 0x90 - sizeof(stdext::hash_map<std::wstring, ECResMan::RimEntry>)) / 4];
+    stdext::hash_map<ECBase::ECString, ECResMan::RimEntry> rimMap;
+    int pad1[(0xe8 - 0x90 - sizeof(stdext::hash_map<ECBase::ECString, ECResMan::RimEntry>)) / 4];
     Multithreading::Mutex rimMutex;
 };
 }
@@ -84,9 +69,9 @@ private:
 // FUNCTION: 0x004C6090
 int ECResMan::ResMan::GetRimSize(void* name, bool zeroIfMissing) {
     int result = zeroIfMissing ? 0 : -1;
-    std::wstring lower;
-    String* s = (String*)name;
-    s->ToLowerAscii(&lower);
+    ECBase::ECString lower;
+    ECBase::ECString* s = (ECBase::ECString*)name;
+    s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true) {
         stdext::RimPair pair = rimMap.find_pair(lower);
         if (pair.second == true)

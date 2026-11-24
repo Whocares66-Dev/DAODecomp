@@ -1,28 +1,9 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad0[1];
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } u;
-    unsigned int size;
-    unsigned int res;
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    float WideToFloat();
-};
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
     int StackPushFloat(float value);
 };
 
@@ -36,10 +17,10 @@ public:
 // FUNCTION: 0x0064F7C0
 int ScriptCommand::STRINGTOFLOAT(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
-    float f = ((String*)&s)->WideToFloat();
+    float f = ((ECBase::ECString*)&s)->WideToFloat();
     if (g_pVirtualMachine->StackPushFloat(f) == 0)
         return -638;
     return 0;

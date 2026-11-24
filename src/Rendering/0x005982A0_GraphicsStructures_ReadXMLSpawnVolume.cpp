@@ -13,12 +13,7 @@ namespace std { using ECStringStd::vector; using ECStringStd::pair; }
 #include "XML_Document_Node.h"
 #undef raw
 
-class String : public ECBase::ECString {
-public:
-    float WideToFloat();
-    int WideToLong();
-};
-extern String g_emptyString;
+extern ECBase::ECString g_emptyString;
 namespace Gff4 { struct FieldBuf { int a, b, c, d; }; }
 
 typedef ECBase::ECString XMLString;

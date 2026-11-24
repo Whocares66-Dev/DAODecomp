@@ -1,20 +1,5 @@
+#include "ECBase/ECString.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-private:
-    wchar_t buf[8];
-    int pad[3];
-};
-}
-
-class String {
-public:
-    std::wstring* ToLowerAscii(std::wstring* out);
-};
-
 namespace ECResMan {
 struct RimEntry;
 }
@@ -27,7 +12,7 @@ struct RimPair {
 };
 template<class K, class V> class hash_map {
 public:
-    void find_pair(RimPair* out, std::wstring* key);
+    void find_pair(RimPair* out, ECBase::ECString* key);
 private:
     int pad[10];
 };
@@ -43,8 +28,8 @@ public:
     bool IsRimRegistered(void* name);
 private:
     int pad0[0x24];
-    stdext::hash_map<std::wstring, ECResMan::RimEntry> rimMap;
-    int pad1[(0xe8 - 0x90 - sizeof(stdext::hash_map<std::wstring, ECResMan::RimEntry>)) / 4];
+    stdext::hash_map<ECBase::ECString, ECResMan::RimEntry> rimMap;
+    int pad1[(0xe8 - 0x90 - sizeof(stdext::hash_map<ECBase::ECString, ECResMan::RimEntry>)) / 4];
     Multithreading::Mutex rimMutex;
 };
 }
@@ -53,9 +38,9 @@ private:
 bool ECResMan::ResMan::IsRimRegistered(void* name) {
     bool found = false;
     stdext::RimPair pair;
-    std::wstring lower;
-    String* s = (String*)name;
-    s->ToLowerAscii(&lower);
+    ECBase::ECString lower;
+    ECBase::ECString* s = (ECBase::ECString*)name;
+    s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true) {
         rimMap.find_pair(&pair, &lower);
         if (pair.found == 1)

@@ -9,10 +9,6 @@
 class Creature;
 extern const wchar_t DAT_00adee0c[];
 
-class String {
-public:
-    std::wstring ToLowerAscii();
-};
 
 namespace Audio {
 unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
@@ -33,7 +29,7 @@ bool CCCreature::BuildMovementSoundKey(void* event, void* key)
     if (Audio::ShouldPlayMovementSound((Creature*)this))
     {
         const wchar_t* name = *(const wchar_t**)((char*)event + 0x1c);
-        unsigned int crc = ((ECBase::ECString*)&((String*)&((ECBase::ECString*)&std::wstring(name))->Trim(DAT_00adee0c))->ToLowerAscii())->Crc32();
+        unsigned int crc = ((ECBase::ECString*)&((ECBase::ECString*)&((ECBase::ECString*)&std::wstring(name))->Trim(DAT_00adee0c))->ToLowerAscii())->Crc32();
         ((int*)key)[0] = 2;
         ((int*)key)[2] = unk930;
         ((int*)key)[1] = crc;

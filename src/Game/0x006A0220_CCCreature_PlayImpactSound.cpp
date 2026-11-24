@@ -24,10 +24,6 @@ public:
 };
 // Trim returns the same verified string layout; retain the game's out-of-line cleanup.
 typedef StringTemporary (ECBase::ECString::*TrimWithGameLifetime)(void*);
-class String {
-public:
-    StringTemporary ToLowerAscii();
-};
 
 
 
@@ -80,7 +76,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     }
     if (name.size() == 0 || ((ECBase::ECString*)&name)->operator==(StringTemporary("INVALID")))
         name = NarrowString_FUN_004C4140("Unknown");
-    unsigned int crc = ((ECBase::ECString*)&((String*)&(((ECBase::ECString*)&name)->*reinterpret_cast<TrimWithGameLifetime>(&ECBase::ECString::Trim))(&DAT_00ADEE0C))->ToLowerAscii())->Crc32();
+    unsigned int crc = ((ECBase::ECString*)&((ECBase::ECString*)&(((ECBase::ECString*)&name)->*reinterpret_cast<TrimWithGameLifetime>(&ECBase::ECString::Trim))(&DAT_00ADEE0C))->ToLowerAscii())->Crc32();
     StringTemporary result;
     table = g_rules->gdaStore->FindTable(0x9a);
     if (table != 0)

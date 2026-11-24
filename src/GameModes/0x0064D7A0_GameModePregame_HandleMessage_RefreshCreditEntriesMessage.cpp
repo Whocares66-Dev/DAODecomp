@@ -18,10 +18,6 @@ public:
 typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
                             SmartData::InternalStorage, SmartData::ObserverNotification> AttrS;
 
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 class AddInRecord {
 public:
@@ -30,7 +26,7 @@ public:
     const ECBase::ECString& GetLocalizedText();
 
     int pad0[0x1c / 4];
-    String uid;
+    ECBase::ECString uid;
     int pad38[(0x2A4 - 0x38) / 4];
 };
 

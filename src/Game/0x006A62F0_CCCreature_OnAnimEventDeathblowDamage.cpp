@@ -6,10 +6,6 @@
 #include "ECBase/ECString.h"
 
 
-class String {
-public:
-    int WideToLongSigned();
-};
 
 class AnimEvent {
 public:
@@ -45,7 +41,7 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent* event)
     {
         event = (AnimEvent*)event->text;
         ECBase::ECString s((const wchar_t*)event);
-        int r = reinterpret_cast<String*>(&s)->WideToLongSigned();
+        int r = reinterpret_cast<ECBase::ECString*>(&s)->WideToLongSigned();
         if (r != 0)
             iVar3 = r;
     }
