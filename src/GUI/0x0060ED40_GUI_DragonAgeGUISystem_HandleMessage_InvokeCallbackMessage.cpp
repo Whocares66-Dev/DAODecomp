@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include <windows.h>
 #include <xstring>
 #include <xlocale>

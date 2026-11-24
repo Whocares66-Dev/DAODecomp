@@ -48,7 +48,6 @@ public:
     int mode;
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0066E3F0
 int ScriptCommand::SETLOCALCOMMAND(int, int)
 {

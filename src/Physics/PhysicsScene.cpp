@@ -33,9 +33,12 @@ void __cdecl DestroyActorUserRecord(NxActor* actor);
 void __cdecl DestroyShapeUserRecord(NxShape* shape);
 }
 
-// the exe calls the iterator pair's default constructor out of line (0x005389F0, one body for the set iterators)
+// the exe calls the iterator pair's default constructor out of line (0x005389F0, one body for the set iterators; 104
+// call sites across the exe) while its body is visible to the optimizer, as the original unit's <utility> gave it:
+// FetchResults matches only so (declared without a body it is 449 bytes, inlined 451). inline for the COMDAT, noinline
+// for the call; why the original did not inline this in-class member is open (dev/2026-11-24-open-shims.md).
 namespace std {
-template<> __declspec(noinline) pair<set<Physics::PhysicsActor*>::const_iterator, bool>::pair() : first(), second()
+template<> inline __declspec(noinline) pair<set<Physics::PhysicsActor*>::const_iterator, bool>::pair() : first(), second()
 {
 }
 }

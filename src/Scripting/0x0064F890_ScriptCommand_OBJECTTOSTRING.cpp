@@ -16,7 +16,6 @@ public:
     int mode;
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x0064F890
 int ScriptCommand::OBJECTTOSTRING(int, int)

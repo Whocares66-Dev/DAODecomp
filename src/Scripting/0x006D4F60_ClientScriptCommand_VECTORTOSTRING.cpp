@@ -20,7 +20,6 @@ __declspec(align(16)) struct Vec4f {
     float v[3];
 };
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(0)
 // FUNCTION: 0x006D4F60
 int ClientScriptCommand::VECTORTOSTRING(int commandId, int argumentCount)

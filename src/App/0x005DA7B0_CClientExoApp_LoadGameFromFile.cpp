@@ -1,5 +1,4 @@
 #pragma inline_depth(1)
-#pragma strict_gs_check(on)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 #include <PopupData.h>

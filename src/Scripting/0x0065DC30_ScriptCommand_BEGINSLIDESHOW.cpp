@@ -26,7 +26,6 @@ public:
     int BEGINSLIDESHOW(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0065DC30
 int ScriptCommand::BEGINSLIDESHOW(int, int)
 {

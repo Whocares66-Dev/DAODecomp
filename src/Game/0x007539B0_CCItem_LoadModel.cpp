@@ -66,7 +66,6 @@ public:
     int LoadModel(void* modelName, int unused);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x007539B0
 int CCItem::LoadModel(void* modelName, int unused)
 {

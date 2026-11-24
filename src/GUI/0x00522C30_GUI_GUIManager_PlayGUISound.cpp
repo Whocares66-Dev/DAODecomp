@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 class String : public std::wstring { public: ECBase::ECString ToLowerAscii(); };

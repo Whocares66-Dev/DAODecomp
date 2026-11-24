@@ -41,7 +41,6 @@ public:
     __forceinline SkinString(const wchar_t* s) : ECBase::ECString(s) {}
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00805800
 void GUI::GUIPaperdoll::SetSkinComplexion(float value)
 {

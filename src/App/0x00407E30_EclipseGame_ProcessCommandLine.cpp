@@ -13,7 +13,6 @@ __forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p) {
  if (p <= s->GetLength()) return s->textref()[p];
  return 0;
 }
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00407E30
 void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs) {
  unsigned end = commandLine->size();

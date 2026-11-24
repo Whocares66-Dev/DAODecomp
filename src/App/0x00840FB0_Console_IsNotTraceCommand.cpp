@@ -3,7 +3,6 @@
 #include "ECBase/ECString.h"
 #pragma optimize("g",on)
 #undef throw
-#pragma strict_gs_check(on)
 
 __forceinline unsigned TraceSize(const std::wstring& s) { return s.size(); }
 __forceinline const wchar_t& TraceChar(const std::wstring& s, unsigned i) {

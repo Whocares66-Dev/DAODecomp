@@ -5,16 +5,9 @@ namespace EC { namespace Cutscene { class Actor; } }
 
 #include "EC/Cutscene/Actor/Action.h"
 
-template<> unsigned int std::vector<ECBase::ECString>::size() const;
-
-static __forceinline ECBase::ECString& PlaceAt(ECBase::ECDynArray<ECBase::ECString>& places, unsigned i)
-{
-    ECBase::ECString* volatile& first = const_cast<ECBase::ECString* volatile&>(places.FirstWord());
-    ECBase::ECString* begin = first;
-    unsigned count = begin ? (unsigned)(places.RawLast() - begin) : 0;
-    if (i < count) return first[i];
-    return places.s_default;
-}
+// The loop condition's size() is an out-of-line call (0x008714C0) and the element reads are ECDynArray's operator[]
+// inline: VC8 runs out of inline budget in this function and calls size() out of line by itself, so no out-of-line
+// specialization is declared (one would also take the operator's own size() out of line).
 
 class EC::Cutscene::Actor::ActionJumpToCamera : public EC::Cutscene::Actor::Action {
 public:
@@ -41,9 +34,9 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
     }
     for (unsigned i = 0; i < secondaryPlaces.size(); ++i) {
         ActionJumpToCamera* action = this;
-        Actor* found = action->actor->player->FindActorJumpedToPlaceAt(PlaceAt(secondaryPlaces, i), action->start);
+        Actor* found = action->actor->player->FindActorJumpedToPlaceAt(secondaryPlaces[i], action->start);
         if (found != 0) {
-            total = action->GetGroundDelta(&PlaceAt(secondaryPlaces, i)) + total;
+            total = action->GetGroundDelta(&secondaryPlaces[i]) + total;
             if (*lookingAtType == 1) {
                 total = (float)((double)found->GetHeight() - 1.75 + total);
             }

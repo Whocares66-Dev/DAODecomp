@@ -166,7 +166,6 @@ public:
 };
 
 namespace std { template<> __declspec(noalias) void vector<PartyPickerEntry*>::push_back(PartyPickerEntry* const&); }
-#pragma strict_gs_check(off)
 #pragma inline_depth(0)
 // FUNCTION: 0x00638580
 void CCParty::BuildPartyPickerList()

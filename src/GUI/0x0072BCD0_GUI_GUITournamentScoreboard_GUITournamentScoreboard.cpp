@@ -84,7 +84,6 @@ namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: GUIScene(const std::wstring*,const std::wstring*,int,unsigned,unsigned); virtual ~GUIScene(); virtual void OnNotify(void*); char pad[0x68]; };
 class GUITournamentScoreboard : public GUIScene { public: GUITournamentScoreboard(); virtual ~GUITournamentScoreboard(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUITournamentScoreboard_data; };
 }
-#pragma strict_gs_check(off)
 // FUNCTION: 0x0072BCD0
 GUI::GUITournamentScoreboard::GUITournamentScoreboard() : GUIScene(strptr(L"TournamentScoreboard"),strptr(L"TournamentScoreboard"),5,0,0), GUITournamentScoreboard_data(std::vector<TournamentScoreboardEntry*>(0)) {
     SmartData::IAttribute* attr=this;

@@ -7,7 +7,6 @@ struct String : ECBase::ECString {
 };
 }
 
-#pragma strict_gs_check(on)
 namespace Messages {
 // FUNCTION: 0x004D1FC0
 ECBase::ECString EnsureMessageSuffix(const ECBase::ECString& name)

@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)

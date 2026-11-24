@@ -8,7 +8,6 @@ class SoundManager { public: static SoundManager* Get(); void StopByPath(ECBase:
 extern CRules* g_rules;
 extern const wchar_t DAT_00adee0c[];
 namespace GUI { class GUIManager { public: static void __stdcall StopGUISound(int row, ECBase::ECString* column); }; }
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00522DC0
 void __stdcall GUI::GUIManager::StopGUISound(int row, ECBase::ECString* column) {
  if (row < 0 || !g_rules) return;

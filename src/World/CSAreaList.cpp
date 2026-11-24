@@ -312,7 +312,6 @@ void* CSAreaList::GetAreaByIndex(int index)
 }
 
 // From src/World/0x006FA910_CSAreaList_FindArea.cpp
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006FA910
 unsigned CSAreaList::FindArea(ECBase::ECString* param)
 {
@@ -393,7 +392,6 @@ int CSAreaList::LoadAreas()
 }
 
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
-#pragma strict_gs_check(push, off)
 #pragma inline_depth(255)
 // FUNCTION: 0x006FB3A0
 void CSAreaList::PrepareSaveStructs()
@@ -483,9 +481,7 @@ void CSAreaList::PrepareSaveStructs()
     }
 }
 
-#pragma strict_gs_check(pop)
 // From src/World/0x006FBA00_CSAreaList_CollectPRCScripts.cpp
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006FBA00
 int CSAreaList::CollectPRCScripts()
 {
@@ -552,7 +548,6 @@ CSAreaList::~CSAreaList()
     entries.resize(0);
 }
 
-#pragma strict_gs_check(off)
 // From src/World/0x006FBFF0_CSAreaList_ReadAreas.cpp
 #pragma inline_depth(0)
 // FUNCTION: 0x006FBFF0

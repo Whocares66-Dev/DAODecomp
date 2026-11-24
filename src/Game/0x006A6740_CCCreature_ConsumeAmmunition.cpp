@@ -45,7 +45,6 @@ public:
     void ConsumeAmmunition();
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006A6740
 void CCCreature::ConsumeAmmunition()
 {

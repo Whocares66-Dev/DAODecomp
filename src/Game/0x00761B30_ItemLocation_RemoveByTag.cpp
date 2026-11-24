@@ -58,7 +58,6 @@ public:
     void* RemoveByTagImpl(void* outRecord, void* tag, int count);
 };
 
-#pragma strict_gs_check(off)
 // FUNCTION: 0x00761B30
 ItemMove ItemLocation::RemoveByTag(const ECBase::ECString& tag, int count)
 {

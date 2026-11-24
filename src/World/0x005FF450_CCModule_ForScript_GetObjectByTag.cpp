@@ -1,5 +1,4 @@
 #include "ECBase/ECString.h"
-#pragma strict_gs_check(on)
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 namespace ECBase {

@@ -40,7 +40,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004B1BF0
 template<>
 ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetText()

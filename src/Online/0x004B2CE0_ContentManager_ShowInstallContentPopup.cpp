@@ -24,7 +24,6 @@ public:
     bool ShowInstallContentPopup();
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004B2CE0
 bool ContentManager::ShowInstallContentPopup()
 {

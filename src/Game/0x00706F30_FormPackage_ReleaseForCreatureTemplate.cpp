@@ -12,7 +12,6 @@ public:
     static char s_slots[1];
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00706F30
 void __cdecl ReleaseForCreatureTemplate(void* creature)
 {

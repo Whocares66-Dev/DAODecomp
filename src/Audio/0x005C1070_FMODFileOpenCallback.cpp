@@ -32,7 +32,6 @@ public:
     int unk10;
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005C1070
 int __stdcall FMODFileOpenCallback(const char* name, unsigned int unused, unsigned int* outSize, FMODFileHandle** outHandle, unsigned int* outMarker)
 {

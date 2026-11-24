@@ -81,7 +81,6 @@ bool AddModelByName(ECBase::ECString*, int);
 };
 
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00A5D070
 bool AnimBase::AddModelByName(ECBase::ECString* name, int flag) {
  static int s_m1SuffixLength;

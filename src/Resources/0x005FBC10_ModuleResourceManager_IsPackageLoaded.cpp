@@ -22,7 +22,6 @@ public:
     bool IsPackageLoaded(void* name);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005FBC10
 bool ModuleResourceManager::IsPackageLoaded(void* name)
 {

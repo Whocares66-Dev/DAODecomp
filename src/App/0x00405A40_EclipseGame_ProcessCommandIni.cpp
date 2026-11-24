@@ -34,7 +34,6 @@ public:
 
 #define TRIM(s) (s).Trim(L"\n\r \t=")
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(0)
 // FUNCTION: 0x00405A40
 void EclipseGame::ProcessCommandIni()

@@ -34,7 +34,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004CCBE0
 bool ECResMan::RIMSource::FinishLoad()
 {

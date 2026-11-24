@@ -23,7 +23,6 @@ public:
     void ShowDownloadFailedPopup();
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004B2DF0
 void DADM::ShowDownloadFailedPopup()
 {

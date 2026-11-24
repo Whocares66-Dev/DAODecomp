@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include <xstring>
 #include "ECBase/ECString.h"
 #undef Yield

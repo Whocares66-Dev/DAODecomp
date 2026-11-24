@@ -55,7 +55,6 @@ __forceinline const wchar_t* WideText(const ECBase::ECString& text) {
 template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
 template<> __declspec(noinline) std::basic_string<wchar_t>::basic_string(const wchar_t*);
 template<> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006D0900
 bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage& message)
 {

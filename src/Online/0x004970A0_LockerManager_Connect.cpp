@@ -108,7 +108,6 @@ public:
     static void __cdecl StaticLockerCallback(void* handle, int event, void* fileName, void* locker);
 };
 
-#pragma strict_gs_check(on)
 #pragma inline_depth(1)
 // FUNCTION: 0x004970A0
 bool LockerManager::Connect()

@@ -4,7 +4,6 @@
 #include "ECBase/ECString.h"
 #undef wstring
 #include "PopupData.h"
-#pragma strict_gs_check(on)
 
 class ContentManager {
 public:

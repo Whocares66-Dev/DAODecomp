@@ -92,7 +92,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 __forceinline void GUI::GUILogin::SelectFrom(std::vector<GUIISOEntry*> list) {
     ECBase::ECString copy(*(const ECBase::ECString*)g_ClientOptions->opt118.GetAddress_0xC());
     ECBase::ECString sub = ((String*)&copy)->ToUpperAscii().CheckedSubstring(0, 2);

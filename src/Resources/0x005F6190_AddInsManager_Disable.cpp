@@ -103,7 +103,6 @@ public:
     void ApplyChanges();
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005F6190
 void AddInsManager::Disable(const String& name, unsigned char recurse, unsigned char noApply)
 {

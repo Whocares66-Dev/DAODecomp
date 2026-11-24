@@ -32,7 +32,6 @@ void IntegerToECString(int value, ECBase::ECString* out)
     stream << (unsigned __int64)(__int64)value;
     out->Assign(stream.str().c_str());
 }
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004A1CA0
 template<> ECBase::ECString SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetText()
 {

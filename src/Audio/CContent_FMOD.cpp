@@ -351,7 +351,6 @@ void EclipsePrivate::CContent_FMOD::RemoveCallbackAndStop()
 }
 
 // From src/Audio/0x005BF130_EclipsePrivate_CContent_FMOD_Play.cpp
-#pragma strict_gs_check(push, on)
 // FUNCTION: 0x005BF130
 bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
 {
@@ -384,7 +383,6 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
     }
 }
 
-#pragma strict_gs_check(pop)
 // From src/Audio/0x005BF530_EclipsePrivate_CContent_FMOD_Stop.cpp
 // FUNCTION: 0x005BF530
 bool EclipsePrivate::CContent_FMOD::Stop(bool immediate)

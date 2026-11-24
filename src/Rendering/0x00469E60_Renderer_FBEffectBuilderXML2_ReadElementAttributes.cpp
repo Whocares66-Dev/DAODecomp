@@ -66,7 +66,6 @@ public:
 }
 
 // The original string stand-in triggered the same stack-cookie protection.
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00469E60
 void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t** attrs) {
     if (stateValue == 10) {

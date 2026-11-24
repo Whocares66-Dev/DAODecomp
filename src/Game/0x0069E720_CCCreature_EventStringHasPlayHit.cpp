@@ -12,7 +12,6 @@ struct EventText {
     ~EventText();
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0069E720
 bool CCCreature::EventStringHasPlayHit(void* event)
 {

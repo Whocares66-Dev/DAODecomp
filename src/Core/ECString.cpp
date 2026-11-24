@@ -279,7 +279,6 @@ void __cdecl ECBase::ECString::Format(void* dest, unsigned short* format, ...)
     }
 }
 
-#pragma strict_gs_check(on)
 // From src/Core/0x004C30F0_ECBase_ECString_Left.cpp
 // FUNCTION: 0x004C30F0
 ECBase::ECString ECBase::ECString::Left(unsigned n) {
@@ -306,7 +305,6 @@ ECBase::ECString ECBase::ECString::Right(unsigned n)
 }
 
 
-#pragma strict_gs_check(off)
 // From src/Core/0x004C3310_ECBase_ECString_Trim.cpp
 // FUNCTION: 0x004C3310
 ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)

@@ -44,7 +44,6 @@ public:
     int SETLOCALPLAYER(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00657070
 int ScriptCommand::SETLOCALPLAYER(int, int)
 {

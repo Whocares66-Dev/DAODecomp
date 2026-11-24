@@ -361,7 +361,6 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString* out
 }
 
 // From src/Audio/0x005C0D50_EclipsePrivate_CMusicThemeContent_FMOD_HasProjectFileChanged.cpp
-#pragma strict_gs_check(push, on)
 // FUNCTION: 0x005C0D50
 bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
 {
@@ -373,10 +372,8 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
     return name != &unk04;
 }
 
-#pragma strict_gs_check(pop)
 
 // From src/Audio/0x005C0E20_EclipsePrivate_CMusicThemeContent_FMOD_SetTheme.cpp
-#pragma strict_gs_check(push, on)
 // FUNCTION: 0x005C0E20
 bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString& name, int delay)
 {
@@ -404,7 +401,6 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString& n
     return true;
 }
 
-#pragma strict_gs_check(pop)
 
 // From src/Audio/0x005C1010_EclipsePrivate_CMusicThemeContent_FMOD_Stop.cpp
 // FUNCTION: 0x005C1010

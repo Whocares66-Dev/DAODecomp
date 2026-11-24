@@ -3,7 +3,6 @@
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 
-#pragma strict_gs_check(on)
 class CVirtualMachine {
 public:
     char pad0[0x58];

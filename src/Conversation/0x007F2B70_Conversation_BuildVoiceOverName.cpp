@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 // Member-call entry points used by this routine but absent from the string header.
 struct VoiceNameOps {

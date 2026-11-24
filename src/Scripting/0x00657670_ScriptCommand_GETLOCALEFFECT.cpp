@@ -35,7 +35,6 @@ public:
     int GETLOCALEFFECT(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00657670
 int ScriptCommand::GETLOCALEFFECT(int, int)
 {

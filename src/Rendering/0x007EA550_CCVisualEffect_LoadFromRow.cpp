@@ -27,7 +27,6 @@ class AnimBaseLods { public: int unk0; Graphics::IBaseObject* currentModel; }; c
 extern wchar_t DAT_00ADEE0C[];
 __forceinline const wchar_t* StringChars(const ECBase::ECString& text) { return text.c_str(); }
 __forceinline Graphics::IBaseObject* CurrentModel(AnimBase* anim) { return anim->lods->currentModel; }
-#pragma strict_gs_check(on)
 // FUNCTION: 0x007EA550
 bool CCVisualEffect::LoadFromRow(void* descriptor, void* crustTarget, float size)
 {

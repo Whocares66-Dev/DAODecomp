@@ -66,7 +66,6 @@ public:
     ECBase::ECString* buddyHosts;
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00A352D0
 int CNetLayer::RegisterListedHostEndpoints(int listKind)
 {

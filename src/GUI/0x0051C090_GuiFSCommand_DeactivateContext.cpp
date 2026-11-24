@@ -6,7 +6,6 @@ public:
     static void DeactivateContext(int unused, const char* name);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0051C090
 void GuiFSCommand::DeactivateContext(int unused, const char* name)
 {

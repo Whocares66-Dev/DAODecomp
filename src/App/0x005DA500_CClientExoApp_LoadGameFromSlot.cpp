@@ -39,7 +39,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x005DA500
 bool CClientExoApp::LoadGameFromSlot(ECBase::ECString* path, unsigned int a2, unsigned int a3)
 {

@@ -23,7 +23,6 @@ struct NodeText {
     __forceinline ECBase::ECString& value(ECBase::ECString*& result) { return *result; }
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00598BD0
 void GraphicsStructures::ReadXMLVertexFlags(void* xmlNode, void* flatRef)
 {

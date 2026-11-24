@@ -43,7 +43,6 @@ public:
     __forceinline bool IsPartyOwner() { int owner = ownerId; CCParty* party = g_clientExoApp->GetParty(); return owner == party->attr4.Get(); }
     ItemMove Add(Item* item, const ItemLocationKey& location);
 };
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00740950
 ItemMove Inventory::Add(Item* item, const ItemLocationKey& location)
 {

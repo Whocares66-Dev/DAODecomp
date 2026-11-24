@@ -22,7 +22,6 @@ public:
     void PinProject(bool pin);
 };
 
-#pragma strict_gs_check(on)
 
 // FUNCTION: 0x005BAF30
 void SoundEventInstance::PinProject(bool pin)

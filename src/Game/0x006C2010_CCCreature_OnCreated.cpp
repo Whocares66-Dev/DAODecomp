@@ -208,7 +208,6 @@ int CCCreature::GetGender()
     return appearance->gender;
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006C2010
 void CCCreature::OnCreated(int gffStruct)
 {

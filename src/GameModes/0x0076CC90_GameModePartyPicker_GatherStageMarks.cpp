@@ -109,7 +109,6 @@ __forceinline bool GameModePartyPicker::CountObjects(unsigned int idx)
     return more;
 }
 
-#pragma strict_gs_check(off)
 #pragma inline_depth(0)
 // FUNCTION: 0x0076CC90
 void GameModePartyPicker::GatherStageMarks()

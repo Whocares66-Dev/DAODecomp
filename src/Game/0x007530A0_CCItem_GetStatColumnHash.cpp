@@ -14,7 +14,6 @@ public:
     unsigned int GetStatColumnHash(int statId);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x007530A0
 unsigned int CCItem::GetStatColumnHash(int statId)
 {

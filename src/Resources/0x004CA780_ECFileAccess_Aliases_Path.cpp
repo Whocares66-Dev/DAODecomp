@@ -47,7 +47,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004CA780
 std::wstring ECFileAccess::Aliases::Path(const std::wstring& name)
 {

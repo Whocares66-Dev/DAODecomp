@@ -1,4 +1,3 @@
-#pragma strict_gs_check(on)
 #include "Renderer/FrameBufferFilter.h"
 
 namespace Renderer {

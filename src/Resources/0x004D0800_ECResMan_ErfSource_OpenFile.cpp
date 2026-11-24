@@ -36,7 +36,6 @@ public:
 
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x004D0800
 int ECResMan::ErfSource::OpenFile()
 {

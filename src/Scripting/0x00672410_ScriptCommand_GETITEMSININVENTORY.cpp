@@ -22,7 +22,6 @@ class CClientExoApp { public: CGameObject* GetGameObjectById(int); }; extern CCl
 class CVirtualMachine { public: int StackPopObject(int*); int StackPopInteger(int*); int StackPopString(ECBase::ECString*); int StackPushArray(const ScriptArray*); }; extern CVirtualMachine* g_pVirtualMachine;
 extern unsigned char DAT_00B593FC; extern unsigned char DAT_00B59400; extern unsigned char DAT_00B59403;
 class ScriptCommand { public: int GETITEMSININVENTORY(int,int); };
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00672410
 int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
  ECBase::ECDynArray<unsigned int> items; int filter=0; int mode=1; ECBase::ECString tag; int extra=0; int object=-1;

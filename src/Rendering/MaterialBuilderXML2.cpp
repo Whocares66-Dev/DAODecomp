@@ -41,16 +41,6 @@ namespace Math { struct Matrix4x4f; struct Vector4f; struct Color4f; }
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace {
-// Some standalone headers declare result-bearing virtual slots as void.
-template<unsigned N> struct SlotPrefix : SlotPrefix<N-1> {
-    virtual void Reserved(SlotPrefix<N>*);
-};
-template<> struct SlotPrefix<0> {};
-template<class R, unsigned N> struct ResultSlot : SlotPrefix<N> {
-    virtual R Read();
-};
-}
 
 // the address library's String: the engine's text-to-number helpers, called on an ECString
 class String {
@@ -66,10 +56,18 @@ public:
 };
 
 // the exe calls these vector members out of line (one folded body each: 0x0049D170 for 4-byte elements, 0x0040AB40
-// for strings). The 4-byte one is declared noalias: the placement of StartElement's new expressions' cleanup-state
-// stores matches only so.
+// for strings). The 4-byte one's body is visible here, as the original unit's <vector> gave it, but not inlined:
+// StartElement's cleanup-state stores land as in the exe only when the optimizer sees what push_back touches
+// (an address passed to a call whose body is hidden counts as escaped; docs/compiler_tips.md). Why the original
+// did not inline these in-class STL members is open (dev/2026-11-24-open-shims.md).
 namespace std {
-template<> __declspec(noalias) void vector<unsigned int>::push_back(const unsigned int& value);
+template<> inline __declspec(noinline) void vector<unsigned int>::push_back(const unsigned int& _Val)
+{
+    if (size() < capacity())
+        _Mylast = _Ufill(_Mylast, 1, _Val);
+    else
+        insert(end(), _Val);
+}
 template<> void vector<Graphics::MaterialParam*>::push_back(Graphics::MaterialParam* const& value);
 template<> void vector<ECBase::ECString>::push_back(const ECBase::ECString& value);
 template<> void vector<Graphics::MaterialSemanticTemp*>::push_back(Graphics::MaterialSemanticTemp* const& value);
@@ -1059,66 +1057,66 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
         return;
     }
     MaterialBuilderTemp* child = stack[stack.size()-1];
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 1)
+    if (child->GetKind() & 1)
     {
         child->Build();
         if (!reuseMaterial)
         {
-            material = reinterpret_cast<ResultSlot<Multithreading::SynchSafePointer<Material>, 6>*>(child)->Read();
+            material = static_cast<MaterialTemp*>(child)->GetMaterial();
         }
         delete child;
         built = true;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 2)
+    if (child->GetKind() & 2)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 1) ((MaterialTemp*)parent)->AddSemantic((unsigned)child);
+        if (parent->GetKind() & 1) ((MaterialTemp*)parent)->AddSemantic((unsigned)child);
         else goto discard;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 4)
+    if (child->GetKind() & 4)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 2) ((MaterialSemanticTemp*)parent)->SetLogic(child);
-        else if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 4) ((MaterialLogicTemp*)parent)->AddPass((unsigned)child);
+        if (parent->GetKind() & 2) ((MaterialSemanticTemp*)parent)->SetLogic(child);
+        else if (parent->GetKind() & 4) ((MaterialLogicTemp*)parent)->AddPass((unsigned)child);
         else goto discard;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x200)
+    if (child->GetKind() & 0x200)
     {
         child->Build();
         {
             MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-            if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 4) ((MaterialLogicTemp*)parent)->AddTestFlags(reinterpret_cast<ResultSlot<unsigned, 4>*>(child)->Read());
+            if (parent->GetKind() & 4) ((MaterialLogicTemp*)parent)->AddTestFlags(static_cast<MaterialLogicTestTemp*>(child)->GetTestFlags());
         }
         discard: _ReadWriteBarrier();
         delete child;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 8)
+    if (child->GetKind() & 8)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 4) ((MaterialLogicTemp*)parent)->SetTechnique(child);
+        if (parent->GetKind() & 4) ((MaterialLogicTemp*)parent)->SetTechnique(child);
         else delete child;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 16)
+    if (child->GetKind() & 16)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 8) ((MaterialTechniqueTemp*)parent)->AddPass((unsigned)child);
+        if (parent->GetKind() & 8) ((MaterialTechniqueTemp*)parent)->AddPass((unsigned)child);
         else delete child;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 32)
+    if (child->GetKind() & 32)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
+        if (parent->GetKind() & 16)
         {
             if (((MaterialParamTemp*)child)->GetParam())
             {
@@ -1127,15 +1125,15 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
             }
             else goto discard;
         }
-        else if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 0x1000) ((MaterialTechniqueTemp*)parent)->MaterialTechniqueTemp::AddPass((unsigned)child);
+        else if (parent->GetKind() & 0x1000) ((MaterialTechniqueTemp*)parent)->MaterialTechniqueTemp::AddPass((unsigned)child);
         else goto discard;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 64)
+    if (child->GetKind() & 64)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
+        if (parent->GetKind() & 16)
         {
             if (((MaterialInternalParamTemp*)child)->GetParam())
             {
@@ -1144,17 +1142,17 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
             }
             else goto discard;
         }
-        else if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 0x1000) ((MaterialParamSetTemp*)parent)->AddInternalParam((unsigned)child);
+        else if (parent->GetKind() & 0x1000) ((MaterialParamSetTemp*)parent)->AddInternalParam((unsigned)child);
         else goto discard;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x800)
+    if (child->GetKind() & 0x800)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
+        if (parent->GetKind() & 16)
         {
-            MaterialParam* p = reinterpret_cast<ResultSlot<MaterialParam*, 4>*>(child)->Read();
+            MaterialParam* p = static_cast<MaterialEffectParamTemp*>(child)->GetParam();
             MaterialArtParameter* q = (MaterialArtParameter*)((MaterialEffectParamTemp*)child)->art;
             if(p) ((MaterialPassTemp*)parent)->AddInternalParam((MaterialParam*)p,false);
             if(q) ((MaterialPassTemp*)parent)->AddParam(q,false);
@@ -1162,38 +1160,38 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short* name)
         }
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x80)
+    if (child->GetKind() & 0x80)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16) ((MaterialPassTemp*)parent)->AddRequiredStream(*reinterpret_cast<ResultSlot<ECBase::ECString*, 4>*>(child)->Read());
+        if (parent->GetKind() & 16) ((MaterialPassTemp*)parent)->AddRequiredStream(*static_cast<MaterialRequiredStreamTemp*>(child)->GetName());
         delete child;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x400)
+    if (child->GetKind() & 0x400)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16) ((MaterialPassTemp*)parent)->AddEffectStage(*(ECBase::ECString*)((char*)child+8));
+        if (parent->GetKind() & 16) ((MaterialPassTemp*)parent)->AddEffectStage(*(ECBase::ECString*)((char*)child+8));
         delete child;
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x1000)
+    if (child->GetKind() & 0x1000)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 1)
+        if (parent->GetKind() & 1)
         {
             MaterialBuilderTemp* entry = child;
             paramSets.push_back(entry);
         }
         goto finish;
     }
-    if (reinterpret_cast<ResultSlot<unsigned, 3>*>(child)->Read() & 0x2000)
+    if (child->GetKind() & 0x2000)
     {
         child->Build();
         MaterialBuilderTemp* parent = *static_cast<MaterialBuilderTemp**>(stack.At(stack.size()-2));
-        if (reinterpret_cast<ResultSlot<unsigned, 3>*>(parent)->Read() & 16)
+        if (parent->GetKind() & 16)
         {
             MaterialParamSetTemp* set = (MaterialParamSetTemp*)self->FindParamSet(((ECBase::ECString*)((char*)child+8))->c_str());
             if (set)

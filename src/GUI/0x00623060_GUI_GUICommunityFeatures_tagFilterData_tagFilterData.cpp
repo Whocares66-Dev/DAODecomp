@@ -99,7 +99,6 @@ template<class A>
 __forceinline void RegisterMember(A* attributes, SmartData::IAttribute* member, ECBase::ECString key);
 
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00623060
 GUI::GUICommunityFeatures::tagFilterData::tagFilterData(ECBase::ECString name, ShotFilter value)
     : sFilterName(ECBase::ECString())

@@ -34,7 +34,6 @@ public:
 };
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00503D80
 void Graphics::MaterialPass::SetRequiredStreams(void* names)
 {

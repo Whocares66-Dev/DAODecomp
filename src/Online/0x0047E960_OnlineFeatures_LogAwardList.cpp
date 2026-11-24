@@ -22,7 +22,6 @@ class AwardEntry { public:
 };
 class AwardList { public: virtual void vf00(); virtual int GetCount(); virtual void vf08(); virtual AwardEntry* GetAt(int); };
 class OnlineFeatures { public: void LogAwardList(void*); };
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0047E960
 void OnlineFeatures::LogAwardList(void* awardList) {
  if (!awardList) return;

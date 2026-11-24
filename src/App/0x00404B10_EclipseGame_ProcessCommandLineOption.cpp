@@ -113,7 +113,6 @@ public:
     void ProcessCommandLineOption(ECString* key, ECBase::ECString* value, bool applyDirs);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00404B10
 void EclipseGame::ProcessCommandLineOption(ECString* key, ECBase::ECString* value, bool applyDirs)
 {

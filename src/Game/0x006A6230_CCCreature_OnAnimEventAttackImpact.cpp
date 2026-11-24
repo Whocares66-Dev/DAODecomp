@@ -15,7 +15,6 @@ public:
 };
 
 #pragma inline_depth(0)
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006A6230
 void CCCreature::OnAnimEventAttackImpact(void* event)
 {

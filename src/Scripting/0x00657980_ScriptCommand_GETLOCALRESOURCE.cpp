@@ -59,7 +59,6 @@ public:
     int GETLOCALRESOURCE(int, int);
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00657980
 int ScriptCommand::GETLOCALRESOURCE(int, int)
 {

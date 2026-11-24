@@ -139,7 +139,6 @@ public:
     void ApplyPartyChanges();
 };
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x00766C10
 void GameModePartyPicker::ApplyPartyChanges()
 {

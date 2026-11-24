@@ -15,7 +15,6 @@ public:
 };
 
 #pragma inline_depth(1)
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0064FBC0
 int ScriptCommand::INTTOHEXSTRING(int, int)
 {

@@ -2,7 +2,6 @@
 #include "Renderer/FrameBufferFilter.h"
 #include "../../include/Renderer/FBIAssignFloat32FromResource.h"
 
-#pragma strict_gs_check(on)
 
 // From src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp
 // FUNCTION: 0x0045F3A0

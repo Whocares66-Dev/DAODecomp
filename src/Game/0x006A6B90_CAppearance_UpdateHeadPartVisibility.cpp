@@ -51,7 +51,6 @@ public:
 
 Graphics::IRenderableNode* FindEquipmentPartNode(CAppearance* app, ModelRef* obj, unsigned char part);
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x006A6B90
 void __cdecl CAppearance::UpdateHeadPartVisibility(void* appearance, void* model)
 {
