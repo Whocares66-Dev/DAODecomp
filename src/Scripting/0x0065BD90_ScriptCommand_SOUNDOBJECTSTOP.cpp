@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
+#include "CCSoundObject.h"
 
 class CVirtualMachine {
 public:
@@ -16,10 +17,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCSoundObject {
-public:
-    void Stop();
-};
 
 class ScriptCommand {
 public:

@@ -1,0 +1,88 @@
+#pragma once
+// CCTrigger: the area trigger, 0x510 bytes (CCTrigger::Create 0x0067A690: push 0x510 before operator new), on CCObject.
+// RTTI CCTrigger (typeinfo 0x00C0F520), vftable 0x00B1FEF4 (123 slots: CCObject's 112, then CCTrigger's 112..122).
+// Fields from the constructor 0x0079B0B0 and the address library's structs rows.
+#include <stddef.h>
+#include <vector>
+#include "CCObject.h"
+#include "ECBase/ECString.h"
+#include "Math/Vector4f.h"
+
+class CCArea;
+class CCTriggerTrap;
+class CCTriggerAudioReverb;
+class CCTriggerAudioVolume;
+class CCTriggerAudioMusicVolume;
+class CCTriggerAreaTransition;
+
+class CCTrigger : public CCObject {
+public:
+    CCTrigger();                                                        // 0x0079B0B0
+    virtual ~CCTrigger();                                               // 0x0079ADD0 (deleting: 0x0079B070)
+    // CCObject's slots CCTrigger overrides
+    virtual void SaveToStruct(void* saveBlock);                         // slot 21, 0x00799E10
+    virtual int ReadFields(void* a1, void* a2, void* a3);               // slot 23, 0x007993C0
+    virtual void LoadFromStruct(void* gff4Struct);                      // slot 34, 0x0079A7E0
+    virtual void SetLocation(CCArea* area, void* position, int flag);   // slot 62, 0x0079B6B0
+    virtual void RemoveFromArea();                                      // slot 63, 0x0079ACF0
+    virtual int RestoreState();                                         // slot 86, folded Stub::NoOp 0x005BDCF0
+    virtual int Update();                                               // slot 87, 0x00798DB0
+    virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void* otherObject, unsigned char runNow);  // slot 95, 0x00799850
+    virtual int ContainsPoint(void* point);                             // slot 96, 0x00799130
+    // CCTrigger's own slots
+    virtual int Load(void* gff, void* gffStruct, int mode);             // slot 112, 0x0079A1D0
+    virtual bool LoadTemplate(void* templateStruct, bool flag, int unused);  // slot 113, 0x00799C80
+    virtual unsigned int GetDataClass();                                // slot 114, 0x0079AF20
+    virtual int GetTriggerKind();                                       // slot 115 (folded Stub::Return0..5): INFERRED name
+    virtual CCTriggerTrap* AsTriggerTrap();                             // slot 116 (Stub::ReturnThis in the trap): INFERRED
+    virtual CCTriggerAudioReverb* AsTriggerAudioReverb();               // slot 117 (reverb and volume): INFERRED
+    virtual CCTriggerAudioVolume* AsTriggerAudioVolume();               // slot 118: INFERRED
+    virtual CCTriggerAudioMusicVolume* AsTriggerAudioMusicVolume();     // slot 119: INFERRED
+    virtual CCTriggerAreaTransition* AsTriggerAreaTransition();         // slot 120: INFERRED
+    virtual void OnEnter(bool controlled);                              // slot 121 (Stub::NoOp_4 in the base)
+    virtual void OnExit(bool controlled);                               // slot 122 (Stub::NoOp_4 in the base)
+
+    bool GetNearestPointOnOutline(void* point, void* out);              // 0x00798DE0
+    void GetBoundingBox(float* minX, float* minY, float* maxX, float* maxY);  // 0x00799010
+    static void* __cdecl Create(int type);                              // 0x0067A690
+    static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B840
+    static void __cdecl RegisterSaveStruct(void* registry);             // 0x0079BA40
+    static unsigned int s_saveTemplate;                                 // 0x00C3899C
+
+    ECBase::ECString linkedTo;            // +0x440
+    unsigned char linkedToFlags;          // +0x45C
+    unsigned char pad45D[3];
+    ECBase::ECString keyName;             // +0x460
+    int autoRemoveKey;                    // +0x47C
+    int trapOneShot;                      // +0x480
+    unsigned char cursor;                 // +0x484
+    unsigned char pad485[3];
+    float highlightHeight;                // +0x488
+    int pointCount;                       // +0x48C
+    Math::Vector4f* points;               // +0x490
+    int outlineCount;                     // +0x494
+    unsigned int* outlineIndices;         // +0x498
+    int pad49C;                           // +0x49C
+    int creatorId;                        // +0x4A0
+    int unk4A4;
+    int unk4A8;
+    unsigned short unk4AC;
+    unsigned short pad4AE;
+    std::vector<unsigned int> unk4B0;     // +0x4B0
+    float minX, maxX, minY, maxY;         // +0x4C0
+    int unk4D0;
+    int pad4D4[3];
+    float unk4E0, unk4E4, unk4E8;         // +0x4E0
+    int unk4EC;
+    float unk4F0, unk4F4, unk4F8;         // +0x4F0
+    int unk4FC;
+    int spawnHandled;                     // +0x500
+    int pad504[3];
+};
+
+typedef char CCTrigger_linkedTo_at_0x440[offsetof(CCTrigger, linkedTo) == 0x440 ? 1 : -1];
+typedef char CCTrigger_keyName_at_0x460[offsetof(CCTrigger, keyName) == 0x460 ? 1 : -1];
+typedef char CCTrigger_unk4B0_at_0x4B0[offsetof(CCTrigger, unk4B0) == 0x4B0 ? 1 : -1];
+typedef char CCTrigger_minX_at_0x4C0[offsetof(CCTrigger, minX) == 0x4C0 ? 1 : -1];
+typedef char CCTrigger_spawnHandled_at_0x500[offsetof(CCTrigger, spawnHandled) == 0x500 ? 1 : -1];
+typedef char CCTrigger_size_0x510[sizeof(CCTrigger) == 0x510 ? 1 : -1];

@@ -1,22 +1,9 @@
 #include "Gff4/BlockRef.h"
+#include "CCTriggerTrap.h"
 namespace Gff4 {
 }
 
-class CCTrigger {
-public:
-    void SaveToStruct(void* saveStruct);
-};
 
-class CCTriggerTrap : public CCTrigger {
-public:
-    int pad0[0x510 / 4];
-    int trapDetectable;
-    int trapDisarmable;
-    int trapDetection;
-    int trapDisarm;
-    int unk520;
-    void SaveToStruct(void* saveStruct);
-};
 
 // FUNCTION: 0x00799EE0
 void CCTriggerTrap::SaveToStruct(void* saveStruct)

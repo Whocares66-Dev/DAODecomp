@@ -4,6 +4,7 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
+#include "CCTrigger.h"
 
 // the exe calls these out of line
 namespace std {
@@ -12,48 +13,6 @@ template<> basic_string<wchar_t>::~basic_string();
 }
 extern unsigned char DAT_00B593FE;
 
-class CCTrigger : public CCObject {
-public:
-    virtual int RestoreState();                   // folded stub 0x005BDCF0
-    virtual int Update();                         // 0x00798DB0
-    virtual int ContainsPoint(void* point);
-    virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void*otherObject, unsigned char runNow);
-    virtual void LoadFromStruct(void*gff4Struct);
-    virtual void RemoveFromArea();
-    virtual void SetLocation(CCArea *area, void*position, int flag);
-    CCTrigger();
-    virtual ~CCTrigger();
-    virtual void SaveToStruct(void*);
-    virtual int ReadFields(void*, void*, void*);
-    std::wstring linkedTo;
-    unsigned char linkedToFlags;
-    unsigned char pad45D[3];
-    std::wstring keyName;
-    int autoRemoveKey;
-    int trapOneShot;
-    unsigned char cursor;
-    unsigned char padc[3];
-    float highlightHeight;
-    int pointCount;
-    Math::Vector4f* points;
-    int outlineCount;
-    unsigned int* outlineIndices;
-    int pad49C;
-    int creatorId;
-    int unk4A4;
-    int unk4A8;
-    unsigned short unk4AC;
-    unsigned short pad4AE;
-    std::vector<unsigned int> unk4B0;
-    float minX, maxX, minY, maxY;
-    int unk4D0;
-    int pad4D4[3];
-    float unk4E0, unk4E4, unk4E8;
-    int unk4EC;
-    float unk4F0, unk4F4, unk4F8;
-    int unk4FC;
-    int spawnHandled;
-};
 
 #pragma inline_depth(0)
 // FUNCTION: 0x0079B0B0

@@ -4,6 +4,7 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include <list>
+#include "CCTriggerAudioReverb.h"
 
 // the exe calls this out of line
 namespace std {
@@ -16,16 +17,7 @@ public:
     void SetReverbPreset(void* nameWString, float unused, float time);
 };
 
-class CCTrigger : public CCObject {
-public:
-    int pad0[(0x510 - sizeof(CCObject)) / 4];
-};
 
-class CCTriggerAudioReverb : public CCTrigger {
-public:
-    void* reverbString;
-    void OnEnter(bool controlled);
-};
 
 // FUNCTION: 0x0079B3D0
 void CCTriggerAudioReverb::OnEnter(bool controlled)
