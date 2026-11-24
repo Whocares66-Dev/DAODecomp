@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#define DAO_ADOPT_AREA_LOAD_TYPES  // only Resources itself: Resources.h's stand-in string and types step aside
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #define LOCSTRING_ASSIGN
 // Resources.h supplies the compatible string layout (including its GS buffer).

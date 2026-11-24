@@ -1,3 +1,5 @@
+#include <string>
+#define DAO_SMARTDATA_ATTRIBUTE_REAL  // the real <string>: CItem.h's legacy std::wstring steps aside
 #include "CItem.h"  // verified class header (tools/adopt.py)
 #include "MessageRegistry.h"
 #include "AttachRuneToItemMessage.h"

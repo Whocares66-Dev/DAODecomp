@@ -1,3 +1,5 @@
+#include <string>
+#define DAO_SMARTDATA_ATTRIBUTE_REAL  // the real <string>: CItem.h's legacy std::wstring steps aside
 #include <stddef.h>
 #include "CItem.h"
 // CItem supplies the same 0x1c-byte string used by LocString.

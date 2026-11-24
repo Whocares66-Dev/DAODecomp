@@ -1,13 +1,6 @@
-#include <StdWString.h>
+#include "ECBase/ECString.h"
 
 void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-class ECString : public ECBase::ECString {
-public:
-    void Assign(const wchar_t* s);
-};
-}
 
 class Resources {
 public:
