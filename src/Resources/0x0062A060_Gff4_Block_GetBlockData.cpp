@@ -7,9 +7,9 @@ namespace Gff4 {
 void* __cdecl Gff4::Block::GetBlockData(void* file, unsigned int offset)
 {
     Gff4::Block* block = (Gff4::Block*)file;
-    void* child = 0;
+    Gff4::Block* child = 0;
     if (block->FindChild(offset, &child)) {
-        return (char*)((Gff4::Block*)child)->data + 4;
+        return (char*)child->data + 4;
     }
     return 0;
 }

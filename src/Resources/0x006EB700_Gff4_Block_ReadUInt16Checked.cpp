@@ -6,7 +6,7 @@ unsigned short __cdecl ReadUInt16(void* block, unsigned int offset);
 }
 
 // FUNCTION: 0x006EB700
-unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, unsigned int unused)
+unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord typeWord)
 {
     if (offset + 2 <= this->size) {
         return ReadUInt16(this, offset);

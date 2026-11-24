@@ -4,7 +4,7 @@ namespace Gff4 {
 }
 
 // FUNCTION: 0x0062A180
-void* Gff4::Block::GetBlockDataChecked(unsigned int offset, unsigned int unused)
+void* Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
 {
     if (offset + 4 <= this->size) {
         return GetBlockData(this, offset);

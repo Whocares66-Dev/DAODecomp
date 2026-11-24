@@ -8,7 +8,7 @@ namespace Gff4 {
 }
 
 // FUNCTION: 0x00630AE0
-float Gff4::Block::ReadFloatAt(unsigned int offset, int unused)
+float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
 {
     if (offset + 4 <= this->size) {
         return Data::ReadFloatAtOffset(this, offset);

@@ -10,7 +10,7 @@ namespace Gff4 {
 // FUNCTION: 0x004DA1C0
 void* Gff4::BlockRef::GetGenericListElement(void* out, unsigned int index)
 {
-    void* found = 0;
+    Gff4::Block* found = 0;
     bool ok = block->FindChild(unk4, &found);
     unsigned int* dst = (unsigned int*)out;
     if (ok) {

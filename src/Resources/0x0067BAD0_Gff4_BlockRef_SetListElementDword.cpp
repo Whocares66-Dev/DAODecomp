@@ -1,20 +1,14 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
 namespace Gff4 {
 
 
 
-class File {
-public:
-    unsigned int GetTypeSizeFwd(TypeWord typeWord);
-};
 
-class Block {
-public:
-    File* file;   // +0
-    bool FindChild(unsigned int offset, void** child);
-    void WriteUint32(unsigned int offset, unsigned int* value);
-};
+
+
 
 
 }
@@ -23,7 +17,7 @@ public:
 void Gff4::BlockRef::SetListElementDword(int index, int* value)
 {
     Gff4::Block* child = 0;
-    if (block->FindChild(unk4, (void**)&child)) {
+    if (block->FindChild(unk4, &child)) {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
         child->WriteUint32(size * index + 4, (unsigned int*)value);
     }

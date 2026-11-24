@@ -1,13 +1,10 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
+#include "Gff4/File.h"
 namespace Gff4 {
 
 
-class File {
-public:
-    void* NewBlockFwd(TypeWord typeWord, unsigned int count, void* data);
-    void* NewFloatValue(const float* value);
-};
+
 }
 
 // FUNCTION: 0x007025E0

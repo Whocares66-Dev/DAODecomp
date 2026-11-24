@@ -6,7 +6,7 @@ void __cdecl CopyVector3(void* out, void* file, unsigned int offset);
 }
 
 // FUNCTION: 0x005FEA20
-void* Gff4::Block::ReadVector3Checked(void* out, unsigned int offset, unsigned int unused)
+void* Gff4::Block::ReadVector3Checked(void* out, unsigned int offset, TypeWord typeWord)
 {
     if (offset + 0x10 <= this->size) {
         CopyVector3(out, this, offset);

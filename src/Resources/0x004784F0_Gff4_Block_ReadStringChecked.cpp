@@ -13,7 +13,7 @@ void* __cdecl ReadChildString(void* out, void* block, unsigned int offset);
 }
 
 // FUNCTION: 0x004784F0
-void* Gff4::Block::ReadStringChecked(void* out, unsigned int offset, int unused)
+void* Gff4::Block::ReadStringChecked(void* out, unsigned int offset, TypeWord typeWord)
 {
     volatile int result = 0;
     if (offset + 4 <= this->size) {

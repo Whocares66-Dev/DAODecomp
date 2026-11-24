@@ -2,18 +2,13 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Field.h"  // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
 namespace Gff4 {
 
-class File {
-public:
-    void* GetTemplateViewRef(TemplateView* out, unsigned int index);
-};
 
-class Block {
-public:
-    File* file;   // +0
-    void WriteVector4At(unsigned int offset, float* q);
-};
+
+
 
 
 }

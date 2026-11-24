@@ -21,7 +21,7 @@ public:
 // FUNCTION: 0x00A5A890
 void Gff4::BlockRef::SetListElementFloat(unsigned int index, float* value)
 {
-    void* child = 0;
+    Gff4::Block* child = 0;
     if (block->FindChild(unk4, &child)) {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
         Gff4::Field* f = (Gff4::Field*)child;
