@@ -1,21 +1,4 @@
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t* ptr;
-    int unk1[3];
-    unsigned int size;
-    unsigned int capacity;
-    const wchar_t* c_str() const { return capacity >= 8 ? ptr : (const wchar_t*)&ptr; }
-    ~wstring();
-};
-}
-
-class String {
-public:
-    std::wstring ToLowerAscii();
-};
-
+#include "ECBase/ECString.h"
 void __cdecl _invalid_parameter_noinfo();
 
 struct Entry {
@@ -86,7 +69,7 @@ __forceinline void CheckCont(const HashList* c)
 Entry Animation::FindNoCase(void* key)
 {
     const wchar_t* k;
-    FindResult res = ((stdext::hash_map<const wchar_t*, Entry>*)this)->find((k = ((String*)key)->ToLowerAscii().c_str(), k));
+    FindResult res = ((stdext::hash_map<const wchar_t*, Entry>*)this)->find((k = ((ECBase::ECString*)key)->ToLowerAscii().c_str(), k));
     if (res.found) {
         HashList* __restrict c = res.it.cont;
         if (!c) _invalid_parameter_noinfo();

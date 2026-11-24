@@ -30,10 +30,6 @@ public:
 };
 }
 
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString* ToLowerAscii(ECBase::ECString*);
-};
 
 namespace ECResMan {
 class Resource;
@@ -67,7 +63,7 @@ bool ECResMan::ResMan::HasResource(void* name) {
     bool found = false;
     struct Locals { std::pair<Iter, bool> it; struct FindResult { Iter first; bool second; } f; } locals;
     { ECBase::ECString lower;
-    ((String*)name)->ToLowerAscii(&lower);
+    ((ECBase::ECString*)name)->ToLowerAscii(lower);
     if (Lock(0) == true) {
         typeMap.find_pair(&locals.f, lower.Right(3));
         if (locals.f.second) {

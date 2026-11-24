@@ -2,10 +2,6 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include <list>
 
-class String {
-public:
-    void ToLowerAscii(ECBase::ECString* out);
-};
 
 namespace stdext {
 template<class K, class V>
@@ -77,9 +73,9 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromHandle(
     ECBase::ECString& lower = normalized.get();
     if (name->EndsWith(&s_fxeExtension, s_fxeExtension.size())) {
         int length = name->size() - s_fxeExtension.size();
-        ((String*)&name->Left(length))->ToLowerAscii(&lower);
+        ((ECBase::ECString*)&name->Left(length))->ToLowerAscii(lower);
     } else {
-        ((String*)name)->ToLowerAscii(&lower);
+        ((ECBase::ECString*)name)->ToLowerAscii(lower);
     }
 
     stdext::hash_map<ECBase::ECString, OC3Ent::Face::FxAnimSet*>* map = &unk8;

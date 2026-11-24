@@ -1,28 +1,9 @@
+#include "ECBase/ECString.h"
 #include <windows.h>
-
-namespace std {
-class wstring {
-public:
-    int pad0[1];
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } u;
-    unsigned int size;
-    unsigned int res;
-    wstring();
-    ~wstring();
-};
-}
-
-class String {
-public:
-    int WideToLongSigned();
-};
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
     int StackPushInteger(int value);
 };
 
@@ -36,10 +17,10 @@ public:
 // FUNCTION: 0x006D2980
 int ClientScriptCommand::STRINGTOINT(int id, int nArgs)
 {
-    std::wstring s;
+    ECBase::ECString s;
     if (g_VirtualMachine->StackPopString(&s) == 0)
         return -639;
-    int v = ((String*)&s)->WideToLongSigned();
+    int v = ((ECBase::ECString*)&s)->WideToLongSigned();
     if (g_VirtualMachine->StackPushInteger(v) == 0)
         return -638;
     return 0;

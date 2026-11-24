@@ -15,10 +15,6 @@ extern ECBase::ECString s_mshExtension;  // L".msh", 0x00C31DC4
 extern int DAT_00AF046C;
 
 // The concatenation at 0x004C3360 receives the left string in ECX.
-class String : public ECBase::ECString {
-public:
-    String ToLowerAscii();
-};
 
 class XMLParserBase {
 public:
@@ -103,7 +99,7 @@ namespace XMLParser2 { XMLParserBase* CreateXMLParser(void* buffer, unsigned int
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::GraphicsStructuresManager::LoadMesh(void* name)
 {
     GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(name);
-    String lower = ((String*)name)->ToLowerAscii();
+    ECBase::ECString lower = ((ECBase::ECString*)name)->ToLowerAscii();
     const ECBase::ECString& right = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
     ECBase::ECString t1 = lower + right;
     Multithreading::SynchSafePointer<GraphicsStructures::Mesh> result(0);

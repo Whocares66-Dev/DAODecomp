@@ -4,10 +4,6 @@
 #include <hash_map>
 
 class Resource;
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString* ToLowerAscii(ECBase::ECString*);
-};
 
 namespace ECResMan {
 class NameList;
@@ -18,7 +14,7 @@ public:
     virtual void* Find(void*);
     virtual bool Empty(bool, bool) = 0;
     virtual bool Add(void*, unsigned int) = 0;
-    virtual bool ListNames(NameList*, String*, unsigned char, unsigned int);
+    virtual bool ListNames(NameList*, ECBase::ECString*, unsigned char, unsigned int);
     virtual bool Decrypt(void*, unsigned int);
     virtual void Close();
     virtual int GetSortRank() = 0;
@@ -111,7 +107,7 @@ bool ECResMan::ResMan::FinishRimLoad(void* source, int a, int b) {
                           prio, 0, &local, 0, 0);
                 ECBase::ECString lower;
                 {
-                    ((String&)src->GetFileName()).ToLowerAscii(&lower);
+                    ((ECBase::ECString&)src->GetFileName()).ToLowerAscii(lower);
                 }
                 rimMutex.Lock(-1);
                 stdext::FindPairResult res;

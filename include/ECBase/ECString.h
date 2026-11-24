@@ -66,6 +66,11 @@ public:
     bool operator<(const ECString& other);
     // 0x004C3BC0 (INFERRED name): a copy keeping only the characters iswalnum accepts and '_' (LoadModuleIFO).
     ECString ToIdentifier() const;
+    // 0x004C3970: __thiscall, the hidden result slot pushed (ret 4); the result is a copy of this string with its ASCII
+    // letters lowercased (size read at +0x14).
+    ECString ToLowerAscii() const;
+    // 0x004C3A50: __thiscall, ret 4: writes the lowercase copy into the string passed in and returns it.
+    ECString& ToLowerAscii(ECString& out) const;
     // the text-to-number helpers, out of line, __thiscall on the string (capacity +0x18, buffer or pointer +4):
     long WideToLongSigned() const;  // 0x004C0950
     int WideToLong() const;         // 0x004C0990: wcstoul

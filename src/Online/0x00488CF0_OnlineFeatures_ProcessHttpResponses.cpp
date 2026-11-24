@@ -2,10 +2,6 @@
 #include "HttpManager.h"  // verified class header (tools/adopt.py)
 #include <PopupData.h>
 
-class String {
-public:
-    long WideToLongSigned();
-};
 
 class CCModule;
 
@@ -101,7 +97,7 @@ void OnlineFeatures::ProcessHttpResponses()
                 OnlineRec24* response = (OnlineRec24*)responses->GetOrDefault(idx);
                 if (response->id == 0x1a) {
                     if (response->status == 200) {
-                        String* sb = (String*)&response->payload;
+                        ECBase::ECString* sb = (ECBase::ECString*)&response->payload;
                         long result = sb->WideToLongSigned();
                         if (result == 0) {
                             unsigned char connected = unkDC;

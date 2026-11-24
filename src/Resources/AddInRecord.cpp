@@ -1,13 +1,10 @@
+#include "ECBase/ECString.h"
 #include "../../include/AddInRecord.h"
 #include "../../include/EclipseGame.h"
 #include "../../include/Stub.h"
 
 // 0x004C3970, the address library's String::ToLowerAscii: __thiscall on an ECString (it reads the size at +0x14),
 // the lower-cased copy returned by value. ECBase::ECString's member once ECString.h declares it.
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 // The client options' language entry at +0x118 (its string is reached through Stub::GetAddress_0xC 0x00403C70).
 struct CClientOptions {
@@ -95,7 +92,7 @@ AddInRecord::AddInRecord(const AddInRecord& source)
 
 // FUNCTION: 0x005ECA90
 bool AddInRecord::UidEqualsNoCase(void* other) {
-    return ((String*)&w1c)->ToLowerAscii() == ((String*)&((AddInRecord*)other)->w1c)->ToLowerAscii();
+    return ((ECBase::ECString*)&w1c)->ToLowerAscii() == ((ECBase::ECString*)&((AddInRecord*)other)->w1c)->ToLowerAscii();
 }
 
 // FUNCTION: 0x005EDDE0
@@ -116,7 +113,7 @@ void AddInRecord::CheckGameVersion()
 void* AddInRecord::GetLocalizedText()
 {
     ECBase::ECString s(*(ECBase::ECString*)g_ClientOptions->stub118.GetAddress_0xC());
-    s = ((String*)&s)->ToLowerAscii();
+    s = ((ECBase::ECString*)&s)->ToLowerAscii();
     if (s == L"fr-fr") return &this->w198;
     if (s == L"it-it") return &this->w1b4;
     if (s == L"de-de") return &this->w1d0;

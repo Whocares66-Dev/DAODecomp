@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: Score 4, 0 bytes differ (308 bytes, all bytes match). Only the checker's name complaint remains. NAME: 0x004C3420 std::operator+ cannot be right because the original is a thiscall member form (lhs in ecx, out pointer and ".dds" pushed, ret 8), i.e. wstring::operator+, not a free function; declared as a member of ECBase::ECString. Also: 0x004D5890 is library-named Resources::Release but is used as the temp's destructor (~Resources, EH state -1); the real Release is 0x004D5860 with a body. Key to the match: Resources::FindNoWait returns Resources by value (hidden out pointer = temp at E+4, which MSVC places in the incoming arg slot), iconRes = FindNoWait(attr110.GetAddress_0xC(), DAT_00AF0468); with ~Resources() declared gives the EH state stores 2/-1.
 // Candidate for 0x007074A0 GUI::GUIAchievementUnlocked::SetAchievement.
 
@@ -5,10 +6,6 @@
 extern int DAT_00AF0468;
 
 
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 
 
@@ -116,7 +113,7 @@ void GUI::GUIAchievementUnlocked::SetAchievement(void* a, void* b, void* icon, f
         loaded = true;
         attr0C0.Set(a);
         attr0E8.Set(b);
-        attr110.Set(((String*)icon)->ToLowerAscii() + L".dds");
+        attr110.Set(((ECBase::ECString*)icon)->ToLowerAscii() + L".dds");
         attr138.Set(d);
         iconRes = Resources::FindNoWait(attr110.GetAddress_0xC(), DAT_00AF0468);
     }

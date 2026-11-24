@@ -4,10 +4,6 @@
 
 
 
-class String : public ECBase::ECString {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 
 
@@ -72,7 +68,7 @@ int ClientScriptCommand::GET2DAFLOAT(int commandId, int argumentCount)
     GdaStore* store = g_rules->gdaStore;
     C2DASource* table = store->FindTable(id);
     if (table != 0) {
-        table->GetFloatByRowId(row, ((String*)&((ECBase::ECString*)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(), &value);
+        table->GetFloatByRowId(row, ((ECBase::ECString*)&((ECBase::ECString*)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushFloat(value) == 0)
         return -0x27e;

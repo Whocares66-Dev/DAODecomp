@@ -2,10 +2,6 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 extern CRules* g_rules;
 
@@ -22,7 +18,7 @@ unsigned int CCItem::GetStatColumnHash(int statId)
     if (table != 0) {
         ECBase::ECString s;
         table->GetStringByRowId(statId, 0xb49ca166, &s);
-        result = ((String*)&s)->ToLowerAscii().Crc32();
+        result = ((ECBase::ECString*)&s)->ToLowerAscii().Crc32();
     }
     return result;
 }

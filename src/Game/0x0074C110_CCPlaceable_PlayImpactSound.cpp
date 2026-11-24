@@ -1,10 +1,6 @@
 #include "CRules.h"
 #include "ECBase/ECString.h"
 
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 extern CRules* g_rules;
 extern wchar_t DAT_00ADEE0C;
@@ -17,7 +13,7 @@ extern wchar_t DAT_00ADEE0C;
 #pragma inline_depth(0)
 static __forceinline unsigned ImpactMaterialCrc(ECBase::ECString& material)
 {
-    return ((String*)&material.Trim(&DAT_00ADEE0C))->ToLowerAscii().Crc32();
+    return ((ECBase::ECString*)&material.Trim(&DAT_00ADEE0C))->ToLowerAscii().Crc32();
 }
 
 #pragma inline_depth(1)

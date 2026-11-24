@@ -7,10 +7,6 @@ namespace ECBase {
 
 }
 
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 class ECResMan {
 public:
@@ -20,5 +16,5 @@ public:
 // FUNCTION: 0x004CC2F0
 bool ECResMan::IsGpuRimName(void* name)
 {
-    return ((String*)name)->ToLowerAscii().Find(L".gpu.rim", 0) != -1;
+    return ((ECBase::ECString*)name)->ToLowerAscii().Find(L".gpu.rim", 0) != -1;
 }

@@ -13,10 +13,6 @@ public:
     wchar_t gsBuffer[0];
 };
 
-class String {
-public:
-    ECBase::ECString ToLowerAscii();
-};
 
 
 extern CRules* g_rules;
@@ -50,7 +46,7 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString* dest)
         StringBuffer key;
         if (t1->GetStringByRowId(id1, 0xb49ca166, &key)) {
             int value;
-            bool ok = (unsigned char)t2->GetIntByRowId(rowId, ((ECBase::ECString*)&((String*)&key)->ToLowerAscii())->Crc32(), &value) != 0;
+            bool ok = (unsigned char)t2->GetIntByRowId(rowId, ((ECBase::ECString*)&((ECBase::ECString*)&key)->ToLowerAscii())->Crc32(), &value) != 0;
             if (ok) {
                 *out = LocString(value);
             }

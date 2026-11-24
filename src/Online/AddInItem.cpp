@@ -126,7 +126,7 @@ void AddInItem::ParsePRCItem(NXU::TiXmlAttribute* element) {
   } while (element);
   if (flags == 3) { v1c0.push_back(item); return; }
  }
- ECBase::ECString::Format(&ECBase::ECString(), L"Offers.xml : Invalid attribute data found in PRCItem");
+ { ECBase::ECString msg; ECBase::ECString::Format(&msg, L"Offers.xml : Invalid attribute data found in PRCItem"); }
 }
 
 // FUNCTION: 0x0049E290
@@ -147,7 +147,7 @@ void AddInItem::ParsePrereqItem(NXU::TiXmlAttribute* element,TiXmlElement* conte
   } while(element);
   if(state==7) { v1b0.push_back(info); return; }
  }
- ECBase::ECString::Format(&ECBase::ECString(), L"Offers.xml : Invalid attribute data found in PrereqItem");
+ { ECBase::ECString msg; ECBase::ECString::Format(&msg, L"Offers.xml : Invalid attribute data found in PrereqItem"); }
 }
 
 // FUNCTION: 0x004A0010

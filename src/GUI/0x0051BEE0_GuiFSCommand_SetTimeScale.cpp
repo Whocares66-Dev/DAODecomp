@@ -1,10 +1,6 @@
 #include "ECBase/ECString.h"
 
 
-class String {
-public:
-    float WideToFloat();
-};
 
 class GuiMovie {
 public:
@@ -20,6 +16,6 @@ public:
 void GuiFSCommand::SetTimeScale(GuiMovie* movie, const char* text)
 {
     ECBase::ECString str(text);
-    String* s = reinterpret_cast<String*>(&str);
+    ECBase::ECString* s = reinterpret_cast<ECBase::ECString*>(&str);
     movie->SetTimeScale(s->WideToFloat());
 }
