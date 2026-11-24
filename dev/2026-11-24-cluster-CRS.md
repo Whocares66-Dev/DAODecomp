@@ -28,3 +28,31 @@ Branch worktree-agent-adffa2f61ae5e500f: merges CR2 (003369a7e) and CS2 (1c566d7
 - SoundSetData 0x006B9B30 (119): the exe passes two empty comparator/allocator temporaries at one address.
 
 Scripts and measurements: scratch/crs/ (ignored).
+
+## CRS2 pass (2026-11-24)
+
+Branch worktree-agent-a0cbe5099efb3917e: the combined branch (126a3f14e) merged onto master b1082bf7f, then:
+- IRoomLayout's constructor 0x00A29400 and destructor 0x00A290E0 MATCH: the four arrays are ECDynArray (+0xB0/+0xD0
+  ECDynArray<int>, +0xC0/+0x2A8 ECDynArray<unsigned int>), built by the count constructors 0x00519A40/0x0040D610 and
+  cleaned up through the folded _Tidy 0x0046C760 (structs.csv types them so).
+- SwitchToArrivalArea 0x006C5C50 MATCH (name-only on master): waypoint test is empty(), CCArea's tag an ECString.
+- CSAreaList.cpp: master's form (7/14, as on master). CSAreaList.h keeps its fake wstring and vector specializations;
+  its 11-includer rewrite is its own cluster.
+- QueueLoad 0x0084ACC0 MATCH (12 on master): the queued name is an ECString assigned from the engine String; master's
+  ECBase renames around TextureLoadTaskPool.h and SynchSafePointerListBase.h stay (those headers' own ECDynArray/vector
+  copies are a class-phase job).
+- PHYToBlueprintBuilder.h on the real ECString and ECDynArray (its 3 includers): PHYToBlueprintBuilder.cpp 66 -> 67/70;
+  ECString::operator!=(const wchar_t*) const at 0x004C0E80 added; LoadMesh 0x00579A70 12 -> 8, 0 bytes differ (only
+  s_mshExtension 0x00C31DC4's name: the library calls it a LoadMesh local static, but LoadMesh has no guard, so it is
+  initialised elsewhere; for addr-lib).
+- Not done: SoundSetData 0x006B9B30 (match on master, 119 here): the exe passes the two empty comparator/allocator
+  temporaries of hash_map's default constructor at one address; hash_map(), hash_map(key_compare()) and
+  hash_map(key_compare(), allocator_type()) all give two slots. Master's private std types can't come back (they
+  collide with the real <xmemory>). MaterialObjectManager.h (fake wstring, fake _Tree, private SynchSafePointer and
+  RefHandle copies, 19 includers): class-phase work, not started; MaterialObjectManager.cpp keeps master's rename.
+
+Measured: every unit reaching a header changed vs master (28 headers) plus every changed src file, 3,238 units,
+5,595 functions, on this branch and on master's exported tree: MATCH 5,302 (master) -> 5,380 (branch), 79 functions
+better, 1 worse (SoundSetData). FrameBufferFilter.cpp and the MapLocation constructor 0x007F7AE0 don't compile on
+master either. Stand-in lines vs master: 129 removed, 4 added (the PhysicsObject.h ECBase/Core renames in
+Object::~Object and ObjectNodeCloth, moved there from ObjectNode.h by CS2; net fewer).
