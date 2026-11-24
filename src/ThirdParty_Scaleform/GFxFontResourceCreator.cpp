@@ -13,10 +13,10 @@ struct Iterator { Node** list; Node* node;
 
 // From src/ThirdParty_Scaleform/0x0091E620_FUN_0091E620.cpp
 // FUNCTION: 0x0091E620
-bool GFxFontResourceCreator::vf0C(void* fontData, void* resourceData, void* loadContext) {
+bool GFxFontResourceCreator::CreateResource(DataHandle fontData, GFxResourceBindData* resourceData, GFxLoadStates* loadContext) const {
  Font* font = static_cast<Font*>(fontData);
- ResEntry* out = static_cast<ResEntry*>(resourceData);
- Context* context = static_cast<Context*>(loadContext);
+ ResEntry* out = reinterpret_cast<ResEntry*>(resourceData);
+ Context* context = reinterpret_cast<Context*>(loadContext);
  for (unsigned i=0; i<context->count; ++i) {
   Item* item=context->items[i];
   for (Iterator it(&item->container->link->data->head); it.node; it.Next()) {

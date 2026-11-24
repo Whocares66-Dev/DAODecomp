@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "SmartData/TokenPath.h"  // verified class header (tools/adopt.py)
+#include "SmartData/TokenManager.h"
 
 class GuiMovie;
 class GuiMovieView;
@@ -51,34 +51,21 @@ public:
     __declspec(noalias) Ptr GetMovieView();
 };
 
-namespace SmartData {
-class TokenManager {
-public:
-    static TokenManager* Get();
-    void* ResolvePath(const TokenPath& path, void* trail);
-};
-
-class Attribute {
-public:
-    int Get();
-};
-}
 
 #include "Stub.h"
 
 struct TokenInfo {
     char pad0[8];
-    const std::wstring* label;
+    const char* label;
 };
 
 __forceinline int ResolveAbility(const SmartData::TokenPath& path) {
-    void* r = SmartData::TokenManager::Get()->ResolvePath(path, 0);
+    SmartData::IAttribute* r = SmartData::TokenManager::Get()->ResolvePath(path, 0);
     return r ? (int)r - 0x1c : 0;
 }
 
-__forceinline int ResolveAbilityName(const std::wstring* name) {
-    std::wstring label(*name);
-    return ResolveAbility(SmartData::TokenPath(label, 0x2e));
+__forceinline int ResolveAbilityName(const char* name) {
+    return ResolveAbility(SmartData::TokenPath(name, 0x2e));
 }
 
 class GuiExternal {
@@ -92,19 +79,19 @@ void GuiExternal::GetAbilityAttributes(GuiMovie* movie, const TokenInfo* info) {
     int iVar5 = ResolveAbilityName(info->label);
     if (iVar5 != 0) {
         GFxValue vals[6];
-        int iVar3 = ((SmartData::Attribute*)(iVar5 + 0x58))->Get();
+        int iVar3 = ((SmartData::Attribute<int>*)(iVar5 + 0x58))->Get();
         vals[0].type = 0;
         vals[1].type = 0;
         vals[2].type = 0;
         vals[3].type = 0;
         vals[4].type = 0;
         vals[5].type = 0;
-        int v = ((SmartData::Attribute*)(iVar3 + 0x58))->Get();
+        int v = ((SmartData::Attribute<int>*)(iVar3 + 0x58))->Get();
         double d = (double)(unsigned)v;
 
         vals[0].number = d;
         vals[0].type = 3;
-        v = ((SmartData::Attribute*)(iVar3 + 0x78))->Get();
+        v = ((SmartData::Attribute<int>*)(iVar3 + 0x78))->Get();
         d = (double)(unsigned)v;
 
         vals[1].number = d;
@@ -117,13 +104,13 @@ void GuiExternal::GetAbilityAttributes(GuiMovie* movie, const TokenInfo* info) {
         else str = (const char*)p + 4;
         vals[2].type = 5;
         vals[2].str = str;
-        v = ((SmartData::Attribute*)(iVar3 + 0x1b8))->Get();
+        v = ((SmartData::Attribute<int>*)(iVar3 + 0x1b8))->Get();
         vals[3].number = (double)v;
         vals[3].type = 3;
-        v = ((SmartData::Attribute*)(iVar3 + 0x168))->Get();
+        v = ((SmartData::Attribute<int>*)(iVar3 + 0x168))->Get();
         vals[4].number = (double)v;
         vals[4].type = 3;
-        v = ((SmartData::Attribute*)(iVar5 + 0x88))->Get();
+        v = ((SmartData::Attribute<int>*)(iVar5 + 0x88))->Get();
         vals[5].number = (double)v;
         vals[5].type = 3;
         movie->GetMovieView().p->Invoke(5, "_root.ReturnedAbilityAttributes", 0, vals, 6, 1);

@@ -3,6 +3,7 @@
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
 #include <Renderer/SubmissionQueue.h>
+#include "Graphics/ICamera.h"
 namespace Renderer {
 struct ICameraData { virtual ~ICameraData() {} };
 struct SubmissionQueueProgram;
@@ -22,48 +23,15 @@ struct __declspec(align(16)) Matrix4x4f {
  Matrix4x4f() {} 
  __forceinline Matrix4x4f(const Matrix4x4f& a) { row0=a.row0; row1=a.row1; row2=a.row2; row3=a.row3; }
  __forceinline Matrix4x4f& operator=(const Matrix4x4f& a) { row0=a.row0; row1=a.row1; row2=a.row2; row3=a.row3; return *this; }
- void ToQuaternion(float*, float);
+ float* ToQuaternion(float*, float);  // 0x004D33F0 returns its out parameter
  Matrix4x4f* InverseRigid(Matrix4x4f*); float* InverseRigid(float*);
+ static void OrthoOffCenterLH(float*, float, float, float, float, float, float);
  static Matrix4x4f* Multiply(Matrix4x4f*, Matrix4x4f*, Matrix4x4f*);
  static void FromQuaternion(Matrix4x4f*, float*); static void FromTranslation(Matrix4x4f*, float*);
- static Vector4f* __cdecl MultiplyVector4(float*, float*, float*);
+ static float* __cdecl MultiplyVector4(float*, float*, float*);
 };
 struct __declspec(align(16)) Matrix4x4fBuf { float v[16]; };
 }
-namespace Graphics {
-class ICamera {
-public:
-    virtual ~ICamera() {}
-    virtual void SetPositionOrientation(float*, float*);
-    virtual void SetViewport(int, int, int, int);
-    virtual void slot3();
-    virtual void SetVec120(float*);
-    virtual int* GetVec120();
-    virtual void SetNearFar(float, float);
-    virtual float GetAspectRatio();
-    virtual void SetFloat13C(float);
-    virtual void SetFloat138(float);
-    virtual int* GetName();
-    virtual void GetForward(float*);
-    virtual void GetUp(float*);
-    virtual void GetRight(float*);
-    virtual void GetPosition(float*);
-    virtual void GetOrientation(float*);
-    virtual float GetFar();
-    virtual void slot17();
-    virtual void ProjectToScreenInt(float*, int*, int*, char*);
-    virtual void ProjectToScreen(float*, float*, float*, char*);
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual void slot23();
-    virtual void slot24();
-    virtual int GetSubmissionQueue(int);
-    virtual void slot26();
-
-};
-}
-
 namespace Renderer {
 class ICameraInternal : public Graphics::ICamera {
 public:
@@ -76,15 +44,15 @@ public:
     virtual void SetFloat13C(float value);  // override slot 8, matched, 0x004656C0
     virtual void SetFloat138(float value);  // override slot 9, matched, 0x00465690
     virtual int* GetName();  // override slot 10, matched, 0x004655A0
-    virtual void GetForward(float* out);  // override slot 11, matched, 0x00465A60
-    virtual void GetUp(float* out);  // override slot 12, matched, 0x00465B30
-    virtual void GetRight(float* out);  // override slot 13, matched, 0x00465B70
-    virtual void GetPosition(float* out);  // override slot 14, matched, 0x00465A20
-    virtual void GetOrientation(float* outQuat);  // override slot 15, matched, 0x004656D0
+    virtual void* GetForward(float* out);  // override slot 11, matched, 0x00465A60
+    virtual void* GetUp(float* out);  // override slot 12, matched, 0x00465B30
+    virtual void* GetRight(float* out);  // override slot 13, matched, 0x00465B70
+    virtual void* GetPosition(float* out);  // override slot 14, matched, 0x00465A20
+    virtual void* GetOrientation(float* outQuat);  // override slot 15, matched, 0x004656D0
     virtual float GetFar();  // override slot 16, matched, 0x00465760
     virtual void ProjectToScreenInt(float* world, int* x, int* y, char* inFront);  // override slot 18, matched, 0x00465700
     virtual void ProjectToScreen(float* world, float* x, float* y, char* inFront);  // override slot 19, matched, 0x00465BB0
-    virtual int GetSubmissionQueue(int a0);  // override slot 25, matched, 0x004656F0
+    virtual SubmissionQueue* GetSubmissionQueue(int a0);  // override slot 25, matched, 0x004656F0
     virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
     virtual void SetProjectionMatrix(const Matrix4x4f* matrix);  // new slot 31, matched, 0x004659E0
     virtual void SetViewMatrix(float* matrix);  // new slot 32, matched, 0x00465960

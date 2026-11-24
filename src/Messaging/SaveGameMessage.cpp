@@ -1,15 +1,5 @@
 #include "../../include/SaveGameMessage.h"
 
-__forceinline void* Messages::GameMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 class Archive {
 public:
     virtual void Slot0();
@@ -39,7 +29,10 @@ void* SaveGameMessage::GetType()
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
-        Messages::GameMessage::GetType();
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     return &s_classInfo;
@@ -47,7 +40,7 @@ void* SaveGameMessage::GetType()
 
 // From src/Messaging/0x005D41B0_SaveGameMessage_InitType.cpp
 // FUNCTION: 0x005D41B0
-void* SaveGameMessage::InitType()
+void SaveGameMessage::InitType()
 {
     if ((SaveGameMessage::GetType::s_guard & 1) == 0) {
         SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
@@ -61,7 +54,6 @@ void* SaveGameMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x005D4210_SaveGameMessage_Read.cpp

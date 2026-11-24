@@ -14,4 +14,4 @@ int ArrayItemIteratorImpl::IsValid() { return index < items.size(); }
 // FUNCTION: 0x00764480
 ArrayItemIteratorImpl::~ArrayItemIteratorImpl() {}
 // FUNCTION: 0x007644A0
-ArrayItemIteratorImpl::ArrayItemIteratorImpl(void* itemArray) : items(itemArray) { index = 0; }
+ArrayItemIteratorImpl::ArrayItemIteratorImpl(void* itemArray) : items(*static_cast<ECBase::ECDynArray<CCItem*>*>(itemArray)) { index = 0; }

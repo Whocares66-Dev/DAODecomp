@@ -1,8 +1,4 @@
-#ifndef DAO_ROOT_GFXLOG_H
-#ifndef DAO_GFX_LAYER_ACTIVE
-#include "GFxLoaderLayer.h"
-#else
-#define DAO_ROOT_GFXLOG_H
+#pragma once
 // GFxLog as the game has it: the SDK's class (GFxState at +0, GFxLogBase<GFxLog> at +0x14). Its vftable 0x00AF530C
 // has the destructor and LogMessageVarg (0x0090CED0, which writes the formatted message to OutputDebugString).
 // GFxLogBase<GFxLog>::LogError is out of line in the game (0x0090C4A0): the callers pass the GFxLogBase subobject
@@ -45,5 +41,5 @@ GFXLOG_MESSAGE_FUNC_COND(LogParseShape, IsVerboseParseShape, Log_ParseShape)
 GFXLOG_MESSAGE_FUNC_COND(LogParseMorphShape, IsVerboseParseMorphShape, Log_ParseMorphShape)
 GFXLOG_MESSAGE_FUNC_COND(LogParseAction, IsVerboseParseAction, Log_ParseAction)
 GFXLOG_MESSAGE_FUNC_COND(LogAction, IsVerboseAction, Log_Action)
-#endif
-#endif
+
+#include "GFxSharedState.h"

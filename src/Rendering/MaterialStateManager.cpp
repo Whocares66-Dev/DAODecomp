@@ -151,20 +151,20 @@ void Graphics::MaterialStateManager::LoadDefaults()
 
     if (sp14.target) {
         Console::ConsoleString* defaultObject = (Console::ConsoleString*)sp14.Get();
-        typedef std::vector<std::pair<int, int> > RenderStates;
+        typedef ECBase::ECDynArray<std::pair<int, int> > RenderStates;
         RenderStates& states = *(RenderStates*)defaultObject->GetColor();
         int stateCount = states.size();
         for (int i = 0; i < stateCount; ++i) {
-            unk9C[states.At(i).first] = states.At(i).second;
+            unk9C[states[i].first] = states[i].second;
         }
 
-        typedef std::vector<MaterialStateEntry> Entries;
+        typedef ECBase::ECDynArray<MaterialSamplerState> Entries;
         MaterialState* material = sp14.Get();
         Entries& entries = material->GetAddress_0x38();
         int entryCount = entries.size();
         for (int i = 0; i < entryCount; ++i) {
-            if (!entries.At(i).unkC)
-                unk168[entries.At(i).unk0][entries.At(i).unk4] = entries.At(i).unk8;
+            if (!entries[i].useIndex)
+                unk168[entries[i].stage][entries[i].state] = entries[i].value;
         }
     }
 }
@@ -208,7 +208,7 @@ void Graphics::MaterialStateManager::ApplyState(void* state)
     Multithreading::SynchSafePointer<MaterialState>* statePtr = (Multithreading::SynchSafePointer<MaterialState>*)state;
     MaterialSamplerState* samplerBegin;
     MaterialSamplerState* samplerEnd;
-    statePtr->Get()->FUN_00423DF0()->GetRange((void**)&samplerBegin, (void**)&samplerEnd);
+    statePtr->Get()->FUN_00423DF0()->GetRange(&samplerBegin, &samplerEnd);
 
     EightByteElement* renderBegin;
     EightByteElement* renderEnd;

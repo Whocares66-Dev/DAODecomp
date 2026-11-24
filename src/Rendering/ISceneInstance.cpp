@@ -1,8 +1,11 @@
+#define NOMINMAX
 #include "ECBase/ECString.h"
 #include "Animation/AnimationManager.h"
 #include "../../include/Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
+#include "Renderer/ICameraInternal.h"
 #include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsWorld.h"
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the list clear)
 namespace std { template<> void vector<Math::Float4>::resize(size_type count); template<> void list<GraphicsStructures::Object*>::push_back(GraphicsStructures::Object* const& value); template<> void list<GraphicsStructures::Object*>::clear(); }
 
@@ -257,7 +260,7 @@ void Graphics::ISceneInstance::SetCutoff(float value, bool flag)
         umbraScene->SetCutoff(value, flag);
     }
     if (camera != 0) {
-        camera->SetCutoffValue(value);
+        camera->SetFloat13C(value);
     }
 }
 
@@ -799,8 +802,11 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject* object, void* paren
  Animation::AnimationManager* mgr=Animation::AnimationManager::Get();
  Multithreading::SynchSafePointer<Animation::AnimationTree> tree=mgr->GetTree(*(ECBase::ECString*)(q+16)+L".anb");
  // IBaseObject slot 19 (0x0054F790, Object::AsAnimatable: lea eax,[ecx-8]) is not settled in IBaseObject.h
- typedef ::IAnimatable* (__thiscall *AsAnimatableFn)(Graphics::IBaseObject*);
- if (tree.target && ((AsAnimatableFn)(*(void***)object)[19])(object)->SetTree(tree) && ((AsAnimatableFn)(*(void***)object)[19])(object)->vf20(*(ECBase::ECString*)(q+16),q+9,1.0f,0.0f)) ((AsAnimatableFn)(*(void***)object)[19])(object)->vf48(*(ECBase::ECString*)(q+16),q+9,1.0f,-1.0f);
+ typedef Graphics::IAnimatable* (__thiscall *AsAnimatableFn)(Graphics::IBaseObject*);
+ // IAnimatable slot 6 (AddAnimationTree) takes the SynchSafePointer by value (ret 8), which its header declares as void*
+ typedef bool (__thiscall *AddTreeFn)(Graphics::IAnimatable*, Multithreading::SynchSafePointer<Animation::AnimationTree>);
+ Graphics::IAnimatable* anim = 0;
+ if (tree.target && ((AddTreeFn)(*(void***)(anim = ((AsAnimatableFn)(*(void***)object)[19])(object)))[6])(anim, tree) && ((AsAnimatableFn)(*(void***)object)[19])(object)->PlayAnimationNode((ECBase::ECString*)(q+16),q+9,1.0f,0.0f)) ((AsAnimatableFn)(*(void***)object)[19])(object)->SetAnimationNodeWeight((ECBase::ECString*)(q+16),*(ECBase::ECString*)(q+9),1.0f,-1.0f);
  }
  unsigned char mode=*((unsigned char*)placement+0x13c);
  // IBaseObject slot 82 (0x00546650, Object::SetEnvModelCutAwayOverride) takes a bool; not settled in IBaseObject.h

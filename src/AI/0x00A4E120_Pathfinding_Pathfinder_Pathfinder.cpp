@@ -1,6 +1,5 @@
 void __cdecl operator delete(void*) throw();
 #include <vector>
-#define DAO_PATHFINDING_VECTOR_DEFINED // Use VC8 vector instead of the legacy AbstractSearch stand-in.
 #include "Pathfinding/AbstractSearch.h"  // verified class header (tools/adopt.py)
 #include "Pathfinding/FineSearchBase.h"  // verified class header (tools/adopt.py)
 namespace ECMemory {

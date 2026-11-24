@@ -1,6 +1,5 @@
 #pragma once
-// The forward declarations at the top of the SDK's GFxLoader.h, which the loader layer's root headers
-// (GFxState.h ... GFxLoader.h) together replace for game code (see GFxLoaderLayer.h).
+// The forward declarations of the loader layer's root headers (GFxState.h ... GFxLoader.h).
 // windows.h first, then its LoadImage -> LoadImageA rename is removed: GFxImageLoader::LoadImage is the SDK's name
 // and every user of the loader layer must see it the same way.
 #include <windows.h>

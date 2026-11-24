@@ -1,13 +1,21 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "../../include/GFxImageResourceCreator.h"
 
+struct Data { char pad0[0x10]; void* p10; int p14; char pad18[8]; int p20; char pad24[4]; int p28,p2c; char pad30[4]; int p34; char pad38[12]; char p44; };
+
+struct Args { int a,b,c; GFxResource** out; int d,e,f,g,h; bool i; };
+
+struct Image { char pad[8]; void (**vtable)(); };
+
+struct Loader { virtual void f0(); virtual Image* Load(Args*); };
+
 __forceinline GFxImageResourceCreator& GetImageCreator() { static GFxImageResourceCreator creator; return creator; }
 
 // From src/ThirdParty_Scaleform/0x0091E4B0_FUN_0091E4B0.cpp
 // FUNCTION: 0x0091E4B0
-bool GFxImageResourceCreator::vf0C(void* imageData, void* resourceData, void* data0) {
+bool GFxImageResourceCreator::CreateResource(DataHandle imageData, GFxResourceBindData* resourceData, GFxLoadStates* data0) const {
     GFxResource** out = static_cast<GFxResource**>(imageData);
-    GFxResource** unused = static_cast<GFxResource**>(resourceData);
+    GFxResource** unused = reinterpret_cast<GFxResource**>(resourceData);
     Data* data = (Data*)data0;
     Args args;
     args.out = out;
@@ -39,17 +47,15 @@ bool GFxImageResourceCreator::vf0C(void* imageData, void* resourceData, void* da
 
 // From src/ThirdParty_Scaleform/0x0091E5B0_FUN_0091E5B0.cpp
 // FUNCTION: 0x0091E5B0
-ResourceData* GFxImageResourceCreator::FUN_0091E5B0(ResourceData* out, void* data) {
-    GFxImageResourceCreator& creator = GetImageCreator();
-    if (data) {
-        ((GFxResourceData::DataInterface&)creator).FUN_009CED30(data);
-        out->data = data;
-        out->iface = &creator;
-    } else {
-        out->iface = 0;
-        out->data = 0;
-    }
-    return out;
+GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage* pimage) {
+    static GFxImageResourceCreator creator;
+    if (pimage)
+        return GFxResourceData(&creator, pimage);
+    return GFxResourceData();
 }
 
 
+
+// Emitted from the inline virtuals in gfx/GFxResourceHandle.h through the creator's vftable.
+// FUNCTION: 0x009CED30 GFxResourceData::DataInterface::AddRef
+// FUNCTION: 0x0095EB50 GFxResourceData::DataInterface::Release

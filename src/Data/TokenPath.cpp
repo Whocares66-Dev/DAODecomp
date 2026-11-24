@@ -1,17 +1,10 @@
 #include "../../include/SmartData/TokenPath.h"
 
-class SegmentSink {
-public:
-    void FUN_004C2540(const wchar_t* text, unsigned length);
-};
-
 struct SplitPair {
     int start;
     int length;
     SplitPair(unsigned a, unsigned b) : start(a), length(b) {}
 };
-
-unsigned int Crc32Wide(void* data, int length);
 
 // From src/Data/0x005C6030_SmartData_TokenPath_operator.cpp
 // FUNCTION: 0x005C6030
@@ -51,23 +44,16 @@ void* SmartData::TokenPath::operator=(const TokenPath& other)
 
 // From src/Data/0x005C63F0_SmartData_TokenPath_GetSegment.cpp
 // FUNCTION: 0x005C63F0
-void* SmartData::TokenPath::GetSegment(void* out, unsigned index)
+ECBase::ECString SmartData::TokenPath::GetSegment(unsigned index)
 {
-    volatile int tmp = 0;
-    wchar_t* base;
-    if ((unsigned)text.pad[6] >= 8)
-        base = (wchar_t*)text.pad[1];
-    else
-        base = (wchar_t*)((char*)this + 4);
-    ((SegmentSink*)out)->FUN_004C2540(base + segs[index][0], (unsigned)segs[index][1]);
-    return out;
+    return ECBase::ECString(text.c_str() + segs[index][0], (unsigned)segs[index][1]);
 }
 
 // From src/Data/0x005C8070_SmartData_TokenPath_SplitText.cpp
 // FUNCTION: 0x005C8070
-void __stdcall SmartData::TokenPath::SplitText(void* text, unsigned short sep, void* pairs, void* count)
+void SmartData::TokenPath::SplitText(ECBase::ECString* source, unsigned short sep, void* pairs, void* count)
 {
-    std::wstring* s = (std::wstring*)text;
+    ECBase::ECString* s = source;
     SplitPair* p = (SplitPair*)pairs;
     int* c = (int*)count;
     unsigned pos = 0;
@@ -83,7 +69,7 @@ void __stdcall SmartData::TokenPath::SplitText(void* text, unsigned short sep, v
         pos = found + 1;
         found = s->find(sep, pos);
     }
-    unsigned end = (unsigned)s->pad[5];
+    unsigned end = s->size();
     if (pos < end) {
         int n = *c;
         if (n < 9) {
@@ -96,23 +82,23 @@ void __stdcall SmartData::TokenPath::SplitText(void* text, unsigned short sep, v
 
 // From src/Data/0x005C80F0_SmartData_TokenPath_TokenPath.cpp
 // FUNCTION: 0x005C80F0
-SmartData::TokenPath::TokenPath(const std::wstring& path, int separatorMode)
+SmartData::TokenPath::TokenPath(const ECBase::ECString& path, int separatorMode)
     : text(path)
 {
     int i = 0;
     count = 0;
-    SplitText(this, (unsigned short)separatorMode, unk1C, &count);
+    SplitText(&text, (unsigned short)separatorMode, unk1C, &count);
     if ((int)count > 0) {
         unsigned* puVar3 = (unsigned*)((char*)this + 0x64);
         int* piVar5 = &unk1C[1];
         do {
             unsigned start = (unsigned)piVar5[-1];
             const wchar_t* data;
-            if (start <= (unsigned)text.pad[5])
-                data = text.c_str() + start;
+            if (start <= text.size())
+                data = &text[start];
             else
-                data = text.c_str() + (unsigned)text.pad[5];
-            unsigned v = Crc32Wide((void*)data, *piVar5);
+                data = &text[text.size()];
+            unsigned v = Crc32Wide(data, *piVar5);
             *puVar3 = v;
             i = i + 1;
             puVar3 = puVar3 + 1;

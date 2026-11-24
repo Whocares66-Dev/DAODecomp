@@ -15,7 +15,7 @@ class PhysicsWorld : public IPhysicsWorld { public:
  PhysicsWorld(void*); virtual ~PhysicsWorld();
  virtual void BeginUpdate(); virtual void UpdateScene(void*);
  virtual PhysicsScene* CreateScene(int); virtual void vfunction5(void*, void*);
- virtual void vfunction6(void*, void*); virtual void ReleaseScene(IPhysicsWorld*);
+ virtual void vfunction6(void*, void*); virtual void ReleaseScene(IPhysicsScene*);
  virtual void UpdateDebugLines(void*); virtual void AddImpulseToAllActors(unsigned int, float*, float*);
  virtual void AddRadialImpulse();
  void StepScene(PhysicsScene*);

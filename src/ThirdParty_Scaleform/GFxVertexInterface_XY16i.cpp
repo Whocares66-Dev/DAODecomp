@@ -1,11 +1,11 @@
 #include "../../include/GFxVertexInterface_XY16i.h"
 
-// From src/ThirdParty_Scaleform/0x009E3230_FUN_009E3230.cpp
 // FUNCTION: 0x009E3230
-void GFxVertexInterface_XY16i::vfunction2(short* out, float x, float y, int unused)
+void GFxVertexInterface_XY16i::InitVertex(GFxVertexType* vertexArg, Float xArg, Float yArg, UInt32 colorArg)
 {
-    out[0] = (short)x;
-    out[1] = (short)y;
+    GUNUSED(colorArg);
+    Vertex* pVar = reinterpret_cast<Vertex*>(vertexArg);
+    pVar->x = (SInt16)xArg;
+    pVar->y = (SInt16)yArg;
 }
 GFxVertexInterface_XY16i g_vertexInterfaceXY16i;
-
