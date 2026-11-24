@@ -1,0 +1,54 @@
+# Cluster HG: ActionScript (GAS) and Scaleform root headers (2026-11-24)
+
+Off master 91c292091. Measurement: scratch/hg/measure.py (units reaching a changed header plus every
+ThirdParty_Scaleform *_unit.cpp and changed file, 8 jobs, master exported with git archive checked the same way).
+Group 1 (11 units): 105/105 MATCH both sides. Group 2 (63 units): 560/561 both sides, nothing lost or worse, no new
+no-compile. No stand-ins added.
+
+## Done
+
+| Header | What |
+|---|---|
+| GFxTextHTMLImageTagDesc.h | the struct moved out of gfx/Text/GFxTextCore.h into gfx/Text/GFxTextHTMLImageTagDesc.h (GFxTextCore.h includes it); the root header forwards to it; the unit's constructor 0x00985990 is the real member init list, `GFxTextHTMLImageTagDesc() throw()` under GFXTEXTHTMLIMAGETAGDESC_OUT_OF_LINE (the throw() is what removes the unwind table the original does not have: GFxString::GFxString is a nothrow function) |
+| EclipseGFxExternalInterface.h | includes GFxLoaderLayer.h and gfx/GFxPlayer.h; Callback has the real signature (movie view, method name, args, count) |
+| GFxMovieView.h | forwards to gfx/GFxPlayer.h (GFxMovie, GFxMovieView with all slots); the three ScaleformManager units still MATCH |
+| GFxImageResourceCreator.h | forwards to gfx/GFxLoadProcess.h; CreateResource 0x0091E4B0 and CreateImageResourceData 0x0091E5B0 (a function-local static creator, `if (pimage) return GFxResourceData(&creator, pimage); return GFxResourceData();`) MATCH on it |
+| GFxResourceData/DataInterface.h (not on the list, required) | forwards to gfx/GFxResourceHandle.h; DataInterface::AddRef 0x009CED30 / Release 0x0095EB50 are the out-of-line virtuals (GFXRESOURCEDATA_OUT_OF_LINE); the key/creator units (0x00917AE0, 0x0097AEE0, 0x009CE2C0, GFxMovieDefImplKey) build the real GFxResourceData by an explicit constructor call on the result slot (a by-value return or placement new adds an unwind table the original lacks) |
+
+Also adapted to the real DataInterface: GFxFontResourceCreator.h, GFxGradientImageResourceCreator.h (their `vf0C`
+is `CreateResource(DataHandle, GFxResourceBindData*, GFxLoadStates*) const`; bodies unchanged).
+
+## Left, with causes
+
+- **GASObjectInterface.h (225 units), GASEnvironment.h (68), GASGlobalContext.h (58), GASFnCall.h (43), GASLocalFrame.h**: the
+  includers are the ActionScript interpreter's one-function units (0x0092xxxx-0x0093Bxxx, 0x0096-0x0098), each of
+  which defines its own GFxCharacter / GASObject / GASValue / State next to the root header, and 0x00981B70 is a
+  ~150-line pad-based function (the whole `GASAsFunctionObject::Call`). One definition needs those units rewritten on
+  the real classes. The gfx classes also differ from the exe, so settle them first: GASLocalFrame is 0x4C in the exe
+  (GRefCountBase 0x10, container 0xC at +0x10, entry 0x10 at +0x1C, two GASValue-size slots at +0x2C/+0x3C) against
+  0x20 in gfx/GFxAction.h; GASEnvironment's LocalFrames is at +0xD8 (gfx +0xB8) and GFxSprite's layout depends on
+  GASEnvironment's size (the sprite flag the SetBackgroundColor tag reads is at sprite+0x1A8). GASExecuteTag's nine
+  slots match gfx exactly (NoOp_4 = Execute, vf08 = ExecuteWithPriority, vf0C = ExecuteState, vf10 =
+  ExecuteStateReverse, vf14/vf18/vf1C = IsRemoveTag/IsActionTag/IsInitImportActionsTag, vfunction9 =
+  GetPlaceObject2_DepthId), so GFxPlaceObject2/GFxRemoveObject2/GFxSetBackgroundColor/GFxInitImportActions follow
+  once the GAS layouts are right. This is one fork of its own (correct gfx/GFxAction.h GASLocalFrame, GASEnvironment,
+  GASGlobalContext, GASObjectInterface slots, then convert the interpreter units into GFxAction_unit.cpp form).
+- **GASKeyAsObject/KeyListener.h, GFxCSSFileLoaderAndParserImpl.h**: private GASObject (GRefCountBaseImpl + GASObjectInterface +
+  pad18[6]) on the same GASObjectInterface blocker; the gfx GASObject has the same 0x30 size shape (Members, ResolveHandler,
+  pWatchpoints, two flags), so they should move with the GAS fork.
+- **GFxPlaceObject2.h, GFxRemoveObject2.h, GFxSetBackgroundColor.h, GFxInitImportActions.h**: gfx/GFxMovieDef.h has the classes; their
+  units use private Context/Data/GFxMovieRoot/Value stand-ins and need real GFxSprite (GAS blocker above) and
+  GFxLoadProcess::AllocTag/AddExecuteTag (loader, off limits).
+- **GFxTask.h, GFxLoadQueueEntryMT_LoadVars.h, GFxLoadQueueEntryMT_LoadXML.h, GFxMovieBindProcess.h, GFxMovieImageLoadTask.h**: one
+  chain with GFxLoaderTask.h, GFxLoadCSSTask.h, GFxLoadVarsTask.h, GFxLoadXMLTask.h and GFxLoadStates: five root headers
+  each define their own GFxTask (the root GFxTask.h also carries the members of its subclasses: the three
+  GFxTask::FUN_0094DFB0/0094F640/0094F9B0 are destructors of GFxLoadXMLTask/GFxLoadVarsTask/GFxLoadCSSTask), and
+  GFxLoadQueueEntryMT_LoadVars/LoadXML also define GFxMovie, GFxMovieView, GFxMovieRoot, GFxMovieDefImpl (GFxMovieView.h now
+  is the real class, so the two headers can drop theirs once their tasks sit on the real GFxTask with gfx/GFxTaskManager.h's
+  Execute/OnAbandon in slots 1/2). Needs the loader layer's GFxLoadStates (HS2).
+- **GFxFontData.h, GFxFontDataCompactedSwf.h, GFxFontResourceCreator.h, GFxConstShapeCharacterDef.h**: GFxFont/GFxFontResource are HS2's;
+  the creator's Font/Node/Context are pad views of GFxFont and the load context. GFxConstShapeCharacterDef is not in gfx
+  under that name: the exe's class embeds a polymorphic GFxConstShapeWithStyles at +0x10 (its own vftable), which
+  gfx's GFxConstShapeWithStylesDef hierarchy (one inheritance chain) does not model; settle the base layout first.
+- **GASObjectInterface/MemberVisitor.h, GFxTextDocView/DocumentText.h**: the work graph reports them clean (no stand-in text, no shared
+  class copy); nothing to change in them.
