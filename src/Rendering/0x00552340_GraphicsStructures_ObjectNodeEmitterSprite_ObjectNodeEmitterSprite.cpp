@@ -5,13 +5,11 @@
 
 #include <new>
 #define wstring ParticleMaterialString
-#define Matrix4x4f ParticlePoseMatrix
 #define ObjectNodeEmitterBlueprint ParticleEmitterBlueprint
 #define ObjectNodeEmitter ObjectNodeEmitterParticleView
 #include "GraphicsStructures/PhysicsSpriteParticle.h"
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint
-#undef Matrix4x4f
 #undef wstring
 
 namespace Graphics {

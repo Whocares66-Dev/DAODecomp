@@ -1,8 +1,6 @@
 #include <xmmintrin.h>
 // Each header describes the vector layout used by its own class.
-#define Matrix4x4f NodeMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
-#undef Matrix4x4f
 #include "Math/Matrix4x4f.h"
 #include "Math/Sphere.h"
 #include "Math/AABB.h"

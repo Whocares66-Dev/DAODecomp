@@ -5,7 +5,6 @@
 #undef Object
 #define wstring ParticleWstring
 #define Vec4 ParticleVec4
-#define Matrix4x4f ParticleMatrix4x4f
 #define PhysicsScene ParticlePhysicsScene
 #define ObjectNodeEmitter ParticleObjectNodeEmitter
 #define ObjectNodeEmitterBlueprint ParticleObjectNodeEmitterBlueprint
@@ -13,7 +12,6 @@
 #undef ObjectNodeEmitterBlueprint
 #undef ObjectNodeEmitter
 #undef PhysicsScene
-#undef Matrix4x4f
 #undef Vec4
 #undef wstring
 

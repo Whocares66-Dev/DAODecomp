@@ -20,15 +20,9 @@ struct IdentityInit {
 };
 
 // From src/Core/0x00451B30_Math_Matrix4x4f_operator.cpp
+// LTCG: 0x00451B30 is the out-of-line COMDAT copy of the inline Math::Matrix4x4f::operator= (Math/Matrix4x4f.h);
+// callers /Ob1 does not inline emit it. Set aside for the whole-program build.
 // FUNCTION: 0x00451B30
-Math::Matrix4x4f& Math::Matrix4x4f::operator=(const Matrix4x4f& src)
-{
-    *(__m128*)&row0 = *(const __m128*)&src.row0;
-    *(__m128*)&row1 = *(const __m128*)&src.row1;
-    *(__m128*)&row2 = *(const __m128*)&src.row2;
-    *(__m128*)&row3 = *(const __m128*)&src.row3;
-    return *this;
-}
 
 // From src/Core/0x00451B60_Math_Matrix4x4f_Multiply.cpp
 // FUNCTION: 0x00451B60
@@ -383,7 +377,7 @@ void Math::Matrix4x4f::SetRow(unsigned int row, float* v)
 
 // From src/Core/0x004D3730_Math_Matrix4x4f_MultiplyVector4.cpp
 // FUNCTION: 0x004D3730
-void __cdecl Math::Matrix4x4f::MultiplyVector4(float* out, float* matrix, float* v)
+float* __cdecl Math::Matrix4x4f::MultiplyVector4(float* out, float* matrix, float* v)
 {
     out[0] = 0.0f;
     out[1] = 0.0f;
@@ -398,6 +392,7 @@ void __cdecl Math::Matrix4x4f::MultiplyVector4(float* out, float* matrix, float*
     out[2] = p.l.x + p.l.y + p.l.z + p.l.w;
     p.m = _mm_mul_ps(_mm_load_ps(matrix + 12), _mm_load_ps(v));
     out[3] = p.l.x + p.l.y + p.l.z + p.l.w;
+    return out;
 }
 
 // From src/Core/0x004D37E0_Math_Matrix4x4f_Transpose.cpp

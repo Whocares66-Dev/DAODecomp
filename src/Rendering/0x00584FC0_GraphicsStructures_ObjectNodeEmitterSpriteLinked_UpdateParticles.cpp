@@ -3,7 +3,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 // These independently verified headers carry differing peripheral declarations.
 #define wstring ParticleWideString
-#define Matrix4x4f ParticleMatrix4x4f
 #define ObjectNodeEmitterBlueprint ParticleEmitterBlueprint
 #define ObjectNodeEmitter ParticleEmitter
 // Add the known nonvirtual particle operation without changing its storage.
@@ -12,7 +11,6 @@
 #undef flag75
 #undef ObjectNodeEmitter
 #undef ObjectNodeEmitterBlueprint
-#undef Matrix4x4f
 #undef wstring
 #undef _NEW_
 namespace GraphicsStructures {

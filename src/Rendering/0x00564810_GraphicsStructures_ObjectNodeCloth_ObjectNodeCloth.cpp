@@ -18,9 +18,7 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 // ObjectNode embeds earlier declarations of its base interfaces and math types.
 #define IFaceAnimatableNode ObjectNodeFaceAnimatable
 #define PhysicsObject ObjectNodePhysicsObject
-#define Matrix4x4f ObjectNodeMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
-#undef Matrix4x4f
 #undef PhysicsObject
 #undef IFaceAnimatableNode
 

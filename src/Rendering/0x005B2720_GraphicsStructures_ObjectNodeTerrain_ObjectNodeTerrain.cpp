@@ -12,9 +12,7 @@
 #undef vector
 
 // ObjectNode carries partial declarations for its aligned transforms and bounds.
-#define Matrix4x4f NodeMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
-#undef Matrix4x4f
 
 class ResourceHandle;
 template<> Multithreading::SynchSafePointer<ResourceHandle>::~SynchSafePointer();

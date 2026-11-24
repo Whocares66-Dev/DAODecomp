@@ -13,7 +13,8 @@ public:
     __forceinline Matrix4x4f(const float* src) {
         *this = *(const Matrix4x4f*)src;
     }
-    __forceinline Matrix4x4f& operator=(const Matrix4x4f& src);
+    // Inline; its out-of-line COMDAT copy is 0x00451B30 (aligned frame, four movaps).
+    inline Matrix4x4f& operator=(const Matrix4x4f& s) { row[0] = s.row[0]; row[1] = s.row[1]; row[2] = s.row[2]; row[3] = s.row[3]; return *this; }
     static Matrix4x4f* __cdecl Multiply(Matrix4x4f* out, Matrix4x4f* a, Matrix4x4f* b);
     static void* __cdecl GetIdentity();
     static void __cdecl OrthographicOffCenter(float* out, float left, float right, float bottom, float top, float zNear, float zFar);
@@ -23,7 +24,7 @@ public:
     void ToQuaternion(float* out, float scale);
     static float* __cdecl OrthoOffCenterLH(float* out, float l, float r, float b, float t, float zn, float zf);
     void SetRow(unsigned int row, float* v);
-    static void __cdecl MultiplyVector4(float* out, float* matrix, float* v);
+    static float* __cdecl MultiplyVector4(float* out, float* matrix, float* v);  // 0x004D3730, returns out
     Matrix4x4f* Transpose(Matrix4x4f* out);
 
     float* InverseRigid(float* out);
@@ -50,7 +51,13 @@ public:
     struct Row { float x, y, z, w; };
     __forceinline float* Floats() { return m; }
     __forceinline const float* Floats() const { return m; }
-    union { struct { Row row0, row1, row2, row3; }; float v[16]; float m[16]; __m128 r[4]; };
+    union {
+        struct { Row row0, row1, row2, row3; };
+        struct { float m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33; };
+        float v[16];
+        float m[16];
+        __m128 row[4];
+    };
 };
 }
 

@@ -3,9 +3,7 @@
 // Isolate legacy dependency declarations supplied by the node header.
 #include "Math/Vector4f.h"
 #define Object NodeHeaderObject
-#define Matrix4x4f NodeHeaderMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
-#undef Matrix4x4f
 #undef Object
 // The handle accessor is used by this source as an out-of-line call.
 #define weak weak; void* Get() const

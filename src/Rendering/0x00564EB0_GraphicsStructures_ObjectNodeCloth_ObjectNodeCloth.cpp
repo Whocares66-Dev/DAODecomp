@@ -14,13 +14,11 @@
 #undef vector
 
 // Isolate the consolidated header's embedded dependency declarations.
-#define Matrix4x4f ObjectNodeMatrix4x4f
 #define PhysicsObject ObjectNodePhysicsObject
 #define IFaceAnimatableNode ObjectNodeIFaceAnimatableNode
 #include "GraphicsStructures/ObjectNode.h"
 #undef IFaceAnimatableNode
 #undef PhysicsObject
-#undef Matrix4x4f
 
 namespace std { template<> vector<unsigned int>::vector(unsigned int count); }
 struct Elem8 { int a,b; };

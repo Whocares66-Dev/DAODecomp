@@ -5,10 +5,8 @@
 #define Umbra ObjectNodeUmbra
 #define Object ObjectNodeOwnerHeaderView
 #define wstring ObjectNodeWString
-#define Matrix4x4f ObjectNodeMatrix4x4f
 #include "GraphicsStructures/ObjectNode.h"
 #undef Umbra
-#undef Matrix4x4f
 #undef wstring
 #undef Object
 #include "Math/Matrix4x4f.h"
@@ -81,10 +79,10 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         s.x = scale;
         s.y = scale;
         s.z = scale;
-        Math::ObjectNodeMatrix4x4f m;
+        Math::Matrix4x4f m;
         Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f*)&m, &orientation.x, &place.x, &s.x);
         if (rootNode != 0) {
-            Math::ObjectNodeMatrix4x4f cell;
+            Math::Matrix4x4f cell;
             rootNode->UpdateWorldTransform(&m, &m, ((Math::Matrix4x4f*)&m)->InverseScaled((float*)&cell, &s.x));
         }
     }
@@ -113,7 +111,7 @@ done:
         Math::Vector4f center(0.0f, 0.0f, 0.0f);
         if (GetWorldBoundingSphere(&center, &radius)) {
             proxy = (Umbra::Object*)((UmbraProxy*)umbraProxy)->first;
-            Math::ObjectNodeMatrix4x4f m2;
+            Math::Matrix4x4f m2;
             Math::Vec3f rs;
             rs.x = radius;
             rs.y = radius;
@@ -122,7 +120,7 @@ done:
             m2.m30 = center.x;
             m2.m31 = center.y;
             m2.m32 = center.z;
-            Math::ObjectNodeMatrix4x4f cell = m2;
+            Math::Matrix4x4f cell = m2;
             proxy->setObjectToCellMatrix((float*)&cell);
             if (((UmbraProxy*)umbraProxy)->second != 0)
                 ((Umbra::Object*)((UmbraProxy*)umbraProxy)->second)->setObjectToCellMatrix((float*)&cell);

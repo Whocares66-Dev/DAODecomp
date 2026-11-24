@@ -6,13 +6,11 @@
 #undef PhysicsScene
 #undef Vec4
 #define wstring ParticleWstring
-#define Matrix4x4f ParticleMatrix4x4f
 // Supply the emitter operation omitted by the particle header, without changing its layout.
 #define gravity gravity; void Birth(PhysicsSpriteParticle*, float*, float*, unsigned char)
 namespace GraphicsStructures { class PhysicsSpriteParticle; }
 #include "GraphicsStructures/PhysicsSpriteParticle.h"  // verified class header (tools/adopt.py)
 #undef gravity
-#undef Matrix4x4f
 #undef wstring
 
 namespace GraphicsStructures {

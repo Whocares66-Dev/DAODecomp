@@ -10,7 +10,6 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #define ECBase NodeECBase
-#define Matrix4x4f NodeMatrix4x4f
 #define IFaceAnimatableNode NodeFaceAnimatable
 #define PhysicsObject NodePhysicsObject
 #define Core NodeCore
@@ -18,7 +17,6 @@
 #undef Core
 #undef PhysicsObject
 #undef IFaceAnimatableNode
-#undef Matrix4x4f
 #undef ECBase
 
 #include "ECBase/ECString.h"
@@ -79,7 +77,7 @@ public:
  int pad180[(0x3d4-0x180)/4];
  Physics::PhysicsCloth* physicsCloth;
  int pad3d8[(0x400-0x3d8)/4];
- Math::NodeMatrix4x4f matrixA;
+ Math::Matrix4x4f matrixA;
  unsigned vertexStride;
  bool unk444,unk445,simulateGate,simulationEnabled,unk448;
 };
@@ -95,11 +93,11 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void* a, void* ma
        reinterpret_cast<Graphics::ISceneInstance*>(
         reinterpret_cast<GraphicsStructures::SceneObject*>(owner)->vfA4())->GetPhysicsScene(0))->vfunction28()) return;
  }
- Math::NodeMatrix4x4f* wm = (Math::NodeMatrix4x4f*)matrix;
+ Math::Matrix4x4f* wm = (Math::Matrix4x4f*)matrix;
  if (Compare(wm,&matrixA)) {
-  Math::NodeMatrix4x4f copy;
-  Math::NodeMatrix4x4f inv;
-  Math::NodeMatrix4x4f res;
+  Math::Matrix4x4f copy;
+  Math::Matrix4x4f inv;
+  Math::Matrix4x4f res;
   reinterpret_cast<Math::Matrix4x4f*>(&matrixA)->InverseRigid(&inv.m00);
   copy = *wm;
   Math::Matrix4x4f::Multiply(reinterpret_cast<Math::Matrix4x4f*>(&res),
