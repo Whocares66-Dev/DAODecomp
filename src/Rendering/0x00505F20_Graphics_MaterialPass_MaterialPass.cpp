@@ -1,3 +1,4 @@
+#include "Math/Vector4f.h"
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 namespace std {
 class wstring {
@@ -20,9 +21,6 @@ public:
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
-}
-namespace Math {
-struct Vector4f { float v[4]; };
 }
 namespace std {
 }

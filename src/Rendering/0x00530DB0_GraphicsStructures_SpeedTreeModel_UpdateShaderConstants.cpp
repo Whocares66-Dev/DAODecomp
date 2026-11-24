@@ -1,11 +1,9 @@
+#include "Math/Vector4f.h"
 // Candidate for 0x00530DB0 GraphicsStructures::SpeedTreeModel::UpdateShaderConstants.
 #include <windows.h>
 #include <math.h>
 #include "Math/VectorUA4f.h"
 
-namespace Math {
-struct Vector4f { float x, y, z, w; };
-}
 
 struct __declspec(align(16)) Vector3 {
     float x, y, z;

@@ -1,13 +1,7 @@
+#include "Math/Vector4f.h"
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 __forceinline void* operator new(unsigned int, void* p) throw() { return p; }
 
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f(bool unitW);
-};
-}
 
 namespace Gff4 {
 

@@ -1,12 +1,6 @@
+#include "Math/Vector4f.h"
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count) throw();
 
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f();
-};
-}
 
 namespace GraphicsStructures {
 class Array {
