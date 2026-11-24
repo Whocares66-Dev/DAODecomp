@@ -1,17 +1,9 @@
 #include <Multithreading/ScopedLock.h>
 #include <map>
 #include <string>
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "ECBase/ECDynArray.h"
 namespace TexManager { class Texture { public: char pad0[0x1c]; char freeFlag; }; struct PoolEntry { Texture* texture; int unk4; }; struct TextureShape { int pad[5]; }; }
-namespace std {
-template<class T> class vector { public: int unk0; T* first; T* last; T* end; static T s_default; unsigned Size(); __forceinline unsigned size() const { if (!first) return 0; return last-first; }
-    __forceinline T& at(unsigned i) {
-        if (i >= size()) _invalid_parameter_noinfo();
-        return *(&*first+i);
-    }
-    __forceinline T& operator[](unsigned i) { if (i < size()) return at(i); return s_default; } };
-}
-typedef std::map<TexManager::TextureShape, std::vector<TexManager::PoolEntry> >::_Mybase TexturePoolTree;
+typedef std::map<TexManager::TextureShape, ECBase::ECDynArray<TexManager::PoolEntry> >::_Mybase TexturePoolTree;
 template<> void TexturePoolTree::_Erase(_Nodeptr);
 
 namespace Core {
@@ -102,7 +94,7 @@ virtual void DestroyTexture(TexManager::Texture*); }; GraphicsDriver* GetSubmitD
 namespace TexManager {
 class TexturePool { public:
 void DestroyAll(); void SubtractTextureSize(Texture*);
-char pad0[0x14]; typedef Core::Map<TextureShape,std::vector<PoolEntry> > Table; Table shapes; Multithreading::Mutex mutex; int unk64; int pooledBytes; int freeCount;
+char pad0[0x14]; typedef Core::Map<TextureShape,ECBase::ECDynArray<PoolEntry> > Table; Table shapes; Multithreading::Mutex mutex; int unk64; int pooledBytes; int freeCount;
 }; }
 // FUNCTION: 0x008490A0
 void TexManager::TexturePool::DestroyAll() {
@@ -111,8 +103,8 @@ void TexManager::TexturePool::DestroyAll() {
     Table* map = &shapes;
     Table::Iterator it;
     for (map->Begin(it, map->entries.size()); it.valid; shapes.Next(it)) {
-        std::vector<PoolEntry>& vec = shapes.Value(it);
-        for (unsigned i=0; i<vec.Size(); ++i) {
+        ECBase::ECDynArray<PoolEntry>& vec = shapes.Value(it);
+        for (unsigned i=0; i<vec.size(); ++i) {
             vec[i].texture->freeFlag = 0;
             SubtractTextureSize(vec[i].texture);
             Graphics::GraphicsDriver* driver = Graphics::GetSubmitDriver();

@@ -1,7 +1,7 @@
 // Candidate for 0x00641700 GameModeController::ClearRequests. Check: python tools/daocheck.py <this file>
 
 #include "GameModeRequest.h"  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include "ECBase/ECDynArray.h"
 
 __forceinline void GameModeRequest::FreeData() {
     if (data) {
@@ -13,33 +13,11 @@ __forceinline void GameModeRequest::FreeData() {
     }
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    int unkC;
-    static T s_default;
-    __forceinline unsigned size() const {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-    __forceinline T& at(unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline T& operator[](unsigned i) {
-        if (i < size()) return at(i);
-        return s_default;
-    }
-    void clear(bool freeStorage);
-};
-}
 
 class GameModeController {
 public:
     char pad0[0x9c];
-    std::vector<GameModeRequest> requestQueue;
+    ECBase::ECDynArray<GameModeRequest> requestQueue;
     void ClearRequests();
 };
 
@@ -48,5 +26,5 @@ void GameModeController::ClearRequests() {
     for (unsigned i = 0; i < requestQueue.size(); ++i) {
         requestQueue[i].FreeData();
     }
-    requestQueue.clear(false);
+    requestQueue.Clear(false);
 }

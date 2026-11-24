@@ -1,29 +1,19 @@
 #include <windows.h>
 #include <d3d9.h>
 #include "Graphics/GraphicsDriverManager.h"
+#include "ECBase/ECDynArray.h"
 
 class D3DDeviceCombo { public: int unk0; D3DDEVTYPE devType; D3DFORMAT backFormat; D3DFORMAT unkC; int windowed; };
 class D3DDeviceInfo;
 class D3DAdapterInfo;
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-template<class T> struct vector<T*> {
-    int unk0; T** first; T** last; T** end;
-    static T* s_default;
-    unsigned size() const { unsigned n = 0; if (first) n = last - first; return n; }
-    __forceinline void GetSize(unsigned& n) const { if (!first) n = 0; else n = last - first; }
-    T*& ElementAt(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T*& operator[](unsigned i) { if (first && i < size()) return ElementAt(i); return s_default; }
-};
-}
 class Stub { public: void* GetAddress_0x5C(); };
 class CD3DEnumeration {
 public:
     int unk0;
     bool (__stdcall *check)(IDirect3D9*, D3DCAPS9*, D3DFORMAT, D3DFORMAT, bool);
 };
-class D3DDeviceInfo { public: int pad0[0x4e]; std::vector<D3DDeviceCombo*> combos; };
-class D3DAdapterInfo { public: unsigned ordinal; int pad4[0x117]; std::vector<D3DDeviceInfo*> devices; };
+class D3DDeviceInfo { public: int pad0[0x4e]; ECBase::ECDynArray<D3DDeviceCombo*> combos; };
+class D3DAdapterInfo { public: unsigned ordinal; int pad4[0x117]; ECBase::ECDynArray<D3DDeviceInfo*> devices; };
 namespace D3DDriver {
 class D3DGraphicsDriver;
 struct CreationParameters { int data[18]; };
@@ -63,19 +53,19 @@ bool D3DGraphicsDriverManager::FindBestCreationParameters(CreationParameters* ou
     ApplyCreationParameterDefaults(defaults, request, options);
     float bestScore = -1.0f;
     D3DDeviceCombo* best = 0;
-    std::vector<D3DAdapterInfo*>* adapters = (std::vector<D3DAdapterInfo*>*)((Stub*)en)->GetAddress_0x5C();
-    unsigned count; adapters->GetSize(count);
+    ECBase::ECDynArray<D3DAdapterInfo*>* adapters = (ECBase::ECDynArray<D3DAdapterInfo*>*)((Stub*)en)->GetAddress_0x5C();
+    unsigned count = adapters->size();
     unsigned i = 0;
     if (i >= count) return false;
     do {
         D3DAdapterInfo* adapter = (*adapters)[i];
         d3d->GetAdapterDisplayMode(adapter->ordinal, &context.mode);
         unsigned j;
-        unsigned dc; adapter->devices.GetSize(dc);
+        unsigned dc = adapter->devices.size();
         j = 0;
         if (j < dc) do {
             D3DDeviceInfo* dev = adapter->devices[j];
-            unsigned cc; dev->combos.GetSize(cc);
+            unsigned cc = dev->combos.size();
             unsigned k = 0;
             if (k < cc) do {
                 D3DDeviceCombo* combo = dev->combos[k];
