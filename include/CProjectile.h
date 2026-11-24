@@ -19,11 +19,11 @@ public:
     virtual ~CProjectile();              // slot 0: 0x007E8600 (scalar deleting 0x007E89D0)
     // slot 8 is overridden too (folded with Stub::ReturnThis 0x0079AF30), but CGameObject.h's placeholder name for it,
     // vf20, collides with SmartData::Attribute's own vf20 (another base), so it is not declared yet.
-    virtual int RestoreState();          // slot 86: folded with Stub::NoOp 0x005BDCF0
+    virtual void RestoreState();         // slot 86: folded with Stub::NoOp 0x005BDCF0
     // slot 112 is declared before the Update overrides: VC8 gives a new overload the slot after its name's first
     // declaration in the class
     virtual int vf1C0(int, int);         // slot 112, new: folded with Stub::ReturnZero_8 0x00A21F90
-    virtual int Update();                // slot 87: folded with Stub::NoOp 0x005BDCF0
+    virtual void Update();               // slot 87: folded with Stub::NoOp 0x005BDCF0
     virtual void Update(float dt);       // slot 113, new: 0x007E9630
 
     void Start(CCArea* area);            // 0x007E8700

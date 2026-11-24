@@ -2,7 +2,7 @@
 // Isolate the legacy string helpers from the verified ECString declarations.
 #define std AddInStringTypes
 #define ECBase AddInStringBase
-#include "AddInItem.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInItemStandIns.h"  // verified class header (tools/adopt.py)
 #undef ECBase
 #undef std
 namespace ECBase {

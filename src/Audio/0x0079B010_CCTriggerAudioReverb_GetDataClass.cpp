@@ -1,8 +1,4 @@
-class CCTriggerAudioReverb {
-public:
-    static int s_dataClass;
-    int GetDataClass();
-};
+#include "CCTriggerAudioReverb.h"
 // FUNCTION: 0x0079B010
 int CCTriggerAudioReverb::GetDataClass()
 {

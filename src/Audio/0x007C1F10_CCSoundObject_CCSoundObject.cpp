@@ -18,9 +18,7 @@
 
 #define Stub EffectListStub
 #define std EffectContainers
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #undef std
 #undef Stub
 namespace EffectsHeader {
@@ -66,7 +64,7 @@ public:
     virtual void RunEventScript(int);
     virtual void* GetObjectTimer();
     virtual void PlayAnimation(unsigned int);
-    virtual int StartEffectVfx(void*);
+    virtual int CreateVisualForEffect(void*);
     virtual int CreateVisual(int, int, int, int, int);
     virtual void ApplyCameraShake(void*);
     virtual int GetModelLodLevel();

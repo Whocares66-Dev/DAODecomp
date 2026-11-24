@@ -1,3 +1,5 @@
+#include "CCSoundObject.h"
+#include "CCTriggerAudioVolume.h"
 namespace Gff4 {
 class FieldType {
 public:
@@ -12,20 +14,8 @@ public:
 };
 }
 
-class CCTriggerAudioReverb {
-public:
-    static void __cdecl DefineSaveStruct(void* templ, void* registry);
-};
 
-class CCSoundObject {
-public:
-    static unsigned int __cdecl SaveTemplate(void* schema);
-};
 
-class CCTriggerAudioVolume : public CCTriggerAudioReverb {
-public:
-    static void __cdecl DefineSaveStruct(void* templ, void* registry);
-};
 
 // FUNCTION: 0x0079BA00
 void __cdecl CCTriggerAudioVolume::DefineSaveStruct(void* templ, void* registry)

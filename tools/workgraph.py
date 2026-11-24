@@ -28,6 +28,21 @@ DIRTY = re.compile(r'namespace\s+std\s*\{|#\s*define\s+(std|wstring|string|vecto
 CLASSDEF = re.compile(r'^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct)\s+([A-Za-z_]\w*)\s*(?::[^;{]*)?\{', re.M)
 
 
+# a `namespace std { ... }` block holding only `template<>` declarations (members the exe calls out of line, no bodies)
+# is the accepted form, not stand-in machinery
+_STD_BLOCK = re.compile(r'namespace\s+std\s*\{([^{}]*)\}')
+
+
+def _strip_decl_only_std(text):
+    def keep(m):
+        body = [l.split('//')[0].strip() for l in m.group(1).splitlines()]
+        body = [l for l in body if l]
+        if body and all(l.startswith('template<>') and l.endswith(';') for l in body):
+            return ''
+        return m.group(0)
+    return _STD_BLOCK.sub(keep, text)
+
+
 def legacy_copies(text):
     """The rule before 2026-11-24: any header defining a class whose own header (named after it) is another file,
     matched by short name (nested types counted too). Kept for comparison: --legacy-copies."""
@@ -68,7 +83,7 @@ def main(tree, check):
     # by exact name, SDK headers own what they define). Where no header owns the class, it has no canonical home yet:
     # not counted here (it is the class-extraction work)
     shared_copy = header_scopes.copies(text) if not LEGACY else legacy_copies(text)
-    dirty = {rel: bool(DIRTY.search(t)) or bool(shared_copy[rel]) for rel, t in text.items()}
+    dirty = {rel: bool(DIRTY.search(_strip_decl_only_std(t))) or bool(shared_copy[rel]) for rel, t in text.items()}
 
     closure = {}
     def down(rel, stack=()):

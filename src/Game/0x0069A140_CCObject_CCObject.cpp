@@ -180,7 +180,7 @@ public:
     virtual ~CCObject();
     virtual void SaveToStruct(void*);
     virtual unsigned char LoadPlacementFromStruct(void*, int);
-    virtual int ReadFields(void*, void*, void*);
+    virtual int ReadFields(CResGFF*, unsigned int*, unsigned int);
     virtual void GetDebugString(void*);
     void SetSceneControlled(unsigned char scene);
     CCObject* GetObjectById(unsigned int objectId);

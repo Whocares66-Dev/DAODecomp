@@ -10,7 +10,7 @@ namespace Gff4 {
 
 // From src/Game/0x006042C0_CGameObject_ReadFields.cpp
 // FUNCTION: 0x006042C0
-int CGameObject::ReadFields(void* a1, void* a2, void* a3) {
+int CGameObject::ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags) {
     return 1;
 }
 

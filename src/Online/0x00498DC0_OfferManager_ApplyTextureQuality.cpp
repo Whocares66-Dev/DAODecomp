@@ -8,7 +8,7 @@
 #define vector AddInVector
 #define pair AddInPair
 #define ECBase AddInText
-#include "AddInItem.h"
+#include "Legacy/AddInItemStandIns.h"
 #undef ECBase
 #undef pair
 #undef vector

@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "CCSoundObject.h"
 
 
 class CResGFF {
@@ -8,34 +9,10 @@ public:
     float ReadFieldFLOAT(void* structRef, const char* label, int* success, float defaultValue);
 };
 
-class CCObject {
-public:
-    int ReadFields(void* reader, void* structRef, int mode);
-};
 
-class CCSoundObject : public CCObject {
-public:
-    int pad0[0x444 / 4];
-    ECBase::ECString sound;
-    int pad2[(0x47C - 0x460) / 4];
-    float volume;
-    float pitch;
-    int fadeInMs;
-    int fadeOutMs;
-    float maxDistanceMult;
-    float coneInside;
-    float coneOutside;
-    float coneVolume;
-    int priority;
-    unsigned char active;
-    unsigned char pad1[2];
-    unsigned char occludable;
-    void SetActive(bool active);
-    int ReadFields(void* reader, void* structRef, int mode);
-};
 
 // FUNCTION: 0x007C21C0
-int CCSoundObject::ReadFields(void* reader, void* structRef, int mode)
+int CCSoundObject::ReadFields(CResGFF* reader, unsigned int* structRef, unsigned int mode)
 {
     CCObject::ReadFields(reader, structRef, mode);
     __declspec(align(16)) int unused = mode;

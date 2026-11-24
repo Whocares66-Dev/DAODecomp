@@ -3,7 +3,7 @@
 // The consolidated layout headers carry compact versions of their STL dependencies.
 #define std AddInItemStd
 #define ECBase AddInItemECBase
-#include "AddInItem.h"
+#include "Legacy/AddInItemStandIns.h"
 #undef ECBase
 #undef std
 
@@ -14,7 +14,7 @@ typedef ECBase::ECDynArray<AddInRecord> AddInRecords;
 #define std AddInRecordStd
 #define ECBase AddInRecordECBase
 #define Get() Get(); OnlineFeatures* GetOnlineFeatures(); AddInRecords* GetAddInManager()
-#include "AddInRecord.h"
+#include "Legacy/AddInRecordStandIns.h"
 #undef Get
 #undef ECBase
 #undef std

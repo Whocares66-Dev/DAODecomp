@@ -1,7 +1,7 @@
 #include <windows.h>
 // Add the literal constructor missing from this header's string declaration.
 #define find(...) find(__VA_ARGS__); wstring(const wchar_t* text)
-#include "AddInRecord.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInRecordStandIns.h"  // verified class header (tools/adopt.py)
 #undef find
 
 class GuiMovieView;

@@ -15,10 +15,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #define Stub EffectListStub
-// This slot is named StartEffectVfx in CCObject's symbols.
-#define CreateVisualForEffect StartEffectVfx
 #include "SEffectsHolder.h"
-#undef CreateVisualForEffect
 #undef Stub
 #include "EffectVectorStorage.h"
 template<> std::vector<unsigned int>::vector(size_type);
@@ -69,7 +66,7 @@ public: CCObject(int type, int id); virtual ~CCObject();
 virtual void GetDebugString(void*);
 virtual void QueueEffectAnimation(CGameEffect*);
 virtual void PlayAnimation(unsigned int);
-virtual int StartEffectVfx(void*);
+virtual int CreateVisualForEffect(void*);
 virtual int CreateVisual(int, int, int, int, int);
 virtual void ApplyCameraShake(void*);
 virtual int GetModelLodLevel();

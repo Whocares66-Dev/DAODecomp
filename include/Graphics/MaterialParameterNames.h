@@ -10,6 +10,7 @@ class MaterialParameterNames {
 public:
     static MaterialParameterNames* Get();
     unsigned int GetOrAddId(void* name);   // an ECString*
+    unsigned int FindId(void* name);       // 0x005067A0: the id of a name already registered
     void* GetName(unsigned int id);        // the name, an ECString*
 };
 

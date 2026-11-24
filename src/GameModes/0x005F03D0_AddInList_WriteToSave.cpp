@@ -1,7 +1,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
-#include "AddInRecord.h"
+#include "Legacy/AddInRecordStandIns.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

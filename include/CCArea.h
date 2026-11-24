@@ -49,6 +49,7 @@ public:
 
     void RemoveFromCreatureTree(void* creature);                          // 0x0067D0F0
     void RestoreStateOnObjects();                                         // 0x0067C0D0
+    void RemoveObject(unsigned int objectId);                             // 0x0068B050
 
     char pad12C[0x584 - 0x12C];
     IKDNode* creatureTree;                                                // +0x584 the creature k-d tree's root

@@ -1,14 +1,9 @@
 #include <windows.h>
 // Isolate the reconstructed headers' independent container declarations.
-#define vector RawInputVector
-#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
-#undef vector
+#include "ECInput/RawInputWin32.h"
 
 // Use the verified interface while isolating DeviceStates' older declaration.
-namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
-#define ECInput DeviceStatesHeaderInterfaces
-#include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-#undef ECInput
+#include "Input/DeviceStates.h"
 
 namespace ECInput {
 struct KeyEvent {

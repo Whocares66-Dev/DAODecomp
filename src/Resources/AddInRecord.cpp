@@ -1,12 +1,26 @@
 #include "../../include/AddInRecord.h"
+#include "../../include/EclipseGame.h"
+#include "../../include/Stub.h"
 
-// From src/Resources/0x00484600_AddInRecord_AddInRecord.cpp
+// 0x004C3970, the address library's String::ToLowerAscii: __thiscall on an ECString (it reads the size at +0x14),
+// the lower-cased copy returned by value. ECBase::ECString's member once ECString.h declares it.
+class String {
+public:
+    ECBase::ECString ToLowerAscii();
+};
+
+// The client options' language entry at +0x118 (its string is reached through Stub::GetAddress_0xC 0x00403C70).
+struct CClientOptions {
+    char pad0[0x118];
+    Stub stub118;
+};
+extern CClientOptions* g_ClientOptions;
+
 // FUNCTION: 0x00484600
 AddInRecord::~AddInRecord()
 {
 }
 
-// From src/Resources/0x00486170_AddInRecord_AddInRecord.cpp
 // FUNCTION: 0x00486170
 AddInRecord::AddInRecord()
     : w00(), w1c(), w38(), w54(), w70(), w8c(), wa8(), wc4(), we0(), wfc(), w118(), w134(),
@@ -16,7 +30,6 @@ AddInRecord::AddInRecord()
 {
 }
 
-// From src/Resources/0x005D8BB0_AddInRecord_operator.cpp
 // FUNCTION: 0x005D8BB0
 void* AddInRecord::operator=(void* source)
 {
@@ -60,11 +73,10 @@ void* AddInRecord::operator=(void* source)
     w240 = s->w240;
     w25c = s->w25c;
     w278 = s->w278;
-    v294.operator=((void*)&s->v294);
+    v294 = s->v294;
     return this;
 }
 
-// From src/Resources/0x005D8FD0_AddInRecord_AddInRecord_constAddInRecord.cpp
 // FUNCTION: 0x005D8FD0
 AddInRecord::AddInRecord(const AddInRecord& source)
     : w00(source.w00), w1c(source.w1c), w38(source.w38), w54(source.w54), w70(source.w70),
@@ -81,32 +93,29 @@ AddInRecord::AddInRecord(const AddInRecord& source)
 {
 }
 
-// From src/Resources/0x005ECA90_AddInRecord_UidEqualsNoCase.cpp
 // FUNCTION: 0x005ECA90
 bool AddInRecord::UidEqualsNoCase(void* other) {
-    return ((String*)((char*)this + 0x1c))->ToLowerAscii().operator==(((String*)((char*)other + 0x1c))->ToLowerAscii());
+    return ((String*)&w1c)->ToLowerAscii() == ((String*)&((AddInRecord*)other)->w1c)->ToLowerAscii();
 }
 
-// From src/Resources/0x005EDDE0_AddInRecord_CheckGameVersion.cpp
 // FUNCTION: 0x005EDDE0
 void AddInRecord::CheckGameVersion()
 {
     unk177 = true;
     EclipseGame* eg = EclipseGame::Get();
-    std::wstring s = eg->unkC8->GetVersion();
-    int i = s.find(0x2e, 0) + 1;
-    unsigned j = s.find(0x2e, i);
-    s = ((ECBase::ECString*)&s)->Left(j);
-    double a = ((String*)((char*)this + 0x118))->WideToFloat();
-    int ok = a <= (double)((String*)&s)->WideToFloat();
+    ECBase::ECString s = eg->platform->GetExecutableVersion();
+    int i = s.find(L'.', 0) + 1;
+    unsigned j = s.find(L'.', i);
+    s = s.Left(j);
+    double a = w118.WideToFloat();
+    int ok = a <= (double)s.WideToFloat();
     unk177 = unk177 & ok;
 }
 
-// From src/Resources/0x005EDEE0_AddInRecord_GetLocalizedText.cpp
 // FUNCTION: 0x005EDEE0
 void* AddInRecord::GetLocalizedText()
 {
-    std::wstring s(*(std::wstring*)g_ClientOptions->stub118.GetAddress_0xC());
+    ECBase::ECString s(*(ECBase::ECString*)g_ClientOptions->stub118.GetAddress_0xC());
     s = ((String*)&s)->ToLowerAscii();
     if (s == L"fr-fr") return &this->w198;
     if (s == L"it-it") return &this->w1b4;
@@ -120,10 +129,8 @@ void* AddInRecord::GetLocalizedText()
     return &this->w17c;
 }
 
-// From src/Resources/0x005F2170_AddInRecord_operator.cpp
 // FUNCTION: 0x005F2170
 bool __stdcall AddInRecord::Less(AddInRecord a, AddInRecord b)
 {
     return a.sortKey < b.sortKey;
 }
-

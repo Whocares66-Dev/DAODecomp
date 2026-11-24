@@ -1,13 +1,8 @@
 #include "Multithreading/ThreadManager.h"
 #include <windows.h>
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
-// Keep the headers' independent container models separate in this translation unit.
-#define std DeviceStatesStd
-#include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-#undef std
-#define std RawInputContainers
-#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
-#undef std
+#include "Input/DeviceStates.h"
+#include "ECInput/RawInputWin32.h"
 
 namespace Eclipse {
 
@@ -37,7 +32,7 @@ public:
     virtual void SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual void InitializePhysics();
-    virtual void* GetExecutableVersion(void* out);
+    virtual ECBase::ECString GetExecutableVersion();
 
     char pad0[0x59];
     bool cursorClipped;

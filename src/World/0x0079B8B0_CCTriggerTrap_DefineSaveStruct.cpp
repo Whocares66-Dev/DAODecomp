@@ -1,14 +1,7 @@
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
+#include "CCTriggerTrap.h"
 
-class CCTrigger {
-public:
-    static void DefineSaveStruct(void* templ, void* registry);
-};
 
-class CCTriggerTrap : public CCTrigger {
-public:
-    static void DefineSaveStruct(void* templ, void* registry);
-};
 
 // FUNCTION: 0x0079B8B0
 void CCTriggerTrap::DefineSaveStruct(void* templ, void* registry)

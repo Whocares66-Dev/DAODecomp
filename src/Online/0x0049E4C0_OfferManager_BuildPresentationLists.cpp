@@ -1,4 +1,4 @@
-#include "AddInItem.h"  // verified class header (tools/adopt.py)
+#include "Legacy/AddInItemStandIns.h"  // verified class header (tools/adopt.py)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 bool AddInItem::HasFlag(unsigned int mask) const { return (unk134 & mask) != 0; }

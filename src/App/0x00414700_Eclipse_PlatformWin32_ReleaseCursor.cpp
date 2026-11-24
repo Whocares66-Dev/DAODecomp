@@ -4,16 +4,11 @@
 #include <windows.h>
 #include "Eclipse/IPlatform.h"  // verified class header (tools/adopt.py)
 // The reconstructed headers carry different vector declarations.
-#define vector RawInputVector
-#include "ECInput/RawInputWin32.h"  // verified class header (tools/adopt.py)
-#undef vector
+#include "ECInput/RawInputWin32.h"
 
 // Keep DeviceStates bound to the verified raw-input interface while isolating
 // the legacy interface declaration in its header.
-namespace Input { namespace DeviceStatesHeaderInterfaces = ::ECInput; }
-#define ECInput DeviceStatesHeaderInterfaces
-#include "Input/DeviceStates.h"  // verified class header (tools/adopt.py)
-#undef ECInput
+#include "Input/DeviceStates.h"
 
 namespace Eclipse {
 
@@ -43,7 +38,7 @@ public:
     virtual void SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual void InitializePhysics();
-    virtual void* GetExecutableVersion(void* out);
+    virtual ECBase::ECString GetExecutableVersion();
 
     int pad0[(0x34 - 0x04) / 4 + 0];
     RECT clipRect;

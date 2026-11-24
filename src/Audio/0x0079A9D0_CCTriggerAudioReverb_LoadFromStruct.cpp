@@ -1,22 +1,12 @@
 #include "Gff4/BlockRef.h"
 #include "ECBase/ECString.h"
+#include "CCTriggerAudioReverb.h"
 
 
 namespace Gff4 {
 }
 
-class CCTrigger {
-public:
-    bool LoadFromStruct(void* saveStruct);
-};
 
-class CCTriggerAudioReverb : public CCTrigger {
-public:
-    int pad0[0x510 / 4];
-    ECBase::ECString reverbString;
-    int priority;
-    int LoadFromStruct(void* blockRef);
-};
 
 // FUNCTION: 0x0079A9D0
 int CCTriggerAudioReverb::LoadFromStruct(void* blockRef)

@@ -1,9 +1,6 @@
 #include <windows.h>
+#include "CCSoundObject.h"
 
-class CCSoundObject {
-public:
-    void Play();
-};
 
 class CObject {
 public:

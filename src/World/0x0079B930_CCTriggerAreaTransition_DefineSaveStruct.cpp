@@ -1,13 +1,6 @@
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
-class CCTrigger {
-public:
-    static void __cdecl DefineSaveStruct(void* templ, void* registry);
-};
+#include "CCTriggerAreaTransition.h"
 
-class CCTriggerAreaTransition {
-public:
-    static void __cdecl DefineSaveStruct(void* templ, void* registry);
-};
 
 
 

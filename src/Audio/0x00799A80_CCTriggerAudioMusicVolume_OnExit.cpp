@@ -1,4 +1,5 @@
 #include "SoundManager.h"
+#include "CCTriggerAudioMusicVolume.h"
 // Candidate for 0x00799A80 CCTriggerAudioMusicVolume::OnExit.
 
 class CClientExoApp {
@@ -8,20 +9,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCTrigger {
-public:
-    int pad[0x510 / 4];
-};
 
-class CCTriggerAudioMusicVolume : public CCTrigger {
-public:
-    void OnExit(bool controlled);
-    int unk510;
-    int unk514;
-    float unk518;
-    float unk51C;
-    unsigned char unk520;
-};
 
 // FUNCTION: 0x00799A80
 void CCTriggerAudioMusicVolume::OnExit(bool controlled)

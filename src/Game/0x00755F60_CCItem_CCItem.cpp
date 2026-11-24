@@ -152,7 +152,7 @@ public:
     virtual void SetBaseItem(unsigned short);
     virtual void SaveToStruct(void*);
     virtual unsigned char LoadPlacementFromStruct(void*, int);
-    virtual int ReadFields(void*, void*, void*);
+    virtual int ReadFields(CResGFF*, unsigned int*, unsigned int);
     virtual void* GetClassInfo();
     virtual void* Clone();
     virtual void* RegisterClass();
