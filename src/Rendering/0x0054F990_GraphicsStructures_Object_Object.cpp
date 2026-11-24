@@ -105,7 +105,7 @@ public:
     virtual void GetWorldBoundingBoxCorners() = 0;
     virtual void* vfB4() = 0;
     virtual void* GetBoundsBoxInterface() = 0;
-    virtual void GetWorldBoundingSphere() = 0;
+    virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius) = 0;
     virtual void* CreateCopy(void* arg) = 0;
     virtual bool SetMorph(void* morphPointer, int unused) = 0;
     virtual bool ApplyMorphByName(const void* morphName, int morphArg) = 0;
