@@ -23,7 +23,7 @@ void * CameraZoomInMessage::GetType()
 
 // From src/Messaging/0x00774C40_CameraZoomInMessage_InitType.cpp
 // FUNCTION: 0x00774C40
-void * CameraZoomInMessage::InitType()
+void CameraZoomInMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
@@ -37,7 +37,6 @@ void * CameraZoomInMessage::InitType()
         DAT_00C1D264 = DAT_00C1D264 | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &Messages::Message::s_classInfo;
 }
 
 // From src/Messaging/0x007781B0_CameraZoomInMessage_Create.cpp

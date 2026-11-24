@@ -1,32 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include <xstring>
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message&);
-    static ClassInfo s_classInfo;
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void* InitType();
-    virtual void* vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void*);
-};
-class GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-    __forceinline void* GetType() {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-}
 class AreaTransitionMessage : public Messages::GameMessage {
 public:
     AreaTransitionMessage();
@@ -38,9 +12,9 @@ public:
     virtual void vf28();
     virtual void* GetType();
     virtual void* Clone();
-    virtual void* InitType();
+    virtual void InitType();
     virtual ~AreaTransitionMessage();
-    virtual void Read_UInt(void*);
+    virtual void Read(void* stream);
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     static void* Create();

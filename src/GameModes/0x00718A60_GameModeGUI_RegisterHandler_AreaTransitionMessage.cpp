@@ -56,7 +56,10 @@ void GameModeGUI::RegisterHandler_AreaTransitionMessage()
     }
     if ((AreaTransitionMessage::GetType::s_guard & 1) == 0) {
         AreaTransitionMessage::GetType::s_guard |= 1;
-        ((Messages::GameMessage*)0)->Messages::GameMessage::GetType();
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
         AreaTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     if ((GameModeGUI::GetClassInfo::s_guard & 1) == 0) {

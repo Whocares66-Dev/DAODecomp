@@ -30,13 +30,12 @@ void * HideBookFrontMessage::Clone()
 
 // From src/Messaging/0x00716ED0_HideBookFrontMessage_InitType.cpp
 // FUNCTION: 0x00716ED0
-void * HideBookFrontMessage::InitType()
+void HideBookFrontMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)0x1;
 }
 
 // From src/Messaging/0x00716EF0_HideBookFrontMessage_GetName.cpp

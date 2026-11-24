@@ -3,20 +3,7 @@
 #include "MessageRegistry.h"
 // Supply the missing function-local guard declaration in GameMessage.
 // This adds only a nested type and static data, leaving the header layout intact.
-#define GUARD_DECL_0 s_classInfo
-#define GUARD_DECL_1 s_classInfo; struct GetType { static int s_guard; }
-#define GUARD_DECL_2 s_classInfo
-#define GUARD_JOIN_(a, b) a##b
-#define GUARD_JOIN(a, b) GUARD_JOIN_(a, b)
-#define s_classInfo GUARD_JOIN(GUARD_DECL_, __COUNTER__)
 #include "SelectPartyMemberUnderCursorMessage.h"
-#undef s_classInfo
-#undef GUARD_JOIN
-#undef GUARD_JOIN_
-#undef GUARD_DECL_0
-#undef GUARD_DECL_1
-#undef GUARD_DECL_2
-#define GameMessage_GetType_guard Messages::GameMessage::GetType::s_guard
 
 class GameMode {
 public:
@@ -63,8 +50,8 @@ void GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage()
     }
     if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0) {
         SelectPartyMemberUnderCursorMessage::GetType::s_guard = SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
-        if ((GameMessage_GetType_guard & 1) == 0) {
-            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

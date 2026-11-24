@@ -2,10 +2,7 @@
 
 #include "MessageRegistry.h"
 
-// Metadata declarations omitted from the message header; these add no object fields.
-#define Read_UInt(arg) Read_UInt(arg); struct ClassInfo { int unk0; void* parent; }; static ClassInfo s_classInfo; class GetType { public: static int s_guard; }
 #include "InstallContentMessage.h"
-#undef Read_UInt
 
 #pragma push_macro("HandleMessage")
 #define HandleMessage(args) HandleMessage(args); bool HandleMessage_InstallContentMessage(const ::InstallContentMessage&); static void* StaticClassInfo(); void RegisterHandler_InstallContentMessage(); __pragma(pop_macro("HandleMessage"))

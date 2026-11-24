@@ -31,13 +31,12 @@ void* CountIngredientsMessage::Clone()
 
 // From src/Messaging/0x00725CB0_CountIngredientsMessage_InitType.cpp
 // FUNCTION: 0x00725CB0
-void* CountIngredientsMessage::InitType()
+void CountIngredientsMessage::InitType()
 {
     if ((GetType::s_guard & 1) == 0) {
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void*)0x1;
 }
 
 // From src/Messaging/0x00725CD0_CountIngredientsMessage_GetName.cpp

@@ -1,9 +1,7 @@
 #include <windows.h>
 #include "CountIngredientsMessage.h"  // verified class header (tools/adopt.py)
 // Both verified headers carry their own message base declarations.
-#define Messages CraftItemMessageHeaderMessages
 #include "CraftItemMessage.h"  // verified class header (tools/adopt.py)
-#undef Messages
 
 namespace Messages {
 

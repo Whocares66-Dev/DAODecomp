@@ -1,25 +1,10 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/Message.h"
 #include "VC8StringOperations.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message&);
-    virtual ClassInfo* GetType();
-    virtual void* Clone() = 0;
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read_UInt(void*);
-    static int s_instanceCount;
-    static ClassInfo s_classInfo;
-};
-}
 namespace GUI {
 class GUIMessage : public Messages::Message {
 public:
-    __forceinline Messages::ClassInfo* GetType() {
+    __forceinline void* GetType() {
         static unsigned int s_guard;
         if ((s_guard & 1) == 0) {
             s_guard = s_guard | 1;
@@ -34,12 +19,12 @@ class RunScriptMessage : public GUIMessage {
 public:
     RunScriptMessage();
     RunScriptMessage(const RunScriptMessage& other);
-    virtual Messages::ClassInfo* GetType();
+    virtual void* GetType();
     virtual void* Clone();
     virtual void InitType();
     virtual void vf0C();
     virtual ~RunScriptMessage();
-    virtual void Read_UInt(void*);
+    virtual void Read(void* stream);
     static void* Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };

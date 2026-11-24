@@ -1,25 +1,6 @@
 #pragma once
-#include "Messages/ClassInfo.h"
+#include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages {
-class Message {
-public:
-    Message();
-    Message(const Message& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void vf0C();
-    virtual ~Message();
-    virtual void Read(void* ar);
-    static ClassInfo s_classInfo;
-};
-class __declspec(novtable) GameMessage : public Message {
-public:
-    static ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-};
-}
 namespace GUI {
 class InvokeCallbackMessage : public Messages::GameMessage {
 public:

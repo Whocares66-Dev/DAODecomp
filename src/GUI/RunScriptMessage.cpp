@@ -22,7 +22,7 @@ void* GUI::RunScriptMessage::Create()
 
 // From src/GUI/0x00525D20_GUI_RunScriptMessage_GetType.cpp
 // FUNCTION: 0x00525D20
-Messages::ClassInfo* GUI::RunScriptMessage::GetType()
+void* GUI::RunScriptMessage::GetType()
 {
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {

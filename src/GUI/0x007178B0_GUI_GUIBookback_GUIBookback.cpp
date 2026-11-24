@@ -2,15 +2,9 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "ShowBookFrontMessage.h"
-#define Message HideBookFrontMessageBase
 #include "HideBookFrontMessage.h"
-#undef Message
-#define Message ShowBookContentsMessageBase
 #include "ShowBookContentsMessage.h"
-#undef Message
-#define Message HideBookBackMessageBase
 #include "HideBookBackMessage.h"
-#undef Message
 #include <string>
 namespace ECBase { template<class T> struct ECHashParams {}; template<class K, class V, class P> struct ECHashMap {}; }
 namespace std {
