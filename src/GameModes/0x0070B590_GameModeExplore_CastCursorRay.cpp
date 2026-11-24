@@ -1,18 +1,11 @@
 // Candidate for 0x0070B590 GameModeExplore::CastCursorRay.
 #include <stdlib.h>
 #include <xmmintrin.h>
-// The scene header still embeds an older camera declaration. Keep that
-// view distinct from the camera interface used for dispatch below.
 // The scene uses packed xyz storage, while the ray math uses SIMD-aligned xyz.
 #define Vector3 SceneVector3
-#define ICamera SceneCameraView
 #include "Graphics/ISceneInstance.h"
 #undef Vector3
-#undef ICamera
-// Supply the recovered parameter list for the camera header's slot placeholder.
-#define Slot17() Slot17(int, int, Math::Vector4f&, Math::Vector4f&)
 #include "Graphics/ICamera.h"
-#undef Slot17
 
 struct IntPair { int x; int y; };
 enum InputId { INPUT_CURSOR = 0x2b };
@@ -110,7 +103,7 @@ void GameModeExplore::CastCursorRay()
         from.x = 0; from.y = 0; from.z = 0;
         Math::Vector4f to;
         to.x = 0; to.y = 0; to.z = 0;
-        p->Slot17(pos.x, pos.y, from, to);
+        p->UnprojectScreenPoint(pos.x, pos.y, &from, &to);
         *(__m128*)&dir = _mm_sub_ps(to.v, from.v);
         Vector3 norm;
         *(__m128*)&dir = *(__m128*)Vector3::Normalized(&norm, &dir);

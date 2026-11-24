@@ -17,44 +17,13 @@ class Vector { public: template<class T> bool VectorContains(const T&); template
 }
 
 namespace Animation { class AnimationTree; }
-class IAnimatable { public:
-virtual void vf00();
-virtual void vf04();
-virtual void vf08();
-virtual void vf0C();
-virtual void vf10();
-virtual void vf14();
-virtual bool SetTree(Multithreading::SynchSafePointer<Animation::AnimationTree>);
-virtual void vf1C();
-virtual bool vf20(const ECBase::ECString&, void*, float, float);
-virtual void vf24();
-virtual void vf28();
-virtual void vf2C();
-virtual void vf30();
-virtual void vf34();
-virtual void vf38();
-virtual void vf3C();
-virtual void vf40();
-virtual void vf44();
-virtual void vf48(const ECBase::ECString&, void*, float, float);
-};
 namespace Graphics { class ISceneInstance; }
 #include "GraphicsStructures/Object.h"
 #include "Physics/ISimulatable.h"
-namespace Physics { class PhysicsScene; }
+
 namespace Physics {
-class PhysicsWorld { public:
-virtual ~PhysicsWorld();
-virtual void BeginUpdate();
-virtual void UpdateScene(void*);
-virtual PhysicsScene* CreateScene(int);
-virtual void vfunction5(void*,void*);
-virtual void vfunction6(void*,void*);
-virtual void ReleaseScene(void*);
-virtual void vf1C();
-virtual void vf20();
-virtual void vf24();
-};
+class PhysicsWorld;
+class PhysicsScene;
 class PhysicsManager {
 public:
     virtual void unk0();
@@ -75,39 +44,12 @@ class EclipseUmbraScene { public:
  int pad[31];
 };
 void* ResolveCamera(void*); void ClearAuxRenderTargets(); void CacheFrameParameters();
-class ICameraInternal { public: virtual void slot0();virtual void slot1();virtual void slot2();virtual void slot3();virtual void slot4();virtual void slot5();virtual void slot6();virtual void slot7();virtual void slot8();virtual void slot9();virtual void slot10();virtual void slot11();virtual void slot12();virtual void slot13();virtual void slot14();virtual void slot15();virtual void slot16();virtual void slot17();virtual void slot18();virtual void slot19();virtual void slot20();virtual void slot21();virtual void slot22();virtual void slot23();virtual void slot24();virtual void slot25();virtual void slot26();virtual void slot27();virtual void slot28();virtual void slot29();virtual void slot30();virtual void slot31();virtual void slot32();virtual void slot33();virtual void slot34();virtual void slot35();virtual void slot36();virtual void slot37();virtual void slot38();virtual float GetFloat13C(); };
+class ICameraInternal;
 }
 #include "Renderer/SubmissionQueue.h"
+#include "Graphics/ICamera.h"
 namespace Graphics {
 class ISceneSubManager;
-class ICamera { public:
-virtual ~ICamera();
-virtual void vf04();
-virtual void vf08();
-virtual void vf0C();
-virtual void vf10();
-virtual void vf14();
-virtual void vf18();
-virtual void vf1C();
-virtual void SetCutoffValue(float);
-virtual void vf24();
-virtual void vf28();
-virtual void vf2C();
-virtual void vf30();
-virtual void vf34();
-virtual void vf38();
-virtual void vf3C();
-virtual void vf40();
-virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f* nearPoint, Math::Vector4f* farPoint);
-virtual void vf48();
-virtual void vf4C();
-virtual void vf50();
-virtual void vf54();
-virtual void vf58();
-virtual void vf5C();
-virtual void vf60();
-virtual Renderer::SubmissionQueue* GetSubmissionQueue(int);
-};
 }
 class IRoomLayout { public: ECBase::ECDynArray<GraphicsStructures::Object*>* GetSceneObjectVector(); void NoOp(); };
 namespace Graphics {

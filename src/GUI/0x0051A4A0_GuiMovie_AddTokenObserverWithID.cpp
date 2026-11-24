@@ -10,7 +10,7 @@ unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString*
         ECBase::ECString label(L"_cb");
         label.append((unsigned long)arg);
         GUI::ScaleformTokenObserver* obj = new GUI::ScaleformTokenObserver(this, &label, arg, tp, &label, delay);
-        *(void**)&objects[&label] = obj;
+        *(void**)&objects[label] = obj;
         observersById.entries[id] = obj;
         ((SmartData::TokenStringObserver*)obj)->Refresh();
     } else {

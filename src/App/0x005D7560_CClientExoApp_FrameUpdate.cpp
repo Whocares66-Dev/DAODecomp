@@ -2,9 +2,7 @@
 #define vector WorldTimerVector
 #include "EC/WorldTimer.h"
 #undef vector
-#define ICamera SceneICamera
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-#undef ICamera
 #undef Quaternion
 #include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
 #include "Quaternion.h"  // verified class header (tools/adopt.py)

@@ -100,7 +100,7 @@ void Physics::PhysicsWorld::AddImpulseToAllActors(unsigned int index, float* a, 
 
 // From src/Physics/0x00837300_Physics_PhysicsWorld_ReleaseScene.cpp
 // FUNCTION: 0x00837300
-void Physics::PhysicsWorld::ReleaseScene(IPhysicsWorld* scene)
+void Physics::PhysicsWorld::ReleaseScene(IPhysicsScene* scene)
 {
     if (scene != 0) {
         delete scene;
