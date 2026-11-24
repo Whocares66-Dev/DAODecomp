@@ -1,9 +1,4 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring* other);
-};
-}
+#include "ECBase/ECString.h"
 
 class Core {
 public:
@@ -22,7 +17,7 @@ struct ShowCreditsData {
 class UIScene {
 public:
     char pad0[0xf8];
-    std::wstring name;
+    ECBase::ECString name;
 };
 
 namespace GUI {
@@ -91,8 +86,8 @@ bool GameModePregame::HandleMessage_ShowCreditsMessage(ShowCreditsData* msg)
     UIScene* scene = g_clientExoApp->guiSystem->FindScene(0x3e);
     if (scene != 0) {
         if (msg->index < memberB8.Size()) {
-            std::wstring* s = memberB8.VectorAtOrEmpty<std::wstring>(msg->index);
-            scene->name = s;
+            ECBase::ECString* s = memberB8.VectorAtOrEmpty<ECBase::ECString>(msg->index);
+            scene->name = *s;
             SoundManager* sm = SoundManager::Get();
             sm->sub120->flag95 = msg->index != 0;
             g_clientExoApp->guiSystem->ShowAndPushScene(0x3e);
