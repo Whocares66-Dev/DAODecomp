@@ -1,13 +1,7 @@
-namespace CCTrigger {
-int Load();
-}
+#include "CCTriggerAudioMusicVolume.h"
 
-class CCTriggerAudioMusicVolume {
-public:
-    static int Load();
-};
 // FUNCTION: 0x0079A480
-int CCTriggerAudioMusicVolume::Load()
+int CCTriggerAudioMusicVolume::Load(void* gff, void* gffStruct, int mode)
 {
-    return CCTrigger::Load();
+    return CCTrigger::Load(gff, gffStruct, mode);
 }

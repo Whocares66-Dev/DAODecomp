@@ -8,6 +8,7 @@ public:
     virtual ~CCTriggerTrap();
     virtual void SaveToStruct(void* saveBlock);              // slot 21, 0x00799EE0
     virtual int ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags);  // slot 23, 0x007998C0
+    virtual int LoadFromStruct(void* saveStruct);            // slot 34, 0x0079A9B0 (folded with the area transition's)
     virtual int GetDataClass();                              // slot 114, 0x0079B290
     static void __cdecl DefineSaveStruct(void* templ, void* registry);  // 0x0079B8B0
     static void __cdecl RegisterSaveStruct(void* registry);  // 0x0079BAD0
