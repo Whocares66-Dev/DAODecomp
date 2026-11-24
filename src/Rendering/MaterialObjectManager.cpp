@@ -1,5 +1,4 @@
 #include "Graphics/MaterialObjectManager.h"
-#include "General/SafePointer.h"
 #define std BuilderStd
 #define ECBase BuilderECBase
 #define Stub BuilderStub
@@ -122,8 +121,8 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString* name)
         MaterialObjectBuilderXML2* builder = new MaterialObjectBuilderXML2(
             (XmlSource*)parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         parser->Parse();
-        // the exe assigns through the plain SafePointer::Assign (0x00458420)
-        reinterpret_cast<General::SafePointer<MaterialObject>&>(obj) = builder->TakeMaterialObject();
+        // SynchSafePointer<?>::operator=(T*) 0x00458420 (the +4 family)
+        obj = (MaterialObject*)builder->TakeMaterialObject();
         delete builder;
         XMLParser2::DestroyXMLParser(parser);
     }

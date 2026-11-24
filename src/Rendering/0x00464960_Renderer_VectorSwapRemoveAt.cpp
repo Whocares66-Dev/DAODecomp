@@ -1,15 +1,6 @@
 #include <vector>
 namespace Renderer { class ObjectNodeLightReference; }
-namespace General {
-template<class T> class SafePointer {
-public:
- int unk0, unk4;
- SafePointer(void*);
- ~SafePointer() {}
- SafePointer(const SafePointer& s) : unk0(s.unk0), unk4(s.unk4) {}
- SafePointer& operator=(const SafePointer&);
-};
-}
+#include "General/SafePointer.h"
 namespace Renderer {
 template<class T> void __fastcall VectorSwapRemoveAt(std::vector<T>* vec, void*, unsigned int index) {
  std::vector<T>& v = *vec;

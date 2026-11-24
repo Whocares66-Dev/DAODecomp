@@ -25,13 +25,7 @@ namespace Renderer {
 class FrameBufferEffect;
 }
 
-namespace General {
-class SafePointer {
-public:
-    void* ptr;
-    void* Assign(void* target);
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 class CutscenePlayer {
 public:
@@ -167,8 +161,7 @@ public:
     Pathfinding::Vector4f boundsMin;
     Pathfinding::Vector4f boundsMax;
     ECBase::ECDynArray<unsigned int> keptCreatures;
-    General::SafePointer safe300;
-    char pad10[0x308 - 0x304];
+    Multithreading::SynchSafePointer<void> safe300;  // +0x300, 8 bytes
     bool leaving;
 
     void ReactivateHostiles();
@@ -241,7 +234,7 @@ void GameModeDialog::Leave(int arg)
         }
     }
     if (arg == -1) {
-        safe300.Assign(0);
+        safe300 = (void*)0;
     }
     if (wasPaused) {
         g_clientExoApp->SetPaused(1, 0);

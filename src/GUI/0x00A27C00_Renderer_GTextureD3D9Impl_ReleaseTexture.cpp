@@ -1,8 +1,4 @@
-namespace General {
-struct SafePointer {
-    void* Assign(void* target);
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Graphics {
 void* __cdecl GetSubmitDriver();
@@ -13,8 +9,7 @@ class GTextureD3D9Impl {
 public:
     virtual ~GTextureD3D9Impl();
     char pad4[0x34];
-    void* field_0x38;
-    int pad3C;
+    Multithreading::SynchSafePointer<void> field_0x38;  // +0x38, 8 bytes
     void* field_0x40;
     void ReleaseTexture();
 };
@@ -24,8 +19,8 @@ public:
 void Renderer::GTextureD3D9Impl::ReleaseTexture()
 {
     if (field_0x40 != 0) {
-        if (field_0x38 != 0) {
-            ((General::SafePointer*)&field_0x38)->Assign(0);
+        if (field_0x38.target != 0) {
+            field_0x38 = (void*)0;
             field_0x40 = 0;
             return;
         }

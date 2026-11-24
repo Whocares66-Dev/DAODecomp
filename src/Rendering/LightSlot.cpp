@@ -67,7 +67,7 @@ LightSlot::~LightSlot()
 // From src/Rendering/0x0046B0E0_Renderer_LightSlot_LightSlot.cpp
 namespace Renderer {
 // FUNCTION: 0x0046B0E0
-LightSlot::LightSlot(const Multithreading::SynchSafePointer<ObjectNodeLightReference>& ref, bool flag, unsigned char fadingIn)
+LightSlot::LightSlot(const General::SafePointer<ObjectNodeLightReference>& ref, bool flag, unsigned char fadingIn)
     : light(ref)
 {
     light.MakeWeak();

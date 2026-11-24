@@ -1,42 +1,20 @@
 #pragma once
+#include "General/SafePointer.h"
 
 namespace Renderer {
 class ObjectNodeLightReference;
-}
 
-namespace General {
-template <class T>
-class SafePointer {
-public:
-    int unk0;
-    int unk4;
-    SafePointer(const SafePointer<T>& other);
-    ~SafePointer() { Reset(); }
-    void Reset();
-    void MakeWeak();
-};
-}
-
-namespace Multithreading {
-template <class T>
-class SynchSafePointer : public General::SafePointer<T> {
-};
-}
-
-namespace Renderer {
+// 0x14 bytes: the light (a General::SafePointer, made weak by the constructor 0x0046B0E0), the fade state and time.
 class LightSlot {
 public:
-    Multithreading::SynchSafePointer<ObjectNodeLightReference> light;
-    int fadeState;
-    float fadeSeconds;
-    bool chosen;
+    General::SafePointer<ObjectNodeLightReference> light;  // +0
+    int fadeState;                                         // +8
+    float fadeSeconds;                                     // +0xC
+    bool chosen;                                           // +0x10
 
     void SetFadeState(int state);
     float Weight();
     ~LightSlot();
-    LightSlot(const Multithreading::SynchSafePointer<ObjectNodeLightReference>& ref, bool flag, unsigned char fadingIn);
+    LightSlot(const General::SafePointer<ObjectNodeLightReference>& ref, bool flag, unsigned char fadingIn);
 };
 }
-
-
-

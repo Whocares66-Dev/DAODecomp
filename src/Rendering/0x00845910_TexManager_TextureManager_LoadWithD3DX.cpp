@@ -11,15 +11,6 @@ public:
 };
 }
 
-namespace General {
-class SafePointer {
-public:
-    void* Assign(void* target);
-};
-}
-
-namespace Multithreading {
-}
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {
@@ -72,7 +63,7 @@ Multithreading::SynchSafePointer<void> __stdcall TexManager::TextureManager::Loa
         if (r != 0) {
             Graphics::Texture* tex = new Graphics::Texture();
             ((Stub::Folded*)tex)->SetDword_0xC(r);
-            ((General::SafePointer*)&local)->Assign(tex);
+            local = (void*)tex;
         } else {
             return Multithreading::SynchSafePointer<void>(0);
         }

@@ -1,19 +1,6 @@
 #include "XMLParser2/XMLBuilderBase.h"  // verified class header (tools/adopt.py)
-namespace General {
-struct SafePointer {
-    int pad[2];
-    void* Assign(void* target);
-};
-}
 
-namespace Multithreading {
-template<class T> struct SynchSafePointer : public General::SafePointer {
-    SynchSafePointer(void* object = 0);
-    SynchSafePointer(const SynchSafePointer& other);
-    void Release();
-    ~SynchSafePointer() { Release(); }
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 namespace std {
 template<class T> struct vector {
@@ -76,6 +63,6 @@ Multithreading::SynchSafePointer<int> GraphicsStructures::MeshBuilderXML2::TakeR
         return Multithreading::SynchSafePointer<int>(0);
     Multithreading::SynchSafePointer<int> local(unk8);
     unk14 = false;
-    unk8.Assign(0);
+    unk8 = (int*)0;
     return local;
 }

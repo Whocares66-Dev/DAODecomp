@@ -17,25 +17,7 @@ public:
     virtual ~VObj();
 };
 
-namespace General {
-class SafePointer {
-public:
-    void* target;
-    bool weak;
-    SafePointer& Assign(void* object);
-};
-}
-
-namespace Multithreading {
-template<class T>
-class SynchSafePointer : public General::SafePointer {
-public:
-    SynchSafePointer(void* object);
-    SynchSafePointer(const SynchSafePointer& other);
-    void Release();
-    __forceinline ~SynchSafePointer() { Release(); }
-};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 namespace ECBase {
 template<class K> class ECHashParams;
@@ -211,5 +193,5 @@ GUI::GUIPaperdoll::GUIPaperdoll::~GUIPaperdoll() {
     delete field1D0;
     delete headPreset;
     delete unk2F8;
-    s_pendingHeadMorph.Assign(0);
+    s_pendingHeadMorph = (int*)0;
 }

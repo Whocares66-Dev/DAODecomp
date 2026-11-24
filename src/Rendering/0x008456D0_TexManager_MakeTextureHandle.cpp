@@ -1,24 +1,7 @@
 // Candidate for 0x008456D0 TexManager::MakeTextureHandle.
 
 #include "Graphics/Texture.h"  // verified class header (tools/adopt.py)
-namespace General {
-	class SafePointer {
-	public:
-		void* Assign(void* target);
-	};
-}
-
-namespace Multithreading {
-	template<class T>
-	class SynchSafePointer : public General::SafePointer {
-	public:
-		void* ptr;
-		int unk4;
-		SynchSafePointer(void* object);
-		SynchSafePointer(const SynchSafePointer& other);
-		~SynchSafePointer();
-	};
-}
+#include "Multithreading/SynchSafePointer.h"
 
 #include "Stub.h"
 
@@ -55,7 +38,7 @@ void* __stdcall TexManager::MakeTextureHandle(void* outHandle, const void* ddsDa
 		void* r = MakeTexture((int*)ddsData, size, (int)device, flag);
 		if (r != 0) {
 			void* target = new Graphics::Texture();
-			local.Assign(target);
+			local = (int*)target;
 			((Stub*)((Stub*)&local)->GetDword_0x0())->SetDword_0xC((int)r);
 		}
 		((SSP*)outHandle)->SSP::SynchSafePointer(local);
@@ -65,7 +48,7 @@ void* __stdcall TexManager::MakeTextureHandle(void* outHandle, const void* ddsDa
 		void* r = MakeTexture((int*)ddsData, size, (int)device, flag);
 		((Stub*)((Stub*)existingHandle)->GetDword_0x0())->SetDword_0xC((int)r);
 		if (r == 0) {
-			((SSP*)existingHandle)->Assign(0);
+			*(SSP*)existingHandle = (int*)0;
 		}
 		((SSP*)outHandle)->SSP::SynchSafePointer(*(SSP*)existingHandle);
 		return outHandle;
