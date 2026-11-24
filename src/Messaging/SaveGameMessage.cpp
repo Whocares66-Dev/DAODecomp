@@ -57,7 +57,7 @@ void* SaveGameMessage::InitType()
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.name == (void*)-1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
@@ -92,7 +92,7 @@ void * SaveGameMessage::Clone()
 // FUNCTION: 0x005D4D60
 void * SaveGameMessage::GetName()
 {
-    static std::wstring s_name(L"SaveGameMessage");
+    static ECBase::ECString s_name(L"SaveGameMessage");
     return &s_name;
 }
 
