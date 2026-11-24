@@ -257,3 +257,29 @@ Left, by cause:
   CCreatureStats::UnregisterAttributes 36 slots): the class header first.
 - Stand-in maps and pairs in the same file (CharGenBase, RegisterMessageFactory x2, PRCContent).
 - The rest: large constructors (CCCreature 490 lines, PRCInstalledContent, GUICrafting) with several stand-ins each.
+
+## Stage 3a: stand-in vectors onto ECBase::ECDynArray (2026-11-23)
+
+Target from the full check of master: 162 files whose byte-identical functions fail only on
+`ECBase::ECDynArray<T>::s_default` / `Back` / `operator[]` (184 functions). Groups by the stand-in's shape: a private
+`namespace std { template<class T> class vector }` in the file 129; a file-local class with its own s_default 19; a
+stand-in from a shared header 4 (Input/DeviceStates.h 2, CProjectileManager.h 1, D3DDriver/D3DStateCache.h 1); other 10.
+
+`tools/bighdr/ecdyn_switch.py` maps a stand-in's methods onto ECDynArray's by their bodies (out-of-range s_default ->
+GetOrDefault, the secure check -> ElementAt, the rest by name; a checked `operator[]` rewrites the subscript sites of
+the file's vector-typed names), removes the private vector and any private ECDynArray, and includes
+ECBase/ECDynArray.h. `ecdyn_measure.py` / `ecdyn_keep.py` keep a file only if no function gets worse.
+Result: 112 std-block files rewritten, 29 kept, +28 MATCH, none worse.
+
+Not reached, std-block group (after the 29):
+- 24 rewritten but worse or not compiling: the file's other stand-ins (`std::wstring`, `std::list`, a header's own
+  ECDynArray copy) collide with the real <vector>; or the stand-in's layout differed (`{first, last}` without the
+  allocator word moves every later field by 4, e.g. CCObject::FindEventEntry).
+- 23 read the stand-in's data members (`first`, `last`, `unk0`) directly; the real vector's are protected. Each
+  needs its expression rewritten to size()/the accessors by hand.
+- 21 stand-ins with fewer than three data words: the containing class's offsets would move.
+- 25 with a method no rule maps (`_Tidy` 12, `capacity`, `data`, `clear`...).
+File-local group (19): they spell `&v.first[i]` / `std::vector<T>::s_default` inline (e.g. NameEntryPool,
+FrameBufferEffect::Refresh) against a header's stand-in vector; the original's accessor shape differs per site.
+Shared headers: Input/DeviceStates.h also carries a stand-in std::list in the same block; D3DStateCache.h a stand-in
+iterator family (40+ includers); CProjectileManager.h's s_default is FixedArray's. All kept as they are.
