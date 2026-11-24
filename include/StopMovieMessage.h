@@ -1,6 +1,6 @@
 #pragma once
+#include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
-struct ClassInfo { int id; ClassInfo* parent; };
 namespace Messages {
 class Message {
 public:
@@ -25,7 +25,7 @@ public:
     virtual void * InitType();
 
     virtual void Read_UInt(void* stream);
-    static ClassInfo s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     struct GetType { static unsigned int s_guard; };
     ECBase::ECString text;
 };

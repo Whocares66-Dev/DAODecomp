@@ -6,9 +6,7 @@
 #define GUI HandlerReceiverDeclarations
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUI
-#define ClassInfo MessageClassRecord
 #include "LoadScreenshotInfoMessage.h"
-#undef ClassInfo
 
 #include "MessageRegistry.h"
 
@@ -39,7 +37,7 @@ public:
     }
 };
 }
-Messages::MessageClassRecord LoadScreenshotInfoMessage::s_classInfo;
+Messages::ClassInfo LoadScreenshotInfoMessage::s_classInfo;
 unsigned int LoadScreenshotInfoMessage::GetType::s_guard;
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures,
