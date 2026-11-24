@@ -1,0 +1,490 @@
+"""The measuring link's pieces: libraries, object symbols, the alias table, per-object bindings, the address renaming of
+plain objects, the gap object, link.exe, the map file and the instruction comparison with the exe.
+
+Promoted from the 2026-11-23 scratch scripts (link_try2, coff_rename, object_bindings, alias_table, vftable_map,
+import_libs); used by tools/link/measure_link.py.
+"""
+import ctypes
+import hashlib
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import zlib
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import daocheck  # noqa: E402
+import daodb  # noqa: E402
+from coff import Coff  # noqa: E402
+
+LINK = ROOT / 'build' / 'link'
+MSVC = daocheck.MSVC
+NO_WINDOW_LOW = 0x08000000 | 0x00004000
+# the game's C runtime: VC8 SP1 plus the KB971090 security update (docs/toolchain.md)
+CRT_LIB = Path(os.environ.get('DAO_CRT_ROOT', r'C:\toolchains\msvc8-kb971090')) / 'VC' / 'LIB'
+DXSDK_LIB = Path(os.environ.get('DAO_DXSDK_ROOT', r'C:\toolchains\dxsdk-nov2007\x')) / 'Lib' / 'x86'
+PHYSX_LIB = daocheck.PHYSX / 'SDKs' / 'lib' / 'Win32'
+# the third-party libraries the game links, built by tools/third_party/ into the ignored third_party/built/
+THIRD_PARTY_LIBS = ('nxustream2-2.8.1-O2Ob1.lib', 'expat-1.95.7-wchar-dtd-ns-O2Ob1.lib', 'libjpeg-6b-jmemnobs.lib',
+                    'ezlcd-g15ping-O2Ob1.lib', 'zlib-1.2.3.lib', 'tinyxml-2.4.3-nostl-O2Ob1.lib',
+                    'tinyxml-2.5.3-nostl-O2Ob1.lib')
+SYSLIBS = ('kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib', 'ole32.lib', 'oleaut32.lib',
+           'winmm.lib', 'ws2_32.lib', 'wsock32.lib', 'version.lib', 'dbghelp.lib', 'd3d9.lib', 'dinput8.lib',
+           'dxguid.lib', 'shlwapi.lib', 'winhttp.lib', 'wininet.lib', 'setupapi.lib', 'imm32.lib', 'comctl32.lib',
+           'd3dx9.lib', 'PhysXLoader.lib', 'NxCooking.lib', 'NxCharacter.lib')
+# DLLs with a stock import library in the toolchain or an SDK; the others get one from the exe's import table
+STOCK_DLLS = {'kernel32', 'user32', 'gdi32', 'advapi32', 'shell32', 'ole32', 'oleaut32', 'winmm', 'ws2_32', 'version',
+              'd3d9', 'dinput8', 'd3dx9_36', 'physxloader', 'nxcooking', 'nxcharacter'}
+
+
+def third_party_dir():
+    """third_party/built of this checkout, else of the main checkout (a git worktree shares it)."""
+    here = ROOT / 'third_party' / 'built'
+    if here.is_dir():
+        return here
+    try:
+        common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=str(ROOT), capture_output=True,
+                                text=True, creationflags=NO_WINDOW_LOW).stdout.strip()
+        main = (ROOT / common).resolve().parent / 'third_party' / 'built'
+        if main.is_dir():
+            return main
+    except OSError:
+        pass
+    return here
+
+
+def lib_dirs():
+    return [CRT_LIB, MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib', DXSDK_LIB, PHYSX_LIB]
+
+
+def link_env(tmp):
+    return dict(os.environ, LIB=';'.join(str(d) for d in lib_dirs()),
+                PATH=str(MSVC / 'VC' / 'Bin') + ';' + str(MSVC / 'Common7' / 'IDE') + ';' + os.environ['PATH'],
+                TMP=str(tmp), TEMP=str(tmp))
+
+
+def import_libs():
+    """Import libraries for the DLLs without a stock .lib, read from the exe's import table (build/link/implibs)."""
+    import pefile
+    out = LINK / 'implibs'
+    out.mkdir(parents=True, exist_ok=True)
+    pe = pefile.PE(str(daodb.EXE))
+    made = []
+    for e in pe.DIRECTORY_ENTRY_IMPORT:
+        dll = e.dll.decode()
+        stem = dll.rsplit('.', 1)[0]
+        if stem.lower() in STOCK_DLLS:
+            continue
+        lines = ['LIBRARY "%s"' % dll, 'EXPORTS']
+        for i in e.imports:
+            if i.name is None:
+                lines.append('  ord%d @%d NONAME' % (i.ordinal, i.ordinal))
+                continue
+            n = i.name.decode()
+            if n.startswith('_') and '@' in n and not n.startswith('_?'):
+                n = n[1:]  # a decorated stdcall C export: lib adds the underscore back
+            lines.append('  ' + n)
+        d = out / (stem + '.def')
+        lib = out / (stem + '.lib')
+        text = '\n'.join(lines) + '\n'
+        if not lib.exists() or not d.exists() or d.read_text(encoding='ascii') != text:
+            d.write_text(text, encoding='ascii')
+            subprocess.run([str(MSVC / 'VC' / 'Bin' / 'lib.exe'), '/nologo', '/def:' + str(d), '/machine:x86',
+                            '/out:' + str(lib)], capture_output=True, text=True, env=link_env(out),
+                           creationflags=NO_WINDOW_LOW)
+        if lib.exists():
+            made.append(lib)
+    return made
+
+
+def libraries():
+    """(library paths, system library names found in the library folders, system names missing)."""
+    tp = third_party_dir()
+    libs = [CRT_LIB / 'libcmt.lib', CRT_LIB / 'libcpmt.lib'] + [tp / n for n in THIRD_PARTY_LIBS if (tp / n).exists()]
+    libs += import_libs()
+    found = [l for l in SYSLIBS if any((d / l).exists() for d in lib_dirs())]
+    return libs, found, [l for l in SYSLIBS if l not in found]
+
+
+def library_symbols(libs, syslibs):
+    """Every external a linked library defines (dumpbin /linkermember:1), cached by the libraries' paths and sizes."""
+    paths = [Path(p) for p in libs] + [d / n for n in syslibs for d in lib_dirs() if (d / n).exists()] + \
+        [MSVC / 'VC' / 'LIB' / 'oldnames.lib']
+    key = hashlib.sha1('|'.join('%s:%d' % (p, p.stat().st_size) for p in paths if p.exists()).encode()).hexdigest()
+    cache = LINK / 'library-symbols.json'
+    if cache.exists():
+        c = json.loads(cache.read_text())
+        if isinstance(c, dict) and c.get('key') == key:
+            return set(c['names'])
+    names = set()
+    for lib in paths:
+        r = subprocess.run([str(MSVC / 'VC' / 'Bin' / 'dumpbin.exe'), '/nologo', '/linkermember:1', str(lib)],
+                           capture_output=True, text=True, errors='replace', env=link_env(LINK),
+                           creationflags=NO_WINDOW_LOW)
+        for line in r.stdout.splitlines():
+            p = line.split()
+            if len(p) == 2 and all(c in '0123456789ABCDEFabcdef' for c in p[0]):
+                names.add(p[1])
+    cache.write_text(json.dumps(dict(key=key, names=sorted(names))))
+    return names
+
+
+def object_symbols(path):
+    """(defined externals, referenced externals) of a plain COFF object."""
+    c = Coff(path)
+    defined = {s['name'] for s in c.symbols.values() if s['storage'] == 2 and s['section'] > 0}
+    refs = {s['name'] for s in c.symbols.values() if s['storage'] == 2 and s['section'] == 0 and s['value'] == 0}
+    return defined, refs - defined
+
+
+def code_definitions(path):
+    """(strong, shared): the external functions a plain object defines. Strong: code in a non-COMDAT section, or in a
+    COMDAT whose selection is NODUPLICATES (an out-of-line function under /Gy). Shared: the rest (inline functions,
+    selection ANY). A strong definition beside any other definition of the name collides: LNK2005 per file, and a
+    fatal LNK1179 in a /LTCG link."""
+    data = Path(path).read_bytes()
+    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', data, 0)
+    if machine != 0x14c or not symptr:
+        return set(), set()
+    flags = [struct.unpack_from('<I', data, 20 + opt + k * 40 + 36)[0] for k in range(nsec)]
+    strptr = symptr + nsym * 18
+    selection, externals = {}, []
+    i = 0
+    while i < nsym:
+        off = symptr + i * 18
+        raw = data[off:off + 8]
+        value, sec, typ, storage, aux = struct.unpack_from('<IhHBB', data, off + 8)
+        if storage == 3 and aux and value == 0 and 0 < sec <= nsec and flags[sec - 1] & 0x1000:
+            selection.setdefault(sec, data[off + 18 + 14])  # the section definition's aux record: COMDAT selection
+        elif storage == 2 and 0 < sec <= nsec and flags[sec - 1] & 0x20:
+            if raw[:4] == b'\0\0\0\0':
+                o, = struct.unpack_from('<I', raw, 4)
+                name = data[strptr + o:].split(b'\0', 1)[0].decode('latin-1')
+            else:
+                name = raw.rstrip(b'\0').decode('latin-1')
+            externals.append((name, sec))
+        i += 1 + aux
+    strong = {n for n, s in externals if not flags[s - 1] & 0x1000 or selection.get(s) == 1}
+    return strong, {n for n, _ in externals} - strong
+
+
+def undecorate(sym, flags=0x1000):
+    buf = ctypes.create_string_buffer(8192)
+    f = ctypes.windll.dbghelp.UnDecorateSymbolName
+    f.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint, ctypes.c_uint]
+    return buf.value.decode('latin-1') if f(sym.encode('latin-1', 'replace'), buf, len(buf), flags) else ''
+
+
+def _params(symbol):
+    """A symbol's parameter list, normalized (spaces, const, class/struct/enum keys, conventions dropped)."""
+    full = undecorate(symbol, 0)
+    if '(' not in full:
+        return None
+    depth, start = 0, None
+    for i in range(len(full) - 1, -1, -1):
+        if full[i] == ')':
+            depth += 1
+        elif full[i] == '(':
+            depth -= 1
+            if depth == 0:
+                start = i
+                break
+    p = full[start:] if start is not None else full[full.rfind('('):]
+    return re.sub(r'\s+|\bconst\b|\bclass\b|\bstruct\b|\benum\b|__\w+', '', p)
+
+
+def alias_table(unresolved, at_addr):
+    """{symbol: address or None, how} for references no object defines: the address in a placeholder name
+    (FUN_/DAT_/LAB_/PTR_<addr>), else the address library's function or global whose last two name components equal
+    the symbol's when exactly one has them (overloads told apart by the parameters of the recipe's symbol)."""
+    key = lambda n: tuple(daodb.strip_templates(daodb._norm(n)).split('::')[-2:])  # noqa: E731
+    by_key = defaultdict(list)
+    for addr, row in daodb.table().items():
+        if row.get('name'):
+            by_key[key(row['name'])].append(addr)
+    out, how = {}, Counter()
+    for s in sorted(unresolved):
+        d = daodb.demangle(s) or ''
+        m = re.search(r'(?:FUN|DAT|LAB|PTR)_([0-9A-Fa-f]{8})\b', d or s)
+        addr, h = None, 'unbound'
+        if m:
+            addr, h = int(m.group(1), 16), 'placeholder'
+        elif d:
+            cands = by_key.get(key(d), [])
+            if len(cands) == 1:
+                addr, h = cands[0], 'library name'
+            elif len(cands) > 1:
+                want = _params(s)
+                same = [a for a in cands if a in at_addr and want and _params(at_addr[a]) == want]
+                if len(same) == 1:
+                    addr, h = same[0], 'overload by parameters'
+                else:
+                    h = 'ambiguous'
+        out[s] = dict(address=None if addr is None else '0x%08X' % addr, how=h)
+        how[h] += 1
+    return out, how
+
+
+def vftable_map(defined_vftables):
+    """{??_7 symbol: exe address} where the address library names exactly one vftable for that (non-template) class."""
+    by_class = defaultdict(list)
+    for a, r in daodb.table().items():
+        n = r['name'] or ''
+        if r['kind'] == 'data' and n.endswith('::vftable') and '<' not in n:
+            by_class[n[:-len('::vftable')]].append(a)
+    out, kinds = {}, Counter()
+    for s in defined_vftables:
+        u = undecorate(s)
+        if '{for' in u:
+            kinds['secondary table (skipped)'] += 1
+            continue
+        cls = u.replace('const ', '').replace("::`vftable'", '').strip()
+        if '<' in cls:
+            kinds['template class (skipped)'] += 1
+            continue
+        hits = by_class.get(cls, [])
+        if len(hits) == 1:
+            out[s] = '0x%08x' % hits[0]
+            kinds['mapped'] += 1
+        else:
+            kinds['no unique library vftable'] += 1
+    return out, kinds
+
+
+def dao(addr):
+    return '__dao_%08X' % int(addr, 16)
+
+
+def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
+    """Copy a plain object, renaming symbols only:
+    - an external reference the object's bindings bind to an address becomes __dao_<ADDRESS>, unless a linked library
+      defines that name or it is a DLL import;
+    - an annotated function the object defines becomes __dao_<its address>;
+    - its own copy of a vftable the exe has becomes an unreferenced section (relocations dropped), and references to
+      it point at the exe's table.
+    Returns (__dao_ names defined, __dao_ names referenced)."""
+    data = bytearray(src_path.read_bytes())
+    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', data, 0)
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    if machine != 0x14c or not symptr:
+        dst_path.write_bytes(bytes(data))
+        return set(), set()
+    strptr = symptr + nsym * 18
+    size, = struct.unpack_from('<I', data, strptr)
+    strtab = bytearray(data[strptr:strptr + size])
+    defined_dao, referenced_dao, zeroed = set(), set(), set()
+    i = 0
+    while i < nsym:
+        off = symptr + i * 18
+        raw = bytes(data[off:off + 8])
+        value, sec, typ, storage, aux = struct.unpack_from('<IhHBB', data, off + 8)
+        if raw[:4] == b'\0\0\0\0':
+            o, = struct.unpack_from('<I', raw, 4)
+            name = strtab[o:].split(b'\0', 1)[0].decode('latin-1')
+        else:
+            name = raw.rstrip(b'\0').decode('latin-1')
+        new = None
+        if storage == 2 and name.startswith('??_7') and name not in vft and binds.get(name):
+            vft = dict(vft, **{name: binds[name]})  # this object's matched code proves where the exe's table is
+        if storage == 2 and name in vft:
+            if sec > 0:
+                new = '__daovt_%08x_%d' % (zlib.crc32(str(dst_path).encode()), i)
+                hdr = 20 + opt + (sec - 1) * 40
+                struct.pack_into('<I', data, hdr + 24, 0)
+                struct.pack_into('<H', data, hdr + 32, 0)
+                zeroed.add(sec)
+                stats['vftable copies replaced by the exe table'] += 1
+            elif value == 0:
+                new = dao(vft[name])
+                referenced_dao.add(new)
+                stats['vftable references renamed'] += 1
+        elif storage == 2:
+            if sec > 0 and name in annotated:
+                new = dao(annotated[name])
+                defined_dao.add(new)
+                stats['definitions renamed'] += 1
+            elif sec == 0 and value == 0:
+                a = binds.get(name)
+                if name.startswith('__imp_') or name in libsyms:
+                    stats['references left to a library or import'] += 1
+                elif a:
+                    new = dao(a)
+                    referenced_dao.add(new)
+                    stats['references renamed'] += 1
+                else:
+                    stats['references unbound (name kept)'] += 1
+        if new:
+            pos = len(strtab)
+            strtab += new.encode('latin-1') + b'\0'
+            data[off:off + 8] = struct.pack('<II', 0, pos)
+        i += 1 + aux
+    i = 0
+    while zeroed and i < nsym:  # the section symbols' aux records carry the relocation count too
+        off = symptr + i * 18
+        value, sec, typ, storage, aux = struct.unpack_from('<IhHBB', data, off + 8)
+        if storage == 3 and sec in zeroed and aux:
+            struct.pack_into('<H', data, off + 18 + 4, 0)
+        i += 1 + aux
+    if zeroed:
+        # externals only the dropped copies referenced: point them at one placeholder the gap object defines
+        used = set()
+        for k in range(nsec):
+            hdr = 20 + opt + k * 40
+            rptr, = struct.unpack_from('<I', data, hdr + 24)
+            nrel, = struct.unpack_from('<H', data, hdr + 32)
+            for r in range(nrel):
+                used.add(struct.unpack_from('<I', data, rptr + r * 10 + 4)[0])
+        i = 0
+        while i < nsym:
+            off = symptr + i * 18
+            value, sec, typ, storage, aux = struct.unpack_from('<IhHBB', data, off + 8)
+            if storage == 2 and sec == 0 and value == 0 and i not in used:
+                pos = len(strtab)
+                strtab += b'__dao_unreferenced\0'
+                data[off:off + 8] = struct.pack('<II', 0, pos)
+                stats['externals left unreferenced by dropped copies'] += 1
+            i += 1 + aux
+    struct.pack_into('<I', strtab, 0, len(strtab))
+    dst_path.write_bytes(bytes(data[:strptr]) + bytes(strtab))
+    return defined_dao, referenced_dao
+
+
+def gap_object(addrs, kinds, path):
+    """A COFF object with no sections, defining each __dao_ address as an absolute external symbol: a placeholder for
+    code and data the exe will supply."""
+    syms, strtab = bytearray(), bytearray(4)
+    for name, a in sorted(addrs.items()):
+        pos = len(strtab)
+        strtab += name.encode('latin-1') + b'\0'
+        typ = 0x20 if kinds.get(a) == 'code' else 0
+        syms += struct.pack('<IIIhHBB', 0, pos, a, -1, typ, 2, 0)
+    struct.pack_into('<I', strtab, 0, len(strtab))
+    hdr = struct.pack('<HHIIIHH', 0x14c, 0, 0, 20, len(addrs), 0, 0)
+    path.write_bytes(hdr + bytes(syms) + bytes(strtab))
+
+
+def run_link(out_dir, objects, libs, syslibs, extra):
+    """link.exe on a response file; returns (exit code, log text)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rsp = out_dir / 'link.rsp'
+    rsp.write_text('\n'.join('"%s"' % p for p in list(objects) + list(libs)) + '\n' + '\n'.join(syslibs) + '\n' +
+                   '\n'.join(extra) + '\n', encoding='utf-8')
+    cmd = [str(MSVC / 'VC' / 'Bin' / 'link.exe'), '/nologo', '/OUT:' + str(out_dir / 'measure.exe'),
+           '/MAP:' + str(out_dir / 'measure.map'), '@' + str(rsp)]
+    r = subprocess.run(cmd, env=link_env(out_dir), capture_output=True, text=True, errors='replace',
+                       creationflags=NO_WINDOW_LOW)
+    log = r.stdout + r.stderr
+    (out_dir / 'link.log').write_text(log, encoding='utf-8')
+    return r.returncode, log
+
+
+def link_summary(log):
+    codes = Counter(re.findall(r'\b(LNK\d{4})\b', log))
+    m = re.search(r'(\d+) unresolved externals', log)
+    # `unresolved external symbol "void __cdecl f(int)" (?f@@YAXH@Z)` or `unresolved external symbol _f`
+    unresolved = {m.group(1) or m.group(2) for m in
+                  re.finditer(r'unresolved external symbol (?:"[^"]*" \((\S+)\)|(\S+))', log)}
+    dups = {m.group(1) or m.group(2) for m in re.finditer(r'(?:"[^"]*" \((\S+)\)|(\S+)) already defined in', log)}
+    return dict(codes=dict(codes.most_common()), unresolved_reported=int(m.group(1)) if m else None,
+                unresolved_symbols=len(unresolved), duplicate_symbols=len(dups)), unresolved, dups
+
+
+def read_map(path):
+    """[(name, address)] from the map's public and static symbols in the image's sections (absolute symbols, such as
+    the gap object's, are left out), and the image's preferred base."""
+    out, base = [], 0x400000
+    for line in Path(path).read_text(errors='replace').splitlines():
+        m = re.match(r'\s*Preferred load address is ([0-9a-fA-F]+)', line)
+        if m:
+            base = int(m.group(1), 16)
+        p = line.split()
+        if len(p) >= 3 and re.fullmatch(r'[0-9a-fA-F]{4}:[0-9a-fA-F]{8}', p[0]) and not p[0].startswith('0000:') \
+                and re.fullmatch(r'[0-9a-fA-F]{8}', p[2]):
+            out.append((p[1], int(p[2], 16)))
+    return out, base
+
+
+def _norm(insns, start, size):
+    out = []
+    for i in insns:
+        ops = i.op_str
+        if i.mnemonic.startswith(('call', 'j')) and re.fullmatch(r'0x[0-9a-f]+', ops):
+            t = int(ops, 16)
+            ops = ('+0x%x' % (t - start)) if start <= t < start + size else 'EXT'
+        ops = re.sub(r'0x[0-9a-f]{5,}', 'ABS', ops)
+        out.append('%s %s' % (i.mnemonic, ops))
+    return out
+
+
+def _tables(code, start, size):
+    """Switch tables inside a function hold absolute addresses of its own code: each 4-aligned dword pointing into the
+    function becomes its offset from the start, on both sides, so a table compares by where it jumps."""
+    b = bytearray(code)
+    for k in range((-start) % 4, len(b) - 3, 4):
+        v, = struct.unpack_from('<I', b, k)
+        if start <= v < start + size:
+            struct.pack_into('<I', b, k, v - start)
+    return bytes(b)
+
+
+class Comparer:
+    """Compares a linked function with the exe's, instruction by instruction, with absolute addresses and call/jump
+    targets outside the function masked (tools/ltcg/ltcg_probe.py's rule): registers, stack offsets, displacements and
+    branch structure must agree, and our function must end where the exe's does (only padding up to the next symbol)."""
+
+    def __init__(self, image, mapfile):
+        import capstone
+        import pefile
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        self.ours = pefile.PE(str(image), fast_load=True)
+        self.exe = pefile.PE(str(daodb.EXE), fast_load=True)
+        entries, _ = read_map(mapfile)
+        self.where = defaultdict(list)
+        for n, a in entries:
+            self.where[n].append(a)
+        self.addrs = sorted({a for _, a in entries})
+
+    def _read(self, pe, address, size):
+        try:
+            return pe.get_data(address - pe.OPTIONAL_HEADER.ImageBase, size)
+        except Exception:  # noqa: BLE001
+            return b''
+
+    def _extent(self, a, size):
+        nxt = self._next(a)
+        return size if nxt is None else nxt - a
+
+    def _next(self, a):
+        import bisect
+        k = bisect.bisect_right(self.addrs, a)
+        return self.addrs[k] if k < len(self.addrs) else None
+
+    def compare(self, names, address, size):
+        """('identical' | 'differs' | 'absent' | 'duplicate', detail); names: the symbols to look for, in order (a
+        file-local function keeps its own name: only externals are renamed)."""
+        hits = next((self.where[n] for n in ([names] if isinstance(names, str) else names) if self.where.get(n)), [])
+        if not hits:
+            return 'absent', 'not in the map'
+        if len(set(hits)) > 1:
+            return 'duplicate', '%d definitions' % len(set(hits))
+        a = hits[0]
+        orig = [i for i in self.md.disasm(_tables(self._read(self.exe, address, size), address, size), address)]
+        mine = list(self.md.disasm(_tables(self._read(self.ours, a, size), a, size), a))
+        no, nm = _norm(orig, address, size), _norm(mine, a, size)
+        if no != nm:
+            k = next((j for j, (x, y) in enumerate(zip(no, nm)) if x != y), min(len(no), len(nm)))
+            return 'differs', 'instruction %d of %d: exe %r, ours %r' % (
+                k, len(no), no[k] if k < len(no) else None, nm[k] if k < len(nm) else None)
+        if size > self._extent(a, size):
+            return 'differs', "ours is shorter than the exe's %d bytes" % size
+        nxt = self._next(a)
+        if nxt is not None and nxt > a + size:
+            tail = self._read(self.ours, a + size, min(nxt - a - size, 64))
+            if any(b not in (0xcc, 0x90, 0x00) for b in tail):
+                return 'differs', 'ours continues past the exe\'s end'
+        return 'identical', '%d instructions' % len(no)
