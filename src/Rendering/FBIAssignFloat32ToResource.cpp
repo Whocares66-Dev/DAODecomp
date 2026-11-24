@@ -5,7 +5,7 @@
 Renderer::FBIAssignFloat32ToResource::FBIAssignFloat32ToResource(FBFloat32Resource* resource, float value)
     : FrameBufferInstruction(3)
 {
-    if (resource->type4 != 3) {
+    if (resource->kind != 3) {
         this->enabled = 0;
         return;
     }
