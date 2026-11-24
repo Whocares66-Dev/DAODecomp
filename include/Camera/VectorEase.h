@@ -1,11 +1,8 @@
 #pragma once
 #include <xmmintrin.h>
 
-class Math {
-public:
-    struct Vector4f { float x, y, z, w; };
-    void* SineEaseVector(void* out, void* from, void* to, float t);
-};
+#include "Math/SineEase.h"
+namespace Math { struct Vector4f { float x, y, z, w; }; }  // plain 16 bytes, 4-aligned: the includers' views of the camera state
 
 namespace Camera {
 class VectorEase {
@@ -19,7 +16,7 @@ public:
     float elapsed;
     float fraction;
     unsigned char active;
-    Math curve;
+    Math::SineEase curve;
 
     void Start(const __m128* from, const __m128* to, float seconds);
     void Update(float dt);

@@ -50,9 +50,7 @@ void VisualEffectCache::VisualEffectEntry::Load()
         WStringArray* m = &modelNames;
         m->Resize(3);
         FixedArray<float>* s = &sizes;
-        // NAME: 0x00652430 is {data, count} float storage (FixedArray<float>::Resize by its bytes); the address
-        // library names it ECBase::ECDynArray<?>::Resize, which the checker wants here.
-        reinterpret_cast<ECBase::ECDynArray<float>*>(s)->Resize(3);
+        s->Resize(3);
         std::wstring* w = &g_emptyWString;
         if (m->count > 0) w = m->items;
         t->GetStringByRowId(key, 0xe2c28829, w);
