@@ -18,4 +18,19 @@ public:
     AmbientColor color;  // +0x1A0
 };
 typedef char ObjectNodeAmbientLight_size_check[sizeof(ObjectNodeAmbientLight) == 0x1B0 ? 1 : -1];
+
+// The ambient light's blueprint, 0x150 bytes (structs.csv): its colour at +0x130.
+class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint {
+public:
+    ObjectNodeAmbientLightBlueprint();                                        // 0x0055F410
+    virtual ~ObjectNodeAmbientLightBlueprint();                               // 0x0055F450
+    virtual void GetMemoryFootprint(int* size, int* extra);                   // 0x005B3340
+    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
+                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x0055F7E0
+    virtual unsigned GetNodeSize();                                           // 0x0055F440
+    static void* __cdecl ConstructNode(void* memory, void* owner, void* blueprint);  // 0x0055F280
+    Math::Vector4f color;  // +0x130
+    char pad140[0x10];     // +0x140, not read by any matched function
+};
+typedef char ObjectNodeAmbientLightBlueprint_size_check[sizeof(ObjectNodeAmbientLightBlueprint) == 0x150 ? 1 : -1];
 }

@@ -17,4 +17,27 @@ public:
     float* GetIrradianceBlue();                                              // 0x0053C910
 };
 typedef char ObjectNodeLightProbe_size_check[sizeof(ObjectNodeLightProbe) == 0x1A0 ? 1 : -1];
+
+// The light probe's blueprint, 0x220 bytes (structs.csv): its environment map and three irradiance matrices.
+class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint {
+public:
+    ObjectNodeLightProbeBlueprint();                                          // 0x0055FE50
+    virtual ~ObjectNodeLightProbeBlueprint();                                 // 0x0055FA10
+    virtual void GetMemoryFootprint(int* outBytes, int* outSecondBytes);      // 0x0055F790
+    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
+                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x0055F910
+    virtual unsigned GetNodeSize();                                           // 0x0055FA90
+    virtual void CollectResourceFootprint(void* collector);                   // 0x0055F710
+    static void* __cdecl ConstructNode(void* memory, void* owner, void* blueprint);  // 0x0055F2E0
+    void ClearIrradiance();                                                   // 0x0055F460
+    bool LoadIrradianceFile(void* fileName);                                  // 0x0055FCB0
+    void LoadEnvMap(std::wstring* name);                                      // 0x0055FED0
+    std::wstring envMapName;           // +0x130
+    char envMapHandle[8];              // +0x14C (a SynchSafePointer)
+    int unk154[3];                     // +0x154
+    Math::Matrix4x4f irradianceRed;    // +0x160
+    Math::Matrix4x4f irradianceGreen;  // +0x1A0
+    Math::Matrix4x4f irradianceBlue;   // +0x1E0
+};
+typedef char ObjectNodeLightProbeBlueprint_size_check[sizeof(ObjectNodeLightProbeBlueprint) == 0x220 ? 1 : -1];
 }

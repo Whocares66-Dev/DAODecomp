@@ -7,7 +7,29 @@
 #include <xmmintrin.h>
 namespace Math { float FastSqrtNoRefine(float); float ReciprocalNR(float); }
 namespace GraphicsStructures {
-class ObjectNodePointLightBlueprint { public: char pad[0x15c]; bool isStatic; };
+// The point light's blueprint, 0x160 bytes (structs.csv); its fields as Instantiate 0x0055FAC0 copies them to the node.
+class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint {
+public:
+    ObjectNodePointLightBlueprint();                                          // 0x0055F380
+    virtual ~ObjectNodePointLightBlueprint();                                 // 0x0055F400
+    virtual void GetMemoryFootprint(int* outBytes, int* outSecondBytes);      // 0x0055F1E0
+    virtual ObjectNode* Instantiate(char** cursor, void* context, Object* owner, Object* crustTarget,
+                                    ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x0055FAC0
+    virtual unsigned GetNodeSize();                                           // 0x0055F3E0
+    virtual unsigned char GetUseVariationTint();                              // 0x0055F3F0
+    static void* __cdecl ConstructNode(void* memory, void* owner, void* blueprint);  // 0x0055F220
+    float color[4];                // +0x130 (node SetColor)
+    float radius;                  // +0x140 (node radius)
+    int unk144;                    // +0x144
+    float flicker[3];              // +0x148..+0x150 (the flicker controller's arguments; none when [0] <= 0)
+    int mmhId;                     // +0x154
+    int affectDomain;              // +0x158
+    bool isStatic;                 // +0x15C
+    volatile bool version;         // +0x15D (Instantiate reads +0x15E before it)
+    volatile bool canBeOccluded;   // +0x15E
+    bool useVariationTint;         // +0x15F
+};
+typedef char ObjectNodePointLightBlueprint_size_check[sizeof(ObjectNodePointLightBlueprint) == 0x160 ? 1 : -1];
 struct PointLightColor { float v[4]; PointLightColor() { v[0]=0.0f; v[1]=0.0f; v[2]=0.0f; v[3]=0.0f; } };
 class ObjectNodePointLight : public ObjectNodeLight {
 public:
