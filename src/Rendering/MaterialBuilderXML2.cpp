@@ -37,6 +37,7 @@
 #include "Graphics/MaterialParamVector4Array.h"
 #include "Graphics/MaterialTextureParamRef.h"
 #include "Graphics/TemplateShaderParam.h"
+#include "Graphics/MaterialLogicBlock.h"
 
 namespace Math { struct Matrix4x4f; struct Vector4f; struct Color4f; }
 
@@ -149,6 +150,20 @@ void Graphics::MaterialSemanticTemp::ReadAttributes(const wchar_t** attributes)
             i += 2;
         } while (base[i] != 0);
     }
+}
+
+// FUNCTION: 0x00508F10
+void Graphics::MaterialLogicTemp::ReadAttributes(const wchar_t** attributes)
+{
+    int i = 0;
+    if (attributes[0] == 0)
+        return;
+    do {
+        if (_wcsicmp(attributes[i], L"Note") == 0 || _wcsicmp(attributes[i], L"ID") == 0) {
+            SetName(ECBase::ECString(attributes[i + 1]));
+        }
+        i += 2;
+    } while (attributes[i] != 0);
 }
 
 // FUNCTION: 0x00508FD0
@@ -290,6 +305,12 @@ void Graphics::MaterialParamTemp::Build()
     art = (int)created;
 }
 
+// FUNCTION: 0x00509590
+void Graphics::MaterialLogicTemp::AddTestFlags(unsigned int flags)
+{
+    testFlags |= flags;
+}
+
 // FUNCTION: 0x005095A0
 void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString& value)
 {
@@ -304,6 +325,14 @@ void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString& val
         if (v & 0x1c) {
             testFlags = v & 0xffffffe3;
         }
+    }
+}
+
+// FUNCTION: 0x005095E0
+void Graphics::MaterialLogicTemp::SetTechnique(void* child)
+{
+    if (technique == 0) {
+        technique = (MaterialTechniqueTemp*)child;
     }
 }
 
@@ -728,6 +757,23 @@ void Graphics::MaterialLogicTestTemp::SetDetail(const ECBase::ECString& value)
     }
 }
 
+// FUNCTION: 0x0050AE10
+void Graphics::MaterialLogicTemp::Build() {
+ block = new MaterialLogicBlock();
+ block->SetName(name);
+ block->SetTestFlags(testFlags);
+ unsigned n = data.size();
+ for (unsigned i=0; i<n; ++i) {
+  MaterialLogicBlock* child = data[i]->GetBlock();
+  block->AddChild(child);
+ }
+ if (technique) {
+  MaterialTechnique* t = technique->GetTechnique();
+  block->SetTechnique(t);
+  t->Validate();
+ }
+}
+
 // FUNCTION: 0x0050AF10
 void Graphics::MaterialPassTemp::BuildPass()
 {
@@ -873,6 +919,21 @@ Graphics::MaterialTechniqueTemp::~MaterialTechniqueTemp()
     }
 }
 
+// FUNCTION: 0x0050BB20
+Graphics::MaterialLogicTemp::~MaterialLogicTemp()
+{
+    unsigned int i = data.size();
+    while (i != 0) {
+        --i;
+        delete data[i];
+        data[i] = 0;
+    }
+    ((Core*)&data)->VectorClear(0);
+    if (technique != 0) {
+        delete technique;
+    }
+}
+
 // FUNCTION: 0x0050BC10
 void Graphics::MaterialTechniqueTemp::Build()
 {
@@ -962,6 +1023,15 @@ void Graphics::MaterialParamSetTemp::CreateParams(ECBase::ECDynArray<void*>* out
     for (ECBase::ECDynArray<MaterialBuilderTemp*>::iterator it = artParams.begin(); it != artParams.end(); ++it) {
         out->push_back(((MaterialParamTemp*)*it)->CreateArt());
     }
+}
+
+// FUNCTION: 0x0050C070
+Graphics::MaterialLogicTemp::MaterialLogicTemp()
+    : Graphics::MaterialBuilderTemp(4)
+{
+    testFlags = 0;
+    block = 0;
+    technique = 0;
 }
 
 // FUNCTION: 0x0050C100
