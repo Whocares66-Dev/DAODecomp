@@ -9,6 +9,7 @@ class CCObject;
 class CCParty;
 class CCCreature;
 class CItem;
+class CCItem;
 class CCArea;
 class CCModule;
 class CProjectile;
@@ -37,7 +38,7 @@ public:
     CCModule* GetModule();                     // 0x005D4FC0: looks up +0x2B8 (moduleId)
     void* GetCamera();                         // 0x005D5000: [[+0x114]+0x74]+0x58
     CCParty* GetParty();                       // 0x005D57C0: the player's (+0xD0) +0x58
-    CItem* GetItemById(unsigned int id);       // 0x005D5870
+    CCItem* GetItemById(unsigned int id);      // 0x005D5870 (the item object by id)
     CCCreature* GetCreatureById(unsigned int id);  // 0x005D58C0
     CCArea* GetAreaById(unsigned int id);      // 0x005D5960
     CProjectile* GetProjectileById(unsigned int id);  // 0x005D5AF0

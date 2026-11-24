@@ -1,9 +1,6 @@
+#include "CCItem.h"
 #include <windows.h>
 
-class CCItem {
-public:
-    float GetStat(int stat);
-};
 
 class CClientExoApp {
 public:

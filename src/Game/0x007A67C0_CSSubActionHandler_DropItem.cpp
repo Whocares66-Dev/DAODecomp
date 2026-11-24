@@ -6,9 +6,7 @@ struct Vector3;
 #define SetFlag(a, b) SetFlag(a, b); int GetObject(unsigned int index); Vector3* GetVector(unsigned int index)
 #include "SubAction.h"
 #undef SetFlag
-#define MoveItemFindingPlace(a, b) MoveItemFindingPlace(a, b); void* RemoveItemFromItsLocation_stdcall(void* out, void* item, int count)
 #include "ItemMove.h"
-#undef MoveItemFindingPlace
 
 typedef void *(__thiscall *VFn)(void *);
 typedef int (__thiscall *IFn)(void *);

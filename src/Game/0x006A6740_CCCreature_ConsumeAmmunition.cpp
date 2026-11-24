@@ -2,9 +2,7 @@
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
 // Supply the missing static method declaration inside ItemLocation.
-#define MoveItemFindingPlace(item, dest) MoveItemFindingPlace(item, dest); static ItemMove RemoveItemFromItsLocation(CCItem*, int)
 #include "ItemMove.h"
-#undef MoveItemFindingPlace
 class Equipment;
 
 namespace SmartData {

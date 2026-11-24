@@ -1,5 +1,6 @@
+#include "ItemIteratorHandle.h"  // first: its iterator interface still names the key type ItemLocation
 #include "ItemMove.h"
-#include "ItemIteratorHandle.h"
+#include "CCItem.h"
 
 class Item {
 public:
@@ -25,25 +26,14 @@ __forceinline void Next(ItemIteratorHandle& it) {
     if (it.handle) static_cast<ItemIteratorAccess*>(it.handle)->Advance();
 }
 
-// ItemLocation's public header only describes its static helper.
-class ItemLocationAccess : public ItemLocation {
-public:
-    virtual ~ItemLocationAccess();
-    virtual void Add(void* a, void* b);
-    virtual ItemMove Remove(Item* item, int count);
-    unsigned int ownerId;
-
-    void DestroyAllItems();
-};
-
 // FUNCTION: 0x00761720
-void ItemLocationAccess::DestroyAllItems()
+void ItemLocation::DestroyAllItems()
 {
     ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(this));
     for (; Valid(it); Next(it)) {
         Item* item = Cur(it);
         if (item != 0) {
-            if (Remove(item, -1).success)
+            if (Remove((CCItem*)item, -1).success)
                 delete item;
         }
     }

@@ -11,6 +11,8 @@ class CCCreature;
 class CCArea;
 class SubActionProgress;
 class CScriptEvent;
+class ObjectTimer;
+class Command;
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder {
 public:
     CCObject(unsigned char objectType, int objectId);              // 0x00699670
@@ -72,7 +74,7 @@ public:
     virtual short GetAction(unsigned int param_1);
     virtual void AddToScene(void*scene);
     virtual void ResetVisualState();
-    virtual  void GetModelObject(/* signature not read: see the disassembly */);
+    virtual void* GetModelObject();
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);
@@ -151,7 +153,18 @@ public:
     unsigned int areaId;          // +0x254: the area the object is in (the destructor and RemoveFromArea write -1)
     char pad_258[0x2B0 - 0x258];
     int aiLevel;                  // +0x2B0
-    char pad2B4[0x440 - 0x2b4];
+    int aiLevelLock;              // +0x2B4: 0x00659EC5 (the SetAILevel script command sets it to 1)
+    ObjectTimer* objectTimer;     // +0x2B8: 0x00699A9A (CCObject::CCObject allocates it)
+    unsigned char destroyable;    // +0x2BC: 0x00699AFD (constructed 1)
+    unsigned char destroyRequested;  // +0x2BD: 0x00696A60 (ForScript_DestroyObject returns when set)
+    char pad2BE[0x2C0 - 0x2BE];
+    int immortal;                 // +0x2C0: 0x00699FE4 (ForScript_Engine_SetImmortal)
+    unsigned char plot;           // +0x2C4: 0x00699FD4 (ForScript_SetPlot)
+    unsigned char active;         // +0x2C5: 0x00698D02 (SetActive writes it; IsActive reads it)
+    unsigned char alwaysVisible;  // +0x2C6: 0x00661C58
+    char pad2C7[0x2C8 - 0x2C7];
+    Command* previousCommand;     // +0x2C8: 0x0069995E (constructed 0)
+    char pad2CC[0x440 - 0x2CC];
 };
 
 typedef char CCObject_tagText_at_0xB8[offsetof(CCObject, tagText) == 0xB8 ? 1 : -1];
@@ -159,4 +172,6 @@ typedef char CCObject_position_at_0x120[offsetof(CCObject, position) == 0x120 ? 
 typedef char CCObject_groundVector_at_0x1B0[offsetof(CCObject, groundVector) == 0x1B0 ? 1 : -1];
 typedef char CCObject_areaId_at_0x254[offsetof(CCObject, areaId) == 0x254 ? 1 : -1];
 typedef char CCObject_aiLevel_at_0x2B0[offsetof(CCObject, aiLevel) == 0x2B0 ? 1 : -1];
+typedef char CCObject_plot_at_0x2C4[offsetof(CCObject, plot) == 0x2C4 ? 1 : -1];
+typedef char CCObject_previousCommand_at_0x2C8[offsetof(CCObject, previousCommand) == 0x2C8 ? 1 : -1];
 typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];

@@ -1,4 +1,5 @@
 #include "../../include/ItemPossessor.h"
+#include "../../include/CCItem.h"
 
 extern unsigned int g_inventoryFlags;
 
@@ -69,7 +70,7 @@ ItemMove ItemPossessor::TakeItemsByTag(void* tag, int count)
 {
     if (GetItemLocation() != 0) {
         ItemLocation* loc = GetItemLocation();
-        return loc->TakeByTag(tag, count);
+        return loc->RemoveByTag(*static_cast<const ECBase::ECString*>(tag), count);
     }
     return ItemMove();
 }
@@ -80,7 +81,7 @@ int ItemPossessor::CountItemsByTag(void* tag)
 {
     if (GetItemLocation() != 0) {
         ItemLocation* loc = GetItemLocation();
-        return loc->CountByTag(tag);
+        return loc->CountByTag(*static_cast<const ECBase::ECString*>(tag));
     }
     return 0;
 }
@@ -178,7 +179,7 @@ ItemMove ItemPossessor::MoveItemListIn(void* items)
     ItemMove r;
     ItemLocation* loc = GetItemLocation();
     if (loc != 0) {
-        r = ItemLocation::MoveItemList(items, loc);
+        r = ItemLocation::MoveItemList(*static_cast<ECBase::ECDynArray<CCItem*>*>(items), loc);
     }
     return r;
 }

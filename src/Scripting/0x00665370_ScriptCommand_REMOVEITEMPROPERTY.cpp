@@ -1,11 +1,6 @@
+#include "CCItem.h"
 #include <windows.h>
 
-class CCItem {
-public:
-    int pad0[0x4a8 / 4];
-    unsigned int wearerId;
-    void RemoveProperty(int propertyId);
-};
 
 class CCCreature {
 public:

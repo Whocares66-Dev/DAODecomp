@@ -1,6 +1,5 @@
 #include <new>
 #include "CRules.h"  // verified class header (tools/adopt.py)
-#define ITEMMOVE_EXTERNAL_LOCATION_TYPES
 #include <ItemMove.h>
 
 namespace SmartData {

@@ -1,17 +1,8 @@
 #include <string.h>
-#include "CItem.h"
+#include "CCItem.h"
 #include "DirtyFlaggable.h"
 
-namespace SmartData {
-template<class T>
-class Attribute {
-public:
-    int pad0[4];
-    T Get();
-};
-}
-
-class CCItem;
+#include "SmartData/Attribute.h"
 class CCCreature {
 public:
     bool CanEquipItemInSlot(CCItem* item, int slot, unsigned char* reason);
@@ -27,14 +18,6 @@ public:
 
 #include "Stub.h"
 
-class CCItem {
-public:
-    int pad0[0x440 / 4];
-    CItem item;
-    int pad4A8[(0x630 - 0x4A8) / 4];
-    Stub unk630;
-};
-
 struct SlotIndex {
     unsigned value;
 };
@@ -43,28 +26,29 @@ struct KeyPair {
     unsigned set;
 };
 
-struct ItemLocationKey { int index, group; KeyPair position; int extra[2]; };
+// the key as this function builds it, stores in the exe's order (ItemLocationKey's constructor stores in another)
+struct FoundKey { int index, group; KeyPair position; int extra[2]; };
 class Equipment {
 public:
     int pad0[4];
     SmartData::Attribute<unsigned int> activeWeaponSet;  // +0x10
     CCCreature* owner;                                   // +0x20
     SlotItemLocation slots;                              // +0x24
-    ItemLocationKey FindLocationFor(CCItem* volatile item);
+    FoundKey FindLocationFor(CCItem* volatile item);
 };
 
 // FUNCTION: 0x00797EC0
-ItemLocationKey Equipment::FindLocationFor(CCItem* volatile item)
+FoundKey Equipment::FindLocationFor(CCItem* volatile item)
 {
-    ItemLocationKey key;
+    FoundKey key;
     unsigned weaponSet;
     if (owner) {
         unsigned slot = 0;
         bool found = false;
         while (!found && slot < slots.count) {
             CCItem* equippedItem = slots.ItemIn(slot);
-            if (equippedItem && equippedItem->unk630.GetByte_0xC()) {
-                if (slot == 0 && equippedItem->item.IsTwoHanded())
+            if (equippedItem && equippedItem->irremovable.Get()) {
+                if (slot == 0 && equippedItem->IsTwoHanded())
                     ++slot;
             } else if (owner->CanEquipItemInSlot(item, slot, 0)) {
                 found = true;
