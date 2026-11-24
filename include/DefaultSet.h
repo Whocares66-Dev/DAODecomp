@@ -19,8 +19,36 @@ public:
     // `DefaultSet(T defaultValue) : defaultValue(new T(defaultValue)) {}` and `~DefaultSet() { delete defaultValue; }`.
     explicit DefaultSet(T defaultValue);
     ~DefaultSet();
-    void Begin(Iterator& i);
-    void Next(Iterator& i);
+    const T& Begin(Iterator& i);
+    const T& Next(Iterator& i);
     Set set;          // +0x00
     T* defaultValue;  // +0x0C
 };
+
+// Begin 0x006AD480 / Next 0x006AD4D0 (one body each for every 4-byte T): defined here, out of class and not inline,
+// so they stay out-of-line calls but their bodies are visible to callers. A caller's iterator pair whose address goes
+// to them then does not escape, and its words are read when needed and kept in registers (FetchResults 0x00822E20;
+// dev/2026-11-24-pattern-RI.md).
+template<class T> const T& DefaultSet<T>::Begin(Iterator& i)
+{
+    if (set.empty()) {
+        i.second = false;
+        return *defaultValue;
+    }
+    i.first = set.begin();
+    i.second = true;
+    return *i.first;
+}
+
+template<class T> const T& DefaultSet<T>::Next(Iterator& i)
+{
+    if (i.second) {
+        ++i.first;
+        if (i.first == set.end()) {
+            i.second = false;
+        } else {
+            return *i.first;
+        }
+    }
+    return *defaultValue;
+}

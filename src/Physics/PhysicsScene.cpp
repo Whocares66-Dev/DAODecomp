@@ -35,7 +35,9 @@ void __cdecl DestroyShapeUserRecord(NxShape* shape);
 
 // the exe calls the iterator pair's default constructor out of line (0x005389F0, one body for the set iterators)
 namespace std {
-template<> pair<set<Physics::PhysicsActor*>::const_iterator, bool>::pair();
+template<> __declspec(noinline) pair<set<Physics::PhysicsActor*>::const_iterator, bool>::pair() : first(), second()
+{
+}
 }
 
 // The CRT registers the filter's destructor at startup. Its vptr is already present in the data image before any
@@ -97,20 +99,14 @@ void Physics::PhysicsScene::FetchResults()
         if (substeps != 0) {
             controllerManager->updateControllers();
             DefaultSet<PhysicsActor*>::Iterator it;
-            dynamicActors.Begin(it);
-            while (it.second != false) {
-                PhysicsActor* actor;
-                if (it.second) {
-                    DefaultSet<PhysicsActor*>::Set::const_iterator current = it.first;
-                    actor = *current;
-                } else {
-                    actor = *dynamicActors.defaultValue;
-                }
+            for (dynamicActors.Begin(it); it.second; dynamicActors.Next(it)) {
+                // the value the walk is at: the set's element while the pair is valid, else the default (the
+                // exe tests the flag once for both and keeps the element's address)
+                PhysicsActor* const& actor = it.second ? *it.first : *dynamicActors.defaultValue;
                 ISimulatableNode* node = static_cast<ISimulatableNode*>(actor->GetUnk1C());
                 if (node != 0) {
                     node->MarkPhysicsMoved();
                 }
-                dynamicActors.Next(it);
             }
             for (unsigned int i = 0; i < nxScene->getNbCloths(); ++i) {
                 NxCloth* cloth = nxScene->getCloths()[i];
