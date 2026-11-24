@@ -1,17 +1,6 @@
 #pragma once
+#include "Multithreading/Task.h"
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float) = 0;
-    virtual Task* RemoveFromQueue(void*);
-    virtual int GetStageCount();
-    int pad4[5];
-};
-}
 
 namespace Eclipse {
 class InitializeTask : public Multithreading::Task {

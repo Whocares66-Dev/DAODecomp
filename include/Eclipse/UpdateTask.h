@@ -1,20 +1,12 @@
 #pragma once
+#include "Multithreading/Task.h"
 
-namespace Multithreading {
-class Task {
-public:
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float unused) = 0;
-    virtual Task* RemoveFromQueue(void* owner);
-    virtual int GetStageCount();
-    int unk4, unk8, unkC, unk10, unk14;
-};
-}
 
 namespace Eclipse {
 class UpdateTask : public Multithreading::Task {
 public:
+    // inline: EclipseGame::Run 0x00410C81 calls Task::Task(1), stores the vftable 0x00ADE240, clears +0x18
+    UpdateTask() : Multithreading::Task(1) { flag18 = 0; }
     virtual int Execute(float step);  // override slot 2, matched, 0x00413310
     virtual const char* GetName();  // new slot 5, matched, 0x00402790
     unsigned char flag18;  // +0x18 own, 2 files

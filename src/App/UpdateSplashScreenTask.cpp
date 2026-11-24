@@ -20,5 +20,5 @@ int UpdateSplashScreenTask::Execute(float dt)
     delete (Multithreading::Task*)this;
     return 3;
 }
-UpdateSplashScreenTask* CreateUpdateSplashScreenTaskForVtable() { return new UpdateSplashScreenTask; }
+UpdateSplashScreenTask* CreateUpdateSplashScreenTaskForVtable() { return new UpdateSplashScreenTask(0); }
 

@@ -2,14 +2,7 @@
 
 #include "Multithreading/ThreadManager.h"
 
-#pragma push_macro("Task")
-#define Task UpdateTaskHeaderTask
-#pragma push_macro("Eclipse")
-#define Eclipse Eclipse {} __pragma(pop_macro("Task")) __pragma(pop_macro("Eclipse")) namespace Eclipse
-// Supply the inline constructor omitted from UpdateTask.h.
-#define flag18 flag18; UpdateTask() : Multithreading::Task(1), flag18(0) {}
-#include <Eclipse/UpdateTask.h>
-#undef flag18
+#include "Eclipse/UpdateTask.h"
 
 namespace Eclipse {
 class PlatformWin32 {

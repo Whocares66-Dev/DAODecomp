@@ -1,14 +1,6 @@
 #pragma once
+#include "Math/Vector4f.h"
 
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vector4f() : x(0), y(0), z(0) {}
-};
-}
 
 class CCArea;
 

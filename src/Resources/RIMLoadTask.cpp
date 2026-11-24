@@ -23,7 +23,7 @@ ECResMan::RIMLoadTask::RIMLoadTask(void* source, int a, int b)
 
 // From src/Resources/0x004C8520_ECResMan_RIMLoadTask_Execute.cpp
 // FUNCTION: 0x004C8520
-int ECResMan::RIMLoadTask::Execute(void* arg)
+int ECResMan::RIMLoadTask::Execute(float)
 {
     ResMan* r = Manager();
     r->FinishRimLoad(this->source, this->a, this->b);

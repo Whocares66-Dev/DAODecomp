@@ -1,15 +1,6 @@
 #pragma once
+#include "Multithreading/Task.h"
 
-namespace Multithreading {
-class Task {
-public:
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float unused) = 0;
-    virtual Task* RemoveFromQueue(void* owner);
-    virtual int GetStageCount();
-};
-}
 
 class SplashSubobject {
 public:
@@ -25,7 +16,8 @@ public:
 
 class UpdateSplashScreenTask : public Multithreading::Task {
 public:
+    // inline: 0x0040E8CE calls Task::Task(2), stores the vftable 0x00ADE120, then the splash object at +0x18
+    UpdateSplashScreenTask(SplashSubobject* s) : Multithreading::Task(2), splash(s) {}
     virtual int Execute(float dt);  // override slot 2, matched, 0x00401ED0
-    int pad4[5];
     SplashSubobject* splash;
 };
