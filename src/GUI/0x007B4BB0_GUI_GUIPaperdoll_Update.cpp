@@ -5,13 +5,11 @@
 #include "GUI/GUIPaperdoll/Command.h"  // verified class header (tools/adopt.py)
 #undef Finish
 #define NormalizedOrXAxis(...) NormalizedOrXAxis(__VA_ARGS__); static Math::Vector4f* __cdecl Lerp(Math::Vector4f* out, Math::Vector4f* a, Math::Vector4f* b, float t)
-#define NormalizedXYZ(...) NormalizedXYZ(__VA_ARGS__); static float __cdecl DistanceSquared(const Vector4f* a, const Vector4f* b)
 #define Negate() Negate(); static Quaternion* __cdecl Slerp(void* out, Quaternion* a, Quaternion* b, float t)
 namespace Math { class Vector4f; }
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 #undef NormalizedOrXAxis
-#undef NormalizedXYZ
 #undef Negate
 
 extern "C" int __cdecl rand(void);

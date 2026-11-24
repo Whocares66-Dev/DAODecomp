@@ -9,6 +9,8 @@
 #define PhysicsObject NodePhysicsObject
 #define Quaternion NodeQuaternion
 #define Object NodeOwner
+#include "Math/Vector4f.h"
+namespace NodeMath { using ::Math::Vector4f; }
 #define Math NodeMath
 #include "GraphicsStructures/ObjectNode.h"
 #undef Math
