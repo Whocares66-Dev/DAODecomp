@@ -39,13 +39,11 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #undef Mutex
 #undef ECBase
 #undef std
-#define Mutex TextureMutex
 #define SynchSafePointerListBase TextureListBase
 #define SynchSafePointerList TextureList
 #include "Graphics/Texture.h"
 #undef SynchSafePointerList
 #undef SynchSafePointerListBase
-#undef Mutex
 #include "ResourceHandle.h"
 
 class String { public: ResourceStrings::wstring ToLowerAscii(); };
