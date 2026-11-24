@@ -36,12 +36,12 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
         MaterialArtParameter* param = params[--idx];
         void* name = param->GetName();
         if (param->GetType() == 0) {
-            if (!HasTextureParameter(name) && param->HasDefault()) {
+            if (!HasTextureParameter(name) && param->IsDefault()) {
                 SetTextureParameterByName(name, static_cast<MaterialArtTexture*>(param)->GetDefaultName());
             }
         } else if (param->GetType() == 1) {
             if (!HasFloatParameter(name)) {
-                if (param->HasDefault()) {
+                if (param->IsDefault()) {
                     const float* value = static_cast<const float*>(static_cast<MaterialArtFloat*>(param)->GetValuePointer());
                     SetFloatParameter(name, *value);
                 } else {
@@ -50,7 +50,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             }
         } else if (param->GetType() == 2) {
             if (!HasVector4Parameter(name)) {
-                if (param->HasDefault()) {
+                if (param->IsDefault()) {
                     ECBase::ECDynArray<Math::Float4>* values =
                         static_cast<ECBase::ECDynArray<Math::Float4>*>(static_cast<MaterialArtVector4f*>(param)->GetValuePointer());
                     if (values->Count() == 1)
@@ -63,7 +63,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             }
         } else if (param->GetType() == 3) {
             if (!HasVector4ArrayParameter(name)) {
-                if (param->HasDefault()) {
+                if (param->IsDefault()) {
                     MaterialArtVector4f* vectorParam = static_cast<MaterialArtVector4f*>(param);
                     ECBase::ECDynArray<Math::Float4>* values =
                         static_cast<ECBase::ECDynArray<Math::Float4>*>(vectorParam->GetValuePointer());
@@ -82,7 +82,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             }
         } else if (param->GetType() == 5 && !HasMatrixParameter(name)) {
             void* matrix;
-            if (param->HasDefault())
+            if (param->IsDefault())
                 matrix = static_cast<MaterialArtMatrix4x4f*>(param)->GetValuePointer();
             else
                 matrix = Math::Matrix4x4f::GetIdentity();

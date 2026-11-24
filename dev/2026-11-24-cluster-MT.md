@@ -129,3 +129,64 @@ MaterialTextureParam declarations are the files' existing ones).
 
 0x004ECF60 (the default-flag getter, `mov al,[ecx+4]`) is called non-virtually by MaterialObject::ApplyParamDefaults
 0x005028C0 at 0x005029A6, 0x00502A02, 0x00502AB9 and 0x00502B6C.
+
+## MT3 (continuation)
+
+### The restored source file
+`src/Rendering/MaterialBuilderXML2.cpp` is the builder's translation unit, 0x00508D50..0x0050D8F0, in address order
+(tools/tu_extent.py shows the Temp classes' and MaterialBuilderXML2's functions interleaved over the whole range, so
+it was one object). It replaces 18 per-class files and the builder's FindParamSet, destructor and TakeResult files,
+which still carried a private vector, wstring and SynchSafePointer; those three are rewritten on the real header and
+match. Map<unsigned int, void*>::ValueOrDefault 0x0050B4D0 sits in the range ("defined here"): its body is now
+defined in this file (it matches) and its stand-in file src/Core/0x0050B4D0_Map_ValueOrDefault.cpp is gone.
+88 functions, 86 MATCH.
+
+Still outside the file (each in the range, so they belong in it once their headers are real):
+- MaterialLogicTemp.cpp (6 functions): it reaches MaterialLogicBlock.h, which defines its own ECBase::ECDynArray and
+  Stub, and MaterialSemantic.h carries a second copy of MaterialLogicBlock. Settling MaterialLogicBlock (its own unit
+  MaterialLogicBlock.cpp has a fake array view too) comes first.
+- The constructor 0x0050C670: it needs XMLBuilderBase's static callbacks, and XMLParser2/XMLBuilderBase.h defines
+  its own IBuilder (void* signatures), which clashes with the real XMLParser2/IBuilder.h. ScaleformAtlasReader.h,
+  SimpleXMLBuilder.h and MaterialObjectBuilderXML2.h carry more copies: an XMLBuilderBase cluster of its own.
+- The in-range COMDATs ECDynArray<MaterialBuilderTemp*>::At 0x0050AD70, ECDynArray<?>::Back 0x0050B5A0 and
+  ECDynArray<void*>::RemoveAtSwap 0x0050BA70 keep their own (stand-in) files for now.
+
+### The three worse functions
+- MaterialPassTemp::ReadAttributes 0x00509090 now MATCHES (name-only on master): `effect = static_cast<const
+  ECString&>(text)` converts at the assignment (the exe recomputes the temporary's address for operator=); the
+  explicit `ECString(text)` reuses the constructor's eax and takes another slot.
+- AddParam 0x0050BD20 and AddInternalParam 0x0050BE00 still differ (191 / 196; MATCH on master through a private map
+  whose find result the insert pair aliased). Findings: the exe passes TryFind's key as a temporary in the dead
+  `fromSet` slot and hoists both branches' argument pushes above the branch (`TryFind((int)nameId)`, an int-to-unsigned
+  conversion, reproduces the first 0x57 bytes, but there is no evidence nameId is signed, so it is not kept); the
+  found value is kept in ebp with a copy passed to IndexOf; the exe's frame is 4 bytes larger, with the find result
+  below the insert result. Making ValueOrDefault's body visible did not change them. Recorded exceptions.
+
+### MT2's unusual declarations, reviewed
+- `throw()` on MaterialUnknownTemp's and MaterialLogicTestTemp's constructors: removed. With their bodies in the
+  same file (0x0050AC70, 0x0050A2A0) the compiler knows they cannot throw, and StartElement still matches.
+- `__declspec(noalias)` on the out-of-line vector<unsigned int>::push_back: still needed. Without it StartElement
+  scores 258 (the new expressions' cleanup-state stores move). Kept, with that as its only evidence; the original's
+  form for this is not found.
+- push_back through vector<unsigned int> (ECDynArray::Add): kept; the exe calls the one folded body the library names
+  vector<unsigned int>::push_back, and the value as an unsigned temporary shares the new expression's slot.
+
+### Other changes
+- XMLParser2::IBuilder's destructor is inline (`virtual ~IBuilder() {}`): ~MaterialBuilderXML2 0x0050C740 stores
+  IBuilder's vftable itself at 0x0050C79F with no call. 0x0057F970 is the link's out-of-line copy (IBuilder.cpp keeps
+  the annotation with no body, as IMemoryFootprint.cpp does). The inline workarounds in MaterialStateBuilderXML2.cpp,
+  SQProgramBuilderXML2.cpp and FontBuilderXML2.h are gone.
+- MaterialTextureParam::Create 0x00510660 declared on the real MaterialTextureParamRef.h (the private copy is gone).
+- `#undef FindResource` after the includes: MaterialTechnique.h includes <windows.h>, whose macro renames
+  FrameBufferEffect::FindResource.
+
+### For addr-lib-agent (the coordinator's two questions)
+1. Material +0x40, Multithreading::SynchSafePointerListBase, is 0x38 bytes. Its constructor 0x004FA3D0 stores the
+   vftable at +0 (0x004FA3FD), builds the holder array at +4 (ECDynArray(unsigned) 0x0040D610 on esi+4, 0x10 bytes),
+   leaves +0x14 for the strong count, and builds the Mutex at +0x18 (0x004FA40C lea ecx,[esi+0x18]; call
+   Mutex::Mutex 0x004CB280). The Mutex is 0x20 bytes: a 0x18-byte critical section, lockCount at +0x18
+   (0x004CB297 mov dword ptr [esi+0x18],0) and the recursive byte at +0x1C (0x004CB294 mov byte ptr [esi+0x1c],al),
+   padded to 4. So the list base ends at 0x18 + 0x20 = 0x38, and Material at 0x40 + 0x38 = 0x78 (its size). The
+   undefined byte(s) at +0x35..+0x37 of the list base are the Mutex's padding after `recursive`.
+2. 0x004ECF60: our MaterialArtParameter.h called it `HasDefault()` (bool, `mov al,[ecx+4]`); renamed to `IsDefault()`
+   to follow addr-lib's `Graphics::MaterialArtParameter::IsDefault` (ApplyParamDefaults 0x005028C0 still matches).
