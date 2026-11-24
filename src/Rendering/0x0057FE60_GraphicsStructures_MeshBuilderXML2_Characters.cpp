@@ -1,23 +1,14 @@
 #include "GraphicsStructures/StreamDataXMLBuilder.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 void* __cdecl memset(void* dst, int value, unsigned int count);
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
-namespace std {
-template<class T> struct vector {
-    int pad[3];
-};
-template<> struct vector<GraphicsStructures::XMLBuilder*> {
-    int pad[3];
-    GraphicsStructures::XMLBuilder** back();
-};
-}
 
 namespace GraphicsStructures {
 class MeshBuilderXML2 {
 public:
     int pad0[7];
-    std::vector<XMLBuilder*> unk1C;
-    int pad28;
+    ECBase::ECDynArray<XMLBuilder*> unk1C;
     bool unk2C;
     int pad30[4];
     void Characters(const wchar_t* text, int length);
@@ -28,8 +19,8 @@ public:
 void GraphicsStructures::MeshBuilderXML2::Characters(const wchar_t* text, int length)
 {
     if (!unk2C) {
-        if ((*unk1C.back())->unk4 == 4) {
-            StreamDataXMLBuilder* b = static_cast<StreamDataXMLBuilder*>(*unk1C.back());
+        if ((unk1C.Back())->unk4 == 4) {
+            StreamDataXMLBuilder* b = static_cast<StreamDataXMLBuilder*>(unk1C.Back());
             int need = b->unk44 + length;
             if (b->unk48 <= (unsigned int)need + 1) {
                 unsigned int cap = (unsigned int)need * 2 + 2;
