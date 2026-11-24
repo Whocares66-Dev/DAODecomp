@@ -19,9 +19,9 @@ class ObjectNodeLight : public ObjectNode, public ILight {
 public:
     ObjectNodeLight(void* owner, void* blueprint);
     virtual ~ObjectNodeLight();
-    virtual void GetKind();
-    virtual int GetExportValue(int a0, int a1);
-    virtual void SetRoom(CRoom* r);
+    virtual int GetKind();
+    virtual void* GetExportValue(int a0, unsigned char* a1);
+    virtual void SetRoom(void* r);
     virtual void _purecall() = 0;
     virtual void RefreshBrightness();
     virtual void MarkPriority();

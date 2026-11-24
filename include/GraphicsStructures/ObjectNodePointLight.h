@@ -22,7 +22,7 @@ class ObjectNodeLight : public ObjectNode, public ILight {
 public:
  ObjectNodeLight(void*,void*); virtual ~ObjectNodeLight();
  virtual void Score(PositionRef, float, int, int); virtual void RefreshBrightness();
- virtual void GetKind(); virtual void* GetExportValue(int, unsigned char*); virtual void SetRoom();
+ virtual int GetKind(); virtual void* GetExportValue(int, unsigned char*); virtual void SetRoom(void*);
  virtual void GetMemoryFootprint(int*,int*); virtual void MarkPriority(); virtual void GetPosition(float*); virtual void* GetName(); virtual void vf10(); virtual void Get();
  void Color(float*); bool PassesRoomTest(int);
  float score; void* room; int affectDomain; int mmhId; bool priority; bool canBeOccluded; char useVariationTint; unsigned char version;

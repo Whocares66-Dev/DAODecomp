@@ -11,14 +11,14 @@ class ILight { public: virtual ~ILight(); virtual void MarkPriority(); virtual v
 class ObjectNodeLight : public ObjectNode, public ILight {
 public:
     ObjectNodeLight(void*, void*); virtual ~ObjectNodeLight();
-    virtual int GetExportValue(); virtual void Score(float*, int, int, int); virtual void SetRoom(); virtual void RefreshBrightness();
+    virtual void* GetExportValue(int, unsigned char*); virtual void Score(float*, int, int, int); virtual void SetRoom(void*); virtual void RefreshBrightness();
     bool PassesRoomTest(int);
     float score; char pad188[0x18];
 };
 class ObjectNodeLightProbe : public ObjectNodeLight {
 public:
     ObjectNodeLightProbe(void*, void*); virtual ~ObjectNodeLightProbe();
-    virtual int GetExportValue(); virtual void Score(float*, int, int, int);
+    virtual void* GetExportValue(int, unsigned char*); virtual void Score(float*, int, int, int);
     virtual void GetMemoryFootprint(int*, int*); virtual void vf10();
     void* GetEnvMapHandle(); float* GetIrradianceRed(); float* GetIrradianceGreen(); float* GetIrradianceBlue();
 };
