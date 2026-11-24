@@ -27,13 +27,12 @@ void GraphicsStructures::Object::ReleaseContents(void* object)
                 delete o->physicsObject;
             }
             o->physicsObject = 0;
-            ObjectNode* node = o->rootNode;
-            node->~ObjectNode();
+            o->rootNode->~ObjectNode();
             if (o->rootNode != 0) {
                 delete o->rootNode;
             }
             o->rootNode = 0;
-            b->SetFlagBits(2);
+            o->SetFlagBits(2);
         }
     }
 }

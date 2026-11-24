@@ -70,11 +70,6 @@ public:
 };
 }
 
-namespace Core {
-class VectorRangeBase { public: void GetVectorRange(void**,void**); };
-class Vector { public: template<class T> void VectorRemoveValue(T&); };
-struct VectorStub { void VectorRemoveValue(void* const&); };
-}
 namespace Physics {
 class PhysicsObject;
 #define DAO_PHYSICS_OBJECT_SCENE_DECLARED
