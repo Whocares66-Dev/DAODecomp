@@ -1,19 +1,6 @@
+#include "ECBase/ECDynArray.h"
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-};
-template<class T> class vector {
-public:
-    static T s_default;
-};
-template<class T> class list {
-public:
-    void remove(const T* value);
-};
-}
 
 class Core {
 public:
@@ -70,7 +57,7 @@ void ECResMan::ResMan::UnindexSourceByType(Source* source) {
             count = (source->end - source->begin);
         }
         for (unsigned i = 0; i < count; ++i) {
-            const std::wstring* name = i < (source->begin ? (unsigned)(source->end - source->begin) : 0) ? source->begin + i : &std::vector<std::wstring>::s_default;
+            const std::wstring* name = i < (source->begin ? (unsigned)(source->end - source->begin) : 0) ? source->begin + i : &ECBase::ECDynArray<std::wstring>::s_default;
             stdext::hash_map<std::wstring, int>::PairResult r = typeMap.find_pair(name);
             if (r.found) {
                 void* const node = r.node;

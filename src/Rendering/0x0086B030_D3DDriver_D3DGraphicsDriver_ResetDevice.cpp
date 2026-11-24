@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 // Each header carries a partial declaration of the driver used by its class.
 #define D3DGraphicsDriver ResetableDriverView
@@ -16,12 +17,6 @@ extern "C" void _ReadWriteBarrier();
 
 namespace D3DDriver { class D3DGraphicsDriver; }
 
-namespace std {
-template<> class vector<D3DDriver::D3DResetable*> {
-public:
-    static D3DDriver::D3DResetable* s_default;
-};
-}
 
 
 
@@ -150,7 +145,7 @@ public:
     __forceinline int ResetableCount() { return first == 0 ? 0 : ((int)last - (int)first) >> 2; }
     __forceinline D3DResetable** ResetableAt(unsigned i)
     {
-        D3DResetable** q = first; if (q) { unsigned n=last-q; if (i < n) { _ReadWriteBarrier(); return q+i; } } return &std::vector<D3DResetable*>::s_default;
+        D3DResetable** q = first; if (q) { unsigned n=last-q; if (i < n) { _ReadWriteBarrier(); return q+i; } } return &ECBase::ECDynArray<D3DResetable*>::s_default;
     }
 
     char pad0[0xfc];
