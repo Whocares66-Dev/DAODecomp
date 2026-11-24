@@ -48,7 +48,7 @@ GRefCountBaseImpl* FUN_00960450(int a, unsigned b, FontProvider* source, FUN_009
         if (font) font->pRefCountImpl->pRelease(font, 0);
     } else result = FUN_0090B860(&value.state);
     if (value.state == 1) value.owner->Release();
-    else if (value.state >= 2) static_cast<FontResourceAPI::RefOps*>(value.owner->unk8)->release(value.owner, 0);
+    else if (value.state >= 2) ((GRefCountBaseImpl*)(void*)value.owner)->Release();
     if (handle.ops) handle.ops->Release(handle.value);
     return result;
 }
