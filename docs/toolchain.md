@@ -151,7 +151,7 @@ These versions and builds were confirmed by byte matching. Every build and every
 
 ## 5. The whole-program build (measuring link)
 
-Which units the game compiled `/GL` is open. Compiling the whole engine `/GL` and linking `/LTCG` breaks about half of the per-file matches (measured 2026-11-23, dev/2026-11-23-ltcg-link.md), so most units were compiled without `/GL`; the custom conventions found in the exe point to a subset. Two tools build and link the whole tree, for measurement:
+No unit was compiled `/GL`: compiling the engine `/GL` breaks per-file matches (dev/2026-11-23-ltcg-link.md), and the exe's custom register conventions are all local to one object file, as VC8 makes them per file (dev/2026-11-24-gl-subset.md). The `ltcg` mode stays as a measuring tool. Two tools build and link the whole tree, for measurement:
 
 - `python tools/link/build_objs.py [--set plain|gl|both] [--jobs 12]` compiles every `src` unit with its own flags
   (the game's, or the unit's `// FLAGS:` line) into `build/link/plain/objs/` (per file, through `daocheck.py --keep`,
