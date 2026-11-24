@@ -1,92 +1,22 @@
 #pragma once
 
+#include <string>
 #include <vector>
 #include <xmmintrin.h>
 
 #include "Gff4/StructReader.h"
-
-namespace ECBase {
-class ECString;
-template<class T> class ECDynArray : public ::std::vector<T> {
-public:
-    using ::std::vector<T>::_Myfirst;
-    using ::std::vector<T>::_Mylast;
-    ECDynArray(unsigned int n) : ::std::vector<T>(n) {}
-    void DeleteAll(bool freeStorage);
-    void RemoveAt(unsigned int index);
-    void _Tidy(char built);
-    static T s_default;
-    static __forceinline T& At(::std::vector<T>& values, unsigned int i) {
-        if (i < values.size()) return values[i];
-        return s_default;
-    }
-    __forceinline T& operator[](unsigned int i) { return At(*this, i); }
-};
-}
+#include "ECBase/ECDynArray.h"
+#include "Math/Vector4f.h"
+#include "Quaternion.h"
+#include "CutscenePlayer.h"
+#include "EC/Cutscene/Curve.h"
 
 class CAppearance;
-struct __declspec(align(16)) Vec4 { float x, y, z, w; };
-struct Quaternion {
-    float x, y, z, w;
-    static void* RotateVector(void* out, void* q, void* v);
-    static Quaternion* FromYawPitchRoll(Quaternion*, float, float, float);
-    static Quaternion* Multiply(Quaternion*, const Quaternion&, const Quaternion&);
-};
 namespace FacialAnimation { class FacialAnimationPlayer; }
-namespace EC { namespace Cutscene { class Actor; } }
-
-class Conversation;
-namespace Gff4 { class Block; }
-struct CutscenePlayer {
-    bool LoadSoundProject(const ::std::basic_string<wchar_t>&);
-    int pad0;
-    float fps;
-    float firstSkipTime;
-    float clock;
-    char pad10[0x94 - 0x10];
-    int state;
-    int pad98[2];
-    Vec4 stagePosition;
-    Vec4 stageOrientation;
-    char padC0[0x118 - 0xc0];
-    unsigned char field_0x118;
-    bool playedThrough;
-    char pad11A[4];
-    unsigned char field_0x11e;
-    char pad11F[0x15c - 0x11f];
-    ::std::basic_string<wchar_t> blendtreeName;
-    char pad178[0x190 - 0x178];
-    ::std::vector<float> skipTimes;
-    char pad1A0[0x1b4 - 0x1a0];
-    bool skipped;
-    char pad1B5[0x1c8 - 0x1b5];
-    ECBase::ECDynArray<EC::Cutscene::Actor*> actors;
-    EC::Cutscene::Actor* activeCamera;
-    char pad1DC[0x22c - 0x1dc];
-    EC::Cutscene::Actor* henchmanActor;
-    unsigned int* henchmanActions;
-    Gff4::Block* henchmanActions1;
-    unsigned int henchmanActions2;
-    Conversation* conversation;
-    char pad240[0x250 - 0x240];
-    void ApplyHenchmanActions();
-    EC::Cutscene::Actor* FindActorJumpedToPlaceAt(const ECBase::ECString&, float);
-    EC::Cutscene::Actor* FindActorById(int);
-};
+namespace Graphics { class IBaseObject; }
+namespace ECBase { class ECString; }
 
 namespace EC { namespace Cutscene {
-class Curve {
-public:
-    Curve(void*);
-    float ValueAt(float);
-    float SlopeAt(float);
-    int pad0;
-    struct Vertices {
-        int* count;
-        bool HasKeys() const { return count && *count > 0; }
-    } vertices;
-    char pad08[0x2c - 8];
-};
 class LookAt;
 class Creature;
 class __declspec(align(16)) Actor {
@@ -134,11 +64,19 @@ public:
     FacialAnimation::FacialAnimationPlayer* GetFacialAnimationPlayer();
     void* GetStagePlacePosition(void* out, void* placeTag);
     bool SnapToWalkmesh(float* position);
-    Vec4 GetPosition();
-    Vec4* GetStageLocalPosition(Vec4*);
+    void Advance(float dt, float t, bool flag);                     // 0x007DA1E0
+    void UpdateBetweenCategories(int fromCategory, int toCategory, float t);
+    Graphics::IBaseObject* GetModelHandle();                        // 0x007D0640
+    float* GetStageLocalOrientation(float* out);                    // 0x007CF6F0
+    void SetModelPlace(Math::Vector4f* position, unsigned char flag);  // 0x007CF450
+    void SetOrientation(const Quaternion& orientation, bool flag);  // 0x007CDDE0
+    class ModelHandle;
+    class HookItem;
+    Math::Vector4f GetPosition();
+    Math::Vector4f* GetStageLocalPosition(Math::Vector4f*);
     float* GetStageLocalPosition(float*);
-    void SetStagePlace(const Vec4*, int);
-    void SetStageLocalOrientation(float*, int);
+    void SetStagePlace(const Math::Vector4f*, int);
+    void SetStageLocalOrientation(const Quaternion& orientation, int storeBase);  // 0x007CF6B0
     void SetLightColor(float*);
     void SetLightRadius(float);
     void SetLightIntensity(float);
@@ -171,8 +109,8 @@ public:
         Actor* actor;
         bool firstFrame;
         char pad15[3];
-        std::vector<Curve*> curves;
-        __forceinline Curve*& CurveAt(unsigned int i) { return ECBase::ECDynArray<Curve*>::At(curves, i); }
+        ECBase::ECDynArray<Curve*> curves;
+        __forceinline Curve*& CurveAt(unsigned int i) { return curves[i]; }
     };
     Action* CreateAction(Gff4::StructReader*);
     struct Position { float x, y, z, w; };

@@ -57,7 +57,7 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
     unsigned idx = 0;
     while (true) {
         if (idx >= curves.size()) break;
-        if (CurveAt(idx)->vertices.HasKeys() && unk28) {
+        if (CurveAt(idx)->HasVertices() && unk28) {
             SoundParamInfo info;
             float v = EvalCurve(idx, (volatile float&)tLocal);
             if (unk28->GetParameterInfoByIndex(idx, &info)) {
@@ -95,7 +95,7 @@ EC::Cutscene::Actor::ActionSound::~ActionSound()
     if (unk28 != 0) {
         void* local = unk28;
         Emitter* em = reinterpret_cast<SoundEmitter*>(actor->soundEmitterStorage);
-        em->instances.VectorRemoveValue(local);
+        em->instances.RemoveValue(local);
         if (actor->player->skipped == 0) {
             unk28->PinProject(true);
         } else {

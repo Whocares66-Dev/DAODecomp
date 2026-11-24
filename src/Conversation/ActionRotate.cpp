@@ -7,9 +7,8 @@ void EC::Cutscene::Actor::ActionRotate::Update(float dt, float tLocal)
     float yaw = EvalCurve(0, tLocal);
     float pitch = EvalCurve(1, tLocal);
     float roll = EvalCurve(2, tLocal);
-    Quaternion local;
     Quaternion r;
-    actor->SetStageLocalOrientation((float*)Quaternion::Multiply(&r, actor->originOri, *Quaternion::FromYawPitchRoll(&local, yaw, pitch, roll)), 1);
+    actor->SetStageLocalOrientation(*Quaternion::Multiply(&r, actor->originOri, Quaternion::FromYawPitchRoll(yaw, pitch, roll)), 1);
 }
 
 // From src/Conversation/0x007DA970_EC_Cutscene_Actor_ActionRotate_ActionRotate.cpp

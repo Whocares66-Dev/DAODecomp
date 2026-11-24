@@ -19,13 +19,13 @@ class Actor::BlendGadRecord {};
 typedef ECBase::ECDynArray<Actor::ClipRecord> ClipArray;
 
 static __forceinline unsigned ClipCount(const ClipArray& clips) {
-    Actor::ClipRecord* first = const_cast<Actor::ClipRecord* volatile&>(clips._Myfirst);
-    return first == 0 ? 0 : (reinterpret_cast<char*>(clips._Mylast) - reinterpret_cast<char*>(first)) / (int)sizeof(Actor::ClipRecord);
+    Actor::ClipRecord* first = const_cast<Actor::ClipRecord* volatile&>(clips.FirstWord());
+    return first == 0 ? 0 : (unsigned)(clips.RawLast() - first);
 }
 
 static __forceinline Actor::ClipRecord& ClipAt(ClipArray& clips, unsigned i) {
     if (i < ClipCount(clips))
-        return static_cast<Actor::ClipRecord* volatile&>(clips._Myfirst)[i];
+        return const_cast<Actor::ClipRecord* volatile&>(clips.FirstWord())[i];
     return Actor::ClipRecord::s_empty;
 }
 
@@ -41,7 +41,7 @@ void EC::Cutscene::Actor::Reset()
     for (; i < ClipCount(records); ++i) {
         RemoveAnimation(&ClipAt(records, i).name, &ClipAt(records, i).desc);
     }
-    clipRecords._Tidy('\0');
+    clipRecords.Clear(false);
     if (usesPose) {
         RemoveAnimation(&treeName, &poseClip);
         RemoveAnimation(&treeName, &transitionClip);
@@ -50,8 +50,8 @@ void EC::Cutscene::Actor::Reset()
         transitionPlaying = false;
         posePlaying = false;
     }
-    blendList._Tidy('\0');
-    extendedList._Tidy('\0');
+    blendList.Clear(false);
+    extendedList.Clear(false);
     for (unsigned k = 0; k < actions.size(); ++k) {
         actions[k]->Reset();
         actions[k]->firstFrame = true;

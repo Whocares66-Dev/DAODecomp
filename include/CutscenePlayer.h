@@ -66,7 +66,9 @@ public:
     unsigned char field_0x11e;        // +0x11E
     char unk11F[0x15C - 0x11F];       // +0x11F (stage speaker, animatic, blend tree)
     std::wstring blendtreeName;       // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
-    char unk178[0x1B4 - 0x178];       // +0x178 (henchman counter, turn offset, skip markers, sound projects, jump target)
+    char unk178[0x190 - 0x178];       // +0x178 (henchman counter, turn offset)
+    ECBase::ECDynArray<float> skipMarkers;  // +0x190 (ActionSkipMarker::ActionSkipMarker 0x007DCCCD adds its start time)
+    char unk1A0[0x1B4 - 0x1A0];       // +0x1A0 (sound projects, jump target)
     bool skipped;                     // +0x1B4
     char unk1B5[0x1C8 - 0x1B5];       // +0x1B5 (preloads)
     ECBase::ECDynArray<EC::Cutscene::Actor*> actors;  // +0x1C8 (AddActor 0x007E0D84 push_back)
