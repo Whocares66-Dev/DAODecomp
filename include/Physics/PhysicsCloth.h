@@ -1,5 +1,6 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#include "Physics/PhysicsScene.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -18,7 +19,6 @@ struct MeshFootprint;
 struct ClothDescription;
 class SimulatableNode { public: virtual void vf00(); virtual void GetTransform(Math::Matrix4x4*); virtual void vf08(); virtual void vf0c(); virtual void release(); };
 #ifndef DAO_PHYSICS_OBJECT_SCENE_DECLARED
-class PhysicsScene { public: char pad0[0x24]; union { void* sceneObject; NxScene* nxScene; }; };
 #endif
 struct ShapeRef { NxShape* ptr; ShapeRef():ptr(0) {} NxShape* Get() const { return ptr; } };
 class PhysicsObject;

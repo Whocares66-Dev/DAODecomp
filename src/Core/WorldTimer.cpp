@@ -25,8 +25,8 @@ double EC::WorldTimer::Update()
         return 0.0;
     }
     unsigned __int64 now = Clock::Microseconds();
-    if ((__int64)now >= (__int64)unk8) {
-        unk10 = (float)((double)(__int64)(now - unk8) / 1000000.0);
+    if ((__int64)now >= (__int64)microseconds) {
+        unk10 = (float)((double)(__int64)(now - microseconds) / 1000000.0);
     }
     float step;
     if ((double)unk10 < (double)0.1f) {
@@ -34,7 +34,7 @@ double EC::WorldTimer::Update()
     } else {
         step = 0.1f;
     }
-    unk8 = now;
+    microseconds = now;
     float dt = timeScale * step;
     unk10 = dt;
     unk18 = unk18 + (double)dt;
@@ -48,7 +48,7 @@ float EC::WorldTimer::SinceUpdate()
     if (frozen) {
         return 0.0f;
     }
-    unsigned __int64 diff = Clock::Microseconds() - unk8;
+    unsigned __int64 diff = Clock::Microseconds() - microseconds;
     union {
         unsigned __int64 q;
         struct {
@@ -79,7 +79,7 @@ void EC::WorldTimer::SetFrozen(bool value)
     }
     if (frozen == true) {
         frozen = false;
-        unk8 = Clock::Microseconds();
+        microseconds = Clock::Microseconds();
     }
 }
 
@@ -323,7 +323,7 @@ EC::WorldTimer::WorldTimer() : EC::ITimer()
 {
     fixedStep = 0;
     SetMinutesPerHour(5);
-    previousWorldMicroseconds = worldMicroseconds = unk8;
+    previousWorldMicroseconds = worldMicroseconds = microseconds;
     SetDateTime(0x53c, 6, 1, 0x17, 0x3b, 0x38, 0, 0);
     timeScale = 1.0f;
     frozen = 0;

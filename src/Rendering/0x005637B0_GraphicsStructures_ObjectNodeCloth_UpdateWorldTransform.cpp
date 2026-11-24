@@ -31,9 +31,7 @@
 #include <NxPhysics.h>
 #include <NxStream.h>
 #include "Physics/PhysicsCloth.h"
-#define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"
-#undef PhysicsScene
 #include "Physics/IPhysicsScene.h"
 
 namespace GraphicsStructures {

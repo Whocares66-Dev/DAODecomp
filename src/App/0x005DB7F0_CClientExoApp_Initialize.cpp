@@ -9,9 +9,7 @@
 #include "CRules.h"
 #include "CKeyboardLCD.h"
 #define vector TimerVector
-#define ITimer WorldTimerBase
 #include "EC/WorldTimer.h"
-#undef ITimer
 #undef vector
 #define Stub AttributeStub
 #include "SmartData/IAttribute.h"

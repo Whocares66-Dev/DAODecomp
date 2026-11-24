@@ -33,17 +33,16 @@ template<> __declspec(noinline) void ClipTree::const_iterator::_Inc()
 // FUNCTION: 0x00A48600
 void Pathfinding::AreaGridMap::Clear()
 {
-    for (iterator it = begin(); it != end(); ++it) {
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it) {
         delete it->second;
     }
-    std::map<int, AreaGridEntry*>::clear();
+    entries.clear();
 }
 
 // FUNCTION: 0x00A486A0
 int Pathfinding::AreaGridMap::Find(int key)
 {
-    int* p = (int*)FindValue(&key);
-    return *p;
+    return (int)FindValue(key);
 }
 
 // FUNCTION: 0x00A48730

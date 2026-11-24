@@ -4,18 +4,7 @@ namespace GraphicsStructures {
 class Object;
 }
 
-namespace Multithreading {
-class Task {
-public:
-    Task(int kind);
-    virtual ~Task();
-    virtual int RunInline();
-    virtual int Execute(float unused);
-    virtual void RemoveFromQueue();
-    virtual int GetStageCount();
-    int unk4[5];
-};
-}
+#include "Multithreading/Task.h"
 
 
 namespace Animation {
