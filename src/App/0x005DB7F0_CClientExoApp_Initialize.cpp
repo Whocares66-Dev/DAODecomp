@@ -16,9 +16,7 @@
 #define Stub AttributeStub
 #include "SmartData/IAttribute.h"
 #undef Stub
-#define wstring ClientCommandString
 #include "CClientVirtualMachineCommands.h"
-#undef wstring
 #include "Messages/Observer.h"
 #define ECDynArray TlkDynArray
 #define Observer TlkObserver
@@ -71,8 +69,8 @@ public:
     virtual void* CopyGameDefinedStructure(int,void*);
     virtual int SaveGameDefinedStructure(int,void*,void*,void*);
     virtual int LoadGameDefinedStructure(int,void**,void*,int);
-    virtual std::ClientCommandString GetGameDefinedStructureName(int);
-    virtual std::ClientCommandString GetGameDefinedStructureDisplayName(int);
+    virtual ECBase::ECString GetGameDefinedStructureName(int);
+    virtual ECBase::ECString GetGameDefinedStructureDisplayName(int);
     virtual int DescribeGameDefinedStructure(int,int,int*,int,int);
     virtual void DescribeObject(unsigned,int*,void**,void**);
     virtual int ConnectDebugger();

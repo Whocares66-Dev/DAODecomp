@@ -1,22 +1,7 @@
 // Candidate for 0x00A320B0 CVirtualMachine::RunScriptSituation.
 
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
-// Complete the dependency's missing SaveStack declaration without changing its layout.
-// The macro is scoped to this header, which supplies the Clear declarations.
-#define Clear() Clear(); void SaveStack(CVirtualMachineStack* s, int a, int b)
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
-#undef Clear
-class CVirtualMachine;
-
-// The verified stack declaration exposes Clear; retain the embedded stack storage.
-class CVirtualMachineStackStorage : public CVirtualMachineStack {
-public:
-    int sp;
-    int pad0;
-    int capacity;
-    int pad1[2];
-    CVirtualMachine* owner;
-};
 
 
 class CVirtualMachine {
@@ -27,7 +12,7 @@ public:
     CVirtualMachineScript scripts[10];
     int selfValid[10];
     int selfId[10];
-    CVirtualMachineStackStorage stack;
+    CVirtualMachineStack stack;
     int returnDepth;
     int levelBaseDepth;
     int pad1;

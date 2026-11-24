@@ -2,32 +2,7 @@
 #include <string.h>
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-    class string {
-    public:
-        int unk0;
-        union { char data[16]; char* ptr; };
-        unsigned int size, capacity;
-        ~string() {
-            if (capacity >= 16) ::operator delete(ptr);
-            capacity = 15;
-            size = 0;
-            data[0] = 0;
-        }
-        const char* c_str() const { return capacity >= 16 ? ptr : data; }
-    };
-    class wstring {
-    public:
-        char pad0[0x14];
-        unsigned int size;
-        char pad1[4];
-        wstring();
-        wstring(const wchar_t* s);
-        ~wstring();
-        wstring& operator=(const wstring& other);
-        string FUN_004C3AE0();
-    };
-}
+#include "ECBase/ECString.h"
 
 __forceinline void PutByte(void* const& buffer, const unsigned char& value, unsigned offset) { ((unsigned char*)buffer)[offset] = value; }
 
@@ -55,8 +30,8 @@ void ScriptDebugger::SendStringLists()
     for (int i = 0; i < 10; ++i) {
         CVirtualMachine* listOwner = owner;
         CVirtualMachineCmdImplementer* commands = listOwner->implementer;
-        std::wstring list = commands->GetGameDefinedStructureName(i);
-        int count = (int)list.size;
+        ECBase::ECString list = commands->GetGameDefinedStructureName(i);
+        int count = (int)list.size();
         if (count > 0) {
             ((unsigned char*)buf10)[0] = 'G';
             ((unsigned char*)buf10)[1] = '1';
@@ -66,21 +41,21 @@ void ScriptDebugger::SendStringLists()
             ((unsigned char*)buf10)[5] = (unsigned char)(count >> 16);
             ((unsigned char*)buf10)[6] = (unsigned char)(count >> 8);
             ((unsigned char*)buf10)[7] = (unsigned char)count;
-            memcpy((unsigned char*)buf10 + 8, list.FUN_004C3AE0().c_str(), count);
+            memcpy((unsigned char*)buf10 + 8, list.ToNarrow().c_str(), count);
             PutByte(buf10, 'e', count + 8);
             CVirtualMachine* vm = owner;
             sendLen = count + 9;
             vm->implementer->SendToDebugger(buf10, sendLen);
         }
     }
-    std::wstring name;
+    ECBase::ECString name;
     for (int i = 0; i < 8; ++i) {
         CVirtualMachine* listOwner = owner;
         CVirtualMachineCmdImplementer* commands = listOwner->implementer;
         {
             name = commands->GetGameDefinedStructureDisplayName(i);
         }
-        int count = (int)name.size;
+        int count = (int)name.size();
         ((unsigned char*)buf10)[0] = 'G';
         if (i == 0) { ((unsigned char*)buf10)[1] = '2'; ((unsigned char*)buf10)[2] = 'T'; }
         else if (i == 1) { ((unsigned char*)buf10)[1] = '3'; ((unsigned char*)buf10)[2] = 'T'; }
@@ -95,7 +70,7 @@ void ScriptDebugger::SendStringLists()
         ((unsigned char*)buf10)[5] = (unsigned char)(count >> 16);
         ((unsigned char*)buf10)[6] = (unsigned char)(count >> 8);
         ((unsigned char*)buf10)[7] = (unsigned char)count;
-        memcpy((unsigned char*)buf10 + 8, name.FUN_004C3AE0().c_str(), count);
+        memcpy((unsigned char*)buf10 + 8, name.ToNarrow().c_str(), count);
         PutByte(buf10, 'e', count + 8);
         sendLen = count + 9;
         owner->implementer->SendToDebugger(buf10, count + 9);

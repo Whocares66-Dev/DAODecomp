@@ -1,15 +1,7 @@
 // Candidate for 0x00A31E70 CVirtualMachine::RunScript.
 
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
-inline void* __cdecl operator new(unsigned int, void* storage) { return storage; }
-
-// Preserve the original character buffer and its automatic string lifetime.
-struct ScriptMessage {
-    wchar_t storage[14];
-    __forceinline ScriptMessage() { new (storage) ECBase::ECString; }
-    ~ScriptMessage() { reinterpret_cast<ECBase::ECString*>(storage)->~ECString(); }
-};
-
+#pragma strict_gs_check(on)
 class CVirtualMachine;
 
 namespace Stub {
@@ -19,26 +11,6 @@ void NoOp(int);
 class Clock {
 public:
     static unsigned __int64 Microseconds();
-};
-
-namespace ECBase {
-namespace ECString {
-void __cdecl Format(void* dest, unsigned short* format, ...);
-}
-}
-
-// The verified stack declaration exposes Clear only; retain the VM storage layout.
-struct VirtualMachineStackStorage {
-public:
-    int sp;
-    int pad0[2];
-    int* tags;
-    int* values;
-    CVirtualMachine* owner;
-    int GetDword_0x0();
-    // CVirtualMachineStack::Truncate, absent from the minimal verified declaration.
-    void Truncate_FUN_00A2F390(int count);
-    void Clear() { reinterpret_cast<CVirtualMachineStack*>(this)->Clear(); }
 };
 
 #include "CVirtualMachineCmdImplementer.h"
@@ -53,7 +25,7 @@ public:
     CVirtualMachineScript scripts[10];
     int selfValid[10];
     int selfId[10];
-    VirtualMachineStackStorage stack;
+    CVirtualMachineStack stack;
     int returnDepth;
     int levelBaseDepth;
     unsigned char balancedRun;
@@ -74,7 +46,9 @@ public:
     int RunScript(ECBase::ECString* script, int id, int valid, int eventType);
 };
 
-__declspec(noinline) int VirtualMachineStackStorage::GetDword_0x0() { return sp; }
+
+// The folded getter 0x004621C0 is defined in this file, as on master: its body here keeps the caller's registers.
+__declspec(noinline) int CVirtualMachineStack::GetDword_0x0() { return sp; }
 
 // FUNCTION: 0x00A31E70
 int CVirtualMachine::RunScript(ECBase::ECString* script, int id, int valid, int eventType)
@@ -83,7 +57,7 @@ int CVirtualMachine::RunScript(ECBase::ECString* script, int id, int valid, int 
     int savedBase;
     int zero = 0;
     int initialLevel = -1;
-    if (script->pad[5] != zero) {
+    if (!script->empty()) {
         if (nestingLevel == initialLevel) {
             Stub::NoOp(8);
             if (nestingLevel == initialLevel) {
@@ -96,9 +70,9 @@ int CVirtualMachine::RunScript(ECBase::ECString* script, int id, int valid, int 
         int loadResult = LoadScript(script);
         if (loadResult == zero) {
             if (nestingLevel != initialLevel) {
-                ScriptMessage msg;
+                ECBase::ECString msg;
                 if (eventType >= 0) {
-                    ECBase::ECString::Format(&msg, (unsigned short*)L"[EventType: %i]", eventType);
+                    ECBase::ECString::Format(&msg, L"[EventType: %i]", eventType);
                 }
             }
             selfValid[nestingLevel] = valid;
@@ -128,7 +102,7 @@ int CVirtualMachine::RunScript(ECBase::ECString* script, int id, int valid, int 
                         returnType = 3;
                         returnValue = stack.values[count];
                     }
-                    stack.Truncate_FUN_00A2F390(count);
+                    stack.Truncate(count);
                     if (nestingLevel == -1) {
                         stack.Clear();
                     }
@@ -139,7 +113,7 @@ int CVirtualMachine::RunScript(ECBase::ECString* script, int id, int valid, int 
                     }
                     return 1;
                 } else {
-                    stack.Truncate_FUN_00A2F390(count);
+                    stack.Truncate(count);
                     if (nestingLevel == -1) {
                         stack.Clear();
                     }

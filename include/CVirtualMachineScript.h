@@ -10,10 +10,7 @@
 #include "Resources.h"
 #pragma pop_macro("DAO_ADOPT_AREA_LOAD_TYPES")
 
-class CVirtualMachineStack {
-public:
-    void Clear();
-};
+#include "CVirtualMachineStack.h"
 
 class CVirtualMachineScript {
 public:

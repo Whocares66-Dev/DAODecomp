@@ -1,12 +1,6 @@
 // Candidate for 0x00A31D00 CVirtualMachine::RunLoadedScript.
 
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
-// The script header exposes only Clear() on the stack and omits the string
-// copy constructor. Complete those declarations for this translation unit.
-#pragma push_macro("Clear")
-#define Clear() Clear(); int sp; int stackPadding[5]; int GetDword_0x0(); void Truncate(int count) __pragma(pop_macro("Clear"))
-#pragma push_macro("wstring")
-#define wstring() wstring(); wstring(const wstring& other) __pragma(pop_macro("wstring"))
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 
 #pragma strict_gs_check(on)
