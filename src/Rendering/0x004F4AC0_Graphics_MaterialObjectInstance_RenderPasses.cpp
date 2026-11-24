@@ -77,7 +77,7 @@ bool Graphics::MaterialObjectInstance::RenderPasses(void* p1, void* p2, void* p3
     bool result = pass->Apply(p1, p2, p3, block, false);
     if (!result) {
         MaterialObjectManager* m = MaterialObjectManager::Get();
-        Multithreading::SynchSafePointer<int> tmp = m->GetObject(const_cast<wchar_t*>(s_fallbackMaterialObjectName));
+        Graphics::MaterialObjectManager::Handle tmp = m->GetObject(const_cast<wchar_t*>(s_fallbackMaterialObjectName));
         SetMaterialObject(&tmp);
         flag10 = false;
     }

@@ -2,10 +2,7 @@
 #include <xmmintrin.h>
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Matrix4x4f.h"
-// Isolate the node header's unrelated dependency stand-ins.
-#define Object NodeHeaderObject
 #include "GraphicsStructures/ObjectNode.h"
-#undef Object
 namespace Math {
 
 float __cdecl FastSqrt(float);

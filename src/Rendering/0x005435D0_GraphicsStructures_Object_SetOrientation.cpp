@@ -1,31 +1,8 @@
-#include "Physics/PhysicsObject.h"  // verified class header (tools/adopt.py)
-namespace Math {
-struct Vector4f {
-    float x;
-    float y;
-    float z;
-    float w;
-};
-}
-
-namespace GraphicsStructures {
-class Object {
-public:
-    void SetOrientation(const Math::Vector4f* orientation);
-private:
-    char pad0[0xE4];
-    bool placeChanged;
-    bool transformsPending;
-    char pad1[0x118 - 0xE6];
-    Math::Vector4f orientation;
-    Math::Vector4f lastOrientation;
-    char pad2[0x1B4 - 0x138];
-    Physics::PhysicsObject* physicsObject;
-};
-}
+#include "GraphicsStructures/Object.h"
+#include "Physics/PhysicsObject.h"
 
 // FUNCTION: 0x005435D0
-void GraphicsStructures::Object::SetOrientation(const Math::Vector4f* orientation)
+void GraphicsStructures::Object::SetOrientation(const Quaternion* orientation)
 {
     float* dst = &this->orientation.x;
     dst[0] = orientation->x;

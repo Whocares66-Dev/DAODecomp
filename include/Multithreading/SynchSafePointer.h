@@ -19,6 +19,9 @@ public:
     __forceinline bool IsValid() const { return target != 0; }
     SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); }
     SynchSafePointer& operator=(const SynchSafePointer& other);  // 0x004F4710 (the address library: ResourceHandle::operator=)
+    // 0x00458420 (the address library: General::SafePointer::Assign): unregisters from the old target, registers a
+    // strong holder with the new one (Object::ClearMorph 0x0054ECA0 clears morphRef through it)
+    SynchSafePointer& operator=(T* object);
     ~SynchSafePointer() { Release(); }
 };
 }

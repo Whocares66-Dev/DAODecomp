@@ -17,9 +17,7 @@ struct ChildList {
 };
 }
 
-__declspec(align(16)) struct Vec4 {
-    float x, y, z, w;
-};
+#include "Math/Float4.h"
 
 union Vec4M {
     __m128 m;
@@ -33,7 +31,7 @@ template<class T> class ObjectNodeEmitterSprite {
 public:
     virtual void v0();
     virtual void v1();
-    virtual void GetWorldTranslation(Vec4* out);
+    virtual void GetWorldTranslation(Math::Float4* out);
     void BakeWorldPlacement();
 private:
     int pad0[(0x10 - 4) / 4];
@@ -50,7 +48,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 {
     float invw;
     Vec4M t;
-    Vec4 r;
+    __declspec(align(16)) Math::Float4 r;
     float zero = 0.0f;
     r.x = zero;
     r.y = zero;

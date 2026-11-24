@@ -1,7 +1,4 @@
-// ObjectNode.h defines Object but omits this nonvirtual member.
-#define ReleaseNodePhysicsActor(actor) ReleaseNodePhysicsActor(actor); void SetClothSimulationInTree(bool, void*)
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
-#undef ReleaseNodePhysicsActor
 
 namespace GraphicsStructures {
 

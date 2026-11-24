@@ -2,14 +2,16 @@
 
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
-namespace Morph {
-class NodeInfo {
+// Morph has no header yet: its nested NodeInfo as this unit uses it.
+class Morph {
 public:
-    char pad0[0x10];
-    int f10;
-    void ApplyMaterialParams(void* material, bool flag);
+    class NodeInfo {
+    public:
+        char pad0[0x10];
+        int f10;
+        void ApplyMaterialParams(void* material, bool flag);
+    };
 };
-}
 
 class StringMap {
 public:

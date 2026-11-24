@@ -3,11 +3,7 @@
 // Supplement its declaration locally, without introducing another string type.
 #include "InputModes.h"
 #include "Quaternion.h"
-#define Vec4 SceneVec4
-#define Quaternion SceneQuaternion
 #include "Graphics/ISceneInstance.h"
-#undef Quaternion
-#undef Vec4
 
 struct Vec3f { float x, y, z; float pad; Vec3f() : x(0.0f),y(0.0f),z(0.0f) {} };
 struct Vec3 { float x,y,z; __forceinline Vec3& operator=(const Vec3& v) { x=v.x; y=v.y; z=v.z; return *this; } };

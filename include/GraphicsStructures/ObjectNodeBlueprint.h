@@ -80,6 +80,8 @@ public:
     ECBase::ECString* GetAddress_0xC0();
     float* GetRestRotation();
     void ComputeBindMatrices(const float* parentRotation4, const float* parentPosition4);  // 0x005718A0
+    // matches the node tree to this blueprint tree, instantiating the children the node lacks (Instantiate's arguments passed on)
+    bool UpdateNodeTree(ObjectNode* node, char** a, Object* b, ObjectBlueprint* c, int* d);  // 0x00571670
 };
 }
 typedef char ObjectNodeBlueprint_translation_at_0x20[offsetof(GraphicsStructures::ObjectNodeBlueprint, translation) == 0x20 ? 1 : -1];

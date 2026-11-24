@@ -1,10 +1,8 @@
 // The independently consolidated headers have overlapping auxiliary declarations.
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
-#define Vec4 SceneVec4
 #define PhysicsScene ScenePhysicsScene
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 #undef PhysicsScene
-#undef Vec4
 #define wstring ParticleWstring
 // Supply the emitter operation omitted by the particle header, without changing its layout.
 #define gravity gravity; void Birth(PhysicsSpriteParticle*, float*, float*, unsigned char)

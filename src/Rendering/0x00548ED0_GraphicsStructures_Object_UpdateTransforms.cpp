@@ -1,22 +1,6 @@
-// Keep incidental owner declarations separate from this file's Object layout.
-#define Object DependencyOwnerHeaderView
 #include "GraphicsStructures/Dependency.h"
-#undef Object
-#define Umbra ObjectNodeUmbra
-#define Object ObjectNodeOwnerHeaderView
-#define wstring ObjectNodeWString
 #include "GraphicsStructures/ObjectNode.h"
-#undef Umbra
-#undef wstring
-#undef Object
 #include "Math/Matrix4x4f.h"
-namespace Umbra { class Object { public: void setObjectToCellMatrix(const void*); }; }
-// This second verified header supplies the no-argument Boolean Update slot.
-#define Dependency CallableDependency
-#define ObjectNode DependencyNodeHeaderView
-#include "GraphicsStructures/NodeAttachDependency.h"
-#undef ObjectNode
-#undef Dependency
 #include "Math/VectorUA4f.h"
 // Candidate for 0x00548ED0 GraphicsStructures::Object::UpdateTransforms.
 
@@ -55,7 +39,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         GraphicsStructures::Dependency** last = end;
         if (it != last) {
             do {
-                anyPending |= ((GraphicsStructures::CallableDependency*)*it)->Update();
+                anyPending |= (*it)->Update();
                 ++it;
             } while (it != last);
             begin = it;
@@ -96,7 +80,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         GraphicsStructures::Dependency** last = end;
         for (;;) {
             if ((*it)->targetNode != 0) {
-                ((GraphicsStructures::CallableDependency*)*it)->Update();
+                (*it)->Update();
                 if (++it == last) break;
             } else {
                 if (++it == last) break;

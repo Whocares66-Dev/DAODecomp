@@ -1,4 +1,6 @@
 #include "../../include/Physics/PhysicsObject.h"
+#include "ECBase/ECString.h"
+#include "Quaternion.h"
 #include "Physics/ShapePrototype.h"
 #include "../../include/Physics/PhysicsCloth.h"
 inline Graphics::IMemoryFootprint::~IMemoryFootprint() {}
@@ -81,8 +83,8 @@ void* Physics::PhysicsObject::FindActorBySimulatableNodeName(void* arg)
 // FUNCTION: 0x00838FF0
 int Physics::PhysicsObject::HasActorsOrCloths()
 {
-    int n = actors._Myfirst == 0 ? 0 : actors._Mylast - actors._Myfirst;
-    if (n != 0 || (cloths._Myfirst == 0 ? 0 : cloths._Mylast - cloths._Myfirst) != 0)
+    int n = actors.RawFirst() == 0 ? 0 : actors.RawLast() - actors.RawFirst();
+    if (n != 0 || (cloths.RawFirst() == 0 ? 0 : cloths.RawLast() - cloths.RawFirst()) != 0)
         return 1;
     return 0;
 }
@@ -90,7 +92,7 @@ int Physics::PhysicsObject::HasActorsOrCloths()
 // From src/Physics/0x00839020_Physics_PhysicsObject_CreateJoints.cpp
 // FUNCTION: 0x00839020
 void Physics::PhysicsObject::CreateJoints() {
-    unsigned n; if (!actors._Myfirst) n = 0; else n = actors._Mylast - actors._Myfirst;
+    unsigned n; if (!actors.RawFirst()) n = 0; else n = actors.RawLast() - actors.RawFirst();
     Loop(n, this);
 }
 
@@ -115,10 +117,10 @@ unsigned int Physics::PhysicsObject::GetCombinedGroupsMask()
 {
     unsigned int mask;
     unsigned int n;
-    if (actors._Myfirst == 0)
+    if (actors.RawFirst() == 0)
         n = 0;
     else
-        n = (unsigned int)(actors._Mylast - actors._Myfirst);
+        n = (unsigned int)(actors.RawLast() - actors.RawFirst());
     mask = 0;
     for (unsigned int i = 0; i < n; ++i) {
         mask |= actors[i]->GetGroupsMask();
@@ -167,7 +169,7 @@ void Physics::PhysicsObject::GetMemoryFootprint(int* bytes, int* other)
 
 // From src/Physics/0x008392B0_Physics_PhysicsObject_FindActorByName.cpp
 // FUNCTION: 0x008392B0
-void* Physics::PhysicsObject::FindActorByName(void* name)
+void* Physics::PhysicsObject::FindActorByName(const ECBase::ECString& name)
 {
     for (unsigned int i = 0; i < actors.size(); ++i) {
         if (actors.GetAt(i)[0]->GetName()->operator==(name))
@@ -239,20 +241,20 @@ void Physics::PhysicsObject::AttachCloths() {
 void Physics::PhysicsObject::SetKinematic()
 {
     Physics::PhysicsActor** b;
-    Physics::PhysicsActor** f = actors._Myfirst;
+    Physics::PhysicsActor** f = actors.RawFirst();
     Physics::PhysicsActorVec* v = &actors;
-    if ((f == 0 ? 0 : v->_Mylast - f) != 0) {
-        if (f > v->_Mylast) _invalid_parameter_noinfo();
-        if (!(f < v->_Mylast)) _invalid_parameter_noinfo();
+    if ((f == 0 ? 0 : v->RawLast() - f) != 0) {
+        if (f > v->RawLast()) _invalid_parameter_noinfo();
+        if (!(f < v->RawLast())) _invalid_parameter_noinfo();
         b = f;
     } else {
         b = 0;
     }
     for (;;) {
         Physics::PhysicsActor** e;
-        if ((v->_Myfirst == 0 ? 0 : v->_Mylast - v->_Myfirst) != 0) {
-            Physics::PhysicsActor** end = v->_Mylast;
-            if (v->_Myfirst > end) _invalid_parameter_noinfo();
+        if ((v->RawFirst() == 0 ? 0 : v->RawLast() - v->RawFirst()) != 0) {
+            Physics::PhysicsActor** end = v->RawLast();
+            if (v->RawFirst() > end) _invalid_parameter_noinfo();
             Physics::PhysicsActorVec::Iter it(v, end);
             e = &*(it - 1) + 1;
         } else {
@@ -269,20 +271,20 @@ void Physics::PhysicsObject::SetKinematic()
 void Physics::PhysicsObject::SetDynamic()
 {
     Physics::PhysicsActor** b;
-    Physics::PhysicsActor** f = actors._Myfirst;
+    Physics::PhysicsActor** f = actors.RawFirst();
     Physics::PhysicsActorVec* v = &actors;
-    if ((f == 0 ? 0 : v->_Mylast - f) != 0) {
-        if (f > v->_Mylast) _invalid_parameter_noinfo();
-        if (!(f < v->_Mylast)) _invalid_parameter_noinfo();
+    if ((f == 0 ? 0 : v->RawLast() - f) != 0) {
+        if (f > v->RawLast()) _invalid_parameter_noinfo();
+        if (!(f < v->RawLast())) _invalid_parameter_noinfo();
         b = f;
     } else {
         b = 0;
     }
     for (;;) {
         Physics::PhysicsActor** e;
-        if ((v->_Myfirst == 0 ? 0 : v->_Mylast - v->_Myfirst) != 0) {
-            Physics::PhysicsActor** end = v->_Mylast;
-            if (v->_Myfirst > end) _invalid_parameter_noinfo();
+        if ((v->RawFirst() == 0 ? 0 : v->RawLast() - v->RawFirst()) != 0) {
+            Physics::PhysicsActor** end = v->RawLast();
+            if (v->RawFirst() > end) _invalid_parameter_noinfo();
             Physics::PhysicsActorVec::Iter it(v, end);
             e = &*(it - 1) + 1;
         } else {
@@ -299,20 +301,20 @@ void Physics::PhysicsObject::SetDynamic()
 void Physics::PhysicsObject::AddGroupsMaskBits(unsigned int bits)
 {
     Physics::PhysicsActor** b;
-    Physics::PhysicsActor** f = actors._Myfirst;
+    Physics::PhysicsActor** f = actors.RawFirst();
     Physics::PhysicsActorVec* v = &actors;
-    if ((f == 0 ? 0 : v->_Mylast - f) != 0) {
-        if (f > v->_Mylast) _invalid_parameter_noinfo();
-        if (!(f < v->_Mylast)) _invalid_parameter_noinfo();
+    if ((f == 0 ? 0 : v->RawLast() - f) != 0) {
+        if (f > v->RawLast()) _invalid_parameter_noinfo();
+        if (!(f < v->RawLast())) _invalid_parameter_noinfo();
         b = f;
     } else {
         b = 0;
     }
     for (;;) {
         Physics::PhysicsActor** e;
-        if ((v->_Myfirst == 0 ? 0 : v->_Mylast - v->_Myfirst) != 0) {
-            Physics::PhysicsActor** end = v->_Mylast;
-            if (v->_Myfirst > end) _invalid_parameter_noinfo();
+        if ((v->RawFirst() == 0 ? 0 : v->RawLast() - v->RawFirst()) != 0) {
+            Physics::PhysicsActor** end = v->RawLast();
+            if (v->RawFirst() > end) _invalid_parameter_noinfo();
             Physics::PhysicsActorVec::Iter it(v, end);
             e = &*(it - 1) + 1;
         } else {
@@ -330,11 +332,18 @@ void Physics::PhysicsObject::SetGroupsMask(unsigned int mask)
 {
     Physics::PhysicsActor** begin;
     Physics::PhysicsActor** end;
-    reinterpret_cast<Core::VectorRangeBase*>(&actors)->GetVectorRange((void**)&begin, (void**)&end);
+    actors.GetRange(&begin, &end);
     Physics::PhysicsActor** it = begin;
     Physics::PhysicsActor** last = end;
     for (; it != last; ++it)
         (*it)->SetGroupsMask(mask);
+}
+
+// a character, or 0 past the end (the inline read the exe has: index against the length, then the buffer)
+static __forceinline wchar_t CharAt(const ECBase::ECString& s, unsigned i)
+{
+    if (i <= s.size()) return s.c_str()[i];
+    return 0;
 }
 
 // From src/Physics/0x008398F0_Physics_PhysicsObject_FindActorByLooseName.cpp
@@ -343,12 +352,12 @@ Physics::PhysicsActor* Physics::PhysicsObject::FindActorByLooseName(const ECBase
 {
     for (PhysicsObjectStorage::vector<PhysicsActor*>::iterator it = actors.begin(); it != actors.end(); ++it) {
         const ECBase::ECString& a = *(*it)->GetName();
-        unsigned len = name.size;
-        if (len == a.size && len != 0) {
+        unsigned len = name.size();
+        if (len == a.size() && len != 0) {
             bool matched = true;
             for (unsigned i = 0; i < len; ++i) {
-                if (a[i] != name[i]) {
-                    if (i + 1 == len || a[i + 1] != L'.' || name[i + 1] != L'.' || !isdigit(a[i]) || !isdigit(name[i])) { matched = false; break; }
+                if (CharAt(a, i) != CharAt(name, i)) {
+                    if (i + 1 == len || CharAt(a, i + 1) != L'.' || CharAt(name, i + 1) != L'.' || !isdigit(CharAt(a, i)) || !isdigit(CharAt(name, i))) { matched = false; break; }
                 }
             }
             if (matched) return *it;
@@ -378,8 +387,8 @@ void Physics::PhysicsObject::DisableCollisionsBetweenActors() {
 // FUNCTION: 0x00839BD0
 void Physics::PhysicsObject::ReleaseActor(void* actor)
 {
-    void* v = actor;
-    reinterpret_cast<Core::Vector*>(&actors)->VectorRemoveValue<void*>(v);
+    PhysicsActor* v = (PhysicsActor*)actor;
+    actors.RemoveValue(v);
     scene->QueueObjectRelease(actor);
 }
 
@@ -387,8 +396,8 @@ void Physics::PhysicsObject::ReleaseActor(void* actor)
 // FUNCTION: 0x00839C00
 void Physics::PhysicsObject::RemoveActor(void* actor)
 {
-    void* value = actor;
-    reinterpret_cast<Core::VectorStub*>(&actors)->VectorRemoveValue(value);
+    PhysicsActor* value = (PhysicsActor*)actor;
+    actors.RemoveValue(value);
 }
 
 // From src/Physics/0x00839C50_Physics_PhysicsObject_PhysicsObject.cpp

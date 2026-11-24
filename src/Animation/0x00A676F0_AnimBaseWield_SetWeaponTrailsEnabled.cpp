@@ -5,36 +5,6 @@
 // Candidate for 0x00A676F0 AnimBaseWield::SetWeaponTrailsEnabled.
 
 namespace Graphics {
-class IBaseObject {
-public:
-    virtual ~IBaseObject();
-    virtual void GetMemoryFootprint();
-    virtual void vf08();
-    virtual void GetModelName();
-    virtual void SetPlace();
-    virtual void SetPlaceXYZ();
-    virtual void SetPlaceTeleport();
-    virtual void SetOrientation();
-    virtual void SetTextureVariant();
-    virtual void GetTexturedMeshNames();
-    virtual void SetLightmapOnMeshNodes();
-    virtual void ApplyLightmapRecords();
-    virtual void vfunction12();
-    virtual void GetPlace();
-    virtual void GetOrientation();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void IsInScene();
-    virtual void AsAnimatable();
-    virtual void AsAnimatable() const;
-    virtual void AsSimulatable();
-    virtual void AsSimulatable() const;
-    virtual void AsRenderable();
-    virtual void AsRenderable() const;
-    virtual void AsFaceAnimatable();
-    virtual void GetSingleMeshInterface();
-    virtual void GetNodesOfKind(int id, void* list);
-};
 class IRenderableNode { public: virtual ~IRenderableNode(); int unk4[10]; };
 }
 namespace GraphicsStructures {
@@ -86,7 +56,7 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
                 static RenderableNodeList s_nodeList(0);
                 s_nodeList.resize(0);
                 Graphics::IBaseObject* host = reinterpret_cast<Graphics::IBaseObject*>(reinterpret_cast<char*>(weapon) + 8);
-                host->GetNodesOfKind(0x15, &s_nodeList);
+                host->GetNodesOfKind(0x15, reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(&s_nodeList));
                 for (unsigned j = 0; j < s_nodeList.size(); ++j) {
                     Graphics::IRenderableNode* elem = s_nodeList[j];
                     GraphicsStructures::ObjectNodeWeapontrail* n = static_cast<GraphicsStructures::ObjectNodeWeapontrail*>(elem);

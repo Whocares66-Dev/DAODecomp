@@ -1,5 +1,4 @@
 #include "../../include/GraphicsStructures/ObjectNodePointLight.h"
-#include "Graphics/ISceneInstance.h"
 
 namespace GraphicsStructures { struct Quad { unsigned int c[4]; }; }
 
@@ -39,7 +38,7 @@ void* GraphicsStructures::ObjectNodePointLight::GetExportValue(int tag, unsigned
 // FUNCTION: 0x0053C8D0
 bool GraphicsStructures::ObjectNodePointLight::IsStatic() const
 {
-    return blueprint->isStatic;
+    return ((ObjectNodePointLightBlueprint*)blueprint)->isStatic;
 }
 
 // From src/Rendering/0x0053C960_GraphicsStructures_ObjectNodePointLight_GetMemoryFootprint.cpp
@@ -58,7 +57,7 @@ void GraphicsStructures::ObjectNodePointLight::GetMemoryFootprint(int *nodeBytes
 
 // From src/Rendering/0x0053CCA0_GraphicsStructures_ObjectNodePointLight_ObjectNodePointLight.cpp
 // FUNCTION: 0x0053CCA0
-GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(void *a, void *b)
+GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object* a, ObjectNodeBlueprint* b)
     : ObjectNodeLight(a, b), radius(0.0f), intensity(1.0f), flickerMultiplier(1.0f), brightness(0.0f)
 {
 }
@@ -73,7 +72,7 @@ GraphicsStructures::ObjectNodePointLight::~ObjectNodePointLight()
 // FUNCTION: 0x0053CE10
 void GraphicsStructures::ObjectNodePointLight::SetColor(const float* colour)
 {
-    if (object154->FindExportValueByTarget(color.v) == 0) {
+    if (owner->FindExportValueByTarget(color.v) == 0) {
         *(Quad*)color.v = *(const Quad*)colour;
     }
     RefreshBrightness();
@@ -83,19 +82,19 @@ void GraphicsStructures::ObjectNodePointLight::SetColor(const float* colour)
 // FUNCTION: 0x0053CE60
 void GraphicsStructures::ObjectNodePointLight::RefreshBrightness()
 {
-    GraphicsStructures::ColorVec c;
-    c.g = 0.0f;
-    c.r = 0.0f;
-    c.b = 0.0f;
-    reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(this)->Color(&c.g);
-    brightness = (float)((fabs(c.b) + (fabs(c.g) + fabs(c.r))) / 3.0);
+    float c[4];
+    c[0] = 0.0f;
+    c[1] = 0.0f;
+    c[2] = 0.0f;
+    Color(c);
+    brightness = (float)((fabs(c[2]) + (fabs(c[0]) + fabs(c[1]))) / 3.0);
 }
 
 // From src/Rendering/0x0053D0E0_GraphicsStructures_ObjectNodePointLight_SetRadius.cpp
 // FUNCTION: 0x0053D0E0
 void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 {
-    GraphicsStructures::ExportValue *ev = this->object154->FindExportValueByTarget(&this->radius);
+    GraphicsStructures::ExportValue *ev = this->owner->FindExportValueByTarget(&this->radius);
     if (ev != 0) {
         *ev->target = radius;
         return;
@@ -105,7 +104,7 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 
 // From src/Rendering/0x0053D280_GraphicsStructures_ObjectNodePointLight_Score.cpp
 // FUNCTION: 0x0053D280
-void GraphicsStructures::ObjectNodePointLight::Score(PositionRef center, float size, int room, int otherRoom)
+void GraphicsStructures::ObjectNodePointLight::Score(const Math::Vector4f* center, float size, int room, int otherRoom)
 {
     Math::Vector4f position;
     position.x = 0.0f;
@@ -115,7 +114,7 @@ void GraphicsStructures::ObjectNodePointLight::Score(PositionRef center, float s
 
     float reach = radius + size;
     Math::Vector4f delta;
-    _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&position.x), _mm_load_ps(&center.point.x)));
+    _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&position.x), _mm_load_ps(&center->x)));
     float distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
     float reachSquared = reach * reach;
     if (distance > reachSquared) {

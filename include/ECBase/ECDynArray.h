@@ -51,6 +51,12 @@ public:
     void DeleteAllVirtual(unsigned char freeStorage);  // e.g. <CreatureProperty*> 0x00796940: deletes through the vftable
     T& Back();
     bool Contains(const T& value);
+    // 0x008663A0 (<unsigned int>; the library's Core::VectorContains<unsigned int>): __thiscall on the array, a linear
+    // search returning a byte the caller tests (ObjectNodeLight::PassesRoomTest 0x0053D210: test al,al; setne al)
+    unsigned char VectorContains(const T& value);
+    // 0x004E9640 (<void*>, one folded body): removes the first element equal to value; __thiscall on the array, the
+    // value passed by address (Object::RemoveDependency 0x0054A280).
+    void RemoveValue(const T& value);
     void DeleteAll(bool deleteElements);
     void Remove(const T& value);
     void InsertAt(const T& value, unsigned int index);  // 0x006CE860 (void*): insert before index, or push_back past the end

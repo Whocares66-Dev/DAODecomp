@@ -71,8 +71,8 @@ public:
     virtual void SetLightmapOnMeshNodes(void* textures, const void* offsetScale, const wchar_t* meshName) = 0;
     virtual void ApplyLightmapRecords(void* records) = 0;
     virtual void vfunction12(int value) = 0;
-    virtual void GetPlace() = 0;
-    virtual void GetOrientation() = 0;
+    virtual Math::Vector4f GetPlace() = 0;
+    virtual Quaternion GetOrientation() = 0;
     virtual void* vf3C() = 0;
     virtual void vf40(int value) = 0;
     virtual bool IsInScene(void* scene) = 0;
@@ -263,8 +263,8 @@ class Object : public Graphics::IAnimatable, public Graphics::IRenderable, publi
 public:
     Object(const std::wstring& name, unsigned int a, unsigned int b, unsigned int c, bool flag);
     virtual ~Object();
-    virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut); virtual void vf04(); virtual Graphics::IAnimatable* GetAnimatable(); virtual void GetPlace();
-    virtual void GetOrientation(); virtual void GetBounds(float* minOut, float* maxOut, bool toWorld); virtual void GetWorldBoundingBoxCorners();
+    virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut); virtual ECBase::ECDynArray<Graphics::IRenderableNode*>* GetRenderableNodes(); virtual Graphics::IAnimatable* GetAnimatable(); virtual Math::Vector4f GetPlace();
+    virtual Quaternion GetOrientation(); virtual void GetBounds(float* minOut, float* maxOut, bool toWorld); virtual void GetWorldBoundingBoxCorners();
     virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius);
 
     virtual void SetSimulatableUserData(void* value);
@@ -434,10 +434,10 @@ public:
     virtual void SetRoomIds(int roomId1, int roomId2);
     virtual void GetRoomIds(int* roomId1, int* roomId2);
 
-    virtual void GetFaceFXActor();
-    virtual void vfunction2();
-    virtual void SetFacialAnimationPlayer();
-    virtual void MarkDirtyIfShown();
+    virtual void* GetFaceFXActor();
+    virtual FacialAnimation::FacialAnimationPlayer* GetFacialAnimationPlayer();
+    virtual bool SetFacialAnimationPlayer(FacialAnimation::FacialAnimationPlayer* player);
+    virtual bool MarkDirtyIfShown();
 
     std::wstring modelName;
     Hdr hdr;
