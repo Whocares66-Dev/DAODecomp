@@ -8,12 +8,6 @@
 #undef wstring
 #include "GUI/InvokeCallbackMessage.h"
 
-// The callback header models a string as a prefix plus two words.
-struct CallbackStringUnused {
-    int tail[2];
-    CallbackStringUnused();
-};
-
 namespace SmartData {
 class Attribute {
 public:
