@@ -135,6 +135,7 @@ class Checker:
         self.annot = {sym: addr for addr, (sym, _, _) in annotated}
         self.learned = {}                              # symbol -> address, learned this run
         self.learned_where = {}
+        self.learned_by = {}                           # symbol -> labels of the functions referencing it
         self.thunk_alternative = {}                    # all uses so far called this same thunk
         self.problems = []                             # (symbol, message)
         self.aux_done = set()
@@ -208,6 +209,7 @@ class Checker:
                                   'this virtual, so declare the override in that class too%s.' % (
                                       where, daodb.demangle(name) or name, prev, self.learned_where.get(name, '?'), guess,
                                       '; the base class version is pure virtual (_purecall 0x008E17D6): declare it `= 0` there' if pure else '')))
+        self.learned_by.setdefault(name, set()).add(where.rsplit('+0x', 1)[0])  # every function that uses it
         if name not in self.learned:
             self.learned_where[name] = where
         self.learned.setdefault(name, guess)
@@ -678,11 +680,20 @@ def main(*, record_attempt=False):
         for w in sorted(set(ck.warnings)):
             print('  warning: ' + w)
     if args.json:
+        skip = ('$', '__ehhandler$', '__unwindfunclet$', '__catch$', '??_R')
         if results and all(r['match'] for r in results):
             # every reference was verified against the original: what each symbol resolved to is proven too
             for r in results:
-                r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items() if not k.startswith(('$', '__ehhandler$',
-                                '__unwindfunclet$', '__catch$', '??_R'))}
+                r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items() if not k.startswith(skip)}
+        else:
+            # a partly matching file: a matched function's own references are verified by its bytes; a symbol counts
+            # only when no function that references it disagreed about its address (problems name the symbol)
+            disputed = {p[0] for p in ck.problems if isinstance(p, tuple)}
+            for r in results:
+                if r['match']:
+                    r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items()
+                                    if not k.startswith(skip) and k not in disputed
+                                    and r['symbol'] in ck.learned_by.get(k, ())}
         print(json.dumps(results, indent=1))
     elif ck.learned and all(r['byte_diffs'] == 0 for r in results):
         print('references learned from the original (name check: ok / unnamed / WRONG):')
