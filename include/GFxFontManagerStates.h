@@ -1,26 +1,23 @@
 #pragma once
-#include "GFxState.h"
+// The game's font manager states: a GFxSharedState (the SDK's class, from the loader layer) that answers the font
+// related states itself (0x0099E070: font lib 0x12, font map 0x14, font provider 0x13, translator 3) and delegates the
+// rest to the movie's states at +0x24.
+#include "GFxLoader.h"
 #include "GRefCountImpl.h"
-
-class GFxFileConstants {};
-class GFxSharedState : public GFxFileConstants {
-public:
-    virtual GFxSharedState* GetStateBag();
-    virtual ~GFxSharedState() throw();
-    virtual void FUN_0090C2C0(int type, GFxState* state);
-    virtual GFxState* FUN_0099E070(int type);
-    virtual void FUN_0090C300(GFxState** states, const int* types, unsigned int count);
-};
 
 class GFxFontManagerStates : public GRefCountBase<GFxFontManagerStates>, public GFxSharedState {
 public:
     GFxFontManagerStates();
     virtual ~GFxFontManagerStates() throw();
-    virtual GFxSharedState* GetStateBag();
-    virtual GFxState* FUN_0099E070(int type);
     GFxState* unk14;
     GFxState* unk18;
     GFxState* unk1C;
     GFxState* unk20;
     GFxSharedState* unk24;
+
+protected:
+    virtual GFxSharedState* GetSharedImpl() const;
+
+public:
+    virtual GFxState* GetStateAddRef(GFxState::StateType type) const;
 };

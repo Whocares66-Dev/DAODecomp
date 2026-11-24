@@ -57,4 +57,8 @@ class GFxState : public GRefCountBase<GFxState>
     inline StateType GetStateType() const { return SType; }
 };
 
+#if !defined(DAO_GFX_LAYER_ACTIVE) && !defined(DAO_GFX_LAYER_DEFER)
+#include "GFxLoaderLayer.h"
+#endif
+
 #endif
