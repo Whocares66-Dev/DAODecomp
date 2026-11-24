@@ -1,9 +1,6 @@
 #include <string.h>
 #include "Graphics/IMemoryFootprint.h"
-// Retain the nontrivial copy constructor used to pass a handle by value.
-#define object object); SynchSafePointer(const SynchSafePointer& other
 #include "Graphics/TextureParameterMap.h"
-#undef object
 // Avoid collisions with the native map header's pair and wstring declarations.
 #define wstring MaterialStateWstring
 #define MaterialObjectInstance MaterialObjectInstanceParameters
