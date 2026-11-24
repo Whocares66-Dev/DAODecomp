@@ -149,7 +149,7 @@ void OnlineFeatures::Shutdown()
         }
         if (Fesl::Allocator::GetInstance() != 0) {
             if (httpManager != 0) {
-                httpManager->queue._Tidy(0);
+                httpManager->queue.Clear(false);
                 httpManager->Abort();
                 httpManager->Shutdown();
             }

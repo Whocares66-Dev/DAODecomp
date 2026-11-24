@@ -56,7 +56,7 @@ public:
 };
 extern ClientOptions* g_ClientOptions;
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 class LockerManager {
 public:
@@ -68,16 +68,16 @@ public:
 
 class ScriptBackend {
 public:
-    void ForScript_SendOnlineTelemetry(int a, int b, std::wstring* text, int c);
+    void ForScript_SendOnlineTelemetry(int a, int b, ECBase::ECString* text, int c);
 };
 
 class OnlineFeatures {
 public:
     void Logout();
     void LoadOrCreateProfile();
-    void SetCurrentAccountName(const std::wstring& name);
+    void SetCurrentAccountName(const ECBase::ECString& name);
     void SaveLogin();
-    void SendOnlineTelemetry(int a, int b, std::wstring* text, int c);
+    void SendOnlineTelemetry(int a, int b, ECBase::ECString* text, int c);
 private:
     char pad0[0xDD];
     unsigned char flagDD;
@@ -98,11 +98,11 @@ void OnlineFeatures::Logout()
 {
     if (flagDD != 0) {
         LoadOrCreateProfile();
-        std::wstring name("");
+        ECBase::ECString name("");
         SendOnlineTelemetry(0x47414d45, 0x4c4f474f, &name, 0);
         FUN_0042EBD0();
         if (httpManager != 0) {
-            httpManager->queue._Tidy(0);
+            httpManager->queue.Clear(false);
             httpManager->Abort();
         }
         if (lockerManager != 0) {

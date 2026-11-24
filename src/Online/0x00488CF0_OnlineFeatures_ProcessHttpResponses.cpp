@@ -1,44 +1,11 @@
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
- // HttpManager's header owns legacy container and string layout declarations.
-#define std HttpManagerStd
-#define ECString HttpManagerECString
-#include "HttpManager.h"
-#undef ECString
-#undef std  // verified class header (tools/adopt.py)
-extern "C" void __cdecl _invalid_parameter_noinfo();
-#define wstring PopupWideString
+#include "HttpManager.h"  // verified class header (tools/adopt.py)
 #include <PopupData.h>
-#undef wstring
 
 class String {
 public:
-    int unk0[7];
     long WideToLongSigned();
 };
-
-namespace ECBase {
-struct OnlineRec24 {
-    int id;
-    int status;
-    String payload;
-};
-
-template<>
-class ECDynArray<OnlineRec24> {
-    typedef OnlineRec24 T;
-public:
-    int unk0;
-    T* begin;
-    T* end;
-    static T s_default;
-    __forceinline unsigned int size() const { return begin == 0 ? 0 : (unsigned int)(end - begin); }
-    __forceinline T* At(unsigned int i) { if (i < size()) return &(*this)[i]; return &s_default; }
-    __forceinline T& operator[](unsigned int i) { if (!(i < size())) _invalid_parameter_noinfo(); return begin[i]; }
-    unsigned int GetCount();
-    void RemoveAt(unsigned int index);
-    void Clear(bool freeMemory);
-};
-}
 
 class CCModule;
 
@@ -97,7 +64,7 @@ public:
 
 class DADM {
 public:
-    void HandleOfferResponses(ECBase::ECDynArray<ECBase::OnlineRec24>* responses);
+    void HandleOfferResponses(ECBase::ECDynArray<OnlineRec24>* responses);
 };
 
 extern CClientOptions* g_ClientOptions;
@@ -125,16 +92,16 @@ void OnlineFeatures::ProcessHttpResponses()
 {
     HttpManager* manager = httpManager;
     if (manager != 0) {
-        ECBase::ECDynArray<ECBase::OnlineRec24>* responses = (ECBase::ECDynArray<ECBase::OnlineRec24>*)&manager->records;
+        ECBase::ECDynArray<OnlineRec24>* responses = &manager->records;
         if (responses == 0) return;
-        int n; if (responses->begin == 0) n = 0; else n = responses->end - responses->begin;
+        int n = responses->size();
         int idx = n - 1;
         if (idx >= 0) {
             do {
-                ECBase::OnlineRec24* response = responses->At(idx);
+                OnlineRec24* response = (OnlineRec24*)responses->At(idx);
                 if (response->id == 0x1a) {
                     if (response->status == 200) {
-                        String* sb = &response->payload;
+                        String* sb = (String*)&response->payload;
                         long result = sb->WideToLongSigned();
                         if (result == 0) {
                             unsigned char connected = unkDC;
@@ -164,9 +131,9 @@ void OnlineFeatures::ProcessHttpResponses()
             } while (idx >= 0);
         }
         dadm.HandleOfferResponses(responses);
-        int countBefore; if (responses->begin == 0) countBefore = 0; else countBefore = responses->end - responses->begin;
+        int countBefore = responses->size();
         offerMgr->ProcessResponses(responses);
-        int countAfter; if (responses->begin == 0) countAfter = 0; else countAfter = responses->end - responses->begin;
+        int countAfter = responses->size();
         if (countBefore != countAfter && g_clientExoApp->GetModule() == 0) {
             UnlockPendingErfSources();
         }

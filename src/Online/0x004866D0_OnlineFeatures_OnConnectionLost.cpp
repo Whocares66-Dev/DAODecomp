@@ -114,7 +114,7 @@ void OnlineFeatures::OnConnectionLost(int code)
         contentManager->SetWalletBalance(-2);
     }
     if (httpManager != 0) {
-        httpManager->queue._Tidy(0);
+        httpManager->queue.Clear(false);
         httpManager->Abort();
     }
     if (lockerManager != 0) {

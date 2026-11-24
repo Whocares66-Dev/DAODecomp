@@ -1,10 +1,5 @@
-// Supply the out-of-line members used by this caller alongside the shared layout.
 #include <windows.h>
-#define hdr hdr; wstring(const wstring&)
-#define unk0() unk0(); unsigned GetCount(); T* At(unsigned); void RemoveAt(unsigned); static T s_default
 #include "HttpManager.h"
-#undef unk0
-#undef hdr
 #define LOCSTRING_GETTEXT_REF
 #include <LocString.h>
 void FUN_0042EBD0();
@@ -12,19 +7,14 @@ extern "C" void _invalid_parameter_noinfo();
 namespace ECBase {
 struct Achievement { char pad[0x48]; ECBase::ECString name; char pad2[0xf0-0x64]; ECBase::ECString desc; };
 struct AddInRecord { char pad[0x15e]; bool unk15E; char pad2[0xd]; bool unk16C; };
-template<> __forceinline int& ECDynArray<int>::operator[](unsigned i) {
- if (i < size()) return ElementAt(i);
- return s_default;
-}
+// Out of line in the exe for these elements (0x005B74E0, 0x00478240, 0x004782A0).
+template<> void* ECDynArray<int>::At(unsigned int n);
+template<> void* ECDynArray<Achievement>::At(unsigned int n);
+template<> void* ECDynArray<AddInRecord>::At(unsigned int n);
 }
 namespace Core { template<class T> class VectorOps { public: void VectorClear(bool); }; }
 class ContentManager { public: void ClearDirtyFlags(); void ShowPendingPopup(); };
 class LockerManager { public: void Update(); }; class OfferManager { public: void Update(); }; class DADM { public: char pad[0x1c]; int state; void Update(); };
-struct HttpResponse { char pad[0x24]; };
-static __forceinline unsigned ResponseCount(const std::vector<OnlineRec24>& records) {
- const HttpResponse* first = reinterpret_cast<const HttpResponse*>(records.first);
- return first ? static_cast<unsigned>(reinterpret_cast<const HttpResponse*>(records.last) - first) : 0;
-}
 class Stub { public: int unk0,unk4,unk8; float unkC; __declspec(noinline) float GetFloat_0xC(); };
 // Register-clobber stand-in for the existing out-of-line getter, not a replacement
 // implementation. Modeling eax/ecx/edx clobbers lets Update keep the GUI and
@@ -120,18 +110,18 @@ void OnlineFeatures::Update() {
  if (offerMgr) offerMgr->Update();
  if (contentManager) contentManager->ShowPendingPopup();
  DADM* d = &dadm; if (d->state != 0 && d->state != 1) d->Update();
- if (httpManager) { httpManager->Update(); if ((int)ResponseCount(httpManager->records) > 0) ProcessHttpResponses(); }
- if (unk11C.size() && CanShowOnlineScreen(unk11C[0]) && g_clientExoApp) { GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem; if (gui) { gui->ShowAndPushScene(*unk11C.At(0)); ((ECBase::ECDynArray<unsigned int>*)&unk11C)->RemoveAt(0); } }
- if (unk6B80.size() && CanShowOnlineScreen(0x37) && g_clientExoApp && g_clientExoApp->guiSystem && *unk6B80.At(0)>=0 && *unk6B80.At(0)<(int)achievements.GetCount()) {
+ if (httpManager) { httpManager->Update(); if ((int)httpManager->records.size() > 0) ProcessHttpResponses(); }
+ if (unk11C.size() && CanShowOnlineScreen(static_cast<const ECBase::ECDynArray<int>&>(unk11C)[0]) && g_clientExoApp) { GUI::DragonAgeGUISystem* gui = g_clientExoApp->guiSystem; if (gui) { gui->ShowAndPushScene(*(int*)unk11C.At(0)); ((ECBase::ECDynArray<unsigned int>*)&unk11C)->RemoveAt(0); } }
+ if (unk6B80.size() && CanShowOnlineScreen(0x37) && g_clientExoApp && g_clientExoApp->guiSystem && *(int*)unk6B80.At(0)>=0 && *(int*)unk6B80.At(0)<(int)achievements.GetCount()) {
  ECBase::ECString title(LocString(0x5b89b).GetText());
- ECBase::ECString name(achievements.At(*unk6B80.At(0))->name);
- ECBase::ECString desc(achievements.At(*unk6B80.At(0))->desc);
+ ECBase::ECString name(((ECBase::Achievement*)achievements.At(*(int*)unk6B80.At(0)))->name);
+ ECBase::ECString desc(((ECBase::Achievement*)achievements.At(*(int*)unk6B80.At(0)))->desc);
  if (g_clientExoApp->guiSystem->ShowAchievementUnlocked(title,name,desc,g_ClientOptions->unk190.GetFloat_0xC())) ((ECBase::ECDynArray<unsigned int>*)&unk6B80)->RemoveAt(0);
  }
  if (!unkDC && unkE4==1) BeginConnect();
  if (g_clientExoApp) { GameModeController* mode = g_clientExoApp->gameModeController; if (mode && unk61 && mode->currentMode==8 && EclipseGame::Get()) {
  AddInsManager* mgr=EclipseGame::Get()->GetAddInManager();
- for (unsigned int i=0; i<mgr->GetCount(); ++i) if (mgr->At(i)->unk15E) mgr->At(i)->unk16C=true;
+ for (unsigned int i=0; i<mgr->GetCount(); ++i) if (((ECBase::AddInRecord*)mgr->At(i))->unk15E) ((ECBase::AddInRecord*)mgr->At(i))->unk16C=true;
  unk6C90.VectorClear(false);
  ModuleResourceManager* resources = g_clientExoApp->moduleResourceManager; if (resources) resources->UnloadModuleResources();
  EclipseGame::Get()->GetAddInManager()->ApplyChanges(); unk61=false;
