@@ -1,15 +1,9 @@
 #include <sstream>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 namespace std {
 template<> basic_string<wchar_t>::basic_string();
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t*);
-};
 }
 
 namespace Messages {

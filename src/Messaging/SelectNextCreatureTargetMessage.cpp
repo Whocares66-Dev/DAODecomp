@@ -1,15 +1,11 @@
 #include "../../include/SelectNextCreatureTargetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C360D8;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772A80_SelectNextCreatureTargetMessage_GetType.cpp
 // FUNCTION: 0x00772A80
@@ -64,6 +60,6 @@ void * SelectNextCreatureTargetMessage::Clone()
 // FUNCTION: 0x0077B8B0
 void * SelectNextCreatureTargetMessage::GetName()
 {
-    static std::wstring s_name(L"SelectNextCreatureTargetMessage");
+    static ECBase::ECString s_name(L"SelectNextCreatureTargetMessage");
     return &s_name;
 }

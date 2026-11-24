@@ -1,14 +1,8 @@
 #include <windows.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 namespace Graphics {
 
@@ -18,7 +12,7 @@ namespace Physics {
 class JointPrototype : public Graphics::IMemoryFootprint {
 public:
     int pad0[(0xa0 - 4) / 4];
-    JointPrototype(const std::wstring& name);
+    JointPrototype(const ECBase::ECString& name);
     virtual ~JointPrototype();
     virtual void GetMemoryFootprint(int* a, int* b);
     virtual void CreateJoint() = 0;
@@ -28,7 +22,7 @@ public:
 
 class PointOnLineJointPrototype : public Physics::JointPrototype {
 public:
-    PointOnLineJointPrototype(const std::wstring& name) : JointPrototype(name) {}
+    PointOnLineJointPrototype(const ECBase::ECString& name) : JointPrototype(name) {}
     virtual ~PointOnLineJointPrototype() {}
     virtual void CreateJoint();
     virtual JointPrototype* Clone();

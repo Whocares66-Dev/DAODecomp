@@ -1,22 +1,10 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int unk10;
-    int size;
-    int unk18;
-    wstring();
-    wstring(const char* s);
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 namespace String {
-void __cdecl StripPathAndExtension(std::wstring* s);
+void __cdecl StripPathAndExtension(ECBase::ECString* s);
 }
 
 namespace Graphics {
@@ -38,46 +26,46 @@ public:
 // FUNCTION: 0x0052F400
 void SpeedTreeModel::SetBranchMaterialMaps(void* mapBank)
 {
-    std::wstring path;
+    ECBase::ECString path;
     {
-        std::wstring tmp(**(char***)mapBank);
+        ECBase::ECString tmp(**(char***)mapBank);
         path = tmp;
     }
     String::StripPathAndExtension(&path);
-    if (path.size != 0) {
-        std::wstring name(L"smpDiffuseMap");
+    if (path.size() != 0) {
+        ECBase::ECString name(L"smpDiffuseMap");
         branchMaterial->SetTextureParameter(&name, &path);
     } else {
-        std::wstring defaultName(L"SPT_Default_Diffuse");
-        std::wstring name(L"smpDiffuseMap");
+        ECBase::ECString defaultName(L"SPT_Default_Diffuse");
+        ECBase::ECString name(L"smpDiffuseMap");
         branchMaterial->SetTextureParameter(&name, &defaultName);
     }
 
     {
-        std::wstring tmp((*(char***)mapBank)[2]);
+        ECBase::ECString tmp((*(char***)mapBank)[2]);
         path = tmp;
     }
     String::StripPathAndExtension(&path);
-    if (path.size != 0) {
-        std::wstring name(L"smpNormalMap");
+    if (path.size() != 0) {
+        ECBase::ECString name(L"smpNormalMap");
         branchMaterial->SetTextureParameter(&name, &path);
     } else {
-        std::wstring defaultName(L"Default_FlatNM");
-        std::wstring name(L"smpNormalMap");
+        ECBase::ECString defaultName(L"Default_FlatNM");
+        ECBase::ECString name(L"smpNormalMap");
         branchMaterial->SetTextureParameter(&name, &defaultName);
     }
 
     {
-        std::wstring tmp((*(char***)mapBank)[1]);
+        ECBase::ECString tmp((*(char***)mapBank)[1]);
         path = tmp;
     }
     String::StripPathAndExtension(&path);
-    if (path.size != 0) {
-        std::wstring name(L"smpDetailMap");
+    if (path.size() != 0) {
+        ECBase::ECString name(L"smpDetailMap");
         branchMaterial->SetTextureParameter(&name, &path);
     } else {
-        std::wstring defaultName(L"SPT_Default_Detail");
-        std::wstring name(L"smpDetailMap");
+        ECBase::ECString defaultName(L"SPT_Default_Detail");
+        ECBase::ECString name(L"smpDetailMap");
         branchMaterial->SetTextureParameter(&name, &defaultName);
     }
 }

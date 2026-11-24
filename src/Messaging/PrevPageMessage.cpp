@@ -1,15 +1,11 @@
 #include "../../include/PrevPageMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35258;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771AE0_PrevPageMessage_GetType.cpp
 // FUNCTION: 0x00771AE0
@@ -64,6 +60,6 @@ void * PrevPageMessage::Clone()
 // FUNCTION: 0x0077A2C0
 void * PrevPageMessage::GetName()
 {
-    static std::wstring s_name(L"PrevPageMessage");
+    static ECBase::ECString s_name(L"PrevPageMessage");
     return &s_name;
 }

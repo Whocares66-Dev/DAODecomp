@@ -1,11 +1,7 @@
 #include "../../include/EquipmentChangedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007B1E10_EquipmentChangedMessage_GetType.cpp
 // FUNCTION: 0x007B1E10
@@ -40,6 +36,6 @@ void * EquipmentChangedMessage::InitType()
 // FUNCTION: 0x007B1ED0
 void * EquipmentChangedMessage::GetName()
 {
-    static std::wstring s_name(L"EquipmentChangedMessage");
+    static ECBase::ECString s_name(L"EquipmentChangedMessage");
     return &s_name;
 }

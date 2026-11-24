@@ -7,8 +7,9 @@
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #undef GetListPtrById
 #pragma intrinsic(_ReadBarrier)
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
+
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };
 }
 namespace Gff4 {
@@ -16,13 +17,13 @@ namespace Gff4 {
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(int x,int y,int z,int w){ a=x; b=y; c=z; d=w; } void GetStructReader(StructReader*); };
 }
 // The reader's explicit output parameter is the ABI's hidden return buffer.
-typedef std::wstring (Gff4::StructReader::*ReadStringResult)(unsigned, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringResult)(unsigned, const ECBase::ECString&);
 typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateResult)();
 class ObjectNode;
 namespace Multithreading { template<class T> struct SynchSafePointer { T* target; unsigned char weak; void CopyFrom(const SynchSafePointer&); __forceinline SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } }; }
 class GraphicsStructures {
 public:
- struct ObjectNodeBlueprint { virtual ~ObjectNodeBlueprint(); char pad[0xbc]; std::wstring name; char padDC[0x1c]; std::vector<ObjectNodeBlueprint*> children; char pad108[0x28]; ObjectNodeBlueprint(); };
+ struct ObjectNodeBlueprint { virtual ~ObjectNodeBlueprint(); char pad[0xbc]; ECBase::ECString name; char padDC[0x1c]; std::vector<ObjectNodeBlueprint*> children; char pad108[0x28]; ObjectNodeBlueprint(); };
  struct ObjectNodeEmitterTargetBlueprint : ObjectNodeBlueprint { ObjectNodeEmitterTargetBlueprint() {} };
  char pad0[0x10]; std::vector<unsigned> stack; char pad20[4]; Multithreading::SynchSafePointer<ObjectNode> nodePtr;
  ObjectNodeBlueprint* ReadEmitterGroupBlueprint(Gff4::StructReader*);
@@ -36,7 +37,7 @@ GraphicsStructures::ObjectNodeEmitterTargetBlueprint* GraphicsStructures::ReadEm
  std::vector<unsigned>* path; { unsigned tag=26; path = &stack; path->push_back(tag); }
  ObjectNodeEmitterTargetBlueprint* node = new ObjectNodeEmitterTargetBlueprint;
  if (!node) return 0;
- node->name = (reader->*reinterpret_cast<ReadStringResult>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
+ node->name = (reader->*reinterpret_cast<ReadStringResult>(&Gff4::StructReader::ReadWStringById))(6000, ECBase::ECString());
  ObjectNodeBlueprint* child=0; List list; reader->GetListPtrById(&list,6999);
  unsigned count = list.data ? *list.data : 0;
  for(unsigned i=0;i<count;++i) {

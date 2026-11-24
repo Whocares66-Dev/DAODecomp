@@ -1,20 +1,14 @@
-namespace std {
-class wstring {
-public:
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 class String {
 public:
-    std::wstring ToLowerAscii();
+    ECBase::ECString ToLowerAscii();
 };
 
 class Resource {
 public:
-    std::wstring name;  // +0x0
+    ECBase::ECString name;  // +0x0
     char pad0[0x34 - 0x1C];
     int state;          // +0x34
     void SetName(String* n);

@@ -1,13 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class CVirtualMachine {
 public:
@@ -18,7 +12,7 @@ extern CVirtualMachine* g_pVirtualMachine;
 
 class SaveGame {
 public:
-    void ForScript_LogStoryEvent(int value, std::wstring* text);
+    void ForScript_LogStoryEvent(int value, ECBase::ECString* text);
 };
 
 class CClientExoApp {
@@ -44,7 +38,7 @@ int ScriptCommand::LOGSTORYEVENT(int, int)
     {
         if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0)
         {
-            std::wstring s(L"");
+            ECBase::ECString s(L"");
             SaveGame* sg = g_clientExoApp->saveGame;
             sg->ForScript_LogStoryEvent(v, &s);
         }

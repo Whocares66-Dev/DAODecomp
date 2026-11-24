@@ -1,13 +1,9 @@
 #include "../../include/SelectPreviousCharacterMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773DB0_SelectPreviousCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773DB0
@@ -63,6 +59,6 @@ void * SelectPreviousCharacterMessage::Clone()
 // FUNCTION: 0x0077D3F0
 void * SelectPreviousCharacterMessage::GetName()
 {
-    static std::wstring s_name(L"SelectPreviousCharacterMessage");
+    static ECBase::ECString s_name(L"SelectPreviousCharacterMessage");
     return &s_name;
 }

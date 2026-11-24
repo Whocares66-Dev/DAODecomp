@@ -1,11 +1,7 @@
 #include "../../include/HideAlertMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EEE0
@@ -48,6 +44,6 @@ void * HideAlertMessage::Clone()
 // FUNCTION: 0x0062F410
 void * HideAlertMessage::GetName()
 {
-    static std::wstring s_name(L"HideAlertMessage");
+    static ECBase::ECString s_name(L"HideAlertMessage");
     return &s_name;
 }

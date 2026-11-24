@@ -4,15 +4,9 @@
 #define unk7B0 unk7B0; bool OnAttachPointEvent(void* event)
 #include "SyncAlign.h"
 #undef unk7B0
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class String {
 public:
@@ -28,7 +22,7 @@ bool CCCreature::OnAttachPointEvent(void* event)
     {
         bool flag = *(int*)event == 0x25;
         const wchar_t* str = *(const wchar_t**)((char*)event + 0x1c);
-        std::wstring s(str);
+        ECBase::ECString s(str);
         float f = ((String*)&s)->WideToFloat();
         float zero = 0.0f;
         if (f > zero)

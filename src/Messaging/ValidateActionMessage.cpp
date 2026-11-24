@@ -1,13 +1,9 @@
 #include "../../include/ValidateActionMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 void FUN_00AD8660();
 
@@ -64,6 +60,6 @@ void* ValidateActionMessage::Clone()
 // FUNCTION: 0x007ACC30
 void* ValidateActionMessage::GetName()
 {
-    static std::wstring s_name(L"ValidateActionMessage");
+    static ECBase::ECString s_name(L"ValidateActionMessage");
     return &s_name;
 }

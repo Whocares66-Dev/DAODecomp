@@ -1,17 +1,8 @@
 // Candidate for 0x00653440 CVirtualMachineCommands::ConnectDebugger.
 #include <CNetLayer.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int size;
-    int capacity;
-    int pad;
-    wstring(const char* text);
-    ~wstring();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -44,7 +35,7 @@ public:
 // FUNCTION: 0x00653440
 int CVirtualMachineCommands::ConnectDebugger()
 {
-    std::wstring host("127.0.0.1");
+    ECBase::ECString host("127.0.0.1");
     int result = g_clientExoApp->netLayer->ConnectTcpSocket(0, &host, 0x1402);
     EclipseGame* game = EclipseGame::Get();
     if (result != 0) {

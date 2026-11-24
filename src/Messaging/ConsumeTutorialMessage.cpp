@@ -1,16 +1,11 @@
 #include "../../include/ConsumeTutorialMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35034;
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772FB0_ConsumeTutorialMessage_GetType.cpp
 // FUNCTION: 0x00772FB0
@@ -65,6 +60,6 @@ void* ConsumeTutorialMessage::Clone()
 // FUNCTION: 0x0077BDF0
 void* ConsumeTutorialMessage::GetName()
 {
-    static std::wstring s_name(L"ConsumeTutorialMessage");
+    static ECBase::ECString s_name(L"ConsumeTutorialMessage");
     return &s_name;
 }

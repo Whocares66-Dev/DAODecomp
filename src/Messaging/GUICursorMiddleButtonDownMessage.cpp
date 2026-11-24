@@ -1,4 +1,5 @@
 #include "../../include/GUICursorMiddleButtonDownMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -6,12 +7,7 @@ extern unsigned int DAT_00C31374;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771D60_GUICursorMiddleButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771D60
@@ -66,6 +62,6 @@ void * GUICursorMiddleButtonDownMessage::Clone()
 // FUNCTION: 0x0077A640
 void * GUICursorMiddleButtonDownMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorMiddleButtonDownMessage");
+    static ECBase::ECString s_name(L"GUICursorMiddleButtonDownMessage");
     return &s_name;
 }

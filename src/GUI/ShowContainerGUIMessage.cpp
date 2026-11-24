@@ -1,11 +1,7 @@
 #include "../../include/GUI/ShowContainerGUIMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x006073C0_GUI_ShowContainerGUIMessage_Create.cpp
 // FUNCTION: 0x006073C0
@@ -46,7 +42,7 @@ void GUI::ShowContainerGUIMessage::InitType()
 // FUNCTION: 0x00608DB0
 void * GUI::ShowContainerGUIMessage::GetName()
 {
-    static std::wstring s_name(L"ShowContainerGUIMessage");
+    static ECBase::ECString s_name(L"ShowContainerGUIMessage");
     return &s_name;
 }
 

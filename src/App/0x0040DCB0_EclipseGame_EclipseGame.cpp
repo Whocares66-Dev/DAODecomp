@@ -1,14 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 namespace Core {
 template<class T> class ListQueue {
 public:
@@ -74,8 +67,8 @@ public:
     }
 
     int level;                       // +0x00
-    std::wstring str4;                // +0x04
-    std::wstring str20;               // +0x20
+    ECBase::ECString str4;                // +0x04
+    ECBase::ECString str20;               // +0x20
     Core::ListQueue<void*> scenes;          // +0x3c
     Graphics::ISceneInstance* mainScene; // +0x4c
     void* guiScene;                   // +0x50
@@ -101,20 +94,20 @@ public:
     unsigned char unkCD;
     unsigned char unkCE;
     unsigned int tickCount;           // +0xd0
-    std::wstring strD4;               // +0xd4
-    std::wstring strF0;
-    std::wstring str10C;
-    std::wstring startupScript;
-    std::wstring str144;
-    std::wstring str160;
-    std::wstring str17C;              // +0x17c
+    ECBase::ECString strD4;               // +0xd4
+    ECBase::ECString strF0;
+    ECBase::ECString str10C;
+    ECBase::ECString startupScript;
+    ECBase::ECString str144;
+    ECBase::ECString str160;
+    ECBase::ECString str17C;              // +0x17c
     unsigned char unk198;
     unsigned char f199;
     int unk19C;
-    std::wstring str1A0;              // +0x1a0
+    ECBase::ECString str1A0;              // +0x1a0
     unsigned int unk1BC;
     char pad1C0[4];
-    std::wstring str1C4;              // +0x1c4
+    ECBase::ECString str1C4;              // +0x1c4
     unsigned char unk1E0;
     int unk1E4;
     int f1E8;
@@ -138,8 +131,8 @@ public:
     unsigned char unk20F;
     int unk210;
     int unk214;
-    std::wstring voLanguage;              // +0x218
-    std::wstring locale;              // +0x234
+    ECBase::ECString voLanguage;              // +0x218
+    ECBase::ECString locale;              // +0x234
     unsigned char f250;
     unsigned char f251;
     char pad252[2];

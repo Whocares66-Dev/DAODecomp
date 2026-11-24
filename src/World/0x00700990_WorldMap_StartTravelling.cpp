@@ -1,16 +1,7 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    unsigned int size() const { return pad[5]; }
-};
-}
+#include "ECBase/ECString.h"
+
 
 struct MapObject;
 
@@ -50,10 +41,10 @@ public:
     char pad1[0xa8 - 0x78];
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> guiTravelStatus;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> lastClickedPinIndex;
-    std::wstring encounterArea;
-    std::wstring encounterWaypoint;
+    ECBase::ECString encounterArea;
+    ECBase::ECString encounterWaypoint;
     void ForScript_OpenPrimaryWorldMap();
-    void StartTravelling(const std::wstring& area, const std::wstring& waypoint, void* startPin);
+    void StartTravelling(const ECBase::ECString& area, const ECBase::ECString& waypoint, void* startPin);
 };
 
 class MapObject {
@@ -100,7 +91,7 @@ extern CClientExoApp* g_clientExoApp;
 template<class T, class L, class S, class N> __forceinline void SmartData::Attribute<T,L,S,N>::BuildTravelPath(Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>& idx, bool b, void* p) { (*GetAddress_0xC())->BuildTravelPath(idx.Get(),b,p); }
 
 // FUNCTION: 0x00700990
-void WorldMap::StartTravelling(const std::wstring& area, const std::wstring& waypoint, void* startPin)
+void WorldMap::StartTravelling(const ECBase::ECString& area, const ECBase::ECString& waypoint, void* startPin)
 {
     encounterArea = area;
     encounterWaypoint = waypoint;

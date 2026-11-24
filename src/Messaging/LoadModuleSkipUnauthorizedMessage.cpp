@@ -1,11 +1,7 @@
 #include "../../include/LoadModuleSkipUnauthorizedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x005D4A00_LoadModuleSkipUnauthorizedMessage_GetType.cpp
 // FUNCTION: 0x005D4A00
@@ -47,6 +43,6 @@ void * LoadModuleSkipUnauthorizedMessage::Clone()
 // FUNCTION: 0x005D6280
 void * LoadModuleSkipUnauthorizedMessage::GetName()
 {
-    static std::wstring s_name(L"LoadModuleSkipUnauthorizedMessage");
+    static ECBase::ECString s_name(L"LoadModuleSkipUnauthorizedMessage");
     return (void*)&s_name;
 }

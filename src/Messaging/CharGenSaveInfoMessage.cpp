@@ -1,13 +1,9 @@
 #include "../../include/CharGenSaveInfoMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 int __cdecl atexit(void (__cdecl *func)(void));
 
@@ -50,7 +46,7 @@ void * CharGenSaveInfoMessage::InitType()
 // FUNCTION: 0x00735460
 void * CharGenSaveInfoMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSaveInfoMessage");
+    static ECBase::ECString s_name(L"CharGenSaveInfoMessage");
     return &s_name;
 }
 

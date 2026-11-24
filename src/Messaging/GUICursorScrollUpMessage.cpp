@@ -1,15 +1,11 @@
 #include "../../include/GUICursorScrollUpMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 extern "C" int atexit(void (__cdecl *func)(void));
 
@@ -68,6 +64,6 @@ void * GUICursorScrollUpMessage::Clone()
 // FUNCTION: 0x0077AC60
 void * GUICursorScrollUpMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorScrollUpMessage");
+    static ECBase::ECString s_name(L"GUICursorScrollUpMessage");
     return &s_name;
 }

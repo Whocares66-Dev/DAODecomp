@@ -1,20 +1,12 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[3];
-    wchar_t buf[8];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
+
 
 class CVirtualMachine {
 public:
     int StackPopObject(unsigned int* out);
-    int StackPushString(std::wstring* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 class CClientExoApp {
@@ -50,12 +42,12 @@ public:
 int ClientScriptCommand::GETOBJECTTAG(int commandId, int argumentCount)
 {
     unsigned int obj;
-    std::wstring s;
+    ECBase::ECString s;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return -0x27f;
     int* p = (int*)g_clientExoApp->GetObjectById(obj);
     if (p != 0) {
-        s = *(std::wstring*)((char*)p + 0xb8);
+        s = *(ECBase::ECString*)((char*)p + 0xb8);
     }
     if (g_VirtualMachine->StackPushString(&s) == 0)
         return -0x27e;

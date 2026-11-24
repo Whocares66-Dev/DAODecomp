@@ -1,19 +1,11 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    unsigned find(const wstring& s, unsigned pos) const;
-};
-}
+
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* s);
+    int StackPopString(ECBase::ECString* s);
     int StackPopInteger(int* out);
     int StackPushInteger(int value);
 };
@@ -28,8 +20,8 @@ public:
 // FUNCTION: 0x006D3270
 int ClientScriptCommand::FINDSUBSTRING(int id, int nArgs)
 {
-    std::wstring haystack;
-    std::wstring needle;
+    ECBase::ECString haystack;
+    ECBase::ECString needle;
     int pos;
     if (g_VirtualMachine->StackPopString(&haystack) == 0)
         return -0x27f;

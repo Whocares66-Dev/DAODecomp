@@ -1,11 +1,7 @@
 #include "../../include/DoCreateAccountMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00619840_DoCreateAccountMessage_Create.cpp
 // FUNCTION: 0x00619840
@@ -47,6 +43,6 @@ void* DoCreateAccountMessage::InitType()
 // FUNCTION: 0x0061A0D0
 void* DoCreateAccountMessage::GetName()
 {
-    static std::wstring s_name(L"DoCreateAccountMessage");
+    static ECBase::ECString s_name(L"DoCreateAccountMessage");
     return &s_name;
 }

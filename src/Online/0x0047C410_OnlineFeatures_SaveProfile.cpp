@@ -1,15 +1,6 @@
 #include <intrin.h>
-namespace std {
-    class wstring {
-        public: wstring();
-        ~wstring();
-        char data[28];
-    };
-} namespace ECBase {
-    class ECString : public std::wstring {
-        public: bool operator==(const ECString&);
-    };
-} class Stub {
+#include "ECBase/ECString.h"
+class Stub {
     public: int GetDword_0x0();
 };
 namespace EngineServices {
@@ -21,7 +12,7 @@ namespace EngineServices {
         void SetInt32(unsigned,void*);
         void SetUInt32(unsigned,void*);
         void SetStringById(unsigned,void*);
-        ECBase::ECString GetStringById(unsigned, const std::wstring&);
+        ECBase::ECString GetStringById(unsigned, const ECBase::ECString&);
         BlockRef* GetStructListField(BlockRef*,unsigned);
         BlockRef* GetStructListElement(BlockRef*,unsigned);
         BlockRef* GetStructFieldRef(BlockRef*,unsigned);
@@ -93,7 +84,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef* profile, ECBase::ECString* name
                 Gff4::BlockRef item;
                 list.GetStructListElement(&item,i);
                 if (item.a) {
-                    ECBase::ECString str=item.GetStringById(0x6594,std::wstring());
+                    ECBase::ECString str=item.GetStringById(0x6594,ECBase::ECString());
                     if (str==*name) {
                         item.SetStringById(0x6594,name);
                         Gff4::BlockRef data;

@@ -1,16 +1,9 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    wchar_t* ptr;
-    wchar_t buf[8];
-    int size;
-    int cap;
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
+
 
 struct Stub {
     void* GetAddress_0xC();

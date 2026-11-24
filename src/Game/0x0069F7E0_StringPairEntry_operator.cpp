@@ -1,16 +1,12 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0069F7E0 StringPairEntry::operator=.
 
-namespace std {
-struct wstring {
-    int pad[7];  // 0x1C bytes
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 struct StringPairEntry {
     int kind;
-    std::wstring first;
-    std::wstring second;
+    ECBase::ECString first;
+    ECBase::ECString second;
     StringPairEntry& operator=(const StringPairEntry& source);
 };
 

@@ -1,15 +1,11 @@
 #include "../../include/AcceptChantersQuestMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35B14;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007742D0_AcceptChantersQuestMessage_GetType.cpp
 // FUNCTION: 0x007742D0
@@ -64,6 +60,6 @@ void * AcceptChantersQuestMessage::Clone()
 // FUNCTION: 0x0077DAF0
 void * AcceptChantersQuestMessage::GetName()
 {
-    static std::wstring s_name(L"AcceptChantersQuestMessage");
+    static ECBase::ECString s_name(L"AcceptChantersQuestMessage");
     return &s_name;
 }

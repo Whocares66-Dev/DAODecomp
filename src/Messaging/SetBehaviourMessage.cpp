@@ -1,13 +1,9 @@
 #include "../../include/SetBehaviourMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007AC200_SetBehaviourMessage_GetType.cpp
 // FUNCTION: 0x007AC200
@@ -62,6 +58,6 @@ void* SetBehaviourMessage::Clone()
 // FUNCTION: 0x007ACA70
 void* SetBehaviourMessage::GetName()
 {
-    static std::wstring s_name(L"SetBehaviourMessage");
+    static ECBase::ECString s_name(L"SetBehaviourMessage");
     return &s_name;
 }

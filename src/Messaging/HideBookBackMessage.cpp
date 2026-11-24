@@ -1,11 +1,7 @@
 #include "../../include/HideBookBackMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00716B70_HideBookBackMessage_Create.cpp
 // FUNCTION: 0x00716B70
@@ -47,6 +43,6 @@ void * HideBookBackMessage::InitType()
 // FUNCTION: 0x00717020
 void * HideBookBackMessage::GetName()
 {
-    static std::wstring s_name(L"HideBookBackMessage");
+    static ECBase::ECString s_name(L"HideBookBackMessage");
     return &s_name;
 }

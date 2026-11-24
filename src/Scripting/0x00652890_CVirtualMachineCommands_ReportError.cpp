@@ -1,16 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00652890 CVirtualMachineCommands::ReportError.
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -33,10 +24,10 @@ public:
 // FUNCTION: 0x00652890
 void CVirtualMachineCommands::ReportError(void* scriptName, int error)
 {
-    std::wstring unused;
-    std::wstring name;
+    ECBase::ECString unused;
+    ECBase::ECString name;
     int obj = g_clientExoApp->GetObjectById(selfId);
     if (obj != 0) {
-        name = *(std::wstring*)(obj + 0xb8);
+        name = *(ECBase::ECString*)(obj + 0xb8);
     }
 }

@@ -1,16 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wstring();
-    wstring(const wstring&);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    int unk0;
-    wchar_t buffer[8];
-    unsigned int size;
-    unsigned int capacity;
-};
-}
+#include "ECBase/ECString.h"
+
 namespace ECBase { class ECString; }
 namespace SmartData {
 class NoMemberLookup {};
@@ -19,16 +8,16 @@ class ObserverNotification {};
 template<class T, class L, class S, class N>
 class Attribute {
 public:
-    std::wstring* Get();
-    std::wstring GetText();
+    ECBase::ECString* Get();
+    ECBase::ECString GetText();
     
 };
 }
 
 // FUNCTION: 0x00696820
-template<> std::wstring SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::GetText()
+template<> ECBase::ECString SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::GetText()
 {
-    std::wstring result;
+    ECBase::ECString result;
     result = *Get();
     return result;
 }

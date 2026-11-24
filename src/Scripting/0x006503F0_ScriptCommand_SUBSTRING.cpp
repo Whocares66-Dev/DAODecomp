@@ -1,15 +1,11 @@
 #include <windows.h>
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(unsigned int, unsigned int) const;
+template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring substr(unsigned pos, unsigned count) const;
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class CVirtualMachine {
 public:

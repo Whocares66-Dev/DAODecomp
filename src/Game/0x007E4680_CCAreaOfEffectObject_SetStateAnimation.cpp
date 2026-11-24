@@ -1,12 +1,7 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+
 
 namespace ECBase {
 namespace ECString {

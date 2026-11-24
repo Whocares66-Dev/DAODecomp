@@ -1,13 +1,9 @@
 #include "../../include/GoToRedeemCodeMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00722CF0_GoToRedeemCodeMessage_Create.cpp
 // FUNCTION: 0x00722CF0
@@ -49,6 +45,6 @@ void * GoToRedeemCodeMessage::InitType()
 // FUNCTION: 0x00722EC0
 void * GoToRedeemCodeMessage::GetName()
 {
-    static std::wstring s_name(L"GoToRedeemCodeMessage");
+    static ECBase::ECString s_name(L"GoToRedeemCodeMessage");
     return &s_name;
 }

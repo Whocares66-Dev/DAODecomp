@@ -1,11 +1,7 @@
 #include "../../include/GUI/GoToForumsMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607840_GUI_GoToForumsMessage_CreateDefault.cpp
 // FUNCTION: 0x00607840
@@ -48,6 +44,6 @@ void GUI::GoToForumsMessage::InitType()
 // FUNCTION: 0x00609A40
 void* GUI::GoToForumsMessage::GetName()
 {
-    static std::wstring s_name(L"GoToForumsMessage");
+    static ECBase::ECString s_name(L"GoToForumsMessage");
     return &s_name;
 }

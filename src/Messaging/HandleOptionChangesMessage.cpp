@@ -1,11 +1,7 @@
 #include "../../include/HandleOptionChangesMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00619A20_HandleOptionChangesMessage_Create.cpp
 // FUNCTION: 0x00619A20
@@ -47,6 +43,6 @@ void* HandleOptionChangesMessage::InitType()
 // FUNCTION: 0x0061AA80
 void* HandleOptionChangesMessage::GetName()
 {
-    static std::wstring s_name(L"HandleOptionChangesMessage");
+    static ECBase::ECString s_name(L"HandleOptionChangesMessage");
     return &s_name;
 }

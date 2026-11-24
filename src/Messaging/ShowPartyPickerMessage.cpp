@@ -1,15 +1,11 @@
 #include "../../include/ShowPartyPickerMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C34A98;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0064DEA0_ShowPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x0064DEA0
@@ -57,7 +53,7 @@ void * ShowPartyPickerMessage::Clone()
 // FUNCTION: 0x00653520
 void * ShowPartyPickerMessage::GetName()
 {
-    static std::wstring s_name(L"ShowPartyPickerMessage");
+    static ECBase::ECString s_name(L"ShowPartyPickerMessage");
     return &s_name;
 }
 

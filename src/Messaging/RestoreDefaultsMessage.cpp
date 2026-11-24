@@ -1,15 +1,11 @@
 #include "../../include/RestoreDefaultsMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x005DD710_RestoreDefaultsMessage_GetType.cpp
 // FUNCTION: 0x005DD710
@@ -64,6 +60,6 @@ void* RestoreDefaultsMessage::Clone()
 // FUNCTION: 0x0077F7F0
 void* RestoreDefaultsMessage::GetName()
 {
-    static std::wstring s_name(L"RestoreDefaultsMessage");
+    static ECBase::ECString s_name(L"RestoreDefaultsMessage");
     return &s_name;
 }

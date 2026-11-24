@@ -1,13 +1,9 @@
 #include "../../include/FocusCameraOnObject.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0062EAB0_FocusCameraOnObject_GetType.cpp
 // FUNCTION: 0x0062EAB0
@@ -55,7 +51,7 @@ void* FocusCameraOnObject::Clone()
 // FUNCTION: 0x0062F180
 void* FocusCameraOnObject::GetName()
 {
-    static std::wstring s_name(L"FocusCameraOnObject");
+    static ECBase::ECString s_name(L"FocusCameraOnObject");
     return &s_name;
 }
 

@@ -1,11 +1,5 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Renderer {
 class Renderer {
@@ -15,7 +9,7 @@ public:
 }
 
 struct ScreenshotRequest {
-    std::wstring name;
+    ECBase::ECString name;
     char pad0[0x2c - 0x1c];
     int f2c;
     int f30;
@@ -28,7 +22,7 @@ public:
     char pad0[0x5C];
     Renderer::Renderer* renderer;
     char pad1[0x12C - 0x60];
-    std::wstring screenshotName;
+    ECBase::ECString screenshotName;
     int f148;
     int f14C;
     int f150;
@@ -42,7 +36,7 @@ public:
 void Eclipse::IGraphicsInternal::RequestScreenshot(void* request, bool deferred, bool hideInterfaceArg)
 {
     if (deferred || hideInterfaceArg) {
-        screenshotName.operator=(*(const std::wstring*)request);
+        screenshotName.operator=(*(const ECBase::ECString*)request);
         ScreenshotRequest* r = (ScreenshotRequest*)request;
         f148 = r->f2c;
         f14C = r->f30;

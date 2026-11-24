@@ -1,15 +1,11 @@
 #include "../../include/EquipItemMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35548;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773820_EquipItemMessage_GetType.cpp
 // FUNCTION: 0x00773820
@@ -64,6 +60,6 @@ void* EquipItemMessage::Clone()
 // FUNCTION: 0x0077CC00
 void* EquipItemMessage::GetName()
 {
-    static std::wstring s_name(L"EquipItemMessage");
+    static ECBase::ECString s_name(L"EquipItemMessage");
     return &s_name;
 }

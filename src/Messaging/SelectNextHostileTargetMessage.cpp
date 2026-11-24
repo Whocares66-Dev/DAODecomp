@@ -1,13 +1,9 @@
 #include "../../include/SelectNextHostileTargetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772800_SelectNextHostileTargetMessage_GetType.cpp
 // FUNCTION: 0x00772800
@@ -62,6 +58,6 @@ void * SelectNextHostileTargetMessage::Clone()
 // FUNCTION: 0x0077B530
 void * SelectNextHostileTargetMessage::GetName()
 {
-    static std::wstring s_name(L"SelectNextHostileTargetMessage");
+    static ECBase::ECString s_name(L"SelectNextHostileTargetMessage");
     return &s_name;
 }

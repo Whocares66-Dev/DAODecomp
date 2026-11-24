@@ -1,24 +1,8 @@
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    ECString Trim(void* chars);
-    unsigned int Crc32();
-};
-}
 
 class String : public ECBase::ECString {
 public:
@@ -40,7 +24,7 @@ struct Rules {
 class CVirtualMachine {
 public:
     int StackPopInteger(int* out);
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushFloat(float value);
 };
 
@@ -75,7 +59,7 @@ private:
 // FUNCTION: 0x006D5650
 int ClientScriptCommand::GET2DAFLOAT(int commandId, int argumentCount)
 {
-    std::wstring popped;
+    ECBase::ECString popped;
     float value = 0.0f;
     int id = -1;
     int row;

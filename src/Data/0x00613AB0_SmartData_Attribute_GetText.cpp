@@ -1,14 +1,8 @@
 #include <sstream>
+#include "ECBase/ECString.h"
 
 namespace std {
 template<> basic_string<wchar_t>::basic_string();
-}
-
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-    void Assign(const wchar_t* text);
-};
 }
 
 template<class T> class ExplicitObjectIDMemberLookup {};

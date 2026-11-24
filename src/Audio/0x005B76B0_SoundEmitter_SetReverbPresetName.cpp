@@ -1,7 +1,8 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #pragma intrinsic(_ReadWriteBarrier)
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring { int pad[7]; wstring& operator=(const wstring&); };
+
 template<class T> struct vector {
     int unk0;
     T* first; T* last; T* end;
@@ -11,17 +12,17 @@ template<class T> struct vector {
     __forceinline T& operator[](unsigned i) { if (first != 0) { if (i < size()) return ElementAt(i); } return s_default; }
 };
 }
-class SoundEventInstance { public: void SetReverbPresetName(const std::wstring&); };
+class SoundEventInstance { public: void SetReverbPresetName(const ECBase::ECString&); };
 class SoundEmitter {
 public:
-    void SetReverbPresetName(const std::wstring& name);
-    std::wstring reverbPreset;
+    void SetReverbPresetName(const ECBase::ECString& name);
+    ECBase::ECString reverbPreset;
     unsigned char registered, dirty;
     short unk1E;
     std::vector<SoundEventInstance*> instances;
 };
 // FUNCTION: 0x005B76B0
-void SoundEmitter::SetReverbPresetName(const std::wstring& name) {
+void SoundEmitter::SetReverbPresetName(const ECBase::ECString& name) {
     unsigned count = instances.size();
     for(unsigned i=0; i<count; ++i) instances[i]->SetReverbPresetName(name);
     reverbPreset = name;

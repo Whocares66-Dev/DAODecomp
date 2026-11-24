@@ -1,13 +1,9 @@
 #include "../../include/AddInEnableMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00722B10_AddInEnableMessage_Create.cpp
 // FUNCTION: 0x00722B10
@@ -49,6 +45,6 @@ void* AddInEnableMessage::InitType()
 // FUNCTION: 0x00722FF0
 void* AddInEnableMessage::GetName()
 {
-    static std::wstring s_name(L"AddInEnableMessage");
+    static ECBase::ECString s_name(L"AddInEnableMessage");
     return &s_name;
 }

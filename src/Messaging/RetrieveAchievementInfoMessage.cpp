@@ -1,11 +1,7 @@
 #include "../../include/RetrieveAchievementInfoMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620A30_RetrieveAchievementInfoMessage_Create.cpp
 // FUNCTION: 0x00620A30
@@ -48,6 +44,6 @@ void* RetrieveAchievementInfoMessage::InitType()
 // FUNCTION: 0x00621120
 void* RetrieveAchievementInfoMessage::GetName()
 {
-    static std::wstring s_name(L"RetrieveAchievementInfoMessage");
+    static ECBase::ECString s_name(L"RetrieveAchievementInfoMessage");
     return &s_name;
 }

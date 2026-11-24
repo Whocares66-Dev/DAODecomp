@@ -1,14 +1,10 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // Candidate for 0x0061B590 GUI::GUILogin::StoreAccountCreationDetails.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+
 
 namespace SmartData {
 class Attribute {

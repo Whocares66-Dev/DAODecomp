@@ -1,4 +1,5 @@
 #include "../../include/UnselectPartyMemberMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -19,12 +20,7 @@ public:
     virtual void ReadField(void* field);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00765590_UnselectPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00765590
@@ -79,7 +75,7 @@ void * UnselectPartyMemberMessage::Clone()
 // FUNCTION: 0x00765B80
 void * UnselectPartyMemberMessage::GetName()
 {
-    static std::wstring s_name(L"UnselectPartyMemberMessage");
+    static ECBase::ECString s_name(L"UnselectPartyMemberMessage");
     return &s_name;
 }
 

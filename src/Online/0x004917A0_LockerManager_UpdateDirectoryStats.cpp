@@ -1,14 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x004917A0 LockerManager::UpdateDirectoryStats.
 
-namespace std {
-class wstring {
-public:
-    int hdr[3];
-    wchar_t buf[8];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+
 
 class String {
 public:
@@ -97,7 +90,7 @@ void LockerManager::UpdateDirectoryStats(void* event)
                 char* text = obj + 0x1b0;
                 do {
                     {
-                        std::wstring s(text);
+                        ECBase::ECString s(text);
                         switch (((String*)&s)->WideToLongSigned()) {
                         case 1:
                         case 2:

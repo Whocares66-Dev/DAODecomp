@@ -1,11 +1,7 @@
 #include "../../include/FilterScreenshotListMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620E30_FilterScreenshotListMessage_Create.cpp
 // FUNCTION: 0x00620E30
@@ -47,6 +43,6 @@ void * FilterScreenshotListMessage::InitType()
 // FUNCTION: 0x00621C00
 void * FilterScreenshotListMessage::GetName()
 {
-    static std::wstring s_name(L"FilterScreenshotListMessage");
+    static ECBase::ECString s_name(L"FilterScreenshotListMessage");
     return &s_name;
 }

@@ -1,11 +1,7 @@
 #include "../../include/UpdateCountrySelectionMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 void FUN_00AD6940();
 
@@ -50,7 +46,7 @@ void* UpdateCountrySelectionMessage::InitType()
 // FUNCTION: 0x0061A6C0
 void* UpdateCountrySelectionMessage::GetName()
 {
-    static std::wstring s_name(L"UpdateCountrySelectionMessage");
+    static ECBase::ECString s_name(L"UpdateCountrySelectionMessage");
     return &s_name;
 }
 

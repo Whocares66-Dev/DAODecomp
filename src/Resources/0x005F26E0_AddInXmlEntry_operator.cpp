@@ -1,11 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& other);
-};
+
 
 template<class T>
 struct vector {
@@ -29,19 +24,19 @@ struct ECDynArray {
 }
 
 struct AddInXmlEntry {
-    std::wstring w0;
-    std::wstring w1;
-    std::wstring w2;
-    std::wstring w3;
-    std::wstring w4;
-    std::wstring w5;
-    std::wstring w6;
-    std::wstring w7;
-    std::wstring w8;
-    std::wstring w9;
-    std::wstring w10;
-    std::wstring w11;
-    std::wstring w12;
+    ECBase::ECString w0;
+    ECBase::ECString w1;
+    ECBase::ECString w2;
+    ECBase::ECString w3;
+    ECBase::ECString w4;
+    ECBase::ECString w5;
+    ECBase::ECString w6;
+    ECBase::ECString w7;
+    ECBase::ECString w8;
+    ECBase::ECString w9;
+    ECBase::ECString w10;
+    ECBase::ECString w11;
+    ECBase::ECString w12;
     int unk16C;
     int unk170;
     int unk174;
@@ -51,16 +46,16 @@ struct AddInXmlEntry {
     unsigned char pad17B;
     int unk17C;
     int unk180;
-    std::wstring w13;
-    std::wstring w14;
-    std::wstring w15;
-    std::wstring w16;
-    std::wstring w17;
-    std::wstring w18;
-    std::wstring w19;
-    std::wstring w20;
-    std::wstring w21;
-    std::wstring w22;
+    ECBase::ECString w13;
+    ECBase::ECString w14;
+    ECBase::ECString w15;
+    ECBase::ECString w16;
+    ECBase::ECString w17;
+    ECBase::ECString w18;
+    ECBase::ECString w19;
+    ECBase::ECString w20;
+    ECBase::ECString w21;
+    ECBase::ECString w22;
     ECBase::ECDynArray<ECBase::PrereqItem> prereqs;
     int unk2AC;
     int unk2B0;

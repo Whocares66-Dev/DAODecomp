@@ -1,4 +1,5 @@
 #include "../../include/GUI/ForceInventoryRefreshMessage.h"
+#include "ECBase/ECString.h"
 
 namespace Messages {
 extern int s_classInfo[1];
@@ -14,12 +15,7 @@ extern ClassInfoStub DAT_00BFB478;
 
 extern ClassInfoStub DAT_00BF0C2C;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
 // FUNCTION: 0x00606EC0
@@ -62,6 +58,6 @@ void * GUI::ForceInventoryRefreshMessage::Clone()
 // FUNCTION: 0x0060BFB0
 void* GUI::ForceInventoryRefreshMessage::GetName()
 {
-    static std::wstring s_name(L"ForceInventoryRefreshMessage");
+    static ECBase::ECString s_name(L"ForceInventoryRefreshMessage");
     return &s_name;
 }

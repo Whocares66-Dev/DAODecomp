@@ -1,11 +1,7 @@
 #include "../../include/UnselectAllScreenshotsMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620CD0_UnselectAllScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00620CD0
@@ -48,6 +44,6 @@ void* UnselectAllScreenshotsMessage::InitType()
 // FUNCTION: 0x00621870
 void* UnselectAllScreenshotsMessage::GetName()
 {
-    static std::wstring s_name(L"UnselectAllScreenshotsMessage");
+    static ECBase::ECString s_name(L"UnselectAllScreenshotsMessage");
     return &s_name;
 }

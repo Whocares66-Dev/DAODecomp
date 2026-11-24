@@ -1,13 +1,9 @@
 #include "../../include/SwitchWeaponSetNowMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773950_SwitchWeaponSetNowMessage_GetType.cpp
 // FUNCTION: 0x00773950
@@ -62,7 +58,7 @@ void* SwitchWeaponSetNowMessage::Clone()
 // FUNCTION: 0x0077CDC0
 void* SwitchWeaponSetNowMessage::GetName()
 {
-    static std::wstring s_name(L"SwitchWeaponSetNowMessage");
+    static ECBase::ECString s_name(L"SwitchWeaponSetNowMessage");
     return &s_name;
 }
 

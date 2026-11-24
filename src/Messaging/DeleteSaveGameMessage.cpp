@@ -1,13 +1,9 @@
 #include "../../include/DeleteSaveGameMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007731F0_DeleteSaveGameMessage_GetType.cpp
 // FUNCTION: 0x007731F0
@@ -62,6 +58,6 @@ void * DeleteSaveGameMessage::Clone()
 // FUNCTION: 0x0077C170
 void * DeleteSaveGameMessage::GetName()
 {
-    static std::wstring s_name(L"DeleteSaveGameMessage");
+    static ECBase::ECString s_name(L"DeleteSaveGameMessage");
     return &s_name;
 }

@@ -1,13 +1,8 @@
 // Candidate for 0x006A0FA0 ApplyFacialHairColor.
 
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Math {
 
@@ -67,7 +62,7 @@ struct Model {
 // FUNCTION: 0x006A0FA0
 void __cdecl ApplyFacialHairColor(void* creature, void* model, void* name, void* block)
 {
-    static std::wstring s_facialHairColourParamName(L"g_vFacialHairColour");
+    static ECBase::ECString s_facialHairColourParamName(L"g_vFacialHairColour");
     VT* c = (VT*)((Model*)model)->stage->b->s28(name);
     if (c != 0) {
         void* v = ((Graphics::MaterialObjectInstance*)c->s6())->GetVector4Parameter((void*)&s_facialHairColourParamName);

@@ -1,14 +1,8 @@
 #include <windows.h>
 #include <string.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+
 
 class MovieView {
 public:
@@ -50,7 +44,7 @@ public:
     virtual void vf30();  virtual void vf34();  virtual void vf38();  virtual void vf3C();
     virtual void vf40();
     virtual void vf44();
-    virtual void vf48(std::wstring* s);
+    virtual void vf48(ECBase::ECString* s);
 };
 
 extern GUISystem* g_GUISystem;
@@ -107,7 +101,7 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
                 int args[4];
                 GUISystem* gs = g_GUISystem;
                 {
-                    gs->vf48(&std::wstring(s));
+                    gs->vf48(&ECBase::ECString(s));
                 }
                 {
                     SetStopped(GetMovieView().p, args);

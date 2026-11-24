@@ -1,20 +1,17 @@
-namespace std {
-	struct wstring {
-		int pad[7];
-		wstring& operator=(const wchar_t* s);
-	};
-}
+#include "ECBase/ECString.h"
+template<> ECBase::PoolString& ECBase::PoolString::operator=(const wchar_t*);
+
 
 class TexManager
 {
 public:
 	static unsigned int* g_threadLoadingSlots[2];
-	static std::wstring g_threadLoadingNames[2];
+	static ECBase::PoolString g_threadLoadingNames[2];
 	static void SetThreadLoadingName(unsigned int threadId, void* name);
 };
 
 unsigned int* TexManager::g_threadLoadingSlots[2];
-std::wstring TexManager::g_threadLoadingNames[2];
+ECBase::PoolString TexManager::g_threadLoadingNames[2];
 
 // FUNCTION: 0x00844ED0
 void TexManager::SetThreadLoadingName(unsigned int threadId, void* name)

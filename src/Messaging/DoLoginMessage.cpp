@@ -1,14 +1,9 @@
 #include "../../include/DoLoginMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    char pad0[0x1c];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00619550_DoLoginMessage_Create.cpp
 // FUNCTION: 0x00619550
@@ -51,7 +46,7 @@ void* DoLoginMessage::InitType()
 // FUNCTION: 0x00619C10
 void * DoLoginMessage::GetName()
 {
-    static std::wstring s_name(L"DoLoginMessage");
+    static ECBase::ECString s_name(L"DoLoginMessage");
     return &s_name;
 }
 

@@ -1,11 +1,7 @@
 #include "../../include/AddInDisableMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00722B90_AddInDisableMessage_Create.cpp
 // FUNCTION: 0x00722B90
@@ -48,6 +44,6 @@ void* AddInDisableMessage::InitType()
 // FUNCTION: 0x00723120
 void* AddInDisableMessage::GetName()
 {
-    static std::wstring s_name(L"AddInDisableMessage");
+    static ECBase::ECString s_name(L"AddInDisableMessage");
     return &s_name;
 }

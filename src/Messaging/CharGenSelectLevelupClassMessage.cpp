@@ -1,15 +1,11 @@
 #include "../../include/CharGenSelectLevelupClassMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36984;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00733990_CharGenSelectLevelupClassMessage_GetType.cpp
 // FUNCTION: 0x00733990
@@ -50,7 +46,7 @@ void* CharGenSelectLevelupClassMessage::InitType()
 // FUNCTION: 0x00733A30
 void* CharGenSelectLevelupClassMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectLevelupClassMessage");
+    static ECBase::ECString s_name(L"CharGenSelectLevelupClassMessage");
     return (void*)&s_name;
 }
 

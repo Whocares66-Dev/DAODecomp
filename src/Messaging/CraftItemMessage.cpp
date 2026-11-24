@@ -1,11 +1,7 @@
 #include "../../include/CraftItemMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00725B90_CraftItemMessage_Create.cpp
 // FUNCTION: 0x00725B90
@@ -47,6 +43,6 @@ void* CraftItemMessage::InitType()
 // FUNCTION: 0x00725E00
 void* CraftItemMessage::GetName()
 {
-    static std::wstring s_name(L"CraftItemMessage");
+    static ECBase::ECString s_name(L"CraftItemMessage");
     return &s_name;
 }

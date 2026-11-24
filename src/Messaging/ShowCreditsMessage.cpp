@@ -1,13 +1,9 @@
 #include "../../include/ShowCreditsMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0064CAB0_ShowCreditsMessage_GetType.cpp
 // FUNCTION: 0x0064CAB0
@@ -62,6 +58,6 @@ void * ShowCreditsMessage::Clone()
 // FUNCTION: 0x0077E3B0
 void * ShowCreditsMessage::GetName()
 {
-    static std::wstring s_name(L"ShowCreditsMessage");
+    static ECBase::ECString s_name(L"ShowCreditsMessage");
     return &s_name;
 }

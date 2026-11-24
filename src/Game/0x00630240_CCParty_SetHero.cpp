@@ -1,13 +1,5 @@
-namespace std {
-class wstring {
-public:
-    int pad[3];
-    wchar_t buf[8];
-    wstring(const char* text);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class CCCreatureStats { public: int ForScript_GetBackgroundDefaultsIndex(); };
 
@@ -46,10 +38,10 @@ class LocString {
 public:
     unsigned int id;
     int pad0;
-    std::wstring text;
+    ECBase::ECString text;
     int pad1;
     LocString(unsigned int stringId);
-    std::wstring* GetText();
+    ECBase::ECString* GetText();
 };
 
 class Stub {
@@ -87,7 +79,7 @@ public:
 
 class GdaStore {
 public:
-    GdaTable* FindTableByName(const std::wstring& name);
+    GdaTable* FindTableByName(const ECBase::ECString& name);
 };
 
 struct CRules {
@@ -101,8 +93,8 @@ public:
     int pad0[0x1F8 / 4];
     SmartData::Attribute<unsigned int> hero;
     int pad1[(0x454 - 0x208) / 4];
-    std::wstring firstName;
-    std::wstring lastName;
+    ECBase::ECString firstName;
+    ECBase::ECString lastName;
     void SetHero(CCCreature* creature);
 };
 
@@ -122,7 +114,7 @@ void CCParty::SetHero(CCCreature* creature)
         }
         unsigned int stringId = 0;
         {
-            std::wstring name("background_defaults");
+            ECBase::ECString name("background_defaults");
             GdaStore* store = g_rules->gdaStore;
             GdaTable* table = store->FindTableByName(name);
             found = table->Lookup(bgIndex, 0x1873d3e9, &stringId);

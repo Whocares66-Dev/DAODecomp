@@ -1,15 +1,11 @@
 #include "../../include/OpenConsoleMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00775F50_OpenConsoleMessage_GetType.cpp
 // FUNCTION: 0x00775F50
@@ -64,6 +60,6 @@ void * OpenConsoleMessage::Clone()
 // FUNCTION: 0x007800B0
 void * OpenConsoleMessage::GetName()
 {
-    static std::wstring s_name(L"OpenConsoleMessage");
+    static ECBase::ECString s_name(L"OpenConsoleMessage");
     return &s_name;
 }

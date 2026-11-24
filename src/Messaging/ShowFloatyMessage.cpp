@@ -1,15 +1,11 @@
 #include "../../include/ShowFloatyMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C37A9C;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00775050_ShowFloatyMessage_GetType.cpp
 // FUNCTION: 0x00775050
@@ -65,7 +61,7 @@ void* ShowFloatyMessage::Clone()
 // FUNCTION: 0x0077EC70
 void* ShowFloatyMessage::GetName()
 {
-    static std::wstring s_name(L"ShowFloatyMessage");
+    static ECBase::ECString s_name(L"ShowFloatyMessage");
     return &s_name;
 }
 

@@ -1,13 +1,9 @@
 #include "../../include/SelectPartyMemberUnderCursorMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773F90_SelectPartyMemberUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x00773F90
@@ -62,6 +58,6 @@ void* SelectPartyMemberUnderCursorMessage::Clone()
 // FUNCTION: 0x0077D690
 void* SelectPartyMemberUnderCursorMessage::GetName()
 {
-    static std::wstring s_name(L"SelectPartyMemberUnderCursorMessage");
+    static ECBase::ECString s_name(L"SelectPartyMemberUnderCursorMessage");
     return &s_name;
 }

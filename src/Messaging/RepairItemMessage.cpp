@@ -1,15 +1,11 @@
 #include "../../include/RepairItemMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006061C0_RepairItemMessage_GetType.cpp
 // FUNCTION: 0x006061C0
@@ -64,6 +60,6 @@ void* RepairItemMessage::Clone()
 // FUNCTION: 0x0060AA70
 void * RepairItemMessage::GetName()
 {
-    static std::wstring s_name(L"RepairItemMessage");
+    static ECBase::ECString s_name(L"RepairItemMessage");
     return &s_name;
 }

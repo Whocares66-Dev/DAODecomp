@@ -1,15 +1,11 @@
 #include <windows.h>
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+
 
 class CVirtualMachine {
 public:

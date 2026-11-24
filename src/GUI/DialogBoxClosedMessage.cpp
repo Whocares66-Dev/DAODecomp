@@ -1,13 +1,9 @@
 #include "../../include/GUI/DialogBoxClosedMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x004B24A0_GUI_DialogBoxClosedMessage_GetType.cpp
 // FUNCTION: 0x004B24A0
@@ -43,7 +39,7 @@ void* GUI::DialogBoxClosedMessage::Clone()
 // FUNCTION: 0x004B33A0
 void* GUI::DialogBoxClosedMessage::GetName()
 {
-    static std::wstring s_name(L"DialogBoxClosedMessage");
+    static ECBase::ECString s_name(L"DialogBoxClosedMessage");
     return &s_name;
 }
 

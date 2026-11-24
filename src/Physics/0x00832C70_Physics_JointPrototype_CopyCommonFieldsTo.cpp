@@ -1,14 +1,8 @@
 #include <xmmintrin.h>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad[6];
-};
-}
+
 
 namespace Graphics {
 
@@ -23,7 +17,7 @@ public:
     virtual void GetMemoryFootprint(int* a, int* b);
     void CopyCommonFieldsTo(void* dest);
     int pad0[0x1e];
-    std::wstring name;
+    ECBase::ECString name;
     int pad1[0x10];
 };
 }
@@ -42,5 +36,5 @@ void Physics::JointPrototype::CopyCommonFieldsTo(void* dest)
     *(float*)(d + 0x70) = *(float*)(s + 0x70);
     *(float*)(d + 0x74) = *(float*)(s + 0x74);
     *(unsigned char*)(d + 0x78) = *(unsigned char*)(s + 0x78);
-    ((std::wstring*)(d + 0x7c))->operator=(*(std::wstring*)(s + 0x7c));
+    ((ECBase::ECString*)(d + 0x7c))->operator=(*(ECBase::ECString*)(s + 0x7c));
 }

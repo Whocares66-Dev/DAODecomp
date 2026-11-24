@@ -1,11 +1,7 @@
 #include "../../include/CancelPurchaseMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00724690_CancelPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724690
@@ -48,6 +44,6 @@ void* CancelPurchaseMessage::InitType()
 // FUNCTION: 0x00724910
 void* CancelPurchaseMessage::GetName()
 {
-    static std::wstring s_name(L"CancelPurchaseMessage");
+    static ECBase::ECString s_name(L"CancelPurchaseMessage");
     return &s_name;
 }

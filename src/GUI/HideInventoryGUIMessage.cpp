@@ -1,11 +1,7 @@
 #include "../../include/GUI/HideInventoryGUIMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607020_GUI_HideInventoryGUIMessage_Create.cpp
 // FUNCTION: 0x00607020
@@ -47,6 +43,6 @@ void GUI::HideInventoryGUIMessage::InitType()
 // FUNCTION: 0x00608560
 void* GUI::HideInventoryGUIMessage::GetName()
 {
-    static std::wstring s_name(L"HideInventoryGUIMessage");
+    static ECBase::ECString s_name(L"HideInventoryGUIMessage");
     return &s_name;
 }

@@ -1,13 +1,9 @@
 #include "../../include/CharGenSelectClassMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 void* operator_new(unsigned int size);
 
@@ -57,7 +53,7 @@ void* CharGenSelectClassMessage::InitType()
 // FUNCTION: 0x00734B10
 void* CharGenSelectClassMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectClassMessage");
+    static ECBase::ECString s_name(L"CharGenSelectClassMessage");
     return &s_name;
 }
 

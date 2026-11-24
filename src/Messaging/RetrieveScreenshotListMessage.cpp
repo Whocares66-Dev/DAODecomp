@@ -1,11 +1,7 @@
 #include "../../include/RetrieveScreenshotListMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620B30_RetrieveScreenshotListMessage_Create.cpp
 // FUNCTION: 0x00620B30
@@ -48,6 +44,6 @@ void* RetrieveScreenshotListMessage::InitType()
 // FUNCTION: 0x00621380
 void * RetrieveScreenshotListMessage::GetName()
 {
-    static std::wstring s_name(L"RetrieveScreenshotListMessage");
+    static ECBase::ECString s_name(L"RetrieveScreenshotListMessage");
     return &s_name;
 }

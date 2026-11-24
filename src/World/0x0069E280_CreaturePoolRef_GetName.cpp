@@ -1,24 +1,14 @@
-namespace std {
-struct wstring {
-    int unk0;
-    wchar_t buffer[8];
-    unsigned int size;
-    unsigned int capacity;
-    wstring();
-    wstring(const wstring&);
-    ~wstring();
-    wstring& operator=(const wstring&);
-};
-}
-struct CreaturePoolEntry { std::wstring name; };
+#include "ECBase/ECString.h"
+
+struct CreaturePoolEntry { ECBase::ECString name; };
 class CreaturePoolRef {
 public:
     CreaturePoolEntry* entry;
-    std::wstring GetName();
+    ECBase::ECString GetName();
 };
 // FUNCTION: 0x0069E280
-std::wstring CreaturePoolRef::GetName() {
-    std::wstring result;
+ECBase::ECString CreaturePoolRef::GetName() {
+    ECBase::ECString result;
 
     if (entry) result = entry->name;
     return result;

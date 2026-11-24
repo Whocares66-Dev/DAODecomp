@@ -1,13 +1,9 @@
 #include "../../include/GUICursorLeftButtonUpMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771C20_GUICursorLeftButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771C20
@@ -62,6 +58,6 @@ void * GUICursorLeftButtonUpMessage::Clone()
 // FUNCTION: 0x0077A480
 void * GUICursorLeftButtonUpMessage::GetName()
 {
-    static std::wstring s_name(L"GUICursorLeftButtonUpMessage");
+    static ECBase::ECString s_name(L"GUICursorLeftButtonUpMessage");
     return &s_name;
 }

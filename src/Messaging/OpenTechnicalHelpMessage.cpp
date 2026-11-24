@@ -1,11 +1,7 @@
 #include "../../include/OpenTechnicalHelpMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x004B2540_OpenTechnicalHelpMessage_GetType.cpp
 // FUNCTION: 0x004B2540
@@ -47,6 +43,6 @@ void * OpenTechnicalHelpMessage::Clone()
 // FUNCTION: 0x004B3560
 void * OpenTechnicalHelpMessage::GetName()
 {
-    static std::wstring s_name(L"OpenTechnicalHelpMessage");
+    static ECBase::ECString s_name(L"OpenTechnicalHelpMessage");
     return &s_name;
 }

@@ -1,14 +1,9 @@
 #include "../../include/CharGenSelectGenderMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[6];
-};
-}
+
 
 void* operator_new(unsigned int size);
 
@@ -61,7 +56,7 @@ void * CharGenSelectGenderMessage::InitType()
 // FUNCTION: 0x007348B0
 void * CharGenSelectGenderMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenSelectGenderMessage");
+    static ECBase::ECString s_name(L"CharGenSelectGenderMessage");
     return &s_name;
 }
 

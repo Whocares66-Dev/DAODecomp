@@ -1,29 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0047BDF0 OnlineFeatures::RemoveCurrentAccountProfile. Check: python tools/daocheck.py <this file>
 
-namespace std {
-class wstring {
-public:
-    union {
-        wchar_t buf[8];
-        wchar_t* ptr;
-    };
-    unsigned int size;
-    unsigned int res;
-    char extra[4];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
 
-namespace ECBase {
-class ECString : public std::wstring {
-public:
-
-    bool operator==(const ECString& other);
-    void Assign(const wchar_t* s);
-};
-}
 
 namespace Gff4 {
 class BlockRef {
@@ -34,7 +12,7 @@ public:
     unsigned int GetListCount();
     BlockRef* GetStructListElement(BlockRef* out, unsigned int index);
     void RemoveListElement(unsigned int index);
-    ECBase::ECString GetStringById(unsigned int id, const std::wstring& defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, const ECBase::ECString& defaultValue);
 };
 class File {
 public:
@@ -68,7 +46,7 @@ bool OnlineFeatures::RemoveCurrentAccountProfile()
                         Gff4::BlockRef elem;
                         list.GetStructListElement(&elem, index);
                         if (elem.a != 0) {
-                            ECBase::ECString value = elem.GetStringById(0x6594, std::wstring());
+                            ECBase::ECString value = elem.GetStringById(0x6594, ECBase::ECString());
                             if (value == unk6C58) {
                                 list.RemoveListElement(index);
                                 unk6C58.Assign(L"");

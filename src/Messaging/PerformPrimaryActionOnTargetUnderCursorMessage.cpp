@@ -1,13 +1,9 @@
 #include "../../include/PerformPrimaryActionOnTargetUnderCursorMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0070ACB0_PerformPrimaryActionOnTargetUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x0070ACB0
@@ -55,7 +51,7 @@ void * PerformPrimaryActionOnTargetUnderCursorMessage::Clone()
 // FUNCTION: 0x0070C1F0
 void * PerformPrimaryActionOnTargetUnderCursorMessage::GetName()
 {
-    static std::wstring s_name(L"PerformPrimaryActionOnTargetUnderCursorMessage");
+    static ECBase::ECString s_name(L"PerformPrimaryActionOnTargetUnderCursorMessage");
     return &s_name;
 }
 

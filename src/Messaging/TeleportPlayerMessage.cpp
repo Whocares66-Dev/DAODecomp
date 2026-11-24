@@ -1,13 +1,9 @@
 #include "../../include/TeleportPlayerMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00775530_TeleportPlayerMessage_GetType.cpp
 // FUNCTION: 0x00775530
@@ -64,6 +60,6 @@ void * TeleportPlayerMessage::Clone()
 // FUNCTION: 0x0077F450
 void * TeleportPlayerMessage::GetName()
 {
-    static std::wstring s_name(L"TeleportPlayerMessage");
+    static ECBase::ECString s_name(L"TeleportPlayerMessage");
     return &s_name;
 }

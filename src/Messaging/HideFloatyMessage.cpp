@@ -1,14 +1,9 @@
 #include "../../include/HideFloatyMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk[7];
-};
-}
+
 
 // From src/Messaging/0x007750F0_HideFloatyMessage_GetType.cpp
 // FUNCTION: 0x007750F0
@@ -63,6 +58,6 @@ void * HideFloatyMessage::Clone()
 // FUNCTION: 0x0077ED50
 void * HideFloatyMessage::GetName()
 {
-    static std::wstring s_name(L"HideFloatyMessage");
+    static ECBase::ECString s_name(L"HideFloatyMessage");
     return &s_name;
 }

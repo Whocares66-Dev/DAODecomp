@@ -1,4 +1,5 @@
 #include "../../include/UpdatePortraitMessage.h"
+#include "ECBase/ECString.h"
 
 namespace Messages {
 extern int s_classInfo[1];
@@ -14,12 +15,7 @@ extern ClassInfoStub DAT_00BFB274;
 
 extern ClassInfoStub DAT_00BF0C2C;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00605D60_UpdatePortraitMessage_GetType.cpp
 // FUNCTION: 0x00605D60
@@ -62,6 +58,6 @@ void * UpdatePortraitMessage::Clone()
 // FUNCTION: 0x0060A610
 void * UpdatePortraitMessage::GetName()
 {
-    static std::wstring s_name(L"UpdatePortraitMessage");
+    static ECBase::ECString s_name(L"UpdatePortraitMessage");
     return &s_name;
 }

@@ -1,21 +1,12 @@
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    void operator=(const wstring& s);
-};
-}
+#include "ECBase/ECString.h"
+
 
 class LocString {
 public:
     LocString(unsigned int stringId);
     void* GetText();
     int hdr[2];
-    std::wstring str;
+    ECBase::ECString str;
     int tail;
 };
 
@@ -88,24 +79,24 @@ public:
 
 // FUNCTION: 0x0061B2B0
 void GUI::GUILogin::OnShow() {
-    std::wstring local2c;
+    ECBase::ECString local2c;
     if (EclipseGame::Get() != 0) {
         if (*(int*)((char*)sE8.GetAddress_0xC() + 0x14) == 0 ||
             EclipseGame::Get()->GetOnlineFeatures()->flagDD == 0) {
             sE8.Set((int)LocString(0x5c60f).GetText());
         }
         if (EclipseGame::Get()->GetOnlineFeatures()->v6ba8 != 0) {
-            local2c = *(std::wstring*)EclipseGame::Get()->GetOnlineFeatures()->text6b94;
+            local2c = *(ECBase::ECString*)EclipseGame::Get()->GetOnlineFeatures()->text6b94;
             if (EclipseGame::Get()->GetOnlineFeatures()->flagDD != 0) {
-                std::wstring stars(L"********");
+                ECBase::ECString stars(L"********");
                 s138.Set((int)&stars);
             } else {
-                { std::wstring empty1(L""); s138.Set((int)&empty1); }
-                { std::wstring empty2(L""); s160.Set((int)&empty2); }
+                { ECBase::ECString empty1(L""); s138.Set((int)&empty1); }
+                { ECBase::ECString empty2(L""); s160.Set((int)&empty2); }
                 EclipseGame::Get()->GetOnlineFeatures()->ClearSavedLogin();
             }
         } else {
-            local2c = *(std::wstring*)EclipseGame::Get()->GetOnlineFeatures()->text6b94;
+            local2c = *(ECBase::ECString*)EclipseGame::Get()->GetOnlineFeatures()->text6b94;
         }
         s210.Set(1);
     }

@@ -1,17 +1,9 @@
 #include "SmartData/MemberIterator.h"
+#include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern void* DAT_00c313c4;
 namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    int unk0;
-    wchar_t buf[8];
-    unsigned size;
-    unsigned capacity;
-    const wchar_t* c_str() const { if (capacity >= 8) return *(wchar_t* const*)buf; return buf; }
-};
+
 template<class T> class vector {
 public:
     vector(unsigned int count);
@@ -57,7 +49,7 @@ namespace SmartData {
 class TokenManager {
 public:
     static TokenManager* Get();
-    void ListRootMemberNames(ECBase::ECDynArray<std::wstring>& out);
+    void ListRootMemberNames(ECBase::ECDynArray<ECBase::ECString>& out);
     void* Find(void* key, void* scope);
 };
 }
@@ -73,10 +65,10 @@ public:
 // FUNCTION: 0x00520340
 void GuiFSCommand::ListMemberNames(GuiMovie* movie, const char* name)
 {
-    ECBase::ECDynArray<std::wstring> names(0);
+    ECBase::ECDynArray<ECBase::ECString> names(0);
     std::vector<void*> ptrs(0);
-    std::wstring key(name);
-    if (key.size == 0) {
+    ECBase::ECString key(name);
+    if (key.size() == 0) {
         SmartData::TokenManager::Get()->ListRootMemberNames(names);
     } else {
         void* p = SmartData::TokenManager::Get()->Find(&key, 0);

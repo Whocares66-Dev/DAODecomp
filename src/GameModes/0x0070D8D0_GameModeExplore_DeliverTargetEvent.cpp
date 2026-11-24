@@ -1,12 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0070D8D0 GameModeExplore::DeliverTargetEvent.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 namespace SmartData {
 class Attribute {
@@ -28,7 +23,7 @@ public:
     int unk20;
     void* unk24;
     int unk28;
-    std::wstring unk2C;
+    ECBase::ECString unk2C;
     int pad48[2];
 };
 
@@ -70,7 +65,7 @@ void GameModeExplore::DeliverTargetEvent(int targetId, void* point)
     evt->SetObject(0, targetId);
     evt->SetVector(0, point);
     if (lastAxisY != 0) {
-        evt->unk2C = *(std::wstring*)&pad68[0];
+        evt->unk2C = *(ECBase::ECString*)&pad68[0];
     }
     g_clientExoApp->unk1AC->DeliverNow(unk60, positionBlendFlag, 10, evt);
 }

@@ -1,15 +1,11 @@
 #include "../../include/NextPageMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35254;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771A40_NextPageMessage_GetType.cpp
 // FUNCTION: 0x00771A40
@@ -64,6 +60,6 @@ void* NextPageMessage::Clone()
 // FUNCTION: 0x0077A1E0
 void * NextPageMessage::GetName()
 {
-    static std::wstring s_name(L"NextPageMessage");
+    static ECBase::ECString s_name(L"NextPageMessage");
     return &s_name;
 }

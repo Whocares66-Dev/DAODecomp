@@ -1,18 +1,9 @@
-namespace std {
-class wstring {
-public:
-    wstring(const char* text);
-    ~wstring();
-    int pad0;
-    wchar_t buf[8];
-    unsigned size;
-    unsigned capacity;
-};
-}
+#include "ECBase/ECString.h"
+
 
 class String {
 public:
-    std::wstring ToLowerAscii();
+    ECBase::ECString ToLowerAscii();
 };
 
 class GuiMovie {
@@ -27,17 +18,17 @@ public:
 
 unsigned int Crc32Wide(void* data, int length);
 
-__forceinline unsigned HashWide(const std::wstring& s)
+__forceinline unsigned HashWide(const ECBase::ECString& s)
 {
-    unsigned size = s.size;
-    void* data = s.capacity >= 8 ? *(void**)s.buf : (void*)s.buf;
+    unsigned size = s.size();
+    void* data = (void*)s.c_str();
     return Crc32Wide(data, size);
 }
 
 // FUNCTION: 0x0051EA00
 void GuiFSCommand::Get2DAHash(GuiMovie* movie, const char* name)
 {
-    std::wstring key(name);
+    ECBase::ECString key(name);
     unsigned crc = HashWide(((String*)&key)->ToLowerAscii());
     {
         struct FSValue {

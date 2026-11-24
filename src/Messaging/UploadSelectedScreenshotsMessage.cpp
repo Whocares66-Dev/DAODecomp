@@ -1,14 +1,9 @@
 #include "../../include/UploadSelectedScreenshotsMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620C10_UploadSelectedScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00620C10
@@ -51,6 +46,6 @@ void* UploadSelectedScreenshotsMessage::InitType()
 // FUNCTION: 0x00621610
 void* UploadSelectedScreenshotsMessage::GetName()
 {
-    static std::wstring s_name(L"UploadSelectedScreenshotsMessage");
+    static ECBase::ECString s_name(L"UploadSelectedScreenshotsMessage");
     return &s_name;
 }

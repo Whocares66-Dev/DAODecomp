@@ -1,13 +1,8 @@
-namespace std {
-class wstring {
-public:
-    int pad[3];
-    wchar_t buf[8];
-    wstring(const wchar_t* s);
-    wstring(const wstring& other);
-    ~wstring();
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const wchar_t*);
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+
 
 namespace SmartData {
 class Attribute {

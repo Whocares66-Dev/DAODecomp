@@ -1,18 +1,9 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad0[10];
-    unsigned int size;
-    wchar_t pad1[2];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
 
-extern std::wstring g_emptyString;
+
+extern ECBase::ECString g_emptyString;
 
 class CScriptEvent {
 public:
@@ -22,14 +13,14 @@ public:
 
 class ECResMan {
 public:
-    static bool IsValidResourceName(std::wstring* name, bool strictSingleDot);
+    static bool IsValidResourceName(ECBase::ECString* name, bool strictSingleDot);
 };
 
 class CVirtualMachine {
 public:
     int StackPopEngineStructure(int a, CScriptEvent** out);
     int StackPopInteger(int* value);
-    int StackPushResource(std::wstring* value);
+    int StackPushResource(ECBase::ECString* value);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -63,13 +54,13 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
 {
     CScriptEvent* ev;
     int idx;
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopEngineStructure(0, &ev) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;
-    s = *(std::wstring*)ev->GetResource(idx);
-    if (s.size > 0)
+    s = *(ECBase::ECString*)ev->GetResource(idx);
+    if (s.size() > 0)
     {
         if (!ECResMan::IsValidResourceName(&s, false))
             s = g_emptyString;

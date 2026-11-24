@@ -1,18 +1,11 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
+
 
 class PlotManager {
 public:
-    std::wstring GetPlotResRef(std::wstring* plotGuid);
+    ECBase::ECString GetPlotResRef(ECBase::ECString* plotGuid);
 };
 
 class CCParty {
@@ -28,8 +21,8 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
-    int StackPushString(std::wstring* s);
+    int StackPopString(ECBase::ECString* out);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -43,10 +36,10 @@ public:
 // FUNCTION: 0x0065FD30
 int ScriptCommand::GETPLOTRESREF(int, int)
 {
-    std::wstring key;
+    ECBase::ECString key;
     if (g_pVirtualMachine->StackPopString(&key) == 0)
         return -639;
-    std::wstring result;
+    ECBase::ECString result;
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0 && party->plotManager != 0) {
         result = party->plotManager->GetPlotResRef(&key);

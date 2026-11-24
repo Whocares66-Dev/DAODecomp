@@ -1,13 +1,9 @@
 #include "../../include/GiftItemMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007726C0_GiftItemMessage_GetType.cpp
 // FUNCTION: 0x007726C0
@@ -62,6 +58,6 @@ void* GiftItemMessage::Clone()
 // FUNCTION: 0x0077B370
 void* GiftItemMessage::GetName()
 {
-    static std::wstring s_name(L"GiftItemMessage");
+    static ECBase::ECString s_name(L"GiftItemMessage");
     return &s_name;
 }

@@ -1,13 +1,9 @@
 #include "../../include/LoadScreenshotInfoMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620EB0_LoadScreenshotInfoMessage_Create.cpp
 // FUNCTION: 0x00620EB0
@@ -50,6 +46,6 @@ void* LoadScreenshotInfoMessage::InitType()
 // FUNCTION: 0x00621D30
 void* LoadScreenshotInfoMessage::GetName()
 {
-    static std::wstring s_name(L"LoadScreenshotInfoMessage");
+    static ECBase::ECString s_name(L"LoadScreenshotInfoMessage");
     return &s_name;
 }

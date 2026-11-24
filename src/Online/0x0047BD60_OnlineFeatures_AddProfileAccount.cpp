@@ -1,9 +1,5 @@
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring& operator=(const wstring& s);
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Gff4 {
 class BlockRef {
@@ -22,7 +18,7 @@ public:
     unsigned char AddProfileAccount(void* root, void* name);
 private:
     char pad0[0x6C58];
-    std::wstring unk6C58;
+    ECBase::ECString unk6C58;
 };
 
 // FUNCTION: 0x0047BD60
@@ -39,7 +35,7 @@ unsigned char OnlineFeatures::AddProfileAccount(void* root, void* name)
             list.GetStructListElement(&elem, list.GetListCount() - 1);
             if (*(int*)&elem != 0) {
                 elem.SetStringById(0x6594, name);
-                unk6C58.operator=(*(std::wstring*)name);
+                unk6C58.operator=(*(ECBase::ECString*)name);
                 return 1;
             }
         }

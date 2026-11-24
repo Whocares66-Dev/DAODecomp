@@ -1,4 +1,5 @@
 #include "../../include/PerformUseObjectMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -6,12 +7,7 @@ extern unsigned int DAT_00C360E0;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773B30_PerformUseObjectMessage_GetType.cpp
 // FUNCTION: 0x00773B30
@@ -74,7 +70,7 @@ inline PerformUseObjectMessage::PerformUseObjectMessage(const PerformUseObjectMe
 // FUNCTION: 0x0077D070
 void * PerformUseObjectMessage::GetName()
 {
-    static std::wstring s_name(L"PerformUseObjectMessage");
+    static ECBase::ECString s_name(L"PerformUseObjectMessage");
     return &s_name;
 }
 

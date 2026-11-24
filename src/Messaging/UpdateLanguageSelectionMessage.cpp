@@ -1,11 +1,7 @@
 #include "../../include/UpdateLanguageSelectionMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006197C0_UpdateLanguageSelectionMessage_Create.cpp
 // FUNCTION: 0x006197C0
@@ -47,6 +43,6 @@ void * UpdateLanguageSelectionMessage::InitType()
 // FUNCTION: 0x0061A7F0
 void * UpdateLanguageSelectionMessage::GetName()
 {
-    static std::wstring s_name(L"UpdateLanguageSelectionMessage");
+    static ECBase::ECString s_name(L"UpdateLanguageSelectionMessage");
     return &s_name;
 }

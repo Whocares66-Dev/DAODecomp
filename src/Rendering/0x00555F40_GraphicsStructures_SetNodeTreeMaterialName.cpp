@@ -1,7 +1,6 @@
+#include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring { public: int pad[7]; wstring& operator=(const wstring&); };
-}
+
 namespace ECBase {
 template<class T> class ECDynArray {
 public:
@@ -23,11 +22,11 @@ public:
     int pad0[0xfc/4];
     ECBase::ECDynArray<ObjectNodeBlueprint*> children;
     int pad108[(0x158-0x108)/4];
-    std::wstring materialName;
+    ECBase::ECString materialName;
 };
-void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint* node, const std::wstring& name);
+void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint* node, const ECBase::ECString& name);
 // FUNCTION: 0x00555F40
-void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint* node, const std::wstring& name) {
+void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint* node, const ECBase::ECString& name) {
     node->materialName = name;
     for (unsigned i = 0; i < node->children.size(); ++i)
         SetNodeTreeMaterialName(node->children.At(i), name);

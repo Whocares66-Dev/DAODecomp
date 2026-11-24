@@ -1,14 +1,9 @@
 #include "../../include/ToggleFullPartySelectMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+
 
 // From src/Messaging/0x00773E50_ToggleFullPartySelectMessage_GetType.cpp
 // FUNCTION: 0x00773E50
@@ -63,6 +58,6 @@ void * ToggleFullPartySelectMessage::Clone()
 // FUNCTION: 0x0077D4D0
 void * ToggleFullPartySelectMessage::GetName()
 {
-    static std::wstring s_name(L"ToggleFullPartySelectMessage");
+    static ECBase::ECString s_name(L"ToggleFullPartySelectMessage");
     return &s_name;
 }

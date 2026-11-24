@@ -3,6 +3,9 @@
 #include <windows.h>
 #undef GetClassInfo
 #undef RegisterClass
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 
 namespace std {
 template<class T> class vector {
@@ -22,12 +25,7 @@ public:
     void _Tidy() throw();
     ~vector() { _Tidy(); }
 };
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
+
 template<class K> class set {
 public:
     int pad[3];

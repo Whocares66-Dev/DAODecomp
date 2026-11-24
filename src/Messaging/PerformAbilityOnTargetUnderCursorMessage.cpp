@@ -1,13 +1,9 @@
 #include "../../include/PerformAbilityOnTargetUnderCursorMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0070AC70_PerformAbilityOnTargetUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x0070AC70
@@ -62,6 +58,6 @@ void * PerformAbilityOnTargetUnderCursorMessage::Clone()
 // FUNCTION: 0x0077E810
 void * PerformAbilityOnTargetUnderCursorMessage::GetName()
 {
-    static std::wstring s_name(L"PerformAbilityOnTargetUnderCursorMessage");
+    static ECBase::ECString s_name(L"PerformAbilityOnTargetUnderCursorMessage");
     return &s_name;
 }

@@ -1,4 +1,5 @@
 #include "../../include/ScriptDialogResultMessage.h"
+#include "ECBase/ECString.h"
 
 class Archive {
 public:
@@ -14,12 +15,7 @@ public:
     virtual void Slot9(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00709080_ScriptDialogResultMessage_Create.cpp
 // FUNCTION: 0x00709080
@@ -70,6 +66,6 @@ void ScriptDialogResultMessage::Read(void* stream)
 // FUNCTION: 0x00709210
 void* ScriptDialogResultMessage::GetName()
 {
-    static std::wstring s_name(L"ScriptDialogResultMessage");
+    static ECBase::ECString s_name(L"ScriptDialogResultMessage");
     return &s_name;
 }

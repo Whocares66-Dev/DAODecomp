@@ -1,14 +1,9 @@
-namespace std {
-struct wstring {
-    char pad[0x1c];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace GUI {
 struct ScaleformManager {
-    void SetKeyboardFilter(std::wstring* field);
+    void SetKeyboardFilter(ECBase::ECString* field);
 };
 }
 
@@ -24,7 +19,7 @@ struct KeyInput {
 extern GUI::ScaleformManager* g_scaleformManager;
 
 struct NameHolder {
-    std::wstring s;
+    ECBase::ECString s;
     NameHolder(const char* n) : s(n) {}
 };
 

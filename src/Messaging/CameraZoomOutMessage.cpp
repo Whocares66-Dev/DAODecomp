@@ -1,13 +1,9 @@
 #include "../../include/CameraZoomOutMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0070AC30_CameraZoomOutMessage_GetType.cpp
 // FUNCTION: 0x0070AC30
@@ -62,6 +58,6 @@ void * CameraZoomOutMessage::Clone()
 // FUNCTION: 0x0077E730
 void * CameraZoomOutMessage::GetName()
 {
-    static std::wstring s_name(L"CameraZoomOutMessage");
+    static ECBase::ECString s_name(L"CameraZoomOutMessage");
     return &s_name;
 }

@@ -1,13 +1,9 @@
 #include "../../include/OnMinimapScaleChangedMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0067A570_OnMinimapScaleChangedMessage_GetType.cpp
 // FUNCTION: 0x0067A570
@@ -51,6 +47,6 @@ void* OnMinimapScaleChangedMessage::Clone()
 // FUNCTION: 0x0067B990
 void* OnMinimapScaleChangedMessage::GetName()
 {
-    static std::wstring s_name(L"OnMinimapScaleChangedMessage");
+    static ECBase::ECString s_name(L"OnMinimapScaleChangedMessage");
     return &s_name;
 }

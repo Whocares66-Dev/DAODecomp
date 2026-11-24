@@ -1,12 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00652600 MapLocation::SetLocName.
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class Stub {
 public:
@@ -16,7 +11,7 @@ public:
 struct LocData {
     unsigned char flag0;
     int unk4;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char b24;
     unsigned char b25;
     unsigned char b26;

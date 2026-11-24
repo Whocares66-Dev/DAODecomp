@@ -1,11 +1,7 @@
 #include "../../include/HideBookFrontMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00716B10_HideBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716B10
@@ -47,6 +43,6 @@ void * HideBookFrontMessage::InitType()
 // FUNCTION: 0x00716EF0
 void * HideBookFrontMessage::GetName()
 {
-    static std::wstring s_name(L"HideBookFrontMessage");
+    static ECBase::ECString s_name(L"HideBookFrontMessage");
     return &s_name;
 }

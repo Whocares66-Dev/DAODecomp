@@ -1,4 +1,5 @@
 #include "../../include/UpdateHeroAppearanceMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -18,12 +19,7 @@ public:
     virtual void Slot9(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007343E0_UpdateHeroAppearanceMessage_GetType.cpp
 // FUNCTION: 0x007343E0
@@ -87,6 +83,6 @@ void * UpdateHeroAppearanceMessage::Clone()
 // FUNCTION: 0x0077C6C0
 void * UpdateHeroAppearanceMessage::GetName()
 {
-    static std::wstring s_name(L"UpdateHeroAppearanceMessage");
+    static ECBase::ECString s_name(L"UpdateHeroAppearanceMessage");
     return &s_name;
 }

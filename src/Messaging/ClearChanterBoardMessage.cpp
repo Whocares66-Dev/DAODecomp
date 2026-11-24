@@ -1,13 +1,9 @@
 #include "../../include/ClearChanterBoardMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774370_ClearChanterBoardMessage_GetType.cpp
 // FUNCTION: 0x00774370
@@ -62,6 +58,6 @@ void* ClearChanterBoardMessage::Clone()
 // FUNCTION: 0x0077DBD0
 void * ClearChanterBoardMessage::GetName()
 {
-    static std::wstring s_name(L"ClearChanterBoardMessage");
+    static ECBase::ECString s_name(L"ClearChanterBoardMessage");
     return (void*)&s_name;
 }

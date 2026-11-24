@@ -1,13 +1,9 @@
 #include "../../include/SetCameraPresetMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007B1970_SetCameraPresetMessage_Create.cpp
 // FUNCTION: 0x007B1970
@@ -51,7 +47,7 @@ void* SetCameraPresetMessage::InitType()
 // FUNCTION: 0x007B2000
 void* SetCameraPresetMessage::GetName()
 {
-    static std::wstring s_name(L"SetCameraPresetMessage");
+    static ECBase::ECString s_name(L"SetCameraPresetMessage");
     return &s_name;
 }
 

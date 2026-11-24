@@ -1,11 +1,7 @@
 #include "../../include/SetOfferSeenMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x004B27A0_SetOfferSeenMessage_GetType.cpp
 // FUNCTION: 0x004B27A0
@@ -48,6 +44,6 @@ void * SetOfferSeenMessage::Clone()
 // FUNCTION: 0x004B39C0
 void * SetOfferSeenMessage::GetName()
 {
-    static std::wstring s_name(L"SetOfferSeenMessage");
+    static ECBase::ECString s_name(L"SetOfferSeenMessage");
     return &s_name;
 }

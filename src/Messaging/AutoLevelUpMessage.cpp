@@ -1,4 +1,5 @@
 #include "../../include/AutoLevelUpMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -6,12 +7,7 @@ extern unsigned int DAT_00C34A90;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
 // FUNCTION: 0x0064DC30
@@ -66,7 +62,7 @@ void * AutoLevelUpMessage::Clone()
 // FUNCTION: 0x006526C0
 void * AutoLevelUpMessage::GetName()
 {
-    static std::wstring s_name(L"AutoLevelUpMessage");
+    static ECBase::ECString s_name(L"AutoLevelUpMessage");
     return &s_name;
 }
 

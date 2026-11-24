@@ -1,11 +1,7 @@
 #include "../../include/SelectedGUICharacterChangedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007307F0_SelectedGUICharacterChangedMessage_Create.cpp
 // FUNCTION: 0x007307F0
@@ -48,6 +44,6 @@ void* SelectedGUICharacterChangedMessage::InitType()
 // FUNCTION: 0x00730F50
 void* SelectedGUICharacterChangedMessage::GetName()
 {
-    static std::wstring s_name(L"SelectedGUICharacterChangedMessage");
+    static ECBase::ECString s_name(L"SelectedGUICharacterChangedMessage");
     return &s_name;
 }

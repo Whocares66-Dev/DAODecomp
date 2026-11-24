@@ -3,15 +3,8 @@
 // Supplement the missing static helper declared in its matched source.
 // This adds no data or virtual slots to the verified class layout.
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+#include "ECBase/ECString.h"
+
 
 class String {
 public:
@@ -51,7 +44,7 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent* event)
     if (event != 0)
     {
         event = (AnimEvent*)event->text;
-        std::wstring s((const wchar_t*)event);
+        ECBase::ECString s((const wchar_t*)event);
         int r = reinterpret_cast<String*>(&s)->WideToLongSigned();
         if (r != 0)
             iVar3 = r;

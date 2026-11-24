@@ -1,12 +1,6 @@
+#include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class Stub {
 public:
@@ -19,7 +13,7 @@ struct DynRange {
     int end;
 };
 
-class AttrString { public: std::wstring& Get(); };
+class AttrString { public: ECBase::ECString& Get(); };
 
 class GUIISOEntry {
 public:
@@ -51,7 +45,7 @@ class AttrDyn { public: const ECBase::ECDynArray<GUIISOEntry*>& Get(); };
 class OnlineFeatures {
 public:
     int pad0[0x6c20 / 4];
-    std::wstring field6c20;
+    ECBase::ECString field6c20;
 };
 
 class EclipseGame {
@@ -140,7 +134,7 @@ bool GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage(void* message) {
     int index = ((GUIMessage*)message)->index;
     if (choice1e0.Get() != index) {
         choice1e0.SetSelection(index);
-        const std::wstring& ws = d2a8.Get()[choice1e0.Get()]->name.Get();
+        const ECBase::ECString& ws = d2a8.Get()[choice1e0.Get()]->name.Get();
         EclipseGame* game = EclipseGame::Get();
         OnlineFeatures* features = game->GetOnlineFeatures();
         features->field6c20 = ws;

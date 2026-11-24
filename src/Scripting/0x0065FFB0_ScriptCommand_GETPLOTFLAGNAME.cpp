@@ -1,18 +1,11 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class PlotManager {
 public:
-    std::wstring GetFlagName(std::wstring& guid, int flagId);
+    ECBase::ECString GetFlagName(ECBase::ECString& guid, int flagId);
 };
 
 class CCParty {
@@ -29,8 +22,8 @@ public:
 class CVirtualMachine {
 public:
     int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-    int StackPushString(std::wstring* value);
+    int StackPopString(ECBase::ECString* value);
+    int StackPushString(ECBase::ECString* value);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
@@ -44,13 +37,13 @@ public:
 // FUNCTION: 0x0065FFB0
 int ScriptCommand::GETPLOTFLAGNAME(int, int)
 {
-    std::wstring name;
+    ECBase::ECString name;
     int flag;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return -639;
-    std::wstring out;
+    ECBase::ECString out;
     CCParty* party = g_clientExoApp->GetParty();
     if (party != 0 && party->plotManager != 0)
         out = party->plotManager->GetFlagName(name, flag);

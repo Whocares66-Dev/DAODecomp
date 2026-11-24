@@ -1,10 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
+
 
 template<class T>
 struct vector {
@@ -27,7 +23,7 @@ public:
     unsigned int GetListCount();
     BlockRef* GetStructListElement(BlockRef* out, unsigned int index);
     unsigned int GetRawDword(unsigned int id, unsigned int* value);
-    std::wstring GetStringById(unsigned int id, unsigned int* defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, unsigned int* defaultValue);
 };
 }
 
@@ -35,7 +31,7 @@ struct SavedBark {
     __forceinline SavedBark() {}
     int unk0;
     int unk4;
-    std::wstring text;
+    ECBase::ECString text;
     int unk24;
     __forceinline void ReadFields(Gff4::BlockRef& element) {
         unsigned int defaultValue;

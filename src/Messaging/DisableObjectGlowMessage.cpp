@@ -1,15 +1,11 @@
 #include "../../include/DisableObjectGlowMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36128;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0070B090_DisableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070B090
@@ -57,7 +53,7 @@ void* DisableObjectGlowMessage::Clone()
 // FUNCTION: 0x0070C4B0
 void* DisableObjectGlowMessage::GetName()
 {
-    static std::wstring s_name(L"DisableObjectGlowMessage");
+    static ECBase::ECString s_name(L"DisableObjectGlowMessage");
     return &s_name;
 }
 

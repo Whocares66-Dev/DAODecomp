@@ -1,13 +1,9 @@
 #include "../../include/CenterOnObjectMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774230_CenterOnObjectMessage_GetType.cpp
 // FUNCTION: 0x00774230
@@ -62,6 +58,6 @@ void* CenterOnObjectMessage::Clone()
 // FUNCTION: 0x0077DA10
 void* CenterOnObjectMessage::GetName()
 {
-    static std::wstring s_name(L"CenterOnObjectMessage");
+    static ECBase::ECString s_name(L"CenterOnObjectMessage");
     return &s_name;
 }

@@ -1,15 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
+
 
 namespace SmartData {
 class Token {
@@ -26,20 +18,20 @@ public:
     virtual void vslot24();
     virtual void vslot28();
     virtual void vslot2C();
-    virtual std::wstring GetText();
+    virtual ECBase::ECString GetText();
 };
 
 class TokenManager {
 public:
     static TokenManager* Get();
-    Token* Find(const std::wstring* key, void* extra);
+    Token* Find(const ECBase::ECString* key, void* extra);
 };
 }
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* s);
-    int StackPushString(std::wstring* s);
+    int StackPopString(ECBase::ECString* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_VirtualMachine;
@@ -52,8 +44,8 @@ public:
 // FUNCTION: 0x006D4770
 int ClientScriptCommand::GETSTRINGTOKEN(int commandId, int argumentCount)
 {
-    std::wstring popped;
-    std::wstring result;
+    ECBase::ECString popped;
+    ECBase::ECString result;
     if (g_VirtualMachine->StackPopString(&popped) == 0)
         return -0x27f;
     SmartData::Token* tok = SmartData::TokenManager::Get()->Find(&popped, 0);

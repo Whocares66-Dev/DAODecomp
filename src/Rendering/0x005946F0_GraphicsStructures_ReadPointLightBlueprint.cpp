@@ -5,8 +5,9 @@
 #define GetListPtrById(out, id) UnusedListDeclaration(out, id); __declspec(noalias) void* GetListPtrById(out, id)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #undef GetListPtrById
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
+
 template<class T> struct vector { void* alloc; T* first; T* last; T* end; __declspec(noalias) void push_back(const T&); __forceinline unsigned size() const { return first == 0 ? 0 : last-first; } };
 }
 struct ObjectNodeVector { float x,y,z,w; };
@@ -16,13 +17,13 @@ namespace Gff4 {
 struct GenericRef { int a,b,c,d; __forceinline GenericRef(const int& x,const int& y,const Entry* entry){ c=entry->offset; a=x; b=y; d=entry->type; } void GetStructReader(StructReader*); };
 }
 // These value-return signatures describe the hidden output-buffer ABI.
-typedef std::wstring (Gff4::StructReader::*WStringValueReader)(unsigned, const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*WStringValueReader)(unsigned, const ECBase::ECString&);
 typedef ObjectNodeVector (Gff4::StructReader::*VectorValueReader)(unsigned, const ObjectNodeVector&);
 typedef Gff4::TemplateView (Gff4::StructReader::*TemplateValueReader)();
 
 class GraphicsStructures {
 public:
- struct ObjectNodePointLightBlueprint { char pad[0xc0]; std::wstring name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; ObjectNodeVector color; float unk140; float unk144; float unk148,unk14c,unk150; unsigned unk154; int unk158; bool unk15c; unsigned char unk15d; bool unk15e,unk15f; ObjectNodePointLightBlueprint(); };
+ struct ObjectNodePointLightBlueprint { char pad[0xc0]; ECBase::ECString name; char padDC[0x1c]; std::vector<void*> children; char pad108[0x28]; ObjectNodeVector color; float unk140; float unk144; float unk148,unk14c,unk150; unsigned unk154; int unk158; bool unk15c; unsigned char unk15d; bool unk15e,unk15f; ObjectNodePointLightBlueprint(); };
  char pad0[0x10]; std::vector<unsigned> stack;
  void* ReadLightProbeBlueprint(Gff4::StructReader*);
  void* ReadEmitterGroupBlueprint(Gff4::StructReader*);
@@ -35,7 +36,7 @@ GraphicsStructures::ObjectNodePointLightBlueprint* GraphicsStructures::ReadPoint
  std::vector<unsigned>* path; { unsigned tag=3; path = &stack; path->push_back(tag); }
  ObjectNodePointLightBlueprint* node = new ObjectNodePointLightBlueprint;
  if (!node) return 0;
- node->name = (reader->*reinterpret_cast<WStringValueReader>(&Gff4::StructReader::ReadWStringById))(6000, std::wstring());
+ node->name = (reader->*reinterpret_cast<WStringValueReader>(&Gff4::StructReader::ReadWStringById))(6000, ECBase::ECString());
  { ObjectNodeVector zero = {0.0,0.0,0.0,0.0}; node->color = (reader->*reinterpret_cast<VectorValueReader>(&Gff4::StructReader::ReadVector4ById))(0x1777,zero); }
  { float def=0.0f;
  void* field=(reader->*reinterpret_cast<TemplateValueReader>(&Gff4::StructReader::GetTemplateView))().FindFieldById(0x1778); node->unk140=reader->ReadFloat(field,&def); }

@@ -1,15 +1,11 @@
 #include "../../include/CharGenStartAppearanceSceneMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36A94;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00734E10_CharGenStartAppearanceSceneMessage_GetType.cpp
 // FUNCTION: 0x00734E10
@@ -52,7 +48,7 @@ void* CharGenStartAppearanceSceneMessage::InitType()
 // FUNCTION: 0x00734EB0
 void* CharGenStartAppearanceSceneMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenStartAppearanceSceneMessage");
+    static ECBase::ECString s_name(L"CharGenStartAppearanceSceneMessage");
     return &s_name;
 }
 

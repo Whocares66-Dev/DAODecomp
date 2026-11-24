@@ -1,13 +1,9 @@
 #include "../../include/ExitPartyPickerMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007654F0_ExitPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x007654F0
@@ -55,7 +51,7 @@ void * ExitPartyPickerMessage::Clone()
 // FUNCTION: 0x00765AA0
 void * ExitPartyPickerMessage::GetName()
 {
-    static std::wstring s_name(L"ExitPartyPickerMessage");
+    static ECBase::ECString s_name(L"ExitPartyPickerMessage");
     return &s_name;
 }
 

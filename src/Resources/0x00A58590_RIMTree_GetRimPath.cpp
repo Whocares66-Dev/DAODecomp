@@ -1,26 +1,14 @@
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t*);
-    ~wstring();
-    wstring& operator=(const wstring&);
-    wstring operator+(const wchar_t*) const;
-    wstring operator+(const wstring&) const;
-    unsigned rfind(const wchar_t*) const;
+#include "ECBase/ECString.h"
 
-    char pad[20]; unsigned size; unsigned res;
-};
-}
-namespace ECBase { struct ECString : std::wstring { std::wstring Left(unsigned) const; }; }
-namespace ECResMan { struct ResMan { bool ResolveFilePath(std::wstring*); }; ResMan* Manager(); }
-namespace ECFileAccess { struct Aliases { static Aliases* Get(); const std::wstring& Find(const std::wstring*); }; }
-std::wstring ConcatWString(const wchar_t*, const std::wstring&);
-class RIMTree { public: char pad[0x60]; std::wstring addinFolder; std::wstring GetRimPath(const std::wstring& name); };
+namespace ECResMan { struct ResMan { bool ResolveFilePath(ECBase::ECString*); }; ResMan* Manager(); }
+namespace ECFileAccess { struct Aliases { static Aliases* Get(); const ECBase::ECString& Find(const ECBase::ECString*); }; }
+ECBase::ECString ConcatWString(const wchar_t*, const ECBase::ECString&);
+class RIMTree { public: char pad[0x60]; ECBase::ECString addinFolder; ECBase::ECString GetRimPath(const ECBase::ECString& name); };
 // FUNCTION: 0x00A58590
-std::wstring RIMTree::GetRimPath(const std::wstring& name) {
-    std::wstring result;
-    if (addinFolder.size == 0) {
-        std::wstring path = name + L".arl";
+ECBase::ECString RIMTree::GetRimPath(const ECBase::ECString& name) {
+    ECBase::ECString result;
+    if (addinFolder.size() == 0) {
+        ECBase::ECString path = name + L".arl";
         if (ECResMan::Manager()->ResolveFilePath(&path)) {
             unsigned pos = path.rfind(L".arl");
             if (pos != -1) {
@@ -31,7 +19,7 @@ std::wstring RIMTree::GetRimPath(const std::wstring& name) {
         result = ConcatWString(L"ENV:", name) + L"\\";
 found:;
     } else {
-        std::wstring aliasName(L"ADDINS_ENV");
+        ECBase::ECString aliasName(L"ADDINS_ENV");
         result = addinFolder + ECFileAccess::Aliases::Get()->Find(&aliasName) + name + L"\\";
     }
 

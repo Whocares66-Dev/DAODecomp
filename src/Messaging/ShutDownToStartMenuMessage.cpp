@@ -1,13 +1,9 @@
 #include "../../include/ShutDownToStartMenuMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0063FED0_ShutDownToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x0063FED0
@@ -62,6 +58,6 @@ void * ShutDownToStartMenuMessage::Clone()
 // FUNCTION: 0x0077F1B0
 void * ShutDownToStartMenuMessage::GetName()
 {
-    static std::wstring s_name(L"ShutDownToStartMenuMessage");
+    static ECBase::ECString s_name(L"ShutDownToStartMenuMessage");
     return &s_name;
 }

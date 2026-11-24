@@ -1,13 +1,9 @@
 #include "../../include/RawInputMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00775BB0_RawInputMessage_GetType.cpp
 // FUNCTION: 0x00775BB0
@@ -65,6 +61,6 @@ void* RawInputMessage::Clone()
 // FUNCTION: 0x0077FC50
 void* RawInputMessage::GetName()
 {
-    static std::wstring s_name(L"RawInputMessage");
+    static ECBase::ECString s_name(L"RawInputMessage");
     return &s_name;
 }

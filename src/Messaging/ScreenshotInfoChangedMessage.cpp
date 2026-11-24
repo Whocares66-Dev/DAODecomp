@@ -1,11 +1,7 @@
 #include "../../include/ScreenshotInfoChangedMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620D30_ScreenshotInfoChangedMessage_Create.cpp
 // FUNCTION: 0x00620D30
@@ -48,6 +44,6 @@ void* ScreenshotInfoChangedMessage::InitType()
 // FUNCTION: 0x006219A0
 void* ScreenshotInfoChangedMessage::GetName()
 {
-    static std::wstring s_name(L"ScreenshotInfoChangedMessage");
+    static ECBase::ECString s_name(L"ScreenshotInfoChangedMessage");
     return &s_name;
 }

@@ -1,13 +1,9 @@
 #include "../../include/PlaySoundSetEntryMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00606510_PlaySoundSetEntryMessage_GetType.cpp
 // FUNCTION: 0x00606510
@@ -64,6 +60,6 @@ void* PlaySoundSetEntryMessage::Clone()
 void* PlaySoundSetEntryMessage::GetName()
 {
     static unsigned int s_guard;
-    static std::wstring s_name(L"PlaySoundSetEntryMessage");
+    static ECBase::ECString s_name(L"PlaySoundSetEntryMessage");
     return &s_name;
 }

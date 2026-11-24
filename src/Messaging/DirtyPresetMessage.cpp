@@ -1,4 +1,5 @@
 #include "../../include/DirtyPresetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
@@ -6,12 +7,7 @@ extern unsigned int DAT_00C389DC;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007AC020_DirtyPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC020
@@ -68,6 +64,6 @@ void * DirtyPresetMessage::Clone()
 // FUNCTION: 0x007AC7D0
 void * DirtyPresetMessage::GetName()
 {
-    static std::wstring s_name(L"DirtyPresetMessage");
+    static ECBase::ECString s_name(L"DirtyPresetMessage");
     return &s_name;
 }

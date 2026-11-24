@@ -1,13 +1,9 @@
 #include "../../include/BeginAccountCreationFlowMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006196E0_BeginAccountCreationFlowMessage_Create.cpp
 // FUNCTION: 0x006196E0
@@ -50,7 +46,7 @@ void* BeginAccountCreationFlowMessage::InitType()
 // FUNCTION: 0x00619FA0
 void * BeginAccountCreationFlowMessage::GetName()
 {
-    static std::wstring s_name(L"BeginAccountCreationFlowMessage");
+    static ECBase::ECString s_name(L"BeginAccountCreationFlowMessage");
     return &s_name;
 }
 

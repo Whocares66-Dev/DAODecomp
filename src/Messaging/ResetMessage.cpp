@@ -1,13 +1,9 @@
 #include "../../include/ResetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007FC430_ResetMessage_GetType.cpp
 // FUNCTION: 0x007FC430
@@ -48,7 +44,7 @@ void* ResetMessage::InitType()
 // FUNCTION: 0x007FC4D0
 void* ResetMessage::GetName()
 {
-    static std::wstring s_name(L"ResetMessage");
+    static ECBase::ECString s_name(L"ResetMessage");
     return &s_name;
 }
 

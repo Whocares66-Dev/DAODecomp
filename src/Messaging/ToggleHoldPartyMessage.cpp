@@ -1,15 +1,11 @@
 #include "../../include/ToggleHoldPartyMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00773EF0_ToggleHoldPartyMessage_GetType.cpp
 // FUNCTION: 0x00773EF0
@@ -64,6 +60,6 @@ void * ToggleHoldPartyMessage::Clone()
 // FUNCTION: 0x0077D5B0
 void * ToggleHoldPartyMessage::GetName()
 {
-    static std::wstring s_name(L"ToggleHoldPartyMessage");
+    static ECBase::ECString s_name(L"ToggleHoldPartyMessage");
     return &s_name;
 }

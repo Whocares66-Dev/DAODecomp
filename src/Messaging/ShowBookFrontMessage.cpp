@@ -1,13 +1,9 @@
 #include "../../include/ShowBookFrontMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00716AB0_ShowBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716AB0
@@ -49,6 +45,6 @@ void * ShowBookFrontMessage::InitType()
 // FUNCTION: 0x00716DC0
 void * ShowBookFrontMessage::GetName()
 {
-    static std::wstring s_name(L"ShowBookFrontMessage");
+    static ECBase::ECString s_name(L"ShowBookFrontMessage");
     return &s_name;
 }

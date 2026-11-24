@@ -1,15 +1,9 @@
 #include "../../include/ShowAbilityHeaderMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
 
-};
-}
 
 void* operator_new(unsigned int size);
 
@@ -66,6 +60,6 @@ void * ShowAbilityHeaderMessage::Clone()
 // FUNCTION: 0x0077FA90
 void * ShowAbilityHeaderMessage::GetName()
 {
-    static std::wstring s_name(L"ShowAbilityHeaderMessage");
+    static ECBase::ECString s_name(L"ShowAbilityHeaderMessage");
     return &s_name;
 }

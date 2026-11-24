@@ -1,15 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int pad[3];
-    wchar_t buf[8];
-    wstring(const wstring& other);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class GuiSystem {
 public:
@@ -66,7 +58,7 @@ public:
     virtual void unk18();
     virtual void unk19();
     virtual void unk20();
-    virtual void vf54(std::wstring& s);
+    virtual void vf54(ECBase::ECString& s);
 };
 
 class OnlineFeatures {
@@ -74,8 +66,8 @@ public:
     int pad0[0xa4 / 4];
     SubObj sub_a4;
     int pad1[(0x6b94 - 0xa8) / 4];
-    std::wstring str6b94;
-    std::wstring str6bb0;
+    ECBase::ECString str6b94;
+    ECBase::ECString str6bb0;
     void Login();
 };
 
@@ -104,10 +96,10 @@ bool GUI::GUILogin::HandleMessage_DoLoginMessage(void* message) {
         tag[0] = 0;
         EclipseGame* game = EclipseGame::Get();
         OnlineFeatures* features = game->GetOnlineFeatures();
-        std::wstring tmp(*(const std::wstring*)sink110.GetAddress_0xC());
+        ECBase::ECString tmp(*(const ECBase::ECString*)sink110.GetAddress_0xC());
         features->str6b94 = tmp;
         features->sub_a4.vf54(features->str6b94);
-        tmp = *(const std::wstring*)sink138.GetAddress_0xC();
+        tmp = *(const ECBase::ECString*)sink138.GetAddress_0xC();
         features->str6bb0 = tmp;
         features->Login();
     }

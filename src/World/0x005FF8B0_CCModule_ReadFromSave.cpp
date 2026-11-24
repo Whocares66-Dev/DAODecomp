@@ -2,33 +2,16 @@
 // best attempt, score 24 (0 = match), terra@api, from a run that did not finish (no-result: rate limited: openai usage limit: HTTP 429, wait 0.762 s)
 #include <xmmintrin.h>
 #include "ResRef.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    int unk0;
-    wchar_t buf[8];
-    int length, capacity;
-    wstring(const char* s);
-    wstring(const wstring& source);
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
-namespace ECBase {
-class ECString {
-public:
-    int pad[7];
-    bool operator!=(ECString* other);
-};
-}
+
 struct Vec3 { float x,y,z; int pad[4]; };
 struct __declspec(align(16)) Vector { float x,y,z,w; };
 namespace Gff4 {
 class BlockRef {
 public:
     void* a; int b,c;
-    std::wstring GetStringById(unsigned int id, void* defaultValue);
+    ECBase::ECString GetStringById(unsigned int id, void* defaultValue);
     unsigned int GetRawDword(unsigned int id, unsigned int* value);
     BlockRef GetStructField(unsigned int id);
     bool IsFieldUnset(unsigned int id);
@@ -36,7 +19,7 @@ public:
 };
 }
 class SaveGame { public: void GetCampaignStruct(void* outHandle); };
-class CResRef : public ResRef { public: CResRef SetFromWString(const std::wstring& wstring); };
+class CResRef : public ResRef { public: CResRef SetFromWString(const ECBase::ECString& wstring); };
 class GroupHostility { public: void Load(void* saveReader); };
 class Journal { public: void ReadFromSave(void* save); };
 class WorldMap { public: void ReadFromSave(void* saveStruct); };
@@ -51,8 +34,8 @@ class CCModule {
 public:
     char pad0[0xD0];
     CResRef resRef;
-    std::wstring name114;
-    char pad1[0x150 - 0x114 - sizeof(std::wstring)];
+    ECBase::ECString name114;
+    char pad1[0x150 - 0x114 - sizeof(ECBase::ECString)];
     __m128 pos150;
     __m128 pos160;
     char pad2[0x394 - 0x170];
@@ -71,9 +54,9 @@ bool CCModule::ReadFromSave()
         Gff4::BlockRef saveStruct;
         g_clientExoApp->saveGame->GetCampaignStruct(&saveStruct);
         if (saveStruct.a != 0) {
-            std::wstring s1(resRef.ToCString());
+            ECBase::ECString s1(resRef.ToCString());
             resRef.SetFromWString(saveStruct.GetStringById(0x42cc, &s1));
-            std::wstring s2(name114);
+            ECBase::ECString s2(name114);
             name114 = saveStruct.GetStringById(0x42cd, &s2);
             unsigned int tmp;
             Vec3 v;
@@ -100,7 +83,7 @@ bool CCModule::ReadFromSave()
             f104.Gff4::BlockRef::BlockRef(saveStruct.GetStructField(0x41c8));
             if (f104.a != 0 && armyControl != 0) armyControl->ReadFromSave(&f104);
             tmp = 0;
-            std::wstring str = saveStruct.GetStringById(0x3e8e, &tmp);
+            ECBase::ECString str = saveStruct.GetStringById(0x3e8e, &tmp);
             if (((ECBase::ECString*)&str)->operator!=(&g_emptyString)) result = true;
             CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
         }

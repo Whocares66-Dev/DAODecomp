@@ -1,11 +1,7 @@
 #include "../../include/CountIngredientsMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00725B30_CountIngredientsMessage_Create.cpp
 // FUNCTION: 0x00725B30
@@ -48,6 +44,6 @@ void* CountIngredientsMessage::InitType()
 // FUNCTION: 0x00725CD0
 void* CountIngredientsMessage::GetName()
 {
-    static std::wstring s_name(L"CountIngredientsMessage");
+    static ECBase::ECString s_name(L"CountIngredientsMessage");
     return &s_name;
 }

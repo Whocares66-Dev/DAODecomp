@@ -1,11 +1,7 @@
 #include "../../include/ClearAchievementStatusMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620AB0_ClearAchievementStatusMessage_Create.cpp
 // FUNCTION: 0x00620AB0
@@ -48,6 +44,6 @@ void* ClearAchievementStatusMessage::InitType()
 // FUNCTION: 0x00621250
 void* ClearAchievementStatusMessage::GetName()
 {
-    static std::wstring s_name(L"ClearAchievementStatusMessage");
+    static ECBase::ECString s_name(L"ClearAchievementStatusMessage");
     return &s_name;
 }

@@ -1,9 +1,5 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace Graphics {
 class IObjectIface {
@@ -66,7 +62,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
         } else {
             if (*(int*)((char*)name + 0x14) != 0) {
                 char* holder = (char*)((Stub::Folded*)&sp)->GetDword_0x0();
-                ((std::wstring*)(holder + 8))->operator=(*(std::wstring*)name);
+                ((ECBase::ECString*)(holder + 8))->operator=(*(ECBase::ECString*)name);
             }
             return ((Morph*)((Stub::Folded*)&sp)->GetDword_0x0())->WriteXML(arg);
         }

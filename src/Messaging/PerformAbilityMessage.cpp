@@ -1,15 +1,11 @@
 #include "../../include/PerformAbilityMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C360C4;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00772620_PerformAbilityMessage_GetType.cpp
 // FUNCTION: 0x00772620
@@ -64,6 +60,6 @@ void* PerformAbilityMessage::Clone()
 // FUNCTION: 0x0077B290
 void* PerformAbilityMessage::GetName()
 {
-    static std::wstring s_name(L"PerformAbilityMessage");
+    static ECBase::ECString s_name(L"PerformAbilityMessage");
     return &s_name;
 }

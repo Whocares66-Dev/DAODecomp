@@ -1,13 +1,9 @@
 #include "../../include/SelectResponseMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007724E0_SelectResponseMessage_GetType.cpp
 // FUNCTION: 0x007724E0
@@ -64,6 +60,6 @@ void* SelectResponseMessage::Clone()
 // FUNCTION: 0x0077B0C0
 void* SelectResponseMessage::GetName()
 {
-    static std::wstring s_name(L"SelectResponseMessage");
+    static ECBase::ECString s_name(L"SelectResponseMessage");
     return &s_name;
 }

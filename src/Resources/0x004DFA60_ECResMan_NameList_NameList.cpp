@@ -1,12 +1,10 @@
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 // Candidate for 0x004DFA60 ECResMan::NameList::NameList.
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wstring& other);
-    ~wstring();
-};
+
 template<class A, class B>
 class list {
 public:

@@ -1,14 +1,9 @@
 #include "../../include/ResumeGameMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-    int unk[7];
-};
-}
+
 
 // From src/Messaging/0x005D42E0_ResumeGameMessage_GetType.cpp
 // FUNCTION: 0x005D42E0
@@ -56,7 +51,7 @@ void * ResumeGameMessage::Clone()
 // FUNCTION: 0x005D4E40
 void * ResumeGameMessage::GetName()
 {
-    static std::wstring s_name(L"ResumeGameMessage");
+    static ECBase::ECString s_name(L"ResumeGameMessage");
     return &s_name;
 }
 

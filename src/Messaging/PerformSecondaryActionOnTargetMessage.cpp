@@ -1,16 +1,11 @@
 #include "../../include/PerformSecondaryActionOnTargetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771680_PerformSecondaryActionOnTargetMessage_GetType.cpp
 // FUNCTION: 0x00771680
@@ -66,6 +61,6 @@ void* PerformSecondaryActionOnTargetMessage::Clone()
 void* PerformSecondaryActionOnTargetMessage::GetName()
 {
     static unsigned int s_guard;
-    static std::wstring s_name(L"PerformSecondaryActionOnTargetMessage");
+    static ECBase::ECString s_name(L"PerformSecondaryActionOnTargetMessage");
     return &s_name;
 }

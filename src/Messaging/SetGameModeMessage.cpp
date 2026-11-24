@@ -1,13 +1,9 @@
 #include "../../include/SetGameModeMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00771540_SetGameModeMessage_GetType.cpp
 // FUNCTION: 0x00771540
@@ -62,6 +58,6 @@ void* SetGameModeMessage::Clone()
 // FUNCTION: 0x00779AE0
 void* SetGameModeMessage::GetName()
 {
-    static std::wstring s_name(L"SetGameModeMessage");
+    static ECBase::ECString s_name(L"SetGameModeMessage");
     return &s_name;
 }

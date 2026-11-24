@@ -1,14 +1,6 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    int pad[3];
-    wchar_t buf[8];
-};
-}
+#include "ECBase/ECString.h"
+
 
 namespace stdext {
 template<class K, class V> class hash_map {
@@ -79,7 +71,7 @@ public:
     char pad0[0x5c];
     CCCreature* creature;
     char pad1[0x108 - 0x60];
-    stdext::hash_map<std::wstring, void*> animationTrees;
+    stdext::hash_map<ECBase::ECString, void*> animationTrees;
     char pad2[0x1b4 - 0x108 - 0x48];
     CreatureAbilities* creatureAbilities;
     int appliedStyleCondition;
@@ -112,7 +104,7 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             }
             unsigned int local4c = 0;
             g_rules->GetInt(1, ab, 0xde32796d, (int*)&local4c);
-            std::wstring local48;
+            ECBase::ECString local48;
             g_rules->GetString(0x6f, local4c, 0x70f463fa, &local48);
             if (!animationTrees.count(local48)) {
                 creature->ApplyAnimationTree(0, &local48, 0);
@@ -120,10 +112,10 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             int* piVar = (int*)&animationTrees[local48];
             *piVar = *piVar + 1;
         }
-        std::wstring local2c;
+        ECBase::ECString local2c;
         void* item = g_clientExoApp->GetItemById(itemId);
         if (item != 0) {
-            local2c = *(std::wstring*)((char*)item + 0xb8);
+            local2c = *(ECBase::ECString*)((char*)item + 0xb8);
         }
         void* cooldown = Cooldowns()->FindOrCreate(ab, &local2c);
         if (creatureAbilities != 0) {

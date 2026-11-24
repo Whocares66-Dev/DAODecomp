@@ -1,18 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    union {
-        wchar_t* ptr;
-        wchar_t buf[9];
-    } bx;
-    unsigned int mysize;
-    unsigned int myres;
-    wstring(const char* s);
-    ~wstring();
-};
-}
+
 
 class GuiMovie;
 class GuiMovieView;
@@ -88,7 +77,7 @@ public:
 
 class GuiMovie {
 public:
-    unsigned int AddTokenObserver(std::wstring* label, std::wstring* tokenPath, std::wstring* extra);
+    unsigned int AddTokenObserver(ECBase::ECString* label, ECBase::ECString* tokenPath, ECBase::ECString* extra);
     Ptr GetMovieView();
 };
 
@@ -109,11 +98,11 @@ public:
 // FUNCTION: 0x0051CD50
 void GuiExternal::AddTokenObserver(GuiMovie* movie, const TokenInfo* info) {
     const char* lb = info->label;
-    std::wstring label(lb);
+    ECBase::ECString label(lb);
     const char* ex = info->extra;
-    std::wstring extra(ex);
+    ECBase::ECString extra(ex);
     const char* tp = info->tokenPath;
-    std::wstring tokenPath(tp);
+    ECBase::ECString tokenPath(tp);
     unsigned int r = movie->AddTokenObserver(&label, &tokenPath, &extra);
     movie->GetMovieView().p->SetValue(GFxValue(3, (double)r));
 }

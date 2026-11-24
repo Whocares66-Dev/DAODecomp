@@ -1,13 +1,7 @@
-namespace std {
-class wstring {
-public:
-    wstring(const wstring& other);
-    ~wstring();
-private:
-    int pad[3];
-    wchar_t buf[8];
-};
-}
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
+
 
 class Stub {
 public:

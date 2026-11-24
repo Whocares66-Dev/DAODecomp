@@ -1,11 +1,7 @@
 #include "../../include/GUICanDeleteSSMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00620DB0_GUICanDeleteSSMessage_Create.cpp
 // FUNCTION: 0x00620DB0
@@ -50,6 +46,6 @@ void* GUICanDeleteSSMessage::InitType()
 // FUNCTION: 0x00621AD0
 void* GUICanDeleteSSMessage::GetName()
 {
-    static std::wstring s_name(L"GUICanDeleteSSMessage");
+    static ECBase::ECString s_name(L"GUICanDeleteSSMessage");
     return &s_name;
 }

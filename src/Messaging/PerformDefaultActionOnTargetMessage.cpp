@@ -1,15 +1,11 @@
 #include "../../include/PerformDefaultActionOnTargetMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x007715E0_PerformDefaultActionOnTargetMessage_GetType.cpp
 // FUNCTION: 0x007715E0
@@ -64,6 +60,6 @@ void* PerformDefaultActionOnTargetMessage::Clone()
 // FUNCTION: 0x00779BC0
 void* PerformDefaultActionOnTargetMessage::GetName()
 {
-    static std::wstring s_name(L"PerformDefaultActionOnTargetMessage");
+    static ECBase::ECString s_name(L"PerformDefaultActionOnTargetMessage");
     return &s_name;
 }

@@ -1,16 +1,9 @@
 #include <windows.h>
 #include "General/Token.h"  // verified class header (tools/adopt.py)
 #include "AutoLevelUpMessage.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    wstring(const char* s);
-    ~wstring();
-};
-}
+
 
 namespace Messages {
 
@@ -112,7 +105,7 @@ public:
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int a, unsigned int b, std::wstring* s, int c);
+    void SendOnlineTelemetry(unsigned int a, unsigned int b, ECBase::ECString* s, int c);
 };
 
 class EclipseGame {
@@ -171,11 +164,11 @@ int ScriptCommand::STARTCHARGEN(int, int)
                 if (stats->GetAutoLevelUp() != 0) {
                     AutoLevelUpMessage msg(obj);
                     {
-                        std::wstring s("GUILevelUp");
+                        ECBase::ECString s("GUILevelUp");
                         Messages::Send(&msg, (void*)((General::Token*)SmartData::TokenManager::Get())->GetValue((unsigned int)&s));
                     }
                     if (obj == g_clientExoApp->GetParty()->GetHero()) {
-                        std::wstring t("1");
+                        ECBase::ECString t("1");
                         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &t, 0);
                         SaveGame* sg = g_clientExoApp->saveGame;
                         if (sg != 0)
@@ -185,7 +178,7 @@ int ScriptCommand::STARTCHARGEN(int, int)
                 }
             }
             {
-                std::wstring s(L"CharGenCreature");
+                ECBase::ECString s(L"CharGenCreature");
                 SmartData::TokenManager::Get()->RegisterToken(&s, (void*)(c + 0x18));
             }
             GuiSystem* gs = g_clientExoApp->guiSystem;

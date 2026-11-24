@@ -1,20 +1,9 @@
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
 namespace std {
-struct wstring {
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-    union {
-        wchar_t* ptr;
-        wchar_t buf[8];
-    } u;
-    unsigned int size;
-    unsigned int res;
-    int pad;
-};
+
 template<class T> struct vector {
     void push_back(const T& v);
     int pad[4];
@@ -49,7 +38,7 @@ public:
     int b;
     int c;
     int d;
-    std::wstring name;
+    ECBase::ECString name;
 };
 
 class CCObject {
@@ -81,7 +70,7 @@ void ScriptBackend::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int sta
     int x2;
     char allow;
     int value = (int)0x80000000;
-    std::wstring text;
+    ECBase::ECString text;
     g_rules->GetString(1, id, 0x70f463fa, &text);
     x1 = 1;
     char* obj = (char*)((SmartData::Attribute*)((char*)creature + 0xbe0))->Get();
@@ -105,7 +94,7 @@ void ScriptBackend::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int sta
         if (core->VectorContains(&id) == 1) {
             core->VectorRemoveValue(&id);
             value = 0;
-            if (text.res != 0 && allow == 1) {
+            if (text.size() != 0 && allow == 1) {
                 CommandParameterBlock cpb;
                 cpb.kind = 0x89;
                 cpb.b = 1;
@@ -118,7 +107,7 @@ void ScriptBackend::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int sta
         if (!core->VectorContains(&id)) {
             list.push_back(id);
             value = 1;
-            if (text.res != 0 && allow == 1) {
+            if (text.size() != 0 && allow == 1) {
                 CommandParameterBlock cpb;
                 cpb.kind = 0x88;
                 cpb.b = 1;

@@ -1,15 +1,10 @@
-namespace std {
-class wstring {
-public:
-    wstring& operator=(const wstring& other);
-    int pad[7];
-};
-}
+#include "ECBase/ECString.h"
+
 
 struct TlkString {
     unsigned char a;
     int b;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char c24;
     unsigned char c25;
     unsigned char c26;

@@ -1,17 +1,7 @@
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int size;
-    int res;
-    char alloc;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+#include "ECBase/ECString.h"
+
 
 
 
@@ -46,16 +36,16 @@ public:
     char pad2[0x3d8 - 0x2c6];
     ResRef resRef;
     int ForScript_IsDead();
-    unsigned char BeginConversation(unsigned int targetId, const std::wstring* dialogName);
+    unsigned char BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName);
 };
 
 // FUNCTION: 0x006976B0
-unsigned char CCObject::BeginConversation(unsigned int targetId, const std::wstring* dialogName)
+unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName)
 {
     if (active != 0) {
         if (ForScript_IsDead() == 0) {
-            std::wstring local;
-            if (dialogName->res == 0) {
+            ECBase::ECString local;
+            if (dialogName->size() == 0) {
                 resRef.ToString(&local);
             } else {
                 local = *dialogName;

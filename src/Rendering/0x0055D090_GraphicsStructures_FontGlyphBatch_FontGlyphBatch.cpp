@@ -1,10 +1,9 @@
 #include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wstring& o);
-    ~wstring();
-};
+
 template<class T> class vector {
 public:
     int pad[4];

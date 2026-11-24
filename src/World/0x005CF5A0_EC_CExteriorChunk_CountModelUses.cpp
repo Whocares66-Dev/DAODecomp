@@ -1,16 +1,8 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
+#include "ECBase/ECString.h"
 namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-    union { wchar_t buf[8]; int pad0[4]; };
-    int pad1;
-    int size;      // +0x14
-    int pad2;
-};
+
 
 template<class T>
 class vector {
@@ -41,12 +33,12 @@ public:
     ~ModelPlacement();
     void* operator=(void* other);
     char pad0[0xb0];
-    std::wstring name;      // +0xb0
-    char pad1[0x140 - 0xb0 - sizeof(std::wstring)];
+    ECBase::ECString name;      // +0xb0
+    char pad1[0x140 - 0xb0 - sizeof(ECBase::ECString)];
 };
 }
 
-struct ModelUse { std::wstring key; int a; int c; };
+struct ModelUse { ECBase::ECString key; int a; int c; };
 
 class IGraphicsStructure {
 public:
@@ -151,7 +143,7 @@ public:
     virtual void vf00();
     virtual void vf04();
     virtual void vf08();
-    virtual IGraphicsStructure* vf0C(std::wstring* name);
+    virtual IGraphicsStructure* vf0C(ECBase::ECString* name);
 };
 }
 
@@ -173,9 +165,9 @@ void EC::CExteriorChunk::CountModelUses(void* counts)
         ModelPlacement* src = (ModelPlacement*)chunks[idx];
         if (src != 0) {
             EC::ModelPlacement local(*src);
-            if (local.name.size == 0) {
+            if (local.name.size() == 0) {
                 local.operator=((char*)src + 0x140);
-                if (local.name.size == 0) {
+                if (local.name.size() == 0) {
                     IGraphicsStructure* g = GraphicsStructures::GraphicsStructuresManager::Get()->vf0C(&local.name);
                     if (g != 0) {
                         {
@@ -183,8 +175,8 @@ void EC::CExteriorChunk::CountModelUses(void* counts)
                         use.key = local.name;
                         *(volatile int*)&use.a = g->vf168();
                         *(volatile int*)&use.c = g->vf16C();
-                        int* c1 = &((stdext::hash_map<std::wstring, int>*)counts)->operator[](use.key);
-                        int* c2 = &((stdext::hash_map<std::wstring, int>*)counts)->operator[](use.key);
+                        int* c1 = &((stdext::hash_map<ECBase::ECString, int>*)counts)->operator[](use.key);
+                        int* c2 = &((stdext::hash_map<ECBase::ECString, int>*)counts)->operator[](use.key);
                         *c2 = *c1 + 1;
                         }
                         g->vf00(1);

@@ -1,15 +1,11 @@
 #include "../../include/UserTogglePauseMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C34678;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0063FE90_UserTogglePauseMessage_GetType.cpp
 // FUNCTION: 0x0063FE90
@@ -64,6 +60,6 @@ void * UserTogglePauseMessage::Clone()
 // FUNCTION: 0x0077E1F0
 void * UserTogglePauseMessage::GetName()
 {
-    static std::wstring s_name(L"UserTogglePauseMessage");
+    static ECBase::ECString s_name(L"UserTogglePauseMessage");
     return &s_name;
 }

@@ -1,4 +1,5 @@
 #include "../../include/GUI/UpdateFloatyLayerStageSizeMessage.h"
+#include "ECBase/ECString.h"
 
 class Archive {
 public:
@@ -14,12 +15,7 @@ public:
     virtual void Serialize(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x006074A0_GUI_UpdateFloatyLayerStageSizeMessage_Create.cpp
 // FUNCTION: 0x006074A0
@@ -69,6 +65,6 @@ void GUI::UpdateFloatyLayerStageSizeMessage::Read(void* ar)
 // FUNCTION: 0x00609040
 void* GUI::UpdateFloatyLayerStageSizeMessage::GetName()
 {
-    static std::wstring s_name(L"UpdateFloatyLayerStageSizeMessage");
+    static ECBase::ECString s_name(L"UpdateFloatyLayerStageSizeMessage");
     return &s_name;
 }

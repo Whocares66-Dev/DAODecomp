@@ -1,15 +1,11 @@
 #include "../../include/AcquireItemMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0069E320_AcquireItemMessage_GetType.cpp
 // FUNCTION: 0x0069E320
@@ -64,6 +60,6 @@ void* AcquireItemMessage::Clone()
 // FUNCTION: 0x0077C960
 void* AcquireItemMessage::GetName()
 {
-    static std::wstring s_name(L"AcquireItemMessage");
+    static ECBase::ECString s_name(L"AcquireItemMessage");
     return &s_name;
 }

@@ -1,19 +1,11 @@
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string();
+template<> std::basic_string<wchar_t>::~basic_string();
+template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
 
-namespace std {
-class wstring {
-public:
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& s);
-    const wchar_t* c_str() const { return cap >= 8 ? st.ptr : st.buf; }
-    int unk0;
-    union { wchar_t* ptr; wchar_t buf[8]; } st;
-    unsigned size;
-    unsigned cap;
-};
-}
+
 
 class TintBlock {
 public:
@@ -58,7 +50,7 @@ bool EquipWeaponModel(unsigned int slot, CAppearance* app, AnimBaseWield* wield,
 {
     std::wstring name;
     name = Items::GetVariationModelName(app->GetSlotBaseItem((unsigned char)slot), app->GetSlotVariation((unsigned char)slot));
-    if (name.size != 0) {
+    if (name.size() != 0) {
         ECBase::ECString::Format(&name, (unsigned short*)L"%s%s", L"w_", name.c_str());
     }
     TintBlock tint;

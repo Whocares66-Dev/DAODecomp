@@ -1,18 +1,12 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x004CC520 ResourceArray::CopyBackward.
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
-}
+
 
 class ResourceArray {
 public:
     struct Entry {
-        std::wstring name;
+        ECBase::ECString name;
         int unk1C;
         int unk20;
         int unk24;

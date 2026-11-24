@@ -4,8 +4,9 @@
 #include "Gff4/StructReader.h"
 #undef GetListPtrById
 #pragma intrinsic(_ReadBarrier)
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring { int pad[7]; wstring(); ~wstring(); wstring& operator=(const wstring&); };
+
 template<class T> struct vector {
     int unk0; T* first; T* last; T* end;
     __declspec(noalias) void push_back(const T&);
@@ -20,7 +21,7 @@ struct GenericRef {
  void GetStructReader(StructReader*);
 };
 }
-typedef std::wstring (Gff4::StructReader::*ReadStringValue)(unsigned,const std::wstring&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned,const ECBase::ECString&);
 typedef Gff4::TemplateView (Gff4::StructReader::*ReadTemplateValue)();
 struct Params {
     char pad0[0x210];
@@ -31,7 +32,7 @@ struct Params {
     float f22c;
     bool b230;
     char pad231[3];
-    std::wstring s234;
+    ECBase::ECString s234;
     char pad250[0x10];
     float v260[4];
 };
@@ -81,7 +82,7 @@ void* f;
     f = Fld(r, 0x18ab);
     p->f224 = r->ReadFloat(f, (float*)&out);
     }
-p->s234 = (r->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x18b4, std::wstring());
+p->s234 = (r->*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(0x18b4, ECBase::ECString());
     {
     struct Vec4 { float x,y,z,w; };
     Vec4 one = {1.0f, 1.0f, 1.0f, 1.0f};

@@ -1,15 +1,10 @@
 #include "../../include/GUI/GUIPaperdoll/CommandApplyMorph.h"
 #include "ResourceHandle.h"  // verified class header (tools/adopt.py)
+#include <string>
+template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+template<> std::basic_string<wchar_t>::~basic_string();
 
-namespace std {
-class wstring {
-public:
-    int pad[3];
-    wchar_t buf[8];
-    wstring(const wstring& source);
-    ~wstring();
-};
-}
+
 
 namespace Multithreading {
 template<class T>

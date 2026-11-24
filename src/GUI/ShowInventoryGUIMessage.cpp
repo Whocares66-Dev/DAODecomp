@@ -1,4 +1,5 @@
 #include "../../include/GUI/ShowInventoryGUIMessage.h"
+#include "ECBase/ECString.h"
 
 namespace Messages {
 extern int s_classInfo[1];
@@ -32,12 +33,7 @@ public:
     virtual void Slot13(void* p);
 };
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00606FA0_GUI_ShowInventoryGUIMessage_Create.cpp
 // FUNCTION: 0x00606FA0
@@ -90,6 +86,6 @@ void GUI::ShowInventoryGUIMessage::Read(void* ar)
 // FUNCTION: 0x00608430
 void * GUI::ShowInventoryGUIMessage::GetName()
 {
-    static std::wstring s_name(L"ShowInventoryGUIMessage");
+    static ECBase::ECString s_name(L"ShowInventoryGUIMessage");
     return &s_name;
 }

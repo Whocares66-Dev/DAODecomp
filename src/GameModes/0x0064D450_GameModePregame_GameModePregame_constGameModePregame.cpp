@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x0064D450 GameModePregame::GameModePregame(const GameModePregame&). Check: python tools/daocheck.py <this file>
 
 namespace Messages {
@@ -129,10 +130,7 @@ public:
 }
 
 namespace ECBase {
-class ECString {
-public:
-    int pad[2];
-};
+
 
 template <class T>
 class ECDynArray {

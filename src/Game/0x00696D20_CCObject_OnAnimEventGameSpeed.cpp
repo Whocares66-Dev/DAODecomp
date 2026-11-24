@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
 // Candidate for 0x00696D20 CCObject::OnAnimEventGameSpeed.
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 class String {
 public:
@@ -41,7 +35,7 @@ public:
 unsigned char CCObject::OnAnimEventGameSpeed(void* eventRecord)
 {
     static const float s_rampSeconds = 0.1f;
-    std::wstring name(*(const wchar_t**)((char*)eventRecord + 0x1c));
+    ECBase::ECString name(*(const wchar_t**)((char*)eventRecord + 0x1c));
     float scale = ((String*)&name)->WideToFloat();
     if (scale > 0.0f) {
         unsigned int id = field_0x4.Get();

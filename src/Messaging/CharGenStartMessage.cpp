@@ -1,13 +1,9 @@
 #include "../../include/CharGenStartMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 void* operator_new(unsigned int size);
 
@@ -50,7 +46,7 @@ void* CharGenStartMessage::InitType()
 // FUNCTION: 0x007FC010
 void* CharGenStartMessage::GetName()
 {
-    static std::wstring s_name(L"CharGenStartMessage");
+    static ECBase::ECString s_name(L"CharGenStartMessage");
     return &s_name;
 }
 

@@ -1,13 +1,9 @@
 #include "../../include/LoadGameMessage.h"
+#include "ECBase/ECString.h"
 
 unsigned int Messages::GameMessage::GetType::s_guard;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
@@ -55,7 +51,7 @@ void * LoadGameMessage::Clone()
 // FUNCTION: 0x00616B80
 void * LoadGameMessage::GetName()
 {
-    static std::wstring s_name(L"LoadGameMessage");
+    static ECBase::ECString s_name(L"LoadGameMessage");
     return &s_name;
 }
 

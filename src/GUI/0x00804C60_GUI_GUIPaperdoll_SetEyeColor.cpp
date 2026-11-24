@@ -1,16 +1,10 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& o);
-};
-}
+
 
 namespace ECBase {
-typedef std::wstring ECString;
+typedef ECBase::ECString ECString;
 template<class T> class ECDynArray {
 public:
     static ECString s_default;
@@ -39,21 +33,21 @@ void GUI::GUIPaperdoll::SetEyeColor(float value)
 {
     field_0x214 = value;
     char* cfg = (char*)GUI::CharGenMorphConfig::Get();
-    std::wstring* a;
+    ECBase::ECString* a;
     unsigned idx = (unsigned)field_0x214;
     if (*(int*)(cfg + 0x1b4) != 0 && idx < (unsigned)((*(int*)(cfg + 0x1b8) - *(int*)(cfg + 0x1b4)) / 28))
     {
         unsigned t = idx * 7;
-        a = (std::wstring*)(*(volatile int*)(cfg + 0x1b4) + t * 4);
+        a = (ECBase::ECString*)(*(volatile int*)(cfg + 0x1b4) + t * 4);
     }
     else
-        a = (std::wstring*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
+        a = (ECBase::ECString*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
     int* arr = field_0x1E4 + 4;
-    std::wstring* b;
+    ECBase::ECString* b;
     if (arr[1] != 0 && (unsigned)((arr[2] - arr[1]) / 28) > 2)
-        b = (std::wstring*)(((volatile int*)arr)[1] + 2 * 28);
+        b = (ECBase::ECString*)(((volatile int*)arr)[1] + 2 * 28);
     else
-        b = (std::wstring*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
+        b = (ECBase::ECString*)&ECBase::ECDynArray<ECBase::ECString>::s_default;
     b->operator=(*a);
     QueueMorphUpdate();
 }

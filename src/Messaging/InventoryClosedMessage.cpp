@@ -1,13 +1,9 @@
 #include "../../include/InventoryClosedMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
 // FUNCTION: 0x0074BE60
@@ -62,6 +58,6 @@ void * InventoryClosedMessage::Clone()
 // FUNCTION: 0x0077D150
 void * InventoryClosedMessage::GetName()
 {
-    static std::wstring s_name(L"InventoryClosedMessage");
+    static ECBase::ECString s_name(L"InventoryClosedMessage");
     return &s_name;
 }

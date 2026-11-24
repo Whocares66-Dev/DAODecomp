@@ -1,15 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
+
 
 namespace Console {
 class Console {
@@ -18,15 +10,15 @@ public:
     virtual void vslot04();
     virtual void vslot08();
     virtual void vslot0C();
-    virtual std::wstring* Convert(const std::wstring& s, int flag);
+    virtual ECBase::ECString* Convert(const ECBase::ECString& s, int flag);
     static Console* Get();
 };
 }
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* s);
-    int StackPushString(std::wstring* s);
+    int StackPopString(ECBase::ECString* s);
+    int StackPushString(ECBase::ECString* s);
 };
 
 extern CVirtualMachine* g_VirtualMachine;
@@ -39,8 +31,8 @@ public:
 // FUNCTION: 0x006D2830
 int ClientScriptCommand::CONSOLECOMMAND(int commandId, int parameterCount)
 {
-    std::wstring popped;
-    std::wstring result;
+    ECBase::ECString popped;
+    ECBase::ECString result;
     if (g_VirtualMachine->StackPopString(&popped) == 0)
         return -0x27f;
     Console::Console* console = Console::Console::Get();

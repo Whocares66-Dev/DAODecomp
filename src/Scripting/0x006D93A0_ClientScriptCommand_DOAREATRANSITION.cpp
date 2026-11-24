@@ -1,15 +1,7 @@
 #include <windows.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
+
 
 class CCModule {
 public:
@@ -26,8 +18,8 @@ extern CClientExoApp* g_clientExoApp;
 class __declspec(align(16)) ArrivalPoint {
 public:
     char pad0[0x44];
-    std::wstring areaTag;
-    std::wstring waypointTag;
+    ECBase::ECString areaTag;
+    ECBase::ECString waypointTag;
     int flags7C;
     char pad1[0x14];
     ArrivalPoint();
@@ -36,7 +28,7 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushInteger(int value);
 };
 
@@ -69,8 +61,8 @@ private:
 // FUNCTION: 0x006D93A0
 int ClientScriptCommand::DOAREATRANSITION(int commandId, int argumentCount)
 {
-    std::wstring areaTag;
-    std::wstring waypointTag;
+    ECBase::ECString areaTag;
+    ECBase::ECString waypointTag;
     unsigned int result = 0;
     if (g_VirtualMachine->StackPopString(&areaTag) == 0)
         return -0x27f;

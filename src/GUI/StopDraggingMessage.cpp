@@ -1,13 +1,9 @@
 #include "../../include/GUI/StopDraggingMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607F10_GUI_StopDraggingMessage_CreateDefault.cpp
 // FUNCTION: 0x00607F10
@@ -49,6 +45,6 @@ void GUI::StopDraggingMessage::InitType()
 // FUNCTION: 0x0060A290
 void* GUI::StopDraggingMessage::GetName()
 {
-    static std::wstring s_name(L"StopDraggingMessage");
+    static ECBase::ECString s_name(L"StopDraggingMessage");
     return &s_name;
 }

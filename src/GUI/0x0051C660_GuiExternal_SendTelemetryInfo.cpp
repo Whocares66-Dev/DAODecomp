@@ -1,17 +1,11 @@
 #include <string.h>
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    int pad[3];
-    char buf[16];
-    wstring(const char* text);
-    ~wstring();
-};
-}
+
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int a, unsigned int b, std::wstring* s, int zero);
+    void SendOnlineTelemetry(unsigned int a, unsigned int b, ECBase::ECString* s, int zero);
 };
 
 class EclipseGame {
@@ -56,7 +50,7 @@ void GuiExternal::SendTelemetryInfo(int p1, TelemetryInfo* info, int mode)
         Endian::SwapUInt32(&x);
         Endian::SwapUInt32(&y);
         const char* pc = info->c;
-        std::wstring s(pc);
+        ECBase::ECString s(pc);
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(x, y, &s, 0);
     }
 }

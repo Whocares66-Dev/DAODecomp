@@ -1,13 +1,9 @@
 #include "../../include/RefreshBalanceAndEntitlementsMessage.h"
+#include "ECBase/ECString.h"
 
 void* operator_new(unsigned int size);
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x004B24F0_RefreshBalanceAndEntitlementsMessage_GetType.cpp
 // FUNCTION: 0x004B24F0
@@ -52,6 +48,6 @@ void * RefreshBalanceAndEntitlementsMessage::Clone()
 // FUNCTION: 0x004B3480
 void * RefreshBalanceAndEntitlementsMessage::GetName()
 {
-    static std::wstring s_name(L"RefreshBalanceAndEntitlementsMessage");
+    static ECBase::ECString s_name(L"RefreshBalanceAndEntitlementsMessage");
     return &s_name;
 }

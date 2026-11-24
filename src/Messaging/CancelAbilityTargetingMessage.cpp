@@ -1,13 +1,9 @@
 #include "../../include/CancelAbilityTargetingMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774D60_CancelAbilityTargetingMessage_GetType.cpp
 // FUNCTION: 0x00774D60
@@ -62,6 +58,6 @@ void * CancelAbilityTargetingMessage::Clone()
 // FUNCTION: 0x0077E8F0
 void * CancelAbilityTargetingMessage::GetName()
 {
-    static std::wstring s_name(L"CancelAbilityTargetingMessage");
+    static ECBase::ECString s_name(L"CancelAbilityTargetingMessage");
     return &s_name;
 }

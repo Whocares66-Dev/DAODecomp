@@ -1,11 +1,7 @@
 #include "../../include/GUI/GoToForgotPasswordMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607900_GUI_GoToForgotPasswordMessage_CreateDefault.cpp
 // FUNCTION: 0x00607900
@@ -47,6 +43,6 @@ void GUI::GoToForgotPasswordMessage::InitType()
 // FUNCTION: 0x00609CA0
 void* GUI::GoToForgotPasswordMessage::GetName()
 {
-    static std::wstring s_name(L"GoToForgotPasswordMessage");
+    static ECBase::ECString s_name(L"GoToForgotPasswordMessage");
     return &s_name;
 }

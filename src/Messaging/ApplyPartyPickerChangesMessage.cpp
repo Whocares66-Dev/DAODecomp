@@ -1,15 +1,11 @@
 #include "../../include/ApplyPartyPickerChangesMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C341B4;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x00774410_ApplyPartyPickerChangesMessage_GetType.cpp
 // FUNCTION: 0x00774410
@@ -63,6 +59,6 @@ void * ApplyPartyPickerChangesMessage::Clone()
 // FUNCTION: 0x0077DCB0
 void * ApplyPartyPickerChangesMessage::GetName()
 {
-    static std::wstring s_name(L"ApplyPartyPickerChangesMessage");
+    static ECBase::ECString s_name(L"ApplyPartyPickerChangesMessage");
     return &s_name;
 }

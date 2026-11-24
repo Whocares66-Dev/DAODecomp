@@ -1,11 +1,7 @@
 #include "../../include/GUI/TestSoundSetMessage.h"
+#include "ECBase/ECString.h"
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/GUI/0x00607DA0_GUI_TestSoundSetMessage_CreateDefault.cpp
 // FUNCTION: 0x00607DA0
@@ -46,6 +42,6 @@ void GUI::TestSoundSetMessage::InitType()
 // FUNCTION: 0x0060A030
 void* GUI::TestSoundSetMessage::GetName()
 {
-    static std::wstring s_name(L"TestSoundSetMessage");
+    static ECBase::ECString s_name(L"TestSoundSetMessage");
     return &s_name;
 }

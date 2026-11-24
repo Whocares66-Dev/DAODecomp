@@ -68,7 +68,7 @@ void EclipseGame::ProcessCommandIni()
                     }
                 }
             }
-            operator_delete(buf);
+            ::operator delete(buf);
         }
         delete f;
     }

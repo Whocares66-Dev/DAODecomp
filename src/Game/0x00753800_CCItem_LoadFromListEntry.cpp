@@ -1,17 +1,10 @@
 // Candidate for 0x00753800 CCItem::LoadFromListEntry. Check: python tools/daocheck.py <this file>
 
 #include "ResRef.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 class CResGFF;
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const char* text);
-    ~wstring();
-    void operator=(const wstring& other);
-};
-}
+
 
 
 class CResRef {
@@ -184,8 +177,8 @@ int CCItem::LoadFromListEntry(CResGFF* gff, unsigned int* entry)
         int ok = LoadTemplate(res1, false, 0);
         success = ok;
         if (!ok) return false;
-        std::wstring text(((ResRef*)res1)->ToCString());
-        *(std::wstring*)((char*)this + 0x1cc) = text;
+        ECBase::ECString text(((ResRef*)res1)->ToCString());
+        *(ECBase::ECString*)((char*)this + 0x1cc) = text;
     }
 fields:
     ReadEntryFields(gff, entry);

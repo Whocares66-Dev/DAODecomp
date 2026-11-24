@@ -1,13 +1,8 @@
+#include "ECBase/ECString.h"
 void* operator_new(unsigned int size);
 
 namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring(const wchar_t* s);
-    ~wstring();
-    const wchar_t* c_str() const { return (unsigned)pad[6] >= 8u ? (const wchar_t*)pad[1] : (const wchar_t*)&pad[1]; }
-};
+
 template<class T> class vector {
 public:
     void push_back(void* v);
@@ -16,10 +11,10 @@ public:
 class LocString {
 public:
     int h0, h1;
-    std::wstring s;
+    ECBase::ECString s;
     int tail;
     LocString(unsigned int id);
-    std::wstring* GetText();
+    ECBase::ECString* GetText();
 };
 class Core {
 public:
@@ -57,7 +52,7 @@ class GUICommunityFeatures : public GUIScene {
 public:
     struct tagFilterData {
         char pad[0x84];
-        tagFilterData(std::wstring name, bool (__cdecl* f)(void*));
+        tagFilterData(ECBase::ECString name, bool (__cdecl* f)(void*));
         static void* operator new(unsigned int n) { return ::operator_new(n); }
     };
     char pad1[0x154 - 0x20];

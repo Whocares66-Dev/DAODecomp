@@ -1,12 +1,6 @@
+#include "ECBase/ECString.h"
 namespace std {
-struct wstring {
-    char pad0[20];
-    unsigned int size;
-    int pad1;
-    wstring();
-    ~wstring();
-    wstring& operator=(const wstring& other);
-};
+
 
 template<class T>
 struct vector {
@@ -17,7 +11,7 @@ struct vector {
 class TintBlock {
 public:
     TintBlock();
-    std::wstring name;
+    ECBase::ECString name;
     char pad[0xbc - 0x1c];
 };
 
@@ -38,16 +32,16 @@ public:
 
     bool IsChestClothing() const;
     bool IsChestMassiveNoBoots() const;
-    std::wstring PartModelName(unsigned int slot, int zero, bool flag);
+    ECBase::ECString PartModelName(unsigned int slot, int zero, bool flag);
     bool LoadSlotTints(void* record, unsigned int slot);
-    void EquipmentPartName(std::wstring* out, unsigned char part);
-    bool BodyModels(std::vector<std::wstring>* names, std::vector<TintBlock>* tints);
+    void EquipmentPartName(ECBase::ECString* out, unsigned char part);
+    bool BodyModels(std::vector<ECBase::ECString>* names, std::vector<TintBlock>* tints);
 };
 
 // FUNCTION: 0x0074B7E0
-bool CAppearance::BodyModels(std::vector<std::wstring>* names, std::vector<TintBlock>* tints)
+bool CAppearance::BodyModels(std::vector<ECBase::ECString>* names, std::vector<TintBlock>* tints)
 {
-    std::wstring e8;
+    ECBase::ECString e8;
     unsigned char count = 3;
     if (IsChestClothing()) {
         count = 1;
@@ -59,7 +53,7 @@ bool CAppearance::BodyModels(std::vector<std::wstring>* names, std::vector<TintB
     if (slot.byte < count) {
         do {
             e8 = PartModelName(slot.value, 0, true);
-            if (e8.size != 0) {
+            if (e8.size() != 0) {
                 names->push_back(e8);
                 TintBlock cc;
                 LoadSlotTints(&cc, slot.value);
@@ -70,14 +64,14 @@ bool CAppearance::BodyModels(std::vector<std::wstring>* names, std::vector<TintB
         } while (slot.byte < count);
     }
     e8 = PartModelName(4, 0, true);
-    if (e8.size != 0) {
+    if (e8.size() != 0) {
         TintBlock cc;
         LoadSlotTints(&cc, 4);
         EquipmentPartName(&cc.name, 4);
         tints->push_back(cc);
     }
     e8 = PartModelName(5, 0, true);
-    if (e8.size != 0) {
+    if (e8.size() != 0) {
         TintBlock cc;
         LoadSlotTints(&cc, 5);
         EquipmentPartName(&cc.name, 5);

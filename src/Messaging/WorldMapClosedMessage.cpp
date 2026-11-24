@@ -1,13 +1,9 @@
 #include "../../include/WorldMapClosedMessage.h"
+#include "ECBase/ECString.h"
 
 extern unsigned int DAT_00C1D264;
 
-namespace std {
-struct wstring {
-    wstring(const wchar_t* s);
-    ~wstring();
-};
-}
+
 
 // From src/Messaging/0x006FFCA0_WorldMapClosedMessage_GetType.cpp
 // FUNCTION: 0x006FFCA0
@@ -55,7 +51,7 @@ void * WorldMapClosedMessage::Clone()
 // FUNCTION: 0x007002C0
 void * WorldMapClosedMessage::GetName()
 {
-    static std::wstring s_name(L"WorldMapClosedMessage");
+    static ECBase::ECString s_name(L"WorldMapClosedMessage");
     return &s_name;
 }
 
