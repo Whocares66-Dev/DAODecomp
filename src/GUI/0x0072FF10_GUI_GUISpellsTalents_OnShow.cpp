@@ -1,6 +1,4 @@
-namespace Standalone {
-#include "StdWString.h"
-}
+#include "ECBase/ECString.h"
 #include "Messages/Observable.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
@@ -96,7 +94,7 @@ public:
     virtual void vf48();
     virtual void vf4c();
     virtual void vf50();
-    virtual void vf54(Standalone::ECBase::ECString* s);
+    virtual void vf54(const ECBase::ECString& s);
 };
 
 class Panel {
@@ -161,10 +159,7 @@ void GUI::GUISpellsTalents::OnShow()
     }
     CCCreature* creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0) {
-        {
-            Standalone::ECBase::ECString s("abilities");
-            this->s74.vf54(&s);
-        }
+        this->s74.vf54("abilities");
         CCCreatureStats* stats = (CCCreatureStats*)creature->attr7c4.Get();
         if (stats->ClassHasMana()) {
             if (panel != 0) {

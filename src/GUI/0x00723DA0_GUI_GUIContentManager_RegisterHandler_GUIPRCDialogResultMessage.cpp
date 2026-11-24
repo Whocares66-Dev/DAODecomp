@@ -1,5 +1,7 @@
 #include "Messages/MessageReceiver.h"
 // Observer's legacy vector declaration is independent of the registry vector.
+#include <vector>
+namespace ObserverStd { using std::vector; using std::allocator; }
 #define std ObserverStd
 #include "Messages/Observer.h"
 #undef std
