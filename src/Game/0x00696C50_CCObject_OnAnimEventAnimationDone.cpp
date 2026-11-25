@@ -6,12 +6,8 @@
 
 
 
-class AnimBase {
-public:
-    int pad0[0x20];
-    RootMotion rootMotion;
-    int GetAnimationState(unsigned int animId);
-};
+#include "AnimBase.h"
+
 
 #include "CCObject.h"
 

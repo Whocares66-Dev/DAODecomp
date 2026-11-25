@@ -49,10 +49,8 @@ public:
     virtual void* GetOrientation(void* outQuat);
 };
 
-class AnimBase {
-public:
-    void* GetOrientation(void* outQuat);
-};
+#include "AnimBase.h"
+
 
 namespace EC {
 namespace Cutscene {

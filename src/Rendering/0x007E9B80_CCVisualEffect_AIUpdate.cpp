@@ -7,10 +7,8 @@ public:
     void Set3DPosition(void* position);
 };
 
-class AnimBase {
-public:
-    void* GetPosition(void* outPosition);
-};
+#include "AnimBase.h"
+
 
 // Stand-in for the object at +0x70 (vftable with GetAnimation at slot 24).
 class AnimHolder {

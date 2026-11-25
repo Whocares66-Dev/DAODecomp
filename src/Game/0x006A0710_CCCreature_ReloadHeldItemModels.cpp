@@ -8,11 +8,8 @@ public:
     void UnloadWeapons();
 };
 
-class AnimBase {
-public:
-    int pad0[0x10 / 4];
-    unsigned char flags10;  // 0x10
-};
+#include "AnimBase.h"
+
 
 class CCCreature {
 public:
@@ -27,7 +24,7 @@ void CCCreature::ReloadHeldItemModels()
     AnimBase* anim = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(effects)->GetAnimation());
     if (anim != 0)
     {
-        if (anim->flags10 & 2)
+        if (anim->flags & 2)
         {
             ((AnimBaseWield*)anim)->UnloadWeapons();
         }

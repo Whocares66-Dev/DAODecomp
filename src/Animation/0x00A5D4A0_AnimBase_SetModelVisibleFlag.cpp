@@ -85,12 +85,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    int pad0[6];
-    AnimModelLods* modelLods;
-    void SetModelVisibleFlag();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D4A0
 void AnimBase::SetModelVisibleFlag()

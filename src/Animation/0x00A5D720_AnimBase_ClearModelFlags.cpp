@@ -21,12 +21,8 @@ public:
     AnimModel* GetCurrent() { return currentModel; }
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void ClearModelFlags(unsigned bits);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D720
 void AnimBase::ClearModelFlags(unsigned bits)

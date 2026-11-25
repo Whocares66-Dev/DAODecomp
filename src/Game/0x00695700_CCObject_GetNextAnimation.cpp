@@ -1,10 +1,7 @@
 // Candidate for 0x00695700 CCObject::GetNextAnimation.
 
-class AnimBase {
-public:
-    int pad0[0x50];
-    int unk140;
-};
+#include "AnimBase.h"
+
 
 #include "CCObject.h"
 
@@ -12,6 +9,6 @@ public:
 int CCObject::GetNextAnimation()
 {
     if (animBase != 0)
-        return animBase->unk140;
+        return animBase->nextAnimId;
     return 0;
 }
