@@ -2,6 +2,7 @@
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
 #include <vector>
+template<> __declspec(noinline) void std::vector<void*>::_Tidy();
 #include "AnimBaseWield.h"
 
 
