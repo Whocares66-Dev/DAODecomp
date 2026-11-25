@@ -1,47 +1,14 @@
-#include <windows.h>
 #include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
-class GRefCountBaseBase { public: virtual ~GRefCountBaseBase(); };
-template<class T> class GRefCountBase : public GRefCountBaseBase {};
-class GWaitable : public GRefCountBase<GWaitable> {
-public:
-    GWaitable(bool);
-    virtual ~GWaitable() throw();
-    virtual void IsSignaled();
-    virtual void GetAcquireInterface();
-    int pad[4];
-};
-class GThread : public GWaitable, public GAcquireInterface {
-public:
-    GThread(unsigned int, int);
-    virtual ~GThread() throw();
-    virtual void IsSignaled();
-    virtual void GetAcquireInterface();
-    virtual int Run();
-    virtual void vf10();
-    virtual void Start();
-    virtual void Exit();
-    virtual void Sleep();
-    virtual void MSleep();
 
-    virtual bool TryAcquire();
-    virtual bool CanAcquire();
-    volatile LONG unk18, unk1C;
-    unsigned int unk20;
-    HANDLE unk24;
-    int unk28, unk2C;
-    int (__cdecl *unk30)(GThread*, void*);
-    void* unk34;
-};
 // FUNCTION: 0x00418AE0
-GThread::GThread(unsigned int a, int b) : GWaitable(true)
+GThread::GThread(UPInt stackSize, int processor) throw() : GWaitable(1)
 {
-    InterlockedExchange(&unk18, 0);
-    unk24 = 0;
-    unk28 = 0;
-    InterlockedExchange(&unk1C, 0);
-    unk20 = a;
-    unk30 = 0;
-    unk34 = 0;
-    unk2C = b;
+    ThreadFlags = 0;
+    ThreadHandle = 0;
+    ExitCode = 0;
+    SuspendCount = 0;
+    StackSize = stackSize;
+    ThreadFunction = 0;
+    UserHandle = 0;
+    Processor = processor;
 }
-

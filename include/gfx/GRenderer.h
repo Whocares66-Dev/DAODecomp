@@ -564,7 +564,6 @@ class GRenderer : public GRefCountBase<GRenderer>
         { GUNUSED2(rendererArg,changeTypeArg); }
 
         // 0x009724D0: the compiler-made deleting destructor, matched as a function of its own.
-        EventHandler* DeletingDestructor(unsigned char flags);
     };
 
     virtual bool AddEventHandler(EventHandler *handlerArg) { GUNUSED(handlerArg); return 0; }
