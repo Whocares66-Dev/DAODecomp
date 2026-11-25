@@ -40,3 +40,14 @@ SmartObject.h first. Reverted; needs those 35 files moved (or the 5 GameMode Reg
   ObserverNotification, not yet in a header); non-constructor members using Stub idioms; the IndexedPointerMemberLookup
   GetMemberName files (~50; library names carry the array type, to be moved by template specialization).
 - Scripts: scratch/conv2.py (ctor/dtor), scratch/conv3.py (lookups), scratch/measure.py (reach measurement vs a git archive).
+
+## Lookup policies and storage (headers, measured over 826-827 files, 0 regressions each)
+- CustomStorage<T>: getter/setter functor pointers (+0xC/+0x10); ctor 0x00735950, Get 0x007359F0, Set 0x00735A00 (Set returns the
+  attribute, notifies through the folded Stub::TailCallVirtual_0xC 0x00868040) MATCH on the real header. GetterFunctor/SetterFunctor
+  moved to CustomPolicyHelpers/Functors.h.
+- NamedMemberLookup<Table>: FindMember 0x004072F0, GetMemberName 0x00407350 MATCH with the real ECHashMap (s_memberNames).
+- IndexedPointerMemberLookup<A>: GetMemberName (0x006249F0 shape), GetMemberId 0x007268E0; ExplicitObjectIDMemberLookup,
+  ObjectIDArrayMemberLookup (global namespace in the header, as the exe's name has it): GetMemberName 0x005D6400/0x00631990. MATCH.
+- Open: IndexedMemberLookup member (static stdcall, same body, header declared, unchecked); ObjectIDMemberLookup; ExternalStorage
+  users; the dtor files that carry `namespace std` vector specializations; SmartObject sweeps and the remaining classes of core/other
+  (not reached: time went into measuring Attribute.h's 827-file reach, ~12 min a run).
