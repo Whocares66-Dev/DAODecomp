@@ -1,7 +1,7 @@
 #pragma once
 // The game's TinyXML text node (global namespace). Size 0x30: the allocations before its constructor
 // (0x004B6B80, three sites) push 48. Bases from RTTI: TiXmlNode. Vftable 0x00AEEC9C: slot 0 deleting destructor 0x004B6C00, slot 1 Print and
-// slot 2 Parse override TiXmlNode::vf04/vf08, slots 3..6 are the shared 0x004137B0/0x0079AF30 stubs of TiXmlNode,
+// slot 2 Parse override TiXmlNode::Print/Parse, slots 3..6 are the shared 0x004137B0/0x0079AF30 stubs of TiXmlNode,
 // slots 7..14 are the To<Kind> stubs (const and non-const pairs: 0x004137B0 ReturnZero, the class's own pair 0x0079AF30 ReturnThis),
 // slot 15 Clone 0x004B6FB0, slot 16 Accept 0x004B5820.
 #include "TiXml.h"
@@ -11,6 +11,8 @@
 class TiXmlText : public TiXmlNode {
 public:
     virtual ~TiXmlText();  // slot 0, 0x004B6C00
+    virtual void Print();  // slot 1
+    virtual void Parse();  // slot 2
     virtual void vf1C();  // slot 7
     virtual void vf20();  // slot 8
     virtual void vf24();  // slot 9
