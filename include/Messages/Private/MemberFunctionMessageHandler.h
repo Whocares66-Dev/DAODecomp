@@ -311,6 +311,7 @@ namespace GUI { class DragonAgeGUISystem; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
+class GameModeController;
 class SaveLoadProxy;
 
 // Receivers with a real header (include/<Class>.h) carry their own typed overloads; the ones below have none yet.
@@ -495,23 +496,6 @@ public:
     bool HandleMessage(const ::CharGenGoBackMessage& message);
     bool HandleMessage(const ::ExitToStartMenuMessage& message);
     bool HandleMessage(const ::FindAbilityChainsMessage& message);
-};
-class GameModeController {
-public:
-    bool HandleMessage(const ::GUI::GUIMessage& message);
-    bool HandleMessage(const ::LoadGameMessage& message);
-    bool HandleMessage(const ::Messages::GameMessage& message);
-    bool HandleMessage(const ::OpenConsoleMessage& message);
-    bool HandleMessage(const ::PauseMessage& message);
-    bool HandleMessage(const ::RawInputMessage& message);
-    bool HandleMessage(const ::SaveGameMessage& message);
-    bool HandleMessage(const ::SelectNextCharacterMessage& message);
-    bool HandleMessage(const ::SelectPreviousCharacterMessage& message);
-    bool HandleMessage(const ::SetGameModeMessage& message);
-    bool HandleMessage(const ::ShutDownToStartMenuMessage& message);
-    bool HandleMessage(const ::TakeScreenshotMessage& message);
-    bool HandleMessage(const ::UnpauseMessage& message);
-    bool HandleMessage(const ::UserTogglePauseMessage& message);
 };
 class GameModeCutscene {
 public:

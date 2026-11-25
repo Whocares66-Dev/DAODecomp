@@ -1,41 +1,21 @@
-// Candidate for 0x00640830 GameModeController::RegisterHandler_SaveGameMessage.
+#include "MessageRegistry.h"
+#include "SaveGameMessage.h"
+#include "Messages/GameMessage.h"
+#include "Messages/Message.h"
+#include "GameModeController.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-
-class GameModeController {
-public:
-    bool HandleMessage_LoadGameMessage(void* msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_SaveGameMessage();
-    char pad0[0xd8 - 4];
-};
-
-class SaveGameHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B06654;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SaveGameMessage, &GameModeController::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeController::*Callback)(const SaveGameMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeController::HandleMessage_LoadGameMessage);
+}
 
 // FUNCTION: 0x00640830
-void GameModeController::RegisterHandler_SaveGameMessage() {
-    SaveGameHandler* h = (SaveGameHandler*)::operator new(0x10);
-    if (h != 0) {
-        bool (GameModeController::*pm)(void*) = &GameModeController::HandleMessage_LoadGameMessage;
-        SaveGameHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        h->vptr = &DAT_00B06654;
-        h->target = v;
-    } else {
-        h = 0;
-    }
+void GameModeController::RegisterHandler_SaveGameMessage()
+{
+    Handler* h = new Handler();
     if ((SaveGameMessage::GetType::s_guard & 1) == 0) {
         SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
@@ -44,5 +24,6 @@ void GameModeController::RegisterHandler_SaveGameMessage() {
         }
         SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)->Register((unsigned int*)GameModeController::StaticClassInfo(), (unsigned int*)&SaveGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SaveGameMessage::s_classInfo, (unsigned int)h);
 }

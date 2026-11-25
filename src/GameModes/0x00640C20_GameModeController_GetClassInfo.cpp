@@ -1,10 +1,7 @@
-class GameModeController {
-public:
-    int StaticClassInfo();
-    int GetClassInfo();
-};
+#include "GameModeController.h"
+
 // FUNCTION: 0x00640C20
-int GameModeController::GetClassInfo()
+Messages::ClassInfo* GameModeController::GetClassInfo()
 {
     return StaticClassInfo();
 }

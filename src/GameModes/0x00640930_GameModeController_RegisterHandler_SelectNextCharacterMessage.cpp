@@ -1,51 +1,27 @@
-#include "SelectNextCharacterMessage.h"
 #include "MessageRegistry.h"
-// This header supplies the handler receiver interface, not the mode layout.
-#define GameModeController GameModeControllerMessageReceiver
+#include "SelectNextCharacterMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeController.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameModeController
 
-class GameModeBaseA {
-public:
-    virtual ~GameModeBaseA();
-    int padA[3];
-};
-class GameModeBaseB {
-public:
-    virtual ~GameModeBaseB();
-    int padB[3];
-};
-class GameModeController : public GameModeBaseA, public GameModeBaseB {
-public:
-    char pad0[0xd8 - 0x20];
-    bool HandleMessage_SelectNextCharacterMessage(const SelectNextCharacterMessage&);
-    void RegisterHandler_SelectNextCharacterMessage();
-    static void* StaticClassInfo();
-};
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeControllerMessageReceiver, SelectNextCharacterMessage, &GameModeControllerMessageReceiver::HandleMessage> SelectNextHandler;
 inline Messages::Private::MessageHandler::MessageHandler() {}
-// Static initialization guards for SelectNextCharacterMessage and GameMessage.
-extern unsigned int DAT_00C33200;
-extern unsigned int DAT_00C1D264;
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectNextCharacterMessage, &GameModeController::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeController::*Callback)(const SelectNextCharacterMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeController::HandleMessage_SelectNextCharacterMessage;
+}
 
 // FUNCTION: 0x00640930
 void GameModeController::RegisterHandler_SelectNextCharacterMessage()
 {
-    SelectNextHandler* h = (SelectNextHandler*)::operator new(0x10);
-    if (h != 0) {
-        h->SelectNextHandler::MemberFunctionMessageHandler();
-        typedef bool (GameModeController::*Method)(const SelectNextCharacterMessage&);
-        *(Method*)&h->handlerFn = &GameModeController::HandleMessage_SelectNextCharacterMessage;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C33200 & 1) == 0) {
-        DAT_00C33200 |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
+    Handler* h = new Handler();
+    if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0) {
+        SelectNextCharacterMessage::GetType::s_guard = SelectNextCharacterMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SelectNextCharacterMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,57 +1,23 @@
-// Candidate for 0x006405D0 GameModeController::RegisterHandler_GUIMessage.
-
 #include "MessageRegistry.h"
+#include "GUI/GUIMessage.h"
+#include "Messages/Message.h"
+#include "GameModeController.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace MessageStubs {
-class MessageReceiverStub {
-public:
-    virtual ~MessageReceiverStub();
-};
-class ObserverStub {
-public:
-    virtual ~ObserverStub();
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, GUI::GUIMessage, &GameModeController::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeController::*Callback)(const GUI::GUIMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeController::HandleMessage_GUIMessage;
 }
-
-namespace GUI {
-class GUIMessage {
-public:
-    static int s_classInfo[8];
-};
-}
-
-
-// Two bases: member function pointers of this class are 8 bytes (code + adjustor), as in the original.
-class GameModeController : public MessageStubs::MessageReceiverStub, public MessageStubs::ObserverStub {
-public:
-    bool HandleMessage_GUIMessage(void* msg);
-    static unsigned int* StaticClassInfo();
-    void RegisterHandler_GUIMessage();
-};
-
-class GUIMessageHandler {
-public:
-    int* vptr;
-    int pad4;
-    bool (GameModeController::*fn)(void*);
-};
-
-extern unsigned int DAT_00C313B8;
-extern int DAT_00B06600;
 
 // FUNCTION: 0x006405D0
-void GameModeController::RegisterHandler_GUIMessage() {
-    GUIMessageHandler* h = (GUIMessageHandler*)::operator new(0x10);
-    if (h != 0) {
-        h->vptr = &DAT_00B06600;
-        h->fn = &GameModeController::HandleMessage_GUIMessage;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C313B8 & 1) == 0) {
-        DAT_00C313B8 = DAT_00C313B8 | 1;
-        // Address of Messages::Message::s_classInfo (metadata, not the Message interface).
-        GUI::GUIMessage::s_classInfo[1] = (int)0x00BF0C2C;
-    }
-    ((MessageRegistry*)this)->Register(GameModeController::StaticClassInfo(), (unsigned int*)GUI::GUIMessage::s_classInfo, (unsigned int)h);
+void GameModeController::RegisterHandler_GUIMessage()
+{
+    Handler* h = new Handler();
+    if ((GUI::GUIMessage::GetType::s_guard & 1) == 0) {
+        GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
+        GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&GUI::GUIMessage::s_classInfo, (unsigned int)h);
 }
