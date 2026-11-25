@@ -98,7 +98,7 @@ public:
     virtual unsigned int GetFlags() = 0;
     virtual void SetRootNodeScale(const void* scale) = 0;
     virtual void SetUniformScale(float scale) = 0;
-    virtual void GetWorldBoundingBoxCorners() = 0;
+    virtual void GetWorldBoundingBoxCorners(Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*) = 0;
     virtual void* vfB4() = 0;
     virtual void* GetBoundsBoxInterface() = 0;
     virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius) = 0;
@@ -260,7 +260,7 @@ public:
     Object(const std::wstring& name, unsigned int a, unsigned int b, unsigned int c, bool flag);
     virtual ~Object();
     virtual bool UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode*>** renderableNodesOut); virtual ECBase::ECDynArray<Graphics::IRenderableNode*>* GetRenderableNodes(); virtual Graphics::IAnimatable* GetAnimatable(); virtual Math::Vector4f GetPlace();
-    virtual Quaternion GetOrientation(); virtual void GetBounds(float* minOut, float* maxOut, bool toWorld); virtual void GetWorldBoundingBoxCorners();
+    virtual Quaternion GetOrientation(); virtual void GetBounds(float* minOut, float* maxOut, bool toWorld); virtual void GetWorldBoundingBoxCorners(Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*, Math::Vector4f*);
     virtual bool GetWorldBoundingSphere(Math::Vector4f* center, float* radius);
 
     virtual void SetSimulatableUserData(void* value);

@@ -37,6 +37,7 @@ public:
     virtual void* GetBounds();                                    // slot 34, 0x0055A390
     virtual unsigned char GetByte1C9();                           // slot 35, 0x0055B460
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
+    void ApplyTextureVariant();                                   // 0x0055AB10 (no arguments, plain ret; Object::SetTextureVariant 0x005459E0 calls it per mesh node)
 
     int ptr1B0;                                // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                    // +0x1B4

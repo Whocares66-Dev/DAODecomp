@@ -148,7 +148,8 @@ public:
     virtual void SetRoomId(int roomId);                                                                            // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const void* scale);                                                              // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);                                                                     // slot 43, 0x00545330
-    virtual void GetWorldBoundingBoxCorners();                                                                     // slot 44, 0x0054F930 (adjustor{4} to the IRenderable slot; signature not settled)
+    virtual void GetWorldBoundingBoxCorners(Math::Vector4f* c0, Math::Vector4f* c1, Math::Vector4f* c2, Math::Vector4f* c3,
+                                            Math::Vector4f* c4, Math::Vector4f* c5, Math::Vector4f* c6, Math::Vector4f* c7); // slot 44, 0x0054F930 (adjustor{4} to IRenderable slot 6, 0x00543010, ret 0x20)
     virtual void slot45();                                                                                         // slot 45, 0x00439320 (signature not settled)
     virtual void* GetBoundsBoxInterface();                                                                         // slot 46, 0x0054F860
     virtual void* CreateCopy(void* arg);                                                                           // slot 48, 0x0054FE20
@@ -285,8 +286,13 @@ public:
     void SyncUmbraProxyVisibility();                                                 // 0x00543B40
     void TakeOverFrom(Object* source, bool takePhysics, bool copyMaterials);         // 0x0054E180
 
+    // 0x00BF7D78 (the address library's name): the export value taken past the end of exportValues
+    // (FindExportValueByTarget 0x00547C10, GetMemoryFootprint 0x00548000, BuildExportValues 0x00549E30)
+    static ExportValue s_nullExportValue;
+
     ECBase::ECString modelName;                                                       // +0x14 (Object::Object 0x0054F990 copies its name argument here)
-    char pad30[0x38 - 0x30];
+    unsigned int unk30;                                                              // +0x30 (Object::Object 0x0054FA1E stores its second argument; CreateCopy 0x0054FE63 passes it to ObjectBlueprint::Instantiate)
+    unsigned int unk34;                                                              // +0x34 (Object::Object 0x0054FA2A stores its third argument)
     unsigned int groupsMask;                                                         // +0x38
     bool groupsMaskPending;                                                          // +0x3C
     char pad3D[0x40 - 0x3D];

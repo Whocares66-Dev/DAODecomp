@@ -1,35 +1,16 @@
-namespace Math {
-struct __declspec(align(16)) Vector4f {
-    float x, y, z, w;
-    void* SetFromVector3W(void* xyz, float w);
-};
-}
-
-struct __declspec(align(16)) Vector3 {
-    float x;
-    float y;
-    float z;
-    float pad3;
-    void* CopyXYZ(void* src);
-};
-
-namespace GraphicsStructures {
-class Object {
-public:
-    void SetTintColor(void* src);
-    void ApplyTintColor(void* tint);
-private:
-    int pad0[0x2c8 / 4];
-    float tintW;
-};
-}
+#include "GraphicsStructures/Object.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
 
 // FUNCTION: 0x00546920
 void GraphicsStructures::Object::SetTintColor(void* src)
 {
-    Vector3 local30;
+    __declspec(align(16)) Vector3 local30;
     Math::Vector4f local20;
     local30.CopyXYZ(src);
-    void* tint = local20.SetFromVector3W(&local30, tintW);
-    reinterpret_cast<Object*>(reinterpret_cast<char*>(this) - 8)->ApplyTintColor(tint);
+    // 0x004D4E90 is named on VectorUA4f by the address library (one folded body); the frame is 16-aligned and builds
+    // no VectorUA4f, so the local is a Vector4f
+    void* tint = reinterpret_cast<Math::VectorUA4f*>(&local20)->SetFromVector3W(&local30.x, tintColor.w);
+    ApplyTintColor(tint);
 }

@@ -1,19 +1,8 @@
-namespace GraphicsStructures {
-class ModelAnimationTree;
-
-class Object {
-public:
-    bool HasAnimationTrees();
-private:
-    int pad0[0x180 / 4];
-    ModelAnimationTree** animationTreesFirst;
-    ModelAnimationTree** animationTreesLast;
-};
-}
+#include "GraphicsStructures/Object.h"
 
 // FUNCTION: 0x00547910
 bool GraphicsStructures::Object::HasAnimationTrees()
 {
-    int count = animationTreesFirst == 0 ? 0 : (int)(animationTreesLast - animationTreesFirst);
+    int count = animationTrees.RawFirst() == 0 ? 0 : (int)(animationTrees.RawLast() - animationTrees.RawFirst());
     return (unsigned)count > 0;
 }
