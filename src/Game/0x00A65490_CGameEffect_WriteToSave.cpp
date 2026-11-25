@@ -11,10 +11,6 @@ public:
     int WriteFieldDWORD(void* structRef, unsigned int value, const char* label);
 };
 
-struct Triple {
-    int x, y, z;
-};
-
 #include "Stub.h"
 
 #include "CGameEffect.h"
