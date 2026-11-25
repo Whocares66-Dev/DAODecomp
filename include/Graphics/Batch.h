@@ -12,6 +12,7 @@ public:
 }
 
 namespace Graphics {
+class MemoryFootprintTally;
 class Batch : public General::Token, public Graphics::IMemoryFootprint {
 public:
     virtual ~Batch();  // slot 0, 0x00870980
@@ -28,7 +29,7 @@ public:
     virtual int GetResourceContext();  /* new slot 11, not yet matched, named after Graphics::MaterialObject::GetResourceContext */
     virtual void AddVertexStream(void* stream, unsigned number, unsigned offset, unsigned stride, bool clear);  /* new slot 12, not yet matched, named after D3DDriver::D3DBatch::AddVertexStream */
     virtual void vf34();  /* new slot 13, not yet matched */
-    virtual /*?*/ void _purecall(/* signature not read: see the disassembly */) = 0;  /* new slot 14, not yet matched, pure */
+    virtual void CollectResourceFootprint(MemoryFootprintTally* tally) = 0;  /* new slot 14, pure (0x008E17D6 _purecall in vftable 0x00B2E62C); D3DBatch 0x00870AE0 and D3DBatchIndex 0x00870F20 override it (address library CollectResourceFootprint, ret 4) */
     Batch(int a, bool b);
     int unk8;  // +0x8 own, 7 files; also: int typeTag (structs.csv, 1 files)
     Graphics::BatchMember member0C;  // +0xC own, 2 files [width from tsv]
