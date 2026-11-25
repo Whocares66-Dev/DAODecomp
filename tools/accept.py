@@ -21,6 +21,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
 
 ANNOT = re.compile(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)')
+# headers another agent is changing: class edits to them are refused (one path a line, e.g. include/Foo.h)
+LOCKED = Path(__import__('os').environ.get('DAO_LOCKED_HEADERS', r'C:\project\DAODecomp\build\out\vm-headers.lf'))
+
+
+def locked_headers():
+    try:
+        return {l.strip().replace('\\', '/') for l in LOCKED.read_text(encoding='utf-8').splitlines() if l.strip()}
+    except OSError:
+        return set()
 
 
 def main(argv=None, *, provenance=None, changes=None, bases=None):
@@ -71,6 +80,12 @@ def main(argv=None, *, provenance=None, changes=None, bases=None):
         if saved:
             changes = saved['changes']
             bases = {rel: change['base'] for rel, change in changes.items()}
+    locked = locked_headers()
+    touched = sorted(rel for rel in (changes or {}) if rel.replace('\\', '/') in locked)
+    if touched:
+        print('not filed: the class edit changes %s, which another agent is changing now (%s); report what the '
+              'header lacks instead' % (', '.join(touched), LOCKED))
+        return 1
     # Most jobs have no class proposal. Compile these concurrently and retry under the
     # filing lock only if a concurrent class-edit transaction crossed their comparison.
     stamp = class_edits.generation(repo)
