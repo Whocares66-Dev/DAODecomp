@@ -9,5 +9,5 @@ public:
 // FUNCTION: 0x00527AE0
 void Eclipse::IGraphicsInternal::RemoveFrameBufferEffect(void* effect)
 {
-    vf60()->RemoveFrameBufferEffect(effect);
+    GetRenderer()->RemoveFrameBufferEffect(effect);
 }

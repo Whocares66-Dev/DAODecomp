@@ -36,3 +36,16 @@ Left (private views kept, recorded):
 - Units CreateTriangleMeshPrimitive 0x559620, SpeedTreeInstance.cpp, ReloadTextures 0x846E50 keep private views.
 - ~55 callers still declare g_graphics as a private GraphicsDevice/GfxDevice class.
 - Not done: GraphicsDriver::SetRenderState, the D3D*/Renderer*/FrameBuffer* families, consolidate_class.py run.
+
+Update: slot 24 (0x60) is named GetRenderer in IGraphics.h/IGraphicsInternal.h (returns [this+0x5C]; folded stub, name not
+compared). GraphicsDriver::SetRenderState(unsigned, unsigned) added to include/Graphics/GraphicsDriver.h (slot 0x9C, measured
+over 139 files, no new failures). include/Renderer/IPartitionUmbraCommander.h still carries its private IRenderableNode,
+std::vector and Stub0: its two users (src/World/IPartitionUmbraCommander.cpp, src/Rendering/0x00455580) use
+`#define vector PartitionUmbraVector` / `#define Stub PartitionUmbraStub` and read IRenderableNode +4/+8/+0xC as
+unk4/unk8/stamp, which must be mapped onto the real header's fields (+4 dword, +0xC stamp, +0x10 ECDynArray) first.
+Also left on private IGraphicsInternal views (compile errors against the real header, each file has std/ECBase stand-ins):
+DestroyScene 0x4068C0, ApplyChangedOptions 0x5E1370, CutscenePlayer ctor 0x7E10A0 and Update 0x7E3D30,
+RebuildDragSelection 0x7121E0, GuiMovie::Reset 0x51A2F0, GUIPaperdoll Teardown 0x7B8D10, PHYToBlueprintBuilder.cpp,
+UpdateUmbraCamera 0x466A20 (its vtable slots 0x3C/0x40 take 3 and 1 stack arguments, which GetFrequency/vf40 of the
+IGraphicsInternal vftable do not; the global at 0x00C31650 may not be the graphics object there).
+consolidate_class.py was not run: the movie cluster and the files above still define private copies.
