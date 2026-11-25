@@ -11,7 +11,7 @@
 // loaded-actor/mesh lists and the release queues (ECDynArray's count constructor with 0: 0x00827AF0 and the other
 // ECDynArray<T>::ECDynArray(unsigned) copies in this unit), the filter stacks (a std::vector<bool>, two
 // ECDynArray<NxGroupsMask> (0x00827A70), ECDynArray<FilterOps>) and the two scratch buffers the destructor frees
-// with delete[] (+0x190, +0x198) with their counts.
+// with delete[] (+0x190, +0x198: the static physics' actor and shape user records).
 #include "Physics/IPhysicsScene.h"
 #include "Multithreading/Mutex.h"
 #include "Physics/PhysicsContactReport.h"
@@ -21,6 +21,8 @@
 #include "WStringMap.h"
 #include "DefaultSet.h"
 #include "Physics/VariableSetPool.h"
+#include "Physics/ActorUserRecord.h"
+#include "Physics/ShapeUserRecord.h"
 #include <vector>
 class NxScene;
 class NxCloth;
@@ -186,9 +188,13 @@ public:
     bool promoteStaticToKinematic;  // +0x18A, slots 30-31
     bool staticPhysicsLoaded;  // +0x18B, slot 37
     unsigned int maskBufferCount;  // +0x18C
-    NxGroupsMask* maskBuffer;  // +0x190: delete[] by the destructor
+    // +0x190/+0x198: LoadStaticPhysics 0x0082B990 allocates them with new[] (__ehvec_ctor over ActorUserRecord's
+    // constructor 0x0081C470, stride 0x10, and ShapeUserRecord's 0x0081C750, stride 0xC) and fills them from the saved
+    // data; UserDataEncoder::NXU_notifyActor 0x0082A6F0 points each loaded actor's / shape's userData into them; the
+    // destructor frees them with delete[] (__ehvec_dtor over the empty destructor 0x005BDCF0)
+    ActorUserRecord* actorUserRecords;  // +0x190
     unsigned int opsBufferCount;  // +0x194
-    FilterOps* opsBuffer;  // +0x198: delete[] by the destructor
+    ShapeUserRecord* shapeUserRecords;  // +0x198
 };
 }
 // layout checks (the constructor's field writes)

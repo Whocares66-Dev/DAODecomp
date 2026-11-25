@@ -251,13 +251,13 @@ Physics::PhysicsScene::~PhysicsScene()
     }
     NxReleaseControllerManager(controllerManager);
     nxScene->getPhysicsSDK().releaseScene(*nxScene);
-    if (maskBuffer) {
-        delete[] maskBuffer;
-        maskBuffer = 0;
+    if (actorUserRecords) {
+        delete[] actorUserRecords;
+        actorUserRecords = 0;
     }
-    if (opsBuffer) {
-        delete[] opsBuffer;
-        opsBuffer = 0;
+    if (shapeUserRecords) {
+        delete[] shapeUserRecords;
+        shapeUserRecords = 0;
     }
     maskBufferCount = 0;
     opsBufferCount = 0;
@@ -301,8 +301,8 @@ Physics::PhysicsScene::PhysicsScene(NxScene* scene, PhysicsWorld* owner, bool en
       unkCC(0.0f), resultsPending(false), dynamicActors(0), loadedActors(0), loadedMeshes(0),
       variableSets(0), objectReleaseQueue(0), clothReleaseQueue(0), controllerReleaseQueue(0),
       filterMasks0(0), filterMasks1(0), filterOps(0), muteActorPoseErrors(false),
-      unk189(false), promoteStaticToKinematic(false), staticPhysicsLoaded(false), maskBufferCount(0), maskBuffer(0),
-      opsBufferCount(0), opsBuffer(0)
+      unk189(false), promoteStaticToKinematic(false), staticPhysicsLoaded(false), maskBufferCount(0), actorUserRecords(0),
+      opsBufferCount(0), shapeUserRecords(0)
 {
     controllerManager = NxCreateControllerManager(PhysicsAllocator::Get());
     nxScene->setUserContactReport(&contactReport);

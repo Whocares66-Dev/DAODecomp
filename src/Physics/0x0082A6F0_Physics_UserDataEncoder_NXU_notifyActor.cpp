@@ -1,100 +1,55 @@
 #ifndef WIN32
 #define WIN32
 #endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
+#include "Physics/UserDataEncoder.h"
+#include "Physics/PhysicsScene.h"
 #include <string.h>
-char* strtok_s(char* str, const char* delim, char** ctx);
-int atoi(const char* s);
-
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count = 0);
-    void resize(unsigned int n);
-    ~vector();
-    int pad[4];
-};
-}
-
-namespace Physics {
-class ActorUserRecord;
-class ShapeUserRecord;
-
-class PhysicsScene {
-public:
-    char pad0[0x190];
-    int unk190;
-    int unk194;
-    int unk198;
-    void RecordLoadedActor(NxActor* actor);
-};
-
-class NXU_userNotify {
-public:
-    virtual ~NXU_userNotify();
-};
-
-class UserDataEncoder : public NXU_userNotify {
-public:
-    int unk4;
-    int unk8;
-    std::vector<ActorUserRecord> actors;
-    std::vector<ShapeUserRecord> shapes;
-    std::vector<unsigned int> indices;
-    char* unk3C;
-    int unk40;
-    PhysicsScene* scene44;
-    virtual ~UserDataEncoder();
-    void NXU_notifyActor(NxActor* param_1, char* param_2);
-};
-}
+#include <stdlib.h>
 
 // FUNCTION: 0x0082A6F0
-void Physics::UserDataEncoder::NXU_notifyActor(NxActor* param_1, char* param_2)
+void Physics::UserDataEncoder::NXU_notifyActor(NxActor* actor, const char* userProperties)
 {
-    if (scene44 != 0) {
-        int len = strlen(param_2);
-        if (unk40 < len) {
-            ::operator delete(unk3C);
-            unk3C = (char*)::operator new(len + 1);
-            unk40 = len;
+    if (scene != 0) {
+        int len = strlen(userProperties);
+        if (propertiesCapacity < len) {
+            ::operator delete(properties);
+            properties = (char*)::operator new(len + 1);
+            propertiesCapacity = len;
         }
-        char* dst = unk3C;
-        char* src = param_2;
-        char c2;
+        char* dst = properties;
+        const char* src = userProperties;
+        char c;
         do {
-            c2 = *src;
-            *dst = c2;
+            c = *src;
+            *dst = c;
             src++;
             dst++;
-        } while (c2 != 0);
-        scene44->RecordLoadedActor(param_1);
-        char* ctx = 0;
-        char* tok = strtok_s(unk3C, ",", &ctx);
-        int id = atoi(tok);
-        int base = scene44->unk198;
+        } while (c != 0);
+        scene->RecordLoadedActor(actor);
+        char* context = 0;
+        char* token = strtok_s(properties, ",", &context);
+        int id = atoi(token);
+        ShapeUserRecord* shapeRecords = scene->shapeUserRecords;
         if (id != -1) {
-            param_1->userData = (void*)(unk4 * 0x10 + scene44->unk190);
-            unk4++;
+            actor->userData = &scene->actorUserRecords[actorRecordCount];
+            actorRecordCount++;
         }
-        NxActor* t = param_1;
-        unsigned int count = t->getNbShapes();
-        NxShape*const* arr = t->getShapes();
+        unsigned int count = actor->getNbShapes();
+        NxShape* const* shapes = actor->getShapes();
         unsigned int i = 0;
         if (count > 0) {
             do {
-                char* tok2 = strtok_s(0, ",", &ctx);
-                int v = atoi(tok2);
-                if (v != -1) {
-                    arr[i]->userData = (void*)(base + unk8 * 12);
-                    unk8++;
-                    arr[i]->setGroup(5);
+                char* shapeToken = strtok_s(0, ",", &context);
+                int shapeId = atoi(shapeToken);
+                if (shapeId != -1) {
+                    shapes[i]->userData = &shapeRecords[shapeRecordCount];
+                    shapeRecordCount++;
+                    shapes[i]->setGroup(5);
                 }
                 i++;
             } while (i < count);
         }
     }
 }
-
-
-

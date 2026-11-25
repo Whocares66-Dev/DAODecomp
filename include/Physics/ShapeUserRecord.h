@@ -8,6 +8,9 @@ class ShapeUserRecord {
 public:
     void ResetOwner();  // 0x0081C8D0
     ShapeUserRecord();  // 0x0081C750
+    // user-declared and empty: PhysicsScene's new[]/delete[] of them (0x0082B990, 0x0082D410) go through
+    // __ehvec_ctor/__ehvec_dtor with the folded empty destructor 0x005BDCF0
+    ~ShapeUserRecord() {}
 
     int unk0;  // +0x0
     float unk4;  // +0x4
