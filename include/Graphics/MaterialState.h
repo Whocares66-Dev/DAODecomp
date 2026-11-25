@@ -9,6 +9,7 @@
 #include <utility>
 
 namespace Graphics {
+typedef std::pair<int, int> DeviceStatePair;
 
 // A material's device-state block. RTTI: IMemoryFootprint at +0 (vftable 0x00AF4004), SynchSafePointerList<MaterialState>
 // at +4 (its SynchSafePointerListBase virtual at +0x64, vftable 0x00AF3FF8). Built by 0x004FB6B0.
@@ -18,6 +19,12 @@ public:
     virtual ~MaterialState();                       // 0x004FB7E0
     virtual void GetMemoryFootprint(int* total, int* video);  // 0x004FA100
     std::pair<int, int>* FindDeviceState(int state);  // 0x004FA270
+    void CreateDeviceStates(void* material);
+    bool SetMaterialObject(void* safePointer);        // 0x004FA8C0
+    ECBase::ECDynArray<MaterialSamplerState>& GetAddress_0x38();
+    ECBase::ECDynArray<MaterialSamplerState>* FUN_00423DF0();
+    int GetDword_0x4C();
+    bool IsValid();
     void AddDeviceStatePair(void* pair);              // 0x004FA480
     void Clone(void* into);                           // 0x004FBA20
     ECBase::ECString name;                                          // +0x08 (0x004FB734)
