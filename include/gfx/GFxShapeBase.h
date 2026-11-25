@@ -58,6 +58,11 @@ public:
     // slot 19: ret 0, returns a newly allocated path iterator (library: GFxVirtualPathIterator<...>).
     virtual void* vf19() const = 0;
 
+    // The shape is reference counted through +0x18 (GPtr<GFxShapeWithStyles> in the text image descriptor and the
+    // drawing context); both calls are out-of-line in the exe, Release is 0x00948990 (the library leaves it unnamed).
+    void AddRef();
+    void Release();
+
     // Display 0x0094B9A0 is the library's GFxShapeBase::Display (not virtual).
 
     // The path iterator slot 19 returns: RTTI "GFxShapeBase::PathsIterator" (typeinfo 0x00C18CD4), base
@@ -69,7 +74,7 @@ public:
 public:
     float  Bound[4];        // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them out
     int    unk14;           // +0x14, ctor stores 0x7FFFFFFF
-    volatile long unk18;    // +0x18, ctor calls InterlockedExchange(&unk18, 1)
+    volatile long RefCount; // +0x18, ctor calls InterlockedExchange(&RefCount, 1); Release 0x00948990 does InterlockedExchangeAdd(-1) and, at zero, the virtual deleting destructor
     int    unk1C;           // +0x1C, 0x7FFFFFFF
     int    unk20;           // +0x20, 0x80000000
     int    unk24;           // +0x24, 0

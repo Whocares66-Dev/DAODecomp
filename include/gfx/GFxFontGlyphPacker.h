@@ -11,6 +11,7 @@
 #include "GRectPacker.h"
 #include "GRasterizer.h"
 #include "GFxShape.h"
+#include "GFxShapeCharacterDef.h"
 
 class GFxFontGlyphPacker
 {
