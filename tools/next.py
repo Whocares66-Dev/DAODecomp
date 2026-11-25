@@ -154,9 +154,29 @@ def library_code():
     return _LIBRARY
 
 
-def candidates(lo, hi, subsystem=None, *, only=None):
+WORKLIST = daodb.REPO / 'dev' / 'worklist.tsv'
+
+
+def worklist(where='cpp'):
+    """The checklist's functions still to decompile whose source goes where `where` says (dev/worklist.tsv, written by
+    tools/worklist.py): what next.py offers. None if the list does not exist."""
+    if not WORKLIST.exists():
+        return None
+    out = set()
+    for line in WORKLIST.read_text(encoding='utf-8').splitlines()[1:]:
+        f = line.split('	')
+        if len(f) >= 4 and f[2] == where and f[3] == 'no':
+            out.add(int(f[0], 16))
+    return out
+
+
+def candidates(lo, hi, subsystem=None, *, only=None, from_list=True, set_asides=True):
+    """Functions to offer, easiest first: from the checklist (dev/worklist.tsv) unless from_list is False (how
+    tools/worklist.py builds that list)."""
+    if only is None and from_list:
+        only = worklist()
     done, held, fails = matched(), claimed(), gave_up()
-    covered = library_covered() | compiler_made() | set_aside()
+    covered = library_covered() | compiler_made() | (set_aside() if set_asides else set())
     library = library_code()
     included = queue_included()
     subs = daodb.subsystems()

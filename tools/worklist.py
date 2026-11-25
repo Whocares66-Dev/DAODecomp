@@ -1,7 +1,16 @@
-"""Write dev/worklist.tsv: every function this project has to decompile (tools/next.py's rules: no compiler- or
-linker-produced code), with its address, its name and whether it has been decompiled (a matched file in src/).
-usage: python tools/worklist.py   (from a master checkout; prints how many are not decompiled yet)"""
-import sys
+"""Write dev/worklist.tsv, the checklist of every function this project has to write source for, one row each:
+address, name, where its source goes, decompiled (yes/no). tools/next.py offers the rows with where = cpp that are not
+decompiled.
+where:
+  cpp     a function of its own in a src/ file: what agents decompile
+  header  an inline definition in its class's header (a small function nothing calls, only a vftable or nothing
+          references: under /Ob1 an inline function is inlined at every call, so its out-of-line copy is the
+          compiler's, emitted from the header line; GetObjectType/GetKind copies)
+  rename  the bytes already match; only a name the address library gives blocks filing (triage: name problem)
+Compiler- and linker-produced code (thunks, deleting destructors, template and standard-library instances, the
+runtime's and libraries' own object code) is not listed at all (tools/next.py's rules).
+usage: python tools/worklist.py   (from a master checkout; triage records are read from the main checkout's build/)"""
+import json, re, struct, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -9,14 +18,45 @@ sys.path.insert(0, str(HERE))
 import daodb  # noqa: E402
 import next as N  # noqa: E402
 
+TRIAGE = Path(r'C:\project\DAODecomp\build\triage')
 done = N.matched()
-N.matched = lambda: set()                          # list matched functions too
+N.matched = lambda: set()                          # list decompiled functions too
 N.CLAIMS = daodb.REPO / 'build' / 'no-claims'       # and claimed ones
-rows = sorted((addr, name) for _, addr, _, _, name in N.candidates(0, 10 ** 9))
+rows = sorted((addr, size, name) for _, addr, size, _, name in
+              N.candidates(0, 10 ** 9, from_list=False, set_asides=False))
+rename = set()
+for p in TRIAGE.glob('0x*.json'):
+    try:
+        if str(json.loads(p.read_text(encoding='utf-8')).get('reason', '')).startswith('name problem'):
+            rename.add(int(p.stem, 16))
+    except (OSError, ValueError):
+        continue
+image = Path(daodb.EXE).read_bytes()
+
+
+def where(addr, size, name):
+    if addr in rename:
+        return 'rename'
+    if re.search(r'::(GetObjectType|GetKind)$', name) and size <= 16:
+        return 'header'
+    f = daodb.facts(addr) or {}
+    callers = [c for c in f.get('callers', []) if not c.get('external')]
+    dis = f.get('disassembly', '')
+    small = size <= 8 or (f.get('instructions') == 1 and re.search(r'^[0-9a-f]{8}: JMP ', dis, re.I | re.M))
+    if small and not callers:
+        return 'header'
+    return 'cpp'
+
+
 out = daodb.REPO / 'dev' / 'worklist.tsv'
-with open(out, 'w', encoding='utf-8', newline='\n') as f:
-    f.write('address\tname\tdecompiled\n')
-    for addr, name in rows:
-        f.write('0x%08X\t%s\t%s\n' % (addr, name, 'yes' if addr in done else 'no'))
-left = sum(1 for a, _ in rows if a not in done)
-print('%d functions, %d decompiled, %d not decompiled yet -> %s' % (len(rows), len(rows) - left, left, out))
+counts = {}
+with open(out, 'w', encoding='utf-8', newline='\n') as fh:
+    fh.write('address\tname\twhere\tdecompiled\n')
+    for addr, size, name in rows:
+        w = where(addr, size, name)
+        d = 'yes' if addr in done else 'no'
+        counts[(w, d)] = counts.get((w, d), 0) + 1
+        fh.write('0x%08X\t%s\t%s\t%s\n' % (addr, name, w, d))
+left = sum(v for (w, d), v in counts.items() if d == 'no')
+print('%d functions; not decompiled yet: %d (cpp %d, header %d, rename %d) -> %s' % (
+    len(rows), left, counts.get(('cpp', 'no'), 0), counts.get(('header', 'no'), 0), counts.get(('rename', 'no'), 0), out))
