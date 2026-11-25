@@ -172,10 +172,8 @@ public:
     void SetAppearance(int a, int b, int c, int d);
 };
 
-class Conversation {
-public:
-    static void BindObjectForScene(CCObject* object);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007F2460
 void Conversation::BindObjectForScene(CCObject* object)

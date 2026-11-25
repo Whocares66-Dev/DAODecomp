@@ -45,11 +45,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Conversation {
-public:
-    static void BuildVoiceOverName(int lineStrref, const ECBase::ECString& bankName,
-                                  ECBase::ECString* outEventPath, ECBase::ECString* outLineName);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007F2B70
 void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString& bankName,
