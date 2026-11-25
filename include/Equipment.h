@@ -22,11 +22,11 @@ public:
     virtual bool SameKey(const ItemLocationKey& current, const ItemLocationKey& requested) const;  // slot 8, 0x007973A0
     virtual CCItem* GetItemByIndex(unsigned int index);                      // slot 9, 0x00798150
     virtual bool CanAdd(CCItem* item, const ItemLocationKey& location);      // slot 12, 0x007970D0
-    virtual void InsertItem(CCItem* item, const ItemLocationKey& location);  // slot 14, AddAt 0x00797AA0
+    virtual void AddAt(CCItem* item, const ItemLocationKey& location);  // slot 14, AddAt 0x00797AA0
     virtual void RemoveItem(CCItem* item);                                   // slot 15, 0x00797660
     virtual int GetItemCount();                                              // slot 16, 0x00797100
     virtual unsigned char ContainsItem(void* item);                          // slot 17, 0x00797B80
-    virtual CCItem* GetItemAtLocation(const ItemLocationKey& location);      // slot 18, 0x00797C00 (named GetItemAt)
+    virtual CCItem* GetItemAt(const ItemLocationKey& location);      // slot 18, 0x00797C00 (named GetItemAt)
     virtual ItemLocationKey* FindItemLocation(ItemLocationKey* out, CCItem* item);  // slot 19, 0x00797C80
     virtual ItemLocationKey FindLocationFor(CCItem* item);                   // slot 20, 0x00797EC0
     virtual void OnItemAdded(void* item);                                    // slot 21, 0x00797D10

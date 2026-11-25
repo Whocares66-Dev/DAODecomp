@@ -18,11 +18,11 @@ public:
     virtual int GetSortMode();                                               // slot 11, 0x007CAB80
     virtual bool CanAdd(CCItem* item, const ItemLocationKey& location);      // slot 12, 0x007CA890
     virtual bool CanRemove(CCItem* item);                                    // slot 13 (Stub::ReturnTrue_4)
-    virtual void InsertItem(CCItem* item, const ItemLocationKey& location);  // slot 14, 0x007CAC30
+    virtual void AddAt(CCItem* item, const ItemLocationKey& location);  // slot 14, 0x007CAC30
     virtual void RemoveItem(CCItem* item);                                   // slot 15, 0x007CAAA0
     virtual int GetItemCount();                                              // slot 16, 0x007CA920
     virtual unsigned char ContainsItem(void* item);                          // slot 17, 0x007CA9E0
-    virtual CCItem* GetItemAtLocation(const ItemLocationKey& location);      // slot 18, 0x007CA940 (named GetItemAt)
+    virtual CCItem* GetItemAt(const ItemLocationKey& location);      // slot 18, 0x007CA940 (named GetItemAt)
     virtual ItemLocationKey* FindItemLocation(ItemLocationKey* out, CCItem* item);  // slot 19, 0x007CAA00
     virtual ItemLocationKey FindLocationFor(CCItem* item);                   // slot 20, 0x007CA5E0
     virtual void* CreateIterator();                                          // slot 23, 0x007CA500
