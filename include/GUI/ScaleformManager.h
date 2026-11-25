@@ -2,10 +2,10 @@
 // GUI::ScaleformManager (allocated 0x204 bytes: GUISystem::Initialize 0x00523DD0 pushes 0x204 before the constructor
 // 0x00517790): the Scaleform movie host, owned by the GUISystem. Base Messages::MessageReceiver (its StaticClassInfo links
 // straight to MessageReceiver's, GetClassInfo 0x00517BF0).
-// INTERFACE ONLY: the data members (loader, movie def/view caches, movie set, hovered/dragged vectors, commands, atlas, the
-// SmartObject at +0x138 and attributes after it) are not declared yet: they need GFx loader and cache types, so the class
-// must not be instantiated or sized from this header (the constructor, copy constructor, Clone and destructor stay in
-// their private-view files until the layout is real).
+// Layout (sizeof 0x204): the extents below are the ones the constructor 0x00517790 builds and the methods use; members whose
+// types need GFx loader/cache types or other undeclared classes are byte arrays of their proven extent. Each offset is cited in
+// the address library's structs.csv with its instruction evidence. The constructor, copy constructor, Clone and destructor stay in
+// their private-view files.
 #include "Messages/MessageReceiver.h"
 #include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
@@ -80,5 +80,26 @@ public:
     bool HandleMessage(const ::GUICursorScrollUpMessage& message);
     bool HandleMessage(const ::PlayMovieMessage& message);
     bool HandleMessage(const ::StopMovieMessage& message);
+    // +0x00 vptr, +0x04 MessageReceiver::unk4 (base, 8 bytes)
+    unsigned char loader[0xC];            // +0x08 GFxLoader (0x0090C7A0 at 0x005178BC)
+    bool flag14;                          // +0x14 (mov byte [esi+0x14],1 in the destructor 0x00517EFB)
+    bool running;                         // +0x15 SetRunning 0x005118C0
+    unsigned char pad_0016[2];            // +0x16 unproven
+    unsigned char movieDefs[0x2C];        // +0x18 GuiMovieDefCache (0x00515CE0)
+    unsigned char movieViews[0x2C];       // +0x44 GuiMovieViewCache (0x00515E40)
+    unsigned char movies[0x10];           // +0x70 set of GuiMovie* (0x00515030)
+    unsigned char hoveredMovies[0x10];    // +0x80 vector of GuiMovie* (0x0040D610)
+    unsigned char draggedMovies[0x10];    // +0x90 ECDynArray of GuiMovie* (0x0040D610)
+    void* pressedMovie;                   // +0xA0 DispatchMouseDown 0x00512469
+    unsigned char pad_00A4[4];            // +0xA4 unproven
+    unsigned char commands[0x28];         // +0xA8 GuiCommands (0x00521AF0)
+    unsigned char atlas[0x68];            // +0xD0 GUI::ScaleformAtlas (0x005237A0)
+    unsigned char smartObject[0x58];      // +0x138 SmartData::SmartObject (0x005C5CA0 at 0x005179B8)
+    unsigned char enableDebugMovie[0x10]; // +0x190 SmartData::Attribute<bool> (0x00478190)
+    unsigned char platform[0x28];         // +0x1A0 SmartData::Attribute<ECString> (0x00403280)
+    unsigned char keyboardFilter[0x1C];   // +0x1C8 std::wstring (0x004C0D90)
+    unsigned char sharedAtlasTextures[0x10]; // +0x1E4 ECDynArray of SynchSafePointer (0x004FC640)
+    unsigned char iconAtlasTextures[0x10];   // +0x1F4 same (0x00517A30); ends at 0x204, the allocation GUISystem::Initialize pushes (0x00523E04)
 };
 }
+typedef char ScaleformManager_size[sizeof(GUI::ScaleformManager) == 0x204 ? 1 : -1];
