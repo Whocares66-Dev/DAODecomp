@@ -33,10 +33,7 @@ struct CharGenGoBackMessage {
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 class GameModeCharGen : public GameMode {
 public:

@@ -31,12 +31,7 @@ struct AcceptRecord {
     ECBase::ECString saveName;
 };
 
-class GameMode {
-public:
-    int pad0[0x68 / 4];
-    unsigned char disablesSaving;
-    unsigned char enablesSaving;
-};
+#include "GameMode.h"
 
 class GameModeController {
 public:

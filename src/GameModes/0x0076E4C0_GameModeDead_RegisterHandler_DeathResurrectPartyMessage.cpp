@@ -10,10 +10,7 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 class GameModeDead : public GameMode {
 public:
     struct ClassNode { int unk0; void* parent; };

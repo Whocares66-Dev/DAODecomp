@@ -48,11 +48,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    virtual void Leave(int arg);
-    char pad0[0x84 - 4];
-};
+#include "GameMode.h"
 
 class GameModeCharGen : public GameMode {
 public:

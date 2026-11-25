@@ -3,13 +3,7 @@ struct TypeInfo { int unk0; int unk4; };
 #include "ECBase/ECDynArray.h"
 namespace std {
 }
-class GameMode {
-public:
-    virtual void unk00(); virtual void unk04(); virtual void unk08(); virtual void unk0C();
-    virtual void unk10(); virtual void unk14(); virtual void unk18(); virtual void unk1C();
-    virtual void unk20(); virtual void unk24(); virtual bool IsBaseMode();
-    char pad4[0x64]; char disablesSaving;
-};
+#include "GameMode.h"
 class SaveLoadProxy { public: char pad0[0x58]; char savingAllowed; void PublishSavingEnabled(); };
 class CClientExoApp { public: char pad0[0x150]; SaveLoadProxy* saveLoadProxy; };
 extern CClientExoApp* g_clientExoApp;

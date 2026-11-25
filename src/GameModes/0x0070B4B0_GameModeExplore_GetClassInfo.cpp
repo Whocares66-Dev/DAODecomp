@@ -3,10 +3,7 @@ struct GameModeClassInfo {
     void* parent;
 };
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 #define DAOH_STATIC_s_classInfo GameModeClassInfo
 #include <GameModeExplore.h>

@@ -1,7 +1,4 @@
-class GameMode {
-public:
-    unsigned short GetLoadKind();
-};
+#include "GameMode.h"
 // FUNCTION: 0x0064D250
 unsigned short GameMode::GetLoadKind()
 {

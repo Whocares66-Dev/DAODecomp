@@ -30,10 +30,7 @@ public:
     };
 };
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 namespace Messages {
 

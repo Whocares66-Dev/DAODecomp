@@ -13,10 +13,7 @@ extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 
-class GameMode {
-public:
-    void OnPausedChanged(bool paused);
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x006946E0
 void GameMode::OnPausedChanged(bool paused)
