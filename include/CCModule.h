@@ -145,3 +145,4 @@ typedef char CCModule_journal_at_0x490[offsetof(CCModule, journal) == 0x490 ? 1 
 typedef char CCModule_armyControl_at_0x494[offsetof(CCModule, armyControl) == 0x494 ? 1 : -1];
 typedef char CCModule_field_0x498_at_0x498[offsetof(CCModule, field_0x498) == 0x498 ? 1 : -1];
 typedef char CCModule_size_0x4B0[sizeof(CCModule) == 0x4B0 ? 1 : -1];
+typedef char CCModule_AreaListEntry_size[sizeof(CCModule::AreaListEntry) == 0x2C ? 1 : -1];
