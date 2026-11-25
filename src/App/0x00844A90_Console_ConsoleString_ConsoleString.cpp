@@ -1,12 +1,8 @@
 // Candidate for 0x00844A90 Console::ConsoleString::~ConsoleString. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace std {
-class wstring {
-public:
-    ~wstring();
-};
-}
+#include <string>
+
 
 namespace Console {
 class ConsoleString {
@@ -21,6 +17,8 @@ public:
     std::wstring text;
 };
 }
+
+template<> std::basic_string<wchar_t>::~basic_string();
 
 // FUNCTION: 0x00844A90
 Console::ConsoleString::~ConsoleString()

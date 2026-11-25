@@ -1,3 +1,4 @@
+#include "Console/IConsole.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -19,7 +20,6 @@ namespace Multithreading {
 }
 
 namespace Console {
-class IConsole { public: virtual ~IConsole(); };
 class Console : public IConsole {
 public:
     virtual bool BindKey(unsigned short key, void* command);

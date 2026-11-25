@@ -1,20 +1,13 @@
+#include <string>
+#include <vector>
 #include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
 namespace Multithreading {
 
 }
 
-namespace std {
-template<class T> class vector {
-public:
-    bool empty();
-    int pad[4];
-};
-class wstring {
-public:
-    int pad[7];
-};
-}
 
+
+template<> bool std::vector<std::wstring>::empty() const;
 namespace Console {
 class Console {
 public:
