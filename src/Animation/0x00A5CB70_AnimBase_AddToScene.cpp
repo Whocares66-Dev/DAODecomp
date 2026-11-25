@@ -1,10 +1,6 @@
+#include "AnimModelLods.h"
 #include "Graphics/ISceneInstance.h"
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    void* currentModel;
-};
 
 #include "AnimBase.h"
 

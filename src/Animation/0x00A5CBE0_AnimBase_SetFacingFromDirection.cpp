@@ -1,3 +1,4 @@
+#include "AnimModelLods.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 // Bind the angle helpers to the static methods defined in src/Core.
@@ -12,11 +13,6 @@ struct RollArgument : Quaternion {
     ~RollArgument() {}
 };
 
-class AnimModelLods {
-public:
-    int unk0;
-    void* currentModel;
-};
 
 // object at currentModel-4
 class LodPart {

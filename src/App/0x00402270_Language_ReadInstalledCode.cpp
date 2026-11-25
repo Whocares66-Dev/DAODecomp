@@ -1,9 +1,7 @@
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace std {
 
-}
 
 namespace ECBase {
 

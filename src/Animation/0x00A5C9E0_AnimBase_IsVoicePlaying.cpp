@@ -1,9 +1,6 @@
 // Candidate for 0x00A5C9E0 AnimBase::IsVoicePlaying. Check: python tools/daocheck.py <this file>
 
-class SoundEventInstance {
-public:
-    bool IsPlaying(int arg);
-};
+#include "SoundEventInstance.h"
 
 #include "AnimBase.h"
 
