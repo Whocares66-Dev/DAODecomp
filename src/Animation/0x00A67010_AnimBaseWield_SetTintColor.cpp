@@ -1,28 +1,18 @@
-#include "Math/Vector3.h"
-#include "AnimModelLods.h"
-#include "AnimBase.h"
 #include "AnimBaseWield.h"
-
-class AnimModel {
-public:
-    int pad0[1];
-};
-
-
-
+#include "AnimModelLods.h"
 
 // FUNCTION: 0x00A67010
 void AnimBaseWield::SetTintColor(const Vector3* color, bool skipCompare)
 {
-    if (skipCompare || Vector3::NotEquals(color, (const Vector3 *)(&pad_1C[0]))) {
+    if (skipCompare || Vector3::NotEquals(color, &tintColor)) {
         AnimModelLods** p = weaponLods;
         int n = 2;
         do {
-            if (*p != 0 && (*p)->currentModel != 0) {
-                AnimModel* model = (AnimModel *)((*p)->currentModel);
-                typedef void (__thiscall *SlotFn)(AnimModel*, const Vector3*);
-                void** vt = *(void***)model;
-                ((SlotFn)vt[0x10c / 4])(model, color);
+            if (*p != 0) {
+                Graphics::IBaseObject* model = (*p)->currentModel;
+                if (model != 0) {
+                    model->SetTintColor((void*)color);
+                }
             }
             ++p;
             --n;

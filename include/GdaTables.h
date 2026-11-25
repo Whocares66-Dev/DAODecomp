@@ -1,9 +1,13 @@
 #pragma once
 // GdaTables: free functions (a namespace; the address library names them GdaTables::name).
+namespace ECBase { class ECString; }
 namespace GdaTables {
-void* GetAnimName(unsigned int animId, unsigned char* flag);
+// The name ECString of s_animNameById (0x00C32710, anim id -> ECString); AnimBase::StopAnimation 0x00A606B0
+// compares GetAnimNameOrEmpty's result with ECString::operator==, AnimBase::IsAnimationLooping 0x00A5E940 passes
+// GetAnimName's to FindTreeNameForClip(const ECString*)
+ECBase::ECString* GetAnimName(unsigned int animId, unsigned char* flag);
 bool AnimTypeHasFlag(unsigned int animId, unsigned int mask);
-void* GetAnimNameOrEmpty(unsigned int animId);
+ECBase::ECString* GetAnimNameOrEmpty(unsigned int animId);
 int __cdecl GetAnimId(void* name);
 int GetAnimTransitionTo(unsigned int animId);
 int GetAnimState(int animId);
