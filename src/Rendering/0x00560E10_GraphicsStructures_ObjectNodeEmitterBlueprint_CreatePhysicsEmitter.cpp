@@ -20,7 +20,7 @@ namespace Graphics {
 class IRenderableNode {
 public:
     char pad[0x24];
-    unsigned int umbraFlags;
+    unsigned int flags;
     void SyncUmbraProperties(unsigned int a);
 };
 }
@@ -215,9 +215,9 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->unk4F0 = i2B8;
     if (f2B4 == 1) {
         Graphics::IRenderableNode& renderable = node->renderable;
-        unsigned int old = renderable.umbraFlags;
-        renderable.umbraFlags |= 0x40000;
-        if (renderable.umbraFlags != old)
+        unsigned int old = renderable.flags;
+        renderable.flags |= 0x40000;
+        if (renderable.flags != old)
             renderable.SyncUmbraProperties(old);
     }
     node->InitializeEmitter();

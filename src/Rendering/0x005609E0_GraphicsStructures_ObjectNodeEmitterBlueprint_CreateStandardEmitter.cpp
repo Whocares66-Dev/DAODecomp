@@ -1,3 +1,4 @@
+#include "Graphics/IRenderableNode.h"
 // Candidate for 0x005609E0 GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter. Check: python tools/daocheck.py <this file>
 #include <xmmintrin.h>
 #include <string.h>
@@ -17,12 +18,7 @@ class ObjectNode;
 struct EmitterPhysicsBindRule { char pad[0x24]; };
 }
 namespace Graphics {
-class IRenderableNode {
-public:
-    char pad0[0x24];
-    unsigned int flags24;
-    void SyncUmbraProperties(unsigned int old);
-};
+
 }
 
 // Supply declarations used by emitter creation that the partial header omits.
@@ -192,8 +188,8 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->unk4F0 = unk2B8;
     if (unk2B4 == 1) {
         Graphics::IRenderableNode* r = reinterpret_cast<Graphics::IRenderableNode*>(node->pad180);
-        unsigned int v = r->flags24;
-        r->flags24 = v | 0x40000;
+        unsigned int v = r->flags;
+        r->flags = v | 0x40000;
         if ((v | 0x40000) != v) {
             r->SyncUmbraProperties(v);
         }

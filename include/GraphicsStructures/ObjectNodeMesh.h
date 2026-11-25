@@ -3,18 +3,9 @@
 // mesh interface IObjectNodeMesh at +0x1AC (the constructor 0x0055B8E5 stores its vftable 0x00AF8E04 there; the
 // scalar deleting destructor's adjustors are {384}, {4}, {8}, {12}). Members: DAOAddressLibrary data/structs.csv.
 #include "GraphicsStructures/ObjectNode.h"
+#include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include "Multithreading/SynchSafePointer.h"
-
-namespace Graphics {
-// No header of its own yet: the renderable-node interface the mesh carries at +0x180 (0x2C bytes; its flags at +0x24
-// are what SyncUmbraProperties compares).
-class IRenderableNode {
-public:
-    virtual ~IRenderableNode();
-    char pad[0x2c - 4];
-};
-}
 
 namespace GraphicsStructures {
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh {
@@ -33,6 +24,15 @@ public:
     virtual bool SetColor(void*);                                 // 0x00559E10
     virtual void ReplaceMesh();
     virtual void RebuildRenderMesh();
+    virtual void* GetName();                                      // both bases' slot (thunk 0x005B2480 in the +0x180 table)
+    virtual void Render();                                        // 0x00559D80
+    virtual int GetKind();                                        // both bases' slot (the +0x180 thunk 0x0055B480)
+    virtual bool SetTintColor(void*);                             // 0x0055A970
+    virtual void UpdateBonePalette();                             // 0x0055B180
+    virtual void RenderPasses(void*, void*, void*);               // 0x00559DD0
+    virtual void SetFlagBit4(unsigned char);                      // 0x0055AA50
+    virtual void* GetBoundingSphere();                            // 0x00559EA0
+    virtual unsigned char GetWorldBoundingSphere(Math::Sphere*);  // 0x0055A6D0
 
     int ptr1B0;                                // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                    // +0x1B4

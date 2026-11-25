@@ -1,13 +1,11 @@
+#include "Graphics/IRenderableNode.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 
 extern int DAT_00adef14;
 
 namespace Graphics {
-class IRenderableNode {
-public:
-    void GetUserParamName(void* out);
-};
+
 }
 
 // FUNCTION: 0x00533060
