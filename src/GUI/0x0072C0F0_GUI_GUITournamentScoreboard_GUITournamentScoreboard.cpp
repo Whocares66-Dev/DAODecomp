@@ -37,12 +37,12 @@ template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::EC
     virtual bool SetFromAttribute(void* other);
     virtual void* CreateMemberIterator();
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 template<> class Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>,IndexedPointerMemberLookup,InternalStorage,ObserverNotification> { public: ~Attribute(); ECBase::ECDynArray<GUI::TournamentScoreboardEntry*>* Get(); };
 }
 namespace GUI {
-class GUIScene : public SmartData::SmartObject { public: virtual void OnShow(); virtual void Close(); virtual void Hide(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*); int pad0[(0xC0-0x28)/4]; };
-class GUITournamentScoreboard : public GUIScene { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~GUITournamentScoreboard(); SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUITournamentScoreboard_data; };
+class GUIScene : public SmartData::SmartObject { public: virtual void OnShow(); virtual void Close(); virtual void Hide(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*); int pad0[(0xC0-0x28)/4]; };
+class GUITournamentScoreboard : public GUIScene { public: virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~GUITournamentScoreboard(); SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> GUITournamentScoreboard_data; };
 }
 // FUNCTION: 0x0072C0F0
 GUI::GUITournamentScoreboard::~GUITournamentScoreboard() { GUITournamentScoreboard_data.Get()->DestroyAll(0); }

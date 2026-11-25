@@ -6,9 +6,9 @@
 #include "GFxScale9Grid.h"
 #include "GFxShapeBaseCharacterDef.h"
 
-class GFxConstShapeNoStylesDef;
-class GFxShapeNoStylesDef;
-class GFxShapeCharacterDef;
+class GFxShapeBase;
+class GFxShapeNoStyles;
+class GFxConstShapeNoStyles;
 
 class GCompoundShape;
 class GFxMeshSet;
@@ -207,9 +207,9 @@ class GFxPathData
     {
         friend class EdgesIterator;
         friend class GFxShapeCharacterDef;
-        friend class GFxShapeNoStylesDef;
+        friend class GFxShapeNoStyles;
 
-        const GFxShapeNoStylesDef* pShapeDef;
+        const GFxShapeNoStyles* pShapeDef;
         const UByte* CurPathsPtr;
         GFxPathData::PathsInfo Paths;
         UInt CurIndex;
@@ -219,7 +219,7 @@ class GFxPathData
         void SkipComplex();
         void CheckPage();
 
-        PathsIterator(const GFxShapeCharacterDef* pdef);
+        PathsIterator(const GFxShapeBase* pdef);
         public:
 
         void AddForTessellation(GCompoundShape *cs);
@@ -307,10 +307,10 @@ class GFxSwfPathData
     class PathsIterator
     {
         friend class GFxShapeCharacterDef;
-        friend class GFxConstShapeNoStylesDef;
+        friend class GFxConstShapeNoStyles;
         friend class EdgesIterator;
 
-        const GFxConstShapeNoStylesDef* pShapeDef;
+        const GFxConstShapeNoStyles* pShapeDef;
         GFxStream Stream;
         UInt Fill0, Fill1, Line;
         enum RecordType
@@ -343,7 +343,7 @@ class GFxSwfPathData
         void ReadNext();
         void ReadNextEdge();
 
-        PathsIterator(const GFxShapeCharacterDef* pdef);
+        PathsIterator(const GFxShapeBase* pdef);
         public:
         PathsIterator(const PathsIterator& p);
 
@@ -444,415 +444,6 @@ class GFxPathPacker
     UByte EdgesNumBits;
     bool NewShape;
 
-};
-
-// The exe's RTTI: GFxShapeCharacterDef : GFxShapeBaseCharacterDef : GFxCharacterDef (GFxMorphCharacterDef derives from it).
-class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
-{
-
-    public:
-    typedef GTL::garray<GFxMeshSet*> MeshSetPtrArray;
-    enum
-    {
-        Flags_TexturedFill = 1,
-        Flags_Sfactor20 = 2,
-        Flags_LocallyAllocated = 4,
-        Flags_NonZeroFill = 8,
-        Flags_ValidBounds = 0x10,
-        Flags_ValidHitResult = 0x20,
-
-        Flags_StylesSupport = 0x40,
-        Flags_S9GSupport = 0x80
-    };
-    enum PathDataFormatType
-    {
-        PathData_Swf,
-        PathData_PathPacker
-    };
-
-    GFxShapeCharacterDef();
-    virtual ~GFxShapeCharacterDef();
-
-    void ResetCache();
-    static void ResetS9GCache(MeshSetPtrArray*&);
-
-    virtual void Display(GFxDisplayContext &context, GFxCharacter* inst, StackData stackdata);
-    void Display(GFxDisplayParams &params,
-    bool edgeAADisabled,
-    GFxCharacter* inst);
-
-    virtual GRectF GetBoundsLocal() const;
-
-    virtual GRectF GetRectBoundsLocal() const { return GFxShapeCharacterDef::GetBoundsLocal(); }
-    virtual void SetRectBoundsLocal(const GRectF&) {}
-
-    bool PointInShape(const GCompoundShape& shape, Float x, Float y) const;
-
-    int GetTexture9GridStyle(const GCompoundShape& cs) const;
-
-    void AddShapeToMesh(GFxMeshSet *meshSet, GCompoundShape* cs,
-    GFxDisplayContext &context,
-    GFxScale9GridInfo* s9g) const;
-
-    const GRectF& GetBound() const { return Bound; }
-
-    virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const = 0;
-
-    virtual void Tessellate(GFxMeshSet *p, Float tolerance,
-    GFxDisplayContext &renderInfo,
-    GFxScale9GridInfo* s9g) const = 0;
-
-    virtual void PreTessellate(Float masterScale, const GFxRenderConfig& config) = 0;
-
-    virtual void ComputeBound(GRectF* r) const = 0;
-
-    virtual void MakeCompoundShape(GCompoundShape *cs, Float tolerance) const = 0;
-
-    virtual UInt32 ComputeGeometryHash() const = 0;
-    virtual bool IsEqualGeometry(const GFxShapeCharacterDef& cmpWith) const = 0;
-
-    virtual MeshSetPtrArray* GetCachedMeshesS9G() { return NULL; }
-
-    virtual const GFxFillStyle* GetFillStyles(UInt* pstylesNum) const;
-    virtual const GFxLineStyle* GetLineStyles(UInt* pstylesNum) const;
-    virtual void GetFillAndLineStyles(const GFxFillStyle**, UInt* pfillStylesNum,
-    const GFxLineStyle**, UInt* plineStylesNum) const;
-    virtual void GetFillAndLineStyles(GFxDisplayParams*) const;
-
-    void SetBound(const GRectF& rArg) { Bound = rArg; }
-    void SetValidBoundsFlag(bool flagArg) { (flagArg) ? Flags |= Flags_ValidBounds : Flags &= ~Flags_ValidBounds; }
-    bool HasValidBounds() const { return (Flags & Flags_ValidBounds) != 0; }
-
-    void SetNonZeroFill(bool flagArg)
-    {
-        if (flagArg) Flags |= Flags_NonZeroFill; else Flags &= ~Flags_NonZeroFill;
-    }
-    bool IsNonZeroFill() const { return (Flags & Flags_NonZeroFill) != 0; }
-
-    bool HasTexturedFill() const { return Flags & Flags_TexturedFill; }
-
-    static void ApplyScale9Grid(GCompoundShape* shape, const GFxScale9GridInfo& sg);
-
-    virtual UInt GetResourceTypeCode() const { return MakeTypeCode(RT_ShapeDef); }
-
-    void SetHintedGlyphSize(UInt sArg) { HintedGlyphSize = UByte(sArg); }
-    UInt GetHintedGlyphSize() const { return HintedGlyphSize; }
-
-    virtual const UByte* GetPathData() const = 0;
-    virtual UInt GetPathDataType() const = 0;
-    virtual void GetShapeAndPathCounts(UInt* pshapesCnt, UInt* ppathsCnt) const = 0;
-    UInt GetFlags() const { return Flags; }
-    public:
-
-    class PathsIterator : public GRefCountBase<PathsIterator>
-    {
-        public:
-        struct StateInfo
-        {
-            enum StateT
-            {
-                St_Setup,
-                St_NewShape,
-                St_NewPath,
-                St_Edge,
-                St_Finished
-            } State;
-            union
-            {
-                struct
-                {
-                    Float MoveX, MoveY;
-                    UInt Fill0, Fill1, Line;
-                } Setup;
-                struct
-                {
-                    Float Cx, Cy, Ax, Ay;
-                    bool Curve;
-                } Edge;
-            };
-        };
-        virtual bool GetNext(StateInfo* pcontext) = 0;
-    };
-    virtual PathsIterator* GetPathsIterator() const = 0;
-    protected:
-    template<class PathData>
-    bool DefPointTestLocalImpl(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const;
-
-    template<class PathData>
-    void TessellateImpl(GFxMeshSet *p, Float tolerance,
-    GFxDisplayContext &renderInfo,
-    GFxScale9GridInfo* s9g,
-    Float maxStrokeExtent = 100.f) const;
-
-    template<class PathData>
-    void PreTessellateImpl(Float masterScale,
-    const GFxRenderConfig& config,
-    Float maxStrokeExtent = 100.f);
-
-    template<class PathData>
-    void ComputeBoundImpl(GRectF* r) const;
-
-    template<class PathData>
-    void MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const;
-
-    template<class PathData>
-    UInt32 ComputeGeometryHashImpl() const;
-
-    template<class PathData>
-    bool IsEqualGeometryImpl(const GFxShapeCharacterDef& cmpWith) const;
-
-    void SetValidHitResultFlag(bool vArg = true) const { (vArg) ? Flags |= Flags_ValidHitResult : Flags &= ~Flags_ValidHitResult; }
-    bool HasValidHitResult() const { return (Flags & Flags_ValidHitResult) != 0; }
-
-    virtual void SetMaxStrokeExtent(Float) {}
-    virtual Float GetMaxStrokeExtent() const { return 100.f; }
-    protected:
-
-    GRectF Bound;
-    int PreTessellatedScaleKey;
-
-    GPodVectorAdaptiveBounds<GFxMeshSet*> CachedMeshes;
-
-    mutable UByte Flags;
-
-    UByte HintedGlyphSize;
-
-};
-
-class GFxConstShapeNoStylesDef : public GFxShapeCharacterDef
-{
-    public:
-    GFxConstShapeNoStylesDef() : pPaths(NULL) {}
-
-    void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle);
-
-    virtual void ComputeBound(GRectF* r) const;
-    virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const;
-
-    virtual void MakeCompoundShape(GCompoundShape *cs, Float tolerance) const;
-
-    virtual UInt32 ComputeGeometryHash() const;
-    virtual bool IsEqualGeometry(const GFxShapeCharacterDef& cmpWith) const;
-
-    virtual void Tessellate(GFxMeshSet *p, Float tolerance,
-    GFxDisplayContext &renderInfo,
-    GFxScale9GridInfo* s9g) const;
-    virtual void PreTessellate(Float masterScale, const GFxRenderConfig& config);
-
-    virtual PathsIterator* GetPathsIterator() const;
-
-    GFxSwfPathData::PathsIterator GetNativePathsIterator() const
-    {
-        return GFxSwfPathData::PathsIterator::PathsIterator(this);
-    }
-
-    virtual const UByte* GetPathData() const { return pPaths; }
-    virtual UInt GetPathDataType() const { return PathData_Swf; }
-    const UByte* GetNativePathData() const { return pPaths; }
-    virtual void GetShapeAndPathCounts(UInt* pshapesCnt, UInt* ppathsCnt) const;
-    protected:
-    void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle,
-    GFxFillStyleArray*, GFxLineStyleArray*);
-    protected:
-    UByte* pPaths;
-};
-
-class GFxShapeNoStylesDef : public GFxShapeCharacterDef
-{
-    public:
-    GFxShapeNoStylesDef(UInt pageSize = GFxPathAllocator::Default_PageBufferSize);
-
-    virtual void ComputeBound(GRectF* r) const;
-    virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const;
-
-    virtual void MakeCompoundShape(GCompoundShape *cs, Float tolerance) const;
-
-    virtual UInt32 ComputeGeometryHash() const;
-    virtual bool IsEqualGeometry(const GFxShapeCharacterDef& cmpWith) const;
-
-    virtual void Tessellate(GFxMeshSet *p, Float tolerance,
-    GFxDisplayContext &renderInfo,
-    GFxScale9GridInfo* s9g) const;
-    virtual void PreTessellate(Float masterScale, const GFxRenderConfig& config);
-
-    void StartNewShape()
-    {
-        GFxPathPacker pVar;
-        pVar.SetNewShape();
-        pVar.Pack(&PathAllocator, &Paths);
-        SetValidHitResultFlag(false);
-    }
-
-    void AddPath(GFxPathPacker* athArg)
-    {
-        if (!athArg->IsEmpty())
-        {
-            athArg->Pack(&PathAllocator, &Paths);
-            SetValidHitResultFlag(false);
-        }
-    }
-
-    GFxPathData::PathsIterator GetNativePathsIterator() const
-    {
-        return GFxPathData::PathsIterator::PathsIterator(this);
-    }
-
-    virtual PathsIterator* GetPathsIterator() const;
-
-    virtual const UByte* GetPathData() const { return (const UByte*)&Paths; }
-    virtual UInt GetPathDataType() const { return PathData_PathPacker; }
-    const GFxPathData::PathsInfo* GetNativePathData() const { return &Paths; }
-    virtual void GetShapeAndPathCounts(UInt* pshapesCnt, UInt* ppathsCnt) const;
-    protected:
-    GFxPathAllocator PathAllocator;
-    GFxPathData::PathsInfo Paths;
-};
-
-class GFxConstShapeWithStylesDef : public GFxConstShapeNoStylesDef
-{
-    public:
-    GFxConstShapeWithStylesDef();
-    ~GFxConstShapeWithStylesDef();
-
-    void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle);
-
-    virtual GRectF GetRectBoundsLocal() const { return RectBound; }
-    virtual void SetRectBoundsLocal(const GRectF& rArg) { RectBound = rArg; }
-
-    virtual void Tessellate(GFxMeshSet *p, Float tolerance,
-    GFxDisplayContext &renderInfo,
-    GFxScale9GridInfo* s9g) const;
-
-    virtual void PreTessellate(Float masterScale, const GFxRenderConfig& config);
-    virtual const GFxFillStyle* GetFillStyles(UInt* stylesNumArg) const
-    {
-        *stylesNumArg = FillStylesNum;
-        return pFillStyles;
-    }
-    virtual const GFxLineStyle* GetLineStyles(UInt* stylesNumArg) const
-    {
-        *stylesNumArg = LineStylesNum;
-        return pLineStyles;
-    }
-    virtual void GetFillAndLineStyles(const GFxFillStyle** pfillStylesArg, UInt* fillStylesNumArg,
-    const GFxLineStyle** plineStylesArg, UInt* lineStylesNumArg) const
-    {
-        *pfillStylesArg = pFillStyles;
-        *fillStylesNumArg = FillStylesNum;
-        *plineStylesArg = pLineStyles;
-        *lineStylesNumArg = LineStylesNum;
-    }
-    virtual void GetFillAndLineStyles(GFxDisplayParams* paramsArg) const
-    {
-        paramsArg->pFillStyles = pFillStyles;
-        paramsArg->pLineStyles = pLineStyles;
-        paramsArg->FillStylesNum = FillStylesNum;
-        paramsArg->LineStylesNum = LineStylesNum;
-    }
-    virtual MeshSetPtrArray* GetCachedMeshesS9G();
-
-    bool IsEmpty() const
-    {
-        return FillStylesNum == 0 && LineStylesNum == 0;
-    }
-
-    protected:
-
-    virtual void SetMaxStrokeExtent(Float mArg) { MaxStrokeExtent = mArg; }
-    virtual Float GetMaxStrokeExtent() const { return MaxStrokeExtent; }
-    protected:
-    MeshSetPtrArray* pCachedMeshesS9g;
-    const GFxFillStyle* pFillStyles;
-    const GFxLineStyle* pLineStyles;
-    UInt32 FillStylesNum;
-    UInt32 LineStylesNum;
-    Float MaxStrokeExtent;
-    GRectF RectBound;
-};
-
-class GFxShapeWithStylesDef : public GFxShapeNoStylesDef
-{
-    public:
-    GFxShapeWithStylesDef(UInt pageSize = GFxPathAllocator::Default_PageBufferSize);
-    ~GFxShapeWithStylesDef();
-
-    virtual GRectF GetRectBoundsLocal() const { return RectBound; }
-    virtual void SetRectBoundsLocal(const GRectF& rArg) { RectBound = rArg; }
-
-    virtual void Tessellate(GFxMeshSet *p, Float tolerance,
-    GFxDisplayContext &renderInfo,
-    GFxScale9GridInfo* s9g) const;
-
-    virtual void PreTessellate(Float masterScale, const GFxRenderConfig& config);
-
-    virtual const GFxFillStyle* GetFillStyles(UInt* stylesNumArg) const
-    {
-        *stylesNumArg = (UInt)FillStyles.size();
-        return ((UInt)FillStyles.size() > 0) ? &FillStyles[0] : NULL;
-    }
-    virtual const GFxLineStyle* GetLineStyles(UInt* stylesNumArg) const
-    {
-        *stylesNumArg = (UInt)LineStyles.size();
-        return ((UInt)LineStyles.size() > 0) ? &LineStyles[0] : NULL;
-    }
-    virtual void GetFillAndLineStyles(const GFxFillStyle** pfillStylesArg, UInt* fillStylesNumArg,
-    const GFxLineStyle** plineStylesArg, UInt* lineStylesNumArg) const
-    {
-        *fillStylesNumArg = (UInt)FillStyles.size();
-        *lineStylesNumArg = (UInt)LineStyles.size();
-        *pfillStylesArg = ((UInt)FillStyles.size() > 0) ? &FillStyles[0] : NULL;
-        *plineStylesArg = ((UInt)LineStyles.size() > 0) ? &LineStyles[0] : NULL;
-    }
-    virtual void GetFillAndLineStyles(GFxDisplayParams* paramsArg) const
-    {
-        paramsArg->FillStylesNum = (UInt)FillStyles.size();
-        paramsArg->LineStylesNum = (UInt)LineStyles.size();
-        paramsArg->pFillStyles = (paramsArg->FillStylesNum > 0) ? &FillStyles[0] : NULL;
-        paramsArg->pLineStyles = (paramsArg->LineStylesNum > 0) ? &LineStyles[0] : NULL;
-    }
-
-    virtual MeshSetPtrArray* GetCachedMeshesS9G();
-
-    void SetToImage(GFxImageResource *pimage, bool bilinear);
-
-    UInt AddFillStyle(const GFxFillStyle& styleArg)
-    {
-        SetValidHitResultFlag(false);
-        FillStyles.push_back(styleArg);
-        return (UInt)FillStyles.size();
-    }
-
-    UInt GetNumFillStyles() const { return (UInt)FillStyles.size(); }
-    const GFxFillStyle& GetLastFillStyle() const { return FillStyles[FillStyles.size() - 1]; }
-    GFxFillStyle& GetLastFillStyle() { return FillStyles[FillStyles.size() - 1]; }
-
-    UInt AddLineStyle(const GFxLineStyle& styleArg)
-    {
-        SetValidHitResultFlag(false);
-        LineStyles.push_back(styleArg);
-        return (UInt)LineStyles.size();
-    }
-
-    UInt GetNumLineStyles() const { return (UInt)LineStyles.size(); }
-    const GFxLineStyle& GetLastLineStyle() const { return LineStyles[LineStyles.size() - 1]; }
-    GFxLineStyle& GetLastLineStyle() { return LineStyles[LineStyles.size() - 1]; }
-
-    bool IsEmpty() const
-    {
-        return FillStyles.size() == 0 && LineStyles.size() == 0;
-    }
-
-    protected:
-
-    virtual void SetMaxStrokeExtent(Float mArg) { MaxStrokeExtent = mArg; }
-    virtual Float GetMaxStrokeExtent() const { return MaxStrokeExtent; }
-    protected:
-    MeshSetPtrArray* pCachedMeshesS9g;
-    GFxPathAllocator PathAllocator;
-    GFxFillStyleArray FillStyles;
-    GFxLineStyleArray LineStyles;
-    Float MaxStrokeExtent;
-    GRectF RectBound;
 };
 
 #endif

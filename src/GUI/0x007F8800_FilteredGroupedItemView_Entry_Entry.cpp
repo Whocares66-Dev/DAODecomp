@@ -60,7 +60,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<MapType, 
 public:
 	SmartObject();
 	virtual Messages::ClassInfo* GetClassInfo();
-	virtual void* Clone();
+	virtual Messages::MessageObserver* Clone();
 	virtual int RegisterClass();
 	virtual ~SmartObject();
 };

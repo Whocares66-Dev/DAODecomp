@@ -4,6 +4,7 @@
 #include "gfx/GFxGlyphCache.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxFont.h"
 
 // FUNCTION: 0x009DEEE0

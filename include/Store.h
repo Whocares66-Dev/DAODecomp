@@ -29,11 +29,10 @@ public:
     virtual void RestoreState();  // override slot 86, 0x005BDCF0
     virtual void Update();  // override slot 87, 0x005BDCF0
     // virtual ClassInfo* GetClassInfo();  // override slot 0 of the table at +24, 0x007EBCE0 (not declared: secondary table)
-    // virtual void* Clone();  // override slot 1 of the table at +24, 0x007ED7D0 (not declared: secondary table)
+    virtual Store* Clone();  // covariant: Clone 0x007ED7D0 is the return adjuster (slot 1 of the table at +24), the body is 0x007ED2D0 (CloneObject, slot 5)
     // virtual int RegisterClass();  // override slot 2 of the table at +24, 0x007ED810 (not declared: secondary table)
     // virtual void RegisterMessageHandlers();  // override slot 3 of the table at +24, 0x007ED7E0 (not declared: secondary table)
     // virtual ~Store();  // override slot 4 of the table at +24, 0x007EBCA0 (not declared: secondary table)
-    // virtual void* CloneObject();  // new slot 5 of the table at +24, 0x007ED2D0 (not declared: secondary table)
     // virtual ~Store();  // override slot 2 of the table at +32, 0x007EBCC0 (not declared: secondary table)
     // virtual ~Store();  // override slot 1 of the table at +52, 0x007EBC90 (not declared: secondary table)
     // virtual ~Store();  // override slot 0 of the table at +56, 0x007EBCB0 (not declared: secondary table)

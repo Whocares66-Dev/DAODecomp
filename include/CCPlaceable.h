@@ -76,7 +76,7 @@ public:
     virtual void SetGlow(int param_1);                                   // slot 110, 0x0074BD00
     // the message-receiver slots (table +0x18)
     virtual Messages::ClassInfo* GetClassInfo();                         // 0x00750EB0
-    virtual void* Clone();                                               // 0x007528C0
+    virtual CCPlaceable* Clone();                                               // covariant: Clone 0x007528C0 is the return adjuster (slot 1 of the table at +0x18), the body is 0x00752850 (CloneObject, slot 5)
     virtual int RegisterClass();                                         // 0x00751140
     virtual void RegisterMessageHandlers();                              // 0x00750AE0
     // own slots
@@ -92,7 +92,6 @@ public:
     virtual void SetPlotDestination(bool value);                         // 0x0069F1E0
     virtual void SetPlotGiver(bool flag);                                // 0x0074E6A0
 
-    CCPlaceable* CloneObject();                                          // 0x00752850 (slot 5 of the table at +0x18)
     static void* StaticClassInfo();                                      // 0x0074BEA0
     static unsigned int BuildSaveTemplate(void* registry);               // 0x00751C30
     static void OnModelReadyCallback(unsigned int objectId, int failed); // 0x007520E0

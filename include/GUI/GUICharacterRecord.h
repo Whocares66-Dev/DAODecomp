@@ -15,7 +15,7 @@ namespace GUI {
 class GUICharacterRecord : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0073C110
-    virtual void* Clone();  // override slot 1, 0x0073C3B0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0073C3B0
     virtual int RegisterClass();  // override slot 2, 0x0073C140
     virtual ~GUICharacterRecord();  // override slot 4, 0x0073C420
     virtual void OnShow();  // override slot 5, 0x0073C1D0

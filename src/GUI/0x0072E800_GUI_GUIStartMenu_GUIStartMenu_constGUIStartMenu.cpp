@@ -48,7 +48,7 @@ public:
 };
 class GUIStartMenu : public GUIScene {
 public:
- GUIStartMenu(const GUIStartMenu&); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone();
+ GUIStartMenu(const GUIStartMenu&); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone();
  virtual int RegisterClass(); virtual ~GUIStartMenu(); virtual void Close();
  SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data;
 };

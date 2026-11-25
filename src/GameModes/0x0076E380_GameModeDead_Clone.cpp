@@ -34,7 +34,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 
 
 // FUNCTION: 0x0076E380
-void* GameModeDead::Clone()
+SmartData::SmartObject* GameModeDead::Clone()
 {
     return new GameModeDead(*this);
 }

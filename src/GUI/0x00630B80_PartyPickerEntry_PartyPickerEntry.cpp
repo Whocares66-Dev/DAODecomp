@@ -71,7 +71,7 @@ class SmartObject : public Messages::MessageObserver, public HashPrim {
 public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     int pad0[(0x58 - 0x2C) / 4];

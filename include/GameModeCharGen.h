@@ -12,7 +12,7 @@ class GameModeCharGen : public GameMode {
 public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00719310
-    virtual void* Clone();  // override slot 1, 0x007194D0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x007194D0
     virtual int RegisterClass();  // override slot 2, 0x00719940
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00719910
     virtual ~GameModeCharGen();  // override slot 4, 0x007193A0

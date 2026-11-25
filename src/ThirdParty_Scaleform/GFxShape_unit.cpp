@@ -3,6 +3,7 @@
 #include "gfx/GFxLog.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxMesh.h"
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxPlayerImpl.h"
@@ -113,6 +114,8 @@ static GINLINE int GFx_ComputeShapeScaleKey(Float scaleArg, bool useEdgeAAArg)
     return GFx_GetFloatExponent(scaleArg) / 2 * 2;
 }
 
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 template<class ShapeDef, class PathData>
 class GFxVirtualPathIterator : public GFxShapeCharacterDef::PathsIterator
 {
@@ -230,8 +233,9 @@ const GFxLineStyle* GFxShapeCharacterDef::GetLineStyles(UInt* stylesNumArg) cons
     return NULL;
 }
 
+#endif
 // FUNCTION: 0x00944590
-void GFxShapeCharacterDef::GetFillAndLineStyles
+void GFxShapeBase::vf13_00944590
 (const GFxFillStyle** pfillStylesArg, UInt* fillStylesNumArg,
 const GFxLineStyle** plineStylesArg, UInt* lineStylesNumArg) const
 {
@@ -242,7 +246,7 @@ const GFxLineStyle** plineStylesArg, UInt* lineStylesNumArg) const
 }
 
 // FUNCTION: 0x009445C0
-void GFxShapeCharacterDef::GetFillAndLineStyles(GFxDisplayParams* paramsArg) const
+void GFxShapeBase::vf12_009445C0(GFxDisplayParams* paramsArg) const
 {
     paramsArg->pFillStyles = NULL;
     paramsArg->pLineStyles = NULL;
@@ -250,11 +254,14 @@ void GFxShapeCharacterDef::GetFillAndLineStyles(GFxDisplayParams* paramsArg) con
     paramsArg->LineStylesNum = 0;
 }
 
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 GRectF GFxShapeCharacterDef::GetBoundsLocal() const
 {
     return Bound;
 }
 
+#endif
 // FUNCTION: 0x00945FA0
 void GFxShapeCharacterDef::ApplyScale9Grid(GCompoundShape* shapeArg,
 const GFxScale9GridInfo& sgArg)
@@ -267,6 +274,8 @@ const GFxScale9GridInfo& sgArg)
     }
 }
 
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 void GFxShapeCharacterDef::Display(GFxDisplayContext &contextArg, GFxCharacter* instArg, StackData stackdataArg)
 {
     GFxDisplayParams aramsVar(contextArg, stackdataArg.stackMatrix, stackdataArg.stackColor, instArg->GetActiveBlendMode());
@@ -836,6 +845,7 @@ void GFxShapeCharacterDef::MakeCompoundShapeImpl(GCompoundShape *cs, Float toler
         it.AddForTessellation(cs);
     }
 }
+#endif
 
 // FUNCTION: 0x00944840
 static UInt32 GFx_ComputeBernsteinHash(const void* bufArg, UInt sizeArg, UInt32 seedArg = 5381)
@@ -850,6 +860,8 @@ static UInt32 GFx_ComputeBernsteinHash(const void* bufArg, UInt sizeArg, UInt32 
     return hashVar;
 }
 
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 template<class PathData>
 UInt32 GFxShapeCharacterDef::ComputeGeometryHashImpl() const
 {
@@ -1007,6 +1019,7 @@ int GFxShapeCharacterDef::GetTexture9GridStyle(const GCompoundShape& csArg) cons
     }
     return styleIdxVar;
 }
+#endif
 
 // FUNCTION: 0x00944860
 GFxPathAllocator::GFxPathAllocator(UInt ageSizeArg) :
@@ -1440,6 +1453,8 @@ void GFxPathPacker::ClosePath()
     }
 }
 
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 bool GFxConstShapeNoStylesDef::DefPointTestLocal(const GPointF &ptArg,
 bool testShapeArg,
 const GFxCharacter* instArg) const
@@ -1499,6 +1514,7 @@ void GFxConstShapeNoStylesDef::Read(GFxLoadProcess* pArg, GFxTagType tagTypeArg,
     Read(pArg, tagTypeArg, lenInBytesArg, withStyleArg, NULL, NULL);
 }
 
+#endif
 // FUNCTION: 0x009449D0
 static UByte* GFx_WriteUInt(UByte* pArg, UInt valueArg, UInt szArg)
 {
@@ -1521,6 +1537,10 @@ static UInt GFx_ReadUInt(const UByte* pArg, UInt szArg)
     return resVar;
 }
 
+// The two helpers above are used by the set-aside bodies below; these two callers keep them compiled (as separate functions, as in the exe) until those return.
+
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 void GFxConstShapeNoStylesDef::Read(GFxLoadProcess* pArg, GFxTagType tagTypeArg, UInt lenInBytesArg, bool withStyleArg,
 GFxFillStyleArray* fillStylesArg, GFxLineStyleArray* lineStylesArg)
 {
@@ -2246,6 +2266,7 @@ Sfactor((defArg->GetFlags() & GFxShapeCharacterDef::Flags_Sfactor20) ? 1.0f/20.0
     Fill0 = Fill1 = Line = 0;
     ReadNextEdge();
 }
+#endif
 
 GFxSwfPathData::PathsIterator::PathsIterator(const GFxSwfPathData::PathsIterator& pArg) :
 Stream(pArg.Stream), Fill0(pArg.Fill0), Fill1(pArg.Fill1), Line(pArg.Line), Record(pArg.Record),
@@ -2643,6 +2664,8 @@ void GFxSwfPathData::GetShapeAndPathCounts(const UByte* pathsArg, UInt* shapesCn
     *pathsCntArg = GFx_ReadUInt(cntsVar, geomCntInBytesVar);
 }
 
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 GFxShapeNoStylesDef::GFxShapeNoStylesDef(UInt ageSizeArg) :
 PathAllocator(ageSizeArg)
 {
@@ -2842,6 +2865,7 @@ void GFxShapeWithStylesDef::PreTessellate(Float masterScaleArg, const GFxRenderC
 {
     PreTessellateImpl<GFxPathData>(masterScaleArg, configArg, MaxStrokeExtent);
 }
+#endif
 
 // FUNCTION: 0x00946AB0
 GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator& athIterArg)
@@ -3047,6 +3071,8 @@ void GFxPathData::EdgesIterator::GetPlainEdge(PlainEdge* edgeArg)
     }
 }
 
+// The classes below are the older SDK layout (GFxShapeCharacterDef with 27 slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its derived classes, GFxShapeCharacterDef being a resource wrapping a GFxShapeWithStyles. Kept for the decompilation of those functions, not compiled.
+#if 0
 GFxPathData::PathsIterator::PathsIterator(const GFxShapeCharacterDef* defArg) :
 pShapeDef(static_cast<const GFxShapeNoStylesDef*>(defArg)),
 CurPathsPtr(pShapeDef->GetNativePathData()->pPaths), Paths(*pShapeDef->GetNativePathData()),
@@ -3054,6 +3080,7 @@ CurIndex(0), Count(pShapeDef->GetNativePathData()->PathsCount),
 Sfactor((defArg->GetFlags() & GFxShapeCharacterDef::Flags_Sfactor20) ? 1.0f/20.0f : 1.0f)
 {
 }
+#endif
 
 // FUNCTION: 0x0094A320
 void GFxPathData::PathsIterator::AddForTessellation(GCompoundShape *csArg)

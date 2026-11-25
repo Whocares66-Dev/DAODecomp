@@ -65,7 +65,7 @@ class Orders;
 class GameModeController : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();

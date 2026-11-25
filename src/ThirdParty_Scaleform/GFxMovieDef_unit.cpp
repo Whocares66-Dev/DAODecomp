@@ -11,6 +11,7 @@
 #include "gfx/GFxFontManager.h"
 
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 
 #define GFX_FONTLIB_IMPORT_KEY "gfxfontlib.swf"
 
@@ -249,7 +250,7 @@ UInt fileLengthArg, GFxImageResource *imageResourceArg, bool bilinearArg)
 
     AddResource(GFxResourceId(CharId_ImageMovieDef_ImageResource), imageResourceArg);
 
-    GPtr<GFxShapeWithStylesDef> shapeDefVar = *new GFxShapeWithStylesDef();
+    GPtr<GFxShapeCharacterDef> shapeDefVar = *new GFxShapeCharacterDef();
     shapeDefVar->SetToImage(imageResourceArg, bilinearArg);
     AddCharacter(GFxResourceId(CharId_ImageMovieDef_ShapeDef), shapeDefVar);
 

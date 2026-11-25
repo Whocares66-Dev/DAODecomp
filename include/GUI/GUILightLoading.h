@@ -10,7 +10,7 @@ namespace GUI {
 class GUILightLoading : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x007283C0
-    virtual void* Clone();  // override slot 1, 0x007288E0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x007288E0
     virtual int RegisterClass();  // override slot 2, 0x00728530
     virtual ~GUILightLoading();  // override slot 4, 0x007283F0
     // virtual ~GUILightLoading();  // override slot 2 of the table at +8, 0x00728290 (not declared: secondary table)

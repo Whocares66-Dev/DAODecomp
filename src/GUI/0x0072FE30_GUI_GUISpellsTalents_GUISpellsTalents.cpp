@@ -17,7 +17,7 @@ public:
     virtual void* Close();
     virtual void* Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
@@ -33,7 +33,7 @@ public:
     };
     static ClassNode s_classInfo;
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual ~GUISpellsTalents();
     virtual void* OnShow();

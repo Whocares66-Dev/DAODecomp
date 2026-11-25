@@ -36,7 +36,7 @@ public:
 
 
 // FUNCTION: 0x0072C180
-void* GUI::GUITournamentScoreboard::Clone()
+SmartData::SmartObject* GUI::GUITournamentScoreboard::Clone()
 {
     return new GUITournamentScoreboard(*this);
 }

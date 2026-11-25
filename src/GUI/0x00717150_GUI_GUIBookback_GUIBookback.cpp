@@ -34,7 +34,7 @@ class SmartObject : public Messages::MessageObserver, public ObjectAttribute { p
 }
 namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: virtual ~GUIScene(); virtual void OnNotify(void*); char unk2C[0xC0-0x2C]; };
-class GUIBookback : public GUIScene { public: virtual ~GUIBookback(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<bool> attr0C0; SmartData::Attribute<bool> attr0D0; };
+class GUIBookback : public GUIScene { public: virtual ~GUIBookback(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); SmartData::Attribute<bool> attr0C0; SmartData::Attribute<bool> attr0D0; };
 }
 // FUNCTION: 0x00717150
 GUI::GUIBookback::~GUIBookback() {}

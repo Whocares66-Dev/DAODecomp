@@ -15,8 +15,8 @@
 // - SEffectsHolder table (+0xCC): Get 8, GetObjectType 9, RunEventScript 10, GetObjectTimer 11, CreateVisualForEffect 15,
 //   CreateVisual 16, RemoveVfx 17 (and slot 2, 0x00689A90 returning effectList: EffectsHolder::vf08, see above).
 // - SmartObject table (+0xD4): GetClassInfo 0, Clone 1, RegisterClass 2, RegisterMessageHandlers 3, destructor 4, and
-//   slot 5, CCArea::CloneArea 0x0068CA40. SmartData/SmartObject.h does not declare a sixth slot of its own table yet,
-//   so CloneArea is not declared here (declared, it would become a new slot 29 of the primary table instead).
+//   slot 5, CCArea::CloneArea 0x0068CA40: the covariant Clone (CCArea* Clone, below): Clone 0x0068CAC0 is the compiler
+//   return adjuster in slot 1, the body is CloneArea in slot 5.
 //
 // Data members: the ones matched code proves and uses, at their offsets; the bytes between stay padding until a
 // function proves them (dev: tools/classview.py CCArea lists every member seen so far).
@@ -111,6 +111,7 @@ public:
     // slot 3 of the SmartObject table at +0xD4 (CCArea::vftable_at_d4); 0x0067F9E0 calls the handler registration
     // with MessageRegistry::Get() in ecx
     virtual void RegisterMessageHandlers();  // 0x0067F9E0
+    virtual CCArea* Clone();  // covariant, see the SmartObject table above
     static PooledVfx s_emptyPooledVfx;  // 0x00C34D50: StopVfxByKey 0x0067D110's out-of-range element of pooledVfx
     void DestroyAllMobileObjects();  // 0x0067FB90
     void DestroyMobileObject(unsigned int id);  // 0x0067FB20

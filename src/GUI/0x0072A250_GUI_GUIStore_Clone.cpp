@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x0072A250
-void* GUI::GUIStore::Clone()
+SmartData::SmartObject* GUI::GUIStore::Clone()
 {
     return new GUIStore(*this);
 }

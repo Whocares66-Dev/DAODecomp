@@ -3,6 +3,7 @@
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLog.h"
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GMath.h"
 #include "gfx/GStd.h"
 #include "gfx/GFile.h"
@@ -164,7 +165,7 @@ void GFxFontData::Read(GFxLoadProcess* pArg, const GFxTagInfo& tagInfoArg)
                 else
                 shapeDataLenVar = tagInfoArg.TagDataOffset + tagInfoArg.TagLength - newPosVar;
 
-                GPtr<GFxConstShapeNoStylesDef> sVar = *new GFxConstShapeNoStylesDef;
+                GPtr<GFxConstShapeNoStyles> sVar = *new GFxConstShapeNoStyles;
                 sVar->Read(pArg, GFxTag_DefineShape, (UInt)shapeDataLenVar, false);
 
                 Glyphs[iVar] = sVar;
@@ -285,7 +286,7 @@ void GFxFontData::Read(GFxLoadProcess* pArg, const GFxTagInfo& tagInfoArg)
                 shapeDataLenVar = fontCodeOffsetVar - offsetsVar[iVar];
                 GASSERT(shapeDataLenVar >= 0);
 
-                GPtr<GFxConstShapeNoStylesDef> sVar = *new GFxConstShapeNoStylesDef;
+                GPtr<GFxConstShapeNoStyles> sVar = *new GFxConstShapeNoStyles;
                 sVar->Read(pArg, fontGlyphShapeTagVar, (UInt)shapeDataLenVar, false);
 
                 Glyphs[iVar] = sVar;

@@ -43,10 +43,9 @@ public:
     virtual ~CCParty();  // slot 0, 0x0063BF40
     virtual void* GetItemContainer();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual CCParty* Clone();  // covariant: Clone 0x0063A3B0 is the return adjuster (slot 1 of the table at +0x18), the body is 0x0063A240 (CloneObject, slot 5)
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();  // override slot 3 of the table at +24, matched, 0x0063B830
-    void* CloneObject();  // 0x0063A240: slot 5 of the table at +0x18 (MessageReceiver's; no header declares that slot, so not virtual here, as in CCItem/CCPlaceable)
     virtual void OnNotify(void* message);  // Observer slot 0 (table at +0x20 0x00B05E58), 0x00639F80 (library: CCParty::OnNotify)
     virtual void* FindItemByTag(void* tag);  // override slot 1 of the table at +112, matched, 0x0062EC80
     virtual void SendInventoryFullTelemetry(bool* added);

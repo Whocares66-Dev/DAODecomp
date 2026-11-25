@@ -5,6 +5,7 @@
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxFontCacheManager.h"
 #include "gfx/GFxTextLineBuffer.h"
+#include "gfx/GFxShapeCharacterDef.h"
 
 #ifdef GFC_BUILD_DEBUG
 

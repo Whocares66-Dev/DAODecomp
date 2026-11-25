@@ -70,7 +70,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     SmartObject();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -86,7 +86,7 @@ class PRCGUIShared : public SmartData::SmartObject {
 public:
     PRCGUIShared();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~PRCGUIShared();

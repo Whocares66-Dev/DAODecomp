@@ -66,7 +66,7 @@ class GameModeFlyCam : public GameMode {
 public:
     GameModeFlyCam(int a, void* b);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual void* RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeFlyCam();

@@ -15,7 +15,7 @@
 #include "IGUISystem.h"
 
 // FUNCTION: 0x00402B90
-void* IGUISystem::Clone()
+SmartData::SmartObject* IGUISystem::Clone()
 {
     return new IGUISystem();
 }

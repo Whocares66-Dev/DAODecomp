@@ -16,7 +16,7 @@ namespace GUI {
 class GUIJournal : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00708080
-    virtual void* Clone();  // override slot 1, 0x00708360
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00708360
     virtual int RegisterClass();  // override slot 2, 0x007080B0
     virtual ~GUIJournal();  // override slot 4, 0x007083D0
     virtual void OnShow();  // override slot 5, 0x00708280

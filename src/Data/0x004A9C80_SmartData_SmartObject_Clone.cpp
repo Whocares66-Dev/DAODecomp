@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x004A9C80
-void* SmartData::SmartObject::Clone()
+SmartData::SmartObject* SmartData::SmartObject::Clone()
 {
     return new SmartObject(*this);
 }

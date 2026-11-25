@@ -24,7 +24,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
@@ -39,7 +39,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
@@ -51,7 +51,7 @@ class GUIMainMenu : public GUI::GUIScene {
 public:
     GUIMainMenu(const GUIMainMenu& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIMainMenu();
@@ -61,7 +61,7 @@ public:
 }
 
 // FUNCTION: 0x0072E1D0
-void* GUI::GUIMainMenu::Clone()
+Messages::MessageObserver* GUI::GUIMainMenu::Clone()
 {
     return new GUIMainMenu(*this);
 }

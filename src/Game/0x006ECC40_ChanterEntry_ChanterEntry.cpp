@@ -50,7 +50,7 @@ public:
     virtual bool SetFromAttribute(void*);
     virtual void* CreateMemberIterator();
 };
-class SmartObject : public Messages::MessageObserver, public Attribute<Map,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<Map,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
 }
 class ChanterEntry : public SmartData::SmartObject { public: ChanterEntry(); virtual ~ChanterEntry(); SmartData::Attribute<TlkString> name, journalText; SmartData::Attribute<bool> accepted; SmartData::Attribute<ECBase::ECString> plotRef; int acceptFlag; SmartData::Attribute<ECBase::ECString> field_FC; };
 // FUNCTION: 0x006ECC40

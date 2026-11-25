@@ -11,6 +11,7 @@
 #include "GRectPacker.h"
 #include "GRasterizer.h"
 #include "GFxShape.h"
+#include "GFxShapeBase.h"
 
 class GFxFontGlyphPacker
 {
@@ -28,12 +29,12 @@ class GFxFontGlyphPacker
     struct GlyphGeometryKey
     {
         const GFxFontResource* pFont;
-        const GFxShapeCharacterDef* pShape;
+        const GFxShapeBase* pShape;       // the glyph shapes are GFxConstShapeNoStyles (0x0095DC05)
         UInt32 Hash;
 
         GlyphGeometryKey(): pFont(0), pShape(0), Hash(0) {}
         GlyphGeometryKey(const GFxFontResource* fontArg,
-        const GFxShapeCharacterDef* shapeArg,
+        const GFxShapeBase* shapeArg,
         UInt32 hashArg):
         pFont(fontArg), pShape(shapeArg), Hash(hashArg) {}
         size_t operator()(const GlyphGeometryKey& dataArg) const
@@ -45,7 +46,7 @@ class GFxFontGlyphPacker
         bool operator== (const GlyphGeometryKey& cmpWithArg) const
         {
             return pFont == cmpWithArg.pFont &&
-            pShape->IsEqualGeometry(*cmpWithArg.pShape);
+            pShape->vf08(*cmpWithArg.pShape);
         }
     };
 

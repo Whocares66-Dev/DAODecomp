@@ -45,7 +45,7 @@ public:
     };
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00739890
-    virtual void* Clone();  // override slot 1, 0x0073A610
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0073A610
     virtual int RegisterClass();  // override slot 2, 0x0073B400
     virtual void RegisterMessageHandlers();  // override slot 3, 0x0073B140
     virtual ~GUICharGen();  // override slot 4, 0x0073A680

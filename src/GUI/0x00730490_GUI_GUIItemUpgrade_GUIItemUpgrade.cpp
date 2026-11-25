@@ -76,7 +76,7 @@ namespace SmartData {
     class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned,IAttribute*,ECBase::ECHashParams<unsigned> >,NamedMemberLookup,InternalStorage,ObserverNotification> {
         public:
         virtual Messages::ClassInfo* GetClassInfo();
-        virtual void* Clone();
+        virtual Messages::MessageObserver* Clone();
         virtual int RegisterClass();
         virtual ~SmartObject();
         int unk2c[11];
@@ -98,7 +98,7 @@ namespace GUI {
         virtual void Close();
         virtual void Hide();
         virtual Messages::ClassInfo* GetClassInfo();
-        virtual void* Clone();
+        virtual Messages::MessageObserver* Clone();
         virtual int RegisterClass();
         virtual ~GUIScene();
         int unk58[26];

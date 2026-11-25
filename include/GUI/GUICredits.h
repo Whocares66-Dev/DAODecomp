@@ -17,7 +17,7 @@ namespace GUI {
 class GUICredits : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0071F790
-    virtual void* Clone();  // override slot 1, 0x0071F8F0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0071F8F0
     virtual int RegisterClass();  // override slot 2, 0x0071F7C0
     virtual ~GUICredits();  // override slot 4, 0x0071F960
     virtual void OnShow();  // override slot 5, 0x0071FBC0

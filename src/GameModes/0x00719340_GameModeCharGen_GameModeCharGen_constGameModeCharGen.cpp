@@ -43,7 +43,7 @@ class GameModeCharGen : public GameMode {
 public:
     GameModeCharGen(const GameModeCharGen& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeCharGen();

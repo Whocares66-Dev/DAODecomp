@@ -14,7 +14,7 @@ class Attribute : public AttrA, public AttrB { public: virtual ~Attribute(); int
 class SmartObject : public Messages::MessageObserver, public Attribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };

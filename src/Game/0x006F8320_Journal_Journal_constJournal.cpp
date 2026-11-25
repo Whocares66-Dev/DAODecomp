@@ -100,7 +100,7 @@ class Journal : public SmartData::SmartObject {
 public:
     Journal(const Journal& source);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~Journal();

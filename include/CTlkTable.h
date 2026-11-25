@@ -17,7 +17,7 @@ public:
  struct TlkEntry { TlkFile* file; Resources res; bool female; };
  static Messages::ClassInfo s_classInfo;
  CTlkTable(); CTlkTable(const CTlkTable&);
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~CTlkTable();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~CTlkTable();
  bool GetString(unsigned,ECBase::ECString*,int); bool UnloadFile(const ECBase::ECString&);
  bool HandleMessage(const RimLoadedMessage&); bool HandleMessage(const RimUnloadedMessage&);
  bool HandleMessage_RimUnloadedMessage(const RimUnloadedMessage&); void RegisterHandler_RimUnloadedMessage();

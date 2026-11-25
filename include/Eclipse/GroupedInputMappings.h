@@ -51,7 +51,7 @@ public:
     };
 
     virtual Messages::ClassInfo* GetClassInfo();  // 0x00894B70
-    virtual void* Clone();  // 0x008952A0
+    virtual SmartData::SmartObject* Clone();  // 0x008952A0
     virtual int RegisterClass();  // 0x00895310
     virtual ~GroupedInputMappings();  // slot 4, 0x00895110
 

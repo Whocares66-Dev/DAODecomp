@@ -99,7 +99,7 @@ public:
     GUILogin(const GUILogin& other);
     virtual ~GUILogin();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
 

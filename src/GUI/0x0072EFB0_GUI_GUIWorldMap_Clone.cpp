@@ -35,11 +35,11 @@ template<class T, class A, class B, class C> class Attribute : public IAttribute
     virtual double GetNumber();
     virtual void* CreateMemberIterator(); };
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
-class SmartObject : public Messages::MessageObserver, public ObjectAttribute { public: virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
+class SmartObject : public Messages::MessageObserver, public ObjectAttribute { public: virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
 }
 namespace GUI {
 class GUIScene : public SmartData::SmartObject { public: GUIScene(const GUIScene&); virtual void OnShow(); virtual void Close(); virtual void Hide(); virtual ~GUIScene(); virtual void OnNotify(void*); int pad[(0x58-sizeof(SmartData::SmartObject))/4]; };
-class GUIWorldMap : public GUIScene { public: GUIWorldMap(const GUIWorldMap& other) : GUIScene(other) {} virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GUIWorldMap(); virtual void Close(); int pad[(0xc0-sizeof(GUIScene))/4]; };
+class GUIWorldMap : public GUIScene { public: GUIWorldMap(const GUIWorldMap& other) : GUIScene(other) {} virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GUIWorldMap(); virtual void Close(); int pad[(0xc0-sizeof(GUIScene))/4]; };
 }
 // FUNCTION: 0x0072EFB0
-void* GUI::GUIWorldMap::Clone() { return new GUIWorldMap(*this); }
+Messages::MessageObserver* GUI::GUIWorldMap::Clone() { return new GUIWorldMap(*this); }

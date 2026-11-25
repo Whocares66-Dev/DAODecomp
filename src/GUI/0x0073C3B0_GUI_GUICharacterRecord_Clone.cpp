@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x0073C3B0
-void* GUI::GUICharacterRecord::Clone()
+SmartData::SmartObject* GUI::GUICharacterRecord::Clone()
 {
     return new GUICharacterRecord(this);
 }

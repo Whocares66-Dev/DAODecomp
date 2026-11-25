@@ -29,7 +29,7 @@ public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual void vf78();  // new slot 30, 0x00917480
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0068F0C0
-    virtual void* Clone();  // override slot 1, 0x00691C80
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00691C80
     virtual int RegisterClass();  // override slot 2, 0x0068F2A0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x0068F280
     virtual ~GameModeDialog();  // override slot 4, 0x0068FA50

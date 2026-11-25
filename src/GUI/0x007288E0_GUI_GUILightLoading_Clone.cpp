@@ -23,7 +23,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
@@ -38,7 +38,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* message);
@@ -50,7 +50,7 @@ class GUILightLoading : public GUI::GUIScene {
 public:
     GUILightLoading(const GUILightLoading& other) : GUIScene(other) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUILightLoading();
     int pad[(0xc0 - sizeof(GUIScene)) / 4];
@@ -58,7 +58,7 @@ public:
 }
 
 // FUNCTION: 0x007288E0
-void* GUI::GUILightLoading::Clone()
+Messages::MessageObserver* GUI::GUILightLoading::Clone()
 {
     return new GUILightLoading(*this);
 }

@@ -16,7 +16,7 @@ namespace Messages { class ClassInfo; }
 class GameModeFlyCam : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076D450
-    virtual void* Clone();  // override slot 1, 0x0076DD20
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0076DD20
     virtual int RegisterClass();  // override slot 2, 0x0076DDA0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x005BDCF0
     virtual ~GameModeFlyCam();  // override slot 4, 0x0076D480

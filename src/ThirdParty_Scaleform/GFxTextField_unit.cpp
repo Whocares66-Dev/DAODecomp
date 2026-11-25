@@ -5,6 +5,7 @@
 
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLog.h"
 #include "gfx/GFxFontResource.h"
@@ -3513,7 +3514,7 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall& fnArg, int 
             GetName().ToCStr(), idxArg);
             return;
         }
-        GPtr<GFxShapeWithStylesDef> imgShapeVar;
+        GPtr<GFxShapeWithStyles> imgShapeVar;
         Float screenWidthVar = 0, screenHeightVar = 0;
         Float origWidthVar = 0, origHeightVar = 0;
         Float baseLineXVar = 0, baseLineYVar = 0;
@@ -3525,7 +3526,7 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall& fnArg, int 
             {
                 GASBitmapData* bmpDataVar = static_cast<GASBitmapData*>(iobjVar);
                 GFxImageResource* imgResVar = bmpDataVar->GetImage();
-                imgShapeVar = *new GFxShapeWithStylesDef();
+                imgShapeVar = *new GFxShapeWithStyles(0x1FE2);
                 imgShapeVar->SetToImage(imgResVar, true);
 
                 screenWidthVar = origWidthVar = (Float)PixelsToTwips(imgResVar->GetWidth());
@@ -3675,7 +3676,7 @@ void GFxEditTextCharacter::UpdateImageSubstitution(const GASFnCall& fnArg)
                             {
                                 GASBitmapData* bmpDataVar = static_cast<GASBitmapData*>(iobjVar);
                                 GFxImageResource* imgResVar = bmpDataVar->GetImage();
-                                GPtr<GFxShapeWithStylesDef> imgShapeVar = *new GFxShapeWithStylesDef();
+                                GPtr<GFxShapeWithStyles> imgShapeVar = *new GFxShapeWithStyles(0x1FE2);
                                 imgShapeVar->SetToImage(imgResVar, true);
 
                                 imageDescVar->pImageShape = imgShapeVar;
@@ -3725,7 +3726,7 @@ void GFxEditTextCharacter::ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray
                 }
                 GFxImageResource* imgResVar = bmpDataVar->GetImage();
                 GASSERT(imgResVar);
-                GPtr<GFxShapeWithStylesDef> imgShapeVar = *new GFxShapeWithStylesDef();
+                GPtr<GFxShapeWithStyles> imgShapeVar = *new GFxShapeWithStyles(0x1FE2);
                 GASSERT(imgShapeVar);
                 imgShapeVar->SetToImage(imgResVar, true);
                 imgTagInfoVar.pTextImageDesc->pImageShape = imgShapeVar;
