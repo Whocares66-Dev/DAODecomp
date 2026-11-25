@@ -1,16 +1,7 @@
-class CGameEffect {
-public:
-    char pad0[0x24];
-    int effectType;
-    int durationType;
-    int duration;
-    int elapsed;
-    int animation;
-    int animationPriority;
-    int GetAnimation();
-    int GetAnimationPriority();
-};
+#include "CGameEffect.h"
 
+// The exe calls the getter 0x00A53690 (folded with other classes' +0x34 getters); defined here so the compiler
+// knows it keeps ecx, as the exe's caller assumes.
 int CGameEffect::GetAnimation() { return animation; }
 
 // FUNCTION: 0x00A65380

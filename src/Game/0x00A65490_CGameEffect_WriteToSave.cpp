@@ -11,41 +11,13 @@ public:
     int WriteFieldDWORD(void* structRef, unsigned int value, const char* label);
 };
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef);
-};
-
 struct Triple {
     int x, y, z;
 };
 
 #include "Stub.h"
 
-class CGameEffect {
-public:
-    char pad0[0x20];
-    int id;
-    int effectType;
-    int durationType;
-    int duration;
-    int elapsed;
-    int unk34;
-    int unk38;
-    int unk3C;
-    int creatorId;
-    int abilityId;
-    int unk48;
-    int unk4C;
-    int unk50;
-    CDataArrays engineParams;
-    int vfxHandle;
-    int aoeObjectId;
-
-    void WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef);
-    int GetAnimationPriority();
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A65490
 void CGameEffect::WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef)

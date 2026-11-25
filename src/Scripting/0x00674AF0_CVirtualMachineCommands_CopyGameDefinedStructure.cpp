@@ -16,16 +16,7 @@ public:
     int pad[0x50 / 4];
 };
 
-
-class CGameEffect {
-public:
-    CGameEffect(const CGameEffect& other);
-    int pad[0x7c / 4];
-};
-
-
-
-
+#include "CGameEffect.h"
 
 class CAIMaster {
 public:
@@ -40,7 +31,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
 
 class CVirtualMachineCommands {
 public:

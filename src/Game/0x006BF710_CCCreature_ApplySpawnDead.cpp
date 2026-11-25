@@ -152,7 +152,7 @@ bool CCCreature::ApplySpawnDead()
                 unsigned int id = effects.Get();
                 eff->SetCreator(id);
                 eff->durationType = 3;
-                static_cast<EffectFlags::CDataArrays*>(&eff->arrays)->SetFlag(4, 1);
+                static_cast<EffectFlags::CDataArrays*>(&eff->engineParams)->SetFlag(4, 1);
                 effects.AddEffect(eff);
                 effects.SEffectsHolder_OnDeath();
             }

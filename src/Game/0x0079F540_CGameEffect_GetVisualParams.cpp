@@ -1,34 +1,19 @@
 // Candidate for 0x0079F540 CGameEffect::GetVisualParams. Check: python tools/daocheck.py <this file>
 
-#include "VisualEffectParams.h"  // verified class header (tools/adopt.py)
-class CDataArrays {
-public:
-    int GetInteger(unsigned int index);
-    float GetFloat(unsigned int index);
-    void* GetVector(unsigned int index);
-};
+#include "VisualEffectParams.h"
+#include "Math/VectorUA4f.h"
 
-class Vector4f {
-public:
-    float x, y, z, w;
-    void* SetFromVector3W(void* xyz, float w);
-};
 
-class CGameEffect {
-public:
-    char pad0[0x54];
-    CDataArrays arrays;
-    static void __stdcall GetVisualParams(CGameEffect* self, VisualEffectParams* param_2, int* param_3);
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x0079F540
-void __stdcall CGameEffect::GetVisualParams(CGameEffect* self, VisualEffectParams* param_2, int* param_3)
+void CGameEffect::GetVisualParams(CGameEffect* self, VisualEffectParams* param_2, int* param_3)
 {
-    CDataArrays* a = &self->arrays;
+    CDataArrays* a = &self->engineParams;
     if (a->GetInteger(4) != 0) {
-        Vector4f local;
+        float local[4];
         float w = 1.0f;
-        void* t = local.SetFromVector3W(a->GetVector(3), w);
+        void* t = ((Math::VectorUA4f*)local)->SetFromVector3W((const float*)a->GetVector(3), w);
         param_2->SetTint(t);
     }
     float s = a->GetFloat(3);

@@ -11,9 +11,7 @@
 #undef CCItem
 // These helpers have independent legacy declarations in this translation unit.
 #define vector EffectVector
-#define CDataArrays EffectDataArrays
 #include "SEffectsHolder.h"
-#undef CDataArrays
 #undef vector
 class CCCreature; class CCItem; class Equipment; class CCCreatureStats; class CAppearance;
 namespace SmartData { template<class T> class Attribute { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void Changed(); T Get(); int pad[3]; }; }
@@ -23,8 +21,7 @@ class Equipment { public: char pad[0x24]; SlotItemLocation slots; };
 class CCCreatureStats { public: void ApplyItemStats(void*,float); void ReapplyPassivesForCondition(); };
 class CAppearance { public: void SetSlotFromItem(unsigned,const void*); };
 class CCObject { public: int IsEventEnabled(unsigned); };
-class CDataArrays { public: void SetObject(int,unsigned); void SetInteger(int,int); };
-class CScriptEvent: public CDataArrays { public: char pad[0x20]; int type; unsigned creator; char pad2[0x28]; CScriptEvent(); };
+class CScriptEvent: public CDataArrays { public: int type; unsigned creator; char pad2[0x28]; CScriptEvent(); };
 class AIMaster { public: void DeliverNow(unsigned,unsigned,int,CScriptEvent*); };
 class CCParty { public: unsigned GetHero(); char pad[0x4aa]; bool unk4AA; };
 class CClientExoApp { public: char pad[0x1ac]; AIMaster* ai; CCParty* GetParty(); CCCreature* GetCreatureById(unsigned); };

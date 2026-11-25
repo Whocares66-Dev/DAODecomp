@@ -24,13 +24,7 @@ public:
     int GetListElement(unsigned int* outStruct, unsigned int* list, unsigned int index);
 };
 
-class CGameEffect {
-public:
-    char pad[0x78];
-    CGameEffect(int flag);
-    virtual ~CGameEffect();
-    void ReadFromSave(CResGFF* resGff, unsigned int* parentStruct, Gff4::BlockRef* blockRef);
-};
+#include "CGameEffect.h"
 
 class EffectList {
 public:
@@ -80,7 +74,7 @@ void EffectList::ReadFromSave(CResGFF* resGff, unsigned int* parentStruct, Gff4:
                     emptyBlock.a = 0;
                     emptyBlock.pad[0] = 0;
                     emptyBlock.pad[1] = 0;
-                    effect->ReadFromSave(resGff, &elem, &emptyBlock);
+                    effect->ReadFromSave(resGff, (unsigned int)&elem, &emptyBlock);
                     AddEffect(effect);
                     index = index + 1;
                 } while (index < resGff->GetListCount(list));

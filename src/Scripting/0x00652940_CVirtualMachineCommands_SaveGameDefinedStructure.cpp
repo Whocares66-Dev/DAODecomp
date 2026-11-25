@@ -13,14 +13,7 @@ public:
     int WriteToResGFF(void* resGff, unsigned int structId);
 };
 
-
-
-
-
-class CGameEffect {
-public:
-    void WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef);
-};
+#include "CGameEffect.h"
 
 class CVirtualMachineCommands {
 public:

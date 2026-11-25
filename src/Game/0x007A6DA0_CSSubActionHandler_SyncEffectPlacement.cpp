@@ -2,18 +2,7 @@
 #include <xmmintrin.h>
 #include "SyncAlign.h"  // verified class header (tools/adopt.py)
 
-class CGameEffect {
-public:
-    bool IsHolderCreator(CGameEffect* effect);
-    int SyncPartner(CGameEffect* effect);
-};
-
-class CDataArrays {
-public:
-    Vector3* GetVector(unsigned int index);
-    int GetInteger(unsigned int index);
-    float GetFloat(unsigned int index);
-};
+#include "CGameEffect.h"
 
 class CSSubActionHandler {
 public:

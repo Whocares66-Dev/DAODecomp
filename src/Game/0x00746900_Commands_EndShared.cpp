@@ -10,12 +10,7 @@
 #include "CastRecord.h"
 #include "AttackRecord.h"
 #undef GetObject
-// The effects header's minimal vector predates the standard library declaration.
-#define vector EffectsVector
-#define GetFlag GetObject
 #include "SEffectsHolder.h"
-#undef GetFlag
-#undef vector
 
 class CCCreature;
 class CCommand;

@@ -1,10 +1,7 @@
 // Candidate for 0x00651830 EffectMatcher::IgnoreDeathIs. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CGameEffect {
-public:
-    int GetIgnoreDeath();
-};
+#include "CGameEffect.h"
 
 class EffectMatcher {
 public:

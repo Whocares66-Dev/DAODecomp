@@ -6,11 +6,8 @@
 #include <intrin.h>
 #include "Messages/IObservable.h"  // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-class CDataArrays { public: int GetFlag(unsigned int); void SetInteger(int, int); };
-class CGameEffect : public CDataArrays { public:
- CGameEffect(int); void SetCreator(int);
- char pad0[0x28 - sizeof(CDataArrays)]; int durationType; char pad1[0x1c]; int invalid; char pad2[8]; CDataArrays arrays; char pad3[0x7c - 0x55];
-};
+#include "CGameEffect.h"
+
 #include "Stub.h"
 class EffectList : public Stub { public: EffectList(); int data[5]; void WriteToSave(void*); void ReadFromSave(void*,void*,void*); void CollectEffectsMatchingPattern(void*,void*); };
 namespace std { template<class T> class vector { public:
@@ -72,7 +69,6 @@ public:
     virtual void ReadFromSave(void* a, void* b, void* c);  // new slot 33, matched, 0x0079F220
     virtual ~SEffectsHolder();
 
-
     void WriteToSave(void* saveStruct);
     SEffectsHolder();
     bool HasTopDeathEffect(bool requireFlag3);
@@ -84,8 +80,6 @@ public:
     void RemoveEffectById(int effectId);
     int AddEffect(void* effect);
 };
-
-
 
 namespace SmartData { class NoMemberLookup; class InternalStorage; class ObserverNotification; }
 
@@ -338,7 +332,6 @@ public:
     unsigned char registeredInWorld;
     char pad_432[0xE];
 };
-
 
 // A member registered under its name: the name hashed, the member added, its name recorded. Called with a literal,
 // so the name is a temporary bound to the reference (the original has no /GS buffer cookie for it).

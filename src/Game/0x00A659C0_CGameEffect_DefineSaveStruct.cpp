@@ -6,7 +6,6 @@
 // Complete the vector specialization's out-of-line cleanup declaration.
 #include "Gff4/Template.h"
 
-
 struct FieldArgument {
     unsigned int value;
     FieldArgument(unsigned int v) : value(v) {}
@@ -23,15 +22,7 @@ public:
     }
 };
 
-class CDataArrays {
-public:
-    static unsigned int __cdecl DefineSaveStruct(void* templateSet);
-};
-
-class CGameEffect : public CDataArrays {
-public:
-    static unsigned int __cdecl DefineSaveStruct(void* templateSet);
-};
+#include "CGameEffect.h"
 
 // FUNCTION: 0x00A659C0
 unsigned int __cdecl CGameEffect::DefineSaveStruct(void* templateSet)

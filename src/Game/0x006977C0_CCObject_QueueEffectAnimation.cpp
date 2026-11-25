@@ -1,9 +1,5 @@
-class CGameEffect {
-public:
-    char pad0[0x28];
-    int field28;
-    int GetAnimationPriority();
-};
+
+#include "CGameEffect.h"
 
 #include "Stub.h"
 
@@ -24,7 +20,7 @@ void CCObject::QueueEffectAnimation(CGameEffect* param_2)
     }
     CGameEffect* e = (CGameEffect*)effectList->GetDword_0x0();
     bool bl;
-    if (e != 0 && (bl = true, param_2->field28 == 1) && param_2->GetAnimationPriority() >= e->GetAnimationPriority()) {
+    if (e != 0 && (bl = true, param_2->durationType == 1) && param_2->GetAnimationPriority() >= e->GetAnimationPriority()) {
     } else {
         bl = false;
     }
