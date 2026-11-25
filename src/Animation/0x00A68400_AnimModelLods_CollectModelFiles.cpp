@@ -1,21 +1,13 @@
-// Candidate for 0x00A68400 AnimModelLods::CollectModelFiles.
-
-class AnimModelLods {
-public:
-    char pad0[0xb4];
-    int unkB4;
-    void CollectModelFilesForLevel(void* modelNames, unsigned int level, void* outFileNames, void* outHashes);
-    void CollectModelFiles(void* modelNames);
-};
+#include "AnimModelLods.h"
 
 // FUNCTION: 0x00A68400
-void AnimModelLods::CollectModelFiles(void* modelNames)
+void AnimModelLods::CollectModelFiles(ECBase::ECDynArray<ECBase::ECString>* modelNames)
 {
     unsigned int level = 0;
-    char* outFileNames = pad0 + 0x34;
+    ECBase::ECDynArray<ECBase::ECString>* outFileNames = lodNames;
     do {
-        CollectModelFilesForLevel(modelNames, level, outFileNames, outFileNames + 0x40);
+        CollectModelFilesForLevel(modelNames, level, outFileNames, (ECBase::ECDynArray<unsigned int>*)(outFileNames + 4));
         level = level + 1;
-        outFileNames = outFileNames + 0x10;
+        outFileNames = outFileNames + 1;
     } while (level <= 3);
 }

@@ -1,14 +1,8 @@
+#include "AnimModelLods.h"
 #include "AnimModelLod.h"  // verified class header (tools/adopt.py)
 
 __forceinline bool IsFlag1(const AnimModelLod* lod) { return ((lod->flags >> 1) & 1) != 0; }
 __forceinline bool IsFlag2(const AnimModelLod* lod) { return ((lod->flags >> 2) & 1) != 0; }
-
-class AnimModelLods {
-public:
-    char pad0[0xb8];
-    AnimModelLod* lodSlots[4];
-    void ReleaseCurrentLodsInMask(unsigned int levelMask);
-};
 
 // FUNCTION: 0x00A67A20
 void AnimModelLods::ReleaseCurrentLodsInMask(unsigned int levelMask)
