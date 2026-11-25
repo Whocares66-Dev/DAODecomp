@@ -1,35 +1,24 @@
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-
+#include "Physics/PhysicsScene.h"
 #include "Stub.h"
 
 namespace Physics {
 class PhysicsManager {
 public:
-    virtual void Slot0();
-    virtual void Slot1();
+    virtual void unk0();
+    virtual void unk1();
     virtual bool Lock(bool wait);
     virtual void Unlock();
-    static PhysicsManager* Get();
-};
-
-class PhysicsScene {
-public:
-    char pad0[4];
-    Multithreading::Mutex mutex;   // +0x04
-    char pad1[0xC4 - 0x24];
-    Stub triggerReport;  // +0xC4
-    void SetTriggerReport(int value);
+    static PhysicsManager* Get();  // 0x00819550
 };
 }
 
 // FUNCTION: 0x008224F0
-namespace Physics {
-void PhysicsScene::SetTriggerReport(int value)
+void Physics::PhysicsScene::SetTriggerReport(int value)
 {
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
-    triggerReport.SetDword_0x4(value);
+    // the handler at +4, through the folded dword setter Stub::SetDword_0x4
+    ((Stub*)&triggerReport)->SetDword_0x4(value);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
-}
 }

@@ -36,6 +36,7 @@ class PhysicsWorld;
 class PhysicsActorPairFiltering;
 class MaterialPrototype;
 class IPhysicsVariableSet;
+class RigidBodyPrototype;
 // one entry of the filter-ops stack: PushFilterOps 0x0082A150 pushes its three NxFilterOp arguments. Its destructor
 // is user-declared and empty: the scene destructor frees its scratch array of them with __ehvec_dtor over the folded
 // no-op (0x005BDCF0) before operator delete
@@ -90,6 +91,10 @@ public:
     void Simulate();  // 0x0082CCC0
     void FetchResults();  // 0x00822E20
     void AddImpulseToAllActors(float* a, float* b);  // called by PhysicsWorld::AddImpulseToAllActors 0x00837250
+    // 0x00821080: a new PhysicsActor(0, the NxScene's userData), then its Create(prototype, 0, 0, 1)
+    PhysicsActor* CreateActor(RigidBodyPrototype* prototype);
+    // 0x00822540, ret 0xC: an impulse on every dynamic, non-kinematic shape overlapping the sphere
+    void AddRadialImpulse(const float* position, float magnitude, float radius);
     void SetClothParameter(NxCloth* nxCloth, float value, int parameter);  // 0x0082C860
     void QueueObjectRelease(void* object);  // 0x00829C30
     void QueueObjectRelease(PhysicsActor* actor);

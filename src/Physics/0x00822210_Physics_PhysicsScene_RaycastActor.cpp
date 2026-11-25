@@ -1,19 +1,18 @@
 #ifndef WIN32
 #define WIN32
 #endif
-// The project stand-in header shadows the SDK's NxMat34.h; skip it in SDK includes.
-#define NxMat34 UnusedProjectNxMat34
-#include <NxMat34.h>
-#undef NxMat34
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
-#include "Physics/IPhysicsScene.h"
+
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsActor.h"
 #include "Multithreading/ScopedLock.h"
 
+// a point as the conversions pass it (16-aligned, with a destructor: the original's frame and unwind entries)
 struct __declspec(align(16)) Vec3 { float x,y,z; ~Vec3() {} };
 class ActorRef;
 namespace Physics {
-class PhysicsObject;
-NxVec3 ToNxVec3(const Vec3& v);
+NxVec3 ToNxVec3(const Vec3& v);  // 0x00837A40
 Vec3 ToNxVec3(const NxVec3& v);
 int __cdecl GetActorSoundMaterial(NxActor* actor);
 int __cdecl GetActorRoomId(PhysicsObject* actor);
@@ -23,24 +22,20 @@ struct RaycastResult {
     __forceinline void SetPoint(const Vec3& v) { point = *(const NxVec3*)&v; flags |= 1; }
     __forceinline void SetNormal(const Vec3& v) { normal = *(const NxVec3*)&v; flags |= 2; }
 };
-class PhysicsScene : public IPhysicsScene {
-public:
-    Multithreading::Mutex mutex;
-    bool RaycastActor(RaycastResult* out, void* object, const Vec3& origin, const Vec3& dir, unsigned mask);
-};
 }
-namespace Physics {
-typedef NxActor* (__thiscall *GetActorFn)(void*, unsigned);
-typedef unsigned (__thiscall *GetFlagsFn)(void*);
+
 // FUNCTION: 0x00822210
-bool PhysicsScene::RaycastActor(RaycastResult* out, void* object, const Vec3& origin, const Vec3& dir, unsigned mask)
+bool Physics::PhysicsScene::RaycastActor(RaycastResult* out, void* object, const float* originPtr, const float* dirPtr, unsigned mask)
 {
+    const Vec3& origin = *(const Vec3*)originPtr;
+    const Vec3& dir = *(const Vec3*)dirPtr;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     if (object) {
+        PhysicsActor* actorObject = (PhysicsActor*)object;
         unsigned index = 0;
-        while (((GetActorFn)(*(void***)object)[28])(object, index)) {
-                NxActor* actor = ((GetActorFn)(*(void***)object)[28])(object, index);
+        while (actorObject->GetNxActor(index)) {
+                NxActor* actor = actorObject->GetNxActor(index);
                 unsigned count = actor->getNbShapes();
                 NxShape*const* shapes = actor->getShapes();
                 float best = 3.4028234663852886e+38f;
@@ -59,7 +54,7 @@ bool PhysicsScene::RaycastActor(RaycastResult* out, void* object, const Vec3& or
                                 unsigned group = shapes[i]->getGroupsMask().bits0;
                                 out->flags |= 4;
                                 out->unk20 = group;
-                                unsigned flags = ((GetFlagsFn)(*(void***)object)[18])(object);
+                                unsigned flags = actorObject->GetOwnerSimulatable();
                                 out->flags |= 8;
                                 out->unk24 = flags;
                                 unsigned id = GetActorObjectId((ActorRef*)actor);
@@ -76,5 +71,4 @@ bool PhysicsScene::RaycastActor(RaycastResult* out, void* object, const Vec3& or
         }
     }
     return false;
-}
 }
