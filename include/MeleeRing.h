@@ -8,13 +8,6 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-struct __declspec(align(16)) Vec3 { float x, y, z; 
-};
-
-struct __declspec(align(16)) Vec4a { float x, y, z, w; };
-struct __declspec(align(16)) Centre { float x,y,z,w; Centre():x(0),y(0),z(0) {} };
-
-struct __declspec(align(16)) Vec4f { float x,y,z,w; };
 #include <vector>
 #include <list>
 #include "ECBase/ECDynArray.h"
@@ -34,7 +27,7 @@ public:
     unsigned int FloorToPlace(float degrees);
     unsigned int CeilToPlace(float degrees);
     static bool __stdcall PlaceFree(void* place, unsigned int id, bool nearOK);
-    __declspec(noinline) Vec3 PointAtRingHeight(const Vec3& point);
+    __declspec(noinline) Math::Vector4f PointAtRingHeight(const Math::Vector4f& point);
     unsigned int PlaceOfPoint(void* point);
     __declspec(noinline) unsigned int WrapPlaceIndex(int index);
     ~MeleeRing() throw();
@@ -83,17 +76,16 @@ public:
     void Clear();
     MeleeRing();
     void ReleaseClaim(unsigned int id);
-    __declspec(align(16)) Centre centre;
-    unsigned int PlaceOfPoint(const Vec3& point);
-    bool StandPoint(Vec3* out, unsigned int index, unsigned int areaId, float distance, float standRadius, float space, bool nearOK);
+    __declspec(align(16)) Math::Vector4f centre;
+    unsigned int PlaceOfPoint(const Math::Vector4f& point);
     bool RunFree(unsigned int index, unsigned int count, unsigned int id, bool nearOK);
-    bool Claim(Vec3* out, unsigned int id, unsigned int areaId, const Vec3* position, float space, float offset, bool claim);
+    bool Claim(Math::Vector4f* out, unsigned int id, unsigned int areaId, const Math::Vector4f* position, float space, float offset, bool claim);
     void GetBodiesInArc(ECBase::ECDynArray<unsigned int>* out, float start, float end);
     __declspec(noinline) unsigned int PlaceOfPoint(Math::Vector4f* point);
     __declspec(noinline) bool PlaceFacesAway(Place* place, Math::Vector4f* point);
     __declspec(noinline) bool PlaceCoveredByCircle(Place* place, Math::Vector4f* circle, float radius);
     void PlacesCoveredBy(ECBase::ECDynArray<unsigned int>* out, Math::Vector4f* point, float radius);
-    __forceinline void markPlaces(unsigned int id, Vec3& p, Math::Vector4f& q, float radius, float dist) {
+    __forceinline void markPlaces(unsigned int id, Math::Vector4f& p, Math::Vector4f& q, float radius, float dist) {
         unsigned int i = 0;
         ECBase::ECDynArray<unsigned int> hits(i);
         hits.ReserveIfAboveSize(places.Size() >> 1);
@@ -115,8 +107,8 @@ public:
             MarkMargin((int)(idx - h) - 1, (int)(idx + h + 1), id);
         }
     }
-    void MarkPerceivedBody(unsigned int id, const Vec3& position, float radius);
-    /*__m128 centre;  // +0x0 own, 1 files; also: Math::Vector4f centre (own, 1 files), Vec4f centre (own, 1 files), ? centre (own, 7 files); overlapped by weaker: ? cy +0x4, ? cz +0x8, ? unkC +0xC
+    void MarkPerceivedBody(unsigned int id, const Math::Vector4f& position, float radius);
+    /*__m128 centre;  // +0x0 own, 1 files; also: Math::Vector4f centre (own, 1 files), Math::Vector4f centre (own, 1 files), ? centre (own, 7 files); overlapped by weaker: ? cy +0x4, ? cz +0x8, ? unkC +0xC
     */
     float radius;  // +0x10 own, 11 files; also: ? radius (used, 2 files)
     float degreesPerPlace;  // +0x14 own, 12 files

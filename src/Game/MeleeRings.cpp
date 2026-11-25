@@ -4,10 +4,10 @@ extern "C" void _invalid_parameter_noinfo();
 
 
 
-__forceinline float Distance(Vec4f* point, const Centre& position) {
-    __declspec(align(16)) Vec4f p;
+__forceinline float Distance(Math::Vector4f* point, const Math::Vector4f& position) {
+    __declspec(align(16)) Math::Vector4f p;
     p.x=position.x; p.y=position.y; p.z=position.z;
-    __declspec(align(16)) Vec4f d;
+    __declspec(align(16)) Math::Vector4f d;
     *(__m128*)&d = _mm_sub_ps(*(__m128*)point, *(__m128*)&p);
     float q = (d.x*d.x + d.y*d.y) + d.z*d.z;
     return sqrtf(q);
@@ -38,7 +38,7 @@ void MeleeRings::ClearBody(unsigned int id)
 
 // From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
 // FUNCTION: 0x007CBCA0
-void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >* keys, Vec4f* point) {
+void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned,float> >* keys, Math::Vector4f* point) {
     keys->Resize(rings.InlineSize());
     unsigned count = keys->count;
     for (unsigned i=0; i<count; ++i) {
@@ -73,7 +73,7 @@ void MeleeRings::Clear(bool freeStorage) {
     }
     if (freeStorage) {
         rings.clear();
-        TemporaryRings().swap((TemporaryRings&)rings);
+        std::vector<MeleeRing*>().swap(rings);
     } else {
         rings.resize(0, 0);
     }
