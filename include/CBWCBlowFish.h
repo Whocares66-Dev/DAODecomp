@@ -1,10 +1,10 @@
 #pragma once
 // Drafted by tools/gen_headers.py for CBWCBlowFish: verify and fix; every line is from what matched files prove.
 // sizeof 0x4 (structs.csv / matched files), 10 virtual slots own, 0 overrides.
-#include "CBWCXor.h"
+
 #include <stddef.h>
 
-class CBWCBlowFish : public CBWCBase {
+class CBWCBlowFish {  // RTTI base CBWCBase has no truthful header (CBWCXor.h declares a 6-slot stand-in); its 10 slots are declared here
 public:
     virtual int SetKey(void* key, unsigned int keyLength, unsigned char* status);  // new slot 0, 0x004F23B0
     virtual int SetState(void* data, unsigned int length);  // new slot 1, 0x004F1DF0
