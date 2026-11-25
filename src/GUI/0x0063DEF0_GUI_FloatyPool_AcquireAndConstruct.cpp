@@ -1,3 +1,4 @@
+#include "GUI/FloatyPool.h"
 #include <new>
 
 namespace GUI {
@@ -7,13 +8,6 @@ public:
     StatsFloaty();
 };
 
-template <class T>
-class FloatyPool {
-public:
-    char pad0[0x48];
-    T* Acquire();
-    T* AcquireAndConstruct();
-};
 
 // FUNCTION: 0x0063DEF0
 template <class T>

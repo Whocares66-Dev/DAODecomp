@@ -1,3 +1,4 @@
+#include "CCPlayer.h"
 class PlotManager {
 public:
     bool GetPlotFlag(void* guid, unsigned int flag, char runScript, int owner);
@@ -6,11 +7,6 @@ public:
 #include "CCParty.h"
 
 
-class CCPlayer {
-public:
-    char pad0[0x58];
-    CCParty* party;
-};
 
 #include "CClientExoApp.h"
 

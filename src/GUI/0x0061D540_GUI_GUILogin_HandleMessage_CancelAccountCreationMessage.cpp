@@ -1,17 +1,10 @@
+#include <vector>
+#include "GUI/DragonAgeGUISystem.h"
+#include "EclipseGame.h"
+#include "CClientExoApp.h"
 #include "ECBase/ECString.h"
-namespace std {
 
-template<class T> class vector {
-public:
-    int pad[4];
-    void push_back(const T& v);
-};
-}
 
-class DragonAgeGUISystem {
-public:
-    void HideAndUnstack(int sceneId);
-};
 
 class OnlineFeatures {
 public:
@@ -20,17 +13,7 @@ public:
     void LogoutByPlayer();
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    DragonAgeGUISystem* guiSystem;
-};
 extern CClientExoApp* g_clientExoApp;
 
 class ActiveWidget {
@@ -105,7 +88,7 @@ public:
 
 // FUNCTION: 0x0061D540
 bool GUI::GUILogin::HandleMessage_CancelAccountCreationMessage(void* message) {
-    DragonAgeGUISystem* gui = g_clientExoApp->guiSystem;
+    DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
     unsigned int v;
     if (EclipseGame::Get() != 0 && gui != 0) {
         gui->HideAndUnstack(0x33);

@@ -1,5 +1,6 @@
 // Candidate for 0x006C2550 CameraRig::GetObjectFade. Check: python tools/daocheck.py <this file>
 
+#include "CameraRig.h"
 #include "CCObject.h"
 
 
@@ -7,10 +8,6 @@
 
 
 
-class CameraRig {
-public:
-    float GetObjectFade(unsigned int objectId);
-};
 
 // FUNCTION: 0x006C2550
 float CameraRig::GetObjectFade(unsigned int objectId)

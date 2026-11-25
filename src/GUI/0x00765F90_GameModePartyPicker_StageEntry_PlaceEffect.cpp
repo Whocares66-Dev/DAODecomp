@@ -1,3 +1,4 @@
+#include "CCCreature.h"
 #include "SmartData/Attribute.h"
 // Candidate for 0x00765F90 GameModePartyPicker::StageEntry::PlaceEffect.
 
@@ -11,11 +12,6 @@ public:
 
 #include "Stub.h"
 
-class CCCreature {
-public:
-    int pad0;
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
-};
 
 class PlaceArgs {
 public:
@@ -57,7 +53,7 @@ void StageEntry::PlaceEffect()
         if (vfx != 0) {
             PlaceArgs a;
             a.vfx = vfx;
-            a.value = clone->field_0x4.Get();
+            a.value = clone->CGameObject_data.Get();
             vfxHandle = VfxManager::Get()->Place(&a, -1, 1, 0, 0, 0);
         }
     }

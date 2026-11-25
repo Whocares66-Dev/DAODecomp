@@ -1,34 +1,7 @@
 // Candidate for 0x004027E0 EclipseGame::SetDisplayMode.
 
-namespace Eclipse {
-class PlatformWin32 {
-public:
-    virtual ~PlatformWin32();
-    virtual bool IsWindowActive();
-    virtual void CreateMainWindow();
-    virtual bool DestroyMainWindow();
-    virtual void vf10();
-    virtual void CreateSplashScreen();
-    virtual bool PumpSplashScreenMessages();
-    virtual void DestroySplashScreen();
-    virtual int SetForegroundWindow();
-    virtual int ShowMainWindow();
-    virtual bool PumpMessages(int* exitCode);
-    virtual void ClipCursorToWindow();
-    virtual void UnclipCursor();
-    virtual void HoldCursor();
-    virtual void ReleaseCursor();
-    virtual void SetCursorByName();
-    virtual bool GetCursorEdge(int* out);
-    virtual void SetCursorClientPosition(int x, int y);
-    virtual void ApplyPendingDisplayMode();
-    virtual void* GetClientRect(int* out);
-    virtual void SetPendingDisplayMode(int a, int b, bool windowed);
-    virtual bool IsSSESupported();
-    virtual void InitializePhysics();
-    virtual void* GetExecutableVersion(void* out);
-};
-}
+#include "Eclipse/PlatformWin32.h"
+
 
 #include "EclipseGame.h"
 

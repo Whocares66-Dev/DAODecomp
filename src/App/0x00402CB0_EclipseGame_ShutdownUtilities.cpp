@@ -1,9 +1,6 @@
 // Candidate for 0x00402CB0 EclipseGame::ShutdownUtilities.
 
-class EngineServices {
-public:
-    ~EngineServices();
-};
+#include "EngineServices.h"
 
 void operator delete(void* p);
 

@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 #include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
 #include "ChunkPool.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
@@ -9,13 +10,6 @@ public:
 
 #pragma comment(linker, "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
 
-class CameraRig {
-public:
-    char pad0[0xBC];
-    ChunkPool<160> behaviourPool;
-    ECBase::ECDynArray<CameraRigBehaviour* const> behaviours;
-    void RemoveBehaviour(int kind, int key);
-};
 
 // FUNCTION: 0x006C3960
 void CameraRig::RemoveBehaviour(int kind, int key)

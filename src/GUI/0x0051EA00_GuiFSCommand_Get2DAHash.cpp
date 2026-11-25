@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include "ECBase/ECString.h"
 
 
@@ -7,10 +8,6 @@ public:
     void SetFSCommandReturnValue(int value);
 };
 
-class GuiFSCommand {
-public:
-    static void Get2DAHash(GuiMovie* movie, const char* name);
-};
 
 unsigned int Crc32Wide(void* data, int length);
 

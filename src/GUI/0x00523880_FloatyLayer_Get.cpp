@@ -1,20 +1,9 @@
 // Candidate for 0x00523880 FloatyLayer::Get.
 
-namespace GUI {
-class GUIFloatyLayer {
-public:
-    GUIFloatyLayer();
-    char pad0[0x50];
-};
-}
+#include "GUI/GUIFloatyLayer.h"
+#include "FloatyLayer.h"
 
-class FloatyLayer {
-public:
-    static FloatyLayer* Get();
-    int pad0[5];
-    unsigned char pad14;
-    unsigned char unk15;
-};
+
 
 // FUNCTION: 0x00523880
 FloatyLayer* FloatyLayer::Get()

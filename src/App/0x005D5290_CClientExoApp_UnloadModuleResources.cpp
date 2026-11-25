@@ -1,10 +1,11 @@
 // Candidate for 0x005D5290 CClientExoApp::UnloadModuleResources.
+#include "CClientExoApp.h"
 #define _interlockedbittestandset windows_interlockedbittestandset
 #define _interlockedbittestandreset windows_interlockedbittestandreset
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #define wstring VCWString
 #include "ECBase/ECString.h"
@@ -28,18 +29,6 @@ public:
 };
 
 
-class CClientExoApp {
-public:
-    char pad0[0xc0];
-    RIMTreeManager* moduleResourceManager;
-    char pad1[0x104 - 0xc4];
-    CProjectileManager* projectileManager;
-    AppStub* unk108;
-    char pad2[0x110 - 0x10c];
-    AppStub* stub110;
-
-    int UnloadModuleResources();
-};
 
 __forceinline void* operator new(unsigned int, wchar_t* p) { return p; }
 
@@ -57,25 +46,25 @@ struct ModuleNameStorage {
 // FUNCTION: 0x005D5290
 int CClientExoApp::UnloadModuleResources()
 {
-    AppStub* s = this->stub110;
+    AppStub* s = (AppStub *)(this->unk110);
     if (s != 0) {
         s->NoOp();
         ::operator delete(s);
-        this->stub110 = 0;
+        this->unk110 = 0;
     }
     CProjectileManager* pm = this->projectileManager;
     if (pm != 0) {
         delete pm;
         this->projectileManager = 0;
     }
-    AppStub* u = this->unk108;
+    AppStub* u = (AppStub *)(this->unk108);
     if (u != 0) {
         u->vf3(1);
         this->unk108 = 0;
     }
     { ECBase::ECString rim(L"moduleglobal.rim"); ECResMan::Manager()->ReleaseRim(rim); }
     { ECBase::ECString rim(L"extradesignerscripts.rim"); ECResMan::Manager()->ReleaseRim(rim); }
-    RIMTreeManager* manager = this->moduleResourceManager; ModuleNameStorage name(*(ECBase::ECString*)((char*)manager + 0x60));
+    RIMTreeManager* manager = (RIMTreeManager *)(this->moduleResourceManager); ModuleNameStorage name(*(ECBase::ECString*)((char*)manager + 0x60));
     {
         ECBase::ECString empty(L"");
         ECBase::ECString space(L" ");

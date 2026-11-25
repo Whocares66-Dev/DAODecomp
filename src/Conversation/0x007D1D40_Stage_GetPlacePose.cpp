@@ -1,3 +1,4 @@
+#include "Stage.h"
 #include <xmmintrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
@@ -11,14 +12,6 @@ __declspec(align(16)) struct PoseVec4 {
     float x, y, z, w;
 };
 
-class Stage {
-public:
-    void* data;
-    unsigned size;
-
-    void FindPlaceByTag(void* out, const wchar_t* tag);
-    char GetPlacePose(void* tag, float* position, float* orientation);
-};
 
 // FUNCTION: 0x007D1D40
 char Stage::GetPlacePose(void* tag, float* position, float* orientation)

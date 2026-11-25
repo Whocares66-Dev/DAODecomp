@@ -1,5 +1,6 @@
 // Candidate for 0x00A5D7E0 AnimBase::ForwardModel134. Check: python tools/daocheck.py <this file>
 
+#include "AnimModelLods.h"
 class AnimModel {
 public:
     virtual void unk00();
@@ -82,11 +83,6 @@ public:
     virtual void ForwardModel134(int arg);
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    AnimModel* currentModel;
-};
 
 #include "AnimBase.h"
 
@@ -94,7 +90,7 @@ public:
 // FUNCTION: 0x00A5D7E0
 void AnimBase::ForwardModel134(int arg)
 {
-    AnimModel* m = modelLods->currentModel;
+    AnimModel* m = (AnimModel *)(modelLods->currentModel);
     if (m != 0) {
         m->ForwardModel134(arg);
     }

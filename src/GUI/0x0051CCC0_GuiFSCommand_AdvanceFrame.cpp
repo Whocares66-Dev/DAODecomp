@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 class MovieView;
 
 struct Ptr {
@@ -35,10 +36,6 @@ public:
     Ptr GetMovieView();
 };
 
-class GuiFSCommand {
-public:
-    static void AdvanceFrame(GuiMovie* movie);
-};
 
 // FUNCTION: 0x0051CCC0
 void GuiFSCommand::AdvanceFrame(GuiMovie* movie)

@@ -1,3 +1,4 @@
+#include "GUI/FloatyPool.h"
 #include "../../include/PooledListNodePool.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -20,17 +21,7 @@ public:
 };
 }
 
-namespace GUI {
-template <class T>
-class FloatyPool {
-public:
-    char pad0[0x14];
-    ECBase::ECDynArray<StatsFloaty*> items;
-    unsigned int count;
-    void FreeNode(void* floatyRef);
-    void FreeNodeAll();
-};
-}
+
 
 
 extern int DAT_00C4BF28;

@@ -1,18 +1,8 @@
+#include "CameraControllerExplore.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
 
-class CameraControllerExplore {
-public:
-    void BeginFocusEase(void* target, void* p2);
-    void OnTargetChanged(void* target, void* p2);
-    int pad0[0x70 / 4];
-    Math::Vector4f focus;
-    Math::Vector4f targetLastPosition;
-    int tacticalViewFlag;
-    int pad1[(0x100 - 0x94) / 4];
-    Math::Vector4f panOffset;
-};
 
 // FUNCTION: 0x007709B0
 void CameraControllerExplore::OnTargetChanged(void* target, void* p2)
@@ -23,7 +13,7 @@ void CameraControllerExplore::OnTargetChanged(void* target, void* p2)
             panOffset.z = 0.0f;
         }
         else if (p2 != 0) {
-            BeginFocusEase(target, p2);
+            BeginFocusEase((CCObject *)(target), (CCObject *)(p2));
         }
         *(__m128*)&targetLastPosition = *(__m128*)((char*)target + 0x120);
     }

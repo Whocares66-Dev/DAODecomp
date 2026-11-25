@@ -1,5 +1,6 @@
 // Candidate for 0x00402010 EclipseGame::ShutdownGraphics.
 
+#include "Eclipse/PlatformWin32.h"
 namespace Graphics { class ISceneInstance; }
 
 class GraphicsDevice {
@@ -23,15 +24,7 @@ public:
 
 extern GraphicsDevice* g_graphics;
 
-namespace Eclipse {
-class PlatformWin32 {
-public:
-    virtual void unk0();
-    virtual void unk4();
-    virtual void unk8();
-    virtual bool DestroyMainWindow();
-};
-}
+
 
 #include "EclipseGame.h"
 

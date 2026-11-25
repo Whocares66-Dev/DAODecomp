@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 #include <xmmintrin.h>
 
 struct Vec4 {
@@ -19,19 +20,12 @@ public:
     Vec4 f50;
 };
 
-class CameraRig {
-public:
-    char pad0[0x4C];
-    float orbitFarRadius;
-    CameraBehaviour* FindBehaviour(int a, int b);
-    bool SetOrbit(const Vec4* a, float b, float c, float d, const Vec4* e);
-};
 
 // FUNCTION: 0x006C30D0
 bool CameraRig::SetOrbit(const Vec4* a, float b, float c, float d, const Vec4* e)
 {
     bool ok = false;
-    CameraBehaviour* beh = FindBehaviour(2, 0);
+    CameraBehaviour* beh = (CameraBehaviour *)(FindBehaviour(2, 0));
     if (beh != 0) {
         beh->position = *a;
         beh->f30 = c;

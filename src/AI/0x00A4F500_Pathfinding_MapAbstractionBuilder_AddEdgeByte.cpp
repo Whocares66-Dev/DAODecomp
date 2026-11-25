@@ -1,12 +1,6 @@
-namespace std {
-template<class T> class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    void resize(unsigned int n, T value);
-};
-}
+#include "VC8VectorAccess.h"
+#include <vector>
+
 
 namespace Pathfinding {
 class MapAbstractionBuilder {
@@ -31,11 +25,11 @@ int MapAbstractionBuilder::AddEdgeByte(void* bytes, int start, int count, int a4
     int index = start + count;
     if (start < index) {
         do {
-            unsigned int size = vec->first == 0 ? 0 : (unsigned int)((char*)vec->last - (char*)vec->first);
+            unsigned int size = VC8VectorFirst(*(vec)) == 0 ? 0 : (unsigned int)((char*)VC8VectorLast(*(vec)) - (char*)VC8VectorFirst(*(vec)));
             if (!((unsigned int)start < size)) {
                 _invalid_parameter_noinfo();
             }
-            if ((int)vec->first[start] == (int)(signed char)enc) {
+            if ((int)VC8VectorFirst(*(vec))[start] == (int)(signed char)enc) {
                 return 0;
             }
             start = start + 1;

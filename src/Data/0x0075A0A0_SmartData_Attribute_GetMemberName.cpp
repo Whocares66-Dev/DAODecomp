@@ -1,11 +1,10 @@
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
 extern int g_emptyString;
 
 class AbilityInstance;
 
 namespace SmartData {
-class PointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
 class MemberNameSource {
 public:
@@ -25,19 +24,13 @@ public:
     MemberNameSource source;
 };
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    AbilityInstanceStub* Get();
-    void* GetMemberName(unsigned int index);
-};
 }
 
 // FUNCTION: 0x0075A0A0
 template <>
 void* SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int index)
 {
-    SmartData::AbilityInstanceStub* p = Get();
+    SmartData::AbilityInstanceStub* p = (SmartData::AbilityInstanceStub *)(Get());
     if (p != 0) {
         return p->source.GetMemberName(index);
     }

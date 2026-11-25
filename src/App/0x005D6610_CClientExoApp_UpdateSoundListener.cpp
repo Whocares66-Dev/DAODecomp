@@ -1,3 +1,4 @@
+#include "GameModeController.h"
 #include "CClientExoApp.h"
 #include <xmmintrin.h>
 #include "SoundManager.h"
@@ -18,12 +19,6 @@ __declspec(align(16)) struct ListenerFrame {
 
 #include "GameMode.h"
 
-class GameModeController {
-public:
-    char pad0[0x74];
-    GameMode* currentModeObject;
-    int GetGameMode();
-};
 
 
 // Body of CClientExoApp::GetCamera (0x005D5000), a callee defined earlier in this file.

@@ -1,30 +1,8 @@
+#include "GUI/ScaleformManager.h"
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-namespace GUI {
-class ScaleformManager {
-public:
-    char pad0[0x204];
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~ScaleformManager();
-    void RegisterHandler_PlayMovieMessage();
-    void RegisterHandler_StopMovieMessage();
-    void RegisterHandler_GUICursorScrollUpMessage();
-    void RegisterHandler_GUICursorScrollDownMessage();
-    void RegisterHandler_GUICursorLeftButtonDownMessage();
-    void RegisterHandler_GUICursorLeftButtonDblClickMessage();
-    void RegisterHandler_GUICursorLeftButtonUpMessage();
-    void RegisterHandler_GUICursorRightButtonDownMessage();
-    void RegisterHandler_GUICursorRightButtonDblClickMessage();
-    void RegisterHandler_GUICursorRightButtonUpMessage();
-    void RegisterHandler_GUICursorMiddleButtonDownMessage();
-    void RegisterHandler_GUICursorMiddleButtonDblClickMessage();
-    void RegisterHandler_GUICursorMiddleButtonUpMessage();
-};
-}
+
 
 // FUNCTION: 0x005166C0
 void GUI::ScaleformManager::RegisterMessageHandlers()

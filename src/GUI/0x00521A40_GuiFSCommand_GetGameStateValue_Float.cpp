@@ -1,3 +1,4 @@
+#include "GuiFSCommand.h"
 #include "Input/InputNameTable.h"  // verified class header (tools/adopt.py)
 
 namespace Input {
@@ -19,10 +20,6 @@ struct FSCommandValue {
     double value;
 };
 
-class GuiFSCommand {
-public:
-    static void GetGameStateValue_Float(GuiMovie* movie, const char* name);
-};
 
 // FUNCTION: 0x00521A40
 void GuiFSCommand::GetGameStateValue_Float(GuiMovie* movie, const char* name)

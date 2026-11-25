@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 struct Vec3 {
     float x;
     float y;
@@ -11,12 +12,6 @@ struct OrbitSource {
     float pitchRate;
 };
 
-class CameraRig {
-public:
-    char pad0[0x18];
-    float measuredYaw;
-    Vec3 OrbitCloseOffset(const OrbitSource* src);
-};
 
 // FUNCTION: 0x006C29B0
 Vec3 CameraRig::OrbitCloseOffset(const OrbitSource* src)

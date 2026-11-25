@@ -1,7 +1,4 @@
-class AnimModelLods {
-public:
-    void FUN_00A67CF0(int lod);
-};
+#include "AnimModelLods.h"
 
 #include "AnimBase.h"
 #include "AnimBaseWield.h"

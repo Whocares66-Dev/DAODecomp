@@ -1,3 +1,4 @@
+#include "ContentManager.h"
 #include <LocString.h>
 
 
@@ -53,11 +54,6 @@ public:
     virtual void SetText(void* text);
 };
 
-class ContentManager {
-public:
-    void MarkStatusDirty();
-    void Refresh(char refresh_wallet, char refresh_content);
-};
 
 class OnlineFeatures {
 public:

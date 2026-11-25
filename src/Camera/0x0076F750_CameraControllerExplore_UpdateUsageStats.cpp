@@ -1,24 +1,10 @@
+#include "CameraControllerBase.h"
+#include "CameraControllerExplore.h"
 #include "CClientExoApp.h"
 
 
 
-class CameraControllerBase {
-public:
-    int pad0[0x48 / 4];
-    float zoomSetting;
-};
 
-class CameraControllerExplore : public CameraControllerBase {
-public:
-    void UpdateUsageStats(float dt);
-    int pad1[(0x1B0 - 0x4C) / 4];
-    float usageTimer;
-    float usageZoomSum;
-    unsigned int usageCloseSeconds;
-    unsigned int usageTacticalSeconds;
-    int pad2[(0x1C4 - 0x1BC - 4) / 4];
-    unsigned int usageSeconds;
-};
 
 // FUNCTION: 0x0076F750
 void CameraControllerExplore::UpdateUsageStats(float dt)

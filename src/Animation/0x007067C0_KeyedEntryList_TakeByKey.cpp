@@ -1,3 +1,4 @@
+#include "KeyedEntry.h"
 #include "Animation/KeyedEntryList.h"
 struct Releasable {
     virtual void vf00();
@@ -42,11 +43,6 @@ struct Releasable {
     virtual void vf27(int flag);
 };
 
-struct KeyedEntry {
-    unsigned key;
-    Releasable* obj;
-    unsigned value;
-};
 
 
 // FUNCTION: 0x007067C0

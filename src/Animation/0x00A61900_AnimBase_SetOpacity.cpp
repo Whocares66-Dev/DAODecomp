@@ -1,5 +1,6 @@
-class AnimModelInstance; class AnimModelLods { public: void* unk0; AnimModelInstance* currentModel; };
-class AnimBase { public: char pad0[0x18]; AnimModelLods* modelLods; bool ApplyModelOpacity(AnimModelInstance*, float, bool); void SetOpacity(float a, bool b);  };
-
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+class AnimModelInstance; 
 // FUNCTION: 0x00A61900
-void AnimBase::SetOpacity(float a, bool b) { AnimModelInstance* m = ((AnimModelLods* volatile&)modelLods)->currentModel; ApplyModelOpacity(m,a,b); }
+void AnimBase::SetOpacity(float a, bool b)
+{ AnimModelInstance* m = (AnimModelInstance *)(((AnimModelLods* volatile&)modelLods)->currentModel); ApplyModelOpacity(m,a,b); }

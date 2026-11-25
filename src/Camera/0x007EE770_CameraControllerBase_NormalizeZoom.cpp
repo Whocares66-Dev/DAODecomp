@@ -1,13 +1,6 @@
+#include "CameraControllerBase.h"
 #include <math.h>
 
-class CameraControllerBase {
-public:
-    char pad0[0x64];
-    float zoomLeast;
-    float zoomMost;
-    float GetZoomRange();
-    float NormalizeZoom(float zoom);
-};
 
 __declspec(noinline) float CameraControllerBase::GetZoomRange() {
     float a = fabsf(zoomLeast);
@@ -15,7 +8,8 @@ __declspec(noinline) float CameraControllerBase::GetZoomRange() {
 }
 
 // FUNCTION: 0x007EE770
-float CameraControllerBase::NormalizeZoom(float zoom) {
+float CameraControllerBase::NormalizeZoom(float zoom)
+{
     float result = 0.0f;
     float range = GetZoomRange();
     if (range > 0.0f) {

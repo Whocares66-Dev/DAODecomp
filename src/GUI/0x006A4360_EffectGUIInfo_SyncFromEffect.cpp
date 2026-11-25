@@ -1,3 +1,4 @@
+#include "EffectGUIInfo.h"
 #define DAO_VDUMMY_21 \
     virtual void vf00() {} virtual void vf01() {} virtual void vf02() {} virtual void vf03() {} \
     virtual void vf04() {} virtual void vf05() {} virtual void vf06() {} virtual void vf07() {} \
@@ -26,15 +27,6 @@ struct AttrBool {
     int pad[3];
 };
 
-class EffectGUIInfo {
-public:
-    char pad0[0x58];
-    AttrInt attrAbility;      // +0x58
-    AttrFloat attrPercent;    // +0x68
-    AttrInt attrRemaining;    // +0x78
-    AttrBool attrHostile;     // +0x88
-    void SyncFromEffect(void* effect);
-};
 
 static __forceinline float RemainingFraction(CGameEffect* e)
 {
@@ -47,12 +39,12 @@ static __forceinline float RemainingFraction(CGameEffect* e)
 void EffectGUIInfo::SyncFromEffect(void* effect)
 {
     CGameEffect* e = (CGameEffect*)effect;
-    attrAbility.Set(e->abilityId);
+    a58.Set(e->abilityId);
     if (e->duration == 0) {
-        attrPercent.Set(0.0f);
+        a68.Set(0.0f);
     } else {
-        attrPercent.Set((float)(e->duration - e->elapsed) / (float)e->duration);
+        a68.Set((float)(e->duration - e->elapsed) / (float)e->duration);
     }
-    attrRemaining.Set(e->duration - e->elapsed);
-    attrHostile.Set(e->ConsidersHostile());
+    a78.Set(e->duration - e->elapsed);
+    a88.Set(e->ConsidersHostile());
 }

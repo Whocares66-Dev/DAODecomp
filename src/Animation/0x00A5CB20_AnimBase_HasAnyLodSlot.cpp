@@ -1,7 +1,4 @@
-class AnimModelLods {
-public:
-    bool HasAnyLodSlot();
-};
+#include "AnimModelLods.h"
 
 #include "AnimBase.h"
 

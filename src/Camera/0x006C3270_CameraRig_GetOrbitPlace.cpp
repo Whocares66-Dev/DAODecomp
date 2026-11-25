@@ -1,18 +1,9 @@
 // Candidate for 0x006C3270 CameraRig::GetOrbitPlace. Check: python tools/daocheck.py <this file>
 
+#include "CameraRig.h"
 #include "Math/Vector3.h"
 #include <xmmintrin.h>
 
-class CameraRig {
-public:
-    char pad0[0x20];
-    float measuredPitch;
-    char pad1[0x30 - 0x24];
-    int collisionMode;
-    void* OrbitFarOffset(void* out);
-    void* GetOrbitCentre(void* out);
-    float* GetOrbitPlace(float* out);
-};
 
 struct Vec4f {
     float x, y, z, w;

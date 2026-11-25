@@ -1,14 +1,11 @@
 // Candidate for 0x004BFFD0 EngineServices::GetLog.
 
+#include "EngineServices.h"
 class EngineServices;
 #include "Stub.h"
 
 extern EngineServices* g_services;
 
-class EngineServices {
-public:
-    static void* GetLog();
-};
 
 
 // FUNCTION: 0x004BFFD0

@@ -1,3 +1,4 @@
+#include "GUI/FloatyPool.h"
 #include <new>
 #include "MessageFloaty.h"  // verified class header (tools/adopt.py)
 
@@ -5,13 +6,6 @@
 
 namespace GUI {
 
-template <class T>
-class FloatyPool {
-public:
-    char pad0[0x48];
-    T* Acquire();
-    T* AcquireAndConstruct();
-};
 
 // FUNCTION: 0x0063DFE0
 template <>

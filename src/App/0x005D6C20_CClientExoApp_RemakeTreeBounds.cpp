@@ -1,3 +1,4 @@
+#include "CreatureArea.h"
 namespace EC {
 class ChunkManager {
 public:
@@ -5,11 +6,6 @@ public:
 };
 }
 
-class CreatureArea {
-public:
-    char pad0[0x658];
-    EC::ChunkManager* chunkManager;
-};
 
 #include "CClientExoApp.h"
 

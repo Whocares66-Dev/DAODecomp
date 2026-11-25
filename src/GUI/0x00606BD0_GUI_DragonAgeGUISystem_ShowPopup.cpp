@@ -1,10 +1,6 @@
-namespace std {
-template<class T> struct vector {
-    T* first; T* last; T* end; int unk0C;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
+#include <vector>
+#include "GUI/DragonAgeGUISystem.h"
+
 
 #include <LocString.h>
 
@@ -43,44 +39,7 @@ public:
 };
 }
 
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~DragonAgeGUISystem();
-    virtual bool Initialize(void* arg);
-    virtual void vf18();
-    virtual void Shutdown();
-    virtual void Update();
-    virtual void CacheInGameScenes();
-    virtual void Unload();
-    virtual void SetGuiVisible();
-    virtual int SceneIdByName(void* name);
-    virtual void ShowScene(unsigned int sceneId);
-    virtual void CloseScene(int sceneId);
-    virtual void HideScene(int sceneId);
-    virtual void PopAllFullScreens();
-    virtual void OpenScreen();
-    virtual void CloseScreen();
-    virtual void HideScreen();
-    virtual void CacheScene();
-    virtual void UncacheScene();
-    virtual void InvokeOnScene(int sceneId, void* function, void* argument);
-    virtual void DisplayStatusMessage(void* text, int colour);
-    virtual GUIPopupLayer* Scene(int key);
-    char pad0[0x1e0];
-    std::vector<void*> fullScreens;
-    unsigned int followerForGui;
-    bool mainInterfaceOn;
-    bool popupPending;
-    bool dialogBoxUp;
 
-    bool ShowPopup(void* popupData);
-};
-}
 
 // FUNCTION: 0x00606BD0
 bool GUI::DragonAgeGUISystem::ShowPopup(void* popupData)
@@ -91,7 +50,7 @@ bool GUI::DragonAgeGUISystem::ShowPopup(void* popupData)
         if (s->EnsureResolved()) {
             result = true;
             popupPending = true;
-            GUIPopupLayer* layer = Scene(0x1e);
+            GUIPopupLayer* layer = (GUI::GUIPopupLayer *)(Scene(0x1e));
             if (layer != 0) {
                 layer->SetPopupData(popupData);
                 layer->sub130.vf54(1);

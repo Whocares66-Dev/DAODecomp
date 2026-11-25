@@ -1,15 +1,8 @@
+#include "CameraRig.h"
 #include <xmmintrin.h>
 // Supplement declarations absent from the verified Vector3 header.
 #include "Quaternion.h"
 
-class CameraRig {
-public:
-    char pad0[0x80];
-    __m128 rawPosition;
-    Quaternion orientation;
-    void* FindObject(unsigned int objectId);
-    bool UpdateLookAt(float dt, void* record);
-};
 
 // FUNCTION: 0x006C3010
 bool CameraRig::UpdateLookAt(float dt, void* record)

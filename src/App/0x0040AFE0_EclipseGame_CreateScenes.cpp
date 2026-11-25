@@ -1,5 +1,7 @@
 // Candidate for 0x0040AFE0 EclipseGame::CreateScenes. Check: python tools/daocheck.py <this file>
 
+#include "Graphics/ISceneInstance.h"
+#include "EclipseGame.h"
 class ISceneInstance;
 
 class GraphicsDevice {
@@ -46,28 +48,16 @@ public:
     virtual void* GetScene();
 };
 
-class ISceneInstance {
-public:
-    virtual void unk0();
-};
 
-class EclipseGame {
-public:
-    ISceneInstance* CreateScene(bool a, bool b);
-    char pad0[0x4c];
-    ISceneInstance* mainScene;
-    void* guiScene;
-    void CreateScenes();
-};
 
 // FUNCTION: 0x0040AFE0
 void EclipseGame::CreateScenes()
 {
-    ISceneInstance* s = CreateScene(true, true);
-    mainScene = s;
+    ISceneInstance* s = (ISceneInstance *)(CreateScene(true, true));
+    mainScene = (Graphics::ISceneInstance *)(s);
     ((Stub*)s)->NoOp_4(L"MainScene");
     void* g = ((Stub*)mainScene)->GetDword_0xC0();
     guiScene = ((GuiObject*)g)->GetScene();
     ((Stub*)guiScene)->NoOp_4(L"GUIScene");
-    g_graphics->SetScene(mainScene);
+    g_graphics->SetScene((ISceneInstance *)(mainScene));
 }

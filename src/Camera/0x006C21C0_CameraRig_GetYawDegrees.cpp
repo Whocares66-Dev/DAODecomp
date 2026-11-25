@@ -1,3 +1,4 @@
+#include "CameraRig.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)
 
 namespace Angle {
@@ -7,15 +8,6 @@ extern float DAT_00AF14D0;
 extern float DAT_00B10810;
 extern double DAT_00AF0E50;
 extern double g_cameraYawOffsetDegrees;
-class CameraRig {
-public:
-    unsigned char trailing;
-    char pad0[0x1b];
-    float yaw;
-    char pad1[0x70];
-    Quaternion orientation;
-    float GetYawDegrees();
-};
 // FUNCTION: 0x006C21C0
 float CameraRig::GetYawDegrees()
 {

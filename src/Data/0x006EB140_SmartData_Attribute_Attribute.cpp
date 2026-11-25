@@ -1,3 +1,4 @@
+#include "JournalEntry.h"
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 #define vector ObservableVector
 #include "Messages/Observable.h"  // verified class header (tools/adopt.py)
@@ -6,7 +7,6 @@
 inline SmartData::IAttribute::~IAttribute() {}
 
 #include "SmartData/Attribute.h"
-class JournalEntry {};
 #include "SmartData/Attribute.h"
 
 // FUNCTION: 0x006EB140
