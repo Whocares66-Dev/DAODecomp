@@ -3,7 +3,7 @@
 // These add no data or virtual slots.
 #include "ECBase/ECString.h"
 #define unk7B0 unk7B0; bool GetSyncTreeName(ECBase::ECString&); void ApplyAnimationTree(int, const ECBase::ECString&, bool); void SetControllerInteractionCount(unsigned char)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 #include "SEffectsHolder.h"
 

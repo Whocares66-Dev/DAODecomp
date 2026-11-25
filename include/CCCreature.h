@@ -8,6 +8,7 @@
 #include "MovementController.h"
 #include "AttackRecordList.h"
 #include "SoundEmitter.h"
+#include "SyncAlign.h"
 
 class MovementPath;
 class CCCreatureAppearance;
@@ -75,7 +76,9 @@ public:
 
     char pad_0444[0x544 - 0x444];
     SmartData::Attribute<ECBase::ECDynArray<ClassRank*>, SmartData::IndexedMemberLookup> classRanks;  // +0x544
-    char pad_0560[0x770 - 0x560];
+    char pad_0560[0x744 - 0x560];
+    SyncAlign syncAlign;                    // +0x744 (SyncAlign constructor 0x007C1550; record at +0x750)
+    char pad_754[0x770 - 0x754];
     Physics::PhysicsControllerCapsule* physicsController;  // +0x770
     bool snappingToGround;                  // +0x774
     char pad_775[0x778 - 0x775];

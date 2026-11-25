@@ -22,7 +22,7 @@ typedef ResRef AreaListResRef;
 // The path and sync headers describe different partial views of these helper types.
 #include "MovementPath.h"
 #define CCCreature SyncCreatureView
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef CCCreature
 
 int __cdecl RandomSymmetric(int n);

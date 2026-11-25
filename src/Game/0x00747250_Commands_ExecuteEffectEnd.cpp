@@ -2,7 +2,7 @@
 // SyncAlign.h describes the creature data but omits this nonvirtual member.
 // Supplement its declaration locally, without adding storage or a vtable slot.
 #define unk7B0 unk7B0; void SetControllerInteractionCount(unsigned char count)
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef unk7B0
 
 // Access to creature operations not yet exposed by the shared layout.
