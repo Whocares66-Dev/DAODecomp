@@ -67,7 +67,7 @@ public:
     virtual void Shutdown();  // slot 7 0x006065B0
     virtual void CacheInGameScenes();  // slot 9 0x006065C0
     virtual void Unload();  // slot 10 0x0060EBD0
-    virtual void ShowScene();  // slot 13 
+    virtual bool ShowScene(int sceneId);  // slot 13 0x0060AEB0 (one argument, ret 4, returns al)
     virtual bool CloseScene(int sceneId);  // slot 14 0x00606650
     virtual bool HideScene(int sceneId);  // slot 15 0x006066F0
     virtual void PopAllFullScreens();  // slot 16 0x0060F240
@@ -130,7 +130,8 @@ public:
 
     float* ClampToMapRadius(float* out, float x, float y, float cx, float cy, float radius, bool* inside);  // 0x0060BDE0
     DragonAgeGUISystem(const DragonAgeGUISystem& other);  // 0x00610660
-    static void FinishFullScreenGUIForMode();  // 0x0060B200
+    // this in ecx: HandleMessage_PopGUIScreenMessage sets it (mov ecx,esi at 0x0060F287); the body does not read it
+    void FinishFullScreenGUIForMode();  // 0x0060B200
     bool HandleMessage_CycleFullScreenGUILeftMessage(const ::CycleFullScreenGUILeftMessage& message);  // 0x006117B0
     bool HandleMessage_CycleFullScreenGUIRightMessage(const ::CycleFullScreenGUIRightMessage& message);  // 0x00611890
     bool HandleMessage_DialogBoxClosedMessage(const ::GUI::DialogBoxClosedMessage& message);  // 0x0060FB50
@@ -175,7 +176,8 @@ public:
     bool HandleMessage_ToggleFullScreenGUIMessage(const ::ToggleFullScreenGUIMessage& message);  // 0x0060F2A0
     bool HandleMessage_ToggleMainInterfaceMessage(const ::ToggleMainInterfaceMessage& message);  // 0x00606720
     bool HandleMessage_UpdateFloatyLayerStageSizeMessage(const ::GUI::UpdateFloatyLayerStageSizeMessage& message);  // 0x00606840, never reads this
-    void HideAndUnstack(int sceneId);  // 0x0060FAC0
+    // unsigned like fullScreens' elements: the parameter's own slot is passed to RemoveValue (lea eax,[esp+8] at 0x0060FAD1)
+    void HideAndUnstack(unsigned int sceneId);  // 0x0060FAC0
     int IsFullScreenPanelShown();  // 0x00606DB0
     void PopFullScreen();  // 0x0060F1E0
     void RegisterHandler_CycleFullScreenGUILeftMessage();  // 0x00613980
@@ -222,6 +224,7 @@ public:
     void RegisterHandler_ToggleFullScreenGUIMessage();  // 0x0060F790
     void RegisterHandler_ToggleMainInterfaceMessage();  // 0x0060CBC0
     void RegisterHandler_UpdateFloatyLayerStageSizeMessage();  // 0x0060D460
+    void SelectAdjacentCharacter(int direction);  // 0x0060EE60 (ret 4 at 0x0060F0C5; the select handlers push 1 / -1)
     void SelectDefaultCharacter();  // 0x0060C890
     void SetAllGuiHighlights(bool on);  // 0x0060EAE0
     void SetFollowerForGui(int followerId);  // 0x00606C60

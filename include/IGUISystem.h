@@ -25,7 +25,9 @@ public:
     virtual void Unload();  // slot 10
     virtual void SetGuiVisible(bool visible);  // slot 11
     virtual int SceneIdByName(const ECBase::ECString& name);  // slot 12
-    virtual void ShowScene();  // slot 13
+    // slot 13: DragonAgeGUISystem's 0x0060AEB0 reads one argument (cmp [esp+4],-1), returns al, ret 4; GUISystem's is
+    // Stub::ReturnFalse_4 0x0091FC50 (xor al,al; ret 4); ShowHud 0x00606CA0 pushes the scene id
+    virtual bool ShowScene(int sceneId);
     virtual bool CloseScene(int sceneId);  // slot 14
     virtual bool HideScene(int sceneId);  // slot 15
     virtual void PopAllFullScreens();  // slot 16

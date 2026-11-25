@@ -26,7 +26,8 @@ public:
     bool HandleMessage_CharGenGoBackMessage(void* message);   // body uses the raw parameter  // 0x007192A0
     bool HandleMessage_ExitToStartMenuMessage(const ::ExitToStartMenuMessage& message);  // 0x006400C0
     bool HandleMessage_FindAbilityChainsMessage(void* message);   // body uses the raw parameter  // 0x00719450
-    static void RefreshPaperdoll();  // 0x00719490
+    // this in ecx: FinishFullScreenGUIForMode sets it (mov ecx,esi at 0x0060B237); the body does not read it
+    void RefreshPaperdoll();  // 0x00719490
     void RegisterHandler_CharGenGoBackMessage();  // 0x00719880
     void RegisterHandler_ExitToStartMenuMessage();  // 0x007197F0
     void RegisterHandler_FindAbilityChainsMessage();  // 0x00719760
