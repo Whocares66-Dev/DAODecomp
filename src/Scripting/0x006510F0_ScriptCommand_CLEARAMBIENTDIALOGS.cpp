@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -7,12 +8,7 @@ public:
     void Clear(int id, bool flag, int unk);
 };
 
-class ScriptCommand {
-public:
-    int CLEARAMBIENTDIALOGS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006510F0
 int ScriptCommand::CLEARAMBIENTDIALOGS(int, int)

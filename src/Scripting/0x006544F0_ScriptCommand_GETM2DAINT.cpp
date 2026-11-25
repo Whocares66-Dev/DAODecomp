@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -6,33 +7,7 @@
 extern CRules* g_rules;
 extern wchar_t DAT_00adee0c[];
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCONTROLLABLE(int, int);
-    int SETROAMRADIUS(int, int);
-    int GETITEMMATERIALPROGRESSION(int, int);
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int GETCOMMANDBYINDEX(int, int);
-    int SETWORLDMAPLOCATIONSTATUS(int, int);
-    int PLAYOVERLAYANIMATION(int, int);
-    int SETEVENTINTEGER(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int SETEVENTLOCATION(int, int);
-    int SETEVENTSTRING(int, int);
-    int SETEVENTRESOURCE(int, int);
-    int SETLOCATION(int, int);
-    int GETEVENTRESOURCE(int, int);
-    int SETABILITYRESULT(int, int);
-    int REGISTEREVENTLISTENER(int, int);
-    int GETM2DAROWIDFROMROWINDEX(int, int);
-    int GETM2DAINT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006544F0
 int ScriptCommand::GETM2DAINT(int, int argc)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -9,12 +10,7 @@ __declspec(align(16)) struct Vec4 {
 #include "Stub.h"
 
 
-class ScriptCommand {
-public:
-    int GETPOSITIONFROMLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065B4D0
 int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)

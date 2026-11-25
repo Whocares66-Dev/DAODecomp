@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -15,10 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int LINKAREAMINIMAPS(int, int);
-};
+
 
 // FUNCTION: 0x0065F7C0
 int ScriptCommand::LINKAREAMINIMAPS(int, int)

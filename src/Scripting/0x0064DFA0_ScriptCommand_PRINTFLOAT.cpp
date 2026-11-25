@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -6,10 +7,7 @@
 
 
 
-class ScriptCommand {
-public:
-    int PRINTFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x0064DFA0
 int ScriptCommand::PRINTFLOAT(int, int)

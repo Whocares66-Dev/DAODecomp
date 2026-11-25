@@ -1,13 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class ScriptCommand : public CommandPool {
-public:
-    int GETCOMMANDOBJECT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 struct EngineStruct {
     char pad0[4];

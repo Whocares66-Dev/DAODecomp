@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -14,10 +15,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETWORLDMAPSECONDARY(int, int);
-};
+
 
 // FUNCTION: 0x00664F90
 int ScriptCommand::SETWORLDMAPSECONDARY(int, int)

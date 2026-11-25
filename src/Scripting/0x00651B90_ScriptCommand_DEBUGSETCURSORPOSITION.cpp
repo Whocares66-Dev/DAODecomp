@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int DEBUGSETCURSORPOSITION(int, int);
-};
+
 
 // FUNCTION: 0x00651B90
 int ScriptCommand::DEBUGSETCURSORPOSITION(int, int)

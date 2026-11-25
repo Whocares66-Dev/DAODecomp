@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -21,12 +22,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCREATUREPROPERTY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00669890
 int ScriptCommand::SETCREATUREPROPERTY(int, int)

@@ -1,12 +1,10 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ScriptCommand {
-public:
-    int GETVECTORMAGNITUDE(int, int);
-};
+
 
 struct __declspec(align(16)) VecAligned {
     float x;

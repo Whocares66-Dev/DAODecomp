@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
@@ -10,10 +11,7 @@
 
 extern CRules* g_rules;
 
-class ScriptCommand {
-public:
-    int GETM2DACOLUMNS(int, int);
-};
+
 
 // FUNCTION: 0x00654AE0
 int ScriptCommand::GETM2DACOLUMNS(int, int)

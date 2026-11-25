@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -14,12 +15,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int HASCONVERSATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065DB60
 int ScriptCommand::HASCONVERSATION(int, int)

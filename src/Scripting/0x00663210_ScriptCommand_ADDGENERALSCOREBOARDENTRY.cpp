@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -18,10 +19,7 @@ public:
 };
 
 }
-class ScriptCommand {
-public:
-    int ADDGENERALSCOREBOARDENTRY(int, int);
-};
+
 
 // FUNCTION: 0x00663210
 int ScriptCommand::ADDGENERALSCOREBOARDENTRY(int, int)

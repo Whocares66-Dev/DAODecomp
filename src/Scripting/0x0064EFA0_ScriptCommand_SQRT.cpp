@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ScriptCommand {
-public:
-    int SQRT(int, int);
-};
+
 
 // FUNCTION: 0x0064EFA0
 int ScriptCommand::SQRT(int, int)

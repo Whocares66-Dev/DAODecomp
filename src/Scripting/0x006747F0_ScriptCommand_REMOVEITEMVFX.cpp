@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -17,7 +18,7 @@ public:
     Item* GetItemById(unsigned int id);
 };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int REMOVEITEMVFX(int, int); };
+
 
 // FUNCTION: 0x006747F0
 int ScriptCommand::REMOVEITEMVFX(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -12,12 +13,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETFOLLOWERAPPROVAL(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00661190
 int ScriptCommand::GETFOLLOWERAPPROVAL(int, int)

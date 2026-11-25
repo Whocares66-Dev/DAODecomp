@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -20,10 +21,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLOTACTIONCOUNT(int, int);
-};
+
 
 // FUNCTION: 0x00665AB0
 int ScriptCommand::GETPLOTACTIONCOUNT(int, int)

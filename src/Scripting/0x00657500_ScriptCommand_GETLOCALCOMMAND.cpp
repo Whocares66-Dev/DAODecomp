@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
@@ -28,12 +29,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCALCOMMAND(int, int);
-    int unk0;
-    int mode;
-};
+
 
 
 // FUNCTION: 0x00657500

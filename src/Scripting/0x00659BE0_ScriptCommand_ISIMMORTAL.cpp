@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -9,10 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISIMMORTAL(int, int);
-};
+
 
 // FUNCTION: 0x00659BE0
 int ScriptCommand::ISIMMORTAL(int, int)

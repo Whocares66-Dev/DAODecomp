@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -19,14 +20,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int COUNTITEMSBYTAG(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00666210
 int ScriptCommand::COUNTITEMSBYTAG(int, int)

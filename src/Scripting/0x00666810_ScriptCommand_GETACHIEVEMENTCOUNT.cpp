@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -16,10 +17,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class ScriptCommand {
-public:
-    int GETACHIEVEMENTCOUNT(int, int);
-};
+
 
 struct AchievementBuffer {
     char data[0x114];

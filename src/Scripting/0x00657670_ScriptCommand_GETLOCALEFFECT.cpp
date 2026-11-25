@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
@@ -21,10 +22,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCALEFFECT(int, int);
-};
+
 
 // FUNCTION: 0x00657670
 int ScriptCommand::GETLOCALEFFECT(int, int)

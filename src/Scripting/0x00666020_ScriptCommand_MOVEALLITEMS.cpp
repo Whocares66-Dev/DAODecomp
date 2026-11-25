@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
@@ -9,10 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int MOVEALLITEMS(int, int);
-};
+
 
 // FUNCTION: 0x00666020
 int ScriptCommand::MOVEALLITEMS(int, int)

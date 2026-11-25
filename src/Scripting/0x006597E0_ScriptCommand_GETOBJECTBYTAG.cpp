@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -15,12 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETOBJECTBYTAG(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006597E0
 int ScriptCommand::GETOBJECTBYTAG(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -21,10 +22,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int BACKGROUNDDEFAULTSINDEX(int, int);
-};
+
 
 // FUNCTION: 0x0066C500
 int ScriptCommand::BACKGROUNDDEFAULTSINDEX(int, int)

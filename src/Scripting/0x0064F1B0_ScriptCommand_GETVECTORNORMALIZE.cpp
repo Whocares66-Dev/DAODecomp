@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -16,10 +17,7 @@ public:
     float x, y, z;
 };
 
-class ScriptCommand {
-public:
-    int GETVECTORNORMALIZE(int, int);
-};
+
 
 // FUNCTION: 0x0064F1B0
 int ScriptCommand::GETVECTORNORMALIZE(int, int)

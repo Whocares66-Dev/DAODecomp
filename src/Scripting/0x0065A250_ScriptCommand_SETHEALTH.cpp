@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -8,10 +9,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETHEALTH(int, int);
-};
+
 
 // FUNCTION: 0x0065A250
 int ScriptCommand::SETHEALTH(int, int)

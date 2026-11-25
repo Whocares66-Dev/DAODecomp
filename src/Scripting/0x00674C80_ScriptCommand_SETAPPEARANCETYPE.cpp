@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ResourceHandle.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -50,10 +51,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    int SETAPPEARANCETYPE(int, int);
-};
+
 
 // FUNCTION: 0x00674C80
 int ScriptCommand::SETAPPEARANCETYPE(int, int argc)

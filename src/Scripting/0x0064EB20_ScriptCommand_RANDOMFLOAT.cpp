@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int RANDOMFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x0064EB20
 int ScriptCommand::RANDOMFLOAT(int, int)

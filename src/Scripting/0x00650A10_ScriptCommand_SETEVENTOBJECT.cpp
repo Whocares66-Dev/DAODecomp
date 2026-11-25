@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -7,10 +8,7 @@ public:
     void SetObject(unsigned int index, int obj);
 };
 
-class ScriptCommand {
-public:
-    int SETEVENTOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x00650A10
 int ScriptCommand::SETEVENTOBJECT(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
@@ -44,10 +45,7 @@ public:
 }
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEEFFECT(int, int);
-};
+
 
 // FUNCTION: 0x00674590
 int ScriptCommand::REMOVEEFFECT(int, int)

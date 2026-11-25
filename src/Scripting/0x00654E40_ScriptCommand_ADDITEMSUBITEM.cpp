@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
@@ -10,10 +11,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDITEMSUBITEM(int, int);
-};
+
 
 // FUNCTION: 0x00654E40
 int ScriptCommand::ADDITEMSUBITEM(int, int)

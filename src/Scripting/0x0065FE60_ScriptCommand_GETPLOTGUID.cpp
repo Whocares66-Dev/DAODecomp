@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
@@ -19,10 +20,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLOTGUID(int, int);
-};
+
 
 // FUNCTION: 0x0065FE60
 int ScriptCommand::GETPLOTGUID(int, int)

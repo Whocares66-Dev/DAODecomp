@@ -1,9 +1,7 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 
-class ScriptCommand {
-public:
-    int GETPLATFORM(int, int);
-};
+
 
 // FUNCTION: 0x00651AB0
 int ScriptCommand::GETPLATFORM(int, int)

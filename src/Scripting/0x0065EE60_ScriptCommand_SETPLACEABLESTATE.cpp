@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -9,10 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPLACEABLESTATE(int, int);
-};
+
 
 // FUNCTION: 0x0065EE60
 int ScriptCommand::SETPLACEABLESTATE(int, int)

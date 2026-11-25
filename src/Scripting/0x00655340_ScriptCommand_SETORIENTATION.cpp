@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -28,10 +29,7 @@ __declspec(align(16)) struct Vector3 {
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETORIENTATION(int, int);
-};
+
 
 // FUNCTION: 0x00655340
 int ScriptCommand::SETORIENTATION(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -12,10 +13,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPARTYLEADER(int, int);
-};
+
 
 // FUNCTION: 0x00661320
 int ScriptCommand::SETPARTYLEADER(int, int)

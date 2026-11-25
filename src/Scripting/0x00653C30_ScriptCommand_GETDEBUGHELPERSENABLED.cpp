@@ -1,9 +1,7 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 
-class ScriptCommand {
-public:
-    int GETDEBUGHELPERSENABLED(int, int);
-};
+
 
 // FUNCTION: 0x00653C30
 int ScriptCommand::GETDEBUGHELPERSENABLED(int, int)

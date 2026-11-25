@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
 
@@ -13,12 +14,7 @@ extern CTlkTable* g_tlkTable;
 extern unsigned char DAT_00AF1110;
 extern unsigned char DAT_00AF1111;
 
-class ScriptCommand {
-public:
-    int GETTLKTABLESTRING(int, int);
-    int unk0;
-    int mode;
-};
+
 
 static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int id, ECBase::ECString* out)
 {

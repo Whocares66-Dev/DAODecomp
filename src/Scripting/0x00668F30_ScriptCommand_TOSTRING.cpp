@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptStackValue.h"  // verified class header (tools/adopt.py)
@@ -7,7 +8,7 @@ class GameObjectInfo { public: char pad[0xbc]; union { wchar_t data[8]; wchar_t*
 class GameObject { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual GameObjectInfo* vf18(); };
 class CClientExoApp { public: GameObject* GetGameObjectById(int); };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int TOSTRING(int,int); };
+
 // FUNCTION: 0x00668F30
 int ScriptCommand::TOSTRING(int,int) {
  ECBase::ECString s; ECBase::ECString t; ScriptStackValue v = { (((Stub*)&v)->ZeroDwords_0_4_8(), v.tag), v.value, v.owner };

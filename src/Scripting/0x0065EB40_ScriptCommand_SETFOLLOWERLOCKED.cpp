@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -19,10 +20,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETFOLLOWERLOCKED(int, int);
-};
+
 
 // FUNCTION: 0x0065EB40
 int ScriptCommand::SETFOLLOWERLOCKED(int, int)

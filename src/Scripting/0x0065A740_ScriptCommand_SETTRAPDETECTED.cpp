@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -9,10 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETTRAPDETECTED(int, int);
-};
+
 
 // FUNCTION: 0x0065A740
 int ScriptCommand::SETTRAPDETECTED(int, int)

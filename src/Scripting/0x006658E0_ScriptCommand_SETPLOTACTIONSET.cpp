@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -19,10 +20,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPLOTACTIONSET(int, int);
-};
+
 
 // FUNCTION: 0x006658E0
 int ScriptCommand::SETPLOTACTIONSET(int, int)

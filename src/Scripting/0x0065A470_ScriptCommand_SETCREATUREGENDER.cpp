@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -26,10 +27,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCREATUREGENDER(int, int);
-};
+
 
 // FUNCTION: 0x0065A470
 int ScriptCommand::SETCREATUREGENDER(int, int)

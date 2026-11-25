@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "GUI/GoToJournalPRCTabMessage.h"  // verified class header (tools/adopt.py)
@@ -33,12 +34,7 @@ namespace Messages {
 bool Send(void* param_1, void* param_2);
 }
 
-class ScriptCommand {
-public:
-    int OPENJOURNALPRCTAB(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00666CB0
 int ScriptCommand::OPENJOURNALPRCTAB(int, int count)

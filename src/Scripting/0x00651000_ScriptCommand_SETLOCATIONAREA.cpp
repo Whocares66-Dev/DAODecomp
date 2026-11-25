@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -8,12 +9,7 @@ public:
     ~EngineStructure();
 };
 
-class ScriptCommand {
-public:
-    int SETLOCATIONAREA(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651000
 int ScriptCommand::SETLOCATIONAREA(int, int)

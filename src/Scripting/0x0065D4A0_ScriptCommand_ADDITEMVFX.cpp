@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 // Supplement nonvirtual declarations absent from the verified header.
 #define WriteToSave(arg) WriteToSave(arg); void AddEffect(CGameEffect* effect)
@@ -22,12 +23,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDITEMVFX(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D4A0
 int ScriptCommand::ADDITEMVFX(int, int)

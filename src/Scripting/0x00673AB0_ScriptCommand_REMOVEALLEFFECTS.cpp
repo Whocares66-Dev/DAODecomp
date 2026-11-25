@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -42,13 +43,7 @@ public:
     virtual EffectsHolder* GetEffectsHolder();
 };
 
-class ScriptCommand {
-public:
-    int REMOVEALLEFFECTS(int, int);
-    int SETABILITYRESULT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00673AB0
 int ScriptCommand::REMOVEALLEFFECTS(int, int)

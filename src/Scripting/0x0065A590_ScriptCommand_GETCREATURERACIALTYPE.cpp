@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -25,10 +26,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCREATURERACIALTYPE(int, int);
-};
+
 
 // FUNCTION: 0x0065A590
 int ScriptCommand::GETCREATURERACIALTYPE(int, int)

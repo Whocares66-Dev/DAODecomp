@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
@@ -28,10 +29,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCONDITIONEDABILITIES(int, int);
-};
+
 
 // FUNCTION: 0x006743A0
 int ScriptCommand::GETCONDITIONEDABILITIES(int, int)

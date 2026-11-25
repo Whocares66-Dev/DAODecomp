@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include "ItemIteratorHandle.h"
@@ -20,7 +21,7 @@ class CPlaceable { public: char pad[0x678]; ContainerAttribute inventory; };
 class Store { public: char pad[0x444]; ContainerAttribute inventory; };
 class CClientExoApp { public: CGameObject* GetGameObjectById(int); }; extern CClientExoApp* g_clientExoApp;
 extern unsigned char DAT_00B593FC; extern unsigned char DAT_00B59400; extern unsigned char DAT_00B59403;
-class ScriptCommand { public: int GETITEMSININVENTORY(int,int); };
+
 // FUNCTION: 0x00672410
 int ScriptCommand::GETITEMSININVENTORY(int commandId,int argumentCount) {
  ECBase::ECDynArray<unsigned int> items; int filter=0; int mode=1; ECBase::ECString tag; int extra=0; int object=-1;

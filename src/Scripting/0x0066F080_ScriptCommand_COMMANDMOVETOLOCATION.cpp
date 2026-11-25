@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
@@ -27,12 +28,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    int COMMANDMOVETOLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066F080
 int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -12,10 +13,7 @@ struct __declspec(align(16)) Vector3 {
     static float ToAngle(const Vector3& v);
 };
 
-class ScriptCommand {
-public:
-    int VECTORTOANGLE(int, int);
-};
+
 
 // FUNCTION: 0x0064F310
 int ScriptCommand::VECTORTOANGLE(int, int)

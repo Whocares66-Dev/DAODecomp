@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -26,10 +27,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPOSITION(int, int);
-};
+
 
 // FUNCTION: 0x00655400
 int ScriptCommand::GETPOSITION(int, int)

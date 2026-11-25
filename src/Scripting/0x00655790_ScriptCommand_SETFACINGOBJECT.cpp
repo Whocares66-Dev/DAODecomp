@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -57,10 +58,7 @@ public:
 void __cdecl SetFacing(CCObject* param_1, Vector3* param_2);
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETFACINGOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x00655790
 int ScriptCommand::SETFACINGOBJECT(int, int argc)

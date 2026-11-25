@@ -1,15 +1,11 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class ScriptCommand {
-public:
-    int PROBE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0064E8B0
 int ScriptCommand::PROBE(int, int)

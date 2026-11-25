@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
@@ -47,10 +48,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETTAG(int, int);
-};
+
 
 // FUNCTION: 0x006596A0
 int ScriptCommand::GETTAG(int, int)

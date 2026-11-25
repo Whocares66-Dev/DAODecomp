@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -42,19 +43,13 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCURRENTEVENT(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00658210
 int ScriptCommand::GETCURRENTEVENT(int, int)
 {
     int target = 0;
-    GameObject* obj = g_clientExoApp->GetGameObjectById(unk8);
+    GameObject* obj = g_clientExoApp->GetGameObjectById(selfId);
     if (obj != 0) {
         if (obj->vf18() != 0) {
             ObjA* p = obj->vf18();

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 // CSCommandHandler.h carries layout-only helper declarations that overlap
@@ -27,10 +28,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDCOMMAND(int, int);
-};
+
 
 // FUNCTION: 0x0066E0E0
 int ScriptCommand::ADDCOMMAND(int, int paramCount)

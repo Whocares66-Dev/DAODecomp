@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -28,10 +29,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETREMAININGCOOLDOWN(int, int);
-};
+
 
 // FUNCTION: 0x0066A280
 int ScriptCommand::GETREMAININGCOOLDOWN(int, int argc)

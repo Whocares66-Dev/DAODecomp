@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 // The standalone Command header omits the setters used below.
@@ -42,13 +43,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int COMMANDJUMPTOLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00670010
 int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)

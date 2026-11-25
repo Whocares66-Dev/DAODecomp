@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -48,10 +49,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETTOURNAMENTSCOREBOARDENTRY(int, int);
-};
+
 
 // FUNCTION: 0x006634B0
 int ScriptCommand::SETTOURNAMENTSCOREBOARDENTRY(int, int)

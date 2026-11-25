@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -93,13 +94,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETEVENTRESOURCE(int, int);
-    int SETDEATHHINT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00660DC0
 int ScriptCommand::SETDEATHHINT(int, int argc)

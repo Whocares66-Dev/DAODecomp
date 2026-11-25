@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #undef GetObject
@@ -41,10 +42,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETATTACKRESULT(int, int);
-};
+
 
 // FUNCTION: 0x0065DE40
 int ScriptCommand::SETATTACKRESULT(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -13,10 +14,7 @@ public:
     static void* EntryOf(int id, int index);
 };
 
-class ScriptCommand {
-public:
-    int GETTACTICTARGETTYPE(int, int);
-};
+
 
 // FUNCTION: 0x0066AD80
 int ScriptCommand::GETTACTICTARGETTYPE(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -25,10 +26,7 @@ public:
 unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SIGNALDAMAGE(int, int);
-};
+
 
 // FUNCTION: 0x00662310
 int ScriptCommand::SIGNALDAMAGE(int, int)

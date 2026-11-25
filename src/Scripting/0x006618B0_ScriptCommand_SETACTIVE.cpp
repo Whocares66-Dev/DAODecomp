@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 // Isolate the independent helper declarations carried by each verified header.
 #define _interlockedbittestandset _intrin_bittestandset
@@ -77,10 +78,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETACTIVE(int, int argc);
-};
+
 
 // FUNCTION: 0x006618B0
 int ScriptCommand::SETACTIVE(int, int argc)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 // The Windows SDK defines small; the verified string layout uses that name.
@@ -17,13 +18,7 @@ public:
     AIMaster* aiMaster;
 };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand {
-public:
-    int CommandSheatheOrUnsheatheWeapons(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 // FUNCTION: 0x0066FB30
 int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)
 {

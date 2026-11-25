@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include "EffectsHolder.h"
@@ -54,12 +55,7 @@ public:
     int GetSafeLocation(void* position, float maxRadius, void* path, int reachable, void* out, bool snap, int creatureCheck, float minRadius);
 };
 
-class ScriptCommand {
-public:
-    int SETPOSITION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006554B0
 int ScriptCommand::SETPOSITION(int, int)

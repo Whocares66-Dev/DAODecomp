@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -16,12 +17,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class ScriptCommand {
-public:
-    int UnlockAchievement(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651BE0
 int ScriptCommand::UnlockAchievement(int id, int)

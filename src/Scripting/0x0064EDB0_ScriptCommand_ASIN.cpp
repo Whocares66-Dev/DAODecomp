@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ScriptCommand {
-public:
-    int ASIN(int, int);
-};
+
 
 // FUNCTION: 0x0064EDB0
 int ScriptCommand::ASIN(int, int)

@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ScriptCommand {
-public:
-    int SIN(int, int);
-};
+
 
 // FUNCTION: 0x0064EC90
 int ScriptCommand::SIN(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
@@ -30,10 +31,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    int GETLOCALLOCATION(int, int);
-};
+
 
 // FUNCTION: 0x00656BC0
 int ScriptCommand::GETLOCALLOCATION(int, int)

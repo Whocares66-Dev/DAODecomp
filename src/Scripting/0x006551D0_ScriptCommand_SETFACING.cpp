@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -21,10 +22,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETFACING(int, int);
-};
+
 
 // FUNCTION: 0x006551D0
 int ScriptCommand::SETFACING(int, int argc)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -77,12 +78,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWSTARTMENU(int, int);
-    int unk0;
-    int mode;
-};
+
 
 
 // FUNCTION: 0x0066A5A0

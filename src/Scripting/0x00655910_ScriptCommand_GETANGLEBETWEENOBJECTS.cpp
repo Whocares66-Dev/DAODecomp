@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -24,12 +25,7 @@ struct Dir3 {
     float z;
 };
 
-class ScriptCommand {
-public:
-    int GETANGLEBETWEENOBJECTS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00655910
 int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)

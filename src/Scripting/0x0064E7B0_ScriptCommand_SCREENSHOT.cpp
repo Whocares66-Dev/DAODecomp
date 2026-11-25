@@ -1,13 +1,11 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class ScriptCommand {
-public:
-    int SCREENSHOT(int, int);
-};
+
 
 // FUNCTION: 0x0064E7B0
 int ScriptCommand::SCREENSHOT(int, int argc)

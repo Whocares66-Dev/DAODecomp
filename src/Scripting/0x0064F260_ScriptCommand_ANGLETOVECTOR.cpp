@@ -1,12 +1,10 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <dao_x87.h>
 #include <xmmintrin.h>
 
-class ScriptCommand {
-public:
-    int ANGLETOVECTOR(int, int);
-};
+
 
 struct __declspec(align(16)) VecAligned {
     float x;

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -16,10 +17,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int STOREFOLLOWERINVENTORY(int, int);
-};
+
 
 // FUNCTION: 0x00665D50
 int ScriptCommand::STOREFOLLOWERINVENTORY(int, int)

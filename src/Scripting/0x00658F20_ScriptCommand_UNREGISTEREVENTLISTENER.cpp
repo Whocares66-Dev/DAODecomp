@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -37,10 +38,7 @@ public:
     unsigned char objectType;
 };
 
-class ScriptCommand {
-public:
-    int UNREGISTEREVENTLISTENER(int, int);
-};
+
 
 // FUNCTION: 0x00658F20
 int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)

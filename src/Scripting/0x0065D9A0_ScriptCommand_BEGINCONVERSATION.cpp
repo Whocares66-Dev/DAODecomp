@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -51,12 +52,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int BEGINCONVERSATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D9A0
 int ScriptCommand::BEGINCONVERSATION(int, int argc)

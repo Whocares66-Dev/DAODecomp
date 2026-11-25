@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -42,10 +43,7 @@ public:
     ChunkManager* chunkManager;
 };
 
-class ScriptCommand {
-public:
-    int SETATMOSPHERE_RGB(int, int);
-};
+
 
 // FUNCTION: 0x00664D60
 int ScriptCommand::SETATMOSPHERE_RGB(int, int)

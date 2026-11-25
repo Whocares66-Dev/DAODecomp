@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -10,10 +11,7 @@ extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 
-class ScriptCommand {
-public:
-    int SETIMMORTAL(int, int);
-};
+
 
 // FUNCTION: 0x00659C50
 int ScriptCommand::SETIMMORTAL(int, int)

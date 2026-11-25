@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -14,11 +15,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETWORLDMAPGUISTATUS(int, int);
-    int unk0;
-};
+
 
 // FUNCTION: 0x00664EB0
 int ScriptCommand::SETWORLDMAPGUISTATUS(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -13,12 +14,7 @@ public:
     void SetString(int id, ECBase::ECString* value);
 };
 
-class ScriptCommand {
-public:
-    int SetEffectValue(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651430
 int ScriptCommand::SetEffectValue(int param, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -20,12 +21,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int BEGINTRAININGSTEP(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00663760
 int ScriptCommand::BEGINTRAININGSTEP(int, int argc)

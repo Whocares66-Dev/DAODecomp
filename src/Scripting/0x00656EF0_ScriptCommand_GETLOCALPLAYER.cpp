@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -32,12 +33,7 @@ public:
     unsigned int ForScript_GetLocalPlayer(const void* key);
 };
 
-class ScriptCommand {
-public:
-    int GETLOCALPLAYER(int, int);
-    int unk0;
-    int mode;
-};
+
 
 __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (ScriptVariableTable*)(base + offset); }
 __forceinline ScriptVariableTable* GetVariableTable(CGameObject* obj) {

@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int GETPARTY(int, int);
-};
+
 
 // FUNCTION: 0x00651610
 int ScriptCommand::GETPARTY(int, int)

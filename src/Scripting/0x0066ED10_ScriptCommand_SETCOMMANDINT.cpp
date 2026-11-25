@@ -1,13 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class ScriptCommand {
-public:
-    int SETCOMMANDINT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066ED10
 int ScriptCommand::SETCOMMANDINT(int, int)

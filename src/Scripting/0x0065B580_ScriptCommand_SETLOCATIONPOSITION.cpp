@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -10,10 +11,7 @@ __declspec(align(16)) struct Vec4 {
 #include "Stub.h"
 
 
-class ScriptCommand {
-public:
-    int SETLOCATIONPOSITION(int, int);
-};
+
 
 // FUNCTION: 0x0065B580
 int ScriptCommand::SETLOCATIONPOSITION(int, int)

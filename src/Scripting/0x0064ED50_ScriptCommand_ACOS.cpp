@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ScriptCommand {
-public:
-    int ACOS(int, int);
-};
+
 
 // FUNCTION: 0x0064ED50
 int ScriptCommand::ACOS(int, int)

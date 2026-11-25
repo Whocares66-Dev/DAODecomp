@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Stub.h"
 #include "ScriptArray.h"
@@ -25,12 +26,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPARTYPOOLLIST(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00672AC0
 int ScriptCommand::GETPARTYPOOLLIST(int, int)

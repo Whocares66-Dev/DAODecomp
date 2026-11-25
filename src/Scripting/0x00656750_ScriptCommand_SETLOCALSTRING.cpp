@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -19,10 +20,7 @@ public:
 #include "Stub.h"
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALSTRING(int, int);
-};
+
 
 __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (ScriptVariableTable*)(base + offset); }
 

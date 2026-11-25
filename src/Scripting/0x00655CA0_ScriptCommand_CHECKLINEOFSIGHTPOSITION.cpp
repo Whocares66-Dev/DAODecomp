@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
@@ -29,13 +30,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern float g_lineOfSightEyeHeight;
 
-class ScriptCommand {
-public:
-    int CHECKLINEOFSIGHTPOSITION(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00655CA0
 int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
@@ -53,7 +48,7 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopVector((float *)&to) == 0)
         return -639;
-    CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(this->unk8);
+    CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(this->selfId);
     if (obj != 0) {
         if (obj->vf18() != 0) {
             CCObject* o = (CCObject*)obj->vf18();

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 
 class CVirtualMachine {
@@ -10,10 +11,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETCURRENTSCRIPTNAME(int, int);
-};
+
 
 // FUNCTION: 0x00654D40
 int ScriptCommand::GETCURRENTSCRIPTNAME(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -8,12 +9,7 @@ public:
     int field20;
 };
 
-class ScriptCommand {
-public:
-    int ISEVENTVALID(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006581B0
 int ScriptCommand::ISEVENTVALID(int, int)

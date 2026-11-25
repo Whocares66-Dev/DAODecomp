@@ -1,14 +1,10 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
-class ScriptCommand {
-public:
-    int SPLITSTRING(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00672EA0
 int ScriptCommand::SPLITSTRING(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -23,10 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPARTYPICKERGUISTATUS(int, int);
-};
+
 
 // FUNCTION: 0x006636B0
 int ScriptCommand::GETPARTYPICKERGUISTATUS(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
@@ -32,10 +33,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GetEffectsOrHasEffects(int, int);
-};
+
 
 // FUNCTION: 0x00673D70
 int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)

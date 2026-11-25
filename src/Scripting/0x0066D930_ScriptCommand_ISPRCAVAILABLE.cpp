@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -20,12 +21,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class ScriptCommand {
-public:
-    int ISPRCAVAILABLE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066D930
 int ScriptCommand::ISPRCAVAILABLE(int, int)

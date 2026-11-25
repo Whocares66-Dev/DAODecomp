@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
@@ -5,7 +6,7 @@
 #include "CRules.h"
 extern CRules* g_rules;
 extern const wchar_t DAT_00ADEE0C[];
-class ScriptCommand { public: int GETM2DAFLOAT(int, int); };
+
 // FUNCTION: 0x006547C0
 int ScriptCommand::GETM2DAFLOAT(int, int argc) {
  int tableId = -1;

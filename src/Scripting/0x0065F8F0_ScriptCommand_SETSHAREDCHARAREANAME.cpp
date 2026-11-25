@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
@@ -19,10 +20,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETSHAREDCHARAREANAME(int, int);
-};
+
 
 // FUNCTION: 0x0065F8F0
 int ScriptCommand::SETSHAREDCHARAREANAME(int, int)

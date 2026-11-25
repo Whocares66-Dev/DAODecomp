@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
@@ -43,10 +44,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCALSTRING(int, int);
-};
+
 
 // FUNCTION: 0x00656590
 int ScriptCommand::GETLOCALSTRING(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
@@ -13,10 +14,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVECOMMAND(int, int);
-};
+
 
 // FUNCTION: 0x0066EB20
 int ScriptCommand::REMOVECOMMAND(int, int)

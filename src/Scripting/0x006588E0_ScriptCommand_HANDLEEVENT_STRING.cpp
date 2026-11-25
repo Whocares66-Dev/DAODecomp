@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -43,14 +44,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int HANDLEEVENT_STRING(int, int);
-    int unk0;
-    int mode;
-    int objectId;
-};
+
 
 // FUNCTION: 0x006588E0
 int ScriptCommand::HANDLEEVENT_STRING(int, int)
@@ -62,7 +56,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
-    o = (CGameObject*)g_clientExoApp->GetGameObjectById(objectId);
+    o = (CGameObject*)g_clientExoApp->GetGameObjectById(selfId);
     if (o != 0) {
         if (o->vf18() != 0) {
             CCObject* obj = (CCObject*)o->vf18();

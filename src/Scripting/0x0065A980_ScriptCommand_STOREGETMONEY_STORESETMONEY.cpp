@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -38,10 +39,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int STOREGETMONEY_STORESETMONEY(int, int);
-};
+
 
 // FUNCTION: 0x0065A980
 int ScriptCommand::STOREGETMONEY_STORESETMONEY(int, int)

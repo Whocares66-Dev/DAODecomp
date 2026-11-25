@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -15,12 +16,7 @@ public:
     ~EngineStructure();
 };
 
-class ScriptCommand {
-public:
-    int GETORIENTATIONFROMLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065B7B0
 int ScriptCommand::GETORIENTATIONFROMLOCATION(int, int)

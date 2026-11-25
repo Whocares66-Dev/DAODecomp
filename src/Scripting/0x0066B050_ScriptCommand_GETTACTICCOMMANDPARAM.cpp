@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -13,10 +14,7 @@ public:
     static void* EntryOf(void* id, int index);
 };
 
-class ScriptCommand {
-public:
-    int GETTACTICCOMMANDPARAM(int, int);
-};
+
 
 // FUNCTION: 0x0066B050
 int ScriptCommand::GETTACTICCOMMANDPARAM(int, int)

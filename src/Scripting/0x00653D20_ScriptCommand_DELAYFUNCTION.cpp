@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
@@ -23,13 +24,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int DELAYFUNCTION(int, int);
-    int unk0;
-    int unk4;
-    int id;
-};
+
 
 // FUNCTION: 0x00653D20
 int ScriptCommand::DELAYFUNCTION(int, int)
@@ -40,12 +35,12 @@ int ScriptCommand::DELAYFUNCTION(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopCommand((CVirtualMachineScript **)&cmd) == 0)
         return -639;
-    if (g_clientExoApp->GetGameObjectById(id) != 0) {
+    if (g_clientExoApp->GetGameObjectById(selfId) != 0) {
         EC::WorldTimer* wt = g_clientExoApp->worldTimer;
         int days = wt->SecondsToDays(f);
         EC::WorldTimer* wt2 = g_clientExoApp->worldTimer;
         int ms = wt2->SecondsToDayMilliseconds(f);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(days, ms, id, id, 1, cmd);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(days, ms, selfId, selfId, 1, cmd);
     }
     return 0;
 }

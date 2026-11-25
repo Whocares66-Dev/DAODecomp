@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -141,10 +142,7 @@ public:
     void ForScript_SetControllable(bool value);
 };
 
-class ScriptCommand {
-public:
-    int SETPRIMARYCONTROLLED(int, int);
-};
+
 
 // FUNCTION: 0x00661050
 int ScriptCommand::SETPRIMARYCONTROLLED(int, int)

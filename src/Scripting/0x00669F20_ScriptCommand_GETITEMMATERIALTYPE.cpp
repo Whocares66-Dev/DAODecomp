@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -16,10 +17,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETITEMMATERIALTYPE(int, int);
-};
+
 
 // FUNCTION: 0x00669F20
 int ScriptCommand::GETITEMMATERIALTYPE(int, int)

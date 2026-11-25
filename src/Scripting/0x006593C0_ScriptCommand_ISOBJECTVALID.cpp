@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -36,10 +37,7 @@ public:
     unsigned char type;
 };
 
-class ScriptCommand {
-public:
-    int ISOBJECTVALID(int, int);
-};
+
 
 // FUNCTION: 0x006593C0
 int ScriptCommand::ISOBJECTVALID(int, int)

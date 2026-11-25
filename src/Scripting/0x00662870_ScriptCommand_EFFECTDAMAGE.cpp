@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -29,13 +30,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern bool DAT_00B59409;
 
-class ScriptCommand {
-public:
-    int EFFECTDAMAGE(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00662870
 int ScriptCommand::EFFECTDAMAGE(int, int)
@@ -62,9 +57,9 @@ int ScriptCommand::EFFECTDAMAGE(int, int)
     effect->SetInteger(1, b);
     effect->SetInteger(2, c);
     CGameObjectArray* objects = g_clientExoApp->stubObject;
-    bool found = objects->GetGameObject(unk8, &obj);
+    bool found = objects->GetGameObject(selfId, &obj);
     if ((found == DAT_00B59409) && obj != 0)
-        CGameEffect::SetCreatorFromObjectId(effect, unk8);
+        CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)effect) == 0)
         return -638;
     if (effect != 0)

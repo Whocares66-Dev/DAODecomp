@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -16,12 +17,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ACTIVATE_SOUND_BY_TAG(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D0C0
 int ScriptCommand::ACTIVATE_SOUND_BY_TAG(int, int)

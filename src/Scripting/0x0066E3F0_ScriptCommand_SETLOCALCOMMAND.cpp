@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -33,12 +34,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALCOMMAND(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066E3F0
 int ScriptCommand::SETLOCALCOMMAND(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -8,10 +9,7 @@ public:
     int unk24;
 };
 
-class ScriptCommand {
-public:
-    int SETEVENTCREATOR(int, int);
-};
+
 
 // FUNCTION: 0x00658310
 int ScriptCommand::SETEVENTCREATOR(int, int)

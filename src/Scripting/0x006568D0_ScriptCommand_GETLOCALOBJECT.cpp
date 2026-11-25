@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -31,10 +32,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCALOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x006568D0
 int ScriptCommand::GETLOCALOBJECT(int, int)

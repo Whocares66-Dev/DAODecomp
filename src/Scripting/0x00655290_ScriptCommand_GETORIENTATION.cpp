@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -16,12 +17,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETORIENTATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00655290
 int ScriptCommand::GETORIENTATION(int, int)

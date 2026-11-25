@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -25,12 +26,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETTHREATENEMY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065A000
 int ScriptCommand::GETTHREATENEMY(int, int)

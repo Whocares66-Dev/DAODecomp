@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -45,10 +46,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETITEMINEQUIPSLOT(int, int);
-};
+
 
 // FUNCTION: 0x00669C70
 int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)

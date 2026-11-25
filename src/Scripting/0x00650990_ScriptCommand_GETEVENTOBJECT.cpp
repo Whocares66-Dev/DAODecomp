@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #undef GetObject
@@ -8,10 +9,7 @@ public:
     int GetObject(unsigned int index);
 };
 
-class ScriptCommand {
-public:
-    int GETEVENTOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x00650990
 int ScriptCommand::GETEVENTOBJECT(int, int)

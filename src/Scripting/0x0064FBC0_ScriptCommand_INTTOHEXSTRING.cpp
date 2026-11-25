@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-class ScriptCommand {
-public:
-    int INTTOHEXSTRING(int, int);
-};
+
 
 #pragma inline_depth(1)
 // FUNCTION: 0x0064FBC0

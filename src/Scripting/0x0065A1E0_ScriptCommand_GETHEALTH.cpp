@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -58,10 +59,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETHEALTH(int, int);
-};
+
 
 // FUNCTION: 0x0065A1E0
 int ScriptCommand::GETHEALTH(int, int)

@@ -1,14 +1,10 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 #pragma inline_depth(1)
 
-class ScriptCommand {
-public:
-    int STRINGTOVECTOR(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0064FAD0
 int ScriptCommand::STRINGTOVECTOR(int, int)

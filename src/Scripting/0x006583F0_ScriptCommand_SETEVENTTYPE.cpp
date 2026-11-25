@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -8,10 +9,7 @@ public:
     int unk20;
 };
 
-class ScriptCommand {
-public:
-    int SETEVENTTYPE(int, int);
-};
+
 
 // FUNCTION: 0x006583F0
 int ScriptCommand::SETEVENTTYPE(int, int)

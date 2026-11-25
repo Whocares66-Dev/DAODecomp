@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -13,10 +14,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPLOTGIVER(int, int);
-};
+
 
 // FUNCTION: 0x00663E90
 int ScriptCommand::SETPLOTGIVER(int, int)

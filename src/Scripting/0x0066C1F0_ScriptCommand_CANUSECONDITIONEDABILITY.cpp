@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -25,10 +26,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int CANUSECONDITIONEDABILITY(int, int);
-};
+
 
 // FUNCTION: 0x0066C1F0
 int ScriptCommand::CANUSECONDITIONEDABILITY(int, int)

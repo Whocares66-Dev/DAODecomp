@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -15,10 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int STOREGETMAXBUYPRICE(int, int);
-};
+
 
 // FUNCTION: 0x0065A9F0
 int ScriptCommand::STOREGETMAXBUYPRICE(int, int)

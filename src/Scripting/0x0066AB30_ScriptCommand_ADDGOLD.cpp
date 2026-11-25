@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -55,10 +56,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDGOLD(int, int);
-};
+
 
 // FUNCTION: 0x0066AB30
 int ScriptCommand::ADDGOLD(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -8,10 +9,7 @@ __declspec(align(16)) struct Vec3f {
     float z;
 };
 
-class ScriptCommand {
-public:
-    int ISVECTOREMPTY(int, int);
-};
+
 
 // FUNCTION: 0x0064F010
 int ScriptCommand::ISVECTOREMPTY(int, int)

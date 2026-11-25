@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -23,10 +24,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETAUTOLEVELUP(int, int);
-};
+
 
 // FUNCTION: 0x0066B900
 int ScriptCommand::SETAUTOLEVELUP(int, int)

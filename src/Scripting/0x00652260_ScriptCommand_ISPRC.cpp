@@ -1,13 +1,11 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class ScriptCommand {
-public:
-    int ISPRC(int, int);
-};
+
 
 // FUNCTION: 0x00652260
 int ScriptCommand::ISPRC(int, int)

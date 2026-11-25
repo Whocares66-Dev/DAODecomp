@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -20,12 +21,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADJUSTFOLLOWERAPPROVAL(int, int argc);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006610D0
 int ScriptCommand::ADJUSTFOLLOWERAPPROVAL(int, int argc)

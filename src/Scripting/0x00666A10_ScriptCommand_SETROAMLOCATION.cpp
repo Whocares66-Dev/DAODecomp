@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -24,12 +25,7 @@ extern CClientExoApp* g_clientExoApp;
 #include "Stub.h"
 
 
-class ScriptCommand {
-public:
-    int SETROAMLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00666A10
 int ScriptCommand::SETROAMLOCATION(int, int)

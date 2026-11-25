@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -7,12 +8,7 @@ public:
     int GetPresetId();
 };
 
-class ScriptCommand {
-public:
-    int GETTACTICPRESETID(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651650
 int ScriptCommand::GETTACTICPRESETID(int, int)

@@ -1,13 +1,11 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class ScriptCommand {
-public:
-    int DEBUGSENDRAWINPUTEVENT(int, int);
-};
+
 
 // FUNCTION: 0x00651AD0
 int ScriptCommand::DEBUGSENDRAWINPUTEVENT(int, int)

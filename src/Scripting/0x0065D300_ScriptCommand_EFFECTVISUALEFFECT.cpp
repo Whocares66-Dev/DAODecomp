@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 // Supplement the static helper declaration without changing the verified layout.
 #include "SEffectsHolder.h"
@@ -10,12 +11,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    int EFFECTVISUALEFFECT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D300
 int ScriptCommand::EFFECTVISUALEFFECT(int, int)

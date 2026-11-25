@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -12,10 +13,7 @@ struct __declspec(align(16)) Vec4 {
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int FireProjectile(int, int);
-};
+
 
 typedef int (__thiscall *ItemFn)(void*);
 

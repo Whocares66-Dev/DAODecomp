@@ -1,12 +1,10 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
 
-class ScriptCommand {
-public:
-    int INTTOCHAR(int, int);
-};
+
 
 // FUNCTION: 0x0064FCA0
 int ScriptCommand::INTTOCHAR(int, int)

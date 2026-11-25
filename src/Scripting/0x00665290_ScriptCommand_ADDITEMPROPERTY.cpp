@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
@@ -17,12 +18,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDITEMPROPERTY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00665290
 int ScriptCommand::ADDITEMPROPERTY(int, int)

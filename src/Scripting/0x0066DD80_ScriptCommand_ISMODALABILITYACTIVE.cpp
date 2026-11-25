@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECDynArray.h"
 #include <windows.h>
@@ -18,10 +19,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISMODALABILITYACTIVE(int, int);
-};
+
 
 // FUNCTION: 0x0066DD80
 int ScriptCommand::ISMODALABILITYACTIVE(int, int)

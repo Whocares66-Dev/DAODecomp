@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -40,10 +41,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWASALLYONMAP(int, int);
-};
+
 
 // FUNCTION: 0x006665C0
 int ScriptCommand::SHOWASALLYONMAP(int, int)

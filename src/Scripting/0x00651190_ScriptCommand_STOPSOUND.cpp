@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -10,10 +11,7 @@ public:
     void StopByPath(ECBase::ECString* path);
 };
 
-class ScriptCommand {
-public:
-    int STOPSOUND(int, int);
-};
+
 
 // FUNCTION: 0x00651190
 int ScriptCommand::STOPSOUND(int, int)

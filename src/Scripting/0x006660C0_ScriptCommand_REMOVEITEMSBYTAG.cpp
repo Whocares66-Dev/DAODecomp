@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemPossessor.h"
@@ -10,12 +11,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEITEMSBYTAG(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006660C0
 int ScriptCommand::REMOVEITEMSBYTAG(int, int argc)

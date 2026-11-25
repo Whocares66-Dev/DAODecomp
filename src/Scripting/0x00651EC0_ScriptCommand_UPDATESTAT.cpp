@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
@@ -16,12 +17,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class ScriptCommand {
-public:
-    int UPDATESTAT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651EC0
 int ScriptCommand::UPDATESTAT(int, int)

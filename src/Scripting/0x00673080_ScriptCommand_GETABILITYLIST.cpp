@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
@@ -23,10 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETABILITYLIST(int, int);
-};
+
 
 // FUNCTION: 0x00673080
 int ScriptCommand::GETABILITYLIST(int, int)

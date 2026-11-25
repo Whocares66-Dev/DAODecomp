@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
@@ -24,12 +25,7 @@ __declspec(align(16)) struct Vec4 {
     float w;
 };
 
-class ScriptCommand {
-public:
-    int GETDISTANCEBETWEENLOCATIONS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00655B70
 int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)

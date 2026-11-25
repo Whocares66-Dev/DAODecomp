@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int INTTOSTRING(int, int);
-};
+
 
 // FUNCTION: 0x0064F440
 int ScriptCommand::INTTOSTRING(int, int)

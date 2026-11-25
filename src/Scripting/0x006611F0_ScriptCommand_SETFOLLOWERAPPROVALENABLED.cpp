@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -13,10 +14,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETFOLLOWERAPPROVALENABLED(int, int);
-};
+
 
 // FUNCTION: 0x006611F0
 int ScriptCommand::SETFOLLOWERAPPROVALENABLED(int, int)

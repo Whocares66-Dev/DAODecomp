@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -39,10 +40,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int DISPLAYSTATUSMESSAGE(int, int);
-};
+
 
 // FUNCTION: 0x006623E0
 int ScriptCommand::DISPLAYSTATUSMESSAGE(int, int)

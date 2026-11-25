@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #undef GetObject
@@ -14,12 +15,7 @@ public:
     ECBase::ECString* GetString(unsigned int index);
 };
 
-class ScriptCommand {
-public:
-    int GetEffectValue(int id, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651270
 int ScriptCommand::GetEffectValue(int id, int)

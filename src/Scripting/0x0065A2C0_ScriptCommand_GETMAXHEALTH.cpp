@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -33,10 +34,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETMAXHEALTH(int, int);
-};
+
 
 // FUNCTION: 0x0065A2C0
 int ScriptCommand::GETMAXHEALTH(int, int)

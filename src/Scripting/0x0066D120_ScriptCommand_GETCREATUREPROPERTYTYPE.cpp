@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -21,12 +22,7 @@ public:
     int ForScript_GetCreaturePropertyType(int prop);
 };
 
-class ScriptCommand {
-public:
-    int GETCREATUREPROPERTYTYPE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066D120
 int ScriptCommand::GETCREATUREPROPERTYTYPE(int, int)

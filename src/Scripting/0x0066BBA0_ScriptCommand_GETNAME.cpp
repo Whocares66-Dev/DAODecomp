@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -19,10 +20,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETNAME(int, int);
-};
+
 
 // FUNCTION: 0x0066BBA0
 int ScriptCommand::GETNAME(int, int)

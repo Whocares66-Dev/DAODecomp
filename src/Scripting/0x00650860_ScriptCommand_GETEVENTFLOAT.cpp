@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -7,10 +8,7 @@ public:
     float GetFloat(unsigned int index);
 };
 
-class ScriptCommand {
-public:
-    int GETEVENTFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x00650860
 int ScriptCommand::GETEVENTFLOAT(int, int)

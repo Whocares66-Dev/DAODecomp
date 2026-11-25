@@ -1,13 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
-class ScriptCommand {
-public:
-    int GETCOMMANDTYPE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066EBA0
 int ScriptCommand::GETCOMMANDTYPE(int, int)

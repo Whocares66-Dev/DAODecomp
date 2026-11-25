@@ -1,9 +1,7 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 
-class ScriptCommand {
-public:
-    int SHOWTUTORIAL(int, int);
-};
+
 
 // FUNCTION: 0x00651780
 int ScriptCommand::SHOWTUTORIAL(int, int)

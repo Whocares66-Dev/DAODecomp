@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -26,12 +27,7 @@ struct ObjY {
     unsigned short v;
 };
 
-class ScriptCommand {
-public:
-    int GETAPPEARANCETYPE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D6D0
 int ScriptCommand::GETAPPEARANCETYPE(int, int)

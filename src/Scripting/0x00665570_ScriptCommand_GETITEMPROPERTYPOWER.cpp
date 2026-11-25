@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
@@ -9,12 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETITEMPROPERTYPOWER(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00665570
 int ScriptCommand::GETITEMPROPERTYPOWER(int, int)

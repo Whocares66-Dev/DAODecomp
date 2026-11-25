@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ShowCraftingGUIMessage.h"  // verified class header (tools/adopt.py)
@@ -32,10 +33,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWCRAFTINGGUI(int, int);
-};
+
 
 // FUNCTION: 0x00663AB0
 int ScriptCommand::SHOWCRAFTINGGUI(int param_1, int)

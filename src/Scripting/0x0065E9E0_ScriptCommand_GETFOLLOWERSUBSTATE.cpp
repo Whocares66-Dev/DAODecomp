@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -20,12 +21,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETFOLLOWERSUBSTATE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065E9E0
 int ScriptCommand::GETFOLLOWERSUBSTATE(int, int)

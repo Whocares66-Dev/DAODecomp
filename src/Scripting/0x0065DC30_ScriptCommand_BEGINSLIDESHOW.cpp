@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
@@ -15,10 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int BEGINSLIDESHOW(int, int);
-};
+
 
 // FUNCTION: 0x0065DC30
 int ScriptCommand::BEGINSLIDESHOW(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -20,10 +21,7 @@ public:
     static PartyTacticsEntry* EntryOf(int id, int index);
 };
 
-class ScriptCommand {
-public:
-    int ISTACTICENABLED(int, int);
-};
+
 
 // FUNCTION: 0x0066ACC0
 int ScriptCommand::ISTACTICENABLED(int, int)

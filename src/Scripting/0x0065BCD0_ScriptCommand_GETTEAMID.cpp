@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -13,10 +14,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern int g_invalidTeamId;
 
-class ScriptCommand {
-public:
-    int GETTEAMID(int, int);
-};
+
 
 // FUNCTION: 0x0065BCD0
 int ScriptCommand::GETTEAMID(int, int)

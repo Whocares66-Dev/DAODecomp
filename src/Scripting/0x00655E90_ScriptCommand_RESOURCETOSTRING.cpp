@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
-class ScriptCommand {
-public:
-    int RESOURCETOSTRING(int, int);
-};
+
 
 // FUNCTION: 0x00655E90
 int ScriptCommand::RESOURCETOSTRING(int, int)

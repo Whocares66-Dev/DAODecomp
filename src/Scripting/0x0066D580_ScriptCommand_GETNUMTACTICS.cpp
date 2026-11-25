@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -16,10 +17,7 @@ public:
     static PartyTactics* Of(int obj);
 };
 
-class ScriptCommand {
-public:
-    int GETNUMTACTICS(int, int);
-};
+
 
 // FUNCTION: 0x0066D580
 int ScriptCommand::GETNUMTACTICS(int, int)

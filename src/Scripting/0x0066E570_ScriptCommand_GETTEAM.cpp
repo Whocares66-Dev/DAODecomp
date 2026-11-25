@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <math.h>
 #include "ScriptArray.h"
@@ -22,33 +23,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern int g_invalidTeamId;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCONTROLLABLE(int, int);
-    int SETROAMRADIUS(int, int);
-    int GETITEMMATERIALPROGRESSION(int, int);
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int GETCOMMANDBYINDEX(int, int);
-    int SETWORLDMAPLOCATIONSTATUS(int, int);
-    int PLAYOVERLAYANIMATION(int, int);
-    int SETEVENTINTEGER(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int SETEVENTLOCATION(int, int);
-    int SETEVENTSTRING(int, int);
-    int SETEVENTRESOURCE(int, int);
-    int SETLOCATION(int, int);
-    int GETEVENTRESOURCE(int, int);
-    int SETABILITYRESULT(int, int);
-    int REGISTEREVENTLISTENER(int, int);
-    int GETM2DAROWIDFROMROWINDEX(int, int);
-    int GETTEAM(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066E570
 int ScriptCommand::GETTEAM(int, int argc)

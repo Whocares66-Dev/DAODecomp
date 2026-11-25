@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -13,10 +14,7 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-class ScriptCommand {
-public:
-    int GETSHOWSPECIALMOVEFLOATIES(int, int);
-};
+
 
 // FUNCTION: 0x00666340
 int ScriptCommand::GETSHOWSPECIALMOVEFLOATIES(int, int)

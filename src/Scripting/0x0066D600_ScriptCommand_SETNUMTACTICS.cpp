@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -28,13 +29,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETNUMTACTICS(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066D600
 int ScriptCommand::SETNUMTACTICS(int, int argc)

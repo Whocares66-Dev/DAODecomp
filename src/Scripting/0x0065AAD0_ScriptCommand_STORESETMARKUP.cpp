@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -64,12 +65,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int STORESETMARKUP(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065AAD0
 int ScriptCommand::STORESETMARKUP(int, int)

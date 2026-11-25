@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Math/Vector4f.h"
 #include <windows.h>
@@ -20,13 +21,7 @@ using Math::Vector4f;
 
 __declspec(align(16)) 
 
-class ScriptCommand {
-public:
-    int unk0;
-    int mode;
-    int unk8;
-    int DOAREATRANSITION(int, int);
-};
+
 
 // FUNCTION: 0x0065F5F0
 int ScriptCommand::DOAREATRANSITION(int, int)
@@ -42,7 +37,7 @@ int ScriptCommand::DOAREATRANSITION(int, int)
 
     ap.areaTag = s1;
     ap.waypointTag = s2;
-    ap.flags7C = unk8;
+    ap.flags7C = selfId;
     if (g_clientExoApp->GetModule() != 0)
         r = g_clientExoApp->GetModule()->ForScript_DoAreaTransition(&ap);
     if (g_pVirtualMachine->StackPushInteger(r) == 0)

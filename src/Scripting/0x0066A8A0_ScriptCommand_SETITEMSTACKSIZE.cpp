@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -139,12 +140,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETITEMSTACKSIZE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066A8A0
 int ScriptCommand::SETITEMSTACKSIZE(int, int)

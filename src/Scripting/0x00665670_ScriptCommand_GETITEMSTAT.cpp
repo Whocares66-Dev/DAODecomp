@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
@@ -9,10 +10,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETITEMSTAT(int, int);
-};
+
 
 // FUNCTION: 0x00665670
 int ScriptCommand::GETITEMSTAT(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -23,10 +24,7 @@ public:
     static GUI::GUIFloatyLayer* Get();
 };
 
-class ScriptCommand {
-public:
-    int SHOWFLOATYICON(int, int);
-};
+
 
 // FUNCTION: 0x00662DB0
 int ScriptCommand::SHOWFLOATYICON(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -13,13 +14,7 @@ public:
     int GetCurrentCommand();
 };
 
-class ScriptCommand {
-public:
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065BEF0
 int ScriptCommand::GETCURRENTCOMMAND(int, int)

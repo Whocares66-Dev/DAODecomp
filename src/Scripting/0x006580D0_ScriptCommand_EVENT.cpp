@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -11,13 +12,7 @@ public:
     int tail[10];
 };
 
-class ScriptCommand {
-public:
-    int EVENT(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x006580D0
 int ScriptCommand::EVENT(int, int)
@@ -27,7 +22,7 @@ int ScriptCommand::EVENT(int, int)
         return -639;
     CScriptEvent* ev = new CScriptEvent();
     ev->unk20 = value;
-    ev->unk24 = this->unk8;
+    ev->unk24 = this->selfId;
     if (g_pVirtualMachine->StackPushEngineStructure(0, (void *)(int)ev) == 0)
         return -638;
     ev->Fire(1);

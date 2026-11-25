@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -15,12 +16,7 @@ struct EngineStructure {
 };
 
 
-class ScriptCommand {
-public:
-    int SETLOCATIONORIENTATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065B860
 int ScriptCommand::SETLOCATIONORIENTATION(int, int)

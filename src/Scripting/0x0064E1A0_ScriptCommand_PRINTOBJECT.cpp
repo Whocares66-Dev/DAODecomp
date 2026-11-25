@@ -1,12 +1,10 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
-class ScriptCommand {
-public:
-    int PRINTOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x0064E1A0
 int ScriptCommand::PRINTOBJECT(int, int)

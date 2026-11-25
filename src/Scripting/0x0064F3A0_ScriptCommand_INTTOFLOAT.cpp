@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int INTTOFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x0064F3A0
 int ScriptCommand::INTTOFLOAT(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -30,12 +31,7 @@ extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 
-class ScriptCommand {
-public:
-    int GETFOLLOWERWOULDBELOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00666650
 int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)

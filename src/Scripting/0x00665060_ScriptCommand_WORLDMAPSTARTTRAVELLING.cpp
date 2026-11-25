@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -16,10 +17,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int WORLDMAPSTARTTRAVELLING(int, int);
-};
+
 
 // FUNCTION: 0x00665060
 int ScriptCommand::WORLDMAPSTARTTRAVELLING(int, int argc)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -6,12 +7,7 @@
 
 
 
-class ScriptCommand {
-public:
-    int SENDGAMEEVENTTORUNDB(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0064E4E0
 int ScriptCommand::SENDGAMEEVENTTORUNDB(int, int argc)

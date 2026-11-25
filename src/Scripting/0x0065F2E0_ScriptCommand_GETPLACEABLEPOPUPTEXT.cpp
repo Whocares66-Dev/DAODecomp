@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -10,10 +11,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLACEABLEPOPUPTEXT(int, int);
-};
+
 
 // FUNCTION: 0x0065F2E0
 int ScriptCommand::GETPLACEABLEPOPUPTEXT(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "SetFullScreenGUIMessage.h"  // verified class header (tools/adopt.py)
@@ -26,10 +27,7 @@ namespace Messages {
     bool Send(void* param_1, void* param_2);
 }
 
-class ScriptCommand {
-public:
-    int OPENCHANTERSGUI(int, int);
-};
+
 
 // FUNCTION: 0x00662F40
 int ScriptCommand::OPENCHANTERSGUI(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
@@ -32,10 +33,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int PLAYMOVIE(int, int);
-};
+
 
 // FUNCTION: 0x0065ECB0
 int ScriptCommand::PLAYMOVIE(int, int)

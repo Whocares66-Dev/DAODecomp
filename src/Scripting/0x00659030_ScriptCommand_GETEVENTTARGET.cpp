@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -8,12 +9,7 @@ public:
     int objectId;
 };
 
-class ScriptCommand {
-public:
-    int GETEVENTTARGET(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00659030
 int ScriptCommand::GETEVENTTARGET(int, int)

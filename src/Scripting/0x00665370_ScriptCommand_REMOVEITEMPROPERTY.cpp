@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
@@ -15,12 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEITEMPROPERTY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00665370
 int ScriptCommand::REMOVEITEMPROPERTY(int, int)

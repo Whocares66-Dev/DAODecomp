@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -10,12 +11,7 @@ public:
     int unk48;
 };
 
-class ScriptCommand {
-public:
-    int GETEFFECTVALID(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D290
 int ScriptCommand::GETEFFECTVALID(int, int)

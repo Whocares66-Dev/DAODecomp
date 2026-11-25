@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemMove.h"
@@ -8,12 +9,7 @@
 #include "CClientExoApp.h"
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEITEMFROMINVENTORY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066C400
 int ScriptCommand::REMOVEITEMFROMINVENTORY(int, int argc)

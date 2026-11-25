@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -25,10 +26,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int CREATEPOOL(int, int);
-};
+
 
 // FUNCTION: 0x006598D0
 int ScriptCommand::CREATEPOOL(int, int)

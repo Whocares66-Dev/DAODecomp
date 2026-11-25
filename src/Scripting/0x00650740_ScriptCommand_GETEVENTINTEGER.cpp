@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -7,10 +8,7 @@ public:
     int GetInteger(unsigned int index);
 };
 
-class ScriptCommand {
-public:
-    int GETEVENTINTEGER(int, int);
-};
+
 
 // FUNCTION: 0x00650740
 int ScriptCommand::GETEVENTINTEGER(int, int)

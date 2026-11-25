@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 
 
@@ -67,10 +68,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GetObjectProperty(int, int);
-};
+
 
 __forceinline bool TryGetObjectProperty(CCObject* obj, int propertyId, int& result)
 {

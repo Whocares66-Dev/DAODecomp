@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -27,13 +28,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int unk0;
-    int unk4;
-    int mode;
-    int GetPartyPlotFlag(int, int);
-};
+
 
 // FUNCTION: 0x00660200
 int ScriptCommand::GetPartyPlotFlag(int param_1, int param_2)
@@ -69,7 +64,7 @@ int ScriptCommand::GetPartyPlotFlag(int param_1, int param_2)
     } else {
 have:
         if (party->plotManager != 0 && param_1 == 0x294) {
-            value = party->plotManager->GetPlotFlag(&name, a, b != 0, this->mode);
+            value = party->plotManager->GetPlotFlag(&name, a, b != 0, this->selfId);
         }
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)

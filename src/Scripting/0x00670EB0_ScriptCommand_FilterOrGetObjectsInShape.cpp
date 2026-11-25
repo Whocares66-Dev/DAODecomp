@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <xmmintrin.h>
@@ -21,7 +22,7 @@ class CClientExoApp { public: CCArea* GetAreaById(unsigned int); CCObject* GetOb
 
 extern CVirtualMachine* g_pVirtualMachine; extern CClientExoApp* g_clientExoApp;
 namespace Geometry { char WithinRadius2D(const Vec4f*,float,const Vec4f*,float); char InCone2D(const Vec4f*,float,const Vec4f*,const Vec4f*,float,float); }
-class ScriptCommand { public: int FilterOrGetObjectsInShape(int,int); };
+
 // FUNCTION: 0x00670EB0
 int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc) {
  ScriptArray* input=0;

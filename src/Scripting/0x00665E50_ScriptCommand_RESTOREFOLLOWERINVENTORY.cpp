@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -17,12 +18,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RESTOREFOLLOWERINVENTORY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00665E50
 int ScriptCommand::RESTOREFOLLOWERINVENTORY(int, int)

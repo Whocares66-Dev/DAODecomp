@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
@@ -21,12 +22,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int COMMANDJUMPTOOBJECT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 struct JumpCommand { Command* value; };
 __forceinline JumpCommand EmptyCommand() { return JumpCommand(); }

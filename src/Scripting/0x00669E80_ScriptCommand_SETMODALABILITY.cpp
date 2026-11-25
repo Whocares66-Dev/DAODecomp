@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -29,12 +30,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETMODALABILITY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00669E80
 int ScriptCommand::SETMODALABILITY(int, int)

@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ScriptCommand {
-public:
-    int FABS(int, int);
-};
+
 
 // FUNCTION: 0x0064EBD0
 int ScriptCommand::FABS(int, int)

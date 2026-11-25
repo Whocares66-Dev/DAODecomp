@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int FEETTOMETERS(int, int);
-};
+
 
 // FUNCTION: 0x0064FD70
 int ScriptCommand::FEETTOMETERS(int, int)

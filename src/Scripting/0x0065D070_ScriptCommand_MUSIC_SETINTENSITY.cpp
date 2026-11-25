@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "SoundManager.h"
@@ -7,10 +8,7 @@ public:
     void SetIntensity(float state, float delay);
 };
 
-class ScriptCommand {
-public:
-    int MUSIC_SETINTENSITY(int, int);
-};
+
 
 // FUNCTION: 0x0065D070
 int ScriptCommand::MUSIC_SETINTENSITY(int, int)

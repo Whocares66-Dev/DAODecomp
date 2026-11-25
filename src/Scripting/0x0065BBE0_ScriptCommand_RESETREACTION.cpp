@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -11,10 +12,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RESETREACTION(int, int);
-};
+
 
 // FUNCTION: 0x0065BBE0
 int ScriptCommand::RESETREACTION(int, int)

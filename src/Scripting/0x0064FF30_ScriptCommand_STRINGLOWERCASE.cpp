@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int STRINGLOWERCASE(int, int);
-};
+
 
 // FUNCTION: 0x0064FF30
 int ScriptCommand::STRINGLOWERCASE(int, int)

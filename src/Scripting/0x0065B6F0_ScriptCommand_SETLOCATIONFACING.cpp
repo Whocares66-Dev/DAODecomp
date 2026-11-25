@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -18,10 +19,7 @@ public:
     static void FromAngle(float* out, float angle);
 };
 
-class ScriptCommand {
-public:
-    int SETLOCATIONFACING(int, int);
-};
+
 
 // FUNCTION: 0x0065B6F0
 int ScriptCommand::SETLOCATIONFACING(int, int)

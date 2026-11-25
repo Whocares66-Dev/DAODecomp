@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ResRef.h"  // verified class header (tools/adopt.py)
@@ -38,10 +39,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETQUICKSLOT(int, int);
-};
+
 
 // FUNCTION: 0x0066B690
 int ScriptCommand::SETQUICKSLOT(int, int argc)

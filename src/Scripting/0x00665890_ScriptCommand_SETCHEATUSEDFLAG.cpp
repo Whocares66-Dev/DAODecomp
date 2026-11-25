@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 class SaveGame {
 public:
     void ForScript_SetCheatUsedFlag();
@@ -11,10 +12,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCHEATUSEDFLAG(int, int);
-};
+
 
 // FUNCTION: 0x00665890
 int ScriptCommand::SETCHEATUSEDFLAG(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -18,10 +19,7 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-class ScriptCommand {
-public:
-    int GETGRAPHICSDETAILLEVEL(int, int);
-};
+
 
 // FUNCTION: 0x00654CE0
 int ScriptCommand::GETGRAPHICSDETAILLEVEL(int, int)

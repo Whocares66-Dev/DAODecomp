@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -40,10 +41,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int STOREGETMARKUP_STOREGETMARKDOWN(int, int);
-};
+
 
 // FUNCTION: 0x0065AB50
 int ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN(int, int)

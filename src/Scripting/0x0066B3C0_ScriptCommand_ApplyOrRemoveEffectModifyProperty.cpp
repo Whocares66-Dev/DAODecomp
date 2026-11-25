@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -30,13 +31,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern bool DAT_00B59409;
 
-class ScriptCommand {
-public:
-    int ApplyOrRemoveEffectModifyProperty(int flag, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x0066B3C0
 int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
@@ -47,7 +42,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
     if (arr != 0 && (arr->field24 == 0x3f4 || arr->field24 == 0x422)) {
         CGameObject* obj = 0;
         CGameObjectArray* objs = g_clientExoApp->stubObject;
-        bool ok = objs->GetGameObject(unk8, (int*)&obj);
+        bool ok = objs->GetGameObject(selfId, (int*)&obj);
         if (ok == DAT_00B59409 && obj != 0) {
             CGameObject* o = (CGameObject*)obj->vf10();
             if (o != 0) {

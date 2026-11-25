@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -22,10 +23,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLOTREWARDID(int, int);
-};
+
 
 // FUNCTION: 0x00660100
 int ScriptCommand::GETPLOTREWARDID(int, int)

@@ -1,14 +1,10 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 extern CRules* g_rules;
 
-class ScriptCommand {
-public:
-    int GETHASHEDM2DAINT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00654700
 int ScriptCommand::GETHASHEDM2DAINT(int, int)

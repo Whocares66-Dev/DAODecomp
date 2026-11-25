@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 class PropObj { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(float); };
@@ -14,7 +15,7 @@ namespace SmartData { template<class T> class Attribute { public: T Get(); }; }
 class CCCreature { public: int pad0[0x7c4/4]; SmartData::Attribute<CCCreatureStats*> attr; };
 class CClientExoApp { public: CCCreature* GetCreatureById(unsigned int); };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int SetCreatureMaxManaOrStamina(int,int); };
+
 // FUNCTION: 0x0066CE90
 int ScriptCommand::SetCreatureMaxManaOrStamina(int,int) {
  int id; int amount;

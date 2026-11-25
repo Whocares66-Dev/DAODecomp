@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <xmmintrin.h>
 #include "ScriptArray.h"
@@ -16,7 +17,7 @@ class CCArea { public: ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObje
 class CCObject { public: CCArea* Area(); };
 class CClientExoApp { public: CCObject* GetObjectById(unsigned int); CCArea* GetGameObjectById(int); };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int GetNearestObjects(int,int); };
+
 // FUNCTION: 0x00671510
 int ScriptCommand::GetNearestObjects(int command, int argc)
 {

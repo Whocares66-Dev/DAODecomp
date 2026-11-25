@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
@@ -31,10 +32,7 @@ extern CClientExoApp* g_clientExoApp;
 
 void __cdecl Free(void* p);
 
-class ScriptCommand {
-public:
-    int SETLOCALPLAYER(int, int);
-};
+
 
 // FUNCTION: 0x00657070
 int ScriptCommand::SETLOCALPLAYER(int, int)

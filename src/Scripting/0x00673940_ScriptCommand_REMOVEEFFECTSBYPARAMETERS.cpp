@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 // Add the missing static predicate declaration without changing the header layout.
 #define DurationTypeIs(effect, arg) DurationTypeIs(effect, arg); static bool __stdcall CreatorIs(effect, arg)
@@ -32,10 +33,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEEFFECTSBYPARAMETERS(int, int);
-};
+
 
 // FUNCTION: 0x00673940
 int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)

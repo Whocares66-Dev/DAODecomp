@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -43,10 +44,7 @@ struct ClientExoApp {
 };
 extern ClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETGAMECOMPLETIONPERCENTAGE(int, int);
-};
+
 
 // FUNCTION: 0x00663CD0
 int ScriptCommand::SETGAMECOMPLETIONPERCENTAGE(int, int)

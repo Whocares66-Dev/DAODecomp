@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -27,10 +28,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETQUICKSLOT(int, int);
-};
+
 
 // FUNCTION: 0x0066B800
 int ScriptCommand::GETQUICKSLOT(int, int)

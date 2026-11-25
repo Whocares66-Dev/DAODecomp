@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 // CRules.h omits the nonvirtual lookup defined at 0x004E0590.
@@ -8,12 +9,7 @@
 #include "StdWString.h"
 extern CRules* g_rules;
 
-class ScriptCommand {
-public:
-    int GETM2DAROWS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006549D0
 int ScriptCommand::GETM2DAROWS(int, int argc)

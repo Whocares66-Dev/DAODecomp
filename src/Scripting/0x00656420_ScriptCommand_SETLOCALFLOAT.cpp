@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
@@ -31,10 +32,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x00656420
 int ScriptCommand::SETLOCALFLOAT(int, int)

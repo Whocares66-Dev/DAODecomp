@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -30,12 +31,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETFACINGPOSITION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006556B0
 int ScriptCommand::SETFACINGPOSITION(int, int)

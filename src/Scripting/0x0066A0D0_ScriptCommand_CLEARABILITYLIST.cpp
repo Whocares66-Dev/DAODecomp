@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -20,10 +21,7 @@ public:
 };
 }
 
-class ScriptCommand {
-public:
-    int CLEARABILITYLIST(int, int);
-};
+
 
 // FUNCTION: 0x0066A0D0
 int ScriptCommand::CLEARABILITYLIST(int, int b)

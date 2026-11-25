@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -23,10 +24,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RETRIEVEATTACKIMPACTDAMAGEEFFECT(int, int);
-};
+
 
 // FUNCTION: 0x0065E180
 int ScriptCommand::RETRIEVEATTACKIMPACTDAMAGEEFFECT(int, int)

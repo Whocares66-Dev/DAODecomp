@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
@@ -10,10 +11,7 @@ public:
     ECBase::ECString* GetString(unsigned int index);
 };
 
-class ScriptCommand {
-public:
-    int GETEVENTSTRING(int, int);
-};
+
 
 // FUNCTION: 0x00650AB0
 int ScriptCommand::GETEVENTSTRING(int, int)

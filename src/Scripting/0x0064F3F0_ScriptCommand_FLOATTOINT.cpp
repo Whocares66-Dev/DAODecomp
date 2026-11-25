@@ -1,12 +1,10 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 int _ftol2_sse();
 
-class ScriptCommand {
-public:
-    int FLOATTOINT(int, int);
-};
+
 
 // FUNCTION: 0x0064F3F0
 int ScriptCommand::FLOATTOINT(int, int)

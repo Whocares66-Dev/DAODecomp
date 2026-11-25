@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -16,10 +17,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETMAXLEVEL(int, int);
-};
+
 
 // FUNCTION: 0x00662F00
 int ScriptCommand::GETMAXLEVEL(int, int)

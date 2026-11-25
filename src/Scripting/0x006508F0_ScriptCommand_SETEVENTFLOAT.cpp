@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -7,10 +8,7 @@ public:
     void SetFloat(unsigned int index, float value);
 };
 
-class ScriptCommand {
-public:
-    int SETEVENTFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x006508F0
 int ScriptCommand::SETEVENTFLOAT(int, int)

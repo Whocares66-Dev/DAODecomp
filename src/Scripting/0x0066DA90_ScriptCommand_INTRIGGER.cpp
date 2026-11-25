@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -16,10 +17,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int INTRIGGER(int, int);
-};
+
 
 // FUNCTION: 0x0066DA90
 int ScriptCommand::INTRIGGER(int, int)

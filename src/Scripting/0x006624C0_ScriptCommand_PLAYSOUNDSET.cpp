@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -70,10 +71,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int PLAYSOUNDSET(int, int);
-};
+
 
 // FUNCTION: 0x006624C0
 int ScriptCommand::PLAYSOUNDSET(int, int argc)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "General/Token.h"  // verified class header (tools/adopt.py)
@@ -127,10 +128,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern CClientOptions* g_ClientOptions;
 
-class ScriptCommand {
-public:
-    int STARTCHARGEN(int, int);
-};
+
 
 // FUNCTION: 0x0066B0E0
 int ScriptCommand::STARTCHARGEN(int, int)

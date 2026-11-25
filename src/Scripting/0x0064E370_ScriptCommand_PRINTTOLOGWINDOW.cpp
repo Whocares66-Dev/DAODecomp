@@ -1,13 +1,11 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 
 
-class ScriptCommand {
-public:
-    int PRINTTOLOGWINDOW(int, int);
-};
+
 
 // FUNCTION: 0x0064E370
 int ScriptCommand::PRINTTOLOGWINDOW(int, int argc)

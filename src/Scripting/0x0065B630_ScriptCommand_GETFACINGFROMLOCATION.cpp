@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -19,10 +20,7 @@ struct EngineStructure {
     Vector3 pos;
 };
 
-class ScriptCommand {
-public:
-    int GETFACINGFROMLOCATION(int, int);
-};
+
 
 // FUNCTION: 0x0065B630
 int ScriptCommand::GETFACINGFROMLOCATION(int, int)

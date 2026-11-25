@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -31,12 +32,7 @@ public:
     CRoom* GetRoomById(int id);
 };
 
-class ScriptCommand {
-public:
-    int TRIGGERPERCEPTION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065A7B0
 int ScriptCommand::TRIGGERPERCEPTION(int, int)

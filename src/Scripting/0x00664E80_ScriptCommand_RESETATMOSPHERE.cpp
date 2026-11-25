@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 
 namespace EC { class ChunkManager { public: void ResetAtmosphere(); }; }
@@ -18,10 +19,7 @@ public:
     CCParty* GetParty();
 };
 
-class ScriptCommand {
-public:
-    int RESETATMOSPHERE(int, int);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
 

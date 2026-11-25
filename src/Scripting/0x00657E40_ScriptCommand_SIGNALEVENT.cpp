@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -24,13 +25,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SIGNALEVENT(int, int);
-    int unk0;
-    int unk4;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00657E40
 int ScriptCommand::SIGNALEVENT(int, int argc)
@@ -48,10 +43,10 @@ int ScriptCommand::SIGNALEVENT(int, int argc)
         AIMaster* ai = g_clientExoApp->aiMaster;
         if (ai != 0) {
             if (flag == 0) {
-                ai->AddEventDeltaTime(0, 0, this->unk8, id, 10, (int)st);
+                ai->AddEventDeltaTime(0, 0, this->selfId, id, 10, (int)st);
                 return 0;
             }
-            ai->DeliverNow(this->unk8, id, 10, (int)st);
+            ai->DeliverNow(this->selfId, id, 10, (int)st);
             return 0;
         }
     }

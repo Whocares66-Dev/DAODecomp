@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -15,10 +16,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISDESTROYABLE(int, int);
-};
+
 
 // FUNCTION: 0x00659A50
 int ScriptCommand::ISDESTROYABLE(int, int)

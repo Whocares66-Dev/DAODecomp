@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "CCItem.h"
 #include <windows.h>
@@ -10,10 +11,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETITEMABILITYID(int, int);
-};
+
 
 // FUNCTION: 0x0065E330
 int ScriptCommand::SETITEMABILITYID(int, int)

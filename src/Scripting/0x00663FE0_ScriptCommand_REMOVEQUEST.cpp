@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -16,10 +17,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEQUEST(int, int);
-};
+
 
 // FUNCTION: 0x00663FE0
 int ScriptCommand::REMOVEQUEST(int, int)

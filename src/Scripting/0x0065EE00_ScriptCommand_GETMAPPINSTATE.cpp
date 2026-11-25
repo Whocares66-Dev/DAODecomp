@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -14,12 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETMAPPINSTATE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065EE00
 int ScriptCommand::GETMAPPINSTATE(int, int)

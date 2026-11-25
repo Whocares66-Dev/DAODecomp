@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
@@ -11,10 +12,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern CRules* g_rules;
 
-class ScriptCommand {
-public:
-    int GETITEMATTACKRATING(int, int);
-};
+
 
 // FUNCTION: 0x0065E230
 int ScriptCommand::GETITEMATTACKRATING(int, int)

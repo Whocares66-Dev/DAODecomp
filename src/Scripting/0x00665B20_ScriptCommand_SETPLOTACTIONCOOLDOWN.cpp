@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
@@ -23,13 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int unk0;
-    int unk4;
-    int mode;
-    int SETPLOTACTIONCOOLDOWN(int, int argc);
-};
+
 
 // FUNCTION: 0x00665B20
 int ScriptCommand::SETPLOTACTIONCOOLDOWN(int, int argc)
@@ -55,7 +50,7 @@ int ScriptCommand::SETPLOTACTIONCOOLDOWN(int, int argc)
     }
     ArmyControl* backend = g_clientExoApp->GetModule()->armyControl;
     if (backend != 0) {
-        backend->ForScript_SetPlotActionCooldown(id, cooldown, a, mode, c, s);
+        backend->ForScript_SetPlotActionCooldown(id, cooldown, a, selfId, c, s);
     }
     return 0;
 }

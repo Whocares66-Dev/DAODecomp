@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -16,10 +17,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int LOADITEMSFROMTEMPLATE(int, int);
-};
+
 
 // FUNCTION: 0x0065D8A0
 int ScriptCommand::LOADITEMSFROMTEMPLATE(int, int)

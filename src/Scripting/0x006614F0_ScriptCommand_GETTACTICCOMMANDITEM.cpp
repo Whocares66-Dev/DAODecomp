@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
@@ -6,10 +7,7 @@ namespace PartyTactics {
 void* __cdecl EntryOf(int id, int index);
 }
 
-class ScriptCommand {
-public:
-    int GETTACTICCOMMANDITEM(int, int);
-};
+
 
 // FUNCTION: 0x006614F0
 int ScriptCommand::GETTACTICCOMMANDITEM(int, int)

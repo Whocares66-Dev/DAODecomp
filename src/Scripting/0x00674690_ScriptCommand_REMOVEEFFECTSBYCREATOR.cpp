@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "EffectVectorStorage.h"
 template<> std::vector<unsigned int>::vector(size_type);
 template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
@@ -46,12 +47,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVEEFFECTSBYCREATOR(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00674690
 int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)

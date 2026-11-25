@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -81,10 +82,7 @@ public:
     void SetDecayDelay(int delay);
 };
 
-class ScriptCommand {
-public:
-    int SetObjectProperty(int param_1, int param_2);
-};
+
 
 // FUNCTION: 0x0066BE50
 int ScriptCommand::SetObjectProperty(int param_1, int param_2)

@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
@@ -22,11 +24,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    bool PopEquipSlotAndWeaponSet(int* a, int* b);
-    int CommandEquipOrUnequipItem(int argc, int unused);
-};
+
 
 // FUNCTION: 0x0066F8B0
 int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)

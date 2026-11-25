@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <new>
@@ -29,12 +30,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    int COMMANDTURN(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066E9D0
 int ScriptCommand::COMMANDTURN(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -30,10 +31,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SET_MUSIC_VOLUME_STATE_BY_TAG(int, int);
-};
+
 
 // FUNCTION: 0x0065D1B0
 int ScriptCommand::SET_MUSIC_VOLUME_STATE_BY_TAG(int, int)

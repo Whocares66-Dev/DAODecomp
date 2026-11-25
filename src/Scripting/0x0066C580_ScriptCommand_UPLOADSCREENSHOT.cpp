@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "LockerUploadRequest.h"  // verified class header (tools/adopt.py)
@@ -15,12 +16,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class ScriptCommand {
-public:
-    int UPLOADSCREENSHOT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 
 // FUNCTION: 0x0066C580

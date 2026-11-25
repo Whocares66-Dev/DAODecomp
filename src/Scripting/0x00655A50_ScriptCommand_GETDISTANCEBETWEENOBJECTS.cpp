@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -28,10 +29,7 @@ public:
     virtual int vf6();
 };
 
-class ScriptCommand {
-public:
-    int GETDISTANCEBETWEENOBJECTS(int, int);
-};
+
 
 __forceinline Vector3 Subtract(Vector3 b, Vector3 a) { __declspec(align(16)) Vector3 d; *(__m128*)&d = _mm_sub_ps(*(__m128*)&b,*(__m128*)&a); return d; }
 // FUNCTION: 0x00655A50

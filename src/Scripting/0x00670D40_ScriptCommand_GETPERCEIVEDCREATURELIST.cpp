@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
@@ -23,10 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPERCEIVEDCREATURELIST(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x00670D40
 int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)

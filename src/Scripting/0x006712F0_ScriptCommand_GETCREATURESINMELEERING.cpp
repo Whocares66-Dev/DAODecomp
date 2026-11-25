@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "MeleeRings.h"
 #include "ScriptArray.h"
 
@@ -43,10 +44,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCREATURESINMELEERING(int, int);
-};
+
 
 // FUNCTION: 0x006712F0
 int ScriptCommand::GETCREATURESINMELEERING(int, int argc)

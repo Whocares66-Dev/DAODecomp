@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -29,10 +30,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int COMMANDMOVETOMULTILOCATIONS(int, int);
-};
+
 
 // FUNCTION: 0x00673280
 int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)

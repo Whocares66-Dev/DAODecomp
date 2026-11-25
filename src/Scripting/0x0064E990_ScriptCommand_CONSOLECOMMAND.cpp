@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
@@ -14,10 +15,7 @@ public:
 };
 }
 
-class ScriptCommand {
-public:
-    int CONSOLECOMMAND(int, int);
-};
+
 
 // FUNCTION: 0x0064E990
 int ScriptCommand::CONSOLECOMMAND(int, int)

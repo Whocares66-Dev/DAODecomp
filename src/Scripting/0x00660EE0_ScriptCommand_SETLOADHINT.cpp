@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -72,12 +73,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOADHINT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00660EE0
 int ScriptCommand::SETLOADHINT(int, int argc)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -25,10 +26,7 @@ public:
     virtual void Release(int deleting);
 };
 
-class ScriptCommand {
-public:
-    int SetEffectEngineValue(int, int);
-};
+
 
 // FUNCTION: 0x00660650
 int ScriptCommand::SetEffectEngineValue(int param_1, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -40,10 +41,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int DESTROYOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x006599E0
 int ScriptCommand::DESTROYOBJECT(int, int)

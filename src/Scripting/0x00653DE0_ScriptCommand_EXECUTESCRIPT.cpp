@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
@@ -16,10 +17,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int EXECUTESCRIPT(int, int);
-};
+
 
 // FUNCTION: 0x00653DE0
 int ScriptCommand::EXECUTESCRIPT(int, int)

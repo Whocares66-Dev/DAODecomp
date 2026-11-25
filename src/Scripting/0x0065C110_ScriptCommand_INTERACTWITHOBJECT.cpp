@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -14,12 +15,7 @@ public:
     void ForScript_InteractWithObject(int a1, int a2, int a3, int a4, int a5, unsigned char a6, bool a7);
 };
 
-class ScriptCommand {
-public:
-    int INTERACTWITHOBJECT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065C110
 int ScriptCommand::INTERACTWITHOBJECT(int, int)

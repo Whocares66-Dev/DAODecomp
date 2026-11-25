@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -18,10 +19,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCREATUREGORELEVEL(int, int);
-};
+
 
 // FUNCTION: 0x0065D5D0
 int ScriptCommand::GETCREATUREGORELEVEL(int, int)

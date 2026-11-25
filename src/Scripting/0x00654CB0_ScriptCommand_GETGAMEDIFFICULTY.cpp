@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -15,10 +16,7 @@ public:
 };
 extern CClientOptions* g_ClientOptions;
 
-class ScriptCommand {
-public:
-    int GETGAMEDIFFICULTY(int, int);
-};
+
 
 // FUNCTION: 0x00654CB0
 int ScriptCommand::GETGAMEDIFFICULTY(int, int)

@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
-class ScriptCommand {
-public:
-    int STRINGLEFT(int, int);
-};
+
 
 // FUNCTION: 0x00650170
 int ScriptCommand::STRINGLEFT(int, int)

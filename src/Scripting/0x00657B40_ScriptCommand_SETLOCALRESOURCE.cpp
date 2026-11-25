@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
@@ -32,10 +33,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALRESOURCE(int, int);
-};
+
 
 // FUNCTION: 0x00657B40
 int ScriptCommand::SETLOCALRESOURCE(int, int)

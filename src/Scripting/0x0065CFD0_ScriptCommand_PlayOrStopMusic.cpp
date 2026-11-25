@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -9,12 +10,7 @@ public:
     static void* Get();
 };
 
-class ScriptCommand {
-public:
-    int PlayOrStopMusic(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065CFD0
 int ScriptCommand::PlayOrStopMusic(int, int)

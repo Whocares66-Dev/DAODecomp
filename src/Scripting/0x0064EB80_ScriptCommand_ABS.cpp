@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <stdlib.h>
 
-class ScriptCommand {
-public:
-    int ABS(int, int);
-};
+
 
 // FUNCTION: 0x0064EB80
 int ScriptCommand::ABS(int, int)

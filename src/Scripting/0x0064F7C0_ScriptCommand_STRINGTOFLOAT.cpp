@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int STRINGTOFLOAT(int, int);
-};
+
 
 // FUNCTION: 0x0064F7C0
 int ScriptCommand::STRINGTOFLOAT(int, int)

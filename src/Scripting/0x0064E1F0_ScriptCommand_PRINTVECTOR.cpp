@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int PRINTVECTOR(int, int);
-};
+
 
 struct __declspec(align(16)) VecAligned {
     float x;

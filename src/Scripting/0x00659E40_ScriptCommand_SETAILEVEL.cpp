@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -41,10 +42,7 @@ public:
     void ForScript_SetAILevel(CCObject* obj, int level);
 };
 
-class ScriptCommand {
-public:
-    int SETAILEVEL(int, int);
-};
+
 
 // FUNCTION: 0x00659E40
 int ScriptCommand::SETAILEVEL(int, int)

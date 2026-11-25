@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -17,10 +18,7 @@ public:
     void SendOnlineTelemetry(int a, int b, ECBase::ECString* s, int c);
 };
 
-class ScriptCommand {
-public:
-    int SENDTELEMTRY(int, int);
-};
+
 
 // FUNCTION: 0x00652170
 int ScriptCommand::SENDTELEMTRY(int, int)

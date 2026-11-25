@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
@@ -31,13 +32,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int DELAYEVENT(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00657F30
 int ScriptCommand::DELAYEVENT(int, int argc)
@@ -72,7 +67,7 @@ int ScriptCommand::DELAYEVENT(int, int argc)
         int days = wt->SecondsToDays(seconds);
         wt = g_clientExoApp->worldTimer;
         int ms = wt->SecondsToDayMilliseconds(seconds);
-        ai->AddEventDeltaTime(days, ms, this->unk8, objId, 10, (int)obj);
+        ai->AddEventDeltaTime(days, ms, this->selfId, objId, 10, (int)obj);
         obj = 0;
     }
     return 0;

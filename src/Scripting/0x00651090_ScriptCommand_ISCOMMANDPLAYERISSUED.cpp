@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class ScriptCommand {
-public:
-    int ISCOMMANDPLAYERISSUED(int, int);
-};
+
 
 // FUNCTION: 0x00651090
 int ScriptCommand::ISCOMMANDPLAYERISSUED(int, int)

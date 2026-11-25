@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
@@ -19,12 +20,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int unk0;
-    int mode;
-    int COMMANDSTARTCONVERSATION(int, int);
-};
+
 
 // FUNCTION: 0x0066E1F0
 int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
@@ -41,7 +37,7 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
     AIMaster* master = g_clientExoApp->aiMaster;
     Command* cmd = reinterpret_cast<Command*>(master->pool->New());
     Command* held = cmd;
-    if (mode == 1) {
+    if (selfValid == 1) {
         CDataArrays* arr = new CDataArrays;
         arr->SetObject(0, obj);
         arr->SetString(0, &s);

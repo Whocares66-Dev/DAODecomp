@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
@@ -7,7 +8,7 @@ class CCModule { public: void GetObjectsInAreaByTag(ECBase::ECString*, unsigned 
 class CCAreaOfEffectObject { public: int GetCreaturesInside(ECBase::ECDynArray<unsigned int>*); };
 class CClientExoApp { public: CCModule* GetModule(); unsigned int GetAreaById(unsigned int); CCAreaOfEffectObject* GetAreaOfEffectObjectById(unsigned int); };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int GetObjectsInAreaOrAOE(int, int); };
+
 // FUNCTION: 0x00672CC0
 int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc) {
  int objectId;

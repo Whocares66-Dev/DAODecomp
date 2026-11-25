@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #pragma inline_depth(1)
 #include <windows.h>
@@ -46,10 +47,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETNAME(int, int);
-};
+
 
 // FUNCTION: 0x0066BA00
 int ScriptCommand::SETNAME(int, int)

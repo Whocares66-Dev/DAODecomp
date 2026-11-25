@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -10,10 +11,7 @@ extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 
-class ScriptCommand {
-public:
-    int ISITEMIRREMOVABLE(int, int);
-};
+
 
 // FUNCTION: 0x0066BD70
 int ScriptCommand::ISITEMIRREMOVABLE(int, int)

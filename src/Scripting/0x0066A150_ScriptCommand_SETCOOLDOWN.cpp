@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -26,12 +27,7 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCOOLDOWN(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066A150
 int ScriptCommand::SETCOOLDOWN(int, int argc)

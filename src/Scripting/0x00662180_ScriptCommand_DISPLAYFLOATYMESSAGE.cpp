@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
@@ -20,10 +21,7 @@ namespace Messages {
 bool __cdecl Send(void* param_1, void* param_2);
 }
 
-class ScriptCommand {
-public:
-    int DISPLAYFLOATYMESSAGE(int, int);
-};
+
 
 
 // FUNCTION: 0x00662180

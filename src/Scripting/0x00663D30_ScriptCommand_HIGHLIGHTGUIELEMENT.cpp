@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
@@ -16,10 +17,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int HIGHLIGHTGUIELEMENT(int, int);
-};
+
 
 // FUNCTION: 0x00663D30
 int ScriptCommand::HIGHLIGHTGUIELEMENT(int param_1, int param_2)

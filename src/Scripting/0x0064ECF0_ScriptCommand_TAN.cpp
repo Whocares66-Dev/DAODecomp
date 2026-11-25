@@ -1,11 +1,9 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class ScriptCommand {
-public:
-    int TAN(int, int);
-};
+
 
 // FUNCTION: 0x0064ECF0
 int ScriptCommand::TAN(int, int)
