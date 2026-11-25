@@ -1,6 +1,8 @@
 #pragma once
 
 #include <windows.h>
+#undef GetClassInfo  // windows.h macros: they would rename the engine's GetClassInfo/RegisterClass virtuals (to ...A)
+#undef RegisterClass
 #include "ECBase/ECString.h"
 #undef Yield
 #undef FindResource

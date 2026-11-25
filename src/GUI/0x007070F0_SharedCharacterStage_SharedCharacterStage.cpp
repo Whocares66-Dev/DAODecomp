@@ -8,7 +8,7 @@
 
 #include "Messages/Observer.h"
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include "RIMTreeManager.h"
 
