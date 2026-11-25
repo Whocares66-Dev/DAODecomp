@@ -1,9 +1,26 @@
-// ECDynArray<unsigned int>::Reset: assigns an empty array (the count constructor 0x0040D610 with 0, then operator=
-// 0x00541980) to the array passed second, as the <ECBase::ECString> copy 0x004ACAC0.
-#include "ECBase/ECDynArray.h"
+namespace std {
+template<class T> class vector {
+public:
+    vector(unsigned int n);
+    void _Tidy() throw();
+    ~vector() { _Tidy(); }
+    int pad[4];
+};
+}
 
-// FUNCTION: 0x004ACB30 ECBase::ECDynArray<unsigned int>::Reset
-template<> void __cdecl ECBase::ECDynArray<unsigned int>::Reset(int first, void* vec)
+namespace ECBase {
+template<class T> class ECDynArray {
+public:
+    void* operator=(const std::vector<T>& other);
+    static void Reset(void* vec, ECDynArray<T>* self);
+    int pad0;
+    int unk4;
+    int unk8;
+};
+}
+
+// FUNCTION: 0x004ACB30
+void ECBase::ECDynArray<unsigned int>::Reset(void* vec, ECBase::ECDynArray<unsigned int>* self)
 {
-    *(ECBase::ECDynArray<unsigned int>*)vec = ECBase::ECDynArray<unsigned int>(0);
+    self->operator=(std::vector<unsigned int>(0));
 }

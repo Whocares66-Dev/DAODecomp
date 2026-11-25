@@ -1,11 +1,26 @@
-// ECDynArray<ECBase::ECString>::operator!=: not operator== (0x004ABFB0, out of line).
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+namespace ECBase {
 
-template<class T> bool ECBase::ECDynArray<T>::operator!=(const ECDynArray& other)
-{
-    return !(*this == other);
+
+template<class T> class ECDynArray {
+public:
+    virtual void unk0();
+    virtual void unk1();
+    virtual void unk2();
+    virtual void unk3();
+    virtual void unk4();
+    virtual void unk5();
+    virtual void unk6();
+    virtual void unk7();
+    virtual void unk8();
+    virtual void unk9();
+    bool operator==(void* other);
+    bool operator!=(void* other);
+};
 }
 
-// FUNCTION: 0x004ABFD0 ECBase::ECDynArray<ECBase::ECString>::operator!=
-template bool ECBase::ECDynArray<ECBase::ECString>::operator!=(const ECBase::ECDynArray<ECBase::ECString>&);
+// FUNCTION: 0x004ABFD0
+bool ECBase::ECDynArray<ECBase::ECString>::operator!=(void* other)
+{
+    return !operator==(other);
+}
