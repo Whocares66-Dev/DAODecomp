@@ -1,26 +1,35 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include <stdlib.h>
-struct ItemData { char pad0[0x1c]; unsigned short unk1C; char pad1e[0xc]; unsigned short unk2A; __forceinline void SetValue(unsigned short v) { unk2A |= 0x20; unk1C = v; } };
-struct Item { char pad0[0x2c]; ItemData unk2C; };
-struct Items { Item** data; unsigned count; };
-struct Value { int type; const char* text; int unk8; __forceinline const char* GetText() const { return text; } };
-struct Values { Value* data; unsigned count; };
-// Applies a parsed numeric value to every item in the list.
-// FUNCTION: 0x009A9500
-void __stdcall FUN_009A9500(Items* items, Values* values) {
-    unsigned index = 0;
-    if (values->data[0].type == 2) {
-        index = 1;
-        if (values->count < 2) return;
-    }
-    if (values->data[index].type == 3) {
-        char* end = 0;
-        float value = (float)strtod(values->data[index].GetText(), &end);
-        if (value != 0.0f) {
-            for (unsigned i = 0; i < items->count; ++i) {
-                Item* item = items->data[i];
-                item->unk2C.SetValue((short)(int)value);
-            }
-        }
-    }
-}
+#include "gfx/Text/GFxTextCore.h"
+#include "gfx/Text/GFxSGMLParser.h"
 
+// The CSS style sheet types: their header (Text/GFxStyleSheet.h) is not in include/, which is built with
+// GFC_NO_CSS_SUPPORT. Layouts from the handlers: a token is {type, text, length}; a style is a text format
+// (0x2C bytes) followed by a paragraph format (0x58 bytes in all, allocated by the selector handler 0x009AC070).
+template <typename Char> struct Token { int Type; const Char* pData; UPInt Length; };
+class GFxTextStyle
+{
+public:
+    GFxTextFormat mTextFormat;
+    GFxTextParagraphFormat mParagraphFormat;
+};
+
+// Applies a numeric right margin to each style.
+// FUNCTION: 0x009A9500
+void __stdcall FUN_009A9500(GTL::garray<GFxTextStyle*>& styles, const GTL::garray<Token<char> >& tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2) return;
+    }
+    const Token<char>& t = tokens[i];
+    if (t.Type != 3) return;
+    char* end = 0;
+    const char* text = t.pData;
+    Float value = (Float)strtod(text, &end);
+    if (value != 0.0f)
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->mParagraphFormat.SetRightMargin((UInt)value);
+}

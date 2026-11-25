@@ -1,38 +1,35 @@
-extern "C" double __cdecl wcstod(const wchar_t*, wchar_t**);
-struct Value { int type; const wchar_t* text; int unk8; };
-struct Args { Value* values; unsigned count; };
-struct Item { char pad0[0x2c]; struct { char pad0[0x1a]; unsigned short unk1A; char pad1C[0xe]; unsigned short unk2A; __forceinline void Set(unsigned short n) { unk2A |= 0x10; unk1A = n; } } unk2C; };
-struct Items { Item** values; unsigned count; };
-// Applies a numeric argument to each item.
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include <stdlib.h>
+#include "gfx/Text/GFxTextCore.h"
+#include "gfx/Text/GFxSGMLParser.h"
+
+// The CSS style sheet types: their header (Text/GFxStyleSheet.h) is not in include/, which is built with
+// GFC_NO_CSS_SUPPORT. Layouts from the handlers: a token is {type, text, length}; a style is a text format
+// (0x2C bytes) followed by a paragraph format (0x58 bytes in all, allocated by the selector handler 0x009AC070).
+template <typename Char> struct Token { int Type; const Char* pData; UPInt Length; };
+class GFxTextStyle
+{
+public:
+    GFxTextFormat mTextFormat;
+    GFxTextParagraphFormat mParagraphFormat;
+};
+
+// Applies a numeric left margin to each style.
 // FUNCTION: 0x009A9910
-void __stdcall FUN_009A9910(Items* items, Args* args) {
-    unsigned i = 0;
-    if (args->values[0].type == 2) {
+void __stdcall FUN_009A9910(GTL::garray<GFxTextStyle*>& styles, const GTL::garray<Token<wchar_t> >& tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
         i = 1;
-        if (args->count < 2) return;
+        if (tokens.size() < 2) return;
     }
-    if (args->values[i].type != 3) return;
+    const Token<wchar_t>& t = tokens[i];
+    if (t.Type != 3) return;
     wchar_t* end = 0;
-    const wchar_t* text = args->values[i].text;
-    *(float*)&args = (float)wcstod(text, &end);
-    if (*(float*)&args != 0.0f) {
-        
-        unsigned j = 0; if (j >= items->count) return;
-        union { unsigned short u; short s; } n; n.u = (unsigned short)*(float*)&args;
-        do {
-            Item* item = items->values[j];
-            item->unk2C.Set(n.s);
-            ++j;
-        } while (j < items->count);
-    }
+    const wchar_t* text = t.pData;
+    Float value = (Float)wcstod(text, &end);
+    if (value != 0.0f)
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->mParagraphFormat.SetLeftMargin((UInt)value);
 }
-
-
-
-
-
-
-
-
-
-

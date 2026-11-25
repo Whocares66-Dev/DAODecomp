@@ -1,32 +1,35 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include <stdlib.h>
-struct Entry { int type; const char* text; int unk8; };
-struct Args { Entry* entries; unsigned count; };
-struct Item { char pad0[0x24]; unsigned short unk24; char pad26[4]; unsigned short unk2A; };
-struct Items { Item** entries; unsigned count; };
-float FUN_00920110(float);
-// Applies a parsed numeric argument to each item.
+#include "gfx/Text/GFxTextCore.h"
+#include "gfx/Text/GFxSGMLParser.h"
+
+// The CSS style sheet types: their header (Text/GFxStyleSheet.h) is not in include/, which is built with
+// GFC_NO_CSS_SUPPORT. Layouts from the handlers: a token is {type, text, length}; a style is a text format
+// (0x2C bytes) followed by a paragraph format (0x58 bytes in all, allocated by the selector handler 0x009AC070).
+template <typename Char> struct Token { int Type; const Char* pData; UPInt Length; };
+class GFxTextStyle
+{
+public:
+    GFxTextFormat mTextFormat;
+    GFxTextParagraphFormat mParagraphFormat;
+};
+
+// Applies a numeric letter spacing to each style.
 // FUNCTION: 0x009A93B0
-void __stdcall FUN_009A93B0(Items* items, Args* args) {
-    unsigned i = 0;
-    unsigned index = 0;
-    Entry* entries = args->entries;
-    if (entries[0].type == 2) {
-        index = 1;
-        if (args->count < 2) return;
+void __stdcall FUN_009A93B0(GTL::garray<GFxTextStyle*>& styles, const GTL::garray<Token<char> >& tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2) return;
     }
-    if (entries[index].type == 3) {
-        Entry* entry = &entries[index];
-        args = 0;
-        const char* text = entry->text;
-        float value = (float)strtod(text, (char**)&args);
-        if (value != 0.0f && items->count > 0) {
-            int result = (int)FUN_00920110(value);
-            do {
-                Item* item = items->entries[i];
-                item->unk2A |= 2;
-                ++i;
-                item->unk24 = (unsigned short)result;
-            } while (i < items->count);
-        }
-    }
+    const Token<char>& t = tokens[i];
+    if (t.Type != 3) return;
+    char* end = 0;
+    const char* text = t.pData;
+    Float value = (Float)strtod(text, &end);
+    if (value != 0.0f)
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->mTextFormat.SetLetterSpacing(value);
 }
