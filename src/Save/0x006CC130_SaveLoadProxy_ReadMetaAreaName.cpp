@@ -12,10 +12,8 @@ template<> wstring& wstring::operator=(const wstring&);
 // ABI adapter exposing string operations absent from the shared declaration.
 typedef Gff4::StringStorage MetaString;
 
-class SaveLoadProxy {
-public:
-    static void __stdcall ReadMetaAreaName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006CC130
 void __stdcall SaveLoadProxy::ReadMetaAreaName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest)

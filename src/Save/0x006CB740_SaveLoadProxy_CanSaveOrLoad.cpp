@@ -18,10 +18,8 @@ public:
 
 
 
-class SaveLoadProxy {
-public:
-    static bool CanSaveOrLoad();
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006CB740
 bool SaveLoadProxy::CanSaveOrLoad()

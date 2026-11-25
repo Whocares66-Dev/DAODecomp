@@ -1,11 +1,6 @@
-// keeps its own CNetLayer: C2065 'crcTable' : undeclared identifier
-class CNetLayer {
-public:
-    unsigned int ComputeCrc32(void* data, unsigned int length);
-private:
-    int pad0[(0x42954 - 0) / 4];
-    unsigned int crcTable[256];
-};
+// keeps its own CNetLayer: C2065 'crc32Table' : undeclared identifier
+#include "CNetLayer.h"
+
 
 // FUNCTION: 0x00A34650
 unsigned int CNetLayer::ComputeCrc32(void* data, unsigned int length)
@@ -15,7 +10,7 @@ unsigned int CNetLayer::ComputeCrc32(void* data, unsigned int length)
     if (!(length <= 0)) {
         const unsigned char* p = (const unsigned char*)data;
         do {
-            unsigned int t = crcTable[(p[i] ^ crc) & 0xff];
+            unsigned int t = crc32Table[(p[i] ^ crc) & 0xff];
             ++i;
             crc = (crc >> 8) ^ t;
         } while (i < length);

@@ -18,6 +18,7 @@
 #include "Messages/Observer.h"
 #include "CTlkTable.h"
 #include "Pathfinding/World.h"
+#include "EclipseGame.h"
 // Stand-ins below declare only the layout and operations used by Initialize.
 namespace SmartData {
     class SmartObject {

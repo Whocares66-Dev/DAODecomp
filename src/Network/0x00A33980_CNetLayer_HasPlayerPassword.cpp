@@ -13,13 +13,8 @@ public:
     __forceinline ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
 };
 
-class CNetLayer {
-public:
-    int HasPlayerPassword();
-private:
-    int pad0[0x43134 / 4];
-    ECBase::ECString playerPassword;
-};
+#include "CNetLayer.h"
+
 
 // FUNCTION: 0x00A33980
 int CNetLayer::HasPlayerPassword()

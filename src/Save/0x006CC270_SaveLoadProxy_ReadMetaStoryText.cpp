@@ -25,10 +25,8 @@ struct StoryText {
     }
 };
 
-class SaveLoadProxy {
-public:
-    static void __stdcall ReadMetaStoryText(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006CC270
 void __stdcall SaveLoadProxy::ReadMetaStoryText(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest)
