@@ -1,11 +1,11 @@
 #include "GUI/FloatyPool.h"
-#include "GUI/GUIFloatyLayer.h"
+#include "FloatyLayer.h"
 #include "Floaty.h"
 
 
 
 // FUNCTION: 0x0063CDE0
-void GUI::GUIFloatyLayer::ReleaseFloaty(void* floatyRef)
+void FloatyLayer::ReleaseFloaty(void* floatyRef)
 {
     Floaty* f = *(Floaty**)floatyRef;
     if (f != 0) {

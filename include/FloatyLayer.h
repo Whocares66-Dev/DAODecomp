@@ -1,17 +1,51 @@
 #pragma once
-// Drafted by tools/gen_headers.py for FloatyLayer: verify and fix; every line is from what matched files prove.
+// FloatyLayer: the 0x50-byte singleton FloatyLayer::Get (0x00523880) makes (push 0x50, no vftable stored); its
+// constructor 0x0063E400 fills it: a Map at +0, two ints, three arrays. It owns the floaties by id and keeps the six
+// GUI::FloatyPool statics (0x00C344A8 ...). The library names it FloatyLayer (renamed from GUI::GUIFloatyLayer
+// 2026-11-24): the RTTI class GUI::GUIFloatyLayer is a different, 0xC0-byte GUIScene (constructor 0x00724FE0).
 #include <stddef.h>
-
+#include "GUI/FloatyPool.h"
+#include "ECBase/ECDynArray.h"
+#include "Map.h"
+#include "Floaty.h"
+class CCObject;
+namespace GUI {
+class StatsFloaty; class MessageFloaty; class IconFloaty; class ActionBarFloaty; class OffscreenIndicatorFloaty; class DebugWorldSpaceTextFloaty;
+}
 class FloatyLayer {
 public:
     static FloatyLayer* Get();  // 0x00523880
+    FloatyLayer();  // 0x0063E400
+    unsigned int AddFloaty(CCObject* owner, int kind);  // 0x0063E530
+    int AddMessageFloaty(void* object, void* text, int style, unsigned int colour, float duration);  // 0x0063FAF0
+    static float __stdcall CalcDistanceScale(float distance);  // 0x0063BFA0
+    static float __stdcall CalcNearScale(float distance);  // 0x0063C020
+    unsigned int CountFloatiesOfKind(unsigned int objectId, int type);  // 0x0063C3F0
+    void* CreateFloaty(int kind);  // 0x0063E4A0
+    void DisplayStatusMessage(void* text, unsigned int colour);  // 0x0063C260
+    bool HasDescriptionFloaty(CCObject* owner);  // 0x0063C320
+    void ReleaseFloaty(void* floatyRef);  // 0x0063CDE0
+    void RemoveFloaty(unsigned int* floatyId);  // 0x0063DD00
+    void ShowFloatyIcon(CCObject* owner, void* icon);  // 0x0063FCF0
+    void SignalDamage(CCObject* owner);  // 0x0063FB80
+    void WorldToStage(const float* worldPos, float* x, float* y, bool* onScreen);  // 0x0063C0A0
+    void Update();  // 0x0063E5B0
 
-    char pad_0000[0x15];  // +0x0 nothing proves a field here
-    unsigned char unk15;  // +0x15
-    char pad_0016[0x2];  // +0x16 nothing proves a field here
-    int stageWidth;  // +0x18
+    static GUI::FloatyPool<GUI::StatsFloaty> s_statsFloatyPool;  // 0x00C344A8, kind 1
+    static GUI::FloatyPool<GUI::MessageFloaty> s_messageFloatyPool;  // kind 2
+    static GUI::FloatyPool<GUI::IconFloaty> s_iconFloatyPool;  // kind 3
+    static GUI::FloatyPool<GUI::ActionBarFloaty> s_actionBarFloatyPool;  // kind 4
+    static GUI::FloatyPool<GUI::OffscreenIndicatorFloaty> s_offscreenIndicatorFloatyPool;  // kind 5
+    static GUI::FloatyPool<GUI::DebugWorldSpaceTextFloaty> s_debugWorldSpaceTextFloatyPool;  // kind 6
+
+    Map<unsigned int, Floaty*> floaties;  // +0x00 by floaty id (0x14 bytes, +0x14 unproven pad)
+    int pad_0014;
+    int stageWidth;   // +0x18 (WorldToStage tests both > 0): name inferred
     int stageHeight;  // +0x1C
+    ECBase::ECDynArray<void*> unk20;  // +0x20
+    ECBase::ECDynArray<float> unk30;  // +0x30
+    ECBase::ECDynArray<unsigned int> unk40;  // +0x40
 };
-typedef char FloatyLayer_off_unk15[offsetof(FloatyLayer, unk15) == 0x15 ? 1 : -1];
+typedef char FloatyLayer_size_0x50[sizeof(FloatyLayer) == 0x50 ? 1 : -1];
 typedef char FloatyLayer_off_stageWidth[offsetof(FloatyLayer, stageWidth) == 0x18 ? 1 : -1];
-typedef char FloatyLayer_off_stageHeight[offsetof(FloatyLayer, stageHeight) == 0x1C ? 1 : -1];
+typedef char FloatyLayer_off_unk20[offsetof(FloatyLayer, unk20) == 0x20 ? 1 : -1];

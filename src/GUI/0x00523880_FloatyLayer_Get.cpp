@@ -1,6 +1,5 @@
 // Candidate for 0x00523880 FloatyLayer::Get.
 
-#include "GUI/GUIFloatyLayer.h"
 #include "FloatyLayer.h"
 
 
@@ -8,10 +7,10 @@
 // FUNCTION: 0x00523880
 FloatyLayer* FloatyLayer::Get()
 {
-    static GUI::GUIFloatyLayer* s_instance;
+    static FloatyLayer* s_instance;
     if (s_instance == 0) {
-        GUI::GUIFloatyLayer* p = new GUI::GUIFloatyLayer();
+        FloatyLayer* p = new FloatyLayer();
         s_instance = p;
     }
-    return (FloatyLayer*)s_instance;
+    return s_instance;
 }

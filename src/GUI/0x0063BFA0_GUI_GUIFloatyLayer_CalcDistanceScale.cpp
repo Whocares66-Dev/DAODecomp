@@ -1,14 +1,13 @@
-#include "GUI/GUIFloatyLayer.h"
+#include "FloatyLayer.h"
 #include "dao_vc8_intrin.h"
 namespace Math {
 float __stdcall Lerp(float a, float b, float t);
 float __stdcall InverseLerp(float a, float b, float c);
 }
 
-namespace GUI {
 
 // FUNCTION: 0x0063BFA0
-float GUIFloatyLayer::CalcDistanceScale(float distance)
+float FloatyLayer::CalcDistanceScale(float distance)
 {
     static float s_scaleNear = 1.0f;
     static float s_depthNear = 5.0f;
@@ -25,5 +24,4 @@ float GUIFloatyLayer::CalcDistanceScale(float distance)
         d = 0.0f;
     }
     return Math::Lerp(d, s_scaleNear, s_scaleFar);
-}
 }
