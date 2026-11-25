@@ -7,10 +7,7 @@
 #undef DragonAgeGUISystem
 #include "GUI/StopDraggingMessage.h"
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 namespace GUI {
 struct ClassNode { int unk0; void* parent; };
 class StubBaseA { public: int unkA; };

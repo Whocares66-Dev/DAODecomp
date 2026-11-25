@@ -1,9 +1,6 @@
 // Candidate for 0x00610B10 GUI::DragonAgeGUISystem::GetClassInfo.
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 // Guard word of GUI::GUISystem::GetClassInfo (no name in the address library).
 extern unsigned DAT_00C31624;

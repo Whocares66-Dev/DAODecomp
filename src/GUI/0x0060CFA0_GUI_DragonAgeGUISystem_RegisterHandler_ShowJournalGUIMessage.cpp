@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "Messages/Observer.h"  // verified class header
 #include "Messages/Private/MessageHandler.h"
 #include "GUI/ShowJournalGUIMessage.h"
@@ -10,10 +15,7 @@
 #undef DragonAgeGUISystem
 
 namespace GUI {
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 class GUISystem {
 public:
     static Messages::ClassInfo s_classInfo;

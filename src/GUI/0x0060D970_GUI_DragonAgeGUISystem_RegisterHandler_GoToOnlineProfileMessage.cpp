@@ -12,10 +12,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace GUI { class DragonAgeGUISystem; }
 extern int DAT_00C3139C;
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 namespace GUI {
 struct ClassNode {

@@ -13,10 +13,7 @@ public:
 
 }
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 // FUNCTION: 0x00524690
 void* GUI::GUISystem::GetClassInfo()

@@ -1,10 +1,6 @@
-class IGUISystem {
-public:
-    int StaticClassIdPtr();
-    int GetClassInfo();
-};
+#include "IGUISystem.h"
 // FUNCTION: 0x00401E10
-int IGUISystem::GetClassInfo()
+Messages::ClassInfo* IGUISystem::GetClassInfo()
 {
-    return StaticClassIdPtr();
+    return (Messages::ClassInfo*)StaticClassIdPtr();
 }

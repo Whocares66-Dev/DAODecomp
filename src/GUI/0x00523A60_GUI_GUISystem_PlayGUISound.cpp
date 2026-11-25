@@ -8,10 +8,10 @@ public:
     void PlayGUISound(int row, void* column);
 };
 
-class GUISystem {
-public:
-    void PlayGUISound(int row, void* column);
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 
 }
 
