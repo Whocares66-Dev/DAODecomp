@@ -1,119 +1,80 @@
-// Candidate for 0x00737E90 GUI::GUICharGen::RegisterHandler_CharGenUpdateBeardMessage.
-
-#include "GUI/IPaperdollLister.h"  // verified class header (tools/adopt.py)
+#include "GUI/IPaperdollLister.h"
+#include "CharGenUpdateBeardMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MessageHandler.h"
+// The receiver lists supply callback declarations. Registration also uses the GUI layout.
 #define GUICharGen GUICharGenCallbacks
 #define GUICharGenBase GUICharGenBaseCallbacks
-#include "Messages/Private/MemberFunctionMessageHandler.h"  // verified class header (tools/adopt.py)
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUICharGenBase
 #undef GUICharGen
-#include "Messages/Private/MessageHandler.h"  // verified class header (tools/adopt.py)
-#include "MessageRegistry.h"
-
 
 namespace GUI {
-struct ClassNode {
-    int unk0;
-    void* parent;
-};
-
 class GUIScene {
 public:
-    static void* GetClassInfo();
-};
-}
-
-namespace Messages {
-struct MessageClassNode {
-    int unk0;
-    void* parent;
+    static Messages::ClassInfo* GetClassInfo();
 };
 
-class Message {
+class GUICharGenBase : public GUICharGenBaseCallbacks {
 public:
-    static MessageClassNode s_classInfo;
+    virtual ~GUICharGenBase();
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
 };
 
-class GameMessage : public Message {
+class GUICharGen : public GUICharGenBase, public IPaperdollLister, public GUICharGenCallbacks {
 public:
-    static MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = &Message::s_classInfo;
-        }
-        return &s_classInfo;
-    }
-};
-
-class CharGenUpdateBeardMessage : public GameMessage {
-public:
-    static MessageClassNode s_classInfo;
-    __forceinline static void* GetType() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GameMessage::GetType();
-        }
-        return &s_classInfo;
-    }
-};
-
-}
-
-namespace GUI {
-
-class GUICharGenBase : public GUIScene {
-public:
-    static ClassNode s_classInfo;
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-};
-
-
-
-class GUICharGen : public GUICharGenBase, public IPaperdollLister {
-public:
-    static ClassNode s_classInfo;
-    bool HandleMessage_CharGenUpdateBeardMessage(const Messages::CharGenUpdateBeardMessage& msg);
+    virtual ~GUICharGen();
+    virtual void OnPaperdollChanged();
+    struct StaticClassInfo { static unsigned int s_guard; };
+    static Messages::ClassInfo s_classInfo;
+    bool HandleMessage_CharGenUpdateBeardMessage(const CharGenUpdateBeardMessage&);
     void RegisterHandler_CharGenUpdateBeardMessage();
-    __forceinline static void* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            GUICharGenBase::GetClassInfo();
-            s_classInfo.parent = &GUICharGenBase::s_classInfo;
-        }
-        return &s_classInfo;
-    }
 };
-
 }
 
+extern unsigned int DAT_00C1D264;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
-    Messages::CharGenUpdateBeardMessage, &GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage> Handler;
 
-template<> inline Handler::MemberFunctionMessageHandler() {
-    typedef bool (GUI::GUICharGen::*Callback)(const Messages::CharGenUpdateBeardMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen,
+    CharGenUpdateBeardMessage, &GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage> Handler;
+typedef bool (GUI::GUICharGen::*Method)(const CharGenUpdateBeardMessage&);
+
+__forceinline Handler* ConstructHandler(void* storage, Method method)
+{
+    Handler* h = new (storage) Handler();
+    *reinterpret_cast<Method*>(&h->handlerFn) = method;
+    return h;
 }
 
 // FUNCTION: 0x00737E90
 void GUI::GUICharGen::RegisterHandler_CharGenUpdateBeardMessage()
 {
-    Handler* h = new Handler;
-    Messages::CharGenUpdateBeardMessage::GetType();
-    GetClassInfo();
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
-        reinterpret_cast<unsigned int*>(&Messages::CharGenUpdateBeardMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+
+    Handler* h;
+    void* mem = ::operator new(0x10);
+    if (mem != 0) {
+        h = ConstructHandler(mem, &GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage);
+    } else {
+        h = 0;
+    }
+    if (!(CharGenUpdateBeardMessage::GetType::s_guard & 1)) {
+        CharGenUpdateBeardMessage::GetType::s_guard |= 1;
+        if (!(DAT_00C1D264 & 1)) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        CharGenUpdateBeardMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (!(GUI::GUICharGen::StaticClassInfo::s_guard & 1)) {
+        GUI::GUICharGen::StaticClassInfo::s_guard |= 1;
+        if (!(GUI::GUICharGenBase::StaticClassInfo::s_guard & 1)) {
+            GUI::GUICharGenBase::StaticClassInfo::s_guard |= 1;
+            GUI::GUICharGenBase::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
+        }
+        GUI::GUICharGen::s_classInfo.parent = &GUI::GUICharGenBase::s_classInfo;
+    }
+    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUICharGen::s_classInfo, (unsigned int*)&CharGenUpdateBeardMessage::s_classInfo, (unsigned int)h);
 }
