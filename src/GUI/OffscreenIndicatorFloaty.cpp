@@ -122,7 +122,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
             return;
         }
     }
-    CCObject* obj = unk10->vf10();
+    CCObject* obj = unk10->vf04();
     if (obj == 0) {
         return;
     }

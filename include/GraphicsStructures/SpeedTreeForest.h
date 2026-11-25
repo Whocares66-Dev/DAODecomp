@@ -40,6 +40,7 @@ public:
     virtual ~SpeedTreeForest();  // slot 34, scalar deleting destructor 0x00533340, body 0x00532EF0
 
     void AddInstance(SpeedTreeInstance* __restrict instance);  // 0x005370A0
+    void GrowBoundsByInstance(SpeedTreeInstance* instance);  // 0x00532120 (the library names it SpeedTree::GrowBoundsByInstance; AddInstance calls it on this)
     bool Cull(Renderer::ICuller* culler);  // 0x00536200
     void DeleteAllInstances();  // 0x00535E60
     void DrawBillboards(void* context, bool perFrame);  // 0x00532A50

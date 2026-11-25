@@ -108,7 +108,7 @@ public:
     virtual void RestoreResetables();                                            // 0x0086AFB0
     virtual void ApplyWindowStyle();                                             // 0x00869BD0
     virtual int vf1A8(int unused) { return 0; }                                  // (folded ReturnZero_4)
-    virtual void RegisterResetable(unsigned int resetable);                      // 0x0086BC90
+    virtual void RegisterResetable(D3DResetable* resetable);                     // 0x0086BC90
     virtual void UnregisterResetable(D3DResetable* resetable);                   // 0x0086B330
 
     void ClearStateValueTables() throw();                                        // 0x008681B0

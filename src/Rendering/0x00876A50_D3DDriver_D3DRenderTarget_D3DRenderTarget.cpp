@@ -2,7 +2,7 @@
 namespace Graphics { class IViewport; }
 // The registration view leaves the graphics driver's viewport slot untyped.
 #define vf16() DestroyViewport(Graphics::IViewport* viewport)
-#include "D3DDriver/D3DResetableRegistration.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
 #undef vf16
 #include "Renderer/FrameBufferEffects.h"

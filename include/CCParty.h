@@ -25,7 +25,7 @@ class Inventory;
 class PlotManager;
 class PartyFollow;
 class CCPlaceable;
-class FollowerInfo;
+#include "FollowerInfo.h"
 class LocString;
 class PartyMemberRecord;
 class PartyStoredItem;
@@ -33,8 +33,6 @@ class AlertMessage;
 class CharacterSelectMessage;
 class SelectPartyMemberIndexMessage;
 class PartyMemberApproval;
-// the per-follower record of followerStates (the constructor sets the unlocked, flagged default)
-struct FollowerInfo { int state, substate; bool locked, unk; FollowerInfo() : state(0), substate(0), locked(false), unk(true) {} };
 class PartyPickerEntry;
 class SelectionIds;
 class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPossessor {

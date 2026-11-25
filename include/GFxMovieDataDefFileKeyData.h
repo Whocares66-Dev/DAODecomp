@@ -1,7 +1,7 @@
 #pragma once
 #include "GRefCountBase.h"
+#include "GFxImageFileInfoKeyData.h"  // RefOps
 
-struct RefOps { void (__fastcall *add)(void*); void (__fastcall *release)(void*, int); };
 
 struct RefObject { int unk0, unk4; RefOps* ops; };
 
