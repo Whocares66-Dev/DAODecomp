@@ -19,7 +19,7 @@ class GASStyleSheetObject : public GASObject
 {
 public:
     virtual ~GASStyleSheetObject();            // slot 0, 0x009AE4E0 (scalar deleting destructor)
-    virtual ObjectType GetKind() const;        // the +0x10 vftable, 0x009AE0D0 (library name GetKind): returns 0x1F
+    virtual ObjectType GetObjectType() const;  // 0x009AE0D0 (the library calls it GetKind), returns 0x1F
 
 protected:
     int unk30;                                 // +0x30
