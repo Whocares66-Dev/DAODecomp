@@ -1,5 +1,7 @@
 #pragma once
 #include "SmartData/MemberIteratorImpl.h"
+#include "GUI/GUICommunityFeatures.h"  // GUICommunityFeatures::tagFilterData is nested
+#include "GUI/GUIPaperdoll.h"  // GUIPaperdoll::CharData is nested
 
 
 class AbilityGUIInfo;
@@ -46,8 +48,6 @@ class Ingredient;
 class Recipe;
 class TournamentScoreboardEntry;
 
-class GUICommunityFeatures { public: class tagFilterData; };
-class GUIPaperdoll { public: class CharData; };
 }
 
 class ItemLocation {

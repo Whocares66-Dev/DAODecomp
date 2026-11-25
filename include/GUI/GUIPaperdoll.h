@@ -26,6 +26,7 @@ public:
     virtual void* Clone();
     virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
+    virtual void vf4();  // slot 4, ~GUIPaperdoll 0x007BD620 (the flat view has no base to declare it through)
     __forceinline static void* GetClassInfoInline();
     bool HandleMessage_CharGenAssignAbilityMessage(void* param_1);
     bool HandleMessage_CharGenAssignAttributeMessage(void* msg);
