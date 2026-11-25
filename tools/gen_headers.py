@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
+from header_spans import split_params  # noqa: E402
 import classview as cv  # noqa: E402
 import packet  # noqa: E402
 
@@ -993,23 +994,6 @@ def strip_param_name(part):
     if m and not re.fullmatch(r'(?:(?:unsigned|signed|const)\s+)*(?:char|short|int|long|float|double|bool|void|__int64)(?:\s+(?:int|long|char))?', part):
         return m.group(1).strip()
     return part
-
-
-def split_params(s):
-    out, d, cur = [], 0, ''
-    for c in s:
-        if c in '<([':
-            d += 1
-        elif c in '>)]':
-            d -= 1
-        if c == ',' and d == 0:
-            out.append(cur)
-            cur = ''
-        else:
-            cur += c
-    if cur.strip():
-        out.append(cur)
-    return out
 
 
 _sizes = None

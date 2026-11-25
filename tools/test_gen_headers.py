@@ -32,7 +32,7 @@ class TypeHandling(unittest.TestCase):
         self.assertEqual(g.strip_param_name('unsigned int n'), 'unsigned int')
         self.assertEqual(g.strip_param_name('unsigned int'), 'unsigned int')
         self.assertEqual(g.strip_param_name('const Foo& x'), 'const Foo&')
-        self.assertEqual(g.split_params('int a, std::map<int, int> b, void* c'), ['int a', ' std::map<int, int> b', ' void* c'])
+        self.assertEqual(g.split_params('int a, std::map<int, int> b, void* c'), ['int a', 'std::map<int, int> b', 'void* c'])
 
     def test_unknown_by_value_type_is_not_declarable(self):
         needs = g.Needs()

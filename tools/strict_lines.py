@@ -9,6 +9,7 @@ import collections, json, re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import header_spans  # noqa: E402
 import method_check  # noqa: E402
 from header_spans import PADRE  # noqa: E402
 
@@ -37,7 +38,7 @@ def lookup(cls, member):
 
 
 fails = 0
-changed = method_check.changed_lines(base, head)
+changed = header_spans.changed_lines(base, head)
 for header, lines in sorted(changed.items()):
     p = Path(header)
     if not p.exists():
@@ -59,7 +60,7 @@ for header, lines in sorted(changed.items()):
         name = m.group('name')
         if PADRE.match(src.rstrip()):
             continue  # a pad (the generator's own definition, header_spans.PADRE): an explicit unproven extent
-        cls = method_check.owner_of(text, offsets[ln - 1])
+        cls = '::'.join(header_spans.scope_at(text, offsets[ln - 1]))
         v = lookup(cls, name)
         if v is None:
             problem = 'no exe fact for this member (unproven)'

@@ -37,11 +37,8 @@ def main():
         if short & set(DEF.findall(p.read_text(encoding='utf-8', errors='replace'))):
             hdrs.add(p.as_posix())
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    _src = open(str(Path(__file__).resolve().parent / 'reach_compare.py'), encoding='utf-8').read().split(
-        '\nafter, before = Path')[0]
-    _rc = {}
-    exec(compile(_src, 'rc', 'exec'), _rc)  # reach_compare's include closure, without its main part
-    units = set(_rc['reverse_closure'](Path('.').resolve(), sorted(hdrs)))
+    import header_spans  # noqa: E402
+    units = set(header_spans.reverse_closure(Path('.').resolve(), sorted(hdrs)))
     pat = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, short), key=len, reverse=True)) + r')\b') if short else None
     if pat:
         for p in Path('src').rglob('*.cpp'):

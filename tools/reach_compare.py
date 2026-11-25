@@ -8,37 +8,8 @@ import json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-INC = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
-
-
-def reverse_closure(tree, changed_headers):
-    """src files that include (transitively) any of the changed headers, by include name."""
-    base = {os.path.basename(h) for h in changed_headers}
-    includers = {}
-    for root in ('include', 'src'):
-        for dp, _, fs in os.walk(tree / root):
-            for f in fs:
-                if f.endswith(('.h', '.inl', '.cpp')):
-                    p = os.path.join(dp, f)
-                    rel = os.path.relpath(p, tree).replace(os.sep, '/')
-                    try:
-                        incs = INC.findall(open(p, encoding='utf-8', errors='replace').read())
-                    except OSError:
-                        continue
-                    for i in incs:
-                        includers.setdefault(os.path.basename(i.replace('\\', '/')), set()).add(rel)
-    todo, seen, hit = list(base), set(base), set()
-    while todo:
-        b = todo.pop()
-        for rel in includers.get(b, ()):
-            if rel.startswith('src/'):
-                hit.add(rel)
-            else:
-                nb = os.path.basename(rel)
-                if nb not in seen:
-                    seen.add(nb)
-                    todo.append(nb)
-    return hit
+sys.path.insert(0, _HT)
+from header_spans import reverse_closure  # noqa: E402
 
 after, before = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 jobs = int(sys.argv[3]) if len(sys.argv) > 3 else 12

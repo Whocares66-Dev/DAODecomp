@@ -31,6 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import daocheck as D  # noqa: E402
+from header_spans import split_params  # noqa: E402
 
 REPO = Path(D.daodb.REPO).resolve()
 INCLUDE = REPO / 'include'
@@ -264,23 +265,6 @@ def header_methods(header_text, cls):
         if mm and mm.group('name') not in ('if', 'while', 'return'):
             out.setdefault(mm.group('name'), []).append((mm.group('ret').strip(), mm.group('params').strip()))
     return out
-
-
-def split_params(p):
-    parts, depth, cur = [], 0, ''
-    for ch in p:
-        if ch in '<(':
-            depth += 1
-        elif ch in '>)':
-            depth -= 1
-        if ch == ',' and depth == 0:
-            parts.append(cur.strip())
-            cur = ''
-        else:
-            cur += ch
-    if cur.strip():
-        parts.append(cur.strip())
-    return parts
 
 
 def param_name(p):
