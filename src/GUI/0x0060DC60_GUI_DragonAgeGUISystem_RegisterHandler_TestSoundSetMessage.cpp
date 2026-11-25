@@ -32,7 +32,7 @@ public:
 class GUISystem {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned int s_guard;
     };
 };
@@ -41,7 +41,7 @@ class DragonAgeGUISystem : public StubBaseA, public StubBaseB {
 public:
     bool HandleMessage_TestSoundSetMessage(const TestSoundSetMessage& message);
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned int s_guard;
     };
     void RegisterHandler_TestSoundSetMessage();
@@ -67,10 +67,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_TestSoundSetMessage()
         TestSoundSetMessage::GetType::s_guard = TestSoundSetMessage::GetType::s_guard | bit;
         TestSoundSetMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DragonAgeGUISystem::GetClassInfo::s_guard & bit) == 0) {
-        DragonAgeGUISystem::GetClassInfo::s_guard = DragonAgeGUISystem::GetClassInfo::s_guard | bit;
-        if ((GUISystem::GetClassInfo::s_guard & bit) == 0) {
-            GUISystem::GetClassInfo::s_guard = GUISystem::GetClassInfo::s_guard | bit;
+    if ((DragonAgeGUISystem::StaticClassInfo::s_guard & bit) == 0) {
+        DragonAgeGUISystem::StaticClassInfo::s_guard = DragonAgeGUISystem::StaticClassInfo::s_guard | bit;
+        if ((GUISystem::StaticClassInfo::s_guard & bit) == 0) {
+            GUISystem::StaticClassInfo::s_guard = GUISystem::StaticClassInfo::s_guard | bit;
             GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
         }
         DragonAgeGUISystem::s_classInfo.parent = &GUISystem::s_classInfo;

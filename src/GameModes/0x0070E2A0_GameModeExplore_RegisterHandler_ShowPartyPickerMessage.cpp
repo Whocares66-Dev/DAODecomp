@@ -30,7 +30,7 @@ public:
     bool HandleMessage(const Messages::ShowPartyPickerMessage& msg);
     void RegisterHandler_ShowPartyPickerMessage();
     static ClassInfo s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
 };
 
 // FUNCTION: 0x0070E2A0
@@ -58,8 +58,8 @@ void GameModeExplore::RegisterHandler_ShowPartyPickerMessage()
         }
         Messages::ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard |= 1;
+    if ((GameModeExplore::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeExplore::StaticClassInfo::s_guard |= 1;
         GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&Messages::ShowPartyPickerMessage::s_classInfo, (unsigned int)h);

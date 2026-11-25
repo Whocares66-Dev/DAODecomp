@@ -22,7 +22,7 @@ public:
 class GUICharGenBase {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
 };
 
 class ExtraBase {
@@ -33,7 +33,7 @@ public:
 class GUILevelUp : public GUICharGenBase, public ExtraBase {
 public:
     static Messages::ClassInfo s_classInfo;
-    struct GetClassInfo { static unsigned s_guard; };
+    struct StaticClassInfo { static unsigned s_guard; };
     bool HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSelectLevelupClassMessage&);
     void RegisterHandler_CharGenSelectLevelupClassMessage();
 };
@@ -67,10 +67,10 @@ void GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
         }
         CharGenSelectLevelupClassMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUILevelUp::GetClassInfo::s_guard & 1) == 0) {
-        GUILevelUp::GetClassInfo::s_guard |= 1;
-        if ((GUICharGenBase::GetClassInfo::s_guard & 1) == 0) {
-            GUICharGenBase::GetClassInfo::s_guard |= 1;
+    if ((GUILevelUp::StaticClassInfo::s_guard & 1) == 0) {
+        GUILevelUp::StaticClassInfo::s_guard |= 1;
+        if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0) {
+            GUICharGenBase::StaticClassInfo::s_guard |= 1;
             GUICharGenBase::s_classInfo.parent = GUIScene::GetClassInfo();
         }
         GUILevelUp::s_classInfo.parent = &GUICharGenBase::s_classInfo;

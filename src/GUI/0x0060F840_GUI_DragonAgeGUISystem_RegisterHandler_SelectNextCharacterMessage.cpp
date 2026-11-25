@@ -26,13 +26,13 @@ class GUISystem : public IGUISystem {
 public:
     struct ClassInfoT { int unk0; void* parent; };
     static ClassInfoT s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
 };
 class DragonAgeGUISystem : public GUISystem {
 public:
     struct ClassInfoT { int unk0; void* parent; };
     static ClassInfoT s_classInfo;
-    struct GetClassInfo { static unsigned int s_guard; };
+    struct StaticClassInfo { static unsigned int s_guard; };
     void RegisterHandler_SelectNextCharacterMessage();
     bool HandleMessage_SelectNextCharacterMessage(const SelectNextCharacterMessage& message);
 };
@@ -64,10 +64,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SelectNextCharacterMessage()
         }
         SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (!(GUI::DragonAgeGUISystem::GetClassInfo::s_guard & 1)) {
-        GUI::DragonAgeGUISystem::GetClassInfo::s_guard |= 1;
-        if (!(GUI::GUISystem::GetClassInfo::s_guard & 1)) {
-            GUI::GUISystem::GetClassInfo::s_guard |= 1;
+    if (!(GUI::DragonAgeGUISystem::StaticClassInfo::s_guard & 1)) {
+        GUI::DragonAgeGUISystem::StaticClassInfo::s_guard |= 1;
+        if (!(GUI::GUISystem::StaticClassInfo::s_guard & 1)) {
+            GUI::GUISystem::StaticClassInfo::s_guard |= 1;
             GUI::GUISystem::s_classInfo.parent = IGUISystem::StaticClassIdPtr();
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;

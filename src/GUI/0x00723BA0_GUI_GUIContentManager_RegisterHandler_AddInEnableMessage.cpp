@@ -20,7 +20,7 @@ public:
 class GUIContentManager : public Messages::MessageReceiver, public Messages::Observer {
 public:
     static ClassNode s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
     bool HandleMessage_AddInEnableMessage(const AddInEnableMessage& msg);
     void RegisterHandler_AddInEnableMessage();
 };
@@ -48,8 +48,8 @@ void GUI::GUIContentManager::RegisterHandler_AddInEnableMessage()
         AddInEnableMessage::GetType::s_guard = AddInEnableMessage::GetType::s_guard | 1;
         AddInEnableMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::GUIContentManager::GetClassInfo::s_guard & 1) == 0) {
-        GUI::GUIContentManager::GetClassInfo::s_guard = GUI::GUIContentManager::GetClassInfo::s_guard | 1;
+    if ((GUI::GUIContentManager::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::GUIContentManager::StaticClassInfo::s_guard = GUI::GUIContentManager::StaticClassInfo::s_guard | 1;
         GUI::GUIContentManager::s_classInfo.parent = GUI::GUIScene::GetClassInfo();
     }
     MessageRegistry* self = (MessageRegistry*)this;

@@ -26,7 +26,7 @@ class BaseA { public: virtual void unkA(); int a; };
 class BaseB { public: virtual void unkB(); int b; };
 class GameModeDialog : public BaseA, public BaseB {
 public:
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
     static ClassInfo s_classInfo;
     bool HandleMessage_SelectResponseMessage(const SelectResponseMessage& msg);
     void RegisterHandler_SelectResponseMessage();
@@ -52,8 +52,8 @@ void GameModeDialog::RegisterHandler_SelectResponseMessage()
         }
         SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
+    if ((StaticClassInfo::s_guard & 1) == 0) {
+        StaticClassInfo::s_guard = StaticClassInfo::s_guard | 1;
         s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     MessageRegistry* reg = (MessageRegistry*)this;

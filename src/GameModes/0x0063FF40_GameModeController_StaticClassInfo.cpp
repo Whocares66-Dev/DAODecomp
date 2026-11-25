@@ -3,7 +3,7 @@
 #include "Messages/MessageReceiver.h"
 // Preserve the separately emitted class-info initialization guard's symbol.
 // The nested type and function typedef add no instance data or virtual slots.
-#define GetClassInfo GetClassInfo(); struct GetClassInfo { static int s_guard; }; typedef void ClassInfoGuardFunction
+#define GetClassInfo GetClassInfo(); struct StaticClassInfo { static int s_guard; }; typedef void ClassInfoGuardFunction
 #include "Messages/MessageObserver.h"
 #undef GetClassInfo
 
@@ -16,7 +16,7 @@ namespace SmartData {
 class SmartObject {
 public:
     static ClassInfoRecord s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
 };
@@ -33,10 +33,10 @@ void* GameModeController::StaticClassInfo() {
     static int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
-        if ((SmartData::SmartObject::GetClassInfo::s_guard & 1) == 0) {
-            SmartData::SmartObject::GetClassInfo::s_guard = SmartData::SmartObject::GetClassInfo::s_guard | 1;
-            if ((Messages::MessageObserver::GetClassInfo::s_guard & 1) == 0) {
-                Messages::MessageObserver::GetClassInfo::s_guard = Messages::MessageObserver::GetClassInfo::s_guard | 1;
+        if ((SmartData::SmartObject::StaticClassInfo::s_guard & 1) == 0) {
+            SmartData::SmartObject::StaticClassInfo::s_guard = SmartData::SmartObject::StaticClassInfo::s_guard | 1;
+            if ((Messages::MessageObserver::StaticClassInfo::s_guard & 1) == 0) {
+                Messages::MessageObserver::StaticClassInfo::s_guard = Messages::MessageObserver::StaticClassInfo::s_guard | 1;
                 Messages::MessageObserver::s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
             }
             SmartData::SmartObject::s_classInfo.parent = &Messages::MessageObserver::s_classInfo;

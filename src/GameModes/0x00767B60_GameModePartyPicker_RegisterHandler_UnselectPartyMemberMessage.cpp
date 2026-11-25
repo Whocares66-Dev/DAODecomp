@@ -20,7 +20,7 @@ namespace Messages {
 class GameModePartyPicker {
 public:
     static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
     bool HandleMessage_UnselectPartyMemberMessage(void* msg);
@@ -63,8 +63,8 @@ void GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage() {
         }
         UnselectPartyMemberMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModePartyPicker::GetClassInfo::s_guard & 1) == 0) {
-        GameModePartyPicker::GetClassInfo::s_guard = GameModePartyPicker::GetClassInfo::s_guard | 1;
+    if ((GameModePartyPicker::StaticClassInfo::s_guard & 1) == 0) {
+        GameModePartyPicker::StaticClassInfo::s_guard = GameModePartyPicker::StaticClassInfo::s_guard | 1;
         GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&UnselectPartyMemberMessage::s_classInfo, (unsigned int)h);

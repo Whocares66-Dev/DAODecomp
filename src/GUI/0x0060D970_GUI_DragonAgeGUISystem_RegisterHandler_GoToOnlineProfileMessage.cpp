@@ -23,12 +23,12 @@ struct ClassNode {
 class GUISystem {
 public:
     static ClassNode s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     __forceinline static void* GetClassInfoInline() {
-        if ((GetClassInfo::s_guard & 1) == 0) {
-            GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
+        if ((StaticClassInfo::s_guard & 1) == 0) {
+            StaticClassInfo::s_guard = StaticClassInfo::s_guard | 1;
             s_classInfo.parent = IGUISystem::StaticClassIdPtr();
         }
         return &s_classInfo;
@@ -45,12 +45,12 @@ public:
     void RegisterHandler_GoToOnlineProfileMessage();
     bool HandleMessage_GoToOnlineProfileMessage(const GoToOnlineProfileMessage& message);
     static ClassNode s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
     __forceinline static void* GetClassInfoInline() {
-        if ((GetClassInfo::s_guard & 1) == 0) {
-            GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
+        if ((StaticClassInfo::s_guard & 1) == 0) {
+            StaticClassInfo::s_guard = StaticClassInfo::s_guard | 1;
             GUISystem::GetClassInfoInline();
             s_classInfo.parent = &GUISystem::s_classInfo;
         }

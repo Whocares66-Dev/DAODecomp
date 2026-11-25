@@ -30,7 +30,7 @@ public:
     void RegisterHandler_FindAbilityChainsMessage();
     char pad0[0x84 - 4];
     static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
 };
@@ -60,8 +60,8 @@ void GameModeCharGen::RegisterHandler_FindAbilityChainsMessage()
         }
         ::FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeCharGen::GetClassInfo::s_guard & 1) == 0) {
-        GameModeCharGen::GetClassInfo::s_guard |= 1;
+    if ((GameModeCharGen::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeCharGen::StaticClassInfo::s_guard |= 1;
         GameModeCharGen::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModeCharGen::s_classInfo, (unsigned int*)&::FindAbilityChainsMessage::s_classInfo, (unsigned int)h);

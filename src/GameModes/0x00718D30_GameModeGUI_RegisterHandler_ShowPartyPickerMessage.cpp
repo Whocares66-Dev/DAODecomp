@@ -36,7 +36,7 @@ public:
     int field84;
     int field88;
     static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
 };
@@ -69,8 +69,8 @@ void GameModeGUI::RegisterHandler_ShowPartyPickerMessage()
         }
         ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModeGUI::GetClassInfo::s_guard & 1) == 0) {
-        GameModeGUI::GetClassInfo::s_guard |= 1;
+    if ((GameModeGUI::StaticClassInfo::s_guard & 1) == 0) {
+        GameModeGUI::StaticClassInfo::s_guard |= 1;
         GameModeGUI::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModeGUI::s_classInfo, (unsigned int*)&ShowPartyPickerMessage::s_classInfo, (unsigned int)h);

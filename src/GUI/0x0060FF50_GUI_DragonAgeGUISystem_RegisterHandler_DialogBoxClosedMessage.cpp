@@ -23,7 +23,7 @@ public:
 class GUISystem {
 public:
     static ClassNode s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
 };
@@ -36,7 +36,7 @@ public:
     bool HandleMessage_DialogBoxClosedMessage(void* message);
     void RegisterHandler_DialogBoxClosedMessage();
     static ClassNode s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static unsigned s_guard;
     };
 };
@@ -57,10 +57,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_DialogBoxClosedMessage()
         GUI::DialogBoxClosedMessage::GetType::s_guard |= 1;
         GUI::DialogBoxClosedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((GUI::DragonAgeGUISystem::GetClassInfo::s_guard & 1) == 0) {
-        GUI::DragonAgeGUISystem::GetClassInfo::s_guard |= 1;
-        if ((GUI::GUISystem::GetClassInfo::s_guard & 1) == 0) {
-            GUI::GUISystem::GetClassInfo::s_guard |= 1;
+    if ((GUI::DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
+        GUI::DragonAgeGUISystem::StaticClassInfo::s_guard |= 1;
+        if ((GUI::GUISystem::StaticClassInfo::s_guard & 1) == 0) {
+            GUI::GUISystem::StaticClassInfo::s_guard |= 1;
             GUI::GUISystem::s_classInfo.parent = (ClassNode*)GUI::IGUISystem::StaticClassIdPtr();
         }
         GUI::DragonAgeGUISystem::s_classInfo.parent = &GUI::GUISystem::s_classInfo;

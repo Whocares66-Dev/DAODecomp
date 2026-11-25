@@ -15,17 +15,17 @@ public:
     void RegisterMessageHandlers();
     bool HandleMessage_SetCameraPresetMessage(const SetCameraPresetMessage& msg);
     static ClassNode s_classInfo;
-    struct GetClassInfo { static int s_guard; };
+    struct StaticClassInfo { static int s_guard; };
     __forceinline static void* GetClassInfoInline() {
-        if ((GetClassInfo::s_guard & 1) == 0) {
-            GetClassInfo::s_guard |= 1;
+        if ((StaticClassInfo::s_guard & 1) == 0) {
+            StaticClassInfo::s_guard |= 1;
             s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
         }
         return &s_classInfo;
     }
 };
 ClassNode GUIPaperdoll::s_classInfo;
-int GUIPaperdoll::GetClassInfo::s_guard;
+int GUIPaperdoll::StaticClassInfo::s_guard;
 }
 Messages::ClassInfo SetCameraPresetMessage::s_classInfo;
 unsigned int SetCameraPresetMessage::GetType::s_guard;

@@ -42,7 +42,7 @@ public:
     int field84;
     int field88;
     static ClassInfo s_classInfo;
-    struct GetClassInfo {
+    struct StaticClassInfo {
         static int s_guard;
     };
 };
@@ -72,8 +72,8 @@ void GameModePregame::RegisterHandler_ShowCreditsMessage()
         }
         Messages::ShowCreditsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GameModePregame::GetClassInfo::s_guard & 1) == 0) {
-        GameModePregame::GetClassInfo::s_guard |= 1;
+    if ((GameModePregame::StaticClassInfo::s_guard & 1) == 0) {
+        GameModePregame::StaticClassInfo::s_guard |= 1;
         GameModePregame::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
     }
     ((MessageRegistry*)this)->Register((unsigned int*)&GameModePregame::s_classInfo, (unsigned int*)&Messages::ShowCreditsMessage::s_classInfo, (unsigned int)h);
