@@ -4,10 +4,8 @@
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class CCCreatureStats {
-public:
-    void AddModifier(unsigned int id, float value, int a3);
-};
+#include "CCCreatureStats.h"
+
 
 class CGameObjectArray {
 public:

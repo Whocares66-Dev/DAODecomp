@@ -3,12 +3,8 @@ public:
     unsigned char GetByte_0xC();
 };
 
-class CCCreatureStats {
-public:
-    char pad0[0x1b4];
-    CreatureAbilities* creatureAbilities;
-    unsigned char IsQuickbarLocked();
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x0071A1D0
 unsigned char CCCreatureStats::IsQuickbarLocked() {

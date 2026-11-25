@@ -6,10 +6,8 @@
 #include "Gff4/Template.h"
 
 
-class CCCreatureStats {
-public:
-    static unsigned int __cdecl BuildCPS1Template(Gff4::RootedFile* file);
-};
+#include "CCCreatureStats.h"
+
 class PartyTactics {
 public:
     static void __cdecl DefineSaveStructs(Gff4::Template* a, Gff4::RootedFile* b);

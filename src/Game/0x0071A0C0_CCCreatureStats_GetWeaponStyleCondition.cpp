@@ -15,12 +15,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCCreatureStats {
-public:
-    char pad0[0x5c];
-    CCCreature* creature;
-    unsigned int GetWeaponStyleCondition();
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x0071A0C0
 unsigned int CCCreatureStats::GetWeaponStyleCondition()

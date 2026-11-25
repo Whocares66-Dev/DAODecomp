@@ -14,10 +14,8 @@ public:
 
 
 
-class CCCreatureStats {
-public:
-    bool IsAbilityAvailable(int ability);
-};
+#include "CCCreatureStats.h"
+
 extern CClientExoApp* g_clientExoApp;
 
 

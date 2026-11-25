@@ -1,9 +1,5 @@
-class CCCreatureStats {
-public:
-    int GetRacialType();
-    int GetClass();
-    int GetBackground();
-};
+#include "CCCreatureStats.h"
+
 
 class ScriptBackend {
 public:

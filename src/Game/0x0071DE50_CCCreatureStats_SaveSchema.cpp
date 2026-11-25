@@ -1,10 +1,7 @@
 #include "Gff4/RootedFile.h"
 
-class CCCreatureStats {
-public:
-    static void __cdecl SaveSchema_Fields(void* builder, unsigned char flag);
-    static unsigned int __cdecl SaveSchema(void* builder);
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x0071DE50
 unsigned int __cdecl CCCreatureStats::SaveSchema(void* builder)

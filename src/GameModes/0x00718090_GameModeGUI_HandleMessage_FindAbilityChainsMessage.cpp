@@ -1,7 +1,5 @@
-class CCCreatureStats {
-public:
-    void FindAbilityChains(int a, int b);
-};
+#include "CCCreatureStats.h"
+
 
 #include "CCCreature.h"
 

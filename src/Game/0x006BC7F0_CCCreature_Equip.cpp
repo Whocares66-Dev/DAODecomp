@@ -55,10 +55,8 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CCCreatureStats {
-public:
-    void UpdateQuickbarUsable();
-};
+#include "CCCreatureStats.h"
+
 
 class CCCreature {
 public:

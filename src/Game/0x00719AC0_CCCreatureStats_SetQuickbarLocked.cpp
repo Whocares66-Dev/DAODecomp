@@ -24,12 +24,8 @@ public:
     virtual void SetQuickbarLocked(unsigned char locked);
 };
 
-class CCCreatureStats {
-public:
-    int pad0[0x1b4 / 4];
-    CreatureAbilities* creatureAbilities;
-    void SetQuickbarLocked(unsigned char locked);
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x00719AC0
 void CCCreatureStats::SetQuickbarLocked(unsigned char locked) {

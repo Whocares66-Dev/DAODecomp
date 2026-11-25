@@ -6,10 +6,8 @@ public:
     static void Find(void* stats, int a, int b);
 };
 
-class CCCreatureStats {
-public:
-    void FindAbilityChains(int a, int b);
-};
+#include "CCCreatureStats.h"
+
 
 // FUNCTION: 0x00719A90
 void CCCreatureStats::FindAbilityChains(int a, int b) {
