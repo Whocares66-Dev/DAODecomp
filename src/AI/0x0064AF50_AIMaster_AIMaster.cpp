@@ -3,49 +3,17 @@
 #include "PooledList.h"  // verified class header (tools/adopt.py)
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"
-
-class EffectsManager {
-public:
-    ~EffectsManager();
-};
-
-
-
-class CSSubActionHandler {
-public:
-    virtual ~CSSubActionHandler();
-};
+#include "AIMaster.h"
+#include "CSCommandHandler.h"
+#include "CSSubActionHandler.h"
+#include "EffectsManager.h"
 
 // The event queue owns a heap-allocated list. The pooled-list destructor
 // takes the address of this one-pointer handle and releases its list.
-class AIEventList {
-public:
-    PooledList* list;
-    __forceinline ~AIEventList() {
-        reinterpret_cast<PooledList*>(this)->~PooledList();
-    }
-};
-
-class LevelList {
-public:
-    std::vector<void*> items;
-    int unk10;
-};
-
-
-class AIMaster {
-public:
-    ~AIMaster();
-    LevelList levelLists[5];
-    AIEventList eventQueue;
-    EffectsManager* effectsManager;
-    CSCommandHandler* commandHandler;
-    CSSubActionHandler* subActionHandler;
-    int recordScriptNames;
-    ECBase::ECString scriptNames;
-};
+__forceinline AIEventList::~AIEventList()
+{
+    reinterpret_cast<PooledList*>(this)->~PooledList();
+}
 
 // FUNCTION: 0x0064AF50
 AIMaster::~AIMaster()

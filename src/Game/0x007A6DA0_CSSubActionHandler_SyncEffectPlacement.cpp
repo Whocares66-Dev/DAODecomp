@@ -1,6 +1,6 @@
 // Candidate for 0x007A6DA0 CSSubActionHandler::SyncEffectPlacement.
 #include <xmmintrin.h>
-#include "SyncAlign.h"  // verified class header (tools/adopt.py)
+#include "SyncAlignLegacy.h"  // verified class header (tools/adopt.py)
 
 #include "CGameEffect.h"
 #include "SEffectsHolder.h"

@@ -3,13 +3,8 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-class CClientOptions {
-public:
-    void RegisterHandler_SetClientOptionMessage();
-    void RegisterHandler_CommitOptionsMessage();
-    void RegisterHandler_RestoreDefaultsMessage();
-    void RegisterMessageHandlers();
-};
+#include "CClientOptions.h"
+
 
 // FUNCTION: 0x005E7CE0
 void CClientOptions::RegisterMessageHandlers()

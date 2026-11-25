@@ -5,10 +5,8 @@ template<> std::basic_string<wchar_t>::~basic_string();
 
 #include "Stub.h"
 
-class CClientOptions {
-public:
-    char pad0[0x208];
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 

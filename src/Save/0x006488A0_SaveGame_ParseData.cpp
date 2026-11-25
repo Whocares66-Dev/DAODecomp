@@ -5,16 +5,8 @@ namespace Gff4 {
 
 }
 
-class SaveGame {
-public:
-    bool ParseData();
-    bool IsFileValid();
-    bool PrepareTemplates();
-    char pad0[0x8];
-    unsigned char* fileBuffer;
-    unsigned int fileSize;
-    Gff4::RootedFile* saveFile;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x006488A0
 bool SaveGame::ParseData()
@@ -26,7 +18,7 @@ bool SaveGame::ParseData()
     }
     Gff4::RootedFile* file = new Gff4::RootedFile();
     saveFile = file;
-    bool ok = file->Load(fileBuffer, fileSize);
+    bool ok = file->Load(fileBuffer, unkC);
     if (ok) {
         ok = IsFileValid();
         if (!ok) {
@@ -41,7 +33,7 @@ bool SaveGame::ParseData()
                     delete fileBuffer;
                     fileBuffer = 0;
                 }
-                fileSize = 0;
+                unkC = 0;
                 return ok;
             }
         }

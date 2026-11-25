@@ -1,12 +1,8 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRef.h"
 
-class SaveGame {
-public:
-    void GetStorySoFarStruct(void* outHandle);
-    char pad0[0x10];
-    Gff4::RootedFile* saveFile;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x006431B0
 void SaveGame::GetStorySoFarStruct(void* outHandle)

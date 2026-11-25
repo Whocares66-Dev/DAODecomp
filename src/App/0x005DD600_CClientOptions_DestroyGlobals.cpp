@@ -1,14 +1,7 @@
 // Candidate for 0x005DD600 CClientOptions::DestroyGlobals. Check: python tools/daocheck.py <this file>
 
-class CClientOptions {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~CClientOptions();
-    static void DestroyGlobals(void);
-};
+#include "CClientOptions.h"
+
 
 class ClientOptionsBlock {
 public:

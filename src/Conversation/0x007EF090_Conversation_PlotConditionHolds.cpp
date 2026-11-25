@@ -19,12 +19,8 @@ public:
 
 
 
-class Conversation {
-public:
-    char pad0[0x28];
-    unsigned int ownerId;
-    bool PlotConditionHolds(void* plotGuid, int flag, bool expected);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007EF090
 bool Conversation::PlotConditionHolds(void* plotGuid, int flag, bool expected)

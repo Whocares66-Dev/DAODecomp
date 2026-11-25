@@ -26,7 +26,7 @@ public:
     virtual float* GetWorldMatrix();                                  // 0x08
     virtual float* GetModelWorldMatrix();                              // 0x0C
     virtual void* GetName() = 0;                                        // 0x10
-    virtual void Render() = 0;                                          // 0x14
+    virtual void Render(void* context) = 0;                                       // 0x14
     virtual void* GetMaterialInstance();                               // 0x18
     virtual int GetKind() = 0;                                          // 0x1C
     virtual bool slot08();                                              // 0x20, base: ReturnFalse
@@ -58,14 +58,15 @@ public:
     virtual ~IRenderableNode();                                         // 0x88
 
     __forceinline IRenderableNode() throw()
-        : items(0), umbraBlock(0), flags(0x20000), unk28(-1) {}
+        : stamp(-1), items(0), umbraBlock(0), flags(0x20000), unk28(-1) {}
     void SyncUmbraProperties(unsigned int oldFlags);                    // 0x0053AD40
 
-    struct Data {
-        unsigned unk4, unk8;
-        int stamp;
-        __forceinline Data() throw() { reinterpret_cast<Stub*>(this)->ClearDword_0x0(); stamp = -1; }
-    } data;  // +4 (the umbra partition mark: bits, frame, stamp)
+    struct Head {  // +4: the umbra partition mark's first word, cleared by Stub::ClearDword_0x0
+        unsigned unk4;
+        __forceinline Head() throw() { reinterpret_cast<Stub*>(this)->ClearDword_0x0(); }
+    } data;  // +4
+    unsigned unk8;
+    int stamp;  // +0xC (-1)
     ECBase::ECDynArray<unsigned int> items;                             // +0x10
     void* umbraBlock;                                                   // +0x20
     unsigned int flags;                                                 // +0x24

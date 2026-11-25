@@ -1,9 +1,6 @@
 #include "Gff4/BlockRef.h"
-class SaveGame {
-public:
-    void GetStorySoFarStruct(void* outHandle);
-    void ForScript_LogStoryEvent(unsigned int a, void* b);
-};
+#include "SaveGame.h"
+
 
 namespace Gff4 {
 }

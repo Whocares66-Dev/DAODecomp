@@ -23,12 +23,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class Conversation {
-public:
-    char pad0[0x34];
-    bool dialogueModeEntered;
-    bool BeginOnce();
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007EED30
 bool Conversation::BeginOnce()

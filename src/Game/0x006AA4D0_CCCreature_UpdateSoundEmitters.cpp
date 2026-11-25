@@ -1,3 +1,4 @@
+#include "CCCreature.h"
 #include <xmmintrin.h>
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 

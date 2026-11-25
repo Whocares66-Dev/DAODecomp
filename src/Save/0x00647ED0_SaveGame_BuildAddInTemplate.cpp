@@ -11,10 +11,8 @@ __forceinline void Field(Gff4::Template& t, unsigned int id)
     t.AddField(id, Gff4::FieldType(0xe));
 }
 
-class SaveGame {
-public:
-    static unsigned int __stdcall BuildAddInTemplate(Gff4::RootedFile* file);
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00647ED0
 unsigned int __stdcall SaveGame::BuildAddInTemplate(Gff4::RootedFile* file)

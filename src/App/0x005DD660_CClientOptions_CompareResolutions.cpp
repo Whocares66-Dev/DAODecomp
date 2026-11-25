@@ -1,7 +1,5 @@
-class CClientOptions {
-public:
-    static bool __cdecl CompareResolutions(void* a, void* b);
-};
+#include "CClientOptions.h"
+
 
 // FUNCTION: 0x005DD660
 bool __cdecl CClientOptions::CompareResolutions(void* a, void* b)

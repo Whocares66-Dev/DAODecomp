@@ -1,18 +1,8 @@
-namespace GraphicsStructures {
-
-class ObjectNodeEmitter {
-public:
-    void* GetOwnerObject();
-};
-
-}
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/Object.h"
 
 // FUNCTION: 0x00541610
-void* GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
+Graphics::IBaseObject* GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
 {
-    int v = *(int*)((char*)this - 0x2c);
-    if (v != 0) {
-        return (void*)(v + 8);
-    }
-    return (void*)0;
+    return owner;
 }
