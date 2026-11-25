@@ -9,7 +9,7 @@ class SmartObject : public Messages::MessageObserver, public IAttribute, public 
 public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -44,7 +44,7 @@ public:
     virtual void UpdateCursorShape(float dt);
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();

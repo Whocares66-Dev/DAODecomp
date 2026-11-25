@@ -49,7 +49,7 @@ public:
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > sharedAtlasTextures;  // +0x1E4
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > iconAtlasTextures;    // +0x1F4
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~ScaleformManager();

@@ -12,7 +12,7 @@ class GUIDebugOptions : public GUI::GUIScene {
 public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0072AB50
-    virtual void* Clone();  // override slot 1, 0x0072AE90
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0072AE90
     virtual int RegisterClass();  // override slot 2, 0x0072ABE0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x0072A9F0
     virtual ~GUIDebugOptions();  // override slot 4, 0x0072AC30

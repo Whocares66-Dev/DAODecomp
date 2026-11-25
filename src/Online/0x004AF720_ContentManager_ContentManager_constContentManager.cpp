@@ -66,7 +66,7 @@ class ContentManager : public SmartData::SmartObject {
 public:
     ContentManager(const ContentManager& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~ContentManager();
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x58;

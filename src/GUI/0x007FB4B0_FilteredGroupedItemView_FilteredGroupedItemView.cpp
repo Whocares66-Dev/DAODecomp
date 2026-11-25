@@ -45,7 +45,7 @@ class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::E
 public:
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -68,7 +68,7 @@ struct TreeBlock {
 class FilteredGroupedItemView : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~FilteredGroupedItemView();
 

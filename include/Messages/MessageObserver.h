@@ -10,7 +10,7 @@ public:
     MessageObserver();
     MessageObserver(const MessageObserver& source);
     virtual ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~MessageObserver();
     virtual void OnNotify(void* message);

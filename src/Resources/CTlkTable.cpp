@@ -221,7 +221,7 @@ CTlkTable::CTlkTable(const CTlkTable& other) : Messages::MessageObserver(other),
 }
 
 // FUNCTION: 0x004E5F70
-void* CTlkTable::Clone()
+Messages::MessageObserver* CTlkTable::Clone()
 {
     return new CTlkTable(*this);
 }

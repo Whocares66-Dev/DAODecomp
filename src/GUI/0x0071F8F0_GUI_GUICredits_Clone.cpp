@@ -4,7 +4,7 @@
 
 
 // FUNCTION: 0x0071F8F0
-void* GUI::GUICredits::Clone()
+SmartData::SmartObject* GUI::GUICredits::Clone()
 {
     return new GUICredits(*this);
 }

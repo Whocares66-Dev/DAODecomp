@@ -25,7 +25,7 @@ public:
 
 
 // FUNCTION: 0x0072E880
-void* GUI::GUIStartMenu::Clone()
+SmartData::SmartObject* GUI::GUIStartMenu::Clone()
 {
     return new GUIStartMenu(*this);
 }

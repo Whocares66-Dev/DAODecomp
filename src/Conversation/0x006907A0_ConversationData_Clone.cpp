@@ -4,11 +4,11 @@ class ConversationData : public SmartData::SmartObject {
 public:
     int pad1[(0xE8 - 0x58) / 4];
     ConversationData(const ConversationData& other);
-    void* Clone();
+    SmartData::SmartObject* Clone();
 };
 
 // FUNCTION: 0x006907A0
-void* ConversationData::Clone()
+SmartData::SmartObject* ConversationData::Clone()
 {
     ConversationData* p = new ConversationData(*this);
     return p;

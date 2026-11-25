@@ -37,7 +37,7 @@ public:
     virtual void UpdateCursorShape(float dt);
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();

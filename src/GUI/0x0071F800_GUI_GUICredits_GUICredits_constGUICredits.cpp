@@ -54,7 +54,7 @@ class GUICredits : public GUIScene {
 public:
     GUICredits(const GUICredits& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual ~GUICredits();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> data0c0;

@@ -114,7 +114,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttributeHashInner {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -128,7 +128,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
@@ -139,7 +139,7 @@ class GUICharGenBase : public GUIScene {
 public:
     GUICharGenBase(const GUICharGenBase& other) : GUIScene(other), unkC0(other.unkC0) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
@@ -151,7 +151,7 @@ class GUICharGen : public GUICharGenBase, public IPaperdollLister {
 public:
     GUICharGen(const GUICharGen& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUICharGen();

@@ -5,7 +5,7 @@
 
 
 // FUNCTION: 0x00732970
-void* GUI::GUIInventory::Clone()
+SmartData::SmartObject* GUI::GUIInventory::Clone()
 {
     return new GUIInventory(*this);
 }

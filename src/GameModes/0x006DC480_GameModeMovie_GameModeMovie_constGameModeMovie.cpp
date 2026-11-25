@@ -36,7 +36,7 @@ public:
     GameModeMovie(const GameModeMovie& other);
     virtual ~GameModeMovie();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     bool playing;
     char pad1[3];

@@ -3,7 +3,7 @@
 #include "GameModePregame.h"
 
 // FUNCTION: 0x0064D730
-void* GameModePregame::Clone()
+SmartData::SmartObject* GameModePregame::Clone()
 {
     return new GameModePregame(*this);
 }

@@ -15,7 +15,7 @@ class GUICharGenBase : public GUI::GUIScene {
 public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00733C60
-    virtual void* Clone();  // override slot 1, 0x00733FF0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00733FF0
     virtual int RegisterClass();  // override slot 2, 0x00733BF0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x007FD2E0
     virtual void OnShow();  // override slot 5, 0x0072B2A0

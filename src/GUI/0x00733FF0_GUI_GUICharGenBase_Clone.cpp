@@ -24,7 +24,7 @@ class GUIScene : public Messages::MessageObserver, public SmartData::Attribute<E
 public:
     GUIScene(const GUIScene& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GUIScene();
@@ -38,7 +38,7 @@ class GUICharGenBase : public GUI::GUIScene {
 public:
     __forceinline GUICharGenBase(const GUICharGenBase& other) : GUIScene(other), field0xC0(other.field0xC0) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual void OnShow();
@@ -49,7 +49,7 @@ public:
 }
 
 // FUNCTION: 0x00733FF0
-void* GUI::GUICharGenBase::Clone()
+Messages::MessageObserver* GUI::GUICharGenBase::Clone()
 {
     return new GUICharGenBase(*this);
 }

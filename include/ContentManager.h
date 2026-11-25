@@ -23,7 +23,7 @@ class ContentManager : public SmartData::SmartObject {
 public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()       // StaticClassInfo 0x004AF4B0
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x004AF510
-    virtual void* Clone();  // override slot 1, 0x004B1010
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x004B1010
     virtual int RegisterClass();  // override slot 2, 0x004AF550
     virtual ~ContentManager();  // override slot 4, 0x004B1080
     // virtual ~ContentManager();  // override slot 2 of the table at +8, 0x004AF540 (not declared: secondary table)

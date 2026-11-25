@@ -15,7 +15,7 @@ namespace GUI {
 class GUILoading : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00728620
-    virtual void* Clone();  // override slot 1, 0x00728850
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00728850
     virtual int RegisterClass();  // override slot 2, 0x00728650
     virtual ~GUILoading();  // override slot 4, 0x007288C0
     virtual void OnShow();  // override slot 5, 0x0072B2A0

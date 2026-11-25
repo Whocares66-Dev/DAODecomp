@@ -12,7 +12,7 @@ struct ClassNode {
 }
 
 // FUNCTION: 0x00709A80
-void* GUI::GUIPopupLayer::Clone()
+SmartData::SmartObject* GUI::GUIPopupLayer::Clone()
 {
     return new GUI::GUIPopupLayer(*this);
 }

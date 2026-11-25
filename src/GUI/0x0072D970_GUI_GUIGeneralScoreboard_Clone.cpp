@@ -5,7 +5,7 @@
 
 
 // FUNCTION: 0x0072D970
-void* GUI::GUIGeneralScoreboard::Clone()
+SmartData::SmartObject* GUI::GUIGeneralScoreboard::Clone()
 {
     return new GUIGeneralScoreboard(*this);
 }

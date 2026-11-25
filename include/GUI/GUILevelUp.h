@@ -11,7 +11,7 @@ class GUILevelUp : public GUI::GUICharGenBase {
 public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00733AA0
-    virtual void* Clone();  // override slot 1, 0x00734080
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00734080
     virtual int RegisterClass();  // override slot 2, 0x00734110
     virtual void RegisterMessageHandlers();  // override slot 3, 0x007340F0
     virtual ~GUILevelUp();  // override slot 4, 0x00733AE0

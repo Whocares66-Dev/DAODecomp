@@ -16,7 +16,7 @@ public:
     GUIScene(const GUIScene& other);  // 0x0061C9D0
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0, 0x00619AF0
     static Messages::ClassInfo* GetClassInfo(...);  // the same function, called by the scenes' class infos with no this set up
-    virtual void* Clone();  // slot 1, 0x0061CAF0
+    virtual SmartData::SmartObject* Clone();  // slot 1, 0x0061CAF0
     virtual int RegisterClass();  // slot 2, 0x0061C9B0
     virtual ~GUIScene();  // slot 4, 0x00A559E0 (deleting 0x00733C90)
     virtual void OnShow();  // slot 5, 0x00A55820

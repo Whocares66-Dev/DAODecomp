@@ -53,7 +53,7 @@ public:
 };
 class GUICrafting : public GUIScene {
 public:
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GUICrafting(); virtual void OnShow(); virtual void Close();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GUICrafting(); virtual void OnShow(); virtual void Close();
  SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr0C0;
  SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr0D0;
 };

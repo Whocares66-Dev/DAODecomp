@@ -48,7 +48,7 @@ public:
     };
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076AAF0
-    virtual void* Clone();  // override slot 1, 0x0076C6B0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0076C6B0
     virtual int RegisterClass();  // override slot 2, 0x0076AB20
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00769750
     virtual ~GameModePartyPicker();  // override slot 4, 0x0076AE40

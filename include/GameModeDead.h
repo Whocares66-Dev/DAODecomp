@@ -12,7 +12,7 @@ public:
     virtual void vf78();  // new slot 30, 0x00917480
     virtual void vf7C();  // new slot 31, 0x0079B310
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076E050
-    virtual void* Clone();  // override slot 1, 0x0076E380
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0076E380
     virtual int RegisterClass();  // override slot 2, 0x0076E560
     virtual void RegisterMessageHandlers();  // override slot 3, 0x0076E550
     virtual ~GameModeDead();  // override slot 4, 0x0076E080

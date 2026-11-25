@@ -10,7 +10,7 @@ namespace GUI {
 class GUIChanters : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0072DD70
-    virtual void* Clone();  // override slot 1, 0x0072DE00
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0072DE00
     virtual int RegisterClass();  // override slot 2, 0x0072DDC0
     virtual ~GUIChanters();  // override slot 4, 0x0072DDA0
     // virtual ~GUIChanters();  // override slot 2 of the table at +8, 0x0072DD40 (not declared: secondary table)

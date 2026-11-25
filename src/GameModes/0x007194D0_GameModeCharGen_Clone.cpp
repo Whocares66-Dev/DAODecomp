@@ -36,7 +36,7 @@ public:
     GameModeCharGen(int a, int b);
     GameModeCharGen(const GameModeCharGen& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageReceiver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeCharGen();
@@ -52,7 +52,7 @@ public:
 };
 
 // FUNCTION: 0x007194D0
-void* GameModeCharGen::Clone()
+Messages::MessageReceiver* GameModeCharGen::Clone()
 {
     return new GameModeCharGen(*this);
 }

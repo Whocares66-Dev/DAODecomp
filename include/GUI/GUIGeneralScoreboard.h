@@ -17,7 +17,7 @@ namespace GUI {
 class GUIGeneralScoreboard : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0072D640
-    virtual void* Clone();  // override slot 1, 0x0072D970
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0072D970
     virtual int RegisterClass();  // override slot 2, 0x0072D670
     virtual ~GUIGeneralScoreboard();  // override slot 4, 0x0072D9E0
     virtual void OnShow();  // override slot 5, 0x0072B2A0

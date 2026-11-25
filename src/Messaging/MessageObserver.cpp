@@ -63,7 +63,7 @@ Messages::MessageObserver::MessageObserver(const MessageObserver& source)
 
 // From src/Messaging/0x004C5270_Messages_MessageObserver_Clone.cpp
 // FUNCTION: 0x004C5270
-void* Messages::MessageObserver::Clone()
+Messages::MessageObserver* Messages::MessageObserver::Clone()
 {
     return new Messages::MessageObserver(*this);
 }

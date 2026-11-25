@@ -43,7 +43,7 @@ public:
 }
 
 // FUNCTION: 0x00708360
-void* GUI::GUIJournal::Clone()
+SmartData::SmartObject* GUI::GUIJournal::Clone()
 {
     return new GUI::GUIJournal(*this);
 }

@@ -122,7 +122,7 @@ public:
     virtual void UpdateLookAtOffset();  // new slot 30, 0x0070B7D0
     virtual void vf7C();  // new slot 31, 0x00917480
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0070B4B0
-    virtual void* Clone();  // override slot 1, 0x0070E7B0
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x0070E7B0
     virtual int RegisterClass();  // override slot 2, 0x007138D0
     virtual void RegisterMessageHandlers();  // override slot 3, 0x007136D0
     virtual ~GameModeExplore();  // override slot 4, 0x0070C750

@@ -20,7 +20,7 @@ public:
     virtual void* Close();
     virtual void* Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
@@ -32,7 +32,7 @@ class GUISpellsTalents : public GUI::GUIScene {
 public:
     GUISpellsTalents(void* parent) : GUI::GUIScene(parent) {}
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual SmartData::SmartObject* Clone();
     virtual int RegisterClass();
     virtual ~GUISpellsTalents();
     virtual void* OnShow();
@@ -42,7 +42,7 @@ public:
 }
 
 // FUNCTION: 0x00730000
-void* GUI::GUISpellsTalents::Clone()
+SmartData::SmartObject* GUI::GUISpellsTalents::Clone()
 {
     return new GUISpellsTalents(this);
 }

@@ -118,7 +118,7 @@ public:
     int Initialize(int startMode);
     void SetGameMode(int mode, int b, int* c);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameModeController();

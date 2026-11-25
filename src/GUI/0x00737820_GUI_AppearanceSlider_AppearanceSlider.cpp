@@ -6,7 +6,7 @@ class NoMemberLookup {}; class NamedMemberLookup {}; class InternalStorage {}; c
 template<class T,class L,class S,class N> class Attribute { public: ~Attribute(); int pad[4]; };
 template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: virtual void* FindMember(unsigned int); virtual ~Attribute(); };
 class Observable { public: virtual ~Observable(); int pad[13]; };
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification>, public Observable { public: virtual ~SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); };
+class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification>, public Observable { public: virtual ~SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); };
 }
 
 class TlkString {};

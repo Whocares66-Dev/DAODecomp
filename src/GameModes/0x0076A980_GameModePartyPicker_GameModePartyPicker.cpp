@@ -61,7 +61,7 @@ public:
 class GameModePartyPicker : public GameMode {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     char pad0[0x88 - 0x84];

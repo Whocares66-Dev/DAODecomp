@@ -18,7 +18,7 @@ class GUICrafting : public GUI::GUIScene {
 public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00727540
-    virtual void* Clone();  // override slot 1, 0x00727C10
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00727C10
     virtual int RegisterClass();  // override slot 2, 0x00727570
     virtual void RegisterMessageHandlers();  // override slot 3, 0x00726660
     virtual ~GUICrafting();  // override slot 4, 0x00727C80

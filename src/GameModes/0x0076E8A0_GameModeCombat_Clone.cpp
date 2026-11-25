@@ -23,7 +23,7 @@ public:
 class SmartObject : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int>>, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
     int pad[4];
@@ -41,7 +41,7 @@ class GameModeExplore : public GameMode {
 public:
     GameModeExplore(const GameModeExplore& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void Enter();
     int pad2[(0x700 - 0x84) / 4];
@@ -50,13 +50,13 @@ public:
 class GameModeCombat : public GameModeExplore {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void Enter();
 };
 
 // FUNCTION: 0x0076E8A0
-void* GameModeCombat::Clone()
+Messages::MessageObserver* GameModeCombat::Clone()
 {
     return new GameModeCombat(*this);
 }

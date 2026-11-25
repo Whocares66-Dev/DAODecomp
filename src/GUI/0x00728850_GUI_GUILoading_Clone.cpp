@@ -3,7 +3,7 @@
 
 
 // FUNCTION: 0x00728850
-void* GUI::GUILoading::Clone()
+SmartData::SmartObject* GUI::GUILoading::Clone()
 {
     return new GUILoading(*this);
 }

@@ -65,7 +65,7 @@ public:
 class GUIStartMenu : public GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIStartMenu();
     virtual void Close();

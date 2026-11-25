@@ -46,7 +46,7 @@ public:
     SmartObject();
     SmartObject(const SmartObject& other);
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -81,7 +81,7 @@ public:
     virtual void UpdateCursorShape(float dt);
     virtual void UpdateInputContext();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~GameMode();
@@ -124,7 +124,7 @@ static __forceinline float InitialPosition(Math::Vector4f& v) {
 }
 class GameModeDialog:public GameMode {
 public:
- virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GameModeDialog();
+ virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~GameModeDialog();
  virtual bool AcceptData(void*); virtual void Enter(); virtual void Leave(int); virtual void Update(float); virtual void vf24(); virtual unsigned char IsFinished(); virtual bool ShouldUpdateLod(); virtual void UpdateCursorShape(float); virtual void vf78();
  ConversationData conversationData;
  int speakerId,ownerId,shownLine,unk178,unk17C;

@@ -6,7 +6,7 @@ void* operator new(unsigned int size);
 
 
 // FUNCTION: 0x00701920
-void* WorldMap::Clone()
+SmartData::SmartObject* WorldMap::Clone()
 {
     return new WorldMap(*this);
 }

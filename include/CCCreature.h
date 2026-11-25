@@ -102,6 +102,7 @@ public:
     bool HandleMessage(const SwitchWeaponSetNowMessage& message);
     bool HandleMessage(const UnequipItemMessage& message);
     virtual ~CCCreature();  // slot 0, 0x006BD4B0
+    virtual CCCreature* Clone();  // covariant: Clone 0x006BD4A0 is the return adjuster (slot 1 of the table at +0x18), the body is 0x006BD3B0 (CloneObject, slot 5)
     virtual CCCreature* GetCreature();
     virtual void* GetItemContainer();
     virtual void SaveToStruct(void* saveBlock);

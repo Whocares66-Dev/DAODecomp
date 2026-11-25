@@ -18,7 +18,7 @@ public:
     GUIManager();  // 0x005229C0
     GUIManager(const GUIManager& other);  // 0x005229F0
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0, 0x00522AD0
-    virtual void* Clone();  // slot 1, 0x00522AE0
+    virtual SmartData::SmartObject* Clone();  // slot 1, 0x00522AE0
     virtual int RegisterClass();  // slot 2, 0x00522C10
     virtual ~GUIManager();  // slot 4, 0x00522B50 (deleting; body 0x00522A20)
     static GUIManager* Get();  // 0x00510CA0

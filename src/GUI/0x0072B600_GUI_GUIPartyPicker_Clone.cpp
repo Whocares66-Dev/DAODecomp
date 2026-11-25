@@ -43,7 +43,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashPar
 class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~SmartObject();
 };
@@ -56,7 +56,7 @@ public:
     virtual void Close();
     virtual void Hide();
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIScene();
     virtual void OnNotify(void* attribute);
@@ -67,7 +67,7 @@ public:
 class GUIPartyPicker : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
+    virtual Messages::MessageObserver* Clone();
     virtual int RegisterClass();
     virtual ~GUIPartyPicker();
     virtual void OnShow();
@@ -78,7 +78,7 @@ public:
 }
 
 // FUNCTION: 0x0072B600
-void* GUI::GUIPartyPicker::Clone()
+Messages::MessageObserver* GUI::GUIPartyPicker::Clone()
 {
     return new GUIPartyPicker(*this);
 }

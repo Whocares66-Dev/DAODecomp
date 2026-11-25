@@ -13,7 +13,7 @@ namespace GUI {
 class GUIMain : public GUI::GUIScene {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00733200
-    virtual void* Clone();  // override slot 1, 0x00733270
+    virtual SmartData::SmartObject* Clone();  // override slot 1, 0x00733270
     virtual int RegisterClass();  // override slot 2, 0x00733230
     virtual ~GUIMain();  // override slot 4, 0x00733300
     virtual void OnShow();  // override slot 5, 0x0072B2A0
