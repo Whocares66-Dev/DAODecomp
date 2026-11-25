@@ -1,15 +1,10 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #undef GetObject  // windows.h maps GetObject to GetObjectA (GDI); the game's method is GetObject
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CDataArrays {
 public:
@@ -32,14 +27,6 @@ class CClientExoApp {
 public:
     int GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 struct CCommandRec {

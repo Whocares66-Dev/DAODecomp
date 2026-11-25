@@ -1,26 +1,12 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCCreature {
 public:
-    void ForScript_LoadItemsFromTemplate(std::wstring* name, bool flag);
+    void ForScript_LoadItemsFromTemplate(ECBase::ECString* name, bool flag);
 };
 
 class CClientExoApp {
@@ -39,8 +25,8 @@ public:
 int ScriptCommand::LOADITEMSFROMTEMPLATE(int, int)
 {
     int flag;
-    unsigned int obj;
-    std::wstring s;
+    int obj;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&s) == 0)

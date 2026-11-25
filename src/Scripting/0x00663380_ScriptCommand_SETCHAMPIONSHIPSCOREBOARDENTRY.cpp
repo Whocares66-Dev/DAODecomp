@@ -1,26 +1,13 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 namespace GUI {
 class GUIChampionshipScoreboard {
 public:
-    void ForScript_SetChampionshipScoreboardEntry(int id, std::wstring* s, bool a, bool b);
+    void ForScript_SetChampionshipScoreboardEntry(int id, ECBase::ECString* s, bool a, bool b);
 };
 }
 
@@ -72,7 +59,7 @@ int ScriptCommand::SETCHAMPIONSHIPSCOREBOARDENTRY(int, int)
     int id = -1;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return -639;
-    std::wstring s;
+    ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;
     int a = 0;

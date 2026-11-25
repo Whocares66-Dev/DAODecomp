@@ -1,27 +1,10 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-namespace ECBase {
-namespace ECString {
-void __cdecl Format(void* dest, const wchar_t* format, ...);
-}
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -53,7 +36,7 @@ int ScriptCommand::PRINTFLOAT(int, int)
     }
     if (g_pVirtualMachine->StackPopInteger(&args[2]) == 0)
         return -639;
-    std::wstring s;
+    ECBase::ECString s;
     if (args[2] == 0) {
         if (args[1] >= 10)
             ECBase::ECString::Format(&s, L"<PL> %%%2d.%02df\n", args[1], args[0]);

@@ -1,13 +1,7 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
-
-class CVirtualMachine {
-public:
-    int StackPopVector(float* value);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

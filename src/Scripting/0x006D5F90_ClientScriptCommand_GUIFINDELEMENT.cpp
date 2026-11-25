@@ -1,21 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class CClientExoApp {
 public:
@@ -25,7 +12,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-typedef bool (__thiscall *GUIFindFn)(void* self, std::wstring* a, std::wstring* b);
+typedef bool (__thiscall *GUIFindFn)(void* self, ECBase::ECString* a, ECBase::ECString* b);
 
 class ClientScriptCommand {
 public:
@@ -54,8 +41,8 @@ private:
 // FUNCTION: 0x006D5F90
 int ClientScriptCommand::GUIFINDELEMENT(int commandId, int argumentCount)
 {
-    std::wstring a;
-    std::wstring b;
+    ECBase::ECString a;
+    ECBase::ECString b;
     if (g_VirtualMachine->StackPopString(&a) == 0)
         return -0x27f;
     if (g_VirtualMachine->StackPopString(&b) == 0)

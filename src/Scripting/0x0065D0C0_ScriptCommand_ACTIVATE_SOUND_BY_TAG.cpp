@@ -1,26 +1,13 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CCArea {
 public:
-    unsigned char ActivateSoundByTag(std::wstring* tag, bool active);
+    unsigned char ActivateSoundByTag(ECBase::ECString* tag, bool active);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -39,7 +26,7 @@ public:
 // FUNCTION: 0x0065D0C0
 int ScriptCommand::ACTIVATE_SOUND_BY_TAG(int, int)
 {
-    std::wstring tag;
+    ECBase::ECString tag;
     int flag;
     if (g_pVirtualMachine->StackPopString(&tag) == 0)
         return -639;

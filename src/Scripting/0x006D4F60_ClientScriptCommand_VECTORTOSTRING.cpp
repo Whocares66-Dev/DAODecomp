@@ -1,15 +1,9 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #define throw(...)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #undef throw
-
-class CVirtualMachine {
-public:
-    int StackPopVector(float* v);
-    int StackPushString(std::wstring* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:
@@ -28,7 +22,7 @@ int ClientScriptCommand::VECTORTOSTRING(int commandId, int argumentCount)
     vec.v[0] = 0.0;
     vec.v[1] = 0.0;
     vec.v[2] = 0.0;
-    std::wstring s;
+    ECBase::ECString s;
     if (g_VirtualMachine->StackPopVector(vec.v) == 0)
         return -0x27f;
     ECBase::ECString::Format(&s, L"%f, %f, %f", vec.v[0], vec.v[1], vec.v[2]);

@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "CProjectileManager.h"
@@ -8,15 +10,6 @@
 __declspec(align(16)) struct Vec4 {
     float x, y, z;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPopVector(float* v);
-    int StackPopObject(void* out);
-    int StackPushObject(int value);
-};
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

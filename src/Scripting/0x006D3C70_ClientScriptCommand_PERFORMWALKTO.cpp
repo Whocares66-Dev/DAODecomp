@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <windows.h>
@@ -8,10 +10,7 @@
 
 class CCParty;
 
-class CVirtualMachine {
-public:
-    int StackPopVector(float* v);
-};
+
 
 class CClientExoApp {
 public:
@@ -19,8 +18,6 @@ public:
     int GetCreatureById(unsigned int id);
     int GetControlledCreatureId();
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {

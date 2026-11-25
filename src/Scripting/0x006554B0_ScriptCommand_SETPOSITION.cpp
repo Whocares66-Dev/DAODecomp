@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include "EffectsHolder.h"
 
 // The animation headers describe different subsets of the same engine types.
@@ -12,20 +14,13 @@ struct __declspec(align(16)) Vec4 {
     float x, y, z, w;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* id);
-    int StackPopVector(float* v);
-    int StackPopInteger(int* value);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
     void* GetControlledCreature();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class MovementPath;

@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -9,14 +11,6 @@ struct __declspec(align(16)) Vector3 {
     static Vector3* Normalized(Vector3* out, const Vector3* in);
     static float ToAngle(const Vector3& v);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopVector(float* value);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

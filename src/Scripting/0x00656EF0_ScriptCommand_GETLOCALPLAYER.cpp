@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #define wstring VerifiedWString
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -6,29 +8,13 @@
 
 // Take the string layout from the verified declaration and retain the original
 // out-of-line default constructor and destructor symbols used by this command.
-namespace std {
-class wstring : public VerifiedWString {
-public:
-    wchar_t gsBuffer[0];
-    wstring();
-    ~wstring();
-};
-}
+
 
 struct LocalKey {
     unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
     __forceinline ScriptVariableKey* Get() { return reinterpret_cast<ScriptVariableKey*>(storage); }
     __forceinline LocalKey() {}
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CGameObject;
 class CClientExoApp {
@@ -80,7 +66,7 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
         key.Get()->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
         result = backend->ForScript_GetLocalPlayer(key.Get());
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(5, result) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(5, (void *)result) == 0)
         return -638;
     return 0;
 }

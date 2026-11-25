@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -27,14 +29,6 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopVector(float* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

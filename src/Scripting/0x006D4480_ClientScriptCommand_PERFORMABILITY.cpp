@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class Orders {
@@ -17,15 +19,6 @@ public:
     char pad0[0x114];
     GameModeController* gameModeController;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(unsigned int* out);
-    int StackPopVector(float* v);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 __declspec(align(16)) struct AlignedVec {
@@ -44,14 +37,14 @@ int ClientScriptCommand::PERFORMABILITY(int commandId, int argumentCount)
     vec.x = 0.0f;
     vec.y = 0.0f;
     vec.z = 0.0f;
-    unsigned int id = 0;
+    int id = 0;
     void* arr = (void*)0xffffffff;
     void* ev = (void*)0xffffffff;
-    if (g_VirtualMachine->StackPopObject(&arr) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&arr) == 0)
         return -0x27f;
     if (g_VirtualMachine->StackPopInteger(&id) == 0)
         return -0x27f;
-    if (g_VirtualMachine->StackPopObject(&ev) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&ev) == 0)
         return -0x27f;
     if (g_VirtualMachine->StackPopVector(&vec.x) == 0)
         return -0x27f;

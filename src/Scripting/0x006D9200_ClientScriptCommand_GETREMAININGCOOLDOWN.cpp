@@ -1,15 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -33,16 +26,6 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(unsigned int* out);
-    int StackPopString(std::wstring* out);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ClientScriptCommand {
@@ -53,8 +36,8 @@ public:
 // FUNCTION: 0x006D9200
 int ClientScriptCommand::GETREMAININGCOOLDOWN(int commandId, int argumentCount)
 {
-    unsigned int objectId = 0xffffffff;
-    unsigned int cooldownId;
+    int objectId = 0xffffffff;
+    int cooldownId;
     float remaining;
 
     if (g_VirtualMachine->StackPopObject(&objectId) == 0)
@@ -62,7 +45,7 @@ int ClientScriptCommand::GETREMAININGCOOLDOWN(int commandId, int argumentCount)
     cooldownId = 0;
     if (g_VirtualMachine->StackPopInteger(&cooldownId) == 0)
         return -0x27f;
-    std::wstring name;
+    ECBase::ECString name;
     if (argumentCount >= 3) {
         if (g_VirtualMachine->StackPopString(&name) == 0)
             return -0x27f;

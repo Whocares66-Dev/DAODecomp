@@ -1,20 +1,15 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <new>
 
-namespace std {
-class wstring {
-public:
-    char pad[0x1c];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CResRef {
 public:
     CResRef() {}
     char pad[0x41];
-    __declspec(nothrow) CResRef(std::wstring* wstring);
+    __declspec(nothrow) CResRef(ECBase::ECString* wstring);
 };
 
 
@@ -28,15 +23,6 @@ class CClientExoApp {
 public:
     CCArea* GetControlledCreatureArea();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopResource(std::wstring* value);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -47,7 +33,7 @@ public:
 // FUNCTION: 0x006598D0
 int ScriptCommand::CREATEPOOL(int, int)
 {
-    struct { char pad[3]; char name[0x41]; std::wstring s; } locals;
+    struct { char pad[3]; char name[0x41]; ECBase::ECString s; } locals;
     bool created = false;
     if (g_pVirtualMachine->StackPopResource(&locals.s) == 0)
         return -639;

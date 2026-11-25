@@ -1,29 +1,14 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CDataArrays {
 public:
     virtual ~CDataArrays();
-    void SetString(int index, std::wstring* value);
+    void SetString(int index, ECBase::ECString* value);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int, void*);
-    int StackPopInteger(int*);
-    int StackPopString(std::wstring* value);
-    int StackPushEngineStructure(int, void*);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -49,10 +34,10 @@ public:
 // FUNCTION: 0x00650BC0
 int ScriptCommand::SETEVENTSTRING(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     CDataArrays* arr;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;

@@ -1,13 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CCArea {
 public:
@@ -33,14 +28,6 @@ class CClientExoApp {
 public:
     CreatureStandIn* GetControlledCreature();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -52,7 +39,7 @@ public:
 int ScriptCommand::SET_MUSIC_VOLUME_STATE_BY_TAG(int, int)
 {
     int state;
-    std::wstring tag;
+    ECBase::ECString tag;
     if (g_pVirtualMachine->StackPopString(&tag) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&state) == 0)

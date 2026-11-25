@@ -40,7 +40,7 @@ public:
     int StackPushNewArray(int arrayType);                           // 0x00A2F140
     int StackPopInteger(int* out);                                  // 0x00A2F3C0
     int StackPopFloat(float* out);                                  // 0x00A2F410
-    void StackPopVector(float* v);                                  // 0x00A2F460
+    int StackPopVector(float* v);                                  // 0x00A2F460
     int StackPopString(ECBase::ECString* out);                      // 0x00A2F4C0
     int StackPopArray(ScriptArray** out);                           // 0x00A2F520
     int StackPopResource(ECBase::ECString* out);                    // 0x00A2F5F0

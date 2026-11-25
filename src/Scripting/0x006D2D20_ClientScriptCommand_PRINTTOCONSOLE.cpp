@@ -1,20 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char buf[0x1c];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:
@@ -24,8 +12,8 @@ public:
 // FUNCTION: 0x006D2D20
 int ClientScriptCommand::PRINTTOCONSOLE(int id, int nArgs)
 {
-    std::wstring text;
-    std::wstring other;
+    ECBase::ECString text;
+    ECBase::ECString other;
     if (g_VirtualMachine->StackPopString(&text) == 0)
         return -0x27f;
     return 0;

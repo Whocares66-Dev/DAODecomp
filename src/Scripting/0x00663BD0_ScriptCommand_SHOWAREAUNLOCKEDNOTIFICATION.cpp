@@ -1,26 +1,12 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring(const wchar_t* s);
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class Notifications {
 public:
-    void ForScript_ShowAreaUnlockedNotification(std::wstring* a, std::wstring* b);
+    void ForScript_ShowAreaUnlockedNotification(ECBase::ECString* a, ECBase::ECString* b);
 };
 
 class CCParty {
@@ -44,8 +30,8 @@ public:
 // FUNCTION: 0x00663BD0
 int ScriptCommand::SHOWAREAUNLOCKEDNOTIFICATION(int, int argc)
 {
-    std::wstring a;
-    std::wstring b;
+    ECBase::ECString a;
+    ECBase::ECString b;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
         return -639;
     if (argc > 1) {

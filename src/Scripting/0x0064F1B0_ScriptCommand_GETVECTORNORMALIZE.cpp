@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -13,14 +15,6 @@ public:
     static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);
     float x, y, z;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopVector(float* v);
-    int StackPushVector(float* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:

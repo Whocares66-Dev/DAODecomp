@@ -1,22 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -26,7 +12,7 @@ public:
 // FUNCTION: 0x0064E290
 int ScriptCommand::PRINTTOSCREEN(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     float f = 15.0f;
     int n = 12;
     if (g_pVirtualMachine->StackPopString(&s) == 0)

@@ -1,29 +1,14 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CScriptEvent {
 public:
     virtual ~CScriptEvent();
-    void ForScript_SetEventResource(unsigned int index, std::wstring* value);
+    void ForScript_SetEventResource(unsigned int index, ECBase::ECString* value);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int, void*);
-    int StackPopInteger(int*);
-    int StackPopResource(std::wstring* value);
-    int StackPushEngineStructure(int, void*);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -52,8 +37,8 @@ int ScriptCommand::SETEVENTRESOURCE(int, int)
 {
     CScriptEvent* backend;
     int idx;
-    std::wstring s;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &backend) == 0)
+    ECBase::ECString s;
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&backend) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return -639;

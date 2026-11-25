@@ -1,22 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    wstring(const wchar_t* s);
-    ~wstring();
-    wstring& operator=(const wstring& s);
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* s);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class GUISystem {
 public:
@@ -40,7 +26,7 @@ public:
     virtual void vslot110(); virtual void vslot114(); virtual void vslot118(); virtual void vslot11C();
     virtual void vslot120(); virtual void vslot124(); virtual void vslot128(); virtual void vslot12C();
     virtual void vslot130(); virtual void vslot134(); virtual void vslot138(); virtual void vslot13C();
-    virtual void CallFunction(std::wstring* a, std::wstring* b, std::wstring* c);
+    virtual void CallFunction(ECBase::ECString* a, ECBase::ECString* b, ECBase::ECString* c);
 };
 
 class CClientExoApp {
@@ -59,9 +45,9 @@ public:
 // FUNCTION: 0x006D60D0
 int ClientScriptCommand::GUICALLFUNCTION(int commandId, int argumentCount)
 {
-    std::wstring a;
-    std::wstring b;
-    std::wstring c;
+    ECBase::ECString a;
+    ECBase::ECString b;
+    ECBase::ECString c;
     if (g_VirtualMachine->StackPopString(&a) == 0)
         return -0x27f;
     if (g_VirtualMachine->StackPopString(&b) == 0)

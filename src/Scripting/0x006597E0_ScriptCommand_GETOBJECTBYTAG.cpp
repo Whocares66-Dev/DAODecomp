@@ -1,32 +1,18 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CCModule {
 public:
-    int ForScript_GetObjectByTag(std::wstring* tag, int id);
+    int ForScript_GetObjectByTag(ECBase::ECString* tag, int id);
 };
 
 class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -40,7 +26,7 @@ public:
 int ScriptCommand::GETOBJECTBYTAG(int, int)
 {
     int value = -1;
-    std::wstring tag;
+    ECBase::ECString tag;
     int id;
     if (g_pVirtualMachine->StackPopString(&tag) == 0)
         return -639;

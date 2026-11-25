@@ -1,20 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:
@@ -43,7 +31,7 @@ private:
 // FUNCTION: 0x006D3090
 int ClientScriptCommand::GETWAITUNTILRESULT(int id, int nArgs)
 {
-    std::wstring s;
+    ECBase::ECString s;
     int r = g_VirtualMachine->StackPushInteger(unk14 != 1);
     if (r == 0)
         return -0x27e;

@@ -1,14 +1,10 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* id);
-    int StackPopVector(float* v);
-    int StackPopFloat(float* f);
-    int StackPushEngineStructure(int a, void* p);
-};
+
 
 class Stub {
 public:
@@ -30,9 +26,6 @@ __declspec(align(16)) struct Vec4 {
     float w;
 };
 
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class ScriptCommand {
 public:
     int SETLOCATION(int, int);
@@ -44,7 +37,7 @@ public:
 // FUNCTION: 0x0065ACE0
 int ScriptCommand::LOCATION(int, int)
 {
-    unsigned int objId;
+    int objId;
     Vec4 pos;
     float angle;
     Vec4 dir;

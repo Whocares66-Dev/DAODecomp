@@ -1,31 +1,18 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CCModule {
 public:
-    bool ForScript_LinkAreaMiniMaps(const std::wstring& a, const std::wstring& b);
+    bool ForScript_LinkAreaMiniMaps(const ECBase::ECString& a, const ECBase::ECString& b);
 };
 
 class CClientExoApp {
 public:
     CCModule* GetModule();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -36,8 +23,8 @@ public:
 // FUNCTION: 0x0065F7C0
 int ScriptCommand::LINKAREAMINIMAPS(int, int)
 {
-    std::wstring a;
-    std::wstring b;
+    ECBase::ECString a;
+    ECBase::ECString b;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&b) == 0)

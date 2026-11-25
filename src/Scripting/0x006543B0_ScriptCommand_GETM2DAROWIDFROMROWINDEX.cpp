@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
 // CRules.h embeds a partial table interface; retain the complete interface above.
@@ -6,25 +8,7 @@
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #undef LoadEnvironmentTables
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CRules* g_rules;
 
 class ScriptCommand {
@@ -63,7 +47,7 @@ int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
     int rowIdx = 0;
     if (g_pVirtualMachine->StackPopInteger(&rowIdx) == 0)
         return -639;
-    std::wstring name;
+    ECBase::ECString name;
     if (argc > 2) {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
             return -639;

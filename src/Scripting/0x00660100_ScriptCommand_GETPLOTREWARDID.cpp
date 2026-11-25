@@ -1,17 +1,12 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class PlotManager {
 public:
-    int GetFlagRewardId(std::wstring* guid, int flag);
+    int GetFlagRewardId(ECBase::ECString* guid, int flag);
 };
 
 class CCParty {
@@ -27,15 +22,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class ScriptCommand {
 public:
     int GETPLOTREWARDID(int, int);
@@ -44,7 +30,7 @@ public:
 // FUNCTION: 0x00660100
 int ScriptCommand::GETPLOTREWARDID(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     int v;
     int value = 0;
     if (g_pVirtualMachine->StackPopString(&s) == 0)

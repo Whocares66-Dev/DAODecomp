@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace Math {
@@ -23,18 +25,6 @@ public:
     virtual void Release(int deleting);
 };
 
-class CVirtualMachine {
-public:
-    int StackPushEngineStructure(int a, EngineStructure* b);
-    int StackPopInteger(unsigned int* value);
-    int StackPopFloat(float* value);
-    int StackPopVector(Math::Vector4f* v);
-    int StackPopEngineStructure(int a, EngineStructure** out);
-    int StackPopObject(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class ScriptCommand {
 public:
     int SetEffectEngineValue(int, int);
@@ -44,13 +34,13 @@ public:
 int ScriptCommand::SetEffectEngineValue(int param_1, int)
 {
     EngineStructure* eng = 0;
-    unsigned int index;
+    int index;
     int value;
     float f;
     int obj;
     Math::Vector4f vec;
 
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &eng) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&eng) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return -639;
@@ -62,7 +52,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
     obj = -1;
     switch (param_1) {
     case 0x28f:
-        if (g_pVirtualMachine->StackPopInteger((unsigned int*)&value) == 0)
+        if (g_pVirtualMachine->StackPopInteger((int *)(unsigned int*)&value) == 0)
             return -639;
         break;
     case 0x2f9:
@@ -74,7 +64,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
             return -639;
         break;
     case 0x2d7:
-        if (g_pVirtualMachine->StackPopVector(&vec) == 0)
+        if (g_pVirtualMachine->StackPopVector((float *)&vec) == 0)
             return -639;
         break;
     }

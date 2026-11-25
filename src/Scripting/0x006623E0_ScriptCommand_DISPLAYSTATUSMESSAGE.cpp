@@ -1,13 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class GuiSystem {
 public:
@@ -34,7 +29,7 @@ public:
     virtual void vf50();
     virtual void vf54();
     virtual void vf58();
-    virtual void vf5C(std::wstring* s, int v);
+    virtual void vf5C(ECBase::ECString* s, int v);
 };
 
 class CClientExoApp {
@@ -42,14 +37,6 @@ public:
     int pad0[0x158 / 4];
     GuiSystem* guiSystem;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -60,7 +47,7 @@ public:
 // FUNCTION: 0x006623E0
 int ScriptCommand::DISPLAYSTATUSMESSAGE(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     int v = 0xffffff;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return -639;

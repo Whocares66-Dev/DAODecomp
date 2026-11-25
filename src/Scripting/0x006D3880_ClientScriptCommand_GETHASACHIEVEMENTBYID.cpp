@@ -1,13 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class OnlineFeatures {
 public:
@@ -20,14 +15,6 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
-
 class ClientScriptCommand {
 public:
     int GETHASACHIEVEMENTBYID(int id, int nArgs);
@@ -37,7 +24,7 @@ public:
 int ClientScriptCommand::GETHASACHIEVEMENTBYID(int id, int nArgs)
 {
     unsigned char value = 0;
-    std::wstring s;
+    ECBase::ECString s;
     int arg;
     if (g_VirtualMachine->StackPopInteger(&arg) == 0)
         return -0x27f;

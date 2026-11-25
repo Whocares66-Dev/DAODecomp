@@ -1,13 +1,8 @@
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CCCreature;
 
@@ -73,15 +68,6 @@ public:
     GuiSystem* guiSystem;
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* value);
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class ScriptCommand {
@@ -93,9 +79,9 @@ public:
 int ScriptCommand::PLAYSOUNDSET(int, int argc)
 {
     int soundSet = 0;
-    std::wstring s;
+    ECBase::ECString s;
     float volume = 0.0;
-    unsigned int objId;
+    int objId;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&soundSet) == 0)
