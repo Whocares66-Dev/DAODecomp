@@ -1,6 +1,6 @@
 // Candidate for 0x007F62F0 LookAt::EnsureConfigsLoaded.
 
-#include "LookAt/PartConfig.h"  // verified class header (tools/adopt.py)
+#include "LookAt/PartConfig.h"
 
 // CRules embeds an older C2DASource definition; isolate that duplicate
 // while retaining the complete verified rules and store declarations.
@@ -8,13 +8,6 @@
 
 extern CRules* g_rules;
 
-namespace LookAt {
-    extern unsigned char s_configsLoaded;
-    extern PartConfig s_partConfigs[3];
-
-    void ComputeLimitsInDegrees();
-    void EnsureConfigsLoaded();
-}
 
 // FUNCTION: 0x007F62F0
 void LookAt::EnsureConfigsLoaded()

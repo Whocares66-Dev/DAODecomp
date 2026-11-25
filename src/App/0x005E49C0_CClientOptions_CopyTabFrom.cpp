@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "CClientOptions.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
@@ -8,9 +9,6 @@
 #include "SmartData/MemberIterator.h"  // verified class header (tools/adopt.py)
 #include "Stub.h"
 
-namespace Input {
-void LoadKeyBindings();
-}
 // FUNCTION: 0x005E49C0
 void CClientOptions::CopyTabFrom(CClientOptions* source, unsigned group)
 {

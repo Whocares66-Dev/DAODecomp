@@ -1,3 +1,4 @@
+#include "Input.h"
 // Candidate for 0x00515680 GUI::ScaleformManager::SendMouseMoves.
 
 class GuiMovie {
@@ -9,11 +10,7 @@ public:
     void SyncButtons(bool left, bool middle, bool right, int* pos);
 };
 
-class Input {
-public:
-    static Input* Get();
-    bool IsDown(int* key);
-};
+
 
 __forceinline bool IsKeyDown(int key) { return Input::Get()->IsDown(&key); }
 

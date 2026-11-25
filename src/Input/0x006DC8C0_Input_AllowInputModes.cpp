@@ -1,9 +1,7 @@
+#include "Input.h"
 #include "InputModeGroup.h"  // verified class header (tools/adopt.py)
 #include "InputModes.h"
 
-namespace Input {
-void __cdecl AllowInputModes(unsigned int* input, const ECBase::ECString* names, unsigned int count);
-}
 // FUNCTION: 0x006DC8C0
 void __cdecl Input::AllowInputModes(unsigned int* input, const ECBase::ECString* names, unsigned int count)
 {

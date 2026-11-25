@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "ECBase/ECString.h"
 
 namespace Eclipse {
@@ -13,10 +14,6 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-namespace Input {
-extern bool s_actionsRegistered;
-void SaveKeyBindings();
-}
 
 // FUNCTION: 0x006EA970
 void Input::SaveKeyBindings()

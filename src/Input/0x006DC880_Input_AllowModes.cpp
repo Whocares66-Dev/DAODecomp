@@ -1,10 +1,8 @@
+#include "Input.h"
 #include "InputModeGroup.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
 #include "InputModes.h"
 
-namespace Input {
-void AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count);
-}
 
 // FUNCTION: 0x006DC880
 void Input::AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count)

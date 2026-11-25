@@ -1,12 +1,9 @@
+#include "Input.h"
 // Candidate for 0x0076D950 GameModeFlyCam::UpdateAnalogInput.
 #include "Quaternion.h"
 #include "GameModeData.h"  // verified class header (tools/adopt.py)
 
-class Input {
-public:
-    static Input* Get();
-    float FloatValue(const int* key);
-};
+
 
 class CameraRig {
 public:

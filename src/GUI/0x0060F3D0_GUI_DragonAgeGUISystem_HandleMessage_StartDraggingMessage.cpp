@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 
@@ -30,11 +31,7 @@ public:
     char pad[0x9c];
 };
 
-class Input {
-public:
-    static Input* Get();
-    int* AxisPair(int* out, int* key);
-};
+
 
 struct MouseEvent;
 class GFxMovieView;

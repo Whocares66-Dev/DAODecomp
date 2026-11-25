@@ -5,7 +5,7 @@
 #include <utility>
 struct Word { unsigned int x; };
 struct SuperPair { unsigned short hi; unsigned short lo; };
-namespace Input { struct Binding { unsigned int index; int entrance; unsigned char place; }; }
+namespace Pathfinding { struct SavedPlace { unsigned int index; int entrance; unsigned char place; }; }
 // Inspect VC8 vector storage where the matched routines operate on its pointers.
 // The allocator occupies the first word; elements follow at +4.
 namespace Pathfinding {
@@ -93,8 +93,8 @@ public:
     std::vector<unsigned char> memory;
     const Grid* grid;
     FloodBits floodVisited;
-    std::vector<Input::Binding> savedPlaces;
-    std::vector<Input::Binding> savedSuperPlaces;
+    std::vector<Pathfinding::SavedPlace> savedPlaces;
+    std::vector<Pathfinding::SavedPlace> savedSuperPlaces;
 };
 }
 

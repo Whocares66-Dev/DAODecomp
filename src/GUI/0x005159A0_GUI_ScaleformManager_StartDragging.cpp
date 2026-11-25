@@ -1,3 +1,4 @@
+#include "Input.h"
 #include "ECBase/ECDynArray.h"
 
 namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
@@ -7,11 +8,7 @@ public:
     void SyncButtons(bool left, bool middle, bool right, int* pos);
 };
 
-class Input {
-public:
-    static Input* __cdecl Get();
-    bool IsDown(int* key);
-};
+
 
 namespace GUI {
 class ScaleformManager {

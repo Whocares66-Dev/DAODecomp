@@ -1,12 +1,4 @@
-
-class Input {
-public:
-    Input();
-    static Input* Get();
-    bool IsDown(int* key);
-    float FloatValue(int* key);
-    int unk0[0x4c / 4];
-};
+#include "Input.h"
 
 Input* g_input;
 

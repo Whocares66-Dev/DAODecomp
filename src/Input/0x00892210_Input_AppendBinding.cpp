@@ -1,47 +1,14 @@
-class InputBinding {
-public:
-    InputBinding(int key);
-    int pad[3];
-};
+#include "Input.h"
 
-namespace std {
-template<class T>
-struct vector {
-    void push_back(const T& v);
-    int unk0;
-    int first;
-    int last;
-    int unk3;
-};
-}
-
-namespace stdext {
-template<class K, class V>
-struct hash_map {
-    V* operator[](const K* key);
-    int pad[4];
-};
-}
-
-class Input {
-public:
-    class BindingList {
-    public:
-        void push_back(void* value);
-        int pad[4];
-    };
-    int AppendBinding(int* key, int input);
-    int BindingCount() { return bindings.first == 0 ? 0 : (bindings.last - bindings.first) / 12; }
-    std::vector<InputBinding> bindings;
-    stdext::hash_map<int, BindingList> bindingLists;
-};
+// out of line in the exe (0x00698C30)
+namespace std { template<> void list<unsigned int>::push_back(const unsigned int&); }
 
 // FUNCTION: 0x00892210
-int Input::AppendBinding(int* key, int input)
+int Input::AppendBinding(int* key, int* input)
 {
-    bindings.push_back(InputBinding(*key));
-    int count = BindingCount();
+    bindings.push_back((const Binding&)InputBinding(*key));
+    int count = bindings.InlineSize();
     key = (int*)(count + -1);
-    bindingLists[(const int*)input]->push_back(&key);
-    return BindingCount() + -1;
+    map[*input].push_back(*(unsigned int*)&key);
+    return bindings.InlineSize() + -1;
 }

@@ -1,3 +1,4 @@
+#include "Input.h"
 // Candidate for 0x00892850 Input::BindWithModifierVariants. Check: python tools/daocheck.py <this file>
 
 #include "InputWord.h"  // verified class header (tools/adopt.py)
@@ -11,12 +12,7 @@ public:
     uint unk0;
 };
 
-class Input {
-public:
-    static Input* Get();
-    int AppendBinding(int* key, int input);
-    static void __stdcall BindWithModifierVariants(uint* param_1, int param_2, char param_3);
-};
+
 
 // The function's stack frame: its locals in the order the original laid them out (offsets from the frame base).
 struct BindFrame {
@@ -65,7 +61,7 @@ struct BindFrame {
 };
 
 // FUNCTION: 0x00892850
-void __stdcall Input::BindWithModifierVariants(uint *param_1, int param_2, char param_3)
+void __stdcall Input::BindWithModifierVariants(uint *param_1, int* param_2, char param_3)
 {
     BindFrame f;
     uint uVar1;

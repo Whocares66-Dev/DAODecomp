@@ -1,57 +1,26 @@
-#include "InputModes.h"  // verified class header (tools/adopt.py)
-#include "Input/StateAnswer.h"  // verified class header (tools/adopt.py)
-namespace std {
-template<class T> struct list { T* front(); };
-template<class T> struct vector { static int s_default[3]; };
-}
+#include "Input.h"
+#include "InputModes.h"
+#include "Input/StateAnswer.h"
+#include "Input/DeviceStates.h"
 
-namespace stdext {
-template<class K, class V> struct hash_map { void* operator[](int* key); int unk0[4]; };
-}
-
-class InputBinding {
-public:
-    int pad[3];
-    int* FirstKey(int** out);
-    int* SecondKey(int** out);
-};
-
-class DeviceStates {
-public:
-    static DeviceStates* Get();
-    void GetInputState(int* key, void* out);
-};
-
-class InputAxisPair {
-public:
-    class Binding;
-    class BindingList;
-    int* AxisPair(int* out, int* key);
-    unsigned int BindingCount() { return bindBegin == 0 ? 0 : (bindEnd - bindBegin) / 12; }
-    int unk0;
-    int bindBegin;
-    int bindEnd;
-    int pad0c;
-    stdext::hash_map<int, BindingList> map;
-};
+// the exe calls the binding list's front out of line (0x00697BF0)
+namespace std { template<> unsigned int& list<unsigned int>::front(); }
 
 // FUNCTION: 0x00892670
-int* InputAxisPair::AxisPair(int* out, int* key)
+int* Input::AxisPair(int* out, int* key)
 {
     int* k = key;
     if (((InputModes*)InputModes::Get())->AllowsInput((unsigned int*)k)) {
-        unsigned int idx = *((std::list<unsigned int>*)map[k])->front();
+        BindingList* lst = &map[*k];
+        unsigned int idx = static_cast<volatile unsigned int&>(lst->front());
         InputBinding* b;
-        if (idx < BindingCount())
-            b = (InputBinding*)*(volatile int*)&bindBegin + idx;
-        else
-            b = (InputBinding*)&std::vector<InputAxisPair::Binding>::s_default;
-        if (*b->FirstKey(&key) != 0) {
-            if (*b->SecondKey(&key) != 0) {
-                Input::StateAnswer a;
-                Input::StateAnswer c;
-                DeviceStates::Get()->GetInputState(b->FirstKey(&key), &a);
-                DeviceStates::Get()->GetInputState(b->SecondKey(&key), &c);
+        b = (InputBinding*)&bindings[idx];
+        if (*b->FirstKey((int*)&key) != 0) {
+            if (*b->SecondKey((int*)&key) != 0) {
+                StateAnswer a;
+                StateAnswer c;
+                ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->FirstKey((int*)&key), &a);
+                ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->SecondKey((int*)&key), &c);
                 int hi = c.AsInt();
                 out[0] = a.AsInt();
                 out[1] = hi;

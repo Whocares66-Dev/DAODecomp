@@ -427,7 +427,7 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
     place.entrance = entrance;
     place.old = memory[BlockOffset(block) + entrance * 2];
     memory[BlockOffset(block) + entrance * 2] = (unsigned char)(row % blockSize * blockSize + column % blockSize);
-    savedPlaces.push_back(*(const Input::Binding*)&place);
+    savedPlaces.push_back(*(const Pathfinding::SavedPlace*)&place);
 }
 
 // From src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
@@ -436,7 +436,7 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
 void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row)
 {
     unsigned int index = blockRows * blockColumns + superBlock;
-    Input::Binding b;
+    Pathfinding::SavedPlace b;
     b.index = index;
     b.entrance = superEntrance;
     int twice = superEntrance * 2;

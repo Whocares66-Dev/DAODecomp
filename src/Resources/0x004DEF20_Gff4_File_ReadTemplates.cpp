@@ -6,14 +6,14 @@
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace std {
-template<> class vector<Input::Binding, allocator<Input::Binding> > {
+template<> class vector<Gff4::FieldEntry, allocator<Gff4::FieldEntry> > {
 public:
     int unk0;
-    Input::Binding* first;
-    Input::Binding* last;
-    Input::Binding* end;
+    Gff4::FieldEntry* first;
+    Gff4::FieldEntry* last;
+    Gff4::FieldEntry* end;
     vector(unsigned int n = 0);
-    void push_back(const Input::Binding* value);
+    void push_back(const Gff4::FieldEntry* value);
     void _Tidy() throw();
     ~vector() throw() { _Tidy(); }
 };
@@ -35,7 +35,7 @@ namespace Gff4 {
 struct Header { int v[7]; };
 struct InputTemplate {
     struct { unsigned int templateId; int fieldCount; int unk8; int unkC; } head;
-    std::vector<Input::Binding> fields;
+    std::vector<Gff4::FieldEntry> fields;
     InputTemplate() : head(), fields(0) {}
 };
 class File {
@@ -69,7 +69,7 @@ bool Gff4::File::ReadTemplates(const void* data, unsigned int size)
             if (fieldCount > 0) {
                 do {
                     void* value = tv.GetFieldByIndex((int)fi);
-                    t.fields.push_back((const Input::Binding*)value);
+                    t.fields.push_back((const Gff4::FieldEntry*)value);
                     unsigned int n = t.fields.first == 0 ? 0 : t.fields.last - t.fields.first;
                     t.head.fieldCount = n;
                     ++fi;

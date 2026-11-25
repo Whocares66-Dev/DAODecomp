@@ -1,10 +1,7 @@
+#include "Input.h"
 // Candidate for 0x00510850 GUI::ScaleformManager::MouseToViewport.
 
-class Input {
-public:
-    static Input* Get();
-    void AxisPair(int* a, int* b);
-};
+
 
 struct ViewportRect {
     char pad0[0x24];
