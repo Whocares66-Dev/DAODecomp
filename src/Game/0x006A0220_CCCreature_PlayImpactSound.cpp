@@ -1,5 +1,7 @@
 // Candidate for 0x006A0220 CCCreature::PlayImpactSound. Check: python tools/daocheck.py <this file>
 
+#include "SoundManager.h"
+#include "CCCreature.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
@@ -34,11 +36,6 @@ typedef StringTemporary (ECBase::ECString::*TrimWithGameLifetime)(void*);
 class SoundName;
 class SoundPlayParams;
 
-class SoundManager {
-public:
-    static void* Get();
-    bool PlayOneShot(SoundName* path, void* pos, bool loadProject, SoundPlayParams* params);
-};
 
 #include "CAppearance.h"
 
@@ -46,12 +43,6 @@ public:
 extern CRules* g_rules;
 extern wchar_t DAT_00ADEE0C;
 
-class CCCreature {
-public:
-    char pad0[0x7B0];
-    CAppearance* appearance;
-    void PlayImpactSound(int weaponMaterial, int eventId);
-};
 
 
 // FUNCTION: 0x006A0220
@@ -60,7 +51,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     bool bVar2 = false;
     int local_88;
 
-    local_88 = appearance->GetSlotMaterialType(bVar2);
+    local_88 = creatureAppearance->GetSlotMaterialType(bVar2);
     C2DASource* table = g_rules->gdaStore->FindTable(0x59);
     if (table != 0)
     {
@@ -81,7 +72,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     {
         if (table->GetStringByRowId(weaponMaterial, crc, &result))
         {
-            ((SoundManager*)SoundManager::Get())->PlayOneShot((SoundName*)&result, (void*)eventId, false, 0);
+            ((SoundManager*)SoundManager::Get())->PlayOneShot((ECBase::ECString *)((SoundName*)&result), (void*)eventId, false, 0);
         }
     }
 }

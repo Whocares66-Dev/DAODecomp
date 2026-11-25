@@ -1,22 +1,13 @@
+#include "CCCreature.h"
+#include "CutscenePlayer.h"
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-// Isolate the incompatible one-parameter STL stand-in in this header.
-#define std EffectsStd
-#include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-#undef std
 
 // Candidate for 0x007D4220 EC::Cutscene::Actor::SetVisible.
 
 #include "AnimBase.h"
 
 
-class CCCreature {
-public:
-    char pad0[0x70];
-    __forceinline SEffectsHolder* GetEffects() { return reinterpret_cast<SEffectsHolder*>(pad0 + 0x70); }
-    void SetEffectsActive(bool run);
-};
 
-namespace ECBase { template<class T> T ECDynArray<T>::s_default; }
 
 namespace EC {
 namespace Cutscene {
@@ -24,13 +15,6 @@ class Actor;
 }
 }
 
-class CutscenePlayer {
-public:
-    char pad0[0x1C];
-    Graphics::ISceneInstance* scene;
-    char pad1[0x1C8 - 0x20];
-    ECBase::ECDynArray<EC::Cutscene::Actor*> actors;
-};
 
 namespace EC {
 namespace Cutscene {
@@ -93,7 +77,7 @@ void EC::Cutscene::Actor::SetVisible(bool visible)
                     CCCreature* c = GetMappedCreature();
                     AnimBase* e;
                     if (c != 0)
-                        e = reinterpret_cast<AnimBase*>(c->GetEffects()->GetAnimation());
+                        e = c->GetAnimation();
                     else
                         e = GetEntity();
                     if (e != 0) {

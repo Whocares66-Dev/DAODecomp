@@ -1,44 +1,20 @@
-#include "SmartData/Attribute.h"
-#include "CGameObject.h"
-#include "AnimBase/ClipEventsEntry.h"  // verified class header (tools/adopt.py)
 // Candidate for 0x006957A0 CCCreature::AnimationStepLength.
-
-class CCCreature;
-
-namespace AnimBase {
-class AnimBase {
-public:
-    int GetNodeLengthById(unsigned int animId);
-    ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);
-};
-}
-
+#include "CCCreature.h"
+#include "AnimBase.h"
+#define DAO_ANIMBASE_CLASS_DECLARED
+#include "AnimBase/ClipEventsEntry.h"
+#undef DAO_ANIMBASE_CLASS_DECLARED
 #include "GdaTables.h"
 
-
-class CCObject : public CGameObject {
-public:
-    int pad0[(0x154 - 0x18) / 4];
-    AnimBase::AnimBase* animBase;
-    unsigned char IsAnimationLooping(int animId);
-};
-class CCCreature : public CCObject {
-public:
-    virtual CCCreature* GetCreature();
-    int AnimationStepLength(unsigned int animId);
-    __forceinline void MeasureStep(unsigned int animId, int& total);
-    int GetDeathblowAttackAnimationId();
-    int GetKillerDeathAnimation();
-};
-
-__forceinline void CCCreature::MeasureStep(unsigned int animId, int& total)
+// the body inline in AnimationStepLength (a helper of this file)
+__forceinline void MeasureStep(CCCreature* creature, unsigned int animId, int& total)
 {
-    if (IsAnimationLooping(animId))
+    if (creature->IsAnimationLooping(animId))
     {
-        total = animBase->GetNodeLengthById(animId);
+        total = creature->animBase->GetNodeLengthById(animId);
         return;
     }
-    AnimBase::ClipEventsEntry* node = animBase->FindNodeByAnimationId(animId);
+    AnimBase::ClipEventsEntry* node = creature->animBase->FindNodeByAnimationId(animId);
     int stepKind = 0;
     if (node != 0)
     {
@@ -55,33 +31,33 @@ __forceinline void CCCreature::MeasureStep(unsigned int animId, int& total)
         int counter = 0;
         do
         {
-            total += animBase->GetNodeLengthById(animId);
+            total += creature->animBase->GetNodeLengthById(animId);
             animId = GdaTables::GetAnimTransitionTo(animId);
             ++counter;
-            if (IsAnimationLooping(animId))
+            if (creature->IsAnimationLooping(animId))
                 return;
         } while (counter < 5);
         return;
     }
     else if (stepKind == 1)
     {
-        total = animBase->GetNodeLengthById(animId);
-        self = (CCCreature*)GetCreature();
+        total = creature->animBase->GetNodeLengthById(animId);
+        self = creature->GetCreature();
         if (self != 0)
         {
             id = self->GetDeathblowAttackAnimationId();
-            total += animBase->GetNodeLengthById(id);
+            total += creature->animBase->GetNodeLengthById(id);
         }
         return;
     }
     else
     {
-        total = animBase->GetNodeLengthById(animId);
-        self = (CCCreature*)GetCreature();
+        total = creature->animBase->GetNodeLengthById(animId);
+        self = creature->GetCreature();
         if (self != 0)
         {
             id = self->GetKillerDeathAnimation();
-            total += animBase->GetNodeLengthById(id);
+            total += creature->animBase->GetNodeLengthById(id);
         }
 
     }
@@ -92,6 +68,6 @@ int CCCreature::AnimationStepLength(unsigned int animId)
 {
     int total = 0;
     if (animBase)
-        MeasureStep(animId, total);
+        MeasureStep(this, animId, total);
     return total;
 }

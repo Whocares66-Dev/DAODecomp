@@ -1,4 +1,10 @@
-#include <intrin.h>
+#include "CCObject.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
+#include "dao_vc8_intrin.h"
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
 #include <windows.h>
@@ -76,84 +82,8 @@ extern Graphics::Graphics* g_graphics;
 namespace GraphicsStructures {
 class ILight { public: virtual void vf00(); virtual void vf04(); };
 }
-namespace SmartData { class Attribute { public: unsigned Get(); int unk0; }; }
-class CCObject { public: int unk0; SmartData::Attribute objectId; };
-class CCParty { public: char pad0[0x1e8]; SmartData::Attribute leader; };
-class CClientExoApp { public: CCObject* GetObjectById(unsigned id); CCParty* GetParty(); };
+
 extern CClientExoApp* g_clientExoApp;
-class CCCreature { public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104(Graphics::ISceneInstance* scene);
-    virtual void vf108();
-    char pad4[0x70-4]; char effects[sizeof(SEffectsHolder)];
-    char pad74[0x7b0-0x70-sizeof(SEffectsHolder)]; CAppearance* appearance;
-    int unk7B4; CAppearance* appearanceSnapshot;
-    bool SetAppearance(CAppearance* requested, bool async, bool flag, bool force);
-};
 namespace EC { namespace Cutscene { class Actor; } }
 class Conversation;
 namespace EC { namespace Cutscene {
@@ -188,7 +118,7 @@ __forceinline bool IsPartyLeader(CCObject* object)
 {
     CCParty* party = g_clientExoApp->GetParty();
     unsigned leader = party->leader.Get();
-    return leader == object->objectId.Get();
+    return leader == object->CGameObject_data.Get();
 }
 // FUNCTION: 0x007E36B0
 bool EC::Cutscene::Actor::Bind()
@@ -267,7 +197,7 @@ create_model:
     for (unsigned i=0; i<actions.size(); ++i) actions[i]->OnBind();
     if (g_clientExoApp && player->scene && (!bindRecord || player->unk98 == 1)) {
         CCCreature* creature = GetMappedCreature();
-        if (creature) { creature->vf108(); Graphics::ISceneInstance* scene = player->scene; creature->vf104(scene); }
+        if (creature) { creature->ResetVisualState(); Graphics::ISceneInstance* scene = player->scene; creature->AddToScene(scene); }
         else if (model) { Graphics::ISceneInstance* scene = player->scene; scene->AddObject(model,true); }
         else if (assembledEntity) { Graphics::ISceneInstance* scene = player->scene; assembledEntity->AddToScene(scene); }
     }
@@ -290,16 +220,16 @@ create_model:
             CAppearance* snapshot = creature->appearanceSnapshot;
             app.CopyFrom(snapshot);
             ClearUnmaskedSlots(&app);
-            CAppearance* current = creature->appearance;
+            CAppearance* current = creature->creatureAppearance;
             if (app.IsDifferentFrom(current)) {
                 creature->SetAppearance(&app, false, false, false);
             }
-            CAppearance* applied = creature->appearance;
+            CAppearance* applied = creature->creatureAppearance;
             unsigned activeType = applied->appearanceType;
             appearanceType = (unsigned short)activeType;
-            reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(creature->effects)->GetAnimation())->SetBlendTreePriority((ECBase::ECString*)&player->blendtreeName,0);
+            creature->GetAnimation()->SetBlendTreePriority((ECBase::ECString*)&player->blendtreeName,0);
             if (appearanceType == 1000) {
-                AnimBase* animation = reinterpret_cast<AnimBase*>(reinterpret_cast<SEffectsHolder*>(creature->effects)->GetAnimation());
+                AnimBase* animation = creature->GetAnimation();
                 float weight = CRules::GetGlobalFloat(0x17,0x3fc13de1,0.30000001192092896f);
                 ((AnimWeightRequests*)((char*)animation + 0x208))->SetRequest(1,1,weight,-1.0f);
             }
