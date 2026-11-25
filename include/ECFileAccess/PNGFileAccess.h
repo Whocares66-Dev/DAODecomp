@@ -1,0 +1,23 @@
+#pragma once
+#include <stddef.h>
+#include "ECFileAccess/FileAccess.h"
+#include "ECBase/ECString.h"
+
+namespace ECFileAccess {
+class PNGFileAccess : public FileAccess {
+public:
+    virtual ~PNGFileAccess();  // slot 0, 0x00720760 (scalar deleting)
+    PNGFileAccess(void* a1, void* a2, void* a3, void* a4);  // 0x00A39A00
+    void BuildCrcTable();  // 0x00A39560
+    unsigned int ComputeCrc(unsigned char* data, unsigned int length);  // 0x00A39600
+    void ReadDescriptionChunk();  // 0x00A39720
+    bool ReadTextChunk(void* keyword, ECBase::ECString* out);  // 0x00A39E20
+    void WriteDescriptionAndEndChunks();  // 0x00A39650
+
+    unsigned int crcTable[256];  // +0x48
+    unsigned char descriptionWritten;  // +0x448
+    char pad449[3];
+};
+}
+typedef char PNGFileAccess_crc[offsetof(ECFileAccess::PNGFileAccess, crcTable) == 0x48 ? 1 : -1];
+typedef char PNGFileAccess_desc[offsetof(ECFileAccess::PNGFileAccess, descriptionWritten) == 0x448 ? 1 : -1];

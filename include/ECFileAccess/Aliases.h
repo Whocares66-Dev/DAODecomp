@@ -1,0 +1,27 @@
+#pragma once
+#include <stddef.h>
+#include "ECBase/ECString.h"
+
+namespace ECFileAccess {
+// One alias: name, path, next node (a singly linked list; Clear/Add/Remove walk it).
+struct AliasNode {
+    ECBase::ECString key;    // +0x0
+    ECBase::ECString value;  // +0x1C
+    AliasNode* next;         // +0x38
+};
+
+// sizeof 4: the list head (EngineServices holds a pointer to it at +0x18).
+class Aliases {
+public:
+    static Aliases* Get();  // 0x004C0010
+    bool Add(void* name, void* path);  // 0x004CA620
+    void Clear();  // 0x004CA590
+    const void* Find(const void* name);  // 0x004CA8D0
+    ECBase::ECString Path(const ECBase::ECString& name);  // 0x004CA780
+    bool Remove(void* name);  // 0x004CA710
+
+    AliasNode* head;  // +0x0
+};
+}
+typedef char Aliases_size[sizeof(ECFileAccess::Aliases) == 4 ? 1 : -1];
+typedef char AliasNode_size[sizeof(ECFileAccess::AliasNode) == 0x3C ? 1 : -1];
