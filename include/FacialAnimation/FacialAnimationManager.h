@@ -53,7 +53,7 @@ public:
     unsigned char flag4;  // +0x4
     unsigned char flag5;  // +0x5: 1 once Initialize has started the FaceFX SDK
     StringMap<OC3Ent::Face::FxAnimSet*, ECBase::ECString> unk8;  // +0x8: loaded animation sets (0x48 bytes)
-    ECBase::ECDynArray<FacialAnimationPlayer*> players;  // +0x50 (0x10 bytes, constructor 0x0040D610)
+    ECBase::ECDynArray<FacialAnimationPlayer*> players;  // +0x50 (0x10 bytes, constructor 0x0040D610; element type INFERRED, as the library notes for ECDynArray<FacialAnimationPlayer*>::s_default 0x00C39F28)
     StringMap<FacialAnimationBlueprint*, ECBase::ECString> unk60;  // +0x60: blueprints by name (0x48 bytes)
     Multithreading::Mutex mutexA8;  // +0xA8 (0x20 bytes, constructor 0x004CB280)
     unsigned char ignoreVoicePosition;  // +0xC8
