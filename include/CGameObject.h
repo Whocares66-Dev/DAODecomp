@@ -39,6 +39,8 @@ public:
 #endif
 
 class CResGFF;
+class CGameEffect;
+class VisualEffectParams;
 class CGameObject {
 public:
     virtual ~CGameObject();  // slot 0, 0x00689B00
@@ -72,6 +74,7 @@ public:
     virtual void vf70();  /* new slot 28, not yet matched */
     bool IsOfTypeMask(unsigned int mask);
     CGameObject(unsigned char objectType, unsigned int objectId);
+    void GetVisualParams(CGameEffect* effect, VisualEffectParams* params, int* out);  // 0x0079F540 (this unused)
     static void DefineObjectIdField(void* saveTemplate);
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> CGameObject_data;
     union { unsigned char objectType; unsigned char typeId; };

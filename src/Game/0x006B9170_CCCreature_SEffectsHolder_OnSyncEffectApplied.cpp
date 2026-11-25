@@ -56,7 +56,7 @@ void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect)
     }
     else
     {
-        int isHolder = reinterpret_cast<CGameEffect*>(this)->IsHolderCreator(effect);
+        int isHolder = IsHolderCreator(effect);
         if (isHolder != 0)
         {
             SyncRecord* r = reinterpret_cast<SyncAlign*>((char*)holder + 0x6d4)->record;
@@ -65,7 +65,7 @@ void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect)
             {
                 r->dwarfOffset = 1.0f;
             }
-            unsigned int partner = reinterpret_cast<CGameEffect*>(this)->SyncPartner(effect);
+            unsigned int partner = SyncPartner(effect);
             int row = *reinterpret_cast<int*>((char*)effect + 0x44);
             sync->SetDwarfOffsetFromTable(0x65, row, partner);
         }

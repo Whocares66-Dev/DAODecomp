@@ -1,13 +1,14 @@
-// Candidate for 0x0079F540 CGameEffect::GetVisualParams. Check: python tools/daocheck.py <this file>
+// Candidate for 0x0079F540 CGameObject::GetVisualParams. Check: python tools/daocheck.py <this file>
 
 #include "VisualEffectParams.h"
 #include "Math/VectorUA4f.h"
 
 
 #include "CGameEffect.h"
+#include "CGameObject.h"
 
 // FUNCTION: 0x0079F540
-void CGameEffect::GetVisualParams(CGameEffect* self, VisualEffectParams* param_2, int* param_3)
+void CGameObject::GetVisualParams(CGameEffect* self, VisualEffectParams* param_2, int* param_3)
 {
     CDataArrays* a = &self->engineParams;
     if (a->GetInteger(4) != 0) {
