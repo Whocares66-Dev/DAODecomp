@@ -2,15 +2,7 @@
 #include "Floaty.h"
 #include "CCObject.h"
 #include "Stub.h"
-class FloatyTarget {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual CCObject* vf10();
-};
-
+#include "ActionBarFloaty.h"
 class OffscreenIndicatorFloaty : public Floaty {
 public:
     OffscreenIndicatorFloaty();
