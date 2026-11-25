@@ -9,12 +9,16 @@ class Quaternion;
 namespace ECBase { class ECString; template<class T> class ECDynArray; }
 namespace Multithreading { template<class T> class SynchSafePointer; }
 namespace FacialAnimation { class IFaceAnimatable; }
+namespace Physics { class ISimulatable; }
 namespace GraphicsStructures { class CrustHookMap; class Morph; class Object; class ObjectNode; class ObjectNodeCrust; struct LightmapRecord; }
 
 namespace Graphics {
+class IAnimatable;
+class IRenderable;
+class IRenderableNode;
 class IBaseObject : public IMemoryFootprint {
 public:
-    virtual void slot02();                                                 // slot  2, 0x00403C70 (signature not settled)
+    virtual void* slot02();                                                 // slot  2, 0x00403C70 (Stub::GetAddress_0xC: lea eax,[ecx+0xC])
     virtual const void* GetModelName();                                     // slot  3, 0x00542FC0
     virtual void SetPlace(const Math::Vector4f* place);                    // slot  4, 0x00543470
     virtual void SetPlaceXYZ(const float* xyz);                             // slot  5, 0x00543590
@@ -27,20 +31,25 @@ public:
     virtual void vfunction12(int value);                                    // slot 12, 0x00545C20
     virtual Math::Vector4f GetPlace();                                     // slot 13, 0x0054F8C0 (adjustor{4} to IRenderable slot 3, Object 0x0054F6F0; by value)
     virtual Quaternion GetOrientation();                                   // slot 14, 0x0054F8D0 (adjustor{4} to IRenderable slot 4, Object 0x0054F720; by value)
-    virtual void slot15();                                                 // slot 15, 0x0055CBD0 (signature not settled)
+    virtual int slot15();                                                  // slot 15, 0x0055CBD0 (Stub::GetDword_0x28: mov eax,[ecx+0x28])
     virtual void slot16();                                                 // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void* scene);                                    // slot 17, 0x0054F630
-    virtual void AsAnimatable();                                           // slot 18, 0x0054F790 (signature not settled)
-    virtual void slot19();                                                 // slot 19, 0x0054F790 (signature not settled)
-    virtual void AsSimulatable();                                          // slot 20, 0x0054F770 (signature not settled)
-    virtual void slot21();                                                 // slot 21, 0x0054F770 (signature not settled)
-    virtual void AsRenderable();                                           // slot 22, 0x0054F780 (signature not settled)
-    virtual void slot23();                                                 // slot 23, 0x0054F780 (signature not settled)
+    // Slots 18-23: three const/non-const overload pairs, one folded body a pair (the address library names both slots
+    // of a pair alike). The bodies return the Object's other bases, null-checked: 0x0054F790 lea eax,[ecx-8]
+    // (IAnimatable at +0), 0x0054F770 lea eax,[ecx+4] (ISimulatable at +0xC), 0x0054F780 lea eax,[ecx-4] (IRenderable
+    // at +4). Calls through a non-const interface use the odd slot (AnimBase::HasAnimationByName 0x00A5CB50 +0x4C,
+    // CCCreature::CreateCoarseSelectionActor 0x006A1730 +0x54); overloads are laid out in reverse declaration order.
+    virtual IAnimatable* AsAnimatable();                                   // slot 19, 0x0054F790
+    virtual const IAnimatable* AsAnimatable() const;                       // slot 18, 0x0054F790
+    virtual Physics::ISimulatable* AsSimulatable();                        // slot 21, 0x0054F770
+    virtual const Physics::ISimulatable* AsSimulatable() const;            // slot 20, 0x0054F770
+    virtual IRenderable* AsRenderable();                                   // slot 23, 0x0054F780
+    virtual const IRenderable* AsRenderable() const;                       // slot 22, 0x0054F780
     virtual FacialAnimation::IFaceAnimatable* AsFaceAnimatable();           // slot 24, 0x0054F7A0
     virtual void* GetSingleMeshInterface();                                 // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(int kind, ECBase::ECDynArray<unsigned int>* outNodes); // slot 26, 0x0054B6C0
     virtual GraphicsStructures::CrustHookMap* GetCrustMap();                // slot 27, 0x0054F800 (crustMap, Object +0x274)
-    virtual void FindRenderableNodeByName();                               // slot 28, 0x00545D90 (signature not settled)
+    virtual IRenderableNode* FindRenderableNodeByName(const ECBase::ECString* name); // slot 28, 0x00545D90 (ret 4: each renderable node's name against ECString::EqualsNoCase 0x004C0A50; the node or 0)
     virtual bool HasNodeOfKind(int kind);                                   // slot 29, 0x00545D20
     virtual GraphicsStructures::ObjectNodeCrust* FindCrustHookNodeByName(int hookId, const ECBase::ECString& name); // slot 30, 0x00547D60
     virtual void* FindCrustHookNode(int hookId);                            // slot 31, 0x00547D20

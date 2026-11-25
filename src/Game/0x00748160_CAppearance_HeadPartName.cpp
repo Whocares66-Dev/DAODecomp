@@ -5,7 +5,7 @@
 
 #pragma inline_depth(0)
 // FUNCTION: 0x00748160
-bool __stdcall CAppearance::HeadPartName(ECBase::ECString* out, unsigned char part)
+bool CAppearance::HeadPartName(ECBase::ECString* out, unsigned char part)
 {
     static unsigned char s_headPartNames[6 * sizeof(ECBase::ECString)];
     if (part < 6) {

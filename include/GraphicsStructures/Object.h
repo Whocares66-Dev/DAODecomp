@@ -111,7 +111,7 @@ public:
     virtual Graphics::MaterialObjectInstance* FindMaterialInstanceByNodeName(ObjectNode* node, const ECBase::ECString& nodeName); // slot 63, 0x005469C0
 
     // IBaseObject (this at +8): the slots not declared above
-    virtual void slot02();                                                                                         // slot  2, 0x00403C70 (signature not settled)
+    virtual void* slot02();                                                                                         // slot  2, 0x00403C70 (Stub::GetAddress_0xC: lea eax,[ecx+0xC])
     virtual const void* GetModelName();                                                                            // slot  3, 0x00542FC0
     virtual void SetPlaceXYZ(const float* xyz);                                                                    // slot  5, 0x00543590
     virtual void SetPlaceTeleport(const Math::Vector4f* place);                                                    // slot  6, 0x00547940
@@ -122,20 +122,20 @@ public:
     virtual void vfunction12(int value);                                                                           // slot 12, 0x00545C20
     virtual Math::Vector4f GetPlace();                                                                             // slot 13, 0x0054F8C0 (adjustor{4}; IRenderable slot 3 0x0054F6F0, by value)
     virtual Quaternion GetOrientation();                                                                           // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4 0x0054F720, by value)
-    virtual void slot15();                                                                                         // slot 15, 0x0055CBD0 (signature not settled)
+    virtual int slot15();                                                                                          // slot 15, 0x0055CBD0 (Stub::GetDword_0x28: mov eax,[ecx+0x28])
     virtual void slot16();                                                                                         // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void* scene);                                                                           // slot 17, 0x0054F630
-    virtual void AsAnimatable();                                                                                   // slot 18, 0x0054F790 (signature not settled)
-    virtual void slot19();                                                                                         // slot 19, 0x0054F790 (signature not settled)
-    virtual void AsSimulatable();                                                                                  // slot 20, 0x0054F770 (signature not settled)
-    virtual void slot21();                                                                                         // slot 21, 0x0054F770 (signature not settled)
-    virtual void AsRenderable();                                                                                   // slot 22, 0x0054F780 (signature not settled)
-    virtual void slot23();                                                                                         // slot 23, 0x0054F780 (signature not settled)
+    virtual Graphics::IAnimatable* AsAnimatable();                                                                 // slot 19, 0x0054F790 (const/non-const pair: see IBaseObject.h)
+    virtual const Graphics::IAnimatable* AsAnimatable() const;                                                     // slot 18, 0x0054F790
+    virtual Physics::ISimulatable* AsSimulatable();                                                                // slot 21, 0x0054F770
+    virtual const Physics::ISimulatable* AsSimulatable() const;                                                    // slot 20, 0x0054F770
+    virtual Graphics::IRenderable* AsRenderable();                                                                 // slot 23, 0x0054F780
+    virtual const Graphics::IRenderable* AsRenderable() const;                                                     // slot 22, 0x0054F780
     virtual FacialAnimation::IFaceAnimatable* AsFaceAnimatable();                                                  // slot 24, 0x0054F7A0
     virtual void* GetSingleMeshInterface();                                                                        // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(int kind, ECBase::ECDynArray<unsigned int>* outNodes);                     // slot 26, 0x0054B6C0
     virtual CrustHookMap* GetCrustMap();                                                                           // slot 27, 0x0054F800 (crustMap)
-    virtual void FindRenderableNodeByName();                                                                       // slot 28, 0x00545D90 (signature not settled)
+    virtual Graphics::IRenderableNode* FindRenderableNodeByName(const ECBase::ECString* name);                     // slot 28, 0x00545D90
     virtual bool HasNodeOfKind(int kind);                                                                          // slot 29, 0x00545D20
     virtual ObjectNodeCrust* FindCrustHookNodeByName(int hookId, const ECBase::ECString& name);                    // slot 30, 0x00547D60
     virtual void* FindCrustHookNode(int hookId);                                                                   // slot 31, 0x00547D20

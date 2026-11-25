@@ -45,7 +45,9 @@ public:
     unsigned char GetSlotVariation(unsigned char slot);             // 0x00747D30
     ECBase::ECString GetTattooMaskFile();                              // 0x007486C0
     bool HeadModels(std::vector<std::wstring>* names, bool flag, bool fixed);  // 0x0074B010
-    static bool __stdcall HeadPartName(ECBase::ECString* out, unsigned char part);  // 0x00748160
+    // 0x00748160: a member that does not read this (ret 8, the arguments at [esp+4] and [esp+8]); its callers load ecx
+    // with the appearance (UpdateHeadPartVisibility 0x006A6C1F mov ecx,esi; SetupHeadParts 0x006BFCD0)
+    bool HeadPartName(ECBase::ECString* out, unsigned char part);
     C2DASource* HeadVariationTable(unsigned char part);             // 0x00748630
     bool IsChestClothing() const;                                   // 0x007480B0
     bool IsChestMassiveNoBoots() const;                             // 0x007480C0

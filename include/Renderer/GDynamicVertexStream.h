@@ -3,6 +3,8 @@
 // sizeof 0xB4 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 
+namespace Graphics { class IndexRenderStream; }
+
 namespace Renderer {
 class GDynamicVertexStream {
 public:
@@ -27,10 +29,13 @@ public:
     int unk4;  // +0x4
     char pad_0008[0x18];  // +0x8 nothing proves a field here
     int unk20;  // +0x20
-    char pad_0024[0x90];  // +0x24 to the end, nothing proves a field
+    char pad_0024[0xC];  // +0x24 nothing proves a field here
+    Graphics::IndexRenderStream* unk30;  // +0x30: ScaleformRenderer::SetIndexData 0x00A208E0 (stream at renderer+0x23C) clears it and stores the GraphicsDriver::CreateIndexStream result at renderer+0x26C
+    char pad_0034[0x80];  // +0x34 to the end, nothing proves a field
 };
 }
 typedef char Renderer__GDynamicVertexStream_off_unk0[offsetof(Renderer::GDynamicVertexStream, unk0) == 0x0 ? 1 : -1];
 typedef char Renderer__GDynamicVertexStream_off_unk4[offsetof(Renderer::GDynamicVertexStream, unk4) == 0x4 ? 1 : -1];
 typedef char Renderer__GDynamicVertexStream_off_unk20[offsetof(Renderer::GDynamicVertexStream, unk20) == 0x20 ? 1 : -1];
+typedef char Renderer__GDynamicVertexStream_off_unk30[offsetof(Renderer::GDynamicVertexStream, unk30) == 0x30 ? 1 : -1];
 typedef char Renderer__GDynamicVertexStream_size[sizeof(Renderer::GDynamicVertexStream) == 0xB4 ? 1 : -1];

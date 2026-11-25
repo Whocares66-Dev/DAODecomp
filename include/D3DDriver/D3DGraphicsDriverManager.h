@@ -30,7 +30,7 @@ public:
     virtual void Shutdown();  // slot 4, 0x00865370
     virtual void vf14();  // slot 5
     virtual void DestroyDriver();  // slot 6, 0x00865830
-    virtual void GetCurrentDriver();  // slot 7
+    virtual void* GetCurrentDriver();  // slot 7, 0x008653B0 (a bare jmp to Graphics::GetCurrentDriver 0x005278C0)
     virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();  // slot 8, 0x008678E0
     virtual void vf24();  // slot 9 (folded with a stub returning the dword at +0x8C)
     virtual CD3DEnumeration* GetEnumeration(bool rebuild);  // slot 10, 0x00865B00

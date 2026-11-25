@@ -10,11 +10,11 @@
 #include "Renderer/FrameBufferEffects.h"
 
 class RenderObject;
-class MoviePlayerInternal;
 namespace Graphics { class GraphicsDriver; }
 
 namespace Renderer {
 class ShaderParameter;
+class MoviePlayerInternal;  // Renderer::MoviePlayerInternal (the constructor 0x0045A7E0 news one at 0x0045A972)
 
 class Renderer {
 public:
@@ -35,7 +35,7 @@ public:
     virtual void vf28();  // slot 10 (GetDword_0x10)
     virtual void vf2C();  // slot 11
     virtual void* GetTargetTexture(void* out);  // slot 12, 0x0045AD90
-    virtual void vf34();  // slot 13
+    virtual MoviePlayerInternal* vf34();  // slot 13, 0x00870880 (folded getter mov eax,[ecx+0x78]: moviePlayer78)
     virtual bool IsFullScreen();  // slot 14, 0x0045A9D0
     virtual void CollectResourceFootprint(int arg);  // slot 15, 0x00459860
     virtual ~Renderer();  // slot 16, 0x0045AC70 (deleting 0x0045AFC0)

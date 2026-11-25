@@ -51,6 +51,7 @@ public:
     static TextureManager* Get();
     Multithreading::SynchSafePointer<void> Load(void* name, int flags, unsigned char allowAsync);
     Multithreading::SynchSafePointer<void> Load(const ECBase::ECString& name, int flags, unsigned char allowAsync);
+    void ReloadTextures(bool all);  // 0x00846E50
 };
 }
 namespace SmartData {

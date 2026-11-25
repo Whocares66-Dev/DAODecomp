@@ -6,6 +6,7 @@ extern "C" void _ReadWriteBarrier();
 
 // These two verified headers provide their own declarations of shared dependencies.
 #include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialObjectInstance.h"
 
 template<class T> struct SubmissionPassArray {
  int alval; T* first; T* last; T* end;
@@ -25,26 +26,13 @@ template<class T> struct SubmissionPassArray {
      return p;
  }
 };
-namespace Graphics {
-class MaterialObjectInstance {
-public:
-    char pad0[0xc];
-    MaterialSemantic* semantic;
-    char pad10[0x2c];
-    MaterialSemantic* semantic3c;
-    int unk40;
-    MaterialObjectInstance* instance;
-
-    void* ResolveShader();
-
-    __forceinline MaterialTechnique* GetTechnique() {
-        if (instance)
-            return static_cast<MaterialTechnique*>(instance->ResolveShader());
-        if (semantic3c)
-            return reinterpret_cast<MaterialTechnique*>(semantic3c->GetTechnique());
-        return reinterpret_cast<MaterialTechnique*>(semantic->GetTechnique());
-    }
-};
+// the technique an instance draws with: its last override's (ResolveShader), else its semantic's
+static __forceinline Graphics::MaterialTechnique* GetTechnique(Graphics::MaterialObjectInstance* m) {
+    if (m->inst44)
+        return static_cast<Graphics::MaterialTechnique*>(m->inst44->ResolveShader());
+    if (m->sem3c)
+        return reinterpret_cast<Graphics::MaterialTechnique*>(m->sem3c->GetTechnique());
+    return reinterpret_cast<Graphics::MaterialTechnique*>(m->semantic->GetTechnique());
 }
 
 class RenderItem;
@@ -127,7 +115,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext* ctx) {
     unsigned batchStart = 0;
     RenderItem* node = nodes[0];
     MaterialObjectInstance* material = node->vf18();
-    MaterialTechnique* technique = material->GetTechnique();
+    MaterialTechnique* technique = GetTechnique(material);
     unsigned char canBatch = technique->unk22;
     SubmissionPassArray<MaterialPass*>* passes = reinterpret_cast<SubmissionPassArray<MaterialPass*>*>(technique->vf0C());
     MaterialPass** passData;
@@ -160,8 +148,8 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext* ctx) {
                 unsigned index = static_cast<const volatile unsigned&>(nodeIndex);
                 node = nodes[index + 1];
                 material = node->vf18();
-                if (material->instance) {
-                    nextTechnique = static_cast<MaterialTechnique*>(material->instance->ResolveShader());
+                if (material->inst44) {
+                    nextTechnique = static_cast<MaterialTechnique*>(material->inst44->ResolveShader());
                     goto checkBatch;
                 }
             }
@@ -174,8 +162,8 @@ checkBatch:
                     continue;
                 }
             } else {
-                if (material->semantic3c) {
-                    nextTechnique = reinterpret_cast<MaterialTechnique*>(material->semantic3c->GetTechnique());
+                if (material->sem3c) {
+                    nextTechnique = reinterpret_cast<MaterialTechnique*>(material->sem3c->GetTechnique());
                     _ReadWriteBarrier();
                 } else {
                     nextTechnique = reinterpret_cast<MaterialTechnique*>(material->semantic->GetTechnique());

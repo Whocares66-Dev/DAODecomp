@@ -18,7 +18,9 @@ public:
     int GetOwnerLodLevel();  // 0x00A67AB0
     bool HasAnyLodSlot();  // 0x00A67A90
     bool LoadCrustModel(int a, int b, int c, int d, int e, void* crustTarget);  // 0x00A68D50
-    bool LoadModel(void* modelNames, int async, int a, int b, int c, int d);  // 0x00A68B30
+    // 0x00A68B30: the second argument is a name (AnimBaseWield::LoadWeapon 0x00A67359 pushes the address of an L"weapon"
+    // ECString temporary; LoadModel hands it on to IGraphicsInternal::CreateModelNode as an ECString)
+    bool LoadModel(void* modelNames, const ECBase::ECString& role, int a, int b, int c, int d);
     bool LoadModels(void* modelNames, int a, int b, int c, int d, int async, void* readyModel);  // 0x00A68C60
     int ModelFileForLevel(ECBase::ECString* name, unsigned int level, ECBase::ECString* out);  // 0x00A67BE0
     void ReleaseCurrentLod();  // 0x00A67960

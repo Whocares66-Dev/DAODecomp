@@ -34,7 +34,7 @@ public:
     virtual void Shutdown();
     virtual void vf14();
     virtual void DestroyDriver();
-    virtual void GetCurrentDriver();
+    virtual void* GetCurrentDriver();
     virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
     virtual void vf24();
     bool initialized; CD3DEnumeration* enumeration; D3DGraphicsDriver* driver; int driverRefCount;
