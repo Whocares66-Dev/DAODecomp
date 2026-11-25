@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "LoadModuleSkipUnauthorizedMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 
@@ -11,12 +12,6 @@ namespace Messages {
 class B1 { public: virtual void a(); };
 class B2 { public: virtual void b(); };
 
-class CClientExoApp : public B1, public B2 {
-public:
-    bool HandleMessage_LoadModuleSkipUnauthorizedMessage(const LoadModuleSkipUnauthorizedMessage& m);
-    static void* StaticClassInfo();
-    void RegisterHandler_LoadModuleSkipUnauthorizedMessage();
-};
 
 typedef bool (CClientExoApp::*HandlerPtr)(const LoadModuleSkipUnauthorizedMessage&);
 

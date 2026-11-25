@@ -1,3 +1,4 @@
+#include "EffectsManager.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 // These verified headers currently describe overlapping supporting types.
 #include "EffectsHolder.h"
@@ -12,16 +13,9 @@ public:
 }
 typedef EffectVisualDeclarations::CDataArrays EffectVisualDataArrays;
 
-class EffectsManager {
-public:
-    int ApplyVisualEffect(void* holder, void* effect);
-    void SelectTopEffectVisual(void* holder, void* effect, bool flag);
-    void* applyHandlers;
-    void* removeHandlers;
-};
 
 // FUNCTION: 0x007A00A0
-int EffectsManager::ApplyVisualEffect(void* holder, void* effect)
+int EffectsManager::ApplyVisualEffect(SEffectsHolder* holder, CGameEffect* effect)
 {
     if (effect != 0) {
         char* e = (char*)effect;

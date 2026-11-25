@@ -1,10 +1,6 @@
+#include "CameraRig.h"
 #include <xmmintrin.h>
 
-class CameraRig {
-public:
-    void* FindObject(unsigned int objectId);
-    void* GetBehaviourCentre(float* out, void* record);
-};
 
 struct Record {
     char pad0[0x10];

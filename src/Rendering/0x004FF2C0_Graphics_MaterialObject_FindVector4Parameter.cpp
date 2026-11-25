@@ -1,7 +1,8 @@
+#include "Graphics/MaterialParameterNames.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 namespace Math {  }
 void _invalid_parameter_noinfo();
-namespace Graphics { struct MaterialParameterNames { static MaterialParameterNames* Get(); unsigned int FindId(void*); }; }
+
 namespace Core {
 struct Iter {
  int* node; int idx; bool ok;

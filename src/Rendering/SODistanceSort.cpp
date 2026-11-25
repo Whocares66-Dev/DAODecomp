@@ -1,3 +1,4 @@
+#include "Stub.h"
 #include "../../include/Renderer/SODistanceSort.h"
 
 Renderer::ISubmissionOperation::ISubmissionOperation(void* arg)
@@ -54,10 +55,6 @@ public:
     virtual EyeTarget* GetEyeTarget();
 };
 
-class Stub {
-public:
-    EyeTarget* GetDword_0xC0();
-};
 
 extern GraphicsDevice* g_graphics;
 
@@ -106,7 +103,7 @@ void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater& pred)
 // FUNCTION: 0x004721C0
 void Renderer::SODistanceSort::Execute(void* nodes)
 {
-    EyeTarget* t = ((Stub*)g_graphics->GetEyeTarget())->GetDword_0xC0();
+    EyeTarget* t = (EyeTarget *)(((Stub*)g_graphics->GetEyeTarget())->GetDword_0xC0());
     t->SetEye(&s_eyePosition);
     switch (this->farthest) {
     case 0: {

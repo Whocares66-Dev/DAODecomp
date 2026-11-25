@@ -1,3 +1,4 @@
+#include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace RenderPassSupport {
 // The verified header omits this rendering entry point; no additional state.
@@ -22,10 +23,6 @@ public:
     void RenderPasses(void* ctx, unsigned a, unsigned b);
 };
 
-class ObjectNodeWeapontrail : public ObjectNodeWeaponBase, public IRenderableNodeStandIn {
-public:
-    void UpdateTrail();
-};
 }
 
 // FUNCTION: 0x005B0C70

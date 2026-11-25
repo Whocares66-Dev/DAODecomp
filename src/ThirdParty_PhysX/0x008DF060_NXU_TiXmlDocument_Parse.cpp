@@ -1,10 +1,7 @@
+#include "NXU/TiXmlBase.h"
 #include "NXU/TiXmlString.h"
 #include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
 namespace NXU {
-class TiXmlBase {
-public:
-    static char StringEqual(const char* p, const char* tag, bool ignoreCase, int enc);
-};
 
 
 

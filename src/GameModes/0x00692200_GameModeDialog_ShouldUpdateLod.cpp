@@ -1,5 +1,6 @@
 // Candidate for 0x00692200 GameModeDialog::ShouldUpdateLod. Check: python tools/daocheck.py <this file>
 
+#include "GameModeDialog.h"
 class MoviePlayer {
 public:
     virtual void vf0();
@@ -68,10 +69,6 @@ public:
 
 extern GraphicsDriver* g_graphics;
 
-class GameModeDialog {
-public:
-    bool ShouldUpdateLod();
-};
 
 // FUNCTION: 0x00692200
 bool GameModeDialog::ShouldUpdateLod()

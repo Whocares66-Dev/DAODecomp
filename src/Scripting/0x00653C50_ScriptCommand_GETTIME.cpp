@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -12,11 +13,6 @@ public:
     virtual double GetTotalSeconds();
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x35];
-    WorldTimer* worldTimer;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -29,7 +25,7 @@ int ScriptCommand::GETTIME(int, int)
 {
     int t = 0;
     if (g_clientExoApp != 0) {
-        WorldTimer* w = g_clientExoApp->worldTimer;
+        WorldTimer* w = (WorldTimer *)(g_clientExoApp->worldTimer);
         if (w != 0)
             t = (int)w->GetTotalSeconds();
     }

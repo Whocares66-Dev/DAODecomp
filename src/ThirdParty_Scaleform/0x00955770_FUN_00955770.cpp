@@ -1,6 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <new>
-struct GMemory { static void* __stdcall Alloc(unsigned) throw(); static void __stdcall Free(void*) throw(); };
 struct Data { int unk0, unk4; volatile LONG refs; };
 struct Object { Data* p; void FUN_0090F2A0(const char*) throw(); };
 struct RCPtr { Data* p; __forceinline RCPtr(const char* s) throw() { ((Object*)this)->FUN_0090F2A0(s); } ~RCPtr() throw() { Data* q=p; if (InterlockedExchangeAdd(&q->refs,-1)-1==0) GMemory::Free(q); } };

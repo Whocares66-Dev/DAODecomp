@@ -1,8 +1,8 @@
-#include <intrin.h>
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 struct Target { int unk0; int unk4; };
 struct Entry { int key; int value; Target* target; };
 struct Table { int unk0; unsigned mask; Entry entries[1]; };
-struct GMemory { static void __stdcall Free(void*); };
 struct Object { int pad0[4]; Table* table; };
 struct Iterator {
  Table** owner; unsigned index;

@@ -1,4 +1,4 @@
-class GMemory { public: static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 struct Data { int refs; char flag; };
 struct Object;
 struct ObjectVTable { void (__fastcall *first)(Object*); void (__fastcall *second)(Object*, int); };

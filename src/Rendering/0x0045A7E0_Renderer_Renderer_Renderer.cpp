@@ -1,4 +1,6 @@
-#include <intrin.h>
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "dao_vc8_intrin.h"
 // The SDK and intrinsic headers give these functions incompatible prototypes.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -25,20 +27,10 @@ public:
 };
 }
 
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-};
-}
+
 
 namespace Renderer {
 
-class MoviePlayerInternal {
-public:
-    int pad[0xa0 / 4];
-    MoviePlayerInternal(void* renderer);
-};
 
 struct DefaultClearColor : ClearColor {
     __forceinline DefaultClearColor() { r = 0.0f; g = 0.0f; b = 0.0f; a = 1.0f; }

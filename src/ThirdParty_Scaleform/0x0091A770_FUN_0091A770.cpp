@@ -1,6 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <stdlib.h>
-class GMemory { public: static void __stdcall Free(void*); };
 class Object { public: const char* data; Object* FUN_0090F2A0(const char*); };
 class Key;
 class HashTable { public: bool FUN_00919FA0(Key*, int*); };

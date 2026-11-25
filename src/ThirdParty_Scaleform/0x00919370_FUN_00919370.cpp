@@ -1,12 +1,8 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <math.h>
 #include <stddef.h>
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
 
 struct Ref {
     int unk0, unk4;

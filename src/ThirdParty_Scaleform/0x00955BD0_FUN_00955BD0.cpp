@@ -1,7 +1,4 @@
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
+#include "gfx/GMemory.h"
 
 struct Object;
 struct Dispatch {

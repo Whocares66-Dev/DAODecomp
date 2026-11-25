@@ -1,7 +1,7 @@
-#include <intrin.h>
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier, _ReadBarrier)
 #include <math.h>
-class GMemory { public: static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 struct Entry { int unk0; unsigned key; int unk8; };
 struct Table { unsigned count, mask; Entry entries[1]; };
 struct Holder { Table* table; void FUN_00935940(unsigned); void FUN_009367C0(unsigned*, unsigned); };

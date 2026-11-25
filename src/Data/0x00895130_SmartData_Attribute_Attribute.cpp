@@ -1,3 +1,4 @@
+#include "ECBase/ECHashParams.h"
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 namespace ECBase {
 template <class K, class V, class P>
@@ -7,8 +8,6 @@ public:
     ~ECHashMap();
     int pad[4];
 };
-template <class T>
-class ECHashParams {};
 }
 
 namespace SmartData {

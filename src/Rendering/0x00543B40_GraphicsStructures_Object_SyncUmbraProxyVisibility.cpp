@@ -1,3 +1,4 @@
+#include "GraphicsStructures/Object.h"
 namespace Umbra {
 class Object {
 public:
@@ -12,22 +13,12 @@ struct UmbraProxy {
     unsigned char flag;
 };
 
-namespace GraphicsStructures {
-class Object {
-public:
-    void SyncUmbraProxyVisibility();
-private:
-    int pad0[0x260 / 4];
-    unsigned int flags;
-    int pad1[(0x300 - 0x264) / 4];
-    UmbraProxy* umbraProxy;
-};
-}
+
 
 // FUNCTION: 0x00543B40
 void GraphicsStructures::Object::SyncUmbraProxyVisibility()
 {
-    UmbraProxy* p = umbraProxy;
+    UmbraProxy* p = (UmbraProxy *)(umbraProxy);
     if (p == 0) {
         return;
     }

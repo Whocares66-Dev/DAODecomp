@@ -1,13 +1,9 @@
+#include "Multithreading/Event.h"
 #include "../../include/GraphicsStructures/ConstructObjectTask.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h"  // verified class header (tools/adopt.py)
 
-namespace Multithreading {
-class Event {
-public:
-    bool Set();
-};
-}
+
 
 namespace ECMemory {
 void __cdecl PushPoolId(unsigned int id);

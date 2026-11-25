@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <math.h>
 #include <stddef.h>
@@ -27,11 +28,6 @@ struct TableData {
     Entry entries[1];
 };
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
 
 void __fastcall FUN_009AA970(TableData**);
 

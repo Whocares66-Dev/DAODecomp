@@ -1,10 +1,7 @@
-#include <intrin.h>
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 struct Entry {
     int unk0, unk4, unk8, unkC, unk10, unk14;

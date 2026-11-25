@@ -1,3 +1,4 @@
+#include "ECBase/ECHashParams.h"
 #include <string>
 #include <hash_map>
 #include <utility>
@@ -7,7 +8,6 @@ typedef Map::_Mybase Hash;
 typedef std::pair<Map::iterator,bool> Result;
 template<> Hash::iterator Hash::erase(Hash::iterator);
 namespace ECBase {
-template<class K> struct ECHashParams {};
 template<class K, class V, class P> struct ECHashMap : stdext::hash_map<K,V> {
     typedef stdext::hash_map<K,V> Base;
     typedef std::pair<typename Base::iterator,bool> Cursor;

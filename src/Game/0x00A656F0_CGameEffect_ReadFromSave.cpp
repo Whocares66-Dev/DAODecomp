@@ -1,11 +1,6 @@
+#include "CResGFF.h"
 #include "Gff4/BlockRef.h"
 
-class CResGFF {
-public:
-    unsigned int ReadFieldDWORD(void* structRef, const char* label, int* success, unsigned int defaultValue);
-    unsigned short ReadFieldWORD(unsigned int* structHandle, const char* label, int* success, unsigned short defaultValue);
-    unsigned char ReadFieldBYTE(unsigned int* structHandle, const char* label, int* success, unsigned char defaultValue);
-};
 
 #include "Stub.h"
 

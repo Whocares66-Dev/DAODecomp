@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 __forceinline bool Flag(long f, unsigned b) { union { long value; unsigned bits; } u; u.value=f; return ((u.bits >> b) & 1) != 0; }
-class GMemory { public: static void __stdcall Free(void*); };
 struct Entry { virtual void Release(int); };
 struct Array { Entry** data; unsigned size; unsigned capacity; };
 struct FUN_0091E970_context {

@@ -1,3 +1,4 @@
+#include <vector>
 namespace Renderer {
 struct ShaderParameter {
     int unk0;
@@ -7,12 +8,7 @@ namespace std_stub {}
 
 }
 
-namespace std {
-template <class T>
-struct vector {
-    void push_back(const T& v);
-};
-}
+
 
 namespace Renderer {
 class Renderer {

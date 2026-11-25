@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
-struct GMemory { static void* __stdcall Alloc(unsigned) throw(); static void __stdcall Free(void*) throw(); };
 struct RefObj { int pad[3]; int count; void FUN_009802B0() throw(); };
 struct FUN_009804B0Receiver { RefObj* FUN_009804B0(const char*) throw(); };
 struct Object { void* p; Object* FUN_0090F2A0(const char*) throw(); };

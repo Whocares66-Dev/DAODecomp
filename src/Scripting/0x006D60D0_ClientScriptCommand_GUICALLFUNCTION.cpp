@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -30,11 +31,6 @@ public:
     virtual void CallFunction(ECBase::ECString* a, ECBase::ECString* b, ECBase::ECString* c);
 };
 
-class CClientExoApp {
-public:
-    char pad[0x158];
-    GUISystem* guiSystem;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -52,7 +48,7 @@ int ClientScriptCommand::GUICALLFUNCTION(int commandId, int argumentCount)
         return -0x27f;
     if (g_VirtualMachine->StackPopString(&c) == 0)
         return -0x27f;
-    GUISystem* gs = g_clientExoApp->guiSystem;
+    GUISystem* gs = (GUISystem *)(g_clientExoApp->guiSystem);
     if (gs != 0)
         gs->CallFunction(&a, &b, &c);
     return 0;

@@ -1,8 +1,8 @@
+#include "gfx/GMemory.h"
 #include <math.h>
 struct EntryValue { char pad0[16]; unsigned hash; };
 struct Entry { int next; EntryValue* value; };
 struct Table { unsigned count, mask; Entry entries[1]; };
-struct GMemory { static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 void __fastcall FUN_0090B3D0(Table**);
 struct FUN_00980080_Class { Table* table; void FUN_00980180(unsigned); void FUN_00980080(EntryValue* const&, unsigned); };
 // Resizes the table and reinserts its occupied entries.

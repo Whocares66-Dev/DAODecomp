@@ -1,3 +1,4 @@
+#include "Graphics/MaterialParameterNames.h"
 namespace Math { struct VectorUA4f; }
 namespace ECBase { template<class T> struct ECDynArray; }
 namespace Core {
@@ -10,10 +11,6 @@ struct Map {
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Graphics {
-struct MaterialParameterNames {
-    static MaterialParameterNames* Get();
-    unsigned int FindId(void* name);
-};
 
 
 struct Iterator {

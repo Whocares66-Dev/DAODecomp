@@ -1,4 +1,7 @@
 // Candidate for 0x0073F0E0 CCArea::ObjectsNearCreature.
+#include "ScriptVariableTable.h"
+#include <vector>
+#include "CCArea.h"
 #include "Math/Sphere.h"
 #include "CGameObject.h"
 #include <new>
@@ -6,17 +9,8 @@
 __forceinline Math::Sphere::Sphere() : center() {}
 __forceinline Math::Sphere::~Sphere() {}
 
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-};
 
-namespace std {
-template<class T> class vector {
-public:
-    void push_back(const T& value);
-};
-}
+
 
 struct ScriptKey {
     int b;
@@ -38,12 +32,6 @@ struct Hdr {
     __forceinline Entry* data() { if (empty()) return 0; Entry* p=first; if(p>last) _invalid_parameter_noinfo(); if(p>=last) _invalid_parameter_noinfo(); return p; }
 };
 
-class CCArea {
-public:
-    int RoomAt(void* point);
-    Hdr* SpatialQuerySphere(int unused, Math::Sphere* sphere);
-    void ObjectsNearCreature(CGameObject* creature, float radius, bool filter, std::vector<CGameObject*>* out);
-};
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -63,7 +51,7 @@ void CCArea::ObjectsNearCreature(CGameObject* creature, float radius, bool filte
 
     int room = RoomAt((float*)((char*)creature + 0x120));
     if (room != 0) {
-        Hdr* q = SpatialQuerySphere(room + 0x278, (Math::Sphere*)wrapper.storage);
+        Hdr* q = (Hdr *)(SpatialQuerySphere(room + 0x278, (QuerySphere *)((Math::Sphere*)wrapper.storage)));
         unsigned int count = q->size();
         Entry* base = q->data();
         for (unsigned int i = 0; i < count; ++i) {
@@ -73,7 +61,7 @@ void CCArea::ObjectsNearCreature(CGameObject* creature, float radius, bool filte
             key.b = 0;
             key.c = 4;
             ScriptVariableTable* sb = (ScriptVariableTable*)((char*)obj + 0x2e0);
-            int v = sb->ForScript_GetLocalInt(&key.b);
+            int v = sb->ForScript_GetLocalInt((const ScriptVariableKey *)(&key.b));
             if ((!filter || ((base[i].flags & 2) > 0)) && v <= 0 && obj != 0) {
                 unsigned int a = obj->CGameObject_data.Get();
                 unsigned int b = creature->CGameObject_data.Get();

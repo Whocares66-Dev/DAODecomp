@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "ClientScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -29,11 +30,6 @@ public:
     virtual void vslot130(); virtual void vslot134(); virtual void vslot138(ECBase::ECString* s);
 };
 
-class CClientExoApp {
-public:
-    int pad[0x56];
-    GUISystem* guiSystem;
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -45,7 +41,7 @@ int ClientScriptCommand::GUIPRINTHIERARCHY(int commandId, int argumentCount)
     ECBase::ECString s;
     if (g_VirtualMachine->StackPopString(&s) == 0)
         return -0x27f;
-    GUISystem* gui = g_clientExoApp->guiSystem;
+    GUISystem* gui = (GUISystem *)(g_clientExoApp->guiSystem);
     if (gui != 0)
         gui->vslot138(&s);
     return 0;

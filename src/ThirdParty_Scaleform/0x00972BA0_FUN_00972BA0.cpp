@@ -1,6 +1,6 @@
-#include <intrin.h>
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 struct Block { int pad0; Block* next; int pad8[0x9ec / 4 - 2]; Block* link; };
-struct GMemory { static void* __stdcall Alloc(unsigned int size); };
 struct Pool { Block* first; Block* current; unsigned count; Block* freeList; void* Get(); };
 // FUNCTION: 0x00972BA0
 void* Pool::Get() {

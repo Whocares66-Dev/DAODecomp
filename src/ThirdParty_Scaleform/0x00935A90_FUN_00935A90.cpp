@@ -1,10 +1,6 @@
+#include "gfx/GMemory.h"
 #include <math.h>
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* ptr);
-};
 
 struct Entry {
     unsigned key;

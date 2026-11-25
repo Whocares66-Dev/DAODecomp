@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 struct Obj;
 struct Info { int unk0; void (__fastcall *destroy)(Obj*, void*); };
 struct Obj { int unk0; int unk4; Info* info; };
@@ -10,7 +11,6 @@ struct State {
     void Pop(unsigned n);
     void FUN_0096BCD0();
 };
-struct GMemory { static void __stdcall Free(void*); };
 // Empties the segmented stack and releases its blocks.
 // FUNCTION: 0x0096BCD0
 void State::FUN_0096BCD0() {

@@ -1,5 +1,6 @@
 // Candidate for 0x006C28B0 CameraRig::IsSphereClear.
 
+#include "CameraRig.h"
 class World {
 public:
     class __declspec(align(16)) HitResult {
@@ -26,10 +27,6 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
-class CameraRig {
-public:
-    bool IsSphereClear(void* position, bool wide);
-};
 
 // FUNCTION: 0x006C28B0
 bool CameraRig::IsSphereClear(void* position, bool wide)

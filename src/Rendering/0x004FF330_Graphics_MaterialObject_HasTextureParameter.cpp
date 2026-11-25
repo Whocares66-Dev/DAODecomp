@@ -1,8 +1,5 @@
+#include "Graphics/MaterialParameterNames.h"
 namespace Graphics {
-struct MaterialParameterNames {
-    static MaterialParameterNames* Get();
-    unsigned int GetOrAddId(void* name);
-};
 
 struct RefHandle {
     int pad0[2];

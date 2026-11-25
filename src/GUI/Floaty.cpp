@@ -1,3 +1,6 @@
+#include "FloatyLayer.h"
+#include "CClientExoApp.h"
+#include "Graphics/ICamera.h"
 #include "Stub.h"
 #include "../../include/Floaty.h"
 
@@ -17,10 +20,6 @@ extern std::vector<unsigned int> g_floatyBatchShowIDs;
 
 extern std::vector<unsigned int> g_floatyBatchHideIDs;
 
-class FloatyLayer {
-public:
-    static FloatyLayer* Get();
-};
 
 namespace GUI {
 class GUIFloatyLayer {
@@ -34,14 +33,8 @@ public:
     bool IsRayClear(void* from, void* to, unsigned int mask, float arg4);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x10c];
-    World* unk10C;
-    int GetGameMode();
-};
 
-namespace Graphics { class ICamera { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C(); virtual void vf30(); virtual void vf34(); virtual void* GetPosition(void*); }; }
+
 
 extern void* g_graphics;
 
@@ -151,8 +144,8 @@ void Floaty::Update(float dt)
                     tmp.x = 0.0f;
                     tmp.y = 0.0f;
                     tmp.z = 0.0f;
-                    piVar4->GetPosition(&tmp);
-                    World* world = g_clientExoApp->unk10C;
+                    piVar4->GetPosition((float *)(&tmp));
+                    World* world = (World *)(g_clientExoApp->field10C);
                     if (world != 0 &&
                         world->IsRayClear(&tmp, &pos, 0x3024, 0.0f)) {
                         bVar3 = true;
@@ -179,7 +172,7 @@ visible:
         tmp.x = 0.0f;
         tmp.y = 0.0f;
         tmp.z = 0.0f;
-        piVar4->GetPosition(&tmp);
+        piVar4->GetPosition((float *)(&tmp));
         local40.z = Math::Vector4f::Distance(pos, tmp);
         if (local40.NotEquals3(&unk40)) {
             unk40 = local40;

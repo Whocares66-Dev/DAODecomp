@@ -1,6 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <math.h>
-class GMemory { public: static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 struct Ref { unsigned unk0; int unk4; LONG unk8; unsigned char text[1]; };
 struct Entry { int unk0; Ref* unk4; int unk8; int unkC; };
 struct TableData { unsigned unk0; unsigned unk4; Entry entries[1]; };

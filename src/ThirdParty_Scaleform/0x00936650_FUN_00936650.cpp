@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <math.h>
-struct GMemory { static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 struct RefObj { int pad[3]; int refs; unsigned hash; void FUN_009802B0(); };
 struct Value { unsigned char type; char pad[15]; void FUN_00983360(); };
 struct Pair { RefObj* key; Value value; };
