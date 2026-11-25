@@ -1,3 +1,4 @@
+#include "GUI/GUIManager.h"
 #include "CCItem.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x006BE330 CCCreature::HandleMessage_EquipItemMessage.
@@ -10,13 +11,7 @@
 
 extern unsigned int g_inventoryFlags;
 
-namespace GUI {
-class GUIManager {
-public:
-    static GUIManager* Get();
-    void PlayGUISound(int row, const ECBase::ECString& column);
-};
-}
+
 
 struct EquipMessage {
     int unk0;

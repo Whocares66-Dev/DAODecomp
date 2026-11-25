@@ -1,14 +1,10 @@
+#include "AIMaster.h"
 #include "SubActionPool.h"  // verified class header (tools/adopt.py)
 
 
 #include "CSSubActionHandler.h"
 
 
-class AIMaster {
-public:
-    int pad0[0x1c];
-    CSSubActionHandler* subActionHandler;
-};
 
 #include "CClientExoApp.h"
 

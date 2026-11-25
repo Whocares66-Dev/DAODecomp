@@ -1,15 +1,11 @@
 // Candidate for 0x006F4080 Journal::SetActivePlot.
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"
 
 class JournalEntry;
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-};
-}
+
 
 template<class T> __forceinline T& PlotAt(std::vector<T>& plots, unsigned i)
 {

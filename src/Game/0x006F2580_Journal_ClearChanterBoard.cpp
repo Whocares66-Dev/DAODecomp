@@ -1,12 +1,7 @@
+#include "ECBase/ECDynArray.h"
 struct unk_ptr;
 
-namespace ECBase {
-template <class T>
-class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
+
 
 class ChanterBoard {
 public:

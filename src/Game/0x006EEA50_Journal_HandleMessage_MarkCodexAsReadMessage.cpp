@@ -1,35 +1,12 @@
+#include <vector>
+#include "ECBase/ECDynArray.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "Stub.h"
 
-namespace std {
-template<class T>
-class vector {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size();
-    int count() const { return first == 0 ? 0 : (int)(last - first); }
-    T& operator[](unsigned int n) {
-        if (!(n < (unsigned int)count())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-};
-}
 
-namespace ECBase {
-template<class T>
-class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned int i) {
-        if (i < (unsigned int)this->count()) return std::vector<T>::operator[](i);
-        return s_default;
-    }
-};
-}
+
+
 
 class CodexEntryAttr {
 public:

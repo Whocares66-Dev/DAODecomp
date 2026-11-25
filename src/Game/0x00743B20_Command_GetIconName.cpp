@@ -1,3 +1,4 @@
+#include "CClientExoApp.h"
 #include "Command.h"
 #include "ECBase/ECString.h"
 #include "LocString.h"
@@ -7,10 +8,6 @@ public:
     ECBase::ECString GetIconName();
 };
 
-class CClientExoApp {
-public:
-    CCItem* GetItemById(unsigned int id);
-};
 
 extern CRules* g_rules;
 extern CClientExoApp* g_clientExoApp;
