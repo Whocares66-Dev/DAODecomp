@@ -1,3 +1,6 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 #include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 class AnimModel {
 public:
@@ -74,26 +77,8 @@ public:
     virtual void SetColor(void* vec4);
 };
 
-class AnimModelLods {
-public:
-    int unk0;
-    AnimModel* currentModel;
-};
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    char pad0[0x24];
-    Math::VectorUA4f color;
-    void SetColor(void* vec4);
-};
 
-class AnimBaseWield : public AnimBase {
-public:
-    char pad1[0x230 - 0x38];
-    AnimModelLods* weaponLods[2];
-    void SetColor(void* colour);
-};
 
 // FUNCTION: 0x00A670D0
 void AnimBaseWield::SetColor(void* colour)
@@ -104,7 +89,7 @@ void AnimBaseWield::SetColor(void* colour)
         do {
             AnimModelLods* lods = *p;
             if (lods != 0) {
-                AnimModel* m = lods->currentModel;
+                AnimModel* m = (AnimModel *)(lods->currentModel);
                 if (m != 0) {
                     m->SetColor(colour);
                 }

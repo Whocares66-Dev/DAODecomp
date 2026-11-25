@@ -1,24 +1,10 @@
 // Candidate for 0x00A67180 AnimBaseWield::SetFlaggedMeshValue.
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    void* currentModel;
-};
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    bool SetMeshes28(void* model, int value);
-    bool SetFlaggedMeshValue(int v);
-};
 
-class AnimBaseWield : public AnimBase {
-public:
-    virtual bool SetFlaggedMeshValue(int v);
-    char pad0[0x230 - 4];
-    AnimModelLods* weaponLods[2];
-};
 
 // FUNCTION: 0x00A67180
 bool AnimBaseWield::SetFlaggedMeshValue(int v)

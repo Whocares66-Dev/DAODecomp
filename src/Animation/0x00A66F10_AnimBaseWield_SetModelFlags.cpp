@@ -1,3 +1,6 @@
+#include "AnimModelLods.h"
+#include "AnimBase.h"
+#include "AnimBaseWield.h"
 class AnimModelInstance {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -13,23 +16,8 @@ public:
     virtual void SetModelFlags(unsigned int bits);
 };
 
-class AnimModelLods {
-public:
-    char pad0[4];
-    AnimModelInstance* currentModel;
-};
 
-class AnimBase {
-public:
-    void SetModelFlags(unsigned int bits);
-};
 
-class AnimBaseWield : public AnimBase {
-public:
-    char pad0[0x230];
-    AnimModelLods* weaponLods[2];
-    void SetModelFlags(unsigned int bits);
-};
 
 // FUNCTION: 0x00A66F10
 void AnimBaseWield::SetModelFlags(unsigned int bits)
@@ -38,7 +26,7 @@ void AnimBaseWield::SetModelFlags(unsigned int bits)
     int n = 2;
     do {
         if (*p != 0) {
-            AnimModelInstance* m = (*p)->currentModel;
+            AnimModelInstance* m = (AnimModelInstance *)((*p)->currentModel);
             if (m != 0) {
                 m->SetModelFlags(bits);
             }
