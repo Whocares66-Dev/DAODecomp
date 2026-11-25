@@ -55,7 +55,7 @@ struct PlacementValues {
     Key unk44;
     unsigned short unk48;
     unsigned char unk4A, unk4B;
-    Ref* unk4C;
+    GFxPlaceObject2::Ref* unk4C;
 
     PlacementValues(Key id, int depth, bool flag, const GRenderer::Cxform& color,
                     bool useMatrix, const GMatrix2D& matrix, float ratio,
