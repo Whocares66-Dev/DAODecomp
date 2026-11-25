@@ -788,7 +788,9 @@ class GFxPointTestCacheProvider
     }
 };
 
-class GFxGenericCharacter : public GFxCharacter, public GFxPointTestCacheProvider
+// RTTI (COL 0x00B8980C): GFxGenericCharacter -> GFxCharacter only; the ctor 0x0097BE70 stores pDef at +0x6C right after
+// GFxCharacter (size 0x6C) and vftable 0x00B4E7D4 at +0 / 0x00B4E7C4 at +0x10. Size 0x70.
+class GFxGenericCharacter : public GFxCharacter
 {
     public:
     GFxCharacterDef* pDef;
@@ -815,7 +817,6 @@ class GFxGenericCharacter : public GFxCharacter, public GFxPointTestCacheProvide
 
     GFxASCharacter* GetTopMostMouseEntity(const GPointF &pt, bool testAll = false, const GFxASCharacter* ignoreMC = NULL);
 
-    virtual const GFxPointTestCacheProvider* GetPointTestCacheProvider() const { return this; }
 };
 
 class GFxSoundSample : public GFxResource
