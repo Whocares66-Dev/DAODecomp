@@ -16,7 +16,7 @@ void __fastcall OpenWebPage(OnlineFeatures* self, ECBase::ECString url);
 
 
 // FUNCTION: 0x00606B00
-bool GUI::DragonAgeGUISystem::HandleMessage_GoToForgotPasswordMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToForgotPasswordMessage(const ::GUI::GoToForgotPasswordMessage& message)
 {
     ECBase::ECString text(LocString(0x61bbd).GetText());
     if (EclipseGame::Get() != 0) {
