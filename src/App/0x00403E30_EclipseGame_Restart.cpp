@@ -1,11 +1,8 @@
 // Candidate for 0x00403E30 EclipseGame::Restart. Check: python tools/daocheck.py <this file>
 
-class CClientExoApp {
-public:
-    void AutosaveAndWaitForLoading();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class EclipseGame {
 public:

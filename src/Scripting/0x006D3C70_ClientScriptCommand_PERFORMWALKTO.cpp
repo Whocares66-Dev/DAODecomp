@@ -1,3 +1,6 @@
+#include "ClientScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
 #include <windows.h>
@@ -8,10 +11,7 @@
 
 class CCParty;
 
-class CVirtualMachine {
-public:
-    int StackPopVector(float* v);
-};
+
 
 class CClientExoApp {
 public:
@@ -19,30 +19,9 @@ public:
     int GetCreatureById(unsigned int id);
     int GetControlledCreatureId();
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void vslot28();
-    virtual void vslot2C();
-    virtual void vslot30();
-    virtual void vslot34();
-    virtual void vslot38();
-    virtual void unk3C(int value);
-    int PERFORMWALKTO(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D3C70
 int ClientScriptCommand::PERFORMWALKTO(int id, int nArgs)

@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -25,14 +26,6 @@ public:
     ArrivalPoint();
     ~ArrivalPoint();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class ClientScriptCommand {
 public:

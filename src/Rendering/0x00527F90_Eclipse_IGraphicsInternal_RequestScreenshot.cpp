@@ -16,22 +16,7 @@ struct ScreenshotRequest {
     int f34;
 };
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x5C];
-    Renderer::Renderer* renderer;
-    char pad1[0x12C - 0x60];
-    ECBase::ECString screenshotName;
-    int f148;
-    int f14C;
-    int f150;
-    unsigned char hideInterface;
-
-    void RequestScreenshot(void* request, bool deferred, bool hideInterfaceArg);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527F90
 void Eclipse::IGraphicsInternal::RequestScreenshot(void* request, bool deferred, bool hideInterfaceArg)
 {

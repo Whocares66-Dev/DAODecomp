@@ -7,13 +7,7 @@ void SetEnabled(bool enabled);
 }
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void SetShadowsEnabled(bool enabled);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00528040
 void Eclipse::IGraphicsInternal::SetShadowsEnabled(bool enabled)
 {

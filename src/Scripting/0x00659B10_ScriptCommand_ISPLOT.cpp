@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -17,15 +11,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISPLOT(int, int);
-};
+
 
 // FUNCTION: 0x00659B10
 int ScriptCommand::ISPLOT(int, int)
 {
-    unsigned int obj;
+    int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     unsigned char b = 0;

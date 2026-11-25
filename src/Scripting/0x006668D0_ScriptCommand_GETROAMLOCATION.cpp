@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
@@ -31,27 +33,14 @@ class CClientExoApp {
 public:
     CClientCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETROAMLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006668D0
 int ScriptCommand::GETROAMLOCATION(int, int)
 {
-    unsigned int id;
+    int id;
     CScriptLocation* loc = new CScriptLocation();
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
@@ -68,7 +57,7 @@ int ScriptCommand::GETROAMLOCATION(int, int)
         v.z = 0.0f;
         *(__m128*)&loc->orientation = *(__m128*)&v;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(1, (int)loc) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(1, (void *)(int)loc) == 0)
         return -638;
     if (loc != 0) {
         reinterpret_cast<LocationDestruction::CScriptLocation*>(loc)->~CScriptLocation();

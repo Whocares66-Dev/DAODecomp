@@ -11,22 +11,7 @@ void SetPrimitiveColor(const void* colour);
 void SetPrimitiveMaterialFlags(int wireframe, int flagB);
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual Graphics::ISceneInstance* GetCurrentScene();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 // FUNCTION: 0x00545830

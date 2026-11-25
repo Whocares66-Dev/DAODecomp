@@ -1,6 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-class CVirtualMachine { public: int StackPopObject(unsigned int*); int StackPopInteger(int*); };
-extern CVirtualMachine* g_pVirtualMachine;
 class PropObj { public: virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(float); };
 extern "C" void __cdecl _invalid_parameter_noinfo();
 class CreatureProperties { public:
@@ -15,10 +15,10 @@ namespace SmartData { template<class T> class Attribute { public: T Get(); }; }
 class CCCreature { public: int pad0[0x7c4/4]; SmartData::Attribute<CCCreatureStats*> attr; };
 class CClientExoApp { public: CCCreature* GetCreatureById(unsigned int); };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int SetCreatureMaxManaOrStamina(int,int); };
+
 // FUNCTION: 0x0066CE90
 int ScriptCommand::SetCreatureMaxManaOrStamina(int,int) {
- unsigned int id; int amount;
+ int id; int amount;
  if (!g_pVirtualMachine->StackPopObject(&id)) return -639;
  if (!g_pVirtualMachine->StackPopInteger(&amount)) return -639;
  CCCreature* c = g_clientExoApp->GetCreatureById(id);

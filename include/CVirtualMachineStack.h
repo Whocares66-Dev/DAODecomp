@@ -13,7 +13,11 @@ public:
     int* values;               // +0x10 cell values
     CVirtualMachine* owner;    // +0x14
 
+    CVirtualMachineStack() throw();   // the compiler-made stack constructor, out of line in CVirtualMachine's constructor
+    __forceinline ~CVirtualMachineStack() throw() { Clear(); }
     int GetDword_0x0();        // 0x004621C0, the linker-folded `mov eax,[ecx]` getter (reads sp)
+    int AddToInteger(int index, int delta);                                          // 0x00A2D110
+    void CopyCell(int sourceCell, int destinationCell);                              // 0x00A2F7F0
     void SetCellType(int type, int index);                                          // 0x00A2D090
     void PushCell(int tag);                                                          // 0x00A2D420: grows by 0x100 cells when full
     int ReadArrayElement(int arrayCell, int destinationCell, unsigned int elementIndex, int sizeInCells);  // 0x00A2F840

@@ -1,20 +1,9 @@
-class CDataArrays {
-public:
-    int GetObject(int index);
-};
-
-class CGameEffect {
-public:
-    char pad0[0x40];
-    int creatorId;
-    static bool __stdcall IsHolderCreator(CGameEffect* effect);
-    static int __stdcall SyncPartner(CGameEffect* effect);
-};
+#include "SEffectsHolder.h"
 
 // FUNCTION: 0x0079F510
-int __stdcall CGameEffect::SyncPartner(CGameEffect* effect)
+int SEffectsHolder::SyncPartner(CGameEffect* effect)
 {
     if (!IsHolderCreator(effect))
         return effect->creatorId;
-    return ((CDataArrays*)effect)->GetObject(1);
+    return effect->GetObject(1);
 }

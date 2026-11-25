@@ -1,18 +1,7 @@
 #include <xutility>
 #include "Graphics.h"
 
-// The material header uses Graphics as a namespace alongside the engine class.
-namespace MaterialDeclarations {
-namespace std { using ::std::pair; }
 #include "Graphics/MaterialStateOverride.h"
-}
-
-class IRenderableNode : public Graphics::IRenderableNode {
-public:
-    int pad4[8];
-    unsigned flags24;
-    void SyncUmbraProperties(unsigned flags);
-};
 
 namespace Renderer {
 class EclipseUmbraScene {
@@ -27,36 +16,35 @@ public:
 // FUNCTION: 0x00466930
 bool Renderer::EclipseUmbraScene::ApplyCutoffToMesh(void* meshNode)
 {
-    IRenderableNode* node = (IRenderableNode*)((char*)meshNode + 0x180);
-    Graphics* g = (Graphics*)(static_cast<char*>(node->vf06()) + 0xb4);
-    MaterialDeclarations::Graphics::MaterialStateOverride* m = (MaterialDeclarations::Graphics::MaterialStateOverride*)g;
-    unsigned old = node->flags24;
+    Graphics::IRenderableNode* node = (Graphics::IRenderableNode*)((char*)meshNode + 0x180);
+    Graphics::MaterialStateOverride* m = (Graphics::MaterialStateOverride*)(static_cast<char*>(node->vf06()) + 0xb4);
+    unsigned old = node->flags;
     unsigned nw = old & 0xfffffffeu;
-    node->flags24 = nw;
+    node->flags = nw;
     if (nw != old)
         node->SyncUmbraProperties(old);
     if (this->unk48 >= 1.0f)
         return false;
     if (this->unk48 <= 0.0f) {
-        old = node->flags24;
+        old = node->flags;
         nw = old | 1u;
-        node->flags24 = nw;
+        node->flags = nw;
         if (nw != old)
             node->SyncUmbraProperties(old);
         return true;
     }
-    if (!g->SetMaterialOpacity(0, this->unk48)) {
+    if (!m->SetMaterialOpacity(0, this->unk48)) {
         if (!m->IsIdle())
             return false;
         m->Reset(0);
         m->AddState(0xb, 1);
         m->AddState(5, 0xc);
         m->AddState(6, 0xd);
-        g->SetMaterialOpacity(0, this->unk48);
+        m->SetMaterialOpacity(0, this->unk48);
     }
-    old = node->flags24;
+    old = node->flags;
     nw = old | 1u;
-    node->flags24 = nw;
+    node->flags = nw;
     if (nw != old)
         node->SyncUmbraProperties(old);
     return false;

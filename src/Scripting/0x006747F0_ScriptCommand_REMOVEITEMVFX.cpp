@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"  // verified class header (tools/adopt.py)
 
@@ -5,13 +7,6 @@
 namespace EffectPredicates {
 class EffectMatcher { public: static bool __stdcall IdIs(CGameEffect*, int); };
 }
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-extern CVirtualMachine* g_pVirtualMachine;
 
 class Item {
 public:
@@ -23,7 +18,7 @@ public:
     Item* GetItemById(unsigned int id);
 };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int REMOVEITEMVFX(int, int); };
+
 
 // FUNCTION: 0x006747F0
 int ScriptCommand::REMOVEITEMVFX(int, int)

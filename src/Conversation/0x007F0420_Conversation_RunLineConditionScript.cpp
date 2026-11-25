@@ -9,14 +9,9 @@ public:
     int GetReturnInteger(int* outType, int* outValue);
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x210];
-    int conversationParameter;
-    unsigned char conversationAmbient;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 extern CVirtualMachine* g_pVirtualMachine;
 
 class Conversation {

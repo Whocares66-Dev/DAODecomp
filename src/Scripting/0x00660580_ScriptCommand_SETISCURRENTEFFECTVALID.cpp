@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -5,13 +7,6 @@
 class CScriptEvent;
 class CGameEffect;
 class CRes;
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CScriptEvent {
 public:
@@ -39,13 +34,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETISCURRENTEFFECTVALID(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00660580
 int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
@@ -53,7 +42,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     int flag = 0;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return -639;
-    CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(unk8);
+    CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(selfId);
     if (obj == 0)
         return 0;
     CScriptEvent* ev;

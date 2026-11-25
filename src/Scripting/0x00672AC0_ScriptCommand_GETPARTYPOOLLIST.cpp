@@ -1,15 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "Stub.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 
 // the party pool's member list (+0xC of the pool at the party's +0x244), through the linker-folded address getter
-
-class CVirtualMachine {
-public:
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCParty {
 public:
@@ -31,12 +26,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPARTYPOOLLIST(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00672AC0
 int ScriptCommand::GETPARTYPOOLLIST(int, int)

@@ -33,14 +33,8 @@ public:
 };
 }
 
-class EclipseGame {
-public:
-    bool ShutdownGraphics();
-    char pad0[0x4c];
-    Graphics::ISceneInstance* mainScene;
-    char pad1[0xc8 - 0x50];
-    Eclipse::PlatformWin32* platform;
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402010
 bool EclipseGame::ShutdownGraphics()

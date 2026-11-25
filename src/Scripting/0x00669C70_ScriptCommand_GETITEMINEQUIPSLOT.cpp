@@ -1,15 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopObject(unsigned* value);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern bool DAT_00B59409;
 extern int DAT_00B5940C;
 
@@ -53,10 +46,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETITEMINEQUIPSLOT(int, int);
-};
+
 
 // FUNCTION: 0x00669C70
 int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
@@ -65,7 +55,7 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
     v.gameObj = 0;
     if (g_pVirtualMachine->StackPopInteger(&v.type) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopObject(&v.objId) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)&v.objId) == 0)
         return -639;
     int defaultSlot = -1;
     v.slot = defaultSlot;

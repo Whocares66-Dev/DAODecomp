@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator new(unsigned int size);
 void __cdecl operator delete(void* p);
@@ -9,13 +10,7 @@ namespace std {
 
 struct ResumeRecord;
 
-class CVirtualMachine {
-public:
-    int RunScriptChunk(int* chunk, void* code, int codeSize, ResumeRecord* resume);
-    char pad0[0x64];
-    int nestingLevel;      // +0x64
-    CVirtualMachineScript scripts[10];   // +0x68, stride 0x240
-};
+
 
 class ScriptDebugger;
 struct ResumeRecord {
@@ -46,7 +41,7 @@ int ScriptDebugger::ResumeExecution(unsigned int mode)
     r->mode = mode;
     r->dbg = this;
     CVirtualMachine* machine = vm;
-    int result = machine->RunScriptChunk(unk04, f->code, f->codeSize, r);
+    int result = machine->RunScriptChunk(unk04, f->code, f->codeSize, (int *)r);
     delete r;
     if (result < 0) {
         return 0;

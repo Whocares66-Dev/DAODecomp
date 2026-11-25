@@ -2,13 +2,7 @@
 #include "Physics/RigidBodyPrototype.h"
 
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void RegisterObject(void* obj);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 namespace Physics {
 class Physics {
 public:
@@ -28,6 +22,6 @@ Eclipse::IGraphicsInternal* Physics::Physics::MakeCapsuleBody(float radius, floa
     pose.w = 1.0f;
     shape->SetPose(reinterpret_cast<const IntVec4&>(pose), *reinterpret_cast<const Math::Vec4a*>(flag));
     RigidBodyPrototype* body = new RigidBodyPrototype();
-    reinterpret_cast<Eclipse::IGraphicsInternal*>(body)->RegisterObject(shape);
+    reinterpret_cast<Eclipse::IGraphicsInternal*>(body)->Eclipse::IGraphicsInternal::RegisterObject((Graphics::IBaseObject*)shape);
     return reinterpret_cast<Eclipse::IGraphicsInternal*>(body);
 }

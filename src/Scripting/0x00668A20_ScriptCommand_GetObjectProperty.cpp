@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 
 
 namespace SmartData {
@@ -66,19 +68,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GetObjectProperty(int, int);
-};
 
 __forceinline bool TryGetObjectProperty(CCObject* obj, int propertyId, int& result)
 {
@@ -120,7 +110,7 @@ __forceinline bool TryGetCreatureProperty(CCCreature* creature, int propertyId, 
 // FUNCTION: 0x00668A20
 int ScriptCommand::GetObjectProperty(int propertyId, int argc)
 {
-    unsigned int objectId;
+    int objectId;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
     int first = -1;

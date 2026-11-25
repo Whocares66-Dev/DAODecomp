@@ -1,21 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPushArray(const ScriptArray* array);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int SPLITSTRING(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x00672EA0
 int ScriptCommand::SPLITSTRING(int, int)

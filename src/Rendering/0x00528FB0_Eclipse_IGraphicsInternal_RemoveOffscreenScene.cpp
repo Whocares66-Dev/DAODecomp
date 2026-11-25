@@ -8,18 +8,9 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void RemoveOffscreenScene(void* scene);
-private:
-    int pad0[25];
-    Core::Vector offscreenScenes;
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00528FB0
-void Eclipse::IGraphicsInternal::RemoveOffscreenScene(void* scene)
+void Eclipse::IGraphicsInternal::RemoveOffscreenScene(Graphics::ISceneInstance* scene)
 {
-    offscreenScenes.VectorRemoveValue(scene);
+    offscreenScenes.RemoveValue(scene);
 }

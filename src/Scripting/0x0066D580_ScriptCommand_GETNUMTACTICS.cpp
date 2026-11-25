@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct Stub {
@@ -15,18 +17,7 @@ public:
     static PartyTactics* Of(int obj);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETNUMTACTICS(int, int);
-};
 
 // FUNCTION: 0x0066D580
 int ScriptCommand::GETNUMTACTICS(int, int)

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <xmmintrin.h>
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
 
@@ -32,12 +33,7 @@ __declspec(align(16)) struct Vec4 {
     float w;
 };
 
-class ScriptCommand {
-public:
-    int GETMELEERINGPOSITION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066CAC0
 int ScriptCommand::GETMELEERINGPOSITION(int, int)

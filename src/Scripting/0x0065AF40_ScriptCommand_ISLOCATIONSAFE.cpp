@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 #include "MovementParameters.h"  // verified class header (tools/adopt.py)
@@ -69,12 +70,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISLOCATIONSAFE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065AF40
 int ScriptCommand::ISLOCATIONSAFE(int, int)

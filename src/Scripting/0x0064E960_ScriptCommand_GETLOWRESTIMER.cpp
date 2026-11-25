@@ -1,18 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 DWORD FUN_0041E870();
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETLOWRESTIMER(int, int);
-};
 
 // FUNCTION: 0x0064E960
 int ScriptCommand::GETLOWRESTIMER(int, int)

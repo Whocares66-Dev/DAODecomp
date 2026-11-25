@@ -1,74 +1,51 @@
 #pragma once
+// The engine's graphics interface: the base of Eclipse::IGraphicsInternal (the object g_graphics points to). One
+// declaration for the whole program; slots 0..33 of the vftable at 0x00AF6D2C (the interface's part of it; IGraphicsInternal adds the rest and a virtual destructor at slot 65). Names are the address
+// library's where it has one (slots 12, 15, 16, 24, 45 and 61 are folded bodies shared with other classes).
+namespace ECBase { class ECString; }
 
 class IGameRenderOperation;
+class GFxMovieView;
+namespace Graphics { class ISceneInstance; class IBaseObject; }
+namespace Math { class Vector4f; }
+namespace Renderer { class Renderer; class ScaleformRenderer; }
 namespace Eclipse {
 class IGraphics {
 public:
     virtual void EnableGameRendering() = 0;
-    virtual void StartRenderer() = 0;
-    virtual void ChangeDisplayMode() = 0;
-    virtual void StopRenderer() = 0;
-    virtual void DestroyRegisteredObjects() = 0;
+    virtual bool StartRenderer(unsigned int a, unsigned int b, unsigned int c, bool d, bool e, int f) = 0;
+    virtual bool ChangeDisplayMode(void* hwnd, int height, int width, bool fullscreen) = 0;
+    virtual bool StopRenderer() = 0;
+    virtual bool DestroyRegisteredObjects() = 0;
     virtual void ApplyLightQuality() = 0;
     virtual void AddFrameBufferEffect(void* effect) = 0;
     virtual void RemoveFrameBufferEffect(void* effect) = 0;
-    virtual void SetCurrentScene(void* scene) = 0;
-    virtual void* GetCurrentScene() = 0;
-    virtual void SetPlayerPosition() = 0;
+    virtual void SetCurrentScene(Graphics::ISceneInstance* scene) = 0;
+    virtual Graphics::ISceneInstance* GetCurrentScene() = 0;
+    virtual void SetPlayerPosition(const Math::Vector4f* position) = 0;
     virtual void* CreateSceneCamera(void* name) = 0;
     virtual void vf30() = 0;
-    virtual void* CreateScene() = 0;
-    virtual void DestroyScene(void* scene) = 0;
+    virtual Graphics::ISceneInstance* CreateScene() = 0;
+    virtual void DestroyScene(Graphics::ISceneInstance* scene) = 0;
     virtual int GetFrequency() = 0;
-    virtual void vf40() = 0;
+    virtual int vf40() = 0;
     virtual void SetWindowSize(int width, int height) = 0;
     virtual bool IsFullScreen() = 0;
     virtual void RequestRendererReload() = 0;
-    virtual void UpdateFrame() = 0;
-    virtual void RenderFrame() = 0;
-    virtual void EndFrame() = 0;
-    virtual void PresentRect() = 0;
-    virtual void vf60() = 0;
+    virtual void UpdateFrame(bool stepWorld) = 0;
+    virtual void RenderFrame(bool present) = 0;
+    virtual void EndFrame(bool present) = 0;
+    virtual void PresentRect(void* a, void* b, void* c, void* d, void* e) = 0;
+    virtual Renderer::Renderer* vf60() = 0;
     virtual void AdvanceApplicationTime(float dt) = 0;
     virtual void SetSceneTime(double time) = 0;
     virtual void SetApplicationTimePaused(bool paused) = 0;
-    virtual void RegisterObject() = 0;
-    virtual void UnregisterObject() = 0;
-    virtual void CreateDebugBox() = 0;
-    virtual void CreateDebugMesh() = 0;
-    virtual void CreateModelNode() = 0;
-    virtual void CreateModelNodeFromNames() = 0;
-    virtual void* CreateModelNode(void* name, void* a2, void* a3, int a4, int a5, int a6) = 0;
-    virtual void RequestScreenshot() = 0;
-    virtual void SaveScreenshots() = 0;
-    virtual void SetScreenshotSequence() = 0;
-    virtual void SetWorldVisible() = 0;
-    virtual void SetShadowsEnabled() = 0;
-    virtual void SetFlag_BF7B74(bool value) = 0;
-    virtual void SetSimplePixelShaders(bool value) = 0;
-    virtual void SetFrameEffectsEnabled() = 0;
-    virtual void SetFlag_0xC6(bool value) = 0;
-    virtual void SetFlag_0xC7(bool value) = 0;
-    virtual void SetIgnoreVoicePosition(unsigned char flag) = 0;
-    virtual void* SetString_0xD0(void* value) = 0;
-    virtual void* GetDisplayEnumerator() = 0;
-    virtual void* GetMoviePlayer() = 0;
-    virtual void ForwardToRenderers() = 0;
-    virtual void* GetScaleformRenderer() = 0;
-    virtual void AddGuiMovie(void* view, int layer, int rect) = 0;
-    virtual void RemoveGuiMovie() = 0;
-    virtual void MarkMixGuiMoviesDirty() = 0;
-    virtual bool GetFlag_0xCB() = 0;
-    virtual void SetFlag_0xCB(bool value) = 0;
-    virtual void ResetDevice() = 0;
-    virtual void SetClearColor(float* rgba) = 0;
-    virtual void AddEndFrameTask(IGameRenderOperation* task) = 0;
-    virtual void RemoveEndFrameTask(IGameRenderOperation* task) = 0;
-    virtual void SetLoadingScreenRendering(bool on) = 0;
-    virtual void vfF4() = 0;
-    virtual bool IsGameRenderingEnabled() = 0;
-    virtual void BeginPillarbox() = 0;
-    virtual void EndPillarbox() = 0;
-    virtual ~IGraphics();
+    virtual void RegisterObject(Graphics::IBaseObject* obj) = 0;
+    virtual void UnregisterObject(Graphics::IBaseObject* obj) = 0;
+    virtual void* CreateDebugBox(void* min, void* max) = 0;
+    virtual void* CreateDebugMesh(void* points) = 0;
+    virtual Graphics::IBaseObject* CreateModelNode(const ECBase::ECString& model, const ECBase::ECString& name, int a3, int a4, int a5) = 0;
+    virtual void* CreateModelNodeFromNames(void* names, void* a2, void* a3, void* a4, void* a5) = 0;
+    ~IGraphics();
 };
 }

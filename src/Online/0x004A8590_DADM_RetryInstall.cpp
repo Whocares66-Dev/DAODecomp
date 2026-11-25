@@ -8,11 +8,8 @@ public:
     PRCGUIShared* contentManager2;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 namespace GUI {
 void __stdcall ShowDialogBoxOk(unsigned int stringId);

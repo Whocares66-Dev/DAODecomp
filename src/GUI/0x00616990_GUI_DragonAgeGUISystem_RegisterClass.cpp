@@ -1,7 +1,4 @@
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 namespace GUI {
 

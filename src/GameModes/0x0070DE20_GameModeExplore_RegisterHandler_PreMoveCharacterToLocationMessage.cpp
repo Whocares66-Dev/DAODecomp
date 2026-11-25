@@ -11,10 +11,7 @@
 #undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-class GameMode {
-public:
-    static int* StaticClassInfo();
-};
+#include "GameMode.h"
 class GameModeExplore : public Messages::MessageReceiver, public Messages::Observer {
 public:
     bool HandleMessage(const PreMoveCharacterToLocationMessage& message);

@@ -1,7 +1,5 @@
-class ScriptVariableTable {
-public:
-    static unsigned char __stdcall GetTypeForSaveLabel(unsigned int label);
-};
+#include "ScriptVariableTable.h"
+
 
 // FUNCTION: 0x00702510
 unsigned char __stdcall ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)

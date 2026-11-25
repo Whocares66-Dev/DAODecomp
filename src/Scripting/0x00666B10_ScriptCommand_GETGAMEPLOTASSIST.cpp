@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -13,18 +15,11 @@ public:
     SmartData::Attribute attr;
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientOptions* g_ClientOptions;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETGAMEPLOTASSIST(int, int);
-};
+
 
 // FUNCTION: 0x00666B10
 int ScriptCommand::GETGAMEPLOTASSIST(int, int)

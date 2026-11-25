@@ -6,14 +6,9 @@ public:
     Stub savingEnabled;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x150];
-    SaveLoadProxy* saveLoadProxy;
-    int GetGameMode();
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class ContentManager;
 
@@ -23,11 +18,8 @@ public:
     ContentManager* contentManager;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 class ContentManager {
 public:

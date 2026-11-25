@@ -1,14 +1,7 @@
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int SHOWTUTORIAL(int, int);
-};
 
 // FUNCTION: 0x00651780
 int ScriptCommand::SHOWTUTORIAL(int, int)

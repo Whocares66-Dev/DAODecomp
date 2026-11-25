@@ -22,20 +22,8 @@ public:
     int GetGameMode();
 };
 
-class CClientExoApp {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~CClientExoApp();
+#include "CClientExoApp.h"
 
-    char pad0[0x110];
-    GameModeController* gameModeController;
-
-    CCModule* GetModule();
-    void UpdateSound(float dt);
-};
 
 // FUNCTION: 0x005D54B0
 void CClientExoApp::UpdateSound(float dt)

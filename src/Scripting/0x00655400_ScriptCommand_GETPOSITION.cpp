@@ -1,17 +1,11 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* id);
-    int StackPushVector(Vec4* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GameObject {
 public:
@@ -33,10 +27,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPOSITION(int, int);
-};
+
 
 // FUNCTION: 0x00655400
 int ScriptCommand::GETPOSITION(int, int)
@@ -59,5 +50,5 @@ int ScriptCommand::GETPOSITION(int, int)
             }
         }
     }
-    return g_pVirtualMachine->StackPushVector(&v) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : -638;
 }

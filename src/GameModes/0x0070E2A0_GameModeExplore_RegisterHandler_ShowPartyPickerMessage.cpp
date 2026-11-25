@@ -23,11 +23,7 @@ struct ShowPartyPickerMessage {
 };
 }
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-    bool HandleMessage_ShowPartyPickerMessage(void* message);
-};
+#include "GameMode.h"
 
 class GameModeExplore : public GameMode {
 public:

@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty;
@@ -19,25 +21,15 @@ public:
     char pad0[0x114];
     GameModeController* gameModeController;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int PERFORMATTACK(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D4420
 int ClientScriptCommand::PERFORMATTACK(int commandId, int argumentCount)
 {
     void* target;
-    if (g_VirtualMachine->StackPopObject(&target) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&target) == 0)
         return -0x27f;
     GameModeController* gmc = g_clientExoApp->gameModeController;
     if (gmc != 0) {

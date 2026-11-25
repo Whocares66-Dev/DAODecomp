@@ -1,9 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-};
+
 
 class CameraControllerExplore {
 public:
@@ -22,14 +21,9 @@ public:
     char pad0[0x114];
     GameModeController* gameModeController;
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCAMERAZOOM(int, int);
-};
+
 
 static __forceinline float Clamp01(float x)
 {

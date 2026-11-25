@@ -1,21 +1,9 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class OnlineFeatures;
 
@@ -27,18 +15,15 @@ public:
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(int a, int b, std::wstring* s, int c);
+    void SendOnlineTelemetry(int a, int b, ECBase::ECString* s, int c);
 };
 
-class ScriptCommand {
-public:
-    int SENDTELEMTRY(int, int);
-};
+
 
 // FUNCTION: 0x00652170
 int ScriptCommand::SENDTELEMTRY(int, int)
 {
-    std::wstring s;
+    ECBase::ECString s;
     int a;
     int b;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)

@@ -1,12 +1,6 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class GameObject {
 public:
@@ -43,15 +37,12 @@ namespace Stub {
     bool ReturnFalse();
 }
 
-class ClientScriptCommand {
-public:
-    int ENGINE_SETIMMORTAL(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D7B10
 int ClientScriptCommand::ENGINE_SETIMMORTAL(int commandId, int argumentCount)
 {
-    unsigned int obj;
+    int obj;
     int val;
     if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return -0x27f;

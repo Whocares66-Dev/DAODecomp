@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 // best attempt, score 4 (0 = match), GPT-6.2 Astra (Codex): NAME: 0x0064DC00 GUI::ShowContainerGUIMessage::ForScript_OpenInventory cannot be right because the verified two-argument ShowContainerGUIMessage constructor calls Messages::Message::Message, installs the derived vftable, sets container and canAddItems, and returns this. All 328 bytes match. Score 4 comes solely from the constructor name at relocation +0x100. A force-inlined volatile-reference ID read inside the constructor argument fixed the last scheduling differences.
 #include "CCPlaceable.h"
 #include "GUI/ShowContainerGUIMessage.h"
@@ -29,10 +30,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int OPENINVENTORY(int, int);
-};
+
 
 // Keep the object ID load in the constructor argument evaluation.
 __forceinline unsigned ReadObjectId(const volatile unsigned& id)

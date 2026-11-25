@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -18,23 +20,9 @@ class CClientExoApp {
 public:
     void* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETCREATUREPROPERTY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00669890
 int ScriptCommand::SETCREATUREPROPERTY(int, int)

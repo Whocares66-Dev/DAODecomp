@@ -8,13 +8,7 @@
 
 inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh() {}
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void DeferDelete(unsigned int obj);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 

@@ -1,15 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCArea;
 class CClientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 class CCParty {
@@ -49,10 +43,7 @@ public:
     ChunkManager* chunkManager;
 };
 
-class ScriptCommand {
-public:
-    int SETATMOSPHERE_RGB(int, int);
-};
+
 
 // FUNCTION: 0x00664D60
 int ScriptCommand::SETATMOSPHERE_RGB(int, int)

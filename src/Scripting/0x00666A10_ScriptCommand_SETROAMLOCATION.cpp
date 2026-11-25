@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -12,14 +14,6 @@ __declspec(align(16)) struct Vec3Slot {
     float w;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopEngineStructure(int a, float** out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class CClientExoApp {
 public:
     char pad0[0xcd0];
@@ -31,12 +25,7 @@ extern CClientExoApp* g_clientExoApp;
 #include "Stub.h"
 
 
-class ScriptCommand {
-public:
-    int SETROAMLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00666A10
 int ScriptCommand::SETROAMLOCATION(int, int)
@@ -46,7 +35,7 @@ int ScriptCommand::SETROAMLOCATION(int, int)
     Vec3Slot v;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &data) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&data) == 0)
         return -639;
     int creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature != 0) {

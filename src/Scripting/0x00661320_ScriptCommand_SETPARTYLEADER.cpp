@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -9,24 +11,14 @@ class CClientExoApp {
 public:
     CCParty* GetParty();
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPARTYLEADER(int, int);
-};
+
 
 // FUNCTION: 0x00661320
 int ScriptCommand::SETPARTYLEADER(int, int)
 {
-    unsigned int uStack_4 = 0xffffffff;
+    int uStack_4 = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&uStack_4) == 0)
         return -639;
     CCParty* party = g_clientExoApp->GetParty();

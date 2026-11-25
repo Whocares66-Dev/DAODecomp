@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -21,41 +23,9 @@ class CClientExoApp {
 public:
     CGameObject* GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCONTROLLABLE(int, int);
-    int SETROAMRADIUS(int, int);
-    int GETITEMMATERIALPROGRESSION(int, int);
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int GETCOMMANDBYINDEX(int, int);
-    int SETWORLDMAPLOCATIONSTATUS(int, int);
-    int PLAYOVERLAYANIMATION(int, int);
-    int SETEVENTINTEGER(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int SETEVENTLOCATION(int, int);
-    int SETEVENTSTRING(int, int);
-    int SETEVENTRESOURCE(int, int);
-    int SETLOCATION(int, int);
-    int GETEVENTRESOURCE(int, int);
-    int SETABILITYRESULT(int, int);
-    int REGISTEREVENTLISTENER(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00658DB0
 int ScriptCommand::REGISTEREVENTLISTENER(int, int)

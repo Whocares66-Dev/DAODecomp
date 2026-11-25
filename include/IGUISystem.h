@@ -1,0 +1,92 @@
+#pragma once
+// IGUISystem: interface of the GUI system. RTTI base SmartData::SmartObject at +0 (vftable 0x00ADDDDC with
+// tables at +8/+0x1C/+0x20, 81 slots, destructor 0x00401E20 stores the four and jumps to ~SmartObject);
+// no members of its own: NullGUISystem is 0x58 bytes. Implemented by GUI::GUISystem/DragonAgeGUISystem and NullGUISystem.
+// Slot names come from the implementations' address-library names; signatures not read stay void*.
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+class IGUISystem : public SmartData::SmartObject {
+public:
+    virtual Messages::ClassInfo* GetClassInfo();  // slot 0
+    virtual void* Clone();  // slot 1
+    virtual int RegisterClass();  // slot 2
+    virtual void RegisterMessageHandlers();  // slot 3
+    virtual ~IGUISystem();  // slot 4
+    virtual bool Initialize(void* arg);  // slot 5
+    virtual void vf18();  // slot 6
+    virtual void Shutdown();  // slot 7
+    virtual void Update(float a, float b, int c);  // slot 8
+    virtual void CacheInGameScenes();  // slot 9
+    virtual void Unload();  // slot 10
+    virtual void SetGuiVisible(bool visible);  // slot 11
+    virtual int SceneIdByName(const ECBase::ECString& name);  // slot 12
+    virtual void ShowScene();  // slot 13
+    virtual bool CloseScene(int sceneId);  // slot 14
+    virtual bool HideScene(int sceneId);  // slot 15
+    virtual void PopAllFullScreens();  // slot 16
+    virtual void OpenScreen(unsigned int name);  // slot 17
+    virtual void CloseScreen(unsigned int name);  // slot 18
+    virtual void HideScreen(void* name);  // slot 19
+    virtual void CacheScene(unsigned int id);  // slot 20
+    virtual void UncacheScene(unsigned int id);  // slot 21
+    virtual void InvokeOnScene(int sceneId, ECBase::ECString* function, ECBase::ECString* argument);  // slot 22
+    virtual void DisplayStatusMessage(void* text, unsigned int colour);  // slot 23
+    virtual int Scene(int key);  // slot 24
+    virtual void SetShowBookBack(bool show);  // slot 25
+    virtual bool GetShowBookBack();  // slot 26
+    virtual void ShowHud();  // slot 27
+    virtual void CloseHud();  // slot 28
+    virtual void HideHud();  // slot 29
+    virtual void ShowStartMenu();  // slot 30
+    virtual void CloseStartMenu();  // slot 31
+    virtual void ShowLoading();  // slot 32
+    virtual void CloseLoading();  // slot 33
+    virtual void ShowConversation();  // slot 34
+    virtual void CloseConversation();  // slot 35
+    virtual void ShowSlideshow();  // slot 36
+    virtual void CloseSlideshow();  // slot 37
+    virtual void ShowCutscene();  // slot 38
+    virtual void CloseCutscene();  // slot 39
+    virtual void ShowContextMenu();  // slot 40
+    virtual void CloseContextMenu();  // slot 41
+    virtual void ShowSceneId2();  // slot 42
+    virtual void CloseSceneId2();  // slot 43
+    virtual void ShowInventory();  // slot 44
+    virtual void CloseInventory();  // slot 45
+    virtual void ShowJournal();  // slot 46
+    virtual void CloseJournal();  // slot 47
+    virtual void ShowSpellsTalents();  // slot 48
+    virtual void CloseSpellsTalents();  // slot 49
+    virtual void ShowSkills();  // slot 50
+    virtual void CloseSkills();  // slot 51
+    virtual void ShowOptions();  // slot 52
+    virtual void CloseOptions();  // slot 53
+    virtual void ShowMap();  // slot 54
+    virtual void CloseMap();  // slot 55
+    virtual void ShowWorldMap();  // slot 56
+    virtual void CloseWorldMap();  // slot 57
+    virtual void ShowCharacterRecord();  // slot 58
+    virtual void CloseCharacterRecord();  // slot 59
+    virtual void ShowCharGen();  // slot 60
+    virtual void CloseCharGen();  // slot 61
+    virtual void ShowChanters();  // slot 62
+    virtual void CloseChanters();  // slot 63
+    virtual void ShowDeathScreen();  // slot 64
+    virtual bool CloseDeathScreen();  // slot 65
+    virtual bool ShowTactics();  // slot 66
+    virtual bool CloseTactics();  // slot 67
+    virtual void SetCursor(ECBase::ECString* name);  // slot 68
+    virtual void SetDefaultCursorName(const ECBase::ECString& name);  // slot 69
+    virtual bool ShowAchievementUnlocked(void* a, void* b, void* icon, float d);  // slot 70
+    virtual void MouseOverInterface();  // slot 71
+    virtual int GetSelectionBox();  // slot 72
+    virtual void PlayGUISound(int row, void* column);  // slot 73
+    virtual void PlaySound(void* eventName);  // slot 74
+    virtual void vf12C();  // slot 75
+    virtual void vf130();  // slot 76
+    virtual void OnGameModeChanged();  // slot 77
+    virtual void PrintMovieHierarchy(void* movieName);  // slot 78
+    virtual bool IsMovieOnStage(const void* movieName, const void* name);  // slot 79
+    virtual void CallFunctionOnMovie(void* name, void* a, void* b);  // slot 80
+    static void* StaticClassIdPtr();  // 0x00401DB0
+};

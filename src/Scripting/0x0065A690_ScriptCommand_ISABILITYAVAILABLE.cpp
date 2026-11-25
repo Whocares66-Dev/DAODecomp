@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats;
@@ -12,30 +14,20 @@ public:
     CCCreature* GetCreatureById(unsigned int id);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class CCCreatureStats {
 public:
     bool IsAbilityAvailable(int ability);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISABILITYAVAILABLE(int, int);
-};
+
 
 // FUNCTION: 0x0065A690
 int ScriptCommand::ISABILITYAVAILABLE(int, int)
 {
-    unsigned int objectId = 0xffffffff;
+    int objectId = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
     int ability = 0;

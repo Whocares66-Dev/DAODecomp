@@ -5,10 +5,8 @@ public:
     static void DestroyInstance();
 };
 
-class EclipseGame {
-public:
-    bool ShutdownWorldDatabase();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00401FC0
 bool EclipseGame::ShutdownWorldDatabase()

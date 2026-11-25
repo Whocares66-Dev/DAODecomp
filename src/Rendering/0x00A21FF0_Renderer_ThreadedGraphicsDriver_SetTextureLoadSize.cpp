@@ -71,7 +71,7 @@ public:
 }
 
 // FUNCTION: 0x00A21FF0
-void Renderer::ThreadedGraphicsDriver::SetTextureLoadSize(int width, int height)
+void ::Renderer::ThreadedGraphicsDriver::SetTextureLoadSize(int width, int height)
 {
     ((WrappedDriver*)wrappedDriver)->SetTextureLoadSize(width, height);
 }

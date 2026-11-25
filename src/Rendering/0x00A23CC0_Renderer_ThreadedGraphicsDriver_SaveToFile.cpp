@@ -3,13 +3,7 @@
 
 #pragma function(memcpy)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 struct WStr {
@@ -47,7 +41,7 @@ public:
 }
 
 // FUNCTION: 0x00A23CC0
-void Renderer::ThreadedGraphicsDriver::SaveToFile(int p1, WStr* path, int p3, int p4, int p5, int p6, int p7, int p8, int p9, bool p10)
+void ::Renderer::ThreadedGraphicsDriver::SaveToFile(int p1, WStr* path, int p3, int p4, int p5, int p6, int p7, int p8, int p9, bool p10)
 {
     int delta = -0x428;
     GraphicsCommandRing* r = commandRing;

@@ -6,15 +6,9 @@ namespace Graphics {
 
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void * CreateScene();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527520
-void * Eclipse::IGraphicsInternal::CreateScene()
+Graphics::ISceneInstance* Eclipse::IGraphicsInternal::CreateScene()
 {
     return Graphics::ISceneInstance::Create(false);
 }

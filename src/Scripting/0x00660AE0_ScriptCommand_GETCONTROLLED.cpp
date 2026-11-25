@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -18,18 +20,11 @@ public:
     int GetControlledCreatureId();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushObject(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETCONTROLLED(int, int);
-};
+
 
 // FUNCTION: 0x00660AE0
 int ScriptCommand::GETCONTROLLED(int, int)

@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -33,27 +35,16 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETMONEY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D95E0
 int ClientScriptCommand::GETMONEY(int commandId, int argumentCount)
 {
     void* obj;
     int value = 0;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     GameObject* go = (GameObject*)g_clientExoApp->GetGameObjectById((int)obj);
     if (go == 0)

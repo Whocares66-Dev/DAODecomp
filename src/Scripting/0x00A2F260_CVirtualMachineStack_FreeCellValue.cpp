@@ -1,13 +1,10 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "CVirtualMachineStack.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "ECBase/ECString.h"
 
-class CVirtualMachine {
-public:
-    char pad0[0x1968];
-    CVirtualMachineCmdImplementer* implementer;  // +0x1968
-};
+
 
 // FUNCTION: 0x00A2F260
 void CVirtualMachineStack::FreeCellValue(int type, void** cell)

@@ -1,20 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int OBJECTTOSTRING(int, int);
-    int unk0;
-    int mode;
-};
 
 
 // FUNCTION: 0x0064F890

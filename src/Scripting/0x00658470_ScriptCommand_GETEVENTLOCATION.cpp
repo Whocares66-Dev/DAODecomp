@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
@@ -20,12 +22,7 @@ public:
     Vector3* GetVector(unsigned int index);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, CDataArrays** out);
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, CScriptLocation* b);
-};
+
 
 class CCObject {
 public:
@@ -37,43 +34,15 @@ class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int SETCONTROLLABLE(int, int);
-    int SETROAMRADIUS(int, int);
-    int GETITEMMATERIALPROGRESSION(int, int);
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int GETCOMMANDBYINDEX(int, int);
-    int SETWORLDMAPLOCATIONSTATUS(int, int);
-    int PLAYOVERLAYANIMATION(int, int);
-    int SETEVENTINTEGER(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int SETEVENTLOCATION(int, int);
-    int SETEVENTSTRING(int, int);
-    int SETEVENTRESOURCE(int, int);
-    int SETLOCATION(int, int);
-    int GETEVENTRESOURCE(int, int);
-    int SETABILITYRESULT(int, int);
-    int REGISTEREVENTLISTENER(int, int);
-    int GETM2DAROWIDFROMROWINDEX(int, int);
-    int GETEVENTLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00658470
 int ScriptCommand::GETEVENTLOCATION(int, int)
 {
     CDataArrays* arr;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
         return -639;
     int idx;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)

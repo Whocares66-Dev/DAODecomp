@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreature {
@@ -9,26 +11,14 @@ class CClientExoApp {
 public:
     CCCreature* GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCLASSRANK(int, int);
-};
+
 
 // FUNCTION: 0x0065F510
 int ScriptCommand::GETCLASSRANK(int, int)
 {
-    unsigned int obj;
+    int obj;
     int rank;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -638;

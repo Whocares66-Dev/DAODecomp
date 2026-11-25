@@ -6,6 +6,7 @@
 #include "Math/VectorUA4f.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
+#include "Graphics/IRenderableNode.h"
 namespace GraphicsStructures { class ObjectNodePointLight; }
 namespace Renderer { class ObjectNodeLightReference; }
 #include "General/SafePointer.h"
@@ -37,11 +38,6 @@ public:
  unsigned levelColour[4],figureColour[4]; int padD4[3];
  union { struct {float x,y,z,w;} sunDir; struct {unsigned direction[3]; int padEC;}; };
  unsigned char occludable; int padF4[(0x4a0-0xf4)/4]; int* subsets;
-};
-}
-namespace Graphics {
-class IRenderableNode { public:
- virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2c(); virtual void vf30(); virtual void vf34(); virtual IBaseObject* GetOwnerObject(); virtual void vf3c(); virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4c(); virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5c(); virtual void vf60(); virtual void vf64(); virtual Renderer::LightState* GetLightState(); virtual int GetRoomId();
 };
 }
 struct LightSourceObject {

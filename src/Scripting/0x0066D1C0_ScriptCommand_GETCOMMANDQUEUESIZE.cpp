@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
@@ -12,14 +10,9 @@ public:
 };
 
 #include "Stub.h"
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETCOMMANDQUEUESIZE(int, int);
-};
+
 
 // FUNCTION: 0x0066D1C0
 int ScriptCommand::GETCOMMANDQUEUESIZE(int, int)

@@ -1,12 +1,8 @@
 #include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
 
-class CClientExoApp {
-public:
-    char pad0[0xd4];
-    EC::WorldTimer* worldTimer;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class AIMaster {
 public:

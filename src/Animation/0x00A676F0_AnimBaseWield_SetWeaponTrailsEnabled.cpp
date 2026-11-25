@@ -1,3 +1,4 @@
+#include "Graphics/IRenderableNode.h"
 #include <vector>
 #include "Graphics/IRenderable.h"  // verified class header (tools/adopt.py)
 #include "Graphics/IAnimatable.h"  // verified class header (tools/adopt.py)
@@ -5,7 +6,7 @@
 // Candidate for 0x00A676F0 AnimBaseWield::SetWeaponTrailsEnabled.
 
 namespace Graphics {
-class IRenderableNode { public: virtual ~IRenderableNode(); int unk4[10]; };
+
 }
 namespace GraphicsStructures {
 struct ObjectNodeWeapontrail : public ObjectNode, public Graphics::IRenderableNode {

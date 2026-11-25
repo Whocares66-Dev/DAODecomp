@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 
@@ -10,29 +12,18 @@ class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopEngineStructure(int type, unsigned short** out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVECOMMAND(int, int);
-};
+
 
 // FUNCTION: 0x0066EB20
 int ScriptCommand::REMOVECOMMAND(int, int)
 {
-    unsigned int obj;
+    int obj;
     unsigned short* cmd;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, &cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
         return -639;
     CCObject* o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)

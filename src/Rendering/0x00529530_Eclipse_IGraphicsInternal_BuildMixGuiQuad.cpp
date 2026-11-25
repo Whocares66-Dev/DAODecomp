@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 #include "GraphicsStructures/VertexElement.h"  // verified class header (tools/adopt.py)
 
@@ -7,17 +8,6 @@ unsigned int __cdecl GetVertexStride(void* elements);
 }
 
 void* __cdecl operator new[](unsigned int);
-
-namespace std {
-template<class T> struct vector {
-    int alloc;
-    T* first; T* last; T* end;
-    vector(unsigned int count);
-    void push_back(const T& value);
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-};
-}
 
 struct QuadEntry { void* buffer; int zero1, zero2; unsigned stride; };
 namespace Graphics {
@@ -54,37 +44,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void EnableGameRendering();
-    virtual void StartRenderer();
-    virtual void ChangeDisplayMode();
-    virtual void StopRenderer();
-    virtual void DestroyRegisteredObjects();
-    virtual void ApplyLightQuality();
-    virtual void AddFrameBufferEffect(void* effect);
-    virtual void RemoveFrameBufferEffect(void* effect);
-    virtual void SetCurrentScene(void* scene);
-    virtual void* GetCurrentScene();
-    virtual void SetPlayerPosition();
-    virtual void* CreateSceneCamera(void* name);
-    virtual void vf30();
-    virtual void* CreateScene();
-    virtual void DestroyScene(void* scene);
-    virtual int GetFrequency();
-    virtual int vf40();
-    char pad0[0xb4 - 4];
-    Graphics::GraphicsDriver* directDriver;
-    char padB8[8];
-    Graphics::GraphicsDriver* submitDriver;
-    char pad1[0x108 - 0xc4];
-    void* objE;
-
-    void BuildMixGuiQuad();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00529530
 void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 {
@@ -133,7 +93,7 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
     entry.stride = GraphicsStructures::GetVertexStride(elems);
     entry.buffer = buffer;
 
-    std::vector<QuadEntry> v(0);
+    ECBase::ECDynArray<QuadEntry> v(0);
     v.push_back(entry);
     objE = directDriver->vf64(&v, 4, 1, 0, (int)elems, 0);
 }

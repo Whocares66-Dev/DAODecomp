@@ -40,17 +40,9 @@ public:
 
 class SaveLoadProxy;
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
-    char pad1[0x150 - 0x118];
-    SaveLoadProxy* saveLoadProxy;
+#include "CClientExoApp.h"
 
-    void AutosaveAndWaitForLoading();
-};
 
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x005D5EC0
 void CClientExoApp::AutosaveAndWaitForLoading()

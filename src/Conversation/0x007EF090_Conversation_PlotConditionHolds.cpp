@@ -15,13 +15,9 @@ public:
     CCParty* party;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0xd0];
-    CCPlayer* player;
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class Conversation {
 public:

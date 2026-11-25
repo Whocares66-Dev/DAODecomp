@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct CObject {
@@ -9,21 +11,10 @@ class CClientExoApp {
 public:
     CObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern int g_invalidTeamId;
 
-class ScriptCommand {
-public:
-    int GETTEAMID(int, int);
-};
+
 
 // FUNCTION: 0x0065BCD0
 int ScriptCommand::GETTEAMID(int, int)

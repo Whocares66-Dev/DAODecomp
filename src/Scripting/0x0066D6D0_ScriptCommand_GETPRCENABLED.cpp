@@ -1,3 +1,5 @@
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
 #pragma inline_depth(0)
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
@@ -62,21 +64,18 @@ public:
 
 class CVirtualMachine {
 public:
-    int StackPopString(std::wstring* out);
+    int StackPopString(ECBase::ECString* out);
     int StackPushInteger(int value);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETPRCENABLED(int, int);
-};
 
-class ScopedPrcName : public std::wstring {
+
+class ScopedPrcName : public ECBase::ECString {
     wchar_t stackBuffer[0];
 public:
-    __forceinline ScopedPrcName() : std::wstring() {}
+    __forceinline ScopedPrcName() : ECBase::ECString() {}
     __forceinline ~ScopedPrcName() {}
 };
 

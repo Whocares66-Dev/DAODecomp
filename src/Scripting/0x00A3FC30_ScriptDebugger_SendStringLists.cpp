@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <string.h>
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
@@ -6,11 +7,7 @@
 
 __forceinline void PutByte(void* const& buffer, const unsigned char& value, unsigned offset) { ((unsigned char*)buffer)[offset] = value; }
 
-class CVirtualMachine {
-public:
-    char pad0[0x1968];
-    CVirtualMachineCmdImplementer* implementer;
-};
+
 
 class ScriptDebugger {
 public:

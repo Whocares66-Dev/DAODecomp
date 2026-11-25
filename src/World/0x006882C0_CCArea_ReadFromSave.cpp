@@ -79,11 +79,7 @@ public:
     unsigned char resetPending;
 };
 
-class GameMode {
-public:
-    char pad0[0x58];
-    CameraRig* cameraRig;
-};
+#include "GameMode.h"
 
 class GameModeLoading : public GameMode {
 public:

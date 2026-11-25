@@ -1,3 +1,4 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class EngineStructure {
@@ -14,15 +15,6 @@ public:
 
 #include "Stub.h"
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, EngineStructure** out);
-    int StackPushInteger(int value);
-    int StackPushObject(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class ScriptCommand {
 public:
     int GETEFFECTPROPERTY(int prop, int);
@@ -34,7 +26,7 @@ public:
 int ScriptCommand::GETEFFECTPROPERTY(int prop, int)
 {
     EngineStructure* obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
         return 0xfffffd81;
     int result = -1;
     if (obj != 0) {

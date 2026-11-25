@@ -1,17 +1,9 @@
 // Candidate for 0x00527820 Eclipse::IGraphicsInternal::ClearCutsceneRunning. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0xC9];
-    unsigned char unkC9;
-    void ClearCutsceneRunning();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527820
 void Eclipse::IGraphicsInternal::ClearCutsceneRunning()
 {
-    unkC9 = 0;
+    f_c9 = 0;
 }

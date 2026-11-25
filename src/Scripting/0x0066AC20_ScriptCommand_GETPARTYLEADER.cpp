@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class SmartData {
@@ -21,17 +23,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPushObject(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETPARTYLEADER(int, int);
-};
 
 // FUNCTION: 0x0066AC20
 int ScriptCommand::GETPARTYLEADER(int, int)

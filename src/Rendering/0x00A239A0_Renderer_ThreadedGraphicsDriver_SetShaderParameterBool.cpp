@@ -1,13 +1,7 @@
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -45,9 +39,9 @@ public:
 }
 
 // FUNCTION: 0x00A239A0
-void Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(void* param, int index, bool value)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(void* param, int index, bool value)
 {
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 16;
     int left = ring->freeBytes;
     if (!(left > 0)) {

@@ -1,11 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCParty {
 public:
@@ -26,16 +21,13 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDTOPARTY(int, int);
-};
+
 
 // FUNCTION: 0x0065E560
 int ScriptCommand::ADDTOPARTY(int, int)
 {
-    unsigned id;
-    unsigned other;
+    int id;
+    int other;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&other) == 0)

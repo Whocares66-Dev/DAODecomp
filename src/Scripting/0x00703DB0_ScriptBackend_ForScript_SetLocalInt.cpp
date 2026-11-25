@@ -1,7 +1,5 @@
-class ScriptVariableTable {
-public:
-    void* FindOrCreateVariable(const void* name, int type, int create);
-};
+#include "ScriptVariableTable.h"
+
 
 namespace Stub {
     bool ReturnFalse();
@@ -15,7 +13,7 @@ public:
 // FUNCTION: 0x00703DB0
 void ScriptBackend::ForScript_SetLocalInt(const void* key, int value, int create, bool flag)
 {
-    void* var = ((ScriptVariableTable*)this)->FindOrCreateVariable(key, 1, create);
+    void* var = ((ScriptVariableTable*)this)->FindOrCreateVariable((void *)key, 1, create);
     if (var != 0) {
         *(int*)((char*)var + 0xc) = value;
         if (flag) {

@@ -1,19 +1,9 @@
+#include "CVirtualMachine.h"
 class CVirtualMachine;
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
-class CVirtualMachineStack {
-public:
-    int sp;
-    int bp;
-    int capacity;
-    int* tags;
-    int* values;
-    CVirtualMachine* owner;
-    void Clear();
-    void CopyCellValue(int sourceIndex, int destIndex, void* sourceStack);
-    void SaveStack(CVirtualMachineStack* param_1, int param_2, int param_3);
-};
+
 
 // FUNCTION: 0x00A2FB90
 void CVirtualMachineStack::SaveStack(CVirtualMachineStack* param_1, int param_2, int param_3)

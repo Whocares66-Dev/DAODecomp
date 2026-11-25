@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CCreature {
 public:
@@ -16,14 +14,9 @@ class CClientExoApp {
 public:
     CCreature* GetCreatureById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISMOVING(int, int);
-};
+
 
 // FUNCTION: 0x00666550
 int ScriptCommand::ISMOVING(int, int)

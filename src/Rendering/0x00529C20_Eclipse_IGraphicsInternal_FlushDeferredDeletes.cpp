@@ -7,17 +7,9 @@ public:
     int unk0;
 };
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x174];
-    PtrVector unk174;
-    void FlushDeferredDeletes();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00529C20
 void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 {
-    unk174.DeleteAll(0);
+    deferredDeletes.DeleteAll(0);
 }

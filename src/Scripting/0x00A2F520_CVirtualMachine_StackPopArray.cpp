@@ -1,13 +1,8 @@
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "CVirtualMachineStack.h"
 
-class CVirtualMachine
-{
-public:
-    int pad0[0x1738 / 4];
-    CVirtualMachineStack stack;  // +0x1738
-    int StackPopArray(ScriptArray** out);
-};
+
 
 // FUNCTION: 0x00A2F520
 int CVirtualMachine::StackPopArray(ScriptArray** out)

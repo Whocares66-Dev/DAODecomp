@@ -13,10 +13,7 @@ struct PanCameraRightMessage {
     };
 };
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 
 class GameModePartyPicker {

@@ -1,13 +1,5 @@
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
-namespace Eclipse {
-class IGraphicsInternal {
-public:
- virtual void EnableGameRendering(); virtual void StartRenderer(); virtual void ChangeDisplayMode();
- virtual void StopRenderer(); virtual void DestroyRegisteredObjects(); virtual void ApplyLightQuality();
- virtual void AddFrameBufferEffect(); virtual void RemoveFrameBufferEffect(); virtual void SetCurrentScene();
- virtual Graphics::ISceneInstance* GetCurrentScene();
-};
-}
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 template<class T> T ECBase::ECDynArray<T>::s_default;
 class EclipseGame {

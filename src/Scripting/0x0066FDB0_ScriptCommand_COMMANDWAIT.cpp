@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <new>
 #undef small
@@ -19,21 +21,11 @@ public:
     CAIMaster* aiMaster;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPushEngineStructure(int a, int b);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int COMMANDWAIT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 struct WaitCommand { Command* value; };
 __forceinline WaitCommand EmptyCommand() { return WaitCommand(); }
@@ -59,7 +51,7 @@ int ScriptCommand::COMMANDWAIT(int, int)
         current.value->SetType(13);
         current.value->data = data;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)current.value) == 0) return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)current.value) == 0) return -638;
     {
         ((CommandPool*)this)->ReleaseCommand(&saved);
         return 0;

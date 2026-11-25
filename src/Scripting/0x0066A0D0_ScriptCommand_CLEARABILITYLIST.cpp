@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -27,10 +21,7 @@ public:
 };
 }
 
-class ScriptCommand {
-public:
-    int CLEARABILITYLIST(int, int);
-};
+
 
 // FUNCTION: 0x0066A0D0
 int ScriptCommand::CLEARABILITYLIST(int, int b)

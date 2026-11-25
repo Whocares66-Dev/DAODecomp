@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class OnlineFeatures {
 public:
@@ -19,12 +13,7 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class ScriptCommand {
-public:
-    int INCREMENTACHIEVEMENTCOUNT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651E20
 int ScriptCommand::INCREMENTACHIEVEMENTCOUNT(int, int)

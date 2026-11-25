@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class Equipment {
@@ -20,10 +22,7 @@ public:
     SmartData::Attribute equipAttr;
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
@@ -35,28 +34,8 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_VirtualMachine;
 
-class ClientScriptCommand {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void vslot28();
-    virtual void vslot2C();
-    virtual void vslot30();
-    virtual void vslot34();
-    virtual void vslot38();
-    virtual void unk3C(int value);
-    int GETACTIVEWEAPONSET(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D5D40
 int ClientScriptCommand::GETACTIVEWEAPONSET(int commandId, int argumentCount)

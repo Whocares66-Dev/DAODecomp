@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include <string.h>
 // Keep the rooted-file header's minimal vector separate from the STL declaration.
 #include "Gff4/RootedFile.h"
@@ -14,10 +15,7 @@ extern unsigned int g_scriptVarTemplateSVS1;
 extern unsigned int g_scriptVarTemplateSVO1;
 extern unsigned int g_scriptVarTemplateSVR1;
 
-class ScriptVariableTable {
-public:
-    static void DefineSaveStruct(void* builder, void* registry);
-};
+
 
 // FUNCTION: 0x007048D0
 void ScriptVariableTable::DefineSaveStruct(void* builder, void* registry)

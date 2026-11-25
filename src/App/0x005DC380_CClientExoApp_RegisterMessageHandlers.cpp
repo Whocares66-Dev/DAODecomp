@@ -4,12 +4,8 @@
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-class CClientExoApp {
-public:
-    void RegisterHandler_GUIDialogResultMessage();
-    void RegisterHandler_LoadModuleSkipUnauthorizedMessage();
-    void RegisterMessageHandlers();
-};
+#include "CClientExoApp.h"
+
 
 // FUNCTION: 0x005DC380
 void CClientExoApp::RegisterMessageHandlers()

@@ -111,7 +111,7 @@ public:
 };
 
 // FUNCTION: 0x00A22110
-int Renderer::ThreadedGraphicsDriver::vfunction42()
+int ::Renderer::ThreadedGraphicsDriver::vfunction42()
 {
     return ((WrappedDriver*)wrappedDriver)->vfunction42();
 }

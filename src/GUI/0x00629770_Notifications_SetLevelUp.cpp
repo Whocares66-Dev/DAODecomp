@@ -12,11 +12,8 @@ public:
     template<class T> void VectorRemoveValue(T value);
 };
 
-class CClientExoApp {
-public:
-    int GetGameMode();
-};
-extern CClientExoApp* g_clientExoApp;
+#include "CClientExoApp.h"
+
 
 class AlertType {
 public:

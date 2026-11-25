@@ -1,4 +1,4 @@
-// Candidate for 0x00A23A50 Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat.
+// Candidate for 0x00A23A50 ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat.
 
 namespace Renderer {
 class ThreadedGraphicsDriver {
@@ -9,7 +9,7 @@ public:
 }
 
 // FUNCTION: 0x00A23A50
-void Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, void* data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, void* data, int count)
 {
     SetShaderConstants(startRegister, data, count, true, true);
 }

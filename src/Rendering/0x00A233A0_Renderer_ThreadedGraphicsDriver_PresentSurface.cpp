@@ -1,4 +1,4 @@
-// Candidate for 0x00A233A0 Renderer::ThreadedGraphicsDriver::PresentSurface.
+// Candidate for 0x00A233A0 ::Renderer::ThreadedGraphicsDriver::PresentSurface.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 namespace Graphics {
@@ -8,13 +8,7 @@ public:
 };
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* addend);
@@ -32,7 +26,7 @@ public:
 }
 
 // FUNCTION: 0x00A233A0
-void Renderer::ThreadedGraphicsDriver::PresentSurface(void* surface)
+void ::Renderer::ThreadedGraphicsDriver::PresentSurface(void* surface)
 {
     GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 8;

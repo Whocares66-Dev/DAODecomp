@@ -1,14 +1,12 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 #include <xmmintrin.h>
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
 
-class CVirtualMachine {
-public:
-    int StackPushFloat(float value);
-    int StackPopEngineStructure(int a, int* out);
-};
+
 
 class Stub {
 public:
@@ -20,8 +18,6 @@ public:
     ~Stub();
 };
 
-extern CVirtualMachine* g_pVirtualMachine;
-
 __declspec(align(16)) struct Vec4 {
     float x;
     float y;
@@ -29,12 +25,7 @@ __declspec(align(16)) struct Vec4 {
     float w;
 };
 
-class ScriptCommand {
-public:
-    int GETDISTANCEBETWEENLOCATIONS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00655B70
 int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
@@ -45,9 +36,9 @@ int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
     } p;
     Stub* a;
     Stub* b;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&a) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&a) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&b) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&b) == 0)
         return -639;
     float d = -1.0f;
     if (a->area == b->area)

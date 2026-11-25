@@ -6,6 +6,7 @@
 #undef _interlockedbittestandreset
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 #undef CreateDirectory
 
 using ECBase::ECString;
@@ -66,13 +67,9 @@ public:
     static FacialAnimationManager* Get();
 };
 }
-struct GraphicsScreenshotVTable {
-    void* slots[37];
-    void (__thiscall* SetScreenshotSequence)(Graphics* self, ECBase::ECString* path);
-};
 class CClientExoApp { public: char pad0[0x204]; int unk204; };
 extern CClientExoApp* g_clientExoApp;
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 extern unsigned char g_captureMovie;
 extern float g_shadowRangeOverrideSq;
 namespace SpeedTree { extern float s_lodNearDistanceSq, s_lodFarDistanceSq; }
@@ -146,7 +143,7 @@ void EclipseGame::ProcessCommandLineOption(ECString* key, ECBase::ECString* valu
                 ECFileAccess::Aliases::Get()->Find(LiteralString(L"LOGS").get()))->FUN_004C3360(*static_cast<ECString*>(value)))->FUN_004C3360(LiteralString("\\").get()));
         ECFileAccess::CreateDirectory(&path, true);
         Renderer::SetFlag_0xC1E8B7(1);
-        ((GraphicsScreenshotVTable*)g_graphics->unk0)->SetScreenshotSequence(g_graphics, &path);
+        g_graphics->SetScreenshotSequence(path);
         f250 = 1;
         Console::Console* con = Console::Console::Get();
         con->vftablePtr->vf28(con, true);

@@ -1,5 +1,6 @@
 #include "ECBase/ECString.h"
 #include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"
 
 namespace ECResMan {
 class ResMan {
@@ -15,9 +16,7 @@ public:
     virtual bool vf1(ECBase::ECString* name, int flag);
 };
 
-// Graphics exposes its vtable word, but not the movie-interface slot.
-typedef GfxObj* (__thiscall *GetMovieInterface)(Graphics*);
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 class GameModeMovie {
 public:
@@ -27,10 +26,10 @@ public:
 // FUNCTION: 0x006DBEF0
 bool __stdcall GameModeMovie::StartMovie(ECBase::ECString* name)
 {
-    if (reinterpret_cast<GetMovieInterface*>(g_graphics->unk0)[48](g_graphics) != 0) {
+    if (g_graphics->GetMoviePlayer() != 0) {
         ECBase::ECString local(*name);
         if ((int)name->find(L':', 0) >= 0 || ECResMan::Manager()->ResolveFilePath(&local)) {
-            GfxObj* obj = reinterpret_cast<GetMovieInterface*>(g_graphics->unk0)[48](g_graphics);
+            GfxObj* obj = (GfxObj*)g_graphics->GetMoviePlayer();
             return obj->vf1(&local, 0);
         }
         return false;

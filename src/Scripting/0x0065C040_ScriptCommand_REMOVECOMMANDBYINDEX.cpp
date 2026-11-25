@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCObject {
 public:
@@ -20,16 +14,13 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REMOVECOMMANDBYINDEX(int, int);
-};
+
 
 // FUNCTION: 0x0065C040
 int ScriptCommand::REMOVECOMMANDBYINDEX(int, int)
 {
     int index;
-    unsigned int objectId;
+    int objectId;
     index = 0;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;

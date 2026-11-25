@@ -1,10 +1,8 @@
+#include "ScriptVariableTable.h"
 
 #include "CGameEffect.h"
 
-class ScriptVariableTable {
-public:
-    void* FindVariable(const void* key, unsigned char variableType);
-};
+
 
 class ScriptBackend {
 public:
@@ -26,7 +24,7 @@ struct ScriptVar {
 // FUNCTION: 0x00703210
 CGameEffect* ScriptBackend::GetLocalEffect(const void* key)
 {
-    ScriptVar* v = (ScriptVar*)((ScriptVariableTable*)this)->FindVariable(key, 10);
+    ScriptVar* v = (ScriptVar*)((ScriptVariableTable*)this)->FindVariable((ScriptVariableKey *)key, 10);
     if (v)
         return new CGameEffect(*v->effect);
     return new CGameEffect(0);

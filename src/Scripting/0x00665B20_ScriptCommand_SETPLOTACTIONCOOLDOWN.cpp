@@ -1,20 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
 template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
 template<> std::basic_string<wchar_t>::~basic_string();
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopFloat(float* value);
-    int StackPopString(std::wstring* out);
-    int StackPopObject(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ArmyControl {
 public:
@@ -34,13 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int unk0;
-    int unk4;
-    int mode;
-    int SETPLOTACTIONCOOLDOWN(int, int argc);
-};
+
 
 // FUNCTION: 0x00665B20
 int ScriptCommand::SETPLOTACTIONCOOLDOWN(int, int argc)
@@ -61,12 +45,12 @@ int ScriptCommand::SETPLOTACTIONCOOLDOWN(int, int argc)
         return -639;
     std::wstring s;
     if (argc >= 5) {
-        if (g_pVirtualMachine->StackPopString(&s) == 0)
+        if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&s) == 0)
             return -639;
     }
     ArmyControl* backend = g_clientExoApp->GetModule()->armyControl;
     if (backend != 0) {
-        backend->ForScript_SetPlotActionCooldown(id, cooldown, a, mode, c, s);
+        backend->ForScript_SetPlotActionCooldown(id, cooldown, a, selfId, c, s);
     }
     return 0;
 }

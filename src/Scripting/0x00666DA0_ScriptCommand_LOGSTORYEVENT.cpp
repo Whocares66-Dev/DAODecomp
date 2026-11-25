@@ -1,14 +1,7 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-
-
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class SaveGame {
 public:
@@ -23,10 +16,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int LOGSTORYEVENT(int, int);
-};
+
 
 // FUNCTION: 0x00666DA0
 int ScriptCommand::LOGSTORYEVENT(int, int)

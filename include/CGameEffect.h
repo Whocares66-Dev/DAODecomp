@@ -30,11 +30,6 @@ public:
     void SetInvalidWord(int word);                                  // 0x00424030
     static unsigned int __cdecl DefineSaveStruct(void* templateSet);                          // 0x00A659C0
     static void __cdecl SetCreatorFromObjectId(CGameEffect* effect, int creatorId);          // 0x0079F410
-    // The three below are thiscall on an object that is not a CGameEffect (0x0079F4F0 calls its virtual slot 8,
-    // GetId; callers pass their own this in ecx; 0x0079F540 ignores ecx). The library names them CGameEffect::.
-    void GetVisualParams(CGameEffect* self, VisualEffectParams* params, int* out);  // 0x0079F540
-    bool IsHolderCreator(CGameEffect* effect);                      // 0x0079F4F0
-    int SyncPartner(CGameEffect* effect);                           // 0x0079F510
     static void __stdcall Prepare(CGameEffect* self, int type, float seconds, int creatorId, int ability);  // 0x0065C760
 
     static int s_nextEffectId;                                      // 0x00C1CF10

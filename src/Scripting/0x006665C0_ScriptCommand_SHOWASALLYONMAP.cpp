@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CSubObj {
 public:
@@ -47,10 +41,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SHOWASALLYONMAP(int, int);
-};
+
 
 // FUNCTION: 0x006665C0
 int ScriptCommand::SHOWASALLYONMAP(int, int)

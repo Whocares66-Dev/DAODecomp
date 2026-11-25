@@ -9,10 +9,7 @@
 #undef DragonAgeGUISystem
 #include "Messages/Private/MessageHandler.h"
 
-class IGUISystem : public Messages::MessageObserver {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 namespace GUI {
 class GUISystem : public IGUISystem {

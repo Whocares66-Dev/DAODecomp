@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCObject {
@@ -9,25 +11,9 @@ class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPREVIOUSCOMMAND(int, int);
-    int GETBASEITEMTYPE(int, int);
-    int GETCURRENTCOMMAND(int, int);
-    int CLEARAMBIENTDIALOGS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065BE80
 int ScriptCommand::GETPREVIOUSCOMMAND(int, int)
@@ -39,6 +25,6 @@ int ScriptCommand::GETPREVIOUSCOMMAND(int, int)
     CCObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
         prev = obj->GetPreviousCommand();
-    int r = g_pVirtualMachine->StackPushEngineStructure(2, (int)prev);
+    int r = g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)prev);
     return r != 0 ? 0 : -638;
 }

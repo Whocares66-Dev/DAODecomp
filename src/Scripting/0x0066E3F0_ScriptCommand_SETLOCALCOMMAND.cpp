@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 // The standalone headers have incompatible auxiliary vector declarations.
@@ -5,10 +8,7 @@
 
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalCommand(void* name, Command* value, int create, bool flag);
-};
+
 
 class GameObject {
 public:
@@ -24,27 +24,15 @@ public:
     char type;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, int* out);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALCOMMAND(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066E3F0
 int ScriptCommand::SETLOCALCOMMAND(int, int)
@@ -56,7 +44,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (int*)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)(int*)&cmd) == 0)
         return -639;
     GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(objectId);
     if (obj) {

@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 
 class ExploredAreaMap {
@@ -12,10 +13,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int REVEALCURRENTMAP(int, int);
-};
+
 
 // FUNCTION: 0x00665030
 int ScriptCommand::REVEALCURRENTMAP(int, int)

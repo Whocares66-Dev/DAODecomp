@@ -2,13 +2,7 @@
 #include <string.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 
@@ -45,9 +39,9 @@ public:
 }
 
 // FUNCTION: 0x00A23BF0
-void Renderer::ThreadedGraphicsDriver::SetGammaRamp(void* red, void* green, void* blue)
+void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(void* red, void* green, void* blue)
 {
-    Renderer::GraphicsCommandRing* ring = commandRing;
+    ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 8;
     if (!(ring->freeBytes > 0)) {
         g_graphics->WaitForRenderThread();

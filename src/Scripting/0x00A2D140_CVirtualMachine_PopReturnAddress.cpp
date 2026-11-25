@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 // Candidate for 0x00A2D140 CVirtualMachine::PopReturnAddress.
 
-class CVirtualMachine
-{
-public:
-    int pad0[0x1750 / 4];
-    int returnDepth;
-    int pad1[(0x175C - 0x1754) / 4];
-    int returnAddresses[128];
-    int PopReturnAddress(int* outValue);
-};
+
 
 // FUNCTION: 0x00A2D140
 int CVirtualMachine::PopReturnAddress(int* outValue)

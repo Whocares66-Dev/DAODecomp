@@ -9,10 +9,7 @@
 #undef GUISystem
 #include "MessageRegistry.h"
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 namespace GUI {
 class StubBaseA { public: int unkA; };
 class GUISystem : public StubBaseA {

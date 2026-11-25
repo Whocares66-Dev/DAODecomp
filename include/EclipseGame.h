@@ -1,16 +1,159 @@
 #pragma once
+// EclipseGame: the game application object (0x280 bytes: Create 0x0040DF70 pushes 0x280 before operator new, then the
+// constructor 0x0040DCB0). Every member below is stored by the constructor or read by the function named at it.
 #include "Eclipse/IPlatform.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Core/ListQueue.h"
+#include "Math/VectorUA4f.h"
+#include "Multithreading/Mutex.h"
+#include "EC/ITimer.h"
 
 class AddInsManager;
 class OnlineFeatures;
+namespace Graphics { class ISceneInstance; }
+namespace Eclipse { class PlatformWin32; }
 
-// The game application object (structs.csv EclipseGame). Only what its callers here use is declared; the fields up to
-// the platform stay padding until EclipseGame's own units move onto this header.
 class EclipseGame {
 public:
+    EclipseGame(Eclipse::PlatformWin32* platform);  // 0x0040DCB0
+    ~EclipseGame();                        // 0x00406E10
+    static void* Create(void* platform);   // 0x0040DF70
+    static void __cdecl Destroy();         // 0x00407E00
     static EclipseGame* Get();             // 0x00401F30: mov eax,[0x00C1D0A0]
     AddInsManager* GetAddInManager();      // 0x004028F0: the AddInsManager global's address
     OnlineFeatures* GetOnlineFeatures();   // 0x00402900: the OnlineFeatures global's address
-    char pad0[0xC8];
-    Eclipse::IPlatform* platform;          // +0xC8 (structs.csv: the explore camera's input read, 0x007EDFF3)
+    static void DispatchInput();           // 0x004025B0
+
+    int Run(void* commandLine);            // 0x00410D30
+    bool Update();                         // 0x00412EB0
+    void FrameStep();                      // 0x004025C0
+    bool UpdateRenderTimer();              // 0x00402690
+    void RequestExit(int exitCode);        // 0x00401BD0
+    void Restart(bool restart);            // 0x00403E30
+    void Shutdown();                       // 0x004031F0
+    bool IsInputSuspended();               // 0x004028A0
+    bool IsCapturingMovie();               // 0x0068CD60
+    void PauseWhileChunksPending();        // 0x00405000
+    void* GetClientRect(void* out);        // 0x004027C0
+    void SetDisplayMode(int width, int height, bool fullscreen);  // 0x004027E0
+    void SetTextureQuality(int level);     // 0x00402E30
+    void SetCurrentScene(void* scene);     // 0x004028C0
+    Graphics::ISceneInstance* CreateScene(bool createGuiScene, bool arg2);  // 0x0040AE60
+    void CreateScenes();                   // 0x0040AFE0
+    void DestroyScene(Graphics::ISceneInstance* scene);  // 0x004068C0
+    void RemoveQueuedSceneObjects();       // 0x00410F00
+    bool CreateGUISystem();                // 0x004063B0
+    void ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs);  // 0x00407E30
+    void ProcessCommandLineOption(ECBase::ECString* key, ECBase::ECString* value, bool applyDirs);  // 0x00404B10
+    void ProcessCommandIni();              // 0x00405A40
+    ECBase::ECString GetLocaleOverride();  // 0x005DD800
+    ECBase::ECString GetVOLanguageOverride();  // 0x005DD7D0
+    ECBase::ECString GetStartupScript();   // 0x006C5370
+    void SetStartupScript(ECBase::ECString script);  // 0x006C5310
+
+    bool InitializeGame();                 // 0x00404350
+    bool InitializeGraphics();             // 0x0040E4F0
+    bool InitializeSound();                // 0x00404260
+    bool InitializeInput();                // 0x00402E10
+    bool InitializeConsole();              // 0x00402E20
+    bool InitializePhysics();              // 0x00401FD0
+    bool InitializeFacialAnimation();      // 0x00401FF0
+    bool InitializeGUISounds();            // 0x00402060
+    bool InitializeWorldDatabase();        // 0x00401FB0
+    bool InitializeOnlineFeatures();       // 0x00403220
+    bool ShutdownStart();                  // 0x00401FA0
+    bool ShutdownWorldDatabase();          // 0x00401FC0
+    bool ShutdownPhysics();                // 0x00401FE0
+    bool ShutdownFacialAnimation();        // 0x00402000
+    bool ShutdownGraphics();               // 0x00402010
+    bool ShutdownGUI();                    // 0x00402070
+    bool ShutdownSound();                  // 0x00402080
+    bool ShutdownGame();                   // 0x00402090
+    bool ShutdownUtilities();              // 0x00402CB0
+    bool ShutdownSystems();                // 0x004044F0
+
+    int level;                             // +0x0: -1 0x0040DCDC
+    ECBase::ECString str4;                 // +0x4: 0x0040DCE2 (SetTextureQuality 0x00402F6E reaches it)
+    ECBase::ECString str20;                // +0x20: 0x0040DCF0
+    Core::ListQueue<void*> scenes;         // +0x3C: 0x0040DCFE (push_back of the scene instances 0x0040AFB6)
+    Graphics::ISceneInstance* mainScene;   // +0x4C: 0x0040AFF3 mov [esi+0x4c],eax in CreateScenes
+    void* guiScene;                        // +0x50: 0x0040B013 (the main scene's slot 0x58 result, named L"GUIScene")
+    Math::VectorUA4f vec54;                // +0x54: 0x0040DD0D VectorUA4f(true)
+    int unk64;                             // +0x64
+    int unk68;                             // +0x68
+    int unk6C;                             // +0x6C
+    float unk70;                           // +0x70: 0x0040DD14 fst (0.0)
+    float unk74;                           // +0x74: 0x0040DD20 from [0xadef1c]
+    float unk78;                           // +0x78: 0x0040DD2B (1.0)
+    float unk7C;                           // +0x7C: 0x0040DD2E (1.0)
+    float unk80;                           // +0x80: 0x0040DD37 (1.0)
+    float unk84;                           // +0x84: 0x0040DD3D (1.0)
+    float unk88;                           // +0x88: 0x0040DD49 (1.0)
+    float unk8C;                           // +0x8C: 0x0040DD31 (1.0)
+    Multithreading::Mutex mutex90;         // +0x90: 0x0040DD49 Mutex(true, 1)
+    float unkB0;                           // +0xB0: 0x0040DD58 from [0xadef18]
+    EC::ITimer* timerB4;                   // +0xB4: 0x0040DD7B zeroed
+    EC::ITimer* timerB8;                   // +0xB8: 0x0040DD81 zeroed
+    float unkBC;                           // +0xBC: 0x0040DD6A from s_infinity
+    float unkC0;                           // +0xC0: 0x0040DD75 from s_infinity
+    int exitCodeField;                     // +0xC4: 0x00401C1F in RequestExit
+    Eclipse::IPlatform* platform;          // +0xC8: 0x007EDFF3 (the explore camera's input read)
+    unsigned char unkCC;                   // +0xCC
+    unsigned char unkCD;                   // +0xCD: 0x0040DD97 cleared; RequestExit sets it
+    unsigned char unkCE;                   // +0xCE: 0x0040DD9D set to 1
+    unsigned char unkCF;                   // +0xCF
+    unsigned int tickCount;                // +0xD0: 0x0040DF48 GetTickCount
+    ECBase::ECString strD4;                // +0xD4: 0x0040DDA4
+    ECBase::ECString strF0;                // +0xF0: 0x0040DDB4
+    ECBase::ECString str10C;               // +0x10C: 0x0040DDC4
+    ECBase::ECString startupScript;        // +0x128: 0x0040DDD4
+    ECBase::ECString str144;               // +0x144: 0x0040DDE4
+    ECBase::ECString str160;               // +0x160: 0x0040DDF4
+    ECBase::ECString str17C;               // +0x17C: 0x0040DE04
+    unsigned char unk198;                  // +0x198: 0x0040DE14
+    unsigned char f199;                    // +0x199: 0x00404E64 in ProcessCommandLineOption
+    int unk19C;                            // +0x19C: 0x0040DE20
+    ECBase::ECString str1A0;               // +0x1A0: 0x0040DE26
+    unsigned int unk1BC;                   // +0x1BC: 0x0040DE36
+    int unk1C0;                            // +0x1C0
+    ECBase::ECString str1C4;               // +0x1C4: 0x0040DE3C
+    unsigned char unk1E0;                  // +0x1E0: 0x0040DE4D
+    int unk1E4;                            // +0x1E4: 0x0040DE53
+    int f1E8;                              // +0x1E8: 0x00404BED in ProcessCommandLineOption (1 in the constructor)
+    unsigned char unk1EC;                  // +0x1EC
+    unsigned char unk1ED;                  // +0x1ED
+    unsigned char unk1EE;                  // +0x1EE
+    unsigned char unk1EF;                  // +0x1EF
+    unsigned char unk1F0;                  // +0x1F0
+    unsigned char unk1F1;                  // +0x1F1
+    unsigned char unk1F2;                  // +0x1F2
+    unsigned char unk1F3;                  // +0x1F3
+    unsigned char field1F4;                // +0x1F4: 0x00410E18 in Run
+    ECBase::ECDynArray<unsigned int> vec1F8;  // +0x1F8: 0x0040DE87
+    unsigned char f208;                    // +0x208: 0x00404462 in InitializeGame
+    unsigned char f209;                    // +0x209: 0x0040447B in InitializeGame
+    unsigned char f20a;                    // +0x20A: 0x0040445B in InitializeGame
+    unsigned char unk20b;                  // +0x20B
+    unsigned char unk20C;                  // +0x20C
+    unsigned char unk20D;                  // +0x20D
+    unsigned char unk20E;                  // +0x20E
+    unsigned char unk20F;                  // +0x20F
+    int unk210;                            // +0x210
+    int unk214;                            // +0x214
+    ECBase::ECString voLanguage;           // +0x218: 0x0040DECC
+    ECBase::ECString locale;               // +0x234: 0x0040DEE1
+    unsigned char f250;                    // +0x250: 0x00404DE9 in ProcessCommandLineOption
+    unsigned char f251;                    // +0x251: 0x00404ED3 in ProcessCommandLineOption
+    float unk254;                          // +0x254: 0x0040DEEE
+    unsigned char f258;                    // +0x258: 0x00404E25 in ProcessCommandLineOption
+    unsigned char f259;                    // +0x259: 0x00404CEA in ProcessCommandLineOption
+    unsigned char unk25A;                  // +0x25A
+    unsigned char field25b;                // +0x25B: 0x0040DF18
+    int field25c;                          // +0x25C: 0x0040DF1E
+    Core::ListQueue<void*> list260;        // +0x260: 0x0040DF24
+    unsigned char f270;                    // +0x270: 0x00404F56 in ProcessCommandLineOption
+    int unk274;                            // +0x274
+    int unk278;                            // +0x278
+    int unk27C;                            // +0x27C
 };

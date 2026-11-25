@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCObject {
@@ -13,27 +15,14 @@ class CClientExoApp {
 public:
     CCObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISHERO(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00660A20
 int ScriptCommand::ISHERO(int, int)
 {
-    unsigned int objId;
+    int objId;
     CCObject* obj;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;

@@ -1,22 +1,16 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 #include "ItemMove.h"
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-};
+
 
 class CClientExoApp {
 public:
     void* GetItemPossessorById(unsigned int id);
     void* GetItemById(unsigned int id);
 };
-
-
-
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 
@@ -32,12 +26,7 @@ public:
     }
 };
 
-class ScriptCommand {
-public:
-    int MOVEITEM(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00665EF0
 int ScriptCommand::MOVEITEM(int, int)

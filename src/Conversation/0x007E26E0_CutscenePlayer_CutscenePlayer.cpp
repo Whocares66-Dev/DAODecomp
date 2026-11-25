@@ -1,4 +1,5 @@
 #include "Resources.h"
+#include "EclipseGame.h"
 #include "Gff4/ImageView.h"
 #include "ResourceHandle.h"
 #include "Quaternion.h"  // verified class header (tools/adopt.py)

@@ -10,10 +10,7 @@
 #include "MessageRegistry.h"
 
 
-class IGUISystem {
-public:
-    static Messages::ClassInfo* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 
 namespace GUI {
 class GUISystem : public IGUISystem, public GUISystemCallbacks {

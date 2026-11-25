@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "EffectsHolder.h"
@@ -29,22 +31,9 @@ class CClientExoApp {
 public:
     GameObject* GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-    int StackPushArray(const ScriptArray* array);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GetEffectsOrHasEffects(int, int);
-};
+
 
 // FUNCTION: 0x00673D70
 int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)

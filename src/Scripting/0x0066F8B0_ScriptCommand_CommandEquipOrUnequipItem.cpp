@@ -1,3 +1,6 @@
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #undef small
 // Keep the standalone header's auxiliary data-array declaration separate.
@@ -20,20 +23,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushEngineStructure(int a, int b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
-class ScriptCommand {
-public:
-    bool PopEquipSlotAndWeaponSet(int* a, int* b);
-    int CommandEquipOrUnequipItem(int argc, int unused);
-};
 
 // FUNCTION: 0x0066F8B0
 int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
@@ -65,7 +56,7 @@ int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
         active->data = data;
         made = active;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (int)made) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)(int)made) == 0)
         return -638;
     ((CommandPool*)this)->ReleaseCommand(reinterpret_cast<unsigned int*>(&cmd));
     return 0;

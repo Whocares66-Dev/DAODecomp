@@ -1,23 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
 
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(ECBase::ECString* value);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int FINDSUBSTRING(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x00650550
 int ScriptCommand::FINDSUBSTRING(int, int)

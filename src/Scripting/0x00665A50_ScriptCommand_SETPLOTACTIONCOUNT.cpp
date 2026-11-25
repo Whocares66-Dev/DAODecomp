@@ -1,11 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ArmyControl {
 public:
@@ -25,12 +20,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPLOTACTIONCOUNT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00665A50
 int ScriptCommand::SETPLOTACTIONCOUNT(int, int)

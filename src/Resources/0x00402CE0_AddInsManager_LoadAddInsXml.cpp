@@ -8,10 +8,8 @@ public:
 };
 }
 class AddInsManager;
-class EclipseGame {
-public:
-    AddInsManager* GetAddInManager();
-};
+#include "EclipseGame.h"
+
 class AddInsManager {
 public:
     bool CreateDefaultAddInsXml();

@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -16,32 +19,19 @@ private:
 };
 #pragma comment(linker, "/alternatename:?FUN_004C0D90@LocalWideString@@QAEXXZ=??0wstring@std@@QAE@XZ")
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* id);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopResource(ECBase::ECString* out);
-};
+
 
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalResource(void* name, ECBase::ECString* value, int create, bool flag);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALRESOURCE(int, int);
-};
+
 
 // FUNCTION: 0x00657B40
 int ScriptCommand::SETLOCALRESOURCE(int, int)
