@@ -1,13 +1,8 @@
-#include "GFxResource.h"  // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxMovieDef.h"
 
-
-struct PointerArray { void** data; unsigned size; void FUN_00918730(unsigned); void FUN_0090D8C0(void** value); };
-// FUNCTION: 0x0090D8C0
-void PointerArray::FUN_0090D8C0(void** value) {
-    unsigned size = this->size + 1;
-    FUN_00918730(size);
-    void** slot = this->data + size - 1;
-    if (*value) ((GFxResource*)*value)->AddRef();
-    if (*slot) ((GFxResource*)*slot)->Release();
-    *slot = *value;
-}
+// GFxFontLib::AddFontsFrom (0x0090D910) appends the movie's data definition to the font library's movie list.
+typedef GTL::garray_base<GPtr<GFxMovieDataDef>, GTL::garray<GPtr<GFxMovieDataDef> > > GFxMovieDataDefPtrArrayBase;
+template<> void GFxMovieDataDefPtrArrayBase::resize(UPInt);
+// FUNCTION: 0x0090D8C0 std::garray_base::push_back
+template void GFxMovieDataDefPtrArrayBase::push_back(const GPtr<GFxMovieDataDef>&);
