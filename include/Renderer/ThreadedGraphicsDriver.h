@@ -19,7 +19,7 @@ public:
     virtual Graphics::SwapChain* CreateSwapChain(HWND__* hwnd, int p2, int p3, bool p4, int p5, bool p6);  // 0x00A21F10
     virtual Graphics::SwapChain* CreateDefaultSwapChain(bool p);                  // 0x00A21F20
     virtual void DestroySwapChain(Graphics::SwapChain* swapChain);               // 0x00A22310
-    virtual void* GetDisplaySettings(void* out);                                 // 0x00A22040
+    virtual DisplaySettings GetDisplaySettings();                                // 0x00A22040
     virtual int vfunction7();                                                    // 0x00A22060
     virtual void vfunction8();                                                   // 0x00A22280
     virtual void vfunction9();                                                   // 0x00A22290
@@ -104,7 +104,7 @@ public:
     virtual void UnlockBuffer(void* buffer);                                     // 0x00A22EA0
     virtual void* GetUmbraRenderer();                                            // 0x00A222B0
     virtual void DestroyUmbraRenderer(void* renderer);                           // 0x00A222C0
-    virtual void LockTexture(void* texture, void* a2, void* a3, void* a4, void* a5);  // 0x00A22170
+    virtual void vfunction91(void* texture, void* a2, void* a3, void* a4, void* a5);  // 0x00A22170
     virtual void UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data);  // 0x00A23AE0
     virtual void SetGammaRamp(const int* red, const int* green, const int* blue);  // 0x00A23BF0
     virtual void SetMaxAnisotropy(int value);                                    // 0x00A221A0

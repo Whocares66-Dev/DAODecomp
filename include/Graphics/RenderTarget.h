@@ -14,22 +14,13 @@ public:
     virtual void SaveToFile() = 0;
     virtual void vf18() = 0;
 
-    int pad0[2];
-    void* viewport;
-    unsigned int flags;
-    int width;
-    int height;
-    int pad1[3];
-    unsigned int depthFormat;
-    int pad2;
-    void* texture;
-    int pad3;
-    void* colorSurface;
-    void* depthSurface;
-    int backBufferIndex;
-    int pad4[2];
-    char pad5;
-    bool depthSurfaceNotOwned;
+    RenderTarget() : viewport(0), flags(0), width(0), height(0) {}
+    float unk8;             // +0x08 (-1.0f from the D3D constructor)
+    float unkC;             // +0x0C (-1.0f)
+    void* viewport;         // +0x10
+    unsigned int flags;     // +0x14
+    int width;              // +0x18
+    int height;             // +0x1C
 };
 }
 

@@ -1,14 +1,9 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <d3d9.h>
 #include <string.h>
 #include "D3DDriver/D3DIndexStreamDriver.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-class D3DGraphicsDriver;
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    IDirect3DDevice9* device;
-    D3DIndexStreamDriver* CreateIndexStream(const void*, unsigned int, unsigned int, unsigned int);
-};
+
 }
 static inline unsigned int ToUsage(unsigned int flags)
 {
@@ -18,7 +13,7 @@ static inline unsigned int ToUsage(unsigned int flags)
     return usage;
 }
 // FUNCTION: 0x0086A3F0
-D3DDriver::D3DIndexStreamDriver* D3DDriver::D3DGraphicsDriver::CreateIndexStream(const void* initial, unsigned int size, unsigned int flags, unsigned int fmtIndex)
+Graphics::IndexRenderStream* D3DDriver::D3DGraphicsDriver::CreateIndexStream(const void* initial, unsigned int size, unsigned int flags, unsigned int fmtIndex)
 {
     static const unsigned int s_indexFormatToD3D[2] = { 0x65, 0x66 };
     D3DFORMAT fmt = (D3DFORMAT)s_indexFormatToD3D[fmtIndex];

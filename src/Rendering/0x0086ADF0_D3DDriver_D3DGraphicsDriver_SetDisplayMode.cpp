@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <windows.h>
 #include <string.h>
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
@@ -32,21 +33,6 @@ public:
     virtual bool FindBestCreationParameters(DisplayParams* in, DisplayParams* out, int* t, HWND hwnd, void* drv, int one);
 };
 
-
-
-class D3DGraphicsDriver {
-public:
-    int pad0[0x12c / 4];
-    int* parameterCopy;                 // +0x12C
-    bool windowed;                      // +0x130
-    char pad1[0x164 - 0x131];
-    D3DGraphicsDriverManager* manager;  // +0x164
-    HWND hwnd;                          // +0x168
-    int pad2[(0x1ac - 0x16c) / 4];
-    D3DStateCache stateCache;           // +0x1AC
-    void UpdateAspectCorrection();
-    bool SetDisplayMode(int* width, int* height, bool windowed);
-};
 }
 
 // FUNCTION: 0x0086ADF0
