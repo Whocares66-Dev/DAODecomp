@@ -1,14 +1,7 @@
+#include "CVirtualMachine.h"
 #include "ScriptCommand.h"
 #include <windows.h>
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushString(ECBase::ECString* s);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 extern CTlkTable* g_tlkTable;
 extern unsigned char DAT_00AF1110;

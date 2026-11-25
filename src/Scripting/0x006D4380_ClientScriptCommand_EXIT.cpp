@@ -1,4 +1,5 @@
 #include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class EclipseGame {
@@ -13,14 +14,7 @@ public:
     void ReturnToStartMenu(int showCredits);
 };
 
-class CVirtualMachine {
-public:
-    char pad0[0x1758];
-    unsigned char flag1758;
-    int StackPopInteger(int* out);
-};
 
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 
@@ -34,7 +28,7 @@ int ClientScriptCommand::EXIT(int commandId, int argumentCount)
         return -0x27f;
     if (argumentCount > 1 && g_VirtualMachine->StackPopInteger(&local_4) == 0)
         return -0x27f;
-    g_VirtualMachine->flag1758 = 0;
+    g_VirtualMachine->balancedRun = 0;
     if (local_8 != 0) {
         g_clientExoApp->ReturnToStartMenu(0);
         return 0;

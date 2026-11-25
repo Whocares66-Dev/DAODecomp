@@ -1,14 +1,8 @@
 #include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int pad0[0x19];
-    int stackIndex;   // +0x64
-    int StackPushString(void* value);
-};
 
-extern CVirtualMachine* g_VirtualMachine;
 
 
 
@@ -16,8 +10,6 @@ extern CVirtualMachine* g_VirtualMachine;
 int ClientScriptCommand::GETCURRENTSCRIPTNAME(int commandId, int argumentCount)
 {
     CVirtualMachine* vm = g_VirtualMachine;
-    int idx = vm->stackIndex;
-    char* slot = (char*)vm + idx * 0x240 + 0x288;
-    int r = vm->StackPushString(slot);
+    ECBase::ECString* n = &vm->scripts[vm->nestingLevel].name; int r = vm->StackPushString(n);
     return r != 0 ? 0 : -0x27e;
 }

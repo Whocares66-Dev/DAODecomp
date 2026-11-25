@@ -1,17 +1,9 @@
+#include "CVirtualMachine.h"
 class CVirtualMachine;
 
 void* __cdecl memcpy(void* dst, const void* src, unsigned int count);
 
-class CVirtualMachineStack {
-public:
-    int sp;
-    int unk04;
-    int capacity;
-    int* tags;
-    int* values;
-    void PushCell(int tag);
-    void SetCellType(int type, int index);
-};
+
 
 // FUNCTION: 0x00A2D420
 void CVirtualMachineStack::PushCell(int tag)
