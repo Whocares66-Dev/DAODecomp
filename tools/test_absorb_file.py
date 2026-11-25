@@ -61,6 +61,18 @@ class T(unittest.TestCase):
         self.assertIn('beta = 2', out)
         self.assertIn('int unk4;', out)
 
+    def test_cast_repair_init_and_call(self):
+        l = A.cast_fix_line('    AnimModel* m = GetModel(3);', 'C2440', "'initializing' : cannot convert from 'Graphics::IBaseObject *' to 'AnimModel *'")
+        self.assertEqual(l, '    AnimModel* m = (AnimModel *)(GetModel(3));')
+        l = A.cast_fix_line('    obj->Find(a, b);', 'C2664', "'AnimBase::Find' : cannot convert parameter 2 from 'void *' to 'const X *'")
+        self.assertEqual(l, '    obj->Find(a, (const X *)(b));')
+        self.assertIsNone(A.cast_fix_line('    f(x);', 'C2664', "'f' : cannot convert parameter 1 from 'int' to 'X &'"))
+
+    def test_force_flag(self):
+        import subprocess
+        out = subprocess.run([sys.executable, str(Path(A.__file__)), '--help'], capture_output=True, text=True).stdout
+        self.assertIn('--force', out)
+
 
 if __name__ == '__main__':
     unittest.main()
