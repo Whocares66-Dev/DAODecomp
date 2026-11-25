@@ -1,12 +1,4 @@
-void operator delete(void*);
-
-namespace Physics {
-class PhysicsActor {
-public:
-    virtual ~PhysicsActor();
-    PhysicsActor* DeletingDestructor(unsigned char flags);
-};
-}
+#include "Physics/PhysicsActor.h"
 
 // FUNCTION: 0x008202E0
 Physics::PhysicsActor* Physics::PhysicsActor::DeletingDestructor(unsigned char flags) {

@@ -1,16 +1,18 @@
-#include "Physics/ShapePrototype.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-#define NxMat34 DAO_Excluded_NxMat34
-#include <NxMat34.h>
-#undef NxMat34
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #include <NxPhysics.h>
+
+#include "Physics/ShapePrototype.h"
+#include "Physics/PhysicsActor.h"
+
+// the shape's name as ECString::ToNarrow 0x004C3AE0 returns it (a pool char string, viewed without a char array: the
+// original has no /GS cookie here)
 struct ShapeNameBuffer { int unk0; union { char* ptr; int buf[4]; } u; int size; unsigned cap; ShapeNameBuffer* FUN_004C3AE0(ShapeNameBuffer*); };
-namespace std {  template<class T> class vector { public: void push_back(const T&); }; }
+template<> void std::vector<NxShapeDesc*>::push_back(NxShapeDesc* const& value);  // out of line
 namespace Physics {
-NxMat34 __cdecl ToNxMat34(const float*);
-class PhysicsActor { public: int pad0[8]; bool flag20; bool MakeSphereShapeDesc(std::vector<NxShapeDesc*>*, ShapePrototype*); };
+NxMat34 __cdecl ToNxMat34(const float*);  // 0x00837AE0
 }
 // FUNCTION: 0x0081F730
 bool Physics::PhysicsActor::MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, ShapePrototype* proto) {
@@ -30,7 +32,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(std::vector<NxShapeDesc*>* out, 
     p->radius = (*(float*)((char*)proto + 0xe0));
     Math::Matrix4x4f pose;
     p->localPose = ToNxMat34((float*)((proto->*reinterpret_cast<Math::Matrix4x4f* (ShapePrototype::*)(Math::Matrix4x4f*)>(&ShapePrototype::GetLocalPose))(&pose)));
-    p->shapeFlags |= flag20 ? 7 : 0;
+    p->shapeFlags |= unk20 ? 7 : 0;
     out->push_back((NxShapeDesc*)p);
     return true;
 }
