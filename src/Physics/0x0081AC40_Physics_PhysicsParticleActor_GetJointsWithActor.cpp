@@ -1,9 +1,6 @@
-namespace std {
-template<class T>
-struct vector {
-    void resize(unsigned int n);
-};
-}
+#include <vector>
+// out of line in the exe (0x0063D330)
+template<> void std::vector<unsigned int>::resize(size_type _Newsize);
 
 namespace Physics {
 class PhysicsParticleActor {
