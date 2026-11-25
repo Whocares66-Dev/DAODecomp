@@ -11,15 +11,25 @@
 #include "Resources.h"
 #include "ScriptVariableTable.h"
 #include "ResRef.h"
+#include "Gff4/ListReader.h"
 
 class AreaListEntry;
 class ArrivalPoint;
 class TagIndexEntry;
+class ArmyControl;
+class EventListenerEntry;
+class Journal;
+class TutorialControl;
+class WorldMap;
+class CCArea;
+class CSAreaList;
+class CScriptEvent;
+class ObjectTimer;
 class CCModule : public CGameObject, public CResIFO {
     // bases at offsets: CGameObject +0x0, CResIFO +0x18
 public:
     virtual ~CCModule();  // slot 0, 0x00604380
-    virtual void vf1C();
+    virtual int vf1C();
     virtual void GetDebugString(void* outString);
     // matched methods not in the vtable listing above (exact signatures)
     void CreateAreaList(ResRef* name);  // 0x005FE170
@@ -74,7 +84,9 @@ public:
     CSAreaList* areaList;  // +0x2CC
     unsigned char areaMap[0x2C];  // +0x2D0 (a WStringMap<void*>, type not declared yet)
     ECBase::ECDynArray<AreaListEntry> addInAreaMaps;  // +0x2FC
-    unsigned char unk30C[0x34];
+    unsigned char unk30C[0x20];
+    ECBase::ECDynArray<Gff4::ListReader> unk32C;  // +0x32C: the array the module loads its GFF lists into
+    unsigned char unk33C[0x4];
     std::vector<std::pair<std::wstring,std::wstring> > linkedMiniMaps;  // +0x340
     unsigned char unk350[0x38];
     CCArea* overrideArea;  // +0x388
@@ -99,6 +111,7 @@ typedef char CCModule_eventScriptName_at_0x1F8[offsetof(CCModule, eventScriptNam
 typedef char CCModule_extraEventScriptNames_at_0x268[offsetof(CCModule, extraEventScriptNames) == 0x268 ? 1 : -1];
 typedef char CCModule_areaList_at_0x2CC[offsetof(CCModule, areaList) == 0x2CC ? 1 : -1];
 typedef char CCModule_areaMap_at_0x2D0[offsetof(CCModule, areaMap) == 0x2D0 ? 1 : -1];
+typedef char CCModule_unk32C_at_0x32C[offsetof(CCModule, unk32C) == 0x32C ? 1 : -1];
 typedef char CCModule_addInAreaMaps_at_0x2FC[offsetof(CCModule, addInAreaMaps) == 0x2FC ? 1 : -1];
 typedef char CCModule_linkedMiniMaps_at_0x340[offsetof(CCModule, linkedMiniMaps) == 0x340 ? 1 : -1];
 typedef char CCModule_overrideArea_at_0x388[offsetof(CCModule, overrideArea) == 0x388 ? 1 : -1];
