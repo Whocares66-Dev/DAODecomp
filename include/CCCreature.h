@@ -3,7 +3,7 @@
 #include "CCObject.h"
 #include "SyncAlign.h"
 #include "SoundEmitter.h"
-#include "../scratch/stub/MeleeRings.h"
+#include "MeleeRings.h"
 #include "ChunkPool.h"
 #include "Resources.h"
 #include <hash_map>
