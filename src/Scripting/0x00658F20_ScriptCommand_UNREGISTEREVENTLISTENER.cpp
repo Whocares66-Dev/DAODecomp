@@ -9,10 +9,8 @@
 #include "CCObject.h"
 
 
-class CCArea {
-public:
-    void UnregisterEventListener(unsigned int listener_id, int event_id);
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

@@ -67,18 +67,17 @@ public:
     static FacialAnimationManager* Get();
 };
 }
-class CClientExoApp { public: char pad0[0x204]; int unk204; };
+#include "CClientExoApp.h"
+#include "EclipseGame.h"
 extern CClientExoApp* g_clientExoApp;
 extern Eclipse::IGraphicsInternal* g_graphics;
 extern unsigned char g_captureMovie;
 extern float g_shadowRangeOverrideSq;
 namespace SpeedTree { extern float s_lodNearDistanceSq, s_lodFarDistanceSq; }
 
-#include "EclipseGame.h"
-
 
 // FUNCTION: 0x00404B10
-void EclipseGame::ProcessCommandLineOption(ECString* key, ECBase::ECString* value, bool applyDirs)
+void EclipseGame::ProcessCommandLineOption(ECBase::ECString* key, ECBase::ECString* value, bool applyDirs)
 {
     if (CommandOptionEqual(key, L"cwd") == 1) {
         if (applyDirs) SetCurrentDirectoryW(value->c_str());

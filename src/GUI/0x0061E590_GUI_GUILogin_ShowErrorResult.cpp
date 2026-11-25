@@ -14,8 +14,9 @@ public:
  void CancelLogin();
 };
 class EclipseGame { public: static EclipseGame* Get(); OnlineFeatures* GetOnlineFeatures(); };
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene { public: int pad0[0xbc/4]; bool shown; };
+
 class DragonAgeGUISystem {
 public:
  virtual void* GetClassInfo(); virtual void* Clone(); virtual void RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~DragonAgeGUISystem();

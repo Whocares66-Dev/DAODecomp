@@ -11,11 +11,9 @@ public:
 };
 }
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static Messages::ClassInfo* GetClassInfo();
-};
+
 }
 
 namespace GUI {

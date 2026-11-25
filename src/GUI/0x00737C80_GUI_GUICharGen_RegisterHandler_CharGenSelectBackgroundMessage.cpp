@@ -8,11 +8,9 @@
 #undef GUICharGenBase
 #undef GUICharGen
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class GUICharGenBase : public GUIScene, public GUICharGenBaseCallbacks {
 public:
     struct GetClassInfo { static unsigned s_guard; };

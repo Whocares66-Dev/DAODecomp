@@ -1,17 +1,11 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <d3d9.h>
 namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
- int pad0[0x100/4];
- IDirect3DDevice9* device;
- int pad1[(0x1a4-0x104)/4];
- unsigned int unsupportedFilterFlags;
- volatile unsigned int unsupportedFilterFlags2;
- void QueryTextureFilterSupport();
-};
+
 }
 // FUNCTION: 0x0086B560
-void D3DDriver::D3DGraphicsDriver::QueryTextureFilterSupport() {
+void D3DDriver::D3DGraphicsDriver::QueryTextureFilterSupport()
+{
  if (device) {
  D3DCAPS9 caps;
  (*(IDirect3DDevice9* volatile*)&device)->GetDeviceCaps(&caps);

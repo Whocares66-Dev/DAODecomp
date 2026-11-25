@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 // Candidate for 0x00731EB0 GUI::GUIInventory::RegisterHandler_ContainerChangedMessage.
 #include <vector>
 #define GetClassInfo ObserverGetClassInfo
@@ -16,14 +21,10 @@ void* operator_new(unsigned int size);
 __forceinline void* operator new(unsigned int size) { return operator_new(size); }
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {};
-}
+
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
-    static void* GetClassInfo();
-};
+
 class GUIInventory : public GUIScene {
 public:
     struct ClassNode { int unk0; void* parent; };

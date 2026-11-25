@@ -6,10 +6,8 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-class CCArea {
-public:
-    void* FindNearestNamedEntry(void* name, float* position);
-};
+#include "CCArea.h"
+
 
 class CCObject {
 public:

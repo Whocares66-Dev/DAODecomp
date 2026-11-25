@@ -1,9 +1,7 @@
 // Candidate for 0x007E6880 CProjectile::SetModelRotation.
 
-class AnimBase {
-public:
-    bool SetOrientation(void* orientation);
-};
+#include "AnimBase.h"
+
 
 class AnimHolder {
 public:

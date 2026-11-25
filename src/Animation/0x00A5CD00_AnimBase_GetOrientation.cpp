@@ -30,12 +30,8 @@ struct Quat4 {
     float w;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void* GetOrientation(void* outQuat);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CD00
 void* AnimBase::GetOrientation(void* outQuat)

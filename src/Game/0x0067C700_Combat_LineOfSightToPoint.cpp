@@ -1,9 +1,7 @@
 // Candidate for 0x0067C700 Combat::LineOfSightToPoint.
 
-class CCArea {
-public:
-    bool LineOfSightRaised(float *from, float *to, unsigned int mask, float fromRaise, float toRaise, unsigned int flags);
-};
+#include "CCArea.h"
+
 
 class Combat {
 public:

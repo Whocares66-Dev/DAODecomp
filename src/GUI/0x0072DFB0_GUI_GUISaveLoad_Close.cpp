@@ -12,11 +12,9 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void Close();
-};
+
 
 class GUISaveLoad : public GUIScene {
 public:

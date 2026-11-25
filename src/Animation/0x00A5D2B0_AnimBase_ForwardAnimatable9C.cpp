@@ -72,12 +72,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    void ForwardAnimatable9C();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D2B0
 void AnimBase::ForwardAnimatable9C()

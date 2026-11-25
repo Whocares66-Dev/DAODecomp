@@ -29,6 +29,7 @@ public:
         SetObject(hash, object);
         tokens.SetMemberName((void*)&name, hash);
     }
+    void ClearObject(unsigned int hash);  // 0x005C6710
     static ECBase::ECString s_name;
     static ECBase::ECString s_openBracket;
     static ECBase::ECString s_closeBracket;

@@ -36,10 +36,8 @@ public:
     TutorialControl* tutorial;
 };
 
-class CCArea {
-public:
-    void SetFocusObject(void* object);
-};
+#include "CCArea.h"
+
 
 #include "CCObject.h"
 

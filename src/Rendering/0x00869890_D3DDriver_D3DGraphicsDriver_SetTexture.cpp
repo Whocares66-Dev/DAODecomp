@@ -1,13 +1,7 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 
-
-class D3DGraphicsDriver {
-public:
-    int pad0[0x1ac / 4];
-    D3DStateCache stateCache;
-    void SetTexture(void* texture, int stage);
-};
 }
 
 class TextureStandIn {

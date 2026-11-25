@@ -1,9 +1,7 @@
 // Candidate for 0x006A0ED0 CCCreature::ForEachHandSlotItem.
 
-class SlotItemLocation {
-public:
-    void* ItemIn(unsigned int slot);
-};
+#include "SlotItemLocation.h"
+
 
 class Equipment {
 public:

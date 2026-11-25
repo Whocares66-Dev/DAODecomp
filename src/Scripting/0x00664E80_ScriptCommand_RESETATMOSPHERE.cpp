@@ -3,11 +3,8 @@
 
 namespace EC { class ChunkManager { public: void ResetAtmosphere(); }; }
 
-class CCArea {
-public:
-    char pad0[0x658];
-    EC::ChunkManager* chunks;
-};
+#include "CCArea.h"
+
 
 class CCParty {
 public:
@@ -26,7 +23,7 @@ int ScriptCommand::RESETATMOSPHERE(int, int)
     CCParty* party = g_clientExoApp->GetParty();
     CCArea* area = party->GetControlledArea();
     if (area != 0) {
-        area->chunks->ResetAtmosphere();
+        area->chunkManager_658->ResetAtmosphere();
     }
     return 0;
 }

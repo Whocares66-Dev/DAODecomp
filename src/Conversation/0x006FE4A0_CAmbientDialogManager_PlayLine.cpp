@@ -97,11 +97,8 @@ public:
 };
 extern CClientExoApp* g_clientExoApp;
 
-class AnimBase {
-public:
-    bool HasVoice();
-    bool PlayVoice(const ECBase::ECString& faceAnim, const ECBase::ECString& faceGroup, const ECBase::ECString& eventName, bool faceSync, bool keepPrevious, ECBase::ECString* reverbPreset);
-};
+#include "AnimBase.h"
+
 
 #include "EclipseGame.h"
 

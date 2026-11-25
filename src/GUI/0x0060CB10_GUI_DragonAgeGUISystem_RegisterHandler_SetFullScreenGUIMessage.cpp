@@ -11,19 +11,9 @@
 
 #include "IGUISystem.h"
 
+#include "GUI/GUISystem.h"
 namespace GUI {
-class GUISystem : public IGUISystem {
-public:
-    static Messages::ClassInfo s_classInfo;
-    __forceinline virtual Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = IGUISystem::StaticClassIdPtr();
-        }
-        return &s_classInfo;
-    }
-};
+
 
 class DragonAgeGUISystem : public GUISystem {
 public:

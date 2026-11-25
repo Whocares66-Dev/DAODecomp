@@ -3,12 +3,8 @@
 
 class SoundEventInstance;
 
-class AnimBase {
-public:
-    char pad0[0x1ac];
-    SoundEventInstance* voiceEvent;
-    bool HasVoice();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5C9D0
 bool AnimBase::HasVoice()

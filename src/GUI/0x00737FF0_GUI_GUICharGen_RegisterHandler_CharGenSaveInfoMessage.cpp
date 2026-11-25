@@ -11,11 +11,9 @@
 
 extern unsigned int DAT_00C1D264; // Messages::GameMessage::GetType::s_guard
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class GUICharGenBase : public GUIScene {
 public:
     static Messages::ClassInfo s_classInfo;

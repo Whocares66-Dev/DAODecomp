@@ -6,15 +6,8 @@ public:
     void SetCurrentScene();
 };
 
-class CCArea {
-public:
-    int pad0[0x45C / 4];
-    bool sceneActive;
-    int pad1[(0x62C - 0x460) / 4];
-    Graphics::ISceneInstance* scene;
-    void SetCurrentFrameEffects(bool active);
-    void SetSceneActive(bool active);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067C3B0
 void CCArea::SetSceneActive(bool active)

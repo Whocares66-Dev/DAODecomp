@@ -16,10 +16,8 @@ public:
     unsigned short unk464;
 };
 
-class SlotItemLocation {
-public:
-    CCItem* ItemIn(int a);
-};
+#include "SlotItemLocation.h"
+
 
 #include "CDataArrays.h"
 

@@ -1,9 +1,7 @@
-#include "Stub.h"
 // SyncAlign.h describes the creature data but omits this nonvirtual member.
 // Supplement its declaration locally, without adding storage or a vtable slot.
-#define unk7B0 unk7B0; void SetControllerInteractionCount(unsigned char count)
-#include "SyncAlignLegacy.h"
-#undef unk7B0
+#include "CCCreature.h"
+#include "EffectList.h"
 
 // Access to creature operations not yet exposed by the shared layout.
 static __forceinline void EndManualPlacement(CCCreature* creature) {
@@ -12,29 +10,9 @@ static __forceinline void EndManualPlacement(CCCreature* creature) {
 }
 
 static __forceinline SyncAlign& GetSyncAlign(CCCreature* creature) {
-    return *reinterpret_cast<SyncAlign*>(creature->pad744);
+    return creature->syncAlign;
 }
 
-class ObjPart {
-public:
-    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
-    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
-    virtual void vf08(); virtual void vf09(); virtual void vf0A(); virtual void vf0B();
-    virtual void vf0C(); virtual void vf0D(); virtual void vf0E(); virtual void vf0F();
-    virtual void vf10(); virtual void vf11(); virtual void vf12();
-    virtual void vf13(int a);            // +0x4c
-};
-
-
-class CCObject {
-public:
-    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
-    virtual CCCreature* GetCreature();   // +0x10
-    char pad0[0x6c];
-    ObjPart part;                        // +0x70
-    char pad1[0x158 - 0x74];
-    Stub* stub158;                       // +0x158
-};
 
 class Commands {
 public:
@@ -50,7 +28,7 @@ void Commands::ExecuteEffectEnd(void* command, void* object)
     CCObject* obj = (CCObject*)object;
     if (obj != 0) {
         if (command != 0 && ((int*)command)[1] != 0) {
-            CCCreature* c = obj->GetCreature();
+            CCCreature* c = (CCCreature*)obj->vf10();
             if (c != 0) {
                 c->SetControllerInteractionCount(1);
                 EndManualPlacement(c);
@@ -58,10 +36,10 @@ void Commands::ExecuteEffectEnd(void* command, void* object)
                 GetSyncAlign(c).StopPartnerRate();
             }
         }
-        if (obj->stub158 != 0) {
-            int* p = ((int*)(obj->stub158->GetDword_0x0()));
+        if (obj->effectList != 0) {
+            int* p = ((int*)(obj->effectList->GetDword_0x0()));
             if (p != 0 && p[9] == 8) {
-                obj->part.vf13(0);
+                static_cast<SEffectsHolder*>(obj)->SetAnimationPaused(0);
             }
         }
     }

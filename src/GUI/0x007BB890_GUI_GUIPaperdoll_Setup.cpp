@@ -57,12 +57,8 @@ public:
     ECBase::ECDynArray<CCWayPoint*> GetObjectList();
 };
 
-class CCArea {
-public:
-    char pad0[0x62c];
-    Graphics::ISceneInstance* scene;
-    void ActivateSavingPrevious();
-};
+#include "CCArea.h"
+
 
 class CameraRig {
 public:

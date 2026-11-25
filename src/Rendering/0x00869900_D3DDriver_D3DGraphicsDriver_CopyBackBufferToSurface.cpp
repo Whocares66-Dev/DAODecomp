@@ -1,10 +1,6 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    void* device;
-    void CopyBackBufferToSurface(void* target, int index);
-};
+
 }
 
 // FUNCTION: 0x00869900

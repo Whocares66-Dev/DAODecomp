@@ -1,10 +1,6 @@
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
-class CCArea {
-public:
-    char pad0[0x5F4];
-    Renderer::FrameBufferEffects* frameEffects;
-    void SelectFrameBufferEffects(void* source);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067E350
 void CCArea::SelectFrameBufferEffects(void* source)

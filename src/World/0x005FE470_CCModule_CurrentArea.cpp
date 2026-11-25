@@ -11,11 +11,8 @@ public:
 
 
 
-class CCArea {
-public:
-    char pad0[0x45c];
-    char flag45C;
-};
+#include "CCArea.h"
+
 
 class CCreature {
 public:
@@ -73,7 +70,7 @@ public:
 CCArea* CCModule::CurrentArea()
 {
     CCArea* area = overrideArea;
-    if (area == 0 || area->flag45C == 0) {
+    if (area == 0 || area->sceneActive == 0) {
         CCPlayer* p = g_clientExoApp->player;
         if (p != 0) {
             CCreature* c = p->GetControlledCreature();

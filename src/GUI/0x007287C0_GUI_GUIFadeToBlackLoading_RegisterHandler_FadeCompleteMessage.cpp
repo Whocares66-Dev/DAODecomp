@@ -6,11 +6,9 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIFadeToBlackLoading
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 class GUIFadeToBlackLoading : public GUIScene, public Messages::Observer {
 public:
     struct ClassNode { int unk0; void* parent; };

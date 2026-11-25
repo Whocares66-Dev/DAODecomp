@@ -1,23 +1,5 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver {
-
-class D3DGraphicsDriver {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void SetClearColor(float r, float g, float b, float a);
-    int pad0[0x100 / 4];
-    unsigned int clearColor;  // +0x104
-};
 
 }
 

@@ -7,14 +7,10 @@ public:
     void SetRunning(bool on);
 };
 
-class GUISystem {
-public:
-    int pad0[0x7c / 4];
-    bool guiVisible;
-    char pad1[0x120 - 0x7c - 1];
-    ScaleformManager* scaleformManager;
-    void SetGuiVisible(bool visible);
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 
 }
 

@@ -10,6 +10,7 @@
 #include "Math/Vector3.h"
 #include <EC/ITimer.h>
 #include "Quaternion.h"
+struct Location;
 namespace Pathfinding {
 class Pathfinder {
 public:
@@ -48,6 +49,8 @@ public:
     int StepPath(void* start, void* goal, unsigned int params, Path** pathPtr, float timeLimit);
     float GetClearance(int* areaId);
     bool GetCellData(void* location, void* soundOut, void* lightSubsetOut);
+    // The call in CCCreature::OnPositionChanged 0x006B5EF0 is a noalias call (the other callers are not): this typed form of the same function
+    __declspec(noalias) bool GetCellData(::Location* location, unsigned char* soundOut, int* lightSubsetOut);
     int GetStampRecordSize(int areaId, float radius);
     float GetCellSize(int areaId);
     void StampCreature(bool lift, void* position, float radius, unsigned char ghost, unsigned char soft, void* record);

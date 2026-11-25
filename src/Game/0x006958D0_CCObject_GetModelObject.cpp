@@ -7,11 +7,8 @@ public:
     void* currentModel;
 };
 
-class AnimBase {
-public:
-    int pad0[6];
-    AnimModelLods* models;
-};
+#include "AnimBase.h"
+
 
 class EffectsSub {
 public:
@@ -48,7 +45,7 @@ void* CCObject::GetModelObject()
 {
     AnimBase* anim = GetAnimation();
     if (anim != 0) {
-        return anim->models->currentModel;
+        return anim->modelLods->currentModel;
     }
     return 0;
 }

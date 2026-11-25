@@ -7,19 +7,13 @@ public:
     char GetGameObject(int id, unsigned int* out);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0xcc / 4];
-    CGameObjectArray* stubObject;
-
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x005D5840
-unsigned int CClientExoApp::GetGameObjectById(int id)
+CGameObject* CClientExoApp::GetGameObjectById(unsigned int id)
 {
     unsigned int obj = 0;
-    unsigned char r = stubObject->GetGameObject(id, &obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     unsigned char d = r - DAT_00B59409;
-    return d ? 0 : obj;
+    return (CGameObject*)(d ? 0 : obj);
 }

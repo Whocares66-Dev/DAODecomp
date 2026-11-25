@@ -1,10 +1,8 @@
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 
-class AnimBase {
-public:
-    void* GetPosition(void* outPosition);
-};
+#include "AnimBase.h"
+
 
 
 __declspec(align(16)) struct Vec4 {

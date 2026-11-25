@@ -1,78 +1,19 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <windows.h>
 #include <d3d9.h>
 namespace D3DDriver { class D3DGraphicsDriver; }
 #include "D3DDriver/D3DTextureVolume.h"  // verified class header (tools/adopt.py)
 
 namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver();
-};
+
 }
 
 namespace D3DDriver {
 
-class D3DGraphicsDriver;
-
-
-
-class D3DGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14();
-    virtual void Slot15();
-    virtual void Slot16();
-    virtual void Slot17();
-    virtual void Slot18();
-    virtual void Slot19();
-    virtual void Slot20();
-    virtual void Slot21();
-    virtual void Slot22();
-    virtual void Slot23();
-    virtual void Slot24();
-    virtual void Slot25();
-    virtual void Slot26();
-    virtual void Slot27();
-    virtual void Slot28();
-    virtual void Slot29();
-    virtual void Slot30();
-    virtual void Slot31();
-    virtual void Slot32();
-    virtual void Slot33();
-    virtual void Slot34();
-    virtual void Slot35();
-    virtual void Slot36();
-    virtual void Slot37();
-    virtual void Slot38();
-    virtual void Slot39();
-    virtual void Slot40();
-    virtual void Slot41();
-    virtual void Slot42();
-    virtual void Slot43();
-    virtual void Slot44();
-    virtual D3DTextureVolume* CreateVolumeTexture(unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, unsigned int usage, int format);
-    int pad0[0xfc / 4];
-    IDirect3DDevice9* device;  // +0x100
-    static D3DFORMAT s_formatToD3D[42];
-    static unsigned int s_formatElementSize[42];
-};
-
 }
 
 // FUNCTION: 0x008694D0
-D3DDriver::D3DTextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTexture(unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, unsigned int usage, int format)
+Graphics::TextureVolume* D3DDriver::D3DGraphicsDriver::CreateVolumeTexture(unsigned int width, unsigned int height, unsigned int depth, unsigned int levels, unsigned int usage, int format)
 {
     IDirect3DVolumeTexture9* d3dTex;
     D3DFORMAT d3dFmt = s_formatToD3D[format];

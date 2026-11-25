@@ -7,10 +7,8 @@
 // Supply the inline field-word constructors and vector cleanup used at this call site.
 #include "Gff4/Template.h"
 
-class PartyTacticEntry {
-public:
-    static unsigned int DefineSaveStruct(Gff4::RootedFile* file);
-};
+#include "PartyTacticEntry.h"
+
 
 __forceinline void AddSaveField(Gff4::Template& local, unsigned int id, unsigned int value)
 {

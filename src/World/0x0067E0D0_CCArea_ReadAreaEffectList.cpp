@@ -49,10 +49,8 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int* def
 class CCArea;
 
 
-class CCArea : public CGameObject, public CResARE {
-public:
-    int ReadAreaEffectList(void* areStruct, Gff4::BlockRef* saveStructPtr);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067E0D0
 int CCArea::ReadAreaEffectList(void* areStruct, Gff4::BlockRef* saveStructPtr)

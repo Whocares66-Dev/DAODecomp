@@ -13,36 +13,8 @@ public:
     bool LoadCrustModel(int a, int b, int c, int d, int e, void* crustTarget);
 };
 
-class AnimBase {
-public:
-    virtual ~AnimBase();  // slot 0
-    virtual void AddToScene(void* scene);
-    virtual void RemoveFromScene();
-    virtual bool SetHeraldryMap(unsigned char index, void* texture);
-    virtual bool SetTintMask(void* meshName, void* texture);
-    virtual bool ApplyMaterialOverrides(void* overrides);
-    virtual bool AddModelByName(void* name, int flag);
-    virtual void Unload();
-    virtual void SetOpacity(float a, int b);
-    virtual void SetTintColor(void* color, bool skipCompare);
-    virtual void SetColorAlpha(float a);
-    virtual void SetColor(void* vec4);
-    virtual void ForwardModel134(int arg);
-    virtual unsigned int GetModelStateBits();
-    virtual void SetFlaggedMeshValue();
-    virtual void ForwardModel37(unsigned param_1);
-    virtual void UpdateModelLoads();
-    virtual void LodLevelFromBand();
-    virtual void ReleaseModelLod();
-    virtual void SetModelFlags();
-    virtual void ClearModelFlags();
-    virtual bool SetWeaponTrailsEnabled(bool enabled);  // slot 21 (+0x54)
-    int pad0[3];
-    unsigned char flags;  // +0x10
-    char pad1[3];
-    void* sceneInstance;  // +0x14
-    AnimModelLods* modelLods;  // +0x18
-};
+#include "AnimBase.h"
+
 
 class AnimBaseVFX : public AnimBase {
 public:

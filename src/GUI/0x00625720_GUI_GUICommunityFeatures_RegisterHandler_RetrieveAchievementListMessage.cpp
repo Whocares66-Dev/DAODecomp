@@ -17,11 +17,9 @@ namespace Messages {
 
 }
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    static void* GetClassInfo();
-};
+
 
 class __multiple_inheritance GUICommunityFeatures : public GUIScene {
 public:

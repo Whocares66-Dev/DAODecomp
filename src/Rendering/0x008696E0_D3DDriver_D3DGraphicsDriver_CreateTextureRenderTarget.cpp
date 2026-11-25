@@ -1,14 +1,15 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <d3d9.h>
 namespace D3DDriver {
-class D3DGraphicsDriver;
 class D3DTextureBacking { public: virtual IDirect3DTexture9* GetSurface(); };
 class D3DTexture { public: virtual void vf0(); virtual int IsReady(); virtual void vf2(); virtual void vf3(); virtual int GetWidth(); virtual int GetHeight(); char pad[0x28]; D3DTextureBacking backing; };
 class D3DRenderTarget { public: D3DRenderTarget(IDirect3DSurface9*, IDirect3DSurface9*, bool, D3DGraphicsDriver*, int, D3DTexture*, int); char pad[0x54]; int unk54; };
-class D3DGraphicsDriver { public: char pad[0x100]; IDirect3DDevice9* device; static D3DFORMAT s_formatToD3D[42]; D3DRenderTarget* CreateTextureRenderTarget(D3DTexture*, int, int); };
+
 }
 // FUNCTION: 0x008696E0
-D3DDriver::D3DRenderTarget* D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(D3DTexture* tex, int depthMode, int formatIndex)
+Graphics::RenderTarget* D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(void* tex_, int depthMode, int formatIndex)
 {
+    D3DTexture* tex = (D3DTexture*)tex_;
  if (!tex) return 0;
  if (tex->IsReady() != 1) return 0;
  IDirect3DTexture9* texture = tex->backing.GetSurface();
@@ -31,5 +32,5 @@ D3DDriver::D3DRenderTarget* D3DDriver::D3DGraphicsDriver::CreateTextureRenderTar
  }
  D3DRenderTarget* rt = new D3DRenderTarget(surf,depth,depthMode != 2,this,0,tex,0);
  rt->unk54 = depthMode;
- return rt;
+ return (Graphics::RenderTarget*)rt;
 }

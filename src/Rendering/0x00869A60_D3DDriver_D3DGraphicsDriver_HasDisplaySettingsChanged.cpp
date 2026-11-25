@@ -1,17 +1,10 @@
-namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int pad0[0x12c / 4];
-    int* parameterCopy;
-    bool HasDisplaySettingsChanged(int* param_1);
-};
-}
+#include "D3DDriver/D3DGraphicsDriver.h"
 
 // FUNCTION: 0x00869A60
-bool D3DDriver::D3DGraphicsDriver::HasDisplaySettingsChanged(int* param_1)
+bool D3DDriver::D3DGraphicsDriver::HasDisplaySettingsChanged(const D3DDisplaySettings* settings)
 {
-    int* p = parameterCopy;
-    if (*param_1 == *p && param_1[1] == p[1] && param_1[3] == p[3])
+    const D3DDisplaySettings* p = parameterCopy;
+    if (settings->unk0 == p->unk0 && settings->unk4 == p->unk4 && settings->unkC == p->unkC)
         return false;
     return true;
 }

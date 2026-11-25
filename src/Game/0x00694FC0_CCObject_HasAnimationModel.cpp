@@ -1,9 +1,7 @@
 // Candidate for 0x00694FC0 CCObject::HasAnimationModel.
 
-class AnimBase {
-public:
-    bool HasSceneInstance();
-};
+#include "AnimBase.h"
+
 
 #include "CCObject.h"
 
