@@ -1,16 +1,6 @@
-class CCObject {
-public:
-    void SetVisibilityTarget(unsigned char visible);
-    void SetVisibilityImmediate(unsigned char visible);
-};
+#include "CCPlaceable.h"
 
 // keeps its own CCPlaceable: C3861 'SetVisibilityImmediate': identifier not found
-class CCPlaceable : public CCObject {
-public:
-    int pad0[0x600 / 4];
-    int isBodyBag;
-    void SetIsBodyBag(int flag);
-};
 
 // FUNCTION: 0x0074BD70
 void CCPlaceable::SetIsBodyBag(int flag)

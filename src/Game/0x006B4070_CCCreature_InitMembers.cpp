@@ -9,9 +9,10 @@
 #include "PlayerSteering.h"  // verified class header (tools/adopt.py)
 #undef Stub
 #undef vector
-#define vector MovementRouteVector
-#include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef vector
+// Only MovementPath::world is used here. The real MovementPath.h pulls in the real <vector> and <string>, which this file's
+// stand-in std::wstring/set/vector (left to convert, see dev/2026-11-24-class-Movement.md) cannot share.
+namespace Pathfinding { class World; }
+class MovementPath { public: char pad0[0xC]; Pathfinding::World* world; };
 namespace SmartData { class NoMemberLookup; class InternalStorage; class ObserverNotification; template<class T, class A=NoMemberLookup, class B=InternalStorage, class C=ObserverNotification> class Attribute; }
 #include "CGameObject.h"
 class CCCreature;

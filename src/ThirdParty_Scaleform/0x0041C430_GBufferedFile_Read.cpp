@@ -1,65 +1,40 @@
-#include "GRefCountBase.h"
+#include "GFile.h"  // verified class header (tools/adopt.py)
+
 #include <string.h>
-#include "GDelegatedFile.h"  // verified class header (tools/adopt.py)
-
-#pragma pack(push, 4)
-class GBufferedFile : public GDelegatedFile {
-public:
-    virtual int Read(void* dest, int size);
-
-protected:
-    enum BufferModeType { Mode0, Mode1, Mode2 };
-    bool SetBufferMode(BufferModeType mode);
-    void LoadBuffer();
-
-    unsigned char* unk14;
-    BufferModeType unk18;
-    int unk1C;
-    int unk20;
-    int unk24;
-    unsigned __int64 unk28;
-};
-#pragma pack(pop)
 
 // FUNCTION: 0x0041C430
-int GBufferedFile::Read(void* dest, int size) {
-    unsigned char* data = static_cast<unsigned char*>(dest);
-    int count = size;
-    if (unk18 != Mode1 && !SetBufferMode(Mode1)) {
-        int bytesRead = unk10->Read(data, count);
+SInt GBufferedFile::Read(UByte* data, SInt count)
+{
+    if (BufferMode != ReadBuffer && !SetBufferMode(ReadBuffer)) {
+        SInt bytesRead = pFile->Read(data, count);
         if (bytesRead > 0)
-            unk28 += bytesRead;
+            FilePos += bytesRead;
         return bytesRead;
     }
-
-    int available = unk20 - unk1C;
+    SInt available = DataSize - Pos;
     if (available >= count) {
-        memcpy(data, unk14 + unk1C, count);
-        unk1C += count;
+        memcpy(data, pBuffer + Pos, count);
+        Pos += count;
         return count;
     }
-
-    memcpy(data, unk14 + unk1C, available);
+    memcpy(data, pBuffer + Pos, available);
     count -= available;
     data += available;
-    unk1C = unk20;
-
+    Pos = DataSize;
     if (count > 0x1000) {
-        int bytesRead = unk10->Read(data, count);
+        SInt bytesRead = pFile->Read(data, count);
         if (bytesRead > 0) {
-            unk28 += bytesRead;
-            unk20 = 0;
-            unk1C = 0;
+            FilePos += bytesRead;
+            DataSize = 0;
+            Pos = 0;
         }
         return available + (bytesRead == -1 ? 0 : bytesRead);
     }
-
     LoadBuffer();
-    int refilled = unk20 - unk1C;
+    SInt refilled = DataSize - Pos;
     if (refilled < count)
         count = refilled;
-    memcpy(data, unk14 + unk1C, count);
-    unk1C += count;
+    memcpy(data, pBuffer + Pos, count);
+    Pos += count;
     return available + count;
 }
-

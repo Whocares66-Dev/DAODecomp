@@ -9,13 +9,13 @@ public:
 // FUNCTION: 0x00A63E10
 bool MovementController::AdvanceWaypoint()
 {
-    Pathfinding::Vector3List* w = &path->path->waypoints;
-    int first = (int)w->first;
+    ECBase::ECDynArray< ::Vector3>* w = &path->path->waypoints;
+    int first = (int)w->RawFirst();
     int count;
     if (first == 0) {
         count = first;
     } else {
-        count = ((int)w->last - first) / 12;
+        count = ((int)w->RawLast() - first) / 12;
     }
     bool result = true;
     if (count <= 0) {

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x007F2460 Conversation::BindObjectForScene.
 
 class CCCreature;
@@ -38,20 +39,9 @@ public:
 #include "AIMaster.h"
 
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetObject(int index, unsigned int value);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned int creator;
-    unsigned int target;
-    char pad1[0x50 - 0x2c];
-};
+
+
 
 class __declspec(align(16)) CAppearance {
 public:

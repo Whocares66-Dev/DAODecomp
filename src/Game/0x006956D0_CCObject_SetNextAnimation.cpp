@@ -1,3 +1,4 @@
+#include "CCObject.h"
 // Candidate for 0x006956D0 CCObject::SetNextAnimation.
 
 class EffectsSub {
@@ -29,20 +30,13 @@ public:
     virtual void* GetAnimation();
 };
 
-class CCObject {
-public:
-    int pad0[0x1C];
-    EffectsSub fx;
-    unsigned char IsAnimationLooping(int animId);
-    void SetNextAnimation(int animId);
-};
 
 // FUNCTION: 0x006956D0
 void CCObject::SetNextAnimation(int animId)
 {
     if (IsAnimationLooping(animId))
     {
-        void* a = fx.GetAnimation();
+        void* a = GetAnimation();
         if (a != 0)
             ((int*)a)[0x140 / 4] = animId;
     }

@@ -1,15 +1,4 @@
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    unsigned short Get();
-    double GetNumber();
-};
-}
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x006EB090
 template <>

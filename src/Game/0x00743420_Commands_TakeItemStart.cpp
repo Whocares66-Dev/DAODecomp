@@ -1,24 +1,6 @@
+#include "CCObject.h"
 
-class CDataArrays {
-public:
-    int pad0[8];
-    CDataArrays();
-    CDataArrays(const CDataArrays& other);
-    int GetObject(unsigned int index);
-    void SetObject(unsigned int index, int value);
-};
 
-class CCObject {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    int pad4[4];
-    unsigned char kind14;
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
 
 class Commands {
 public:
@@ -37,7 +19,7 @@ int Commands::TakeItemStart(void* command, void* object)
 {
     CDataArrays* p = 0;
     if (object != 0) {
-        if (((CCObject*)object)->kind14 == 6) {
+        if (((CCObject*)object)->objectType == 6) {
             p = new CDataArrays();
             p->SetObject(0, (*(CDataArrays**)((char*)command + 4))->GetObject(0));
             ((CCObject*)object)->AddSubAction(0xf, (int)p, 0, 0, 0);

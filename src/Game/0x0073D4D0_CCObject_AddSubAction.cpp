@@ -21,11 +21,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCObject {
-public:
-    void LinkSubAction(void* subAction, unsigned char front);
-    void AddSubAction(int a, int b, int front, unsigned char c, int d);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0073D4D0
 void CCObject::AddSubAction(int a, int b, int front, unsigned char c, int d)

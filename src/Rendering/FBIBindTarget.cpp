@@ -47,7 +47,7 @@ void SetRenderTarget(void* view, unsigned int slot);
 ::Renderer::FBIBindTarget::~FBIBindTarget()
 {
     if (field18 != 0) {
-        Graphics::GetSubmitDriver()->DestroyViewport(field18);
+        Graphics::GetSubmitDriver()->DestroyViewport((Graphics::IViewport*)field18);
         field18 = 0;
     }
 }
@@ -62,7 +62,7 @@ void SetRenderTarget(void* view, unsigned int slot);
         target10 = target;
         field14 = viewportMode == 1;
         if (viewportMode == 1 || viewportMode == 2) {
-            field18 = static_cast<RenderObj*>(static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->CreateViewport());
+            field18 = (RenderObj*)static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->CreateViewport();
             RenderView* s = target->view54;
             RenderObj* in = s->field10;
             unsigned w = s->GetW();

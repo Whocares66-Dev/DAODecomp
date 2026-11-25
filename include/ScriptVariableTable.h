@@ -9,6 +9,7 @@ class CScriptEvent;
 class CGameEffect;
 class Command;
 class ScriptVariableNames;
+class CResGFF;
 namespace Gff4 { class BlockRef; class StructReader; }
 
 // One local variable of a script variable table: 0x14 bytes, the element of the table's per-type arrays
@@ -29,6 +30,8 @@ class ScriptVariableTable {
 public:
     ScriptVariableTable();                                                         // 0x00703D80
     ~ScriptVariableTable();                                                        // 0x00703480
+    ScriptVariable* CreateVariable(void* name, unsigned char type);                           // 0x00703A00
+    void CopyFrom(void* source);                                                   // 0x00705760
     ScriptVariable* FindVariable(ScriptVariableKey* key, unsigned char variableType);  // 0x00702D50
     ScriptVariable* FindOrCreateVariable(void* name, int type, int create);        // 0x00703BF0
     int ForScript_GetLocalInt(const ScriptVariableKey* key);                       // 0x00702E90
@@ -63,6 +66,8 @@ public:
     void ReadFromListField17000(Gff4::StructReader* r, int create, bool flag);     // 0x00704F60
     void ReadFromSaveFixedList(Gff4::BlockRef* save, int create, bool flag);       // 0x007053D0
     void ReadFromSave(Gff4::BlockRef* save, int create, bool flag);                // 0x00705E90
+    void WriteToSave(Gff4::BlockRef* saveStruct);                                  // 0x00705A70
+    void ReadFromGff3(CResGFF* resGff, unsigned int structRef, int create, bool flag);  // 0x00704240
     ScriptVariableNames* GetDword_0xD0();                                          // the linker-folded `mov eax,[ecx+0xD0]` getter
     ECBase::ECDynArray<ScriptVariable> byType[13];  // +0x0
     ScriptVariableNames* variableNames;             // +0xD0                                      // +0xD0

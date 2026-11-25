@@ -1,12 +1,9 @@
+#include "CScriptEvent.h"
 // Candidate for 0x00652D60 CVirtualMachineCommands::CreateGameDefinedStructure.
 
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
-class CScriptEvent {
-public:
-    char pad0[0x50];
-    CScriptEvent();
-};
+
 
 #include "CGameEffect.h"
 

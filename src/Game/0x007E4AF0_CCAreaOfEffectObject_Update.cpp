@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
 // Complete the missing nonvirtual SetObject declaration in CDataArrays.
 #define SetInteger(int_type, value_type) SetObject(int, void*); void SetInteger(int_type, value_type)
@@ -6,14 +7,7 @@
 typedef int (__thiscall *DestroyFn)(void* self, int param);
 typedef void (__thiscall *SetLocationFn)(void* self, void* area, void* pos, int z);
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad0[0x20];
-    int f20;
-    int f24;
-    char pad1[0x50 - 0x28];
-};
+
 
 class CCArea;
 
@@ -83,9 +77,9 @@ int CCAreaOfEffectObject::Update()
     if (this->heartbeatPending) {
         this->heartbeatPending = false;
         CScriptEvent* ev = new CScriptEvent();
-        ev->f20 = 0x4a;
-        ev->f24 = (int)this->creatorId;
-        ((CDataArrays*)ev)->SetObject(0, ((SmartData::Attribute*)((char*)this + 4))->Get());
+        ev->type = 0x4a;
+        ev->creator = (int)this->creatorId;
+        ((CDataArrays*)ev)->SetObject(0, (int)((SmartData::Attribute*)((char*)this + 4))->Get());
         ((CDataArrays*)ev)->SetInteger(0, this->abilityId);
         ((CCObject*)this)->RunEventScript((CScriptEvent*)&ev);
     }

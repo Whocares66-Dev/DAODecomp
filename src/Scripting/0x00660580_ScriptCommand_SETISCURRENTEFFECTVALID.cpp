@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
@@ -8,12 +9,7 @@ class CScriptEvent;
 class CGameEffect;
 class CRes;
 
-class CScriptEvent {
-public:
-    char pad0[0x20];
-    int type;
-    unsigned int GetIntegerAt(unsigned int index);
-};
+
 
 #include "CGameEffect.h"
 

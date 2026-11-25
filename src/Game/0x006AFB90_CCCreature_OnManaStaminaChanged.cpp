@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "Stub.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -8,11 +9,7 @@ public:
     int IsEventEnabled(unsigned int key);
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    char pad[0x50];
-};
+
 
 class AIMaster {
 public:

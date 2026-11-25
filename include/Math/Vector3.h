@@ -21,9 +21,9 @@ struct Vector3 {
     // inline, not forced: the compiler's choice. RigidBodyPrototype's constructor 0x0081BFA0 expands it; in
     // CCCreature::CreateCoarseSelectionActor 0x006A1730 it stays a call to the out-of-line copy 0x00465770.
     static inline const Vector3& Zero() { static Vector3 s_vector(0.0f, 0.0f, 0.0f); return s_vector; }  // 0x004D4F10, 0x00465770
-    static __forceinline Vector3* UnitX() { static Vector3 s_vector(1.0f, 0.0f, 0.0f); return &s_vector; }      // 0x00451960
-    static __forceinline Vector3* UnitY() { static Vector3 s_vector(0.0f, 1.0f, 0.0f); return &s_vector; }      // 0x004EDE20
-    static __forceinline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0
+    static inline Vector3* UnitX() { static Vector3 s_vector(1.0f, 0.0f, 0.0f); return &s_vector; }      // 0x00451960
+    static inline Vector3* UnitY() { static Vector3 s_vector(0.0f, 1.0f, 0.0f); return &s_vector; }      // 0x004EDE20
+    static inline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0
 
     static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);  // 0x00451A30 (also 0x0057BEC0)
     static bool Equals(const Vector3* a, const Vector3* b);                // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
@@ -52,6 +52,7 @@ struct Vector3 {
     static float LengthSquared2D(float* vec);                              // 0x004EADB0
     static float* FromAngle(float* out, float angle);                      // 0x004EAE30 (eax holds out at its ret)
     static Vector3* RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle);  // 0x0053DFA0
+    static void* __cdecl Scale3(void* out, const float* v, float s);        // 0x008D8B00
     static float* Lerp(float* out, float* a, float* b, float t);           // 0x005B0DB0
     static float Length2D(float* v);                                       // 0x00679FB0
     bool NotEquals3(void* other);                                          // 0x00764500

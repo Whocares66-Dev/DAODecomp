@@ -5,12 +5,7 @@ public:
     void* GetNodeById(int id);
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    bool HasAnimation(int id);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00694E70
 bool CCObject::HasAnimation(int id)

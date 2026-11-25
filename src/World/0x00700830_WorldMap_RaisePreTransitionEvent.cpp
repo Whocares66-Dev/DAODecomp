@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 namespace SmartData {
 template <class T>
 class Attribute {
@@ -12,15 +13,7 @@ public:
     void DeliverNow(unsigned int a, unsigned int b, int c, class CScriptEvent* ev);
 };
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    int pad0[8];
-    int type;
-    int creator;
-    unsigned int target;
-    int pad1[9];
-};
+
 
 class CCModule {
 public:

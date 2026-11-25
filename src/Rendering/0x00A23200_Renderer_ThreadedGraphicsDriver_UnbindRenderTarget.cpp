@@ -1,3 +1,4 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 // Candidate for 0x00A23200 ::Renderer::ThreadedGraphicsDriver::UnbindRenderTarget.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
@@ -6,20 +7,8 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 
 #include <windows.h>
 
-namespace Renderer {
-
-class ThreadedGraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void UnbindRenderTarget(int index);
-};
-
-}
-
 // FUNCTION: 0x00A23200
-void ::Renderer::ThreadedGraphicsDriver::UnbindRenderTarget(int index)
+void ::Renderer::ThreadedGraphicsDriver::UnbindRenderTarget(unsigned int index)
 {
     GraphicsCommandRing* r = commandRing;
     r->freeBytes += -8;

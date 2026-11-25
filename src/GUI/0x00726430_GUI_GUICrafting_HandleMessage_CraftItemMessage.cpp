@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include <windows.h>
 #include "CountIngredientsMessage.h"  // verified class header (tools/adopt.py)
 // Both verified headers carry their own message base declarations.
@@ -42,19 +43,9 @@ public:
     void DeliverNow(int a, int b, int c, void* d);
 };
 
-class CDataArrays {
-public:
-    void SetObject(int index, unsigned int value);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    char pad0[0x20 - 1];
-    int unk20;
-    int unk24;
-    char pad1[0x50 - 0x28];
-};
+
+
 
 class CClientExoApp {
 public:
@@ -82,13 +73,13 @@ bool GUI::GUICrafting::HandleMessage_CraftItemMessage(CraftItemMessage* msg)
         party->inventory->CraftRecipe(msg->recipeId);
         {
         CScriptEvent* ev = new CScriptEvent;
-        ev->unk20 = 0x66;
+        ev->type = 0x66;
         ev->SetObject(0, msg->objectId);
         int attr = -1;
         if (g_clientExoApp->GetModule() != 0) {
             attr = g_clientExoApp->GetModule()->GetId();
         }
-        ev->unk24 = attr;
+        ev->creator = attr;
         AIMaster* ai = g_clientExoApp->aiMaster;
         ai->DeliverNow(attr, attr, 10, ev);
         }

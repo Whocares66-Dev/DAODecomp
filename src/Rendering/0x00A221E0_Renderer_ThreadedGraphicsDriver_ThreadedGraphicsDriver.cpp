@@ -1,28 +1,7 @@
-// Candidate for 0x00A221E0 ::Renderer::ThreadedGraphicsDriver::ThreadedGraphicsDriver.
-
-#include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
-
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-}
-
-namespace Renderer {
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    ThreadedGraphicsDriver(void* wrappedDriver);
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-};
-
-}
+#include "Renderer/ThreadedGraphicsDriver.h"
 
 // FUNCTION: 0x00A221E0
-::Renderer::ThreadedGraphicsDriver::ThreadedGraphicsDriver(void* wd)
+::Renderer::ThreadedGraphicsDriver::ThreadedGraphicsDriver(Graphics::GraphicsDriver* wd)
 {
     wrappedDriver = wd;
     GraphicsCommandRing* r = (GraphicsCommandRing*)::operator new(0x600018);

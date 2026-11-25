@@ -2,10 +2,7 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "MovementParameters.h"
-// MovementPath.h retains an older parameter record, as in MovementController.
-#define MovementParameters MovementPathParameters
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef MovementParameters
 
 // Integer-backed lifetime storage avoids treating header padding as a character buffer.
 template<class T> class ScopedStorage {
@@ -39,7 +36,7 @@ class ScopedMovementPath {
     int storage[sizeof(MovementPath)/sizeof(int)];
 public:
     __forceinline ScopedMovementPath(Pathfinding::World* w, MovementParameters* p)
-        { get()->MovementPath::MovementPath(w, reinterpret_cast<MovementPathParameters*>(p)); }
+        { get()->MovementPath::MovementPath(w, p); }
     __forceinline ~ScopedMovementPath() { get()->Free(); }
     __forceinline MovementPath* get() { return reinterpret_cast<MovementPath*>(storage); }
 };

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include <windows.h>
 
 extern bool DAT_00B59409;
@@ -30,14 +31,7 @@ public:
 };
 #undef V
 
-class CScriptEvent {
-public:
-    CScriptEvent();
-    int pad0[8];
-    int unk20;
-    int unk24;
-    int unk28[(0x50 - 0x28) / 4];
-};
+
 
 class CCPlayer {
 public:
@@ -97,8 +91,8 @@ int CCArea::RemoveObject(unsigned int param)
             if (c->attr4.Get() == (int)param) {
                 if (IsEventTypeEnabled(9) == 1) {
                     CScriptEvent* ev = new CScriptEvent();
-                    ev->unk20 = 9;
-                    ev->unk24 = obj->attr4.Get();
+                    ev->type = 9;
+                    ev->creator = obj->attr4.Get();
                     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, param, attr4.Get(), 10, (int)ev);
                 }
                 SetCurrent(false);

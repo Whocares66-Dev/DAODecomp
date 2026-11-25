@@ -4,16 +4,7 @@
 #include <new>
 #include "SEffectsHolder.h"
 #include "Pathfinding/World.h"
-namespace Math {
-    struct Vector4f {
-        union {
-            __m128 value;
-            struct {
-                float x, y, z, w;
-            };
-        };
-    };
-}
+#include "Math/Vector4f.h"
 typedef Math::Vector4f Vector4;
 
 // SubAction's CDataArrays declaration omits the storage and accessors used here.

@@ -1,10 +1,7 @@
-class CClientExoApp {
-public:
-    int StaticClassInfo();
-    int GetClassInfo();
-};
+#include "CClientExoApp.h"
+
 // FUNCTION: 0x005D94E0
-int CClientExoApp::GetClassInfo()
+Messages::ClassInfo* CClientExoApp::GetClassInfo()
 {
     return StaticClassInfo();
 }

@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "ResRef.h"
@@ -26,11 +27,7 @@ public:
     EventListener();
     int ReadFromGff3(CResGFF*, unsigned*);
 };
-class ScriptVariableTable {
-public:
-    char data[0xd4];
-    void ReadFromGff3(CResGFF*, unsigned*, int, bool);
-};
+
 class CVirtualMachine {
 public:
     char pad[0x1974];
@@ -129,7 +126,7 @@ int CCModule::LoadModuleIFO() {
         ReadListener(new EventListener, element);
     }
 
-    variableTable.ReadFromGff3((CResGFF*)this, &root, 1, false);
+    variableTable.ReadFromGff3((CResGFF*)this, (unsigned int)&root, 1, false);
     ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
     entryScript.ToString(&eventScriptName);
     ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));

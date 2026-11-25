@@ -2,11 +2,19 @@
 
 extern CRules* g_rules;
 
-struct Stub {
-    static int GetDword_0x34();
-};
-
 #include "CGameEffect.h"
+
+// The exe calls the folded getter 0x00A53690; defined here so the compiler knows it keeps ecx.
+int CGameEffect::GetAnimation() { return animation; }
+
+int CGameEffect::GetAnimationPriority()
+{
+    if (durationType == 6)
+        return 999;
+    if (GetAnimation() == 0 && effectType >= 12)
+        return 0;
+    return animationPriority;
+}
 
 // FUNCTION: 0x00A653D0
 bool CGameEffect::IsSync()
@@ -21,7 +29,7 @@ bool CGameEffect::IsSync()
     int ability = abilityId;
     if (ability != 0) {
         if (GetAnimationPriority() > 0) {
-            if (Stub::GetDword_0x34() != 0) {
+            if (GetAnimation() != 0) {
                 C2DASource* table = g_rules->gdaStore->FindTable(0x65);
                 if (table != 0) {
                     if (table->GetFloatByRowId(ability, 0x414a699c, &f)) {

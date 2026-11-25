@@ -3,10 +3,7 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-class CCObject {
-public:
-    static void __cdecl SaveSchema_IdTagPosition(void* builder, int arg2);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069B660
 void __cdecl CCObject::SaveSchema_IdTagPosition(void* builder, int arg2)

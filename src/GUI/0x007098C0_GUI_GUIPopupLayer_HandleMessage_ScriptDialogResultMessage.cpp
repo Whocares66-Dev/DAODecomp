@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 // Candidate for 0x007098C0 GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage
 
 #include <windows.h>
@@ -21,22 +22,9 @@ public:
     void DeliverNow(void* a, void* b, int c, void* d);
 };
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    void SetObject(int idx, void* value);
-    void SetInteger(int idx, int value);
-    void SetString(int idx, void* value);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    int creator;
-    int target;
-    char pad1[0x50 - 0x2c];
-};
+
+
 
 class CClientExoApp {
 public:
@@ -88,12 +76,12 @@ bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(IncomingMessage
     CScriptEvent* ev = 0;
     ev = new CScriptEvent();
     ev->creator = creature;
-    ev->SetObject(0, param_1->unkC);
+    ev->SetObject(0, (int)param_1->unkC);
     ev->type = 0x4c;
     ev->SetInteger(0, param_1->unk4);
     ev->SetInteger(1, param_1->unk8);
     void* s = this->sub108.GetAddress_0xC();
-    ev->SetString(0, s);
+    ev->SetString(0, (ECBase::ECString *)s);
     g_clientExoApp->aiMaster->DeliverNow((void*)attr, (void*)attr, 10, ev);
     void* gs = g_clientExoApp->guiSystem;
     if (gs != 0) {

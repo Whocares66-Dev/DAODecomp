@@ -1,9 +1,4 @@
-class CCObject {
-public:
-    char pad0[0x194];
-    float unk194;
-    float GetAppliedFade();
-};
+#include "CCObject.h"
 // FUNCTION: 0x00695140
 float CCObject::GetAppliedFade()
 {

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "Command.h"
 // The header declares only the default constructor. Declare the out-of-line
 // copy constructor alongside it for this translation unit.
@@ -10,11 +11,7 @@
 
 // Keep the handler header's embedded pool layout separate from the full API.
 #include "CSCommandHandler.h"
-class CScriptEvent {
-public:
-    CScriptEvent(const CScriptEvent& other);
-    int pad[0x50 / 4];
-};
+
 
 #include "CGameEffect.h"
 

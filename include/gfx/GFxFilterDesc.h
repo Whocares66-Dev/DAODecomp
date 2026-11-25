@@ -2,6 +2,9 @@
 #define INC_GFxFilterDesc_H
 
 #include "GTypes.h"
+#include "GColor.h"
+#include "GRefCount.h"
+#include "GTLTypes.h"
 
 class GFxStream;
 
@@ -62,10 +65,7 @@ struct GFxTextFilter : public GRefCountBase<GFxTextFilter>
     SInt16 ShadowOffsetY;
     GColor ShadowColor;
 
-    GFxTextFilter()
-    {
-        SetDefaultShadow();
-    }
+    GFxTextFilter();
 
     void SetDefaultShadow()
     {
@@ -87,12 +87,7 @@ struct GFxTextFilter : public GRefCountBase<GFxTextFilter>
     static UInt8 FloatToFixed44(Float vArg) { return UInt8(GTL::gclamp(UInt(vArg * 16.0f + 0.5f), UInt(0), UInt(255))); }
     static Float Fixed44toFloat(UInt8 vArg) { return Float(vArg) / 16.0f; }
 
-    void UpdateShadowOffset()
-    {
-        Float aVar = Float(ShadowAngle) * 3.1415926535897932384626433832795f / 1800.0f;
-        ShadowOffsetX = SInt16(cosf(aVar) * ShadowDistance);
-        ShadowOffsetY = SInt16(sinf(aVar) * ShadowDistance);
-    }
+    void UpdateShadowOffset();
 };
 
 UInt GFx_LoadFilters(GFxStream* pin, GFxFilterDesc* filters);

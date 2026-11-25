@@ -1,14 +1,9 @@
+#include "CScriptEvent.h"
 // Candidate for 0x0074DAA0 CCPlaceable::RaisePlaceableCollisionEvent.
 
 #include <CCPlaceable.h>
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    unsigned int type;
-    unsigned int creator;
-    char pad1[0x50 - 0x28];
-};
+
 
 class AIMaster {
 public:

@@ -1,9 +1,5 @@
-class CScriptEvent {
-public:
-    char pad0[0x50];
-    CScriptEvent(const CScriptEvent& source);
-    CScriptEvent& operator=(const CScriptEvent& source);
-};
+#include "CScriptEvent.h"
+
 
 class ScriptVariableTable {
 public:

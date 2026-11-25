@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "../../include/ItemPossessor.h"
 #include "../../include/ItemMove.h"
 #include "../../include/CCItem.h"
@@ -24,13 +25,7 @@ extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    int type;
-    unsigned int creator;
-    char pad1[0x28];
-};
+
 
 
 // From src/Game/0x00763020_ItemPossessor_ItemPossessor.cpp

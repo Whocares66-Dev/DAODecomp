@@ -1,37 +1,9 @@
+#include "CCAreaOfEffectObject.h"
 #include "Gff4/BlockRef.h"
 namespace Gff4 {
 }
 
-class CCObject {
-public:
-    void SaveToStruct(void* structBuilder);
-};
 
-class CCAreaOfEffectObject : public CCObject {
-public:
-    char pad0[0x468];
-    float radius;
-    float width;
-    float length;
-    char pad1[0x483 - 0x474];
-    unsigned char shape;
-    char pad2[0x4a4 - 0x484];
-    int stationary;
-    char pad3[0x4ac - 0x4a8];
-    unsigned int creatorId;
-    char pad4[0x4b8 - 0x4b0];
-    unsigned int durationMs;
-    unsigned char durationType;
-    char pad5[0x4c4 - 0x4bd];
-    int placeAtOwnerPending;
-    char pad6[0x4cc - 0x4c8];
-    int areaEffectId;
-    char pad7[0x4d4 - 0x4d0];
-    int abilityId;
-    char pad8[0x4dc - 0x4d8];
-    unsigned int flags;
-    void SaveToStruct(void* saveStruct);
-};
 
 // FUNCTION: 0x007E4C70
 void CCAreaOfEffectObject::SaveToStruct(void* saveStruct)

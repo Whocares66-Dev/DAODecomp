@@ -43,7 +43,7 @@ public:
     virtual void RenderFrame(bool present);
     virtual void EndFrame(bool present);
     virtual void PresentRect(void* a, void* b, void* c, void* d, void* e);
-    virtual Renderer::Renderer* vf60();
+    virtual Renderer::Renderer* GetRenderer();
     virtual void AdvanceApplicationTime(float dt);
     virtual void SetSceneTime(double time);
     virtual void SetApplicationTimePaused(bool paused);

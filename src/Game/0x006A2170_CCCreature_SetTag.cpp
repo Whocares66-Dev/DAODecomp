@@ -1,9 +1,6 @@
 // Candidate for 0x006A2170 CCCreature::SetTag.
 
-class CCObject {
-public:
-    void SetTag(void* tag);
-};
+#include "CCObject.h"
 
 class TagAttribute {
 public:

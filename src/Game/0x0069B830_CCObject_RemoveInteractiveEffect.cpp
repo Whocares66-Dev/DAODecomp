@@ -1,12 +1,7 @@
+#include "CCObject.h"
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 
-class CCObject {
-public:
-    int pad0[0x1c];
-    EffectsHolder fx;
-    void RemoveInteractiveEffect();
-};
 
 // FUNCTION: 0x0069B830
 void CCObject::RemoveInteractiveEffect()
@@ -25,5 +20,5 @@ void CCObject::RemoveInteractiveEffect()
     m.arg = 0;
     m.flag = 0;
     v.PushBack(&m);
-    fx.RemoveMatchingEffects(&v, true);
+    RemoveMatchingEffects(&v, true);
 }

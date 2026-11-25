@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 namespace SmartData {
 class Attribute {
 public:
@@ -12,11 +13,7 @@ public:
 
 extern CVirtualMachine* g_pVirtualMachine;
 
-class CScriptEvent {
-public:
-    int pad0[8];
-    int unk20;
-};
+
 
 class CCObject {
 public:
@@ -32,6 +29,6 @@ void CCObject::RunScriptWithEvent(void* scriptEvent, void* script)
 {
     CScriptEvent* prev = currentScriptEvent;
     currentScriptEvent = (CScriptEvent*)scriptEvent;
-    g_pVirtualMachine->RunScript(script, attr4.Get(), 1, ((CScriptEvent*)scriptEvent)->unk20);
+    g_pVirtualMachine->RunScript(script, attr4.Get(), 1, ((CScriptEvent*)scriptEvent)->type);
     currentScriptEvent = prev;
 }

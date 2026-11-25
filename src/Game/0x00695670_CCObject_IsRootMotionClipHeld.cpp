@@ -1,3 +1,4 @@
+#include "CCObject.h"
 // Candidate for 0x00695670 CCObject::IsRootMotionClipHeld.
 
 class AnimBase {
@@ -35,17 +36,11 @@ public:
     virtual AnimBase* GetAnimation();
 };
 
-class CCObject {
-public:
-    int pad0[0x1C];
-    EffectsSub fx;
-    unsigned char IsRootMotionClipHeld();
-};
 
 // FUNCTION: 0x00695670
 unsigned char CCObject::IsRootMotionClipHeld()
 {
-    AnimBase* anim = fx.GetAnimation();
+    AnimBase* anim = GetAnimation();
     if (anim != 0) {
         return anim->unkC0 != 0 ? 1 : 0;
     }

@@ -1,3 +1,4 @@
+#include "CScriptEvent.h"
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 #include "Command.h"  // verified class header (tools/adopt.py)
 // Command.h does not yet declare the DWORD writer.
@@ -8,10 +9,7 @@ public:
 };
 }
 
-class CScriptEvent {
-public:
-    int WriteToResGFF(void* resGff, unsigned int structId);
-};
+
 
 #include "CGameEffect.h"
 

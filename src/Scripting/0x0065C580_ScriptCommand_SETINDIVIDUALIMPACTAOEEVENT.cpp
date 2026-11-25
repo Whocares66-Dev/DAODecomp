@@ -1,30 +1,13 @@
+#include "CScriptEvent.h"
 #include "ECBase/ECString.h"
 #include "ScriptCommand.h"
 #include <windows.h>
 
 
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4[7];
-    void SetInteger(unsigned int index, int value);
-    void SetObject(unsigned int index, unsigned int obj);
-    void SetFloat(unsigned int index, float value);
-    void SetString(unsigned int index, const ECBase::ECString* s);
-};
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    virtual ~CScriptEvent();
-    int type;
-    unsigned creator;
-    unsigned target;
-    int pad2C[9];
-};
+
+
 
 class AIMaster {
 public:
@@ -89,7 +72,7 @@ int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
         d->SetFloat(1, ((float*)location)[1]);
         d->SetFloat(0, ((float*)location)[0]);
     }
-    d->SetString(0, (const ECBase::ECString*)((char*)g_pVirtualMachine->scripts + g_pVirtualMachine->nestingLevel * 0x240));
+    d->SetString(0, (ECBase::ECString *)(const ECBase::ECString*)((char*)g_pVirtualMachine->scripts + g_pVirtualMachine->nestingLevel * 0x240));
     AIMaster* ai = g_clientExoApp->aiMaster;
     if (ai != 0) {
         int t = this->selfId;

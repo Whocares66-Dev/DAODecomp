@@ -1,15 +1,8 @@
+#include "CScriptEvent.h"
 #include "../../include/CAIEvent.h"
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-class CScriptEvent {
-public:
-    void WriteToSave(void* handle);
-    static unsigned int __cdecl DefineSaveStruct(void* context);
-    CScriptEvent();
-    virtual ~CScriptEvent();
-    int ReadFromSave(Gff4::BlockRef* saveStruct);
-    int pad[0x13];
-};
+
 
 #define AddSaveField(t, id, type) ((t)->*reinterpret_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField)))(id, type)
 

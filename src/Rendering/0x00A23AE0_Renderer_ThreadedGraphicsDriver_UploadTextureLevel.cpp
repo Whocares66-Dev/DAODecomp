@@ -1,28 +1,10 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 #include "Graphics/Texture2D.h"
 
-namespace Graphics {
-class GraphicsDriver {
-public:
-    virtual ~GraphicsDriver() {}
-};
-
-}
-
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-namespace Renderer {
-
-class ThreadedGraphicsDriver : public Graphics::GraphicsDriver {
-public:
-    virtual ~ThreadedGraphicsDriver() throw();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data);
-};
-}
 
 // FUNCTION: 0x00A23AE0
 void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data)

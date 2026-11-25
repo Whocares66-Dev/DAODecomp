@@ -1,6 +1,9 @@
 // Candidate for 0x007A3A20 CSSubActionHandler::ReactToCreatureInTheWay.
 
-#include "MovementPath.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "MovementPath.h"
+class CCCreature;
+template<> CCCreature*& ECBase::ECDynArray<CCCreature*>::operator[](unsigned int);  // out of line in the exe (0x0062F560)  // verified class header (tools/adopt.py)
 namespace SmartData {
 class Attribute {
 public:
@@ -26,15 +29,6 @@ public:
     bool IsActivePartyMember();
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int pad;
-    T* first;
-    T* last;
-    T& operator[](unsigned int index);
-};
-}
 
 class CClientExoApp {
 public:
@@ -62,8 +56,8 @@ void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature* creature, E
     static int s_reactChancePerCreature = 20;
     MovementPath* mp = creature->Movement();
     if (creature->ghost == 0 && mp != 0 && mp->inTheWayState != 3) {
-        if (list->first != 0) {
-          int count = ((int)list->last - (int)list->first) >> 2;
+        if (list->RawFirst() != 0) {
+          int count = ((int)list->RawLast() - (int)list->RawFirst()) >> 2;
           if (count >= 1) {
             CCCreature* other = list->operator[](0);
             if (other != 0 && other->ghost == 0) {
