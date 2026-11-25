@@ -1,0 +1,202 @@
+"""Index of the exe's heap allocations and what they become, by data flow (capstone).
+
+For every `call ALLOCATOR` in .text: the size (the last `push imm` before the call, found by a disassembly that syncs to
+the call), then a forward trace of the returned pointer through register moves: the first call that receives it as `this`
+(ecx) is its constructor, and the last vftable stored at offset 0 through it (an inlined constructor) is its class's.
+A constructor's own final `[this+0]` vftable store is traced the same way from its entry.
+
+Result (cached in build/out/alloc_index.pkl, keyed by the exe's size and mtime):
+  by_ctor[ctor_va] -> Counter(size), by_vft[vftable_va] -> Counter(size)
+usage: python alloc_index.py [vftable_hex ...]   (build, then print the sizes for the given vftables)"""
+import os as _os
+_HT = _os.environ.get('DAO_HEADERTOOLS', _os.path.dirname(_os.path.abspath(globals().get('__file__') or 'tools/x.py')))
+import collections, os, pickle, struct, sys
+
+import daodb  # noqa: E402
+import capstone  # noqa: E402
+from capstone import x86  # noqa: E402
+
+EXE = daodb.EXE
+ALLOCATORS = {0x00413660, 0x00419220}
+CACHE = os.path.join(daodb.REPO, 'build', 'out', 'alloc_index.pkl')
+
+exe = open(EXE, 'rb').read()
+_pe = struct.unpack_from('<I', exe, 0x3C)[0]
+_nsec = struct.unpack_from('<H', exe, _pe + 6)[0]
+_opt = struct.unpack_from('<H', exe, _pe + 20)[0]
+BASE = struct.unpack_from('<I', exe, _pe + 52)[0]
+SECS = []
+for _i in range(_nsec):
+    _o = _pe + 24 + _opt + 40 * _i
+    _name = exe[_o:_o + 8].rstrip(b'\0')
+    _vsz, _va, _rsz, _raw = struct.unpack_from('<IIII', exe, _o + 8)
+    SECS.append((_name, BASE + _va, _vsz, _raw, _rsz))
+TEXT = [s for s in SECS if s[0] == b'.text'][0]
+T0, TSZ, TRAW = TEXT[1], TEXT[2], TEXT[3]
+text = exe[TRAW:TRAW + TSZ]
+
+md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+md.detail = True
+
+
+def file_off(va):
+    for _n, s, vsz, raw, rsz in SECS:
+        if s <= va < s + min(vsz, rsz):
+            return raw + va - s
+    return None
+
+
+def is_vftable(v):
+    """a COL pointer just before v, in a data section, whose COL starts with signature 0"""
+    if T0 <= v < T0 + TSZ:
+        return False
+    o = file_off(v - 4)
+    if o is None:
+        return False
+    col = struct.unpack_from('<I', exe, o)[0]
+    oc = file_off(col)
+    return oc is not None and exe[oc:oc + 4] == b'\0\0\0\0' and T0 <= struct.unpack_from('<I', exe, file_off(v) or 0)[0] < T0 + TSZ
+
+
+def insns(va, n):
+    o = va - T0
+    if not 0 <= o < TSZ:
+        return []
+    return list(md.disasm(text[o:o + n * 8], va, n))
+
+
+def size_before(call_va):
+    """the last push imm before the call, from a disassembly that lands exactly on the call"""
+    for back in range(32, 0, -1):
+        start = call_va - back
+        o = start - T0
+        last = None
+        ok = False
+        for ins in md.disasm(text[o:o + back + 5], start):
+            if ins.address == call_va:
+                ok = True
+                break
+            if ins.address > call_va:
+                break
+            if ins.mnemonic == 'push' and ins.operands and ins.operands[0].type == x86.X86_OP_IMM:
+                last = ins.operands[0].imm & 0xFFFFFFFF
+            elif ins.mnemonic in ('call', 'ret', 'jmp'):
+                last = None
+        if ok and last is not None:
+            return last
+    return None
+
+
+REGNAME = {}
+
+
+def reg(ins, r):
+    return ins.reg_name(r)
+
+
+def trace(start_va, obj_regs, limit=60, want_call=True):
+    """follow obj (in obj_regs) forward from start_va along the fallthrough path.
+    Returns (first call target receiving obj in ecx or None, last vftable stored at [obj+0] or None)."""
+    regs = set(obj_regs)
+    last_vt = None
+    first = None
+    vt_after = None
+    for ins in insns(start_va, limit):
+        m = ins.mnemonic
+        ops = ins.operands
+        if m in ('ret', 'jmp', 'int3'):
+            break
+        if m == 'call':
+            if want_call and 'ecx' in regs:
+                if first is not None or not (ops and ops[0].type == x86.X86_OP_IMM):
+                    break  # a second call on obj (a method), or an indirect one: stop
+                first = ops[0].imm & 0xFFFFFFFF
+            regs -= {'eax', 'ecx', 'edx'}
+            if not regs:
+                break
+            continue
+        if m == 'mov' and len(ops) == 2:
+            d, s = ops
+            if d.type == x86.X86_OP_MEM and s.type == x86.X86_OP_IMM:
+                b = d.mem.base
+                if b and reg(ins, b) in regs and d.mem.index == 0 and d.mem.disp == 0 and is_vftable(s.imm & 0xFFFFFFFF):
+                    last_vt = s.imm & 0xFFFFFFFF
+                    if first is not None:
+                        vt_after = last_vt
+                continue
+            if d.type == x86.X86_OP_REG:
+                dn = reg(ins, d.reg)
+                if s.type == x86.X86_OP_REG and reg(ins, s.reg) in regs:
+                    regs.add(dn)
+                else:
+                    regs.discard(dn)
+                continue
+            continue
+        if ops and ops[0].type == x86.X86_OP_REG and m not in ('test', 'cmp', 'push'):
+            regs.discard(reg(ins, ops[0].reg))
+            if not regs:
+                break
+    if want_call:
+        return first, last_vt, vt_after
+    return None, last_vt
+
+
+_ctor_vt = {}
+
+
+def ctor_final_vt(fva):
+    if fva not in _ctor_vt:
+        _ctor_vt[fva] = trace(fva, {'ecx'}, limit=120, want_call=False)[1]
+    return _ctor_vt[fva]
+
+
+def build():
+    by_ctor = collections.defaultdict(collections.Counter)
+    by_vft = collections.defaultdict(collections.Counter)
+    by_ctor_novt = collections.defaultdict(collections.Counter)
+    i = text.find(b'\xe8')
+    while i >= 0:
+        if i + 5 <= TSZ:
+            tgt = T0 + i + 5 + struct.unpack_from('<i', text, i + 1)[0]
+            if tgt in ALLOCATORS:
+                cva = T0 + i
+                n = size_before(cva)
+                if n is not None and 0 < n < 0x100000:
+                    ctor, vt_any, vt_after = trace(cva + 5, {'eax'})
+                    vt = vt_after
+                    if ctor is not None:
+                        by_ctor[ctor][n] += 1
+                        if vt is None:
+                            vt = ctor_final_vt(ctor)
+                    if vt is None:
+                        vt = vt_any
+                    if vt is not None:
+                        by_vft[vt][n] += 1
+                    elif ctor is not None:
+                        by_ctor_novt[ctor][n] += 1
+        i = text.find(b'\xe8', i + 1)
+    return dict(by_ctor), dict(by_vft), dict(by_ctor_novt)
+
+
+def load():
+    st = os.stat(EXE)
+    key = (st.st_size, int(st.st_mtime), 5)
+    try:
+        with open(CACHE, 'rb') as f:
+            k, data = pickle.load(f)
+        if k == key:
+            return data
+    except Exception:
+        pass
+    data = build()
+    with open(CACHE, 'wb') as f:
+        pickle.dump((key, data), f)
+    return data
+
+
+if __name__ == '__main__':
+    by_ctor, by_vft, by_ctor_novt = load()
+    print('allocations resolved: %d constructors, %d vftables' % (len(by_ctor), len(by_vft)))
+    for a in sys.argv[1:]:
+        v = int(a, 16)
+        print(hex(v), dict(by_vft.get(v, {})), 'as ctor:', dict(by_ctor.get(v, {})))

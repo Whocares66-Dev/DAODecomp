@@ -20,6 +20,11 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 | `tools/recheck.py` | file earlier give-ups that match after a checker fix |
 | `tools/gitsync.py` | the pipeline's commit and push, through the user's guard |
 | `tools/daodb.py` | read-only access to what the sibling projects know (names, subsystems, signatures, structs, Ghidra facts) |
+| `tools/header_gate.py` | a header change against the exe: each changed header compiled alone, sizes against traced allocations, vftable slot counts and names against RTTI, duplicate definitions (`. <base> HEAD`) |
+| `tools/exe_class.py`, `tools/alloc_sites.py` | one class from the exe: RTTI vftable with library names, allocation sizes and their sites |
+| `tools/alloc_index.py` | every heap allocation in the exe traced (capstone) to its constructor and final vftable: the size evidence the gate uses |
+| `tools/member_witness.py` | every `[this+N]` access in a class's own functions, with width and instruction: the evidence a header member needs |
+| `tools/reach_compare.py` | a branch against master over the whole reach of the headers it changes: every function matched before and not after |
 | `src/<Subsystem>/0xADDR_Name.cpp` | matched functions, one a file, each with its own declarations |
 | `build/attempts.jsonl` | every finished attempt: model, checks, score, notes |
 | `docs/` | project reference only: toolchain, compiler knowledge, build recipes, agent procedures |
