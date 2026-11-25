@@ -4,10 +4,7 @@
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 class CAreaComponent;
 
-class CClientExoApp {
-public:
-    CGameObject* GetGameObjectById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 extern CClientExoApp* g_clientExoApp;
 

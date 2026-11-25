@@ -2,9 +2,7 @@
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 void* __cdecl operator new(unsigned int size);
 void __cdecl operator delete(void* p);
-namespace std {
 
-}
 
 
 

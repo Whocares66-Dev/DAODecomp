@@ -1,15 +1,7 @@
 #include <vector>
 namespace GraphicsStructures { class Object; }
-namespace ECBase {
-template<class T> class ECDynArray : public std::vector<T> {
-public:
-    static T s_default;
-    __forceinline T& operator[](unsigned int index) {
-        if (index < size()) return std::vector<T>::operator[](index);
-        return s_default;
-    }
-};
-}
+#include "ECBase/ECDynArray.h"
+
 class IRoomLayout {
 public:
     virtual ~IRoomLayout();
