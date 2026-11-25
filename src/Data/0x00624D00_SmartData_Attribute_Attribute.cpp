@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
@@ -9,10 +10,6 @@ public:
     ObserverInitialization(void** slot) { *slot = 0; }
 };
 
-class ObserverNotification : public Messages::Observable, private ObserverInitialization {
-public:
-    ObserverNotification() : ObserverInitialization(&observers) {}
-};
 
 class Storage {
 public:

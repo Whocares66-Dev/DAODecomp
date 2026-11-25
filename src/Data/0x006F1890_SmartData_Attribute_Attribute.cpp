@@ -1,3 +1,4 @@
+#include "SmartData/ObserverNotification.h"
 #include "SmartData/IAttribute.h"
 // Observable's legacy vector adapter is distinct from the standard container.
 #define vector ObservableVector
@@ -5,10 +6,6 @@
 #undef vector
 
 namespace SmartData {
-class ObserverNotification : public Messages::Observable {
-public:
-
-};
 
 class Storage {
 public:

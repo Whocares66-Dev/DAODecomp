@@ -1,13 +1,10 @@
+#include "SmartData/ObserverNotification.h"
 #include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
 
 
 namespace SmartData {
-class ObserverNotification : public Messages::Observable {
-public:
-
-};
 
 class Storage {
 public:
