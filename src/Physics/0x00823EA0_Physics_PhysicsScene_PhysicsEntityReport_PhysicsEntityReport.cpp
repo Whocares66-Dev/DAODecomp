@@ -1,22 +1,9 @@
-// Candidate for 0x00823EA0 Physics::PhysicsScene::PhysicsEntityReport<NxShape*>::~PhysicsEntityReport
-
-namespace std {
-template<class T> struct vector {
-    int pad[4];
-    void _Tidy() throw();
-    ~vector() throw() { _Tidy(); }
-};
-}
-
-namespace Physics {
-namespace PhysicsScene {
-class PhysicsEntityReport {
-public:
-    virtual ~PhysicsEntityReport();
-    std::vector<void*> data;
-};
-}
-}
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/PhysicsScene.h"
 
 // FUNCTION: 0x00823EA0
-Physics::PhysicsScene::PhysicsEntityReport::~PhysicsEntityReport() {}
+template<> Physics::PhysicsScene::PhysicsEntityReport<NxShape*>::~PhysicsEntityReport() {}

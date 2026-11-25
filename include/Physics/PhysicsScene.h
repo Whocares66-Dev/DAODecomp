@@ -11,7 +11,7 @@
 // loaded-actor/mesh lists and the release queues (ECDynArray's count constructor with 0: 0x00827AF0 and the other
 // ECDynArray<T>::ECDynArray(unsigned) copies in this unit), the filter stacks (a std::vector<bool>, two
 // ECDynArray<NxGroupsMask> (0x00827A70), ECDynArray<FilterOps>) and the two scratch buffers the destructor frees
-// with delete[] (+0x190, +0x198) with their counts.
+// with delete[] (+0x190, +0x198: the static physics' actor and shape user records).
 #include "Physics/IPhysicsScene.h"
 #include "Multithreading/Mutex.h"
 #include "Physics/PhysicsContactReport.h"
@@ -20,6 +20,9 @@
 #include "ECBase/ECHashMap.h"
 #include "WStringMap.h"
 #include "DefaultSet.h"
+#include "Physics/VariableSetPool.h"
+#include "Physics/ActorUserRecord.h"
+#include "Physics/ShapeUserRecord.h"
 #include <vector>
 class NxScene;
 class NxCloth;
@@ -27,6 +30,10 @@ class NxControllerManager;
 class NxActor;
 class NxTriangleMesh;
 class NxMaterial;
+template<class T> class NxUserEntityReport;
+class NxMat34;
+class NxQuat;
+class NxVec3;
 namespace Physics {
 class PhysicsActor;
 class PhysicsCloth;
@@ -37,6 +44,8 @@ class PhysicsActorPairFiltering;
 class MaterialPrototype;
 class IPhysicsVariableSet;
 class RigidBodyPrototype;
+template<class T> class PhysicsNxActorVariableSet;
+template<class T> class PhysicsNxClothVariableSet;
 // one entry of the filter-ops stack: PushFilterOps 0x0082A150 pushes its three NxFilterOp arguments. Its destructor
 // is user-declared and empty: the scene destructor frees its scratch array of them with __ehvec_dtor over the folded
 // no-op (0x005BDCF0) before operator delete
@@ -86,6 +95,23 @@ public:
     virtual bool IsStaticPhysicsLoaded();  // slot 37, 0x0082D7E0
     virtual void Step();  // slot 38, 0x0082D7F0
 
+    // The scene's entity-report callbacks, PhysicsEntityReport<T> for T = unsigned int, NxShape*, NxSweepQueryHit
+    // (vftables 0x00B2710C, 0x00B2711C, 0x00B27144, three slots each; RTTI base NxUserEntityReport<T>, which has no
+    // destructor: the destructors store the class's own vftable only).
+    template<class T>
+    class PhysicsEntityReport : public NxUserEntityReport<T> {
+    public:
+        // <NxShape*> 0x00827690, <NxSweepQueryHit> 0x008278C0, <unsigned int> 0x00827A10 (ret 4): the array with its
+        // count constructor (0), the argument at +0x14
+        explicit PhysicsEntityReport(const std::vector<unsigned int>* ignoredIds);
+        // slot 0, <NxShape*> 0x008276B0, <NxSweepQueryHit> 0x008278E0, <unsigned int> 0x0082C1D0: appends each entity
+        // whose GetObjectId is not in +0x14 (when set) to +0x04
+        virtual bool onEvent(unsigned int count, T* entities);  // NxU32
+        virtual ~PhysicsEntityReport();  // slot 1, <NxShape*> 0x00823EA0, <NxSweepQueryHit> 0x00825CE0, <unsigned int> 0x00823330
+        virtual unsigned int GetObjectId(T entity);  // slot 2, <NxShape*> 0x00820FC0, <NxSweepQueryHit> 0x00820FE0
+        ECBase::ECDynArray<T> entities;  // +0x04
+        const std::vector<unsigned int>* ignoredIds;  // +0x14: onEvent's null test and walk of it
+    };
     PhysicsScene(NxScene* scene, PhysicsWorld* world, bool enabled);  // 0x0082DA80
     bool Lock(bool wait);  // 0x00819900: the mutex, then a tail call returning PhysicsManager::Lock's result
     void Simulate();  // 0x0082CCC0
@@ -113,10 +139,16 @@ public:
     void RemoveVariableSetsOfActor(NxActor* actor);  // 0x008246C0
     void RemoveVariableSetsOfCloth(NxCloth* cloth);  // 0x008247B0
     void RecordLoadedActor(NxActor* actor);  // 0x008283A0
+    void AddDynamicActor(PhysicsActor* actor);  // 0x00826CB0: inserts into dynamicActors
+    void RemoveDynamicActor(PhysicsActor* actor);  // 0x00825CA0: find, then erase, in dynamicActors
     void RecordLoadedTriangleMesh(NxTriangleMesh* mesh);  // 0x008283D0
     void ProcessQueuedObjectReleases();  // 0x00829E90
     void ProcessQueuedClothReleases();  // 0x00829F70
     void ProcessQueuedControllerReleases();  // 0x0082A070
+    // 0x00823DE0 (ret 4; RemoveVariableSetsOfCloth 0x008247B0 calls it with ecx = this, which it does not read): the set
+    // goes back to the pool its type slot (0x20/0x1C/0x18/0x24/0x28) answers for: the static pools below, or the
+    // library's ReleaseVariableSet::s_nxUnknown16VariableSetPool
+    void ReleaseVariableSet(IPhysicsVariableSet* variableSet);
 
     // the filter every scene installs (its dynamic initialiser registers the destructor), and the timing the
     // constructor passes to NxScene::setTiming
@@ -124,6 +156,12 @@ public:
     static float s_maxTimestep;
     static int s_maxIterations;
     static bool s_accumulateTimeSteps;
+    // the pending-change pools (0x00C398E8, 0x00C39A08, 0x00C39978, 0x00C39930; each built with capacity 0x1E by its
+    // startup initialiser)
+    static VariableSetPool<PhysicsNxActorVariableSet<NxMat34> > s_nxMat34VariableSetPool;
+    static VariableSetPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
+    static VariableSetPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
+    static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
 
     Multithreading::Mutex mutex;  // +0x4
     union { void* sceneObject; NxScene* nxScene; };  // +0x24
@@ -155,9 +193,13 @@ public:
     bool promoteStaticToKinematic;  // +0x18A, slots 30-31
     bool staticPhysicsLoaded;  // +0x18B, slot 37
     unsigned int maskBufferCount;  // +0x18C
-    NxGroupsMask* maskBuffer;  // +0x190: delete[] by the destructor
+    // +0x190/+0x198: LoadStaticPhysics 0x0082B990 allocates them with new[] (__ehvec_ctor over ActorUserRecord's
+    // constructor 0x0081C470, stride 0x10, and ShapeUserRecord's 0x0081C750, stride 0xC) and fills them from the saved
+    // data; UserDataEncoder::NXU_notifyActor 0x0082A6F0 points each loaded actor's / shape's userData into them; the
+    // destructor frees them with delete[] (__ehvec_dtor over the empty destructor 0x005BDCF0)
+    ActorUserRecord* actorUserRecords;  // +0x190
     unsigned int opsBufferCount;  // +0x194
-    FilterOps* opsBuffer;  // +0x198: delete[] by the destructor
+    ShapeUserRecord* shapeUserRecords;  // +0x198
 };
 }
 // layout checks (the constructor's field writes)

@@ -1,24 +1,30 @@
-namespace std { template<class T> class vector { public: int unk0; T* first; T* last; T* end; void resize(unsigned int); void push_back(const T&); }; }
-extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase { template<class T> class ECDynArray { public:
- unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last-first); }
- T& operator[](unsigned int n) { if (!(n < size())) _invalid_parameter_noinfo(); return first[n]; }
- T* At(unsigned int n) { if (n < size()) return &(*this)[n]; return &s_default; }
- void resize(unsigned int); int unk0; T* first; T* last; T* end; static T s_default;
-}; }
-namespace Physics {
-template<class T> class PhysicsNxClothVariableSet;
-template<class T> class VariableSetPool { public: bool Grow(unsigned int); std::vector<void*> blocks; ECBase::ECDynArray<T*> records; };
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/VariableSetPool.h"
+#include "Physics/PhysicsNxClothVariableSet.h"
+
+// out of line in the exe
+template<> void std::vector<Physics::PhysicsNxClothVariableSet<float>*>::resize(size_type);
+
 // FUNCTION: 0x00828200
-template<> bool VariableSetPool<PhysicsNxClothVariableSet<float> >::Grow(unsigned int count) {
- if (count <= 1) count = 1;
- PhysicsNxClothVariableSet<float>* p = (PhysicsNxClothVariableSet<float>*)::operator new(count << 4);
- if (!p) return false;
- blocks.push_back((void*)p);
- unsigned int used = records.size();
- records.resize(used + count);
- for (unsigned int i = 0; i < count; i++, p = (PhysicsNxClothVariableSet<float>*)((char*)p + 0x10))
-  *records.At(used + i) = p;
- return true;
-}
+template<> bool Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Grow(unsigned int count)
+{
+    unsigned int n = count;
+    if (count <= 1) {
+        n = 1;
+    }
+    PhysicsNxClothVariableSet<float>* p = (PhysicsNxClothVariableSet<float>*)::operator new(n * sizeof(PhysicsNxClothVariableSet<float>));
+    if (p == 0) {
+        return false;
+    }
+    blocks.push_back(p);
+    unsigned int used = items.InlineSize();
+    items.resize(used + n);
+    for (unsigned int i = 0; i < n; ++i) {
+        items[used + i] = &p[i];
+    }
+    return true;
 }

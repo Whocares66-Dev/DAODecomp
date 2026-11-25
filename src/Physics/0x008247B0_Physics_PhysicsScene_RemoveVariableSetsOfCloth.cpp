@@ -1,71 +1,22 @@
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include "Multithreading/ScopedLock.h"  // verified class header (tools/adopt.py)
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 #ifndef WIN32
 #define WIN32
 #endif
-class NxCloth;
-
-namespace Physics {
-class IPhysicsVariableSet {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual bool vf10();
-    virtual NxCloth* vf14();
-};
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    static T s_default;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    T& operator[](unsigned int n) {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    T* At(unsigned int index) {
-        if (index < size()) {
-            return &(*this)[index];
-        }
-        return &s_default;
-    }
-    void RemoveAt(unsigned int index);
-};
-}
-
-namespace Physics {
-class PhysicsScene {
-public:
-    char pad0[4];
-    Multithreading::Mutex mutex;   // +0x04
-    char pad1[0xE0];
-    ECBase::ECDynArray<IPhysicsVariableSet*> variableSets;  // +0x104
-    void ReleaseVariableSet(IPhysicsVariableSet* variableSet);
-    void RemoveVariableSetsOfCloth(NxCloth* nxCloth);
-};
-}
+#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#include <NxPhysics.h>
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsNxClothVariableSet.h"
+#include "Multithreading/ScopedLock.h"
 
 // FUNCTION: 0x008247B0
 void Physics::PhysicsScene::RemoveVariableSetsOfCloth(NxCloth* nxCloth)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    for (int index = variableSets.size() - 1; index >= 0; --index) {
-        IPhysicsVariableSet* variableSet = *variableSets.At(index);
+    for (int index = variableSets.InlineSize() - 1; index >= 0; --index) {
+        IPhysicsVariableSet* variableSet = variableSets[index];
         if (variableSet->vf10() && variableSet->vf14() == nxCloth) {
             ReleaseVariableSet(variableSet);
-            ((ECBase::ECDynArray<unsigned int>*)&variableSets)->RemoveAt(index);
+            variableSets.RemoveAt(index);
         }
     }
 }

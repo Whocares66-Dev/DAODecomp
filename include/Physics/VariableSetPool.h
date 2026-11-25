@@ -1,23 +1,39 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Physics::VariableSetPool: verify and fix; every line is from what matched files prove.
-// sizeof 0x44 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// Physics::VariableSetPool<T>: the pool PhysicsScene's pending actor/cloth changes are taken from (the library's names
+// are per instantiation: <PhysicsNxActorVariableSet<NxMat34>>, <...<NxQuat>>, <...<NxVec3>>,
+// <PhysicsNxActorVariableSet_Unknown16>, <PhysicsNxClothVariableSet<float>>; the statics
+// PhysicsScene::s_nx*VariableSetPool and ReleaseVariableSet's local s_nxUnknown16VariableSetPool). 0x44 bytes: the
+// statics are 0x48 apart and s_nxQuatVariableSetPool 0x00C39A08 is 0x44 bytes before the next static.
+// - constructor (<NxMat34> 0x0082BE50, <NxQuat> 0x0082BF30, <NxVec3> 0x0082BFE0, <Unknown16> 0x0082C090, <cloth>
+//   0x0082C120): both arrays with the count constructor (0), the count 0, the mutex (false, 0), then Grow(capacity)
+//   when the capacity is not 0;
+// - Grow (<NxMat34> 0x00827C50 ...): one block of max(count, 1) sets from operator new, its address appended to
+//   +0x00, the array at +0x10 resized and filled with the new sets' addresses (out-of-range slots read
+//   ECDynArray<PhysicsNxActorVariableSet<NxMat34>*>::s_default 0x00C39A5C);
+// - Allocate (<NxMat34> 0x00827D10) under the mutex: the set at index count, count + 1, growing when all are in use;
+// - Release (<NxMat34> 0x00823460) under the mutex: IndexOf in +0x10; a set below count is destroyed, swapped with
+//   the last one in use, count - 1;
+// - ReleaseAll (<NxMat34> 0x00823B90): Release on each of the first count slots, then count = 0;
+// - destructor (<NxMat34> 0x008240A0): ReleaseAll, then operator delete on each block of +0x00 (out-of-range slots
+//   read ECDynArray<void*>::s_default).
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
-#include <vector>
 #include <stddef.h>
 
 namespace Physics {
+template<class T>
 class VariableSetPool {
 public:
+    explicit VariableSetPool(unsigned int capacity);
+    ~VariableSetPool();
+    bool Grow(unsigned int count);
+    T* Allocate();
+    void Release(T** item);
+    void ReleaseAll();
 
-    std::vector<void*> unk00;  // +0x0
-    std::vector<unsigned int> unk10;  // +0x10
-    unsigned int unk20;  // +0x20
-    Multithreading::Mutex mutex24;  // +0x24
+    ECBase::ECDynArray<void*> blocks;  // +0x00: the blocks Grow allocated
+    ECBase::ECDynArray<T*> items;      // +0x10: every set; the first `count` are in use
+    unsigned int count;                // +0x20
+    Multithreading::Mutex mutex;       // +0x24
 };
 }
-typedef char Physics__VariableSetPool_off_unk00[offsetof(Physics::VariableSetPool, unk00) == 0x0 ? 1 : -1];
-typedef char Physics__VariableSetPool_off_unk10[offsetof(Physics::VariableSetPool, unk10) == 0x10 ? 1 : -1];
-typedef char Physics__VariableSetPool_off_unk20[offsetof(Physics::VariableSetPool, unk20) == 0x20 ? 1 : -1];
-typedef char Physics__VariableSetPool_off_mutex24[offsetof(Physics::VariableSetPool, mutex24) == 0x24 ? 1 : -1];
-typedef char Physics__VariableSetPool_size[sizeof(Physics::VariableSetPool) == 0x44 ? 1 : -1];
