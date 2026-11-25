@@ -35,7 +35,7 @@ void AlertPool::Release(void** alert)
         return;
     if (idx >= count)
         return;
-    ((Alert*)*alert)->vf10(0);
+    ((Alert*)*alert)->~Alert();
     count = count - 1;
     *freeList.GetOrDefault(idx) = *freeList.GetOrDefault(count);
     *freeList.GetOrDefault(count) = (Alert*)*alert;

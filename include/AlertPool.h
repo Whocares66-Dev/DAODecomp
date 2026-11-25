@@ -6,7 +6,7 @@
 #pragma pop_macro("RegisterClass")
 #pragma pop_macro("GetClassInfo")
 #include "ECBase/ECDynArray.h"
-class Alert { public: Alert(); virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(int); };
+#include "Alert.h"
 
 // The alert records: blocks of 0x180-byte Alerts (items), the records handed out (freeList, the first count in use),
 // guarded by a mutex; both are ECDynArrays (the constructor 0x00629430 builds them with the count constructor).
