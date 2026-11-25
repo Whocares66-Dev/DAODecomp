@@ -1,7 +1,5 @@
-class CNetLayerWindow {
-public:
-    static int __stdcall IsInWrappedRange(unsigned int lo, unsigned int x, unsigned int hi);
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A418C0
 int __stdcall CNetLayerWindow::IsInWrappedRange(unsigned int lo, unsigned int x, unsigned int hi)

@@ -20,26 +20,10 @@ typedef ResRef AreaListResRef;
 #include "GameModeLoadingData.h"
 
 // The path and sync headers describe different partial views of these helper types.
-#define Vector3 PathVector3
-#define vector PathRouteVector
 #include "MovementPath.h"
-#undef vector
-#undef Vector3
-#define Vector3 SyncVector3
 #define CCCreature SyncCreatureView
 #include "SyncAlign.h"
 #undef CCCreature
-#undef Vector3
-
-class Vector3 {
-public:
-    float x,y,z,w;
-    static float* __cdecl UnitX();
-    static float* __cdecl UnitZ();
-    static void __cdecl RotateAboutAxis(void *out, void *v, void *axis, float angle);
-    static void* __cdecl Scale3(void *out, const float *v, float s);
-    static void* __cdecl Normalized(void *out, void *v);
-};
 
 int __cdecl RandomSymmetric(int n);
 
@@ -50,7 +34,7 @@ class CCPlaceable {
 public:
     void* GetNearestPointInList(void *out, void *pos);
     int pad0[0x120 / 4];
-    Vector3 position;
+    Math::Vector4f position;
 };
 
 class CCPlayer {
@@ -93,8 +77,11 @@ public:
     char pad8[0x14 - 0x8];
     unsigned char type;
     char pad15[0x120 - 0x15];
-    Vector3 position;
-    Vector3 orientation;
+    // The embedded vectors are four-byte aligned in the object's packed ABI.
+    struct VectorStorage {
+        float x, y, z, w;
+        __forceinline Math::Vector4f* operator&() { return reinterpret_cast<Math::Vector4f*>(this); }
+    } position, orientation;
     class CCArea* Area();
     void SetPosition(void *position, bool force);
     void SetOrientation(const void *v);
@@ -183,7 +170,7 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
         v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
-        fv = *(__m128*)Vector3::Normalized(normalOut, &v.d);
+        fv = *(__m128*)Vector3::Normalized((Vector3*)normalOut, (const Vector3*)&v.d);
             goto Store;
         case 13:
             *(__m128*)&v.pos = *(__m128*)&target->position;
@@ -194,7 +181,7 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
                 CCPlaceable* pl = target->vf24();
                 *(__m128*)&v.pos = *(__m128*)pl->GetNearestPointInList(&v.nearest, &pl->position);
                 *(__m128*)&v.d = _mm_sub_ps(*(__m128*)&pl->position, *(__m128*)&v.pos);
-                void* normalized = Vector3::Normalized(&v.normalPlaceable, &v.d);
+                void* normalized = Vector3::Normalized((Vector3*)&v.normalPlaceable, (const Vector3*)&v.d);
                 _ReadWriteBarrier();
                 fv = *(__m128*)normalized;
             }
@@ -208,7 +195,7 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
                     goto Store;
                 }
                 float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
-                Vector3::RotateAboutAxis(&v.d, Vector3::UnitX(), Vector3::UnitZ(), angle);
+                Vector3::RotateAboutAxis((Vector3*)&v.d, Vector3::UnitX(), Vector3::UnitZ(), angle);
                 float ts = target->vf9C();
                 float s = creature->vf9C() + ts;
                 lhs = *(__m128*)Vector3::Scale3(&v.scaleCreature, &v.d.x, s);
@@ -220,7 +207,7 @@ int CSSubActionHandler::JumpToObject(void *subAction, Owner *owner)
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
         v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
-        fv = *(__m128*)Vector3::Normalized(normalOut, &v.d);
+        fv = *(__m128*)Vector3::Normalized((Vector3*)normalOut, (const Vector3*)&v.d);
     Store:
         *(__m128*)&v.facing = fv;
     Area:

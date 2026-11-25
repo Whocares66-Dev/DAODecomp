@@ -7,8 +7,10 @@
 #include "ECBase/ECDynArray.h"
 #include "MovementController.h"
 #include "AttackRecordList.h"
+#include "SoundEmitter.h"
 
 class MovementPath;
+class CCCreatureAppearance;
 struct MovementUpdate;
 namespace Physics { class PhysicsControllerCapsule; }
 
@@ -61,6 +63,13 @@ public:
     void DropWalk();                          // 0x006A2A20
     bool IsControlled();                      // 0x006A7D30
     void UpdateController(float dt, MovementUpdate* update);
+    void UpdateSoundEmitters(float elapsed);  // 0x006AA4D0
+    void UpdateVegetationSound(const float* position);
+    void DestroyPhysicsController();          // 0x0069EDC0
+    void SetEquippedItemsEffectsActive(bool active);  // 0x006A00D0
+    void ResetRootMotion();                   // 0x006A2150 (RootMotion::Reset on the animation's root motion)
+    void ReattachAreasOfEffect(Math::Vector4f* position, int count);  // 0x006B3070
+    virtual void RemoveFromArea();            // override of CCObject's, 0x006B6E60
     void UpdateMovement(float dt);            // 0x006BB890
     CastRecord* GetCastRecord();              // 0x006A0180
 
@@ -74,11 +83,22 @@ public:
     float controllerRadius;                 // +0x77C
     float controllerHeight;                 // +0x780
     float controllerCenterY;                // +0x784
-    char pad_788[0xA30 - 0x788];
+    char pad_788[0x7B0 - 0x788];
+    CCCreatureAppearance* creatureAppearance;  // +0x7B0 (UpdateSoundEmitters 0x006AA4D0 tests it)
+    char pad_7B4[0x870 - 0x7B4];
+    SoundEmitter soundEmitter;              // +0x870 (UpdateSoundEmitters 0x006AA4D0)
+    SoundEmitter soundEmitter2;             // +0x8D0
+    char pad_930[0xA04 - 0x930];
+    float soundUpdateTimer;                 // +0xA04
+    char pad_A08[0xA30 - 0xA08];
     MovementController movementController;  // +0xA30
     char pad_B30[0xB54 - 0xB30];
     AttackRecordList attackRecords;         // +0xB54 (GetCastRecord 0x006A0180: ecx = this + 0xB54)
-    char pad_B60[0xC90 - 0xB60];
+    char pad_B60[0xB6C - 0xB60];
+    unsigned char surfaceSoundRow;          // +0xB6C
+    char pad_B6D[0xB98 - 0xB6D];
+    ECBase::ECDynArray<unsigned int> owned;  // +0xB98: ids of the area-of-effect objects the creature owns (RemoveFromArea 0x006B6E60)
+    char pad_BA8[0xC90 - 0xBA8];
     int ghost;                              // +0xC90
     char pad_C94[0xD20 - 0xC94];            // own members (structs.csv), not yet declared
 };

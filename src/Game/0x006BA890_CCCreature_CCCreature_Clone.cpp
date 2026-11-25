@@ -1,6 +1,24 @@
 // Reconstructed default initialization used by the clone constructor.
 #include "ItemPossessor.h"
-#include "MeleeRings.h"  // verified class header (tools/adopt.py)
+// MeleeRings.h pulls in the real <vector>/<string>, which this file's stand-in std::wstring cannot share (left to convert,
+// dev/2026-11-24-class-Movement.md): only the member's size and its two special members are used.
+// The std::list/vector views MeleeRing.h used to carry (this file is built on them; left to convert).
+#include <string.h>
+#include <xutility>
+namespace std {
+template<class T> struct list { int pad[4]; list(int); ~list() throw(); void push_back(const T&); void _Tidy() throw(); template<class U> void ListRemoveValue(U*); };
+template<class T> class vector { public:
+    vector(unsigned int); void _Tidy() throw(); ~vector() { _Tidy(); }
+    void push_back(const T&); void push_back(T&);
+    int allocator; T *first,*last,*end;
+    unsigned size() const;
+    __forceinline unsigned _Size() const { return first == 0 ? 0 : last-first; }
+    __forceinline T& operator[](unsigned i) { if(i>=_Size()) _invalid_parameter_noinfo(); return first[i]; }
+    void resize(unsigned); void resize(unsigned,T);
+    void clear() { T* l=last; if (first>l) _invalid_parameter_noinfo(); T* f=first; if (f>last) _invalid_parameter_noinfo(); if (f!=l) { int n=last-l; T* p=f+n; if (n>0) memmove_s(f,n*sizeof(T),l,n*sizeof(T)); last=p; } }
+};
+}
+class MeleeRings { public: int pad[4]; MeleeRings(); ~MeleeRings(); };
 #undef RegisterClass
 extern unsigned char DAT_00B593FC;
 class CCCreature; class CCCreatureStats; class PortraitProperties; class CCreatureAttribute;

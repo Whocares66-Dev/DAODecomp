@@ -1,3 +1,4 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 // Candidate for 0x00A223A0 ::Renderer::ThreadedGraphicsDriver::DestroyViewport.
 
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
@@ -8,25 +9,10 @@ unsigned int GetCurrentThreadId();
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile* addend);
 
 #include "Eclipse/IGraphicsInternal.h"
-extern unsigned int g_renderThreadId;
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-namespace Renderer {
-
-
-
-class ThreadedGraphicsDriver {
-public:
-    virtual void slot0();
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void DestroyViewport(void* viewport);
-};
-
-}
-
 // FUNCTION: 0x00A223A0
-void ::Renderer::ThreadedGraphicsDriver::DestroyViewport(void* viewport)
+void ::Renderer::ThreadedGraphicsDriver::DestroyViewport(Graphics::IViewport* viewport)
 {
     typedef void (__thiscall *SlotFn)(void*, void*);
     if (Multithreading::GetCurrentThreadId() == g_renderThreadId) {

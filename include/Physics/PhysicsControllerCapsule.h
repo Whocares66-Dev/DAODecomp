@@ -2,7 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include <Multithreading/Mutex.h>
 namespace Physics { class PhysicsScene; }  // Physics/PhysicsScene.h: a pointer here; the units that call it include it
-namespace Stub { class Dword4 { public: void SetDword_0x4(void*); void* GetDword_0x4(); }; }
+#include "Stub.h"
 struct SetMaskArgs {
     unsigned int w0;
     unsigned int w1;
@@ -116,7 +116,7 @@ public:
 namespace Physics {
 class IPhysicsController : public Graphics::IMemoryFootprint {};
 class IPhysicsControllerCapsule : public IPhysicsController {};
-class Holder { public: int unk00; Stub::Dword4 sub; };
+class Holder { public: int unk00; Stub sub; };
 class ActorUserData { public: int unk00; void* userData; };
 class IPhysicsActor { public:
 virtual void vf00();

@@ -13,12 +13,8 @@ public:
 };
 }
 
-class CNetLayerWindow {
-public:
-    CNetLayerWindow();
-    ~CNetLayerWindow();
-    int pad[0x950 / 4];
-};
+#include "CNetLayerWindow.h"
+
 
 
 // keeps its own CNetLayer: DIFFERS 0x00a35520 CNetLayer::CNetLayer  (264 bytes, original 281)

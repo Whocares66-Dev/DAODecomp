@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 // CCArea: a loaded area (level). The one definition of the class.
 //
 // From the exe: RTTI bases and offsets CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC, SmartData::SmartObject
@@ -26,6 +27,7 @@
 
 class IKDNode;
 class CCObject;
+class MovementPath;
 
 class OnMinimapScaleChangedMessage;
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject {
@@ -53,6 +55,10 @@ public:
 
     void RemoveFromCreatureTree(void* creature);                          // 0x0067D0F0
     void RestoreStateOnObjects();                                         // 0x0067C0D0
+    void GetReverbPresetAtPoint(float* point, ECBase::ECString* outName);  // reverb preset name at a point (0x006AA4D0 calls it)
+    // CCCreature::SnapToGround 0x006B1790: a free spot near pos along dir / a safe location around position
+    int NearestFree(const Math::Vector4f* pos, const Math::Vector4f* dir, float radius, MovementPath* path, int reachable, Math::Vector4f* out);
+    int GetSafeLocation(const Math::Vector4f* position, float maxRadius, MovementPath* path, int reachable, Math::Vector4f* out, bool snap, int creatureCheck, float minRadius);
     void RemoveObject(unsigned int objectId);                             // 0x0068B050
 
     char pad12C[0x584 - 0x12C];

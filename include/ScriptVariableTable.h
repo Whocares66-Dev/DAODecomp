@@ -30,7 +30,7 @@ class ScriptVariableTable {
 public:
     ScriptVariableTable();                                                         // 0x00703D80
     ~ScriptVariableTable();                                                        // 0x00703480
-    void CreateVariable(void* name, unsigned char type);                           // 0x00703A00
+    ScriptVariable* CreateVariable(void* name, unsigned char type);                           // 0x00703A00
     void CopyFrom(void* source);                                                   // 0x00705760
     ScriptVariable* FindVariable(ScriptVariableKey* key, unsigned char variableType);  // 0x00702D50
     ScriptVariable* FindOrCreateVariable(void* name, int type, int create);        // 0x00703BF0

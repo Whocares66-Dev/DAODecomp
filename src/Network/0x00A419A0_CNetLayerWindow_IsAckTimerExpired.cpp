@@ -1,12 +1,7 @@
 // Candidate for 0x00A419A0 CNetLayerWindow::IsAckTimerExpired.
 
-class CNetLayerWindow {
-public:
-    int pad0[17];
-    unsigned int unk44;
-    int unk48;
-    int IsAckTimerExpired(unsigned int now);
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A419A0
 int CNetLayerWindow::IsAckTimerExpired(unsigned int now)

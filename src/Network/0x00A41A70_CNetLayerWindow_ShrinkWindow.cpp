@@ -1,30 +1,5 @@
-class CNetLayerWindow {
-public:
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    unsigned int unk18;
-    unsigned int unk1C;
-    unsigned int unk20;
-    int pad24[(0x64 - 0x24) / 4];
-    unsigned short a64[16];
-    unsigned int b84[16];
-    unsigned int bc4[16];
-    unsigned short d104[16];
-    unsigned int e124[16];
-    int pad164[(0x92c - 0x164) / 4];
-    unsigned int unk92C;
-    unsigned int unk930;
-    unsigned int unk934;
-    unsigned int unk938;
-    unsigned int unk93C;
-    unsigned int unk940;
-    unsigned int unk944;
-    void ShrinkWindow();
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A41A70
 void CNetLayerWindow::ShrinkWindow()

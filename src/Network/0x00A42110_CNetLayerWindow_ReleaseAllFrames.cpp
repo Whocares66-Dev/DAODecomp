@@ -18,26 +18,8 @@ int __cdecl inflateEnd(void* strm);
 
 
 
-class CNetLayerWindow {
-public:
-    int unk0;
-    CNetLayer* layer;
-    int pad8[(0x64 - 0x8) / 4];
-    unsigned short a64[16];
-    unsigned int b84[16];
-    unsigned int bc4[16];
-    unsigned short d104[16];
-    unsigned int e124[16];
-    CNetLayerIdQueue primaryQueue;
-    CNetLayerIdQueue secondaryQueue;
-    CNetLayerIdQueue unk184;
-    CNetLayerIdQueue unk194;
-    int pad1A4[(0x948 - 0x1A4) / 4];
-    ZStream* deflStream;
-    ZStream* inflStream;
-    void Reset(void* netLayer);
-    void ReleaseAllFrames();
-};
+#include "CNetLayerWindow.h"
+
 
 // FUNCTION: 0x00A42110
 void CNetLayerWindow::ReleaseAllFrames()
