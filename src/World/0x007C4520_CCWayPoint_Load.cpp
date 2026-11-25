@@ -37,14 +37,7 @@ public:
     virtual void s5(); virtual void s6(); virtual void s7(); virtual void s8(); virtual void NotifyObservers();
     void* GetAddress_0xC();
 };
-class CCObject : public CGameObject {
-public:
-    int ReadFields(CResGFF*, unsigned int*, unsigned int);
-    void LoadFromStruct(Gff4::BlockRef*);
-    int pad18[(0xb8-0x18)/4];
-    ECBase::ECString tagText;
-    int padD4[(0x440-0xd4)/4];
-};
+#include "CCObject.h"
 class CCWayPoint : public CCObject {
 public:
     int hasMapNote;

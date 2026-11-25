@@ -4,10 +4,7 @@
 #include "Gff4/TypeWord.h"  // verified class header (tools/adopt.py)
 #include "Gff4/Template.h"  // verified class header (tools/adopt.py)
 
-class CCObject {
-public:
-    static void SaveSchema_Immortal(Gff4::Template* builder, int unused);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0069B720
 void CCObject::SaveSchema_Immortal(Gff4::Template* builder, int unused)

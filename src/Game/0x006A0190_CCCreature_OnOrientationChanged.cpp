@@ -1,10 +1,7 @@
 // Candidate for 0x006A0190 CCCreature::OnOrientationChanged. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class CCObject {
-public:
-    void OnOrientationChanged();  // 0x006955C0
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {
 public:

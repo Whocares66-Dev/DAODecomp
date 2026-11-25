@@ -11,11 +11,7 @@ public:
     static unsigned __int64 Microseconds();
 };
 
-class CCObject {
-public:
-    void UpdateRoom();
-    void StepCommands(int lo, int hi);
-};
+#include "CCObject.h"
 
 class Sub {
 public:

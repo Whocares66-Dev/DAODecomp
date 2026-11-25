@@ -3,10 +3,7 @@ public:
     void* GetObjectById(unsigned int id);
 };
 
-class CCObject {
-public:
-    int ForScript_IsDead();
-};
+#include "CCObject.h"
 
 extern CClientExoApp* g_clientExoApp;
 

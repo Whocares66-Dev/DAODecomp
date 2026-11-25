@@ -19,10 +19,7 @@ public:
 
 
 
-class CCObject {
-public:
-    int GetCurrentCommand();
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {
 public:

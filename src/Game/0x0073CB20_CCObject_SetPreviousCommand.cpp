@@ -23,12 +23,7 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
-class CCObject {
-public:
-    int pad0[0xB2];
-    Command* previousCommand;
-    void SetPreviousCommand(void* command);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0073CB20
 void CCObject::SetPreviousCommand(void* command)

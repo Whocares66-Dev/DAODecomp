@@ -6,12 +6,7 @@ public:
     int firstCommand;
 };
 
-class CCObject {
-public:
-    char pad0[0x2DC];
-    CurrentActionQueue* currentActionQueue; // 0x2DC
-    int GetCurrentCommand();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x0073C5F0
 int CCObject::GetCurrentCommand()

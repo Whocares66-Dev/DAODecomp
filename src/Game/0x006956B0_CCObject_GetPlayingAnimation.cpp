@@ -6,12 +6,7 @@ public:
     int currentAnimId;
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    int GetPlayingAnimation();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x006956B0
 int CCObject::GetPlayingAnimation()

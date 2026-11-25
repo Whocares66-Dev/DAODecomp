@@ -3,12 +3,7 @@ public:
     int GetNodeLengthById(int id);
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    int AnimationLength(int id);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00694E50
 int CCObject::AnimationLength(int id)

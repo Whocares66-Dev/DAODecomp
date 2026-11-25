@@ -1,11 +1,6 @@
-class CCObject {
-public:
-    char pad0[0x3cc];
-    float unk3CC;
-    float GetInteractionRadius();
-};
+#include "CCObject.h"
 // FUNCTION: 0x006953D0
 float CCObject::GetInteractionRadius()
 {
-    return unk3CC;
+    return interactionRadius;
 }

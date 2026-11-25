@@ -2,11 +2,7 @@
 // Candidate for 0x006983A0 CCObject::UnregisterEventListener.
 
 
-class CCObject {
-public:
-    void* FindEventEntry(int eventType);
-    void UnregisterEventListener(unsigned int listenerId, int eventType);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x006983A0
 void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)

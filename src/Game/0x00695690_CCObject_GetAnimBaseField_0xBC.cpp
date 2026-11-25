@@ -6,12 +6,7 @@ public:
     int rootMotionClipTimeMs;
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    int GetAnimBaseField_0xBC();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00695690
 int CCObject::GetAnimBaseField_0xBC()

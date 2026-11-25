@@ -8,10 +8,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCObject {
-public:
-    void* GetObjectById(unsigned int objectId);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00695C80
 void* CCObject::GetObjectById(unsigned int objectId)

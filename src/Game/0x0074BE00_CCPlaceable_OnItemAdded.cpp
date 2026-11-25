@@ -15,10 +15,7 @@ public:
     virtual void vf24();
 };
 
-class CCObject {
-public:
-    void SetObjectInteractive(bool on);
-};
+#include "CCObject.h"
 
 // this is the ItemPossessor subobject of a CCPlaceable (at +0x440 from the object start)
 // keeps its own CCPlaceable: C2259 'ItemPossessor' : cannot instantiate abstract class

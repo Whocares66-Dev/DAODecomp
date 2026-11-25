@@ -1,3 +1,4 @@
+#include "CCObject.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x00696D20 CCObject::OnAnimEventGameSpeed.
 
@@ -5,11 +6,6 @@
 
 
 namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
 }
 
 class CClientExoApp {
@@ -20,12 +16,6 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCObject {
-public:
-    virtual void vf00();
-    SmartData::Attribute field_0x4;
-    unsigned char OnAnimEventGameSpeed(void* eventRecord);
-};
 
 // FUNCTION: 0x00696D20
 unsigned char CCObject::OnAnimEventGameSpeed(void* eventRecord)
@@ -34,7 +24,7 @@ unsigned char CCObject::OnAnimEventGameSpeed(void* eventRecord)
     ECBase::ECString name(*(const wchar_t**)((char*)eventRecord + 0x1c));
     float scale = ((ECBase::ECString*)&name)->WideToFloat();
     if (scale > 0.0f) {
-        unsigned int id = field_0x4.Get();
+        unsigned int id = CGameObject_data.Get();
         g_clientExoApp->SetTimeScale(scale, s_rampSeconds, id);
     }
     return 1;

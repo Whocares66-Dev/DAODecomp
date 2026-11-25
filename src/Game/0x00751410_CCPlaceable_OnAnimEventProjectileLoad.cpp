@@ -28,16 +28,12 @@ __forceinline CCItem* IteratorCurrent(ItemIteratorHandle& it) {
 __forceinline void IteratorNext(ItemIteratorHandle& it) {
     if (it.handle) ((ItemIteratorImpl*)it.handle)->Next();
 }
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-    int pad[1];
-};
+#include "ScriptVariableTable.h"
 class CCItem {
 public:
     int pad0[0x2e0/4];
     ScriptVariableTable scriptVariables;
-    char pad1[0x464 - 0x2e4];
+    char pad1[0x464 - 0x3B4];
     unsigned short baseItem;
     __forceinline unsigned short GetBaseItem() const { return baseItem; }
 };

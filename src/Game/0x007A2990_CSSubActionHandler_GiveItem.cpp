@@ -27,24 +27,7 @@ public:
     virtual ItemPossessor *GetPossessor();
 };
 
-class CCObject {
-public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual ItemPossessor *GetPossessor();
-    int ForScript_IsDead();
-};
+#include "CCObject.h"
 
 class CClientExoApp {
 public:

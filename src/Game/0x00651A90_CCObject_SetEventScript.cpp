@@ -3,13 +3,7 @@
 
 
 
-class CCObject {
-public:
-    int pad0[0x9B];
-    ECBase::ECString eventScriptName;
-    unsigned char eventScriptSet;
-    void SetEventScript(void* name);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00651A90
 void CCObject::SetEventScript(void* name)

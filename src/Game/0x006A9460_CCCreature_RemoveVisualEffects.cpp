@@ -1,9 +1,6 @@
 // Candidate for 0x006A9460 CCCreature::RemoveVisualEffects. Check: python tools/daocheck.py <this file>
 
-class CCObject {
-public:
-    void RemoveVisualEffects();
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {
 public:

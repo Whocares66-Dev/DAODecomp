@@ -6,10 +6,7 @@ namespace World {
 float __cdecl DistanceToCamera(void* object);
 }
 
-class CCObject {
-public:
-    bool IsWithinCameraRange();
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00694DF0
 bool CCObject::IsWithinCameraRange()

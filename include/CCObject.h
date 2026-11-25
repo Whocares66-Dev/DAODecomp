@@ -5,8 +5,25 @@
 #include "SEffectsHolder.h"
 #include "Math/Vector4f.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/ExternalStorage.h"
+#include "TlkString.h"
+#include "Quaternion.h"
+#include "ResRef.h"
+#include "ScriptVariableTable.h"
+#include "Core/ListQueue.h"
 #include <stddef.h>
 #include <list>
+#include <set>
+#include <vector>
+class AnimBase;
+class AnimationRequest;
+class EffectList;
+class CRoom;
+class CurrentActionQueue;
+class EventListenerEntry;
+class CCommand;
+namespace Gff4 { class Template; }
 class CCCreature;
 class CCArea;
 class SubActionProgress;
@@ -87,7 +104,7 @@ public:
     virtual void SetMaxHealth(int value);
     virtual void ForScript_SetLocName(void* locName);
     virtual void SetShownInRoom(unsigned char on);
-    virtual unsigned char GetShownInRoom();
+    virtual bool GetShownInRoom();
     virtual  void SetVisible(/* signature not read: see the disassembly */);
     virtual void SetActive(unsigned char active);
     virtual unsigned char SetModelLodLevel(int level);
@@ -123,7 +140,7 @@ public:
     virtual void AppendModelObjects(void*outVector);
     void SetModelRoom();                                           // 0x006951A0
     void UpdateGlow();                                             // 0x006965E0
-    int IsEventEnabled(unsigned int key);                          // 0x00698490
+    bool IsEventEnabled(unsigned int key);                          // 0x00698490
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);
@@ -146,32 +163,222 @@ public:
     static void __cdecl SaveSchema_TemplateResRef(void* builder, int unused);     // 0x0069B6A0
     static void __cdecl SaveSchema_Orientation(void* builder, int unused);        // 0x0069B6C0
     static void __cdecl SaveSchema_Active(void* builder, int unused);             // 0x0069B6E0
-    char padBases[0xB8 - sizeof(CGameObject) - sizeof(SmartData::SmartObject) - sizeof(SEffectsHolder)];
+    // methods of the matched units (the signatures their files compile with)
+    static int __stdcall AddApproachRangedSubAction(void* owner, unsigned int targetId, int flag1, float f0, float f1, int unused, int front);  // 0x007A1BD0
+    void AddAttachedObject(unsigned int objectId);                 // 0x00698C70
+    int QueueCommand(CCommand* arg, int where, int param3);        // 0x0073CD10
+    static int __stdcall AddMoveToLocationSubAction(void* object, void* position, unsigned char flag, float value, int a, int b);  // 0x007A1B00
+    void AddSubAction(int a, int b, int front, unsigned char c, int d);  // 0x0073D4D0
+    static int __stdcall AddSubAction41(CCObject* owner, unsigned int targetId, float distance, int value, int front);  // 0x007A1D70
+    static int __stdcall AddWaitSubAction(void* owner, int delayMs, int front);  // 0x007A1CC0
+    int AnimationLength(int id);                                   // 0x00694E50
+    bool ApplyFade(bool force);                                    // 0x00695080
+    unsigned char BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName);  // 0x006976B0
+    void ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4);  // 0x0073C730
+    void ClearModelStateMasks();                                   // 0x00696AB0
+    void DebugTraceByTag(int a, const ECBase::ECString& tag, const ECBase::ECString& c);  // 0x00695620
+    void DeliverEventScript(CScriptEvent*& ev, ECBase::ECString* name);  // 0x006985F0
+    void DispatchAnimationEvents(bool soundOnly);                  // 0x0069A600
+    EventListenerEntry* FindEventEntry(int eventType);             // 0x00697350
+    int FindNearestByTag(ECBase::ECString* tag, unsigned char includeInactive, float maxDistance, unsigned char* found);  // 0x006973B0
+    void ForScript_ClearAllCommands(int param_1, int param_2);     // 0x0073C930
+    int ForScript_IsDead();                                        // 0x00695300
+    void ForScript_RemoveCommand(short commandId);                 // 0x0073C9E0
+    void ForScript_RemoveCommandByIndex(unsigned short param_1);   // 0x0073CA90
+    float GetAppliedFade();                                        // 0x00695140
+    int GetCommandByIndex(unsigned short param_1);                 // 0x0073C6D0
+    int GetCurrentCommand();                                       // 0x0073C5F0
+    int GetCurrentCommandType();                                   // 0x0073C600
+    float GetFadeTargetAlpha();                                    // 0x00695A60
+    float GetInteractionRadius();                                  // 0x006953D0
+    void* GetNameText();                                           // 0x00640310
+    int GetPlayingAnimation();                                     // 0x006956B0
+    int GetPreviousCommand();                                      // 0x0073C5E0
+    unsigned int GetUnavailableLevels();                           // 0x00695240
+    bool HasAnimation(int id);                                     // 0x00694E70
+    unsigned char HasAnimationModel();                             // 0x00694FC0
+    unsigned char HasCommandOfType(int type);                      // 0x0073C650
+    int IsAnimationActive(int row);                                // 0x00694E20
+    void LinkSubAction(void* subAction, int front);                // 0x0073CF20
+    unsigned int ListPopFront();                                   // 0x00698460
+    void MoveLinkedObjects();                                      // 0x006969F0
+    static float PersonalSpaces(int* param_1, int* param_2);       // 0x00695320
+    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, void* name1, void* name2, int rootMotion);  // 0x006958F0
+    void PlayOverlayAnimation(int animId, unsigned char force, float blend);  // 0x00696B50
+    void QueueExecuteEffect(CGameEffect* param_1);                 // 0x00695F20
+    int QueueJumpToLocation(void* position, int area, int flag, int a4, int a5);  // 0x0073D080
+    void QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag);  // 0x0069A6E0
+    int QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7);  // 0x0073D000
+    void QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag);  // 0x0069A740
+    int QueuePlayAnimation(void* block, int a2, int a3, int a4);   // 0x0073D150
+    void RemoveAttachedObject(unsigned int objectId);              // 0x006983D0
+    void RemoveInteractiveEffect();                                // 0x0069B830
+    void ResetFade();                                              // 0x006951D0
+    void RestoreLodState();                                        // 0x006952C0
+    void ResumeEffects();                                          // 0x006978F0
+    int RunCurrentCommand(int a, int b, unsigned int dt);          // 0x0073CB60
+    void RunScriptWithEvent(void* scriptEvent, void* script);      // 0x00697310
+    void SaveLodState();                                           // 0x006952A0
+    static void __cdecl SaveSchema_EffectList(void* schema, void* builder);  // 0x00695290
+    static void SaveSchema_Immortal(Gff4::Template* builder, int unused);    // 0x0069B720
+    static void SaveSchema_InteractionRadius(void* builder, int unused);     // 0x0069B700
+    static void SaveSchema_IsPlotGiver(Gff4::Template* builder, int unused); // 0x0069B760
+    static void SaveSchema_Plot(void* builder, int unused);        // 0x0069B740
+    void SetEventEnabled(int event, int enable);                   // 0x00698C00
+    void SetEventScript(void* name);                               // 0x00651A90
+    void SetFade(float alpha, bool flag);                          // 0x00695060
+    void SetMapNoteVisible(unsigned char visible);                 // 0x00697970
+    void SetModelFlag0x80(unsigned char set);                      // 0x00695C90
+    void SetPreviousCommand(void* command);                        // 0x0073CB20
+    void SetRoom(CRoom* r);                                        // 0x00695D10
+    void SetSceneControlled(unsigned int scene);                   // 0x00698E50
+    void SetTag(void* tag);                                        // 0x00696590
+    void SetUnavailableLevels(unsigned int mask);                  // 0x00695220
+    void SetVisibilityImmediate(unsigned char visible);            // 0x00695C20
+    void SetVisibilityTarget(unsigned char visible);               // 0x00695C00
+    void StartNextCommand();                                       // 0x0073C7D0
+    void StepCommands(int p1, int p2);                             // 0x0073D320
+    void UnregisterEventListener(unsigned int listenerId, int eventType);  // 0x006983A0
+    void UpdateFade();                                             // 0x00695A90
+    // +0x78: the attributes the constructor 0x00699670 builds (names Tag, WorldPositionX, WorldPositionY, WorldOrientationY)
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> tagAttribute;  // +0x78
+    SmartData::Attribute<float> worldPositionX;           // +0x88
+    SmartData::Attribute<float> worldPositionY;           // +0x98
+    SmartData::Attribute<float> worldOrientationY;        // +0xA8
     ECBase::ECString tagText;     // +0xB8: the tag (SetTag assigns it; the module's named-object map is keyed by it)
-    char padD4[0x120 - 0xD4];
+    SmartData::Attribute<TlkString> nameAttribute;        // +0xD4 (0x34 bytes)
+    ECBase::ECDynArray<unsigned int> attachedIds;         // +0x108: ids of attached objects
+    unsigned int attachedToId;    // +0x118: id of the object this one is attached to, -1 when none
+    int unk11C;
     Math::Vector4f position;      // +0x120
     Math::Vector4f orientation;   // +0x130
-    char pad_140[0x1B0 - 0x140];
+    Quaternion placementRotation; // +0x140
+    int roomId;                   // +0x150
+    AnimBase* animBase;           // +0x154
+    EffectList* effectList;       // +0x158
+    std::list<unsigned int>* projectileQueue;  // +0x15C
+    int unk160;
+    int field164;
+    ECBase::ECDynArray<AnimationRequest*> animationRequestsOnce;     // +0x168
+    ECBase::ECDynArray<AnimationRequest*> animationRequestsLooping;  // +0x178
+    int field188;
+    unsigned char visibilityState;   // +0x18C
+    unsigned char visibilityTarget;  // +0x18D
+    unsigned char unk18E;
+    unsigned char unk18F;
+    float fadeValue;              // +0x190
+    float unk194;
+    float fadeScale;              // +0x198: constructed 1.0
+    float unk19C;
+    int unk1A0;
+    unsigned char fadeFlag;       // +0x1A4
+    unsigned char unk1A5;
+    unsigned char unk1A6;
+    unsigned char unk1A7;
+    int unk1A8;
+    unsigned char visible;        // +0x1AC
+    unsigned char unk1AD;
+    unsigned char unk1AE;
+    unsigned char unk1AF;
     Math::Vector4f groundVector;  // +0x1B0
     float groundHeight;           // +0x1C0
-    char pad_1C4[0x254 - 0x1C4];
+    unsigned char groundCacheValid;  // +0x1C4
+    unsigned char unk1C5;
+    unsigned char unk1C6;
+    unsigned char unk1C7;
+    int visibilityLock;           // +0x1C8
+    ECBase::ECString wsA;         // +0x1CC
+    ECBase::ECString wsB;         // +0x1E8
+    ECBase::ECString wsC;         // +0x204
+    ECBase::ECString wsD;         // +0x220
+    unsigned char shownInRoom;    // +0x23C
+    unsigned char notHeldByCutscene;  // +0x23D
+    unsigned char sceneControlled;    // +0x23E
+    unsigned char unk23F;
+    int lodClass;                 // +0x240
+    float unk244;
+    int unk248;
+    float unk24C;
+    unsigned char unk250;         // +0x250 (cleared by slot 69)
+    unsigned char unk251;
+    unsigned char unk252;
+    unsigned char unk253;
     unsigned int areaId;          // +0x254: the area the object is in (the destructor and RemoveFromArea write -1)
-    char pad_258[0x2B0 - 0x258];
+    unsigned char animBaseCreated;    // +0x258
+    unsigned char isPlotDestination;  // +0x259
+    unsigned char isPlotGiver;        // +0x25A
+    unsigned char unk25B;
+    SmartData::Attribute<bool> mapNoteVisibleAttribute;  // +0x25C
+    ECBase::ECString eventScriptName;  // +0x26C
+    unsigned char eventScriptSet;      // +0x288
+    unsigned char unk289;
+    unsigned char unk28A;
+    unsigned char unk28B;
+    std::set<int> disabledEvents;      // +0x28C
+    std::vector<void*> eventListeners; // +0x298
+    CScriptEvent* currentScriptEvent;  // +0x2A8
+    CScriptEvent* redirectedEvent;     // +0x2AC
     int aiLevel;                  // +0x2B0
     int aiLevelLock;              // +0x2B4: 0x00659EC5 (the SetAILevel script command sets it to 1)
     ObjectTimer* objectTimer;     // +0x2B8: 0x00699A9A (CCObject::CCObject allocates it)
     unsigned char destroyable;    // +0x2BC: 0x00699AFD (constructed 1)
     unsigned char destroyRequested;  // +0x2BD: 0x00696A60 (ForScript_DestroyObject returns when set)
-    char pad2BE[0x2C0 - 0x2BE];
+    unsigned char unk2BE;
+    unsigned char unk2BF;
     int immortal;                 // +0x2C0: 0x00699FE4 (ForScript_Engine_SetImmortal)
     unsigned char plot;           // +0x2C4: 0x00699FD4 (ForScript_SetPlot)
     unsigned char active;         // +0x2C5: 0x00698D02 (SetActive writes it; IsActive reads it)
     unsigned char alwaysVisible;  // +0x2C6: 0x00661C58
-    char pad2C7[0x2C8 - 0x2C7];
+    unsigned char unk2C7;
     Command* previousCommand;     // +0x2C8: 0x0069995E (constructed 0)
-    char pad2CC[0x440 - 0x2CC];
+    Core::ListQueue<Command*> commandQueue;  // +0x2CC
+    CurrentActionQueue* currentActionQueue;  // +0x2DC
+    ScriptVariableTable scriptVariables;     // +0x2E0 (0xD4 bytes)
+    int field3B4;
+    int reactionOverrideSet;      // +0x3B8
+    int reactionOverrideValue;    // +0x3BC
+    int groupId;                  // +0x3C0
+    int teamId;                   // +0x3C4
+    int field3C8;
+    float interactionRadius;      // +0x3CC
+    int field3D0;
+    int commandResult;            // +0x3D4: constructed 0x80000000
+    ResRef resRef;                // +0x3D8 (0x41 bytes)
+    unsigned char unk419;
+    unsigned char unk41A;
+    unsigned char unk41B;
+    CRoom* room;                  // +0x41C
+    unsigned char manualPlacement;       // +0x420
+    unsigned char deactivationPending;   // +0x421
+    unsigned char unk422;
+    unsigned char unk423;
+    unsigned int unk424;
+    int unk428;
+    unsigned char interactive;    // +0x42C: constructed 1
+    unsigned char highlighted;    // +0x42D
+    unsigned char unk42E;
+    unsigned char unk42F;
+    unsigned char unk430;
+    unsigned char registeredInWorld;  // +0x431
+    unsigned char unk432[14];
 };
 
+typedef char CCObject_tagAttribute_at_0x78[offsetof(CCObject, tagAttribute) == 0x78 ? 1 : -1];
+typedef char CCObject_nameAttribute_at_0xD4[offsetof(CCObject, nameAttribute) == 0xD4 ? 1 : -1];
+typedef char CCObject_attachedIds_at_0x108[offsetof(CCObject, attachedIds) == 0x108 ? 1 : -1];
+typedef char CCObject_placementRotation_at_0x140[offsetof(CCObject, placementRotation) == 0x140 ? 1 : -1];
+typedef char CCObject_wsA_at_0x1CC[offsetof(CCObject, wsA) == 0x1CC ? 1 : -1];
+typedef char CCObject_mapNoteVisibleAttribute_at_0x25C[offsetof(CCObject, mapNoteVisibleAttribute) == 0x25C ? 1 : -1];
+typedef char CCObject_eventScriptName_at_0x26C[offsetof(CCObject, eventScriptName) == 0x26C ? 1 : -1];
+typedef char CCObject_disabledEvents_at_0x28C[offsetof(CCObject, disabledEvents) == 0x28C ? 1 : -1];
+typedef char CCObject_eventListeners_at_0x298[offsetof(CCObject, eventListeners) == 0x298 ? 1 : -1];
+typedef char CCObject_commandQueue_at_0x2CC[offsetof(CCObject, commandQueue) == 0x2CC ? 1 : -1];
+typedef char CCObject_scriptVariables_at_0x2E0[offsetof(CCObject, scriptVariables) == 0x2E0 ? 1 : -1];
+typedef char CCObject_resRef_at_0x3D8[offsetof(CCObject, resRef) == 0x3D8 ? 1 : -1];
+typedef char CCObject_room_at_0x41C[offsetof(CCObject, room) == 0x41C ? 1 : -1];
+typedef char CCObject_registeredInWorld_at_0x431[offsetof(CCObject, registeredInWorld) == 0x431 ? 1 : -1];
+typedef char CCObject_fadeValue_at_0x190[offsetof(CCObject, fadeValue) == 0x190 ? 1 : -1];
+typedef char CCObject_animationRequestsLooping_at_0x178[offsetof(CCObject, animationRequestsLooping) == 0x178 ? 1 : -1];
 typedef char CCObject_tagText_at_0xB8[offsetof(CCObject, tagText) == 0xB8 ? 1 : -1];
 typedef char CCObject_position_at_0x120[offsetof(CCObject, position) == 0x120 ? 1 : -1];
 typedef char CCObject_groundVector_at_0x1B0[offsetof(CCObject, groundVector) == 0x1B0 ? 1 : -1];

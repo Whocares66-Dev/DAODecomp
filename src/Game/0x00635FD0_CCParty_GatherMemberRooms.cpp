@@ -2,12 +2,7 @@
 
 namespace std { template<> void vector<unsigned int>::push_back(const unsigned int& value); }
 
-class CCObject {
-public:
-    void UpdateRoom();
-    char pad0[0x150];
-    unsigned int roomId;
-};
+#include "CCObject.h"
 
 class CCCreature : public CCObject {
 };

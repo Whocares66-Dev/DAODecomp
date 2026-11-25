@@ -10,10 +10,7 @@ __declspec(align(16)) struct Vec4A {
     float w;
 };
 
-class CCObject {
-public:
-    static float PersonalSpaces(int* param_1, int* param_2);
-};
+#include "CCObject.h"
 
 class ShapeObj {
 public:

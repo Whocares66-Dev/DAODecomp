@@ -1,10 +1,7 @@
 // The shared header names the integer accessor GetFlag; this call targets GetInteger.
 #include "SubAction.h"
 
-class CCObject {
-public:
-    int ForScript_IsDead();
-};
+#include "CCObject.h"
 
 class CSSubActionHandler {
 public:

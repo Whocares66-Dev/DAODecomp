@@ -29,12 +29,7 @@ public:
     float GetWeightById(int animId, void* treeName);
 };
 
-class CCObject {
-public:
-    int pad0[0x55];
-    AnimBase* animBase;
-    void PlayOverlayAnimation(int animId, unsigned char force, float blend);
-};
+#include "CCObject.h"
 
 // FUNCTION: 0x00696B50
 void CCObject::PlayOverlayAnimation(int animId, unsigned char force, float blend)

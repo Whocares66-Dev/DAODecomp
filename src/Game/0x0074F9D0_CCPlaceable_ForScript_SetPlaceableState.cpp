@@ -1,3 +1,4 @@
+#include "CCObject.h"
 #include "CGameObject.h"
 #include "ItemPossessor.h"
 #include "PlaceableStateTable.h"  // verified class header (tools/adopt.py)
@@ -14,90 +15,6 @@ public:
     unsigned char unk608;
 };
 
-class CCObject : public CGameObject {
-public:
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual CCArea* GetArea();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void Play(int animId, float speed, float blend, unsigned char flag);
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-
-    CCArea* Area();
-    unsigned char IsAnimationLooping(int animId);
-    void SetNextAnimation(int animId);
-    void SetObjectInteractive(unsigned char value);
-
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0();
-    virtual void vfF4();
-    virtual void vfF8();
-    virtual void vfFC();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10C();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11C();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12C();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13C();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14C();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15C();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void vf16C();
-    virtual void vf170();
-    virtual void vf174();
-    virtual void vf178();
-    virtual void vf17C();
-    virtual void vf180();
-    virtual void vf184();
-    virtual void vf188();
-    virtual void vf18C();
-    virtual void vf190();
-    virtual void vf194();
-    virtual void ForScript_DestroyObject(int param_1);
-    char pad0[0x440 - 0x18];
-};
 
 class CCPlaceable : public CCObject, public ItemPossessor {
 public:
