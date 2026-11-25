@@ -35,10 +35,8 @@ public:
     CCreature* GetControlledCreature();
 };
 
-class AIMaster {
-public:
-    void DeliverNow(int playerId, unsigned int value, int n, CScriptEvent* ev);
-};
+#include "AIMaster.h"
+
 
 class CClientExoApp {
 public:

@@ -22,10 +22,8 @@ public:
     int pad1[9];
 };
 
-class AIMaster {
-public:
-    void DeliverNow(unsigned int a, unsigned int b, int c, CScriptEvent* ev);
-};
+#include "AIMaster.h"
+
 
 class CClientExoApp {
 public:

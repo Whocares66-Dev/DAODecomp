@@ -12,10 +12,8 @@ public:
     virtual void Release(int freeMemory);
 };
 
-class AIMaster {
-public:
-    void DeleteEventData(int type, void* data);
-};
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064A520
 void AIMaster::DeleteEventData(int type, void* data)

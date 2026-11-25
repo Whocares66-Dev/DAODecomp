@@ -31,18 +31,8 @@ public:
 
 typedef void (__thiscall *VF)(void*);
 
-class AIMaster {
-public:
-    void UpdateObjects();
-    void Update(unsigned char param_1);
-    LevelList levelLists[5];
-    char pad64[0x10];
-    int recordScriptNames;
-    ECBase::ECString scriptNames;
-    int unk94;
-    int unk98;
-    int unk9c;
-};
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064B010
 void AIMaster::UpdateObjects()
@@ -83,7 +73,7 @@ void AIMaster::UpdateObjects()
                 recordScriptNames = 0;
                 unk94 = 0;
                 unk98 = 0;
-                unk9c = -1;
+                unk9C = -1;
                 if (obj == 0 || (obj == firstObj && first != 1)) {
                     done = 1;
                 } else if (*((char*)obj + 0x2c5) != 0) {
