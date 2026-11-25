@@ -10,9 +10,7 @@ class ReplacementText : public ECBase::ECString {
 public:
     ReplacementText(const char* value) : ECBase::ECString(value) {}
 };
-namespace ECResMan { class ResMan { public: char AddSource(const ECBase::ECString*,bool,int,int,int,int,int); char ReleaseSource(const ECBase::ECString*); }; ResMan* __cdecl Manager(); }
 extern CTlkTable* g_tlkTable;
-class AddInsManager { public: static bool __stdcall SetModuleTalkTable(const ECBase::ECString*,int,bool); };
 // FUNCTION: 0x005ED030
 bool __stdcall AddInsManager::SetModuleTalkTable(const ECBase::ECString* name,int priority,bool mount)
 {

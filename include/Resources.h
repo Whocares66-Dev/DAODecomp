@@ -13,6 +13,10 @@ namespace ECResMan {
   void ReleaseResource(void*);
   void* FindResource(void*, void*, int, bool);
   void* FindResource();
+  bool HasResource(const ECBase::ECString&);
+  char AddSource(const ECBase::ECString*,bool,int,int,int,int,int);
+  char ReleaseSource(const ECBase::ECString*);
+  void ReleaseRim(const ECBase::ECString&);
  };
  ResMan* Manager();
  ResMan* __stdcall Manager(void*, int, int, int);
@@ -24,7 +28,7 @@ extern int DAT_00AF0464;
 class CClientExoApp;  // the real class: CClientExoApp.h, included where its members are used
 extern DWORD g_graphicsThreadId;
 extern CClientExoApp* g_clientExoApp;
-class AddInsManager { public: bool IsModuleAddInEnabled(const ECBase::ECString&); void FindAddInFolder(const ECBase::ECString&, bool*, bool*, bool*); };
+class AddInsManager { public: void LoadAddInsXml(bool); static bool __stdcall SetModuleTalkTable(const ECBase::ECString*,int,bool); bool IsModuleAddInEnabled(const ECBase::ECString&); void FindAddInFolder(const ECBase::ECString&, bool*, bool*, bool*); };
 #include "EclipseGame.h"
 void FUN_004C35F0(void*, const wchar_t*, void*);
 namespace ECFileAccess { class Aliases { public: static Aliases* Get(); const ECBase::ECString& Find(const ECBase::ECString&); }; }

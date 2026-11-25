@@ -4,16 +4,10 @@
 // Candidate for 0x005D7180 CClientExoApp::ShutdownGame.
 #include <StdWString.h>
 // Keep the independent helper layouts in these legacy headers distinct.
-#define ECDynArray ObserverDynArray
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#undef ECDynArray
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CClientVirtualMachineCommands.h"  // verified class header (tools/adopt.py)
-#define Observer TlkObserver
-#define Stub TlkStub
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
-#undef Stub
-#undef Observer
 #include "NameRegistry.h"  // verified class header (tools/adopt.py)
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 

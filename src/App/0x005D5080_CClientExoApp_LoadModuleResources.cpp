@@ -6,22 +6,7 @@
 #undef wstring
 #include "CProjectileManager.h"
 
-// Keep the independent verified headers' legacy STL declarations separate.
-namespace TlkStd { using namespace std; }
-#define std TlkStd
-#define Stub TlkStub
 #include "CTlkTable.h"
-#undef Stub
-#undef std
-
-
-namespace ECResMan {
-class ResMan {
-public:
-    void LoadRim(const ECBase::ECString& name, bool async, int a, int b, int offsetOverride, int c, int d);
-};
-ResMan* __cdecl Manager();
-}
 
 #include "Stub.h"
 
@@ -87,12 +72,12 @@ int CClientExoApp::LoadModuleResources(int a1)
     {
         moduleName.view()->ReplaceAll(HeaderStringValue<ECBase::ECString>(L" ").view(), HeaderStringValue<ECBase::ECString>(L"").view());
     }
-    g_tlkTable->LoadTables((void*)&moduleName);
+    g_tlkTable->LoadTables(*moduleName.view());
     {
-        ECResMan::Manager()->LoadRim(*HeaderStringValue<ECBase::ECString>(L"moduleglobal.rim").view(), false, 0, 0, m1, m1, m1);
+        ECResMan::Manager()->LoadRim(HeaderStringValue<ECBase::ECString>(L"moduleglobal.rim").view(), false, 0, 0, m1, m1, m1);
     }
     {
-        ECResMan::Manager()->LoadRim(*HeaderStringValue<ECBase::ECString>(L"extradesignerscripts.rim").view(), false, 0, 0, m1, m1, m1);
+        ECResMan::Manager()->LoadRim(HeaderStringValue<ECBase::ECString>(L"extradesignerscripts.rim").view(), false, 0, 0, m1, m1, m1);
     }
     return 1;
 }

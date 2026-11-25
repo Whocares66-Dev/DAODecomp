@@ -14,7 +14,7 @@ public:
     virtual bool IsWindowActive();
     virtual void CreateMainWindow();
     virtual bool DestroyMainWindow();
-    virtual void vf10();
+    virtual void* vf10();
     virtual void CreateSplashScreen();
     virtual bool PumpSplashScreenMessages();
     virtual void DestroySplashScreen();
