@@ -4,9 +4,15 @@
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
+#include "dao_vc8_intrin.h"
+#define _interlockedbittestandset sdk_bittestandset
+#define _interlockedbittestandreset sdk_bittestandreset
+#include "Resources.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
 
 namespace ECBase { class ECString; }
-namespace EC { namespace Cutscene { class Actor; } }
+namespace EC { namespace Cutscene { class Actor; class Curve; } }
 namespace Gff4 { class Block; }
 namespace Graphics { class ISceneInstance; }
 class Conversation;
@@ -88,14 +94,23 @@ public:
     Graphics::ISceneInstance* savedScene;  // +0x020
     float savedShadowRangeSq;         // +0x024
     bool lightOcclusion;              // +0x028
-    char unk029[0x94 - 0x29];         // +0x029 (view, ... see structs.csv)
+    char unk029[3];                   // +0x029
+    ECBase::ECString name;            // +0x02C (constructor 0x007E26E0 builds it with ECString's default constructor 0x004C0D90 at 0x007E2742 and assigns the name argument)
+    ECBase::ECString stageResRef;     // +0x048 (Load 0x007E1A8C assigns it from field 5017; SetStage tests its length)
+    char unk064[0x70 - 0x64];         // +0x064 nothing proven
+    Math::Vector4f viewPosition;      // +0x070 (SetView 0x007CD05F movaps)
+    Quaternion viewOrientation;       // +0x080 (SetView; the constructor stores identity at 0x007E2769..0x007E277D)
+    float viewFov;                    // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
     int state;                        // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
     unsigned char unk98;              // +0x098 (Update 0x007E3D30 case 2 tests it)
     unsigned char flags;              // +0x099 (Update tests 2 and 4)
     char unk09A[0xA0 - 0x9A];         // +0x09A
     Math::Vector4f stagePosition;     // +0x0A0 (SetStage 0x007CDC55 movaps)
     Quaternion stageOrientation;      // +0x0B0 (SetStage 0x007CDC5E..)
-    char unk0C0[0xE8 - 0xC0];         // +0x0C0 (stage resource, end script)
+    Resources stageResource;          // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the handle, Stub::ClearDword_0x0 at 0x007E27D1)
+    void* stageData;                  // +0x0C4 (SetStageByTag 0x007D2C5A: the resource's data pointer; GetStageBounds compares its first word with the GFF magic)
+    unsigned int stageSize;           // +0x0C8 (SetStageByTag 0x007D2C60: the resource's size)
+    ECBase::ECString endScript;       // +0x0CC (Load 0x007E1B5D assigns it from field 5001; the constructor 0x007E27ED builds it)
     int speakingLines;                // +0x0E8
     ECBase::ECDynArray<BindRecord> bindRecords;  // +0x0EC (its s_default 0x00C117B8)
     char usedObjectIds[0x10];         // +0x0FC vector of object ids (type not settled: a std::vector<unsigned> member here
@@ -108,30 +123,43 @@ public:
     bool field_0x118;                 // +0x118 (Update 0x007E3D30 case 5 tests it)
     bool playedThrough;               // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1 clears it)
     bool showLoadingScene;            // +0x11A
-    char unk11B[2];                   // +0x11B (animSoundEvents, playUntilVoCompletes, ...)
+    union {
+        unsigned char unk11B[2];      // +0x11B
+        struct {
+            bool animSoundEvents;     // +0x11B (Load 0x007E20E1 from field 5012; DispatchMappedCreatureAnimationSounds tests it; the constructor sets 1)
+            bool playUntilVoCompletes;  // +0x11C (Load 0x007E210A from field 5018; IsFinished 0x007CD29C tests it)
+        };
+    };
     bool stageAtCurrentLocation;      // +0x11D
     unsigned char field_0x11e;        // +0x11E
-    char unk11F[0x124 - 0x11F];       // +0x11F (stage speaker)
+    char unk11F;                      // +0x11F
+    unsigned int stageSpeakerId;      // +0x120 (SetStageSpeaker 0x007CD044 stores it)
     ECBase::ECString animatic;        // +0x124 (Update: the movie name, ".bik" appended)
     int blendtree[7];                 // +0x140 (Actor::Bind passes its address to AddAnimationTree)
     std::wstring blendtreeName;       // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
     int unk178;                       // +0x178
     int henchmanCounter;              // +0x17C
-    char unk180[0x190 - 0x180];       // +0x180 (turn offset)
+    Math::Vector4f conversationTurnOffset;  // +0x180 (MakeLineCutscene 0x007F0B20 movaps from Conversation +0x80; the constructor zeroes x, y, z)
     ECBase::ECDynArray<float> skipMarkers;  // +0x190 (ActionSkipMarker::ActionSkipMarker 0x007DCCCD adds its start time)
-    char unk1A0[0x1B0 - 0x1A0];       // +0x1A0 (sound projects)
+    ECBase::ECDynArray<ECBase::ECString> soundProjects;  // +0x1A0 (constructor 0x007E28C6 calls ECDynArray<ECString>(unsigned) 0x0040D670; LoadSoundProject 0x007D815C push_back)
     float jumpTarget;                 // +0x1B0 (SeekToNextSkipMarker sets it)
     bool skipped;                     // +0x1B4
-    char unk1B5[0x1C8 - 0x1B5];       // +0x1B5 (preloads)
+    char unk1B5[3];                   // +0x1B5
+    char preloads[0x10];              // +0x1B8 ECDynArray of SynchSafePointers (constructor 0x007E28E5 calls 0x00577F50; Load 0x007E1CDD pushes the FindNoWait handles; element type unnamed in the library)
     ECBase::ECDynArray<EC::Cutscene::Actor*> actors;  // +0x1C8 (AddActor 0x007E0D84 push_back)
     EC::Cutscene::Actor* cameraActor;  // +0x1D8
-    char unk1DC[0x210 - 0x1DC];       // +0x1DC (LOD curves, origin)
+    ECBase::ECDynArray<EC::Cutscene::Curve*> lodCurves;  // +0x1DC (Load 0x007E1EBD resizes it and fills it with new Curve, operator new 0x2C)
+    char unk1EC[4];                   // +0x1EC
+    Math::Vector4f lodOriginPos;      // +0x1F0 (Load 0x007E1FB0 movaps; SampleLodPosition 0x007D2E29)
+    Quaternion lodOriginOri;          // +0x200 (Load 0x007E1FD3..0x007E1FFA; the default is UnitW)
     ECBase::ECString henchmanTag;     // +0x210 (BindObjectToActor 0x007E30B0 compares an object's tag with it)
     EC::Cutscene::Actor* henchmanActor;  // +0x22C (BindObjectToActor 0x007E31C9)
     unsigned int* henchmanActions;    // +0x230 the henchman action list (three words, Load 0x007E2032..0x007E2042)
     Gff4::Block* henchmanActions1;    // +0x234
     unsigned int henchmanActions2;    // +0x238
     Conversation* conversation;       // +0x23C (Conversation::MakeLineCutscene 0x007F0B0D)
-    char unk240[0x250 - 0x240];       // +0x240 (line id, owner id)
+    int lineId;                       // +0x240 (MakeLineCutscene 0x007F0B13; the constructor sets -1, 0x007E2976)
+    unsigned int ownerId;             // +0x244 (MakeLineCutscene 0x007F0B07; ResolveTag 0x007CD0AA reads it; the constructor sets -1)
+    char unk248[0x250 - 0x248];       // +0x248
 };
 typedef char CutscenePlayer_size_check[sizeof(CutscenePlayer) == 0x250 ? 1 : -1];
