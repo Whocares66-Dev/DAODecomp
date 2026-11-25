@@ -27,9 +27,9 @@ void CCCreature::RemoveFromArea()
     p.y = 0.0f;
     p.z = 0.0f;
     ReattachAreasOfEffect(&p, -1);
-    for (unsigned int i = 0; i < owned.InlineSize(); ++i)
+    for (unsigned int i = 0; i < ownedAreasOfEffect.InlineSize(); ++i)
     {
-        CCObject* o = g_clientExoApp->GetAreaOfEffectObjectById(owned[i]);
+        CCObject* o = g_clientExoApp->GetAreaOfEffectObjectById(ownedAreasOfEffect[i]);
         if (o != 0)
         {
             o->RemoveFromArea();
