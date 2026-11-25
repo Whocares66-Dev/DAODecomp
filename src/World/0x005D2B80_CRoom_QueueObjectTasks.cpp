@@ -3,9 +3,7 @@
 #include <windows.h>
 #include "EC/ModelPlacementArray.h"  // verified class header (tools/adopt.py)
 #include "Multithreading/ThreadManager.h"
-#define std ConstructHeaderStd
 #include "GraphicsStructures/ConstructObjectTask.h"  // verified class header (tools/adopt.py)
-#undef std
 
 namespace Stub { void NoOp(int); int ReturnMaxInt(); }
 namespace ECMemory { unsigned int __cdecl GetCurrentPoolId(); }

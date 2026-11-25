@@ -1,19 +1,21 @@
 #pragma once
+#include "Multithreading/Task.h"
+#include "ECBase/ECString.h"
 namespace ConstructObjectTaskTypes {
-class wstring { public: ~wstring(); void operator=(const wstring&); int pad0[7]; };
+// 0x00577310 is an ECDynArray<MeshLightmapRecord>::Clear(bool) (byte argument, like 0x004F3BA0) that the address library
+// names std::vector<MeshLightmapRecord>::_Tidy; the array is declared under that name until the library is reconciled
 template<class T> class vector { public: void _Tidy(unsigned char); int pad0[4]; };
 }
 struct MeshLightmapRecord;
 class QueueOwner;
 namespace Multithreading {
 class Event;
-class Task { public: Task(int); virtual ~Task() {} virtual int RunInline(float); virtual int Execute(float); virtual Task* RemoveFromQueue(QueueOwner*); virtual int GetStageCount(); int pad0[5]; };
 }
 namespace GraphicsStructures {
 class ObjectParams {
 public:
  ObjectParams(); ObjectParams(const ObjectParams&); ~ObjectParams(); void* operator=(void*);
- ConstructObjectTaskTypes::wstring name; ConstructObjectTaskTypes::wstring name2; int unk38; void* name3; void* variant; ConstructObjectTaskTypes::wstring word; ConstructObjectTaskTypes::wstring pool; ConstructObjectTaskTypes::vector<MeshLightmapRecord> meshes;
+ ECBase::ECString name; ECBase::ECString name2; int unk38; void* name3; void* variant; ECBase::ECString word; ECBase::ECString pool; ConstructObjectTaskTypes::vector<MeshLightmapRecord> meshes;
 };
 class ConstructTask : public Multithreading::Task {
 public:

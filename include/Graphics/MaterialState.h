@@ -17,6 +17,9 @@ public:
     MaterialState(void* driver);                    // 0x004FB6B0
     virtual ~MaterialState();                       // 0x004FB7E0
     virtual void GetMemoryFootprint(int* total, int* video);  // 0x004FA100
+    std::pair<int, int>* FindDeviceState(int state);  // 0x004FA270
+    void AddDeviceStatePair(void* pair);              // 0x004FA480
+    void Clone(void* into);                           // 0x004FBA20
     ECBase::ECString name;                                          // +0x08 (0x004FB734)
     bool valid;                                                     // +0x24 (0x004FB78E)
     ECBase::ECDynArray<std::pair<int, int> > deviceStates;          // +0x28 (0x004FB743)

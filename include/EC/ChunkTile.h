@@ -5,18 +5,10 @@
 #include "GraphicsStructures/ConstructLightmapForExistingModelTask.h"
 #include "FloatRamp.h"
 #include <new>
-namespace PtrVector_AtOrDefault { extern void* s_default; }
-namespace std {
-template<> class vector<unsigned int> {
-public:
-    int unk0; unsigned* first; unsigned* last;
-    unsigned size() const;
-    void push_back(const unsigned& v);
-    __forceinline unsigned InlineSize() const { return first == 0 ? 0 : (unsigned)(last-first); }
-    __forceinline unsigned& Checked(unsigned i) const { if (!(i < InlineSize())) _invalid_parameter_noinfo(); return first[i]; }
-    __forceinline unsigned* At(unsigned i) const { if (i < InlineSize()) return &Checked(i); return (unsigned*)&PtrVector_AtOrDefault::s_default; }
-};
-}
+#include "ECBase/ECDynArray.h"
+// out of line in the exe: the model's node list is read through size() and written through push_back
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);  // 0x0049D170
 #include "Multithreading/Event.h"
 namespace Math { class SineFade { public: void Advance(float); }; }
 namespace EC {

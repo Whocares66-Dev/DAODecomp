@@ -6,40 +6,15 @@ namespace StateOverrideStorage { using ::std::pair; }
 // These verified headers carry independent dependency declarations.
 #include "Graphics/MaterialSemantic.h"  // verified class header (tools/adopt.py)
 
-#define wstring OverrideWString
-#define MaterialObjectInstance OverrideMaterialObjectInstance
-#define MaterialTechnique OverrideMaterialTechnique
-#define MaterialSemantic OverrideMaterialSemantic
-#define std StateOverrideStorage
-#include "Graphics/MaterialStateOverride.h"  // verified class header (tools/adopt.py)
-#undef std
-#undef MaterialSemantic
-#undef MaterialTechnique
-#undef MaterialObjectInstance
-#undef wstring
+#include "Graphics/MaterialStateOverride.h"
 
-#define _WINDOWS_
-#define MaterialPass TechniqueMaterialPass
 #include "Graphics/MaterialTechnique.h"  // verified class header (tools/adopt.py)
-#undef MaterialPass
+#include "ECBase/ECDynArray.h"
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Graphics { class MaterialParameterBlock; }
-
-namespace std {
-
-    template<> struct vector<Graphics::MaterialParameterBlock*> {
-        typedef Graphics::MaterialParameterBlock* T;
-        int unk0;
-        T* first;
-        T* last;
-        T* end;
-        T* begin();
-        static T s_default;
-        __forceinline unsigned size() const { return first == 0 ? 0 : (unsigned)(last-first); }
-        __forceinline T& operator[](unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return *(first + i); }
-        __forceinline T& AtOrDefault(unsigned i) { if (i < size()) return (*this)[i]; return s_default; }
-    };
-}
+// out of line in the exe (0x005C91F0): the first element's address or 0 (the library names it std::vector::begin; it
+// returns a plain pointer, so Render calls it through a pointer-to-member cast)
+template<> std::vector<Graphics::MaterialPass*>::iterator std::vector<Graphics::MaterialPass*>::begin();
 
 namespace Graphics {
     class MaterialObjectInstance {
@@ -59,7 +34,7 @@ namespace Graphics {
         MaterialSemantic* semantic;
         unsigned char unk10;
         char pad11[0x2c - 0x11];
-        std::vector<MaterialParameterBlock*> passes;
+        ECBase::ECDynArray<MaterialParameterBlock*> passes;
         MaterialSemantic* sem3c;
         int unk40;
         MaterialObjectInstance* inst44;
@@ -97,17 +72,18 @@ bool Graphics::MaterialObjectInstance::Render(void* p1, void* p2, void* p3)
     else { sem = overrideSemantic; }
     if (sem != 0) {
         MaterialTechnique* tech = (MaterialTechnique*)sem->GetTechnique();
-        StateOverrideStorage::vector<MaterialPass*>* vec = (StateOverrideStorage::vector<MaterialPass*>*)(*reinterpret_cast<void* (__thiscall***)(MaterialTechnique*)>(tech))[3](tech);
-        MaterialPass** base = (MaterialPass**)vec->begin();
+        ECBase::ECDynArray<MaterialPass*>* vec = (ECBase::ECDynArray<MaterialPass*>*)(*reinterpret_cast<void* (__thiscall***)(MaterialTechnique*)>(tech))[3](tech);
+        typedef MaterialPass** (std::vector<MaterialPass*>::*FirstFn)();
+        MaterialPass** base = (vec->*reinterpret_cast<FirstFn>(static_cast<std::vector<MaterialPass*>::iterator (std::vector<MaterialPass*>::*)()>(&std::vector<MaterialPass*>::begin)))();
         unsigned int count;
-        if (vec->first == 0) count = 0; else count = (unsigned int)(vec->last - vec->first);
+        if (vec->RawFirst() == 0) count = 0; else count = (unsigned int)(vec->RawLast() - vec->RawFirst());
         _ReadWriteBarrier();
         if ((unsigned&)count > index) {
             do {
                 MaterialPass* pass = base[index];
                 this->PreparePassBlock(pass, index);
                 this->ApplyPassParameters(pass, index);
-                MaterialParameterBlock* value = passes.AtOrDefault(index);
+                MaterialParameterBlock* value = passes[index];
                 if (!(*reinterpret_cast<bool (__thiscall***)(MaterialPass*, void*, void*, void*, MaterialParameterBlock*, int)>(pass))[3](pass, p1, p2, p3, value, local18)) {
                     if (this->unk10 == 1) {
                         MaterialObjectManager* m = MaterialObjectManager::Get();

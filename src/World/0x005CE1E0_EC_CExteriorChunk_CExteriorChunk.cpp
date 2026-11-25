@@ -5,33 +5,9 @@
 #include "EC/ChunkTile.h"  // verified class header (tools/adopt.py)
 #undef ModelPlacement
 #undef CExteriorChunk
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void Clear(bool freeMemory);
-};
-}
 
-namespace std {
-template<> struct vector<EC::ChunkTile*> {
-    int unk0;
-    EC::ChunkTile** first;
-    EC::ChunkTile** last;
-    EC::ChunkTile** end;
-    static EC::ChunkTile* s_default;
-    void _Tidy() throw();
-    ~vector() { _Tidy(); }
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    EC::ChunkTile*& operator[](unsigned i) {
-        if (!(i < size())) _invalid_parameter_noinfo();
-        return first[i];
-    }
-    EC::ChunkTile*& At(unsigned i) {
-        if (i < size()) return (*this)[i];
-        return s_default;
-    }
-};
-}
+template<> __declspec(nothrow) void std::vector<EC::ChunkTile*>::_Tidy();  // out of line in the exe
+template<> inline ECBase::ECDynArray<EC::ChunkTile*>::~ECDynArray() {}  // the exe calls vector::_Tidy itself
 
 class IRoomLayout {
 public:
@@ -47,10 +23,10 @@ class CExteriorChunk : public IRoomLayout {
 public:
     virtual ~CExteriorChunk();
     virtual bool IsLoaded();
-    std::wstring name;
+    ECBase::ECString name;
     int detailRefs[2];
-    std::wstring names[2];
-    std::vector<ChunkTile*> chunks;
+    ECBase::ECString names[2];
+    ECBase::ECDynArray<ChunkTile*> chunks;
     EC::ModelPlacementArray placements;
 };
 }
@@ -58,9 +34,9 @@ public:
 // FUNCTION: 0x005CE1E0
 EC::CExteriorChunk::~CExteriorChunk()
 {
-    for (unsigned i = 0; i < chunks.size(); ++i) {
-        delete chunks.At(i);
+    for (unsigned i = 0; i < chunks.InlineSize(); ++i) {
+        delete chunks[i];
     }
-    ((ECBase::ECDynArray<unsigned int>*)&chunks)->Clear(false);
+    chunks.Clear(false);
     QueueFreeLevelMemory(0);
 }

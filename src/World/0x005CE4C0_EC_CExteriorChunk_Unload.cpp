@@ -3,10 +3,7 @@
 #include <windows.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace MaterialHeaderStd { using ::std::pair; }
-#define std MaterialHeaderStd
 #include "Graphics/MaterialStateOverride.h"
-#undef std
 // The one-argument Umbra method is named RemoveNode in the executable.
 #define SELECT_REMOVE_NAME(_1, _2, NAME, ...) NAME
 #define EXPAND_REMOVE_NAME(x) x
@@ -15,12 +12,9 @@ namespace MaterialHeaderStd { using ::std::pair; }
 #undef RemoveObject
 #undef EXPAND_REMOVE_NAME
 #undef SELECT_REMOVE_NAME
-namespace ChunkHeaderStd { template<class T> class vector; }
-#define std ChunkHeaderStd
 #define CExteriorChunk ChunkTileExteriorChunk
 #include "EC/ChunkTile.h"
 #undef CExteriorChunk
-#undef std
 
 #include "ECBase/ECDynArray.h"
 

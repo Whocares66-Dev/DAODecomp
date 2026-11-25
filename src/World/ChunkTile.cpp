@@ -5,11 +5,7 @@
 #include <new>
 #include "ECBase/ECString.h"
 #include <vector>
-namespace SceneHeaderStd { using std::pair; }
-namespace MaterialHeaderStd { using ::std::pair; }
-#define std MaterialHeaderStd
 #include "Graphics/MaterialStateOverride.h"
-#undef std
 #include "../../include/EC/ChunkTile.h"
 #include "Graphics/ISceneInstance.h"
 #include "Multithreading/ThreadManager.h"
@@ -158,13 +154,18 @@ void ChunkTile::RemoveOtherDetailModels(void* layout) {
 }
 
 // From src/World/0x005CC7D0_EC_ChunkTile_SetModelOpacity.cpp
+namespace PtrVector_AtOrDefault { extern void* s_default; }  // 0x00C1EF60: the default element the exe's checked access returns
+static __forceinline unsigned* NodeAt(ECBase::ECDynArray<unsigned int>* nodes, unsigned i) {
+    if (i < nodes->InlineSize()) return &nodes->CheckedAt(i);
+    return (unsigned*)&PtrVector_AtOrDefault::s_default;
+}
 namespace EC {
 // FUNCTION: 0x005CC7D0
 void ChunkTile::SetModelOpacity(void* model, float opacity, bool depthBias) {
     if (model == 0) {
         return;
     }
-    const std::vector<unsigned int>* nodes = ((std::vector<unsigned int>* (__thiscall*)(void*))(*(void***) ((char*)model - 4))[1])((char*)model - 4);
+    ECBase::ECDynArray<unsigned int>* nodes = ((ECBase::ECDynArray<unsigned int>* (__thiscall*)(void*))(*(void***) ((char*)model - 4))[1])((char*)model - 4);
     float bias;
     if (depthBias) bias = -9.999999747378752e-06f; else bias = 0.0f;
     float difference = (float)(opacity - 1.0);
@@ -175,7 +176,7 @@ void ChunkTile::SetModelOpacity(void* model, float opacity, bool depthBias) {
         index = 0;
         if (nodes->size() > 0) {
             do {
-                Graphics::IRenderableNode* node = (Graphics::IRenderableNode*)*nodes->At(index);
+                Graphics::IRenderableNode* node = (Graphics::IRenderableNode*)*NodeAt(nodes, index);
                 Graphics::MaterialObjectInstance* mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1) {
                     mi = node->GetMaterialInstance();
@@ -211,7 +212,7 @@ void ChunkTile::SetModelOpacity(void* model, float opacity, bool depthBias) {
         unsigned int i = 0;
         if (nodes->size() > 0) {
             do {
-                Graphics::IRenderableNode* node = (Graphics::IRenderableNode*)*nodes->At(i);
+                Graphics::IRenderableNode* node = (Graphics::IRenderableNode*)*NodeAt(nodes, i);
                 Graphics::MaterialObjectInstance* mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1) {
                     mi = node->GetMaterialInstance();
@@ -480,7 +481,7 @@ namespace EC {
 // FUNCTION: 0x005CD920
 void ChunkTile::CollectModels(void* outVector) {
     if (!(distSq / radiusSq > 2500.0)) {
-        std::vector<unsigned int>* out = (std::vector<unsigned int>*)outVector;
+        ECBase::ECDynArray<unsigned int>* out = (ECBase::ECDynArray<unsigned int>*)outVector;
         unsigned int* p = slots;
         int i = 2;
         do {
