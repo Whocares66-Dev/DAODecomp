@@ -103,10 +103,8 @@ struct StoreConstruction {
 };
 
 
-class CCArea : public CGameObject, public CResARE {
-public:
-    int ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067AC00
 int CCArea::ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef)

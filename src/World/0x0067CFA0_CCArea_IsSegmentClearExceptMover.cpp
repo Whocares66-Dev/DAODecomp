@@ -32,13 +32,8 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src)
     }
 }
 
-class CCArea {
-public:
-    int pad0[0x62C / 4];
-    Graphics::ISceneInstance* scene;
+#include "CCArea.h"
 
-    bool IsSegmentClearExceptMover(void* from, void* to, void* controller, bool excludeCreatures);
-};
 
 class __declspec(align(16)) SegPoint {
 public:

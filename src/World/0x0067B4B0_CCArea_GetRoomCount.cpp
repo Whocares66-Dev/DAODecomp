@@ -6,17 +6,13 @@ public:
 };
 }
 
-class CCArea {
-public:
-    int pad0[0x658 / 4];
-    EC::ChunkManager* chunkManager;
-    unsigned int GetRoomCount();
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067B4B0
 unsigned int CCArea::GetRoomCount()
 {
-    EC::ChunkManager* cm = chunkManager;
+    EC::ChunkManager* cm = chunkManager_658;
     if (cm != 0)
         return cm->GetRoomCount();
     return 0;

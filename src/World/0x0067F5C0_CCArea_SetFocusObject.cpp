@@ -3,13 +3,8 @@ namespace Graphics {
 
 }
 
-class CCArea {
-public:
-    char pad0[0x62C];
-    Graphics::ISceneInstance* scene;
-    void SelectFrameBufferEffects(void* source);
-    void SetFocusObject(void* object);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067F5C0
 void CCArea::SetFocusObject(void* object)

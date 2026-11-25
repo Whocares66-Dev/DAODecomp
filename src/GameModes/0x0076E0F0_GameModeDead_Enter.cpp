@@ -22,9 +22,8 @@ struct __declspec(align(4)) TelemetryLocals {
 #pragma pack(pop)
 #include "CGameObject.h"
 
-class CCArea : public CGameObject, public CResARE {
-public:
-};
+#include "CCArea.h"
+
 
 class CCModule {
 public:

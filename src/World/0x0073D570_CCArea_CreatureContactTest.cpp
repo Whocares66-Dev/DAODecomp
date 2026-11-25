@@ -16,10 +16,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCArea {
-public:
-    static int __stdcall CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId);
-};
+#include "CCArea.h"
+
 
 __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
