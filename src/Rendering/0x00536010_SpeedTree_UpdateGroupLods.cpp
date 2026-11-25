@@ -1,7 +1,7 @@
 // Candidate for 0x00536010 SpeedTree::UpdateGroupLods.
 #include <xmmintrin.h>
 #include <math.h>
-#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeForest.h"  // verified class header (tools/adopt.py)
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 
 template<> void std::vector<unsigned int>::push_back(const unsigned int&);

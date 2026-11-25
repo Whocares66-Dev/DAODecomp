@@ -1,4 +1,4 @@
-#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 
 // FUNCTION: 0x00534B30
 template<> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup*>::DeleteAll(bool freeStorage)

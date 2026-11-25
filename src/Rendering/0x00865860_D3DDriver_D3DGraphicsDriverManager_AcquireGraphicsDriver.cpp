@@ -35,14 +35,14 @@ public:
     virtual void FindClosestDisplayResolution();
     virtual bool FindBestCreationParameters(CreationParameters*, int*, int*, HWND, D3DGraphicsDriver*, bool);
     virtual ~D3DGraphicsDriverManager();
-    D3DGraphicsDriver* AcquireGraphicsDriver(HWND, unsigned int*, unsigned int*, unsigned char, bool, bool, unsigned char, bool, int, int);
+    virtual Graphics::GraphicsDriver* AcquireGraphicsDriver(HWND, unsigned int*, unsigned int*, unsigned char, bool, bool, unsigned char, bool, int, int);
     virtual void ReleaseDriver();
-    virtual void Initialize();
+    virtual bool Initialize();
     virtual void Shutdown();
     virtual void vf14();
     virtual void DestroyDriver();
     virtual void GetCurrentDriver();
-    virtual void BuildExternalDeviceCaps();
+    virtual Graphics::ExternalDeviceCaps* BuildExternalDeviceCaps();
     virtual void vf24();
     bool initialized;
     CD3DEnumeration* enumeration;
@@ -50,9 +50,9 @@ public:
     int driverRefCount;
 };
 // FUNCTION: 0x00865860
-D3DGraphicsDriver* D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, unsigned int* __restrict width, unsigned int* __restrict height, unsigned char samples, bool windowed, bool depth, unsigned char stencil, bool vsync, int p9, int p10)
+Graphics::GraphicsDriver* D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, unsigned int* __restrict width, unsigned int* __restrict height, unsigned char samples, bool windowed, bool depth, unsigned char stencil, bool vsync, int p9, int p10)
 {
-    if (driver) { ++driverRefCount; return driver; }
+    if (driver) { ++driverRefCount; return (Graphics::GraphicsDriver*)driver; }
     GetEnumeration(true);
     int options[15];
     options[0]=2; options[1]=2; options[2]=2; options[3]=0; options[4]=0;
@@ -95,6 +95,6 @@ D3DGraphicsDriver* D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     driver=p;
     driverRefCount=1;
     if (p) { p->ApplyWindowStyle(); p->UpdateAspectCorrection(); }
-    return p;
+    return (Graphics::GraphicsDriver*)p;
 }
 }

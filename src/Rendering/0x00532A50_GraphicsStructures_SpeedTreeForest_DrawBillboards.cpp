@@ -1,5 +1,5 @@
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
-#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeForest.h"  // verified class header (tools/adopt.py)
 class VirtualSink { public: virtual void vf00(); virtual void vf04(); virtual void vf02(int count); };
 class Obj5F0 { public: virtual ~Obj5F0(); virtual void vf04(); virtual void vf08(VirtualSink*,void*,int); };
 namespace Graphics {

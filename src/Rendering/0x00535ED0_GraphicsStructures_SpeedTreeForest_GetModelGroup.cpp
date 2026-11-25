@@ -1,4 +1,4 @@
-#include "GraphicsStructures/SpeedTreeForest/ModelGroup.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeForest.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class SpeedTreeModel;
 

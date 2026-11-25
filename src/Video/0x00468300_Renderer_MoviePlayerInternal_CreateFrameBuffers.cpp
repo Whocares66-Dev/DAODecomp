@@ -31,7 +31,7 @@ public:
     virtual bool Preload(void* name);
     virtual bool Play(void* name, bool loop);
     virtual void Pause(bool pause);
-    virtual void SetDirectSound(void* sound);
+    virtual int SetDirectSound(void* sound);
     virtual void SetSoundEnabled(bool enabled);
     virtual void SetVolume(int volume);
     virtual void Stop();
