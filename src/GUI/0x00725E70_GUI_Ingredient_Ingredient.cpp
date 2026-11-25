@@ -1,67 +1,21 @@
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "Messages/MessageObserver.h"
+#include "Stub.h"
+#include "CResRef.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
-namespace Messages {
-class MessageReceiver { public: MessageReceiver(); virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual void RegisterMessageHandlers(); virtual ~MessageReceiver(); int unk4; };
-class Observer { public: virtual void OnNotify(void*); virtual void OnNotifierDestroyed(void*); virtual ~Observer(); int observed[4]; };
-class MessageObserver : public MessageReceiver, public Observer { public: virtual ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~MessageObserver(); virtual void OnNotify(void*); };
-}
+
 #include "Messages/IObservable.h"
-class Stub {
-public:
-    void* GetAddress_0xC();
-    class TailCallVirtual {
-    public:
-        void TailCallVirtual_0xC(void* owner);
-    };
-};
-namespace SmartData {
-class IAttribute {
-public:
-    virtual void* FindMember(unsigned int token) = 0;
-    virtual ~IAttribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value) = 0;
-    virtual void RemoveMember(unsigned int key) = 0;
-    virtual unsigned char SetMemberName(void* name, unsigned int key) = 0;
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key) = 0;
-    virtual void vf20() = 0;
-    virtual void NotifyObservers() = 0;
-    virtual void SetFromText(void* text) = 0;
-    virtual void* GetTextInto(void* outText) = 0;
-    virtual void* GetText(void* out) = 0;
-    virtual double GetNumber() = 0;
-    virtual int* GetTypeTag() = 0;
-    virtual bool SetFromAttribute(void* other) = 0;
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
 
-
-};
-}
 
 
 
 namespace ECBase {  template<class T> struct ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace Messages { class Observable : public IObservable { public: virtual ~Observable(); virtual void AddObserver(void*); virtual void RemoveObserver(void*); virtual void NotifyObservers(void*); }; }
-namespace SmartData {
-struct NoMemberLookup {}; struct NamedMemberLookup {}; struct InternalStorage {}; struct ObserverNotification {};
-template<class T,class L,class S,class N> class Attribute : public IAttribute, public Messages::Observable { public:
- Attribute(const T&); ~Attribute();
- virtual void* FindMember(unsigned int); virtual void AddMember(unsigned int,void*); virtual void RemoveMember(unsigned int); virtual unsigned char SetMemberName(void*,unsigned int); virtual void* GetMemberName(unsigned int); virtual void vf20(); virtual void NotifyObservers(); virtual void SetFromText(void*); virtual void* GetTextInto(void*); virtual void* GetText(void*); virtual double GetNumber(); virtual int* GetTypeTag(); virtual bool SetFromAttribute(void*); virtual void* GetOwner(); virtual void* CreateMemberIterator();
- char pad[(sizeof(T)==4)?8:(sizeof(T)==28)?32:52];
-};
-template<class L,class S,class N> class Attribute<int,L,S,N> : public IAttribute, public Messages::Observable { public:
- Attribute(const int&) throw(); ~Attribute() throw();
- virtual void* FindMember(unsigned int); virtual void AddMember(unsigned int,void*); virtual void RemoveMember(unsigned int); virtual unsigned char SetMemberName(void*,unsigned int); virtual void* GetMemberName(unsigned int); virtual void vf20(); virtual void NotifyObservers(); virtual void SetFromText(void*); virtual void* GetTextInto(void*); virtual void* GetText(void*); virtual double GetNumber(); virtual int* GetTypeTag(); virtual bool SetFromAttribute(void*); virtual void* GetOwner();
- int pad[2];
-};
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual void* RegisterClass(); virtual ~SmartObject(); virtual void* GetOwner(); };
-}
-class CResRef { public: char data[65]; CResRef() {} CResRef(const ECBase::ECString&); };
+
 namespace ItemTemplate {
 void ReadDisplay(CResRef*,void*,void*,ECBase::ECString*,void*);
 }

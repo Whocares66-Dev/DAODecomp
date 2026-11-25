@@ -1,9 +1,6 @@
+#include "CResRef.h"
 #include "../../include/ArrivalPoint.h"
 // Resource-reference helper called by the executable assignment operator.
-class CResRef {
-public:
-    void CopyLowered(void* out, void* src);
-};
 #pragma pack(push,1)
 struct C2 { unsigned char a, b; };
 struct C4 { C2 a, b; };

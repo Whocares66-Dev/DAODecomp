@@ -1,3 +1,4 @@
+#include "CResRef.h"
 #include <string.h>
 int __cdecl tolower(int c);
 
@@ -13,20 +14,13 @@ public:
 };
 
 #pragma pack(push, 1)
-class CResRef {
-public:
-    int pad0[8];
-    char unk20;
-    char unk21[0x20];
-    void* SetFromWString(void* out, void* wstring);
-};
 #pragma pack(pop)
 
 // FUNCTION: 0x00A2A220
 void* CResRef::SetFromWString(void* out, void* wstring) {
     unsigned len = ((WString*)wstring)->length;
     WString* ws = (WString*)wstring;
-    memset(unk21, 0, 32);
+    memset(data[33], 0, 32);
     if (len > 0) {
         unsigned i = 0;
         for (;;) {
@@ -42,7 +36,7 @@ void* CResRef::SetFromWString(void* out, void* wstring) {
                 c = 0;
             }
             int t = tolower((char)c);
-            unk21[i] = (char)t;
+            data[33][i] = (char)t;
             ++i;
         }
     }

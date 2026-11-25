@@ -1,76 +1,29 @@
+#include <string>
+#include "Gff4/StructReader.h"
+#include "Math/Vector3.h"
+#include "CResRef.h"
+#include "CCArea.h"
+#include "CSAreaList.h"
+#include "CCModule.h"
+#include "CCObject.h"
+#include "CCPlayer.h"
+#include "ModuleResourceManager.h"
+#include "CClientExoApp.h"
+#include "ArrivalPoint.h"
+#include "GameModeLoading.h"
+#include "SmartData/Attribute.h"
+#include "ECBase/ECString.h"
 #include <xmmintrin.h>
-namespace std
-{
-struct wstring
-{
-    int unk0;
-    char buf[16];
-    unsigned size, capacity;
-    wstring();
-    wstring(const wstring&) throw();
-    ~wstring();
-};
-} // namespace std
-namespace Gff4
-{
-struct StructReader
-{
-    int pad[3];
-    void* dataPtr;
-    std::wstring ReadWStringById(unsigned, const std::wstring&);
-};
-} // namespace Gff4
-namespace SmartData
-{
-struct Attribute
-{
-    int Get();
-};
-} // namespace SmartData
+ // namespace std
+ // namespace Gff4
+ // namespace SmartData
 namespace ECBase
 {
 struct ECString;
 }
-struct Vector3
-{
-    float x, y, z;
-    static int __cdecl Equals(const Vector3*, const Vector3*);
-};
 struct Vector4
 {
     float x, y, z, w;
-};
-class CResRef
-{
-  public:
-    CResRef SetFromWString(const std::wstring&);
-    int EqualsWString(const std::wstring*);
-    char pad[0x41];
-};
-class CCArea
-{
-  public:
-    int pad;
-    SmartData::Attribute attribute;
-};
-class CSAreaList
-{
-  public:
-    CCArea* FindArea(ECBase::ECString*);
-};
-class CCModule
-{
-  public:
-    char pad[0x2cc];
-    CSAreaList* areaList;
-    Gff4::StructReader GetAreaRowByTag(std::wstring);
-    int GetWaypointIdByTag(const std::wstring*);
-};
-class CCObject
-{
-  public:
-    char pad[0x254];
-    int unk254;
 };
 class CCreature
 {
@@ -81,60 +34,13 @@ class CCreature
     virtual void vf0c();
     virtual CCObject* vf10();
 };
-class CCPlayer
-{
-  public:
-    CCreature* GetControlledCreature();
-};
-class ModuleResourceManager
-{
-  public:
-    bool GetAreaListName(std::wstring*);
-};
 class CWayPoint
 {
   public:
     char pad[0x120];
     __m128 position, facing;
 };
-class CClientExoApp
-{
-  public:
-    char pad[0xc0];
-    ModuleResourceManager* moduleResourceManager;
-    char padc4[0xc];
-    CCPlayer* player;
-    CCModule* GetModule();
-    CWayPoint* GetWayPointById(int);
-};
 extern CClientExoApp* g_clientExoApp;
-struct ArrivalPoint : CResRef
-{
-    std::wstring areaTag;
-    std::wstring waypointTag;
-    int flags7C;
-    __m128 position, facing;
-};
-class GameModeLoading
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0c();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2c();
-    virtual void vf30();
-    virtual void vf34();
-    virtual bool SetLoadKind(unsigned short);
-    bool ReadArrivalPoint(ArrivalPoint*);
-};
 // FUNCTION: 0x006C7080
 bool GameModeLoading::ReadArrivalPoint(ArrivalPoint* ap)
 {
@@ -158,8 +64,8 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint* ap)
                 CCArea* found = list->FindArea((ECBase::ECString*)&ap->areaTag);
                 if (found)
                 {
-                    int current = object->unk254;
-                    if (current == found->attribute.Get())
+                    int current = object->areaId;
+                    if (current == found->CGameObject_data.Get())
                         return false;
                     CWayPoint* wp = g_clientExoApp->GetWayPointById(
                         g_clientExoApp->GetModule()->GetWaypointIdByTag(&ap->waypointTag));

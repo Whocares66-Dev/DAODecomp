@@ -1,3 +1,4 @@
+#include "CResRef.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -10,11 +11,6 @@ template<> CCItem*& ECBase::ECDynArray<CCItem*>::Back();
 
 
 
-class CResRef {
-public:
-    int data[17];
-    CResRef(ECBase::ECString* wstring);
-};
 
 #include "CClientExoApp.h"
 

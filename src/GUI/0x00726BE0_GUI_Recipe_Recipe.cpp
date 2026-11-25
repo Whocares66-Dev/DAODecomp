@@ -1,3 +1,8 @@
+#include "CResRef.h"
+#include "GUI/Recipe.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECDynArray.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
 
@@ -14,30 +19,8 @@
 #include "Messages/Private/ObserverArray.h"
 namespace ECBase { template<class K> class ECHashParams {}; template<class K,class V,class P> class ECHashMap {}; }
 namespace GUI { class Ingredient; }
-namespace SmartData {
-class NoMemberLookup {}; class NamedMemberLookup {}; class IndexedPointerMemberLookup {}; class InternalStorage {}; class ObserverNotification {};
-template<class T,class L,class S,class N> class Attribute { public: Attribute(const T&) throw(); ~Attribute(); char data[16]; void* GetAddress_0xC(); };
-template<> class Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> { public: Attribute(const ECBase::ECString&); ~Attribute(); char data[40]; void* GetAddress_0xC(); };
-template<> class Attribute<ECBase::ECDynArray<GUI::Ingredient*>,IndexedPointerMemberLookup,InternalStorage,ObserverNotification> { public: Attribute(void*); ~Attribute(); char data[28]; };
-template<> class Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> : public IAttribute, public Messages::Observable { public: int unkC[12]; virtual void* FindMember(unsigned); virtual ~Attribute();
 
-__forceinline void RegisterMember(ECBase::ECString key, void* member) {
-    const unsigned hash = Crc32Wide(&key[0], key.size());
-    AddMember(hash, member);
-    SetMemberName(&key, hash);
-}
-virtual void AddMember(unsigned,void*); virtual void RemoveMember(unsigned);
-virtual unsigned char SetMemberName(void*,unsigned);
-virtual void* GetMemberName(unsigned); virtual void vf20();
-virtual void NotifyObservers(); virtual void SetFromText(void*);
-virtual void* GetTextInto(void*); virtual void* GetText(void*);
-virtual double GetNumber(); virtual int* GetTypeTag();
-virtual bool SetFromAttribute(void*); virtual void* CreateMemberIterator(); };
-typedef Attribute<ECBase::ECHashMap<unsigned int,IAttribute*,ECBase::ECHashParams<unsigned int> >,NamedMemberLookup,InternalStorage,ObserverNotification> MemberMap;
-class SmartObject : public Messages::MessageObserver, public MemberMap { public: SmartObject(); virtual Messages::ClassInfo* GetClassInfo(); virtual void* Clone(); virtual int RegisterClass(); virtual ~SmartObject(); };
-}
 #pragma pack(push, 1)
-class CResRef { public: CResRef(const ECBase::ECString&); int data[16]; unsigned char length; };
 #pragma pack(pop)
 struct RecipeResRefStorage { unsigned char pad0, pad1, pad2; CResRef value; __forceinline RecipeResRefStorage(const ECBase::ECString& s) : value(s) {} };
 namespace ItemTemplate {
@@ -45,15 +28,6 @@ void ReadDisplay(CResRef*,void*,void*,void*,void*);
 }
 namespace GUI {
 using namespace SmartData;
-class Recipe : public SmartObject { public:
-Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification> a58;
-Attribute<unsigned,NoMemberLookup,InternalStorage,ObserverNotification> a68,a78;
-Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> a88;
-Attribute<ECBase::ECDynArray<Ingredient*>,IndexedPointerMemberLookup,InternalStorage,ObserverNotification> list;
-Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> aCC,aF4,a11C,a144;
-Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification> a16C;
-Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification> a17C;
-Recipe(int, unsigned, unsigned, const ECBase::ECString&, const ECBase::ECString&); virtual ~Recipe(); };
 }
 // The original invokes the vector count constructor and cleanup out of line.
 template<> std::vector<GUI::Ingredient*>::vector(size_type);

@@ -1,16 +1,9 @@
+#include "CResRef.h"
 #include <windows.h>
 #include "ILayoutPolicy.h"
 #include "IAreaLayout.h"  // verified class header (tools/adopt.py)
 
 #pragma pack(push, 1)
-class CResRef {
-public:
-    CResRef() {}
-    CResRef(const ECBase::ECString& name);
-    CResRef* CopyLowered(CResRef* out, const CResRef& src);
-    int pad[16];
-    char last;
-};
 
 #pragma pack(pop)
 class RoomStateListener {
