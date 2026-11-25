@@ -3,6 +3,7 @@
 // slots: the base's 98 and 11 of its own, 98..108), constructor 0x0086BA80, deleting destructor 0x0086B540. The state
 // cache at +0x1AC is the 0x71AC-byte D3DStateCache. The members are named from the proven fields of the matched
 // methods (offsets in the comments).
+#include "Multithreading/Mutex.h"  // first: it orders intrin.h before windows.h
 #include <windows.h>
 #include <d3d9.h>
 #include "Graphics/GraphicsDriver.h"
