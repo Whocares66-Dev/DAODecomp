@@ -7,6 +7,7 @@ public:
     CombatAnimTable();
     ~CombatAnimTable();
     // members: callers keep this in ecx for it (0x00A3AE63), though its body never reads it
+    void Load(unsigned int tableId, void* firstColumns, void* secondColumns, void* thirdColumns);
     int GetColumnBitWidth(unsigned int columnId, void* gdaTable);
     void ComputeColumnWidths(ECBase::ECDynArray<int>* columnIds, ECBase::ECDynArray<unsigned int>* outWidths,
                              int* totalBits, void* gdaTable);
