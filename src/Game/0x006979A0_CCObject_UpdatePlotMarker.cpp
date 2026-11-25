@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 
 // Retain the verified string layout and this caller's out-of-line lifetime routines.
@@ -11,13 +12,7 @@ public:
 };
 
 #pragma strict_gs_check(on)
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    int Get();
-};
-}
+
 
 namespace GUI {
 class GUIFloatyLayer {
@@ -44,7 +39,7 @@ public:
 class CClientOptions {
 public:
     char pad0[0xA8];
-    SmartData::Attribute attr;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 extern CClientExoApp* g_clientExoApp;
@@ -53,7 +48,7 @@ extern CClientOptions* g_ClientOptions;
 class CCObject {
 public:
     char pad0[4];
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     char pad1[0x1ac - 0x14];
     unsigned char visible;
     char pad2[0x259 - 0x1ad];

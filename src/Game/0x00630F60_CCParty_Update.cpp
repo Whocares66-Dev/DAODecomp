@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include <windows.h>
 #include "CKeyboardLCD.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 
 
@@ -19,7 +15,7 @@ public:
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
 };
 
 class PartyFollow {

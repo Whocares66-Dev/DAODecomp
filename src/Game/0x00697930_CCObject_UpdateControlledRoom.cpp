@@ -1,8 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "CCObject.h"
 // Candidate for 0x00697930 CCObject::UpdateControlledRoom.
 
-namespace SmartData {
-}
+
 
 class CCArea;
 class CRoom;

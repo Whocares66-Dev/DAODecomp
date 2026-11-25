@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 class CCItem;
 
-namespace SmartData {
-    template<class T> class Attribute {
-    public:
-        T Get();
-    };
-}
+
 
 namespace ECBase {
     template<class T> class ECDynArray {

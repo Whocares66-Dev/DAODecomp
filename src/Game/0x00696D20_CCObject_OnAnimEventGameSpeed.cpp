@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CCObject.h"
 #include "ECBase/ECString.h"
 // Candidate for 0x00696D20 CCObject::OnAnimEventGameSpeed.
@@ -5,8 +6,7 @@
 
 
 
-namespace SmartData {
-}
+
 
 #include "CClientExoApp.h"
 

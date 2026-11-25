@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00698850 CCObject::RaiseEnterOrExitEvent.
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    void* Get();
-};
-}
+
 
 class AIMaster {
 public:
@@ -155,7 +150,7 @@ public:
     virtual void vf1B0();
     virtual void vf1B4();
     virtual void vf1B8();
-    SmartData::Attribute attr4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     char pad1[0x42E - 0x14];
     int IsEventEnabled(unsigned int key);
 };

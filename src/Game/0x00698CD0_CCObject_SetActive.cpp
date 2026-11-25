@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00698CD0 CCObject::SetActive.
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    int Get();
-};
-}
+
 
 #include <vector>
 #include "EffectsHolder.h"
@@ -135,7 +130,7 @@ public:
     void ResumeEffects();
     void ForScript_ClearAllCommands(int a, int b);
 
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     int pad0[23];
     EffectsHolder effects70;
     int pad1[(0x23C - 0x70 - sizeof(EffectsHolder)) / 4];

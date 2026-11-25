@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int unk0, unk4, unk8, unkC;
-};
-}
+
 
 class CCModule {
 public:
@@ -29,7 +24,7 @@ public:
     virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
     virtual void vf50(); virtual void vf54(); virtual void vf58();
     virtual int ReadFields(void* reader, void* structRef, int mode);  // slot 23 (+0x5C)
-    SmartData::Attribute attr;  // +0x4
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;  // +0x4
     int pad0[(0xB8 - 0x14) / 4];
     int field_B8[7];  // +0xB8 (std::wstring-sized)
     int LoadFromAreaStruct(void* gff, void* gffStruct);

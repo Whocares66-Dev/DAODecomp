@@ -1,10 +1,4 @@
-namespace SmartData {
-struct NoMemberLookup;
-struct InternalStorage;
-struct ObserverNotification;
-template<class T, class A, class B, class C> struct Attribute { int pad[1]; };
-}
-
+#include "SmartData/Attribute.h"
 namespace std {
 template<class C>
 bool operator==(const C& a, const C& b);

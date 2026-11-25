@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 // Candidate for 0x007F26F0 Conversation::SendAmbientContinue.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 
 
@@ -36,7 +32,7 @@ void __cdecl SendAmbientContinue(void* creature)
             if (ai != 0)
             {
                 ev = new CScriptEvent();
-                SmartData::Attribute* attr = (SmartData::Attribute*)((char*)creature + 4);
+                SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 4);
                 ev->type = 0x402;
                 ev->creator = attr->Get();
                 ev->SetObject(0, attr->Get());

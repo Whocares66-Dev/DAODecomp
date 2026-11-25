@@ -1,13 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 extern "C" int __cdecl atexit(void (__cdecl* func)(void));
 
-namespace SmartData {
-template<class T>
-class ExplicitObjectIDMemberLookup {
-public:
-    static void* __stdcall GetMemberName(void* array, T index);
-};
-}
+
 
 // FUNCTION: 0x005D6400
 template<>

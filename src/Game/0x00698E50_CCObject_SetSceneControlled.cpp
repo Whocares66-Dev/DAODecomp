@@ -1,14 +1,9 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00698E50 CCObject::SetSceneControlled.
 
 #include "ECBase/ECDynArray.h"
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
-}
+
 
 class EffectsStub {
 public:
@@ -48,7 +43,7 @@ template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 class CCObject {
 public:
     int pad0;
-    SmartData::Attribute attr;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     int pad1[(0x70 - 0x14) / 4];
     EffectsStub fx;
     char pad2[0x23e - 0x74];

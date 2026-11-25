@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <intrin.h>
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -25,21 +26,7 @@ public:
 };
 }
 
-namespace SmartData {
-template<class T> struct Attribute {
-    int unk0, unk4, unk8;
-    T value;
 
-    __forceinline const T* valuePtr() const { return this ? &value : 0; }
-    __forceinline const int* metaPtr() const { return this ? &unk4 : 0; }
-
-    __forceinline Attribute& operator=(const Attribute& source) {
-        value = *source.valuePtr();
-        unk8 = source.metaPtr()[1];
-        return *this;
-    }
-};
-}
 
 class PartyTacticEntry {
 public:

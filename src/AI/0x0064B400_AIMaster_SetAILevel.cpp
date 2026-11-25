@@ -1,11 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "AIMaster/LevelList.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    int unk0[4];
-    int Get();
-};
-}
+
 
 class CCObject {
 public:
@@ -94,7 +89,7 @@ public:
     virtual void vf148();
     virtual void vf14C();
     virtual void SetAILevel(unsigned int);
-    SmartData::Attribute attr;      // +0x04
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;      // +0x04
     char pad1[0x2b0 - 0x14];
     int aiLevel;                    // +0x2b0
 };

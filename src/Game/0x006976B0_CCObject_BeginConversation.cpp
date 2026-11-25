@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CCObject.h"
 #include "ResRef.h"  // verified class header (tools/adopt.py)
 #include "GameModeDialogData.h"  // verified class header (tools/adopt.py)
@@ -6,8 +7,7 @@
 
 
 
-namespace SmartData {
-}
+
 
 class GameModeController {
 public:

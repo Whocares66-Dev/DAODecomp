@@ -1,14 +1,8 @@
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CClientOptions {
 public:
     char pad0[0x4F0];
-    SmartData::Attribute attr4F0;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4F0;
     static int GetCorpseLimit();
 };
 

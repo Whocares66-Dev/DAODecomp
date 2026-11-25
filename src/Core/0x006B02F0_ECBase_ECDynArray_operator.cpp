@@ -1,10 +1,4 @@
-namespace SmartData {
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class T, class A, class B, class C> class Attribute;
-}
-
+#include "SmartData/Attribute.h"
 namespace ECBase {
 template<class T> class ECDynArray {
 public:

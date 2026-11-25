@@ -1,17 +1,10 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x005DDA30 CClientOptions::ApplyAudioOptions.
 
 #include "Graphics.h"  // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
-namespace SmartData {
-class SmartObject {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SmartObject();
-};
-}
+
 
 #include "Stub.h"
 

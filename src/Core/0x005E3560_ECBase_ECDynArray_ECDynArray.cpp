@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 struct Guard {
     Guard() {}
     ~Guard();
@@ -7,15 +8,7 @@ namespace ECBase {
 class ECString;
 }
 
-namespace SmartData {
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
-template<class A, class B, class C, class D> class Attribute {
-public:
-    int pad[4];
-};
-}
+
 
 namespace ECBase {
 template<class T> class ECDynArray {

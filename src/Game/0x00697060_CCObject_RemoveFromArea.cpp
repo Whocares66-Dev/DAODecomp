@@ -1,8 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "CCObject.h"
 // Candidate for 0x00697060 CCObject::RemoveFromArea.
 
-namespace SmartData {
-}
+
 
 #include "CCArea.h"
 

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GUI/ForceInventoryRefreshMessage.h"  // verified class header (tools/adopt.py)
@@ -15,13 +16,7 @@ public:
     __forceinline unsigned int Count() const { _ReadWriteBarrier(); if (!first) return 0; return (unsigned int)(last-first); }
 };
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-    int pad[4];
-};
-}
+
 
 class CCCreatureStats {
 public:
