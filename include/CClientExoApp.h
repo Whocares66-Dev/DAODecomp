@@ -61,7 +61,7 @@ public:
     virtual void RegisterMessageHandlers();
     virtual ~CClientExoApp();                  // 0x005D9340 (the vftable slot 4 entry is the deleting destructor 0x005DB4A0)
 
-    static void* StaticClassInfo();            // 0x005D4A50
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()       // StaticClassInfo 0x005D4A50
     static void* CreateInstance();             // 0x005DCC20
     static void DestroyInstance();             // 0x005D42C0
     static void __stdcall SendLoadExternalSave(void* path);  // 0x005D6060

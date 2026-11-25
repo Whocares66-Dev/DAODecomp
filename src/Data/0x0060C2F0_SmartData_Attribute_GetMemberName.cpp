@@ -1,18 +1,7 @@
 extern int g_emptyString;
 extern int g_clientExoApp;
 
-namespace SmartData {
-class InternalStorage {};
-class ObserverNotification {};
-class ObjectIDMemberLookup {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    unsigned int Get();
-    void* GetMemberName(unsigned int key);
-};
-}
+#include "SmartData/Attribute.h"
 
 class MemberNameSource {
 public:
