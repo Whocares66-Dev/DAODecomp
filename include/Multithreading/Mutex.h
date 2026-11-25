@@ -1,11 +1,13 @@
 #pragma once
 
+#ifndef _WINDOWS_  // a file that already included <windows.h> has settled the intrinsics
 #include <intrin.h>
 #define _interlockedbittestandset sdk_bittestandset
 #define _interlockedbittestandreset sdk_bittestandreset
 #include <windows.h>
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
+#endif
 
 namespace Multithreading {
 class Mutex {
