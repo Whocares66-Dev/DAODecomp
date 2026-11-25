@@ -1,6 +1,6 @@
 #pragma once
 // Drafted by tools/gen_headers.py for CBWCBlowFish: verify and fix; every line is from what matched files prove.
-// sizeof 0x4 (structs.csv / matched files), 10 virtual slots own, 0 overrides.
+// sizeof 0x105C (allocation before ctor 0x004EF110: push 0x105C), 10 virtual slots own, 0 overrides.
 
 #include <stddef.h>
 
@@ -23,5 +23,11 @@ public:
     static void __stdcall LoadBlock(unsigned char* src, void* block);  // 0x004F1E60
     bool InitTables();  // 0x004EF140
 
+    // Layout proven by the constructor 0x004EF110 (allocation 0x105C; vptr at +0; the state at +4 is 0x1058 bytes: GetState/SetState 0x004F1E40/0x004F1DF0 copy 0x1058 from this+4),
+    // 0x004EF0B0 (two zeroed word pairs, memset 0x48 at +0x14 and 0x1000 at +0x5C), InitTables 0x004EF140 (18 pi words at +0x14) and F 0x004F1F00 (S boxes from +0x45C).
+    unsigned int pair04[2];  // +0x04, set to (0,0) by 0x004EF090
+    unsigned int pair0C[2];  // +0x0C, set to (0,0) by 0x004EF090
+    unsigned int pArray[18];  // +0x14
+    unsigned int sBox[4][256];  // +0x5C
 };
-typedef char CBWCBlowFish_size[sizeof(CBWCBlowFish) == 0x4 ? 1 : -1];
+typedef char CBWCBlowFish_size[sizeof(CBWCBlowFish) == 0x105C ? 1 : -1];

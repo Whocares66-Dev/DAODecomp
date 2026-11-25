@@ -4,7 +4,7 @@
 #include "Multithreading/Task.h"
 
 namespace ECResMan {
-// sizeof 0x11C (proven-class-sizes); Multithreading::Task is the second base at +0xD0.
+// sizeof 0x120 (push 0x120 before ctor 0x004CE270 in Create 0x004CE370); Multithreading::Task is the second base at +0xD0.
 class RIMSource : public ErfSource, public Multithreading::Task {
 public:
     virtual ~RIMSource();  // slot 0, 0x004CCEE0 (scalar deleting)
@@ -39,8 +39,16 @@ public:
     int loadPhase;  // +0xFC
     char pad100[8];
     unsigned int unpackedSize;  // +0x108
-    char pad10C[0x10];
+    unsigned short word10C;  // +0x10C zeroed by the constructor 0x004CE325 (16-bit store)
+    bool flag10E;  // +0x10E set to 1 by the constructor 0x004CE32C
+    bool flag10F;  // +0x10F cleared by the constructor 0x004CE333
+    bool flag110;  // +0x110 cleared by the constructor 0x004CE339; StartLoad 0x004CC641 sets it to 1
+    bool flag111;  // +0x111 set to 1 by the constructor 0x004CE33F; FinishLoad 0x004CCC91/0x004CCD40 clear it
+    char pad_0112[2];  // +0x112 unproven
+    int word114;  // +0x114 -1 from the constructor (0x004CE2DD); read by FinishLoad 0x004CCC6D
+    int word118;  // +0x118 -1 from the constructor (0x004CE2E3); read by FinishLoad 0x004CCC5A
+    char pad_011C[4];  // +0x11C no instruction reads or writes it; the allocation is 0x120 (unproven: possibly tail alignment)
 };
 }
-typedef char RIMSource_size[sizeof(ECResMan::RIMSource) == 0x11C ? 1 : -1];
+typedef char RIMSource_size[sizeof(ECResMan::RIMSource) == 0x120 ? 1 : -1];
 typedef char RIMSource_task[offsetof(ECResMan::RIMSource, loadPhase) == 0xFC ? 1 : -1];

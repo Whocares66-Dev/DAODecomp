@@ -7,6 +7,7 @@
 // 0x00522B50 (destructor 0x00522A20). The constructor 0x005229F0 is the copy constructor: Clone passes this (0x00522B1E).
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
+#include "SmartData/SmartObject.h"
 namespace GUI {
 // the screen rectangle GetScreenRect returns (by hidden pointer; GUISystem keeps a copy at +0xF0)
 struct ScreenRect { int left, top, right, bottom; ScreenRect() : left(0), top(0), right(0), bottom(0) {} };
