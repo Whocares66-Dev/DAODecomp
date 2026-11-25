@@ -2,7 +2,7 @@
 
 
 // FUNCTION: 0x0060B2E0
-bool GUI::DragonAgeGUISystem::HandleMessage_HideFullScreenGUIMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_HideFullScreenGUIMessage(const ::HideFullScreenGUIMessage& message)
 {
     FinishFullScreenGUIForMode();
     PopAllFullScreens();

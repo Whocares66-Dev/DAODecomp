@@ -7,7 +7,7 @@ class OnlineFeatures { public: void SendOnlineTelemetry(unsigned int, unsigned i
 void __fastcall OpenWebPage(OnlineFeatures*, ECBase::ECString);
 
 // FUNCTION: 0x0060B4D0
-bool GUI::DragonAgeGUISystem::HandleMessage_GoToStoreMessage(void* message) {
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToStoreMessage(const ::GUI::GoToStoreMessage& message) {
     ECBase::ECString text(LocString(0x5b995).GetText());
     if (EclipseGame::Get()) {
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50535452, L"", 0);

@@ -1,3 +1,4 @@
+#include "GameModeLoading.h"
 #include "Animation/AnimationManager.h"
 // Candidate for 0x006C5200 GameModeLoading::ReleaseGraphicsCaches.
 
@@ -61,10 +62,6 @@ public:
 };
 }
 
-class GameModeLoading {
-public:
-    static void ReleaseGraphicsCaches();
-};
 
 // FUNCTION: 0x006C5200
 void GameModeLoading::ReleaseGraphicsCaches()
