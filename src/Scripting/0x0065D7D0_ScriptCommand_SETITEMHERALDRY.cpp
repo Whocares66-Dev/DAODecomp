@@ -1,71 +1,36 @@
-#include "CItem.h"  // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "CCItem.h"
+#include "CAppearance.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
-class CAppearance {
-public:
-    void SetSlotHeraldry(unsigned char slot, unsigned char value);
-    static unsigned char SlotOfInventorySlot(unsigned int inventorySlot);
-};
-
-class CCCreature {
-public:
-    char pad0[0x7b0];
-    CAppearance* appearance;
-    void SetAppearance(CAppearance* a, int b, int c, unsigned char d);
-};
-
-class CGameItem {
-public:
-    char pad0[0x440];
-    CItem equip;
-};
-
-class CClientExoApp {
-public:
-    void* GetItemById(unsigned int id);
-    CCCreature* GetCreatureById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 namespace Items {
-unsigned int MaskToSlot(unsigned int mask);
+unsigned int MaskToSlot(unsigned int mask);  // 0x00A66490
 }
-
-class ScriptCommand {
-public:
-    int SETITEMHERALDRY(int, int);
-};
 
 // FUNCTION: 0x0065D7D0
 int ScriptCommand::SETITEMHERALDRY(int, int)
 {
     int value;
-    unsigned int obj;
+    int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return -639;
-    CGameItem* item = (CGameItem*)g_clientExoApp->GetItemById(obj);
+    CCItem* item = g_clientExoApp->GetItemById(obj);
     if (item == 0)
         return 0;
-    item->equip.heraldry = (unsigned char)value;
-    unsigned int cid = item->equip.ownerId;
+    item->heraldry = (unsigned char)value;
+    unsigned int cid = item->ownerId;
     CClientExoApp* app = g_clientExoApp;
     _ReadWriteBarrier();
     CCCreature* creature = app->GetCreatureById(cid);
     if (creature == 0 || creature->appearance == 0)
         return 0;
-    unsigned int slot = CAppearance::SlotOfInventorySlot(Items::MaskToSlot(item->equip.GetEquippableSlots()));
+    unsigned int slot = CAppearance::SlotOfInventorySlot(Items::MaskToSlot(item->GetEquippableSlots()));
     creature->appearance->SetSlotHeraldry((unsigned char)slot, value);
     creature->SetAppearance(creature->appearance, 0, 1, 0);
     return 0;

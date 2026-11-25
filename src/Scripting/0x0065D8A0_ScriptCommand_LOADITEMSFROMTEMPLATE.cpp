@@ -1,20 +1,8 @@
-#include "ScriptCommand.h"
-#include "ECBase/ECString.h"
-#include "CVirtualMachine.h"
-#include <windows.h>
-
-
-
-class CCCreature {
-public:
-    void ForScript_LoadItemsFromTemplate(ECBase::ECString* name, bool flag);
-};
-
 #include "CClientExoApp.h"
-
-
-
-
+#include "CCCreature.h"
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 
 // FUNCTION: 0x0065D8A0
 int ScriptCommand::LOADITEMSFROMTEMPLATE(int, int)
@@ -28,7 +16,7 @@ int ScriptCommand::LOADITEMSFROMTEMPLATE(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return -639;
-    CCCreature* c = (CCCreature*)g_clientExoApp->GetCreatureById(obj);
+    CCCreature* c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0)
         c->ForScript_LoadItemsFromTemplate(&s, flag != 0);
     return 0;

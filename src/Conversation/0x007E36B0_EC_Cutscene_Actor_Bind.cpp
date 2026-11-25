@@ -220,11 +220,11 @@ create_model:
             CAppearance* snapshot = creature->appearanceSnapshot;
             app.CopyFrom(snapshot);
             ClearUnmaskedSlots(&app);
-            CAppearance* current = creature->creatureAppearance;
+            CAppearance* current = creature->appearance;
             if (app.IsDifferentFrom(current)) {
                 creature->SetAppearance(&app, false, false, false);
             }
-            CAppearance* applied = creature->creatureAppearance;
+            CAppearance* applied = creature->appearance;
             unsigned activeType = applied->appearanceType;
             appearanceType = (unsigned short)activeType;
             creature->GetAnimation()->SetBlendTreePriority((ECBase::ECString*)&player->blendtreeName,0);

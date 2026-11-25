@@ -1,16 +1,7 @@
+#include "CClientExoApp.h"
+#include "CCCreature.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class CCCreature {
-public:
-    void ForScript_EnableWeaponTrail(bool enable);
-};
-
-#include "CClientExoApp.h"
-
-
-
 
 // FUNCTION: 0x0065E420
 int ScriptCommand::ENABLEWEAPONTRAIL(int, int)

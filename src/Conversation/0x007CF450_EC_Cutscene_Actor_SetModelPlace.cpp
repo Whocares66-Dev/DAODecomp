@@ -76,7 +76,7 @@ __forceinline void EC::Cutscene::Actor::SetModelPlaceImpl(Math::Vector4f* arg, A
                 if (bVar6) {
                     c->SetLightSubsetIndex(cell);
                 }
-                CAppearance* ap = c->creatureAppearance;
+                CAppearance* ap = c->appearance;
                 local_54 = 0.9f;
                 if (ap) {
                     local_54 = ap->height * 0.5;

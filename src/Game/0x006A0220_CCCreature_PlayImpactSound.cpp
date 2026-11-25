@@ -51,7 +51,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     bool bVar2 = false;
     int local_88;
 
-    local_88 = creatureAppearance->GetSlotMaterialType(bVar2);
+    local_88 = appearance->GetSlotMaterialType(bVar2);
     C2DASource* table = g_rules->gdaStore->FindTable(0x59);
     if (table != 0)
     {

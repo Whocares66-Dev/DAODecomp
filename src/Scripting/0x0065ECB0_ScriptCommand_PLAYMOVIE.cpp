@@ -1,44 +1,18 @@
+#include "CClientExoApp.h"
+#include "GameModeController.h"
+#include "GameModeMovie.h"
+#include "ECBase/ECString.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-#include <string>
-template<> std::basic_string<wchar_t>::basic_string();
-template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template<> std::basic_string<wchar_t>::~basic_string();
-
-
-
-class GameModeMovie {
-public:
-    void PlayMovie(std::wstring* name);
-};
-
-class GameModeControllerData {
-public:
-    char pad0[0x28];
-    GameModeMovie* movie;
-};
-
-class GameModeController {
-public:
-    char pad0[0x58];
-    GameModeControllerData* data;
-};
-
-#include "CClientExoApp.h"
-
-
-
-
 
 // FUNCTION: 0x0065ECB0
 int ScriptCommand::PLAYMOVIE(int, int)
 {
-    std::wstring name;
-    if (g_pVirtualMachine->StackPopResource((ECBase::ECString *)&name) == 0)
+    ECBase::ECString name;
+    if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return -639;
     GameModeController* ctl = g_clientExoApp->gameModeController;
-    GameModeMovie* movie = ctl->data->movie;
-    movie->PlayMovie(&std::wstring(name));
+    GameModeMovie* movie = static_cast<GameModeMovie*>(ctl->modes[10]);
+    movie->PlayMovie(&ECBase::ECString(name));
     return 0;
 }

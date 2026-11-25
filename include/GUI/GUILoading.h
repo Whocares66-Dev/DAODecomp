@@ -7,7 +7,7 @@
 #include "GUI/GUIScene.h"
 #include "TlkString.h"
 #include <stddef.h>
-class GUILoading; class LoadHint;
+class GUILoading; class LocString;
 namespace Messages { class ClassInfo; }
 
 namespace GUI {
@@ -22,7 +22,7 @@ public:
     // virtual ~GUILoading();  // override slot 2 of the table at +8, 0x00728610 (not declared: secondary table)
     // virtual ~GUILoading();  // override slot 1 of the table at +28, 0x007285F0 (not declared: secondary table)
     // virtual ~GUILoading();  // override slot 0 of the table at +32, 0x00728600 (not declared: secondary table)
-    void ForScript_SetLoadHint(LoadHint* hint);  // 0x00652730
+    void ForScript_SetLoadHint(LocString* hint);  // 0x00652730: SETLOADHINT 0x00660EE0 passes a LocString (LocString::LocString(unsigned) 0x004D1C70) on scene 0xE (ShowLoading 0x00610840)
     GUILoading(const GUILoading& other);  // 0x00728690
     GUILoading();  // 0x007289F0
 

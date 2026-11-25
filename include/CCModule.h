@@ -41,7 +41,7 @@ public:
     bool ForScript_DoAreaTransition(ArrivalPoint* arrival);  // 0x00600A40
     std::wstring ForScript_GetName();  // 0x0051B370
     int ForScript_GetObjectByTag(ECBase::ECString* tag, int offset);  // 0x005FF450
-    bool ForScript_LinkAreaMiniMaps(const std::wstring& a, const std::wstring& b);  // 0x00602AF0
+    bool ForScript_LinkAreaMiniMaps(const ECBase::ECString& a, const ECBase::ECString& b);  // 0x00602AF0: LINKAREAMINIMAPS 0x0065F7C0 passes two CVirtualMachine::StackPopString results
     std::vector<std::pair<std::wstring, std::wstring> > GetLinkAreaMiniMaps();  // 0x006825E0
     int GetObjectIdByTag(ECBase::ECString* tag, unsigned objectType, unsigned skip);  // 0x005FF580
     void GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out);  // 0x00601860
@@ -63,8 +63,8 @@ public:
     void RunEventScripts(void* event);  // 0x005FEB00
     void SetEventEnabled(int eventId, int bEnable);  // 0x00601610
     int SetNamedSlot(ECBase::ECString* a, int b);  // 0x00602650
-    void SetSharedChar2DAName(std::wstring name);  // 0x006523D0
-    void SetSharedCharAreaName(std::wstring w0, int w1, int w2, int w3, int w4, int w5, int w6);  // 0x00652370
+    void SetSharedChar2DAName(ECBase::ECString name);  // 0x006523D0 (the 0x1C-byte string by value: ret 0x1C)
+    void SetSharedCharAreaName(ECBase::ECString name);  // 0x00652370 (the 0x1C-byte string by value: ret 0x1C, matched src/World)
     void UnregisterEventListener(void* listener, int eventId);  // 0x005FFD50
     int Update(float dt);  // 0x005FE800
     void UpdateAreaList();  // 0x005FE200

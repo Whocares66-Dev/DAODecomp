@@ -12,5 +12,5 @@ void CCCreature::SnapshotAppearance()
         appearanceSnapshot = 0;
     }
     appearanceSnapshot = new CAppearance();
-    appearanceSnapshot->CopyFrom(creatureAppearance);
+    appearanceSnapshot->CopyFrom(appearance);
 }

@@ -1,21 +1,11 @@
+#include "CClientExoApp.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class CClientExoApp {
-public:
-    int pad0[0x214 / 4];
-    bool conversationAmbient;
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-
 
 // FUNCTION: 0x0065DC00
 int ScriptCommand::DIALOGISAMBIENT(int, int)
 {
-    bool b = g_clientExoApp->conversationAmbient;
-    int r = g_pVirtualMachine->StackPushInteger(b != false);
+    unsigned char b = g_clientExoApp->conversationAmbient;
+    int r = g_pVirtualMachine->StackPushInteger(b != 0);
     return (r != 0) ? 0 : -638;
 }

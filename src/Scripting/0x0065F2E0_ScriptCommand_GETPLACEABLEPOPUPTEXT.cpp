@@ -1,17 +1,8 @@
+#include "CClientExoApp.h"
+#include "CCPlaceable.h"
+#include "LocString.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-#include <LocString.h>
-
-class CClientExoApp {
-public:
-    int GetPlaceableById(unsigned int id);
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-
 
 // FUNCTION: 0x0065F2E0
 int ScriptCommand::GETPLACEABLEPOPUPTEXT(int, int)
@@ -20,11 +11,9 @@ int ScriptCommand::GETPLACEABLEPOPUPTEXT(int, int)
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    int placeable = g_clientExoApp->GetPlaceableById(obj);
-    if (placeable != 0) {
-        LocString* ls = (LocString*)(placeable + 0x5b8);
-        text = *(const ECBase::ECString*)ls->GetText();
-    }
+    CCPlaceable* placeable = g_clientExoApp->GetPlaceableById(obj);
+    if (placeable != 0)
+        text = *(const ECBase::ECString*)placeable->locPopupText.GetText();
     if (g_pVirtualMachine->StackPushString(&text) == 0)
         return -638;
     return 0;

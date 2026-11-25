@@ -1,20 +1,9 @@
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "CCArea.h"
 #include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-
-
-class CCArea {
-public:
-    unsigned char ActivateSoundByTag(ECBase::ECString* tag, bool active);
-};
-
-#include "CClientExoApp.h"
-
-
-
-
 
 // FUNCTION: 0x0065D0C0
 int ScriptCommand::ACTIVATE_SOUND_BY_TAG(int, int)
@@ -25,13 +14,12 @@ int ScriptCommand::ACTIVATE_SOUND_BY_TAG(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return -639;
-    void* obj = g_clientExoApp->GetControlledCreature();
+    CCCreature* obj = g_clientExoApp->GetControlledCreature();
     if (obj != 0)
     {
-        typedef void* (__thiscall *GetAreaFn)(void*);
-        CCArea* area = (CCArea*)((GetAreaFn)(*(void***)obj)[40])(obj);
+        CCArea* area = obj->GetArea();
         if (area != 0)
-            area->ActivateSoundByTag(&tag, flag != 0);
+            area->ActivateSoundByTag(tag, flag != 0);
     }
     return 0;
 }

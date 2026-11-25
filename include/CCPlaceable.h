@@ -130,7 +130,7 @@ public:
     void ForScript_SetPlaceableState(unsigned short value, int flag);    // the same function, called with a state word
     void SnapToCurrentState();                                           // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);                // 0x0074FBD0
-    void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, unsigned int param_3);  // 0x0074FC10
+    void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, bool param_3);  // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags as setne results (0x0065EF35, 0x0065EF3D)
     bool HandleMessage_AcquireItemMessage(const ::AcquireItemMessage& message);      // 0x0074FCC0
     void RegisterHandler_AcquireItemMessage();                           // 0x0074FDB0
     bool LoadWalkPatches(CResGFF* gff, void* ref);                       // 0x007500E0

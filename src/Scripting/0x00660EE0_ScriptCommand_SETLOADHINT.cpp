@@ -1,79 +1,12 @@
+#include "CClientExoApp.h"
+#include "IGUISystem.h"
+#include "GUI/GUILoading.h"
+#include "LocString.h"
+#include "CRules.h"
 #include "ScriptCommand.h"
-#include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-#include "CRules.h"  // verified class header (tools/adopt.py)
-
-
-
-class LoadHint;
-
-class LocString {
-public:
-    unsigned char resolved;
-    unsigned char pad0;
-    unsigned short pad1;
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    LocString(unsigned int stringId);
-};
-
-
-
-
-
-
 
 extern CRules* g_rules;
-
-namespace GUI {
-class GUILoading {
-public:
-    void ForScript_SetLoadHint(LoadHint* hint);
-};
-}
-
-class GuiSystem {
-public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual GUI::GUILoading* GetScriptBackend(int);
-};
-
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    GuiSystem* guiSystem;
-};
-
-extern CClientExoApp* g_clientExoApp;
-
-
 
 // FUNCTION: 0x00660EE0
 int ScriptCommand::SETLOADHINT(int, int argc)
@@ -87,7 +20,7 @@ int ScriptCommand::SETLOADHINT(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
             return -639;
     }
-    GUI::GUILoading* backend = g_clientExoApp->guiSystem->GetScriptBackend(0xe);
+    GUI::GUILoading* backend = static_cast<GUI::GUILoading*>(g_clientExoApp->guiSystem->Scene(0xe));
     if (backend == 0)
         return 0;
     GdaStore* store = g_rules->gdaStore;
@@ -95,7 +28,7 @@ int ScriptCommand::SETLOADHINT(int, int argc)
     if (t == 0)
         return 0;
     if (t->GetIntByRowId(a, 0x406341be, &argc)) {
-        backend->ForScript_SetLoadHint((LoadHint*)&LocString(argc));
+        backend->ForScript_SetLoadHint(&LocString(argc));
     }
     return 0;
 }

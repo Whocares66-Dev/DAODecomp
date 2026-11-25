@@ -1,16 +1,7 @@
+#include "CClientExoApp.h"
+#include "CCObject.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-
-class CCObject {
-public:
-    void ForScript_ClearAllCommands(bool a, int b);
-};
-
-#include "CClientExoApp.h"
-
-
-
 
 // FUNCTION: 0x0065BDE0
 int ScriptCommand::CLEARALLCOMMANDS(int, int)
@@ -24,7 +15,7 @@ int ScriptCommand::CLEARALLCOMMANDS(int, int)
         return -639;
     CCObject* obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0) {
-        obj->ForScript_ClearAllCommands(flag == 1, 0);
+        obj->ForScript_ClearAllCommands(flag == 1, false);
         result = 1;
     }
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : -638;

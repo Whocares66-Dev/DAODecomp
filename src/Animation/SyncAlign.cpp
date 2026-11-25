@@ -112,7 +112,7 @@ void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigne
     CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0) {
         GdaStore* store = g_rules->gdaStore;
-        CAppearance* obj = creature->creatureAppearance;
+        CAppearance* obj = creature->appearance;
         C2DASource* table = store->FindTable(tableId);
         if (table != 0 && obj != 0 && obj->appearanceType == 3) {
             float value = 1.0f;

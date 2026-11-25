@@ -9,6 +9,7 @@
 #include "ECBase/ECString.h"
 #include "DefaultSet.h"
 #include "SmartData/Attribute.h"
+#include "Notifications.h"
 #ifdef GetClassInfo
 #undef GetClassInfo  // windows.h macros: they would rename the GetClassInfo/RegisterClass overrides (to ...A) and add two slots
 #endif
@@ -74,10 +75,10 @@ public:
     int ForScript_RemoveNonPartyFollower(unsigned int id);  // 0x00631E00
     void ForScript_RestoreFollowerInventory(CCCreature* follower, CCPlaceable* storage);  // 0x00639290
     void ForScript_SetFollowPartyLeader(unsigned int id, bool value);  // 0x00632A20
-    void ForScript_SetFollowerApprovalDescription(int id, LocString* src);  // 0x00631290
+    void ForScript_SetFollowerApprovalDescription(int id, const LocString& src);  // 0x00631290: SETFOLLOWERAPPROVALDESCRIPTION 0x00661250 builds the LocString from the id at the call (LocString(unsigned) 0x004D1C70, then lea of the temporary, no /GS cookie: an argument converted to a reference parameter)
     void ForScript_SetFollowerLocked(unsigned int id, unsigned char value);  // 0x00632950
     void ForScript_SetFollowerSubState(unsigned int id, int value);  // 0x00632880
-    int ForScript_ShowDeathScreen();  // 0x0062EBA0
+    int ForScript_ShowDeathScreen(bool show);  // 0x0062EBA0: a jmp to slot 21 of the +0x1D0 sub-object, its argument passed through (SHOWDEATHSCREEN 0x00660D8C pushes (a == 1))
     void ForScript_StoreFollowerInventory(CCCreature* follower, CCPlaceable* target);  // 0x00638EB0
     void ForScript_StorePartyInventory(CCPlaceable* target);  // 0x00638D10
     void ForceReplan();  // 0x0062EB90
@@ -193,7 +194,7 @@ public:
     ECBase::ECDynArray<unsigned int> seenLines;  // +0x2F0
     SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval*> > approval;  // +0x300
     unsigned char unk31C[0x14];
-    unsigned char notifications[0xE4];  // +0x330 (a Notifications, type not declared yet)
+    Notifications notifications;  // +0x330 (0xE4): CCParty::CCParty constructs it (0x0063A81E call Notifications::Notifications, ecx = esi+0x330); ADJUSTFOLLOWERAPPROVAL 0x006610D0 calls AddApprovalChange on party+0x330
     int survivalLevel;  // +0x414
     DefaultSet<int> survivalSet;  // +0x418
     int survivalTotal;  // +0x428

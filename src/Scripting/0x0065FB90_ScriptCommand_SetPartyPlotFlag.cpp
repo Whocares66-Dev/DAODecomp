@@ -1,33 +1,13 @@
-#include "ECBase/ECString.h"
-#include "CVirtualMachine.h"
-#include <windows.h>
-
-
-
-class PlotManager {
-public:
-    void SetPlotFlag(ECBase::ECString* guid, int flag, bool value, bool callScript, unsigned int owner);
-};
-
-#include "CCParty.h"
-
-
-#include "CCCreature.h"
-
-
 #include "CClientExoApp.h"
-
-
-class ScriptCommand {
-public:
-    int SETPARTYPLOTFLAG(int, int);
-    int unk0;
-    int mode;
-    unsigned int owner;
-};
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "PlotManager.h"
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 
 // FUNCTION: 0x0065FB90
-int ScriptCommand::SETPARTYPLOTFLAG(int argc, int argc2)
+int ScriptCommand::SetPartyPlotFlag(int argc, int argc2)
 {
     int flag = 0;
     int value = 0;
@@ -55,6 +35,6 @@ int ScriptCommand::SETPARTYPLOTFLAG(int argc, int argc2)
             party = creature->GetParty();
     }
     if (party != 0 && party->plotManager != 0 && argc == 0x295)
-        party->plotManager->SetPlotFlag(&name, flag, value != 0, callScript != 0, owner);
+        party->plotManager->SetPlotFlag(&name, flag, value != 0, callScript != 0, selfId);
     return 0;
 }

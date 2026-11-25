@@ -1,31 +1,10 @@
+#include "CClientExoApp.h"
+#include "CCCreature.h"
+#include "FloatyLayer.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
 
-
-
-class CClientExoApp {
-public:
-    int GetCreatureById(unsigned int id);
-};
-
-namespace GUI {
-class GUIFloatyLayer {
-public:
-    void SignalDamage(void* object);
-};
-}
-
-namespace FloatyLayer {
-GUI::GUIFloatyLayer* Get();
-}
-
-#include "Stub.h"
-
-unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);
-extern CClientExoApp* g_clientExoApp;
-
-
+unsigned char __cdecl IsObjectOnScreen(void* object, void* offset, int marginX, int marginY);  // 0x007C4D20
 
 // FUNCTION: 0x00662310
 int ScriptCommand::SIGNALDAMAGE(int, int)
@@ -36,14 +15,14 @@ int ScriptCommand::SIGNALDAMAGE(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&b) == 0)
         return -639;
-    int object = g_clientExoApp->GetCreatureById(a);
-    int object_00 = g_clientExoApp->GetCreatureById(b);
+    CCCreature* object = g_clientExoApp->GetCreatureById(a);
+    CCCreature* object_00 = g_clientExoApp->GetCreatureById(b);
     if (object != 0 && object_00 != 0) {
-        if (((Stub*)(object_00 + 0x4f8))->GetByte_0xC()) {
-            if (((Stub*)(object + 0x4e8))->GetByte_0xC()) {
-                if (IsObjectOnScreen((void*)object_00, 0, 0, 0)) {
-                    if (!IsObjectOnScreen((void*)object, 0, 0, 0)) {
-                        FloatyLayer::Get()->SignalDamage((void*)object);
+        if (object_00->isInParty.Get()) {
+            if (object->isHostile.Get()) {
+                if (IsObjectOnScreen(object_00, 0, 0, 0)) {
+                    if (!IsObjectOnScreen(object, 0, 0, 0)) {
+                        FloatyLayer::Get()->SignalDamage(object);
                     }
                 }
             }

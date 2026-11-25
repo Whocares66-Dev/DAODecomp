@@ -186,7 +186,7 @@ public:
     int AnimationStepLength(unsigned int animId);  // 0x006957A0
     void ApplyAnimationTree(int kind, ECBase::ECString* name, bool flag);  // 0x006B5B30
     void ApplyControllerInteraction(unsigned char flag);  // 0x0069EB60 (a byte: SetControllerInteractionCount 0x0069EBB0 passes its byte argument on unchanged, no setne)
-    bool ApplyGoreLevel(ScriptBackend* backend);  // 0x006B73C0
+    bool ApplyGoreLevel(CAppearance* appearance);  // 0x006B73C0: calls CAppearance::ForScript_GetCreatureGoreLevel 0x00748520 on its argument; SETCREATUREGORELEVEL 0x0065D650 passes +0x7B0
     static void ApplyHandItemStealth(CCItem* item);  // 0x006BC360
     void ApplySavedPortraitSettings();  // 0x006ADA50
     bool ApplySpawnDead();  // 0x006BF710
@@ -239,14 +239,14 @@ public:
     void ForEachHandSlotItem(void* callback);  // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem* item, int propertyId, int power);  // 0x006AC9A0
     void ForScript_ClearPerceptionList();  // 0x006B8D20
-    void ForScript_EnableWeaponTrail(int enable);  // 0x006A01B0
+    void ForScript_EnableWeaponTrail(bool enable);  // 0x006A01B0: ENABLEWEAPONTRAIL pushes setne cl unextended (0x0065E47D); the body stores the low byte at +0xB6D
     void ForScript_EndHeartbeat();  // 0x0069F460
     std::vector<void*> ForScript_GetPerceivedCreatureList(int mode);  // 0x006B3330
     void ForScript_InitHeartbeat(float interval);  // 0x0069F440
     void ForScript_InteractWithObject(int a1, int a2, int a3, int a4, int a5, unsigned char a6, bool a7);  // 0x006A9390
     unsigned int ForScript_IsConjuring();  // 0x0073C7B0
     bool ForScript_IsHumanoid();  // 0x006A25A0
-    void ForScript_LoadItemsFromTemplate(void* resref, volatile int param_2);  // 0x006C1E30
+    void ForScript_LoadItemsFromTemplate(void* resref, bool param_2);  // 0x006C1E30: LOADITEMSFROMTEMPLATE pushes setne cl unextended (0x0065D964); the body tests the low byte
     void ForScript_RemoveItemProperty(CCItem* self, unsigned int propertyId);  // 0x006B3540
     void ForScript_SetClassRank(int classId, unsigned int rank);  // 0x006B6120
     void ForScript_SetControllable(bool value);  // 0x006A5F40
@@ -529,7 +529,7 @@ public:
     int unk798;  // +0x798
     int unk79C;
     Math::Vector4f unk7A0;  // +0x7A0
-    CAppearance* creatureAppearance;  // +0x7B0 (UpdateSoundEmitters 0x006AA4D0 tests it; InitMembers 0x006B40D6: operator new(0x1F0) + CAppearance::CAppearance 0x0074A440)
+    CAppearance* appearance;  // +0x7B0: InitMembers 0x006B4114 stores a new CAppearance (0x1F0, CAppearance::CAppearance 0x0074A440); GETCREATUREGORELEVEL 0x0065D60C calls CAppearance::ForScript_GetCreatureGoreLevel on it
     bool modelBuildAllowed;  // +0x7B4
     unsigned char unk7B5[0x3];
     CAppearance* appearanceSnapshot;  // +0x7B8 (SnapshotAppearance 0x0069F3A0: new CAppearance, CAppearance::CopyFrom 0x0074A610 from +0x7B0)
@@ -726,7 +726,7 @@ typedef char CCCreature_bodyBagId_at_0x790[offsetof(CCCreature, bodyBagId) == 0x
 typedef char CCCreature_corpseDecayStarted_at_0x794[offsetof(CCCreature, corpseDecayStarted) == 0x794 ? 1 : -1];
 typedef char CCCreature_unk798_at_0x798[offsetof(CCCreature, unk798) == 0x798 ? 1 : -1];
 typedef char CCCreature_unk7A0_at_0x7A0[offsetof(CCCreature, unk7A0) == 0x7A0 ? 1 : -1];
-typedef char CCCreature_creatureAppearance_at_0x7B0[offsetof(CCCreature, creatureAppearance) == 0x7B0 ? 1 : -1];
+typedef char CCCreature_appearance_at_0x7B0[offsetof(CCCreature, appearance) == 0x7B0 ? 1 : -1];
 typedef char CCCreature_modelBuildAllowed_at_0x7B4[offsetof(CCCreature, modelBuildAllowed) == 0x7B4 ? 1 : -1];
 typedef char CCCreature_appearanceSnapshot_at_0x7B8[offsetof(CCCreature, appearanceSnapshot) == 0x7B8 ? 1 : -1];
 typedef char CCCreature_unk7BC_at_0x7BC[offsetof(CCCreature, unk7BC) == 0x7BC ? 1 : -1];

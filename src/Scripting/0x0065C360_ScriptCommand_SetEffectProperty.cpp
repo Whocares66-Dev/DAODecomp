@@ -1,18 +1,11 @@
+#include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
 
 #include "CGameEffect.h"
 
-class ScriptCommand {
-public:
-    int SETLOCATION(int, int);
-    int SETEFFECTPROPERTY(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x0065C360
-int ScriptCommand::SETEFFECTPROPERTY(int prop, int)
+int ScriptCommand::SetEffectProperty(int prop, int)
 {
     CGameEffect* eff;
     int value;

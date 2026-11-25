@@ -1,19 +1,8 @@
+#include "CClientExoApp.h"
+#include "CCPlaceable.h"
+#include "ECBase/ECString.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
-
-
-
-
-
-class CClientExoApp {
-public:
-    int GetPlaceableById(unsigned int id);
-};
-extern CClientExoApp* g_clientExoApp;
-
-
 
 // FUNCTION: 0x0065F0E0
 int ScriptCommand::GETPLACEABLEKEYTAG(int, int)
@@ -22,9 +11,9 @@ int ScriptCommand::GETPLACEABLEKEYTAG(int, int)
     int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
-    int p = g_clientExoApp->GetPlaceableById(id);
+    CCPlaceable* p = g_clientExoApp->GetPlaceableById(id);
     if (p != 0)
-        s = *(ECBase::ECString*)((char*)p + 0x574);
+        s = p->keyName;
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return -638;
     return 0;
