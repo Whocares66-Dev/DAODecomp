@@ -1,29 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
-#include <string>
-#include "CLCDBase.h"
-#define WIN32_LEAN_AND_MEAN
+#include "CLCDText.h"
 #include <windows.h>
 extern "C" void _ReadWriteBarrier();
 #include <string.h>
 #pragma intrinsic(_ReadWriteBarrier)
-
-class CLCDText : public CLCDBase {
-public:
-    CLCDText();
-    virtual ~CLCDText();
-    virtual HRESULT Initialize();
-    virtual void OnDraw(CLCDGfx&);
-private:
-    std::wstring m_sText;
-    HFONT m_hFont;
-    COLORREF m_crColor;
-    unsigned m_nTextLength;
-    UINT m_nTextFormat;
-    BOOL m_bRecalcExtent;
-    DRAWTEXTPARAMS m_dtp;
-    int m_nTextAlignment;
-    SIZE m_sizeVExtent, m_sizeHExtent;
-};
 
 // Initializes the LCD text, font, drawing parameters and measured extents.
 // FUNCTION: 0x0089B350
