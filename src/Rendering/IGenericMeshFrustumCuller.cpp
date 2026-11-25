@@ -1,8 +1,59 @@
-#include "../../include/Renderer/IGenericMeshFrustumCuller.h"
+#include "Renderer/IGenericMeshFrustumCuller.h"
+#include "Renderer/ICameraInternal.h"
+#include "Math/AABB.h"
+#include "Math/Sphere.h"
 #include "VC8VectorAccess.h"
 
 void __cdecl _invalid_parameter_noinfo();
-__forceinline float Dot(const Renderer::Vec4f& a, const Renderer::Vec4f& b) { return a.z*b.z + (a.x*b.x + a.y*b.y); }
+__forceinline float Dot(const Math::Vector4f& a, const Math::Vector4f& b) { return a.z*b.z + (a.x*b.x + a.y*b.y); }
+
+__declspec(align(16)) struct Matrix { float a0,a1,a2,a3,b0,b1,b2,b3,c0,c1,c2,c3,d0,d1,d2,d3; };
+struct Four { float x,y,z,w; };
+__forceinline Math::Sphere::~Sphere() {}
+
+class IObjectStandIn {
+public:
+    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
+    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual bool vf1C(Math::Vector4f*, float*);
+    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
+    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
+    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
+    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
+    virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6C();
+    virtual void vf70(); virtual void vf74(); virtual void vf78(); virtual void vf7C();
+    virtual void vf80(); virtual void vf84(); virtual void vf88(); virtual void vf8C();
+    virtual void vf90(); virtual void vf94(); virtual void vf98(); virtual void vf9C();
+    virtual unsigned int vfA0(); virtual unsigned int vfA4();
+};
+namespace GraphicsStructures {
+class SpeedTreeForest { public: unsigned int GetModelGroupCount(); };
+class ObjectNodeCloth { public: void* GetBoundingSphere(); };
+}
+class IObjectNode {
+public:
+    virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C();
+    virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1C();
+    virtual void vf20(); virtual void vf24(); virtual void vf28(); virtual void vf2C();
+    virtual void vf30(); virtual void vf34(); virtual void vf38(); virtual void vf3C();
+    virtual void vf40(); virtual void vf44(); virtual void vf48(); virtual void vf4C();
+    virtual void vf50(); virtual void vf54(); virtual void vf58(); virtual void vf5C();
+    virtual void vf60(); virtual void vf64(); virtual void vf68(); virtual void vf6C();
+    virtual void vf70(); virtual void vf74(); virtual void vf78(); virtual void vf7C();
+    virtual void vf80();
+    virtual bool vf84();
+    virtual void vf88(Math::Sphere* s, Math::AABB* box);
+};
+class IRenderable {
+public:
+    virtual void vf00(); virtual void vf04();
+    virtual float* GetMatrix();
+    virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18();
+    virtual int GetKind();
+};
+
+// The inline destructor of the culling interface: its out-of-line copy is emitted with the ICuller vftable that the
+// IGenericMeshFrustumCuller constructor builds.
+// FUNCTION: 0x00A23F90 Renderer::ICuller::~ICuller
 
 // From src/Rendering/0x00A23FD0_Renderer_IGenericMeshFrustumCuller_IGenericMeshFrustumCuller.cpp
 // FUNCTION: 0x00A23FD0
@@ -33,16 +84,16 @@ void Renderer::IGenericMeshFrustumCuller::SetCamera(ICameraInternal* camera)
 {
     isPerspective = camera->IsPerspective();
     if (isPerspective) {
-        camera->GetPosition(&cameraPosition);
-        Vec4f* fwd = &cameraForward;
-        camera->GetForward(fwd);
-        camera->GetRight(&cameraRight);
+        camera->GetPosition((float*)&cameraPosition);
+        Math::Vector4f* fwd = &cameraForward;
+        camera->GetForward((float*)fwd);
+        camera->GetRight((float*)&cameraRight);
         struct { float unused, halfFov, aspect; volatile float temp; __m128 up; } v;
         v.up.m128_f32[0] = cameraRight.y * fwd->z - cameraRight.z * fwd->y;
-        double fx = ((volatile Vec4f*)fwd)->x;
+        double fx = ((volatile Math::Vector4f*)fwd)->x;
         v.up.m128_f32[1] = fx * cameraRight.z - cameraRight.x * fwd->z;
         v.up.m128_f32[2] = cameraRight.x * fwd->y - fwd->x * cameraRight.y;
-        *(__m128*)&cameraUp = v.up;
+        cameraUp.v = v.up;
         v.halfFov = (float)(camera->GetFieldOfView() * 0.5);
         v.aspect = camera->GetAspectRatio();
         v.temp = cos((double)v.halfFov);
@@ -75,7 +126,7 @@ void Renderer::IGenericMeshFrustumCuller::SetCamera(ICameraInternal* camera)
 bool Renderer::IGenericMeshFrustumCuller::TestObject(IObjectStandIn* object)
 {
     if (object != 0) {
-        Vec3 center;
+        Math::Vector4f center;
         float radius;
         center.x = 0.0f;
         center.y = 0.0f;
@@ -110,7 +161,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(float* center, float radius
         unsigned int i = 0;
         float* p = (float*)&frustumPlanes[0] + 6;
         do {
-            float v = Dot(*(Renderer::Vec4f*)(p-2), *(Renderer::Vec4f*)center) + p[1];
+            float v = Dot(*(Math::Vector4f*)(p-2), *(Math::Vector4f*)center) + p[1];
             if (v <= -radius)
                 return false;
             i = i + 1;
@@ -149,9 +200,9 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(IRenderable* const renderable
         if (node->vf84() != 0) {
             node->vf88(&sphere, &box);
             float* m = ((IRenderable*)((char*)adjusted + 0x180))->GetMatrix();
-            *(__m128*)&rows.a0 = *(__m128*)(m + 0); v.x = sphere.x;
-            *(__m128*)&rows.b0 = *(__m128*)(m + 4); v.y = sphere.y;
-            *(__m128*)&rows.c0 = *(__m128*)(m + 8); v.z = sphere.z; v.w = 1.0f;
+            *(__m128*)&rows.a0 = *(__m128*)(m + 0); v.x = sphere.center.x;
+            *(__m128*)&rows.b0 = *(__m128*)(m + 4); v.y = sphere.center.y;
+            *(__m128*)&rows.c0 = *(__m128*)(m + 8); v.z = sphere.center.z; v.w = 1.0f;
             *(__m128*)&rows.d0 = *(__m128*)(m + 12);
             c.NormalizedW(Math::Matrix4x4f::MultiplyVector4((float*)&out, (float*)&rows, (float*)&v));
             return TestSphere((float*)&c, sphere.radius) != 0;

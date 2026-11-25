@@ -24,10 +24,17 @@ int Pathfinding::Path::GetPointCount()
 #pragma inline_depth(0)
 void* Pathfinding::Path::GetWaypoint(int index)
 {
-    ECBase::ECDynArray<Vector3>* a = &waypoints;
-    Vector3* f;
-    if (index >= 0 && index < ((f = a->RawFirst()) == 0 ? 0 : (int)(a->RawLast() - f)))
-        return a->At((unsigned int)index);
+    if (index >= 0) {
+        ECBase::ECDynArray<Vector3>* a = &waypoints;
+        Vector3* f = a->RawFirst();
+        int count;
+        if (f == 0)
+            count = 0;
+        else
+            count = (int)(a->RawLast() - f);
+        if (index < count)
+            return a->At((unsigned int)index);
+    }
     return const_cast<Vector3*>(&Vector3::Zero());
 }
 #pragma inline_depth()

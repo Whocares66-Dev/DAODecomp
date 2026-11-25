@@ -1,29 +1,17 @@
 #include <new>
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"  // verified class header (tools/adopt.py)
 class Equipment;
 
-namespace SmartData {
-class IndexedPointerMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    int unk00;
-    int unk04;
-    int unk08;
-    T value0C;
-    void* CreateMemberIterator();
-};
-}
 
 
 // FUNCTION: 0x006A4AE0
 template <>
 void* SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    Equipment* v = this->value0C;
+    Equipment* v = this->value;
     if (v != 0)
     {
         void* p = ::operator new(0xc);

@@ -6,13 +6,9 @@
 #include <string>
 
 class AnimModel;
-namespace Multithreading {
-template<class T> class SynchSafePointer { public: void CopyFrom(const SynchSafePointer&); SynchSafePointer(const SynchSafePointer& other) { CopyFrom(other); } ~SynchSafePointer() { Release(); } void Release(); int pad0[2]; };
-}
-namespace ECBase {
-class ECString;
-template<class T> class ECDynArray : public std::vector<T> { public: static T s_default; T& At(unsigned i) { if (i < size()) return operator[](i); return s_default; } };
-}
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 namespace GraphicsStructures {
 class ConstructMergeObjectTask : public Multithreading::Task { public: ConstructMergeObjectTask(void*, void*, std::wstring*, int, unsigned int, int, int, int); int pad[(0x54 - 0x18)/4]; };
 class ConstructMorphMergeObjectTask : public Multithreading::Task { public: ConstructMorphMergeObjectTask(void*, void*, Multithreading::SynchSafePointer<int>, unsigned char, void*, int, int, int, int, int); int pad[(0x60 - 0x18)/4]; };

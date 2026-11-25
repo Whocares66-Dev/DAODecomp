@@ -135,3 +135,59 @@ the environment's members are protected, the function object and the 0x48-byte G
 the ~300 units that share its private GASValue/State/Interface copies, first needs gfx classes for the exe's GASFunctionObject /
 GASAsFunctionObject / GASObject (0x48) / GASFnCall (0x24) / builtin table (0x260) written from their constructors; none of that was
 started. No file changed beyond notes.
+
+HG3 prerequisite findings (class by class)
+- GASObject: gfx's is 0x30 with GASObjectInterface (vptr + pProto, 8 bytes) at +0x10 after a 0x10 GRefCountBase, matching the exe's two
+  vftables (GASObject::vftable 0xB49B4C, vftable_at_10 0xB49AEC). The 0x48 in the private copies is GASArrayObject (0x30 + 0x18), not
+  a bigger GASObject: no discrepancy found there.
+- GASObjectInterface does differ: the exe's vftable (0xB4F704) has 23 slots (0x00..0x58), gfx's has 20. Exe: slot 0 dtor, 1 ReturnZero_4
+  (GetTextValue(env)), 2 ReturnZero (GetObjectType), 3..13 pure (11 slots), 14 = 0x0099ADD0 (non-pure), 15 pure, 16 = 0x009203E0, 17/18
+  ReturnFalse, 19 NoOp_12, 20 ReturnFalse_12, 21 ReturnFalse_16, 22 = 0x00A1C470. gfx's slot order (SetMember..GetMemberRaw, ToFunction,
+  Set__proto__, Get__constructor__, IsSuper, AddInterface, InstanceOf, Watch, Unwatch) does not line up with that by count, so every
+  gfx GAS class that derives from it (GASObject, GASFunctionObject, GASCFunctionObject, GASArrayObject, the prototypes) is on a
+  different slot map than the game's. Fixing it changes the vtable of every gfx GAS unit already matched: it needs the slot
+  semantics read from each override (GASObject vftable 0xB49B4C) and a measurement over all gfx GAS units, not a header edit.
+  Dump helper: scratch/vt.py-style read of a vftable through tools/coff.py Pe.read plus the address library names.
+- GASFunctionObject/GASAsFunctionObject (exe vftables 0xB4EBFC / 0xB4ED3C, adjustor at +0x10) and the exe's Call(Args*, Ref*, const char*)
+  have no gfx counterpart (gfx has GASAsFunctionDef::Invoke); not started.
+- GASFnCall 0x24, builtin table 0x260, GFxSprite +0x1A8, SuppressActionErrors +0xE8: not started.
+
+HG3 slot map (read from the exe vftables and the matched FUN_ units; gfx names where the behaviour agrees)
+- GASObject primary vtable (0xB49B4C) = gfx's GASObject virtuals exactly: 0 dtor, 1 SetValue(env, value) [NoOp_8], 2 GetValue [0x99AE00 writes
+  type 0], 3 DoesImplement [0x920690, this==p2], 4/5 GetASCharacter const/non-const [ReturnZero]. No change needed.
+- GASObjectInterface (0xB4F704), 23 slots, game order: 0 dtor, 1 GetTextValue, 2 GetObjectType, 3 SetMember(env, GASValue name, ...) [0x99AE10,
+  converts the name with GASValue::ToString and calls slot 4], 4 SetMember(env, GASString,...) [0x99D7D0], 5 GetMember(env, GASValue name, val*)
+  [0x99AE60 -> slot 6], 6 GetMember(GASString) [0x9C7860 in the tables], 7 FindMember [0x99D240], 8 DeleteMember [0x99CD30], 9 SetMemberFlags
+  [0x99D290], 10 VisitMembers [0x99BE70], 11 HasMember [0x99C840], 12 SetMemberRaw [0x99D040], 13 GetMemberRaw [0x99C5A0], 14 ToFunction
+  [0x99ADD0], 15 Set__proto__ [0x920440], 16 Get__constructor__ [0x9203E0], 17 IsSuper, 18 a second no-argument bool (named IsBuiltinPrototype),
+  19 AddInterface [NoOp_12], 20 InstanceOf [0x99B640, ReturnFalse_12 in the base], 21 Watch [0x99DC90], 22 Unwatch [0x99D320].
+  gfx/GFxObject.h now has this order (the three added virtuals); 132 units that include gfx/ headers: 679/682 before and after, nothing moved
+  (scratch/t/measure.py). Signature differences left: the game's Set__proto__ and Get__constructor__ take the environment, gfx's take the
+  string context; the game's Get__constructor__ writes a GASValue.
+- GASFunctionObject / GASAsFunctionObject: the game's GASFunctionObject is abstract with the function-definition virtuals merged in
+  (slot 6 = GetEnvironment(fn, GPtr<character>*), slot 7 = 0x981B70 = Invoke(fn, GASLocalFrame*, const char* methodName), 8 IsCFunction-like
+  ReturnFalse, 9 ReturnFalse_4 ...), and GASAsFunctionObject carries the as-definition members itself (+0x3C action buffer, +0x40 with stack,
+  +0x4C/+0x50 start/length, +0x54/+0x58 arguments, flags +0x68, ExecType +0x6A, register count +0x6B). gfx instead has GASFunctionObject holding a
+  GASFunctionDef* Def with GASAsFunctionDef::Invoke. Reconciling means a GASAsFunctionObject class in gfx on the game's layout plus changing
+  the ~6000 lines of unmatched text in GFxAction_unit.cpp that go through Def: not done.
+- Not started: GASFnCall 0x24, the 0x260 builtin table, GFxSprite +0x1A8, SuppressActionErrors +0xE8, the unit conversions.
+
+HG3 function-object layouts from the exe (read from the matched constructors/destructors; nothing in gfx/ changed for them yet)
+- GASFunctionObject is abstract and adds no members: size 0x30 (a GASObject), destructor 0x981810 is GASObject's. Added virtuals, game order
+  (primary vtable 0xB4EBFC, slots after GASObject's six): 6 GetEnvironment(fn, GPtr<character>*) pure, 7 Invoke(fn, GASLocalFrame*, const char* methodName) pure
+  (0x981B70 for the as-function), 8 IsNull pure (CFunction 0x9206B0, As ReturnFalse), 9 operator==(const GASFunctionObject&) pure (CFunction 0x980B70, As
+  ReturnFalse_4), 10 IsCFunction (default ReturnFalse), 11 IsAsFunction (default ReturnFalse), 12 CreateNewObject(psc) const (default ReturnZero_4; As
+  0x981AA0 allocates a 0x30 GASObject), 13 GetNumArgs pure (CFunction ReturnMinusOne, As returns the argument count at +0x58).
+  gfx's GASFunctionObject instead holds `GASFunctionDef* Def` at +0x30 and has Invoke(fn, frame) const, four operator==/!= virtuals and ToFunction on the
+  object: it is the same design one release later, so its unchecked users (GFxAction_unit.cpp 17 mentions, GFxValue_unit.cpp, 30 one-function units)
+  go through Def and cannot coexist with the game's class.
+- GASCFunctionObject: GASFunctionObject + native function pointer at +0x30 (size 0x34); ctor 0x981860/0x981890/0x981920, Invoke 0x981090 (a
+  call whose target is an object with interface slot 17 true gets a fresh GASFnCall with the object's +0x38 as `this`).
+- GASAsFunctionObject (size 0x6C, ctor 0x981970, dtor 0x981AE0): +0x30 string data (reference count at +0, freed with GMemory::Free: the older
+  string buffer layout, not gfx's DataDesc with RefCount at +8), +0x34 object pointer, +0x38 counted pair, +0x3C action-buffer pointer (released
+  through its vtable), +0x40 with-stack array (12 bytes), +0x4C start, +0x50 length, +0x54 argument array (12 bytes: ptr/size/cap, size at +0x58),
+  +0x60 word, +0x64 string node (count at +0xC), +0x68 Function2Flags, +0x6A ExecType, +0x6B register count.
+- Also different from gfx: GFxString's buffer (RefCount first in the game, third in gfx). Anything converted onto gfx's GFxString/GFxASString needs
+  that settled too.
+Conclusion: HG3 as briefed is a layer-by-layer rewrite (function objects, strings, GASFnCall, environment members) of gfx/ plus deletion of the
+unchecked text that goes through the old shapes; stopped here after the interface step.

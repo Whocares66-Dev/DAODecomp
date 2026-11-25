@@ -1,16 +1,13 @@
 #include "../../include/ChunkPool.h"
 
-// VC8 checked vectors share this storage layout with ECDynArray.
+// 0x00616C40: the exe calls the record array's element access out of line in Acquire (the other functions inline it)
+template<> unsigned int& ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
+
 namespace {
-__forceinline unsigned int* GetRecordAt(std::vector<unsigned int>& records, unsigned int i) {
-    ECBase::ECDynArray<unsigned int>& items = *(ECBase::ECDynArray<unsigned int>*)&records;
-    if (i < items.size()) return &items.Checked(i);
-    return (unsigned int*)&DAT_00C355F8;
-}
-__forceinline unsigned int& RecordRef(std::vector<unsigned int>& records, unsigned int i) {
-    ECBase::ECDynArray<unsigned int>& items = *(ECBase::ECDynArray<unsigned int>*)&records;
-    if (i < items.size()) return items.Checked(i);
-    return DAT_00c33ae4;
+// the record's address with the access inline, as Release and ReleaseAll have it
+__forceinline unsigned int* RecordAt(ECBase::ECDynArray<unsigned int>& records, unsigned int i) {
+    if (i < records.InlineSize()) return &records.CheckedAt(i);
+    return &ECBase::ECDynArray<unsigned int>::s_default;
 }
 }
 
@@ -25,11 +22,10 @@ bool ChunkPool<N>::Grow(unsigned int count)
         return false;
     }
     chunks.push_back((void*)chunk);
-    std::vector<unsigned int>& recs = records;
-    unsigned int used = ((ECBase::ECDynArray<unsigned int>*)&recs)->size();
-    recs.resize(used + n);
+    unsigned int used = records.size();
+    records.resize(used + n);
     for (unsigned int i = 0; i < n; ++i, chunk = (char*)chunk + N) {
-        *(void**)GetRecordAt(recs, used + i) = chunk;
+        records[used + i] = (typename ChunkRecord<N>::Type)chunk;
     }
     return true;
 }
@@ -45,8 +41,8 @@ template<int N> void ChunkPool<N>::Release(unsigned int* value) {
  if (idx == (unsigned int)-1) return;
  if (idx >= usedCount) return;
  --usedCount;
- RecordRef(records, idx) = RecordRef(records, usedCount);
- RecordRef(records, usedCount) = *value;
+ *RecordAt(records, idx) = *RecordAt(records, usedCount);
+ *RecordAt(records, usedCount) = *value;
  *value = 0;
 }
 template void ChunkPool<160>::Release(unsigned int*);
@@ -59,13 +55,7 @@ void ChunkPool<N>::ReleaseAll()
     unsigned int i = 0;
     if (usedCount > 0) {
         do {
-            unsigned int* ref;
-            if (i < ((ECBase::ECDynArray<unsigned int>*)&records)->size()) {
-                ref = ((ECBase::ECDynArray<unsigned int>*)&records)->first + i;
-            } else {
-                ref = &ECBase::ECDynArray<unsigned int>::s_default;
-            }
-            Release(ref);
+            Release(RecordAt(records, i));
             ++i;
         } while (i < usedCount);
     }
@@ -81,18 +71,31 @@ ChunkPool<N>::~ChunkPool()
 {
     ReleaseAll();
     unsigned int i = 0;
-    if (((std::vector<unsigned int>*)this)->size() > 0) {
+    if (chunks.size() > 0) {
         do {
-            ECBase::ECDynArray<void*>* b = (ECBase::ECDynArray<void*>*)&chunks;
-            ::operator delete(*(void**)b->At(i));
+            ::operator delete(chunks[i]);
             ++i;
-        } while (i < ((std::vector<unsigned int>*)this)->size());
+        } while (i < chunks.size());
     }
 }
 
 template ChunkPool<160>::~ChunkPool();
 
 // From src/Core/0x006C3AE0_ChunkPool_Grow.cpp
+namespace {
+// The record's address from the byte offset the loop carries, as the exe computes it: the start is read, then the offset
+// is added from its stack slot (a barrier keeps the two apart).
+__forceinline void RecordAtOffset(ECBase::ECDynArray<unsigned int>& records, unsigned int idx, const volatile unsigned int& off, unsigned int*& result) {
+    if (idx < records.InlineSize()) {
+        result = records.RawFirst();
+        _ReadWriteBarrier();
+        result = (unsigned int*)((char*)result + off);
+    } else {
+        result = &ECBase::ECDynArray<unsigned int>::s_default;
+    }
+}
+}
+
 // FUNCTION: 0x006C3AE0
 template<>
 bool ChunkPool<160>::Grow(unsigned int n)
@@ -101,32 +104,30 @@ bool ChunkPool<160>::Grow(unsigned int n)
     if (cnt <= 1) {
         cnt = 1;
     }
-    void* p = ::operator new(cnt * 0xa0);
+    void* p = ::operator new(cnt * 160);
     if (p == 0) {
         return false;
     }
     n = (unsigned int)p;
-    ((std::vector<unsigned int>*)this)->push_back(n);
-    std::vector<unsigned int>* fl = &records;
-    unsigned int idx = ((ECBase::ECDynArray<unsigned int>*)fl)->size();
-    fl->resize(idx + cnt);
+    chunks.push_back(reinterpret_cast<void* const&>(n));
+    ECBase::ECDynArray<unsigned int>* list = &records;
+    unsigned int idx = list->size();
+    list->resize(idx + cnt);
     if (cnt > 0) {
         n = idx * 4;
         do {
             unsigned int* slot;
-            ((ECBase::ECDynArray<unsigned int>*)fl)->AtOffset(idx, n, slot);
+            RecordAtOffset(*list, idx, n, slot);
             _ReadWriteBarrier();
             n = n + 4;
             *slot = (unsigned int)p;
             idx = idx + 1;
-            p = (char*)p + 0xa0;
+            p = (char*)p + 160;
             cnt = cnt - 1;
         } while (cnt != 0);
     }
     return true;
 }
-
-
 
 // From src/Core/0x006C3B90_ChunkPool_Acquire.cpp
 // FUNCTION: 0x006C3B90
@@ -136,11 +137,11 @@ void* ChunkPool<N>::Acquire()
     void* result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1)) {
-        unsigned int count = ((ECBase::ECDynArray<unsigned int>*)&records)->size();
+        unsigned int count = records.size();
         unsigned int idx = usedCount;
         if (idx < count) {
             usedCount = idx + 1;
-            result = *(void**)(*(ECBase::ECDynArray<unsigned int>*)&records)[idx];
+            result = (void*)*RecordAt(records, idx);
         } else {
             if (count <= 1) {
                 count = 1;
@@ -148,7 +149,7 @@ void* ChunkPool<N>::Acquire()
             if (Grow(count)) {
                 idx = usedCount;
                 usedCount = idx + 1;
-                result = *(void**)(*(ECBase::ECDynArray<unsigned int>*)&records)[idx];
+                result = (void*)records[idx];
             }
         }
         lock.Unlock();
