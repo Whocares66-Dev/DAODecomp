@@ -256,11 +256,10 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(void* from, void* to, void* color)
 void D3DDriver::D3DUmbraRenderer::RecreateQueries(int unused)
 {
     ECBase::ECDynArray<unsigned int> keys;
-    ECBase::ECHashMap<unsigned int, void*>::Position position;
-    queries.First(position);
-    while (position.valid) {
+    ECBase::ECHashMap<unsigned int, void*>::Cursor position = queries.First();
+    while (position.second) {
         keys.push_back(queries.GetKey(position));
-        queries.Advance(position);
+        queries.Next(position);
     }
     for (unsigned int i = 0; i < keys.size(); ++i)
         CreateQuery(keys[i]);

@@ -8,17 +8,10 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Math/VectorUA4f.h"
+#include "Umbra/Commander.h"
+#include "ECBase/ECHashMap.h"
 
 extern int DAT_00c140fc;
-
-namespace Umbra { namespace Commander {
-struct OcclusionQuery {
-    void* getVertices();
-    void* getTriangles();
-    unsigned int getTriangleCount();
-    unsigned int getVertexCount();
-};
-} }
 
 // Layout of the query map's list nodes and list subobject.
 struct QNode {
@@ -80,38 +73,6 @@ public:
     __forceinline D3DDriver::DebugLine& operator[](unsigned int i) {
         return i < size() ? first[i] : *(D3DDriver::DebugLine*)&DAT_00c140fc;
     }
-};
-}
-
-namespace ECBase {
-template<class K, class V>
-class ECHashMap : public stdext::hash_map<K, V> {
-public:
-    ECHashMap() : defaultKey(0), defaultValue(0) {}
-    struct Position {
-        iterator current;
-        bool valid;
-    };
-    __forceinline void First(Position& p) {
-        if (empty()) {
-            p.valid = false;
-        } else {
-            p.current = begin();
-            p.valid = true;
-        }
-    }
-    __forceinline const K& GetKey(const Position& p) const {
-        return p.valid ? p.current->first : defaultKey;
-    }
-    __forceinline void Advance(Position& p) {
-        if (p.valid) {
-            ++p.current;
-            if (p.current == end())
-                p.valid = false;
-        }
-    }
-    K defaultKey;
-    V defaultValue;
 };
 }
 
