@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include <windows.h>
 
 extern bool DAT_00B59409;
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CCreature {
 public:
@@ -27,7 +23,7 @@ public:
     V(178) V(17C) V(180) V(184) V(188) V(18C) V(190) V(194) V(198) V(19C) V(1A0) V(1A4)
     V(1A8) V(1AC) V(1B0) V(1B4) V(1B8) V(1BC) V(1C0) V(1C4) V(1C8) V(1CC)
     virtual int vf1D0();
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 #undef V
 
@@ -62,7 +58,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCArea {
 public:
     int pad0;
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     void RemoveFromObjectLists(unsigned int objectId);
     int IsEventTypeEnabled(int eventType);
     void SetCurrent(bool current);

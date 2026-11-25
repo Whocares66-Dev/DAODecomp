@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A6400 CCCreature::FindAbilityItem.
 
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-};
-}
+
 
 class Item {
 public:

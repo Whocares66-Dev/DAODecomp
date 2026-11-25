@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "MessageRegistry.h"
@@ -10,29 +12,7 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace SmartData {
-class AttrA {
-public:
-    virtual void* GetOwner();
-    virtual ~AttrA();
-};
-class AttrB {
-public:
-    virtual ~AttrB();
-};
-class Attribute : public AttrA, public AttrB {
-public:
-    virtual ~Attribute();
-    int unk8;
-};
-class SmartObject : public Messages::MessageObserver, public Attribute {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-};
-}
+
 class PRCGUIShared : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();

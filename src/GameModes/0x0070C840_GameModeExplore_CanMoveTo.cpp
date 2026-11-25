@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
 struct Vec4f { float x, y, z, w; };
 
@@ -5,18 +6,13 @@ struct Vec4f { float x, y, z, w; };
 
 
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CCCreature {
 public:
     MovementPath* Movement();
     char pad0[4];
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 
 class CCParty;

@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 #include "Gff4/BlockRef.h"
 namespace Gff4 {
 }
 
-namespace SmartData {
-class Attribute {
-public:
-    int unk[4];
-    int Get();
-};
-}
+
 
 #include "Stub.h"
 
@@ -18,22 +14,7 @@ public:
 };
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-    static T s_default;
-    unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-    T& vec_at(unsigned i) { if (!(i < size())) _invalid_parameter_noinfo(); return first[i]; }
-    T& operator[](unsigned i) {
-        if (i < size()) return vec_at(i);
-        return s_default;
-    }
-};
-}
+
 
 class ArmyControl {
 public:
@@ -41,8 +22,8 @@ public:
     char pad0[0x58];
     ECBase::ECDynArray<ArmyInfo*> armyInfos;
     char pad1[0x84 - 0x68];
-    SmartData::Attribute actionSet;
-    SmartData::Attribute enabled;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> actionSet;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> enabled;
 };
 
 __forceinline void WriteUInt16(Gff4::BlockRef* blk, unsigned int label, const unsigned short& value)

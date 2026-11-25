@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A0F10 CCCreature::SetEffectsActive.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
@@ -15,13 +16,7 @@ public:
     SlotItemLocation slots;
 };
 
-namespace SmartData {
-template<class T>
-class Attribute {
-public:
-    T Get();
-};
-}
+
 
 class Item {
 public:

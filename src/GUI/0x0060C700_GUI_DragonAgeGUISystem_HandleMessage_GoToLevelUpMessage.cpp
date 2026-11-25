@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 class CCModule;
 class CCParty;
 class CCCreature;
@@ -6,19 +7,14 @@ class CScriptEvent;
 class AIMaster;
 class CClientExoApp;
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 #include "Stub.h"
 
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CCCreature {

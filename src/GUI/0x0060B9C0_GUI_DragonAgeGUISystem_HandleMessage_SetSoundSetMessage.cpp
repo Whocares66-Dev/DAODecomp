@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <typeinfo>
 
 struct SoundSetMessage {
@@ -5,12 +6,7 @@ struct SoundSetMessage {
     void* name;
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCCreature {
 public:
@@ -20,7 +16,7 @@ public:
 class AttrHolder {
 public:
     int pad0[0x5c / 4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 namespace GUI {

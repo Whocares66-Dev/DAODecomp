@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A2960 CCCreature::IsInConversation.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class GameModeDialog {
 public:
@@ -43,7 +39,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCCreature {
 public:
     int pad0[1];
-    SmartData::Attribute attribute;  // 0x4
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attribute;  // 0x4
     bool IsInConversation();
 };
 

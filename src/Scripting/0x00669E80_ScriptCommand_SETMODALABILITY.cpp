@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats;
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -21,7 +17,7 @@ public:
 class CreatureStub {
 public:
     int pad[0x7c4 / 4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CClientExoApp {

@@ -1,11 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-    int unk0;
-};
-}
+
 
 class AnimBase {
 public:

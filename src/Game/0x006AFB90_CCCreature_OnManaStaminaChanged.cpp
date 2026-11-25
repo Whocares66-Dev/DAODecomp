@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include "Stub.h"
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
@@ -46,13 +47,7 @@ class CCCreatureStats { public: int pad0[0x190/4]; CreatureProperties properties
 
 class CCCreatureStats;
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-    char pad[0x10];
-};
-}
+
 
 extern CClientExoApp* g_clientExoApp;
 

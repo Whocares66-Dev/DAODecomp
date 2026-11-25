@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 // Candidate for 0x0079A1D0 CCTrigger::Load.
 
@@ -47,12 +48,7 @@ public:
 namespace Gff4 {
 }
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCTrigger {
 public:
@@ -204,7 +200,7 @@ int CCTrigger::Load(void* gff, void* gffStruct, void* mode)
         }
         result |= this->ReadFields(gff, structHandle, 2);
     }
-    SmartData::Attribute* attr = (SmartData::Attribute*)((char*)this + 4);
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4);
     int id = attr->Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
     ECBase::ECString text;

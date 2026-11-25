@@ -1,18 +1,13 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 // Candidate for 0x007FCF60 GUI::GUICharGenBase::HandleMessage_AutoLevelUpMessage.
 
-namespace SmartData {
-class Attribute {
-public:
-    int unk0;
-    int Get();
-};
-}
+
 
 class CCModule {
 public:
     int pad0;
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 
 class CClientExoApp {

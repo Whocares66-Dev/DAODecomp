@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECString.h"
 // Candidate for 0x00707B80 GUI::GUIAchievementUnlocked::~GUIAchievementUnlocked.
 
 #include "Resources.h"  // verified class header (tools/adopt.py)
@@ -5,18 +7,7 @@ namespace ECBase {
 
 }
 
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
 
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    ~Attribute();
-    int pad[sizeof(T) == 4 ? 4 : 10];
-};
-}
 
 
 

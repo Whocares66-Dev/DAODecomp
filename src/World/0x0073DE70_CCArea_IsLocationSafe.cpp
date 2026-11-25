@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class MovementPathParams {
 public:
@@ -23,7 +19,7 @@ __declspec(align(16)) struct Vec4f {
 class CCArea {
 public:
     char pad0[4];
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     bool IsSegmentClearExceptMover(void* from, void* to, void* controller, bool excludeCreatures);
     bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void* mover, int limitToStartRadii, int testPushAside, void* outBlockerId, int testWalkTarget);
     int IsLocationSafe(Vec4f* param_1, MovementPath* param_2, bool param_3);

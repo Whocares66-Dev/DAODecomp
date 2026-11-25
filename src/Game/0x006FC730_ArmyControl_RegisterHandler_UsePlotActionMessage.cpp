@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "UsePlotActionMessage.h"
@@ -11,9 +13,7 @@ namespace Messages {
 class ExtraBase { public: virtual void Extra(); };
 class ExtraBase2 { public: int pad; };
 }
-namespace SmartData {
-class SmartObject : public Messages::ExtraBase, public Messages::ExtraBase2 {};
-}
+
 class ArmyControl : public SmartData::SmartObject {
 public:
     void RegisterHandler_UsePlotActionMessage();

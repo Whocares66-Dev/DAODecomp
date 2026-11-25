@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0073DE50 CCArea::GetGridCellSize.
 
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 namespace Pathfinding {
 
@@ -22,7 +18,7 @@ extern CClientExoApp* g_clientExoApp;
 class CCArea {
 public:
     int pad0[1];
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
     float GetGridCellSize();
 };
 

@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "CycleFullScreenGUILeftMessage.h"
 #define ClassInfo ReceiverClassInfo
 #include "Messages/MessageObserver.h"
@@ -16,9 +18,7 @@ namespace StandaloneObserver {
 #undef DragonAgeGUISystem
 #undef GUISystem
 
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {};
-}
+
 class IGUISystem : public SmartData::SmartObject {
 public:
     static Messages::ClassInfo* StaticClassIdPtr();

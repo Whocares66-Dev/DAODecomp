@@ -1,12 +1,4 @@
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-    int pad[4];
-};
-}
-
+#include "SmartData/Attribute.h"
 class MapObject {
 public:
     int pad0;

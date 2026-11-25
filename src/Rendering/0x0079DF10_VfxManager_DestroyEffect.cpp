@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0079DF10 VfxManager::DestroyEffect. Check: python tools/daocheck.py <this file>
 
 #include "CCVisualEffectPool.h"  // verified class header (tools/adopt.py)
@@ -15,12 +16,7 @@ public:
     template<class T> void GetVectorRange(unsigned int** a, unsigned int** b);
 };
 }
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -136,7 +132,7 @@ void VfxManager::DestroyEffect(void* effectArg)
     list44.VectorRemoveValue((void*)&effectArg);
     bool pending;
     {
-        unsigned int key = ((SmartData::Attribute*)(effect + 4))->Get();
+        unsigned int key = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(effect + 4))->Get();
         pending = pendingLoads.VectorContains(&key);
     }
     if (!pending) {

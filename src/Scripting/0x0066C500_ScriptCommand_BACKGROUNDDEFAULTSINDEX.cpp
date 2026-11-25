@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -9,12 +10,7 @@ public:
     void* GetCreatureById(unsigned int id);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -33,7 +29,7 @@ int ScriptCommand::BACKGROUNDDEFAULTSINDEX(int, int)
         return -639;
     char* creature = (char*)g_clientExoApp->GetCreatureById(obj);
     if (creature != 0) {
-        SmartData::Attribute* attr = (SmartData::Attribute*)(creature + 0x7c4);
+        SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4);
         CCCreatureStats* stats = (CCCreatureStats*)attr->Get();
         if (stats != 0)
             value = stats->ForScript_GetBackgroundDefaultsIndex();

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0069FE20 CCCreature::GetStats.
 
 class CCCreatureStats {
@@ -6,13 +7,7 @@ public:
     int unk1B4;
 };
 
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-};
-}
+
 
 class CCCreature {
 public:

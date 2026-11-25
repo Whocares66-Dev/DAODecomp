@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x006243D0 GUI::GUICommunityFeatures::GUIAchievementInfo::~GUIAchievementInfo
 
 #include "ECBase/ECString.h"
@@ -9,52 +11,12 @@
 #include "Messages/Observer.h"
 // Observable's private containers and partial observer view are independent.
 #include "Messages/Observable.h"
-namespace ECBase {
-template<class T> class ECHashParams;
-template<class K, class V, class P> class ECHashMap;
-}
 
-namespace SmartData {
-class NoMemberLookup { public: int unused; };
-class NamedMemberLookup { public: int unused; };
-class InternalStorage { public: int unused; };
-class ObserverNotification { public: int unused; };
 
-template<class T, class L, class S, class N>
-class Attribute {
-public:
-    ~Attribute();
-    char pad[0x10];
-};
 
-template<class L, class S, class N>
-class Attribute<ECBase::ECString, L, S, N> {
-public:
-    ~Attribute();
-    char pad[0x28];
-};
-}
 
-namespace SmartData {
-class IAttribute;
-template<>
-class Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> {
-public:
-    virtual void FindMember();
-    virtual ~Attribute();
-};
-}
-namespace SmartData {
-typedef Messages::Observable AttrBaseB;
-class SmartObject : public Messages::MessageObserver, public Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification>, public AttrBaseB {
-public:
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    virtual ~SmartObject();
-    char pad[0x58 - 0x28];
-};
-}
+
+
 
 namespace GUI {
 namespace GUICommunityFeatures {

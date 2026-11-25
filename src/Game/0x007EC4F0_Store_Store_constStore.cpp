@@ -1,30 +1,13 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 // Candidate for 0x007EC4F0 Store::Store(const Store&). Check: python tools/daocheck.py <this file>
 
 #include "ItemPossessor.h"
 class ItemRepository;
 
-namespace SmartData {
-class IndexedPointerMemberLookup;
-class NoMemberLookup;
-class InternalStorage;
-class ObserverNotification;
 
-template<class T, class Lookup, class Storage, class Notify> class Attribute {
-public:
-    Attribute(const Attribute& other) throw();
-    ~Attribute();
-    int pad[4];
-};
-}
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    ECDynArray(const ECDynArray& source);
-    ~ECDynArray();
-    int pad[4];
-};
-}
+
 
 class CCObject {
 public:

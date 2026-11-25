@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include <vector>
 #include "Messages/MessageReceiver.h"
 
@@ -15,9 +17,7 @@
 
 #include "MessageRegistry.h"
 
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {};
-}
+
 class IGUISystem : public SmartData::SmartObject {
 public:
     static Messages::ClassInfo* StaticClassIdPtr();

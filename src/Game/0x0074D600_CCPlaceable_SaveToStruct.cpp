@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CCPlaceable.h"
 #include "Gff4/BlockRef.h"
 class ItemRepository;
@@ -5,8 +6,7 @@ class ItemRepository;
 namespace Gff4 {
 }
 
-namespace SmartData {
-}
+
 
 class ItemRepository {
 public:

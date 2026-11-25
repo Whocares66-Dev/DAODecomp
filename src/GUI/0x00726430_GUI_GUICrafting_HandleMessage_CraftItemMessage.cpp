@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CScriptEvent.h"
 #include <windows.h>
 #include "CountIngredientsMessage.h"  // verified class header (tools/adopt.py)
@@ -21,20 +22,12 @@ public:
     Inventory* inventory;
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[3];
-    int unkC;
-    int Get();
-};
 
-}
 
 class CCModule {
 public:
     virtual void vf0();
-    SmartData::Attribute field_0x4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_0x4;
     int GetId() { return field_0x4.Get(); }
 };
 

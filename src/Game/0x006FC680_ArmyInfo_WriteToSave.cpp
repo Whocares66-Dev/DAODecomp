@@ -1,19 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 namespace Gff4 {
 }
 
-namespace SmartData {
-struct NoMemberLookup { };
-struct InternalStorage { };
-struct ObserverNotification { };
 
-template<class A, class B, class C, class D>
-class Attribute {
-public:
-    int pad[4];
-    int Get();
-};
-}
 
 #include "Stub.h"
 

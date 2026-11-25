@@ -1,11 +1,4 @@
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    void* Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class ItemLocation {
 public:
     virtual ~ItemLocation();
@@ -84,9 +77,9 @@ public:
 
 class Inventory : public ItemLocation {
 public:
-    SmartData::Attribute backpack;      // +0x8
-    SmartData::Attribute plotItems;     // +0x18
-    SmartData::Attribute money;         // +0x28
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> backpack;      // +0x8
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> plotItems;     // +0x18
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> money;         // +0x28
     virtual void SaveEmpty(void* structure);
 };
 

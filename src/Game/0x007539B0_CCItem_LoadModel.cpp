@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
@@ -41,13 +42,7 @@ public:
     virtual AnimBase* GetAnimation();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    void* Get();
-};
-}
+
 
 
 extern CRules* g_rules;
@@ -60,7 +55,7 @@ public:
 
 class CCItem : public CCObject {
 public:
-    SmartData::Attribute attr4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
     char pad0[0x464 - 0x14];
     unsigned short baseItem;
     int LoadModel(void* modelName, int unused);

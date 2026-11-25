@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/Observer.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/MessageReceiver.h"
@@ -12,12 +14,7 @@ struct ClassNode {
     int unk0;
     void* parent;
 };
-namespace SmartData {
-class SmartObject : public Messages::MessageReceiver, public Messages::Observer {
-public:
-    virtual void OnNotifierDestroyed();
-};
-}
+
 namespace GUI {
 class GUIPaperdoll : public SmartData::SmartObject {
 public:

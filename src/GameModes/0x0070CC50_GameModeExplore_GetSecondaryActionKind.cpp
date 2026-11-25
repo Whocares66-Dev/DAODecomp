@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0070CC50 GameModeExplore::GetSecondaryActionKind.
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCParty {
 public:
@@ -183,7 +179,7 @@ int GameModeExplore::GetSecondaryActionKind(void* object)
             if (app->GetControlledCreature() != a) {
                 CCParty* party = g_clientExoApp->GetParty();
                 if (party != 0) {
-                    SmartData::Attribute* attr = (SmartData::Attribute*)((char*)object + 4);
+                    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)object + 4);
                     unsigned int id = attr->Get();
                     if (party->IsInParty(id) == 1) {
                         return -1;

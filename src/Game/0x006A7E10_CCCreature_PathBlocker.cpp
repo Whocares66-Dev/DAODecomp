@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
 #include <windows.h>
 #include <vector>
@@ -10,18 +12,12 @@ __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad0[4];
-    unsigned int Get();
-};
-}
+
 
 class CCPlaceable {
 public:
     char pad0[4];
-    SmartData::Attribute attr4;  // 0x4
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;  // 0x4
     char pad1[0x120 - 0x14];
     Math::Vector4f position;     // 0x120
     bool Covers(Vec4* p);
@@ -36,22 +32,7 @@ extern CClientExoApp* g_clientExoApp;
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-template<> struct ECDynArray<unsigned int> : public std::vector<unsigned int> {
-public:
-    static unsigned int s_default;
-    unsigned int Size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
-    unsigned int& ElementAt(unsigned int index) {
-        if (!(index < Size())) _invalid_parameter_noinfo();
-        return _Myfirst[index];
-    }
-    unsigned int& operator[](unsigned int index) {
-        if (_Myfirst && index < Size()) return ElementAt(index);
-        return s_default;
-    }
-};
 
-}
 
 class CCArea {
 public:

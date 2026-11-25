@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ClientScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -7,19 +8,14 @@ public:
     int GetActiveWeaponSet();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    Equipment* Get();
-};
-}
+
 
 class CCParty;
 
 class CCreature {
 public:
     char pad0[0xbe0];
-    SmartData::Attribute equipAttr;
+    SmartData::Attribute<Equipment*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipAttr;
 };
 
 

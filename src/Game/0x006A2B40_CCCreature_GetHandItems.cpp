@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A2B40 CCCreature::GetHandItems. Check: python tools/daocheck.py <this file>
 
 #include "SlotItemLocation.h"
@@ -9,14 +10,7 @@ public:
     SlotItemLocation slots;   // 0x24
 };
 
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-    int pad0[4];
-};
-}
+
 
 class CCCreature {
 public:

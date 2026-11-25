@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -7,12 +8,7 @@ public:
     unsigned int GetAutoLevelUp();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -31,7 +27,7 @@ int ScriptCommand::GETAUTOLEVELUP(int, int)
     int value = 0;
     int creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0) {
-        CCCreatureStats* stats = (CCCreatureStats*)((SmartData::Attribute*)(creature + 0x7c4))->Get();
+        CCCreatureStats* stats = (CCCreatureStats*)((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4))->Get();
         if (stats != 0)
             value = stats->GetAutoLevelUp();
     }

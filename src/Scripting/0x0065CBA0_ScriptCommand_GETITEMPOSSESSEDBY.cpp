@@ -1,15 +1,11 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemPossessor.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CClientExoApp {
 public:
@@ -37,7 +33,7 @@ int ScriptCommand::GETITEMPOSSESSEDBY(int, int)
             void* r = p->FindItemByTag(&s);
             if (r != 0)
             {
-                SmartData::Attribute* a = (SmartData::Attribute*)((char*)r + 4);
+                SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)r + 4);
                 result = (int)a->Get();
             }
         }

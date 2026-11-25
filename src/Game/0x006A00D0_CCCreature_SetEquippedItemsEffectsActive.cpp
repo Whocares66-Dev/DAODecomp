@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A00D0 CCCreature::SetEquippedItemsEffectsActive. Check: python tools/daocheck.py <this file>
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
 class Equipment;
 
-namespace SmartData {
-class Attribute {
-public:
-    Equipment* Get();
-};
-}
+
 
 class ItemLocation {
 public:
@@ -39,7 +35,7 @@ public:
 class CCCreature {
 public:
     int pad0[0xBE0 / 4];
-    SmartData::Attribute equipment;  // 0xBE0
+    SmartData::Attribute<Equipment*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> equipment;  // 0xBE0
     void SetEquippedItemsEffectsActive(bool active);
 };
 

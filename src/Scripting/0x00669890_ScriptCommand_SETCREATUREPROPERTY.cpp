@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CCCreatureStats {
 public:
@@ -42,7 +38,7 @@ int ScriptCommand::SETCREATUREPROPERTY(int, int)
     char* creature = (char*)g_clientExoApp->GetCreatureById(objId);
     if (creature == 0)
         return 0;
-    SmartData::Attribute* attr = (SmartData::Attribute*)(creature + 0x7c4);
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4);
     if (attr->Get() == 0)
         return 0;
     switch (flag)

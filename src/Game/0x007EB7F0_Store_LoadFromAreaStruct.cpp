@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 
 __forceinline const wchar_t* StoreTagChars(const ECBase::ECString& text) {
@@ -27,14 +28,7 @@ public:
 };
 }
 
-namespace SmartData {
-template<class T>
-class Attribute {
-public:
-    T Get();
-    int unk0, unk4, unk8, unkC;
-};
-}
+
 
 class CCModule {
 public:

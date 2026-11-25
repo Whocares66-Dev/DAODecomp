@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0070CAD0 GameModeExplore::GetPrimaryActionKind. Check: python tools/daocheck.py <this file>
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCParty {
 public:
@@ -104,7 +100,7 @@ int GameModeExplore::GetPrimaryActionKind(void* param_1)
         void* creature = GetControlledCreature();
         CCParty* party = g_clientExoApp->GetParty();
         if (party != 0) {
-            unsigned int id = ((SmartData::Attribute*)((char*)param_1 + 4))->Get();
+            unsigned int id = ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)param_1 + 4))->Get();
             if (party->IsInParty(id) == 1) {
                 if (creature != 0 && *((GameObject*)creature)->unkC60 == 0) {
                     goto three;

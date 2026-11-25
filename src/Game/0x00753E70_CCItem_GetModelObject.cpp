@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x00753E70 CCItem::GetModelObject.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
-typedef SmartData::Attribute SmartAttr;
+
+typedef SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> SmartAttr;
 
 #include "SlotItemLocation.h"
 

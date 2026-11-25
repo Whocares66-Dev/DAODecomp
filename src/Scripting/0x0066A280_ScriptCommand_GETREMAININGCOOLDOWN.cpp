@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "ECBase/ECString.h"
 #include "CVirtualMachine.h"
@@ -10,17 +11,12 @@ public:
     float ForScript_GetRemainingCooldown(unsigned int a, unsigned int b);
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class Creature {
 public:
     char pad0[0x7c4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CClientExoApp {

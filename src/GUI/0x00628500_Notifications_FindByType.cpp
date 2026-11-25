@@ -1,17 +1,13 @@
+#include "SmartData/Attribute.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadBarrier)
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class Alert {
 public:
     int pad0[0x58 / 4];
-    SmartData::Attribute typeSetter;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> typeSetter;
 };
 
 namespace ECBase {

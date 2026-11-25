@@ -1,13 +1,9 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006A3660 CCCreature::IsDead.
 
 class CCCreatureStats;
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCCreature {
 public:
@@ -39,7 +35,7 @@ public:
     virtual int IsDead();  // slot 116 (+0x1D0)
 
     int pad0[(0x7C4 - 4) / 4];
-    SmartData::Attribute stats;  // 0x7C4
+    SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> stats;  // 0x7C4
 };
 
 // FUNCTION: 0x006A3660

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "CVirtualMachine.h"
 
 
@@ -15,17 +16,12 @@ public:
     CreatureProperties props;
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    CreatureData* Get();
-};
-}
+
 
 class Creature {
 public:
     char pad0[0x7c4];
-    SmartData::Attribute attr;
+    SmartData::Attribute<CreatureData*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
 };
 
 class CClientExoApp {
@@ -56,7 +52,7 @@ int __stdcall ScriptBackend::GetCreatureProperty(float* out)
     if (!creature)
         return 0;
     {
-        SmartData::Attribute* a = &creature->attr;
+        SmartData::Attribute<CreatureData*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = &creature->attr;
         if (a->Get()) {
             switch (mode) {
             case 1: {

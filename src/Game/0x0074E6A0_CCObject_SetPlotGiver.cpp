@@ -1,8 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "CCObject.h"
 // Candidate for 0x0074E6A0 CCObject::SetPlotGiver.
 
-namespace SmartData {
-}
+
 
 class Journal {
 public:

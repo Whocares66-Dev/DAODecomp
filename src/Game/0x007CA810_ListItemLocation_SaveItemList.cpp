@@ -1,10 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 namespace Gff4 {
 }
@@ -18,7 +14,7 @@ class ListItemLocation : public ItemLocation {
 public:
     virtual void SaveItemList(void* blockRef, unsigned int arg);
     int pad0[9];                      // +0x04..+0x27
-    SmartData::Attribute maxItems;    // +0x28
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> maxItems;    // +0x28
 };
 
 // FUNCTION: 0x007CA810

@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "Stub.h"
 #include "ECBase/ECString.h"
 
@@ -43,12 +44,7 @@ public:
     CreatureAbilities* creatureAbilities;
 };
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-};
-}
+
 
 #include "CAppearance.h"
 

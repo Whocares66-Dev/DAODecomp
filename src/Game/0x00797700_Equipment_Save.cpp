@@ -1,17 +1,11 @@
+#include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 // Candidate for 0x00797700 Equipment::Save.
 
 namespace Gff4 {
 }
 
-namespace SmartData {
-template <class T>
-class Attribute {
-public:
-    T Get();
-    int pad0[4];
-};
-}
+
 
 class ItemLocation {
 public:

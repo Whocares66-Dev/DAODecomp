@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
@@ -10,12 +11,7 @@ public:
     SlotItemLocation loc;
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    AttrHolder* Get();
-};
-}
+
 
 
 
@@ -30,7 +26,7 @@ public:
 int __stdcall Commands::GetAbilityAutoDraw(void* creature, int ability)
 {
     int out[2] = { 0, 0 };
-    SmartData::Attribute* attr = (SmartData::Attribute*)((char*)creature + 0xbe0);
+    SmartData::Attribute<AttrHolder*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<AttrHolder*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0xbe0);
     AttrHolder* h = attr->Get();
     void* iVar1 = h->loc.ItemIn(0);
     if (iVar1 != 0) {

@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0070C7D0 GameModeExplore::GetTargetingStartObjectId.
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CCObject {
 public:
@@ -37,7 +33,7 @@ public:
     virtual void vf190(); virtual void vf194(); virtual void vf198();
     virtual bool CanGlow();
     int ForScript_IsDead();
-    SmartData::Attribute attr4;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr4;
 };
 
 class CClientExoApp {

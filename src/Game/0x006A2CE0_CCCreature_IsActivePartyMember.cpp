@@ -1,16 +1,12 @@
+#include "SmartData/Attribute.h"
 class CCParty;
 
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-};
-}
+
 
 class CCCreature {
 public:
     int pad0;
-    SmartData::Attribute attr;  // 0x4
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;  // 0x4
     CCParty* GetParty();
     bool IsActivePartyMember();
 };

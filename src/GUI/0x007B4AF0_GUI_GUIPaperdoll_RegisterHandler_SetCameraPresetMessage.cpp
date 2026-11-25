@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/MessageReceiver.h"
 #include "MessageRegistry.h"
 #include "SetCameraPresetMessage.h"
@@ -5,7 +7,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPaperdoll
 
-namespace SmartData { class SmartObject {}; }
+
 namespace GUI {
 struct ClassNode { int unk0; void* parent; };
 struct SecondBase {};

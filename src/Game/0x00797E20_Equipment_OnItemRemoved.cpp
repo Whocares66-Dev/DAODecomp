@@ -1,11 +1,6 @@
+#include "SmartData/Attribute.h"
 #include "CRules.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-class Attribute {
-public:
-    unsigned int Get();
-    int unk0[4];
-};
-}
+
 
 class CCCreature {
 public:
@@ -37,7 +32,7 @@ public:
     char pad0[0xc];
     unsigned char dirty;                  // +0xC
     char pad1[3];
-    SmartData::Attribute activeWeaponSet; // +0x10
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> activeWeaponSet; // +0x10
     CCCreature* owner;                    // +0x20
     int GetSetCount();
     void OnItemRemoved(ItemEvent* ev);

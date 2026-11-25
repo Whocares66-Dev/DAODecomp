@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "ECBase/ECDynArray.h"
 #include <windows.h>
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 
 
@@ -34,7 +30,7 @@ int ScriptCommand::ISMODALABILITYACTIVE(int, int)
     int creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0)
     {
-        SmartData::Attribute* a = (SmartData::Attribute*)(creature + 0x7c4);
+        SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* a = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4);
         char* p = (char*)a->Get();
         unsigned int f = flags;
         bool b = ((ECBase::ECDynArray<unsigned int>*)(p + 0xf8))->VectorContains(f);

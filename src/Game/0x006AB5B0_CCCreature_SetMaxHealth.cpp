@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 class CCCreatureStats;
 
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-};
-}
+
 
 #include "Stub.h"
 

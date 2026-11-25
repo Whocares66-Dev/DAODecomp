@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 // Candidate for 0x007B79D0 GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAttributeMessage.
 
 #include "MessageRegistry.h"
@@ -9,9 +11,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #undef GUIPaperdoll
 
-namespace SmartData {
-class SmartObject : public Messages::MessageReceiver, public Messages::Message {};
-}
+
 namespace GUI {
 class GUIPaperdoll : public SmartData::SmartObject {
 public:

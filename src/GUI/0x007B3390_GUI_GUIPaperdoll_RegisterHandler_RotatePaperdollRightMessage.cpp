@@ -1,3 +1,5 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "Messages/MessageReceiver.h"
 #include "RotatePaperdollRightMessage.h"
 #include "Messages/Private/MessageHandler.h"
@@ -16,7 +18,7 @@ extern ClassNode s_classInfo;
 namespace GetType { extern unsigned s_guard; }
 }
 }
-namespace SmartData { class SmartObject {}; }
+
 namespace GUI {
 struct SecondBase {};
 class GUIPaperdoll : public SmartData::SmartObject, public SecondBase {

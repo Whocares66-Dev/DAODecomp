@@ -1,11 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0076E400 GameModeDead::HandleMessage_DeathResurrectPartyMessage.
 
-namespace SmartData {
-class Attribute {
-public:
-    void* Get();
-};
-}
+
 
 class CDataArrays {
 public:
@@ -29,7 +25,7 @@ public:
 class CCModule {
 public:
     char pad0[4];
-    SmartData::Attribute field4;
+    SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field4;
 };
 
 class CClientExoApp {
@@ -56,7 +52,7 @@ bool __stdcall GameModeDead::HandleMessage_DeathResurrectPartyMessage(void* mess
     if (creature != 0) {
         CScriptEvent* ev = new CScriptEvent();
         ev->unk24 = attr;
-        void* value = ((SmartData::Attribute*)(creature + 4))->Get();
+        void* value = ((SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 4))->Get();
         ev->SetObject(0, value);
         ev->unk20 = 0x3d;
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)attr, (int)attr, 10, (int)ev);

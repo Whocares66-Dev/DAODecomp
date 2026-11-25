@@ -1,12 +1,8 @@
+#include "SmartData/Attribute.h"
 #include "ScriptVariableTable.h"
 // Candidate for 0x006A3AD0 CCCreature::CanCorpseDecay.
 
-namespace SmartData {
-class Attribute {
-public:
-    int Get();
-};
-}
+
 
 class CCParty {
 public:
@@ -50,7 +46,7 @@ bool CCCreature::CanCorpseDecay()
 {
     if (!decayDelaySet) {
         if ((!canDiePermanently || creaturePoolRef) && !combatantType &&
-            (!g_clientExoApp->GetParty() || !g_clientExoApp->GetParty()->IsInPartyPool(((SmartData::Attribute*)((char*)this + 4))->Get()))) {
+            (!g_clientExoApp->GetParty() || !g_clientExoApp->GetParty()->IsInPartyPool(((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)this + 4))->Get()))) {
             ScriptVariableTable* sb = (ScriptVariableTable*)((char*)this + 0x2e0);
             if (!sb || GetLocal(sb) <= 0) {
                 int behaviour = GetDecayBehaviour();

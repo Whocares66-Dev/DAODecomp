@@ -1,10 +1,4 @@
-namespace SmartData {
-template <class T>
-struct Attribute {
-    T Get();
-};
-}
-
+#include "SmartData/Attribute.h"
 class CCCreatureStats {
 public:
     void SetRacialType(int race);

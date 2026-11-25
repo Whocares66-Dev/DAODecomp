@@ -1,12 +1,7 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0070D550 GameModeExplore::ValidTarget
 
-namespace SmartData {
-class Attribute {
-public:
-    int pad[4];
-    unsigned int Get();
-};
-}
+
 
 #include "Stub.h"
 
@@ -145,7 +140,7 @@ public:
     virtual void vf2();
     virtual void vf3();
     virtual Creature* GetOwner();
-    SmartData::Attribute attr;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
     unsigned char kind;
 };
 

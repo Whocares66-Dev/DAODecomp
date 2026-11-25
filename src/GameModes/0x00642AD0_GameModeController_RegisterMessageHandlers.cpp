@@ -1,11 +1,9 @@
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
+
 
 class GameModeController : public SmartData::SmartObject {
 public:

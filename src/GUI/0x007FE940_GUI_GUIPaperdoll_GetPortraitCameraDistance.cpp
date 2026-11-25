@@ -1,14 +1,10 @@
+#include "SmartData/Attribute.h"
 struct Holder;
-namespace SmartData {
-class Attribute {
-public:
-    Holder* Get();
-};
-}
+
 
 struct Holder {
     int pad[0x598 / 4];
-    SmartData::Attribute attr598;
+    SmartData::Attribute<Holder*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr598;
 };
 
 namespace GUI {
@@ -16,7 +12,7 @@ namespace GUI {
 class GUIPaperdoll {
 public:
     int pad0[0x5C / 4];
-    SmartData::Attribute attr5C;
+    SmartData::Attribute<Holder*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr5C;
     float GetPortraitCameraDistance();
 };
 }

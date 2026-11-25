@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x0073F5E0 Inventory::GetItemByIndex.
 
 class ItemLocation {
@@ -15,16 +16,11 @@ public:
     int ownerId;  // +0x4
 };
 
-namespace SmartData {
-class Attribute {
-public:
-    ItemLocation* Get();  // 0x0053CC40, no stack arguments
-};
-}
+
 
 class Inventory : public ItemLocation {
 public:
-    SmartData::Attribute backpack;  // +0x8
+    SmartData::Attribute<ItemLocation*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> backpack;  // +0x8
     void* GetItemByIndex(unsigned int index);
 };
 

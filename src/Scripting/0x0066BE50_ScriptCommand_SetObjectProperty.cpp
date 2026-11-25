@@ -1,3 +1,4 @@
+#include "SmartData/Attribute.h"
 #include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
@@ -9,12 +10,7 @@ class CCCreatureStats;
 class CreatureProperties;
 class ScriptVariableTable;
 
-namespace SmartData {
-class Attribute {
-public:
-    CCCreatureStats* Get();
-};
-}
+
 
 class CCObject;
 
@@ -99,13 +95,13 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
         if (creature != 0) {
             switch (param_1) {
             case 0x148:
-                ((SmartData::Attribute*)((char*)creature + 0x7c4))->Get()->SetQuickslotBar(local_10);
+                ((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get()->SetQuickslotBar(local_10);
                 return 0;
             case 0x149:
-                ((SmartData::Attribute*)((char*)creature + 0x7c4))->Get()->SetQuickbarLocked(0 < local_10);
+                ((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get()->SetQuickbarLocked(0 < local_10);
                 return 0;
             case 0x14d:
-                ((CreatureProperties*)((char*)((SmartData::Attribute*)((char*)creature + 0x7c4))->Get() + 0x190))->ResetToDefaults();
+                ((CreatureProperties*)((char*)((SmartData::Attribute<CCCreatureStats*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)((char*)creature + 0x7c4))->Get() + 0x190))->ResetToDefaults();
                 return 0;
             case 0x282:
                 creature->SetIsStatue(local_10 != 0);

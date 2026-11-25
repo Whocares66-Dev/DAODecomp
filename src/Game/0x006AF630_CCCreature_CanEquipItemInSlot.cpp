@@ -1,13 +1,8 @@
+#include "SmartData/Attribute.h"
 // Candidate for 0x006AF630 CCCreature::CanEquipItemInSlot.
 
 #include "CItem.h"  // verified class header (tools/adopt.py)
-namespace SmartData {
-template<class T> class Attribute {
-public:
-    T Get();
-    int pad[4];
-};
-}
+
 
 #include "Stub.h"
 
