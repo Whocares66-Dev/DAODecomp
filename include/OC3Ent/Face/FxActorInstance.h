@@ -1,5 +1,5 @@
 #pragma once
-// OC3Ent::Face::FxActorInstance: plays animations on an actor; 0x44 bytes. Two virtuals of its own (slots 4 and 5).
+// OC3Ent::Face::FxActorInstance: plays animations on an actor; 0x48 bytes. Two virtuals of its own (slots 4 and 5).
 #include "OC3Ent/Face/FxNamedObject.h"
 
 namespace OC3Ent {
@@ -22,6 +22,10 @@ public:
     char pad_0018[0x1C];  // +0x18 unproven
     int state;  // +0x34
     char buf[0xC];  // +0x38 the ActorBuf
+    bool unk44;  // +0x44 constructor 0x00A0C6C0 stores byte 0 at 0x00A0C720; passed by address to Update in Tick 0x00A0BAF0
+    char pad_0045[3];  // the allocation pushes 0x48 (trace of the constructor's callers)
 };
 }
 }
+
+typedef char FxActorInstance_size[sizeof(OC3Ent::Face::FxActorInstance) == 0x48 ? 1 : -1];
