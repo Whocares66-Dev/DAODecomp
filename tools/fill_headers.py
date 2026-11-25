@@ -654,7 +654,7 @@ def eff(q, short, rel, stack=()):
 
 
 # ----------------------------------------------------------------------------------------------- pad filling
-PADRE = re.compile(r'^([ \t]*)((?:unsigned[ \t]+)?char)[ \t]+((?:pad|p[0-9A-Fa-f]{2,4}|unk)\w*)[ \t]*\[([^\]\n]+)\][ \t]*;[ \t]*$', re.M)
+from header_spans import PADRE  # noqa: E402  (shared with strict_lines)
 TYPES = {1: 'char', 2: 'short', 4: 'int'}
 
 

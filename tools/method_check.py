@@ -101,9 +101,11 @@ def declared_bytes(header, cls, ptypes):
     ns = cls.rsplit('::', 1)[0] if '::' in cls else ''
     body = '#include "%s"\n%schar (*dao_probe)[%s] = 1;\n%s' % (inc, ('namespace %s {\n' % ' { namespace '.join(ns.split('::'))) if ns else '',
                                                            terms, ('}' * len(ns.split('::')) + '\n') if ns else '')
-    (w / 'probe.cpp').write_text(body, encoding='utf-8')
+    import os, threading
+    probe = 'probe_%d_%d.cpp' % (os.getpid(), threading.get_ident())  # one per process/thread: no shared, locked file
+    (w / probe).write_text(body, encoding='utf-8')
     env = daocheck.compiler_environment(w, Path('.').resolve())
-    p = subprocess.run([str(daocheck.MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/Zs', '/EHsc', '/GR', '/W0', 'probe.cpp'],
+    p = subprocess.run([str(daocheck.MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/Zs', '/EHsc', '/GR', '/W0', probe],
                        cwd=w, env=env, capture_output=True, text=True, errors='replace')
     m = re.search(r"to 'char \(\*\)\[(\d+)\]'", p.stdout)
     return int(m.group(1)) if m else None

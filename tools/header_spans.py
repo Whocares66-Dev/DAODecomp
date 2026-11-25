@@ -26,3 +26,8 @@ def class_spans(text, openings=HEADER_OPEN):
                 scope = [n for k, n, _ in stack if k in ('namespace', 'class', 'struct')]
                 end = code.find(';', i)
                 yield '::'.join(scope + [name]), start, end + 1 if 0 <= end - i < 3 else i + 1
+
+
+# a pad: an unproven extent kept as a byte array (pad*, pNN, unk*): the generator splits these, the strict check
+# exempts them; one definition for both
+PADRE = re.compile(r'^([ \t]*)((?:unsigned[ \t]+)?char)[ \t]+((?:pad|p[0-9A-Fa-f]{2,4}|unk)\w*)[ \t]*\[([^\]\n]+)\][ \t]*;[ \t]*$', re.M)
