@@ -9,11 +9,13 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
+#include "GUI/GUIScreenshotInfo.h"
+#include "SmartData/SmartObject.h"
 #include <string>
 #include <vector>
 #include <stddef.h>
-class GUICanDeleteSSMessage; class GUIScreenshotInfo; class GUIScreenshotSource;
-namespace GUICommunityFeatures { class GUIAchievementInfo; class tagFilterData; }
+class GUICanDeleteSSMessage; class GUIScreenshotSource;
+namespace OnlineFeatures { class Achievement; }
 namespace Messages { class ClassInfo; }
 class ClearAchievementStatusMessage;
 class DeleteSelectedScreenshotsMessage;
@@ -31,6 +33,36 @@ class UploadSelectedScreenshotsMessage;
 namespace GUI {
 class GUICommunityFeatures : public GUI::GUIScene {
 public:
+    // Screenshot filter predicate stored in tagFilterData (+0x80).
+    typedef bool (__cdecl *ShotFilter)(GUIScreenshotInfo*);
+    // One achievement row of the list (0x1A8 bytes; the exe allocates 0x1A8 at 0x006247CC).
+    class GUIAchievementInfo : public SmartData::SmartObject {
+    public:
+        GUIAchievementInfo();  // 0x00624140
+        GUIAchievementInfo(OnlineFeatures::Achievement* record);  // 0x00624510
+        virtual ~GUIAchievementInfo();  // override slot 4, 0x006244F0
+        void Init(OnlineFeatures::Achievement* a);  // 0x00622A00
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m58;  // +0x58
+        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m68;  // +0x68
+        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m78;  // +0x78
+        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mA0;  // +0xA0
+        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mC8;  // +0xC8
+        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> mF0;  // +0xF0
+        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m118;  // +0x118
+        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m140;  // +0x140
+        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m168;  // +0x168
+        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m178;  // +0x178
+        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m188;  // +0x188
+        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m198;  // +0x198
+    };
+    // Screenshot filter entry (0x84 bytes; the exe allocates 0x84 at 0x006253BF).
+    class tagFilterData : public SmartData::SmartObject {
+    public:
+        tagFilterData(ECBase::ECString name, ShotFilter value);  // 0x00623060
+        virtual ~tagFilterData();  // override slot 4, 0x00623220
+        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> sFilterName;  // +0x58
+        ShotFilter filter;  // +0x80
+    };
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00624FA0
     virtual void* Clone();  // override slot 1, 0x006257A0
@@ -78,13 +110,13 @@ public:
     static int __stdcall UploadCategoryOf(int type);  // 0x00620910
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0c0;  // +0xC0
-    char attr0e8[16];  // +0xE8, type SmartData::Attribute<GUICommunityFeatures::GUIAchievementInfo*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> not declarable here
+    SmartData::Attribute<GUIAchievementInfo*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0e8;  // +0xE8
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr0f8;  // +0xF8
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr108;  // +0x108
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr118;  // +0x118
     SmartData::Attribute<ECBase::ECDynArray<GUIScreenshotInfo*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr128;  // +0x128
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr144;  // +0x144
-    char attr154[28];  // +0x154, type SmartData::Attribute<ECBase::ECDynArray<GUICommunityFeatures::tagFilterData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> not declarable here
+    SmartData::Attribute<ECBase::ECDynArray<tagFilterData*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr154;  // +0x154
     int field170;  // +0x170
     int field174;  // +0x174
     std::wstring field178;  // +0x178
@@ -122,3 +154,7 @@ typedef char GUI__GUICommunityFeatures_off_field178[offsetof(GUI::GUICommunityFe
 typedef char GUI__GUICommunityFeatures_off_attr194[offsetof(GUI::GUICommunityFeatures, attr194) == 0x194 ? 1 : -1];
 typedef char GUI__GUICommunityFeatures_off_field1bc[offsetof(GUI::GUICommunityFeatures, field1bc) == 0x1BC ? 1 : -1];
 typedef char GUICommunityFeatures_size_check[sizeof(GUI::GUICommunityFeatures) == 0x1CC ? 1 : -1];
+typedef char GUI__GUICommunityFeatures_GUIAchievementInfo_size[sizeof(GUI::GUICommunityFeatures::GUIAchievementInfo) == 0x1A8 ? 1 : -1];
+typedef char GUI__GUICommunityFeatures_tagFilterData_size[sizeof(GUI::GUICommunityFeatures::tagFilterData) == 0x84 ? 1 : -1];
+typedef char GUI__GUICommunityFeatures_GUIAchievementInfo_off_m168[offsetof(GUI::GUICommunityFeatures::GUIAchievementInfo, m168) == 0x168 ? 1 : -1];
+typedef char GUI__GUICommunityFeatures_tagFilterData_off_filter[offsetof(GUI::GUICommunityFeatures::tagFilterData, filter) == 0x80 ? 1 : -1];

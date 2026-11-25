@@ -10,6 +10,8 @@ namespace Renderer { class Renderer; }
 namespace GUI {
 class GUIPaperdoll {
 public:
+    // Nested classes, defined in GUI/GUIPaperdollEntries.h (they need SmartData, which this view avoids).
+    class TattooEntry; class CharData;
 #ifdef DAOH_GCI_GUARD_T
     struct GetClassInfo { static DAOH_GCI_GUARD_T s_guard; };   // function-local-static guard idiom
 #endif

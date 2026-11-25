@@ -18,6 +18,30 @@ namespace Messages { class CharGenUpdateBeardMessage; class ClassInfo; }
 namespace GUI {
 class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister {
 public:
+    // Element of the slider definition vector AddAppearanceSlider reads (80 bytes; the exe copies it at 0x00734560,
+    // assigns it at 0x007345D0). +0x2C is not copied by either and +0x4C is the tail; both stay unproven.
+    class SliderEntry {
+    public:
+        SliderEntry(const SliderEntry& src);  // 0x00734560
+        SliderEntry& operator=(const SliderEntry& src);  // 0x007345D0
+        int unk0;  // +0x0
+        unsigned char unk4;  // +0x4
+        int unk8;  // +0x8
+        ECBase::ECString name;  // +0xC
+        unsigned char unk28;  // +0x28
+        unsigned char unk29;  // +0x29
+        unsigned char unk2A;  // +0x2A
+        char pad_002B[0x5];  // +0x2B, +0x2C is not copied
+        int unk30;  // +0x30
+        int unk34;  // +0x34
+        int unk38;  // +0x38
+        int unk3C;  // +0x3C
+        unsigned char unk40;  // +0x40
+        char pad_0041[0x3];  // +0x41
+        float unk44;  // +0x44
+        float unk48;  // +0x48
+        char pad_004C[0x4];  // +0x4C
+    };
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x00739890
     virtual void* Clone();  // override slot 1, 0x0073A610
@@ -79,3 +103,6 @@ typedef char GUI__GUICharGen_off_attr118[offsetof(GUI::GUICharGen, attr118) == 0
 typedef char GUI__GUICharGen_off_attr134[offsetof(GUI::GUICharGen, attr134) == 0x134 ? 1 : -1];
 typedef char GUI__GUICharGen_off_unk150[offsetof(GUI::GUICharGen, unk150) == 0x150 ? 1 : -1];
 typedef char GUI__GUICharGen_size[sizeof(GUI::GUICharGen) == 0x154 ? 1 : -1];
+typedef char GUI__GUICharGen_SliderEntry_size[sizeof(GUI::GUICharGen::SliderEntry) == 0x50 ? 1 : -1];
+typedef char GUI__GUICharGen_SliderEntry_off_name[offsetof(GUI::GUICharGen::SliderEntry, name) == 0xC ? 1 : -1];
+typedef char GUI__GUICharGen_SliderEntry_off_unk44[offsetof(GUI::GUICharGen::SliderEntry, unk44) == 0x44 ? 1 : -1];

@@ -19,7 +19,32 @@ class UnselectPartyMemberMessage;
 
 class GameModePartyPicker : public GameMode {
 public:
-    class StageEntry;
+    // One party member on the stage (0x34 bytes; the exe allocates/zeroes 0x34 per entry).
+    class StageEntry {
+    public:
+        StageEntry();  // 0x00765360
+        StageEntry(unsigned int creatureId, CCCreature* c, int s, bool isHero, int key, int st, int v);  // 0x00765390
+        ~StageEntry();  // 0x007653E0
+        void EndEffect(char immediate);  // 0x00765400
+        void SetTint(float r, float g, float b, float amount);  // 0x00765470
+        void RefreshTint();  // 0x00765830
+        void Update(float dt);  // 0x00765880
+        void PlaceEffect();  // 0x00765F90
+        unsigned int creature;  // +0x0
+        CCCreature* clone;  // +0x4
+        int state;  // +0x8
+        int sortKey;  // +0xC
+        bool isLeader;  // +0x10
+        char pad_0011[0x3];  // +0x11
+        int addAnimation;  // +0x14
+        int removeAnimation;  // +0x18
+        int addSound;  // +0x1C
+        int removeSound;  // +0x20
+        int slot;  // +0x24
+        int stature;  // +0x28
+        int vfx;  // +0x2C
+        int vfxHandle;  // +0x30
+    };
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076AAF0
     virtual void* Clone();  // override slot 1, 0x0076C6B0
@@ -130,3 +155,6 @@ typedef char GameModePartyPicker_off_mouseOverName[offsetof(GameModePartyPicker,
 typedef char GameModePartyPicker_off_mouseOverDescription[offsetof(GameModePartyPicker, mouseOverDescription) == 0x168 ? 1 : -1];
 typedef char GameModePartyPicker_off_lockedPartyMembers[offsetof(GameModePartyPicker, lockedPartyMembers) == 0x190 ? 1 : -1];
 typedef char GameModePartyPicker_size_check[sizeof(GameModePartyPicker) == 0x1B0 ? 1 : -1];
+typedef char GameModePartyPicker_StageEntry_size[sizeof(GameModePartyPicker::StageEntry) == 0x34 ? 1 : -1];
+typedef char GameModePartyPicker_StageEntry_off_isLeader[offsetof(GameModePartyPicker::StageEntry, isLeader) == 0x10 ? 1 : -1];
+typedef char GameModePartyPicker_StageEntry_off_vfxHandle[offsetof(GameModePartyPicker::StageEntry, vfxHandle) == 0x30 ? 1 : -1];
