@@ -1,10 +1,8 @@
 // Candidate for 0x0072DFB0 GUI::GUISaveLoad::Close. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class SaveLoadProxy {
-public:
-    void SetMode(int mode);
-};
+#include "SaveLoadProxy.h"
+
 
 class ClientExoApp {
 public:

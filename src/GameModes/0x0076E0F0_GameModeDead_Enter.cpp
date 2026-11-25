@@ -36,10 +36,8 @@ public:
     void SetCollisionMode(int mode, bool clearPullIn);
 };
 
-class SaveLoadProxy {
-public:
-    void ChooseHeroAndRefreshSaves();
-};
+#include "SaveLoadProxy.h"
+
 
 class OnlineFeatures {
 public:
