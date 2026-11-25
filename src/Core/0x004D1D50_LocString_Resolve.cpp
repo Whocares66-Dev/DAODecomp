@@ -4,14 +4,7 @@
 #include "ECBase/ECString.h"
 #include <vector>
 
-// Isolate the independent verified header's legacy container and string declarations.
-namespace TlkStd { using namespace std; }
-#define std TlkStd
-#define Stub TlkStub
 #include "CTlkTable.h"
-#undef Stub
-#undef std
-
 #include "Stub.h"
 
 class CClientOptions {

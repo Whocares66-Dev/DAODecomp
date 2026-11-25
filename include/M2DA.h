@@ -1,72 +1,11 @@
 #pragma once
 #include "G2DA.h"
 #include "ECBase/ECString.h"
-namespace Gff4 { class StructReader; }
-#include <xutility>
-namespace std {
-template<class T> class vector {
-public:
- vector(unsigned int); ~vector() { _Tidy(); }
- void _Tidy() throw(); void _Tidy(bool); void DeleteAllVirtual(unsigned char);
- unsigned int size() const { return _Myfirst == 0 ? 0 : (unsigned int)(_Mylast - _Myfirst); }
- bool empty() const { return _Myfirst == 0 || size() == 0; }
- T& _At(unsigned int n) { if (!(n < size())) _invalid_parameter_noinfo(); return *(_Myfirst + n); }
- T& operator[](unsigned int n) { if (n < size()) return _At(n); return s_default2; }
- T& at(unsigned int); void push_back(const T&); static T s_default2;
- int _Alval; T* _Myfirst; T* _Mylast; T* _Myend;
-};
-}
-
-
-
-namespace std {
-// VC8 <list>: error C2011: 'Gff4::TemplateView' : 'struct' type redefinition. Keep the matched layout.
-template<class T> struct list {
-    struct Node {
-        Node* next;
-        Node* prev;
-        T value;
-    };
-    int unk0;
-    Node* _Myhead;
-    unsigned _Mysize;
-};
-}
-
-namespace std {
-template<class T> struct _List_iterator {
-    const list<T>* _Mycont;
-    typename list<T>::Node* _Ptr;
-};
-}
-
-
-namespace ECBase {
-template<class T> class ECList {
-public:
-    typedef std::pair<std::_List_iterator<T>, bool> Position;
-
-    std::list<T> entries;
-    T defaultValue;
-
-    __forceinline T& GetCurrent(const Position& pos) {
-        if (pos.second) {
-            const volatile std::_List_iterator<T>& iter = pos.first;
-            const std::list<T>* container = iter._Mycont;
-            if (!container)
-                _invalid_parameter_noinfo();
-            typename std::list<T>::Node* node = iter._Ptr;
-            if (node == container->_Myhead)
-                _invalid_parameter_noinfo();
-            return node->value;
-        }
-        return defaultValue;
-    }
-
-    T& ListFrontOrDefault(Position& pos);
-    T& GetNext_0xC(Position& pos);
-};
-}
+#include <vector>
+#include <list>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECList.h"
+#include "Gff4/StructReader.h"
 
 class M2DA : public C2DASource {
 public:
@@ -114,8 +53,8 @@ public:
     bool AddPartFromResource(ECBase::ECString* resource, bool reserveRows);
     int AddMatchingParts(ECBase::ECList<ECBase::ECString>* resourceList, bool reserveRows);
     ECBase::ECString unk4;  // +0x4 own, 6 files; also: ECBase::ECString unk4 (own, 2 files), ? unk4 (own, 1 files)
-    std::vector<Gff4::StructReader> unk20;  // +0x20 own, 8 files; also: std::vector<void*> unk20 (own, 1 files), ? unk20 (own, 2 files); overlapped by weaker: int unk40 +0x2C
-    std::vector<G2DA*> unk30;  // +0x30 own, 7 files; also: std::vector<C2DASource*> unk30 (own, 2 files), ECBase::ECDynArray<ECBase::unk_ptr> unk30 (own, 1 files), std::vector<G2DA*> unk30 (own, 1 files); overlapped by weaker: unsigned char unk48 +0x34
+    ECBase::ECDynArray<Gff4::StructReader> unk20;  // +0x20 own, 8 files; also: std::vector<void*> unk20 (own, 1 files), ? unk20 (own, 2 files); overlapped by weaker: int unk40 +0x2C
+    ECBase::ECDynArray<G2DA*> unk30;  // +0x30 own, 7 files; also: std::vector<C2DASource*> unk30 (own, 2 files), ECBase::ECDynArray<ECBase::unk_ptr> unk30 (own, 1 files), std::vector<G2DA*> unk30 (own, 1 files); overlapped by weaker: unsigned char unk48 +0x34
     int unk40;  // +0x40 own, 10 files
     int unk44;  // +0x44 own, 10 files; also: int unk40 (own, 1 files)
     unsigned char unk48;  // +0x48 own, 10 files; also: int unk44 (own, 1 files)
