@@ -1,10 +1,8 @@
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class Conversation {
-public:
-    void* GetLine(void* out, unsigned int index);
-};
+#include "Conversation.h"
+
 
 class ConversationFile : public Conversation {
 public:

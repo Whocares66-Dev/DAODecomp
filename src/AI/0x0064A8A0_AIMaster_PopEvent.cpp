@@ -1,17 +1,10 @@
 // Candidate for 0x0064A8A0 AIMaster::PopEvent. Check: python tools/daocheck.py <this file>
 
-class AIEventList {
-public:
-    int IsEmpty();
-    void* PopFront();
-};
+#include "AIEventList.h"
 
-class AIMaster {
-public:
-    void* PopEvent();
-    char pad0[0x64];
-    AIEventList eventQueue;
-};
+
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064A8A0
 void* AIMaster::PopEvent() {

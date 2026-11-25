@@ -1,12 +1,8 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRef.h"
 
-class SaveGame {
-public:
-    void GetCampaignStruct(void* outHandle);
-    char pad0[0x10];
-    Gff4::RootedFile* saveFile;
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00642EF0
 void SaveGame::GetCampaignStruct(void* outHandle)

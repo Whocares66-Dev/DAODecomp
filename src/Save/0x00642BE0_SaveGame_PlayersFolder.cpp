@@ -9,10 +9,8 @@ public:
 };
 }
 
-class SaveGame {
-public:
-    static ECBase::ECString __cdecl PlayersFolder();
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00642BE0
 ECBase::ECString __cdecl SaveGame::PlayersFolder()

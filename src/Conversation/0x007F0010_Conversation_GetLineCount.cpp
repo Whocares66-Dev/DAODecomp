@@ -1,11 +1,8 @@
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-class Conversation {
-public:
-    char pad0[0x20];
-    int GetLineCount();
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007F0010
 int Conversation::GetLineCount()

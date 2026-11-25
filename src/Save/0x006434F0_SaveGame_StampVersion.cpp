@@ -8,12 +8,8 @@ int __cdecl GetBuildVersion();
 }
 
 
-class SaveGame {
-public:
-    void GetVersionStruct(void* outHandle);
-    void StampVersion();
-    char pad0[0x10];
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x006434F0
 void SaveGame::StampVersion()

@@ -1,10 +1,7 @@
 #include "PooledList.h"  // verified class header (tools/adopt.py)
 
-class AIEventList {
-public:
-    PooledList* p;
-    void* StepBack(void** a0);
-};
+#include "AIEventList.h"
+
 // FUNCTION: 0x0064A5F0
 void* AIEventList::StepBack(void** a0)
 {

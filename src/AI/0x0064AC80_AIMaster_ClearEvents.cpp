@@ -6,21 +6,11 @@ public:
     void* data;
 };
 
-class AIEventList {
-public:
-    int IsEmpty();
-    void* PopFront();
-    int unk0;
-};
+#include "AIEventList.h"
 
-class AIMaster {
-public:
-    void ClearEvents();
-    void DeleteEventData(int type, void* data);
-    void ProcessEvent(AIEvent** ev);
-    char pad0[0x64];
-    AIEventList eventQueue;
-};
+
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064AC80
 void AIMaster::ClearEvents()

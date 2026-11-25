@@ -27,10 +27,8 @@ public:
 
 #include "Stub.h"
 
-class CClientOptions {
-public:
-    static void CreateGlobals();
-};
+#include "CClientOptions.h"
+
 
 class EclipseGame {
 public:

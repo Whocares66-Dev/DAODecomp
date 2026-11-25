@@ -4,10 +4,8 @@ namespace Gff4 {
 
 }
 
-class Conversation {
-public:
-    void* GetLine(void* out, unsigned int index);
-};
+#include "Conversation.h"
+
 
 class ConversationFile : public Conversation {
 public:

@@ -17,12 +17,8 @@ struct ClientExoApp {
 
 extern ClientExoApp* g_clientExoApp;
 
-class Conversation {
-public:
-    char pad0[0x34];
-    bool dialogueModeEntered;
-    bool LeaveDialogueMode(bool endConversation);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007EED70
 bool Conversation::LeaveDialogueMode(bool endConversation)

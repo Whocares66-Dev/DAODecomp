@@ -21,11 +21,8 @@ public:
 };
 }
 
-class CClientOptions {
-public:
-    float GetGamma();
-    void BuildRefreshRateChoices();
-};
+#include "CClientOptions.h"
+
 
 namespace Input {
 void __cdecl SetPerformActionKeys();
