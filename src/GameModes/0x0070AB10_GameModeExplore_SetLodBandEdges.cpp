@@ -1,18 +1,11 @@
 // Candidate for 0x0070AB10 GameModeExplore::SetLodBandEdges. Check: python tools/daocheck.py <this file>
 
+#include "GameModeExplore.h"
+#include "LodManager.h"
 #include "GameMode.h"
 
 // keeps its own GameModeExplore: C2352 'GameMode::SetLodBandEdges' : illegal call of non-static member function
-class GameModeExplore : public GameMode {
-public:
-    void SetLodBandEdges();
-};
 
-class LodManager {
-public:
-    char pad0[0x29];
-    bool skipDistanceScale;
-};
 
 extern LodManager g_lodManager;
 

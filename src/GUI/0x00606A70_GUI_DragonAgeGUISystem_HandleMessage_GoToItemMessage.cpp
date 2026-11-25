@@ -8,7 +8,7 @@ namespace Messages {
 
 
 // FUNCTION: 0x00606A70
-bool GUI::DragonAgeGUISystem::HandleMessage_GoToItemMessage(void* message)
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToItemMessage(const ::GUI::GoToItemMessage& message)
 {
     struct InventoryName {
         int storage[sizeof(ECBase::ECString) / sizeof(int)];

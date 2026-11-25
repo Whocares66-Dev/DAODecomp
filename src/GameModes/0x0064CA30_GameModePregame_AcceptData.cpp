@@ -1,5 +1,6 @@
 // Candidate for 0x0064CA30 GameModePregame::AcceptData.
 
+#include "GameModePregame.h"
 class AcceptDataSource {
 public:
     virtual void Slot0();
@@ -11,13 +12,6 @@ public:
     virtual int Query();
 };
 
-class GameModePregame {
-public:
-    int pad0[0x84 / 4];
-    int field84;
-    int field88;
-    bool AcceptData(void* data);
-};
 
 // FUNCTION: 0x0064CA30
 bool GameModePregame::AcceptData(void* data)

@@ -1,20 +1,8 @@
+#include "ScreenFade.h"
 #include "Renderer/FrameBufferResource.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FBFloat32Resource.h"
 
-class ScreenFade {
-public:
-    Renderer::FrameBufferEffect* blurEffect;
-    Renderer::FrameBufferResource* blurTime;
-    Renderer::FrameBufferResource* blurFadeOutStart;
-    Renderer::FrameBufferResource* blurDirection;
-    int blurState;
-    Renderer::FrameBufferEffect* colorFadeEffect;
-    Renderer::FrameBufferResource* colorFadeTime;
-    float colorFadeValue;
-
-    void SetColorFade(float value);
-};
 
 // FUNCTION: 0x0064C5A0
 void ScreenFade::SetColorFade(float value)

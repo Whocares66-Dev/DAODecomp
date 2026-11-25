@@ -5,6 +5,10 @@
 // Slot names come from the implementations' address-library names; signatures not read stay void*.
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
+// The engine names these members; <windows.h>, when a unit includes it first, maps them to its A/W functions, which
+// would make them two new slots here (SetCursor at +0x118 instead of +0x110, ClearCursorLookTarget 0x0070BF00).
+#undef GetClassInfo
+#undef RegisterClass
 namespace GUI { class GUIScene; }
 class IGUISystem : public SmartData::SmartObject {
 public:
@@ -81,7 +85,9 @@ public:
     virtual bool ShowAchievementUnlocked(void* a, void* b, void* icon, float d);  // slot 70
     virtual void MouseOverInterface();  // slot 71
     virtual int GetSelectionBox();  // slot 72
-    virtual void PlayGUISound(int row, void* column);  // slot 73
+    // slot 73: the column is passed on as the ECString it is (GUISystem 0x00523A60); callers convert a literal at the
+    // call (GameModeExplore::HandleMessage_MoveCharacterToLocationMessage 0x0070C9A0: no /GS buffer check)
+    virtual void PlayGUISound(int row, const ECBase::ECString& column);
     virtual void PlaySound(void* eventName);  // slot 74
     virtual void vf12C();  // slot 75
     virtual void vf130();  // slot 76

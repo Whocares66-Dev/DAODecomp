@@ -1,24 +1,17 @@
+#include "CCParty.h"
+#include "GameModeController.h"
+#include "CCCreature.h"
+#include "CClientExoApp.h"
+#include "GameModeExplore.h"
 #include "SmartData/Attribute.h"
 // Candidate for 0x0070CAD0 GameModeExplore::GetPrimaryActionKind. Check: python tools/daocheck.py <this file>
 
 
 
-class CCParty {
-public:
-    int IsInParty(unsigned int id);
-};
 
-class GameModeController {
-public:
-    int GetGameMode();
-};
 
 #include "Stub.h"
 
-class CCCreature {
-public:
-    unsigned char HasLootableBodyBag();
-};
 
 class GameObject {
 public:
@@ -66,21 +59,10 @@ public:
     int* unkC60;
 };
 
-class CClientExoApp {
-public:
-    CCParty* GetParty();
-    void* GetControlledCreature();
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
 
 extern CClientExoApp* g_clientExoApp;
 void* GetControlledCreature();
 
-class GameModeExplore {
-public:
-    static int GetPrimaryActionKind(void* param_1);
-};
 
 // FUNCTION: 0x0070CAD0
 int GameModeExplore::GetPrimaryActionKind(void* param_1)

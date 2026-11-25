@@ -1,3 +1,4 @@
+#include "GameModeController.h"
 #include "InputModes.h"
 
 // ABI declaration for the literal constructor overload not exposed by InputModes.h.
@@ -31,14 +32,10 @@ public:
 
 extern unsigned short DAT_00AF02C0;
 
-class GameModeController {
-public:
-    char pad0[0xd8 - 0x10];
-    bool HandleMessage_OpenConsoleMessage(void* msg);
-};
 
 // FUNCTION: 0x006401A0
-bool GameModeController::HandleMessage_OpenConsoleMessage(void* msg) {
+bool GameModeController::HandleMessage_OpenConsoleMessage(const ::OpenConsoleMessage& message)
+{
     if (EclipseGame::Get() != 0) {
         if (reinterpret_cast<Stub*>(EclipseGame::Get())->GetByte_0x270() == false) {
             return true;

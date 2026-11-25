@@ -1,3 +1,4 @@
+#include "ReceiveUDPTask.h"
 #include <winsock2.h>
 #include "AddressTranslationTask.h"
 #include "ECBase/ECString.h"
@@ -44,12 +45,6 @@ extern int DAT_00b58de4;
 
 extern int DAT_00b58de8;
 
-class ReceiveUDPTask : public Multithreading::Task {
-public:
-    char pad[0xc];
-    ReceiveUDPTask(unsigned int socket, void* owner);
-    virtual int Execute(float);
-};
 
 struct SockAddrIn {
     unsigned short family;

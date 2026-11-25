@@ -1,3 +1,5 @@
+#include "StatsFloaty.h"
+#include "GUI/FloatyPool.h"
 #include "SubActionPool.h"
 
 // Called out of line in the exe: push_back 0x006F1340, resize 0x0063D330, and the unsigned vector's size 0x0067D390
@@ -23,24 +25,9 @@ namespace GUI {
 class StatsFloaty;
 }
 
-namespace GUI {
-class StatsFloaty {
-public:
-    StatsFloaty();
-};
-}
 
-namespace GUI {
-template <class T>
-class FloatyPool {
-public:
-    char pad0[0x14];
-    ECBase::ECDynArray<StatsFloaty*> items;
-    unsigned int count;
-    void Release(void* floatyRef);
-    void ReleaseAll();
-};
-}
+
+
 
 
 // From src/Game/0x0073C810_SubActionPool_Release.cpp

@@ -40,7 +40,7 @@ public:
     virtual void SetDefaultCursorName(const ECBase::ECString& name);  // slot 69
     virtual void MouseOverInterface();  // slot 71
     virtual int GetSelectionBox();  // slot 72
-    virtual void PlayGUISound(int row, void* column);  // slot 73
+    virtual void PlayGUISound(int row, const ECBase::ECString& column);  // slot 73
     virtual void PlaySound(void* eventName);  // slot 74
     virtual void PlayOutroByName(void* name);  // slot 81
     virtual void vf148();  // slot 82
