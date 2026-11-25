@@ -13,7 +13,7 @@ public:
     virtual void GetMemoryFootprint(int* size, int* extra);  // 0x005B3340
     virtual ObjectNode* Instantiate(char** cursor, void* auxiliary, Object* owner, Object* target, ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x005B34B0
     virtual unsigned GetNodeSize();  // 0x005B3330
-    // slot 6 AttachToObject(void* a1, void* groupNode) 0x005B3400 overrides the base's unread ResolveTargetNode slot
+    virtual void AttachToObject(void* a1, void* groupNode);  // slot 6, 0x005B3400
     static void* __cdecl ConstructNode(void* memory, void* a, void* b);  // 0x005B3380
 
     std::wstring name2;  // +0x130

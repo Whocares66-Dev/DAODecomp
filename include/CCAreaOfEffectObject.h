@@ -8,15 +8,15 @@ public:
     virtual ~CCAreaOfEffectObject();  // slot 0, 0x007E5930
     virtual int vf0C();  // slot 3 (CGameObject), not yet matched
     virtual void SaveToStruct(void* saveStruct);  // override slot 21, matched, 0x007E4C70
-    virtual void OnPositionChanged(void* pos, void* arg);  // override slot 31, matched, 0x007E64A0
-    virtual void EventHandler(int eventId, void* a, void* b, void* c, void* d);  // override slot 50, matched, 0x007E4A50
+    virtual void OnPositionChanged(void* position, int flag);  // override slot 31, matched, 0x007E64A0
+    virtual void EventHandler(int event, int a, void* data, int b, int c);  // override slot 50, matched, 0x007E4A50
     virtual void SetLocation(CCArea *area, void*position, int flag);
     virtual void RemoveFromArea();  // override slot 63, matched, 0x007E5670
     virtual void RestoreState();  // override slot 86, matched, 0x007E6410
     virtual void Update();  // override slot 87, matched, 0x007E4AF0
     virtual void AIUpdate(float arg);  // override slot 88, matched, 0x007E4780
-    virtual void RaiseEnterOrExitEvent(int entering, unsigned int creatorId, unsigned int objectId, unsigned int abilityId, int immediate);  // override slot 95, matched, 0x007E4A30
-    virtual int ContainsPoint(const Math::Vector4f* point);  // override slot 96, matched, 0x007E4810
+    virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void* otherObject, unsigned char runNow);  // override slot 95, matched, 0x007E4A30
+    virtual int ContainsPoint(const float* point);  // override slot 96, matched, 0x007E4810
     // matched methods not in the vtable listing above (exact signatures)
     void AttachToObject(unsigned int ownerId);  // 0x007E64D0
     CCAreaOfEffectObject(unsigned int id);  // 0x007E5F10

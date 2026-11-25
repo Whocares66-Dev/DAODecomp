@@ -223,7 +223,11 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
 
     virtual bool IsUsedAsMask() const { return false; }
 
-    virtual const GFxPointTestCacheProvider* GetPointTestCacheProvider() const { return NULL; }
+    // slots 39 and 40 of the exe's vftable (0x00B4E71C, 41 slots): Stub::NoOp_4 0x00455850 and Stub::ReturnFalse 0x005C5E80; the game's
+    // build has no virtual GetPointTestCacheProvider there (that would be a ReturnZero stub)
+    virtual void vf9C(void*) { }
+    virtual bool vfA0() { return false; }
+    const GFxPointTestCacheProvider* GetPointTestCacheProvider() const { return NULL; }
 };
 
 class GFxCharacterHandle : public GNewOverrideBase

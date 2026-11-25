@@ -11,7 +11,7 @@ struct GFxFontCacheManagerImpl {
     void FUN_00972910();
     struct RenEventHandler : public GRenderer::EventHandler {
         GFxFontCacheManagerImpl* unk4;
-        virtual void vf04(GRenderer*, int);
+        virtual void OnEvent(GRenderer*, GRenderer::EventHandler::EventType);  // slot 1, 0x00972970 (vftable 0x00B4E068, 2 slots)
     };
 };
 

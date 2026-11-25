@@ -16,7 +16,7 @@ public:
     virtual CCItem* GetItemByIndex(unsigned int index);                      // slot 9, 0x007F4F30
     virtual bool CanAdd(CCItem* item, const ItemLocationKey& location);      // slot 12
     virtual bool CanRemove(CCItem* item);                                    // slot 13
-    virtual void InsertItem(CCItem* item, const ItemLocationKey& location);  // slot 14, 0x007F5200
+    virtual void AddAt(CCItem* item, const ItemLocationKey& location);  // slot 14, 0x007F5200
     virtual void RemoveItem(CCItem* item);                                   // slot 15, 0x007F5250
     virtual int GetItemCount();                                              // slot 16
     virtual unsigned char ContainsItem(void* item);                          // slot 17, 0x007F4FD0

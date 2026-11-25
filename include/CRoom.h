@@ -2,7 +2,7 @@
 // Drafted by tools/gen_headers.py for CRoom: verify and fix; every line is from what matched files prove.
 // sizeof 0x380 (structs.csv / matched files), 0 virtual slots own, 19 overrides.
 #include "Math/SineFade.h"
-#include "IAreaLayout.h"
+#include "IRoomLayout.h"
 #include <string>
 #include <stddef.h>
 namespace EC { class ChunkManager; }
@@ -19,11 +19,11 @@ public:
     virtual int* GetModelPlacements();  // override slot 10, 0x005D33F0
     virtual int GetModelPlacementCount();  // override slot 11, 0x005D3400
     virtual bool CanSeeRoom(int roomNumber);  // override slot 21, 0x005D22E0
-    virtual void SetSeen(int seen, bool immediate);  // override slot 22, 0x005D2210
+    virtual void SetSeen(int seen, int immediate);  // override slot 22, 0x005D2210
     virtual void UpdateDarkness(float seconds);  // override slot 23, 0x005D2DF0
     virtual void Update(float seconds, void* layout);  // override slot 24, 0x005D2E60
-    virtual void* GetCollisionTreeForest();  // override slot 25, 0x004137B0
-    virtual void* GetPlainTreeForest();  // override slot 26, 0x004137B0
+    virtual GraphicsStructures::SpeedTreeForest* GetCollisionTreeForest();  // override slot 25, 0x004137B0
+    virtual GraphicsStructures::SpeedTreeForest* GetPlainTreeForest();  // override slot 26, 0x004137B0
     virtual float GetDarknessLevel();  // override slot 27, 0x005D33E0
     virtual void SetFadeEnabled(bool lit);  // override slot 28, 0x005D2100
     virtual void CountModelUses(void* counts);  // override slot 30, 0x005D3430
@@ -39,12 +39,8 @@ public:
     void TakeInObjects(EC::ChunkManager* layout);  // 0x005D2970
     unsigned int ResetPendingObjects();  // 0x005D2880
 
-    char pad_0018[0xE8];  // +0x18 nothing proves a field here
-    int visibility;  // +0x100 structs.csv
-    char pad_0104[0x160];  // +0x104 nothing proves a field here
-    int loadState;  // +0x264 structs.csv
-    int requestedState;  // +0x268 structs.csv
-    char pad_026C[0x88];  // +0x26C nothing proves a field here
+    // +0x00..+0x2E0 is IRoomLayout (seenState +0x100, loadState +0x264, requestedState +0x268 are its members)
+    char pad_02E0[0x14];  // +0x2E0 nothing proves a field here
     unsigned char fadeEnabled;  // +0x2F4 structs.csv
     char pad_02F5[0x3];  // +0x2F5 nothing proves a field here
     std::wstring rimName;  // +0x2F8 structs.csv
@@ -62,9 +58,6 @@ public:
     unsigned char loadingInBackground;  // +0x371 structs.csv
     char pad_0372[0xE];  // +0x372 to the end, nothing proves a field
 };
-typedef char CRoom_off_visibility[offsetof(CRoom, visibility) == 0x100 ? 1 : -1];
-typedef char CRoom_off_loadState[offsetof(CRoom, loadState) == 0x264 ? 1 : -1];
-typedef char CRoom_off_requestedState[offsetof(CRoom, requestedState) == 0x268 ? 1 : -1];
 typedef char CRoom_off_fadeEnabled[offsetof(CRoom, fadeEnabled) == 0x2F4 ? 1 : -1];
 typedef char CRoom_off_rimName[offsetof(CRoom, rimName) == 0x2F8 ? 1 : -1];
 typedef char CRoom_off_index[offsetof(CRoom, index) == 0x320 ? 1 : -1];
