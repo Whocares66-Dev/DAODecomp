@@ -1,4 +1,5 @@
 // Candidate for 0x005130F0 GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMessage
+#include "GUI/ScaleformManager.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GUICursorRightButtonUpMessage.h"
 #include "Messages/Private/MessageHandler.h"
@@ -9,30 +10,22 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 #include "MessageRegistry.h"
 
 // This entry point supplements the minimal receiver declaration in the shared header.
-namespace Registration {
-class ScaleformManager : public GUI::ScaleformManager {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct StaticClassInfo { static unsigned int s_guard; };
-    void RegisterHandler_GUICursorRightButtonUpMessage();
-};
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
     GUICursorRightButtonUpMessage,
-    &GUI::ScaleformManager::HandleMessage> Handler;
+    &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage> Handler;
 
 template<> inline Handler::MemberFunctionMessageHandler() {
     union {
         bool (GUI::ScaleformManager::*method)(const GUICursorRightButtonUpMessage&);
         bool (__thiscall *address)(void*, void*);
     } fn;
-    fn.method = &GUI::ScaleformManager::HandleMessage;
+    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage;
     scaleformHandlerFn = fn.address;
 }
 
 // FUNCTION: 0x005130F0
-void Registration::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMessage() {
+void GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMessage() {
     Handler* h = (Handler*)::operator new(8);
     if (h) {
         h = new (h) Handler();
@@ -47,12 +40,8 @@ void Registration::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMessa
         }
         GUICursorRightButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((ScaleformManager::StaticClassInfo::s_guard & 1) == 0) {
-        ScaleformManager::StaticClassInfo::s_guard |= 1;
-        ScaleformManager::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
-    }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(reinterpret_cast<unsigned int*>(&ScaleformManager::s_classInfo),
+    reg->Register((unsigned int*)StaticClassInfo(),
         reinterpret_cast<unsigned int*>(&GUICursorRightButtonUpMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
 }

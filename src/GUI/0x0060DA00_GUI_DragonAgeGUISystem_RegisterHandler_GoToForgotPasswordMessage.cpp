@@ -3,26 +3,12 @@
 #include "Messages/Private/MessageHandler.h"
 #include "MessageRegistry.h"
 // The shared receiver declarations supply callbacks, not registration members.
-#define DragonAgeGUISystem DragonAgeGUISystemCallbacks
-#define GUISystem GUISystemCallbacks
+#include "GUI/DragonAgeGUISystem.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUISystem
-#undef DragonAgeGUISystem
 
 namespace GUI {
 class StubBaseB { public: int unkB; };
-class GUISystem : public GUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct StaticClassInfo { static unsigned s_guard; };
-};
-class DragonAgeGUISystem : public GUISystem, public StubBaseB {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct StaticClassInfo { static unsigned s_guard; };
-    bool HandleMessage_GoToForgotPasswordMessage(const GoToForgotPasswordMessage& message);
-    void RegisterHandler_GoToForgotPasswordMessage();
-};
+
 }
 #include "IGUISystem.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
@@ -41,13 +27,5 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToForgotPasswordMessage()
         GoToForgotPasswordMessage::GetType::s_guard = GoToForgotPasswordMessage::GetType::s_guard | 1;
         GoToForgotPasswordMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    if ((DragonAgeGUISystem::StaticClassInfo::s_guard & 1) == 0) {
-        DragonAgeGUISystem::StaticClassInfo::s_guard = DragonAgeGUISystem::StaticClassInfo::s_guard | 1;
-        if ((GUISystem::StaticClassInfo::s_guard & 1) == 0) {
-            GUISystem::StaticClassInfo::s_guard = GUISystem::StaticClassInfo::s_guard | 1;
-            GUISystem::s_classInfo.parent = (Messages::ClassInfo*)IGUISystem::StaticClassIdPtr();
-        }
-        DragonAgeGUISystem::s_classInfo.parent = &GUISystem::s_classInfo;
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&DragonAgeGUISystem::s_classInfo, (unsigned int*)&GoToForgotPasswordMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&GoToForgotPasswordMessage::s_classInfo, (unsigned int)h);
 }
