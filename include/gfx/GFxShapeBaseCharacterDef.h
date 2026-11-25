@@ -5,4 +5,7 @@
 // loader constructor (GFxConstShapeCharacterDef 0x009117E0) writes no vftable for it, hence novtable.
 #include "gfx/GFxCharacterDef.h"
 
-class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef {};
+class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef {
+public:
+    GFxShapeBaseCharacterDef() throw() {}
+};

@@ -66,7 +66,7 @@ public:
     // GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData> (vftable 0x00B4C160).
     class __declspec(novtable) PathsIterator : public GRefCountBase<PathsIterator> {};
 
-protected:
+public:
     float  Bound[4];        // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them out
     int    unk14;           // +0x14, ctor stores 0x7FFFFFFF
     volatile long unk18;    // +0x18, ctor calls InterlockedExchange(&unk18, 1)
