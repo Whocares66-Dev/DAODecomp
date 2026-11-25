@@ -15,10 +15,10 @@ public:
 // FUNCTION: 0x007C5510
 template <> void* MapObject::VectorAtOrEmpty<MapTrail>(unsigned int index)
 {
-    std::vector<MapTrail>* self = (std::vector<MapTrail>*)this;
+    ECBase::ECDynArray<MapTrail>* self = (ECBase::ECDynArray<MapTrail>*)this;
     if (index < (unsigned int)self->size()) {
         if (!(index < (unsigned int)self->size())) _invalid_parameter_noinfo();
-        return self->first + index;
+        return self->RawFirst() + index;
     }
     return &::VectorAtOrEmpty<MapTrail>::s_empty;
 }
