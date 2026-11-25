@@ -1,7 +1,6 @@
 #include "../../include/Renderer/SubmissionGroup.h"
 // These dependencies are private to the group's implementation. Publishing
 // them conflicts with the queue program's matched string and array declarations.
-namespace ECBase { template<class T> class ECDynArray { public: void DeleteAll(bool); }; }
 namespace std {
     template<> void vector<void*>::_Tidy() throw();
     template<> basic_string<wchar_t>::basic_string();
@@ -9,13 +8,13 @@ namespace std {
 }
 __forceinline int Renderer::SubmissionGroup::SizeOf() const
 {
-    return unk0._Myfirst == 0 ? 0 : ((char*)unk0._Mylast - (char*)unk0._Myfirst) >> 2;
+    return _Myfirst == 0 ? 0 : ((char*)_Mylast - (char*)_Myfirst) >> 2;
 }
 class IRoomLayout { public: std::wstring& GetName(); };
 int __cdecl _wcsicmp(const wchar_t*, const wchar_t*);
 static __forceinline Renderer::ExclusionDirective** Data(std::vector<Renderer::ExclusionDirective*>& v) { if (v.size() != 0) return &*v.begin(); return 0; }
 // FUNCTION: 0x0046CA90
-Renderer::SubmissionGroup::SubmissionGroup() : unk0(0), unk10(0)
+Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void*>(0), unk10(0)
 {
     unk3c = true;
 }
@@ -25,7 +24,7 @@ bool Renderer::SubmissionGroup::RemoveObject(void* obj)
 {
     void** begin;
     void** end;
-    GetVectorRange(&begin, &end);
+    GetRange(&begin, &end);
     void** it = begin;
     void** last = end;
     while (it != last) {
@@ -39,16 +38,16 @@ bool Renderer::SubmissionGroup::RemoveObject(void* obj)
 // FUNCTION: 0x0046EA40
 void Renderer::SubmissionGroup::ClearObjects()
 {
-    Renderer::SubmissionStage** first = (Renderer::SubmissionStage**)unk0._Myfirst;
-    Renderer::SubmissionStage** last = (Renderer::SubmissionStage**)unk0._Mylast;
+    Renderer::SubmissionStage** first = (Renderer::SubmissionStage**)_Myfirst;
+    Renderer::SubmissionStage** last = (Renderer::SubmissionStage**)_Mylast;
     Renderer::SubmissionStage** begin = first;
     int count = SizeOf();
     Renderer::SubmissionStage** base;
     if (begin != 0 && SizeOf() != 0) {
-        if (begin > (Renderer::SubmissionStage**)unk0._Mylast) {
+        if (begin > (Renderer::SubmissionStage**)_Mylast) {
             _invalid_parameter_noinfo();
         }
-        if (begin >= (Renderer::SubmissionStage**)unk0._Mylast) {
+        if (begin >= (Renderer::SubmissionStage**)_Mylast) {
             _invalid_parameter_noinfo();
         }
         base = begin;
@@ -63,9 +62,9 @@ void Renderer::SubmissionGroup::ClearObjects()
 // FUNCTION: 0x0046EAA0
 void Renderer::SubmissionGroup::Render(void* ctx) {
  if (!unk3c) return;
- unsigned count = unk0.size();
+ unsigned count = this->size();
  SubmissionStage** begin;
- if (!unk0.empty()) begin = (SubmissionStage**)&*unk0.begin(); else begin = 0;
+ if (!this->empty()) begin = (SubmissionStage**)&*this->begin(); else begin = 0;
  for (unsigned i = 0; i < count; ++i) begin[i]->Submit(ctx);
 }
 
@@ -74,8 +73,8 @@ void Renderer::SubmissionGroup::Render(void* ctx) {
 // FUNCTION: 0x0046EB10
 void* Renderer::SubmissionGroup::FindClass(const wchar_t* name)
 {
-    unsigned count = unk0.size();
-    void** __restrict base; if (!unk0.empty()) base = &unk0.front(); else base = 0;
+    unsigned count = this->size();
+    void** __restrict base; if (!this->empty()) base = &this->front(); else base = 0;
     for (unsigned i = 0; i < count; ++i) {
         IRoomLayout* layout = (IRoomLayout*)base[i];
         if (_wcsicmp(name, layout->GetName().c_str()) == 0) return base[i];
@@ -88,12 +87,12 @@ void* Renderer::SubmissionGroup::FindClass(const wchar_t* name)
 // FUNCTION: 0x0046EBA0
 bool Renderer::SubmissionGroup::HasIncludes()
 {
-    unsigned count = unk0.size();
+    unsigned count = this->size();
     SubmissionClass** begin;
-    if (unk0.size() != 0) {
-        void** p = unk0._Myfirst;
-        if (p > unk0._Mylast) _invalid_parameter_noinfo();
-        if (p >= unk0._Mylast) _invalid_parameter_noinfo();
+    if (this->size() != 0) {
+        void** p = _Myfirst;
+        if (p > _Mylast) _invalid_parameter_noinfo();
+        if (p >= _Mylast) _invalid_parameter_noinfo();
         begin = (SubmissionClass**)p;
     } else begin = 0;
     for (unsigned i=0; i<count; ++i) {
@@ -129,7 +128,7 @@ void Renderer::SubmissionGroup::MergeExclusion(ExclusionDirective* directive)
 Renderer::SubmissionStage* Renderer::SubmissionGroup::AddClass()
 {
     SubmissionStage* s = new SubmissionStage();
-    unk0.push_back(s);
+    this->push_back(s);
     return s;
 }
 
@@ -169,19 +168,19 @@ namespace std {
 // FUNCTION: 0x0046EC10
 void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
 {
-    unsigned int count = (unsigned int)unk0.size();
+    unsigned int count = (unsigned int)this->size();
     for (unsigned int i = 0; i < count; ++i) {
-        Renderer::SubmissionStage* s = (Renderer::SubmissionStage*)unk0[i];
+        Renderer::SubmissionStage* s = (Renderer::SubmissionStage*)static_cast<std::vector<void*>&>(*this)[i];
         if (s != 0) {
             s->~SubmissionStage();
             operator delete(s);
         }
     }
     if (freeStorage) {
-        unk0.clear();
-        std::vector<void*>().swap(unk0);
+        this->clear();
+        std::vector<void*>().swap(*this);
     } else {
-        unk0.resize(0, 0);
+        this->resize(0, 0);
     }
 }
 
