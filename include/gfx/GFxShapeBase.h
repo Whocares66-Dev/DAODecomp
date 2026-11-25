@@ -1,0 +1,75 @@
+#ifndef INC_GFXSHAPEBASE_H
+#define INC_GFXSHAPEBASE_H
+
+// GFxShapeBase: base of the shape data classes GFxShapeNoStyles, GFxConstShapeNoStyles, GFxShapeWithStyles and
+// GFxConstShapeWithStyles. RTTI: base GNewOverrideBase, vftable 0x00B4C10C, 20 slots.
+// These are separate from the GFxShapeCharacterDef family in GFxShape.h (that one has its own RTTI and vftables).
+//
+// Size 0x30: every derived class's allocation is the base size plus its own members (GFxConstShapeNoStyles 0x34 =
+// 0x30 + one pointer, alloc at 0x0095DC05 / 0x00963F4B; GFxShapeNoStyles 0x4C, 0x009639E6; GFxShapeWithStyles 0x88,
+// 0x00923918). Constructor 0x0094B950 stores every member below.
+// Slots the library leaves unnamed keep vfNN and the address of the base's implementation.
+
+#include "GMemory.h"
+#include "GFxShape.h"
+
+class GFxShapeBase : public GNewOverrideBase
+{
+public:
+    GFxShapeBase();                                         // 0x0094B950
+    virtual ~GFxShapeBase();                                // slot 0, 0x00949710 (deleting; body 0x00948940)
+
+    // slot 1, 0x00948970: copies the four floats at +4 out (ret 4).
+    virtual void vf01_00948970(GRectF* out) const;
+    // slot 2, 0x00455850 (Stub::NoOp_4): ret 4, does nothing; the styled classes override it to store the four floats.
+    virtual void vf02_00455850(const GRectF* in);
+    // slot 3: the library names every override PointTestLocal (0x0094C720, 0x0094C540); ret 0xC.
+    virtual bool PointTestLocal(const GPointF& pt, bool testShape, const GFxCharacter* pinst) const = 0;
+    // slot 4: ret 0x10 (4 arguments).
+    virtual void vf04(GFxMeshSet* mesh, Float tolerance, GFxDisplayContext& ctx, GFxScale9GridInfo* s9g) const = 0;
+    // slot 5: ret 4 (one out pointer: NoStyles 0x009482B0 writes a 4-float rectangle).
+    virtual void vf05(GRectF* out) const = 0;
+    // slot 6: ret 8 (two arguments).
+    virtual void vf06(Float masterScale, const GFxRenderConfig& config) = 0;
+    // slot 7: ret 8 (two arguments).
+    virtual void vf07(GCompoundShape* cs, Float tolerance) const = 0;
+    // slot 8: ret 4 (one argument).
+    virtual bool vf08(const GFxShapeBase& other) const = 0;
+    // slot 9, 0x004137B0 (Stub::ReturnZero); the styled classes return their member at +0x4C / +0x34.
+    virtual void* vf09_004137B0();
+    // slots 10 and 11, 0x00944580 (shared body): ret 4, store 0 through the argument, return 0.
+    virtual const GFxFillStyle* vf10_00944580(UInt* num) const;
+    virtual const GFxLineStyle* vf11_00944580(UInt* num) const;
+    // slot 12, 0x009445C0: ret 4, zeroes the argument's words +4, +8, +0x48, +0x4C (the display parameter block).
+    virtual void vf12_009445C0(GFxDisplayParams* params) const;
+    // slot 13, 0x00944590: ret 0x10, stores 0 through its four pointer arguments.
+    virtual void vf13_00944590(const GFxFillStyle** fills, UInt* fillsNum, const GFxLineStyle** lines, UInt* linesNum) const;
+    // slot 14, 0x00455850 (NoOp_4): ret 4 (the styled classes store a float at +0x74 / +0x48).
+    virtual void vf14_00455850(Float v);
+    // slot 15, 0x00948960: returns the float constant at 0x00AE752C (100.0f, the same constant the styled ctors store).
+    virtual Float vf15_00948960() const;
+    // slot 16: ret 0 (NoStyles: address of the block at +0x30; ConstNoStyles: the pointer at +0x30).
+    virtual const UByte* vf16() const = 0;
+    // slot 17: ret 0, returns 1 for NoStyles (0x0079B310 Stub::ReturnOne) and 0 for the Const variants.
+    virtual UInt vf17() const = 0;
+    // slot 18: ret 8; NoStyles 0x00945AD0 stores [+0x44] and [+0x40] through its two out pointers.
+    virtual void vf18(UInt* a, UInt* b) const = 0;
+    // slot 19: ret 0, returns a newly allocated path iterator (library: GFxVirtualPathIterator<...>).
+    virtual void* vf19() const = 0;
+
+    // Display 0x0094B9A0 is the library's GFxShapeBase::Display (not virtual).
+
+protected:
+    float  Bound[4];        // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them out
+    int    unk14;           // +0x14, ctor stores 0x7FFFFFFF
+    volatile long unk18;    // +0x18, ctor calls InterlockedExchange(&unk18, 1)
+    int    unk1C;           // +0x1C, 0x7FFFFFFF
+    int    unk20;           // +0x20, 0x80000000
+    int    unk24;           // +0x24, 0
+    int    unk28;           // +0x28, 0
+    UByte  Flags2C;         // +0x2C, 0; the styled ctors (0x0094CD30, 0x0094CAA0) OR in 0xC0
+    UByte  unk2D;           // +0x2D, 0
+    // +0x2E..+0x2F: padding (the base is 0x30 from the derived allocation sizes)
+};
+
+#endif
