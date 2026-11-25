@@ -2,7 +2,7 @@
 #include "GRefCountBase.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-class GFxShapeBase { public: class __declspec(novtable) PathsIterator : public GRefCountBase<PathsIterator> {}; };
+#include "gfx/GFxShapeBase.h"
 class GFxShapeNoStyles; class GFxPathData; class GFxConstShapeNoStyles; class GFxSwfPathData;
 struct PathSource; struct Input; struct InputRecord;
 struct Result { union { float x; float x1; }; union { float y; float y1; }; union { float a; float x2; }; union { float b; float y2; }; union { unsigned char c; bool flag; }; };

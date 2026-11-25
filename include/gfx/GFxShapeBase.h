@@ -11,6 +11,7 @@
 // Slots the library leaves unnamed keep vfNN and the address of the base's implementation.
 
 #include "GMemory.h"
+#include "GRefCountBase.h"
 #include "GFxShape.h"
 
 class GFxShapeBase : public GNewOverrideBase
@@ -58,6 +59,12 @@ public:
     virtual void* vf19() const = 0;
 
     // Display 0x0094B9A0 is the library's GFxShapeBase::Display (not virtual).
+
+    // The path iterator slot 19 returns: RTTI "GFxShapeBase::PathsIterator" (typeinfo 0x00C18CD4), base
+    // GRefCountBase<GFxShapeBase::PathsIterator> (typeinfo 0x00C18C98); the concrete ones are
+    // GFxVirtualPathIterator<GFxShapeNoStyles,GFxPathData> (vftable 0x00B4C0FC) and
+    // GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData> (vftable 0x00B4C160).
+    class __declspec(novtable) PathsIterator : public GRefCountBase<PathsIterator> {};
 
 protected:
     float  Bound[4];        // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them out
