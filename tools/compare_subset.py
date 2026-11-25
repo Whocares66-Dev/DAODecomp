@@ -1,17 +1,18 @@
 """Run the header comparison (header_compare.run_compare, what header_gen --compare calls) on a class subset, in-process
-(no command-line length limit). Names the census doesn't know are mapped by their last component to a census name seen
-in the last full run's ledger, else dropped; retried until the selection is accepted.
-usage (from the verify tree): python run_compare_subset.py <classes.txt> <full-run ledger.jsonl>"""
+(no command-line length limit), compiling only the units that can see the selected classes. Names are mapped to the
+exe census by their last component when not spelled as the census spells them.
+usage (from a repository tree): python tools/compare_subset.py <classes.txt>
+       output: build/headergen/compare/ (SUMMARY.md, contradictions.jsonl); then tools/header_triage.py on it"""
 import re, sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 names = [l.strip() for l in open(sys.argv[1]) if l.strip()]
-census = set()
-with open(sys.argv[2], encoding='utf-8') as f:
-    for line in f:
-        m = re.search(r'"class":\s*"((?:[^"\\]|\\.)*)"', line)
-        if m:
-            census.add(m.group(1))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import header_gen  # noqa: E402
+import header_compare as _hc  # noqa: E402
+with TemporaryDirectory() as _tmp:  # the exe census (names the comparison knows), from the exe and the library only
+    census = set(_hc.census(_hc.Evidence(Path(_tmp), header_gen.ROOT), None))
 bylast = {}
 for c in census:
     bylast.setdefault(c.split('<')[0].split('::')[-1], set()).add(c)

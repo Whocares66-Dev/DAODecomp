@@ -61,7 +61,10 @@ def qualified(text, name):
 structs = {}
 try:
     for r in csv.DictReader(open(daodb.ADDRLIB / 'data' / 'structs.csv', encoding='utf-8', errors='replace')):
+        # the class's own size is the `sizeof` row; every other row's size is that member's width
         n, s = r.get('struct') or r.get('name') or '', r.get('size') or ''
+        if (r.get('field') or '').strip() != 'sizeof':
+            continue
         if n and s and n not in structs:
             try:
                 structs[n] = int(s, 0)
@@ -312,6 +315,14 @@ def check_one(h):
         rc, out = cl('#include "%s"\n' % inc, ['/d1reportSingleClassLayout' + c])
         m = re.search(r'class %s\s+size\((\d+)\)' % re.escape(q.split('::')[-1]), out)
         size = int(m.group(1)) if m else None
+        # the layout report gives the size before tail padding (a class with 16-aligned members reads 0x158 where
+        # sizeof is 0x160): take sizeof itself
+        if size is not None:
+            # VC8 prints the array type of a failed conversion with its bound: "cannot convert from 'int' to 'char (*)[352]'"
+            rc2, out2 = cl('#include "%s"\nchar (*dao_probe)[sizeof(%s)] = 1;\n' % (inc, q), [])
+            m2 = re.search(r"to 'char \(\*\)\[(\d+)\]'", out2)
+            if m2:
+                size = int(m2.group(1))
         want = structs.get(q) or structs.get(c)
         if size is not None and want and size != want:
             notes.append('WARN size %#x, structs.csv %#x' % (size, want))
