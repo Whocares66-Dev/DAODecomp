@@ -201,7 +201,7 @@ void CCModule::WriteToSave()
         CCPlayer* player = g_clientExoApp->player;
         CCObject* obj = 0;
         if (areaList != 0 && player != 0 && player->GetControlledCreature() != 0)
-            obj = reinterpret_cast<CCObject*>(player->GetControlledCreature()->vf10());
+            obj = reinterpret_cast<CCObject*>(player->GetControlledCreature()->GetCreature());
         if (obj != 0 && obj->GetArea() != 0) {
             reinterpret_cast<SavePlacementString*>(&areaStorage)->SavePlacementString::SavePlacementString(*this, campaign, obj, tagStorage);
             reinterpret_cast<SavePlacementString*>(&areaStorage)->~SavePlacementString();

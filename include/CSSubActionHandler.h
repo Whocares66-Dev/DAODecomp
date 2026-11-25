@@ -12,6 +12,7 @@ class CCObject;
 class CCCreature;
 class CCArea;
 class CDataArrays;
+class CGameEffect;
 struct Vector3;
 class SubAction;
 
@@ -80,7 +81,8 @@ public:
     static void __cdecl ReactToCreatureInTheWay(CCCreature* creature, ECBase::ECDynArray<CCCreature*>* list);  // 0x007A3A20
     static void __stdcall SetWeaponState(void* creature, int mode, unsigned char overlay);  // 0x007A4F90
     static void __stdcall StoreProgress(void* progress, void* subAction, int result);  // 0x007A3130
-    static void SyncEffectPlacement(CSSubActionHandler* self, void* p3, void* out);  // 0x007A6DA0 (__cdecl)
+    static void SyncEffectPlacement(CCObject* self, CGameEffect* effect, void* out);  // 0x007A6DA0 (__cdecl)
+    static void __cdecl ComputeClipPlacement(void* actor, void* clipRequest, void* outPlacement);  // 0x007A5A30
     static int __stdcall TurnToward(CCObject* owner, CDataArrays* arrays, float* dir, int target, unsigned char flag);  // 0x007A51F0
 
     SubActionPool pool;                          // +0x04: constructed with count 8; the next member is at +0x48

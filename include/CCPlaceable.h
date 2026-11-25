@@ -44,6 +44,7 @@ public:
     virtual void PlayImpactSound(int weaponMaterial, int eventId);       // slot 54, 0x0074C110
     virtual void OnAnimEventProjectileLoad();                            // slot 60, 0x00751410
     virtual void SetLocation(CCArea* area, void* position, int flag);    // slot 62, 0x00750B10
+    void* GetNearestPointInList(void* out, void* position);              // 0x0074F650
     virtual void RemoveFromArea();                                       // slot 63, 0x00750A60
     virtual short GetAction(unsigned int param_1);                       // slot 64, 0x0074C720
     virtual void AddToScene(void* scene);                                // slot 65, 0x0074F7A0

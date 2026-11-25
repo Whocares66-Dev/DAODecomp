@@ -145,7 +145,7 @@ int CSSubActionHandler::StayNearObjectBand(SubAction * __restrict subAction, CCO
     SubAction * __restrict sa = (SubAction * volatile &)subAction;
     BandState s;
     s.self = this;
-    s.creature = (CCCreature *)owner->vf10();
+    s.creature = (CCCreature *)owner->GetCreature();
     if (s.creature != 0
         && s.creature->IsDead() != 1) {
         CDataArrays *arrays = sa->data;

@@ -1,22 +1,9 @@
-// Candidate for 0x007A6DA0 CSSubActionHandler::SyncEffectPlacement.
 #include <xmmintrin.h>
-#include "SyncAlignLegacy.h"  // verified class header (tools/adopt.py)
-
+#include "CSSubActionHandler.h"
+#include "CCCreature.h"
 #include "CGameEffect.h"
+#include "CDataArrays.h"
 #include "SEffectsHolder.h"
-
-class CSSubActionHandler {
-public:
-    virtual ~CSSubActionHandler();
-    virtual void Initialize();
-    virtual void Execute();
-    virtual void vf0C();
-    virtual void* vf10();
-    int pad0[0x11];
-    void **handlers;
-    static void __cdecl ComputeClipPlacement(CSSubActionHandler* self, void* clip, void* out);
-    static void __cdecl SyncEffectPlacement(CSSubActionHandler* self, void* p3, void* out);
-};
 
 struct ClipArgs {
     int partner;              // 0x00
@@ -38,29 +25,30 @@ struct ClipArgs {
 };
 
 // FUNCTION: 0x007A6DA0
-void __cdecl CSSubActionHandler::SyncEffectPlacement(CSSubActionHandler* self, void* p3, void* out)
+void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject* self, CGameEffect* effect, void* out)
 {
     ClipArgs a;
     a.zf = 0.0f;
     a.zeroB = 0;
     a.pad34 = 0;
-    a.holder = ((SEffectsHolder*)((char*)self + 0x70))->IsHolderCreator((CGameEffect*)p3);
-    int partner = ((SEffectsHolder*)((char*)self + 0x70))->SyncPartner((CGameEffect*)p3);
+    SEffectsHolder& holder = *(SEffectsHolder*)((char*)self + 0x70);  // CCObject's SEffectsHolder base, taken without the null test the conversion adds
+    a.holder = holder.IsHolderCreator(effect);
+    int partner = holder.SyncPartner(effect);
     a.partner = partner;
-    a.rowId = *(int*)((char*)p3 + 0x44);
+    a.rowId = effect->abilityId;
     a.tableId = 0x65;
     if (a.holder) {
-        char* actor = (char*)self->vf10();
+        CCCreature* actor = self->GetCreature();
         if (actor) {
-            SyncAlign* al = (SyncAlign*)(actor + 0x744);
-            char* sub = *(char**)((char*)al + 0xc);
+            SyncAlign* al = &actor->syncAlign;
+            SyncRecord* sub = al->record;
             if (sub) {
-                *(float*)(sub + 0x14) = 1.0f;
+                sub->dwarfOffset = 1.0f;
             }
             al->SetDwarfOffsetFromTable(0x65, a.rowId, partner);
         }
     }
-    CDataArrays* arr = (CDataArrays*)((char*)p3 + 0x54);
+    CDataArrays* arr = &effect->engineParams;
     a.f2 = arr->GetFloat(2);
     a.b1 = arr->GetInteger(1) == 1;
     a.f0 = arr->GetFloat(0);

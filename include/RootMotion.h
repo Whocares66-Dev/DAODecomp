@@ -6,7 +6,9 @@
 #include <math.h>
 
 class AnimClip { public:
- char pad0[0x20];
+ char pad0[0xC];
+ unsigned id;  // +0xC: the clip's animation id (MovementAnimController::ClearTransition compares it with the transition clip)
+ char pad10[0x10];
  Vector3 endTranslation;  // +0x20: the translation at the clip's end (AnimClip::AnimClip 0x00A39430)
  bool GetGobRotation(int,Quaternion*);
  bool GetGobTranslation(int,Vector3*);
