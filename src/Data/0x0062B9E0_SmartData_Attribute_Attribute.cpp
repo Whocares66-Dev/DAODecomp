@@ -1,57 +1,18 @@
 #include <vector>
-#define _VECTOR_
+#include "Messages/Observable.h"
+#include "SmartData/IAttribute.h"
+inline SmartData::IAttribute::~IAttribute() {}
 // This translation unit retains the original potentially-throwing cleanup ABI.
 #define throw(...)
-#include "Messages/Observable.h"
 #undef throw
-#include "SmartData/IAttribute.h"
 
 namespace AbilityInstance_ns {}
 class AbilityInstance;
-
-namespace SmartData {
-class NoMemberLookup {};
-class InternalStorage {};
-class ObserverNotification {};
-class PointerMemberLookup {};
-class IndexedMemberLookup {};
-
-inline IAttribute::~IAttribute() {}
-
-template <class T, class L, class S, class N>
-class Attribute : public IAttribute, public std::vector<Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification> >, public Messages::Observable {
-public:
-    virtual void* FindMember(unsigned int token);
-    virtual ~Attribute();
-    virtual int HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual unsigned int GetMemberId(void* name);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-    virtual int GetMemberCount();
-    virtual void* CreateMemberIterator();
-    virtual void vf48();
-    virtual void* GetOwner();
-    virtual void RefreshData();
-};
-}
-
-namespace ECBase {
-template <class T>
-class ECDynArray {};
-}
+#include "ECBase/ECDynArray.h"
+#include "SmartData/Attribute.h"
 
 // FUNCTION: 0x0062B9E0
-template <>
+template<>
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::~Attribute()
 {
 }

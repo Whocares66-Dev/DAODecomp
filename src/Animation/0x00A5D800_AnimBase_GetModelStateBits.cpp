@@ -40,12 +40,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    unsigned int GetModelStateBits();
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5D800
 unsigned int AnimBase::GetModelStateBits()

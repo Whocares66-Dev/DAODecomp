@@ -33,19 +33,8 @@ public:
     virtual void Set(bool value);
 };
 
-class CClientOptions {
-public:
-    char pad0[0x4a0];
-    OptionValue v4a0;
-    char pad1[0x4c0 - 0x4a0 - sizeof(OptionValue)];
-    BoolOptionValue v4c0;
-    char pad2[0x4d0 - 0x4c0 - sizeof(BoolOptionValue)];
-    BoolOptionValue v4d0;
-    char pad3[0x4f0 - 0x4d0 - sizeof(BoolOptionValue)];
-    OptionValue v4f0;
-    char pad4[0x93c - 0x4f0 - sizeof(OptionValue)];
-    bool unk93C;
-};
+#include "CClientOptions.h"
+
 
 extern CClientOptions* g_ClientOptions;
 extern CClientOptions* g_ClientOptionsDefaults;
@@ -85,14 +74,14 @@ void __cdecl Renderer::AutoDetectVideoSettings()
             SetTextureQuality(level);
             SetGraphicsDetailLevel(detail);
             g_frameEffectsEnabled = fx;
-            g->v4f0.Set(detail);
-            g->v4a0.Set(level);
-            g->v4c0.Set(fx);
+            g->graphicsDetailLevel.Set(detail);
+            g->texturePack.Set(level);
+            g->enableFrameBufferEffects.Set(fx);
         }
         CClientOptions* d = g_ClientOptionsDefaults;
-        d->v4f0.Set(detail);
-        d->v4a0.Set(level);
-        d->v4c0.Set(fx);
-        d->v4d0.Set(false);
+        d->graphicsDetailLevel.Set(detail);
+        d->texturePack.Set(level);
+        d->enableFrameBufferEffects.Set(fx);
+        d->antialiasingLevel.Set(false);
     }
 }

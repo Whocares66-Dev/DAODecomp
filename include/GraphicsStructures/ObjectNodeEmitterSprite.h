@@ -1,0 +1,43 @@
+#pragma once
+// GraphicsStructures::ObjectNodeEmitterSprite<T>: the billboard emitter, a class template over its particle type
+// (SpriteParticle, PhysicsSpriteParticle). ObjectNodeEmitter (0x500 bytes) plus the particle array at +0x500 (Array,
+// 12 bytes), a flag at +0x50C and a counter at +0x510. Vftables (SpriteParticle): 0x00AF87F4 and the secondary tables
+// 0x00AF87D4/87C0/87B4/8724; (PhysicsSpriteParticle): 0x00AF8984, ...
+// The particle types are only named here (the array and the pointers do not need them complete).
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/Array.h"
+
+namespace GraphicsStructures {
+class SpriteParticle;
+class PhysicsSpriteParticle;
+class VertexElement;
+
+template<class T>
+class ObjectNodeEmitterSprite : public ObjectNodeEmitter {
+public:
+    ObjectNodeEmitterSprite(Object* owner, ObjectNodeBlueprint* blueprint);  // 0x00552840 / 0x00552340
+    virtual ~ObjectNodeEmitterSprite();                                      // 0x00550780 / 0x00551370
+    virtual int GetKind();                                                   // 0x00550030
+    virtual void UpdateWorldTransform(void*, void*, void*);                  // 0x00550040
+    virtual void BakeWorldPlacement();                                       // 0x00552260
+    virtual void GetMemoryFootprint(int* a, int* b);                         // 0x00550050
+    virtual void Render(void* context);                                      // 0x005500E0
+    virtual void RenderPasses(void* a, void* pass, void* c);                 // 0x005847F0
+    virtual bool InitializeDrawBatch();                                      // 0x00553C90
+    virtual int Update(float dt);                                            // 0x00552CF0
+    virtual void RegisterPhysics(void* physicsWorld);                        // 0x00550370
+    virtual void UnregisterPhysics(void* physicsWorld);                      // 0x00550310
+    virtual void SpawnParticle(void* position, void* direction, void* updateContext, unsigned char flag);  // 0x00552AF0
+    virtual unsigned GetParticleCount();                                          // 0x00550300
+    virtual void UpdateParticles(void* updateContext, float dt);             // 0x005528E0
+    virtual void Clear();                                                    // 0x00552A90
+    virtual bool CreateDrawBatch(void* vertexDeclaration);                   // 0x00553E50
+    virtual void Fill();                                                     // 0x00550260
+    virtual void FillQuadsStandardVertex();                                  // 0x00550860
+    virtual void FillQuadsTangentVertex();                                   // 0x00550D80
+
+    Array<T> particles;  // +0x500
+    bool unk50C;         // +0x50C
+    int unk510;          // +0x510
+};
+}

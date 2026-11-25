@@ -1,14 +1,9 @@
 #pragma once
+#include "SmartData/CustomPolicyHelpers/Functors.h"
 
 namespace GUI { class GUIPaperdoll; }
 namespace SmartData {
 namespace CustomPolicyHelpers {
-template<class T>
-struct GetterFunctor {
-public:
-    virtual T Call() = 0;
-    virtual ~GetterFunctor() {}
-};
 template<class T, class C>
 class MemberGetterFunctor : public GetterFunctor<T> {
 public:

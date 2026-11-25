@@ -14,11 +14,8 @@ namespace Angle {
     float Wrap(float angle, float lo, float hi);
 }
 
-class CDataArrays {
-public:
-    int GetFlag(unsigned int index);
-    void SetFlag(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CCObject;
 struct MoveUpdate { Vector3 position, orientation, velocity; int delta, area; CCObject *target; };

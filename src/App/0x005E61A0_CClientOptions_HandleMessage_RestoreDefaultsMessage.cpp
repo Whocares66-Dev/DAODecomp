@@ -3,11 +3,8 @@
 
 #include "RestoreDefaultsMessage.h"  // verified class header (tools/adopt.py)
 
-class CClientOptions {
-public:
-    void RestoreTabDefaults(unsigned int tab);
-    bool HandleMessage_RestoreDefaultsMessage(RestoreDefaultsMessage* msg);
-};
+#include "CClientOptions.h"
+
 
 // FUNCTION: 0x005E61A0
 bool CClientOptions::HandleMessage_RestoreDefaultsMessage(RestoreDefaultsMessage* msg)

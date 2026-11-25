@@ -13,10 +13,8 @@ __declspec(noinline) FilteredGroupedItemView** Stub::GetAddress_0xC()
     return (FilteredGroupedItemView**)((char*)this + 0xC);
 }
 
-class EclipseGame {
-public:
-    static void* Get();
-};
+#include "EclipseGame.h"
+
 
 namespace SmartData {
 class Attribute {

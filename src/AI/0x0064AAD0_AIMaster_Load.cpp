@@ -1,16 +1,10 @@
 #include "CAIEvent.h"
 
-class AIEventList {
-public:
-    void PushBack(CAIEvent* ev);
-};
+#include "AIEventList.h"
 
-class AIMaster {
-public:
-    int Load(Gff4::BlockRef* save);
-    char pad0[0x64];
-    AIEventList eventQueue;
-};
+
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064AAD0
 int AIMaster::Load(Gff4::BlockRef* save)

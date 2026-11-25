@@ -17,10 +17,10 @@ public:
     static Messages::ClassInfo* StaticClassIdPtr();
 };
 
-class GUISystem : public GUISystemCallbacks {
-public:
-    static Messages::ClassInfo s_classInfo;
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 
 class DragonAgeGUISystem : public GUISystem,
                            public DragonAgeGUISystemCallbacks {

@@ -90,15 +90,8 @@ struct CClientExoApp {
 };
 extern CClientExoApp* g_clientExoApp;
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4[7];
-    void SetObject(unsigned int index, unsigned int value);
-    void SetInteger(unsigned int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

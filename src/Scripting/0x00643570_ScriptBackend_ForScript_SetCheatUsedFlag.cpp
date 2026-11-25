@@ -2,10 +2,8 @@
 namespace Gff4 {
 }
 
-class SaveGame {
-public:
-    void GetVersionStruct(void* outHandle);
-};
+#include "SaveGame.h"
+
 
 class EngineServices {
 public:

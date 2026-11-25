@@ -32,10 +32,8 @@ public:
 };
 #pragma pack(pop)
 
-class CCObject {
-public:
-    CCArea* Area();
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

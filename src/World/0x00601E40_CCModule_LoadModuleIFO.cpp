@@ -28,11 +28,8 @@ public:
     int ReadFromGff3(CResGFF*, unsigned*);
 };
 
-class CVirtualMachine {
-public:
-    char pad[0x1974];
-    ScriptCache* cache;
-};
+#include "CVirtualMachine.h"
+
 extern CVirtualMachine* g_pVirtualMachine;
 class CCModule : public CGameObject, public CResIFO {
 public:
@@ -138,8 +135,8 @@ int CCModule::LoadModuleIFO() {
         GetListElement((unsigned*)&eventStruct, &list, k);
         ReadFieldCResRef((unsigned*)&eventStruct, "ResRef", &success, CResRef("")).ToString(&script);
         CVirtualMachine* vm = g_pVirtualMachine;
-        ScriptCache* cache = vm->cache;
-        cache->Preload(&script);
+        ScriptCache* scriptCache = vm->scriptCache;
+        scriptCache->Preload(&script);
     }
     return 0;
 }

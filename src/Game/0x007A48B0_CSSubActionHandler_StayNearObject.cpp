@@ -1,11 +1,7 @@
 // Candidate for 0x007A48B0 CSSubActionHandler::StayNearObject.
 
-class CDataArrays {
-public:
-    unsigned int GetObject(unsigned int index);
-    float GetFloat(unsigned int index);
-    int GetFlag(unsigned int index);
-};
+#include "CDataArrays.h"
+
 
 class CClientExoApp {
 public:

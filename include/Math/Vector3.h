@@ -39,6 +39,7 @@ struct Vector3 {
     void* FromHomogeneous(void* v);                                        // 0x004CB4D0
     void* FromVector4Homogeneous(void* v);                                 // 0x004D45A0
     static void* DivideScalar(void* out, void* v, float s);                // 0x004D47E0
+    static void* Scale3(void* out, const float* v, float s);               // 0x008D8B00
     static void FromSpherical(void* out, float r, float a, float b);       // 0x004D4990
     static void* FromSphericalVector(void* out, void* v);                  // 0x004D4A10
     static Vector3 __cdecl ToSpherical(const Vector3* v);                  // 0x004D4A40
@@ -52,7 +53,6 @@ struct Vector3 {
     static float LengthSquared2D(float* vec);                              // 0x004EADB0
     static float* FromAngle(float* out, float angle);                      // 0x004EAE30 (eax holds out at its ret)
     static Vector3* RotateAboutAxis(Vector3* __restrict out, const Vector3* v, const Vector3* axis, float angle);  // 0x0053DFA0
-    static void* __cdecl Scale3(void* out, const float* v, float s);        // 0x008D8B00
     static float* Lerp(float* out, float* a, float* b, float t);           // 0x005B0DB0
     static float Length2D(float* v);                                       // 0x00679FB0
     bool NotEquals3(void* other);                                          // 0x00764500

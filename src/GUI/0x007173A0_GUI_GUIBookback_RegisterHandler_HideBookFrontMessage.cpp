@@ -13,11 +13,9 @@ public:
     void Register(ClassInfo* ownerInfo, ClassInfo* msgInfo, void* handler);
 };
 }
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
+
 }
 namespace GUI {
 class GUIBookback : public GUI::GUIScene, public Messages::Observer, public GUIBookbackCallbacks {

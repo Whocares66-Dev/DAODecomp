@@ -52,11 +52,8 @@ struct OnlineFeatures {
     char* p6d20;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 namespace GUI {
 class GUIPurchaseConfirm : public GUI::GUIScene {

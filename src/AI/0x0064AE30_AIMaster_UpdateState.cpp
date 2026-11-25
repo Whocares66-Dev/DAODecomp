@@ -1,21 +1,12 @@
 // Candidate for 0x0064AE30 AIMaster::UpdateState. Check: python tools/daocheck.py <this file>
 
-class AIEventList {
-public:
-    unsigned int GetCount();
-};
+#include "AIEventList.h"
+
 
 class AIEvent;
 
-class AIMaster {
-public:
-    void UpdateState(int param_1, int param_2, unsigned char param_3);
-    int EventPending(int param_1, int param_2);
-    void* PopEvent();
-    void ProcessEvent(AIEvent** ev);
-    char pad0[0x64];
-    AIEventList eventQueue;
-};
+#include "AIMaster.h"
+
 
 namespace Clock {
 unsigned __int64 Microseconds();

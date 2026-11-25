@@ -18,17 +18,13 @@ public:
     int roomId;
 };
 
-class CCArea {
-public:
-    char pad0[0x658];
-    EC::ChunkManager* chunkManager;
-    void* GetRoomById(int id);
-};
+#include "CCArea.h"
+
 
 // FUNCTION: 0x0067B430
 void* CCArea::GetRoomById(int id)
 {
-    EC::ChunkManager* cm = chunkManager;
+    EC::ChunkManager* cm = chunkManager_658;
     if (cm != 0) {
         void* p = cm->GetLayoutChunk();
         if (p != 0 && ((RoomLayout*)cm->GetLayoutChunk())->roomId == id)

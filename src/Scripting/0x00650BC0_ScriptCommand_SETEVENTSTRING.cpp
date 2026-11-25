@@ -5,11 +5,8 @@
 
 
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetString(int index, ECBase::ECString* value);
-};
+#include "CDataArrays.h"
+
 
 
 

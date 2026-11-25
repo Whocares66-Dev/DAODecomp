@@ -7,10 +7,8 @@ public:
 };
 }
 
-class Conversation {
-public:
-    void * GetLine(void* out, unsigned int index);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x0068D840
 void * Conversation::GetLine(void* out, unsigned int index)

@@ -1,12 +1,8 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include <string.h>
 
 namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int pad0[0x100 / 4];
-    void* device;  // +0x100
-    void SetGammaRamp(const int* red, const int* green, const int* blue);
-};
+
 }
 
 struct GammaRamp {

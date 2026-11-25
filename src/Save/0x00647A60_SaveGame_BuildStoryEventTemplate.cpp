@@ -17,10 +17,8 @@ inline void AddStoryField(Gff4::Template& tmpl, unsigned int id, unsigned int va
     FieldMethod addField = &Gff4::Template::AddField;
     (tmpl.*reinterpret_cast<WordMethod>(addField))(id, Gff4::TypeWord(value));
 }
-class SaveGame {
-public:
-    static unsigned int __stdcall BuildStoryEventTemplate(void* file);
-};
+#include "SaveGame.h"
+
 
 // FUNCTION: 0x00647A60
 unsigned int __stdcall SaveGame::BuildStoryEventTemplate(void* file)

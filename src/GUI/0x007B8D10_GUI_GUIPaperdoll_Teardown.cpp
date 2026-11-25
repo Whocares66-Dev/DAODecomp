@@ -68,11 +68,8 @@ public:
 }
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    void DestroyScene(void* scene);
-};
+#include "EclipseGame.h"
+
 
 namespace Renderer {
 class Renderer {

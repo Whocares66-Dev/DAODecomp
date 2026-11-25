@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCWayPoint {
-public:
-    void ForScript_SetMapPinState(int enabled);
-};
+#include "CCWayPoint.h"
+
 
 class CClientExoApp {
 public:

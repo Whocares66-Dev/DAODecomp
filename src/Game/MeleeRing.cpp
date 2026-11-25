@@ -11,7 +11,7 @@ struct Angle { static float Wrap(float,float,float); };
 
 struct ClientExoApp { char pad0[0x118]; Pathfinding::World* pathfindingWorld; };
 extern ClientExoApp* g_clientExoApp;
-namespace Geometry { bool __cdecl SegmentMeetsCircle(void*,void*,void*,float); char __cdecl PointInTriangle(void*,void*,void*,void*); bool __cdecl WithinRadius2D(const Math::Vector4f*,float,const Centre*,float); }
+namespace Geometry { bool __cdecl SegmentMeetsCircle(void*,void*,void*,float); char __cdecl PointInTriangle(void*,void*,void*,void*); bool __cdecl WithinRadius2D(const Math::Vector4f*,float,const Math::Vector4f*,float); }
 #include "Stub.h"
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0
@@ -88,9 +88,9 @@ bool __stdcall MeleeRing::PlaceFree(void* place, unsigned int id, bool nearOK)
 
 // From src/Game/0x007CAF30_MeleeRing_PointAtRingHeight.cpp
 // FUNCTION: 0x007CAF30
-Vec3 MeleeRing::PointAtRingHeight(const Vec3& point)
+Math::Vector4f MeleeRing::PointAtRingHeight(const Math::Vector4f& point)
 {
-    Vec3 r;
+    Math::Vector4f r;
     r.x = point.x;
     r.y = point.y;
     r.z = centre.z;
@@ -101,10 +101,10 @@ Vec3 MeleeRing::PointAtRingHeight(const Vec3& point)
 // FUNCTION: 0x007CAF60
 unsigned int MeleeRing::PlaceOfPoint(void* point)
 {
-    Vec4a d;
+    Math::Vector4f d;
     __m128 v = _mm_sub_ps(*(__m128*)point, _mm_load_ps(&centre.x));
     _mm_store_ps(&d.x, v);
-    Vec4a n;
+    Math::Vector4f n;
     Vector3::Normalized((Vector3*)&n, (const Vector3*)&d);
     float angle = Vector3::SignedAngleBetween(&n, Vector3::UnitY());
     WrapAngle(&angle);
@@ -263,21 +263,21 @@ void MeleeRing::BuildPlaces()
             Vector3* unit = Vector3::UnitY();
             float r = radius;
             
-            __declspec(align(16)) Vec4f out;
-            Vector3* v = Quaternion::RotateVector((Vector3*)&out, &Quaternion::FromYawPitchRoll((float)i * -degreesPerPlace, 0.0f, 0.0f), unit);
+            __declspec(align(16)) float out[4];
+            Vector3* v = Quaternion::RotateVector((Vector3*)out, &Quaternion::FromYawPitchRoll((float)i * -degreesPerPlace, 0.0f, 0.0f), unit);
             float vx = v->x;
             float vy = v->y;
             float vz = v->z;
-            __declspec(align(16)) Vec4f tmp;
-            tmp.x = vx * r;
-            tmp.y = vy * r;
-            tmp.z = r * vz;
+            __declspec(align(16)) float tmp[4];
+            tmp[0] = vx * r;
+            tmp[1] = vy * r;
+            tmp[2] = r * vz;
             Math::Vector4f* p = (Math::Vector4f*)::operator new(sizeof(Math::Vector4f));
             if (p != 0) {
                 p->x = 0.0f;
                 p->y = 0.0f;
                 p->z = 0.0f;
-                *(__m128*)p = *(__m128*)&tmp;
+                *(__m128*)p = *(__m128*)tmp;
             } else { p = 0; }
             Math::Vector4f** pp;
             if (i >= corners.count)
@@ -565,7 +565,7 @@ void MeleeRing::Clear()
 
 // From src/Game/0x007CBF30_MeleeRing_MeleeRing.cpp
 // FUNCTION: 0x007CBF30
-MeleeRing::MeleeRing() : disabledStart(0.0f), disabledEnd(0.0f), claimants(0), corners(0), places(0)
+MeleeRing::MeleeRing() : centre(0.0f, 0.0f, 0.0f), disabledStart(0.0f), disabledEnd(0.0f), claimants(0), corners(0), places(0)
 {
     radius = 0.0f;
     countIndex = 0;
@@ -605,11 +605,11 @@ void MeleeRing::ReleaseClaim(unsigned int id)
 
 // From src/Game/0x007CC2B0_MeleeRing_Claim.cpp
 // FUNCTION: 0x007CC2B0
-bool MeleeRing::Claim(Vec3* out, unsigned int id, unsigned int areaId, const Vec3* position, float space, float offset, bool claim)
+bool MeleeRing::Claim(Math::Vector4f* out, unsigned int id, unsigned int areaId, const Math::Vector4f* position, float space, float offset, bool claim)
 {
     if (ArcLength(disabledStart, disabledEnd) >= 360.0f) return false;
     {
-        Vec3 point = PointAtRingHeight(*position);
+        Math::Vector4f point = PointAtRingHeight(*position);
         float standRadius = (radius - 0.10000000149011612) + space + offset;
         unsigned int width = WidthInPlaces((radius / standRadius) * space);
         unsigned int centrePlace = PlaceOfPoint(point);
@@ -719,10 +719,10 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<unsigned int>* out, Math::Vec
 
 // From src/Game/0x007CC870_MeleeRing_MarkPerceivedBody.cpp
 // FUNCTION: 0x007CC870
-void MeleeRing::MarkPerceivedBody(unsigned int id, const Vec3& position, float radius)
+void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f& position, float radius)
 {
     ClearBody(id);
-    Vec3 p = PointAtRingHeight(position);
+    Math::Vector4f p = PointAtRingHeight(position);
     __declspec(align(16)) Math::Vector4f d;
     __declspec(align(16)) Math::Vector4f copy;
     __m128 cv = _mm_load_ps((float*)&centre);

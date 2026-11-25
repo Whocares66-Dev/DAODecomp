@@ -10,9 +10,6 @@ class GraphicsCommandRing;
 void ::Renderer::ThreadedGraphicsDriver::SetSamplerStateUnchecked(int sampler, int state, int value)
 {
     if (sampler != 0) {
-        typedef void (__thiscall *SlotFn)(void*, int, int, int);
-        void* d = this;
-        SlotFn f = (SlotFn)(*(void***)d)[41];
-        f(d, sampler, state, value);
+        SetSamplerState(sampler, state, value);
     }
 }

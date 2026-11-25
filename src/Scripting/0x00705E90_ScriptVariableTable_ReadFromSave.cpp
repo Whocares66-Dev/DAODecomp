@@ -15,16 +15,8 @@ public:
 };
 }
 
-class CScriptEvent : public CDataArrays {
-public:
-    CScriptEvent();
-    virtual ~CScriptEvent();
-    int type;
-    unsigned creator, target;
-    ECBase::ECString ownScript;
-    void* resourceNames;
-    void* attachedPointers;
-};
+#include "CScriptEvent.h"
+
 
 class SaveCommand : public Command {
 public:

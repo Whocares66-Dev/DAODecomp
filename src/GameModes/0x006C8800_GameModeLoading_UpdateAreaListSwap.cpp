@@ -125,10 +125,8 @@ class CCModule {
     void RestoreStateOnAreas();
     CCArea* CurrentArea();
 };
-class SaveGame {
-    public:
-        bool IsFileValid();
-};
+#include "SaveGame.h"
+
 class AIMaster {
     public:
         void Update(unsigned char);

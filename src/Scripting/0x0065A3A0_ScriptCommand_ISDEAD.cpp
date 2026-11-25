@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    int ForScript_IsDead();
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

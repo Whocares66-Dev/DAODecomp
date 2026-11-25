@@ -20,6 +20,7 @@ public:
     void CopyCell(int sourceCell, int destinationCell);                              // 0x00A2F7F0
     void SetCellType(int type, int index);                                          // 0x00A2D090
     void PushCell(int tag);                                                          // 0x00A2D420: grows by 0x100 cells when full
+    int WriteArrayElement(int valueIndex, int arrayIndex, unsigned int element, int unused);  // 0x00A2EC20
     int ReadArrayElement(int arrayCell, int destinationCell, unsigned int elementIndex, int sizeInCells);  // 0x00A2F840
     void CopyCellValue(int sourceIndex, int destIndex, void* sourceStack);           // 0x00A2D610
     void ClearCell(int index);                                                       // 0x00A2F300

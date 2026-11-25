@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    void ClearCurrentCommand(int, int, int, int);
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

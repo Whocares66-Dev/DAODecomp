@@ -7,11 +7,8 @@ public:
     bool ForScript_IncrementAchievementCountByID(unsigned int index, int inc);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 
 

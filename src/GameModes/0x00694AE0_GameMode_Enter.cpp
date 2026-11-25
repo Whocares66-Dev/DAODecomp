@@ -37,12 +37,8 @@ public:
 };
 }
 
-class SaveLoadProxy {
-public:
-    char pad0[0x58];
-    char savingAllowed;
-    void PublishSavingEnabled();
-};
+#include "SaveLoadProxy.h"
+
 
 class CClientExoApp {
 public:

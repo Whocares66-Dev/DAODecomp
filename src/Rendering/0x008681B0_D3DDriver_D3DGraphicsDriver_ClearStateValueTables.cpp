@@ -1,11 +1,6 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int unk0;
-    int renderStateValueTable[0x33];
-    int samplerStateValueTable[11];
-    void ClearStateValueTables();
-};
+
 }
 
 // FUNCTION: 0x008681B0

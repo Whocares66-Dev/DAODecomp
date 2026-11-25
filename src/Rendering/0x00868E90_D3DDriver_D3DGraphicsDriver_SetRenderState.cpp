@@ -1,24 +1,13 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
-
-
-
-class D3DGraphicsDriver {
-public:
-    int unk0;
-    int renderStateValueTable[0x33];
-    int samplerStateValueTable[11];
-    int pad0[(0x1ac - 0xfc) / 4];
-    D3DStateCache stateCache;
-    void SetRenderState(int state, int value);
-};
 
 }
 
 extern const unsigned int DAT_00b2dc30[67];
 
 // FUNCTION: 0x00868E90
-void D3DDriver::D3DGraphicsDriver::SetRenderState(int state, int value)
+void D3DDriver::D3DGraphicsDriver::SetRenderState(unsigned int state, unsigned int value)
 {
     int v;
     switch (state) {

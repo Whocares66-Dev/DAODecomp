@@ -4,11 +4,8 @@
 
 extern unsigned short DAT_00adef14;
 
-class Conversation {
-public:
-    char pad0[0x20];
-    void * GetVOBank();
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x0068CFD0
 void * Conversation::GetVOBank()

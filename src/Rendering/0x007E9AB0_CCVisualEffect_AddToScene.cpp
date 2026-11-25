@@ -1,11 +1,8 @@
 // Candidate for 0x007E9AB0 CCVisualEffect::AddToScene.
 
 #include "SEffectsHolder.h"  // verified class header (tools/adopt.py)
-class AnimBase {
-public:
-    virtual ~AnimBase();
-    virtual void AddToScene(void* scene);
-};
+#include "AnimBase.h"
+
 
 class CCVisualEffect {
 public:

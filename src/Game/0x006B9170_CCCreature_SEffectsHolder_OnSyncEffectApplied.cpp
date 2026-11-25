@@ -2,9 +2,8 @@
 // Supplement method declarations absent from the sparse shared layouts.
 // These add no data or virtual slots.
 #include "ECBase/ECString.h"
-#define unk7B0 unk7B0; bool GetSyncTreeName(ECBase::ECString&); void ApplyAnimationTree(int, const ECBase::ECString&, bool); void SetControllerInteractionCount(unsigned char)
-#include "SyncAlign.h"
-#undef unk7B0
+#include "CCCreature.h"
+#include "CClientExoApp.h"
 #include "SEffectsHolder.h"
 
 
@@ -13,12 +12,6 @@ public:
     char pad0[0xe8];
     unsigned char easePositionFlag, easeYawFlag, unkEA;
 };
-struct ObjectId { unsigned int value; };
-class CClientExoApp {
-public:
-    CCCreature* GetCreatureById(ObjectId id);
-};
-extern CClientExoApp* g_clientExoApp;
 class CSSubActionHandler {
 public:
     static void PlayEffectOneShotPlaced(CCCreature* creature, int placement, CGameEffect* effect);
@@ -30,16 +23,16 @@ void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect)
 {
     SEffectsHolder* holder = this;
     CDataArrays* arrays = &effect->engineParams;
-    ObjectId id = { *reinterpret_cast<unsigned int*>((char*)effect + 0x40) };
+    unsigned int id = *reinterpret_cast<unsigned int*>((char*)effect + 0x40);
     CCCreature* creature = g_clientExoApp->GetCreatureById(id);
     ECBase::ECString name("");
     if (creature)
     {
-        int creatorId = creature->attr.Get();
-        int holderId = reinterpret_cast<CCCreature*>((char*)holder - 0x70)->attr.Get();
-        if (creatorId != holderId && creature->GetSyncTreeName(name))
+        int creatorId = creature->CGameObject_data.Get();
+        int holderId = reinterpret_cast<CCCreature*>((char*)holder - 0x70)->CGameObject_data.Get();
+        if (creatorId != holderId && creature->GetSyncTreeName(&name))
         {
-            reinterpret_cast<CCCreature*>((char*)holder - 0x70)->ApplyAnimationTree(1, name, false);
+            reinterpret_cast<CCCreature*>((char*)holder - 0x70)->ApplyAnimationTree(1, &name, false);
             arrays->SetFlag(1, 1);
         }
     }

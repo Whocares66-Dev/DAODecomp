@@ -22,12 +22,9 @@ public:
 extern CClientOptions* g_ClientOptions;
 extern int g_resourceType;
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    char pad0[0xc0];
-    void OnShow();
-};
+
 
 class GUICredits : public GUIScene {
 public:

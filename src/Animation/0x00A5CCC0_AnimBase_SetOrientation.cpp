@@ -23,14 +23,8 @@ public:
     AnimModel* currentModel;
 };
 
-class AnimBase {
-public:
-    char pad0[0x18];
-    AnimModelLods* modelLods;
-    char pad1[0x1B0 - 0x1C];
-    SoundEmitter* voiceEmitter;
-    bool SetOrientation(void* orientation);
-};
+#include "AnimBase.h"
+
 
 // FUNCTION: 0x00A5CCC0
 bool AnimBase::SetOrientation(void* orientation)

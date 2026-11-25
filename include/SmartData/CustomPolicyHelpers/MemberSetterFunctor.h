@@ -1,15 +1,10 @@
 #pragma once
+#include "SmartData/CustomPolicyHelpers/Functors.h"
 
 #include <GUI/GUIPaperdoll.h>
 
 namespace SmartData {
 namespace CustomPolicyHelpers {
-template<class T>
-struct SetterFunctor {
-public:
-    virtual void Call(T value) = 0;
-    virtual ~SetterFunctor() {}
-};
 
 template<class T, class C>
 class MemberSetterFunctor : public SetterFunctor<T> {

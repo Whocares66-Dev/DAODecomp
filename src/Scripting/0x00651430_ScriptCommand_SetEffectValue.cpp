@@ -5,14 +5,8 @@
 
 
 
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    void SetInteger(int id, int value);
-    void SetFloat(int id, float value);
-    void SetObject(int id, int value);
-    void SetString(int id, ECBase::ECString* value);
-};
+#include "CDataArrays.h"
+
 
 
 

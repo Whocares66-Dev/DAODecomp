@@ -5,11 +5,8 @@ namespace ECMemory {
 void __cdecl Free(void* p);
 }
 
-class Conversation {
-public:
-    bool Start();
-    bool PlayStartLine();
-};
+#include "Conversation.h"
+
 
 class CutscenePlayer {
 public:

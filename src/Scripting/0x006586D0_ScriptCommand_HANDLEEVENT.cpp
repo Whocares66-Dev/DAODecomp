@@ -6,10 +6,8 @@ namespace std {
     template<> basic_string<unsigned short>::~basic_string();
 }
 
-class CScriptEvent {
-public:
-    virtual ~CScriptEvent();
-};
+#include "CScriptEvent.h"
+
 
 class CVirtualMachine {
 public:
@@ -29,7 +27,7 @@ public:
     virtual GameObject* v6();
     virtual GameObject* v7();
     char pad[0x10];
-    unsigned char kind;
+    unsigned char typeId;
 };
 
 class CCObject : public GameObject {
@@ -37,10 +35,8 @@ public:
     void DeliverEventScript(CScriptEvent** ev, std::basic_string<unsigned short>* script);
 };
 
-class CCArea : public GameObject {
-public:
-    void RunEventScript(CScriptEvent* ev, std::basic_string<unsigned short>* script);
-};
+#include "CCArea.h"
+
 
 class CCModule : public GameObject {
 public:
@@ -85,13 +81,13 @@ int ScriptCommand::HANDLEEVENT(int, int)
                 script = *(std::basic_string<unsigned short>*)((char*)o + 0x26c);
             o->DeliverEventScript(&ev, &script);
             ev = 0;
-        } else if (obj->kind == 4) {
+        } else if (obj->typeId == 4) {
             CCArea* a = (CCArea*)obj->v2();
             if (*(int*)((char*)&script + 0x14) == zero)
                 script = *(std::basic_string<unsigned short>*)((char*)a + 0x38c);
             a->RunEventScript(ev, &script);
             ev = 0;
-        } else if (obj->kind == 3) {
+        } else if (obj->typeId == 3) {
             CCModule* m = (CCModule*)obj->v7();
             if (*(int*)((char*)&script + 0x14) == zero)
                 script = *(std::basic_string<unsigned short>*)((char*)m + 0x1f8);

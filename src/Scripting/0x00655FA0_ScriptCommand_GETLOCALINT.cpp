@@ -19,10 +19,8 @@ namespace Stub {
 void* GetDword_0x0();
 }
 
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(void* key);
-};
+#include "ScriptVariableTable.h"
+
 
 class GameObject {
 public:

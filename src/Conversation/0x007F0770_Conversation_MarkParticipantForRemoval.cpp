@@ -1,9 +1,5 @@
-class Conversation {
-public:
-    char pad0[0x0];
-    void * FindParticipant(unsigned int participantId);
-    void MarkParticipantForRemoval(unsigned int objectId);
-};
+#include "Conversation.h"
+
 
 // FUNCTION: 0x007F0770
 void Conversation::MarkParticipantForRemoval(unsigned int objectId)

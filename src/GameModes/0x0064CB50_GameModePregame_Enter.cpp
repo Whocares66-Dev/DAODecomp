@@ -63,12 +63,8 @@ public:
     bool SetTheme(const void* name, bool oneShot);
 };
 
-class EclipseGame {
-public:
-    int pad0[0x1e8 / 4];
-    int field1E8;
-    static EclipseGame* Get();
-};
+#include "EclipseGame.h"
+
 
 class CClientExoApp {
 public:
@@ -163,7 +159,7 @@ void GameModePregame::Enter()
         ActivateInputMode(0, L"GameModePregame");
     }
 
-    if (EclipseGame::Get()->field1E8 != 0) {
+    if (EclipseGame::Get()->f1E8 != 0) {
         g_clientExoApp->guiSystem->vf30();
     }
 

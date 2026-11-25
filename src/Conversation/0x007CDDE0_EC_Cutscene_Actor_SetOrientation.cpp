@@ -11,10 +11,8 @@ public:
     void SetFromRotation(void* quat);
 };
 
-class AnimBase {
-public:
-    bool SetOrientation(void* orientation);
-};
+#include "AnimBase.h"
+
 
 namespace Graphics { class IBaseObject {
 public:

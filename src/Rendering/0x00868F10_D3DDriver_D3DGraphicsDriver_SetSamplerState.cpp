@@ -1,17 +1,7 @@
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
 namespace D3DDriver {
 
-
-
-class D3DGraphicsDriver {
-public:
-    int pad0[0xd0 / 4];
-    int samplerStateValueTable[11];   // +0xD0
-    int pad1[(0x1ac - 0xfc) / 4];
-    D3DStateCache stateCache;         // +0x1AC
-    static int s_samplerStateToD3D[12];
-    void SetSamplerState(int sampler, int state, int value);
-};
 }
 
 // FUNCTION: 0x00868F10

@@ -8,7 +8,7 @@
 #include "RootMotion.h"
 
 #define CCCreature SyncCreature
-#include "SyncAlign.h"
+#include "SyncAlignLegacy.h"
 #undef CCCreature
 
 struct __declspec(align(16)) Vec4 {

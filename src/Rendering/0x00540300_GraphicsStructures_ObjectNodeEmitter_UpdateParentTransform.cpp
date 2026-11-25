@@ -1,11 +1,7 @@
-// These headers provide different partial declarations of the same support types.
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/Dependency.h"
-
-// Add the missing member declaration without changing the emitter layout.
-#define emitterBlueprint emitterBlueprint; void UpdateParentTransform()
-#include "GraphicsStructures/ObjectNode.h"
-#undef emitterBlueprint
-
+#include "GraphicsStructures/Object.h"
+#include "Math/VectorUA4f.h"
 
 namespace GraphicsStructures {
 struct __declspec(align(16)) Vector3 {
@@ -20,20 +16,19 @@ struct __declspec(align(16)) Vector3 {
 // FUNCTION: 0x00540300
 void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
 {
-    typedef bool (__thiscall *DependencyPredicate)(Dependency*);
     ObjectNode* parent = 0;
     Object* node = this->owner;
     unsigned size;
     bool found;
     do {
-        ECBase::ECDynArray<Dependency*>* deps = reinterpret_cast<ECBase::ECDynArray<Dependency*>*>(reinterpret_cast<char*>(node) + 0x1f8);
+        ECBase::ECDynArray<Dependency*>* deps = &node->dependencies;
         unsigned i = 0;
         size = deps->size();
         found = false;
         do {
             if (i >= size) break;
             Dependency* dep = (*deps)[i];
-            if (dep && (*reinterpret_cast<DependencyPredicate**>(dep))[6](dep) && dep->targetNode) {
+            if (dep && dep->IsObjectAttachment() && dep->targetNode) {
                 parent = dep->targetNode;
                 node = parent->owner;
                 found = true;
@@ -42,15 +37,14 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         } while (found != true);
     } while (found == true);
     if (parent != 0) {
-        parent->GetWorldTranslationXYZ(reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x470));
-        parent->GetWorldRotation(reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0));
+        parent->GetWorldTranslationXYZ(&inheritPosition.x);
+        parent->GetWorldRotation(&inheritRotation.x);
     } else {
-        *(__m128*)reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x470) = *(__m128*)&Vector3::Zero();
-        const Math::Vector4f& u = *Math::Vector4f::UnitW();
-        reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0)[0] = u.x;
-        reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0)[1] = u.y;
-        reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0)[2] = u.z;
-        reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x4a0)[3] = u.w;
+        *(__m128*)&inheritPosition = *(__m128*)&Vector3::Zero();
+        const Math::VectorUA4f& u = *Math::VectorUA4f::UnitW();
+        inheritRotation.x = u.x;
+        inheritRotation.y = u.y;
+        inheritRotation.z = u.z;
+        inheritRotation.w = u.w;
     }
 }
-

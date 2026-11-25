@@ -1,7 +1,5 @@
-class AnimBase {
-public:
-    int GetNodeLengthById(int id);
-};
+#include "AnimBase.h"
+
 
 #include "CCObject.h"
 

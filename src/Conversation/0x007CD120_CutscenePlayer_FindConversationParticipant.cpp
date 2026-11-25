@@ -1,7 +1,5 @@
-class Conversation {
-public:
-    void* FindParticipant(int participantId);
-};
+#include "Conversation.h"
+
 
 class CutscenePlayer {
 public:

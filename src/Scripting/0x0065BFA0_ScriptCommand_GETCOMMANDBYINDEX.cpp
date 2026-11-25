@@ -2,10 +2,8 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 
-class CCObject {
-public:
-    int GetCommandByIndex(unsigned short param_1);
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

@@ -20,14 +20,8 @@ public:
 };
 
 namespace std { class wstring { public: wstring(); void operator=(const wstring&); int pad[7]; }; }
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    int unk4[7];
-};
+#include "CDataArrays.h"
+
 class CScriptEvent : public CDataArrays {
 public:
     CScriptEvent();

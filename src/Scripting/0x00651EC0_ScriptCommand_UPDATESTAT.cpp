@@ -11,11 +11,8 @@ public:
     void ForScript_UpdateOnlineStatistic(std::wstring a, int b, int c, float d, std::wstring e);
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 
 

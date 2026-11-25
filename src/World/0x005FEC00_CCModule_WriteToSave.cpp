@@ -58,10 +58,8 @@ public:
     CCreature* GetControlledCreature();
 };
 
-class SaveGame {
-public:
-    void GetCampaignStruct(Gff4::BlockRef* outHandle);
-};
+#include "SaveGame.h"
+
 
 class GroupHostility {
 public:

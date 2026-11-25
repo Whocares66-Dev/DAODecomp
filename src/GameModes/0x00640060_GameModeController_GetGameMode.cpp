@@ -1,8 +1,5 @@
-class GameMode {
-public:
-    int pad0[0x5c / 4];
-    int unk5C;  // +0x5C
-};
+#include "GameMode.h"
+
 
 class GameModeController {
 public:
@@ -14,7 +11,7 @@ public:
 // FUNCTION: 0x00640060
 int GameModeController::GetGameMode() {
     if (currentModeObject != 0) {
-        return currentModeObject->unk5C;
+        return currentModeObject->modeNumber;
     }
     return -1;
 }

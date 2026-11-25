@@ -12,11 +12,8 @@ public:
     GUI::GUIContentManager* contentManager;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00723AF0
 bool GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage(int param_1)

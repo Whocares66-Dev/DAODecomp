@@ -5,13 +5,14 @@
 // Slot names come from the implementations' address-library names; signatures not read stay void*.
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
+namespace GUI { class GUIScene; }
 class IGUISystem : public SmartData::SmartObject {
 public:
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0
     virtual void* Clone();  // slot 1
     virtual int RegisterClass();  // slot 2
     virtual void RegisterMessageHandlers();  // slot 3
-    virtual ~IGUISystem();  // slot 4
+    virtual ~IGUISystem() {}  // slot 4, 0x00401E20 (inline: GUISystem's destructor 0x00524880 has its body in place)
     virtual bool Initialize(void* arg);  // slot 5
     virtual void vf18();  // slot 6
     virtual void Shutdown();  // slot 7
@@ -26,12 +27,12 @@ public:
     virtual void PopAllFullScreens();  // slot 16
     virtual void OpenScreen(unsigned int name);  // slot 17
     virtual void CloseScreen(unsigned int name);  // slot 18
-    virtual void HideScreen(void* name);  // slot 19
+    virtual void HideScreen(const ECBase::ECString& name);  // slot 19
     virtual void CacheScene(unsigned int id);  // slot 20
     virtual void UncacheScene(unsigned int id);  // slot 21
     virtual void InvokeOnScene(int sceneId, ECBase::ECString* function, ECBase::ECString* argument);  // slot 22
     virtual void DisplayStatusMessage(void* text, unsigned int colour);  // slot 23
-    virtual int Scene(int key);  // slot 24
+    virtual GUI::GUIScene* Scene(int key);  // slot 24
     virtual void SetShowBookBack(bool show);  // slot 25
     virtual bool GetShowBookBack();  // slot 26
     virtual void ShowHud();  // slot 27
@@ -88,5 +89,6 @@ public:
     virtual void PrintMovieHierarchy(void* movieName);  // slot 78
     virtual bool IsMovieOnStage(const void* movieName, const void* name);  // slot 79
     virtual void CallFunctionOnMovie(void* name, void* a, void* b);  // slot 80
-    static void* StaticClassIdPtr();  // 0x00401DB0
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassIdPtr() throw();  // 0x00401DB0 (the class's StaticClassInfo)
 };

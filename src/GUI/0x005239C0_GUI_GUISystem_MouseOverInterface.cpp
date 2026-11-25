@@ -8,12 +8,10 @@ public:
     void MouseOverInterface();
 };
 
-class GUISystem {
-public:
-    int pad0[0x120 / 4];
-    ScaleformManager* scaleformManager;
-    void MouseOverInterface();
-};
+}
+#include "GUI/GUISystem.h"
+namespace GUI {
+
 
 }
 

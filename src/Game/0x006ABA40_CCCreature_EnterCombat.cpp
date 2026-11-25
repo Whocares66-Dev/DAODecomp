@@ -1,11 +1,7 @@
 // Candidate for 0x006ABA40 CCCreature::EnterCombat.
 
-class CDataArrays {
-public:
-    char pad0[0x20];
-    CDataArrays();
-    void SetInteger(int index, int value);
-};
+#include "CDataArrays.h"
+
 
 class CCCombatData {
 public:

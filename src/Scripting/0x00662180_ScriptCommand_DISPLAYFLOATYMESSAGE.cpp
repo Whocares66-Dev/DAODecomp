@@ -3,10 +3,8 @@
 #include <windows.h>
 #include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 
-class CCObject {
-public:
-    int unk0;
-};
+#include "CCObject.h"
+
 
 class CClientExoApp {
 public:

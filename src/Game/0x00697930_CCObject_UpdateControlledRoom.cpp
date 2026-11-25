@@ -14,10 +14,8 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCArea {
-public:
-    void SetFocusObject(void* object);
-};
+#include "CCArea.h"
+
 
 
 // FUNCTION: 0x00697930

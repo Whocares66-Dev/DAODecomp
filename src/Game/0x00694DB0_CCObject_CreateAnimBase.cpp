@@ -1,9 +1,7 @@
 // Candidate for 0x00694DB0 CCObject::CreateAnimBase.
 
-class AnimBase {
-public:
-    static AnimBase* Create(int arg);
-};
+#include "AnimBase.h"
+
 
 #include "CCObject.h"
 

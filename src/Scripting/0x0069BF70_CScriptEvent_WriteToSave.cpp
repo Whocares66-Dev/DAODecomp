@@ -16,7 +16,7 @@ public:
     void ResizeList(unsigned int count);
     void SetListElementString(int index, const std::wstring& str);
     void* a;
-    int unk4[2];
+    int integers[2];
 };
 }
 
@@ -31,15 +31,8 @@ public:
 };
 }
 
-class CDataArrays {
-public:
-    CDataArrays();
-    virtual ~CDataArrays();
-    virtual bool Equals(const void* other);
-    virtual bool NotEquals(unsigned int arg);
-    void WriteToSave(void* resGff, unsigned int parentStruct, void* blockRef);
-    int unk4[7];
-};
+#include "CDataArrays.h"
+
 
 class CScriptEvent : public CDataArrays {
 public:

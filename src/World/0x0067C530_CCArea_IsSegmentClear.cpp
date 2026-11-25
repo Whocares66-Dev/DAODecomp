@@ -27,13 +27,8 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void* src)
     }
 }
 
-class CCArea {
-public:
-    int pad0[0x62C / 4];
-    Graphics::ISceneInstance* scene;
+#include "CCArea.h"
 
-    bool IsSegmentClear(void* from, void* to);
-};
 
 // FUNCTION: 0x0067C530
 bool CCArea::IsSegmentClear(void* from, void* to)

@@ -38,10 +38,8 @@ public:
     static SoundManager* Get();
     unsigned char UnloadProject(const ECBase::ECString& name, unsigned char force);
 };
-class AnimBase {
-public:
-    bool StopVoice(bool deleteEmitter, bool cancelFade);
-};
+#include "AnimBase.h"
+
 
 class CCObject;
 class CCCreature {

@@ -1,10 +1,7 @@
-class SaveLoadProxy {
-public:
-    int StaticClassInfo();
-    int GetClassInfo();
-};
+#include "SaveLoadProxy.h"
+
 // FUNCTION: 0x006D0420
-int SaveLoadProxy::GetClassInfo()
+Messages::ClassInfo* SaveLoadProxy::GetClassInfo()
 {
     return StaticClassInfo();
 }

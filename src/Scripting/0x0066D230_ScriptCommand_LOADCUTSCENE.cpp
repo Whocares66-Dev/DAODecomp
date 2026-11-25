@@ -22,14 +22,8 @@ public:
     void SetGameMode(int mode, int flag, void* data);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopResource(ECBase::ECString* out);
-    int StackPopObject(int* out);
-    int StackPopInteger(int* out);
-    int StackPopArray(ScriptArray** out);
-    void RunScript(ECBase::ECString* name, int a, int b, int c);
-};
+#include "CVirtualMachine.h"
+
 
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;

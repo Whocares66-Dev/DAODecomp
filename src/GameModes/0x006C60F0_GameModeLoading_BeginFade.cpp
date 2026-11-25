@@ -37,17 +37,11 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CCArea {
-public:
-    void SetFocusObject(void* object);
-};
+#include "CCArea.h"
 
-class CCObject {
-public:
-    char pad0[0x41c];
-    void* room;
-    void UpdateRoom();
-};
+
+#include "CCObject.h"
+
 
 void* GetControlledCreature();
 

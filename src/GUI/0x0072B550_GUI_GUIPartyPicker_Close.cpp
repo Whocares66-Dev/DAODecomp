@@ -7,12 +7,9 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene {
-public:
-    virtual void Close();
-    int pad0[47];
-};
+
 
 class GUIPartyPicker : public GUIScene {
 public:

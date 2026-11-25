@@ -2,10 +2,8 @@
 #include "ECBase/ECString.h"
 
 
-class AnimBase {
-public:
-    bool HasAnimationById(unsigned int animId, void* arg);
-};
+#include "AnimBase.h"
+
 
 class EffectsHolderStub {
 public:

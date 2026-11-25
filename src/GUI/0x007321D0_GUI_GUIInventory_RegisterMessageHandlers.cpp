@@ -1,16 +1,16 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 
 
-namespace SmartData {
-class SmartObject {
-public:
-};
-}
 
+
+#include "GUI/GUIScene.h"
 namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
-};
+
 
 class GUIInventory : public GUI::GUIScene {
 public:
