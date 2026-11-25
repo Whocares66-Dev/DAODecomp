@@ -1,46 +1,50 @@
 #pragma once
-// sizeof 0x124 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// Achievement: one online achievement record, the address library's OnlineFeatures::Achievement (OnlineFeatures has no
+// real header yet, so the class stays top-level here until its outer class can hold it; GUICommunityFeatures.h forward
+// declares it as OnlineFeatures::Achievement). sizeof 0x124: the vector's stride (std::vector<Achievement>::erase
+// 0x00480D50 `add esi, 0x124`). No virtual functions. Layout read from the constructor 0x00474290, the destructor
+// 0x004743A0 (which resets the scalars before destroying the strings, so it is user-written) and operator= 0x00475410:
+// nine ECStrings at +0, +0x1C, +0x48, +0x64, +0x80, +0x9C, +0xB8, +0xD4, +0xF0 and the scalars below; what each holds is not
+// settled by those four functions, so the members carry offsets only.
 #include "ECBase/ECString.h"
-#include "Online/DatedRecord.h"
-#include <string>
 #include <stddef.h>
 
 class Achievement {
 public:
+    Achievement();                                  // 0x00474290, plain ret
+    ~Achievement();                                 // 0x004743A0, plain ret
+    Achievement(const Achievement& other);          // 0x00474A90, ret 4
+    Achievement& operator=(const Achievement& other);  // 0x00475410, ret 4
 
-    ECBase::ECString name;  // +0x0
-    char pad_001C[0x4];  // +0x1C nothing proves a field here
-    int low;  // +0x20
-    int high;  // +0x24
-    int valid;  // +0x28
-    int unk2C;  // +0x2C
-    int count;  // +0x30
-    Fesl::FeslDateTime date;  // +0x34
-    char group[32];  // +0x40
-    char pad_0060[0x74];  // +0x60 nothing proves a field here
-    ECBase::ECString text;  // +0xD4
-    char pad_00F0[0x1C];  // +0xF0 nothing proves a field here
-    unsigned char unk10C;  // +0x10C
-    unsigned char unk10D;  // +0x10D
-    unsigned char unk10E;  // +0x10E
-    unsigned char unk10F;  // +0x10F
-    int unk110;  // +0x110
-    int unk114;  // +0x114
-    char pad_0118[0xC];  // +0x118 to the end, nothing proves a field
+    ECBase::ECString str00;  // +0x00
+    ECBase::ECString str1C;  // +0x1C
+    unsigned char unk38;     // +0x38: 0
+    // +0x39..+0x3B: nothing proves a field
+    int unk3C;               // +0x3C: -1 in the constructor, 0 in the destructor
+    unsigned int unk40;      // +0x40: 0
+    unsigned int unk44;      // +0x44: 0
+    ECBase::ECString str48;  // +0x48
+    ECBase::ECString str64;  // +0x64
+    ECBase::ECString str80;  // +0x80
+    ECBase::ECString str9C;  // +0x9C
+    ECBase::ECString strB8;  // +0xB8
+    ECBase::ECString strD4;  // +0xD4
+    ECBase::ECString strF0;  // +0xF0
+    unsigned char unk10C;    // +0x10C: 0
+    unsigned char unk10D;    // +0x10D: 0
+    unsigned char unk10E;    // +0x10E: 0
+    unsigned char unk10F;    // +0x10F: 0
+    int unk110;              // +0x110: 1
+    unsigned int unk114;     // +0x114: 0
+    unsigned char unk118;    // +0x118: 0
+    // +0x119..+0x11B: nothing proves a field
+    unsigned int unk11C;     // +0x11C: 0
+    unsigned int unk120;     // +0x120: 0
 };
-typedef char Achievement_off_name[offsetof(Achievement, name) == 0x0 ? 1 : -1];
-typedef char Achievement_off_low[offsetof(Achievement, low) == 0x20 ? 1 : -1];
-typedef char Achievement_off_high[offsetof(Achievement, high) == 0x24 ? 1 : -1];
-typedef char Achievement_off_valid[offsetof(Achievement, valid) == 0x28 ? 1 : -1];
-typedef char Achievement_off_unk2C[offsetof(Achievement, unk2C) == 0x2C ? 1 : -1];
-typedef char Achievement_off_count[offsetof(Achievement, count) == 0x30 ? 1 : -1];
-typedef char Achievement_off_date[offsetof(Achievement, date) == 0x34 ? 1 : -1];
-typedef char Achievement_off_group[offsetof(Achievement, group) == 0x40 ? 1 : -1];
-typedef char Achievement_off_text[offsetof(Achievement, text) == 0xD4 ? 1 : -1];
-typedef char Achievement_off_unk10C[offsetof(Achievement, unk10C) == 0x10C ? 1 : -1];
-typedef char Achievement_off_unk10D[offsetof(Achievement, unk10D) == 0x10D ? 1 : -1];
-typedef char Achievement_off_unk10E[offsetof(Achievement, unk10E) == 0x10E ? 1 : -1];
-typedef char Achievement_off_unk10F[offsetof(Achievement, unk10F) == 0x10F ? 1 : -1];
+typedef char Achievement_off_str1C[offsetof(Achievement, str1C) == 0x1C ? 1 : -1];
+typedef char Achievement_off_unk3C[offsetof(Achievement, unk3C) == 0x3C ? 1 : -1];
+typedef char Achievement_off_str48[offsetof(Achievement, str48) == 0x48 ? 1 : -1];
+typedef char Achievement_off_strF0[offsetof(Achievement, strF0) == 0xF0 ? 1 : -1];
 typedef char Achievement_off_unk110[offsetof(Achievement, unk110) == 0x110 ? 1 : -1];
-typedef char Achievement_off_unk114[offsetof(Achievement, unk114) == 0x114 ? 1 : -1];
+typedef char Achievement_off_unk120[offsetof(Achievement, unk120) == 0x120 ? 1 : -1];
 typedef char Achievement_size[sizeof(Achievement) == 0x124 ? 1 : -1];

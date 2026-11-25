@@ -7,6 +7,7 @@
 #include "Messages/ClassInfo.h"
 #include <stddef.h>
 #include <set>
+#include <map>
 #include <vector>
 #include "Resources.h"
 #include "ScriptVariableTable.h"
@@ -35,6 +36,17 @@ class ObjectTimer;
 class CCModule : public CGameObject, public CResIFO {
     // bases at offsets: CGameObject +0x0, CResIFO +0x18
 public:
+    // One entry of the add-in area maps array (+0x2FC): 0x2C bytes (the vector's stride, _Copy_opt 0x00601C20 `add esi, 0x2C`).
+    // No virtual functions. The copy constructor 0x00602DC0 copies a std::map<int, string> (0x006017D0, 0xC bytes) at +0, a
+    // string (0x004C2510) at +0xC and a dword at +0x28.
+    class AreaListEntry {
+    public:
+        AreaListEntry(const AreaListEntry& other);  // 0x00602DC0, ret 4
+
+        std::map<int, ECBase::ECString> ids;  // +0x00 (the library names the copy std::map<int,std::wstring>::map, a pool string inside)
+        ECBase::ECString name;                // +0x0C
+        int unk28;                            // +0x28
+    };
     virtual ~CCModule();  // slot 0, 0x00604380
     virtual int vf1C();
     virtual void GetDebugString(void* outString);
@@ -133,3 +145,4 @@ typedef char CCModule_journal_at_0x490[offsetof(CCModule, journal) == 0x490 ? 1 
 typedef char CCModule_armyControl_at_0x494[offsetof(CCModule, armyControl) == 0x494 ? 1 : -1];
 typedef char CCModule_field_0x498_at_0x498[offsetof(CCModule, field_0x498) == 0x498 ? 1 : -1];
 typedef char CCModule_size_0x4B0[sizeof(CCModule) == 0x4B0 ? 1 : -1];
+typedef char CCModule_AreaListEntry_size[sizeof(CCModule::AreaListEntry) == 0x2C ? 1 : -1];

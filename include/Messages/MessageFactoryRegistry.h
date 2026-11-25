@@ -33,6 +33,10 @@ template<> Messages::MessageFactoryEntry& BindingTextEntries::operator[](const u
 class MessageFactoryRegistry {
 public:
     MessageFactoryEntries entries;
+    // The library files this under Messages::MessageFactory::CreateByHash 0x004D22B0; its three callers (0x004D2414, 0x00524DD2,
+    // 0x007958C4) all call it on the object MessageFactoryRegistry::Get 0x00489BC0 returns, and it looks the hash up in the hash_map
+    // at +0 and calls the entry's create function (node +0xC: MessageFactoryEntry::create), so it is this class's member.
+    Messages::Message* CreateByHash(unsigned int hash);  // 0x004D22B0, ret 4: null when the hash is unknown
     template<class T> void RegisterText(const ECBase::ECString& name);
 };
 

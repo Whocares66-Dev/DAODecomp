@@ -6,6 +6,18 @@
 
 class CBWCBlowFish {  // RTTI base CBWCBase has no truthful header (CBWCXor.h declares a 6-slot stand-in); its 10 slots are declared here
 public:
+    // The key-schedule state, 0x1058 bytes (CBWCBlowFish +4). Constructor 0x004EF0B0 (ret 8: the library's signature row has two
+    // dwords, the sources pass a Block, include/CBWCBlowFish/Block.h, by value): builds two word pairs at +0 and +8 from (0,0)
+    // (0x004EF090 stores its two stack arguments at +0 and +4), memset(+0x10, 0, 0x48) and memset(+0x58, 0, 0x1000), then
+    // stores the two arguments into both pairs.
+    class State {
+    public:
+        State(unsigned int a, unsigned int b);  // 0x004EF0B0, ret 8
+        unsigned int first[2];   // +0x0000
+        unsigned int second[2];  // +0x0008
+        unsigned int pArray[18];     // +0x0010 (0x48 bytes)
+        unsigned int sBox[4][256];   // +0x0058 (0x1000 bytes)
+    };
     virtual int SetKey(void* key, unsigned int keyLength, unsigned char* status);  // new slot 0, 0x004F23B0
     virtual int SetState(void* data, unsigned int length);  // new slot 1, 0x004F1DF0
     virtual int GetStateSize(unsigned int* out);  // new slot 2, 0x004F1E20
@@ -24,10 +36,9 @@ public:
     bool InitTables();  // 0x004EF140
 
     // Layout proven by the constructor 0x004EF110 (allocation 0x105C; vptr at +0; the state at +4 is 0x1058 bytes: GetState/SetState 0x004F1E40/0x004F1DF0 copy 0x1058 from this+4),
-    // 0x004EF0B0 (two zeroed word pairs, memset 0x48 at +0x14 and 0x1000 at +0x5C), InitTables 0x004EF140 (18 pi words at +0x14) and F 0x004F1F00 (S boxes from +0x45C).
-    unsigned int pair04[2];  // +0x04, set to (0,0) by 0x004EF090
-    unsigned int pair0C[2];  // +0x0C, set to (0,0) by 0x004EF090
-    unsigned int pArray[18];  // +0x14
-    unsigned int sBox[4][256];  // +0x5C
+    // 0x004EF0B0 (State's constructor: two zeroed Blocks, memset 0x48 at state+0x10 and 0x1000 at state+0x58), InitTables 0x004EF140 (18 pi words at +0x14) and F 0x004F1F00 (S boxes).
+    State state;  // +0x04: the pair at +4 and +0xC, pArray at +0x14, sBox at +0x5C as before
 };
 typedef char CBWCBlowFish_size[sizeof(CBWCBlowFish) == 0x105C ? 1 : -1];
+typedef char CBWCBlowFish_off_state[offsetof(CBWCBlowFish, state) == 4 ? 1 : -1];
+typedef char CBWCBlowFish_State_size[sizeof(CBWCBlowFish::State) == 0x1058 ? 1 : -1];

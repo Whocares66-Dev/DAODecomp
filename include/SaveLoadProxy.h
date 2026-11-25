@@ -30,6 +30,24 @@ class SaveKeyFrameMessage;
 class SetSaveLoadModeMessage;
 class SaveLoadProxy : public SmartData::SmartObject {
 public:
+    // One row of a std::vector (stride 0x50: _Copy_opt 0x006CB5D0 `add esi, 0x50`, allocate 0x006CB570 n*5*16): two
+    // ECStrings and four scalars. No virtual functions. Copy/assignment copies +0x1C, +0x20, +0x28, +0x2C and never
+    // reads +0x24 or +0x4C..+0x50, so nothing is known of them beyond the size.
+    class SaveEntry {
+    public:
+        SaveEntry();                         // 0x006CB380, plain ret
+        ~SaveEntry();                        // 0x006CB3D0, plain ret
+        SaveEntry(const SaveEntry& other);   // 0x006CB4F0, ret 4
+
+        ECBase::ECString first;              // +0x00
+        unsigned int unk1C;                  // +0x1C
+        unsigned int unk20;                  // +0x20
+        char pad24[4];                       // +0x24: not copied
+        unsigned int unk28;                  // +0x28
+        unsigned int unk2C;                  // +0x2C
+        ECBase::ECString second;             // +0x30
+        char pad4C[4];                       // +0x4C: not copied
+    };
     SaveLoadProxy();                           // 0x006D2230
     SaveLoadProxy(const SaveLoadProxy& other); // 0x006D0530
     virtual Messages::ClassInfo* GetClassInfo();
@@ -113,3 +131,4 @@ public:
     bool HandleMessage(const ::SelectHeroMessage& message);
     bool HandleMessage(const ::SetSaveLoadModeMessage& message);
 };
+typedef char SaveLoadProxy_SaveEntry_size[sizeof(SaveLoadProxy::SaveEntry) == 0x50 ? 1 : -1];
