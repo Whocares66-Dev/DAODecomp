@@ -1,0 +1,21 @@
+#pragma once
+// Drafted by tools/gen_headers.py for Physics::ShapeUserRecord: verify and fix; every line is from what matched files prove.
+// sizeof 0xC (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+#include <stddef.h>
+
+namespace Physics {
+class ShapeUserRecord {
+public:
+    void ResetOwner();  // 0x0081C8D0
+    ShapeUserRecord();  // 0x0081C750
+
+    int unk0;  // +0x0
+    float unk4;  // +0x4
+    bool unk8;  // +0x8
+    char pad_0009[0x3];  // +0x9 to the end, nothing proves a field
+};
+}
+typedef char Physics__ShapeUserRecord_off_unk0[offsetof(Physics::ShapeUserRecord, unk0) == 0x0 ? 1 : -1];
+typedef char Physics__ShapeUserRecord_off_unk4[offsetof(Physics::ShapeUserRecord, unk4) == 0x4 ? 1 : -1];
+typedef char Physics__ShapeUserRecord_off_unk8[offsetof(Physics::ShapeUserRecord, unk8) == 0x8 ? 1 : -1];
+typedef char Physics__ShapeUserRecord_size[sizeof(Physics::ShapeUserRecord) == 0xC ? 1 : -1];
