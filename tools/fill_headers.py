@@ -19,7 +19,10 @@ os.environ.setdefault('DAO_MASTER_TREE', str(REPO))
 sys.path.insert(0, TOOLS)
 WORK.mkdir(parents=True, exist_ok=True)
 import daodb, daocheck                      # noqa: E402
-import alloc_index as A                     # noqa: E402
+import alloc_index as A                     # noqa: E402  (the exe image and disassembler)
+import exe_functions as F                   # noqa: E402
+import header_gen                           # noqa: E402
+import header_spans                         # noqa: E402
 import member_witness as MW                 # noqa: E402
 from capstone import x86                    # noqa: E402
 
@@ -35,19 +38,6 @@ def blank(t):
 
 CLASSDEF = re.compile(r'^[ \t]*(class|struct)[ \t]+(?:__declspec\([^)]*\)[ \t]*)?([A-Za-z_]\w*)[ \t]*(?:final[ \t]*)?(?::([^;{]*))?\{', re.M)
 SCOPE = re.compile(r'namespace\s+(\w+)\s*\{|\b(?:class|struct|union)\s+(?:__declspec\([^)]*\)\s*)?(\w+)\s*(?::[^;{()]*)?\{|\{|\}')
-
-
-def qual_at(S, idx):
-    depth, nss = 0, []
-    for m in SCOPE.finditer(S, 0, idx):
-        if m.group(1) or m.group(2):
-            nss.append((m.group(1) or m.group(2), depth)); depth += 1
-        elif m.group(0) == '{':
-            depth += 1
-        else:
-            depth -= 1
-            nss = [(n, d) for n, d in nss if d < depth]
-    return [n for n, _ in nss]
 
 
 def match_brace(S, i):  # S[i] == '{'
@@ -75,7 +65,7 @@ def parse_header(path):
         pre = S[max(0, m.start() - 160):m.start()]
         if re.search(r'template\s*<[^;{}]*>\s*$', pre):
             continue
-        scope = qual_at(S, m.start())
+        scope = header_spans.scope_at(raw, m.start())
         short = m.group(2)
         out.append(dict(short=short, q='::'.join(scope + [short]), ns=scope, tag=m.group(1), start=m.start(), bs=bs, be=be,
                         bases=m.group(3) or ''))
@@ -131,10 +121,6 @@ for r in csv.reader(open(daodb.ADDRLIB / 'data' / 'addresses.csv', encoding='utf
         va = int(r[4], 16)
         LIBROWS.append((va, r[2]))
         NAMES_AT[va].add(r[2])
-SIGS = {}
-for r in csv.DictReader(open(daodb.ADDRLIB / 'data' / 'ghidra_fixes.csv', encoding='utf-8', errors='replace')):
-    if r['what'] == 'signature':
-        SIGS[int(r['address'], 16)] = r['value']
 STRUCTS = {}
 for r in csv.DictReader(open(daodb.ADDRLIB / 'data' / 'structs.csv', encoding='utf-8', errors='replace')):
     try:
@@ -155,149 +141,28 @@ for va, n in LIBROWS:
 
 
 # ------------------------------------------------------------------------------------- exe access with evidence
-MDLOCK = threading.Lock()
-SIGNED_J = {'jl', 'jle', 'jg', 'jge', 'js', 'jns', 'setl', 'setle', 'setg', 'setge'}
-UNSIGNED_J = {'jb', 'jbe', 'ja', 'jae', 'jc', 'jnc', 'setb', 'setbe', 'seta', 'setae'}
-FLOAT_X87 = {'fld', 'fst', 'fstp', 'fadd', 'fsub', 'fsubr', 'fmul', 'fdiv', 'fdivr', 'fcom', 'fcomp', 'fucom'}
-FLOAT_SSE = {'movss', 'addss', 'subss', 'mulss', 'divss', 'minss', 'maxss', 'sqrtss', 'comiss', 'ucomiss', 'cvtss2sd', 'cvtss2si',
-             'cvttss2si'}
-ISSIGNED_MEM = {'fild', 'fist', 'fistp', 'fisttp', 'movsx', 'movsxd'}
-
-
-def jsign(L, j):
-    if j < len(L):
-        m = L[j].mnemonic
-        if m in SIGNED_J:
-            return True, L[j]
-        if m in UNSIGNED_J:
-            return False, L[j]
-    return None, None
-
-
-def reg_of(ins, op):
-    return ins.reg_name(op.reg)
-
-
-def analyse(L, k, disp, size):
-    """type evidence for the access L[k] ([this+disp], width size)"""
-    ins = L[k]
-    m = ins.mnemonic
-    ev = dict(float=False, dbl=False, ptr=None, sign=None)
-    if m in FLOAT_X87 or m in FLOAT_SSE:
-        if size == 4:
-            ev['float'] = (ins.address, '%s %s' % (m, ins.op_str))
-        elif size == 8 and m in FLOAT_X87:
-            ev['dbl'] = True
-    if m in ('fild', 'fist', 'fistp', 'fisttp') and size in (2, 4):
-        ev['sign'] = (True, ins.address, '%s %s' % (m, ins.op_str))
-    if m in ('movsx', 'movsxd'):
-        ev['sign'] = (True, ins.address, '%s %s' % (m, ins.op_str))
-    if m == 'movzx':
-        ev['sign'] = (False, ins.address, '%s %s' % (m, ins.op_str))
-    ops = ins.operands
-    if m in ('cmp', 'test') and ops and ops[0].type == x86.X86_OP_MEM:
-        s, j = jsign(L, k + 1)
-        if s is not None:
-            ev['sign'] = (s, j.address, '%s %s; %s' % (ins.mnemonic, ins.op_str, j.mnemonic))
-    if (m in ('mov', 'movzx', 'movsx') and len(ops) == 2 and ops[0].type == x86.X86_OP_REG and ops[1].type == x86.X86_OP_MEM
-            and size == 4 and m == 'mov'):
-        R = reg_of(ins, ops[0])
-        for j in range(k + 1, min(k + 9, len(L))):
-            i2 = L[j]
-            m2 = i2.mnemonic
-            o2 = i2.operands
-            if m2 in ('ret', 'jmp', 'int3'):
-                break
-            for q in o2:
-                if q.type == x86.X86_OP_MEM and q.mem.base and i2.reg_name(q.mem.base) == R and m2 != 'lea':
-                    ev['ptr'] = (i2.address, '%s %s' % (m2, i2.op_str))
-            if m2 == 'call' and o2 and o2[0].type == x86.X86_OP_REG and reg_of(i2, o2[0]) == R:
-                ev['ptr'] = (i2.address, '%s %s' % (m2, i2.op_str))
-            if ev['ptr']:
-                break
-            if m2 in ('cmp', 'test') and o2 and o2[0].type == x86.X86_OP_REG and reg_of(i2, o2[0]) == R and ev['sign'] is None:
-                s, jj = jsign(L, j + 1)
-                if s is not None:
-                    ev['sign'] = (s, jj.address, '%s %s; %s' % (m2, i2.op_str, jj.mnemonic))
-            if m2 in ('idiv', 'sar') and o2 and o2[0].type == x86.X86_OP_REG and reg_of(i2, o2[0]) == R and ev['sign'] is None:
-                ev['sign'] = (True, i2.address, '%s %s' % (m2, i2.op_str))
-            if m2 in ('div', 'shr') and o2 and o2[0].type == x86.X86_OP_REG and reg_of(i2, o2[0]) == R and ev['sign'] is None:
-                ev['sign'] = (False, i2.address, '%s %s' % (m2, i2.op_str))
-            if o2 and o2[0].type == x86.X86_OP_REG and reg_of(i2, o2[0]) == R and m2 not in ('cmp', 'test', 'push', 'idiv', 'div', 'sar', 'shr', 'shl'):
-                break
-            if m2 == 'call' and R in ('eax', 'ecx', 'edx'):
-                break
-    return ev
-
-
-def scan_ev(fva):
-    """MW.scan(fva) with evidence: the same loop, same records"""
-    k = bisect.bisect_right(MW.starts, fva)
-    end = MW.starts[k] if k < len(MW.starts) else fva + 0x800
-    o = fva - A.T0
-    if not 0 <= o < A.TSZ:
-        return []
-    code = A.text[o:o + min(end - fva, 0x4000)]
-    L = list(A.md.disasm(code, fva))
-    regs = {'ecx'}
-    out = []
-    for idx, ins in enumerate(L):
-        m = ins.mnemonic
-        if m in ('ret', 'int3'):
-            break
-        ops = ins.operands
-        for i, op in enumerate(ops):
-            if op.type == x86.X86_OP_MEM and op.mem.base and ins.reg_name(op.mem.base) in regs and op.mem.index == 0:
-                disp = op.mem.disp
-                if 0 <= disp < 0x100000 and m != 'lea':
-                    kind = 'write' if i == 0 and m.startswith(('mov', 'and', 'or', 'add', 'sub', 'inc', 'dec', 'fst', 'movss', 'movaps', 'movups')) else 'read'
-                    out.append(dict(disp=disp, size=op.size, kind=kind, addr=ins.address, text='%s %s' % (m, ins.op_str),
-                                    ev=analyse(L, idx, disp, op.size)))
-                elif m == 'lea' and 0 < disp < 0x100000:
-                    out.append(dict(disp=disp, size=0, kind='address', addr=ins.address, text='%s %s' % (m, ins.op_str), ev=None))
-        if m == 'call':
-            regs -= {'eax', 'ecx', 'edx'}
-        elif m == 'mov' and len(ops) == 2 and ops[0].type == x86.X86_OP_REG:
-            d = ins.reg_name(ops[0].reg)
-            if ops[1].type == x86.X86_OP_REG and ins.reg_name(ops[1].reg) in regs:
-                regs.add(d)
-            else:
-                regs.discard(d)
-        elif ops and ops[0].type == x86.X86_OP_REG and m not in ('test', 'cmp', 'push'):
-            regs.discard(ins.reg_name(ops[0].reg))
-        if not regs:
-            break
-    return out
-
-
 WIT = {}   # class -> {disp: [access dicts]}
 
 
 def class_witness(q):
+    """the class's accesses as the comparison sees them (member_witness.accesses), with the type evidence they carry:
+    a float/double operation, a pointer dereferenced after the load, a sign or zero extension"""
     if q in WIT:
         return WIT[q]
     w = collections.defaultdict(list)
-    for fva in sorted(MW.by_class.get(q, [])):
-        for a in scan_ev(fva):
-            a = dict(a, cls=q, func=fva)
-            w[a['disp']].append(a)
+    for off, width, typ, source, pc, why, func, owner in MW.accesses(q):
+        at = int(pc, 16)
+        ev = None
+        if width:
+            ev = dict(float=(at, why) if typ == 'float' and width == 4 else False, dbl=typ == 'double',
+                      ptr=(at, why) if why == 'dereferenced pointer' else None,
+                      sign=(why.startswith('movsx'), at, why) if why.startswith(('movsx', 'movzx')) else None)
+        w[off].append(dict(disp=off, size=width, kind=MW.kind(why, width), addr=at, text=why, ev=ev, cls=q, func=int(func, 16)))
     WIT[q] = dict(w)
     return WIT[q]
 
 
 # ---------------------------------------------------------------------------------------------------- methods
-def ret_n(va):
-    o = va - A.T0
-    if not 0 <= o < A.TSZ:
-        return None
-    for ins in A.md.disasm(A.text[o:o + 0x3000], va):
-        if ins.mnemonic in ('ret', 'retn'):
-            return int(ins.op_str, 0) if ins.op_str else 0
-        if ins.mnemonic == 'int3':
-            return None
-    return None
-
-
 CALLSITES = None
 
 
@@ -380,22 +245,6 @@ def norm_type(t, ns, need, ret=False):
     return lead_const + '::'.join(q.split('::')) + ' ' + stars.replace('const', ' const'), 4
 
 
-def split_params(s):
-    out, d, cur = [], 0, ''
-    for ch in s:
-        if ch in '(<[':
-            d += 1
-        elif ch in ')>]':
-            d -= 1
-        if ch == ',' and d == 0:
-            out.append(cur); cur = ''
-        else:
-            cur += ch
-    if cur.strip():
-        out.append(cur)
-    return [x.strip() for x in out]
-
-
 KW = {'int', 'char', 'short', 'long', 'unsigned', 'signed', 'float', 'double', 'void', 'bool', '__int64', 'wchar_t', 'const'}
 
 
@@ -412,23 +261,12 @@ def split_name(p):
 
 
 def parse_sig(value, ns, owner_short, need):
-    value = re.sub(r'__declspec\s*\(\s*\w+\s*\)|\bnoalias\b|\brestrict\b', '', value)
-    m = re.match(r'^(.*?)\s*(__thiscall|__cdecl|__stdcall|__fastcall)\s+f\s*\((.*)\)\s*$', value.strip())
-    if not m:
-        raise ValueError('unparsed signature / other convention: ' + value[:60])
-    rt, conv, ps = m.group(1), m.group(2), m.group(3)
+    sig = F.parse_signature(value)
+    if sig.name != 'f':
+        raise ValueError('unparsed signature / other convention: ' + value[:60])  # only rows read from the code
+    rt, conv, has_this, params = sig.ret, sig.conv, sig.has_this, sig.params
     if conv == '__fastcall':
         raise ValueError('fastcall')
-    params = split_params(ps)
-    has_this = False
-    names = []
-    if params and params[0] == 'void':
-        params = []
-    if params:
-        t0, n0 = split_name(params[0])
-        if n0 == 'this':
-            has_this = True
-            params = params[1:]
     if conv == '__thiscall' and not has_this:
         raise ValueError('thiscall without this')
     if has_this and conv != '__thiscall':
@@ -476,12 +314,12 @@ def method_candidates(c, S_body):
             if nm.startswith('~'):
                 skip.append((q + '::' + nm, va, 'destructor')); continue
             if nm == c['short']:
-                if va in SIGS:
+                if F.signature(va):
                     skip.append((q + '::' + nm, va, 'constructor with a signature row: not declared (would remove the implicit ctor)'))
                 else:
                     skip.append((q + '::' + nm, va, 'constructor, no signature row'))
                 continue
-            if va not in SIGS:
+            if not F.signature(va):
                 skip.append((q + '::' + nm, va, 'no signature row')); continue
             decl.append((nm, va))
     return decl, skip
@@ -510,21 +348,20 @@ def build_methods():
         for nm, va in sorted(decl, key=lambda x: x[1]):
             need = {}
             try:
-                rt, conv, has_this, params, stack = parse_sig(SIGS[va], c['ns'], c['short'], need)
+                rt, conv, has_this, params, stack = parse_sig(F.signature(va), c['ns'], c['short'], need)
                 for n in need:
                     if n != '<string>' and any('::'.join(n.split('::')[:i]) in KNOWN for i in range(1, len(n.split('::')))):
                         raise ValueError('nested class type ' + n)
             except ValueError as e:
                 skipped.append((c['q'] + '::' + nm, va, 'signature: ' + str(e))); continue
             if not has_this:
-                import method_check  # a static whose body reads ecx first has a custom (per-file) convention
-                if method_check.reads_ecx_first(va):
+                if F.reads_ecx_first(va):  # a static whose body reads ecx first has a custom (per-file) convention
                     skipped.append((c['q'] + '::' + nm, va, 'no this in the row, but the body reads ecx first')); continue
             if not has_this and nm.startswith('operator'):
                 skipped.append((c['q'] + '::' + nm, va, 'static operator cannot be declared')); continue
             if nm.startswith('operator') and nm not in ('operator()', 'operator new', 'operator delete') and len(params) > 1:
                 skipped.append((c['q'] + '::' + nm, va, 'operator with %d parameters is a free function' % len(params))); continue
-            rn = ret_n(va)
+            rn = F.ret_n(va)
             want = 0 if conv == '__cdecl' else stack
             if rn is None:
                 skipped.append((c['q'] + '::' + nm, va, 'ret not found in the exe')); continue
@@ -695,7 +532,7 @@ def place(P, ext, wit, name_of):
         acc = wit[o]
         if o < last_end:
             continue
-        if any(a['kind'] == 'address' for a in acc):
+        if any(a['kind'] == 'object' for a in acc):
             notes.append((o, 'address-only / embedded object: ' + '; '.join('0x%08X %s' % (a['addr'], a['text']) for a in acc[:2]))); continue
         widths = {a['size'] for a in acc if a['size']}
         w = max(widths)
@@ -704,7 +541,7 @@ def place(P, ext, wit, name_of):
         if o % w or o + w > P + ext:
             notes.append((o, 'width %d not aligned/inside the pad' % w)); continue
         bad = [x for x in offs if o < x < o + w and (x + max([a['size'] for a in wit[x]] + [0]) > o + w or
-                                                          any(a['kind'] == 'address' for a in wit[x]))]
+                                                          any(a['kind'] == 'object' for a in wit[x]))]
         if bad:
             notes.append((o, 'width %d overlaps witnesses at %s' % (w, ','.join('%#x' % b for b in bad)))); continue
         sel = sorted([a for a in acc if a['size'] == w], key=lambda a: a['addr'])
@@ -913,18 +750,14 @@ def verify_layout(rel, before_sizes, mrecs):
 
 def main():
     global VT
-    # exe_vtable for virtual exclusion
-    sys.argv = [sys.argv[0], str(REPO), 'HEAD', 'HEAD']
-    gsrc = open(os.path.join(TOOLS, 'header_gate.py'), encoding='utf-8').read().split('\nfails = 0')[0]
-    gns = {'__name__': 'fillhdr_gate'}
-    exec(compile(gsrc, 'header_gate', 'exec'), gns)
+    ev = header_gen.exe_evidence()
     allq = {}
     for rel, (raw, S, cls_) in PARSED.items():
         for c in cls_:
             if CLASS_FUNCS.get(c['q']):
                 allq[c['q']] = 1
     print('classes with library functions', len(allq), flush=True)
-    VT = {q: (gns['exe_vtable'](q) or []) for q in allq}
+    VT = {q: (ev.slot_functions(q) or []) for q in allq}
     n = 0
     for q in allq:
         class_witness(q)
@@ -1004,7 +837,7 @@ def main():
     for m in allm:
         w = wcache.setdefault(m['srccls'], MW.witnesses(m['srccls']))
         e = w.get(m['srcoff'])
-        if not e or m['w'] not in e['widths'] or 'address' in e['kinds']:
+        if not e or m['w'] not in e['widths'] or 'object' in e['kinds']:
             bad.append(m)
     with open(WORK / 'final_pass.txt', 'w', encoding='utf-8') as f:
         f.write('members checked %d, failing %d\n' % (len(allm), len(bad)))

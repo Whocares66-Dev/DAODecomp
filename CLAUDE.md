@@ -22,9 +22,11 @@ A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.1
 | `tools/daodb.py` | read-only access to what the sibling projects know (names, subsystems, signatures, structs, Ghidra facts) |
 | `tools/header_gate.py` | a header change against the exe: each changed header compiled alone, sizes against traced allocations, vftable slot counts and names against RTTI, duplicate definitions (`. <base> HEAD`) |
 | `tools/exe_class.py`, `tools/alloc_sites.py` | one class from the exe: RTTI vftable with library names, allocation sizes and their sites |
-| `tools/alloc_index.py` | every heap allocation in the exe traced (capstone) to its constructor and final vftable: the size evidence the gate uses |
-| `tools/member_witness.py` | every `[this+N]` access in a class's own functions, with width and instruction: the evidence a header member needs |
+| `tools/alloc_index.py` | the one allocation finder: every heap allocation in the exe traced (capstone) to its constructor and final vftable (also the exe image and disassembler the function tools read); `classcheck.allocation_sizes`, the gate and `alloc_sites` ask it |
+| `tools/member_witness.py` | every `[this+N]` access in a class's own functions, with width and instruction: the comparison's own accesses (`header_gen.Evidence.facts_for`), the evidence a header member needs |
+| `tools/exe_functions.py` | one function's facts: the library's name, its `signature` row parsed, `ret N`, whether the body reads ecx first (used by `method_check`, `fill_headers`, the gate) |
 | `tools/reach_compare.py` | a branch against master over the whole reach of the headers it changes: every function matched before and not after |
+| `tools/header_spans.py` | header text, one implementation: class spans, the scope at a position, parameter splitting, the pad pattern, the lines a change touches, the include closure (`reverse_closure`) |
 | `tools/header_gen.py --compare` (`header_compare`, `header_measure`, `header_cv`, `header_spans`) | every declaration measured by VC8 in the units that use it (CodeView: members' offsets, widths, signedness, bases, slots, sizes), compared with every exe witness; `--classes all` about 25 min with 8 jobs |
 | `tools/compare_subset.py`, `tools/header_triage.py` | the comparison for a class list, compiling only the units that can see those classes (one class ~45 s); the contradictions in include/ grouped by header |
 | `tools/method_check.py` | method declarations with `// 0xADDR` against the exe: the library's name there, `ret N` against the declared stack bytes (hidden result pointer counted), `static` against a body that reads ecx, parameter count against a `signature` row (`<base>` for a branch's changes, `--all <headers>`) |

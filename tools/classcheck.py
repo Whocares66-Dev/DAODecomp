@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+import alloc_index
 import class_size
 import class_generated
 import daocheck
@@ -381,53 +382,12 @@ def function_names():
 
 
 def allocation_sizes(cls, pe):
-    """Recognize a literal-size allocation whose returned pointer reaches this constructor."""
-    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
-    from capstone.x86 import X86_OP_IMM, X86_OP_REG
-
+    """The literal-size allocations whose returned pointer reaches this class's constructor, from alloc_index (the one
+    allocation finder: it also finds those classcheck's earlier per-caller scan missed; 175 of 1281 classes)."""
     names = function_names()
-    news = set(names.get("operator_new", []) + names.get("operator new", []))
     short = cls.rsplit("::", 1)[-1].split("<")[0]
-    ctors = names.get(f"{cls}::{short}", [])
-    callers = {int(c["address"], 16) for a in ctors for c in (daodb.facts(a) or {}).get("callers", [])}
-    md = Cs(CS_ARCH_X86, CS_MODE_32)
-    md.detail = True
-    found = {}
-    for a in callers:
-        size = daodb.extent(a)
-        if not size:
-            continue
-        ins = list(md.disasm(pe.read(a, size), a))
-        targets = {op.imm for x in ins if x.mnemonic.startswith("j") for op in x.operands if op.type == X86_OP_IMM}
-        for i, x in enumerate(ins[1:], 1):
-            if (x.mnemonic != "call" or x.operands[0].type != X86_OP_IMM or x.operands[0].imm not in news
-                    or ins[i-1].mnemonic != "push" or ins[i-1].operands[0].type != X86_OP_IMM):
-                continue
-            n = ins[i-1].operands[0].imm
-            if n <= 0 or x.address in targets:
-                continue  # All paths reaching operator new must execute the literal push.
-            aliases = {"eax"}
-            for y in ins[i+1:i+33]:
-                if y.address in targets or y.mnemonic in ("jmp", "ret"):
-                    break
-                if y.mnemonic == "call":
-                    if y.operands[0].type == X86_OP_IMM and y.operands[0].imm in ctors and "ecx" in aliases:
-                        found[f"operator new at {x.address:#x} -> constructor at {y.address:#x}"] = n
-                    break
-                copy = (y.mnemonic == "mov" and all(op.type == X86_OP_REG and op.size == 4 for op in y.operands)
-                        and y.reg_name(y.operands[1].reg) in aliases)
-                for reg in y.regs_access()[1]:
-                    name = y.reg_name(reg)
-                    if re.fullmatch("[abcd][lhx]", name):
-                        name = "e" + name[0] + "x"
-                    elif name in ("di", "si", "bp", "sp"):
-                        name = "e" + name
-                    aliases.discard(name)
-                if copy:
-                    aliases.add(y.reg_name(y.operands[0].reg))
-                if not aliases:
-                    break
-    return found
+    return {f"operator new at {call:#x} -> constructor at {ctor:#x}": size
+            for call, size, ctor in alloc_index.constructor_allocations(names.get(f"{cls}::{short}", []))}
 
 
 def size_evidence(cls, pe, classes=None):

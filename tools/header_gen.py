@@ -415,6 +415,25 @@ class Evidence:
         return out
 
 
+    def vftable(self, name):
+        """the class's primary (offset 0) vftable record from its RTTI, or None"""
+        for t in self.records.get(name, {}).get("vftables", []):
+            if t["offset"] == 0 and t.get("slots"):
+                return t
+
+    def slot_functions(self, name):
+        """the function addresses in the slots of the class's primary vftable, in slot order (None without one)"""
+        t = self.vftable(name)
+        return [int(s["function"], 16) for s in sorted(t["slots"], key=lambda s: s["slot"])] if t else None
+
+    def constructors(self, name):
+        """the addresses the library names as the class's constructors"""
+        return [a for a, method in self.methods.get(name, []) if method == family(name).split("::")[-1]]
+
+    def rtti_hierarchy(self, name):
+        """the class and every base its RTTI lists"""
+        return {name} | {b["class"] for b in self.records.get(name, {}).get("bases", [])}
+
     def providers(self, name):
         choices = self.headers.get(name, [])
         dedicated = name.replace("::", "/") + ".h"
@@ -1048,6 +1067,18 @@ class Evidence:
                 m.text=source
             finally:
                 write(path,m.text)
+
+
+_EXE_TMP = []
+
+
+@lru_cache(None)
+def exe_evidence():
+    """The class facts of the exe and the library alone (no headers read): what header_gate, fill_headers,
+    member_witness, alloc_sites and exe_class ask. The comparison's own Evidence, so they see what the proof sees."""
+    tmp = TemporaryDirectory(prefix="exe_evidence")
+    _EXE_TMP.append(tmp)  # lives as long as the process
+    return Evidence(Path(tmp.name), Path(tmp.name))
 
 
 def probe_preamble(e,m,typ):

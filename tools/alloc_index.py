@@ -5,8 +5,8 @@ the call), then a forward trace of the returned pointer through register moves: 
 (ecx) is its constructor, and the last vftable stored at offset 0 through it (an inlined constructor) is its class's.
 A constructor's own final `[this+0]` vftable store is traced the same way from its entry.
 
-Result (cached in build/out/alloc_index.pkl, keyed by the exe's size and mtime):
-  by_ctor[ctor_va] -> Counter(size), by_vft[vftable_va] -> Counter(size)
+Result (cached in build/out/alloc_index.pkl, keyed by the exe's size and mtime): the allocation sites by constructor and
+by final vftable; allocations(), constructor_allocations() and freed_sizes() are what the header tools ask.
 usage: python alloc_index.py [vftable_hex ...]   (build, then print the sizes for the given vftables)"""
 import os as _os
 _HT = _os.environ.get('DAO_HEADERTOOLS', _os.path.dirname(_os.path.abspath(globals().get('__file__') or 'tools/x.py')))
@@ -151,9 +151,11 @@ def ctor_final_vt(fva):
 
 
 def build():
-    by_ctor = collections.defaultdict(collections.Counter)
-    by_vft = collections.defaultdict(collections.Counter)
-    by_ctor_novt = collections.defaultdict(collections.Counter)
+    """{'ctor': {ctor: [(alloc call, size)]}, 'vft': {vftable: [(alloc call, size, ctor or None)]},
+    'ctor_novt': {ctor: [(alloc call, size)]}}: every allocation with its traced constructor and final vftable"""
+    by_ctor = collections.defaultdict(list)
+    by_vft = collections.defaultdict(list)
+    by_ctor_novt = collections.defaultdict(list)
     i = text.find(b'\xe8')
     while i >= 0:
         if i + 5 <= TSZ:
@@ -165,22 +167,22 @@ def build():
                     ctor, vt_any, vt_after = trace(cva + 5, {'eax'})
                     vt = vt_after
                     if ctor is not None:
-                        by_ctor[ctor][n] += 1
+                        by_ctor[ctor].append((cva, n))
                         if vt is None:
                             vt = ctor_final_vt(ctor)
                     if vt is None:
                         vt = vt_any
                     if vt is not None:
-                        by_vft[vt][n] += 1
+                        by_vft[vt].append((cva, n, ctor))
                     elif ctor is not None:
-                        by_ctor_novt[ctor][n] += 1
+                        by_ctor_novt[ctor].append((cva, n))
         i = text.find(b'\xe8', i + 1)
-    return dict(by_ctor), dict(by_vft), dict(by_ctor_novt)
+    return dict(ctor=dict(by_ctor), vft=dict(by_vft), ctor_novt=dict(by_ctor_novt))
 
 
 def load():
     st = os.stat(EXE)
-    key = (st.st_size, int(st.st_mtime), 5)
+    key = (st.st_size, int(st.st_mtime), 6)
     try:
         with open(CACHE, 'rb') as f:
             k, data = pickle.load(f)
@@ -195,9 +197,52 @@ def load():
     return data
 
 
+_INDEX = None
+
+
+def allocations(vftable=None, ctors=()):
+    """The one finder of what the exe allocates for a class: [(alloc call, size, ctor)] of the allocations traced to the
+    class's vftable; for a class without one, of those that reach its constructors and never get a vftable.
+    (alloc_index, not classcheck's per-caller scan: it also follows an inlined constructor to its vftable.)"""
+    global _INDEX
+    if _INDEX is None:
+        _INDEX = load()
+    if vftable is not None:
+        return list(_INDEX['vft'].get(vftable, ()))
+    return [(c, n, k) for k in ctors for c, n in _INDEX['ctor_novt'].get(k, ())]
+
+
+def constructor_allocations(ctors):
+    """[(alloc call, size, ctor)] of the allocations whose returned pointer first reaches one of the constructors"""
+    global _INDEX
+    if _INDEX is None:
+        _INDEX = load()
+    return [(c, n, k) for k in ctors for c, n in _INDEX['ctor'].get(k, ())]
+
+
+def freed_sizes(slots):
+    """sizes freed by a scalar deleting destructor among the vftable's slots: `test byte [esp+8],1` then
+    `push N; push esi; call F` (allocators that take the size, e.g. FaceFX's FxFree)."""
+    out = collections.Counter()
+    for va in (slots or [])[:6]:
+        o = va - T0
+        if not 0 <= o < TSZ:
+            continue
+        code = text[o:o + 80]
+        if bytes([0xF6, 0x44, 0x24, 0x08, 0x01]) not in code:
+            continue
+        for k in range(len(code) - 8):
+            if code[k] == 0x6A and code[k + 2] == 0x56 and code[k + 3] == 0xE8:
+                out[code[k + 1]] += 1
+            elif code[k] == 0x68 and code[k + 5] == 0x56 and code[k + 6] == 0xE8:
+                out[struct.unpack_from('<I', code, k + 1)[0]] += 1
+    return out
+
+
 if __name__ == '__main__':
-    by_ctor, by_vft, by_ctor_novt = load()
-    print('allocations resolved: %d constructors, %d vftables' % (len(by_ctor), len(by_vft)))
+    idx = load()
+    print('allocations resolved: %d constructors, %d vftables' % (len(idx['ctor']), len(idx['vft'])))
     for a in sys.argv[1:]:
         v = int(a, 16)
-        print(hex(v), dict(by_vft.get(v, {})), 'as ctor:', dict(by_ctor.get(v, {})))
+        print(hex(v), dict(collections.Counter(n for _, n, _ in allocations(v))), 'as ctor:',
+              dict(collections.Counter(n for _, n, _ in constructor_allocations([v]))))
