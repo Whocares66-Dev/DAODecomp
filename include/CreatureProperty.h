@@ -4,26 +4,10 @@
 #include <stddef.h>
 namespace Gff4 { class Template; }
 
-// Use the SDK types when another canonical header has already included them.
-#if !defined(_XSTRING_) || defined(wstring)
-namespace std {
-// VC8 <string>: error C2976: 'std::vector' : too few template arguments. Keep the matched layout.
-class wstring {
-public:
- int allocator; wchar_t buf[8]; unsigned len, capacity;
- wstring(const char*); ~wstring();
-};
-}
-#endif
+#include "VC8StringOperations.h"
+#include <vector>
 
-#if !defined(_VECTOR_) || defined(vector)
-namespace std {
-// VC8 <vector>: error C2371: 'std::wstring' : redefinition; different basic types. Keep the matched layout.
-template<class T> class vector { public: void push_back(void*); };
-}
-#endif
-
-class String { public: std::wstring ToUpperAscii(); };
+namespace ECBase { class ECString; }
 
 class CreatureProperty {
 public:
@@ -47,7 +31,7 @@ public:
     virtual void WriteToSave(void*);
     virtual void ReadFromSave(void*);
     virtual void ClearModified();
-    static CreatureProperty* Create(String*, std::wstring*, std::vector<CreatureProperty*>*, void*, int);
+    static CreatureProperty* Create(ECBase::ECString*, std::wstring*, std::vector<CreatureProperty*>*, void*, int);
     CreatureProperty(void *source);
     // inline in the constructors of the subclasses (CreaturePropertySimple 0x0079C660): the limits and the name zeroed
     __forceinline CreatureProperty() {
@@ -66,3 +50,8 @@ public:
     float maximum;  // +0x34 own, 13 files; also: ? maximum (base-of-matched, 4 files)
     float maximumAsCleared;  // +0x38 own, 11 files; also: float minimum, minimumAsCleared, maximum, maximumAsCleared (base-of-matched, 4 files)
 };
+
+typedef char CreatureProperty_name_at_0x4[offsetof(CreatureProperty, name) == 0x4 ? 1 : -1];
+typedef char CreatureProperty_minimum_at_0x2C[offsetof(CreatureProperty, minimum) == 0x2C ? 1 : -1];
+typedef char CreatureProperty_maximumAsCleared_at_0x38[offsetof(CreatureProperty, maximumAsCleared) == 0x38 ? 1 : -1];
+typedef char CreatureProperty_size_is_0x3C[sizeof(CreatureProperty) == 0x3C ? 1 : -1];

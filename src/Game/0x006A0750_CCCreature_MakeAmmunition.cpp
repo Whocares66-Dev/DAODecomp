@@ -2,6 +2,7 @@
 
 #include "CRules.h"  // verified class header (tools/adopt.py)
 #include "CItem.h"  // verified class header (tools/adopt.py)
+#include "VC8StringOperations.h"
 #pragma pack(push, 1)
 class CResRef {
 public:
@@ -92,10 +93,9 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem* launcher, int weaponSe
         CCItem* item = new CCItem(-1, (int)ammoBaseItem);
         item->defaultAmmo.Set(true);
         item->droppable = 0;
-        struct LocalString : std::wstring { char buffer[0]; };
-        LocalString str;
+        std::wstring str;
         g_rules->GetString(6, item->GetBaseItem(), 0x575cb751, &str);
-        if (str.pad[5] != 0)
+        if (!str.empty())
         {
             __declspec(align(1)) CResRef resref(str);
             item->LoadTemplate(&resref, false, 0);

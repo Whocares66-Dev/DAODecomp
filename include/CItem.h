@@ -2,39 +2,17 @@
 
 // CItem: the item data CCItem carries at +0x440 (sizeof 0x68; structs.csv: built in place by CItem::CItem 0x00A66270
 // at 0x00756A8E). Its vftable 0x00B59728 has two slots; in a CCItem the word holds the CCItem's own table 0x00B1C4E4.
-//
-// Units on the real header chain (SmartData/Attribute.h, e.g. through CCObject.h) get the real ECBase::ECString and
-// ItemLocationKey. The matched files written against the old layout (their own fake std::wstring and a key struct
-// named ItemLocation) still get that declaration until they move onto the real headers.
-#ifndef DAO_SMARTDATA_ATTRIBUTE_REAL
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-wstring(const wstring& other);
-};
-}
-class ItemLocation {
-public:
-    int index;
-    int group;
-    int slot;
-    int set;
-    int field4;
-    int field5;
-    static ItemLocation s_invalidLocation;
-};
-typedef ItemLocation CItemLocationKey;
-typedef std::wstring CItemString;
-#else
+
+#ifndef CITEM_EXTERNAL_TYPES
 #include "ECBase/ECString.h"
+#include "VC8StringOperations.h"
 #include "ItemLocationKey.h"
 #include "ItemLocation.h"
 typedef ItemLocationKey CItemLocationKey;
 typedef ECBase::ECString CItemString;
 #endif
+// A unit that still carries private copies of CCObject/CCItem and their string and location types defines
+// CITEM_EXTERNAL_TYPES and supplies CItemLocationKey and CItemString itself (they go with the unit's private copies).
 
 class CItem {
 public:
@@ -61,3 +39,10 @@ public:
     CItemString modelName;  // +0x30
     CItemString iconName;  // +0x4C
 };
+
+#ifndef CITEM_EXTERNAL_TYPES
+#include <stddef.h>
+typedef char CItem_modelName_at_0x30[offsetof(CItem, modelName) == 0x30 ? 1 : -1];
+typedef char CItem_iconName_at_0x4C[offsetof(CItem, iconName) == 0x4C ? 1 : -1];
+typedef char CItem_size_is_0x68[sizeof(CItem) == 0x68 ? 1 : -1];
+#endif
