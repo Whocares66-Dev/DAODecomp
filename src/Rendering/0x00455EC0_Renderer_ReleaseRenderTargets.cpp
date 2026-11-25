@@ -14,11 +14,10 @@ public:
 extern Multithreading::Mutex g_renderTargetMutex;
 extern int DAT_00c1e8d4;
 
-class Renderer {
-public:
-    static Graphics::RenderTarget** s_boundTargets;
-    static void ReleaseRenderTargets(unsigned char release);
-};
+namespace Renderer {
+extern Graphics::RenderTarget** s_boundTargets;
+void ReleaseRenderTargets(unsigned char release);
+}
 
 __forceinline Graphics::RenderTarget** BoundSlot(unsigned i)
 {

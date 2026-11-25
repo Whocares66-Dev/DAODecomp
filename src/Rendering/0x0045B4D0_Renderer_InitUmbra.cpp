@@ -31,15 +31,13 @@ extern bool g_umbraInitialized;
 extern void* g_pUmbraRenderer;
 extern void* g_umbraServices;
 
-class Renderer {
-public:
-    class SubmissionQueueNULL {
+namespace Renderer {
+class SubmissionQueueNULL {
     public:
         int pad[0x30 / 4];
         SubmissionQueueNULL();
     };
-
-    class EclipseUmbraServices : public Umbra::LibraryDefs::Services {
+class EclipseUmbraServices : public Umbra::LibraryDefs::Services {
     public:
         void* renderer;
         EclipseUmbraServices(void* r) { renderer = r; }
@@ -47,19 +45,16 @@ public:
         virtual void error();
         virtual void allocateMemory();
     };
-
-    class EclipseToolsetUmbraServices : public EclipseUmbraServices {
+class EclipseToolsetUmbraServices : public EclipseUmbraServices {
     public:
         EclipseToolsetUmbraServices(void* r) : EclipseUmbraServices(r) {}
         virtual void allocateMemory();
     };
-
-    static SubmissionQueueNULL* g_umbraSubmissionQueue;
-    static bool g_umbraSkippedForMultiGpu;
-
-    static void __cdecl ResolveUmbraDepthPassIds(bool flag);
-    static void InitUmbra(bool toolset);
-};
+extern SubmissionQueueNULL* g_umbraSubmissionQueue;
+extern bool g_umbraSkippedForMultiGpu;
+void __cdecl ResolveUmbraDepthPassIds(bool flag);
+void InitUmbra(bool toolset);
+}
 
 // FUNCTION: 0x0045B4D0
 void Renderer::InitUmbra(bool toolset)

@@ -6,12 +6,11 @@
 #undef throw
 extern ECBase::ECString g_emptyString;
 
-class Renderer {
-public:
-    static void __cdecl ProcessFBEffectRequests();
-    static void __cdecl QueueFBEffectRequest(void* owner, void* file, void* effect);
-    static void __cdecl LoadFBEffectFileByName(void* fileName);
-};
+namespace Renderer {
+void __cdecl ProcessFBEffectRequests();
+void __cdecl QueueFBEffectRequest(void* owner, void* file, void* effect);
+void __cdecl LoadFBEffectFileByName(void* fileName);
+}
 
 // FUNCTION: 0x00458190
 void __cdecl Renderer::LoadFBEffectFileByName(void* fileName)

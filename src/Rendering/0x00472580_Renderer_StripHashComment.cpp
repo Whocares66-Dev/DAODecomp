@@ -1,10 +1,9 @@
 #include <wchar.h>
 #pragma intrinsic(wcslen)
 
-class Renderer {
-public:
-    static bool __stdcall StripHashComment(wchar_t* text);
-};
+namespace Renderer {
+bool __stdcall StripHashComment(wchar_t* text);
+}
 
 // FUNCTION: 0x00472580
 bool __stdcall Renderer::StripHashComment(wchar_t* text)

@@ -12,10 +12,9 @@ public:
 };
 }
 
-class Renderer {
-public:
-    static void ReleaseDriverManagerObject();
-};
+namespace Renderer {
+void ReleaseDriverManagerObject();
+}
 
 // FUNCTION: 0x004593C0
 void Renderer::ReleaseDriverManagerObject()

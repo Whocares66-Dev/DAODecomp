@@ -47,11 +47,10 @@ public:
     virtual void Release(int flags);
 };
 
-class Renderer {
-public:
-    static UmbraObject* g_umbraSubmissionQueue;
-    static void ShutdownUmbra();
-};
+namespace Renderer {
+extern UmbraObject* g_umbraSubmissionQueue;
+void ShutdownUmbra();
+}
 
 extern bool g_umbraInitialized;
 extern UmbraObject* g_umbraServices;
