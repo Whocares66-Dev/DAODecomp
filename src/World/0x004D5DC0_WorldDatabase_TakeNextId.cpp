@@ -1,24 +1,4 @@
-#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
-
-namespace ECBase {
-template<class K, class V> class ECHashMap {
-public:
-    void* Find(void* key);
-};
-}
-
-namespace WorldDatabase {
-class WorldDatabase : public ECBase::ECHashMap<unsigned int, int> {
-public:
-    int TakeNextId(int poolIndex);
-
-private:
-    char pad0[0x30];
-public:
-    IdPool* idPoolGroup0;
-    IdPool* idPoolGroup1;
-    IdPool* idPoolGroup2;
-};
+#include "WorldDatabase.h"
 
 // FUNCTION: 0x004D5DC0
 int WorldDatabase::TakeNextId(int poolIndex)
@@ -35,23 +15,19 @@ int WorldDatabase::TakeNextId(int poolIndex)
             result = pool->lastGiven;
         } else {
         unsigned int start = pool->lastGiven;
-        unsigned int cur = pool->lastGiven;
-        poolIndex = cur;
-        int found = *(int*)Find(&poolIndex);
-        while (found != 0) {
-            poolIndex = cur = cur + 1;
-            if (cur >= 0xffffffff) {
-                poolIndex = cur = pool->first - 1;
+        unsigned int key = start;
+        while (*Find(key) != 0) {
+            key = key + 1;
+            if (key >= 0xffffffff) {
+                key = pool->first - 1;
             }
-            if (cur == start) {
+            if (key == start) {
                 return -1;
             }
-            pool->lastGiven = cur;
-            found = *(int*)Find(&poolIndex);
+            pool->lastGiven = key;
         }
-        return cur;
+        return key;
         }
     }
     return result;
-}
 }

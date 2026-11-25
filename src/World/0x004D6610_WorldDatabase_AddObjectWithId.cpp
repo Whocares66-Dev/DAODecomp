@@ -1,37 +1,9 @@
-#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
+#include "WorldDatabase.h"
 
 class IdProxy {
 public:
     virtual void unk0();
     virtual void unk4(unsigned int id);
-};
-
-struct WorldDatabasePair {
-    unsigned int key;
-    void* value;
-};
-
-namespace stdext {
-template<class K, class V> class hash_map {
-public:
-    void insert(int* iter, WorldDatabasePair* pair);
-};
-}
-
-namespace WorldDatabase {
-class WorldDatabase : public stdext::hash_map<unsigned int, int> {
-public:
-    int TakeNextId(int poolIndex);
-    bool TakeId(unsigned int id, int poolIndex);
-
-    int AddObjectWithId(void* proxy, int askedId);
-
-private:
-    char pad0[0x30];
-public:
-    IdPool* idPoolGroup0;
-    IdPool* idPoolGroup1;
-    IdPool* idPoolGroup2;
 };
 
 // FUNCTION: 0x004D6610
@@ -58,13 +30,8 @@ int WorldDatabase::AddObjectWithId(void* proxy, int askedId)
             id = TakeNextId(0);
         }
         ((IdProxy*)proxy)->unk4(id);
-        WorldDatabasePair pair;
-        int iter[3];
-        pair.key = id;
-        pair.value = proxy;
-        insert(iter, &pair);
+        insert(std::make_pair((unsigned int)id, (EC::WDObject*)proxy));
         result = id;
     }
     return result;
-}
 }

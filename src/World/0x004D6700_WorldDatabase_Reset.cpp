@@ -1,20 +1,6 @@
-#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
+#include "WorldDatabase.h"
 namespace ECMemory {
 }
-
-namespace WorldDatabase {
-class WorldDatabase {
-public:
-    void DeleteAllObjects();
-    void CreateIdPools();
-    void Reset(bool recreatePools);
-private:
-    char pad0[0x30];
-public:
-    IdPool* idPoolGroup0;
-    IdPool* idPoolGroup1;
-    IdPool* idPoolGroup2;
-};
 
 // FUNCTION: 0x004D6700
 void WorldDatabase::Reset(bool recreatePools)
@@ -35,5 +21,4 @@ void WorldDatabase::Reset(bool recreatePools)
     if (recreatePools) {
         CreateIdPools();
     }
-}
 }

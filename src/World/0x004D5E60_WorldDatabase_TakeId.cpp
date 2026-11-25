@@ -1,25 +1,4 @@
-#include "WorldDatabase/IdPool.h"  // verified class header (tools/adopt.py)
-namespace ECBase {
-template<class K, class V> class ECHashMap {
-public:
-    __declspec(noinline) V* Find(K* key) { V* p = table[*key & mask]; *p = 0; return p; }
-    V** table;
-    unsigned int mask;
-};
-}
-
-namespace WorldDatabase {
-class WorldDatabase : public ECBase::ECHashMap<unsigned int, void*> {
-public:
-    bool TakeId(unsigned int id, int group);
-private:
-    char pad0[0x28];
-public:
-    IdPool* idPoolGroup0;
-    IdPool* idPoolGroup1;
-    IdPool* idPoolGroup2;
-};
-
+#include "WorldDatabase.h"
 // FUNCTION: 0x004D5E60
 bool WorldDatabase::TakeId(unsigned int id, int group)
 {
@@ -29,7 +8,7 @@ bool WorldDatabase::TakeId(unsigned int id, int group)
         if (id > pool->lastGiven && pool->wrapped == result) {
             pool->lastGiven = id;
             result = true;
-        } else if (*Find(&id) == 0) {
+        } else if (*Find(id) == 0) {
             if (id > pool->lastGiven) {
                 pool->lastGiven = id;
             }
@@ -37,5 +16,4 @@ bool WorldDatabase::TakeId(unsigned int id, int group)
         }
     }
     return result;
-}
 }

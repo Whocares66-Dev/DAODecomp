@@ -1,15 +1,5 @@
 #include "Gff4/BlockRef.h"
-#include "WorldDatabase/IdPool.h"
-
-namespace WorldDatabase {
-class WorldDatabase {
-public:
-    char pad0[0x30];
-    IdPool* idPoolGroup0;
-    IdPool* idPoolGroup1;
-    IdPool* idPoolGroup2;
-    void ReadFromSave(Gff4::BlockRef* saveRef);
-};
+#include "WorldDatabase.h"
 
 // FUNCTION: 0x004D5D00
 void WorldDatabase::ReadFromSave(Gff4::BlockRef* saveRef)
@@ -39,5 +29,4 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef* saveRef)
             }
         }
     }
-}
 }
