@@ -1,17 +1,7 @@
 // Candidate for 0x0069F3A0 CCCreature::SnapshotAppearance.
 
+#include "CCCreature.h"
 #include "CAppearance.h"
-
-
-class CCCreature {
-public:
-    char pad0[0x7B0];
-    CAppearance* appearance;          // 0x7B0
-    unsigned char modelBuildAllowed;  // 0x7B4
-    char pad1[3];
-    CAppearance* appearanceSnapshot;  // 0x7B8
-    void SnapshotAppearance();
-};
 
 // FUNCTION: 0x0069F3A0
 void CCCreature::SnapshotAppearance()
@@ -22,5 +12,5 @@ void CCCreature::SnapshotAppearance()
         appearanceSnapshot = 0;
     }
     appearanceSnapshot = new CAppearance();
-    appearanceSnapshot->CopyFrom(appearance);
+    appearanceSnapshot->CopyFrom(creatureAppearance);
 }

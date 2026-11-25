@@ -25,7 +25,7 @@ public:
     void DisplayStatusMessage(void* text, unsigned int colour);  // 0x0063C260
     bool HasDescriptionFloaty(CCObject* owner);  // 0x0063C320
     void ReleaseFloaty(void* floatyRef);  // 0x0063CDE0
-    void RemoveFloaty(unsigned int* floatyId);  // 0x0063DD00
+    void RemoveFloaty(unsigned int floatyId);  // 0x0063DD00: the id by value (it passes its argument's own address to the map's find and erase as the key)
     void ShowFloatyIcon(CCObject* owner, void* icon);  // 0x0063FCF0
     void SignalDamage(CCObject* owner);  // 0x0063FB80
     void WorldToStage(const float* worldPos, float* x, float* y, bool* onScreen);  // 0x0063C0A0

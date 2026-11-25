@@ -1,4 +1,5 @@
 // Avoid the Windows SDK's conflicting declarations of the VC8 intrinsics.
+#include "CCCreature.h"
 #define _interlockedbittestandset dao_windows_bittestandset
 #define _interlockedbittestandreset dao_windows_bittestandreset
 #include <windows.h>
@@ -20,12 +21,6 @@ __forceinline void PopInputMode(const ECBase::ECString& name)
 }
 
 
-class CCCreature {
-public:
-    int pad0[0x70 / 4];
-    EffectsHolder effects;  // 0x070
-    void RefreshInputEffectGroups();
-};
 
 // FUNCTION: 0x0069F200
 void CCCreature::RefreshInputEffectGroups()
@@ -36,7 +31,7 @@ void CCCreature::RefreshInputEffectGroups()
     {
         PopInputMode(L"Effect_DisableMovement");
     }
-    unsigned int flags = effects.GetEffectsFlags();
+    unsigned int flags = GetEffectsFlags();
     if (flags & 0x80)
     {
         PushInputMode(L"Effect_DisableInput");
