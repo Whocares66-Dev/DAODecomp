@@ -7,7 +7,7 @@ bool GraphicsStructures::Object::HasAnimationNode(const ECBase::ECString& nodeNa
 {
     bool found = false;
     if (treeName.size() != 0) {
-        Animation::ModelAnimationTree* tree = FindAnimationTree(const_cast<ECBase::ECString*>(&treeName));
+        Animation::ModelAnimationTree* tree = FindAnimationTree(treeName);
         if (tree != 0) {
             found = tree->HasNode(nodeName.c_str());
         }

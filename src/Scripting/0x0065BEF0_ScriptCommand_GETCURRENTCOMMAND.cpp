@@ -20,6 +20,6 @@ int ScriptCommand::GETCURRENTCOMMAND(int, int)
         return -639;
     CCObject* o = (CCObject*)g_clientExoApp->GetObjectById(obj);
     if (o != 0)
-        esi = o->GetCurrentCommand();
+        esi = (int)o->GetCurrentCommand();
     return g_pVirtualMachine->StackPushEngineStructure(2, (void *)esi) != 0 ? 0 : -638;
 }

@@ -9,7 +9,7 @@ bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(void* a, void* b, void* ic
     bool result = false;
     GUIAchievementUnlocked* ach = static_cast<GUIAchievementUnlocked*>(Scene(0x37));
     if (ach != 0) {
-        ach->SetAchievement(a, b, icon, d);
+        ach->SetAchievement(*(const ECBase::ECString*)a, *(const ECBase::ECString*)b, *(const ECBase::ECString*)icon, d);
         if (ach->IsIconLoaded()) {
             result = true;
             ShowScene(0x37);

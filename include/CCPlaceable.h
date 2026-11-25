@@ -71,7 +71,7 @@ public:
     virtual bool IsWithinCameraRange();                                  // slot 104, 0x0074CA20
     virtual bool IsRoomInView();                                         // slot 105, 0x0074CA70
     virtual void UpdateInteractionMarker(bool force, bool highlightHeld);  // slot 106, 0x0074CA80 (a bool: CCObject::SetVisible 0x0069AAA7 pushes a byte unextended)
-    virtual float GetHeight(int a);                                      // slot 108, 0x00750F80
+    virtual float GetHeight(bool a);                                      // slot 108, 0x00750F80
     virtual void SetGlow(int param_1);                                   // slot 110, 0x0074BD00
     // the message-receiver slots (table +0x18)
     virtual Messages::ClassInfo* GetClassInfo();                         // 0x00750EB0

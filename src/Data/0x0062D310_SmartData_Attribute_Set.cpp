@@ -4,6 +4,9 @@
 
 typedef SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AbilityInstanceAttribute;
 
+// out of line in the exe (the array's operator!=): declared, not instantiated here
+template<> bool ECBase::ECDynArray<AbilityInstanceAttribute>::operator!=(const ECDynArray& other);
+
 // FUNCTION: 0x0062D310
 template <>
 SmartData::Attribute<ECBase::ECDynArray<AbilityInstanceAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*

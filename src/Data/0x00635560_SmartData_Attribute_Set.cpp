@@ -4,6 +4,9 @@
 typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> BoolAttribute;
 typedef SmartData::Attribute<ECBase::ECDynArray<BoolAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> BoolAttributeArray;
 
+// out of line in the exe (the array's operator!=): declared, not instantiated here
+template<> bool ECBase::ECDynArray<BoolAttribute>::operator!=(const ECDynArray& other);
+
 // FUNCTION: 0x00635560
 template <>
 BoolAttributeArray* BoolAttributeArray::Set(const ECBase::ECDynArray<BoolAttribute>& value)

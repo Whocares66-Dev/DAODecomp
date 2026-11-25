@@ -127,7 +127,7 @@ public:
     float GetGridClearance(int unused);  // 0x0067C950
     float GetGridHeightAt(void* position);  // 0x0073DE20
     float GetGroundHeight(const float* position);  // 0x0073D520
-    float GroundHeight(float* position, void* found, void* outPoint);  // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three arguments, ret 0xC, the height in st0)
+    float GroundHeight(void* position, void* found, void* outPoint);  // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three arguments, ret 0xC, the height in st0)
     int GetNextObjectId(unsigned int* outId);  // 0x0067CC80
     void* GetRoomById(int id);  // 0x0067B430
     void* GetRoomByIndex(int index);  // 0x0067B3F0
