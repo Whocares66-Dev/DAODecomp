@@ -3,16 +3,9 @@
 #include "CCItem.h"
 #include "CItem.h"
 
-class CCBase {
-public:
-    virtual ~CCBase();
-    char pad0[0x14];
-};
-
-
 // FUNCTION: 0x007582C0
-void* CCItem::CloneObject()
+CCItem* CCItem::Clone()
 {
-    // This entry point receives the secondary CItem subobject pointer.
-    return new CCItem(*(CCItem*)((char*)this - 0x18));
+    // The covariant override's body sits in slot 5 of the table at +0x18 and receives that subobject's pointer.
+    return new CCItem(*this);
 }
