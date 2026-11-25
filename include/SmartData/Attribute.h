@@ -8,6 +8,9 @@
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/IndexedMemberLookup.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
+#include "SmartData/ObjectIDMemberLookup.h"
+#include "SmartData/ExplicitObjectIDMemberLookup.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/ObserverNotification.h"
 namespace SmartData {
@@ -49,6 +52,7 @@ class Attribute<ECBase::ECString, L, S, N> : public IAttribute, public L<ECBase:
 public:
     Attribute(const ECBase::ECString&);
     ECBase::ECString& GetRef() { return this->value; }
+    ECBase::ECString* GetValueAddress();
     virtual void* FindMember(unsigned int);
     virtual ~Attribute();
     virtual int HasMember(unsigned int);
