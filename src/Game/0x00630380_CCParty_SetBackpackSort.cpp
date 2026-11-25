@@ -1,3 +1,5 @@
+#include "Inventory.h"
+#include "CCParty.h"
 #include "SmartData/Attribute.h"
 #include "Stub.h"
 
@@ -33,17 +35,7 @@ public:
     BackpackSortTarget sub;
 };
 
-class Inventory {
-public:
-    char pad0[8];
-};
 
-class CCParty {
-public:
-    char pad0[0x20c];
-    Inventory* inventory;
-    void SetBackpackSort(int sort);
-};
 
 // FUNCTION: 0x00630380
 void CCParty::SetBackpackSort(int sort)
