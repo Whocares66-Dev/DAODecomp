@@ -71,7 +71,7 @@ public:
     virtual void SetCollisionObjectVolume(float volume);  /* override slot 9, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectVolume */
     virtual void SetCollisionObjectType(int type);  // override slot 10, matched, 0x005AD000
     virtual void SetCollisionObjectCollisionGroup(unsigned int group);  /* override slot 11, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectCollisionGroup */
-    virtual void slot12() { PopNode(); }
+    virtual void EndCollisionObject() { PopNode(); }
     virtual void BeginShape();  // override slot 13, matched, 0x005AEBE0
     virtual void SetShapeName(void* target);  // override slot 14, matched, 0x005AD110
     virtual void SetShapeType(int shape);  // override slot 15, matched, 0x005AD170
@@ -88,8 +88,8 @@ public:
     virtual void SetShapeMeshHeightFieldAxis(int axis);  /* override slot 26, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldAxis */
     virtual void SetShapeMeshHeightFieldExtent(float extent);  /* override slot 27, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldExtent */
     virtual void SetShapeCookedData(void* cookedStream);  /* override slot 28, not yet matched */
-    virtual void EndShape();  // override slot 29, matched, 0x005AEC60
-    virtual void slot30() { unk18 = -1; PopNode(); }
+    virtual void AddShape();  // override slot 29, matched, 0x005AEC60
+    virtual void CancelShape() { unk18 = -1; PopNode(); }
     virtual void BeginJoint();  // override slot 31, matched, 0x005AEC70
     virtual void SetJointType(int type);  // override slot 32, matched, 0x005ADE50
     virtual void SetJointTarget(void* target);  // override slot 33, matched, 0x005ADF30
@@ -99,8 +99,8 @@ public:
     virtual void SetJointMaxForce(float maxForce);  /* override slot 37, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetJointMaxForce */
     virtual void SetJointMaxTorque(float torque);  /* override slot 38, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetJointMaxTorque */
     virtual void SetJointCollisionEnabled(bool enabled);  // override slot 39, matched, 0x005AE1A0
-    virtual void EndJoint();  // override slot 40, matched, 0x005AECF0
-    virtual void slot41() { unk1C = -1; PopNode(); }
+    virtual void AddJoint();  // override slot 40, matched, 0x005AECF0
+    virtual void CancelJoint() { unk1C = -1; PopNode(); }
     virtual void SetD6LinearMotion(int a, int b, int c);  /* override slot 42, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearMotion */
     virtual void SetD6SwingMotion(int a, int b);  /* override slot 43, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingMotion */
     virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion);  /* override slot 44, not yet matched, named after GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistMotionOrDistanceFlags */
