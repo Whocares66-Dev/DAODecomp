@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GameModeController (sizeof 0xD8): owns the game modes and switches between them. Drafted by tools/gen_headers.py from the
 // matched files, offsets and size checked below.
 // sizeof 0xD8 (structs.csv / matched files), 0 virtual slots own, 5 overrides.

@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUICrafting. Drafted by tools/gen_headers.py from the matched files; offsets checked below.
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"

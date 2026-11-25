@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // Store: a merchant (CCObject + ItemPossessor, 0x4A0 bytes).
 // sizeof 0x4A0 (structs.csv / matched files).
 #include "SmartData/Attribute.h"

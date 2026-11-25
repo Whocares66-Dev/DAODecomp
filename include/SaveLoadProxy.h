@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // SaveLoadProxy: the save/load coordinator (g_clientExoApp->saveLoadProxy, +0x150). The one definition of the class.
 // From the exe: SmartData::SmartObject at +0 (slots 0-4 overridden: GetClassInfo 0x006D0420, Clone 0x006D06B0,
 // RegisterClass 0x006D2210, RegisterMessageHandlers 0x006D2180, destructor 0x006D15B0); 0x184 bytes

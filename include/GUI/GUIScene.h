@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUIScene (sizeof 0xC0: Clone 0x0061CAF0 pushes 0xC0): one GUI movie's scene, registered with the GUISystem by id.
 // Base SmartData::SmartObject; slot 5-7 OnShow/Close/Hide are its own, the destructor is slot 4 (0x00733C90 deleting).
 // The Observer table at +8 has OnNotified (0x00A55A70) in slot 0: the override of Messages::Observer::OnNotify.

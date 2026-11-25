@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 #include <stddef.h>
 #include <vector>
 #include "SmartData/Attribute.h"

@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GameModeExplore: a GameMode (sizeof 0x700). Drafted by tools/gen_headers.py from the matched files.
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"

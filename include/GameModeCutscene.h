@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GameModeCutscene: a GameMode (sizeof 0xD8). Drafted by tools/gen_headers.py from the matched files.
 #include "SmartData/Attribute.h"
 #include "GameMode.h"

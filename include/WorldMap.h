@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // WorldMap: the world map state object (SmartData::SmartObject at +0; slots 0-4 overridden: GetClassInfo 0x007017C0,
 // Clone 0x00701920, RegisterClass 0x00701620, RegisterMessageHandlers 0x00701520, destructor 0x00701D10). 0x104 bytes
 // (data/structs.csv). The constructor 0x00701F70 registers the six attributes by name.

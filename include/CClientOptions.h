@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // CClientOptions: the client's option store (g_clientOptions); every option is a SmartData::Attribute registered with the
 // smart-data tree. The one definition of the class. From the exe: SmartData::SmartObject at +0 (slots 0-4 overridden:
 // GetClassInfo 0x005E52A0, Clone 0x005E7C70, RegisterClass 0x005E7DB0, RegisterMessageHandlers 0x005E7CE0, destructor

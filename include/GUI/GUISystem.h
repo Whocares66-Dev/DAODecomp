@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUISystem (sizeof 0x134 (Clone 0x005249F0 allocates 0x134)): the GUI system's implementation of IGUISystem. Constructor 0x00524240, vftable 0x00AF6744.
 // Members are the real types the constructor builds: the scene map (the engine's Map, 0x14), the cached scene ids
 // (ECDynArray), the TestString/TestInt/TestBool/Debug* attributes registered in the +0x1C member table, the viewport rectangle.

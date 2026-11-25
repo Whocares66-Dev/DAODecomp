@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::DragonAgeGUISystem (sizeof 0x278): the game's GUI system, derived from GUISystem (0x134). Copy constructor 0x00610660
 // (builds the base with GUISystem's default constructor 0x00524240), destructor 0x00610B60, Clone 0x006116B0.
 // The base ends at 0x134 and the first member is at 0x138; the 4 bytes between are untouched by the constructor, copy

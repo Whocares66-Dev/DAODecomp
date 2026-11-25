@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUIItemExamine. Drafted by tools/gen_headers.py from the matched files; offsets checked below.
 // sizeof 0x108 (structs.csv / matched files), 0 virtual slots own, 5 overrides.
 #include "SmartData/Attribute.h"

@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 
 namespace Messages {
 struct ClassInfo;

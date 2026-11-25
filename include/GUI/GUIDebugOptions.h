@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // GUI::GUIDebugOptions. Drafted by tools/gen_headers.py from the matched files; offsets checked below.
 // sizeof 0x1 (structs.csv / matched files), 0 virtual slots own, 7 overrides.
 #include "GUI/GUIScene.h"

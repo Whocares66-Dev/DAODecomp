@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // Drafted by tools/gen_headers.py for GUI::GUIChanters: verify and fix; every line is from what matched files prove.
 // sizeof 0xC0 (structs.csv / matched files), 0 virtual slots own, 4 overrides.
 #include "GUI/GUIScene.h"

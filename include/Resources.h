@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 
 #include <windows.h>
 #undef GetClassInfo  // windows.h macros: they would rename the engine's GetClassInfo/RegisterClass virtuals (to ...A)

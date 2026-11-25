@@ -1,4 +1,5 @@
 #pragma once
+#include "NoWinClassMacros.h"
 // PartyTactics: a creature's tactics presets and entries, a SmartObject (operator new(0xF4) in
 // CCCreature::EnsurePartyTactics 0x006A9030, constructor 0x007B1120). Its attributes are registered by name in the
 // constructor; the message handlers are registered through RegisterMessageHandlers 0x007B0D20.

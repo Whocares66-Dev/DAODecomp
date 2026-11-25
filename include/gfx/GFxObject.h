@@ -1,5 +1,6 @@
 #ifndef INC_GFXOBJECT_H
 #define INC_GFXOBJECT_H
+#include "NoWinClassMacros.h"
 
 #include "GRefCount.h"
 #include "GTLTypes.h"
