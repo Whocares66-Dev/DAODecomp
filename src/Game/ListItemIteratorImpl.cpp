@@ -11,7 +11,5 @@ ListItemIteratorImpl::ListItemIteratorImpl(void* itemVector) : ArrayItemIterator
 // FUNCTION: 0x007CA590
 ItemLocationKey ListItemIteratorImpl::CurrentLocation()
 {
-    ItemLocationKey key;
-    static_cast<ItemLocationKeyHead&>(key) = ItemLocationKeyHead(index, 0);
-    return key;
+    return ItemLocationKey(ItemLocationKeyHead(index, 0));
 }

@@ -1,11 +1,6 @@
 #pragma once
 class ItemContainer;
-struct SlotInfo { int slot; int set; SlotInfo() : slot(0), set(0) {} };
-struct ItemLocation {
-    __int64 id; SlotInfo info; volatile int e; volatile int f;
-    ItemLocation(const SlotInfo& i) { id = 0; info = i; f = -1; e = -1; }
-    ItemLocation(int s) { SlotInfo i; i.slot = s; i.set = -1; id = 0; info = i; f = -1; e = -1; }
-};
+#include "ItemLocationKey.h"
 #include "ItemIteratorImpl.h"
 #include "ItemIteratorHandle.h"
 class EquipmentSet { public: int pad[8]; };

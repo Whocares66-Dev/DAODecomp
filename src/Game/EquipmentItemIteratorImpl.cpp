@@ -120,27 +120,30 @@ int EquipmentItemIteratorImpl::CurrentId()
 
 // From src/Game/0x007972B0_EquipmentItemIteratorImpl_CurrentLocation.cpp
 // FUNCTION: 0x007972B0
-ItemLocation EquipmentItemIteratorImpl::CurrentLocation()
+ItemLocationKey EquipmentItemIteratorImpl::CurrentLocation()
 {
     int storage[6];
-    ItemLocation* temp = (ItemLocation*)storage;
+    ItemLocationKey* temp = (ItemLocationKey*)storage;
     int slot;
     if (liveSlots.IsValid()) {
-        slot = liveSlots.CurrentLocation(temp)->info.slot;
+        slot = liveSlots.CurrentLocation(temp)->slot;
     } else if (set0.IsValid()) {
-        SlotInfo info;
-        info.slot = set0.CurrentLocation(temp)->info.slot;
-        info.set = 0;
-        return ItemLocation(info);
+        ItemLocationKeySlotSet ss;
+        ss.slot = set0.CurrentLocation(temp)->slot;
+        ss.set = 0;
+        return ItemLocationKey((__int64)0, ss);
     } else if (set1.IsValid()) {
-        SlotInfo info;
-        info.slot = set1.CurrentLocation(temp)->info.slot;
-        info.set = 1;
-        return ItemLocation(info);
+        ItemLocationKeySlotSet ss;
+        ss.slot = set1.CurrentLocation(temp)->slot;
+        ss.set = 1;
+        return ItemLocationKey((__int64)0, ss);
     } else {
         slot = 0xff;
     }
-    return ItemLocation(slot);
+    ItemLocationKeySlotSet ss;
+    ss.slot = slot;
+    ss.set = -1;
+    return ItemLocationKey((__int64)0, ss);
 }
 
 // From src/Game/0x00797510_EquipmentItemIteratorImpl_EquipmentItemIteratorImpl.cpp
