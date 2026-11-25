@@ -29,7 +29,7 @@ void Graphics::MaterialStateOverride::End()
 
 // From src/Rendering/0x004F32A0_Graphics_MaterialStateOverride_ApplyToPass.cpp
 // FUNCTION: 0x004F32A0
-void Graphics::MaterialStateOverride::ApplyToPass(PassBinding* entry)
+void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBinding* entry)
 {
     unsigned count = states.size();
     DeviceStatePair* p = states.Begin();
@@ -123,13 +123,13 @@ void Graphics::MaterialStateOverride::Rebuild()
             pb->Resize(count);
             {
                 for (unsigned int i = 0; i < count; i = i + 1) {
-                    PassBinding* e = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                    MaterialPassStateArray::PassBinding* e = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
                     e->pass = (int)pv[i];
                     ResourceHandle* r = pv[i]->GetStateBlockRef();
                     if ((int)r->target != 0) {
-                        PassBinding* e2 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                        MaterialPassStateArray::PassBinding* e2 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
                         ((MaterialState*)r->GetDword_0x0())->Clone(&e2->states);
-                        PassBinding* e3 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
+                        MaterialPassStateArray::PassBinding* e3 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
                         ApplyToPass(e3);
                     }
                 }
