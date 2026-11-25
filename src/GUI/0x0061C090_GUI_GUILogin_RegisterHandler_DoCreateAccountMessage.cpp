@@ -1,62 +1,23 @@
-// Candidate for 0x0061C090 GUI::GUILogin::RegisterHandler_DoCreateAccountMessage.
-
 #include "MessageRegistry.h"
 #include "DoCreateAccountMessage.h"
-// Preserve the receiver layout and registration declarations in this translation unit.
-#define GUILogin GUILoginReceiverDeclarations
+#include "Messages/Message.h"
+#include "GUI/GUILogin.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUILogin
-
-
-#include "GUI/GUIScene.h"
-namespace GUI {
-
-
-class GUILogin : public GUIScene {
-public:
-    int pad0[0x110 / 4];
-    bool HandleMessage_DoCreateAccountMessage(const DoCreateAccountMessage& message);
-    void RegisterHandler_DoCreateAccountMessage();
-    static Messages::ClassInfo s_classInfo;
-    class GetClassInfo {
-    public:
-        static unsigned s_guard;
-    };
-};
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCreateAccountMessage,
-    &GUI::GUILogin::HandleMessage_DoCreateAccountMessage> AccountHandler;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-namespace Messages { namespace Private {
-template<> inline
-MemberFunctionMessageHandler<GUI::GUILogin, DoCreateAccountMessage, &GUI::GUILogin::HandleMessage_DoCreateAccountMessage>::MemberFunctionMessageHandler()
-{
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCreateAccountMessage, &GUI::GUILogin::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GUI::GUILogin::*Callback)(const DoCreateAccountMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILogin::HandleMessage_DoCreateAccountMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_DoCreateAccountMessage);
 }
-}}
 
 // FUNCTION: 0x0061C090
-void GUI::GUILogin::RegisterHandler_DoCreateAccountMessage() {
-    AccountHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        AccountHandler* p = (AccountHandler*)mem;
-        p->AccountHandler::MemberFunctionMessageHandler();
-        h = p;
-    } else {
-        h = 0;
-    }
+void GUI::GUILogin::RegisterHandler_DoCreateAccountMessage()
+{
+    Handler* h = new Handler();
     if ((DoCreateAccountMessage::GetType::s_guard & 1) == 0) {
         DoCreateAccountMessage::GetType::s_guard = DoCreateAccountMessage::GetType::s_guard | 1;
-        DoCreateAccountMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard = GetClassInfo::s_guard | 1;
-        s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
-    }
-    reinterpret_cast<MessageRegistry*>(this)->Register((unsigned int*)&s_classInfo, (unsigned int*)&DoCreateAccountMessage::s_classInfo, (unsigned int)h);
+        DoCreateAccountMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&DoCreateAccountMessage::s_classInfo, (unsigned int)h);
 }
-

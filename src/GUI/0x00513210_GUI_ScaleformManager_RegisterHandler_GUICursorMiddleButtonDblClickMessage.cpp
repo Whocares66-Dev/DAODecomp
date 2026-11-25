@@ -1,4 +1,6 @@
+#include "MessageRegistry.h"
 // Candidate for 0x00513210 GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblClickMessage
+#include "GUI/ScaleformManager.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GUICursorMiddleButtonDblClickMessage.h"
 #include "Messages/Private/MessageHandler.h"
@@ -6,38 +8,23 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace Messages {
-class MessageRegistry {
-public:
-    void Register(ClassInfo* a, ClassInfo* b, void* handler);
-};
-}
-
 // This entry point supplements the minimal receiver declaration in the shared header.
-namespace Registration {
-class ScaleformManager : public GUI::ScaleformManager {
-public:
-    static Messages::ClassInfo s_classInfo;
-    struct StaticClassInfo { static unsigned int s_guard; };
-    void RegisterHandler_GUICursorMiddleButtonDblClickMessage();
-};
-}
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,
     GUICursorMiddleButtonDblClickMessage,
-    &GUI::ScaleformManager::HandleMessage> Handler;
+    &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage> Handler;
 
 template<> inline Handler::MemberFunctionMessageHandler() {
     union {
         bool (GUI::ScaleformManager::*method)(const GUICursorMiddleButtonDblClickMessage&);
         bool (__thiscall *address)(void*, void*);
     } fn;
-    fn.method = &GUI::ScaleformManager::HandleMessage;
+    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage;
     scaleformHandlerFn = fn.address;
 }
 
 // FUNCTION: 0x00513210
-void Registration::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblClickMessage() {
+void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblClickMessage() {
     Handler* h = (Handler*)::operator new(8);
     if (h) {
         h = new (h) Handler();
@@ -52,10 +39,5 @@ void Registration::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblCli
         }
         GUICursorMiddleButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((ScaleformManager::StaticClassInfo::s_guard & 1) == 0) {
-        ScaleformManager::StaticClassInfo::s_guard |= 1;
-        ScaleformManager::s_classInfo.parent = reinterpret_cast<Messages::ClassInfo*>(&Messages::MessageReceiver::s_classInfo);
-    }
-    Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
-    reg->Register(&ScaleformManager::s_classInfo, &GUICursorMiddleButtonDblClickMessage::s_classInfo, h);
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&GUICursorMiddleButtonDblClickMessage::s_classInfo, (unsigned int)h);
 }

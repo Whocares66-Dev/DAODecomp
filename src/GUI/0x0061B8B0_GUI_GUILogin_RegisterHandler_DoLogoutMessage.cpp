@@ -1,58 +1,23 @@
-// Candidate for 0x0061B8B0 GUI::GUILogin::RegisterHandler_DoLogoutMessage.
-
 #include "MessageRegistry.h"
 #include "DoLogoutMessage.h"
-#include "Messages/Private/MessageHandler.h"
-// The shared header provides callback declarations without the receiver layout.
-#define GUILogin GUILoginCallbacks
+#include "Messages/Message.h"
+#include "GUI/GUILogin.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUILogin
-
-class StubBaseA { public: int unkA; };
-class StubBaseB { public: int unkB; };
-
-namespace GUI {
-class GUIScene {
-public:
-    static void* GetClassInfo();
-};
-
-// multiple inheritance (as in the game): pointers to members are 8 bytes
-class GUILogin : public StubBaseA, public StubBaseB {
-public:
-    int pad0[0x110 / 4];
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_DoLogoutMessage(const DoLogoutMessage& message);
-    void RegisterHandler_DoLogoutMessage();
-    __forceinline static Messages::ClassInfo* GetClassInfo() {
-        static unsigned s_guard;
-        if ((s_guard & 1) == 0) {
-            s_guard = s_guard | 1;
-            s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
-        }
-        return &s_classInfo;
-    }
-};
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin,
-    DoLogoutMessage, &GUI::GUILogin::HandleMessage_DoLogoutMessage> LogoutHandler;
-
-template<> inline LogoutHandler::MemberFunctionMessageHandler() {
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLogoutMessage, &GUI::GUILogin::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GUI::GUILogin::*Callback)(const DoLogoutMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUILogin::HandleMessage_DoLogoutMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_DoLogoutMessage);
 }
 
 // FUNCTION: 0x0061B8B0
-void GUI::GUILogin::RegisterHandler_DoLogoutMessage() {
-    LogoutHandler* h = new LogoutHandler;
+void GUI::GUILogin::RegisterHandler_DoLogoutMessage()
+{
+    Handler* h = new Handler();
     if ((DoLogoutMessage::GetType::s_guard & 1) == 0) {
-        DoLogoutMessage::GetType::s_guard |= 1;
-        DoLogoutMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    GUI::GUILogin::GetClassInfo();
-    ((MessageRegistry*)this)->Register((unsigned int*)&GUI::GUILogin::s_classInfo,
+        DoLogoutMessage::GetType::s_guard = DoLogoutMessage::GetType::s_guard | 1;
+        DoLogoutMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&DoLogoutMessage::s_classInfo, (unsigned int)h);
 }
-

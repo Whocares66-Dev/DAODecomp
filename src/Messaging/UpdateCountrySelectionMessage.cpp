@@ -35,8 +35,8 @@ void* UpdateCountrySelectionMessage::Clone()
 // FUNCTION: 0x0061A6A0
 void UpdateCountrySelectionMessage::InitType()
 {
-    if ((::GetType::s_guard & 1) == 0) {
-        ::GetType::s_guard = ::GetType::s_guard | 1;
+    if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0) {
+        UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

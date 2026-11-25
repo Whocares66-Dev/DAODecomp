@@ -1,54 +1,23 @@
-// Candidate for 0x0061BBB0 GUI::GUILogin::RegisterHandler_AcceptTOSMessage.
-#include "AcceptTOSMessage.h"
 #include "MessageRegistry.h"
-// The shared receiver declarations provide callbacks without registration layout.
-#define GUILogin GUILoginCallbacks
+#include "AcceptTOSMessage.h"
+#include "Messages/Message.h"
+#include "GUI/GUILogin.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUILogin
-
-#include "GUI/GUIScene.h"
-namespace GUI {
-
-class MultiBase {
-public:
-    virtual void unkB();
-};
-class GUILogin : public GUIScene, public MultiBase {
-public:
-    struct GetClassInfo { static unsigned s_guard; };
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_AcceptTOSMessage(const AcceptTOSMessage& message);
-    void RegisterHandler_AcceptTOSMessage();
-};
-}
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin,
-    AcceptTOSMessage, &GUI::GUILogin::HandleMessage_AcceptTOSMessage> Handler;
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, AcceptTOSMessage, &GUI::GUILogin::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
-    *reinterpret_cast<bool (GUI::GUILogin::**)(const AcceptTOSMessage&)>(&handlerFn) =
-        &GUI::GUILogin::HandleMessage_AcceptTOSMessage;
+    typedef bool (GUI::GUILogin::*Callback)(const AcceptTOSMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_AcceptTOSMessage);
 }
 
-
 // FUNCTION: 0x0061BBB0
-void GUI::GUILogin::RegisterHandler_AcceptTOSMessage() {
-    Handler* h;
-    void* mem = ::operator new(0x10);
-    if (mem) {
-        ((Handler*)mem)->Handler::MemberFunctionMessageHandler();
-        h = (Handler*)mem;
-    } else {
-        h = 0;
-    }
-    if (!(AcceptTOSMessage::GetType::s_guard & 1)) {
-        AcceptTOSMessage::GetType::s_guard |= 1;
-        AcceptTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    if (!(GUILogin::GetClassInfo::s_guard & 1)) {
-        GUILogin::GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = (Messages::ClassInfo*)GUI::GUIScene::GetClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo,
+void GUI::GUILogin::RegisterHandler_AcceptTOSMessage()
+{
+    Handler* h = new Handler();
+    if ((AcceptTOSMessage::GetType::s_guard & 1) == 0) {
+        AcceptTOSMessage::GetType::s_guard = AcceptTOSMessage::GetType::s_guard | 1;
+        AcceptTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&AcceptTOSMessage::s_classInfo, (unsigned int)h);
 }

@@ -26,6 +26,21 @@ struct ClassInfoLink {
     static Messages::ClassInfo s_classInfo; \
     static Messages::ClassInfo* StaticClassInfo() { DAO_CLASS_INFO_BODY(ParentInfo) }
 
+// As DAO_DECLARE_CLASS_INFO, with the compiler told to expand it where the parent's is itself expanded (the GUI scenes).
+#define DAO_DECLARE_CLASS_INFO_FORCED(ParentInfo) \
+    static Messages::ClassInfo s_classInfo; \
+    static __forceinline Messages::ClassInfo* StaticClassInfo() { DAO_CLASS_INFO_BODY(ParentInfo) }
+
+// For a parent whose class info is reached by a member call on this (GUIScene::GetClassInfo: the scenes call it with the
+// ecx they already hold): a member StaticClassInfo() with a plain guarded store, which also needs no exception frame.
+#define DAO_DECLARE_CLASS_INFO_MEMBER(ParentInfo) \
+    static Messages::ClassInfo s_classInfo; \
+    __forceinline Messages::ClassInfo* StaticClassInfo() { \
+        static int s_guard; \
+        if ((s_guard & 1) == 0) { s_guard |= 1; s_classInfo.parent = ParentInfo; } \
+        return &s_classInfo; \
+    }
+
 // In a class body: StaticClassInfo() out of line (the class's GetClassInfo jumps to it); the
 // definition is DAO_IMPLEMENT_CLASS_INFO in the class's source file.
 #define DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() \

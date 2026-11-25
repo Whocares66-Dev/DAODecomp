@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeCutscene, SkipCutsceneMessage, &GameModeCutscene::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeCutscene::*Callback)(const SkipCutsceneMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeCutscene::HandleMessage_SkipCutsceneMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCutscene::HandleMessage_SkipCutsceneMessage);
 }
 
 // FUNCTION: 0x00692720

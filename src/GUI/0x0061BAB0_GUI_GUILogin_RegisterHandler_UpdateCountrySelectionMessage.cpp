@@ -1,48 +1,23 @@
 #include "MessageRegistry.h"
 #include "UpdateCountrySelectionMessage.h"
-#define GUILogin GUILoginCallbacks
+#include "Messages/Message.h"
+#include "GUI/GUILogin.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GUILogin
 
-#include "GUI/GUIScene.h"
-namespace GUI {
-
-class GUILogin : public GUIScene {
-public:
-    int pad0[0x110 / 4];
-    bool HandleMessage_UpdateCountrySelectionMessage(const UpdateCountrySelectionMessage& message);
-    void RegisterHandler_UpdateCountrySelectionMessage();
-    static Messages::ClassInfo s_classInfo;
-    class GetClassInfo {
-    public:
-        static unsigned s_guard;
-    };
-};
-}
-
-typedef GUI::GUILogin Receiver;
-typedef bool (Receiver::*CountryCallback)(const UpdateCountrySelectionMessage&);
-typedef Messages::Private::MemberFunctionMessageHandler<Receiver,
-    UpdateCountrySelectionMessage, &Receiver::HandleMessage_UpdateCountrySelectionMessage> Handler;
 inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateCountrySelectionMessage, &GUI::GUILogin::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
-    *reinterpret_cast<CountryCallback*>(&handlerFn) = &Receiver::HandleMessage_UpdateCountrySelectionMessage;
+    typedef bool (GUI::GUILogin::*Callback)(const UpdateCountrySelectionMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage);
 }
 
 // FUNCTION: 0x0061BAB0
-void GUI::GUILogin::RegisterHandler_UpdateCountrySelectionMessage() {
-    Handler* h = new Handler;
-    if ((::GetType::s_guard & 1) == 0) {
-        ::GetType::s_guard |= 1;
-        UpdateCountrySelectionMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    if ((GetClassInfo::s_guard & 1) == 0) {
-        GetClassInfo::s_guard |= 1;
-        s_classInfo.parent = (Messages::ClassInfo*)GUIScene::GetClassInfo();
-    }
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
-        reinterpret_cast<unsigned int*>(&UpdateCountrySelectionMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+void GUI::GUILogin::RegisterHandler_UpdateCountrySelectionMessage()
+{
+    Handler* h = new Handler();
+    if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0) {
+        UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
+        UpdateCountrySelectionMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&UpdateCountrySelectionMessage::s_classInfo, (unsigned int)h);
 }
-

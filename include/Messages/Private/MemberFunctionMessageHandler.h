@@ -311,6 +311,7 @@ namespace GUI { class DragonAgeGUISystem; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
+namespace GUI { class GUILogin; }
 class GameModePartyPicker;
 class GameModeDialog;
 class GameModeExplore;
@@ -357,13 +358,6 @@ public:
     bool HandleMessage(const ::EnableKeyRemappingMessage& message);
     bool HandleMessage(const ::RawInputMessage& message);
 }; }
-namespace GUI { class GUIBookback {
-public:
-    bool HandleMessage(const ::HideBookBackMessage& message);
-    bool HandleMessage(const ::HideBookFrontMessage& message);
-    bool HandleMessage(const ::ShowBookContentsMessage& message);
-    bool HandleMessage(const ::ShowBookFrontMessage& message);
-}; }
 namespace GUI { class GUICharGen {
 public:
     bool HandleMessage(const ::CharGenResetCreatureMessage& message);
@@ -382,13 +376,10 @@ public:
     bool HandleMessage(const ::ImportHeroMessage& message);
     bool HandleMessage(const ::UpdateHeroAppearanceMessage& message);
 }; }
-namespace GUI { class GUICharGenBase {
+namespace GUI { class GUILevelUp {
 public:
-    bool HandleMessage(const ::AutoLevelUpMessage& message);
-    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
-    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
-    bool HandleMessage(const ::CharGenEndMessage& message);
-    bool HandleMessage(const ::ResetMessage& message);
+    bool HandleMessage(const ::CharGenSelectLevelupClassMessage& message);
+    bool HandleMessage(const ::CharGenStartMessage& message);
 }; }
 namespace GUI { class GUICommunityFeatures {
 public:
@@ -404,6 +395,31 @@ public:
     bool HandleMessage(const ::SelectScreenshotMessage& message);
     bool HandleMessage(const ::UnselectAllScreenshotsMessage& message);
     bool HandleMessage(const ::UploadSelectedScreenshotsMessage& message);
+}; }
+namespace GUI { class GUIInventory {
+public:
+    bool HandleMessage(const ::ClearNewlyAcquiredFlagMessage& message);
+    bool HandleMessage(const ::ContainerChangedMessage& message);
+    bool HandleMessage(const ::GUI::ForceInventoryRefreshMessage& message);
+    bool HandleMessage(const ::PartyBackpackChangedMessage& message);
+    bool HandleMessage(const ::PartyPlotItemsChangedMessage& message);
+    bool HandleMessage(const ::SelectedGUICharacterChangedMessage& message);
+    bool HandleMessage(const ::SetBackpackSortMessage& message);
+    bool HandleMessage(const ::SetItemListFilterMessage& message);
+}; }
+namespace GUI { class GUIStore {
+public:
+    bool HandleMessage(const ::PartyBackpackChangedMessage& message);
+    bool HandleMessage(const ::SetBackpackSortMessage& message);
+    bool HandleMessage(const ::SetItemListFilterMessage& message);
+    bool HandleMessage(const ::StoreChangedMessage& message);
+}; }
+namespace GUI { class GUIBookback {
+public:
+    bool HandleMessage(const ::HideBookBackMessage& message);
+    bool HandleMessage(const ::HideBookFrontMessage& message);
+    bool HandleMessage(const ::ShowBookContentsMessage& message);
+    bool HandleMessage(const ::ShowBookFrontMessage& message);
 }; }
 namespace GUI { class GUIContentManager {
 public:
@@ -427,55 +443,9 @@ namespace GUI { class GUIFadeToBlackLoading {
 public:
     bool HandleMessage(const ::FadeCompleteMessage& message);
 }; }
-namespace GUI { class GUIInventory {
-public:
-    bool HandleMessage(const ::ClearNewlyAcquiredFlagMessage& message);
-    bool HandleMessage(const ::ContainerChangedMessage& message);
-    bool HandleMessage(const ::GUI::ForceInventoryRefreshMessage& message);
-    bool HandleMessage(const ::PartyBackpackChangedMessage& message);
-    bool HandleMessage(const ::PartyPlotItemsChangedMessage& message);
-    bool HandleMessage(const ::SelectedGUICharacterChangedMessage& message);
-    bool HandleMessage(const ::SetBackpackSortMessage& message);
-    bool HandleMessage(const ::SetItemListFilterMessage& message);
-}; }
 namespace GUI { class GUIItemExamine {
 public:
     bool HandleMessage(const ::ShowItemExamineMessage& message);
-}; }
-namespace GUI { class GUILevelUp {
-public:
-    bool HandleMessage(const ::CharGenSelectLevelupClassMessage& message);
-    bool HandleMessage(const ::CharGenStartMessage& message);
-}; }
-namespace GUI { class GUILogin {
-public:
-    bool HandleMessage(const ::AcceptTOSMessage& message);
-    bool HandleMessage(const ::BeginAccountCreationFlowMessage& message);
-    bool HandleMessage(const ::CancelAccountCreationMessage& message);
-    bool HandleMessage(const ::CancelTOSMessage& message);
-    bool HandleMessage(const ::DoCancelLoginMessage& message);
-    bool HandleMessage(const ::DoCreateAccountMessage& message);
-    bool HandleMessage(const ::DoLoginMessage& message);
-    bool HandleMessage(const ::DoLogoutMessage& message);
-    bool HandleMessage(const ::ErrorResultMessage& message);
-    bool HandleMessage(const ::HandleOptionChangesMessage& message);
-    bool HandleMessage(const ::SetForwardingIdMessage& message);
-    bool HandleMessage(const ::UpdateCountrySelectionMessage& message);
-    bool HandleMessage(const ::UpdateLanguageSelectionMessage& message);
-    bool HandleMessage(const ::ViewTOSMessage& message);
-}; }
-namespace GUI { class GUIPaperdoll {
-public:
-    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
-    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
-    bool HandleMessage(const ::EquipmentChangedMessage& message);
-    bool HandleMessage(const ::LoadSeededCharactersMessage& message);
-    bool HandleMessage(const ::RotatePaperdollCameraMessage& message);
-    bool HandleMessage(const ::RotatePaperdollLeftMessage& message);
-    bool HandleMessage(const ::RotatePaperdollRightMessage& message);
-    bool HandleMessage(const ::SetCameraPresetMessage& message);
-    bool HandleMessage(const ::UpdatePaperDollFromSeededCharacterMessage& message);
-    bool HandleMessage(const ::UpdatePortraitMessage& message);
 }; }
 namespace GUI { class GUIPopupLayer {
 public:
@@ -492,12 +462,26 @@ public:
     bool HandleMessage(const ::SelectNoneAllScreenshotsMessage& message);
     bool HandleMessage(const ::UploadScreenshotsMessage& message);
 }; }
-namespace GUI { class GUIStore {
+namespace GUI { class GUICharGenBase {
 public:
-    bool HandleMessage(const ::PartyBackpackChangedMessage& message);
-    bool HandleMessage(const ::SetBackpackSortMessage& message);
-    bool HandleMessage(const ::SetItemListFilterMessage& message);
-    bool HandleMessage(const ::StoreChangedMessage& message);
+    bool HandleMessage(const ::AutoLevelUpMessage& message);
+    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
+    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
+    bool HandleMessage(const ::CharGenEndMessage& message);
+    bool HandleMessage(const ::ResetMessage& message);
+}; }
+namespace GUI { class GUIPaperdoll {
+public:
+    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
+    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
+    bool HandleMessage(const ::EquipmentChangedMessage& message);
+    bool HandleMessage(const ::LoadSeededCharactersMessage& message);
+    bool HandleMessage(const ::RotatePaperdollCameraMessage& message);
+    bool HandleMessage(const ::RotatePaperdollLeftMessage& message);
+    bool HandleMessage(const ::RotatePaperdollRightMessage& message);
+    bool HandleMessage(const ::SetCameraPresetMessage& message);
+    bool HandleMessage(const ::UpdatePaperDollFromSeededCharacterMessage& message);
+    bool HandleMessage(const ::UpdatePortraitMessage& message);
 }; }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 class Journal {
