@@ -25,7 +25,7 @@ struct GFxTextImageDesc : public GRefCountBase<GFxTextImageDesc>
 {
     typedef GRenderer::Matrix MatrixType;
 
-    GPtr<GFxShapeCharacterDef> pImageShape;
+    GFxShapeWithStyles* pImageShape;      // the exe stores a raw pointer (0x00928520 reads it as GFxShapeWithStyles*&)
     GPtr<GFxCharacter> pSpriteShape;
     SInt BaseLineX, BaseLineY;
     UInt ScreenWidth, ScreenHeight;

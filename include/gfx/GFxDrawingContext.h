@@ -1,7 +1,8 @@
 #ifndef INC_GFXDRAWINGCONTEXT_H
 #define INC_GFXDRAWINGCONTEXT_H
 
-#include "GFxShapeCharacterDef.h"
+#include "GFxShape.h"
+#include "GFxShapeWithStyles.h"
 #include "GRenderer.h"
 
 class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
@@ -11,7 +12,7 @@ class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
     typedef GRenderer::Cxform Cxform;
     typedef GRenderer::BlendType BlendType;
     protected:
-    GPtr<GFxShapeCharacterDef> Shapes;
+    GFxShapeWithStyles* Shapes;           // 0x009DBBD0: new GFxShapeWithStyles(0x1FE2) at +0x10
     GFxPathPacker PathPacker;
     GFxFillStyle FillStyle;
     GFxLineStyle LineStyle;
@@ -54,7 +55,7 @@ class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
 
     bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const;
 
-    void StartNewShape() { Shapes->StartNewShape(); }
+    void StartNewShape();
     void SetNoLine();
     void SetNoFill();
 
@@ -67,10 +68,7 @@ class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
     GFxLineStyle::LineStyle joins,
     Float miterLimit);
 
-    bool IsEmpty() const
-    {
-        return !Shapes || Shapes->IsEmpty();
-    }
+    bool IsEmpty() const;
 };
 
 #endif

@@ -22,6 +22,9 @@ public:
     virtual void vf14_00455850(Float v);                             // 0x0094CD90: stores +0x74
     virtual Float vf15_00948960() const;                             // 0x0094CDA0: returns +0x74
 
+    // 0x0094CF30: the callee of GFxShapeCharacterDef's 0x0094D0A0 (image resource, bitmap mode).
+    void SetToImage(GFxImageResource* image, bool bilinear);
+
 protected:
     void* pCachedMeshesS9g;           // +0x4C, ctor zeroes; slot 9 returns it; the destructor passes its address to 0x0094D0E0
     GFxPathAllocator StyleAllocator;  // +0x50 (0xC): ctor calls 0x00944860 with 0x1FE2; the destructor frees its pages (0x00944880)
