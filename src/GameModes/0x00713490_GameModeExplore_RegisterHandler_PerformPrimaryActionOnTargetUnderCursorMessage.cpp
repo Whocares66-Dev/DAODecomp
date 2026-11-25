@@ -1,62 +1,27 @@
-// Candidate for 0x00713490 GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage.
-
-// The registry's legacy Messages utility is distinct from the message namespace.
-
 #include "MessageRegistry.h"
-using ::MessageRegistry;
-// Supply the function-local type guard omitted from the base message header.
-// Only the second class-info declaration belongs to GameMessage. Static
-// declarations do not change the verified object layouts.
 #include "PerformPrimaryActionOnTargetUnderCursorMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-typedef Messages::ClassInfo ClassInfo;
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo ClassInfo
-#include <GameModeExplore.h>
-
-class PrimaryActionHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B164A0;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformPrimaryActionOnTargetUnderCursorMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const PerformPrimaryActionOnTargetUnderCursorMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage);
+}
 
 // FUNCTION: 0x00713490
 void GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage()
 {
-    PrimaryActionHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage;
-        PrimaryActionHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        PrimaryActionHandler* p = (PrimaryActionHandler*)mem;
-        p->vptr = &DAT_00B164A0;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+    Handler* h = new Handler();
     if ((PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0) {
         PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard = PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

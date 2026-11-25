@@ -1,62 +1,27 @@
-// Candidate for 0x00712030 GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage.
-
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
-// Supply the omitted GameMessage function-static guard declaration. Only
-// static declarations are added; the verified instance layout is unchanged.
-#define DAOH_INFO_0 s_classInfo
-#define DAOH_INFO_1 s_classInfo; struct GetType { static int s_guard; }
-#define DAOH_INFO_2 s_classInfo
-#define DAOH_INFO_JOIN_(n) DAOH_INFO_##n
-#define DAOH_INFO_JOIN(n) DAOH_INFO_JOIN_(n)
 #include "PerformAbilityOnTargetUnderCursorMessage.h"
-#undef DAOH_INFO_JOIN
-#undef DAOH_INFO_JOIN_
-#undef DAOH_INFO_0
-#undef DAOH_INFO_1
-#undef DAOH_INFO_2
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#include <GameModeExplore.h>
-
-struct HandlerBinding {
-    bool (Messages::Private::Target::*function)(void*);
-    int adjust;
-};
-
-extern int DAT_00B164D0;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityOnTargetUnderCursorMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const PerformAbilityOnTargetUnderCursorMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage);
+}
 
 // FUNCTION: 0x00712030
-void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage() {
-    Messages::Private::MessageHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage;
-        HandlerBinding binding;
-        binding.function = reinterpret_cast<bool (Messages::Private::Target::*)(void*)>(pm);
-        binding.adjust = 0;
-        Messages::Private::MessageHandler* p = static_cast<Messages::Private::MessageHandler*>(mem);
-        *reinterpret_cast<int**>(p) = &DAT_00B164D0;
-        *reinterpret_cast<HandlerBinding*>(&p->handlerFn) = binding;
-        h = p;
-    } else {
-        h = 0;
-    }
+void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage()
+{
+    Handler* h = new Handler();
     if ((PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0) {
         PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard = PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformAbilityOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&PerformAbilityOnTargetUnderCursorMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        PerformAbilityOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&PerformAbilityOnTargetUnderCursorMessage::s_classInfo, (unsigned int)h);
 }

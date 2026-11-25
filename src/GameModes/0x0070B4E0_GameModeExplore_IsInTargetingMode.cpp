@@ -9,7 +9,7 @@ public:
 }
 
 #define DAOH_STATIC_g_abilityTargeting SmartData::Attribute
-#include <GameModeExplore.h>
+#include <GameModeExplore_view.h>
 
 SmartData::Attribute GameModeExplore::g_abilityTargeting;
 

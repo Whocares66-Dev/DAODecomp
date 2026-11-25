@@ -4,7 +4,7 @@
 
 
 
-#include <GameModeExplore.h>
+#include <GameModeExplore_view.h>
 
 // FUNCTION: 0x00713300
 bool GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage(void* message)

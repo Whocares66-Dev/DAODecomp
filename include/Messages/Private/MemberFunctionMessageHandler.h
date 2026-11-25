@@ -311,6 +311,12 @@ namespace GUI { class DragonAgeGUISystem; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
+class GameModeExplore;
+class GameModePregame;
+class GameModeGUI;
+class GameModeMovie;
+class GameModeDead;
+class GameModeCutscene;
 class GameModeCharGen;
 class GameModeController;
 class SaveLoadProxy;
@@ -492,77 +498,10 @@ public:
     bool HandleMessage(const ::StoreChangedMessage& message);
 }; }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-class GameModeCutscene {
-public:
-    bool HandleMessage(const ::SkipCutsceneMessage& message);
-};
-class GameModeDead {
-public:
-    bool HandleMessage(const ::DeathResurrectPartyMessage& message);
-};
 class GameModeDialog {
 public:
     bool HandleMessage(const ::SelectResponseMessage& message);
     bool HandleMessage(const ::SkipDialogMessage& message);
-};
-class GameModeExplore {
-public:
-    bool HandleMessage(const ::ActivateAnalogTargetModeMessage& message);
-    bool HandleMessage(const ::ActivateLinearTargetModeMessage& message);
-    bool HandleMessage(const ::CameraZoomInMessage& message);
-    bool HandleMessage(const ::CameraZoomOutMessage& message);
-    bool HandleMessage(const ::CancelAbilityTargetingMessage& message);
-    bool HandleMessage(const ::CenterOnMainPartyMemberMessage& message);
-    bool HandleMessage(const ::CenterOnObjectMessage& message);
-    bool HandleMessage(const ::CenterOnObjectUnderCursorMessage& message);
-    bool HandleMessage(const ::DisableObjectGlowMessage& message);
-    bool HandleMessage(const ::EnableObjectGlowMessage& message);
-    bool HandleMessage(const ::FocusCameraOnObject& message);
-    bool HandleMessage(const ::HideAllFloatiesMessage& message);
-    bool HandleMessage(const ::MoveCharacterToLocationMessage& message);
-    bool HandleMessage(const ::PerformAbilityMessage& message);
-    bool HandleMessage(const ::PerformAbilityOnPlayerMessage& message);
-    bool HandleMessage(const ::PerformAbilityOnSelectedTargetMessage& message);
-    bool HandleMessage(const ::PerformAbilityOnTargetUnderCursorMessage& message);
-    bool HandleMessage(const ::PerformDefaultActionOnTargetMessage& message);
-    bool HandleMessage(const ::PerformPrimaryActionOnTargetUnderCursorMessage& message);
-    bool HandleMessage(const ::PerformSecondaryActionOnTargetMessage& message);
-    bool HandleMessage(const ::PerformSecondaryActionOnTargetUnderCursorMessage& message);
-    bool HandleMessage(const ::PerformUseObjectMessage& message);
-    bool HandleMessage(const ::PreMoveCharacterToLocationMessage& message);
-    bool HandleMessage(const ::SelectHostileUnderCursorMessage& message);
-    bool HandleMessage(const ::SelectNextCharacterMessage& message);
-    bool HandleMessage(const ::SelectNextCreatureTargetMessage& message);
-    bool HandleMessage(const ::SelectNextHostileTargetMessage& message);
-    bool HandleMessage(const ::SelectNextUsableObjectMessage& message);
-    bool HandleMessage(const ::SelectPartyMemberIndexMessage& message);
-    bool HandleMessage(const ::SelectPartyMemberUnderCursorMessage& message);
-    bool HandleMessage(const ::SelectPreviousCharacterMessage& message);
-    bool HandleMessage(const ::SelectPreviousCreatureTargetMessage& message);
-    bool HandleMessage(const ::SelectPreviousHostileTargetMessage& message);
-    bool HandleMessage(const ::SelectPreviousUsableObjectMessage& message);
-    bool HandleMessage(const ::SetQuickslotMessage& message);
-    bool HandleMessage(const ::ShowAllFloatiesMessage& message);
-    bool HandleMessage(const ::ShowPartyPickerMessage& message);
-    bool HandleMessage(const ::TeleportPlayerMessage& message);
-    bool HandleMessage(const ::ToggleFullPartySelectMessage& message);
-    bool HandleMessage(const ::ToggleHoldPartyMessage& message);
-    bool HandleMessage(const ::ToggleRunWalkMessage& message);
-    bool HandleMessage(const ::ToggleTacticalCameraMessage& message);
-};
-class GameModeGUI {
-public:
-    bool HandleMessage(const ::AreaTransitionMessage& message);
-    bool HandleMessage(const ::ExitToStartMenuMessage& message);
-    bool HandleMessage(const ::FindAbilityChainsMessage& message);
-    bool HandleMessage(const ::GiftItemMessage& message);
-    bool HandleMessage(const ::PerformAbilityMessage& message);
-    bool HandleMessage(const ::ShowAllGuiLabelsMessage& message);
-    bool HandleMessage(const ::ShowPartyPickerMessage& message);
-};
-class GameModeMovie {
-public:
-    bool HandleMessage(const ::SkipMovieMessage& message);
 };
 class GameModePartyPicker {
 public:
@@ -573,11 +512,6 @@ public:
     bool HandleMessage(const ::SelectPartyMemberUnderCursorMessage& message);
     bool HandleMessage(const ::SubmitPartyChangesMessage& message);
     bool HandleMessage(const ::UnselectPartyMemberMessage& message);
-};
-class GameModePregame {
-public:
-    bool HandleMessage(const ::RefreshCreditEntriesMessage& message);
-    bool HandleMessage(const ::ShowCreditsMessage& message);
 };
 class Journal {
 public:

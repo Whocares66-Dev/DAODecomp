@@ -1,65 +1,27 @@
-// Candidate for 0x006DC160 GameModeMovie::RegisterHandler_SkipMovieMessage.
-
-// The legacy registry header has a class named Messages, not the message namespace.
-
 #include "MessageRegistry.h"
 #include "SkipMovieMessage.h"
-#include "Messages/Private/MessageHandler.h"
-// Retain the executable's specialization spelling in this translation unit.
-#define HandleMessage HandleMessage_SkipMovieMessage
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeMovie.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef HandleMessage
-
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-namespace Registration {
-typedef Messages::ClassInfo ClassInfo;
-// Access to the lazy type guard, absent from the public message declaration.
-struct GameMessageType : Messages::GameMessage {
-    struct GetType { static int s_guard; };
-};
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
-class GameModeMovie {
-public:
-    GameModeMovie(const GameModeMovie& other);
-    void RegisterHandler_SkipMovieMessage();
-    static ClassInfo s_classInfo;
-    struct StaticClassInfo { static int s_guard; };
-    char pad0[0x84];
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeMovie, SkipMovieMessage, &GameModeMovie::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeMovie::*Callback)(const SkipMovieMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeMovie::HandleMessage_SkipMovieMessage;
+}
 
 // FUNCTION: 0x006DC160
-void GameModeMovie::RegisterHandler_SkipMovieMessage() {
-    typedef Messages::Private::MemberFunctionMessageHandler<::GameModeMovie, SkipMovieMessage, &::GameModeMovie::HandleMessage_SkipMovieMessage> Handler;
-    Handler* h;
-    Handler* p = (Handler*)::operator new(0x10);
-    if (p != 0) {
-        p->Handler::MemberFunctionMessageHandler();
-        struct TargetValue { void* fn; int adj; } v;
-        bool (::GameModeMovie::*pm)(const SkipMovieMessage&) = &::GameModeMovie::HandleMessage_SkipMovieMessage;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        *(TargetValue*)&p->handlerFn = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+void GameModeMovie::RegisterHandler_SkipMovieMessage()
+{
+    Handler* h = new Handler();
     if ((SkipMovieMessage::GetType::s_guard & 1) == 0) {
-        SkipMovieMessage::GetType::s_guard |= 1;
-        if ((GameMessageType::GetType::s_guard & 1) == 0) {
-            GameMessageType::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipMovieMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeMovie::StaticClassInfo::s_guard & 1) == 0) {
-        GameModeMovie::StaticClassInfo::s_guard |= 1;
-        GameModeMovie::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((::MessageRegistry*)this)->Register((unsigned int*)&GameModeMovie::s_classInfo, (unsigned int*)&SkipMovieMessage::s_classInfo, (unsigned int)h);
-}
+        SkipMovieMessage::GetType::s_guard = SkipMovieMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SkipMovieMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SkipMovieMessage::s_classInfo, (unsigned int)h);
 }

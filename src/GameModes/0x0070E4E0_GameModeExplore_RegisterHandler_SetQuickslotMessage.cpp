@@ -1,62 +1,27 @@
-// Candidate for 0x0070E4E0 GameModeExplore::RegisterHandler_SetQuickslotMessage.
-
+#include "MessageRegistry.h"
 #include "SetQuickslotMessage.h"
-// Prefer the consolidated receiver declarations to the overload-only receiver views.
-#define GameMode HeaderGameMode
-#define GameModeExplore HeaderGameModeExplore
-#include <Messages/Private/MemberFunctionMessageHandler.h>
-#undef GameModeExplore
-#undef GameMode
-#include <Messages/Private/MessageHandler.h>
-#define DAOH_GCI_GUARD_T unsigned int
-#define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#include <GameModeExplore.h>
-#include "GameMode.h"
-inline Messages::Private::MessageHandler::MessageHandler() {}
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace Messages {
-class MessageRegistry {
-public:
-    void Register(ClassInfo* classInfoBase, ClassInfo* classInfo, void* handler);
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SetQuickslotMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const SetQuickslotMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SetQuickslotMessage);
 }
 
 // FUNCTION: 0x0070E4E0
 void GameModeExplore::RegisterHandler_SetQuickslotMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SetQuickslotMessage, &GameModeExplore::HandleMessage> Handler;
-    Handler* h = (Handler*)::operator new(0x10);
-    Handler* r;
-    if (h != 0)
-    {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SetQuickslotMessage;
-        struct TargetValue { void* fn; int adjustment; } value;
-        value.fn = *(void**)&pm;
-        value.adjustment = 0;
-        h->Handler::MemberFunctionMessageHandler();
-        *(TargetValue*)&h->handlerFn = value;
-        r = h;
-    }
-    else
-    {
-        r = 0;
-    }
-    h = r;
-    if ((SetQuickslotMessage::GetType::s_guard & 1) == 0)
-    {
-        SetQuickslotMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetQuickslotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0)
-    {
-        GameModeExplore::GetClassInfo::s_guard |= 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    Messages::MessageRegistry* reg = (Messages::MessageRegistry*)this;
-    reg->Register(&GameModeExplore::s_classInfo, &SetQuickslotMessage::s_classInfo, h);
+    Handler* h = new Handler();
+    if ((SetQuickslotMessage::GetType::s_guard & 1) == 0) {
+        SetQuickslotMessage::GetType::s_guard = SetQuickslotMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SetQuickslotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SetQuickslotMessage::s_classInfo, (unsigned int)h);
 }

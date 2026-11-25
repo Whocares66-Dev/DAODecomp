@@ -25,8 +25,9 @@ struct UseObjectMessage {
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BC60
-bool GameModeExplore::HandleMessage_PerformUseObjectMessage(UseObjectMessage* message)
+bool GameModeExplore::HandleMessage_PerformUseObjectMessage(const ::PerformUseObjectMessage& messageRef)
 {
+    UseObjectMessage* message = (UseObjectMessage*)&messageRef;
     g_clientExoApp->x->orders->UseObject(message->unk4, message->unk8, message->unkC);
     return true;
 }

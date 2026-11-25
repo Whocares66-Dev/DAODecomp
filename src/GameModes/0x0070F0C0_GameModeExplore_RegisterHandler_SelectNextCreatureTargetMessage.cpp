@@ -1,60 +1,27 @@
-// Candidate for 0x0070F0C0 GameModeExplore::RegisterHandler_SelectNextCreatureTargetMessage.
-
 #include "MessageRegistry.h"
 #include "SelectNextCreatureTargetMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-
-#include "GameMode.h"
-
-#define DAOH_GCI_GUARD_T int
-#define DAOH_STATIC_s_classInfo Messages::ClassInfo
-#include <GameModeExplore.h>
-
-// Function-local type initialization guards, separate from the message layout.
-extern int DAT_00C360D8;
-extern int DAT_00C1D264;
-#define SelectNextCreatureTargetMessage_GetType_guard DAT_00C360D8
-#define GameMessage_GetType_guard DAT_00C1D264
-
-class SelectNextCreatureHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B16548;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextCreatureTargetMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const SelectNextCreatureTargetMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage);
+}
 
 // FUNCTION: 0x0070F0C0
-void GameModeExplore::RegisterHandler_SelectNextCreatureTargetMessage() {
-    SelectNextCreatureHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeExplore::*pm)(void*) = &GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage;
-        SelectNextCreatureHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        SelectNextCreatureHandler* p = (SelectNextCreatureHandler*)mem;
-        p->vptr = &DAT_00B16548;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((SelectNextCreatureTargetMessage_GetType_guard & 1) == 0) {
-        SelectNextCreatureTargetMessage_GetType_guard = SelectNextCreatureTargetMessage_GetType_guard | 1;
-        if ((GameMessage_GetType_guard & 1) == 0) {
-            GameMessage_GetType_guard = GameMessage_GetType_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextCreatureTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::GetClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::GetClassInfo::s_guard = GameModeExplore::GetClassInfo::s_guard | 1;
-        GameModeExplore::s_classInfo.parent = (Messages::ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&SelectNextCreatureTargetMessage::s_classInfo, (unsigned int)h);
+void GameModeExplore::RegisterHandler_SelectNextCreatureTargetMessage()
+{
+    Handler* h = new Handler();
+    if ((SelectNextCreatureTargetMessage::GetType::s_guard & 1) == 0) {
+        SelectNextCreatureTargetMessage::GetType::s_guard = SelectNextCreatureTargetMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SelectNextCreatureTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SelectNextCreatureTargetMessage::s_classInfo, (unsigned int)h);
 }

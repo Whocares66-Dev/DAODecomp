@@ -27,8 +27,9 @@ public:
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070C100
-bool GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage(void* message)
+bool GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage(const ::CenterOnObjectUnderCursorMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     unsigned int id = cursorObject;
     g_clientExoApp->GetParty()->Select(id, false);
     CameraControllerExplore* cam = g_clientExoApp->gameModeController->cameraController;

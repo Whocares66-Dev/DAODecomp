@@ -12,8 +12,9 @@ public:
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070AAD0
-bool GameModeExplore::HandleMessage_ShowAllFloatiesMessage(void* message)
+bool GameModeExplore::HandleMessage_ShowAllFloatiesMessage(const ::ShowAllFloatiesMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     FloatyLayer* layer = FloatyLayer::Get();
     layer->unk15 = 0;
     return true;

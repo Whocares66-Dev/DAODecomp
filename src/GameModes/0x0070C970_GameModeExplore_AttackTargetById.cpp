@@ -4,7 +4,7 @@
 
 
 
-#include <GameModeExplore.h>
+#include <GameModeExplore_view.h>
 
 // FUNCTION: 0x0070C970
 int GameModeExplore::AttackTargetById(int id)

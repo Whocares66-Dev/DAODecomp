@@ -1,80 +1,27 @@
-#include "Messages/GameMessage.h"
-// Candidate for 0x0064D0F0 GameModePregame::RegisterHandler_ShowCreditsMessage.
-
 #include "MessageRegistry.h"
-// The handler header also carries minimal receiver declarations.
-#define GameMode HandlerGameMode
-#define GameModePregame HandlerGameModePregame
+#include "ShowCreditsMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModePregame.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Messages/Private/MessageHandler.h"
-#undef GameModePregame
-#undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-
-using Messages::ClassInfo;
-
-namespace Messages {
-struct ShowCreditsMessage {
-    static ClassInfo s_classInfo;
-    struct GetType {
-        static int s_guard;
-    };
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, ShowCreditsMessage, &GameModePregame::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModePregame::*Callback)(const ShowCreditsMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModePregame::HandleMessage_ShowCreditsMessage;
 }
-
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
-
-class GameModePregame : public GameMode {
-public:
-    GameModePregame(const GameModePregame& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual ~GameModePregame();
-    bool HandleMessage(const Messages::ShowCreditsMessage& msg);
-    bool HandleMessage_ShowCreditsMessage(const Messages::ShowCreditsMessage& msg);
-    void RegisterHandler_ShowCreditsMessage();
-    char pad0[0x84 - 4];
-    int field84;
-    int field88;
-    static ClassInfo s_classInfo;
-    struct StaticClassInfo {
-        static int s_guard;
-    };
-};
 
 // FUNCTION: 0x0064D0F0
 void GameModePregame::RegisterHandler_ShowCreditsMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, Messages::ShowCreditsMessage, &GameModePregame::HandleMessage> Handler;
-    Handler* p = (Handler*)::operator new(0x10);
-    Handler* h;
-    if (p != 0) {
-        p->Handler::MemberFunctionMessageHandler();
-        bool (GameModePregame::*pm)(const Messages::ShowCreditsMessage&) = &GameModePregame::HandleMessage_ShowCreditsMessage;
-        struct HandlerTarget { void* fn; int adj; } v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        *(HandlerTarget*)&p->handlerFn = v;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((Messages::ShowCreditsMessage::GetType::s_guard & 1) == 0) {
-        Messages::ShowCreditsMessage::GetType::s_guard |= 1;
+    Handler* h = new Handler();
+    if ((ShowCreditsMessage::GetType::s_guard & 1) == 0) {
+        ShowCreditsMessage::GetType::s_guard = ShowCreditsMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        Messages::ShowCreditsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModePregame::StaticClassInfo::s_guard & 1) == 0) {
-        GameModePregame::StaticClassInfo::s_guard |= 1;
-        GameModePregame::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePregame::s_classInfo, (unsigned int*)&Messages::ShowCreditsMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ShowCreditsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ShowCreditsMessage::s_classInfo, (unsigned int)h);
 }

@@ -1,64 +1,27 @@
-// Candidate for 0x00718B80 GameModeGUI::RegisterHandler_PerformAbilityMessage.
+#include "MessageRegistry.h"
+#include "PerformAbilityMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeGUI.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-#include "PerformAbilityMessage.h"  // verified class header (tools/adopt.py)
-
-typedef Messages::ClassInfo ClassInfo;
-
-extern int DAT_00C360C4; // PerformAbilityMessage::GetType initialization guard
-extern int DAT_00C1D264; // Messages::GameMessage::GetType initialization guard
-
-#include "GameMode.h"
-
-class GameModeGUI {
-public:
-    static ClassInfo s_classInfo;
-    struct StaticClassInfo {
-        static int s_guard;
-    };
-    bool HandleMessage_PerformAbilityMessage(void* message);
-    void RegisterHandler_PerformAbilityMessage();
-};
-
-class PerformAbilityHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B171F0;
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, PerformAbilityMessage, &GameModeGUI::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeGUI::*Callback)(const PerformAbilityMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeGUI::HandleMessage_PerformAbilityMessage;
+}
 
 // FUNCTION: 0x00718B80
-void GameModeGUI::RegisterHandler_PerformAbilityMessage() {
-    PerformAbilityHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModeGUI::*pm)(void*) = &GameModeGUI::HandleMessage_PerformAbilityMessage;
-        PerformAbilityHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        PerformAbilityHandler* p = (PerformAbilityHandler*)mem;
-        p->vptr = &DAT_00B171F0;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C360C4 & 1) == 0) {
-        DAT_00C360C4 = DAT_00C360C4 | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeGUI::StaticClassInfo::s_guard & 1) == 0) {
-        GameModeGUI::StaticClassInfo::s_guard = GameModeGUI::StaticClassInfo::s_guard | 1;
-        GameModeGUI::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeGUI::s_classInfo, (unsigned int*)&PerformAbilityMessage::s_classInfo, (unsigned int)h);
+void GameModeGUI::RegisterHandler_PerformAbilityMessage()
+{
+    Handler* h = new Handler();
+    if ((PerformAbilityMessage::GetType::s_guard & 1) == 0) {
+        PerformAbilityMessage::GetType::s_guard = PerformAbilityMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        PerformAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&PerformAbilityMessage::s_classInfo, (unsigned int)h);
 }

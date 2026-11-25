@@ -19,8 +19,9 @@ public:
 #include <GameModeExplore.h>
 
 // FUNCTION: 0x0070BD70
-bool GameModeExplore::HandleMessage_CameraZoomInMessage(void* message)
+bool GameModeExplore::HandleMessage_CameraZoomInMessage(const ::CameraZoomInMessage& messageRef)
 {
+    void* message = (void*)&messageRef;
     g_clientExoApp->gameModeController->cameraController->AddWheelZoomIn();
     return true;
 }

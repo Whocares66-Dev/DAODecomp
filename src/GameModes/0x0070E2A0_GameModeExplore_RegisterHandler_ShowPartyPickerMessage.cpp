@@ -1,66 +1,28 @@
-#include "Messages/GameMessage.h"
-// Candidate for 0x0070E2A0 GameModeExplore::RegisterHandler_ShowPartyPickerMessage.
-
 #include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
-// The template header also supplies minimal receiver declarations; keep these
-// separate from the receiver declarations carrying registration metadata below.
-#define GameMode TemplateGameMode
-#define GameModeExplore TemplateGameModeExplore
+#include "ShowPartyPickerMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
+#include "GameMode.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameModeExplore
-#undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-
-using Messages::ClassInfo;
-
-namespace Messages {
-struct ShowPartyPickerMessage {
-    static ClassInfo s_classInfo;
-    struct GetType { static int s_guard; };
-};
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowPartyPickerMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeExplore::*Callback)(const ShowPartyPickerMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameMode::HandleMessage_ShowPartyPickerMessage);
 }
-
-#include "GameMode.h"
-
-class GameModeExplore : public GameMode {
-public:
-    bool HandleMessage(const Messages::ShowPartyPickerMessage& msg);
-    void RegisterHandler_ShowPartyPickerMessage();
-    static ClassInfo s_classInfo;
-    struct StaticClassInfo { static int s_guard; };
-};
 
 // FUNCTION: 0x0070E2A0
 void GameModeExplore::RegisterHandler_ShowPartyPickerMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Messages::ShowPartyPickerMessage, &GameModeExplore::HandleMessage> Handler;
-    Handler* p = (Handler*)::operator new(0x10);
-    Handler* h;
-    if (p != 0) {
-        p->Handler::MemberFunctionMessageHandler();
-        bool (GameMode::*pm)(void*) = &GameMode::HandleMessage_ShowPartyPickerMessage;
-        struct HandlerTarget { void* fn; int adj; } v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        *(HandlerTarget*)&p->handlerFn = v;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((Messages::ShowPartyPickerMessage::GetType::s_guard & 1) == 0) {
-        Messages::ShowPartyPickerMessage::GetType::s_guard |= 1;
+    Handler* h = new Handler();
+    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0) {
+        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        Messages::ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModeExplore::StaticClassInfo::s_guard & 1) == 0) {
-        GameModeExplore::StaticClassInfo::s_guard |= 1;
-        GameModeExplore::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeExplore::s_classInfo, (unsigned int*)&Messages::ShowPartyPickerMessage::s_classInfo, (unsigned int)h);
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&ShowPartyPickerMessage::s_classInfo, (unsigned int)h);
 }

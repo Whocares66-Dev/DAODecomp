@@ -1,58 +1,27 @@
-#include "Messages/Observer.h"
-#include "SelectPreviousCharacterMessage.h"
 #include "MessageRegistry.h"
-// The handler header supplies overload sets but not the registration members.
-#define GameMode GameModeOverloads
-#define GameModeExplore GameModeExploreOverloads
+#include "SelectPreviousCharacterMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeExplore.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#undef GameModeExplore
-#undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-
-#include "GameMode.h"
-class GameModeExplore : public GameMode, public Messages::Observer {
-public:
-    bool HandleMessage(const SelectPreviousCharacterMessage&);
-    bool ForwardMessageToParty(const SelectPreviousCharacterMessage&);
-    static Messages::ClassInfo s_classInfo;
-    struct StaticClassInfo { static unsigned int s_guard; };
-    void RegisterHandler_SelectPreviousCharacterMessage();
-};
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore,
-    SelectPreviousCharacterMessage, &GameModeExplore::HandleMessage> PreviousHandler;
-
-template<> inline PreviousHandler::MemberFunctionMessageHandler()
-{
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousCharacterMessage, &GameModeExplore::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeExplore::*Callback)(const SelectPreviousCharacterMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeExplore::ForwardMessageToParty;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
 }
 
 // FUNCTION: 0x0070DAC0
 void GameModeExplore::RegisterHandler_SelectPreviousCharacterMessage()
 {
-    typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore,
-        SelectPreviousCharacterMessage, &GameModeExplore::HandleMessage> Handler;
-    Handler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        h = new (mem) Handler();
-    } else {
-        h = 0;
-    }
-    if (!(SelectPreviousCharacterMessage::GetType::s_guard & 1)) {
-        SelectPreviousCharacterMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1)) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (!(StaticClassInfo::s_guard & 1)) {
-        StaticClassInfo::s_guard |= 1;
-        s_classInfo.parent = GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&s_classInfo,
+    Handler* h = new Handler();
+    if ((SelectPreviousCharacterMessage::GetType::s_guard & 1) == 0) {
+        SelectPreviousCharacterMessage::GetType::s_guard = SelectPreviousCharacterMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&SelectPreviousCharacterMessage::s_classInfo, (unsigned int)h);
 }
