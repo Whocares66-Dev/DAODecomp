@@ -50,6 +50,7 @@ public:
     int StackPopCells(int count);                                   // 0x00A2F780
     int StackPopCommand(CVirtualMachineScript** out);               // 0x00A2FD10
     void DeleteScript(CVirtualMachineScript* script);               // 0x00A30190
+    int RunScriptChunk(int* pc, void* code, int codeSize, int* extra);  // 0x00A301B0
     int RunLoadedScript(int param, char keep);                      // 0x00A31D00
     int RunScript(ECBase::ECString* script, int id, int valid, int eventType);  // 0x00A31E70
     int RunScriptSituation(void** savedScript, int a, int b);       // 0x00A320B0
