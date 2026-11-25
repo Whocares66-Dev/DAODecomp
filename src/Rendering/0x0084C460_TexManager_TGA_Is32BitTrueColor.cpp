@@ -1,12 +1,12 @@
 // Candidate for 0x0084C460 TexManager::TGA::Is32BitTrueColor.
 
 namespace TexManager {
-struct TGA {
-    static bool __cdecl IsRLETrueColor(const void* header);
-    static bool __cdecl Is24BitTrueColor(const void* header);
-    static bool __cdecl Is32BitTrueColor(const void* header);
-    static const void* __cdecl GetFormatInfo(const void* header);
-};
+namespace TGA {
+bool __cdecl IsRLETrueColor(const void* header);
+bool __cdecl Is24BitTrueColor(const void* header);
+bool __cdecl Is32BitTrueColor(const void* header);
+const void* __cdecl GetFormatInfo(const void* header);
+}
 }
 
 // FUNCTION: 0x0084C460

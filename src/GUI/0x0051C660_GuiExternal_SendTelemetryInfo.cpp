@@ -11,10 +11,9 @@ public:
 #include "EclipseGame.h"
 
 
-class Endian {
-public:
-    static void SwapUInt32(unsigned int* v);
-};
+namespace Endian {
+void SwapUInt32(unsigned int* v);
+}
 
 struct TelemetryInfo {
     int pad0[2];
@@ -25,10 +24,9 @@ struct TelemetryInfo {
     const char* c;      // +0x28
 };
 
-class GuiExternal {
-public:
-    static void SendTelemetryInfo(int p1, TelemetryInfo* info, int mode);
-};
+namespace GuiExternal {
+void SendTelemetryInfo(int p1, TelemetryInfo* info, int mode);
+}
 
 // FUNCTION: 0x0051C660
 void GuiExternal::SendTelemetryInfo(int p1, TelemetryInfo* info, int mode)

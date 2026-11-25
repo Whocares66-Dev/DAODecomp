@@ -55,10 +55,9 @@ public:
     SmartData::Attribute<int> guiType;
 };
 
-class GuiAbilityRecords {
-public:
-    static Ability* Find(unsigned int abilityId);
-};
+namespace GuiAbilityRecords {
+Ability* Find(unsigned int abilityId);
+}
 
 class Alert {
 public:

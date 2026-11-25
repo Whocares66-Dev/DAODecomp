@@ -68,10 +68,9 @@ __forceinline int ResolveAbilityName(const char* name) {
     return ResolveAbility(SmartData::TokenPath(name, 0x2e));
 }
 
-class GuiExternal {
-public:
-    static void GetAbilityAttributes(GuiMovie* movie, const TokenInfo* info);
-};
+namespace GuiExternal {
+void GetAbilityAttributes(GuiMovie* movie, const TokenInfo* info);
+}
 
 // FUNCTION: 0x00714570
 void GuiExternal::GetAbilityAttributes(GuiMovie* movie, const TokenInfo* info) {

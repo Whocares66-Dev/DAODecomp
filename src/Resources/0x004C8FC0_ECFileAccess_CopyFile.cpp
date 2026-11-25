@@ -12,10 +12,9 @@ struct wstring {
 };
 }
 
-class ECFileAccess {
-public:
-    static bool CopyFile(const std::wstring& source, const std::wstring& destination, bool failIfExists);
-};
+namespace ECFileAccess {
+bool CopyFile(const std::wstring& source, const std::wstring& destination, bool failIfExists);
+}
 
 // FUNCTION: 0x004C8FC0
 bool ECFileAccess::CopyFile(const std::wstring& source, const std::wstring& destination, bool failIfExists) {

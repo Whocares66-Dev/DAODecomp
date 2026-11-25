@@ -17,10 +17,9 @@ public:
     bool FindChild(volatile unsigned int offset, void** child);
 };
 }
-class TlkString {
-public:
-    static LocString ReadFromStruct(Gff4::Block* reader, volatile unsigned int offset);
-};
+namespace TlkString {
+LocString ReadFromStruct(Gff4::Block* reader, volatile unsigned int offset);
+}
 // FUNCTION: 0x0062ED60
 LocString TlkString::ReadFromStruct(Gff4::Block* reader, volatile unsigned int offset)
 {

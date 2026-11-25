@@ -113,10 +113,9 @@ public:
     GPtr<GFxMovieView> GetMovieView();
 };
 
-class GuiExternal {
-public:
-    static void GetNumber(GuiMovie* movie, const GFxValue* args, int argc);
-};
+namespace GuiExternal {
+void GetNumber(GuiMovie* movie, const GFxValue* args, int argc);
+}
 
 // FUNCTION: 0x0051CFD0
 void GuiExternal::GetNumber(GuiMovie* movie, const GFxValue* args, int argc) {

@@ -19,11 +19,10 @@ class Messages {
 public:
     static bool Send(void*, void*);
 };
-class GuiExternal {
-public:
-    static std::pair<void*, Message*> BuildSendMessage(const GFxValue*, unsigned);
-    static void SendMessage(GuiMovie*, const GFxValue*, unsigned);
-};
+namespace GuiExternal {
+std::pair<void*, Message*> BuildSendMessage(const GFxValue*, unsigned);
+void SendMessage(GuiMovie*, const GFxValue*, unsigned);
+}
 // FUNCTION: 0x0051C800
 void GuiExternal::SendMessage(GuiMovie* movie, const GFxValue* args, unsigned count)
 {

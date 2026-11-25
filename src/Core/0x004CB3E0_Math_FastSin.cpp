@@ -1,7 +1,6 @@
-class Math {
-public:
-    static float __cdecl FastSin(float x);
-};
+namespace Math {
+float __cdecl FastSin(float x);
+}
 
 // FUNCTION: 0x004CB3E0
 float __cdecl Math::FastSin(float x)

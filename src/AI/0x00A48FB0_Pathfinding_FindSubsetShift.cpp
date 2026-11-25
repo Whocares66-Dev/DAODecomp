@@ -1,7 +1,6 @@
-class Pathfinding {
-public:
-    static bool __stdcall FindSubsetShift(unsigned int count, int rows, int columns, int* outShift);
-};
+namespace Pathfinding {
+bool __stdcall FindSubsetShift(unsigned int count, int rows, int columns, int* outShift);
+}
 
 // FUNCTION: 0x00A48FB0
 bool __stdcall Pathfinding::FindSubsetShift(unsigned int count, int rows, int columns, int* outShift)

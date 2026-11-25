@@ -21,10 +21,9 @@ extern CVirtualMachine* g_pVirtualMachine;
 
 
 
-class SpellRimSlots {
-public:
-    static void OnScriptEvent(void* event);
-};
+namespace SpellRimSlots {
+void OnScriptEvent(void* event);
+}
 
 #include "CCArea.h"
 

@@ -55,10 +55,9 @@ public:
     SmartData::Attribute guiType;
 };
 
-class GuiAbilityRecords {
-public:
-    static GuiAbilityRecord* Find(unsigned int id);
-};
+namespace GuiAbilityRecords {
+GuiAbilityRecord* Find(unsigned int id);
+}
 
 typedef ECBase::ECDynArray<unsigned int> AbilityList;
 

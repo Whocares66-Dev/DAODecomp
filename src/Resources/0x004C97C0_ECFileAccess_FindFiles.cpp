@@ -13,11 +13,10 @@ struct wstring {
 template<class T> class vector { public: void FUN_004C93E0(const T&); void FUN_004C9550(); };
 }
 namespace ECBase { class ECString { public: std::wstring text; void Assign(const wchar_t*); }; }
-class ECFileAccess {
-public:
- struct DirectoryEntry { std::wstring name; int unk1C; unsigned __int64 unk20; unsigned unk28; bool unk2C; DirectoryEntry() : unk20(0), unk28(0), unk2C(false) {} };
- static bool FindFiles(const std::wstring&, const std::wstring&, std::vector<DirectoryEntry>&, bool);
-};
+namespace ECFileAccess {
+struct DirectoryEntry { std::wstring name; int unk1C; unsigned __int64 unk20; unsigned unk28; bool unk2C; DirectoryEntry() : unk20(0), unk28(0), unk2C(false) {} };
+bool FindFiles(const std::wstring&, const std::wstring&, std::vector<DirectoryEntry>&, bool);
+}
 // FUNCTION: 0x004C97C0
 bool ECFileAccess::FindFiles(const std::wstring& path, const std::wstring& pattern, std::vector<DirectoryEntry>& files, bool sort)
 {

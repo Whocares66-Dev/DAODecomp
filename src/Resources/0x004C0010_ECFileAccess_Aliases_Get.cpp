@@ -10,10 +10,9 @@ public:
 extern Stub::Services* g_services;
 
 namespace ECFileAccess {
-class Aliases {
-public:
-    static unsigned int Get();
-};
+namespace Aliases {
+unsigned int Get();
+}
 }
 
 // FUNCTION: 0x004C0010

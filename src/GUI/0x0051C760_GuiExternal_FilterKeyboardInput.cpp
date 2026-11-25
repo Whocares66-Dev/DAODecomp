@@ -23,10 +23,9 @@ struct NameHolder {
     NameHolder(const char* n) : s(n) {}
 };
 
-class GuiExternal {
-public:
-    static void FilterKeyboardInput(int unused, KeyInput* input, int flag);
-};
+namespace GuiExternal {
+void FilterKeyboardInput(int unused, KeyInput* input, int flag);
+}
 
 // FUNCTION: 0x0051C760
 void GuiExternal::FilterKeyboardInput(int unused, KeyInput* input, int flag)

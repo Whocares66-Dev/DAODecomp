@@ -14,9 +14,9 @@ struct TGAFmt {
     int srcBpp;
     int dstBpp;
 };
-struct TGA {
-    static void* __cdecl DecodeRLE(const void* pixels, const void* header, const void* format);
-};
+namespace TGA {
+void* __cdecl DecodeRLE(const void* pixels, const void* header, const void* format);
+}
 }
 
 // FUNCTION: 0x0084C220

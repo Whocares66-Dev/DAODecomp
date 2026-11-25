@@ -2,10 +2,9 @@ namespace Data {
 class StructAccessor;
 }
 
-class TlkString {
-public:
-    static void * __cdecl ReadFromStruct(void *out, void *reader, int offset);
-};
+namespace TlkString {
+void * __cdecl ReadFromStruct(void *out, void *reader, int offset);
+}
 
 namespace Data {
 class StructAccessor {

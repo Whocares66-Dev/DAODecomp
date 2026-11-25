@@ -18,11 +18,10 @@ public:
     void QueuePlayerCommand(int a, int b, int c);
 };
 
-class Orders {
-public:
-    static void OrderReceived(CCObject* param_1, unsigned param_2);
-    static void __stdcall Attack(int targetId, void* target);
-};
+namespace Orders {
+void OrderReceived(CCObject* param_1, unsigned param_2);
+void __stdcall Attack(int targetId, void* target);
+}
 
 // FUNCTION: 0x007F6410
 void __stdcall Orders::Attack(int targetId, void* target)

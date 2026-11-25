@@ -1,7 +1,6 @@
-class Math {
-public:
-    static float __cdecl Clamp(float value, float maximum, float minimum);
-};
+namespace Math {
+float __cdecl Clamp(float value, float maximum, float minimum);
+}
 
 #define MAXM(a, b) (((a) > (b)) ? (a) : (b))
 #define MINM(a, b) (((a) < (b)) ? (a) : (b))

@@ -12,12 +12,8 @@ struct KeyEvent {
 
 }
 
-namespace Eclipse {
-class PlatformWin32 {
-public:
-    void QueueKeyEvent(unsigned int vk, int lParam, bool isPress);
-};
-}
+#include "Eclipse/PlatformWin32.h"
+
 
 // FUNCTION: 0x00414860
 void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isPress)

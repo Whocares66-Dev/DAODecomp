@@ -1,9 +1,8 @@
 #include "ECBase/ECString.h"
 
 
-class ResourceArray {
-public:
-    struct Entry {
+namespace ResourceArray {
+struct Entry {
         ECBase::ECString name;
         int unk1C;
         int unk20;
@@ -19,8 +18,8 @@ public:
         unsigned char unk3D;
         char pad3E[2];
     };
-    static Entry* Copy(Entry* first, Entry* last, Entry* dest);
-};
+Entry* Copy(Entry* first, Entry* last, Entry* dest);
+}
 
 // FUNCTION: 0x004CC4A0
 ResourceArray::Entry* ResourceArray::Copy(Entry* first, Entry* last, Entry* dest)

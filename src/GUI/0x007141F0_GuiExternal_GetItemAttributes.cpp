@@ -100,10 +100,9 @@ struct GuiItemRef {
     double value;
 };
 
-class GuiExternal {
-public:
-    static void GetItemAttributes(GuiMovie* movie, const GuiItemRef* ref);
-};
+namespace GuiExternal {
+void GetItemAttributes(GuiMovie* movie, const GuiItemRef* ref);
+}
 
 template <class T>
 __forceinline static T* At(void* base, int off) {

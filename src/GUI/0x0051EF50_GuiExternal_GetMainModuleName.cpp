@@ -107,10 +107,9 @@ struct GuiItemRef {
     double value;
 };
 
-class GuiExternal {
-public:
-    static void GetMainModuleName(GuiMovie* movie, const GuiItemRef* ref, unsigned int flag);
-};
+namespace GuiExternal {
+void GetMainModuleName(GuiMovie* movie, const GuiItemRef* ref, unsigned int flag);
+}
 
 __forceinline void SetMovieValue(GuiMovie* movie, const GFxValue& value) { movie->GetMovieView().p->SetValue(value); }
 // FUNCTION: 0x0051EF50

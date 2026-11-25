@@ -1,7 +1,6 @@
-class RimRefCount {
-public:
-    static void __cdecl Release(void *name);
-};
+namespace RimRefCount {
+void __cdecl Release(void *name);
+}
 
 namespace FormPackage {
 extern char s_slots[1];
@@ -9,10 +8,9 @@ extern char s_slots[1];
 
 extern char DAT_00c06408[];
 
-class SpellRimSlots {
-public:
-    static void __cdecl ReleaseById(unsigned int id);
-};
+namespace SpellRimSlots {
+void __cdecl ReleaseById(unsigned int id);
+}
 
 // FUNCTION: 0x00706EF0
 void __cdecl SpellRimSlots::ReleaseById(unsigned int id)

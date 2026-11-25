@@ -1,10 +1,9 @@
 #include "ECBase/ECString.h"
 #include <sstream>
 
-class Convert {
-public:
-    static void Uint16ToString(unsigned short* value, ECBase::ECString* outString);
-};
+namespace Convert {
+void Uint16ToString(unsigned short* value, ECBase::ECString* outString);
+}
 
 // FUNCTION: 0x006F4E40
 void Convert::Uint16ToString(unsigned short* value, ECBase::ECString* outString) {

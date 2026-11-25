@@ -1,9 +1,9 @@
 #include <string.h>
 
 namespace TexManager {
-struct TGA {
-    static bool __cdecl IsRLETrueColor(const void* header);
-};
+namespace TGA {
+bool __cdecl IsRLETrueColor(const void* header);
+}
 }
 
 // FUNCTION: 0x0084C010

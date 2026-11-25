@@ -7,9 +7,8 @@ template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(con
 
 
 
-class ResourceArray {
-public:
-    struct Entry {
+namespace ResourceArray {
+struct Entry {
         std::wstring name;
         int unk1C;
         int unk20;
@@ -39,8 +38,8 @@ public:
             unk3D = o.unk3D;
         }
     };
-    static Entry* CopyToNew(Entry* first, Entry* last, Entry* dest);
-};
+Entry* CopyToNew(Entry* first, Entry* last, Entry* dest);
+}
 
 // FUNCTION: 0x004CCDF0
 ResourceArray::Entry* ResourceArray::CopyToNew(Entry* first, Entry* last, Entry* dest)

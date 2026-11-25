@@ -1,9 +1,8 @@
 #include <math.h>
 
-class Pathfinding {
-public:
-    static float __stdcall OctileDistance2D(float* a, float* b);
-};
+namespace Pathfinding {
+float __stdcall OctileDistance2D(float* a, float* b);
+}
 
 // FUNCTION: 0x00A4C090
 float __stdcall Pathfinding::OctileDistance2D(float* a, float* b)

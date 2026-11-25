@@ -3,10 +3,9 @@
 
 #include "ECBase/ECString.h"
 class Creature;
-class Audio {
-public:
-    static unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
-};
+namespace Audio {
+unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
+}
 
 #include "CAppearance.h"
 

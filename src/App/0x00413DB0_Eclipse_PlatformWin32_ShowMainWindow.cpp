@@ -9,7 +9,7 @@ class PlatformWin32 : public IPlatform {
 public:
     virtual ~PlatformWin32();
     virtual bool IsWindowActive();
-    virtual void CreateMainWindow();
+    virtual bool CreateMainWindow();
     virtual bool DestroyMainWindow();
     virtual void* vf10();
     virtual void CreateSplashScreen();
@@ -22,12 +22,12 @@ public:
     virtual void UnclipCursor();
     virtual void HoldCursor();
     virtual void ReleaseCursor();
-    virtual void SetCursorByName();
+    virtual void SetCursorByName(ECBase::ECString* name);
     virtual bool GetCursorEdge(int* out);
     virtual void SetCursorClientPosition(int x, int y);
     virtual void ApplyPendingDisplayMode();
     virtual void* GetClientRect(int* out);
-    virtual void SetPendingDisplayMode(int a, int b, bool windowed);
+    virtual bool SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual void InitializePhysics();
     virtual ECBase::ECString GetExecutableVersion();
