@@ -5,12 +5,29 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-class NodeVector;
 namespace Gff4 { class FlatFile; }
 
 namespace Animation {
 class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase {
 public:
+    // A tree node: 0x4C bytes (the element stride of NodeVector::At 0x00816BA0, imul 0x4C; the default element s_default
+    // holds two empty wstrings, 0x00C39780). Its members are not read here.
+    struct Node {
+        Node();  // 0x00816AD0
+        Node(const Node& other);  // 0x008169F0
+        ~Node();
+        char bytes[0x4C];
+    };
+    // std::vector<Node>: 0x10 bytes, the spacing of the two vectors at +0x8 and +0x18 in the constructor 0x00817AA0
+    // (the constructor 0x00817A00 zeroes +4..+0xC of the vector)
+    class NodeVector : public std::vector<Node> {
+    public:
+        NodeVector(unsigned int count);  // 0x00817A00
+        void* At(unsigned int i);  // 0x00816BA0
+        Node* Back();  // 0x00816FE0
+        void PushBack(const Node& node);  // 0x00817960
+        void Resize(unsigned int count);  // 0x00817A70
+    };
     virtual void LinkParents();  // new slot 7, 0x00816DA0
     virtual ~AnimationTreeBuilder();  // override slot 0, 0x00817940
     virtual void StartElement(unsigned short* name, unsigned short** attrs);  // override slot 1, 0x00817B40
@@ -21,8 +38,8 @@ public:
     void ParseAttributes(unsigned short** attrs);  // 0x00817120
     bool WriteGff(void** outData, unsigned int* outSize, unsigned int platform);  // 0x008183A0
 
-    char nodesA[16];  // +0x8
-    char nodesB[16];  // +0x18, type NodeVector has no real header yet: bytes
+    NodeVector nodesA;  // +0x8
+    NodeVector nodesB;  // +0x18
     std::vector<void*> ptrs;  // +0x28
     std::wstring text;  // +0x38
     int unk54;  // +0x54

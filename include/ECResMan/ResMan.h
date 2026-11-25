@@ -46,8 +46,7 @@ public:
     Multithreading::Mutex lockMutex;  // +0x5C: constructor 0x004CB280 (0x004C78C9); Lock 0x004C5390 locks it
     char makerMap[0x10];  // +0x7C: std::map head (_Buynode 0x0051F0D0, head +4, size +8 = 0, +0x10 = 0), 0x004C78D6..0x004C7900
     char pad8C[4];  // +0x8C
-    char rimMap[0x28];  // +0x90: RimMap, constructor 0x004C77F0 with ecx = this+0x90 (0x004C792E)
-    char padB8[0x30];  // +0xB8: not touched by the constructor
+    char rimMap[0x58];  // +0x90: ECResMan::RimMap, constructor 0x004C77F0 with ecx = this+0x90 (0x004C792E); 0x58 is the distance to rimMutex at +0xE8
     Multithreading::Mutex rimMutex;  // +0xE8: constructor 0x004CB280 (0x004C794C); GetRimLoadState 0x004C5FF2 locks it
     void* sourcesOut;  // +0x108: zeroed at 0x004C795F; RescanDirectorySources 0x004C6965 tests it
     Multithreading::Mutex mutex;  // +0x10C: constructor 0x004CB280 (0x004C7965); RescanDirectorySources 0x004C6948
