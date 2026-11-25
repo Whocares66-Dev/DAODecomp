@@ -1,6 +1,7 @@
 #pragma once
 #include "SmartData/MemberIteratorImpl.h"
 #include "GUI/GUICommunityFeatures.h"  // GUICommunityFeatures::tagFilterData is nested
+#include "ItemLocation.h"
 #include "GUI/GUIPaperdoll.h"  // GUIPaperdoll::CharData is nested
 
 
@@ -50,13 +51,13 @@ class TournamentScoreboardEntry;
 
 }
 
-class ItemLocation {
-public:
-    void* GetItemAttributeByIndex(int index);
-    int GetItemCount();
-};
 class FilteredGroupedItemView {
 public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
     int GetEntryCount();
     void* GetEntry(int index);
 };
