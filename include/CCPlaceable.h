@@ -10,6 +10,12 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
+#ifdef GetClassInfo
+#undef GetClassInfo  // windows.h macros: they would rename the GetClassInfo/RegisterClass overrides (to ...A) and add two slots
+#endif
+#ifdef RegisterClass
+#undef RegisterClass
+#endif
 
 class CResGFF;
 class CCCreature;

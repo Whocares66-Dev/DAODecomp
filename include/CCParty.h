@@ -9,6 +9,12 @@
 #include "ECBase/ECString.h"
 #include "DefaultSet.h"
 #include "SmartData/Attribute.h"
+#ifdef GetClassInfo
+#undef GetClassInfo  // windows.h macros: they would rename the GetClassInfo/RegisterClass overrides (to ...A) and add two slots
+#endif
+#ifdef RegisterClass
+#undef RegisterClass
+#endif
 
 class CCCreature;
 class CCArea;

@@ -7,6 +7,12 @@
 #include "GameMode.h"
 #include <string>
 #include <stddef.h>
+#ifdef GetClassInfo
+#undef GetClassInfo  // windows.h macros: they would rename the GetClassInfo/RegisterClass overrides (to ...A) and add two slots
+#endif
+#ifdef RegisterClass
+#undef RegisterClass
+#endif
 class AimRecord; class AttackTargetInfo; class FocusCameraOnObjectMessage; class GameObject; class PerformAbilityMessage; class UseObjectMessage; class Vector4f;
 namespace ECBase { class ECString; }
 namespace Messages { class ClassInfo; }
