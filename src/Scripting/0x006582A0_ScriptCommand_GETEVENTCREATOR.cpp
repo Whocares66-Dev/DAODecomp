@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class EngineObj {
@@ -7,25 +9,14 @@ public:
     int unk24;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, EngineObj** out);
-    int StackPushObject(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETEVENTCREATOR(int, int);
-};
 
 // FUNCTION: 0x006582A0
 int ScriptCommand::GETEVENTCREATOR(int, int)
 {
     EngineObj* obj = 0;
     int id = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, &obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
         return 0xfffffd81;
     if (obj != 0)
         id = obj->unk24;

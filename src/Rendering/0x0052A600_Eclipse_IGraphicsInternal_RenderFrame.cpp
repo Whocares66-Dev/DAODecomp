@@ -66,93 +66,7 @@ namespace Graphics {
 void __cdecl SelectRenderThreadDriver(bool threaded);
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void EnableGameRendering();
-    virtual void StartRenderer();
-    virtual void ChangeDisplayMode();
-    virtual void StopRenderer();
-    virtual void DestroyRegisteredObjects();
-    virtual void ApplyLightQuality();
-    virtual void AddFrameBufferEffect(void* effect);
-    virtual void RemoveFrameBufferEffect(void* effect);
-    virtual void SetCurrentScene(void* scene);
-    virtual void* GetCurrentScene();
-    virtual void SetPlayerPosition();
-    virtual void* CreateSceneCamera(void* name);
-    virtual void vf30();
-    virtual void* CreateScene();
-    virtual void DestroyScene(void* scene);
-    virtual int GetFrequency();
-    virtual void vf40();
-    virtual void SetWindowSize(int width, int height);
-    virtual bool IsFullScreen();
-    virtual void RequestRendererReload();
-    virtual void UpdateFrame();
-    virtual void RenderFrame(bool present);
-    virtual void EndFrame(bool present);
-    virtual void PresentRect();
-    virtual void vf60();
-    virtual void AdvanceApplicationTime(float dt);
-    virtual void SetSceneTime(double time);
-    virtual void SetApplicationTimePaused(bool paused);
-    virtual void RegisterObject();
-    virtual void UnregisterObject();
-    virtual void CreateDebugBox();
-    virtual void CreateDebugMesh();
-    virtual void CreateModelNode();
-    virtual void CreateModelNodeFromNames();
-    virtual void* CreateModelNode(void* name, void* a2, void* a3, int a4, int a5, int a6);
-    virtual void RequestScreenshot();
-    virtual void SaveScreenshots();
-    virtual void SetScreenshotSequence();
-    virtual void SetWorldVisible();
-    virtual void SetShadowsEnabled();
-    virtual void SetFlag_BF7B74(bool value);
-    virtual void SetSimplePixelShaders(bool value);
-    virtual void SetFrameEffectsEnabled();
-    virtual void SetFlag_0xC6(bool value);
-    virtual void SetFlag_0xC7(bool value);
-    virtual void SetIgnoreVoicePosition(unsigned char flag);
-    virtual void* SetString_0xD0(void* value);
-    virtual void* GetDisplayEnumerator();
-    virtual void* GetMoviePlayer();
-    virtual void ForwardToRenderers();
-    virtual void* GetScaleformRenderer();
-    virtual void AddGuiMovie(void* view, int layer, int rect);
-    virtual void RemoveGuiMovie();
-    virtual void MarkMixGuiMoviesDirty();
-    virtual bool GetFlag_0xCB();
-    virtual void SetFlag_0xCB(bool value);
-    virtual void ResetDevice();
-    virtual void SetClearColor(float* rgba);
-    virtual void AddEndFrameTask(void* task);
-    virtual void RemoveEndFrameTask(void* task);
-    virtual void SetLoadingScreenRendering(bool on);
-    virtual void vfF4();
-    virtual bool IsGameRenderingEnabled();
-    virtual void BeginPillarbox();
-    virtual void EndPillarbox();
-    virtual ~IGraphicsInternal();
-
-    char pad0[0x58];
-    Renderer::Renderer* renderer;
-    char pad1[0x5c];
-    ObjBCStandIn* objBC;
-    char pad2[0xac];
-    bool loadingScreenOn;
-    char pad3[3];
-    Eclipse::UpdateAndRenderLoadingGUITask* loadingTask;
-
-    void WaitForRenderThread();
-    void HandleDeviceEvents();
-    void DisplayMovies();
-    bool DrawGuiMovies();
-    void DrawOverlaySceneAndConsole();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x0052A600
 void Eclipse::IGraphicsInternal::RenderFrame(bool present)
 {
@@ -177,14 +91,14 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
     if (renderer->slot13() != 0 && ((SlotObject*)renderer->slot13())->slot8())
     {
         WaitForRenderThread();
-        objBC->slot18();
+        ((ObjBCStandIn*)renderThreadDriver)->slot18();
         DisplayMovies();
         renderer->RenderMovieFrame();
         Graphics::SelectRenderThreadDriver(true);
         Renderer::BindMainRenderTarget(0);
         DrawGuiMovies();
         DrawOverlaySceneAndConsole();
-        objBC->slot19();
+        ((ObjBCStandIn*)renderThreadDriver)->slot19();
         SaveScreenshots();
         if (present)
             renderer->PresentSurface();

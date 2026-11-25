@@ -1,16 +1,11 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
 public:
     void ForScript_StorePartyInventory(int placeable);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -20,10 +15,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int STOREPARTYINVENTORY(int, int);
-};
+
 
 // FUNCTION: 0x00665CF0
 int ScriptCommand::STOREPARTYINVENTORY(int, int)

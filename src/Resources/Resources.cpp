@@ -1,4 +1,5 @@
 #include "../../include/Resources.h"
+#include "EclipseGame.h"
 #include "CClientExoApp.h"
 #include "ECResMan/ResourceSource.h"
 

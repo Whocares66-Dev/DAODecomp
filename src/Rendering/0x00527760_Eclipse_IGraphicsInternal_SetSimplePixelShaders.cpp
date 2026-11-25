@@ -5,13 +5,7 @@ namespace Graphics {
 void SetForceSimplePixelShader(bool value);
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void SetSimplePixelShaders(bool value);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527760
 void Eclipse::IGraphicsInternal::SetSimplePixelShaders(bool value)
 {

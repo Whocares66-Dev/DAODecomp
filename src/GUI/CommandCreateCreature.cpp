@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 #include "../../include/GUI/GUIPaperdoll/CommandCreateCreature.h"
 #include "ECBase/ECString.h"
 
@@ -79,9 +80,7 @@ class PortraitSettings {
 ;
 
 
-class ScriptVariableTable {
-    public: void ForScript_SetLocalInt(const void*,int,int,bool);
-}
+
 ;
 
 class CCObject {
@@ -434,7 +433,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute() {
             0,11
         }
         ;
-        field<ScriptVariableTable>(unk200,0x2e0).ForScript_SetLocalInt(key,1,1,true);
+        field<ScriptVariableTable>(unk200,0x2e0).ForScript_SetLocalInt((const ScriptVariableKey *)key,1,1,true);
         unk200->SetUnavailableLevels(14);
         unk200->Set144(0);
         if(flagA) {

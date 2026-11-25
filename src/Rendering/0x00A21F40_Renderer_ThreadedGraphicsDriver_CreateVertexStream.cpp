@@ -45,7 +45,7 @@ public:
 }
 
 // FUNCTION: 0x00A21F40
-void* Renderer::ThreadedGraphicsDriver::CreateVertexStream(int a1, int a2, int a3, int a4, int a5, int a6)
+void* ::Renderer::ThreadedGraphicsDriver::CreateVertexStream(int a1, int a2, int a3, int a4, int a5, int a6)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateVertexStream(a1, a2, a3, a4, a5, a6);
 }

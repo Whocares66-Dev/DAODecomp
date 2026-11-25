@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "Stub.h"
@@ -28,18 +30,7 @@ public:
     void SetNumTactics(int n);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-};
 
-extern CVirtualMachine* g_VirtualMachine;
-
-class ClientScriptCommand {
-public:
-    int SETNUMTACTICS(int commandId, int argumentCount);
-};
 
 // FUNCTION: 0x006DA000
 int ClientScriptCommand::SETNUMTACTICS(int commandId, int argumentCount)
@@ -47,7 +38,7 @@ int ClientScriptCommand::SETNUMTACTICS(int commandId, int argumentCount)
     void* obj;
     int count;
     int flag;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     if (g_VirtualMachine->StackPopInteger(&count) == 0)
         return -0x27f;

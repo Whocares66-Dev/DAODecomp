@@ -1,0 +1,172 @@
+#pragma once
+// Eclipse::IGraphicsInternal: the engine's graphics object (g_graphics; vftable 0x00AF6D2C, RTTI base
+// Eclipse::IGraphics, size 0x188, built by CreateGraphics 0x0052BD90 through the constructor 0x0052AC20). One
+// declaration for the whole program. Field names and offsets: the constructor, the address library's struct rows and
+// the member functions' own accesses.
+#include "Eclipse/IGraphics.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/Mutex.h"
+#include "Multithreading/Event.h"
+#include "DefaultSet.h"
+#include "GuiMovieEntry.h"
+
+namespace Graphics { class GraphicsDriver; class MaterialObjectInstance; }
+namespace Renderer { class RenderCommandProcessorTask; }
+namespace Eclipse {
+class UpdateAndRenderLoadingGUITask;
+
+class IGraphicsInternal : public IGraphics {
+public:
+    IGraphicsInternal();
+    virtual void EnableGameRendering();
+    virtual bool StartRenderer(unsigned int a, unsigned int b, unsigned int c, bool d, bool e, int f);
+    virtual bool ChangeDisplayMode(void* hwnd, int height, int width, bool fullscreen);
+    virtual bool StopRenderer();
+    virtual bool DestroyRegisteredObjects();
+    virtual void ApplyLightQuality();
+    virtual void AddFrameBufferEffect(void* effect);
+    virtual void RemoveFrameBufferEffect(void* effect);
+    virtual void SetCurrentScene(Graphics::ISceneInstance* scene);
+    virtual Graphics::ISceneInstance* GetCurrentScene();
+    virtual void SetPlayerPosition(const Math::Vector4f* position);
+    virtual void* CreateSceneCamera(void* name);
+    virtual void vf30();
+    virtual Graphics::ISceneInstance* CreateScene();
+    virtual void DestroyScene(Graphics::ISceneInstance* scene);
+    virtual int GetFrequency();
+    virtual int vf40();
+    virtual void SetWindowSize(int width, int height);
+    virtual bool IsFullScreen();
+    virtual void RequestRendererReload();
+    virtual void UpdateFrame(bool stepWorld);
+    virtual void RenderFrame(bool present);
+    virtual void EndFrame(bool present);
+    virtual void PresentRect(void* a, void* b, void* c, void* d, void* e);
+    virtual Renderer::Renderer* vf60();
+    virtual void AdvanceApplicationTime(float dt);
+    virtual void SetSceneTime(double time);
+    virtual void SetApplicationTimePaused(bool paused);
+    virtual void RegisterObject(Graphics::IBaseObject* obj);
+    virtual void UnregisterObject(Graphics::IBaseObject* obj);
+    virtual void* CreateDebugBox(void* min, void* max);
+    virtual void* CreateDebugMesh(void* points);
+    virtual Graphics::IBaseObject* CreateModelNode(const ECBase::ECString& model, const ECBase::ECString& name, int a3, int a4, int a5);
+    virtual void* CreateModelNodeFromNames(void* names, void* a2, void* a3, void* a4, void* a5);
+    virtual void* CreateModelNode(void* name, void* a2, void* a3, int a4, int a5, int a6);
+    virtual void RequestScreenshot(void* request, bool deferred, bool hideInterface);
+    virtual void SaveScreenshots();
+    virtual void SetScreenshotSequence(const ECBase::ECString& name);
+    virtual void SetWorldVisible(bool visible);
+    virtual void SetShadowsEnabled(bool enabled);
+    virtual void SetFlag_BF7B74(bool value);
+    virtual void SetSimplePixelShaders(bool value);
+    virtual void SetFrameEffectsEnabled(bool enabled);
+    virtual void SetFlag_0xC6(bool value);
+    virtual void SetFlag_0xC7(bool value);
+    virtual void SetIgnoreVoicePosition(unsigned char flag);
+    virtual ECBase::ECString& SetString_0xD0(const ECBase::ECString& value);
+    virtual void* GetDisplayEnumerator();
+    virtual void* GetMoviePlayer();
+    virtual void ForwardToRenderers(void* x);
+    virtual Renderer::ScaleformRenderer* GetScaleformRenderer();
+    virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer, int rect);
+    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie);
+    virtual void MarkMixGuiMoviesDirty();
+    virtual bool GetFlag_0xCB();
+    virtual void SetFlag_0xCB(bool value);
+    virtual void ResetDevice();
+    virtual void SetClearColor(float* rgba);
+    virtual void AddEndFrameTask(IGameRenderOperation* task);
+    virtual void RemoveEndFrameTask(IGameRenderOperation* task);
+    virtual void SetLoadingScreenRendering(bool on);
+    virtual bool GetByte_0x16C();
+    virtual bool IsGameRenderingEnabled();
+    virtual void BeginPillarbox();
+    virtual void EndPillarbox();
+    virtual ~IGraphicsInternal();
+
+    // Not virtual
+    void ApplySceneLightQuality(Graphics::ISceneInstance* scene);   // 0x005272F0
+    void DrawOverlaySceneAndConsole();                              // 0x00527320
+    void DrawVignette();                                            // 0x005277E0
+    void SetCutsceneRunning();                                      // 0x00527810
+    void ClearCutsceneRunning();                                    // 0x00527820
+    bool IsCutsceneRunning();                                       // 0x00527830
+    void WaitForRenderThread();                                     // 0x00527840
+    void RenderScene(Graphics::ISceneInstance* scene);              // 0x00527E10
+    void DrawMixGui(const void* arg);                               // 0x00528090
+    void DisplayMovies();                                           // 0x00528640
+    bool DrawGuiMovies();                                           // 0x005287B0
+    void RemoveOffscreenScene(Graphics::ISceneInstance* scene);     // 0x00528FB0
+    void AddOffscreenScene(Graphics::ISceneInstance* scene);        // 0x00529520
+    void BuildMixGuiQuad();                                         // 0x00529530
+    void BuildVignetteMesh();                                       // 0x005297B0
+    void DeferDelete(unsigned int obj);                             // 0x00529C00
+    void FlushDeferredDeletes();                                    // 0x00529C20
+    void TickScene(Graphics::ISceneInstance* scene, bool tickFaces, bool stepWorld, bool frameFirst);  // 0x0052A090
+    void HandleDeviceEvents();                                      // 0x0052A210
+
+    static bool s_worldVisible;                                     // 0x00BF733F
+    static GuiMovieEntry s_nullMixGuiMovie;                         // 0x00BF....
+
+    ECBase::ECDynArray<Graphics::IBaseObject*> objects;                      // +0x04
+    bool pillarboxOn;                                               // +0x14
+    char pad15[3];
+    Multithreading::Mutex mutex18;                                  // +0x18
+    int unk38;
+    float frameSeconds;                                             // +0x3C
+    double applicationTime;                                         // +0x40
+    double field48;                                                 // +0x48
+    int field50;                                                    // +0x50 (width)
+    int field54;                                                    // +0x54 (height)
+    Graphics::ISceneInstance* scene58;                              // +0x58
+    Renderer::Renderer* renderer;                                   // +0x5C
+    Renderer::Renderer* overlay60;                                  // +0x60
+    ECBase::ECDynArray<Graphics::ISceneInstance*> offscreenScenes;  // +0x64
+    ECBase::ECString str74;                                         // +0x74
+    Multithreading::Event event90;                                  // +0x90
+    ECBase::ECString screenshotSequence;                                       // +0x94
+    int screenshotSequenceFrame;                                    // +0xB0
+    Graphics::GraphicsDriver* directDriver;                         // +0xB4
+    Graphics::GraphicsDriver* threadedDriver;                        // +0xB8
+    Graphics::GraphicsDriver* renderThreadDriver;                   // +0xBC
+    Graphics::GraphicsDriver* submitDriver;                         // +0xC0
+    bool f_c4;                                                      // +0xC4 (fullscreen)
+    bool f_c5;                                                      // +0xC5
+    bool f_c6;                                                      // +0xC6
+    bool f_c7;                                                      // +0xC7
+    unsigned char f_c8;                                             // +0xC8
+    bool f_c9;                                                      // +0xC9
+    unsigned char applicationTimePaused;                            // +0xCA
+    bool f_cb;                                                      // +0xCB
+    char padCC[4];
+    ECBase::ECString strD0;                                         // +0xD0
+    bool rendererReloadRequested;                                   // +0xEC
+    bool fieldED;                                                   // +0xED
+    char padEE[2];
+    Renderer::ScaleformRenderer* fieldF0;                           // +0xF0
+    DefaultSet<GuiMovieEntry> guiMovies;                            // +0xF4
+    void* objD;                                                     // +0x104
+    void* objE;                                                     // +0x108
+    Graphics::MaterialObjectInstance* vignetteMaterial;             // +0x10C
+    void* vignetteMesh;                                             // +0x110
+    bool gameRenderingFlag;                                         // +0x114
+    bool f_115;                                                     // +0x115
+    char pad116[2];
+    Renderer::RenderCommandProcessorTask* unk118;                                               // +0x118
+    ECBase::ECDynArray<IGameRenderOperation*> vecRange;             // +0x11C
+    ECBase::ECString screenshotName;                                // +0x12C
+    int f148;                                                       // +0x148
+    int f14C;                                                       // +0x14C
+    int f150;                                                       // +0x150
+    unsigned char hideInterface;                                    // +0x154
+    char pad155[3];
+    void* field158;                                                 // +0x158
+    ECBase::ECDynArray<unsigned int> vec15C;                        // +0x15C
+    bool loadingScreenOn;                                           // +0x16C
+    char pad16D[3];
+    UpdateAndRenderLoadingGUITask* loadingTask;                     // +0x170
+    ECBase::ECDynArray<unsigned int> deferredDeletes;               // +0x174
+};
+}

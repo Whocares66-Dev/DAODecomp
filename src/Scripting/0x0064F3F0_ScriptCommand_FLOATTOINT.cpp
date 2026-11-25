@@ -1,19 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 int _ftol2_sse();
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* out);
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int FLOATTOINT(int, int);
-};
 
 // FUNCTION: 0x0064F3F0
 int ScriptCommand::FLOATTOINT(int, int)

@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 // keeps its own CCPlaceable: DIFFERS 0x0065eec0 ScriptCommand::SETPLACEABLEACTIONRESULT  (151 bytes, original 150)
 class CCPlaceable {
@@ -21,17 +15,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETPLACEABLEACTIONRESULT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065EEC0
 int ScriptCommand::SETPLACEABLEACTIONRESULT(int, int)
 {
-    unsigned int obj;
+    int obj;
     int args[3];
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

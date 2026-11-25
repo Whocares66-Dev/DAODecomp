@@ -15,15 +15,7 @@ public:
     IntPair AxisPair(const InputId& key);
 };
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
-    virtual void vf4(); virtual void vf5(); virtual void vf6(); virtual void vf7();
-    virtual void vf8();
-    virtual Graphics::ISceneInstance* GetCurrentScene();
-};
-}
+#include "Eclipse/IGraphicsInternal.h"
 namespace world { struct Hit { int unk0[12]; }; }
 class World {
 public:

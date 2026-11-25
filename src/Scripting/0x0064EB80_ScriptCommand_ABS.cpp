@@ -1,18 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <stdlib.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int ABS(int, int);
-};
 
 // FUNCTION: 0x0064EB80
 int ScriptCommand::ABS(int, int)

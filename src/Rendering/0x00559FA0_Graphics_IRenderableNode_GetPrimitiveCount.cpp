@@ -1,3 +1,4 @@
+#include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class DrawBatch {
@@ -11,10 +12,7 @@ public:
 }
 
 namespace Graphics {
-class IRenderableNode {
-public:
-    virtual int GetPrimitiveCount();
-};
+
 }
 
 // FUNCTION: 0x00559FA0

@@ -43,7 +43,7 @@ public:
     float* opacityValue;
     static PassEntry s_defaultEntry;
     unsigned char IsIdle(); void End(); void ApplyToPass(PassEntry*); ~MaterialStateOverride();
-    void AddState(int, int); void SetOpacity(float); void ClearStates(); void Reset(int); MaterialStateOverride();
+    void AddState(int, int); void SetOpacity(float); bool SetMaterialOpacity(int id, float opacity); void ClearStates(); void Reset(int); MaterialStateOverride();
     __forceinline unsigned int StatesSize() const { if (states.first == 0) return 0; return (unsigned int)(states.last - states.first); }
     void Rebuild(); void Apply();
 };

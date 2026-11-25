@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -21,24 +23,9 @@ class CClientExoApp {
 public:
     int GetCreatureById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopInteger(int* value);
-    int StackPushInteger(int value);
-    int StackPushFloat(float value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GetWeaponCombatStat(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066A3B0
 int ScriptCommand::GetWeaponCombatStat(int which, int)

@@ -3,13 +3,7 @@
 
 extern bool g_frameEffectsEnabled;
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void SetFrameEffectsEnabled(bool enabled);
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00528050
 void Eclipse::IGraphicsInternal::SetFrameEffectsEnabled(bool enabled)
 {

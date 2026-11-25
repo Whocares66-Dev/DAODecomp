@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 // Supply the two out-of-line string constructors used here, which the
 // verified header omits, without changing its data members or layout.
@@ -13,12 +16,7 @@ public:
     __forceinline ECBase::ECString& get() { return *this; }
 };
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalInt(void* key, int value, int create, bool flag);
-    void ForScript_SetLocalFloat(void* key, float value, int create, bool flag);
-    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
-};
+
 
 #include "Stub.h"
 
@@ -40,38 +38,9 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-    int StackPopFloat(float* out);
-    int StackPopString(ECBase::ECString* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void vslot28();
-    virtual void vslot2C();
-    virtual void vslot30();
-    virtual void vslot34();
-    virtual void vslot38();
-    virtual void unk3C(int value);
-    int SETLOCALSTRING(int commandId, int argumentCount);
-};
+
 
 __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (ScriptVariableTable*)(base + offset); }
 

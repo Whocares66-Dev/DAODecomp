@@ -1,3 +1,6 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -12,22 +15,8 @@ struct EngineStructure {
     void NoOp();
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, EngineStructure** out);
-    int StackPopVector(Vector3* v);
-    int StackPushEngineStructure(int a, EngineStructure* b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
-class ScriptCommand {
-public:
-    int SETLOCATIONORIENTATION(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x0065B860
 int ScriptCommand::SETLOCATIONORIENTATION(int, int)
@@ -37,9 +26,9 @@ int ScriptCommand::SETLOCATIONORIENTATION(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     EngineStructure* obj = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&obj) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopVector(&v) == 0)
+    if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
         return -639;
     Vector3 n;
     *(__m128*)&v = *(__m128*)Vector3::Normalized(&n, &v);

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCCreatureStats;
@@ -14,11 +16,7 @@ public:
     void ForScript_Engine_SetModalAbilityGUI(int, int, int);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
+
 
 class CreatureStub {
 public:
@@ -30,16 +28,9 @@ class CClientExoApp {
 public:
     CreatureStub* GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETMODALABILITY(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00669E80
 int ScriptCommand::SETMODALABILITY(int, int)

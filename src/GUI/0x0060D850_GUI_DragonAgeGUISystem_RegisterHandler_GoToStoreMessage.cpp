@@ -1,3 +1,8 @@
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 #include "MessageRegistry.h"
 #include "Messages/MessageReceiver.h"
 // Observer's minimal vector declaration is independent of the registry vector.
@@ -11,10 +16,7 @@
 
 namespace GUI {
 struct ClassNode { int unk0; void* parent; };
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 class GUISystem : public GUISystemCallbacks {
 public:
     static ClassNode s_classInfo;

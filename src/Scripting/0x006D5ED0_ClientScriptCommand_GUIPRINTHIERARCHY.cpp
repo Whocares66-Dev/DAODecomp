@@ -1,21 +1,9 @@
+#include "ClientScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t buf[8];
-    int pad[3];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopString(std::wstring* out);
-};
-
-extern CVirtualMachine* g_VirtualMachine;
 
 class GUISystem {
 public:
@@ -38,7 +26,7 @@ public:
     virtual void vslot100(); virtual void vslot104(); virtual void vslot108(); virtual void vslot10C();
     virtual void vslot110(); virtual void vslot114(); virtual void vslot118(); virtual void vslot11C();
     virtual void vslot120(); virtual void vslot124(); virtual void vslot128(); virtual void vslot12C();
-    virtual void vslot130(); virtual void vslot134(); virtual void vslot138(std::wstring* s);
+    virtual void vslot130(); virtual void vslot134(); virtual void vslot138(ECBase::ECString* s);
 };
 
 class CClientExoApp {
@@ -49,15 +37,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GUIPRINTHIERARCHY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D5ED0
 int ClientScriptCommand::GUIPRINTHIERARCHY(int commandId, int argumentCount)
 {
-    std::wstring s;
+    ECBase::ECString s;
     if (g_VirtualMachine->StackPopString(&s) == 0)
         return -0x27f;
     GUISystem* gui = g_clientExoApp->guiSystem;

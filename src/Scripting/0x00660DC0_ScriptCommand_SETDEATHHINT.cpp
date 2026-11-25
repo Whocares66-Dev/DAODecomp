@@ -1,32 +1,21 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CRules.h"  // verified class header (tools/adopt.py)
 
-namespace std {
-class wstring {
-public:
-    int pad[7];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class LocString {
 public:
     LocString(unsigned int stringId);
     unsigned char resolved;
     unsigned int stringId;
-    std::wstring text;
+    ECBase::ECString text;
     unsigned char tlkFlag;
     unsigned char hasText;
     unsigned char isLiteral;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 
 
@@ -105,13 +94,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETEVENTRESOURCE(int, int);
-    int SETDEATHHINT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00660DC0
 int ScriptCommand::SETDEATHHINT(int, int argc)

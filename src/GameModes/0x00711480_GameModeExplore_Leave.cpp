@@ -75,15 +75,7 @@ public:
     virtual GuiObj* GetFocusObj();
 };
 
-class GameMode {
-public:
-    virtual void vf0(); virtual void vf1(); virtual void vf2(); virtual void vf3();
-    virtual void vf4(); virtual void vf5(); virtual void vf6();
-    virtual void Leave(int arg);
-    virtual void vf8(); virtual void vf9(); virtual void vf10(); virtual void vf11();
-    virtual void vf12();
-    virtual short GetLoadKind();
-};
+#include "GameMode.h"
 
 class ModeHolder {
 public:

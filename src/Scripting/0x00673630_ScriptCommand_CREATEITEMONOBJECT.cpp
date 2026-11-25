@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <CCItem.h>
 #include <ItemPossessor.h>
@@ -6,14 +8,7 @@
 // the exe calls the new items' back out of line (one folded body for pointer elements)
 template<> CCItem*& ECBase::ECDynArray<CCItem*>::Back();
 
-class CVirtualMachine {
-public:
-    int StackPopResource(ECBase::ECString* out);
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushObject(int value);
-};
+
 
 class CResRef {
 public:
@@ -26,8 +21,6 @@ public:
     ItemPossessor* GetItemPossessorById(unsigned int id);
     CCObject* GetObjectById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 extern int DAT_00B5940C;
@@ -37,12 +30,7 @@ struct InventoryFlagsGuard {
     __forceinline ~InventoryFlagsGuard() { g_inventoryFlags = saved; }
 };
 
-class ScriptCommand {
-public:
-    int CREATEITEMONOBJECT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00673630
 int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
@@ -52,7 +40,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
     ECBase::ECString resName;
     if (g_pVirtualMachine->StackPopResource(&resName) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopObject((unsigned int*)&args[2]) == 0)
+    if (g_pVirtualMachine->StackPopObject((int *)(unsigned int*)&args[2]) == 0)
         return -639;
     args[0] = 1;
     if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
@@ -67,7 +55,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
     if (argc >= 6 && g_pVirtualMachine->StackPopInteger(&args[3]) == 0)
         return -639;
     result = DAT_00B5940C;
-    if (mode == 1 && args[0] > 0) {
+    if (selfValid == 1 && args[0] > 0) {
         ItemPossessor* p = g_clientExoApp->GetItemPossessorById(args[2]);
         if (p != 0) {
             ECBase::ECDynArray<CCItem*> bc(0);

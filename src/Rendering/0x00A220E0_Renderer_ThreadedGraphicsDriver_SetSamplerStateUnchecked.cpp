@@ -1,4 +1,4 @@
-// Candidate for 0x00A220E0 Renderer::ThreadedGraphicsDriver::SetSamplerStateUnchecked.
+// Candidate for 0x00A220E0 ::Renderer::ThreadedGraphicsDriver::SetSamplerStateUnchecked.
 
 namespace Graphics {
 class GraphicsDriver {
@@ -20,7 +20,7 @@ public:
 }
 
 // FUNCTION: 0x00A220E0
-void Renderer::ThreadedGraphicsDriver::SetSamplerStateUnchecked(int sampler, int state, int value)
+void ::Renderer::ThreadedGraphicsDriver::SetSamplerStateUnchecked(int sampler, int state, int value)
 {
     if (sampler != 0) {
         typedef void (__thiscall *SlotFn)(void*, int, int, int);

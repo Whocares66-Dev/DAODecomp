@@ -1,16 +1,7 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "CGameEffect.h"
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* out);
-    int StackPopObject(int* out);
-    int StackPopEngineStructure(int a, CGameEffect** out);
-    int StackPushEngineStructure(int a, CGameEffect* b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ScriptCommand {
 public:
@@ -25,7 +16,7 @@ int ScriptCommand::SETEFFECTPROPERTY(int prop, int)
 {
     CGameEffect* eff;
     int value;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &eff) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&eff) == 0)
         return -639;
     if (prop != 0x265) {
         if (g_pVirtualMachine->StackPopInteger(&value) == 0)

@@ -8,10 +8,7 @@ typedef Messages::ClassInfo ClassInfo;
 extern int DAT_00C360C4; // PerformAbilityMessage::GetType initialization guard
 extern int DAT_00C1D264; // Messages::GameMessage::GetType initialization guard
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 
 class GameModeGUI {
 public:

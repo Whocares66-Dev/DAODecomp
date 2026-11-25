@@ -1,28 +1,11 @@
+#include "CVirtualMachine.h"
 // Candidate for 0x00A320B0 CVirtualMachine::RunScriptSituation.
 
 #include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
 #include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
 
 
-class CVirtualMachine {
-public:
-    int pad0[0x60 / 4];
-    int instructionCount;
-    int nestingLevel;
-    CVirtualMachineScript scripts[10];
-    int selfValid[10];
-    int selfId[10];
-    CVirtualMachineStack stack;
-    int returnDepth;
-    int levelBaseDepth;
-    int pad1;
-    int returnAddresses[128];
-    int pad2[3];
-    CVirtualMachineCmdImplementer* implementer;
-    int PushScript(void* scriptState);
-    int RunLoadedScript(int param, char keep);
-    int RunScriptSituation(void** savedScript, int a, int b);
-};
+
 
 // FUNCTION: 0x00A320B0
 int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
@@ -40,7 +23,7 @@ int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
     }
     returnDepth = 0;
     instructionCount = 0;
-    if (PushScript(savedScript) == 0) {
+    if (PushScript((CVirtualMachineScript *)savedScript) == 0) {
         levelBaseDepth = scripts[nestingLevel].savedLevelBaseDepth;
         int d = scripts[nestingLevel].savedReturnDepth;
         returnDepth = d;

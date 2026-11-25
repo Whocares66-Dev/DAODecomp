@@ -1,3 +1,4 @@
+#include "ClientScriptCommand.h"
 #include <windows.h>
 
 class CCModule {
@@ -13,10 +14,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int SHUTDOWN(int id, int nArgs);
-};
+
 
 // FUNCTION: 0x006D3C30
 int ClientScriptCommand::SHUTDOWN(int id, int nArgs)

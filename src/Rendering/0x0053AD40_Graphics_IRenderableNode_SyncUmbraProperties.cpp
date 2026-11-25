@@ -1,3 +1,4 @@
+#include "Graphics/IRenderableNode.h"
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 namespace Umbra {
@@ -8,21 +9,13 @@ public:
 }
 
 namespace Graphics {
-class IRenderableNode {
-public:
-    int pad0[3];
-    int stamp;
-    int pad1[4];
-    void** umbraBlock;
-    unsigned int flags;
-    void SyncUmbraProperties(unsigned int oldFlags);
-};
+
 }
 
 // FUNCTION: 0x0053AD40
 void Graphics::IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
 {
-    void** blk = this->umbraBlock;
+    void** blk = (void**)this->umbraBlock;
     if (blk != 0) {
         Umbra::Object* a = (Umbra::Object*)blk[0];
         Umbra::Object* b = (Umbra::Object*)blk[1];
@@ -44,5 +37,5 @@ void Graphics::IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
             }
         }
     }
-    this->stamp = -1;
+    this->data.stamp = -1;
 }

@@ -1,5 +1,5 @@
 #include "Graphics.h"  // verified class header (tools/adopt.py)
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 namespace GUI {
 
 class GUIManager {
@@ -21,7 +21,7 @@ public:
 
 }
 
-extern Eclipse::IGraphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 // FUNCTION: 0x00523A80
 bool GUI::GUISystem::HasViewportChanged()

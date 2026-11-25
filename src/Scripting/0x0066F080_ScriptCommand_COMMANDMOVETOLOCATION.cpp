@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "CScriptLocation.h"  // verified class header (tools/adopt.py)
 #undef small
@@ -23,24 +25,10 @@ public:
 };
 
 #include "Stub.h"
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, CScriptLocation** out);
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, Command* b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
 
-class ScriptCommand {
-public:
-    int COMMANDMOVETOLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066F080
 int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
@@ -53,7 +41,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
     int flag = defaults.flag;
     CScriptLocation* args;
     CommandPool* self = (CommandPool*)this;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &args) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&args) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
         return -639;

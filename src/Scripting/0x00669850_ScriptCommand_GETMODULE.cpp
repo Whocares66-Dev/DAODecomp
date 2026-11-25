@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -19,20 +21,11 @@ public:
     CCModule* GetModule();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushObject(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETMODULE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00669850
 int ScriptCommand::GETMODULE(int, int)

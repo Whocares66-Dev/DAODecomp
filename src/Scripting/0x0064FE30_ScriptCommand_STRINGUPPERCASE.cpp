@@ -1,18 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* value);
-    int StackPushString(ECBase::ECString* s);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int STRINGUPPERCASE(int, int);
-};
 
 // FUNCTION: 0x0064FE30
 int ScriptCommand::STRINGUPPERCASE(int, int)

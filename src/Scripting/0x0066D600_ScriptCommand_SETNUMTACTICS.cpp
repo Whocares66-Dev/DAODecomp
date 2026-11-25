@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "Stub.h"
@@ -25,23 +27,9 @@ public:
     static PartyTactics* Of(int obj);
     void SetNumTactics(unsigned n);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETNUMTACTICS(int, int);
-    int SETCOMMANDFLOAT(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066D600
 int ScriptCommand::SETNUMTACTICS(int, int argc)

@@ -15,7 +15,7 @@ public:
 __forceinline void SetList(Gff4::ListReader& list, char* ptr, void* image, unsigned size, unsigned type) {
     list.base = ptr; list.fieldBase = (int)image; list.unk8 = size; list.unkC = type;
 }
-__forceinline Renderer::FrameBufferEffect* ReadEffect(Renderer::FrameBufferEffect*& effect) {
+__forceinline ::Renderer::FrameBufferEffect* ReadEffect(::Renderer::FrameBufferEffect*& effect) {
     _ReadWriteBarrier(); return effect;
 }
 
@@ -26,16 +26,16 @@ void FrameBufferEffects::ForgetBoundTarget(void* target)
 {
     Multithreading::ScopedLock lock(&g_renderTargetMutex, false);
     unsigned int i = 0;
-    void** p = (void**)Renderer::s_boundTargets.data;
-    void** base = (void**)Renderer::s_boundTargets.data;
+    void** p = (void**)::Renderer::s_boundTargets.data;
+    void** base = (void**)::Renderer::s_boundTargets.data;
     for (; i < 5; ++i, ++p) {
         void** cur = (void**)&FixedArray<Graphics::RenderTarget*>::s_default;
-        if (i < Renderer::s_boundTargets.count) {
+        if (i < ::Renderer::s_boundTargets.count) {
             cur = p;
         }
         if (*cur == target) {
             void** out;
-            if (i >= Renderer::s_boundTargets.count) {
+            if (i >= ::Renderer::s_boundTargets.count) {
                 out = (void**)&FixedArray<Graphics::RenderTarget*>::s_default;
             } else {
                 out = base + i;
@@ -50,7 +50,7 @@ void FrameBufferEffects::ForgetBoundTarget(void* target)
 
 // From src/Rendering/0x00456040_Renderer_FrameBufferEffects_DrawFilterQuad.cpp
 // FUNCTION: 0x00456040
-void Renderer::FrameBufferEffects::DrawFilterQuad(void* filterP, void* semanticP)
+void ::Renderer::FrameBufferEffects::DrawFilterQuad(void* filterP, void* semanticP)
 {
     static void* s_overrideQuad;
     static unsigned char s_keepOverrideQuad;
@@ -68,13 +68,13 @@ void Renderer::FrameBufferEffects::DrawFilterQuad(void* filterP, void* semanticP
                     }
                     filter->material34->SetSemanticOverride(semantic, 1);
                     bool set = false;
-                    if (Renderer::g_effectPassFlag == 0) {
-                        Renderer::SetEffectPassFlag();
+                    if (::Renderer::g_effectPassFlag == 0) {
+                        ::Renderer::SetEffectPassFlag();
                         set = true;
                     }
                     filter->material34->Render(quad, &s_renderContext, reinterpret_cast<void*>(1));
                     if (set) {
-                        Renderer::ClearEffectPassFlag();
+                        ::Renderer::ClearEffectPassFlag();
                     }
                     if (s_overrideQuad != 0 && s_keepOverrideQuad == 0) {
                         s_overrideQuad = 0;
@@ -87,7 +87,7 @@ void Renderer::FrameBufferEffects::DrawFilterQuad(void* filterP, void* semanticP
 
 // From src/Rendering/0x00456590_Renderer_FrameBufferEffects_OnResize.cpp
 // FUNCTION: 0x00456590
-void __cdecl Renderer::FrameBufferEffects::OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force)
+void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force)
 {
     float scaleX = 1.0f;
     float scaleY = 1.0f;
@@ -120,7 +120,7 @@ void __cdecl Renderer::FrameBufferEffects::OnResize(int width, int height, int t
 
 // From src/Rendering/0x00456C10_Renderer_FrameBufferEffects_SendEvent.cpp
 // FUNCTION: 0x00456C10
-void Renderer::FrameBufferEffects::SendEvent(void* arg)
+void ::Renderer::FrameBufferEffects::SendEvent(void* arg)
 {
     if (enabled == 0) {
         return;
@@ -154,7 +154,7 @@ void Renderer::FrameBufferEffects::SendEvent(void* arg)
 
 // From src/Rendering/0x00456CA0_Renderer_FrameBufferEffects_Find.cpp
 // FUNCTION: 0x00456CA0
-Renderer::FrameBufferEffect* Renderer::FrameBufferEffects::Find(ECBase::ECString* name)
+::Renderer::FrameBufferEffect* ::Renderer::FrameBufferEffects::Find(ECBase::ECString* name)
 {
  unsigned count = Size();
  FrameBufferEffect** arr = Data();
@@ -171,13 +171,13 @@ Renderer::FrameBufferEffect* Renderer::FrameBufferEffects::Find(ECBase::ECString
 
 // From src/Rendering/0x00456D20_Renderer_FrameBufferEffects_ClearTargets.cpp
 // FUNCTION: 0x00456D20
-void Renderer::FrameBufferEffects::ClearTargets()
+void ::Renderer::FrameBufferEffects::ClearTargets()
 {
     void** begin;
     void** end;
     g_autoClearResources.GetRange(&begin, &end);
     Graphics::GraphicsDriver* drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
-    Renderer::ClearColor c;
+    ::Renderer::ClearColor c;
     c.r = 0.0f;
     c.g = 0.0f;
     c.b = 0.0f;
@@ -187,15 +187,15 @@ void Renderer::FrameBufferEffects::ClearTargets()
         FBRenderTargetResource* res = static_cast<FBRenderTargetResource*>(*it);
         Graphics::RenderTarget* target = res->target54;
         drv->SetRenderTargetTexture(target, 0, 1, 1);
-        Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource*>(res)->GetClearColor();
+        ::Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource*>(res)->GetClearColor();
         drv->SetClearColor(cc.r, cc.g, cc.b, cc.a);
         drv->Clear((void*)res->unk70);
         target->flags14 &= ~0x100u;
     }
     drv->SetRenderTargetTexture(g_mainRenderTarget, 0, 1, 1);
     Graphics::RenderTarget** slot = &FixedArray<Graphics::RenderTarget*>::s_default;
-    if (Renderer::s_boundTargets.count > 0) {
-        slot = (Graphics::RenderTarget**)Renderer::s_boundTargets.data;
+    if (::Renderer::s_boundTargets.count > 0) {
+        slot = (Graphics::RenderTarget**)::Renderer::s_boundTargets.data;
     }
     *slot = g_mainRenderTarget;
     drv->SetClearColor(c.r, c.g, c.b, c.a);
@@ -203,13 +203,13 @@ void Renderer::FrameBufferEffects::ClearTargets()
 
 // From src/Rendering/0x00456E70_Renderer_FrameBufferEffects_TriggerEvent.cpp
 // FUNCTION: 0x00456E70
-void Renderer::FrameBufferEffects::TriggerEvent(int event)
+void ::Renderer::FrameBufferEffects::TriggerEvent(int event)
 {
     if (event == 2 && g_graphics != 0) {
-        Stub* s = (Stub*)g_graphics->vf24();
+        Stub* s = (Stub*)g_graphics->GetCurrentScene();
         if (s != 0) {
             void* node = s->GetDword_0xC0();
-            Renderer::ICameraInternal* cam = (Renderer::ICameraInternal*)Renderer::ResolveCamera(node);
+            ::Renderer::ICameraInternal* cam = (::Renderer::ICameraInternal*)::Renderer::ResolveCamera(node);
             if (cam != 0) {
                 cam->ApplyViewport();
             }
@@ -224,7 +224,7 @@ void Renderer::FrameBufferEffects::TriggerEvent(int event)
 
 // From src/Rendering/0x00456EE0_Renderer_FrameBufferEffects_BlendValuesFrom.cpp
 // FUNCTION: 0x00456EE0
-void Renderer::FrameBufferEffects::BlendValuesFrom(void* other, float t)
+void ::Renderer::FrameBufferEffects::BlendValuesFrom(void* other, float t)
 {
     if (other == 0) {
         return;
@@ -270,15 +270,15 @@ void FrameBufferEffects::RemoveAutoClearTarget(void* target)
 
 // From src/Rendering/0x00457250_Renderer_FrameBufferEffects_Sort.cpp
 // FUNCTION: 0x00457250
-void Renderer::FrameBufferEffects::Sort()
+void ::Renderer::FrameBufferEffects::Sort()
 {
     union { unsigned char c; int i; } flag;
-    Renderer::FrameBufferEffect** lastp = this->effects.RawLast();
+    ::Renderer::FrameBufferEffect** lastp = this->effects.RawLast();
     flag.c = 0;
     if (this->effects.RawFirst() > lastp) {
         _invalid_parameter_noinfo();
     }
-    Renderer::FrameBufferEffect** firstp = this->effects.RawFirst();
+    ::Renderer::FrameBufferEffect** firstp = this->effects.RawFirst();
     if (firstp > this->effects.RawLast()) {
         _invalid_parameter_noinfo();
     }
@@ -287,7 +287,7 @@ void Renderer::FrameBufferEffects::Sort()
 
 // From src/Rendering/0x004572D0_Renderer_FrameBufferEffects_FrameBufferEffects.cpp
 // FUNCTION: 0x004572D0
-Renderer::FrameBufferEffects::FrameBufferEffects(unsigned int reserve)
+::Renderer::FrameBufferEffects::FrameBufferEffects(unsigned int reserve)
     : effects(0)
 {
     enabled = 1;
@@ -296,16 +296,16 @@ Renderer::FrameBufferEffects::FrameBufferEffects(unsigned int reserve)
 
 // From src/Rendering/0x00457330_Renderer_FrameBufferEffects_LoadAndAdd.cpp
 // FUNCTION: 0x00457330
-unsigned int Renderer::FrameBufferEffects::LoadAndAdd(void* name, bool enabled)
+unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(void* name, bool enabled)
 {
-    ECBase::ECDynArray<Renderer::FrameBufferEffect*> local(0);
+    ECBase::ECDynArray<::Renderer::FrameBufferEffect*> local(0);
     unsigned int count = LoadFrameBufferEffects(name, &local);
     if (count != 0) {
         bool en = enabled;
         for (unsigned int i = 0; i < count; ++i) {
             name = *local.GetOrDefault(i);
             if (name != 0) {
-                ((Renderer::FrameBufferEffect*)name)->SetEnabled(en);
+                ((::Renderer::FrameBufferEffect*)name)->SetEnabled(en);
                 reinterpret_cast<std::vector<void*>*>(&effects)->push_back(name);
             }
         }
@@ -331,7 +331,7 @@ void FrameBufferEffects::Add(void* effect, unsigned char sort)
 
 // From src/Rendering/0x00457860_Renderer_FrameBufferEffects_DeleteAll.cpp
 // FUNCTION: 0x00457860
-void Renderer::FrameBufferEffects::DeleteAll()
+void ::Renderer::FrameBufferEffects::DeleteAll()
 {
     unsigned count = effects.size();
     if (count != 0) {
@@ -355,7 +355,7 @@ FrameBufferEffects::~FrameBufferEffects()
 
 // From src/Rendering/0x004582B0_Renderer_FrameBufferEffects_LoadFile.cpp
 // FUNCTION: 0x004582B0
-void Renderer::FrameBufferEffects::LoadFile(Resources* resource, FrameBufferEffects* manager)
+void ::Renderer::FrameBufferEffects::LoadFile(Resources* resource, FrameBufferEffects* manager)
 {
     Resources* res = (Resources*)resource;
     unsigned int size = (unsigned int)res->Size();
@@ -371,9 +371,9 @@ void Renderer::FrameBufferEffects::LoadFile(Resources* resource, FrameBufferEffe
         Gff4::Field* f = reader.GetTemplateView(&elem)->FindFieldById(0xbcf);
         if (f != 0) {
             reader.GetStructField(&list, f);
-            FrameBufferEffect* p = Renderer::LoadFBEffectFromGFF(&list);
+            FrameBufferEffect* p = ::Renderer::LoadFBEffectFromGFF(&list);
             if (p != 0) {
-                ((Renderer::FrameBufferEffect*)p)->SetEnabled(true);
+                ((::Renderer::FrameBufferEffect*)p)->SetEnabled(true);
                 ((FrameBufferEffects*)manager)->Add(p, 1);
             }
         } else {
@@ -388,9 +388,9 @@ void Renderer::FrameBufferEffects::LoadFile(Resources* resource, FrameBufferEffe
                         if (count > 0) {
                             do {
                                 (list.*reinterpret_cast<Gff4::StructReader* (Gff4::ListReader::*)(Gff4::StructReader*, unsigned int)>(&Gff4::ListReader::GetStructElement))(&elem, i);
-                                FrameBufferEffect* p = Renderer::LoadFBEffectFromGFF(&elem);
+                                FrameBufferEffect* p = ::Renderer::LoadFBEffectFromGFF(&elem);
                                 if (p != 0) {
-                                    ((Renderer::FrameBufferEffect*)p)->SetEnabled(true);
+                                    ((::Renderer::FrameBufferEffect*)p)->SetEnabled(true);
                                     ((FrameBufferEffects*)manager)->Add(p, 0);
                                 }
                                 i++;
@@ -406,7 +406,7 @@ void Renderer::FrameBufferEffects::LoadFile(Resources* resource, FrameBufferEffe
 
 // From src/Rendering/0x00458720_Renderer_FrameBufferEffects_Shutdown.cpp
 // FUNCTION: 0x00458720
-void Renderer::FrameBufferEffects::Shutdown()
+void ::Renderer::FrameBufferEffects::Shutdown()
 {
     if (g_mainRenderTarget != 0) {
         Graphics::GraphicsDriver* drv = Graphics::GetSubmitDriver();
@@ -434,20 +434,20 @@ void Renderer::FrameBufferEffects::Shutdown()
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();
-    ECBase::ECDynArray<unsigned int>* p = Renderer::s_pendingFBEffectRequests;
+    ECBase::ECDynArray<unsigned int>* p = ::Renderer::s_pendingFBEffectRequests;
     delete p;
-    Renderer::s_sharedTargets.clear();
+    ::Renderer::s_sharedTargets.clear();
     g_loadedFrameBufferEffects.DeleteAll();
     g_screenFrameBufferEffects.DeleteAll();
-    Renderer::g_areaColorCurveTexture = static_cast<void*>(0);
-    Renderer::g_defaultColorCurveTexture = static_cast<void*>(0);
+    ::Renderer::g_areaColorCurveTexture = static_cast<void*>(0);
+    ::Renderer::g_defaultColorCurveTexture = static_cast<void*>(0);
     s_started = 0;
     g_frameEffectsEnabled = 0;
 }
 
 // From src/Rendering/0x00458850_Renderer_FrameBufferEffects_CreatePreallocatedResource.cpp
 // FUNCTION: 0x00458850
-void Renderer::FrameBufferEffects::CreatePreallocatedResource()
+void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
 {
     s_preallocatedResources = (FBRenderTargetResource**)::operator new(4);
     int a = g_mainRenderTarget->vf04();
@@ -497,7 +497,7 @@ static __forceinline void RegisterTokenObject(const ECBase::ECString& name, void
 }
 
 // FUNCTION: 0x00458B10
-void Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
+void ::Renderer::FrameBufferEffects::Startup(void* device, void* initialEffects)
 {
     static int s_smartObject;
     if (s_started == 0) {

@@ -1,14 +1,13 @@
 #include <intrin.h>
 // Isolate the render-context dependency's older vector declaration.
 #include "Renderer/RenderContext.h"
-#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"
+#include "Graphics/MaterialStateOverride.h"
 // The instance header carries only a billboard-facing model declaration.
 // Graphics.h already declares Graphics::IAnimatable as a nested class.
-#define DAO_GRAPHICS_HAS_NESTED_IANIMATABLE
 #define SpeedTreeModel BillboardSpeedTreeModel
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 #undef SpeedTreeModel
-#undef DAO_GRAPHICS_HAS_NESTED_IANIMATABLE
 // Candidate for 0x00534CF0 SpeedTree::DrawFadedInstances.
 
 struct Vec3 {
@@ -22,7 +21,7 @@ struct Vec3 {
 class MaterialObjectInstance {
     char pad0[0xb4];
 public:
-    Graphics stateOverride;
+    Graphics::MaterialStateOverride stateOverride;
 };
 #pragma pack(pop)
 
@@ -49,7 +48,7 @@ public:
     static void __cdecl DrawFadedInstances(void* renderContext);
 };
 
-class Core {
+class VectorRangeHolder {
 public:
     template<class T> void GetVectorRange(T** outBegin, T** outEnd);
 
@@ -73,7 +72,7 @@ void __cdecl SpeedTree::DrawFadedInstances(void* renderContext)
 
     SpeedTreeInstance** begin;
     SpeedTreeInstance** end;
-    reinterpret_cast<Core*>(&g_fadedTreeInstances)->GetVectorRange(&begin, &end);
+    reinterpret_cast<VectorRangeHolder*>(&g_fadedTreeInstances)->GetVectorRange(&begin, &end);
     SpeedTreeInstance* inst;
     bool visible;
     if (begin >= end) goto finish;
@@ -89,30 +88,30 @@ void __cdecl SpeedTree::DrawFadedInstances(void* renderContext)
 tested:
         if (visible) {
             SpeedTreeModel* model = reinterpret_cast<SpeedTreeModel*>(inst->model);
-            Graphics* mat;
+            Graphics::MaterialStateOverride* mat;
             if (model->SelectKind(1)) {
                 mat = &model->branchMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->unk1C = false;
+                mat->dirty = false;
             }
             if (model->SelectKind(2)) {
-                Graphics* mat = &model->frondMaterial->stateOverride;
+                Graphics::MaterialStateOverride* mat = &model->frondMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->unk1C = false;
+                mat->dirty = false;
             }
             if (model->SelectKind(4)) {
-                Graphics* mat = &model->leafCardMaterial->stateOverride;
+                Graphics::MaterialStateOverride* mat = &model->leafCardMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->unk1C = false;
+                mat->dirty = false;
             }
             if (model->SelectKind(8)) {
-                Graphics* mat = &model->leafMeshMaterial->stateOverride;
+                Graphics::MaterialStateOverride* mat = &model->leafMeshMaterial->stateOverride;
                 mat->SetMaterialOpacity(2, -1.0f);
                 model->DrawInstance(inst, renderContext);
-                mat->unk1C = false;
+                mat->dirty = false;
             }
         }
         ++begin;

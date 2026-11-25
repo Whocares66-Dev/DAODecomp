@@ -1,17 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPeekString(void** outString, int depth);
-    int StackPopCells(int count);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int PRINTTOLOGANDFLUSH(int, int);
-};
 
 // FUNCTION: 0x0064E250
 int ScriptCommand::PRINTTOLOGANDFLUSH(int, int)

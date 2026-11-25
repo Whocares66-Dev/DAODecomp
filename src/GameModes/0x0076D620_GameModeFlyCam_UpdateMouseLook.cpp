@@ -37,12 +37,7 @@ public:
     __forceinline Eclipse::PlatformWin32* GetPlatform() { return inputManager; }
 };
 extern float g_minPitchDegrees;
-class GameMode {
-public:
-    int pad0[0x58/4];
-    CameraRig* cameraRig;
-    int pad5c[(0x84-0x5c)/4];
-};
+#include "GameMode.h"
 class GameModeFlyCam : public GameMode {
 public:
     int UpdateMouseLook();

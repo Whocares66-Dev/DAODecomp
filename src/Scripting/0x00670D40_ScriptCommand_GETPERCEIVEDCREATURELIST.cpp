@@ -1,14 +1,7 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopInteger(int* out);
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCCreature {
 public:
@@ -31,15 +24,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPERCEIVEDCREATURELIST(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x00670D40
 int ScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
 {
-    unsigned int objectId;
+    int objectId;
     int mode;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -0x27f;

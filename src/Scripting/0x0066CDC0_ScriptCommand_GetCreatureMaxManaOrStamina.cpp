@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 #include "CreatureProperty.h"  // verified class header (tools/adopt.py)
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -69,12 +70,7 @@ public:
 extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GetCreatureMaxManaOrStamina(int, int);
-    int unk0;
-    int mode;
-};
+
 
 __forceinline float CreatureProperties::GetCurrent(unsigned int id)
 {

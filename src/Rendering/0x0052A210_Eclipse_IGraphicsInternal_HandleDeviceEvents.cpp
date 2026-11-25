@@ -31,35 +31,10 @@ public:
 };
 }
 
-class Core {
-public:
-    void GetVectorRange(void* outBegin, void* outEnd);
-};
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-    void BuildMixGuiQuad();
-    void BuildVignetteMesh();
-    void HandleDeviceEvents();
-private:
-    char pad0[0x5c];
-    Renderer::Renderer* renderer;
-    char pad1[0xc4 - 0x60];
-    bool f_c4;
-    char pad2[0xcb - 0xc5];
-    bool f_cb;
-    char pad3[0xec - 0xcc];
-    bool rendererReloadRequested;
-    bool fieldED;
-    Renderer::ScaleformRenderer* fieldF0;
-    char pad4[0x114 - 0xf4];
-    unsigned char gameRenderingFlag;
-    bool f_115;
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
+// The exe calls GetRange out of line for this element type (0x005D2480).
+template<> void ECBase::ECDynArray<IGameRenderOperation*>::GetRange(IGameRenderOperation** *first, IGameRenderOperation** *last);
 // FUNCTION: 0x0052A210
 void Eclipse::IGraphicsInternal::HandleDeviceEvents()
 {
@@ -92,10 +67,10 @@ after:
             BuildMixGuiQuad();
             BuildVignetteMesh();
         }
-        void** range[2];
-        ((Core*)((char*)this + 0x11c))->GetVectorRange(&range[0], &range[1]);
-        void** p = range[0];
-        void** last = range[1];
+        IGameRenderOperation** range[2];
+        vecRange.GetRange(&range[0], &range[1]);
+        IGameRenderOperation** p = range[0];
+        IGameRenderOperation** last = range[1];
         for (; p < last; ++p) {
             ((Renderer::EndFrameTask*)*p)->slot2();
         }

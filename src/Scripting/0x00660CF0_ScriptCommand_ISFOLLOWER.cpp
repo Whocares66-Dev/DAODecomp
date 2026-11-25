@@ -1,10 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPushInteger(int value);
-};
+
 
 class CCParty {
 public:
@@ -22,21 +20,14 @@ public:
     char pad0[0xd0];
     CCPlayer* player;
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISFOLLOWER(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00660CF0
 int ScriptCommand::ISFOLLOWER(int, int)
 {
-    unsigned int obj;
+    int obj;
     int result = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

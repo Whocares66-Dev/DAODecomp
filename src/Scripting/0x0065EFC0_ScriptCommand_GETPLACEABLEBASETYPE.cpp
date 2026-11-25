@@ -1,23 +1,16 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     char* GetPlaceableById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLACEABLEBASETYPE(int, int);
-};
+
 
 // FUNCTION: 0x0065EFC0
 int ScriptCommand::GETPLACEABLEBASETYPE(int, int)

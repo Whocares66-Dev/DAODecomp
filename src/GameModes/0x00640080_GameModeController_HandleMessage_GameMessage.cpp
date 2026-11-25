@@ -1,7 +1,4 @@
-class GameMode {
-public:
-    int pad0[0x5c / 4];
-};
+#include "GameMode.h"
 
 class CClientExoApp {
 public:

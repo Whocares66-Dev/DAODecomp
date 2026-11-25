@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -17,12 +11,7 @@ extern CClientExoApp* g_clientExoApp;
 
 #include "Stub.h"
 
-class ScriptCommand {
-public:
-    int GETCANLEVELUP(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0066B8A0
 int ScriptCommand::GETCANLEVELUP(int, int)

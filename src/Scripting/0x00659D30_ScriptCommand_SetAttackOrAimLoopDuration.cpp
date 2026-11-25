@@ -1,12 +1,5 @@
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 struct CreatureExtra {
     int pad[0x18];
@@ -37,7 +30,7 @@ public:
 // FUNCTION: 0x00659D30
 int ScriptCommand::SETATTACKORAIMLOOPDURATION(int a, int)
 {
-    unsigned int obj = 0xffffffff;
+    int obj = 0xffffffff;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     float fv = 65505.0f;

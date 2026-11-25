@@ -1,38 +1,5 @@
-// Candidate for 0x00A31D00 CVirtualMachine::RunLoadedScript.
-
-#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
-#include "CVirtualMachineScript.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    char pad0[0x58];
-    int returnType;
-    int returnValue;
-    int instructionCount;
-    int nestingLevel;
-    CVirtualMachineScript scripts[10];
-    int selfValid[10];
-    int selfId[10];
-    CVirtualMachineStack stack;
-    int returnDepth;
-    int levelBaseDepth;
-    unsigned char balancedRun;
-    char pad1[3];
-    int returnAddresses[128];
-    int resumeAddress;
-    int stateLocalsBytes;
-    int stateGlobalsBytes;
-    CVirtualMachineCmdImplementer* implementer;
-    int debuggerBreakRequested;
-    int pad2;
-    void* scriptCache;
-    char pad3[0x10];
-    int profiling;
-
-    bool PushReturnAddress(int value);
-    int RunScriptChunk(int* pc, void* code, int codeSize, int* extra);
-    int RunLoadedScript(int param, char keep);
-};
+#include "CVirtualMachine.h"
+#include "CVirtualMachineCmdImplementer.h"
 
 // FUNCTION: 0x00A31D00
 int CVirtualMachine::RunLoadedScript(int param, char keep)

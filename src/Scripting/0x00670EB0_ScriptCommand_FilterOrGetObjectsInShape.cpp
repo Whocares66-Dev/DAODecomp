@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <xmmintrin.h>
 #include "CGameObject.h"
@@ -17,17 +19,17 @@ template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 struct Location { float x,y,z,w; float dx,dy,dz,dw; unsigned int area; ~Location(); };
 class CCArea { public: char pad[0x690]; ECBase::ECDynArray<unsigned int> objects; };
 class CClientExoApp { public: CCArea* GetAreaById(unsigned int); CCObject* GetObjectById(unsigned int); };
-class CVirtualMachine { public: int StackPopArray(ScriptArray**); int StackPopInteger(int*); int StackPopFloat(float*); int StackPopEngineStructure(int, Location**); int StackPushArray(const ScriptArray*); };
+
 extern CVirtualMachine* g_pVirtualMachine; extern CClientExoApp* g_clientExoApp;
 namespace Geometry { char WithinRadius2D(const Vec4f*,float,const Vec4f*,float); char InCone2D(const Vec4f*,float,const Vec4f*,const Vec4f*,float,float); }
-class ScriptCommand { public: int FilterOrGetObjectsInShape(int,int); };
+
 // FUNCTION: 0x00670EB0
 int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc) {
  ScriptArray* input=0;
  if (command==0xc5 && !g_pVirtualMachine->StackPopArray(&input)) return -639;
  int mask=0x80000000; if (!g_pVirtualMachine->StackPopInteger(&mask)) return -639;
  int shape=0x80000000; if (!g_pVirtualMachine->StackPopInteger(&shape)) return -639;
- Location* loc=0; if (!g_pVirtualMachine->StackPopEngineStructure(1,&loc)) return -639;
+ Location* loc=0; if (!g_pVirtualMachine->StackPopEngineStructure(1,(void **)&loc)) return -639;
  float radius=65505.0f, angle, length;
  if (!g_pVirtualMachine->StackPopFloat(&length)) return -639;
  if (!g_pVirtualMachine->StackPopFloat(&angle)) return -639;

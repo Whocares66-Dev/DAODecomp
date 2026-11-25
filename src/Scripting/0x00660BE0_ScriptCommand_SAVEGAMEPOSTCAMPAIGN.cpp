@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 #include "SaveGameMessage.h"  // verified class header (tools/adopt.py)
 // Keep the message's legacy string declaration separate from the VC8 STL.
@@ -17,12 +18,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SAVEGAMEPOSTCAMPAIGN(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00660BE0
 int ScriptCommand::SAVEGAMEPOSTCAMPAIGN(int, int)

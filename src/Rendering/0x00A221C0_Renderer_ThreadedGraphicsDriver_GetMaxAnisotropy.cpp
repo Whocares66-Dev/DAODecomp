@@ -1,4 +1,4 @@
-// Candidate for 0x00A221C0 Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy.
+// Candidate for 0x00A221C0 ::Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy.
 
 namespace Graphics {
 class GraphicsDriver {
@@ -117,7 +117,7 @@ public:
 }
 
 // FUNCTION: 0x00A221C0
-int Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy()
+int ::Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy()
 {
     if (wrappedDriver != 0) {
         return wrappedDriver->slot95();

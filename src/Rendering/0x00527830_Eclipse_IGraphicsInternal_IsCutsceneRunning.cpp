@@ -1,13 +1,6 @@
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0xc9];
-    bool unkC9;
-    bool IsCutsceneRunning();
-};
-}
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x00527830
 bool Eclipse::IGraphicsInternal::IsCutsceneRunning()
 {
-    return unkC9;
+    return f_c9;
 }

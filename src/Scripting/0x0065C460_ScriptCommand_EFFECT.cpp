@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "CGameEffect.h"
@@ -16,21 +18,7 @@ public:
 extern CClientExoApp* g_clientExoApp;
 extern bool g_flag59409;
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPushEngineStructure(int a, void* b);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int EFFECT(int, int);
-    int unk0;
-    int unk4;
-    int objectId;
-};
 
 // FUNCTION: 0x0065C460
 int ScriptCommand::EFFECT(int, int)
@@ -41,9 +29,9 @@ int ScriptCommand::EFFECT(int, int)
     CGameEffect* effect = new CGameEffect(type);
     int obj;
     CGameObjectArray* arr = g_clientExoApp->stubObject;
-    bool ok = arr->GetGameObject(objectId, &obj);
+    bool ok = arr->GetGameObject(selfId, &obj);
     if (ok == g_flag59409 && obj != 0)
-        CGameEffect::SetCreatorFromObjectId(effect, objectId);
+        CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (g_pVirtualMachine->StackPushEngineStructure(3, effect) == 0)
         return -638;
     if (effect != 0)

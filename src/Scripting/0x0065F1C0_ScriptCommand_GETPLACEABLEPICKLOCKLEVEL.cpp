@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 struct Placeable {
@@ -5,24 +7,15 @@ struct Placeable {
     int pickLockLevel;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     Placeable* GetPlaceableById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLACEABLEPICKLOCKLEVEL(int, int);
-};
+
 
 // FUNCTION: 0x0065F1C0
 int ScriptCommand::GETPLACEABLEPICKLOCKLEVEL(int, int)

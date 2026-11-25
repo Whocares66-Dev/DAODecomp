@@ -39,6 +39,7 @@ class CCPlayer;
 class CCreature;
 
 #include "Stub.h"
+#include "Eclipse/IGraphicsInternal.h"
 
 class ChunkManager {
 public:
@@ -48,7 +49,7 @@ public:
     virtual Stub* GetRoomAtIndex(int index);
 };
 
-extern Graphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 class CCArea {
 public:
@@ -134,8 +135,7 @@ void GameModeLoading::SwitchToArrivalArea()
                     arrivalPoint.areaTag = arrival->tag;
                 }
                 if (arrival->scene != 0) {
-                    typedef void (__thiscall *SetScene)(Graphics*, void*);
-                    ((SetScene*)g_graphics->unk0)[8](g_graphics, arrival->scene);
+                                        g_graphics->SetCurrentScene((Graphics::ISceneInstance*)arrival->scene);
                 }
                 if (!arrivalPoint.waypointTag.empty()) {
                     int id = module->GetWaypointIdByTag(&arrivalPoint.waypointTag);

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace GUI {
@@ -7,13 +9,6 @@ public:
 };
 }
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class CClientExoApp {
 public:
     char pad0[0x158];
@@ -22,10 +17,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int HIGHLIGHTGUIELEMENT(int, int);
-};
+
 
 // FUNCTION: 0x00663D30
 int ScriptCommand::HIGHLIGHTGUIELEMENT(int param_1, int param_2)

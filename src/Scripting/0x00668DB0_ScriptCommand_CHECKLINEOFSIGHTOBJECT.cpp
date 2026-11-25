@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -28,21 +30,10 @@ class CClientExoApp {
 public:
     CGameObject* GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern float g_lineOfSightEyeHeight;
 
-class ScriptCommand {
-public:
-    int CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x00668DB0
 int ScriptCommand::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount)

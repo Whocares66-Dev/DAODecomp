@@ -14,7 +14,7 @@
 #define GetCellData __declspec(noalias) GetCellData
 #include "Pathfinding/World.h"  // verified class header (tools/adopt.py)
 #undef GetCellData
-#include "Eclipse/IGraphics.h"  // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphicsInternal.h"  // verified class header (tools/adopt.py)
 
 class ExploredAreaMap {
 public:
@@ -54,7 +54,7 @@ public:
 };
 
 extern CClientExoApp* g_clientExoApp;
-extern Eclipse::IGraphics* g_graphics;
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 class CCCreature;
 
@@ -168,7 +168,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f* oldPos, bool flag)
     }
     SetLightSubsetIndex(lightSubset);
     if (CGameObject_data.Get() == g_clientExoApp->GetControlledCreatureId()) {
-        typedef void (__thiscall *SetPlayerPositionMethod)(Eclipse::IGraphics*, const Math::Vector4f*);
+        typedef void (__thiscall *SetPlayerPositionMethod)(Eclipse::IGraphicsInternal*, const Math::Vector4f*);
         reinterpret_cast<SetPlayerPositionMethod>((*reinterpret_cast<void***>(g_graphics))[10])(g_graphics, pos);
     }
     if (unk798 != state.placed) {

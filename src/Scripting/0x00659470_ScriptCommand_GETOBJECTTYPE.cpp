@@ -1,25 +1,16 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETOBJECTTYPE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00659470
 int ScriptCommand::GETOBJECTTYPE(int, int)

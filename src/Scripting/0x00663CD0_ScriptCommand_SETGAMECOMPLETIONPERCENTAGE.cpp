@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace GUI {
@@ -40,19 +42,9 @@ struct ClientExoApp {
     char pad0[0x158];
     GuiSystem* guiSystem;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern ClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETGAMECOMPLETIONPERCENTAGE(int, int);
-};
+
 
 // FUNCTION: 0x00663CD0
 int ScriptCommand::SETGAMECOMPLETIONPERCENTAGE(int, int)

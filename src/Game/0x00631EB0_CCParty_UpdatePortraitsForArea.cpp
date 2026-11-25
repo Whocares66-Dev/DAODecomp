@@ -1,3 +1,4 @@
+#include "ScriptVariableTable.h"
 class CCArea;
 
 class InCampAttr {
@@ -27,10 +28,7 @@ public:
     unsigned char GetByte_0xC();
 };
 
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(const void* key);
-};
+
 
 class CCParty {
 public:
@@ -53,7 +51,7 @@ void CCParty::UpdatePortraitsForArea()
             int key[2];
             key[0] = 0;
             key[1] = 5;
-            inCamp.SetValue(sb->ForScript_GetLocalInt(key) != 0);
+            inCamp.SetValue(sb->ForScript_GetLocalInt((const ScriptVariableKey *)key) != 0);
         }
     }
     if (inCamp.GetByte_0xC()) {

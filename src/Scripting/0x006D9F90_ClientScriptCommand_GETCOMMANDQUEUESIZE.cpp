@@ -1,10 +1,8 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
@@ -12,21 +10,16 @@ public:
 };
 
 #include "Stub.h"
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETCOMMANDQUEUESIZE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D9F90
 int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)
 {
     unsigned int value = 0;
     void* obj;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     int target = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (target != 0) {

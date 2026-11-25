@@ -5,10 +5,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GUI/SetCursorMessage.h"
 
-class IGUISystem {
-public:
-    static void* StaticClassIdPtr();
-};
+#include "IGUISystem.h"
 inline Messages::Private::MessageHandler::MessageHandler() {}
 namespace Registration {
 class GUISystem : public GUI::GUISystem {

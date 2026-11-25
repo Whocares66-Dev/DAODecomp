@@ -7,11 +7,8 @@ public:
     bool Initialize(void* arg);
 };
 
-class EclipseGame {
-public:
-    void* GetOnlineFeatures();
-    bool InitializeOnlineFeatures();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00403220
 bool EclipseGame::InitializeOnlineFeatures()

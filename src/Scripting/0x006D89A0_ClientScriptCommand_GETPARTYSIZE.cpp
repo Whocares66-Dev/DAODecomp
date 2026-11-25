@@ -1,3 +1,5 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class CCParty {
@@ -12,18 +14,11 @@ public:
     CCParty* GetParty();
 };
 
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+
 
 extern CClientExoApp* g_clientExoApp;
-extern CVirtualMachine* g_VirtualMachine;
 
-class ClientScriptCommand {
-public:
-    int GETPARTYSIZE(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D89A0
 int ClientScriptCommand::GETPARTYSIZE(int commandId, int argumentCount)

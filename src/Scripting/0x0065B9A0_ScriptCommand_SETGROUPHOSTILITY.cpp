@@ -1,11 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GroupHostility {
 public:
@@ -20,10 +15,7 @@ public:
 
 extern ClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETGROUPHOSTILITY(int, int);
-};
+
 
 // FUNCTION: 0x0065B9A0
 int ScriptCommand::SETGROUPHOSTILITY(int, int)

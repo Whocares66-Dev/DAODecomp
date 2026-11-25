@@ -6,10 +6,8 @@ public:
     static EngineServices* Get();
 };
 
-class EclipseGame {
-public:
-    bool IsInputSuspended();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x004028A0
 bool EclipseGame::IsInputSuspended()

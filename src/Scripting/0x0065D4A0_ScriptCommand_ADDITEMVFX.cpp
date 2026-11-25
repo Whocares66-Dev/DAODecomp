@@ -1,16 +1,10 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 // Supplement nonvirtual declarations absent from the verified header.
 #define WriteToSave(arg) WriteToSave(arg); void AddEffect(CGameEffect* effect)
 #include "EffectList.h"
 #include "SEffectsHolder.h"
 #undef WriteToSave
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class GameObject {
 public:
@@ -29,17 +23,12 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ADDITEMVFX(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D4A0
 int ScriptCommand::ADDITEMVFX(int, int)
 {
-    unsigned int objectId;
+    int objectId;
     int duration;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0) {
         return -639;

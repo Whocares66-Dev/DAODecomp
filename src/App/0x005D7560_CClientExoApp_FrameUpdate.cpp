@@ -23,9 +23,7 @@ public:
  Vec3 finalPosition; int pad80[4]; Quaternion orientation; float fieldOfViewDegrees;
  float* GetShakeOffset(); bool HasOrbit();
 };
-namespace Eclipse { class IGraphicsInternal { public:
- virtual void v0();virtual void v1();virtual void v2();virtual void v3();virtual void v4();virtual void v5();virtual void v6();virtual void v7();virtual void v8();virtual Graphics::ISceneInstance* GetCurrentScene();
-}; }
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 template<int Slot, class Object, class Argument>
 __forceinline void CallVirtual(Object* object, Argument argument) {

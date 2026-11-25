@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <string>
 template<> std::basic_string<wchar_t>::basic_string();
@@ -17,26 +19,14 @@ public:
     OnlineFeatures* GetOnlineFeatures();
 };
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-    int StackPopString(std::wstring* value);
-    int StackPushFloat(float value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETSTAT(int, int);
-};
 
 // FUNCTION: 0x00652050
 int ScriptCommand::GETSTAT(int, int)
 {
     std::wstring s;
     int v;
-    if (g_pVirtualMachine->StackPopString(&s) == 0)
+    if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&s) == 0)
     {
         return -639;
     }

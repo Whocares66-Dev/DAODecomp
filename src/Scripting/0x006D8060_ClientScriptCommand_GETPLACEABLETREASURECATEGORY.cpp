@@ -1,30 +1,23 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     int GetPlaceableById(int id);
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ClientScriptCommand {
-public:
-    int GETPLACEABLETREASURECATEGORY(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8060
 int ClientScriptCommand::GETPLACEABLETREASURECATEGORY(int commandId, int argumentCount)
 {
     int value = 0;
     void* obj;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
     int placeable = g_clientExoApp->GetPlaceableById((int)obj);
     if (placeable != 0)

@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPeekString(void** outString, int depth);
-    int StackPopCells(int count);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 #include "Stub.h"
 
@@ -21,10 +15,7 @@ public:
     static void LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...);
 };
 
-class ScriptCommand {
-public:
-    int PRINTTOLOG(int, int);
-};
+
 
 // FUNCTION: 0x00668820
 int ScriptCommand::PRINTTOLOG(int, int)

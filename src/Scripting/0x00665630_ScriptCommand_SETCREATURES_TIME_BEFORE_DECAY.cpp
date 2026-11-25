@@ -1,17 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern int g_timeBeforeDecay;
 
-class ScriptCommand {
-public:
-    int SETCREATURES_TIME_BEFORE_DECAY(int, int);
-};
+
 
 // FUNCTION: 0x00665630
 int ScriptCommand::SETCREATURES_TIME_BEFORE_DECAY(int param, int)

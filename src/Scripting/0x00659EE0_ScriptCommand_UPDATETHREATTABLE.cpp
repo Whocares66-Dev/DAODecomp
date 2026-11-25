@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* v);
-    int StackPopFloat(float* v);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class ThreatTable {
 public:
@@ -32,12 +26,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int UPDATETHREATTABLE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00659EE0
 int ScriptCommand::UPDATETHREATTABLE(int, int)

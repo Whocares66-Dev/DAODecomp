@@ -86,7 +86,7 @@ public:
 }
 
 // FUNCTION: 0x00A22300
-void* Renderer::ThreadedGraphicsDriver::GetDevice()
+void* ::Renderer::ThreadedGraphicsDriver::GetDevice()
 {
     return ((WrappedDriver*)wrappedDriver)->Slot62();
 }

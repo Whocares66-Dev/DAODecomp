@@ -72,7 +72,7 @@ public:
 }
 
 // FUNCTION: 0x00A22000
-void* Renderer::ThreadedGraphicsDriver::CreateTextureFromMemory(const void* data, unsigned int size)
+void* ::Renderer::ThreadedGraphicsDriver::CreateTextureFromMemory(const void* data, unsigned int size)
 {
     return ((WrappedDriver*)wrappedDriver)->CreateTextureFromMemory(data, size);
 }

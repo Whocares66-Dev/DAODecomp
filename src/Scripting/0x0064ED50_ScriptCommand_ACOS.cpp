@@ -1,18 +1,9 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* value);
-    int StackPushFloat(float value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int ACOS(int, int);
-};
 
 // FUNCTION: 0x0064ED50
 int ScriptCommand::ACOS(int, int)

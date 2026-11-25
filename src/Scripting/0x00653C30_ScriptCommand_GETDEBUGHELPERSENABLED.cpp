@@ -1,14 +1,7 @@
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETDEBUGHELPERSENABLED(int, int);
-};
 
 // FUNCTION: 0x00653C30
 int ScriptCommand::GETDEBUGHELPERSENABLED(int, int)

@@ -1,18 +1,14 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalString(void* name, ECBase::ECString* value, int create, bool flag);
-};
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-};
+
+
 
 class CClientExoApp {
 public:
@@ -20,14 +16,9 @@ public:
 };
 
 #include "Stub.h"
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALSTRING(int, int);
-};
+
 
 __forceinline ScriptVariableTable* TableAt(int base, int offset) { return (ScriptVariableTable*)(base + offset); }
 
@@ -71,7 +62,7 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         if (backend != 0) {
             
             reinterpret_cast<ScriptVariableKey*>(&keyStorage)->ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
-            backend->ForScript_SetLocalString(&keyStorage, value.get(), 0, true);
+            backend->ForScript_SetLocalString((const ScriptVariableKey *)&keyStorage, value.get(), 0, true);
         }
     }
     return 0;

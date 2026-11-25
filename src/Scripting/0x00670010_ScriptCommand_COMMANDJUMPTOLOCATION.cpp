@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 // The standalone Command header omits the setters used below.
 #undef small
@@ -27,15 +29,6 @@ public:
     void NoOp();
 };
 
-
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, Stub** out);
-    int StackPushEngineStructure(int a, Command* b);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
 class AIMaster {
 public:
     char pad0[0x6c];
@@ -50,13 +43,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int RANDOM(int, int);
-    int COMMANDJUMPTOLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00670010
 int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
@@ -71,7 +58,7 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
     Command* cmds[1];
     ScriptCommand* self = this;
     cmds[0] = cmd;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &params) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&params) == 0)
         return -639;
     if (handler != 0) {
         cmd = reinterpret_cast<Command*>(handler->New());

@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
@@ -5,31 +8,15 @@
 
 #include "CGameEffect.h"
 
-class ScriptVariableTable {
-public:
-    CGameEffect* ForScript_GetLocalEffect(ScriptVariableKey* key);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushEngineStructure(int a, int b);
-    void* GetDword_0x0();
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCALEFFECT(int, int);
-};
+
 
 // FUNCTION: 0x00657670
 int ScriptCommand::GETLOCALEFFECT(int, int)
@@ -63,7 +50,7 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
             b = sb->ForScript_GetLocalEffect(&key);
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(3, (int)b) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)b) == 0)
         return -638;
     if (b != 0)
         delete b;

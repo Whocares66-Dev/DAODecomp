@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 // CRules.h carries a shorter C2DASource definition; isolate the full interface.
 #include "C2DASource.h"
@@ -6,11 +8,9 @@
 
 namespace GUI { class DragonAgeGUISystem { public: bool ShowPopup(void*); }; }
 class CClientExoApp { public: int pad0[0x158 / 4]; GUI::DragonAgeGUISystem* guiSystem; };
-class CVirtualMachine { public: int StackPopInteger(int*); int StackPopObject(int*); };
-extern CVirtualMachine* g_pVirtualMachine;
 extern CRules* g_rules;
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand { public: int SHOWPOPUP(int, int); };
+
 
 // FUNCTION: 0x00663810
 int ScriptCommand::SHOWPOPUP(int, int argc)

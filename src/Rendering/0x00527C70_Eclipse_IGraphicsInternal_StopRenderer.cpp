@@ -22,13 +22,11 @@ namespace SceneLibrary { using ::std::pair; }
 #include "Graphics/ISceneInstance.h"
 
 #define Core FrameBufferCore
-#define IGraphicsInternal FrameBufferGraphicsView
 #define ICameraInternal FrameBufferCameraView
 #define TextureManager FrameBufferTextureManager
 #include "Renderer/FrameBufferEffects.h"
 #undef TextureManager
 #undef ICameraInternal
-#undef IGraphicsInternal
 #undef Core
 namespace Renderer {
     namespace ShadowMaps { void Shutdown(); }
@@ -84,28 +82,8 @@ public:
     virtual void s25(); virtual void s26(); virtual void slot27(void* p);
 };
 
-class IGraphicsInternal {
-public:
-    bool StopRenderer();
+#include "Eclipse/IGraphicsInternal.h"
 
-    char pad0[0x58];
-    Graphics::ISceneInstance* scene58;
-    Renderer::Renderer* renderer5C;
-    void* overlay60;
-    char pad1[0xb8 - 0x64];
-    SlotObj* fieldB8;
-    void* objBC;
-    Ctrl* fieldC0;
-    char pad2[0xf0 - 0xc4];
-    Renderer::ScaleformRenderer* fieldF0;
-    char pad3[0x104 - 0xf4];
-    SlotObj* objD;
-    void* objE;
-    Graphics::MaterialObjectInstance* vignetteMaterial;
-    void* vignetteMesh;
-    char pad4[0x158 - 0x114];
-    SlotObj* field158;
-};
 }
 
 // FUNCTION: 0x00527C70
@@ -114,7 +92,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     Renderer::ShadowMaps::Shutdown();
     Renderer::ShutdownUmbra();
     if (field158 != 0) {
-        field158->slot0(1);
+        ((Eclipse::SlotObj*)field158)->slot0(1);
         field158 = 0;
     }
     if (fieldF0 != 0) {
@@ -123,15 +101,15 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
         fieldF0 = 0;
     }
     if (objE != 0) {
-        fieldC0->slot27(objE);
+        ((Eclipse::Ctrl*)submitDriver)->slot27(objE);
         objE = 0;
     }
     if (objD != 0) {
-        objD->slot0(1);
+        ((Eclipse::SlotObj*)objD)->slot0(1);
         objD = 0;
     }
     if (vignetteMesh != 0) {
-        fieldC0->slot27(vignetteMesh);
+        ((Eclipse::Ctrl*)submitDriver)->slot27(vignetteMesh);
         vignetteMesh = 0;
     }
     if (vignetteMaterial != 0) {
@@ -146,8 +124,8 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
         Graphics::ISceneInstance::Destroy(scene58);
         scene58 = 0;
     }
-    if (renderer5C != 0)
-        Renderer::Renderer::Destroy(renderer5C);
+    if (renderer != 0)
+        Renderer::Renderer::Destroy(renderer);
     if (GraphicsStructures::GraphicsStructuresManager::Get() != 0)
         GraphicsStructures::GraphicsStructuresManager::Get()->s26();
     Graphics::MaterialManager::Get()->ReleaseAll();
@@ -155,11 +133,11 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
     Multithreading::SynchSafeDeleteQueue::Get()->flag = true;
     TexManager::TextureManager::DestroyInstance();
-    objBC = 0;
-    fieldC0 = 0;
+    renderThreadDriver = 0;
+    submitDriver = 0;
     D3DDriver::D3DGraphicsDriverManager::Get()->s2();
-    if (fieldB8 != 0)
-        fieldB8->slot0(1);
+    if (threadedDriver != 0)
+        ((Eclipse::SlotObj*)threadedDriver)->slot0(1);
     Renderer::ReleaseDriverManagerObject();
     GraphicsStructures::GraphicsStructuresManager::Destroy();
     D3DDriver::D3DGraphicsDriverManager::Get()->s4();

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ECBase/ECDynArray.h"
 #include <windows.h>
 
@@ -9,30 +11,20 @@ public:
 }
 
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(unsigned int* value);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     int GetCreatureById(unsigned int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int ISMODALABILITYACTIVE(int, int);
-};
+
 
 // FUNCTION: 0x0066DD80
 int ScriptCommand::ISMODALABILITYACTIVE(int, int)
 {
-    unsigned int flags = 0x80000000;
+    int flags = 0x80000000;
     int obj = -1;
     int value = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)

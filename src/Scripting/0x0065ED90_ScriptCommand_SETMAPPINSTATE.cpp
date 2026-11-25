@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopInteger(int* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCWayPoint {
 public:
@@ -20,10 +14,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETMAPPINSTATE(int, int);
-};
+
 
 // FUNCTION: 0x0065ED90
 int ScriptCommand::SETMAPPINSTATE(int, int)

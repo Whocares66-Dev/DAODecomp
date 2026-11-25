@@ -1,3 +1,4 @@
+#include "ScriptCommand.h"
 #include <windows.h>
 
 class WorldMap {
@@ -12,10 +13,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int CLOSEPRIMARYWORLDMAP(int, int);
-};
+
 
 // FUNCTION: 0x00664FF0
 int ScriptCommand::CLOSEPRIMARYWORLDMAP(int, int)

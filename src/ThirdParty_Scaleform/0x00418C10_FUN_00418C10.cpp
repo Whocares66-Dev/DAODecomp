@@ -1,40 +1,9 @@
 #include <new>
 #include <windows.h>
-#include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GAcquireInterface.h"  // verified class header (tools/adopt.py)
 
 
 
-
-
-class GWaitable : public GRefCountBaseImpl {
-public:
-    void* handlers;
-    GWaitable(bool) throw();
-    virtual ~GWaitable() throw();
-    virtual bool IsSignaled() const;
-    virtual GAcquireInterface* GetAcquireInterface();
-};
-
-class GMutex : public GWaitable, public GAcquireInterface {
-public:
-    GAcquireInterface* impl;
-    GMutex(bool, bool) throw();
-    virtual ~GMutex() throw();
-    virtual bool IsSignaled() const;
-    virtual GAcquireInterface* GetAcquireInterface();
-    virtual bool CanAcquire();
-    virtual bool TryAcquire();
-    virtual bool TryAcquireCancel();
-    void Lock();
-    void Unlock();
-};
-
-class GWaitCondition {
-public:
-    int unk0;
-    GWaitCondition();
-};
 
 
 class GThread;

@@ -1,18 +1,9 @@
+#include "ClientScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include <math.h>
 
-class CVirtualMachine {
-public:
-    int StackPopFloat(float* out);
-    int StackPushFloat(float value);
-};
 
-extern CVirtualMachine* g_VirtualMachine;
-
-class ClientScriptCommand {
-public:
-    int ASIN(int commandId, int nArgs);
-};
 
 // FUNCTION: 0x006D37A0
 int ClientScriptCommand::ASIN(int commandId, int nArgs)

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #pragma inline_depth(1)
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
@@ -43,20 +45,9 @@ public:
     CCParty* GetParty();
     int GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETNAME(int, int);
-};
+
 
 // FUNCTION: 0x0066BA00
 int ScriptCommand::SETNAME(int, int)

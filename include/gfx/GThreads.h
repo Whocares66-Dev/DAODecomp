@@ -115,11 +115,11 @@ class GWaitable : public GRefCountBase<GWaitable>
 
     public:
 
-    GWaitable(bool enable);
+    GWaitable(bool enable) throw();
 
-    GWaitable(bool enable, GRefCountImpl *pnormalImpl, GRefCountImpl *pnullImpl=0);
+    GWaitable(bool enable, GRefCountImpl *pnormalImpl, GRefCountImpl *pnullImpl=0) throw();
 
-    virtual ~GWaitable();
+    virtual ~GWaitable() throw();
 
     GEXPORT void CallWaitHandlers();
 
@@ -158,8 +158,8 @@ class GMutex : public GWaitable, public GAcquireInterface
 
     public:
 
-    GEXPORT GMutex(bool recursive = 1, bool multiWait = 0);
-    GEXPORT ~GMutex();
+    GEXPORT GMutex(bool recursive = 1, bool multiWait = 0) throw();
+    GEXPORT ~GMutex() throw();
 
     GEXPORT void Lock();
     GEXPORT bool TryLock();
@@ -196,8 +196,8 @@ class GWaitCondition
 
     public:
 
-    GEXPORT GWaitCondition();
-    GEXPORT ~GWaitCondition();
+    GEXPORT GWaitCondition() throw();
+    GEXPORT ~GWaitCondition() throw();
 
     GEXPORT bool Wait(GMutex *pmutex, UInt delay = GFC_WAIT_INFINITE);
 
@@ -216,8 +216,8 @@ class GEvent : public GWaitable, public GAcquireInterface
 
     public:
 
-    GEXPORT GEvent(bool setInitially = 0, bool multiWait = 0);
-    GEXPORT ~GEvent();
+    GEXPORT GEvent(bool setInitially = 0, bool multiWait = 0) throw();
+    GEXPORT ~GEvent() throw();
 
     GEXPORT bool Wait(UInt delay = GFC_WAIT_INFINITE);
 
@@ -356,12 +356,12 @@ class GThread : public GWaitable, public GAcquireInterface
         Suspended = 2
     };
 
-    explicit GEXPORT GThread(UPInt stackSize = 128 * 1024, int processor = -1);
+    explicit GEXPORT GThread(UPInt stackSize = 128 * 1024, int processor = -1) throw();
 
     GEXPORT GThread(ThreadFn threadFunction, void* userHandle = 0, UPInt stackSize = 128 * 1024,
-    int processor = -1, ThreadState initialState = NotRunning);
+    int processor = -1, ThreadState initialState = NotRunning) throw();
 
-    GEXPORT virtual ~GThread();
+    GEXPORT virtual ~GThread() throw();
 
     GEXPORT static void FinishAllThreads();
 

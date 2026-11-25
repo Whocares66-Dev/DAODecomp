@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 struct Placeable {
     char pad0[0x5e4];
@@ -20,12 +14,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETPLACEABLEKEYREQUIRED(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065F080
 int ScriptCommand::GETPLACEABLEKEYREQUIRED(int, int)

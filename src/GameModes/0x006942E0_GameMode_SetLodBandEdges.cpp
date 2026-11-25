@@ -11,10 +11,7 @@ extern LodManager g_lodManager;
 extern float DAT_00ae72f8;
 extern float DAT_00b0eb3c;
 
-class GameMode {
-public:
-    void SetLodBandEdges();
-};
+#include "GameMode.h"
 
 // FUNCTION: 0x006942E0
 void GameMode::SetLodBandEdges()

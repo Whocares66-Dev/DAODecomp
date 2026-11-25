@@ -1,7 +1,5 @@
-class ScriptVariableTable {
-public:
-    void* FindOrCreateVariable(void* name, int type, int create);
-};
+#include "ScriptVariableTable.h"
+
 
 class ScriptBackend {
 public:

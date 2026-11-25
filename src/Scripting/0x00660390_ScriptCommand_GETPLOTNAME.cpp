@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #define LOCSTRING_ASSIGN
@@ -22,18 +24,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* value);
-    int StackPushInteger(int value);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int GETPLOTNAME(int, int);
-};
 
 // FUNCTION: 0x00660390
 int ScriptCommand::GETPLOTNAME(int, int)

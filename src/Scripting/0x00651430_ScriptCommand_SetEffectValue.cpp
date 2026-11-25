@@ -1,13 +1,9 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
+
 
 class CDataArrays {
 public:
@@ -15,27 +11,10 @@ public:
     void SetInteger(int id, int value);
     void SetFloat(int id, float value);
     void SetObject(int id, int value);
-    void SetString(int id, std::wstring* value);
+    void SetString(int id, ECBase::ECString* value);
 };
 
-class CVirtualMachine {
-public:
-    int StackPopEngineStructure(int a, CDataArrays** out);
-    int StackPopInteger(int* out);
-    int StackPopFloat(float* out);
-    int StackPopObject(int* out);
-    int StackPopString(std::wstring* out);
-    int StackPushEngineStructure(int a, CDataArrays* b);
-};
 
-extern CVirtualMachine* g_pVirtualMachine;
-
-class ScriptCommand {
-public:
-    int SetEffectValue(int, int);
-    int unk0;
-    int mode;
-};
 
 // FUNCTION: 0x00651430
 int ScriptCommand::SetEffectValue(int param, int)
@@ -46,7 +25,7 @@ int ScriptCommand::SetEffectValue(int param, int)
         int i;
         float f;
     } value;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, &arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&arr) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return -639;
@@ -66,7 +45,7 @@ int ScriptCommand::SetEffectValue(int param, int)
         if (arr != 0)
             arr->SetObject(id, value.i);
     } else if (param == 0x2b2) {
-        std::wstring s;
+        ECBase::ECString s;
         if (g_pVirtualMachine->StackPopString(&s) == 0)
             return -639;
         if (arr != 0)

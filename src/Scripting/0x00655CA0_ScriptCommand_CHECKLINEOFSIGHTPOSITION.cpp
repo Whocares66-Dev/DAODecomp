@@ -1,3 +1,6 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include "SmartData/Attribute.h"
 #include <windows.h>
 #include "CGameObject.h"  // verified class header (tools/adopt.py)
@@ -18,28 +21,16 @@ public:
     CCArea* Area();
 };
 
-class CVirtualMachine {
-public:
-    int StackPopVector(Vec3* v);
-    int StackPushInteger(int value);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern float g_lineOfSightEyeHeight;
 
-class ScriptCommand {
-public:
-    int CHECKLINEOFSIGHTPOSITION(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 
 // FUNCTION: 0x00655CA0
 int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
@@ -53,11 +44,11 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
     to.y = 0.0f;
     to.z = 0.0f;
     int value = 0;
-    if (g_pVirtualMachine->StackPopVector(&from) == 0)
+    if (g_pVirtualMachine->StackPopVector((float *)&from) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopVector(&to) == 0)
+    if (g_pVirtualMachine->StackPopVector((float *)&to) == 0)
         return -639;
-    CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(this->unk8);
+    CGameObject* obj = (CGameObject*)g_clientExoApp->GetGameObjectById(this->selfId);
     if (obj != 0) {
         if (obj->vf18() != 0) {
             CCObject* o = (CCObject*)obj->vf18();

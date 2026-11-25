@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 // The Windows SDK defines small; the verified string layout uses that name.
 #undef small
@@ -5,11 +7,6 @@
 #include "Command.h"  // verified class header (tools/adopt.py)
 // Isolate the pool header's auxiliary copies; use Command.h for the real command.
 #include "CommandPool.h"  // verified class header (tools/adopt.py)
-class CVirtualMachine {
-public:
-    int StackPushEngineStructure(int a, Command* b);
-};
-extern CVirtualMachine* g_pVirtualMachine;
 class AIMaster {
 public:
     char pad0[0x6c];
@@ -21,13 +18,7 @@ public:
     AIMaster* aiMaster;
 };
 extern CClientExoApp* g_clientExoApp;
-class ScriptCommand {
-public:
-    int CommandSheatheOrUnsheatheWeapons(int, int);
-    int unk0;
-    int mode;
-    int unk8;
-};
+
 // FUNCTION: 0x0066FB30
 int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)
 {

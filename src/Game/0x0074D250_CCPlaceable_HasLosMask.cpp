@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 
 
+
 static __forceinline bool IsSetAndNotNone(ECBase::ECString& s)
 {
     return s.size() != 0 && !s.EqualsNoCase("none");
@@ -20,7 +21,7 @@ bool CCPlaceable::HasLosMask()
             key[0] = 0;
             key[1] = 0xc;
             {
-                ECBase::ECString s = sb->ForScript_GetLocalString(key);
+                ECBase::ECString s = sb->ForScript_GetLocalString((const ScriptVariableKey *)key);
                 r = IsSetAndNotNone(s);
             }
             if (r)

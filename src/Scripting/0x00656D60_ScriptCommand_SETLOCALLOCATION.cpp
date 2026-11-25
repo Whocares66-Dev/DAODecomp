@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
@@ -17,10 +20,7 @@ public:
 
 #include "Stub.h"
 
-class ScriptVariableTable {
-public:
-    void ForScript_SetLocalLocation(void* name, Stub* value, int create, bool flag);
-};
+
 
 class GameObject {
 public:
@@ -36,27 +36,15 @@ public:
     char type;
 };
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopEngineStructure(int a, int* out);
-};
+
 
 class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETLOCALLOCATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00656D60
 int ScriptCommand::SETLOCALLOCATION(int, int)
@@ -72,7 +60,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     if (g_pVirtualMachine->StackPopString(name.get()) == 0) {
         return -639;
     }
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (int*)&loc) == 0) {
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int*)&loc) == 0) {
         return -639;
     }
     GameObject* obj = (GameObject*)g_clientExoApp->GetGameObjectById(id);
@@ -93,7 +81,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 
         if (self != 0) {
             key.ScriptVariableKey_wstring(((Stub*)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
-            self->ForScript_SetLocalLocation(&key, loc, 0, true);
+            self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
         }
     }
     Stub* p = loc;

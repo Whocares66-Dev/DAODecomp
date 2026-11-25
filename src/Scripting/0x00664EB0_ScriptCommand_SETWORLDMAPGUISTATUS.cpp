@@ -1,9 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
+
 
 class WorldMap {
 public:
@@ -14,15 +13,9 @@ class CClientExoApp {
 public:
     WorldMap* GetWorldMap();
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETWORLDMAPGUISTATUS(int, int);
-    int unk0;
-};
+
 
 // FUNCTION: 0x00664EB0
 int ScriptCommand::SETWORLDMAPGUISTATUS(int, int)

@@ -11,10 +11,7 @@
 #undef GameMode
 #undef GameModeExplore
 
-class GameMode {
-public:
-    static void* StaticClassInfo();
-};
+#include "GameMode.h"
 #define DAOH_STATIC_s_classInfo Messages::ClassInfo
 #define DAOH_GCI_GUARD_T unsigned int
 // The layout header lists the registration but omits the typed overload.

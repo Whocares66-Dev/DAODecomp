@@ -1,7 +1,9 @@
+#include "ScriptCommand.h"
 // Keep the SDK declarations distinct from the compiler intrinsics.
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "Resources.h"  // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 #include "Gff4/ImageView.h"  // verified class header (tools/adopt.py)
@@ -33,10 +35,7 @@ extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 extern int DAT_00AF046C;
 
-class ScriptCommand {
-public:
-    int LOADCUTSCENE(int, int);
-};
+
 
 // FUNCTION: 0x0066D230
 int ScriptCommand::LOADCUTSCENE(int, int)

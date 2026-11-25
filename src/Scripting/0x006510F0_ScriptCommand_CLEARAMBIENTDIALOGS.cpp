@@ -1,12 +1,6 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* obj);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CAmbientDialogManager {
 public:
@@ -14,12 +8,7 @@ public:
     void Clear(int id, bool flag, int unk);
 };
 
-class ScriptCommand {
-public:
-    int CLEARAMBIENTDIALOGS(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x006510F0
 int ScriptCommand::CLEARAMBIENTDIALOGS(int, int)

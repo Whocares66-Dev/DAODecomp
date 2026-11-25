@@ -9,10 +9,8 @@ void operator delete(void* p);
 
 extern EngineServices* g_services;
 
-class EclipseGame {
-public:
-    bool ShutdownUtilities();
-};
+#include "EclipseGame.h"
+
 
 // FUNCTION: 0x00402CB0
 bool EclipseGame::ShutdownUtilities()

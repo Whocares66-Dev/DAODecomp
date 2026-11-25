@@ -1,23 +1,15 @@
+#include "ClientScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    char pad[28];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopObject(void* out);
-    int StackPopString(std::wstring* out);
-};
+
+
 
 class Orders {
 public:
-    void Talk(int creatureId, int targetId, std::wstring* text);
+    void Talk(int creatureId, int targetId, ECBase::ECString* text);
 };
 
 namespace SmartData {
@@ -46,23 +38,18 @@ public:
     char pad[0x114];
     GameModeController* gameModeController;
 };
-
-extern CVirtualMachine* g_VirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 void* GetControlledCreature();
 
-class ClientScriptCommand {
-public:
-    int PERFORMDIALOG(int commandId, int argumentCount);
-};
+
 
 // FUNCTION: 0x006D8810
 int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
 {
     void* obj;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return -0x27f;
-    std::wstring text;
+    ECBase::ECString text;
     if (g_VirtualMachine->StackPopString(&text) == 0)
         return -0x27f;
     GameModeController* gmc = g_clientExoApp->gameModeController;

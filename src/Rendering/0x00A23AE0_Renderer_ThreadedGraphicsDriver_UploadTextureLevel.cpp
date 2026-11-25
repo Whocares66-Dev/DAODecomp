@@ -10,13 +10,7 @@ public:
 
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    void WaitForRenderThread();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Renderer {
@@ -31,7 +25,7 @@ public:
 }
 
 // FUNCTION: 0x00A23AE0
-void Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data)
+void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void* texture, int level, int* rect, int unused, void* data)
 {
     Graphics::Texture2D* tex = (Graphics::Texture2D*)texture;
     tex->UnlockMutex();

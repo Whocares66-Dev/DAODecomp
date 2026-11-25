@@ -1,4 +1,4 @@
-// Candidate for 0x00A23AB0 Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsInt.
+// Candidate for 0x00A23AB0 ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsInt.
 
 namespace Renderer {
 class ThreadedGraphicsDriver {
@@ -9,7 +9,7 @@ public:
 }
 
 // FUNCTION: 0x00A23AB0
-void Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsInt(int startRegister, void* data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsInt(int startRegister, void* data, int count)
 {
     SetShaderConstants(startRegister, data, count, false, false);
 }

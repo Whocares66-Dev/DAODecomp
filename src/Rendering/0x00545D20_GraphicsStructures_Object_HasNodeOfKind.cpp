@@ -1,17 +1,8 @@
+#include "Graphics/IRenderableNode.h"
 // Candidate for 0x00545D20 GraphicsStructures::Object::HasNodeOfKind.
 
 namespace Graphics {
-class IRenderableNode {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int GetKind();
-};
+
 }
 
 namespace PtrVector_AtOrDefault {

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class MarkupSet {
@@ -61,27 +63,14 @@ class CClientExoApp {
 public:
     GameObject* GetObjectById(unsigned int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopInteger(int* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int STORESETMARKUP(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065AAD0
 int ScriptCommand::STORESETMARKUP(int, int)
 {
-    unsigned int obj;
+    int obj;
     int val;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;

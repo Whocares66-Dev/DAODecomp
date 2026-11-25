@@ -1,14 +1,7 @@
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 
-extern CVirtualMachine* g_pVirtualMachine;
 
-class ScriptCommand {
-public:
-    int GETPLATFORM(int, int);
-};
 
 // FUNCTION: 0x00651AB0
 int ScriptCommand::GETPLATFORM(int, int)

@@ -1,13 +1,8 @@
+#include "ECBase/ECString.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ItemMove.h"  // verified class header (tools/adopt.py)
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCItem;
 
@@ -27,11 +22,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    bool PopEquipSlotAndWeaponSet(int* a, int* b);
-    int EquipOrUnequipItem(int, int);
-};
+
 
 // FUNCTION: 0x0065CDA0
 int ScriptCommand::EquipOrUnequipItem(int param_2, int param_1)

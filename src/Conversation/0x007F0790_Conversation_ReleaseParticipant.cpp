@@ -1,8 +1,5 @@
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalInt(void* key);
-    void ForScript_SetLocalInt(void* key, int value, int create, bool flag);
-};
+#include "ScriptVariableTable.h"
+
 
 class GameObject {
 public:
@@ -13,12 +10,9 @@ public:
     virtual int GetScriptHost();
 };
 
-class CClientExoApp {
-public:
-    unsigned int GetGameObjectById(int id);
-};
+#include "CClientExoApp.h"
 
-extern CClientExoApp* g_clientExoApp;
+
 
 class Conversation {
 public:
@@ -50,13 +44,13 @@ bool Conversation::ReleaseParticipant(unsigned int objectId)
                     int key[2];
                     key[0] = 0;
                     key[1] = 1;
-                    int v = sb->ForScript_GetLocalInt(key);
+                    int v = sb->ForScript_GetLocalInt((const ScriptVariableKey *)key);
                     key[0] = 0;
                     key[1] = 1;
-                    sb->ForScript_SetLocalInt(key, v | 1, 1, true);
+                    sb->ForScript_SetLocalInt((const ScriptVariableKey *)key, v | 1, 1, true);
                     key[0] = 0;
                     key[1] = 3;
-                    sb->ForScript_SetLocalInt(key, p->unk10, 1, true);
+                    sb->ForScript_SetLocalInt((const ScriptVariableKey *)key, p->unk10, 1, true);
                 }
             }
         }

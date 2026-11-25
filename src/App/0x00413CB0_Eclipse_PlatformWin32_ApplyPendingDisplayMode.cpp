@@ -26,17 +26,7 @@ struct GfxSub {
     GfxInner* inner;
 };
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    virtual void vf00(); virtual void vf04();
-    virtual bool vf08(int a, int b, int c, bool d);
-    virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18();
-    virtual void vf1C(); virtual void vf20();
-    virtual GfxSub* vf24();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 namespace Eclipse {
@@ -91,7 +81,7 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
     if (!unk60) {
         return;
     }
-    GfxSub* sub = g_graphics->vf24();
+    GfxSub* sub = (GfxSub*)g_graphics->GetCurrentScene();
     GfxInner* inner = sub->inner;
     void (WINAPI* sleepFn)(DWORD) = Sleep;
     inner->flag = true;
@@ -103,12 +93,12 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
         }
     }
     if (HideMainWindow() == true) {
-        if (!g_graphics->vf08(unk48, unk54, unk50, fullscreen)) {
-            g_graphics->vf08(unk48, -1, -1, false);
+        if (!g_graphics->ChangeDisplayMode((void*)unk48, unk54, unk50, fullscreen)) {
+            g_graphics->ChangeDisplayMode((void*)unk48, -1, -1, false);
         }
     }
     unk60 = false;
-    sub = g_graphics->vf24();
+    sub = (GfxSub*)g_graphics->GetCurrentScene();
     sub->inner->flag = false;
     if (fullscreen) {
         ClipCursorToWindow();

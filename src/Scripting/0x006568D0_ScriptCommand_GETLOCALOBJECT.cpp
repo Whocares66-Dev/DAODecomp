@@ -1,3 +1,6 @@
+#include "ScriptVariableTable.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 
@@ -5,10 +8,7 @@ namespace Stub {
 void* GetDword_0x0();
 }
 
-class ScriptVariableTable {
-public:
-    int ForScript_GetLocalObject(void* key);
-};
+
 
 class GameObject {
 public:
@@ -28,22 +28,9 @@ class CClientExoApp {
 public:
     unsigned int GetGameObjectById(int id);
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPushObject(int value);
-    void* GetDword_0x0();
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int GETLOCALOBJECT(int, int);
-};
+
 
 // FUNCTION: 0x006568D0
 int ScriptCommand::GETLOCALOBJECT(int, int)

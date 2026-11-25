@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 class TutorialControl;
@@ -13,23 +15,15 @@ public:
     CCModule* GetModule();
 };
 
-class CVirtualMachine {
-public:
-    int StackPopInteger(int* value);
-};
+
 
 class TutorialControl {
 public:
     void ForScript_SetTrainingMode(int mode);
 };
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int SETTRAININGMODE(int, int);
-};
+
 
 // FUNCTION: 0x006636F0
 int ScriptCommand::SETTRAININGMODE(int, int)

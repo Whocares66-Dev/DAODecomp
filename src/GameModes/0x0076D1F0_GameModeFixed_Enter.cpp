@@ -10,10 +10,7 @@ __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name
     static_cast<InputModes*>(InputModes::Get())->Activate(&slot, name);
 }
 
-class GameMode {
-public:
-    void Enter();
-};
+#include "GameMode.h"
 
 class GameModeFixed : public GameMode {
 public:

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 #include "DisplayFloatyMessage.h"  // verified class header (tools/adopt.py)
 
@@ -5,16 +7,6 @@ class CCObject {
 public:
     int unk0;
 };
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPopString(ECBase::ECString* out);
-    int StackPopInteger(int* out);
-    int StackPopFloat(float* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -29,16 +21,13 @@ namespace Messages {
 bool __cdecl Send(void* param_1, void* param_2);
 }
 
-class ScriptCommand {
-public:
-    int DISPLAYFLOATYMESSAGE(int, int);
-};
+
 
 
 // FUNCTION: 0x00662180
 int ScriptCommand::DISPLAYFLOATYMESSAGE(int, int argc)
 {
-    unsigned int objectId = 0xffffffff;
+    int objectId = 0xffffffff;
     ECBase::ECString text;
     float duration = 0.0f;
     int style = 0;

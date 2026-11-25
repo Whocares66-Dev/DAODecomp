@@ -1,21 +1,9 @@
+#include "ScriptCommand.h"
+#include "ECBase/ECString.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wchar_t pad[14];
-    wstring();
-    ~wstring();
-};
-}
 
-class CVirtualMachine {
-public:
-    int StackPopObject(int* value);
-    int StackPopString(std::wstring* value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CClientExoApp {
 public:
@@ -27,7 +15,7 @@ extern CClientExoApp* g_clientExoApp;
 namespace GUI {
 class GUIFloatyLayer {
 public:
-    void ShowFloatyIcon(void* object, std::wstring* icon);
+    void ShowFloatyIcon(void* object, ECBase::ECString* icon);
 };
 }
 
@@ -36,16 +24,13 @@ public:
     static GUI::GUIFloatyLayer* Get();
 };
 
-class ScriptCommand {
-public:
-    int SHOWFLOATYICON(int, int);
-};
+
 
 // FUNCTION: 0x00662DB0
 int ScriptCommand::SHOWFLOATYICON(int, int)
 {
     int object = -1;
-    std::wstring icon;
+    ECBase::ECString icon;
     if (g_pVirtualMachine->StackPopObject(&object) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&icon) == 0)

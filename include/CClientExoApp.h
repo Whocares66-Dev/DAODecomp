@@ -2,8 +2,16 @@
 // CClientExoApp: the client application object (g_clientExoApp, 0x00C327EC). The one definition of the class.
 // From the exe: one base, SmartData::SmartObject at +0 (its tables are overridden in slots 0-4: GetClassInfo 0x005D94E0,
 // Clone 0x005DC190, RegisterClass 0x005DC3A0, RegisterMessageHandlers 0x005DC380, destructor 0x005DB4A0);
-// sizeof 0x2F0 (data/structs.csv). Members: padding until a function here proves them (tools/classview.py CClientExoApp).
+// sizeof 0x2F0 (data/structs.csv: operator new 0x2F0 in CreateInstance 0x005DCC20, constructor 0x005DC510).
+// Every member below is stored or read by the constructor (0x005DC510) or by the function named at it; the types come
+// from what the constructor builds (Initialize 0x005DB7F0 and LoadModuleResources 0x005D5080 build the pointees).
 #include "SmartData/SmartObject.h"
+#include "SmartData/IndexedPointerMemberLookup.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "CKeyboardLCD.h"
+#include "Math/SineFade.h"
+#include "Math/Vector3.h"
 
 class CCObject;
 class CCParty;
@@ -12,6 +20,7 @@ class CItem;
 class CCItem;
 class ItemPossessor;
 class CCArea;
+class CArea;
 class CCModule;
 class CProjectile;
 class CProjectileManager;
@@ -19,60 +28,200 @@ class CCPlayer;
 class GameModeController;
 class IGUISystem;
 class AIMaster;
-class RIMTreeManager;
+class ModuleResourceManager;
+class ModuleInfo;
+class ClientAIMaster;
+class CNetLayer;
 class CGameObjectArray;
 class SaveLoadProxy;
+class SaveGame;
+class ScreenFade;
+class GroupHostility;
+class GraphicsDriver;
 class CGameObject;
 class CCTrigger;
 class CCPlaceable;
+class CCSoundObject;
+class Journal;
+class WorldMap;
+class NameRegistry;
+class CClientVirtualMachineCommands;
+class CVirtualMachineCommands;
+namespace GUI { class DragonAgeGUISystem; }
+namespace EC { class WorldTimer; }
 namespace Pathfinding { class World; }
 
-class CCSoundObject;
 class CClientExoApp : public SmartData::SmartObject {
 public:
+    CClientExoApp();                           // 0x005DC510
+    CClientExoApp(const CClientExoApp& o);     // 0x005DAF60
     virtual Messages::ClassInfo* GetClassInfo();
     virtual void* Clone();
     virtual int RegisterClass();
     virtual void RegisterMessageHandlers();
-    virtual ~CClientExoApp();
+    virtual ~CClientExoApp();                  // 0x005D9340 (the vftable slot 4 entry is the deleting destructor 0x005DB4A0)
+
+    static Messages::ClassInfo s_classInfo;    // 0x00BF9E5C
+    static void* StaticClassInfo();            // 0x005D4A50
+    static void* CreateInstance();             // 0x005DCC20
+    static void DestroyInstance();             // 0x005D42C0
+    static void __stdcall SendLoadExternalSave(void* path);  // 0x005D6060
+
+    bool Initialize();                         // 0x005DB7F0
+    bool InitializeGUISounds();                // 0x005D44F0
+    void ShutdownGame();                       // 0x005D7180
+    bool FrameUpdate();                        // 0x005D7560
+    void UpdateGUI(float delta, float time);   // 0x005D5460
+    void UpdateSound(float dt);                // 0x005D54B0
+    void UpdateSoundListener();                // 0x005D6610
+    void SetGUISystem(GUI::DragonAgeGUISystem* sys);  // 0x005D4F20
+    void DestroyGUISystem();                   // 0x005D4500
+    __forceinline IGUISystem* GetGUISystem() { return guiSystem; }  // inline in the exe's callers
 
     CCModule* GetModule();                     // 0x005D4FC0: looks up +0x2B8 (moduleId)
     void* GetCamera();                         // 0x005D5000: [[+0x114]+0x74]+0x58
+    Vector3 GetCameraPosition();         // 0x005D5020
     CCParty* GetParty();                       // 0x005D57C0: the player's (+0xD0) +0x58
+    Journal* GetJournal();                     // 0x005D5810
+    WorldMap* GetWorldMap();                   // 0x005D57E0
+    CGameObject* GetGameObjectById(unsigned int id);  // 0x005D5840
     CCItem* GetItemById(unsigned int id);      // 0x005D5870 (the item object by id)
     CCCreature* GetCreatureById(unsigned int id);  // 0x005D58C0
-    ItemPossessor* GetItemPossessorById(unsigned int id);  // 0x005D5C20
+    CCModule* GetModuleById(unsigned int id);  // 0x005D5910
     CCArea* GetAreaById(unsigned int id);      // 0x005D5960
-    CProjectile* GetProjectileById(unsigned int id);  // 0x005D5AF0
-    CCObject* GetObjectById(unsigned int id);  // 0x005D5BE0
     CCSoundObject* GetSoundObjectById(unsigned int id);  // 0x005D59B0
-    CGameObject* GetGameObjectById(unsigned int id);  // 0x005D5840
+    void* GetMapObjectById(unsigned int id);   // 0x005D5A00
+    void* GetMapLocationById(unsigned int id); // 0x005D5A50
     CCTrigger* GetTriggerById(unsigned int id);       // 0x005D5AA0
+    CProjectile* GetProjectileById(unsigned int id);  // 0x005D5AF0
     CCPlaceable* GetPlaceableById(unsigned int id);   // 0x005D5B40
+    void* GetAreaOfEffectObjectById(unsigned int id); // 0x005D5B90
+    CCObject* GetObjectById(unsigned int id);  // 0x005D5BE0
+    ItemPossessor* GetItemPossessorById(unsigned int id);  // 0x005D5C20
+    void* GetWayPointById(unsigned int id);    // 0x005D5C60
     int GetControlledCreatureId();             // 0x005D5CA0: the player's (+0xD0) +0x5C, or -1
     CCCreature* GetControlledCreature();       // 0x005D5CC0: the controlled creature (+0xD0 player, +0x5C id), or 0
+    unsigned int GetControlledCreatureAreaId();  // 0x005D5CD0
     CCArea* GetControlledCreatureArea();       // 0x005D6B30
     int GetGameMode();                         // 0x005D5E70: the game mode controller's (+0x114) mode, or -1
+    void SetGameMode(int mode, int force, void* data);  // 0x005D5E90
+    void* GetLoadingData();                    // 0x005D5EA0
+
+    int LoadModuleResources(int a1);           // 0x005D5080
+    int UnloadModuleResources();               // 0x005D5290
+    void UnloadModule();                       // 0x005D6A50
+    ECBase::ECString BuildModuleFolder(const ECBase::ECString& alias, int module);  // 0x005D5CF0
+    bool IsObjectInDialogOrCutscene(unsigned int objectId);  // 0x005D5600
+    void SendShutdownTelemetry();              // 0x005D5640
+    void SetWorldClocksStopped(bool paused);   // 0x005D5540
+    void SetPaused(bool paused, bool param2);  // 0x005D6740
+    void SetTimeScale(float target, float duration, unsigned int id);  // 0x005D81C0
+    void ReleaseTimeScale(unsigned int id);    // 0x005D8240
+    void ResetTimeScale();                     // 0x005D8E50
+    void AcquireTimeScale(unsigned int creatureId);  // 0x00745DF0
+    void RemakeTreeBounds();                   // 0x005D6C20
+    void RaiseModulePresave();                 // 0x005D6C40
+    void RefreshAreaCreatureLightSubsets(CArea* area);  // 0x005D6D10
+    bool RunScriptOnControlledCreature(ECBase::ECString* scriptName);  // 0x005D6B50
+    void NewSaveGame();                        // 0x005D4770
+    void DeleteSaveGame();                     // 0x005D4810
+    void AutosaveAndWaitForLoading();          // 0x005D5EC0
+    bool BeginSave(int slot, int kind, void* name, unsigned int flag);  // 0x005D7FC0
+    bool LoadGameFromSlot(ECBase::ECString* path, unsigned int a2, unsigned int a3);  // 0x005DA500
+    bool LoadGameFromFile(ECBase::ECString* path);  // 0x005DA7B0
+    bool LoadModule(ECBase::ECString name, unsigned int a8);  // 0x005DAD90's callee
+    void ReturnToStartMenu(int showCredits);   // 0x005DD310
+    void PlayStartupMoviesOrReturnToStartMenu();  // 0x005DD5A0
+    bool HandleMessage_LoadModuleSkipUnauthorizedMessage(void* message);  // 0x005DAD90
+    void SendResumeGame();                     // 0x005D5FD0
+    void RefreshModuleInfoList();              // 0x005DCD00
+    bool HandleMessage_GUIDialogResultMessage(void* message);  // 0x005DAA30
+    void RegisterHandler_GUIDialogResultMessage();  // 0x005DB540
+    void RegisterHandler_LoadModuleSkipUnauthorizedMessage();  // 0x005DB5A0
 
     // fields: data/structs.csv (CClientExoApp), each with the instruction that reaches it
-    char pad58[0xC0 - 0x58];
-    RIMTreeManager* moduleResourceManager;     // +0xC0: 0x0070717C mov edi,[eax+0xc0] in SharedCharacterStage's constructor
-    char padC4[0xCC - 0xC4];
-    CGameObjectArray* objectArray;             // +0xCC: 0x007E57E6 mov ecx,[ecx+0xcc] in CCAreaOfEffectObject's constructor
+    SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>, SmartData::IndexedPointerMemberLookup> moduleInfos;  // +0x58: 0x005DC57A
+    SmartData::Attribute<ECBase::ECString> attr74;  // +0x74: 0x005DC59F
+    int unk9C;                                 // +0x9C: zeroed 0x005DC5B8
+    int unkA0;                                 // +0xA0: zeroed 0x005DC5BE
+    ECBase::ECString str_a4;                   // +0xA4: constructed 0x005DC5C4
+    ModuleResourceManager* moduleResourceManager;  // +0xC0: 0x005DBEA3 mov [esi+0xc0],eax in Initialize (a 0x94-byte object)
+    ClientAIMaster* clientAIMaster;            // +0xC4: 0x005DB941 in Initialize (0x60-byte object)
+    CNetLayer* netLayer;                       // +0xC8: 0x005DB890 CNetLayer::CreateInstance's answer
+    CGameObjectArray* objectArray;             // +0xCC: 0x005DB885 (a 1-byte object); 0x007E57E6 mov ecx,[ecx+0xcc] in CCAreaOfEffectObject's constructor
     CCPlayer* player;                          // +0xD0: 0x005DB989 mov [esi+0xd0],eax in Initialize
-    char padD4[0x104 - 0xD4];
+    EC::WorldTimer* worldTimer;                // +0xD4: 0x005DB852 in Initialize (0x60-byte object)
+    SmartData::Attribute<bool> pausedFlag;     // +0xD8: 0x005DC5FC
+    SmartData::Attribute<bool> secondPausedFlag;  // +0xE8: 0x005DC610
+    unsigned int pausedSince;                  // +0xF8: 0x005D6A0C in SetPaused
+    unsigned int pausedTotal;                  // +0xFC: 0x005D6A28 in SetPaused
+    bool worldClocksStopped;                   // +0x100: 0x005D5548 in SetWorldClocksStopped
     CProjectileManager* projectileManager;     // +0x104: 0x005D5125 mov [esi+0x104],eax in LoadModuleResources
-    char pad108[0x114 - 0x108];
+    void* unk108;                              // +0x108: zeroed 0x005DC638
+    void* field10C;                            // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
+    GraphicsDriver* unk110;                    // +0x110: zeroed 0x005DC644
     GameModeController* gameModeController;    // +0x114: 0x005D5E70 mov ecx,[ecx+0x114] in GetGameMode
     Pathfinding::World* pathfindingWorld;      // +0x118: 0x006B6079 mov ecx,[edx+0x118] in CCCreature::OnPositionChanged
-    char pad11C[0x150 - 0x11C];
+    CKeyboardLCD keyboard;                     // +0x11C: 0x005DC656
+    SaveGame* saveGame;                        // +0x14C: 0x005D4795 in NewSaveGame
     SaveLoadProxy* saveLoadProxy;              // +0x150: 0x006BE295 mov ecx,[eax+0x150] in CCCreature::BuildModel
-    char pad154[0x158 - 0x154];
+    ScreenFade* screenFade;                    // +0x154: 0x005DBFEB
     IGUISystem* guiSystem;                     // +0x158: 0x005D4F25 mov [ecx+0x158],esi in SetGUISystem
-    __forceinline IGUISystem* GetGUISystem() { return guiSystem; }  // inline in the exe's callers
-    char pad15C[0x1AC - 0x15C];
+    int unk15C;                                // +0x15C: set to 1 0x005DC675
+    int unk160;                                // +0x160: zeroed 0x005DC67F
+    int unk164;
+    int unk168;
+    int unk16C;
+    Vector3 unk170;                      // +0x170: 0x005DC685 fst x3 (a 16-byte slot: the fourth word is the next member)
+    float unk17C;                              // +0x17C
+    Vector3 unk180;                      // +0x180: 0x005DC69D
+    int unk18C;                                // +0x18C
+    int unk190;                                // +0x190: zeroed 0x005DC6B5
+    int unk194;
+    int unk198;
+    int unk19C;
+    int unk1A0;
+    int unk1A4;
+    int unk1A8;
     AIMaster* aiMaster;                        // +0x1AC: 0x0079AE27 mov ecx,[eax+0x1ac] in CCTrigger::~CCTrigger
-    char pad1B0[0x2F0 - 0x1B0];
+    GroupHostility* groupHostility;            // +0x1B0: 0x005D515D in LoadModuleResources
+    int unk1B4;
+    int unk1B8;
+    int unk1BC;
+    int unk1C0;
+    int unk1C4;
+    int unk1C8;
+    int unk1CC;
+    int unk1D0;
+    int unk1D4;
+    int unk1D8;
+    CClientVirtualMachineCommands* clientVirtualMachineCommands;  // +0x1DC: 0x005DBB91
+    NameRegistry* field1E0;                    // +0x1E0: 0x005D741D in ShutdownGame
+    CVirtualMachineCommands* scriptCommands;   // +0x1E4: 0x005DBE22 in Initialize
+    int field1E8;                              // +0x1E8: 0x00A341A4 in CNetLayer::DisconnectFromHost
+    ECBase::ECDynArray<ECBase::ECString> v1ec; // +0x1EC: 0x005DC721
+    int unk1FC;                                // +0x1FC
+    int unk200;
+    int unk204;                                // set to 1 0x005DC732
+    int unk208;
+    int unk20C;                                // 0x005DC752 from [0xb5940c]
+    int conversationParameter;                 // +0x210: 0x007EEDF1 in Conversation::RunAction
+    unsigned char conversationAmbient;         // +0x214: 0x007EEE00 in RunAction
+    ECBase::ECString str218;                   // +0x218: 0x005DC764
+    ECBase::ECString str234;                   // +0x234: 0x005DC774
+    unsigned int unk250;                       // +0x250
+    unsigned int unk254;                       // +0x254
+    ECBase::ECDynArray<ECBase::ECString> v258; // +0x258: 0x005DC785
+    ECBase::ECDynArray<ECBase::ECString> v268; // +0x268: 0x005DC796
+    ECBase::ECDynArray<ECBase::ECString> v278; // +0x278: 0x005DC7A7
+    ECBase::ECDynArray<ECBase::ECString> v288; // +0x288: 0x005DC7B8
+    bool unk298;                               // +0x298: cleared 0x005DC7C8
+    bool field_0x299;                          // +0x299: 0x005DAE19 in HandleMessage_LoadModuleSkipUnauthorizedMessage
+    ECBase::ECString moduleName;               // +0x29C: 0x005DC7D4
+    unsigned int moduleId;                     // +0x2B8: 0x005D4FD4 in GetModule
+    Math::SineFade timeScale;                  // +0x2BC: 0x005D77AA in FrameUpdate
+    ECBase::ECDynArray<unsigned int> timeScaleHolds;  // +0x2DC: 0x005DC80F
+    int unk2EC;                                // +0x2EC
 };
 
 extern CClientExoApp* g_clientExoApp;

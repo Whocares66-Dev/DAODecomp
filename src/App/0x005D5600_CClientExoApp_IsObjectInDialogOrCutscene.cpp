@@ -18,15 +18,9 @@ public:
     GameModeDialog* currentModeObject;
 };
 
-class CClientExoApp {
-public:
-    char pad0[0x114];
-    GameModeController* gameModeController;
+#include "CClientExoApp.h"
 
-    bool IsObjectInDialogOrCutscene(unsigned int objectId);
-};
 
-extern CClientExoApp* g_clientExoApp;
 
 // FUNCTION: 0x005D5600
 bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)

@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 namespace SmartData {
@@ -12,19 +14,9 @@ public:
     char pad0[0x68];
     SmartData::Attribute attr68;
 };
-
-class CVirtualMachine {
-public:
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern CClientOptions* g_ClientOptions;
 
-class ScriptCommand {
-public:
-    int GETGAMEDIFFICULTY(int, int);
-};
+
 
 // FUNCTION: 0x00654CB0
 int ScriptCommand::GETGAMEDIFFICULTY(int, int)

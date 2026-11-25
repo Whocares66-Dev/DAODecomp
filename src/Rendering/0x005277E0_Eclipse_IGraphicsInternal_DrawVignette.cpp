@@ -11,17 +11,7 @@ namespace Renderer {
 void* __cdecl GetViewState();
 }
 
-namespace Eclipse {
-class IGraphicsInternal {
-public:
-    char pad0[0x10c];
-    Graphics::MaterialObjectInstance* vignetteMaterial;
-    void* vignetteMesh;
-
-    void DrawVignette();
-};
-}
-
+#include "Eclipse/IGraphicsInternal.h"
 // FUNCTION: 0x005277E0
 void Eclipse::IGraphicsInternal::DrawVignette()
 {

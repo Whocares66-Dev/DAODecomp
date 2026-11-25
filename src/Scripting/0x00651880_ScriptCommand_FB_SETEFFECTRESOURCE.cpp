@@ -1,3 +1,5 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include "ECBase/ECString.h"
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
 #include <windows.h>
@@ -6,22 +8,9 @@
 #define Refresh() Refresh(); void* FindResource(void* name)
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 #undef Refresh
-
-class CVirtualMachine {
-public:
-    int StackPopString(ECBase::ECString* out);
-    int StackPopFloat(float* out);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 extern Renderer::FrameBufferEffects* g_currentFrameBufferEffects;
 
-class ScriptCommand {
-public:
-    int FB_SETEFFECTRESOURCE(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x00651880
 int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)

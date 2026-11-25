@@ -1,14 +1,8 @@
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
 #include <windows.h>
 
 #include "ECBase/ECString.h"
-class CVirtualMachine {
-public:
-    int StackPopObject(void** obj);
-    int StackPopResource(ECBase::ECString* res);
-    int StackPushInteger(int value);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
 
 class CCObjectCtl {
 public:
@@ -58,12 +52,7 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class ScriptCommand {
-public:
-    int BEGINCONVERSATION(int, int);
-    int unk0;
-    int mode;
-};
+
 
 // FUNCTION: 0x0065D9A0
 int ScriptCommand::BEGINCONVERSATION(int, int argc)
@@ -74,9 +63,9 @@ int ScriptCommand::BEGINCONVERSATION(int, int argc)
     int value = 0;
     ECBase::ECString resource;
     if (argc > 0) {
-        if (g_pVirtualMachine->StackPopObject(&objs[0]) == 0)
+        if (g_pVirtualMachine->StackPopObject((int *)&objs[0]) == 0)
             return -639;
-        if (g_pVirtualMachine->StackPopObject(&objs[1]) == 0)
+        if (g_pVirtualMachine->StackPopObject((int *)&objs[1]) == 0)
             return -639;
         if (g_pVirtualMachine->StackPopResource(&resource) == 0)
             return -639;
