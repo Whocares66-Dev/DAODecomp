@@ -40,20 +40,20 @@ public:
     void FillLanguageList();  // 0x0061D750
     GUILogin(const GUILogin& other);  // 0x0061CBE0
     bool HandleLoginState(int status);  // 0x0061CEB0
-    bool HandleMessage_AcceptTOSMessage(const ::AcceptTOSMessage& message);  // 0x0061B170
-    bool HandleMessage_BeginAccountCreationFlowMessage(const ::BeginAccountCreationFlowMessage& message);  // 0x006193B0
-    bool HandleMessage_CancelAccountCreationMessage(const ::CancelAccountCreationMessage& message);  // 0x0061D540
-    bool HandleMessage_CancelTOSMessage(const ::CancelTOSMessage& message);  // 0x0061D6B0
-    bool HandleMessage_DoCancelLoginMessage(const ::DoCancelLoginMessage& message);  // 0x0061B050
-    bool HandleMessage_DoCreateAccountMessage(const ::DoCreateAccountMessage& message);  // 0x0061BF10
-    bool HandleMessage_DoLoginMessage(const ::DoLoginMessage& message);  // 0x0061AD40
-    bool HandleMessage_DoLogoutMessage(const ::DoLogoutMessage& message);  // 0x0061AE50
+    bool HandleMessage_AcceptTOSMessage(void* message);   // body uses the raw parameter  // 0x0061B170
+    bool HandleMessage_BeginAccountCreationFlowMessage(void* message);   // body uses the raw parameter  // 0x006193B0
+    bool HandleMessage_CancelAccountCreationMessage(void* message);   // body uses the raw parameter  // 0x0061D540
+    bool HandleMessage_CancelTOSMessage(void* message);   // body uses the raw parameter  // 0x0061D6B0
+    bool HandleMessage_DoCancelLoginMessage(void* message);   // body uses the raw parameter  // 0x0061B050
+    bool HandleMessage_DoCreateAccountMessage(void* message);   // body uses the raw parameter  // 0x0061BF10
+    bool HandleMessage_DoLoginMessage(void* message);   // body uses the raw parameter  // 0x0061AD40
+    bool HandleMessage_DoLogoutMessage(void* message);   // body uses the raw parameter  // 0x0061AE50
     bool HandleMessage_ErrorResultMessage(const ::ErrorResultMessage& message);  // 0x0061B0E0
-    bool HandleMessage_HandleOptionChangesMessage(const ::HandleOptionChangesMessage& message);  // 0x0061AFD0
-    bool HandleMessage_SetForwardingIdMessage(const ::SetForwardingIdMessage& message);  // 0x00619410
-    bool HandleMessage_UpdateCountrySelectionMessage(const ::UpdateCountrySelectionMessage& message);  // 0x0061B4E0
-    bool HandleMessage_UpdateLanguageSelectionMessage(const ::UpdateLanguageSelectionMessage& message);  // 0x006193D0
-    bool HandleMessage_ViewTOSMessage(const ::ViewTOSMessage& message);  // 0x0061D650
+    bool HandleMessage_HandleOptionChangesMessage(void* message);   // body uses the raw parameter  // 0x0061AFD0
+    bool HandleMessage_SetForwardingIdMessage(void* message);   // body uses the raw parameter  // 0x00619410
+    bool HandleMessage_UpdateCountrySelectionMessage(void* message);   // body uses the raw parameter  // 0x0061B4E0
+    bool HandleMessage_UpdateLanguageSelectionMessage(void* message);   // body uses the raw parameter  // 0x006193D0
+    bool HandleMessage_ViewTOSMessage(void* message);   // body uses the raw parameter  // 0x0061D650
     void RegisterHandler_AcceptTOSMessage();  // 0x0061BBB0
     void RegisterHandler_BeginAccountCreationFlowMessage();  // 0x0061BA30
     void RegisterHandler_CancelAccountCreationMessage();  // 0x0061E3F0

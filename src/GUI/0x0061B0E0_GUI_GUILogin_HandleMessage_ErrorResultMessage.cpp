@@ -1,3 +1,4 @@
+#include "GUI/GUILogin.h"
 #include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 
@@ -13,14 +14,12 @@ namespace GUI {
 
 
 namespace GUI {
-class GUILogin {
-public:
-    bool HandleMessage_ErrorResultMessage(void* message);
-};
 }
 
 // FUNCTION: 0x0061B0E0
-bool GUI::GUILogin::HandleMessage_ErrorResultMessage(void* message) {
+bool GUI::GUILogin::HandleMessage_ErrorResultMessage(const ::ErrorResultMessage& messageRef)
+{
+    void* message = (void*)&messageRef;
     if (g_clientExoApp != 0) {
         void* sys = g_clientExoApp->guiSystem;
         if (sys != 0) {
