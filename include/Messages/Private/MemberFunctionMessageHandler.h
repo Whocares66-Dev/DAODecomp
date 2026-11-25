@@ -308,7 +308,6 @@ class CCPlaceable;
 class CClientExoApp;
 class CClientOptions;
 namespace GUI { class DragonAgeGUISystem; }
-namespace GUI { class GUIPaperdoll; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
@@ -454,6 +453,19 @@ public:
     bool HandleMessage(const ::UpdateCountrySelectionMessage& message);
     bool HandleMessage(const ::UpdateLanguageSelectionMessage& message);
     bool HandleMessage(const ::ViewTOSMessage& message);
+}; }
+namespace GUI { class GUIPaperdoll {
+public:
+    bool HandleMessage(const ::CharGenAssignAbilityMessage& message);
+    bool HandleMessage(const ::CharGenAssignAttributeMessage& message);
+    bool HandleMessage(const ::EquipmentChangedMessage& message);
+    bool HandleMessage(const ::LoadSeededCharactersMessage& message);
+    bool HandleMessage(const ::RotatePaperdollCameraMessage& message);
+    bool HandleMessage(const ::RotatePaperdollLeftMessage& message);
+    bool HandleMessage(const ::RotatePaperdollRightMessage& message);
+    bool HandleMessage(const ::SetCameraPresetMessage& message);
+    bool HandleMessage(const ::UpdatePaperDollFromSeededCharacterMessage& message);
+    bool HandleMessage(const ::UpdatePortraitMessage& message);
 }; }
 namespace GUI { class GUIPopupLayer {
 public:

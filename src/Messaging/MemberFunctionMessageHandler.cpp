@@ -3,7 +3,6 @@
 #include "../../include/CClientExoApp.h"
 #include "../../include/CClientOptions.h"
 #include "../../include/GUI/DragonAgeGUISystem.h"
-#include "../../include/GUI/GUIPaperdoll.h"
 #include "../../include/GUI/GUISystem.h"
 #include "../../include/GUI/ScaleformManager.h"
 #include "../../include/GameMode.h"

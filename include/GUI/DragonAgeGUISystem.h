@@ -174,7 +174,7 @@ public:
     bool HandleMessage_TestSoundSetMessage(const ::GUI::TestSoundSetMessage& message);  // 0x0060BA20
     bool HandleMessage_ToggleFullScreenGUIMessage(const ::ToggleFullScreenGUIMessage& message);  // 0x0060F2A0
     bool HandleMessage_ToggleMainInterfaceMessage(const ::ToggleMainInterfaceMessage& message);  // 0x00606720
-    static bool __stdcall HandleMessage_UpdateFloatyLayerStageSizeMessage(void* message);  // 0x00606840
+    bool HandleMessage_UpdateFloatyLayerStageSizeMessage(const ::GUI::UpdateFloatyLayerStageSizeMessage& message);  // 0x00606840, never reads this
     void HideAndUnstack(int sceneId);  // 0x0060FAC0
     int IsFullScreenPanelShown();  // 0x00606DB0
     void PopFullScreen();  // 0x0060F1E0
