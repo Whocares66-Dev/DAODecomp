@@ -2,9 +2,11 @@
 
 #include "AnimBase.h"
 
+namespace Graphics { class IBaseObject; }
 class AnimBaseWield : public AnimBase {
 public:
     AnimBaseWield();
+    Graphics::IBaseObject* GetWeapon(int slot);
     bool LoadWeapon(void* name, int slot, void* a, void* b, void* c);
     bool ApplyWeaponTint(void* tint, int slot);
     virtual void RemoveWeaponsFromScene();

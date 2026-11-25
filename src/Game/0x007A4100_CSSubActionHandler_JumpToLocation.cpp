@@ -3,16 +3,10 @@
 // Keep the save-only auxiliary arrays interface distinct from its read view.
 #include "SubAction.h"  // verified class header (tools/adopt.py)
 // The verified headers carry independent auxiliary vector and creature views.
-#define std MovementPathStd
-#define Vector3 MovementPathVector3
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef Vector3
-#undef std
-#define Vector3 SyncAlignVector3
 #define CCCreature SyncAlignCreatureLayout
 #include "SyncAlign.h"  // verified class header (tools/adopt.py)
 #undef CCCreature
-#undef Vector3
 
 __declspec(align(16)) struct Vector4 {
     float x, y, z, w;
@@ -23,7 +17,6 @@ struct Vec3 {
 };
 struct __declspec(align(16)) JumpLocals { Vec3 out; int padding[4]; int flag; Vector4 a0, a1, d; };
 
-namespace Vector3 { float LengthSquared2D(float *vec); }
 
 class CCArea;
 class CCCreature;

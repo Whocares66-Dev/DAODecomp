@@ -76,7 +76,7 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
         rings->GetBodiesInArc(&bodies, start, end, ringIndex);
         if (hostileOnly == 1) {
             unsigned int index = 0;
-            while (index < bodies._Size()) {
+            while (index < bodies.InlineSize()) {
                 GroupHostility* hostility = g_clientExoApp->groupHostility;
                 if (hostility->ForScript_IsObjectHostile(objectId,
                         *((VectorAtCall)&Core::VectorAt<unsigned int>)(&bodies, index)) == 0)

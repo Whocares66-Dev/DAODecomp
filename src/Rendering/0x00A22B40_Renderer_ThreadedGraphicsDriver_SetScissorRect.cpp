@@ -1,44 +1,12 @@
+#include "Renderer/ThreadedGraphicsDriver.h"
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"  // verified class header (tools/adopt.py)
 
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal* g_graphics;
 
-namespace Renderer {
-
-
-
-class ThreadedGraphicsDriver {
-public:
-    virtual void slot00(); virtual void slot01(); virtual void slot02(); virtual void slot03();
-    virtual void slot04(); virtual void slot05(); virtual void slot06(); virtual void slot07();
-    virtual void slot08(); virtual void slot09(); virtual void slot0A(); virtual void slot0B();
-    virtual void slot0C(); virtual void slot0D(); virtual void slot0E(); virtual void slot0F();
-    virtual void slot10(); virtual void slot11(); virtual void slot12(); virtual void slot13();
-    virtual void slot14(); virtual void slot15(); virtual void slot16(); virtual void slot17();
-    virtual void slot18(); virtual void slot19(); virtual void slot1A(); virtual void slot1B();
-    virtual void slot1C(); virtual void slot1D(); virtual void slot1E(); virtual void slot1F();
-    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
-    virtual void slot24(); virtual void slot25(); virtual void slot26();
-    virtual void DestroyBatch(void* batch);
-    virtual void slot28(); virtual void slot29(); virtual void slot2A(); virtual void slot2B();
-    virtual void slot2C(); virtual void slot2D(); virtual void slot2E(); virtual void slot2F();
-    virtual void DestroyShader(void* shader);
-    virtual void slot31(); virtual void slot32(); virtual void slot33();
-    virtual void slot34(); virtual void slot35(); virtual void slot36(); virtual void slot37();
-    virtual void slot38(); virtual void slot39(); virtual void slot3A(); virtual void slot3B();
-    virtual void slot3C(); virtual void slot3D(); virtual void slot3E();
-    virtual void* GetWrappedDriver();
-
-    void* wrappedDriver;
-    GraphicsCommandRing* commandRing;
-    void SetScissorRect(const int* rect);
-};
-
-}
-
 // FUNCTION: 0x00A22B40
-void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const int* rect)
+void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT* rect)
 {
     ::Renderer::GraphicsCommandRing* ring = commandRing;
     ring->freeBytes -= 0x14;
@@ -50,16 +18,16 @@ void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const int* rect)
     *(int*)ring->writeCursor = 4;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     ring = commandRing;
-    *(int*)ring->writeCursor = rect[0];
+    *(int*)ring->writeCursor = rect->left;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     ring = commandRing;
-    *(int*)ring->writeCursor = rect[1];
+    *(int*)ring->writeCursor = rect->top;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     ring = commandRing;
-    *(int*)ring->writeCursor = rect[2];
+    *(int*)ring->writeCursor = rect->right;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     ring = commandRing;
-    *(int*)ring->writeCursor = rect[3];
+    *(int*)ring->writeCursor = rect->bottom;
     ring->writeCursor = (char*)ring->writeCursor + 4;
     InterlockedIncrement((LONG*)&commandRing->pendingCommands);
 }

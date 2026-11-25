@@ -24,10 +24,8 @@ public:
     virtual void vfunc0(int flags);
 };
 
-class AIMaster {
-public:
-    void ClearEvents();
-};
+#include "AIMaster.h"
+
 
 
 

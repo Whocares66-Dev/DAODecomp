@@ -36,10 +36,8 @@ public:
     SmartData::Attribute attr;
 };
 
-class AIMaster {
-public:
-    void DeliverNow(unsigned int a, unsigned int b, int c, CScriptEvent* d);
-};
+#include "AIMaster.h"
+
 
 
 

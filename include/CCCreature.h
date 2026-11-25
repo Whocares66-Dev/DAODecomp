@@ -403,6 +403,7 @@ public:
     void ReserveAreaSlot(int a, int b);  // 0x006A0CE0
     void ResetPooledCreature();  // 0x006AB900
     void ResetRootMotion();  // 0x006A2150
+    void ReattachAreasOfEffect(Math::Vector4f* position, int count);  // 0x006B3070
     void ResetStealthCheckCountdown(int otherId, bool force);  // 0x006A3690
     void ResetTwitchCountdown(int initial);  // 0x006A59D0
     void ResumeLookAt();  // 0x006A0040

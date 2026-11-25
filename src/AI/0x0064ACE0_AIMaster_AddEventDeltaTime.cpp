@@ -6,12 +6,8 @@
 
 
 
-class AIMaster {
-public:
-    int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6);
-    int AddEventNow(int a, int b, int c, int d, int e, int f);
-    int AddEventLater(int a, int b, int c, int d, int e, int f);
-};
+#include "AIMaster.h"
+
 
 // FUNCTION: 0x0064ACE0
 int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6)

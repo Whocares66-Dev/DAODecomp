@@ -3,11 +3,7 @@
 #include "MeleeRing.h"  // verified class header (tools/adopt.py)
 #include "MeleeRings.h"
 
-#define vector MovementPathVector
-#define Vector3 MovementPathVector3
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef Vector3
-#undef vector
 struct Vec4 {
     float x, y, z, w;
 };

@@ -144,6 +144,7 @@ public:
     void QueuePlayerCommand(int, int, int);
     std::list<unsigned int>* GetProjectileQueue();                 // 0x006984F0
     void RunEventScript(CScriptEvent*&);
+    void ForScript_ClearAllCommands(bool a, bool b);               // 0x0073C930
     void RefreshGroundCache();                                     // 0x006954C0
     void SetPosition(const Math::Vector4f* position, bool force);  // 0x00695540
     void SetOrientation(const __m128* v);                          // 0x00694CE0

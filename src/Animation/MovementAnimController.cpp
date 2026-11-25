@@ -1,4 +1,9 @@
 #include "../../include/MovementAnimController.h"
+namespace std {
+// out of line in the exe (0x004C3F90)
+template<> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+}
+
 
 extern double g_minTurnAngleDegrees;
 
@@ -22,7 +27,7 @@ __forceinline bool TestFlag(unsigned flags, unsigned bit) { return ((flags >> bi
 namespace ECResMan {
 class ResMan {
 public:
-    bool HasResource(const std::wstring& name);
+    bool HasResource(const ECBase::ECString& name);
 };
 }
 
@@ -45,16 +50,16 @@ struct MoveFlags {
 };
 
 
-class String : public std::wstring {
+class String : public ECBase::ECString {
 public:
-    __forceinline String(const wchar_t* text) : std::wstring(text) {}
+    __forceinline String(const wchar_t* text) : ECBase::ECString(text) {}
     long WideToLongSigned();
 };
 
 class GdaTables {
 public:
     static ECBase::ECString* GetAnimName(unsigned int id, unsigned char* found);
-    static int GetAnimId(const std::wstring& name);
+    static int GetAnimId(const ECBase::ECString& name);
 };
 
 class Core {
@@ -337,8 +342,8 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
         fVar5 = pAVar4->GetWeightById(animId_00, 0);
         if (fVar5 > g_minTurnAngleDegrees) {
             {
-                std::wstring wStack_60(L"");
-                std::wstring wStack_7c(L"");
+                WordString wStack_60(L"");
+                WordString wStack_7c(L"");
                 data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &wStack_7c, &wStack_60, true);
             }
             curve = data.animBase->FindBlendCurve(animId_00, param_1, 0, 0);
@@ -383,8 +388,8 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
                     data.animBase->SetWeightById(animId_00, 0.0f, data.blend, 0);
                     data.animBase->SetRootWeightById(animId_00, 0.0f, data.blend);
                     {
-                        std::wstring wStack_7c(L"");
-                        std::wstring wStack_60(L"");
+                        WordString wStack_7c(L"");
+                        WordString wStack_60(L"");
                         data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &wStack_60, &wStack_7c, true);
                     }
                     goto LAB_end;
@@ -405,8 +410,8 @@ LAB_6b9:
         data.animBase->SetWeightById(animId_00, 0.0f, data.blend, 0);
         data.animBase->SetRootWeightById(animId_00, 0.0f, data.blend);
         {
-            std::wstring wStack_28(L"");
-            std::wstring wStack_44(L"");
+            WordString wStack_28(L"");
+            WordString wStack_44(L"");
             data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &wStack_44, &wStack_28, true);
         }
         ActivateTree();
@@ -455,8 +460,8 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
     data.animBase->SetWeightById(animId, 0.0f, data.blend, 0);
     data.animBase->SetRootWeightById(animId, 0.0f, data.blend);
     {
-        std::wstring local_28(L"");
-        std::wstring local_44(L"");
+        WordString local_28(L"");
+        WordString local_44(L"");
         data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &local_44, &local_28, true);
     }
     ActivateTree();
@@ -470,7 +475,7 @@ float MovementAnimController::ComputeRunLean(int dtMs, void* heading, float spee
 {
     float result = 0.0f;
     if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(0x42, currentTreeName)) {
-        std::wstring* tree = currentTreeName;
+        ECBase::ECString* tree = currentTreeName;
         AnimBase* animation = data.animBase;
         if (animation->HasAnimationById(0x41, tree) && IsRunSpeed(speed)) {
             unsigned int flags = data.moveFlags;
@@ -538,8 +543,8 @@ void MovementAnimController::EnterIdle()
     }
     if (data.animBase->unk13C == 0) {
         {
-            std::wstring s1(L"");
-            std::wstring s2(L"");
+            WordString s1(L"");
+            WordString s2(L"");
             data.animBase->SetCurrentAnimation(1, 1.0f, data.blend, 0.0f, &s2, &s1, true);
         }
         data.animBase->unk140 = 1;
@@ -715,11 +720,11 @@ void MovementAnimController::LoadAppearance(unsigned short param, char param2)
         }
         ok = false;
     afterOk:
-        if (movementTreeName.size > 0) {
-            movementTreeName.FUN_004C3F90(movementTreeName.size - 4);
+        if (movementTreeName.size() > 0) {
+            movementTreeName.resize(movementTreeName.size() - 4);
         }
-        if (combatTreeName.size > 0) {
-            combatTreeName.FUN_004C3F90(combatTreeName.size - 4);
+        if (combatTreeName.size() > 0) {
+            combatTreeName.resize(combatTreeName.size() - 4);
         }
         if (ok && param2 == 2) {
             bool fem;
@@ -758,9 +763,19 @@ void MovementAnimController::UpdatePlayRate()
         if (!data.combat) {
             arr = &s_leafNamesNonCombat;
         }
-        unsigned count = arr->size();
+        // the array's first/last words re-read at each use, as the exe reads them
+        struct Words { ECBase::ECString* volatile first; ECBase::ECString* last; };
+        Words* words = (Words*)((char*)arr + 4);
+        struct Size { static __forceinline int Of(Words* w) { ECBase::ECString* f = w->first; if (f == 0) return 0; return (int)(w->last - f); } };
+        unsigned count = Size::Of(words);
         for (unsigned i = 0; i < count; ++i) {
-            const ECBase::ECString* name = arr->at(i);
+            ECBase::ECString* first = words->first;
+            const ECBase::ECString* name;
+            if (first == 0 || i >= (unsigned)(words->last - first)) {
+                name = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+            } else {
+                name = words->first + i;
+            }
             AnimBase* __restrict ab = data.animBase;
             ab->SetSpeed(name, ((volatile float&)rate), 0);
         }
@@ -1024,15 +1039,15 @@ void MovementAnimController::HardStop()
 // FUNCTION: 0x00A6BE40
 void MovementAnimController::SetCombat(bool combat)
 {
-    std::wstring* pwVar1;
-    std::wstring* pwVar3;
+    ECBase::ECString* pwVar1;
+    ECBase::ECString* pwVar3;
     if (this->data.combat == combat) {
         return;
     }
-    if (movementTreeName.size == 0) {
+    if (movementTreeName.size() == 0) {
         return;
     }
-    if (combatTreeName.size == 0) {
+    if (combatTreeName.size() == 0) {
         return;
     }
     bool bVar2 = false;
@@ -1182,7 +1197,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent* event)
             if (scratch.weight < data.animBase->GetWeight(&s_paramWalkForward, 0))
                 break;
         }
-        LocalStringStorage<std::wstring> nextName(source.text = source.event->value);
+        LocalStringStorage<ECBase::ECString> nextName(source.text = source.event->value);
         data.nextStopClip = GdaTables::GetAnimId(nextName);
         break;
     }

@@ -39,6 +39,7 @@ public:
 };
 }
 namespace Geometry { bool PointInPolygon2D(float*, void*); }
+#pragma inline_depth(0)  // Vector3::UnitY is a call here, as in the exe
 struct RotationFrame { Quaternion quat; __declspec(align(16)) Vector3 rot; __forceinline RotationFrame(Vector3* up) : quat(Quaternion::FromTo(Vector3::UnitY(), up)) {} };
 // FUNCTION: 0x0074DC40
 bool CCPlaceable::Covers(float* point) {

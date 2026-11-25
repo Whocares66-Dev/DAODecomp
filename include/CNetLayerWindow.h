@@ -1,0 +1,81 @@
+#pragma once
+// CNetLayerWindow: one connection window of CNetLayer (windows[4] at CNetLayer +0x10, 0x950 bytes each: __ehvec_ctor
+// 0x00A3556A pushes 0x950, the constructor 0x00A42060 and destructor 0x00A428F0). Two 960-byte frame buffers
+// (+0x1A4, +0x564), four id queues (+0x164..+0x1A4), the compression streams at +0x948/+0x94C.
+#include "CNetLayerIdQueue.h"
+class CNetLayer;
+struct ZStream;
+class CNetLayerWindow {
+public:
+    CNetLayerWindow();  // 0x00A42060
+    int CanSendNow(unsigned int now);  // 0x00A41E60
+    int FlushQueuedFrames();  // 0x00A41C90
+    void GrowWindow();  // 0x00A41B70
+    int HasQueuedOutgoing();  // 0x00A41ED0
+    int IsAckTimerExpired(unsigned int now);  // 0x00A419A0
+    int IsBeforeIdleDeadline(unsigned int now);  // 0x00A41950
+    static int __stdcall IsInWrappedRange(unsigned int lo, unsigned int x, unsigned int hi);  // 0x00A418C0
+    int IsSlotTimerExpired(unsigned int slot, unsigned int now);  // 0x00A41A40
+    int QueueFramePrimary(unsigned short frameBufferId);  // 0x00A42A50
+    int QueueFrameSecondary(unsigned short frameBufferId);  // 0x00A42AB0
+    void ReleaseAllFrames();  // 0x00A42110
+    void Reset(void* netLayer);  // 0x00A41B90
+    void ResetCompressionStreams();  // 0x00A417C0
+    void SendFrame(unsigned char type, unsigned short sequence, void* payload);  // 0x00A41D00
+    void SendPendingFrames();  // 0x00A422B0
+    void SendQueuedFrame(unsigned short frameBufferId);  // 0x00A41F30
+    int Service(unsigned int code);  // 0x00A42380
+    void ShrinkWindow();  // 0x00A41A70
+    void StartAckTimer();  // 0x00A41970
+    void StartIdleTimer();  // 0x00A41900
+    void StartSendTimer();  // 0x00A419C0
+    void StartSlotTimer(unsigned int slot);  // 0x00A419F0
+    ~CNetLayerWindow();  // 0x00A428F0
+    int unk0;  // +0x0
+    CNetLayer* layer;  // +0x4
+    int unk8;  // +0x8
+    int unkC;  // +0xC
+    int unk10;  // +0x10
+    int unk14;  // +0x14
+    int unk18;  // +0x18
+    unsigned int unk1C;  // +0x1C
+    unsigned int unk20;  // +0x20
+    int unk24;  // +0x24
+    int unk28;  // +0x28
+    unsigned int unk2C;  // +0x2C
+    int unk30;  // +0x30
+    int unk34;  // +0x34
+    unsigned int unk38;  // +0x38
+    int unk3C;  // +0x3C
+    unsigned int unk40;  // +0x40
+    unsigned int unk44;  // +0x44
+    int unk48;  // +0x48
+    unsigned int unk4C;  // +0x4C
+    unsigned int unk50;  // +0x50
+    int unk54;  // +0x54
+    unsigned int unk58;  // +0x58
+    unsigned int unk5C;  // +0x5C
+    int unk60;  // +0x60
+    unsigned short a64[16];  // +0x64
+    unsigned int b84[16];  // +0x84
+    unsigned int bc4[16];  // +0xC4
+    unsigned short d104[16];  // +0x104
+    unsigned int e124[16];  // +0x124
+    CNetLayerIdQueue primaryQueue;  // +0x164
+    CNetLayerIdQueue secondaryQueue;  // +0x174
+    CNetLayerIdQueue unk184;  // +0x184
+    CNetLayerIdQueue unk194;  // +0x194
+    unsigned char frame0[960];  // +0x1A4
+    unsigned char frame1[960];  // +0x564
+    unsigned int unk924;  // +0x924
+    unsigned int unk928;  // +0x928
+    unsigned int unk92C;  // +0x92C
+    unsigned int unk930;  // +0x930
+    unsigned int unk934;  // +0x934
+    unsigned int unk938;  // +0x938
+    unsigned int unk93C;  // +0x93C
+    unsigned int unk940;  // +0x940
+    unsigned int unk944;  // +0x944
+    ZStream* deflStream;  // +0x948
+    ZStream* inflStream;  // +0x94C
+};

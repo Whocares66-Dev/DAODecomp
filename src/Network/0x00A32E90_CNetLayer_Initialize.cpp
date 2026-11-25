@@ -7,11 +7,8 @@
 #include "CNetLayerPlayerInfo.h"  // verified class header (tools/adopt.py)
 struct CNetLayerSessionListEntry;
 
-class CNetLayerWindow {
-public:
-    char pad[0x950];
-    void Reset(void* netLayer);
-};
+#include "CNetLayerWindow.h"
+
 
 #define DAOH_NOUNION
 #define DAOH_HAS_CNetLayerPlayerInfo
@@ -48,7 +45,7 @@ int CNetLayer::Initialize(void* owner)
     initialized = result;
     sessionListingActive = 0;
     sessionListingMode = 0;
-    unk43178 = 0;
+    listingValue = 0;
     lastKeepAliveTick = 0;
     lastListingPollTick = 0;
     lastEndpointPurgeTick = 0;
@@ -59,12 +56,12 @@ int CNetLayer::Initialize(void* owner)
     pageMarkLimit[3] = 0;
     sessionEntryCount = 0;
     joinInProgress = 0;
-    unk431d8 = 0;
+    joinArg = 0;
     joinResultReady = 0;
     joinResult = 0;
     joinStatus = 0;
-    unk431e8 = 0;
-    unk431ec = 0;
+    field431e8 = 0;
+    joinEndpointId = 0;
     joinDeadlineTick = 0;
     resolvingHost = 0;
     resolveFinished = 0;
@@ -79,8 +76,8 @@ int CNetLayer::Initialize(void* owner)
     historyHosts = 0;
     buddyHostCount = 0;
     buddyHosts = 0;
-    unk43240 = 0;
-    unk43244 = -1;
+    field43240 = 0;
+    field43244 = -1;
     anyWindowHasQueuedOutgoing = 0;
     return result;
 }
