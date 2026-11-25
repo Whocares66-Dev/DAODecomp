@@ -17,8 +17,8 @@ namespace SmartData {
 template<class T, template<class> class L = NoMemberLookup, template<class> class S = InternalStorage, class N = ObserverNotification>
 class Attribute : public IAttribute, public L<T>, public S<T>, public N {
 public:
-    Attribute(const T&) throw();
-    Attribute(const Attribute&) throw();
+    Attribute(const T&);
+    Attribute(const Attribute&);
     T Get();
     T& GetRef() { return this->value; }
     // out of line in the exe: callers copy the value from the address it returns (0x006B156D, folded at
