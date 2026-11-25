@@ -1,12 +1,24 @@
 #include "PerformDefaultActionOnTargetMessage.h"
 #include "MessageRegistry.h"
 // Receiver-only declarations in the template header are not the complete mode layouts.
-#include "GameModeExplore.h"
+#define GameModeExplore HandlerGameModeExplore
+#define GameMode HandlerGameMode
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameMode
+#undef GameModeExplore
 
 class GameModeBaseA { public: int unk0; };
 class GameModeBaseB { public: int unk0; };
-
+class GameMode { public: static int* StaticClassInfo(); };
+class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
+public:
+    struct ClassInfoT { int unk0; int* parent; };
+    static ClassInfoT s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
+    void RegisterHandler_PerformDefaultActionOnTargetMessage();
+    bool HandleMessage(const PerformDefaultActionOnTargetMessage& message);
+    bool HandleMessage_PerformDefaultActionOnTargetMessage(const PerformDefaultActionOnTargetMessage& message);
+};
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformDefaultActionOnTargetMessage, &GameModeExplore::HandleMessage> ActionHandler;
 inline Messages::Private::MessageHandler::MessageHandler() {}
 __forceinline ActionHandler* InitializeActionHandler(void* mem, bool (GameModeExplore::*pm)(const PerformDefaultActionOnTargetMessage&)) {

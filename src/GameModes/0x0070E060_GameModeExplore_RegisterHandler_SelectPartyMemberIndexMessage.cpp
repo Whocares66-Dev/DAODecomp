@@ -5,8 +5,11 @@
 #include "MessageRegistry.h"
 
 // Use the full receiver layout below, rather than the overload-only view.
-#include "GameModeExplore.h"
+#define GameModeExplore GameModeExploreHandlerOverloads
+#define GameMode GameModeHandlerOverloads
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameMode
+#undef GameModeExplore
 
 #include "GameMode.h"
 #define DAOH_STATIC_s_classInfo Messages::ClassInfo
@@ -15,6 +18,8 @@
 #define RegisterHandler_SelectPartyMemberIndexMessage() RegisterHandler_SelectPartyMemberIndexMessage(); bool HandleMessage(const SelectPartyMemberIndexMessage&)
 #include "GameModeExplore.h"
 #undef RegisterHandler_SelectPartyMemberIndexMessage
+
+
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 

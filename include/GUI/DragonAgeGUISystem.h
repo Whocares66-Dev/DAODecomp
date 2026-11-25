@@ -141,6 +141,8 @@ public:
     bool HandleMessage_GoToForgotPasswordMessage(const ::GUI::GoToForgotPasswordMessage& message);  // 0x00606B00
     bool HandleMessage_GoToGuiWithFollowerMessage(const ::GUI::GoToGuiWithFollowerMessage& message);  // 0x0060B430
     bool HandleMessage_GoToItemMessage(const ::GUI::GoToItemMessage& message);  // 0x00606A70
+    bool HandleMessage_GoToOnlineProfileMessage(const ::GUI::GoToOnlineProfileMessage& message);  // 0x0060B6F0
+    bool HandleMessage_GoToForumsMessage(const ::GUI::GoToForumsMessage& message);
     bool HandleMessage_GoToJournalPRCTabMessage(const ::GUI::GoToJournalPRCTabMessage& message);  // 0x006069C0
     bool HandleMessage_GoToLevelUpMessage(const ::GUI::GoToLevelUpMessage& message);  // 0x0060C700
     bool HandleMessage_GoToQuestMessage(const ::GUI::GoToQuestMessage& message);  // 0x00606860

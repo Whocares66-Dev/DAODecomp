@@ -5,10 +5,14 @@
 #include "Messages/Private/MessageHandler.h"
 // The template header also supplies minimal receiver declarations; keep these
 // separate from the receiver declarations carrying registration metadata below.
-#include "GameModeExplore.h"
+#define GameMode TemplateGameMode
+#define GameModeExplore TemplateGameModeExplore
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeExplore
+#undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
+
 
 using Messages::ClassInfo;
 
@@ -20,6 +24,14 @@ struct ShowPartyPickerMessage {
 }
 
 #include "GameMode.h"
+
+class GameModeExplore : public GameMode {
+public:
+    bool HandleMessage(const Messages::ShowPartyPickerMessage& msg);
+    void RegisterHandler_ShowPartyPickerMessage();
+    static ClassInfo s_classInfo;
+    struct GetClassInfo { static int s_guard; };
+};
 
 // FUNCTION: 0x0070E2A0
 void GameModeExplore::RegisterHandler_ShowPartyPickerMessage()

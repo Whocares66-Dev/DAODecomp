@@ -1,20 +1,12 @@
 #include <string.h>
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/MessageObserver.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Messages/Private/MessageHandler.h"
 #include "GUI/HideJournalGUIMessage.h"
 #include "MessageRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace SmartData {
-class SmartObject : public Messages::MessageObserver {};
-}
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-namespace GUI {
-
-inline void* HideJournalGUIMessage::GetType() {
+inline void* GUI::HideJournalGUIMessage::GetType() {
     static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
         s_guard = s_guard | 1;
@@ -22,28 +14,24 @@ inline void* HideJournalGUIMessage::GetType() {
     }
     return &s_classInfo;
 }
-}
-inline Messages::Private::MessageHandler::MessageHandler() {}
 
 namespace Messages { namespace Private {
 template<>
 inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideJournalGUIMessage,
-    &GUI::DragonAgeGUISystem::HandleMessage>::MemberFunctionMessageHandler() {
-    bool (GUI::DragonAgeGUISystem::*fn)(const GUI::HideJournalGUIMessage&) = &GUI::DragonAgeGUISystem::HandleMessage;
+    &GUI::DragonAgeGUISystem::HandleMessage_HideJournalGUIMessage>::MemberFunctionMessageHandler() {
+    bool (GUI::DragonAgeGUISystem::*fn)(const GUI::HideJournalGUIMessage&) = &GUI::DragonAgeGUISystem::HandleMessage_HideJournalGUIMessage;
     memcpy(&handlerFn, &fn, sizeof(fn));
 }
 }}
+
 // FUNCTION: 0x0060D030
 void GUI::DragonAgeGUISystem::RegisterHandler_HideJournalGUIMessage()
 {
     MessageRegistry* reg = (MessageRegistry*)this;
     typedef Messages::Private::MemberFunctionMessageHandler<DragonAgeGUISystem,
-        HideJournalGUIMessage, &DragonAgeGUISystem::HandleMessage> Handler;
+        HideJournalGUIMessage, &DragonAgeGUISystem::HandleMessage_HideJournalGUIMessage> Handler;
     Handler* h = new Handler;
-    reg->Register(reinterpret_cast<unsigned int*>(DragonAgeGUISystem::GetClassInfo()),
+    reg->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
         reinterpret_cast<unsigned int*>(static_cast<HideJournalGUIMessage*>(0)->HideJournalGUIMessage::GetType()),
         reinterpret_cast<unsigned int>(h));
 }
-
-
-

@@ -34,6 +34,6 @@ void CClientOptions::RegisterHandler_RestoreDefaultsMessage()
         }
         RestoreDefaultsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry*>(this)->Register(static_cast<unsigned int*>(StaticClassInfo()),
+    reinterpret_cast<MessageRegistry*>(this)->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
         reinterpret_cast<unsigned int*>(&RestoreDefaultsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }

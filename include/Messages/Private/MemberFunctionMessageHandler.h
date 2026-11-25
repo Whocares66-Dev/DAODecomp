@@ -312,7 +312,6 @@ namespace GUI { class GUIPaperdoll; }
 namespace GUI { class GUISystem; }
 namespace GUI { class ScaleformManager; }
 class GameMode;
-class GameModeExplore;
 class SaveLoadProxy;
 
 // Receivers with a real header (include/<Class>.h) carry their own typed overloads; the ones below have none yet.
@@ -514,6 +513,51 @@ class GameModeDialog {
 public:
     bool HandleMessage(const ::SelectResponseMessage& message);
     bool HandleMessage(const ::SkipDialogMessage& message);
+};
+class GameModeExplore {
+public:
+    bool HandleMessage(const ::ActivateAnalogTargetModeMessage& message);
+    bool HandleMessage(const ::ActivateLinearTargetModeMessage& message);
+    bool HandleMessage(const ::CameraZoomInMessage& message);
+    bool HandleMessage(const ::CameraZoomOutMessage& message);
+    bool HandleMessage(const ::CancelAbilityTargetingMessage& message);
+    bool HandleMessage(const ::CenterOnMainPartyMemberMessage& message);
+    bool HandleMessage(const ::CenterOnObjectMessage& message);
+    bool HandleMessage(const ::CenterOnObjectUnderCursorMessage& message);
+    bool HandleMessage(const ::DisableObjectGlowMessage& message);
+    bool HandleMessage(const ::EnableObjectGlowMessage& message);
+    bool HandleMessage(const ::FocusCameraOnObject& message);
+    bool HandleMessage(const ::HideAllFloatiesMessage& message);
+    bool HandleMessage(const ::MoveCharacterToLocationMessage& message);
+    bool HandleMessage(const ::PerformAbilityMessage& message);
+    bool HandleMessage(const ::PerformAbilityOnPlayerMessage& message);
+    bool HandleMessage(const ::PerformAbilityOnSelectedTargetMessage& message);
+    bool HandleMessage(const ::PerformAbilityOnTargetUnderCursorMessage& message);
+    bool HandleMessage(const ::PerformDefaultActionOnTargetMessage& message);
+    bool HandleMessage(const ::PerformPrimaryActionOnTargetUnderCursorMessage& message);
+    bool HandleMessage(const ::PerformSecondaryActionOnTargetMessage& message);
+    bool HandleMessage(const ::PerformSecondaryActionOnTargetUnderCursorMessage& message);
+    bool HandleMessage(const ::PerformUseObjectMessage& message);
+    bool HandleMessage(const ::PreMoveCharacterToLocationMessage& message);
+    bool HandleMessage(const ::SelectHostileUnderCursorMessage& message);
+    bool HandleMessage(const ::SelectNextCharacterMessage& message);
+    bool HandleMessage(const ::SelectNextCreatureTargetMessage& message);
+    bool HandleMessage(const ::SelectNextHostileTargetMessage& message);
+    bool HandleMessage(const ::SelectNextUsableObjectMessage& message);
+    bool HandleMessage(const ::SelectPartyMemberIndexMessage& message);
+    bool HandleMessage(const ::SelectPartyMemberUnderCursorMessage& message);
+    bool HandleMessage(const ::SelectPreviousCharacterMessage& message);
+    bool HandleMessage(const ::SelectPreviousCreatureTargetMessage& message);
+    bool HandleMessage(const ::SelectPreviousHostileTargetMessage& message);
+    bool HandleMessage(const ::SelectPreviousUsableObjectMessage& message);
+    bool HandleMessage(const ::SetQuickslotMessage& message);
+    bool HandleMessage(const ::ShowAllFloatiesMessage& message);
+    bool HandleMessage(const ::ShowPartyPickerMessage& message);
+    bool HandleMessage(const ::TeleportPlayerMessage& message);
+    bool HandleMessage(const ::ToggleFullPartySelectMessage& message);
+    bool HandleMessage(const ::ToggleHoldPartyMessage& message);
+    bool HandleMessage(const ::ToggleRunWalkMessage& message);
+    bool HandleMessage(const ::ToggleTacticalCameraMessage& message);
 };
 class GameModeGUI {
 public:

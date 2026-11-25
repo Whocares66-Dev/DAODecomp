@@ -14,20 +14,20 @@
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 typedef Messages::Private::MemberFunctionMessageHandler<::CClientExoApp, GUIDialogResultMessage, &::CClientExoApp::HandleMessage> DialogHandler;
-inline DialogHandler* ConstructHandler(void* storage, bool (Registration::CClientExoApp::*fn)(const GUIDialogResultMessage&))
+inline DialogHandler* ConstructHandler(void* storage, bool (CClientExoApp::*fn)(const GUIDialogResultMessage&))
 {
-    typedef bool (Registration::CClientExoApp::*HandlerPointer)(const GUIDialogResultMessage&);
+    typedef bool (CClientExoApp::*HandlerPointer)(const GUIDialogResultMessage&);
     DialogHandler* h = new (storage) DialogHandler();
     *reinterpret_cast<HandlerPointer*>(&h->handlerFn) = fn;
     return h;
 }
 // FUNCTION: 0x005DB540
-void Registration::CClientExoApp::RegisterHandler_GUIDialogResultMessage()
+void CClientExoApp::RegisterHandler_GUIDialogResultMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<::CClientExoApp, GUIDialogResultMessage, &::CClientExoApp::HandleMessage> H;
     H* h = (H*)::operator new(0x10);
     if (h != 0) {
-        h = ConstructHandler(h, &Registration::CClientExoApp::HandleMessage_GUIDialogResultMessage);
+        h = ConstructHandler(h, &CClientExoApp::HandleMessage_GUIDialogResultMessage);
     } else {
         h = 0;
     }
@@ -36,7 +36,7 @@ void Registration::CClientExoApp::RegisterHandler_GUIDialogResultMessage()
         GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     MessageRegistry* r = (MessageRegistry*)this;
-    r->Register((unsigned int*)Registration::CClientExoApp::StaticClassInfo(), (unsigned int*)&GUIDialogResultMessage::s_classInfo, (unsigned int)h);
+    r->Register((unsigned int*)CClientExoApp::StaticClassInfo(), (unsigned int*)&GUIDialogResultMessage::s_classInfo, (unsigned int)h);
 }
 
 

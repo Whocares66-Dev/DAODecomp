@@ -1,43 +1,21 @@
-#include "GUI/ForceInventoryRefreshMessage.h"
-// The shared template supplies minimal receiver overload lists, not their layouts.
 #include "GUI/DragonAgeGUISystem.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "GUI/ForceInventoryRefreshMessage.h"
 #include "MessageRegistry.h"
-using Messages::ClassInfo;
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
-ClassInfo Messages::Message::s_classInfo;
-ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo;
+
 inline void* GUI::ForceInventoryRefreshMessage::GetType() {
-    static unsigned s_guard;
+    static unsigned int s_guard;
     if ((s_guard & 1) == 0) {
-        s_guard |= 1;
+        s_guard = s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
 }
 
-#include "IGUISystem.h"
-
-namespace GUI {
-
-ClassInfo GUISystem::s_classInfo;
-
-class MsgBaseA {
-public:
-    virtual void vfA() {}
-};
-class MsgBaseB {
-public:
-    virtual void vfB() {}
-};
-
-ClassInfo DragonAgeGUISystem::s_classInfo;
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,
     GUI::ForceInventoryRefreshMessage, &GUI::DragonAgeGUISystem::HandleMessage_ForceInventoryRefreshMessage> Handler;
-
 template<> inline Handler::MemberFunctionMessageHandler() {
     union {
         bool (GUI::DragonAgeGUISystem::*method)(const GUI::ForceInventoryRefreshMessage&);
@@ -59,7 +37,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ForceInventoryRefreshMessage()
         h = 0;
     }
     MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register(reinterpret_cast<unsigned int*>(DragonAgeGUISystem::GetClassInfo()),
+    reg->Register(reinterpret_cast<unsigned int*>(StaticClassInfo()),
         reinterpret_cast<unsigned int*>(((ForceInventoryRefreshMessage*)0)->ForceInventoryRefreshMessage::GetType()),
         reinterpret_cast<unsigned int>(h));
 }

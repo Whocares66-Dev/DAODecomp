@@ -3,12 +3,24 @@
 #include "MessageRegistry.h"
 #include "SelectHostileUnderCursorMessage.h"
 // The specialization catalog's receiver stubs are not the full mode declarations.
-#include "GameModeExplore.h"
+#define GameModeExplore CatalogGameModeExplore
+#define GameMode CatalogGameMode
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameMode
+#undef GameModeExplore
 
 class GameModeBaseA { public: int unk0; };
 class GameModeBaseB { public: int unk0; };
-
+class GameMode { public: static int* StaticClassInfo(); };
+class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
+public:
+    struct ClassInfoT { int unk0; int* parent; };
+    static ClassInfoT s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
+    void RegisterHandler_SelectHostileUnderCursorMessage();
+    bool HandleMessage(const SelectHostileUnderCursorMessage& message);
+    bool HandleMessage_SelectHostileUnderCursorMessage(void* message);
+};
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectHostileUnderCursorMessage, &GameModeExplore::HandleMessage> SelectHostileHandler;
 struct HandlerTarget { void* fn; int adjust; };

@@ -7,7 +7,6 @@
 #include "../../include/GUI/GUISystem.h"
 #include "../../include/GUI/ScaleformManager.h"
 #include "../../include/GameMode.h"
-#include "../../include/GameModeExplore.h"
 #include "../../include/SaveLoadProxy.h"
 #include "../../include/CTlkTable.h"
 

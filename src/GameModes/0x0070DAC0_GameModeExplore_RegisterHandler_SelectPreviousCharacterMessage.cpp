@@ -2,12 +2,23 @@
 #include "SelectPreviousCharacterMessage.h"
 #include "MessageRegistry.h"
 // The handler header supplies overload sets but not the registration members.
-#include "GameModeExplore.h"
+#define GameMode GameModeOverloads
+#define GameModeExplore GameModeExploreOverloads
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeExplore
+#undef GameMode
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 #include "GameMode.h"
+class GameModeExplore : public GameMode, public Messages::Observer {
+public:
+    bool HandleMessage(const SelectPreviousCharacterMessage&);
+    bool ForwardMessageToParty(const SelectPreviousCharacterMessage&);
+    static Messages::ClassInfo s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
+    void RegisterHandler_SelectPreviousCharacterMessage();
+};
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore,
     SelectPreviousCharacterMessage, &GameModeExplore::HandleMessage> PreviousHandler;

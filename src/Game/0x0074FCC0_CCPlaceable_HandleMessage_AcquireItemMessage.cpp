@@ -18,8 +18,8 @@ template<> bool vector<void*>::empty() const;
 }
 
 // FUNCTION: 0x0074FCC0
-bool CCPlaceable::HandleMessage_AcquireItemMessage(AcquireItemMessage* msg) {
- CCItem* item = g_clientExoApp->GetItemById(msg->field_0x4);
+bool CCPlaceable::HandleMessage_AcquireItemMessage(const AcquireItemMessage& msg) {
+ CCItem* item = g_clientExoApp->GetItemById(msg.field_0x4);
  if (item) {
   ItemLocation* holder = item->location;
   InventoryFlagRestore restore(0x400);

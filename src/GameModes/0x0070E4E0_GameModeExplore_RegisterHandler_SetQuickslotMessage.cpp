@@ -2,8 +2,11 @@
 
 #include "SetQuickslotMessage.h"
 // Prefer the consolidated receiver declarations to the overload-only receiver views.
-#include "GameModeExplore.h"
+#define GameMode HeaderGameMode
+#define GameModeExplore HeaderGameModeExplore
 #include <Messages/Private/MemberFunctionMessageHandler.h>
+#undef GameModeExplore
+#undef GameMode
 #include <Messages/Private/MessageHandler.h>
 #define DAOH_GCI_GUARD_T unsigned int
 #define DAOH_STATIC_s_classInfo Messages::ClassInfo

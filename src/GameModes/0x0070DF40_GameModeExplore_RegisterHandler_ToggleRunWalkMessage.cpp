@@ -1,12 +1,27 @@
 #include "ToggleRunWalkMessage.h"
 #include "MessageRegistry.h"
 // This translation unit retains the registration receiver's multiple-base layout.
-#include "GameModeExplore.h"
+#define GameMode HeaderGameMode
+#define GameModeExplore HeaderGameModeExplore
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#undef GameModeExplore
+#undef GameMode
 
 class GameModeBaseA { public: int unk0; };
 class GameModeBaseB { public: int unk0; };
-
+class GameMode {
+public:
+    static int* StaticClassInfo();
+};
+class GameModeExplore : public GameModeBaseA, public GameModeBaseB {
+public:
+    struct ClassInfoT { int unk0; int* parent; };
+    static ClassInfoT s_classInfo;
+    struct GetClassInfo { static unsigned int s_guard; };
+    void RegisterHandler_ToggleRunWalkMessage();
+    bool ForwardMessageToParty(void* message);
+    bool HandleMessage(const ToggleRunWalkMessage& message);
+};
 inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleRunWalkMessage, &GameModeExplore::HandleMessage> RunWalkHandler;
 __forceinline RunWalkHandler* ConstructHandler(void* mem, bool (GameModeExplore::*fn)(void*)) {
