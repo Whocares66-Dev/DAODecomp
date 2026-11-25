@@ -88,6 +88,15 @@ def set_aside():
     return out
 
 
+def library_produced():
+    """Standard-library code taken out of src/ on 2026-11-20 (dev/library-produced.txt): the compiler produces it from
+    the real headers, even where the address library has since given it an engine name (ECString::find ...)."""
+    p = daodb.REPO / 'dev' / 'library-produced.txt'
+    if not p.exists():
+        return set()
+    return {int(l.strip(), 16) for l in p.read_text(encoding='utf-8').splitlines() if l.strip().startswith('0x')}
+
+
 def queue_included():
     """Third-party functions the coordinator queued for agents (build/queue-include.txt, one address a line): a
     library addr-lib-agent marked ready, whose code no source or library build reproduces."""
@@ -157,6 +166,7 @@ def library_code():
 def candidates(lo, hi, subsystem=None, *, only=None):
     done, held, fails = matched(), claimed(), gave_up()
     covered = library_covered() | compiler_made() | set_aside()
+    produced = library_produced()
     library = library_code()
     included = queue_included()
     subs = daodb.subsystems()
@@ -187,8 +197,11 @@ def candidates(lo, hi, subsystem=None, *, only=None):
             # the engine uses them; the rest is linked from Microsoft's runtime. Never written by hand (the user,
             # 2026-11-22). By the address library's subsystem too: unnamed STL functions are FUN_... there.
             continue
-        if addr in covered:
+        if addr in covered or addr in produced:
             continue
+        if '<' in t['name'].split('(')[0].rsplit('::', 1)[0]:
+            continue  # a member of a template instance (ECDynArray<T>, WStringMap<V> ...): the compiler instantiates it
+            # from the template in the class's header; it has no source of its own
         size = daodb.extent(addr)
         if size is None or not lo <= size <= hi:
             continue
