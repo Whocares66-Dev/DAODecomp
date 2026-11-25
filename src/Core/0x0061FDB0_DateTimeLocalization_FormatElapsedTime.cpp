@@ -17,11 +17,10 @@ public:
     }
 };
 
-class DateTimeLocalization {
-public:
-    static bool ReadColumn(unsigned int columnHash, ECBase::ECString* outString);
-    static void __cdecl FormatElapsedTime(int seconds, ECBase::ECString* outString);
-};
+namespace DateTimeLocalization {
+bool ReadColumn(unsigned int columnHash, ECBase::ECString* outString);
+void __cdecl FormatElapsedTime(int seconds, ECBase::ECString* outString);
+}
 
 // FUNCTION: 0x0061FDB0
 void __cdecl DateTimeLocalization::FormatElapsedTime(int seconds, ECBase::ECString* outString)

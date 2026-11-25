@@ -1,7 +1,6 @@
-class Math {
-public:
-    static unsigned short* __cdecl FloatsToHalfFloats(unsigned short* dest, const float* source, unsigned int count);
-};
+namespace Math {
+unsigned short* __cdecl FloatsToHalfFloats(unsigned short* dest, const float* source, unsigned int count);
+}
 
 // FUNCTION: 0x00A28440
 unsigned short* __cdecl Math::FloatsToHalfFloats(unsigned short* dest, const float* source, unsigned int count)

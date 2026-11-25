@@ -1,9 +1,8 @@
 // Candidate for 0x00706EB0 FormPackage::ReleaseForAbility.
 
-class RimRefCount {
-public:
-    static void __cdecl Release(void* name);
-};
+namespace RimRefCount {
+void __cdecl Release(void* name);
+}
 
 struct FormSlot {
     char pad0[0x38];

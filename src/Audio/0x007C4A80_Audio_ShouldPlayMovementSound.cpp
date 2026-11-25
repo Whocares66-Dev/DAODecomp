@@ -45,10 +45,9 @@ public:
     int unk934;
 };
 
-class Audio {
-public:
-    static unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
-};
+namespace Audio {
+unsigned char __cdecl ShouldPlayMovementSound(Creature* creature);
+}
 
 // FUNCTION: 0x007C4A80
 unsigned char __cdecl Audio::ShouldPlayMovementSound(Creature* creature)

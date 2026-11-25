@@ -149,11 +149,10 @@ public:
     CCCombatData* combatData;
 };
 
-class Combat {
-public:
-    static bool LineOfSight(CCObject* source, CCObject* target, unsigned int ignoreId,
+namespace Combat {
+bool LineOfSight(CCObject* source, CCObject* target, unsigned int ignoreId,
                             const Vector3* from);
-};
+}
 
 static __forceinline Vector3* MakeSideVector(Vector3& dir, Vector3& fwd)
 {

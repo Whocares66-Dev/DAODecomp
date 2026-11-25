@@ -13,10 +13,9 @@ public:
     void* GetAddress_0xC();
 };
 
-class ECFileAccess {
-public:
-    static void DeleteTree(std::wstring* path, int a, int b, int c, int d);
-};
+namespace ECFileAccess {
+void DeleteTree(std::wstring* path, int a, int b, int c, int d);
+}
 
 struct VecHeader {
     int pad0;

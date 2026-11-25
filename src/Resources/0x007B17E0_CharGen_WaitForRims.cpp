@@ -8,12 +8,11 @@ struct ResMan {
 ResMan* Manager();
 }
 
-class CharGen {
-public:
-    static wchar_t* s_rimNames[2];
-    static unsigned s_rimCount;
-    static void WaitForRims();
-};
+namespace CharGen {
+extern wchar_t* s_rimNames[2];
+extern unsigned s_rimCount;
+void WaitForRims();
+}
 
 // FUNCTION: 0x007B17E0
 void CharGen::WaitForRims()

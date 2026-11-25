@@ -1,10 +1,9 @@
 // Candidate for 0x004E9A20 Endian::SwapUInt64Array.
 
-class Endian {
-public:
-    static void SwapUInt64(void* p);
-    static void SwapUInt64Array(void* p, int count);
-};
+namespace Endian {
+void SwapUInt64(void* p);
+void SwapUInt64Array(void* p, int count);
+}
 
 // FUNCTION: 0x004E9A20
 void Endian::SwapUInt64Array(void* p, int count)

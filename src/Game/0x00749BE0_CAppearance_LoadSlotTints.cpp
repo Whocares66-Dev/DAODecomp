@@ -8,11 +8,10 @@ public:
     bool LoadSlotTints(void* record, unsigned int slot);
 };
 
-class TintFile {
-public:
-    static bool __stdcall LoadMaterialTypeTint(void* out, int row);
-    static bool __stdcall LoadTintOverride(void* out, int row);
-};
+namespace TintFile {
+bool __stdcall LoadMaterialTypeTint(void* out, int row);
+bool __stdcall LoadTintOverride(void* out, int row);
+}
 
 // FUNCTION: 0x00749BE0
 bool CAppearance::LoadSlotTints(void* record, unsigned int slot)

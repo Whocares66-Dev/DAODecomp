@@ -122,10 +122,9 @@ struct GFxArg {
     const char* str;
 };
 
-class GuiExternal {
-public:
-    static void GetValue(GuiMovie* movie, const GFxArg* arg, int mode);
-};
+namespace GuiExternal {
+void GetValue(GuiMovie* movie, const GFxArg* arg, int mode);
+}
 
 // FUNCTION: 0x0051EC60
 void GuiExternal::GetValue(GuiMovie* movie, const GFxArg* arg, int mode) {

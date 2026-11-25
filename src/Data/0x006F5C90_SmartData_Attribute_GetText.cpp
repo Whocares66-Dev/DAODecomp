@@ -5,10 +5,9 @@
 #include <sstream>
 #include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
 
-class Convert {
-public:
-    static void Uint16ToString(unsigned short* value, ECBase::ECString* outString);
-};
+namespace Convert {
+void Uint16ToString(unsigned short* value, ECBase::ECString* outString);
+}
 
 void Convert::Uint16ToString(unsigned short* value, ECBase::ECString* outString) {
     std::wstringstream ss;

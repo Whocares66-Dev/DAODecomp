@@ -11,10 +11,9 @@ public:
 
 #include "Stub.h"
 
-class ItemTemplate {
-public:
-    static void ReadDisplay(void* a, void* b, void* c, void* d, void* e);
-};
+namespace ItemTemplate {
+void ReadDisplay(void* a, void* b, void* c, void* d, void* e);
+}
 
 class AbilityInstance {
 public:

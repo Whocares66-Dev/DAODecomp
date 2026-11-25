@@ -32,11 +32,10 @@ public:
     int pad1[(0xc60 - 0x13c) / 4];
     int *unkC60;
 };
-class Combat {
-public:
-    static bool __cdecl LineOfSight(CCCreature *obj, CCObject *target, unsigned int id, int flag);
-    static bool __cdecl LineOfSightToPoint(CCCreature *obj, float *point, unsigned int ignoreId);
-};
+namespace Combat {
+bool __cdecl LineOfSight(CCCreature *obj, CCObject *target, unsigned int id, int flag);
+bool __cdecl LineOfSightToPoint(CCCreature *obj, float *point, unsigned int ignoreId);
+}
 
 class CClientExoApp {
 public:

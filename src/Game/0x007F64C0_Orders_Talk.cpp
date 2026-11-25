@@ -32,11 +32,10 @@ public:
     char pad0[4];
 };
 
-class Orders {
-public:
-    static void OrderReceived(CCObject* param_1, unsigned param_2);
-    static void __stdcall Talk(int creatureId, int targetId, int extra);
-};
+namespace Orders {
+void OrderReceived(CCObject* param_1, unsigned param_2);
+void __stdcall Talk(int creatureId, int targetId, int extra);
+}
 
 // FUNCTION: 0x007F64C0
 void __stdcall Orders::Talk(int creatureId, int targetId, int extra)

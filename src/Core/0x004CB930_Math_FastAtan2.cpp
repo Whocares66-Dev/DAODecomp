@@ -1,9 +1,8 @@
 #include <xmmintrin.h>
 
-class Math {
-public:
-    static float __cdecl FastAtan2(float a, float b);
-};
+namespace Math {
+float __cdecl FastAtan2(float a, float b);
+}
 
 // FUNCTION: 0x004CB930
 float __cdecl Math::FastAtan2(float a, float b)

@@ -17,11 +17,10 @@ template<class T> struct vector {
 };
 }
 
-class AbilityChains {
-public:
-    static Elem8 s_outOfRangeEntry;
-    static std::vector<void*> CollectEntriesNotIn(void* list, void* other);
-};
+namespace AbilityChains {
+extern Elem8 s_outOfRangeEntry;
+std::vector<void*> CollectEntriesNotIn(void* list, void* other);
+}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 __forceinline unsigned EntryCount(std::vector<Elem8>* list) {

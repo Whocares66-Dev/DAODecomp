@@ -18,10 +18,9 @@ struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
 };
 
-class SubActions {
-public:
-    static bool __cdecl WithinBand(const Vec4f* a, const Vec4f* b, float p3, float p4);
-};
+namespace SubActions {
+bool __cdecl WithinBand(const Vec4f* a, const Vec4f* b, float p3, float p4);
+}
 
 class CCObject {
 public:

@@ -89,10 +89,9 @@ public:
     SmartData::Attribute a1c8;       // +0x1c8
 };
 
-class GuiAbilityRecords {
-public:
-    static GuiAbilityRecord* Find(unsigned int id);
-};
+namespace GuiAbilityRecords {
+GuiAbilityRecord* Find(unsigned int id);
+}
 
 class CreatureObj {
 public:

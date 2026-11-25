@@ -12,10 +12,9 @@ public:
     int unk20;
 };
 
-class SpellRimSlots {
-public:
-    static void OnScriptEvent(void* event);
-};
+namespace SpellRimSlots {
+void OnScriptEvent(void* event);
+}
 
 class CVirtualMachine {
 public:

@@ -15,13 +15,12 @@ ResMan* __cdecl Manager();
 void __cdecl GpuRimName(void* name);
 }
 
-class SpellRimSlots {
-public:
-    static void __cdecl ReleaseById(unsigned int id);
-    static void __cdecl OnScriptEvent(void *event);
-    static void __cdecl WaitUntilLoaded(void *name);
-    static void __cdecl WaitForTemplateRim(void *name);
-};
+namespace SpellRimSlots {
+void __cdecl ReleaseById(unsigned int id);
+void __cdecl OnScriptEvent(void *event);
+void __cdecl WaitUntilLoaded(void *name);
+void __cdecl WaitForTemplateRim(void *name);
+}
 
 // FUNCTION: 0x00706390
 void __cdecl SpellRimSlots::WaitUntilLoaded(void *name)

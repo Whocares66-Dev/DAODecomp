@@ -20,10 +20,9 @@ public:
 };
 }
 
-class FloatyLayer {
-public:
-    static void* Get();
-};
+namespace FloatyLayer {
+void* Get();
+}
 
 class GameModeController {
 public:

@@ -3,11 +3,10 @@
 
 extern "C" unsigned long __cdecl wcstoul(const wchar_t* s, wchar_t** end, int base);
 
-class DateTimeLocalization {
-public:
-    static bool ReadColumn(unsigned int columnHash, void* outString);
-    static bool __cdecl FormatNumber(std::wstring* number, ECBase::ECString* out, int decimals);
-};
+namespace DateTimeLocalization {
+bool ReadColumn(unsigned int columnHash, void* outString);
+bool __cdecl FormatNumber(std::wstring* number, ECBase::ECString* out, int decimals);
+}
 
 #pragma inline_depth(2)
 // FUNCTION: 0x00620680

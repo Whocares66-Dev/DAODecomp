@@ -99,10 +99,9 @@ struct GuiCreatureRef {
     unsigned int GetUInt() const { return (unsigned int)value; }
 };
 
-class GuiExternal {
-public:
-    static void GetGender(GuiMovie* movie, const GuiCreatureRef* ref, unsigned int count);
-};
+namespace GuiExternal {
+void GetGender(GuiMovie* movie, const GuiCreatureRef* ref, unsigned int count);
+}
 
 // FUNCTION: 0x007140C0
 void GuiExternal::GetGender(GuiMovie* movie, const GuiCreatureRef* ref, unsigned int count) {

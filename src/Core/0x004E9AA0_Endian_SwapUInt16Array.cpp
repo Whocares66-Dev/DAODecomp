@@ -1,8 +1,7 @@
-class Endian {
-public:
-    static void SwapUInt16(void* p);
-    static void SwapUInt16Array(void* p, int count);
-};
+namespace Endian {
+void SwapUInt16(void* p);
+void SwapUInt16Array(void* p, int count);
+}
 
 __declspec(noinline) void Endian::SwapUInt16(void* p)
 {

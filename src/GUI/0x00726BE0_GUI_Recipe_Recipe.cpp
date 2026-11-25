@@ -40,7 +40,9 @@ class SmartObject : public Messages::MessageObserver, public MemberMap { public:
 class CResRef { public: CResRef(const ECBase::ECString&); int data[16]; unsigned char length; };
 #pragma pack(pop)
 struct RecipeResRefStorage { unsigned char pad0, pad1, pad2; CResRef value; __forceinline RecipeResRefStorage(const ECBase::ECString& s) : value(s) {} };
-class ItemTemplate { public: static void ReadDisplay(CResRef*,void*,void*,void*,void*); };
+namespace ItemTemplate {
+void ReadDisplay(CResRef*,void*,void*,void*,void*);
+}
 namespace GUI {
 using namespace SmartData;
 class Recipe : public SmartObject { public:

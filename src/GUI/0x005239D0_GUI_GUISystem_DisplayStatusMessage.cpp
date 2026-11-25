@@ -13,10 +13,9 @@ namespace GUI {
     };
 }
 
-class FloatyLayer {
-public:
-    static GUI::GUIFloatyLayer* Get();
-};
+namespace FloatyLayer {
+GUI::GUIFloatyLayer* Get();
+}
 
 // FUNCTION: 0x005239D0
 void GUI::GUISystem::DisplayStatusMessage(void* text, unsigned int colour)

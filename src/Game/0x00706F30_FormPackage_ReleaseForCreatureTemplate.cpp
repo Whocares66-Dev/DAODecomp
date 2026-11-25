@@ -2,10 +2,9 @@
 
 #include "ECBase/ECString.h"
 
-class RimRefCount {
-public:
-    static void Release(void* slot);
-};
+namespace RimRefCount {
+void Release(void* slot);
+}
 
 namespace FormPackage {
 extern char s_slots[1];

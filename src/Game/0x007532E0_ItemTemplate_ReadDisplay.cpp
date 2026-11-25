@@ -56,10 +56,9 @@ public:
     CExoGFF(void* name, unsigned short resType);
 };
 
-class ItemTemplate {
-public:
-    static void ReadDisplay(void*, ECString*, ECString*, ECString*, int*);
-};
+namespace ItemTemplate {
+void ReadDisplay(void*, ECString*, ECString*, ECString*, int*);
+}
 
 // FUNCTION: 0x007532E0
 void ItemTemplate::ReadDisplay(void* param_1, ECString* param_2, ECString* param_3, ECString* param_4, int* param_5)

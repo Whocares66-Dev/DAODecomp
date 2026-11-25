@@ -43,10 +43,9 @@ struct SendArgs {
     const char* name;
 };
 
-class GuiExternal {
-public:
-    static void* BuildSendMessage(void* out, void* args, unsigned int count);
-};
+namespace GuiExternal {
+void* BuildSendMessage(void* out, void* args, unsigned int count);
+}
 
 // FUNCTION: 0x00524E30
 void* GuiExternal::BuildSendMessage(void* out, void* args, unsigned int count) {

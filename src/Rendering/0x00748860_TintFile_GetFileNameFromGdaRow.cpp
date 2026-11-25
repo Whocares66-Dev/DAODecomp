@@ -14,10 +14,9 @@ namespace std {
 
 extern CRules* g_rules;
 
-class TintFile {
-public:
-    static std::wstring __cdecl GetFileNameFromGdaRow(int row, int table);
-};
+namespace TintFile {
+std::wstring __cdecl GetFileNameFromGdaRow(int row, int table);
+}
 
 // FUNCTION: 0x00748860
 std::wstring __cdecl TintFile::GetFileNameFromGdaRow(int row, int table)

@@ -105,10 +105,9 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GuiExternal {
-public:
-    static void GetCurrentModuleName(GuiMovie* movie);
-};
+namespace GuiExternal {
+void GetCurrentModuleName(GuiMovie* movie);
+}
 
 __forceinline void SetMovieValue(GuiMovie* movie, const GFxValue& value) { movie->GetMovieView().p->SetValue(value); }
 // FUNCTION: 0x0051EE10

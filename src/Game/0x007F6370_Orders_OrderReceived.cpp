@@ -44,10 +44,9 @@ public:
     void RunEventScript(CScriptEvent*& ev);
 };
 
-class Orders {
-public:
-    static void OrderReceived(CCObject* param_1, unsigned param_2);
-};
+namespace Orders {
+void OrderReceived(CCObject* param_1, unsigned param_2);
+}
 
 // FUNCTION: 0x007F6370
 void Orders::OrderReceived(CCObject* param_1, unsigned param_2)

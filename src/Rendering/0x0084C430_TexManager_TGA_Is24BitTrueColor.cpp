@@ -1,10 +1,10 @@
 // Candidate for 0x0084C430 TexManager::TGA::Is24BitTrueColor.
 
 namespace TexManager {
-struct TGA {
-    static bool __cdecl IsRLETrueColor(const void* header);
-    static bool __cdecl Is24BitTrueColor(const void* header);
-};
+namespace TGA {
+bool __cdecl IsRLETrueColor(const void* header);
+bool __cdecl Is24BitTrueColor(const void* header);
+}
 }
 
 // FUNCTION: 0x0084C430
