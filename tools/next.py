@@ -201,6 +201,18 @@ def candidates(lo, hi, subsystem=None, *, only=None):
         m = re.search(r'^[0-9a-f]{8}: JMP 0x([0-9a-f]{8})\s*$', dis, re.I | re.M)
         if m and f.get('instructions', 9) == 1 and daodb.table().get(int(m.group(1), 16), {}).get('name') == t['name']:
             continue  # one jmp to a function of the same name: compiler-made, no source of its own (addr-lib #19)
+        n = f.get('instructions', 9)
+        if n == 1 and re.search(r'^[0-9a-f]{8}: JMP dword ptr \[0x[0-9a-f]+\]\s*$', dis, re.I | re.M):
+            continue  # an import thunk (jmp through the import table): the linker writes it
+        if n == 2 and re.search(r'^[0-9a-f]{8}: MOV EAX, ?dword ptr \[ECX\]\s*\n[0-9a-f]{8}: JMP dword ptr \[EAX'
+                                r'(?: ?\+ ?0x[0-9a-f]+)?\]\s*$', dis, re.I | re.M):
+            continue  # a vcall thunk (a member-function pointer to a virtual): the compiler writes it
+        if t['name'].rsplit('::', 1)[-1].startswith('~') and (
+                n == 2 and re.search(r'^[0-9a-f]{8}: MOV dword ptr \[ECX\], ?0x[0-9a-f]+\s*\n[0-9a-f]{8}: RET\s*$',
+                                     dis, re.I | re.M)
+                or n == 1 and re.search(r'^[0-9a-f]{8}: JMP 0x[0-9a-f]+\s*$', dis, re.I | re.M)):
+            continue  # a destructor that only resets the vftable or only jumps to another destructor: an inline
+            # (or implicit) destructor's out-of-line copy, which comes from the class's header
         callees = [c for c in f.get('callees', []) if not c.get('external')]
         unnamed = sum(1 for c in callees if not daodb.table().get(int(c['address'], 16), {}).get('name'))
         # harder kinds come after the easy ones: a switch's jump table, a template instance (its arguments are often
