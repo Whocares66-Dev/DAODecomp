@@ -59,7 +59,10 @@ public:
     class tagFilterData : public SmartData::SmartObject {
     public:
         tagFilterData(ECBase::ECString name, ShotFilter value);  // 0x00623060
-        virtual ~tagFilterData();  // override slot 4, 0x00623220
+        // No user-declared destructor: the original's is implicit. Its body at 0x006231C0 stores none of tagFilterData's vftables
+        // (vftable 0x00B04EA8, _at_8 0x00B04E98, _at_1c 0x00B04E3C, _at_20 0x00B04E24; stored only by the constructor 0x00623060),
+        // as only VC8's compiler-generated destructor compiles; a user-declared one, even empty, re-stores all four.
+        // (implicit) virtual ~tagFilterData();  // override slot 4, scalar deleting destructor 0x00623220
         SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> sFilterName;  // +0x58
         ShotFilter filter;  // +0x80
     };

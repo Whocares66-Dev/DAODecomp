@@ -32,7 +32,10 @@ public:
     typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> AttrFloatArr;
     CharData();  // 0x007B7A60
     CharData(const CharData& other);  // 0x007B7FE0
-    virtual ~CharData();  // override slot 4, 0x007B7FC0
+    // No user-declared destructor: the original's is implicit. Its body at 0x007B6FD0 stores none of CharData's vftables
+    // (vftable 0x00B21BC8, _at_8 0x00B21BB8, _at_1c 0x00B21B5C, _at_20 0x00B21B48; stored only by the constructors 0x007B7A60, 0x007B7FE0),
+    // as only VC8's compiler-generated destructor compiles; a user-declared one, even empty, re-stores all four.
+    // (implicit) virtual ~CharData();  // override slot 4, scalar deleting destructor 0x007B7FC0
     AttrUChar a58;  // +0x58 "Gender"
     AttrInt a68;  // +0x68 "Race"
     AttrInt a78;  // +0x78 "Class"

@@ -1,28 +1,8 @@
-namespace SmartData {
-struct NoMemberLookup {};
-struct InternalStorage {};
-struct ObserverNotification {};
+#include "PortraitProperties.h"
 
-template <class T, class L, class S, class N>
-class Attribute {
-public:
-    ~Attribute();
-    int pad[20];
-};
-
-class SmartObject {
-public:
-    ~SmartObject();
-    int pad[27];
-};
-}
-
-class PortraitProperties : public SmartData::SmartObject {
-public:
-    ~PortraitProperties();
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> field_6C;
-};
-
-// FUNCTION: 0x006AA050
-PortraitProperties::~PortraitProperties() {
+// PortraitProperties declares no destructor: the compiler-generated one (no vftable stores, as in the exe) is emitted here.
+// FUNCTION: 0x006AA050 PortraitProperties::~PortraitProperties
+void EmitPortraitPropertiesDestructor(PortraitProperties* object)
+{
+    object->PortraitProperties::~PortraitProperties();
 }

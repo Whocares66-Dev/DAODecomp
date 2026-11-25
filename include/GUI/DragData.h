@@ -11,7 +11,10 @@
 namespace GUI {
 class DragData : public SmartData::SmartObject {
 public:
-    virtual ~DragData();  // override slot 4, 0x0060E820
+    // No user-declared destructor: the original's is implicit. Its body at 0x0060E6C0 stores none of DragData's vftables
+    // (vftable 0x00B032C0, _at_8 0x00B032B0, _at_1c 0x00B03254, _at_20 0x00B0323C; stored only by the constructor 0x0060DD80),
+    // as only VC8's compiler-generated destructor compiles; a user-declared one, even empty, re-stores all four.
+    // (implicit) virtual ~DragData();  // override slot 4, scalar deleting destructor 0x0060E820
     // virtual ~DragData();  // override slot 2 of the table at +8, 0x0060E6B0 (not declared: secondary table)
     // virtual ~DragData();  // override slot 1 of the table at +28, 0x0060E690 (not declared: secondary table)
     // virtual ~DragData();  // override slot 0 of the table at +32, 0x0060E6A0 (not declared: secondary table)
