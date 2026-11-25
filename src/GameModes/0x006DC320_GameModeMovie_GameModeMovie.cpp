@@ -1,5 +1,10 @@
 // Candidate for 0x006DC320 GameModeMovie::~GameModeMovie.
 
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/Attribute.h"
+#include "GameMode.h"
+#include "GameModeMovie.h"
 #include <string>
 #include <vector>
 #include "Messages/MessageObserver.h"
@@ -19,44 +24,10 @@
 #include "Messages/Observable.h"
 
 namespace std { template<> vector<wstring>::~vector(); }
-namespace ECBase { template<class T> class ECHashParams {}; template<class K, class V, class P> class ECHashMap {}; }
-namespace SmartData {
-class NamedMemberLookup; class InternalStorage; class ObserverNotification;
-template<class T, class U, class V, class W> class Attribute : public IAttribute, public Messages::Observable {
-public:
-    virtual void* FindMember(unsigned int token);
-    virtual ~Attribute();
-    virtual void* CreateMemberIterator();
-    virtual void AddMember(unsigned int key, void* value);
-    virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void* name, unsigned int key);
-    virtual void* GetMemberName(unsigned int key);
-    virtual void vf20();
-    virtual void NotifyObservers();
-    virtual void SetFromText(void* text);
-    virtual void* GetTextInto(void* outText);
-    virtual void* GetText(void* out);
-    virtual double GetNumber();
-    virtual int* GetTypeTag();
-    virtual bool SetFromAttribute(void* other);
-};
-}
 
-class GameMode : public Messages::MessageObserver, public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> {
-public:
-    virtual ~GameMode();
-    int pad[(0x84 - 0x28) / 4];
-};
 
-class GameModeMovie : public GameMode {
-public:
-    virtual ~GameModeMovie();
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual void* Clone();
-    virtual int RegisterClass();
-    int pad0[(0x88 - 0x84) / 4];
-    std::vector<std::wstring> movieQueue;
-};
+
+
 
 // FUNCTION: 0x006DC320
 GameModeMovie::~GameModeMovie()

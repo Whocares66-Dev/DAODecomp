@@ -1,9 +1,6 @@
+#include "ClampedUnitFloat.h"
 #include "../../include/SubActionProgress.h"
 
-class ClampedUnitFloat {
-public:
-    void SetValue(float value);
-};
 
 // From src/Game/0x006A9640_SubActionProgress_SubActionProgress.cpp
 // FUNCTION: 0x006A9640

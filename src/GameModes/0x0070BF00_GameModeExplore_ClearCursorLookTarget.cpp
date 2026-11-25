@@ -1,13 +1,9 @@
+#include <string>
+#include "CClientExoApp.h"
+#include "CCCreature.h"
 #include <windows.h>
 
-namespace std {
-class wstring {
-public:
-    wstring(const wchar_t* s);
-    ~wstring();
-    int pad[7];
-};
-}
+
 
 class GuiSystem {
 public:
@@ -23,19 +19,10 @@ public:
     virtual void vf68(const std::wstring& name);
 };
 
-class CClientExoApp {
-public:
-    int pad0[0x56];
-    GuiSystem* guiSystem;
-};
 
 extern CClientExoApp* g_clientExoApp;
 void* GetControlledCreature();
 
-class CCCreature {
-public:
-    void SetLookAtTarget(int id, int slot);
-};
 
 #include <GameModeExplore.h>
 
@@ -46,7 +33,7 @@ void GameModeExplore::ClearCursorLookTarget()
         cursorLookTarget = -1;
         {
             std::wstring name(L"standard");
-            GuiSystem* gs = g_clientExoApp->guiSystem;
+            GuiSystem* gs = (GuiSystem *)(g_clientExoApp->guiSystem);
             gs->vf68(name);
         }
         CCCreature* c = (CCCreature*)GetControlledCreature();
