@@ -1,19 +1,12 @@
+#include "CCCreatureStats.h"
+#include "CCCombatData.h"
+#include "CCParty.h"
+#include "CCObject.h"
+#include "CCCreature.h"
 #include "SmartData/Attribute.h"
 #include "ObjectTimer.h"  // verified class header (tools/adopt.py)
-class CCCreatureStats {
-public:
-    unsigned char HasActiveBlendTreeAbility();
-};
 
-class CCCombatData {
-public:
-    unsigned char WeaponsDrawn();
-};
 
-class CCParty {
-public:
-    bool FindMemberWithinRange2D(float* position, float rangeSquared, unsigned* outId);
-};
 
 class LookAt {
 public:
@@ -25,41 +18,7 @@ public:
 #include "CDataArrays.h"
 
 
-class CCObject {
-public:
-    char pad0[0x120];
-    float position[4];
-    char pad130[0x2B0 - 0x130];
-    volatile int aiLevel;
-    int unk2B4;
-    ObjectTimer* objectTimer;
-    char pad2BC[0x440 - 0x2BC];
 
-    int GetPlayingAnimation();
-    int GetCurrentCommandType();
-    int QueueNewCommand(int type, CDataArrays* data, int a3, int a4, int a5, int a6, unsigned char a7);
-};
-
-class CCCreature : public CCObject {
-public:
-    char pad440[0x7C4 - 0x440];
-    SmartData::Attribute<CCCreatureStats*> stats;
-    char pad7D4[0x7E0 - 0x7D4];
-    int idleTwitchCountdown;
-    char pad7E4[0xB29 - 0x7E4];
-    volatile bool combatSpeed;
-    char padB2A[0xC60 - 0xB2A];
-    CCCombatData* combatData;
-
-    static float s_partyRangeSquared;
-    bool IsInCombat();
-    CCParty* GetParty();
-    bool RecheckWeaponsDrawn(bool a, bool b);
-    int PickPauseTwitchAnimation();
-    LookAt* GetLookAt();
-    void ResetTwitchCountdown(int initial);
-    void UpdateIdleTwitch();
-};
 
 // FUNCTION: 0x006AB6E0
 void CCCreature::UpdateIdleTwitch()
@@ -77,7 +36,7 @@ void CCCreature::UpdateIdleTwitch()
     if (level < 2) {
         if (!GetParty())
             return;
-        if (!GetParty()->FindMemberWithinRange2D(position, s_partyRangeSquared, &memberId))
+        if (!GetParty()->FindMemberWithinRange2D(&position.x, 2500.0f /* 0x00B0FC58 CCCreature::s_partyRangeSquared: 50 m squared */, &memberId))
             return;
     }
 
@@ -89,11 +48,12 @@ void CCCreature::UpdateIdleTwitch()
 
     bool canTwitch = !stats.Get()->HasActiveBlendTreeAbility();
     if (canTwitch && !RecheckWeaponsDrawn(false, false) && !combatData->WeaponsDrawn()) {
-        if (combatSpeed) {
+        bool cs = movementController.combatSpeed;
+        if (cs) {
             commandData = new CDataArrays();
             commandData->SetInteger(0, 0x6f);
             commandData->SetFlag(3, true);
-            QueueNewCommand(0xe, commandData, 0, 0, 0, 0, 0);
+            QueueNewCommand(0xe, (int)commandData, 0, 0, 0, 0, 0);
         }
 
         int animation = PickPauseTwitchAnimation();
@@ -104,7 +64,7 @@ void CCCreature::UpdateIdleTwitch()
             twitch->SetInteger(2, -1);
             twitch->SetFlag(4, true);
             twitch->SetFlag(7, true);
-            QueueNewCommand(0xe, twitch, 0, 0, 0, 0, 0);
+            QueueNewCommand(0xe, (int)twitch, 0, 0, 0, 0, 0);
 
             LookAt* look = GetLookAt();
             if (look)

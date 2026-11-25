@@ -1,41 +1,19 @@
 // Candidate for 0x006ABA40 CCCreature::EnterCombat.
 
+#include "CCCombatData.h"
+#include "CCObject.h"
+#include "CCCreature.h"
 #include "CDataArrays.h"
-
-
-class CCCombatData {
-public:
-    unsigned char WeaponsDrawn();
-};
-
-class ScriptBackend {
-public:
-
-};
-
-class CCObject : public ScriptBackend {
-public:
-    int GetCurrentCommandType();
-    int QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7);
-    bool IsAnimationActive(int id);
-    void PlayOverlayAnimation(int id, unsigned char flag, float t);
-};
-
-class CCCreature : public CCObject {
-public:
-    char pad0[0xB20];
-    int movementState;          // 0xB20
-    char pad1[0xC60 - 0xB24];
-    CCCombatData* combatData;   // 0xC60
-    bool ForScript_IsHumanoid();
-    void SetCombatTrees(int a);
-    void EnterCombat();
-};
+#include <stdlib.h>
 
 
 
 
-int __cdecl rand();
+
+
+
+
+
 
 // FUNCTION: 0x006ABA40
 void CCCreature::EnterCombat()
@@ -58,11 +36,11 @@ void CCCreature::EnterCombat()
                 arr->SetInteger(1, delay);
                 QueueNewCommand(0x27, (int)arr, 0, 0, 0, 0, 0);
             }
-            else if (movementState != 0)
+            else if (movementController.state != 0)
             {
-                if (!IsAnimationActive(100))
+                if (!(unsigned char)IsAnimationActive(100))
                 {
-                    if (!IsAnimationActive(0x6d))
+                    if (!(unsigned char)IsAnimationActive(0x6d))
                         PlayOverlayAnimation(0x6c, 0, 3.0f);
                 }
             }

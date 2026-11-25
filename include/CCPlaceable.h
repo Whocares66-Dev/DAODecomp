@@ -43,7 +43,7 @@ public:
     virtual int InMeleeReach(CCCreature* other, Math::Vector4f* position);  // slot 33, 0x0074D0A0
     virtual int LoadFromStruct(void* saveStruct);                        // slot 34, 0x0074FE30
     virtual bool ShouldShowInteractiveEffect();                          // slot 37, 0x0074E940
-    virtual unsigned char MeleeRingSpot(int a, float* out, int c, int d, int e);  // slot 38, 0x0074F240
+    virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f* out, float space, bool claim, int flag);  // slot 38, 0x0074F240
     virtual bool OnAnimationEvent(void* event, bool skip);               // slot 46, 0x0074C360
     virtual void EventHandler(int event, int a, void* data, int b, int c);  // slot 50, 0x0074D030
     virtual unsigned char OnAnimEventAnimationDone(void* eventRecord);   // slot 51, 0x0074D200

@@ -1,21 +1,11 @@
 // Candidate for 0x006A8D10 CCCreature::CanBePushedAside.
 
-class CCObject {
-public:
-    int GetCurrentCommand();
-};
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "Command.h"
 
-class CCCreature : public CCObject {
-public:
-    int pad0[0x2d4 / 4];
-    int unk2D4;                   // 0x2D4
-    bool IsControlled();
-    bool IsInCombat();
-    bool InPartyByte();
-    bool CanBePushedAside();
-};
-
-__declspec(noinline) bool CCCreature::InPartyByte() { return false; }
+// LTCG: the exe knows InPartyByte (0x0069F140) leaves ecx alone; a visible out-of-line body gives the compiler the same knowledge.
+__declspec(noinline) bool CCCreature::InPartyByte() { return unkC95; }
 
 // FUNCTION: 0x006A8D10
 bool CCCreature::CanBePushedAside()
@@ -24,10 +14,10 @@ bool CCCreature::CanBePushedAside()
         return false;
     if (InPartyByte())
     {
-        int cmd = GetCurrentCommand();
-        if (unk2D4 == 0)
+        Command* cmd = reinterpret_cast<Command*>(GetCurrentCommand());
+        if (commandQueue.empty())
         {
-            if (cmd != 0 && *(unsigned char*)(cmd + 2) != 0x0e && *(unsigned char*)(cmd + 2) != 0x0d)
+            if (cmd != 0 && cmd->type != 0x0e && cmd->type != 0x0d)
                 return false;
             return true;
         }

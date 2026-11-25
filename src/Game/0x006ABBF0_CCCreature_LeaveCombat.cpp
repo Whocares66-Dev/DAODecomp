@@ -1,44 +1,15 @@
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
+#include "CCCombatData.h"
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "dao_vc8_intrin.h"
 // Candidate for 0x006ABBF0 CCCreature::LeaveCombat.
 
-class CCCombatData {
-public:
-    char pad0[4];
-    int attackTargetId;          // 0x04
-    unsigned char pad1[2];
-    unsigned char templateWeaponsDrawn;   // 0x0A
-    unsigned char WeaponsDrawn();
-};
 
 #include "CDataArrays.h"
 
 
-class CCObject {
-public:
-    bool IsAnimationActive(int row);
-    void PlayOverlayAnimation(int animId, unsigned char force, float blend);
-    int GetCurrentCommandType();
-    int QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7);
-};
 
-class ScriptBackend {
-public:
-    bool ForScript_IsHumanoid();
-};
-
-class CCCreature {
-public:
-    char pad0[0xB20];
-    int movementState;           // 0xB20
-    char pad1[0xC60 - 0xB24];
-    CCCombatData* combatData;    // 0xC60
-    bool ForScript_IsHumanoid();
-    void SetCombatTrees(int a);
-    void LeaveCombat();
-};
-
-int rand();
+#include <stdlib.h>
 
 // FUNCTION: 0x006ABBF0
 void CCCreature::LeaveCombat()
@@ -56,13 +27,13 @@ void CCCreature::LeaveCombat()
             return;
         if (cd->WeaponsDrawn() == 1)
         {
-            if (movementState != 0)
+            if (movementController.state != 0)
             {
-                if (!((CCObject*)this)->IsAnimationActive(0x65))
+                if (!(unsigned char)IsAnimationActive(0x65))
                 {
-                    if (!((CCObject*)this)->IsAnimationActive(0x6c))
+                    if (!(unsigned char)IsAnimationActive(0x6c))
                     {
-                        ((CCObject*)this)->PlayOverlayAnimation(0x6d, 0, 3.0f);
+                        PlayOverlayAnimation(0x6d, 0, 3.0f);
                         return;
                     }
                 }
@@ -78,17 +49,17 @@ void CCCreature::LeaveCombat()
                 CDataArrays* arr = new CDataArrays();
                 arr->SetInteger(0, 0);
                 arr->SetInteger(1, delay);
-                ((CCObject*)this)->QueueNewCommand(0x27, (int)arr, 0, 0, 0, 0, 0);
+                QueueNewCommand(0x27, (int)arr, 0, 0, 0, 0, 0);
                 return;
             }
         }
     } else {
-        if (((CCObject*)this)->GetCurrentCommandType() == 0)
+        if (GetCurrentCommandType() == 0)
         {
             CDataArrays* arr = new CDataArrays();
             arr->SetInteger(0, 0x65);
             arr->SetInteger(3, 1);
-            ((CCObject*)this)->QueueNewCommand(0xe, (int)arr, 1, 1, 0, -1, 1);
+            QueueNewCommand(0xe, (int)arr, 1, 1, 0, -1, 1);
             return;
         }
     }
