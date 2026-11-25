@@ -10,11 +10,8 @@ public:
     void Subtract(int amount);
 };
 
-class Inventory {
-public:
-    char pad0[0x28];
-    SmartData::Attribute<Money*> money;
-};
+#include "Inventory.h"
+
 
 #include "Equipment.h"
 
