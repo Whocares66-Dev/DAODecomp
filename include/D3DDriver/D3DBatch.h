@@ -41,5 +41,12 @@ public:
     ECBase::ECDynArray<int> streamNumbers;                // +0x30
     ECBase::ECDynArray<int> streamOffsets;                // +0x40
     ECBase::ECDynArray<int> streamStrides;                // +0x50
+    // constructor 0x00871050 stores +0x60, +0x64, +0x68 from its arguments; SetFirstVertex 0x00870870 writes +0x60,
+    // SetElementCount 0x00870850 reads +0x68 and stores the 0x008680E0 result at +0x64; allocations 0x0086A7D5, 0x0086AA15 push 0x6c
+    unsigned firstVertex;                                 // +0x60
+    unsigned primitiveCount;                              // +0x64
+    unsigned primitiveType;                               // +0x68
 };
 }
+
+typedef char D3DBatch_size[sizeof(D3DDriver::D3DBatch) == 0x6c ? 1 : -1];
