@@ -3,8 +3,7 @@ class ItemContainer;
 #include "ItemLocationKey.h"
 #include "ItemIteratorImpl.h"
 #include "ItemIteratorHandle.h"
-class EquipmentSet { public: int pad[8]; };
-class Equipment { public: int pad0[9]; int pad1[9]; EquipmentSet* begin; EquipmentSet* end; };
+#include "Equipment.h"
 class EquipmentItemIteratorImpl : public ItemIteratorImpl {
 public:
     EquipmentItemIteratorImpl(Equipment* eq);
