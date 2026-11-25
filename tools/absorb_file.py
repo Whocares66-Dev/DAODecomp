@@ -643,8 +643,11 @@ def check(path):
     try:
         return {r['address']: bool(r['match']) for r in json.loads(t[t.find('['):])}, ''
     except Exception:
-        err = [l for l in (t + p.stderr).splitlines() if 'error' in l]
-        return None, (err[0].strip() if err else (t + p.stderr)[:200].replace('\n', ' '))
+        lines = (t + p.stderr).splitlines()
+        err = [l for l in lines if 'error' in l]
+        miss = sorted(set(re.findall(r"error C2039: '([^']*)' : is not a member of '([^']*)'", t + p.stderr)))
+        tail = ('  [missing members: ' + ', '.join('%s::%s' % (c, m) for m, c in miss) + ']') if miss else ''
+        return None, (err[0].strip() if err else (t + p.stderr)[:200].replace('\n', ' ')) + tail
 
 
 def absorb(rel, dry=False, keep_dir=None):
@@ -736,6 +739,7 @@ def main():
     ap.add_argument('--json')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--keep-dir')
+    ap.add_argument('--missing', help='write a TSV of members the real headers lack (class, member, files) from the rejects')
     a = ap.parse_args()
     if a.all:
         files = sorted(p.relative_to(REPO).as_posix() for p in (REPO / 'src').rglob('*.cpp'))
@@ -762,6 +766,15 @@ def main():
     print(c)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1))
+    if a.missing:
+        agg = {}
+        for f, (st, why) in res.items():
+            k = why.find('[missing members:')
+            if k >= 0:
+                for c, m in re.findall(r'([\w:<>`]+)::(\w+)(?:,|\])', why[k:]):
+                    agg.setdefault((c, m), []).append(f)
+        rows = sorted(agg.items(), key=lambda x: -len(x[1]))
+        Path(a.missing).write_text(''.join('%s\t%s\t%d\t%s\n' % (c, m, len(fs), fs[0]) for (c, m), fs in rows))
 
 
 if __name__ == '__main__':
