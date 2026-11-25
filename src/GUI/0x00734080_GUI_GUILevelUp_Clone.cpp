@@ -1,5 +1,6 @@
 // Candidate for 0x00734080 GUI::GUILevelUp::Clone.
 
+#include "GUI/GUIScene.h"
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 namespace SmartData {
@@ -15,13 +16,6 @@ public:
 
 namespace GUI {
 
-class GUIScene : public Messages::MessageReceiver, public Messages::Observer,
-                 public SmartData::Interface1C, public SmartData::Interface20 {
-public:
-    GUIScene(const GUIScene& src);
-    virtual void OnNotify(void* message);
-    char pad[0xCC - 0x30];
-};
 
 class GUICharGenBase : public GUIScene {
 public:

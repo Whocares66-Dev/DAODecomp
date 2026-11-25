@@ -1,14 +1,8 @@
 // Candidate for 0x00A56370 Core::PointerArray::Free. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-namespace Core {
-class PointerArray {
-public:
-    void Free();
-    int unk0;
-    int unk4;
-};
-}
+#include "Core/PointerArray.h"
+
 
 class Owner {
 public:

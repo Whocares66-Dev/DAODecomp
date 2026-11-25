@@ -1,12 +1,9 @@
 // Candidate for 0x0063E0D0 GUI::FloatyPool<IconFloaty>::AcquireAndConstruct.
+#include "IconFloaty.h"
 #include <new>
 
 namespace GUI {
 
-class IconFloaty {
-public:
-    IconFloaty();
-};
 
 template <class T>
 class FloatyPool {

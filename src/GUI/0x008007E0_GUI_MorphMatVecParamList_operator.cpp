@@ -1,6 +1,7 @@
 // Candidate for 0x008007E0 GUI::MorphMatVecParamList::operator=. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
+#include <vector>
 namespace GUI {
 namespace HeadPreset {
 struct MaterialVector {
@@ -9,12 +10,7 @@ struct MaterialVector {
 }
 }
 
-namespace std {
-template<class T>
-struct vector {
-    vector<T>& operator=(const vector<T>& other);
-};
-}
+
 
 namespace GUI {
 struct MorphMatVecParamList : std::vector<HeadPreset::MaterialVector> {

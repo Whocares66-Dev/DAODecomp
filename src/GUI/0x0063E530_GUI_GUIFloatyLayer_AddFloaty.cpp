@@ -1,11 +1,8 @@
+#include "CCObject.h"
 #include "SmartData/Attribute.h"
 // Candidate for 0x0063E530 GUI::GUIFloatyLayer::AddFloaty
 
 #include "Floaty.h"  // verified class header (tools/adopt.py)
-class CCObject {
-public:
-    char pad0[4];
-};
 
 
 

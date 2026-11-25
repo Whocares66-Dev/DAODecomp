@@ -1,22 +1,14 @@
+#include "CCCreatureStats.h"
+#include "ECBase/ECDynArray.h"
 class CreatureAbilities;
 
-class CCCreatureStats {
-public:
-    char pad0[0x1b4];
-    CreatureAbilities* creatureAbilities;
-};
 
 class AbilityTreeNode {
 public:
     void DestroyChildren();
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void DestroyAll(char freeStorage);
-};
-}
+
 
 class unk_ptr;
 

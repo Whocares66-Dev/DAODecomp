@@ -1,11 +1,6 @@
+#include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FBFloat32Resource.h"  // verified class header (tools/adopt.py)
-namespace Renderer {
-class FrameBufferEffect {
-public:
-    void SetEnabled(bool enabled);
-};
 
-}
 
 class ScreenFade {
 public:

@@ -1,3 +1,4 @@
+#include "ECBase/ECDynArray.h"
 namespace DADM {
 class MessageEntry;
 }
@@ -5,10 +6,6 @@ class MessageEntry;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    void* At(unsigned int index);
-};
 
 template<> class ECDynArray<DADM::MessageEntry*> {
 public:

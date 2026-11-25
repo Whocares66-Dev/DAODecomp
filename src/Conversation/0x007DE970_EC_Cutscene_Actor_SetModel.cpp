@@ -1,3 +1,4 @@
+#include "CutscenePlayer.h"
 #include "Graphics/ISceneInstance.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 class ILight {
@@ -7,13 +8,6 @@ public:
 };
 }
 
-class CutscenePlayer {
-public:
-    char pad0[0x1C];
-    Graphics::ISceneInstance* scene;
-    char pad1[0x140 - 0x20];
-    int blendtree[4];
-};
 
 class CClientExoApp;
 extern CClientExoApp* g_clientExoApp;
@@ -149,7 +143,7 @@ void EC::Cutscene::Actor::SetModel(Graphics::IBaseObject* newModel, bool borrowe
     }
     model = newModel;
     modelNotOwned = borrowed;
-    AddAnimationTree(&player->blendtree);
+    AddAnimationTree(&player->blendtree[0]);
     ECBase::ECDynArray<GraphicsStructures::ILight*>* lv = (ECBase::ECDynArray<GraphicsStructures::ILight*>*)GetModelComponents();
     if (lv != 0) {
         unsigned i;

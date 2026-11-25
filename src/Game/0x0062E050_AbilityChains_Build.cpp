@@ -1,4 +1,6 @@
-#include <intrin.h>
+#include <list>
+#include "Core/ListQueue.h"
+#include "dao_vc8_intrin.h"
 // CRules.h carries a legacy, partial source declaration. Keep it distinct
 // from the complete source interface used below.
 #include "CRules.h"
@@ -7,17 +9,9 @@ extern CRules* g_rules;
 
 class GuiAbilityRecords;
 
-namespace std {
-template<class T> class list {
-public:
-    int pad[4];
-    list();
-    ~list() throw();
-    void push_back(T const& v);
-};
-}
 
-namespace Core { template<class T> class ListQueue : public std::list<T> { public: ListQueue(int); }; }
+
+
 namespace SmartData {
 class Attribute {
 public:

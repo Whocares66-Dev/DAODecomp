@@ -1,3 +1,4 @@
+#include "GUI/DragonAgeGUISystem.h"
 #include "SaveGame.h"
 
 
@@ -32,12 +33,7 @@ public:
 
 
 
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    static void FinishFullScreenGUIForMode();
-};
-}
+
 
 // FUNCTION: 0x0060B200
 void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()

@@ -1,10 +1,6 @@
-class CCParty {
-public:
-    int StaticClassInfo();
-    int GetClassInfo();
-};
+#include "CCParty.h"
 // FUNCTION: 0x00639D30
-int CCParty::GetClassInfo()
+Messages::ClassInfo* CCParty::GetClassInfo()
 {
-    return StaticClassInfo();
+    return (Messages::ClassInfo*)(StaticClassInfo());
 }

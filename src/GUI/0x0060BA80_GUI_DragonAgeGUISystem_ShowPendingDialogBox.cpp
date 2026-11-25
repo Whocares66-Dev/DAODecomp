@@ -1,3 +1,4 @@
+#include "GUI/DragonAgeGUISystem.h"
 #include "GUI/ShowDialogBoxMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 
@@ -30,15 +31,7 @@ public:
 
 
 
-namespace GUI {
-class DragonAgeGUISystem {
-public:
-    char pad0[0x1f9];
-    bool popupPending;
-    bool dialogBoxUp;
-    bool ShowPendingDialogBox();
-};
-}
+
 
 // FUNCTION: 0x0060BA80
 bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()

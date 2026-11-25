@@ -1,3 +1,5 @@
+#include "ECBase/ECDynArray.h"
+#include "EclipseGame.h"
 #include "ECBase/ECString.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -18,24 +20,7 @@ public:
     AttrString name;
 };
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    int unk0;
-    T* begin;
-    T* end;
-    unsigned size() const { return begin == 0 ? 0 : (unsigned)(end - begin); }
-    __forceinline const T& ElementAt(unsigned n) const {
-        if (!(n < size())) _invalid_parameter_noinfo();
-        return begin[n];
-    }
-    __forceinline const T& operator[](unsigned n) const {
-        if (n < size()) return ElementAt(n);
-        return s_default;
-    }
-};
-}
+
 
 class AttrDyn { public: const ECBase::ECDynArray<GUIISOEntry*>& Get(); };
 
@@ -45,11 +30,6 @@ public:
     ECBase::ECString field6c20;
 };
 
-class EclipseGame {
-public:
-    static EclipseGame* Get();
-    OnlineFeatures* GetOnlineFeatures();
-};
 
 namespace SmartData {
 class Attribute {
