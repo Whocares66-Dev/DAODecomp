@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include <xstring>
+#include "GUI/RunConsoleCommandMessage.h"
 class TakeScreenshotMessage : public Messages::GameMessage {
 public:
     TakeScreenshotMessage();
@@ -21,24 +22,4 @@ public:
     static void* Create();
     bool flag4;
     std::wstring name8, name24, name40, name5c;
-};
-
-
-
-class Archive {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void* p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void* p);
 };
