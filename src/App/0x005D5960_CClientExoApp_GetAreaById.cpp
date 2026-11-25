@@ -15,27 +15,15 @@ public:
     bool GetGameObject(unsigned int id, GameObject** out);
 };
 
-class CClientExoApp {
-public:
-    virtual void GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~CClientExoApp();
-
-    char pad0[0xc8];
-    CGameObjectArray* stubObject;
-
-    unsigned GetAreaById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x005D5960
-unsigned CClientExoApp::GetAreaById(unsigned int id)
+CCArea* CClientExoApp::GetAreaById(unsigned int id)
 {
     GameObject* obj = 0;
-    unsigned char r = stubObject->GetGameObject(id, &obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objType == DAT_00B593FB) {
-        return obj->vf2();
+        return (CCArea*)(obj->vf2());
     }
-    return 0;
+    return (CCArea*)(0);
 }

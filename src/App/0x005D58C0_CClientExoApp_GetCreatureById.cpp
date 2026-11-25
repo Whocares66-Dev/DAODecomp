@@ -17,21 +17,15 @@ public:
 extern unsigned char DAT_00B59409;
 extern unsigned char DAT_00B593FC;
 
-class CClientExoApp {
-public:
-    char pad0[0xcc];
-    CGameObjectArray* stubObject;
-
-    int GetCreatureById(unsigned int id);
-};
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x005D58C0
-int CClientExoApp::GetCreatureById(unsigned int id)
+CCCreature* CClientExoApp::GetCreatureById(unsigned int id)
 {
     GameObject* obj = 0;
-    bool r = stubObject->GetGameObject(id, (int*)&obj);
+    bool r = objectArray->GetGameObject(id, (int*)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->type == DAT_00B593FC) {
-        return obj->vf4();
+        return (CCCreature*)(obj->vf4());
     }
-    return 0;
+    return (CCCreature*)(0);
 }
