@@ -8,18 +8,8 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class SaveLoadProxy : public SaveLoadProxyCallbacks {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    static void* StaticClassInfo();
-    void RegisterHandler_RefreshHeroesMessage();
-    char pad0[0x58 - 4];
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006D1430
 void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {

@@ -1,9 +1,5 @@
-class SaveLoadProxy {
-public:
-    char pad0[0x16c];
-    float keyFrameSeconds;
-    unsigned char KeyFrameTimer(float dt);
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006CB330
 unsigned char SaveLoadProxy::KeyFrameTimer(float dt)

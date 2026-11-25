@@ -19,10 +19,8 @@ struct ReadText {
     }
     __forceinline ~ReadText() { ((std::wstring*)storage)->~basic_string(); }
 };
-class SaveLoadProxy {
-public:
-    static void __stdcall ReadMetaSaveName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006CC1D0
 void __stdcall SaveLoadProxy::ReadMetaSaveName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest)

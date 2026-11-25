@@ -7,10 +7,8 @@ namespace DateTimeLocalization {
 void FormatElapsedTime(int seconds, void* outString);
 }
 
-class SaveLoadProxy {
-public:
-    static void __stdcall ReadMetaTimePlayed(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006CC040
 void __stdcall SaveLoadProxy::ReadMetaTimePlayed(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest)

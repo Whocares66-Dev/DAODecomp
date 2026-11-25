@@ -3,11 +3,8 @@ struct SaveLoadModeMessage {
     int mode;
 };
 
-class SaveLoadProxy {
-public:
-    void SetMode(int);
-    bool HandleMessage_SetSaveLoadModeMessage(SaveLoadModeMessage* message);
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006D1C40
 bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(SaveLoadModeMessage* message)

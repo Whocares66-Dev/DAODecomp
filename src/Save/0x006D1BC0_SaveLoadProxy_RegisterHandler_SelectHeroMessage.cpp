@@ -8,19 +8,8 @@
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-class SaveLoadProxy {
-public:
-    SaveLoadProxy(const SaveLoadProxy& other);
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~SaveLoadProxy();
-    bool HandleMessage_SelectHeroMessage(const SelectHeroMessage& msg);
-    static void* StaticClassInfo();
-    void RegisterHandler_SelectHeroMessage();
-    char pad0[0x58 - 4];
-};
+#include "SaveLoadProxy.h"
+
 
 // FUNCTION: 0x006D1BC0
 void SaveLoadProxy::RegisterHandler_SelectHeroMessage() {
