@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbilityChainsMessage, &GameModeCharGen::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeCharGen::*Callback)(const FindAbilityChainsMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeCharGen::HandleMessage_FindAbilityChainsMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
 }
 
 // FUNCTION: 0x00719760

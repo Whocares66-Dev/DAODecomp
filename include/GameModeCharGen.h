@@ -23,9 +23,9 @@ public:
     virtual bool RunsWorld();  // override slot 18, 0x005C5E80
     GameModeCharGen(int a, int b);  // 0x00719200
     GameModeCharGen(const GameModeCharGen& other);  // 0x00719340
-    bool HandleMessage_CharGenGoBackMessage(const ::CharGenGoBackMessage& message);  // 0x007192A0
+    bool HandleMessage_CharGenGoBackMessage(void* message);   // body uses the raw parameter  // 0x007192A0
     bool HandleMessage_ExitToStartMenuMessage(const ::ExitToStartMenuMessage& message);  // 0x006400C0
-    bool HandleMessage_FindAbilityChainsMessage(const ::FindAbilityChainsMessage& message);  // 0x00719450
+    bool HandleMessage_FindAbilityChainsMessage(void* message);   // body uses the raw parameter  // 0x00719450
     static void RefreshPaperdoll();  // 0x00719490
     void RegisterHandler_CharGenGoBackMessage();  // 0x00719880
     void RegisterHandler_ExitToStartMenuMessage();  // 0x007197F0

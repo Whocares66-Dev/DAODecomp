@@ -10,7 +10,8 @@ namespace GUI {
 class GUISystem;
 class GUIScene : public SmartData::SmartObject {
 public:
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()
+    static Messages::ClassInfo s_classInfo;
+    static __forceinline Messages::ClassInfo* StaticClassInfo() { DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo()) }
     GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int behaviourMask, unsigned int movieFlags);  // 0x00A55AC0
     GUIScene(const GUIScene& other);  // 0x0061C9D0
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0, 0x00619AF0

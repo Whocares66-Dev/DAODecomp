@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, TakeScreenshotMessage, &GameModeController::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeController::*Callback)(const TakeScreenshotMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeController::HandleMessage_TakeScreenshotMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeController::HandleMessage_TakeScreenshotMessage);
 }
 
 // FUNCTION: 0x00642A50

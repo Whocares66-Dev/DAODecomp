@@ -1,65 +1,27 @@
-// Candidate for 0x00767AD0 GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage.
+#include "MessageRegistry.h"
+#include "SubmitPartyChangesMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModePartyPicker.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#include "SubmitPartyChangesMessage.h"  // verified class header (tools/adopt.py)
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
-
-struct ClassInfo {
-    int unk0;
-    ClassInfo* parent;
-};
-
-#include "GameMode.h"
-
-class GameModePartyPicker {
-public:
-    static ClassInfo s_classInfo;
-    struct StaticClassInfo {
-        static int s_guard;
-    };
-    bool HandleMessage_SubmitPartyChangesMessage(void* msg);
-    void RegisterHandler_SubmitPartyChangesMessage();
-};
-
-class PartyChangesHandler {
-public:
-    int* vptr;
-    int pad4;
-    struct Target {
-        void* fn;
-        int adj;
-    } target;
-};
-
-extern int DAT_00B1D1C4;
-extern int DAT_00c1d264; // Messages::GameMessage type initialization guard
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SubmitPartyChangesMessage, &GameModePartyPicker::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModePartyPicker::*Callback)(const SubmitPartyChangesMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage);
+}
 
 // FUNCTION: 0x00767AD0
-void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage() {
-    PartyChangesHandler* h;
-    void* mem = ::operator new(0x10);
-    if (mem != 0) {
-        bool (GameModePartyPicker::*pm)(void*) = &GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage;
-        PartyChangesHandler::Target v;
-        v.fn = *(void**)&pm;
-        v.adj = 0;
-        PartyChangesHandler* p = (PartyChangesHandler*)mem;
-        p->vptr = &DAT_00B1D1C4;
-        p->target = v;
-        h = p;
-    } else {
-        h = 0;
-    }
+void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage()
+{
+    Handler* h = new Handler();
     if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0) {
         SubmitPartyChangesMessage::GetType::s_guard = SubmitPartyChangesMessage::GetType::s_guard | 1;
-        if ((DAT_00c1d264 & 1) == 0) {
-            DAT_00c1d264 = DAT_00c1d264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SubmitPartyChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((GameModePartyPicker::StaticClassInfo::s_guard & 1) == 0) {
-        GameModePartyPicker::StaticClassInfo::s_guard = GameModePartyPicker::StaticClassInfo::s_guard | 1;
-        GameModePartyPicker::s_classInfo.parent = (ClassInfo*)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModePartyPicker::s_classInfo, (unsigned int*)&SubmitPartyChangesMessage::s_classInfo, (unsigned int)h);
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SubmitPartyChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SubmitPartyChangesMessage::s_classInfo, (unsigned int)h);
 }

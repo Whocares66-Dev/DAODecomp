@@ -20,7 +20,7 @@ public:
     virtual void Update(float dt);  // override slot 8, 0x0076E000
     virtual bool IsBaseMode();  // override slot 10, 0x004137C0
     GameModeDead(int a, int b);  // 0x0076E0A0
-    bool HandleMessage_DeathResurrectPartyMessage(const ::DeathResurrectPartyMessage& message);  // 0x0076E400
+    bool __stdcall HandleMessage_DeathResurrectPartyMessage(void* message);   // body uses the raw parameter  // 0x0076E400
     void RegisterHandler_DeathResurrectPartyMessage();  // 0x0076E4C0
 
 

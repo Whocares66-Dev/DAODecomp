@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, CharGenGoBackMessage, &GameModeCharGen::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeCharGen::*Callback)(const CharGenGoBackMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeCharGen::HandleMessage_CharGenGoBackMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_CharGenGoBackMessage);
 }
 
 // FUNCTION: 0x00719880

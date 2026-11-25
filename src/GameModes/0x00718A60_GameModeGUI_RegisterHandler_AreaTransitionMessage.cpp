@@ -9,7 +9,7 @@ inline Messages::Private::MessageHandler::MessageHandler() {}
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, AreaTransitionMessage, &GameModeGUI::HandleMessage> Handler;
 template<> inline Handler::MemberFunctionMessageHandler() {
     typedef bool (GameModeGUI::*Callback)(const AreaTransitionMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GameModeGUI::HandleMessage_AreaTransitionMessage;
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_AreaTransitionMessage);
 }
 
 // FUNCTION: 0x00718A60

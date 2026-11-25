@@ -19,6 +19,7 @@ class UnselectPartyMemberMessage;
 
 class GameModePartyPicker : public GameMode {
 public:
+    class StageEntry;
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x0076AAF0
     virtual void* Clone();  // override slot 1, 0x0076C6B0
@@ -36,12 +37,12 @@ public:
     GameModePartyPicker(const GameModePartyPicker& other);  // 0x0076B8A0
     GameModePartyPicker(int a, void* b);  // 0x0076BAB0
     void GatherStageMarks();  // 0x0076CC90
-    bool HandleMessage_ClearPartyPickerMessage(const ::ClearPartyPickerMessage& message);  // 0x00767230
+    bool HandleMessage_ClearPartyPickerMessage(void* msg);   // body uses the raw parameter  // 0x00767230
     bool HandleMessage_ExitPartyPickerMessage(const ::ExitPartyPickerMessage& message);  // 0x00765960
-    bool HandleMessage_PanCameraLeftMessage(const ::PanCameraLeftMessage& message);  // 0x00765990
-    bool HandleMessage_PanCameraRightMessage(const ::PanCameraRightMessage& message);  // 0x007659E0
-    bool HandleMessage_SelectPartyMemberUnderCursorMessage(const ::SelectPartyMemberUnderCursorMessage& message);  // 0x00768AE0
-    bool HandleMessage_SubmitPartyChangesMessage(const ::SubmitPartyChangesMessage& message);  // 0x00767060
+    bool HandleMessage_PanCameraLeftMessage(void* msg);   // body uses the raw parameter  // 0x00765990
+    bool HandleMessage_PanCameraRightMessage(void* msg);   // body uses the raw parameter  // 0x007659E0
+    bool HandleMessage_SelectPartyMemberUnderCursorMessage(void* msg);   // body uses the raw parameter  // 0x00768AE0
+    bool HandleMessage_SubmitPartyChangesMessage(void* msg);   // body uses the raw parameter  // 0x00767060
     StageEntry* PickEntryUnderCursor();  // 0x007675B0
     static void __fastcall RedrawMouseOverTint(StageEntry* entry);  // 0x007658E0
     void RegisterHandler_ClearPartyPickerMessage();  // 0x00767BF0
@@ -86,6 +87,8 @@ public:
     SmartData::Attribute<ECBase::ECString> mouseOverDescription;  // +0x168 structs.csv
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int>>> lockedPartyMembers;  // +0x190 structs.csv
     char pad_01AC[0x4];  // +0x1AC to the end, nothing proves a field
+
+    bool HandleMessage_UnselectPartyMemberMessage(const ::UnselectPartyMemberMessage& message);  // 0x00767100
 
     // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h); the
     // registrations in the sources use the library-named HandleMessage_<Message> members.

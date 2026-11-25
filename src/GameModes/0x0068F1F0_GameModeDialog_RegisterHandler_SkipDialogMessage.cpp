@@ -1,66 +1,27 @@
-// Candidate for 0x0068F1F0 GameModeDialog::RegisterHandler_SkipDialogMessage.
-
-// The registry header's legacy Messages class conflicts with the message namespace.
-
 #include "MessageRegistry.h"
-using ::MessageRegistry;
 #include "SkipDialogMessage.h"
+#include "Messages/Message.h"
+#include "Messages/GameMessage.h"
+#include "GameModeDialog.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 
-namespace Messages {
-class MessageReceiverStub {
-public:
-    virtual ~MessageReceiverStub();
-};
-class ObserverStub {
-public:
-    virtual ~ObserverStub();
-};
+inline Messages::Private::MessageHandler::MessageHandler() {}
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage> Handler;
+template<> inline Handler::MemberFunctionMessageHandler() {
+    typedef bool (GameModeDialog::*Callback)(const SkipDialogMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeDialog::HandleMessage_SkipDialogMessage);
 }
 
-#include "GameMode.h"
-
-
-class GameModeDialog : public Messages::MessageReceiverStub, public Messages::ObserverStub {
-public:
-    static int s_classInfo[8];
-    bool HandleMessage_SkipDialogMessage(void* msg);
-    void RegisterHandler_SkipDialogMessage();
-};
-
-class SkipDialogMessageHandler {
-public:
-    int* vptr;
-    int pad4;
-    bool (GameModeDialog::*fn)(void*);
-};
-
-extern unsigned int DAT_00C34DDC;
-extern unsigned int DAT_00C1D264;
-extern unsigned int DAT_00C34DE4;
-extern int DAT_00B0E468;
-
 // FUNCTION: 0x0068F1F0
-void GameModeDialog::RegisterHandler_SkipDialogMessage() {
-    SkipDialogMessageHandler* h;
-    SkipDialogMessageHandler* p = (SkipDialogMessageHandler*)::operator new(0x10);
-    if (p != 0) {
-        p->vptr = &DAT_00B0E468;
-        p->fn = &GameModeDialog::HandleMessage_SkipDialogMessage;
-        h = p;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C34DDC & 1) == 0) {
-        DAT_00C34DDC = DAT_00C34DDC | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((DAT_00C34DE4 & 1) == 0) {
-        DAT_00C34DE4 = DAT_00C34DE4 | 1;
-        GameModeDialog::s_classInfo[1] = (int)GameMode::StaticClassInfo();
-    }
-    ((MessageRegistry*)this)->Register((unsigned int*)&GameModeDialog::s_classInfo, (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
+void GameModeDialog::RegisterHandler_SkipDialogMessage()
+{
+    Handler* h = new Handler();
+    if ((SkipDialogMessage::GetType::s_guard & 1) == 0) {
+        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;}
+        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;}
+    ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
+        (unsigned int*)&SkipDialogMessage::s_classInfo, (unsigned int)h);
 }

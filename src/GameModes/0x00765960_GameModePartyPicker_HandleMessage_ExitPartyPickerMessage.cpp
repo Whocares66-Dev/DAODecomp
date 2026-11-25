@@ -1,3 +1,4 @@
+#include "GameModePartyPicker.h"
 class GuiSystem {
 public:
     virtual void unkSlot0();
@@ -28,18 +29,11 @@ public:
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameModePartyPicker {
-public:
-    char pad0[0xa1];
-    bool leaving;
-    char pad1[0xd4 - 0xa2];
-    float phaseTimer;
-    bool HandleMessage_ExitPartyPickerMessage(void* msg);
-};
 
 // FUNCTION: 0x00765960
-bool GameModePartyPicker::HandleMessage_ExitPartyPickerMessage(void* msg)
+bool GameModePartyPicker::HandleMessage_ExitPartyPickerMessage(const ::ExitPartyPickerMessage& messageRef)
 {
+    void* msg = (void*)&messageRef;
     g_clientExoApp->CClientExoApp_data.guiSystem->unkSlotD(0x22);
     phaseTimer = 0.0f;
     return leaving = true;
