@@ -7,7 +7,7 @@ namespace GUI {
 }
 
 // FUNCTION: 0x00523A60
-void GUI::GUISystem::PlayGUISound(int row, void* column)
+void GUI::GUISystem::PlayGUISound(int row, const ECBase::ECString& column)
 {
-    GUI::GUIManager::Get()->PlayGUISound(row, *(const ECBase::ECString*)column);
+    GUI::GUIManager::Get()->PlayGUISound(row, column);
 }
