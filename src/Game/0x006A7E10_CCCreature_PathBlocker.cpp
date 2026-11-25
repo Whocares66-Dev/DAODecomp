@@ -2,14 +2,7 @@
 #include <windows.h>
 #include <vector>
 
-// Both reconstructed headers embed private versions of these declarations.
-#define vector MovementRouteVector
-#define Pathfinding MovementPathfinding
-#define Vector3 MovementVector3
 #include "MovementPath.h"
-#undef Vector3
-#undef Pathfinding
-#undef vector
 
 #include "Pathfinding/Path.h"
 

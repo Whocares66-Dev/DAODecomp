@@ -1,9 +1,5 @@
 #include "MovementParameters.h"  // verified class header (tools/adopt.py)
-// MovementPath.h carries an older parameter record; retain the verified
-// MovementParameters declaration for the controller member and its lifetime.
-#define MovementParameters MovementPathParameters
 #include "MovementPath.h"  // verified class header (tools/adopt.py)
-#undef MovementParameters
 class MovementAnimController;
 
 namespace Pathfinding {
@@ -75,7 +71,7 @@ MovementController::MovementController()
     hasMoveTarget = false;
     distanceLeft = 0.0f;
     combatSpeed = false;
-    primaryPath = new MovementPath(0, reinterpret_cast<MovementPathParameters*>(&parameters));
+    primaryPath = new MovementPath(0, &parameters);
     path = primaryPath;
 }
 
