@@ -1,0 +1,29 @@
+#pragma once
+#include <stddef.h>
+#include "ECFileAccess/FileAccess.h"
+#include "ECFileAccess/ImageTextInfo.h"
+#include "ECBase/ECString.h"
+
+namespace ECFileAccess {
+class JPGFileAccess : public FileAccess {
+public:
+    virtual ~JPGFileAccess();  // slot 0, 0x00495A30 (scalar deleting)
+    JPGFileAccess(void* path, void* b, void* c, void* d);  // 0x004E3700
+    static void __stdcall PatchExifTemplate(int arg);  // 0x004E29C0
+    bool ReadExif();  // 0x004E3670
+    bool ReadExifBlock(unsigned int size);  // 0x004E3620
+    bool ReadExifIfd(void* p, int offset);  // 0x004E3590
+    bool ReadExifMakerNote(void* p, unsigned int a, unsigned int b);  // 0x004E34C0
+    unsigned char ReadExifSoftwareTag(void* p, unsigned int a, unsigned int b);  // 0x004E2A10
+    bool WriteExif(void* arg);  // 0x004E2D30
+    static void __stdcall WriteExifIfAny(int arg);  // 0x004E2F30
+
+    bool isDragonAgeImage;  // +0x48
+    char pad49[3];
+    ImageTextInfo imageText;  // +0x4C
+    ECBase::ECString name;  // +0x90
+};
+}
+typedef char JPGFileAccess_size[sizeof(ECFileAccess::JPGFileAccess) == 0xAC ? 1 : -1];
+typedef char JPGFileAccess_text[offsetof(ECFileAccess::JPGFileAccess, imageText) == 0x4C ? 1 : -1];
+typedef char JPGFileAccess_name[offsetof(ECFileAccess::JPGFileAccess, name) == 0x90 ? 1 : -1];
