@@ -1,12 +1,12 @@
 #pragma once
-#include "ECBase/ECSet.h"
+#include "DefaultSet.h"
 
 namespace Graphics {
 class MemoryFootprintTally {
 public:
     void Add(unsigned int key, int bytes);
     int counts[5];
-    ECBase::ECSet<unsigned int> seen;  // +0x14 own, 1 files [width from tsv]
+    DefaultSet<unsigned int> seen;  // +0x14 (the set at +0x14, its default value pointer at +0x20)
     unsigned int flags;  // +0x24 own, 1 files
 };
 }
